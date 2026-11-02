@@ -2,8 +2,8 @@
 
 exports[`rhx clone reach (acceptance) given: [case4] a linked repo with NO clones enrolled when: [t0] \`clone list\` on a repo with no clones then: the empty clone-list format is locked (visual spot-check) 1`] = `
 "😶 clones
-   └─ (no actors enrolled yet)
-      └─ enroll one with \`rhx enroll <brain>\`
+   └─ (no clones)
+      └─ enroll one with \`rhx enroll <brain>\`, or see identities with \`rhx actor list\`
 "
 `;
 

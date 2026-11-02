@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx enroll — the ambient set is the repo actor record (acceptance) given: [case3] a lens and any both declare a budget (vision case 4) when: [t0] \`rhx init --roles mechanic\` then: the budget hook in the repo actor settings is credited to any, not alpha 1`] = `
+[
+  {
+    "author": "repo=.this/role=any",
+    "command": "./node_modules/.bin/rhachet roles cost --all --when hook.onStop",
+  },
+]
+`;

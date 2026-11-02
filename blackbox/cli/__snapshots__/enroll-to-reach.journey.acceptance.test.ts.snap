@@ -46,8 +46,8 @@ exports[`enroll → reach journey (acceptance) given: [case1] a named clone @:pi
       "exid": "repo=ambient",
       "brain": "claude",
       "roles": [
-        "driver",
         "architect",
+        "driver",
         "mechanic"
       ],
       "clones": [

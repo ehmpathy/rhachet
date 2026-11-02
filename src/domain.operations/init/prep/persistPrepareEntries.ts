@@ -27,14 +27,13 @@ const PREPARE_EFFECT_GLYPH: Record<
  * .what = persist rhachet init command to package.json prepare entries
  * .why = enables auto-setup on npm install for teammates
  *
+ * .note = the command is a bare `rhachet init` (S7): the repo actor record names the roles
+ *
  * .note = the read and the write hold the `package.json` mutex, so a peer `rhx init` that
  *   writes the same file cannot drop this one's entries
  */
 export const persistPrepareEntries = async (
-  input: {
-    hooks: boolean;
-    roles: string[];
-  },
+  input: Record<string, never>,
   context: ContextCli,
 ): Promise<{
   prepareRhachet: { effect: 'CREATED' | 'UPDATED' };
@@ -50,10 +49,13 @@ export const persistPrepareEntries = async (
   console.log('');
   console.log('📦 persist prepare entries...');
   console.log(
-    `   ${PREPARE_EFFECT_GLYPH[result.prepareRhachet.effect]} [${result.prepareRhachet.effect.toLowerCase()}] scripts["prepare:rhachet"]`,
+    asPrepareEffectLine({
+      effect: result.prepareRhachet.effect,
+      entry: 'prepare:rhachet',
+    }),
   );
   console.log(
-    `   ${PREPARE_EFFECT_GLYPH[result.prepare.effect]} [${result.prepare.effect.toLowerCase()}] scripts["prepare"]`,
+    asPrepareEffectLine({ effect: result.prepare.effect, entry: 'prepare' }),
   );
   console.log('');
 
@@ -61,13 +63,45 @@ export const persistPrepareEntries = async (
 };
 
 /**
+ * .what = one report line for the effect on one prepare entry, e.g. `   + [created] scripts["prepare"]`
+ */
+const asPrepareEffectLine = (input: {
+  effect: keyof typeof PREPARE_EFFECT_GLYPH;
+  entry: string;
+}): string =>
+  `   ${PREPARE_EFFECT_GLYPH[input.effect]} [${input.effect.toLowerCase()}] scripts["${input.entry}"]`;
+
+/**
+ * .what = the two package.json fields the prepare command reads: its name and its devDependencies
+ * .why = package.json is untyped json, so each field is checked by its value: a name that is
+ *   not a string reads as absent, and only the devDependency entries whose version is a string
+ *   are kept
+ */
+const asPackageMetaForPrepare = (input: {
+  pkg: Record<string, unknown>;
+}): {
+  pkgName: string | null;
+  devDependencies: Record<string, string> | null;
+} => {
+  const { name, devDependencies } = input.pkg;
+  const pkgName = typeof name === 'string' ? name : null;
+  if (typeof devDependencies !== 'object' || devDependencies === null)
+    return { pkgName, devDependencies: null };
+  return {
+    pkgName,
+    devDependencies: Object.fromEntries(
+      Object.entries(devDependencies).filter(
+        (entry): entry is [string, string] => typeof entry[1] === 'string',
+      ),
+    ),
+  };
+};
+
+/**
  * .what = the read, the two entry edits and the write, once the `package.json` mutex is held
  */
 const persistPrepareEntriesWithinLock = (
-  input: {
-    hooks: boolean;
-    roles: string[];
-  },
+  _input: Record<string, never>,
   context: ContextCli,
 ): {
   prepareRhachet: { effect: 'CREATED' | 'UPDATED' };
@@ -79,21 +113,12 @@ const persistPrepareEntriesWithinLock = (
     throw new ConstraintError('no package.json found', {
       cwd: context.cwd,
       pkgPath: join(context.cwd, 'package.json'),
+      hint: 'run `rhx init --prep` from the root of a package, or create one first (pnpm init)',
     });
   const { pkgPath, pkg } = found;
 
-  // generate prepare command
-  const pkgName = typeof pkg.name === 'string' ? pkg.name : null;
-  const devDependencies =
-    typeof pkg.devDependencies === 'object' && pkg.devDependencies !== null
-      ? (pkg.devDependencies as Record<string, string>)
-      : null;
-  const prepareCommand = getPrepareCommand({
-    hooks: input.hooks,
-    roles: input.roles,
-    pkgName,
-    devDependencies,
-  });
+  // generate prepare command, from the fields of package.json it reads
+  const prepareCommand = getPrepareCommand(asPackageMetaForPrepare({ pkg }));
 
   // upsert prepare:rhachet entry
   const upsertResult = upsertPrepareRhachetEntry({

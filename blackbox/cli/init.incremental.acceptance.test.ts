@@ -5,6 +5,7 @@ import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import { asSummaryBlock } from '@/blackbox/.test/infra/asSummaryBlock';
 import { getOneFixturePrepareRhachet } from '@/blackbox/.test/infra/getOneFixturePrepareRhachet';
+import { getOneFixtureRecordRoles } from '@/blackbox/.test/infra/getOneFixtureRecordRoles';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import {
   getOneIsRoleLinked,
@@ -219,17 +220,18 @@ describe('rhx init --roles incremental (acceptance)', () => {
         }),
       );
 
-      then('architect leaves the replay; mechanic and --hooks stay', () => {
-        // the critical clamp: without it, the next install re-links architect
+      then('the replay becomes a bare init, and the record drops architect (S7)', () => {
+        // the critical clamp: the replay names no role, so the record alone decides what
+        //   the next install links — and the record no longer names architect
         expect(run.status).toEqual(0);
-        expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual(
-          'rhachet init --hooks --roles mechanic',
-        );
+        expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual('rhachet init');
+        expect(getOneFixtureRecordRoles({ dir: testDir })).not.toContain('architect');
+        expect(getOneFixtureRecordRoles({ dir: testDir })).toContain('mechanic');
       });
 
       then('the report names the updated replay', () => {
         expect(run.stdout).toContain('↻ [updated] scripts["prepare:rhachet"]');
-        expect(run.stdout).toContain('└─ rhachet init --hooks --roles mechanic');
+        expect(run.stdout).toContain('└─ rhachet init');
       });
 
       then('the remove-path summary, with its replay row, matches snapshot', () => {
@@ -238,6 +240,18 @@ describe('rhx init --roles incremental (acceptance)', () => {
         expect(
           asSummaryBlock({ stdout: run.stdout, dir: testDir }),
         ).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the replay runs, as the next install would', () => {
+      const replay = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: testDir }),
+      );
+
+      then('architect stays unlinked; mechanic stays linked', () => {
+        expect(replay.status).toEqual(0);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(false);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
       });
     });
   });
@@ -468,28 +482,58 @@ describe('rhx init --roles incremental (acceptance)', () => {
     });
   });
 
-  given('[case12] remove a native repo=.this role (e11)', () => {
-    const testDir = genTempDir({ slug: 'init-native' });
+  given('[case12] remove a repo=.this role (e11)', () => {
+    const testDir = genTempDir({ slug: 'init-this-role' });
     beforeAll(() => {
       setupRoleFixtureRepo({ dir: testDir });
-      // create a native role under repo=.this
+      // create two .this roles: any (always ambient) and homegrown (a lens)
+      mkdirSync(resolve(testDir, '.agent', 'repo=.this', 'role=any'), {
+        recursive: true,
+      });
       mkdirSync(resolve(testDir, '.agent', 'repo=.this', 'role=homegrown'), {
         recursive: true,
+      });
+      // record homegrown as ambient first
+      invokeRhachetCliBinary({
+        args: ['init', '--roles', '+homegrown'],
+        cwd: testDir,
       });
     });
 
     when('[t0] `init --roles -homegrown`', () => {
-      const run = useThen('exits non-zero', () =>
+      const run = useThen('exits 0', () =>
         invokeRhachetCliBinary({
           args: ['init', '--roles', '-homegrown'],
+          cwd: testDir,
+        }),
+      );
+      then('the record drops homegrown; any stays', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir: testDir })).not.toContain('homegrown');
+        expect(getOneFixtureRecordRoles({ dir: testDir })).toContain('any');
+      });
+      then('the homegrown dir stays, so it is still enrollable by name', () => {
+        expect(
+          existsSync(resolve(testDir, '.agent', 'repo=.this', 'role=homegrown')),
+        ).toEqual(true);
+      });
+    });
+
+    when('[t1] `init --roles -any`', () => {
+      const run = useThen('exits 2', () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', '-any'],
           cwd: testDir,
           logOnError: false,
         }),
       );
-      then('is rejected — native roles cannot be removed', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).toContain('native roles');
+      then('is refused — role any cannot leave the ambient set', () => {
+        expect(run.status).toEqual(2);
+        expect(run.stderr).toContain('role any cannot be removed from the ambient set');
         expect(run.stderr.split(testDir).join('$TESTDIR')).toMatchSnapshot();
+      });
+      then('the record still names any', () => {
+        expect(getOneFixtureRecordRoles({ dir: testDir })).toContain('any');
       });
     });
   });

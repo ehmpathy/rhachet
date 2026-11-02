@@ -674,4 +674,95 @@ describe('setDeltaActorsOndisk', () => {
       );
     },
   );
+
+  given(
+    '[case8] a linked lens role that the ambient set leaves out (#619)',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = genSampleRepoWithRoles({
+          slug: 'sync-delta-actors-lens',
+          roles: [
+            { repo: 'fixture', role: 'any' },
+            { repo: 'fixture', role: 'zeta' },
+            { repo: 'fixture', role: 'lens' },
+          ],
+        });
+        const repoBrainDir = getBrainOndiskDir({
+          actorDir: getOneRepoActorOndiskDir({ repoPath }),
+        });
+        mkdirSync(repoBrainDir, { recursive: true });
+        writeFileSync(
+          join(repoBrainDir, 'settings.of.repo.json'),
+          JSON.stringify({ hooks: {} }),
+        );
+
+        // two delta actors, enrolled over an ambient set that once held zeta
+        const context = {
+          repo: { ambient: { exid: 'repo=ambient', roles: ['any', 'zeta'] } },
+        };
+        const subtractActor = await findsertActorOndisk(
+          {
+            repoPath,
+            brain: 'claude',
+            roles: ['any'],
+            rolesDelta: ['-zeta'],
+            exidDeclared: null,
+            delta: '-zeta',
+            reason: null,
+            logEnrollment: false,
+          },
+          context,
+        );
+        const additionActor = await findsertActorOndisk(
+          {
+            repoPath,
+            brain: 'claude',
+            roles: ['any', 'zeta', 'lens'],
+            rolesDelta: ['+lens'],
+            exidDeclared: null,
+            delta: '+lens',
+            reason: null,
+            logEnrollment: false,
+          },
+          context,
+        );
+        return { repoPath, subtractActor, additionActor };
+      });
+
+      when(
+        '[t0] zeta leaves the ambient set; lens stays linked, not ambient',
+        () => {
+          const result = useBeforeAll(async () =>
+            setDeltaActorsOndisk({
+              repoPath: scene.repoPath,
+              rolesAmbient: ['any'],
+              rolesLinked: ['any', 'zeta', 'lens'],
+            }),
+          );
+
+          then('a subtraction delta never picks up the linked lens', () => {
+            expect(result.failures).toEqual([]);
+            expect(
+              getOneActorManifest({
+                repoPath: scene.repoPath,
+                exid: scene.subtractActor.exid,
+              }).roles,
+            ).toEqual(['any']);
+          });
+
+          then(
+            'an addition delta keeps the lens it named, over the ambient set',
+            () => {
+              expect(
+                getOneActorManifest({
+                  repoPath: scene.repoPath,
+                  exid: scene.additionActor.exid,
+                }).roles,
+              ).toEqual(['any', 'lens']);
+            },
+          );
+        },
+      );
+    },
+  );
 });

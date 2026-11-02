@@ -111,6 +111,10 @@ describe('rhachet init --hooks', () => {
       then('role is linked', () => {
         expect(result.stdout).toContain('repo=test/role=tester');
       });
+
+      then('stdout indicates hooks were created (every init syncs hooks, F10)', () => {
+        expect(result.stdout).toContain('created');
+      });
     });
 
     when('[t2] init --hooks to apply hooks', () => {
@@ -133,8 +137,8 @@ describe('rhachet init --hooks', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('stdout indicates hooks were created', () => {
-        expect(result.stdout).toContain('created');
+      then('stdout indicates no changes needed (the link already synced them)', () => {
+        expect(result.stdout).toContain('no changes needed');
       });
 
       then('claude settings.json has SessionStart hooks', async () => {
@@ -267,8 +271,15 @@ describe('rhachet init --hooks', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('hooks are applied', () => {
-        expect(result.stdout).toContain('created');
+      then('hooks are applied to the named brain', async () => {
+        expect(result.stdout).toContain('✨ hooks');
+        const config = JSON.parse(
+          await fs.readFile(
+            path.join(repo.path, '.claude', 'settings.of.repo.json'),
+            'utf-8',
+          ),
+        );
+        expect(config.hooks.SessionStart.length).toBeGreaterThan(0);
       });
     });
   });
@@ -781,8 +792,10 @@ module.exports = { getRoleRegistry };
           args: ['init', '--roles', 'tester'],
           cwd: repo.path,
         });
+        // an absolute `--roles reviewer` would set the package roles to reviewer alone, so
+        //   the second role joins via `+`, which keeps tester
         invokeWithoutGrove({
-          args: ['init', '--roles', 'reviewer'],
+          args: ['init', '--roles', '+reviewer'],
           cwd: repo.path,
         });
 
@@ -830,19 +843,13 @@ module.exports = { getRoleRegistry };
       });
     });
 
-    when('[t1] one role is unlinked', () => {
-      // the re-sync and the reads run once; each then reads the shared result
+    when('[t1] one role is removed via init -tester', () => {
+      // the record names each ambient role, so a removal goes through it: a symlink
+      //   deleted by hand is re-linked by the next init, since the record still names it.
+      //   the re-sync and the reads run once; each then reads the shared result
       const sceneAfterUnlink = useBeforeAll(async () => {
-        // remove tester role symlink
-        const testerSymlink = path.join(
-          repo.path,
-          '.agent/repo=test/role=tester',
-        );
-        await fs.rm(testerSymlink, { recursive: true, force: true });
-
-        // re-run init --hooks
         const result = invokeWithoutGrove({
-          args: ['init', '--hooks'],
+          args: ['init', '--roles', '-tester'],
           cwd: repo.path,
         });
         const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');

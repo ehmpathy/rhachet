@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setRepoActorBrainDir given: [case1] a repo with two linked roles and no <repo>/.claude when: [t0] the repo actor brain dir is synced then: boot.md holds both roles, under the repo scope 1`] = `
+"<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=.this/role=any/readme.md">
+any readme
+</readme>
+
+<brief.say path=".agent/repo=.this/role=any/briefs/core.md">
+any brief body
+</brief.say>
+
+<readme path=".agent/repo=fixture/role=zeta/readme.md">
+zeta readme
+</readme>
+
+<brief.say path=".agent/repo=fixture/role=zeta/briefs/core.md">
+zeta brief body
+</brief.say>
+
+"
+`;
+
+exports[`setRepoActorBrainDir given: [case2] a render that throws when: [t0] the repo actor brain dir is synced then: the render ConstraintError propagates, and names the role 1`] = `
+"✋ ConstraintError: role not linked: repo=fixture role=absent
+
+{
+  "roleDir": "$REPO/.agent/repo=fixture/role=absent",
+  "hint": "run: rhx roles link --repo fixture --role absent"
+}"
+`;

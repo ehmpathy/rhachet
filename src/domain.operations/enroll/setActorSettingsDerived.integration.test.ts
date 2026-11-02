@@ -39,6 +39,7 @@ const useSceneOfBlendedActor = (input: {
   slug: string;
   claudeSettingsReal: string | null;
   keybindings: string | null;
+  withLegacyFlatEntry?: boolean;
 }) =>
   useBeforeAll(async () => {
     const repoPath = genSampleRepoWithRoles({
@@ -86,9 +87,18 @@ const useSceneOfBlendedActor = (input: {
       actorDir: getActorOndiskDir({ repoPath, exid: actor.exid }),
     });
     mkdirSync(brainDir, { recursive: true });
+    const settingsBlend = JSON.parse(
+      asSettingsOfRoles({ roles: ['any', 'zeta', 'omega'] }),
+    );
+    // a hand-written hook in the legacy flat shape: no `hooks` array on the entry
+    if (input.withLegacyFlatEntry)
+      settingsBlend.hooks.SessionStart = [
+        ...(settingsBlend.hooks.SessionStart ?? []),
+        { matcher: 'human', command: 'echo human-hook', timeout: 'PT5S' },
+      ];
     writeFileSync(
       join(brainDir, 'settings.of.repo.json'),
-      asSettingsOfRoles({ roles: ['any', 'zeta', 'omega'] }),
+      JSON.stringify(settingsBlend, null, 2),
     );
     if (input.claudeSettingsReal !== null)
       writeFileSync(join(brainDir, 'settings.json'), input.claudeSettingsReal);
@@ -472,6 +482,40 @@ describe('setActorSettingsDerived', () => {
             scene.result.hooks.before.get(key),
           );
         });
+      });
+    },
+  );
+
+  given(
+    '[case5] the absolute [zeta] actor, whose settings.of.repo.json also holds a legacy flat hook entry',
+    () => {
+      const scene = useSceneOfBlendedActor({
+        slug: 'actor-settings-derived-flat',
+        claudeSettingsReal: null,
+        keybindings: null,
+        withLegacyFlatEntry: true,
+      });
+
+      when('[t0] its settings are derived', () => {
+        then(
+          'the derivation completes, and the tally counts only role hooks',
+          () => {
+            const authorsOf = (hooks: Map<string, string>) =>
+              [...hooks.keys()]
+                .map(
+                  (key) => key.split('|')[BrainHook.unique.indexOf('author')],
+                )
+                .sort();
+            expect(authorsOf(scene.result.hooks.before)).toEqual([
+              'repo=fixture/role=any',
+              'repo=fixture/role=omega',
+              'repo=fixture/role=zeta',
+            ]);
+            expect(authorsOf(scene.result.hooks.after)).toEqual([
+              'repo=fixture/role=zeta',
+            ]);
+          },
+        );
       });
     },
   );

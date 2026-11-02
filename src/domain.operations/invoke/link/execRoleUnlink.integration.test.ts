@@ -3,10 +3,17 @@ import { getError, given, then, when } from 'test-fns';
 
 import { setMockLinkedRole } from '@src/.test/assets/setMockLinkedRole';
 import { genTestTempDir } from '@src/.test/infra';
+import { asSnapshotSafe } from '@src/.test/infra/asSnapshotSafe';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 
-import { existsSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  existsSync,
+  mkdirSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { execRoleUnlink } from './execRoleUnlink';
 
 describe('execRoleUnlink (integration)', () => {
@@ -163,7 +170,7 @@ describe('execRoleUnlink (integration)', () => {
     });
   });
 
-  given('[case5] a native repo=.this role (e11)', () => {
+  given('[case5] a repo=.this role (e11)', () => {
     const testDir = genTestTempDir({
       base: __dirname,
       name: 'execRoleUnlink-native',
@@ -173,7 +180,7 @@ describe('execRoleUnlink (integration)', () => {
     afterAll(() => testDir.teardown());
 
     when('[t0] execRoleUnlink targets a repo=.this role', () => {
-      then('throws — native roles cannot be removed', async () => {
+      then('throws — .this roles cannot be unlinked', async () => {
         const context = new ContextCli({
           cwd: testDir.path,
           gitroot: testDir.path,
@@ -182,7 +189,52 @@ describe('execRoleUnlink (integration)', () => {
           execRoleUnlink({ repo: '.this', role: 'any' }, context),
         );
         expect(error).toBeInstanceOf(ConstraintError);
-        expect(error.message).toContain('native roles');
+        expect(error.message).toContain('.this roles');
+        expect(error.message).toContain('run: rhx init -any');
+        expect(error.message).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case6] a role slug that escapes the git repo', () => {
+    const testDir = genTestTempDir({
+      base: __dirname,
+      name: 'execRoleUnlink-traversal',
+    });
+
+    beforeAll(() => testDir.setup());
+    afterAll(() => testDir.teardown());
+
+    when('[t0] execRoleUnlink targets a path outside the gitroot', () => {
+      then('throws a ConstraintError — the caller must fix the slug', () => {
+        const context = new ContextCli({
+          cwd: testDir.path,
+          gitroot: testDir.path,
+        });
+        const error = getError(() =>
+          execRoleUnlink(
+            // `role=..` is one plain segment; the next four `..` climb past the gitroot
+            { repo: 'ehmpathy', role: '../../../../../outside' },
+            context,
+          ),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain(
+          'refuse to unlink a path outside the git repo',
+        );
+        expect(error.message).toContain('may not hold ../');
+        expect(
+          asSnapshotSafe({
+            of: error.message,
+            masks: [
+              { path: dirname(testDir.path), into: '$TEMP_PARENT' },
+              {
+                path: realpathSync(dirname(testDir.path)),
+                into: '$TEMP_PARENT',
+              },
+            ],
+          }),
+        ).toMatchSnapshot();
       });
     });
   });

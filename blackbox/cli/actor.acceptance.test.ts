@@ -11,7 +11,7 @@ import {
   invokeRhachetCliBinaryAsync,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -25,10 +25,44 @@ import { join } from 'node:path';
  *   - `--output json` carries the machine shape a cron/supervisor reads
  */
 describe('rhx actor list (acceptance)', () => {
-  given('[case1] a linked repo with NO actors enrolled', () => {
+  given('[case1] a linked repo, never enrolled', () => {
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'actor-list-empty' });
       setupEnrollFixture({ dir });
+      return { dir };
+    });
+
+    when('[t0] `actor list` after `rhx init` alone', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          args: ['actor', 'list'],
+          cwd: scene.dir,
+          logOnError: false,
+        }),
+      );
+
+      then('the repo actor init recorded is listed, with no enroll', () => {
+        // init is the repo actor record's one writer, so a linked repo holds that actor
+        //   before any enroll (define.invariant.repo-actor-record-is-written-only-by-init)
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('@repo=ambient');
+        expect(run.stdout).toContain('roles=architect,driver,mechanic');
+      });
+
+      then('the init-recorded format is locked (visual spot-check)', () => {
+        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case1.1] a linked repo whose repo actor record is absent', () => {
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'actor-list-norecord' });
+      setupEnrollFixture({ dir });
+      // a repo linked before init wrote the record: the dir stands, its actor.json does not
+      rmSync(
+        join(dir, '.agent', '.actors', 'actor.via.repo=ambient', 'actor.json'),
+      );
       return { dir };
     });
 
@@ -373,8 +407,13 @@ describe('rhx actor list (acceptance)', () => {
         const parsed = JSON.parse(run.stdout) as {
           actors: { exid: string; brain: string; roles: string[] }[];
         };
-        expect(parsed.actors).toHaveLength(1);
-        const actor = parsed.actors[0]!;
+        // the hash actor sits beside the repo actor init recorded
+        expect(parsed.actors.map((one) => one.exid)).toContain('repo=ambient');
+        const hashActors = parsed.actors.filter((one) =>
+          one.exid.startsWith('hash='),
+        );
+        expect(hashActors).toHaveLength(1);
+        const actor = hashActors[0]!;
         // the whole 8-hex hash, namespaced — never an elided or bare form
         expect(actor.exid).toMatch(/^hash=[0-9a-f]{8}$/);
         expect(actor.brain).toEqual('claude');

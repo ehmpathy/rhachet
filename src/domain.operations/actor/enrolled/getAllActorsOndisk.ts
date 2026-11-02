@@ -6,8 +6,8 @@ import { type Dirent, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { asActorOndiskExidFromDirName } from './asActorOndiskExidFromDirName';
 import { asActorsInStableOrder } from './asActorsInStableOrder';
-import { getActorOndiskManifest } from './getActorOndiskManifest';
 import { getActorsRootDir } from './getActorsRootDir';
+import { getOneActorOndiskManifest } from './getOneActorOndiskManifest';
 
 /**
  * .what = read every actor recorded on disk for a repo — the repo actor and every hash
@@ -70,7 +70,7 @@ const getOneActorOndiskFromDirOrNone = (input: {
   // a dir with no manifest is not yet a readable actor — skip it
   const manifestPath = join(input.actorsRoot, input.entry.name, 'actor.json');
   const manifest = withAbsentAsNull({
-    read: () => getActorOndiskManifest({ manifestPath, exid }),
+    read: () => getOneActorOndiskManifest({ manifestPath, exid }),
   });
   if (!manifest) return [];
   return [

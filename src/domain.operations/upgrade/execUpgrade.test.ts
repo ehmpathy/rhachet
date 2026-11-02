@@ -39,7 +39,21 @@ jest.mock(
   }),
 );
 /**
- * .what = the ONE collaborator replaced here; the rest of the module stays real
+ * .what = the record converge, replaced beside the role link it follows
+ * .why = it reads the installed packages and writes the repo actor record, which this
+ *   suite's `/test` cwd holds neither of; its own suites prove it
+ */
+jest.mock(
+  '@src/domain.operations/init/record/setRepoActorRecordForInit',
+  () => ({
+    setRepoActorRecordForInit: jest.fn(async () => ({
+      roles: ['any'],
+      hasPackageErrors: false,
+    })),
+  }),
+);
+/**
+ * .what = the hook sync, replaced as one export; the rest of its module stays real
  * .why = this suite needs the hook sync to FAULT — it aggregates per-brain faults into
  *   `errors` rather than a throw, so a suite that cannot drive that channel cannot
  *   clamp whether `execUpgrade` reads it
@@ -69,6 +83,7 @@ jest.mock(
 
 import { syncAndReportBrainDirBoots } from '@src/domain.operations/init/boots/syncAndReportBrainDirBoots';
 import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
+import { setRepoActorRecordForInit } from '@src/domain.operations/init/record/setRepoActorRecordForInit';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
 
 import { asNpmInstallFailureError } from './asNpmInstallFailureError';
@@ -142,6 +157,10 @@ const mockInitRolesFromPackages = initRolesFromPackages as jest.MockedFunction<
 const spySyncHooksForLinkedRoles =
   syncHooksForLinkedRoles as jest.MockedFunction<
     typeof syncHooksForLinkedRoles
+  >;
+const spySetRepoActorRecordForInit =
+  setRepoActorRecordForInit as jest.MockedFunction<
+    typeof setRepoActorRecordForInit
   >;
 const spySyncAndReportBrainDirBoots =
   syncAndReportBrainDirBoots as jest.MockedFunction<
@@ -498,6 +517,56 @@ describe('execUpgrade', () => {
           expect(result.upgradedSelf.local).toBe(true);
         },
       );
+    });
+  });
+
+  /**
+   * .what = a package load fault in the record converge fails the upgrade
+   * .why = a consumer's prepare command reads the exit code; a faulted upgrade must never
+   *   exit 0, and a graver boot code (2) must never be masked by the fault's 1
+   * .note = each `then` overrides the converge once, so the fault never leaks into a
+   *   later case (`clearAllMocks` keeps an implementation)
+   */
+  given('[case1f] the record converge reports a package load fault', () => {
+    const asFaultedConverge = () =>
+      spySetRepoActorRecordForInit.mockResolvedValueOnce({
+        roles: ['any'],
+        hasPackageErrors: true,
+      });
+
+    when('the boot sync is clean', () => {
+      then('the upgrade exits 1, never 0', async () => {
+        asFaultedConverge();
+        spySyncAndReportBrainDirBoots.mockResolvedValueOnce({
+          exitCode: 0,
+          repoActorRendered: true,
+        });
+        const { result } = await runUpgradeCaptured({});
+        expect(result.bootsExitCode).toEqual(1);
+      });
+    });
+
+    when('the boot sync already asks for a human fix (exit 2)', () => {
+      then('the upgrade keeps exit 2', async () => {
+        asFaultedConverge();
+        spySyncAndReportBrainDirBoots.mockResolvedValueOnce({
+          exitCode: 2,
+          repoActorRendered: false,
+        });
+        const { result } = await runUpgradeCaptured({});
+        expect(result.bootsExitCode).toEqual(2);
+      });
+    });
+
+    when('the converge reports no fault', () => {
+      then('a clean boot sync exits 0', async () => {
+        spySyncAndReportBrainDirBoots.mockResolvedValueOnce({
+          exitCode: 0,
+          repoActorRendered: true,
+        });
+        const { result } = await runUpgradeCaptured({});
+        expect(result.bootsExitCode).toEqual(0);
+      });
     });
   });
 

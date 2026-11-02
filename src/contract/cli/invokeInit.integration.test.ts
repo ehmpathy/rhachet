@@ -17,6 +17,32 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
+
+/**
+ * .mock = the npm package load leaf (`importPackageExports`), which hook discovery uses
+ * .why = every init syncs hooks (F10), and hook discovery loads each role package through a
+ *        genuine runtime `import()`. jest's vm sandbox refuses a dynamic import without
+ *        `--experimental-vm-modules` (TypeError [ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING_FLAG]),
+ *        so in-process the load cannot run at all. the stub yields a registry whose roles
+ *        declare no hooks, so these cases grade the layout, the record and the prepare entry
+ * .real = the real hook load runs over the built binary in a real node child, in
+ *         `blackbox/cli/init.acceptance.test.ts` and `blackbox/cli/init.hooks*.acceptance.test.ts`
+ * .note = the filesystem, the role links and the role inits all run for real
+ */
+jest.mock('@src/infra/importEsmSafe/importPackageExports', () => ({
+  importPackageExports: jest.fn(async () => ({
+    ok: true,
+    module: {
+      getRoleRegistry: () => ({
+        slug: 'ehmpathy',
+        roles: ['mechanic', 'architect', 'ergonomist'].map((slug) => ({
+          slug,
+        })),
+      }),
+    },
+  })),
+}));
+
 import { invokeInit } from './invokeInit';
 
 /**
@@ -202,6 +228,20 @@ describe('invokeInit (integration)', () => {
               'rhachet-roles-other': '1.0.0',
             },
           }),
+        );
+
+        // install a stub of the second package, so it resolves as a real install would
+        mkdirSync(resolve(testDir, 'node_modules', 'rhachet-roles-other'), {
+          recursive: true,
+        });
+        writeFileSync(
+          resolve(
+            testDir,
+            'node_modules',
+            'rhachet-roles-other',
+            'package.json',
+          ),
+          JSON.stringify({ name: 'rhachet-roles-other', version: '1.0.0' }),
         );
       });
 
@@ -478,7 +518,7 @@ describe('invokeInit (integration)', () => {
       });
     });
 
-    when('invoked with --prep but without --roles', () => {
+    when('invoked with --prep and no --roles', () => {
       beforeEach(() => {
         writeFileSync(
           resolve(testDir, 'package.json'),
@@ -489,16 +529,13 @@ describe('invokeInit (integration)', () => {
         );
       });
 
-      then('it should throw ConstraintError', async () => {
-        let thrownError: Error | null = null;
-        try {
-          await program.parseAsync(['init', '--prep'], { from: 'user' });
-        } catch (error) {
-          if (error instanceof Error) thrownError = error;
-        }
+      then('it should upsert prepare:rhachet as a bare init', async () => {
+        await program.parseAsync(['init', '--prep'], { from: 'user' });
 
-        expect(thrownError).not.toBeNull();
-        expect(thrownError?.message).toContain('--prep requires --roles');
+        const pkg = JSON.parse(
+          readFileSync(resolve(testDir, 'package.json'), 'utf8'),
+        );
+        expect(pkg.scripts['prepare:rhachet']).toEqual('rhachet init');
       });
     });
 
@@ -516,7 +553,7 @@ describe('invokeInit (integration)', () => {
         );
       });
 
-      then('it should upsert prepare:rhachet without --hooks', async () => {
+      then('it should upsert prepare:rhachet as a bare init', async () => {
         await program.parseAsync(['init', '--prep', '--roles', 'mechanic'], {
           from: 'user',
         });
@@ -524,10 +561,7 @@ describe('invokeInit (integration)', () => {
         const pkg = JSON.parse(
           readFileSync(resolve(testDir, 'package.json'), 'utf8'),
         );
-        expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --roles mechanic',
-        );
-        expect(pkg.scripts['prepare:rhachet']).not.toContain('--hooks');
+        expect(pkg.scripts['prepare:rhachet']).toEqual('rhachet init');
       });
 
       then(
@@ -559,7 +593,7 @@ describe('invokeInit (integration)', () => {
         );
       });
 
-      then('it should upsert prepare:rhachet with --hooks', async () => {
+      then('it should upsert prepare:rhachet as a bare init', async () => {
         await program.parseAsync(
           ['init', '--prep', '--hooks', '--roles', 'mechanic'],
           { from: 'user' },
@@ -568,9 +602,7 @@ describe('invokeInit (integration)', () => {
         const pkg = JSON.parse(
           readFileSync(resolve(testDir, 'package.json'), 'utf8'),
         );
-        expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --hooks --roles mechanic',
-        );
+        expect(pkg.scripts['prepare:rhachet']).toEqual('rhachet init');
       });
     });
 

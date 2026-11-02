@@ -27,8 +27,8 @@ Options:
   -h, --help                display help for command
 
 Commands:
-  init [options]            initialize roles from packages or generate
-                            rhachet.use.ts
+  init [options]            converge the repo on its actor record: link, boot,
+                            hook and key its roles
   repo                      repository management commands
   roles                     manage role resources (link, init, boot, cost)
   list [options]            list available roles or skills under a role

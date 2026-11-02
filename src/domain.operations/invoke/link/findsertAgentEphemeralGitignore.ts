@@ -25,12 +25,18 @@ const GITIGNORE_CONTENT = `${GITIGNORE_HEADER}*
  *   (`*.local.json`, `*.bak.*`) still apply inside the repo actor dir. the file converges
  *   whole, so a negation for a prior repo actor dir (the legacy `slug=.default`, or a
  *   former `ambient:` actor) drops on the next write
- * .why = only `brain/.claude/` is re-included, and its own allowlist `.gitignore` picks
- *   the tracked names. a bare enroll lands on the repo actor, so its runtime records
- *   (`actor.json`, `roles/`, `clones/`) are written there on every everyday `claude` —
- *   they stay ignored, as in every other actor dir
+ * .why = `actor.json`, `roles.foci.json` and `brain/.claude/` are re-included; the brain
+ *   dir's own allowlist `.gitignore` picks its tracked names. the record is the repo's
+ *   definition of the ambient roles and the foci beside it say which subject of each role
+ *   boots; only `rhx init` writes either, so both are reviewed in a pr, and a fresh clone
+ *   boots the same roles at the same foci with a bare `prepare:rhachet`. the runtime records
+ *   (`roles/`, `clones/`) derive from a run and stay ignored, as in every other actor dir
  * .note = git never re-includes a path under an excluded dir, so each level is
  *   re-included, then its children ignored, one level at a time
+ * .note = the last level, `brain/.claude/`, is re-included with no `/*` after it, on
+ *   purpose: the brain dir writes its own allowlist `.gitignore` (`setRepoActorBrainDir`),
+ *   which ignores all and re-includes only the boot doors and the settings names, so
+ *   claude's runtime state and credential link never reach git
  */
 const asActorsGitignoreContentSelf = (input: {
   repoActorDirName: string;
@@ -41,6 +47,8 @@ const asActorsGitignoreContentSelf = (input: {
 !/.gitignore
 !/${dir}/
 /${dir}/*
+!/${dir}/actor.json
+!/${dir}/roles.foci.json
 !/${dir}/${ACTOR_BRAIN_DIR_NAME}/
 /${dir}/${ACTOR_BRAIN_DIR_NAME}/*
 !/${dir}/${ACTOR_BRAIN_DIR_NAME}/.claude/

@@ -1,0 +1,19 @@
+{
+  "key": "4c09ae7576c03e01",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-bhuild"
+  },
+  "exid": null,
+  "title": "feat(behaver): add a skeptical fulcrum self review to the 1.vision guard",
+  "description": "## the ask\n\nadd a self review to the `1.vision` guard: **has-skeptically-reviewed-its-fulcrums**.\n\n## why\n\na driver best-guesses fulcrums mid-drive (`rule.always.defer-fulcrums-to-last`) and records each with a\nconfidence. no step forces a second, adversarial pass over them before the stone is approved, and the\nfirst draft of each is written in the flow of the drive.\n\nmeasured on `ehmpathy/rhachet` @ `beav/fix-native-roles-not-ambient`, 2026-10-19: after the vision had\npassed every peer review (0 blockers), the human asked the driver to review its fulcrums skeptically.\nfive of seven did not survive:\n\n- one would have dropped a package role from the ambient set, against the wish itself\n- one would have wiped a human hand-edit on every init before the next commit\n- one quietly overwrote a reviewed human edit where it should have failed loud\n- two rested on claims the driver had not verified (a check that already covered the case; a scenario\n  impossible with the supported brains)\n\nall five were rework-clean, so none halted the drive. they were found only because a human asked.\n\n## the shape\n\n```yaml\n- slug: has-skeptically-reviewed-its-fulcrums\n  say: |\n    re-read every fulcrum in $route/.fulcrums/ as its adversary. for each:\n    - does the taken branch violate any line of the wish?\n    - what edge case breaks it? walk one concrete scenario to its end\n    - which claim in it did you NOT verify against the code? verify it now\n    - was a rejected branch rejected for a reason that is actually false?\n    for each fulcrum that changes, record in its entry what the first draft got wrong,\n    and revise the vision to match.\n```\n\nplace it after `has-questioned-assumptions`, so the fulcrum list is complete before it is attacked.",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 1,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "492"
+}

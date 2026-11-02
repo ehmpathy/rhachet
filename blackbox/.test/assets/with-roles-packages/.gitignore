@@ -1,2 +1,3 @@
 # override parent gitignore to track fixture's fake node_modules
 !node_modules/
+!dist/

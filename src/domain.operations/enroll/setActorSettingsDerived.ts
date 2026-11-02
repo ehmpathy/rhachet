@@ -1,3 +1,5 @@
+import { MalfunctionError } from 'helpful-errors';
+
 import type { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import { BrainCliEnrollmentManifest } from '@src/domain.objects/BrainCliEnrollmentManifest';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
@@ -102,8 +104,11 @@ const getAllHooksByKeyOfBrainDir = async (input: {
     JSON.stringify({ matcher: body.matcher || '*', timeout: body.timeout });
   return new Map([
     ...Object.entries(settings.hooks ?? {}).flatMap(([event, entries]) =>
+      // an entry in the flat shape (`{ matcher, command }`, no `hooks` array) is not claude's:
+      //   another brain's adapter or a human wrote it. the claude derivation never writes that
+      //   shape, so it is absent from both tallies alike and moves no count
       (entries ?? []).flatMap((entry) =>
-        entry.hooks
+        getAllHooksOfEntry({ entry, event, brainDir: input.brainDir })
           .filter((hook) => hook.author !== HOOK_DISPATCH.author)
           .map(
             (hook) =>
@@ -128,4 +133,24 @@ const getAllHooksByKeyOfBrainDir = async (input: {
         ] as const,
     ),
   ]);
+};
+
+/**
+ * .what = the hooks one settings entry holds
+ * .why = an entry with no `hooks` key is the flat shape another writer owns, and holds none
+ *   of claude's; an entry whose `hooks` is present but is not a list is a corrupt settings
+ *   file, and fails loud rather than read as empty
+ */
+const getAllHooksOfEntry = <THook>(input: {
+  entry: { hooks?: THook[] };
+  event: string;
+  brainDir: string;
+}): THook[] => {
+  const { hooks } = input.entry;
+  if (hooks === undefined) return [];
+  if (Array.isArray(hooks)) return hooks;
+  return MalfunctionError.throw(
+    'settings.of.repo.json is corrupt — a hook entry holds `hooks` that is not a list',
+    { brainDir: input.brainDir, event: input.event, found: hooks },
+  );
 };

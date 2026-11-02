@@ -2,6 +2,7 @@ import { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
 import type { ContextOfRepoRoles } from '@src/domain.objects/ContextOfRepoRoles';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
+import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
 import { mkdirSync } from 'node:fs';
@@ -76,14 +77,22 @@ export const findsertActorOndisk = async (
   //   when mechanic is already ambient) records none: the repo actor IS the ambient set.
   //   a declared derived actor (`slug=<x>._.delta=<h>`) records its delta over its base, so
   //   `setDeclaredActorsOndisk` re-derives it from the base's declared roles
-  await setActorOndiskManifest({
-    repoPath,
-    actorDir,
-    brain: input.brain,
-    roles: input.roles,
-    rolesDelta:
-      exid === context.repo.ambient.exid ? null : (input.rolesDelta ?? null),
-  });
+  // .note = the repo actor record is `rhx init`'s to write
+  //   (`define.invariant.repo-actor-record-is-written-only-by-init`). an enroll reads it,
+  //   and writes it only where it is absent — a repo before its first init — from the
+  //   ambient roles it just read, which are the seed (F5)
+  const isRepoActor = exid === context.repo.ambient.exid;
+  const isRepoActorRecordFound =
+    isRepoActor && getOneRepoActorRecord({ repoPath }) !== null;
+  if (!isRepoActorRecordFound)
+    await setActorOndiskManifest({
+      repoPath,
+      actorDir,
+      brain: input.brain,
+      roles: input.roles,
+      rolesDelta: isRepoActor ? null : (input.rolesDelta ?? null),
+      rolesCurated: isRepoActor,
+    });
 
   // append a roles-log event, unless this is a pure live-slug reuse
   if (input.logEnrollment)

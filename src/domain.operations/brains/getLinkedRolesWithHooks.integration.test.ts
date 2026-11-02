@@ -10,12 +10,12 @@ import { join } from 'node:path';
  * .mock = the npm package load leaf (`importPackageExports`)
  * .why = each case below needs a `rhachet-roles-<slug>` package whose load either fails
  *        outright, yields a malformed registry, or yields a well-formed one. a real one
- *        would need a published (or pnpm-installed) fixture package PER case, inside each
+ *        would need a published (or pnpm-installed) fixture package per case, inside each
  *        temp repo's own node_modules — a package install per case, which the test-speed
  *        mandate and `rule.forbid.npm-in-tests` both argue against.
  * .real = the leaf's own real-load behavior is covered by its own tests, beside it at
- *         `src/infra/importEsmSafe/`; and the real end-to-end load runs in
- *         `src/contract/cli/invokeInit.integration.test.ts`, which installs role packages.
+ *         `src/infra/importEsmSafe/`; and the real end-to-end load runs over the built
+ *         binary in `blackbox/cli/init.hooks.acceptance.test.ts`, in a real node child.
  * .note = the FILESYSTEM is NOT mocked here. every case writes a real `.agent/` tree into
  *         a real temp dir, so the directory walk under test — the `repo=` scan, the
  *         `repo=.this` skip, the `role=` filter — runs against real dirents.
@@ -24,7 +24,7 @@ jest.mock('@src/infra/importEsmSafe/importPackageExports');
 
 import { getLinkedRolesWithHooks } from './getLinkedRolesWithHooks';
 
-const mockImportPackageExports = importPackageExports as jest.Mock;
+const mockImportPackageExports = jest.mocked(importPackageExports);
 
 /**
  * .what = a real repo dir that holds a real `.agent/` tree of linked repos and roles
@@ -58,7 +58,7 @@ const genRepoWithLinkedRoles = (input: {
  * .why = the healthy peer in each isolation case, so its survival is provable
  */
 const asHealthyRegistryModule = (input: { slug: string; role: string }) => ({
-  ok: true,
+  ok: true as const,
   module: {
     getRoleRegistry: () => ({
       slug: input.slug,

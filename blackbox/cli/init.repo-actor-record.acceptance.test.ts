@@ -1,0 +1,389 @@
+import { genTempDir, given, then, useThen, when } from 'test-fns';
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { asSummaryBlock } from '@/blackbox/.test/infra/asSummaryBlock';
+import { getOneFixturePrepareRhachet } from '@/blackbox/.test/infra/getOneFixturePrepareRhachet';
+import { getOneFixtureRecordRoles } from '@/blackbox/.test/infra/getOneFixtureRecordRoles';
+import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import {
+  getOneIsRoleLinked,
+  getOneRepoActorBoot,
+  setupRepoThisRoles,
+  setupRoleFixtureRepo,
+} from '@/blackbox/.test/infra/roleFixtureRepo';
+import { setFixturePrepareRhachet } from '@/blackbox/.test/infra/setFixturePrepareRhachet';
+
+const RECORD_PATH = '.agent/.actors/actor.via.repo=ambient/actor.json';
+
+/**
+ * .what = whether git ignores a path in the fixture repo
+ * .why = the record is tracked (it is reviewed in a pr); every other actor file stays ignored
+ */
+const getOneIsGitIgnored = (input: { dir: string; path: string }): boolean =>
+  spawnSync('git', ['check-ignore', '-q', input.path], { cwd: input.dir }).status === 0;
+
+/**
+ * .what = the `🎭 repo actor` block of a report, to the blank line that ends it
+ * .why = an upgrade report also prints package versions and link counts, which move per
+ *        release; the record's block is the deterministic part this suite owns
+ */
+const getOneRepoActorReportBlock = (input: { stdout: string }): string => {
+  const start = input.stdout.indexOf('🎭 repo actor');
+  if (start === -1) throw new Error('report holds no 🎭 repo actor block');
+  const rest = input.stdout.slice(start);
+  const end = rest.indexOf('\n\n');
+  return end === -1 ? rest : rest.slice(0, end);
+};
+
+/**
+ * .what = the repo actor record is the tracked definition of the ambient roles
+ * .why = `inventory.of=requirements.case=10`: among `.this` roles only `any` boots by default;
+ *        every package role the record names boots; `rhx init` is the record's one writer
+ * .note = the experiences this proves are the vision's cases 3 and 5
+ *   (`.behavior/v2026_10_18.fix-native-roles-not-ambient/1.vision.experience.case=3…`, `case=5…`)
+ */
+describe('rhx init — the repo actor record (acceptance)', () => {
+  given('[case1] a fresh repo with two .this roles, any and a lens', () => {
+    const dir = genTempDir({ slug: 'record-mint' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+    });
+
+    when('[t0] `rhx init --roles mechanic`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir }),
+      );
+
+      then('the record names any and mechanic, never the lens', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('the repo actor boots any and mechanic, never the lens', () => {
+        const boot = getOneRepoActorBoot({ dir });
+        // the brief's own path — the intro names `repo=.this/role=any/` too, so a bare dir
+        //   prefix would pass on a boot that holds no `any` brief at all
+        expect(boot).toContain('repo=.this/role=any/briefs/brief.any.md');
+        expect(boot).toContain('role=mechanic/');
+        expect(boot).not.toContain('role=persona.carol/');
+      });
+
+      then('the record is tracked; the rest of the actor dir stays ignored', () => {
+        expect(getOneIsGitIgnored({ dir, path: RECORD_PATH })).toEqual(false);
+        expect(
+          getOneIsGitIgnored({
+            dir,
+            path: '.agent/.actors/actor.via.repo=ambient/roles/enrollment.jsonl',
+          }),
+        ).toEqual(true);
+      });
+
+      then('the init report names the minted record', () => {
+        expect(run.stdout).toContain('🎭 repo actor');
+        expect(run.stdout).toContain('└─ recorded — 2 roles');
+      });
+    });
+
+    when('[t1] a bare `rhx init` replays it', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: dir }),
+      );
+
+      then('the record is found unchanged, and the report stays quiet about it', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+        expect(run.stdout).not.toContain('🎭 repo actor');
+      });
+    });
+
+    when('[t2] `rhx actor list --output json`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          args: ['actor', 'list', '--output', 'json'],
+          cwd: dir,
+        }),
+      );
+
+      then('the repo actor lists the recorded roles, never the lens', () => {
+        expect(run.status).toEqual(0);
+        const parsed = JSON.parse(run.stdout) as {
+          actors: { exid: string; roles: string[] }[];
+        };
+        const repoActor = parsed.actors.find(
+          (actor) => actor.exid === 'repo=ambient',
+        );
+        expect(repoActor?.roles).toEqual(['any', 'mechanic']);
+      });
+    });
+  });
+
+  given('[case2] a .this role made ambient, then dropped, via init (vision case 5)', () => {
+    const dir = genTempDir({ slug: 'record-this-delta' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+    });
+
+    when('[t0] `rhx init +persona.carol`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          binary: 'rhx',
+          args: ['init', '+persona.carol'],
+          cwd: dir,
+        }),
+      );
+
+      then('the record names the lens, and every session boots it', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual([
+          'any',
+          'mechanic',
+          'persona.carol',
+        ]);
+        expect(getOneRepoActorBoot({ dir })).toContain('role=persona.carol/');
+      });
+
+      then('the summary a human reads is locked', () => {
+        expect(asSummaryBlock({ stdout: run.stdout, dir })).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] `rhx init -persona.carol`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          binary: 'rhx',
+          args: ['init', '-persona.carol'],
+          cwd: dir,
+        }),
+      );
+
+      then('the record drops the lens, and the boot no longer holds it', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+        expect(getOneRepoActorBoot({ dir })).not.toContain('role=persona.carol/');
+      });
+
+      then('the lens dir stays, so it is still enrollable by name', () => {
+        expect(existsSync(join(dir, '.agent/repo=.this/role=persona.carol'))).toEqual(
+          true,
+        );
+      });
+
+      then('mechanic stays linked', () => {
+        expect(getOneIsRoleLinked({ dir, role: 'mechanic' })).toEqual(true);
+      });
+    });
+  });
+
+  given('[case3] a repo from a prior release upgrades (vision case 3)', () => {
+    const dir = genTempDir({ slug: 'record-legacy' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol', 'persona.dave'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      // a legacy record: an enroll of a prior release wrote every linked role, lenses too,
+      //   with no curated mark
+      writeFileSync(
+        join(dir, RECORD_PATH),
+        JSON.stringify({
+          schemaVersion: 1,
+          brain: 'claude',
+          roles: ['any', 'mechanic', 'persona.carol', 'persona.dave'],
+          rolesDelta: null,
+        }),
+      );
+      // and the legacy replay, with its role list
+      setFixturePrepareRhachet({
+        dir,
+        command: 'rhachet init --hooks --roles mechanic',
+      });
+    });
+
+    when('[t0] a bare `rhx init`, as the next install runs it', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: dir }),
+      );
+
+      then('the record is re-seeded: any and mechanic, no lens', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('every session sheds the lenses', () => {
+        const boot = getOneRepoActorBoot({ dir });
+        expect(boot).not.toContain('role=persona.carol/');
+        expect(boot).not.toContain('role=persona.dave/');
+        expect(boot).toContain('role=mechanic/');
+      });
+
+      then('the report names each lens beside the command that restores it', () => {
+        expect(run.stdout).toContain('upgraded — 2 roles');
+        expect(run.stdout).toContain('these .this roles no longer boot by default');
+        expect(run.stdout).toContain('rhx init +persona.carol');
+        expect(run.stdout).toContain('rhx init +persona.dave');
+      });
+
+      then('the replay becomes a bare init (S7)', () => {
+        expect(getOneFixturePrepareRhachet({ dir })).toEqual('rhachet init');
+      });
+
+      then('the upgrade report a human reads is locked', () => {
+        expect(run.stdout.split(dir).join('$TESTDIR')).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] a second bare `rhx init`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: dir }),
+      );
+
+      then('the re-seed is once: the record is found, and no lens is named again', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+        expect(run.stdout).not.toContain('no longer boot by default');
+      });
+    });
+  });
+
+  given('[case6] a repo from a prior release takes `rhx upgrade` (F13, Q1)', () => {
+    const dir = genTempDir({ slug: 'record-legacy-upgrade' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      // a legacy record: an enroll of a prior release wrote every linked role, the lens too,
+      //   with no curated mark
+      writeFileSync(
+        join(dir, RECORD_PATH),
+        JSON.stringify({
+          schemaVersion: 1,
+          brain: 'claude',
+          roles: ['any', 'mechanic', 'persona.carol'],
+          rolesDelta: null,
+        }),
+      );
+      // the role packages as local refs, so the upgrade installs naught and runs offline:
+      //   what is under test is the converge after the install, never the install itself
+      writeFileSync(
+        join(dir, 'package.json'),
+        JSON.stringify(
+          {
+            name: 'fixture-repo',
+            version: '0.0.0',
+            organization: 'ehmpathy',
+            dependencies: {
+              'rhachet-roles-ehmpathy': 'link:./node_modules/rhachet-roles-ehmpathy',
+              'rhachet-roles-bhuild': 'link:./node_modules/rhachet-roles-bhuild',
+              'rhachet-roles-bhrain': 'link:./node_modules/rhachet-roles-bhrain',
+            },
+          },
+          null,
+          2,
+        ),
+      );
+    });
+
+    when('[t0] `rhx upgrade --roles ehmpathy/mechanic`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          args: ['upgrade', '--roles', 'ehmpathy/mechanic'],
+          cwd: dir,
+        }),
+      );
+
+      then('the record is re-seeded: any and mechanic, no lens', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('the session sheds the lens', () => {
+        expect(getOneRepoActorBoot({ dir })).not.toContain('role=persona.carol/');
+      });
+
+      then('the report names the lens beside the command that restores it', () => {
+        expect(run.stdout).toContain('these .this roles no longer boot by default');
+        expect(run.stdout).toContain('rhx init +persona.carol');
+      });
+
+      then('the upgrade report a human reads is locked', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case4] a recorded .this role whose dir was deleted (F6)', () => {
+    const dir = genTempDir({ slug: 'record-dir-gone' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      invokeRhachetCliBinary({ args: ['init', '--roles', '+persona.carol'], cwd: dir });
+      rmSync(join(dir, '.agent/repo=.this/role=persona.carol'), {
+        recursive: true,
+        force: true,
+      });
+    });
+
+    when('[t0] a bare `rhx init`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: dir }),
+      );
+
+      then('the record drops the slug, and the report names it', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+        expect(run.stdout).toContain(
+          'these roles were dropped — no .this dir or installed package holds them',
+        );
+        expect(run.stdout).toContain('└─ persona.carol');
+      });
+    });
+  });
+
+  given('[case5] a bare `rhx init` run from a subdir of the repo', () => {
+    const dir = genTempDir({ slug: 'record-from-subdir' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      invokeRhachetCliBinary({ args: ['init', '--roles', '+persona.carol'], cwd: dir });
+      mkdirSync(join(dir, 'src'), { recursive: true });
+    });
+
+    when('[t0] `rhx init` with cwd = <repo>/src', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: join(dir, 'src') }),
+      );
+
+      then('the record keeps every role; the converge reads the facts at the gitroot', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual([
+          'any',
+          'mechanic',
+          'persona.carol',
+        ]);
+        expect(run.stdout).not.toContain('these roles were dropped');
+      });
+    });
+
+    when('[t1] `rhx init -persona.carol` with cwd = <repo>/src', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          binary: 'rhx',
+          args: ['init', '-persona.carol'],
+          cwd: join(dir, 'src'),
+        }),
+      );
+
+      then('the lens is known as a .this role, and the record drops it', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+    });
+  });
+});

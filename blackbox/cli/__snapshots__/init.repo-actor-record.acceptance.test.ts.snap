@@ -1,0 +1,74 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this role made ambient, then dropped, via init (vision case 5) when: [t0] \`rhx init +persona.carol\` then: the summary a human reads is locked 1`] = `
+"🔧 init roles (incremental)
+   └─ untouched (1)
+
+
+🎭 repo actor
+   └─ updated — 3 roles
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo from a prior release upgrades (vision case 3) when: [t0] a bare \`rhx init\`, as the next install runs it then: the upgrade report a human reads is locked 1`] = `
+"
+🎭 repo actor
+   ├─ upgraded — 2 roles
+   └─ these .this roles no longer boot by default
+      ├─ persona.carol
+      │  └─ rhx init +persona.carol
+      └─ persona.dave
+         └─ rhx init +persona.dave
+
+
+📦 persist prepare entries...
+   ↻ [updated] scripts["prepare:rhachet"]
+      └─ rhachet init
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case6] a repo from a prior release takes \`rhx upgrade\` (F13, Q1) when: [t0] \`rhx upgrade --roles ehmpathy/mechanic\` then: the upgrade report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ upgraded — 2 roles
+   └─ these .this roles no longer boot by default
+      └─ persona.carol
+         └─ rhx init +persona.carol"
+`;

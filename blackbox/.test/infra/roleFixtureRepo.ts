@@ -1,5 +1,12 @@
 import { execSync } from 'node:child_process';
-import { existsSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /**
@@ -43,6 +50,38 @@ export const setupRoleFixtureRepo = (input: { dir: string }): void => {
   if (!existsSync(nodeModulesLink))
     symlinkSync(nodeModulesTarget, nodeModulesLink, 'dir');
 };
+
+/**
+ * .what = writes `.agent/repo=.this/role=<slug>` dirs, each with a `boot.yml` and one brief
+ *         that names its slug
+ * .why = the ambient-set cases need `.this` roles a boot render can show or omit; the brief's
+ *        path (`role=<slug>/briefs/brief.<slug>.md`) is what a test greps a boot.md for
+ * .note = the `boot.yml` is load-critical: a `.this` dir with no spec is a folder of notes,
+ *         never a linked role (`getAllLinkedRoleRefs`)
+ */
+export const setupRepoThisRoles = (input: { dir: string; slugs: string[] }): void => {
+  input.slugs.forEach((slug) => {
+    const roleDir = join(input.dir, '.agent', 'repo=.this', `role=${slug}`);
+    mkdirSync(join(roleDir, 'briefs'), { recursive: true });
+    writeFileSync(
+      join(roleDir, 'boot.yml'),
+      'budget:\n  tokens: 5000\nbriefs:\n  say:\n    - briefs/**/*.md\n',
+    );
+    writeFileSync(
+      join(roleDir, 'briefs', `brief.${slug}.md`),
+      `# ${slug}\n\nthe ${slug} brief.\n`,
+    );
+  });
+};
+
+/**
+ * .what = the repo actor's rendered `boot.md` — what an everyday `claude` boots
+ */
+export const getOneRepoActorBoot = (input: { dir: string }): string =>
+  readFileSync(
+    resolve(input.dir, '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md'),
+    'utf-8',
+  );
 
 /**
  * .what = checks whether a role slug is linked under any non-native repo

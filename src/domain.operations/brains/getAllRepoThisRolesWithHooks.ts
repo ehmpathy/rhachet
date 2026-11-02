@@ -3,6 +3,9 @@ import { ConstraintError } from 'helpful-errors';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
+import { asRepoActorRecordSeed } from '@src/domain.operations/actor/repo/asRepoActorRecordSeed';
+import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
+import { getRepoActorRecordCuratedRolesOrNull } from '@src/domain.operations/actor/repo/getRepoActorRecordCuratedRolesOrNull';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
 import { PREFIX_ROLE_DIR } from '@src/domain.operations/role/constants';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
@@ -92,13 +95,27 @@ const asRoleSlugOfDirName = (input: { name: string }): string =>
   input.name.slice(PREFIX_ROLE_DIR.length);
 
 /**
+ * .what = the budgeted role that carries the hook: `any` when budgeted, else the first
+ *         budgeted role the ambient set names, in slug order; null when none is ambient
+ * .why = a clone refuses a hook from a role it is not enrolled in (requirement case 9), so
+ *        the carrier must be a role every bare enroll holds. `any` always boots (F3)
+ */
+const asBudgetHookCarrierOrNull = (input: {
+  budgeted: Array<{ roleSlug: string; roleDir: string }>;
+  rolesAmbient: string[];
+}): { roleSlug: string; roleDir: string } | null =>
+  input.budgeted.find((one) => one.roleSlug === 'any') ??
+  input.budgeted.find((one) => input.rolesAmbient.includes(one.roleSlug)) ??
+  null;
+
+/**
  * .what = the `.this` role that carries the framework-owned stop sweep, where any `.this`
  *         role's `boot.yml` declares a budget, or any role is modded
  * .why = the hook sync relays it under `repo=.this/role=$slug`, as it relays a supplier's hooks
  *
  * .note = the sweep is ONE repo-wide check (`roles cost --all` sweeps every owned spec and every
- *   mod pin), so the hook is attached once, never once per role or per mod: to the first
- *   budgeted role in slug order, else to `role=any` where a mod dir alone arms it
+ *   mod pin), so the hook is attached once, never once per role or per mod: to `any` or the
+ *   first budgeted ambient role, else to `role=any` where a mod or a clone dir alone arms it
  * .note = a `boot.yml` that fails to parse is returned as an error for that role, never thrown,
  *   so one bad file does not sink the sync of every other role
  */
@@ -125,7 +142,20 @@ export const getAllRepoThisRolesWithHooks = (input: {
   // list the role dirs; an absent `.this` dir declares no role
   const roleDirNames = getAllRoleDirNames({ dir: repoThisDir });
 
-  // ⚠️ .note = deliberate mutation — two accumulators, scoped to this function
+  // the `.this` roles that boot by default: those the repo actor record names. an absent or
+  //   legacy record reads as its seed, the same seed every other reader uses (F7)
+  const record = getOneRepoActorRecord({ repoPath: input.gitroot });
+  const rolesAmbient: string[] =
+    getRepoActorRecordCuratedRolesOrNull({ record }) ??
+    asRepoActorRecordSeed({
+      refsLinked: roleDirNames.map((name) => ({
+        repo: '.this',
+        role: asRoleSlugOfDirName({ name }),
+      })),
+    });
+
+  // ⚠️ .note = deliberate mutation — three accumulators, scoped to this function
+  const budgeted: Array<{ roleSlug: string; roleDir: string }> = [];
   const roles: HasRepo<Role>[] = [];
   const errors: Array<{ repoSlug: string; roleSlug: string; error: Error }> =
     [];
@@ -149,10 +179,12 @@ export const getAllRepoThisRolesWithHooks = (input: {
       }
     })();
     if (budget === null) continue;
-
-    // one carrier is enough; later budgeted roles are swept by the same `--all` check
-    if (roles.length === 0) roles.push(asRepoThisRole({ roleSlug, roleDir }));
+    budgeted.push({ roleSlug, roleDir });
   }
+
+  // one carrier is enough; every other budgeted role is swept by the same `--all` check
+  const carrier = asBudgetHookCarrierOrNull({ budgeted, rolesAmbient });
+  if (carrier) roles.push(asRepoThisRole(carrier));
 
   // a mod pin drifts like a budget, and a clone's boot drifts once it outlives a render, so a mod
   //   dir or a clone dir arms the same one sweep where no budget did. a stray entry or an

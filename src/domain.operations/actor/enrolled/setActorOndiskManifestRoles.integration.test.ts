@@ -29,6 +29,7 @@ const genRepoWithActorRecorded = async (input: {
     brain: 'claude' as BrainSlug,
     roles: input.roles,
     rolesDelta: input.rolesDelta,
+    rolesCurated: false,
   });
   return {
     repoPath,

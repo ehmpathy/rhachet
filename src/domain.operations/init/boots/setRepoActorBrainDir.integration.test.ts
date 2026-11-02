@@ -1,17 +1,19 @@
+import { ConstraintError } from 'helpful-errors';
 import { getError, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
+import { asSnapshotSafe } from '@src/.test/infra/asSnapshotSafe';
 import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { getOneIsPathIgnoredByGit } from '@src/.test/infra/getOneIsPathIgnoredByGit';
 import { setProcessEnvVar } from '@src/.test/infra/setProcessEnvVar';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 
 import {
-  existsSync,
   lstatSync,
   mkdirSync,
   readFileSync,
   readlinkSync,
+  realpathSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -28,6 +30,9 @@ const ROLES = [
 
 /**
  * .what = a git repo with two synthetic roles, `.this/any` and `fixture/zeta`
+ * .why = one `.this` role and one package role is the least set that proves a render
+ *   carries both kinds; the `.agent/.actors/` line is the legacy ignore the sync must
+ *   rewrite, so every gitignore assertion below rests on it
  */
 const genRepoWithRoles = (input: { slug: string }): string =>
   genSampleRepoWithRoles({
@@ -70,7 +75,7 @@ describe('setRepoActorBrainDir', () => {
       const repoPath = genRepoWithRoles({ slug: 'sync-repo-actor-brain-dir' });
       const result = await setRepoActorBrainDirOfRepo({
         repoPath,
-        refsLinked: ROLES,
+        refsAmbient: ROLES,
       });
       return { repoPath, result };
     });
@@ -87,6 +92,7 @@ describe('setRepoActorBrainDir', () => {
         const bootMd = readFileSync(scene.result.render.bootMdPath, 'utf8');
         expect(bootMd).toContain('any brief body');
         expect(bootMd).toContain('zeta brief body');
+        expect(bootMd).toMatchSnapshot();
       });
 
       then(
@@ -177,6 +183,12 @@ describe('setRepoActorBrainDir', () => {
               path: '.agent/.actors/actor.via.hash=abc12345/actor.json',
             }),
           ).toBe(true);
+          expect(
+            getOneIsPathIgnoredByGit({
+              repo: scene.repoPath,
+              path: '.agent/.actors/actor.via.repo=ambient/actor.json',
+            }),
+          ).toBe(false);
         },
       );
     });
@@ -189,7 +201,7 @@ describe('setRepoActorBrainDir', () => {
         );
         const result = await setRepoActorBrainDirOfRepo({
           repoPath: scene.repoPath,
-          refsLinked: ROLES,
+          refsAmbient: ROLES,
         });
         const gitignoreAfter = readFileSync(
           join(scene.repoPath, '.gitignore'),
@@ -219,7 +231,7 @@ describe('setRepoActorBrainDir', () => {
           );
           await setRepoActorBrainDirOfRepo({
             repoPath: scene.repoPath,
-            refsLinked: ROLES,
+            refsAmbient: ROLES,
           });
           return { content: readFileSync(brainGitignore, 'utf8') };
         });
@@ -239,20 +251,38 @@ describe('setRepoActorBrainDir', () => {
       const error = await getError(
         setRepoActorBrainDirOfRepo({
           repoPath,
-          refsLinked: [{ repo: 'fixture', role: 'absent' }],
+          refsAmbient: [{ repo: 'fixture', role: 'absent' }],
         }),
       );
       return { repoPath, error };
     });
 
     when('[t0] the repo actor brain dir is synced', () => {
-      then('the error propagates', () => {
-        expect(scene.error).toBeInstanceOf(Error);
+      then('the render ConstraintError propagates, and names the role', () => {
+        expect(scene.error).toBeInstanceOf(ConstraintError);
+        expect(scene.error.message).toContain(
+          'role not linked: repo=fixture role=absent',
+        );
+        expect(scene.error.message).toContain(
+          'rhx roles link --repo fixture --role absent',
+        );
+        expect(
+          asSnapshotSafe({
+            of: scene.error.message,
+            masks: [
+              { path: scene.repoPath, into: '$REPO' },
+              { path: realpathSync(scene.repoPath), into: '$REPO' },
+            ],
+          }),
+        ).toMatchSnapshot();
       });
 
-      then('no <repo>/.claude is made', () => {
-        expect(existsSync(join(scene.repoPath, '.claude'))).toBe(false);
-        expect(() => lstatSync(join(scene.repoPath, '.claude'))).toThrow();
+      then('no <repo>/.claude is made — not even a dangle link', () => {
+        // lstat sees a dangle link that a stat would miss; only ENOENT proves absence
+        const error = getError(() =>
+          lstatSync(join(scene.repoPath, '.claude')),
+        );
+        expect(error).toMatchObject({ code: 'ENOENT' });
       });
     });
   });
@@ -283,7 +313,7 @@ describe('setRepoActorBrainDir', () => {
           '/home/fixturehuman/.claude/settings.json',
           join(brainDir, 'settings.of.grove.json'),
         );
-        await setRepoActorBrainDirOfRepo({ repoPath, refsLinked: ROLES });
+        await setRepoActorBrainDirOfRepo({ repoPath, refsAmbient: ROLES });
         return { repoPath, brainDir };
       });
 

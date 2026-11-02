@@ -9,9 +9,10 @@ import {
 } from 'test-fns';
 
 import { genSampleFileTree } from '@src/.test/assets/genSampleFileTree';
+import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
 
 import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import {
   getAllRepoThisRolesWithHooks,
   REPO_THIS_BUDGET_HOOK_COMMAND,
@@ -87,17 +88,72 @@ describe('getAllRepoThisRolesWithHooks', () => {
     });
   });
 
-  given('[case3] one budgeted role beside an unbudgeted one', () => {
-    const scene = useBeforeAll(async () => ({
-      result: getAllRepoThisRolesWithHooks({
-        gitroot: genRepoWithRoleBoots({
-          slug: 'repo-this-hooks-one',
-          roles: { any: BOOT_YML_UNBUDGETED, tuner: BOOT_YML_BUDGETED },
+  given('[case3] one budgeted lens beside an unbudgeted any', () => {
+    const scene = useBeforeAll(async () => {
+      const gitrootNoRecord = genRepoWithRoleBoots({
+        slug: 'repo-this-hooks-one-norecord',
+        roles: { any: BOOT_YML_UNBUDGETED, tuner: BOOT_YML_BUDGETED },
+      });
+      const gitrootRecorded = genRepoWithRoleBoots({
+        slug: 'repo-this-hooks-one',
+        roles: { any: BOOT_YML_UNBUDGETED, tuner: BOOT_YML_BUDGETED },
+      });
+      genSampleFileTree({
+        dir: dirname(getOneRepoActorRecordPath({ repoPath: gitrootRecorded })),
+        files: {
+          'actor.json': JSON.stringify({
+            schemaVersion: 1,
+            brain: 'claude',
+            roles: ['any', 'tuner'],
+            rolesDelta: null,
+            rolesCurated: true,
+          }),
+        },
+      });
+      const gitrootLegacy = genRepoWithRoleBoots({
+        slug: 'repo-this-hooks-one-legacy',
+        roles: { any: BOOT_YML_UNBUDGETED, tuner: BOOT_YML_BUDGETED },
+      });
+      // a legacy record: written whole by an enroll before this release, no curated mark
+      genSampleFileTree({
+        dir: dirname(getOneRepoActorRecordPath({ repoPath: gitrootLegacy })),
+        files: {
+          'actor.json': JSON.stringify({
+            schemaVersion: 1,
+            brain: 'claude',
+            roles: ['any', 'tuner'],
+            rolesDelta: null,
+          }),
+        },
+      });
+      return {
+        resultNoRecord: getAllRepoThisRolesWithHooks({
+          gitroot: gitrootNoRecord,
         }),
-      }),
-    }));
+        resultLegacy: getAllRepoThisRolesWithHooks({ gitroot: gitrootLegacy }),
+        result: getAllRepoThisRolesWithHooks({ gitroot: gitrootRecorded }),
+      };
+    });
 
-    when('[t0] the roles are read', () => {
+    when('[t0.1] only a legacy record names the lens', () => {
+      then(
+        'no gate is armed: a legacy record reads as its seed, whose one .this role is any (F7)',
+        () => {
+          expect(scene.resultLegacy).toEqual({ roles: [], errors: [] });
+        },
+      );
+    });
+
+    when('[t0] no record names the lens', () => {
+      then(
+        'no gate is armed, since a clone would refuse a hook of a role it does not boot (F3)',
+        () => {
+          expect(scene.resultNoRecord).toEqual({ roles: [], errors: [] });
+        },
+      );
+    });
+
+    when('[t1] the record names the lens as ambient', () => {
       then('the budgeted role carries the gate, under repo=.this', () => {
         expect(scene.result.errors).toEqual([]);
         expect(
@@ -126,6 +182,7 @@ describe('getAllRepoThisRolesWithHooks', () => {
           roles: {
             tuner: BOOT_YML_BUDGETED,
             any: BOOT_YML_BUDGETED,
+            alpha: BOOT_YML_BUDGETED,
             keyrack: BOOT_YML_BUDGETED,
           },
         }),
@@ -133,8 +190,9 @@ describe('getAllRepoThisRolesWithHooks', () => {
     }));
 
     when('[t0] the roles are read', () => {
+      // `alpha` sorts before `any`, so a carrier picked by slug order alone would be alpha
       then(
-        'the gate is armed once, on the first budgeted role in slug order',
+        'the gate is armed once, on any, even beside a lens that sorts first',
         () => {
           expect(scene.result.roles.map((role) => role.slug)).toEqual(['any']);
         },

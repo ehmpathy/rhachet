@@ -81,10 +81,7 @@ export const syncBootsForBrainDirs = async (
   // the repo actor's brain dir; a throw is collected under the repo scope
   const [repoActorSettled] = await Promise.allSettled([
     refsAmbient
-      ? setRepoActorBrainDir(
-          { repoPath: input.repoPath, refsLinked: refsAmbient },
-          context,
-        )
+      ? setRepoActorBrainDir({ repoPath: input.repoPath, refsAmbient }, context)
       : Promise.reject(
           refsAmbientSettled.status === 'rejected'
             ? refsAmbientSettled.reason

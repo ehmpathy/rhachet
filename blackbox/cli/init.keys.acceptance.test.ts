@@ -54,8 +54,8 @@ describe('rhachet init --keys', () => {
 
       then('stdout shows keyrack init tree', () => {
         expect(result.stdout).toContain('keyrack init');
-        expect(result.stdout).toContain('org: test-org');
-        expect(result.stdout).toContain('extends:');
+        expect(result.stdout).toContain('org = test-org');
+        expect(result.stdout).toContain('├─ extends');
         expect(result.stdout).toContain('created');
       });
 
@@ -65,31 +65,36 @@ describe('rhachet init --keys', () => {
     });
   });
 
-  given('[case2] --keys without --roles (fail-fast)', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-role-keyrack' }),
-    );
+  given('[case2] --keys without --roles (the keys follow the record)', () => {
+    const repo = useBeforeAll(async () => {
+      const r = await genTestTempRepo({ fixture: 'with-role-keyrack' });
+      // record tester first, so the record names a role that declares a keyrack
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'tester'], cwd: r.path });
+      return r;
+    });
 
     when('[t0] init --keys without --roles', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: ['init', '--keys'],
           cwd: repo.path,
-          logOnError: false,
         }),
       );
 
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
+      then('exits with status 0', () => {
+        expect(result.status).toEqual(0);
       });
 
-      then('error mentions --roles required', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--keys requires --roles');
+      then('keyrack.yml extends the recorded role keyrack', () => {
+        const content = readFileSync(
+          join(repo.path, '.agent', 'keyrack.yml'),
+          'utf-8',
+        );
+        expect(content).toContain('.agent/repo=test-repo/role=tester/keyrack.yml');
       });
 
-      then('stderr matches snapshot', () => {
-        expect(result.stderr).toMatchSnapshot();
+      then('stdout shows the keyrack init tree', () => {
+        expect(result.stdout).toContain('🔑 keyrack init');
       });
     });
   });

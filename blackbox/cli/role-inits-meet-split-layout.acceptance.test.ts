@@ -206,7 +206,7 @@ describe('role inits meet the split brain dir layout', () => {
     });
   });
 
-  given('[case2] a migrated repo with no hooked roles and no settings.of.repo.json', () => {
+  given('[case2] a migrated repo whose settings.of.repo.json was removed', () => {
     const scene = useBeforeAll(async () => {
       const repo = await genTestTempRepo({ fixture: 'with-roles-full' });
       const home = genHomeWithGrove({ slug: 'role-inits-nohooks-home' });
@@ -223,7 +223,7 @@ describe('role inits meet the split brain dir layout', () => {
       return { repo, home };
     });
 
-    when('[t0] rhx init --roles reviewer, with no hook sync', () => {
+    when('[t0] rhx init --roles reviewer, with no --hooks flag', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: ['init', '--roles', 'reviewer'],
@@ -237,10 +237,19 @@ describe('role inits meet the split brain dir layout', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('settings.of.repo.json is a real file, findserted empty', () => {
+      then('settings.of.repo.json is a real file again', () => {
         const path = join(scene.repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.of.repo.json');
         expect(lstatSync(path).isFile()).toBe(true);
-        expect(readFileSync(path, 'utf8')).toEqual('{}\n');
+      });
+
+      // every init syncs hooks (F15), so the findserted `{}` meets the sync before the run ends;
+      //   the bare `{}` findsert itself is proven in setBrainDirSettingsLayout.integration [case1]
+      then('the hooks the sync wrote sit in it', () => {
+        expect(
+          JSON.stringify(
+            getRepoSettings({ repoPath: scene.repo.path }).hooks?.SessionStart,
+          ),
+        ).toContain('repo=test/role=reviewer');
       });
     });
   });

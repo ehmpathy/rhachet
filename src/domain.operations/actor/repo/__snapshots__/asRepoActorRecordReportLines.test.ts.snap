@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRepoActorRecordReportLines given: [case1] a re-seed that drops two lenses when: [t0] the report is rendered then: it matches the snapshot 1`] = `
+"🎭 repo actor
+   ├─ upgraded — 3 roles
+   └─ these .this roles no longer boot by default
+      ├─ persona.carol
+      │  └─ rhx init +persona.carol
+      └─ persona.dave
+         └─ rhx init +persona.dave"
+`;

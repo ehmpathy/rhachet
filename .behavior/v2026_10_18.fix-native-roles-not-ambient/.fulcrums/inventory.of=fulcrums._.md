@@ -1,0 +1,23 @@
+# inventory.of=fulcrums
+
+| case | title | rework | status | confidence |
+|---|---|---|---|---|
+| [F1](./inventory.of=fulcrums.case=F1-ambient-set-is-the-tracked-record.md) | the ambient set is the tracked repo actor record | clean | ruled (S1, S2) | 100% |
+| [F2](./inventory.of=fulcrums.case=F2-init-converges-never-mints-repo-actor-json.md) | init mints the repo actor record when absent | clean | best-guessed | 90% |
+| [F3](./inventory.of=fulcrums.case=F3-budget-gate-carrier-is-ambient.md) | the budget hook is attributed to `role=any` | clean | best-guessed, revised | 90% |
+| [F4](./inventory.of=fulcrums.case=F4-a-shadowed-package-slug-stays-ambient.md) | the record holds slugs, so a shadowed package slug stays ambient | clean | best-guessed, revised | 85% |
+| [F5](./inventory.of=fulcrums.case=F5-init-is-the-one-writer-of-the-record.md) | init is the one writer of the record | clean | ruled (S4) | 100% |
+| [F6](./inventory.of=fulcrums.case=F6-an-unlinked-recorded-role-refuses-init.md) | a recorded role no longer linked drops, named in the report | clean | ruled (S4) | 100% |
+| [F7](./inventory.of=fulcrums.case=F7-legacy-record-keyed-on-the-actors-gitignore.md) | the legacy record is re-seeded once, keyed on a `rolesCurated` mark in the record (revised at execution from the `.actors/.gitignore`) | clean | best-guessed, revised | 85% |
+| [F8](./inventory.of=fulcrums.case=F8-how-a-this-role-becomes-ambient.md) | `rhx init --roles +/-` records a `.this` role | clean | ruled (S5) | 100% |
+| [F9](./inventory.of=fulcrums.case=F9-this-roles-stay-out-of-prepare-rhachet.md) | `.this` roles stay out of `prepare:rhachet` | clean | superseded (S7) — no role list there at all | — |
+| [F10](./inventory.of=fulcrums.case=F10-bare-init-always-syncs-hooks-and-keys.md) | a bare `rhx init` always syncs hooks and the keyrack manifest | clean | ruled — agreed | 100% |
+| [F11](./inventory.of=fulcrums.case=F11-the-record-keeps-slugs.md) | the record keeps slugs, not `repo/role` refs | clean | best-guessed | 80% |
+| [F13](./inventory.of=fulcrums.case=F13-upgrade-converges-the-record.md) | `rhx upgrade` converges the record as init does | clean | asked (commander, blueprint Q1) — lean (a) | 75% |
+| [F14](./inventory.of=fulcrums.case=F14-a-linked-package-role-is-ambient.md) | a linked package role is ambient whether or not recorded | clean | asked (commander, blueprint Q2) — lean (b) | 75% |
+| [F12](./inventory.of=fulcrums.case=F12-a-hand-named-this-role-in-a-legacy-list-drops.md) | a `.this` role hand-named in a legacy list drops on seed | clean | ruled (director) — drop; on fleet.asks for the commander | 80% |
+| [F15](./inventory.of=fulcrums.case=F15-a-hook-load-fault-fails-init.md) | a hook load fault fails init, even on a bare init | clean | best-guessed | 80% |
+| [F16](./inventory.of=fulcrums.case=F16-an-unasked-keys-sync-with-no-org-skips-visibly.md) | an unasked keys sync with no detectable org skips visibly | clean | best-guessed | 75% |
+| [F17](./inventory.of=fulcrums.case=F17-extant-shapes-the-change-rides-through-stay.md) | extant shapes this change rides through stay as they are | clean | best-guessed | 80% |
+| [F18](./inventory.of=fulcrums.case=F18-a-newer-schema-manifest-is-a-malfunction.md) | an actor manifest from a newer schema stays a MalfunctionError | clean | best-guessed | 75% |
+| [F19](./inventory.of=fulcrums.case=F19-a-hand-linked-package-role-is-recorded-by-the-next-init.md) | a package role linked outside init is recorded by the next init | clean | best-guessed | 80% |

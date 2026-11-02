@@ -22,6 +22,7 @@ import { setBrainDirAuthMigrated } from '@src/domain.operations/actor/enrolled/s
 import { setBrainDirSettingsLayout } from '@src/domain.operations/actor/enrolled/setBrainDirSettingsLayout';
 import { asRoleRefsOfActorExpanded } from '@src/domain.operations/actor/manifest/asRoleRefsOfActorExpanded';
 import { getOneActorExpandedOfRepo } from '@src/domain.operations/actor/manifest/getOneActorExpandedOfRepo';
+import { getAllAmbientRoleRefs } from '@src/domain.operations/actor/repo/getAllAmbientRoleRefs';
 import { asBootDriftFaultLines } from '@src/domain.operations/boot/asBootDriftFaultLines';
 import { assertRoleFociDeclared } from '@src/domain.operations/boot/assertRoleFociDeclared';
 import { getAllRolesAtFocusAlwaysShed } from '@src/domain.operations/boot/getAllRolesAtFocusAlwaysShed';
@@ -349,10 +350,17 @@ const getRepoAmbientForEnroll = async (
   try {
     const rolesAmbient = asRoleSlugsAmbientAtFocus({
       rolesLinked: asRoleSlugsOfRefs({
-        refs: asRoleRefsOfActorExpanded({
-          refsLinked: input.refsLinked,
-          expanded: repoActorExpanded,
-        }),
+        // no manifest → the roles the repo actor record names; else the `ambient:` actor's
+        refs:
+          repoActorExpanded === null
+            ? getAllAmbientRoleRefs({
+                repoPath: input.repoPath,
+                refsLinked: input.refsLinked,
+              })
+            : asRoleRefsOfActorExpanded({
+                refsLinked: input.refsLinked,
+                expanded: repoActorExpanded,
+              }),
       }),
       foci: getRepoAmbientRoleFoci({ repoPath: input.repoPath }),
     });
@@ -443,7 +451,8 @@ const performEnroll = async (input: {
       hint: 'run `rhachet roles link` first to link roles',
     });
 
-  // the repo actor — every linked role with no manifest, or the `ambient:` actor under one.
+  // the repo actor — the roles its record names with no manifest, or the `ambient:` actor
+  //   under one; every linked role stays enrollable by name.
   //   its roles, each at the focus `rhx init` recorded for it, are the ambient roles a bare
   //   enroll inherits: a memoized prefetch of repo facts each downstream operation would
   //   otherwise look up itself, so it is threaded through as context, never as an input

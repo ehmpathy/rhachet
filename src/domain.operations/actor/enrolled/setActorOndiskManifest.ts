@@ -22,6 +22,7 @@ export const setActorOndiskManifest = async (input: {
   brain: BrainSlug;
   roles: RoleSlug[];
   rolesDelta: string[] | null;
+  rolesCurated: boolean;
 }): Promise<void> =>
   withRepoMutex(
     { repoPath: input.repoPath, path: join(input.actorDir, 'actor.json') },
@@ -36,6 +37,8 @@ export const setActorOndiskManifestWithinLock = (input: {
   brain: BrainSlug;
   roles: RoleSlug[];
   rolesDelta: string[] | null;
+  /** true for the repo actor record alone: its roles are the curated ambient set (F7) */
+  rolesCurated: boolean;
 }): void =>
   setFileAtomic({
     path: join(input.actorDir, 'actor.json'),
@@ -45,5 +48,6 @@ export const setActorOndiskManifestWithinLock = (input: {
         brain: input.brain,
         roles: input.roles,
         rolesDelta: input.rolesDelta,
+        ...(input.rolesCurated ? { rolesCurated: true } : {}),
       }) + '\n',
   });

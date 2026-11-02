@@ -6,9 +6,11 @@ import type { RoleSupplierSlug } from '@src/domain.objects/RoleSupplierSlug';
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
 import { syncAndReportBrainDirBoots } from '@src/domain.operations/init/boots/syncAndReportBrainDirBoots';
 import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
+import { setRepoActorRecordForInit } from '@src/domain.operations/init/record/setRepoActorRecordForInit';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
 import { asThrownValueText } from '@src/utils/asThrownValueText';
 
+import { asExitCodeWithPackageFault } from './asExitCodeWithPackageFault';
 import type { NpmInstallFailureKind } from './asNpmInstallFailureKind';
 import { asNpmInstallFailureKindFromError } from './asNpmInstallFailureKindFromError';
 import { detectInvocationMethod } from './detectInvocationMethod';
@@ -394,6 +396,16 @@ export const execUpgrade = async (
       console.log('');
     }
 
+    // no manifest => converge the repo actor record, as a bare init does: upgrade is init
+    //   after a package bump, and the path every consumer takes onto a release — so its report
+    //   is where a legacy record's dropped lenses get named (Q1)
+    // .note = its `hasPackageErrors` is read, never dropped: a load fault fails the upgrade
+    //   (exit 1, or the boot sync's 2 where that is graver), as it fails a bare init. while
+    //   it stands, the converge drops no role and removes no link
+    const record = actorsManifest
+      ? { hasPackageErrors: false }
+      : await setRepoActorRecordForInit({ deltas: null }, context);
+
     // re-render the boots before the hook sync, so the boot hooks never go first
     const synced = await syncAndReportBrainDirBoots(
       {
@@ -403,8 +415,11 @@ export const execUpgrade = async (
       },
       context,
     );
-    if (!synced.repoActorRendered)
-      return { exitCode: synced.exitCode, hookErrors: [] };
+    const exitCode = asExitCodeWithPackageFault({
+      exitCode: synced.exitCode,
+      hasPackageErrors: record.hasPackageErrors,
+    });
+    if (!synced.repoActorRendered) return { exitCode, hookErrors: [] };
 
     // sync hooks for linked roles (always on for upgrade), once the repo actor rendered
     //
@@ -424,7 +439,7 @@ export const execUpgrade = async (
     //   one header for the set, so this operation prints no second one; the report below
     //   carries the faults, and the exit code is the caller's to set from them
     const hookSync = await syncHooksForLinkedRoles({}, context);
-    return { exitCode: synced.exitCode, hookErrors: hookSync.errors };
+    return { exitCode, hookErrors: hookSync.errors };
   })();
 
   // extract slugs from brain packages for result

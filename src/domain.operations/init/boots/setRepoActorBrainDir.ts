@@ -13,8 +13,9 @@ import { asRoleRefsAtFocus } from '@src/domain.operations/roles/focus/asRoleRefs
 import { asTextWithLinesConverged } from '@src/infra/asTextWithLinesConverged';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
+import { withAbsentAsNull } from '@src/infra/withAbsentAsNull';
 
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { delStaleEnrollConfigs } from './delStaleEnrollConfigs';
 import { genRepoActorGitignoreExclusion } from './genRepoActorGitignoreExclusion';
@@ -83,7 +84,8 @@ const BRAIN_DIR_GITIGNORE_LINES_RETIRED = [
 export const setRepoActorBrainDir = async (
   input: {
     repoPath: string;
-    refsLinked: RoleLinkRef[];
+    /** the roles that boot by default — the record's, or the `ambient:` actor's */
+    refsAmbient: RoleLinkRef[];
   },
   context: ContextCli,
 ): Promise<{
@@ -107,7 +109,7 @@ export const setRepoActorBrainDir = async (
   const render = await setBrainDirBoot(
     {
       brainDir: repoActorBrainDir,
-      roles: asRoleRefsAtFocus({ refs: input.refsLinked, foci }),
+      roles: asRoleRefsAtFocus({ refs: input.refsAmbient, foci }),
       repoPath: input.repoPath,
       scope: {
         kind: 'repo',
@@ -154,7 +156,10 @@ const setBrainDirGitignore = async (input: {
 }): Promise<void> => {
   const path = join(input.brainDir, '.gitignore');
   await withRepoMutex({ repoPath: input.repoPath, path }, async () => {
-    const contentBefore = existsSync(path) ? readFileSync(path, 'utf8') : null;
+    // an absent file reads as empty; the read is the check, so a peer's removal leaves no gap
+    const contentBefore = withAbsentAsNull({
+      read: () => readFileSync(path, 'utf8'),
+    });
     const contentAfter = asTextWithLinesConverged({
       content: contentBefore,
       linesAbsent: BRAIN_DIR_GITIGNORE_LINES_RETIRED,

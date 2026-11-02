@@ -1,8 +1,8 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleSpecifier } from '@src/domain.objects/RoleSpecifier';
+import { delRoleLinksFromSlugs } from '@src/domain.operations/init/roles/link/delRoleLinksFromSlugs';
 import { getRolesFoundFromSlugs } from '@src/domain.operations/init/roles/link/getRolesFoundFromSlugs';
 import { getRolesLinkedFromFound } from '@src/domain.operations/init/roles/link/getRolesLinkedFromFound';
-import { getRolesUnlinkedFromSlugs } from '@src/domain.operations/init/roles/link/getRolesUnlinkedFromSlugs';
 import { discoverLinkedRoles } from '@src/domain.operations/role/discoverLinkedRoles';
 
 import { getRolesIncrementalSummaryTree } from './getRolesIncrementalSummaryTree';
@@ -19,8 +19,8 @@ import { getUntouchedRoles } from './getUntouchedRoles';
  *   computes the delta) and a link step (getRolesLinkedFromFound, the shared
  *   source of truth the absolute path also uses) — the same split the absolute
  *   path uses to print its header before the link trees.
- * .note = subtractions unlink first (getRolesUnlinkedFromSlugs guards ambiguity +
- *   native roles — a `-absent` is a no-op) and emit no tree of their own
+ * .note = subtractions unlink first (delRoleLinksFromSlugs guards ambiguity +
+ *   .this roles — a `-absent` is a no-op) and emit no tree of their own
  * .note = additions and subtractions are validated non-contradictory upstream (getRoleDeltas)
  * .note = returns the applied set (rolesAdded, rolesRemoved) declared inline — a
  *   report shape, not a domain contract, per rule.forbid.io-as-interfaces
@@ -45,7 +45,7 @@ export const setIncrementalRoles = async (
   );
 
   // remove phase: unlink each subtraction, report only the roles actually removed
-  const rolesRemoved = await getRolesUnlinkedFromSlugs(
+  const rolesRemoved = await delRoleLinksFromSlugs(
     { slugs: input.subtractions },
     context,
   );
