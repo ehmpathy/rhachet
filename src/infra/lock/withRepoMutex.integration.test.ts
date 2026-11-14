@@ -6,7 +6,13 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { spawn } from 'node:child_process';
 import { EventEmitter, once } from 'node:events';
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -155,6 +161,18 @@ describe('withRepoMutex', () => {
             );
             expect(error?.message).toContain(path);
             expect(error?.constructor.name).toEqual('ConstraintError');
+            expect(error?.message).toContain(
+              'lapses on its own within five minutes',
+            );
+
+            // the whole text the human reads, hint included, with the temp dir masked
+            expect(
+              error?.message
+                .split(realpathSync(repoPath))
+                .join('<repo>')
+                .split(repoPath)
+                .join('<repo>'),
+            ).toMatchSnapshot();
 
             // a held lock is told apart from every other ConstraintError, so the mod gate
             //   never skips a sound mod under it (`asRoleModFaultOrNull`)
