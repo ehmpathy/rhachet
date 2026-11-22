@@ -11,18 +11,26 @@ import { asBootCostSweepSubjectLines } from '@src/domain.operations/boot/asBootC
 import { asBootCostSweepSummary } from '@src/domain.operations/boot/asBootCostSweepSummary';
 import { asBootSubjectFlagSuffix } from '@src/domain.operations/boot/asBootSubjectFlagSuffix';
 import { asBootSweepOverBudgetReadout } from '@src/domain.operations/boot/asBootSweepOverBudgetReadout';
+import { asRoleContentDefectHookReadout } from '@src/domain.operations/boot/asRoleContentDefectHookReadout';
+import { asRoleContentDefectHookWarnLines } from '@src/domain.operations/boot/asRoleContentDefectHookWarnLines';
+import { asRoleContentDefectReceiptLines } from '@src/domain.operations/boot/asRoleContentDefectReceiptLines';
+import { asRoleContentDefectRowTag } from '@src/domain.operations/boot/asRoleContentDefectRowTag';
+import { asRoleDirRelOfSpec } from '@src/domain.operations/boot/asRoleDirRelOfSpec';
 import type { BootSource } from '@src/domain.operations/boot/BootSource';
 import { calcBootPayloadTokens } from '@src/domain.operations/boot/calcBootPayloadTokens';
 import { genBootPayload } from '@src/domain.operations/boot/genBootPayload';
 import { genOneRepoThisBootBudgetVerdict } from '@src/domain.operations/boot/genOneRepoThisBootBudgetVerdict';
 import { getAllCostRows } from '@src/domain.operations/boot/getAllCostRows';
+import { getAllLinkedRoleContentDefects } from '@src/domain.operations/boot/getAllLinkedRoleContentDefects';
 import type { BootSpecCost } from '@src/domain.operations/boot/getAllRepoBootSpecCosts';
 import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoBootSpecCosts';
+import { getAllRepoThisRoleContentDefects } from '@src/domain.operations/boot/getAllRepoThisRoleContentDefects';
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
+import { isRepoStopSweepArmed } from '@src/domain.operations/brains/isRepoStopSweepArmed';
 import { setCloneBootDriftNoticeForStop } from '@src/domain.operations/clone/setCloneBootDriftNoticeForStop';
 import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
 import { asRoleModFaultsHookReadout } from '@src/domain.operations/mods/asRoleModFaultsHookReadout';
@@ -36,6 +44,7 @@ import { getOneTokensColumnWidth } from '@src/utils/getOneTokensColumnWidth';
 
 import { dirname } from 'node:path';
 import { asFlagList } from './asFlagList';
+import { asHookNoticeReply } from './asHookNoticeReply';
 import { asSubjectFlagValues } from './asSubjectFlagValues';
 import {
   FLAGS_PER_PAYLOAD,
@@ -122,25 +131,31 @@ const invokeRolesCostForHook = async (input: {
   //   kept, so the budget still runs
   const driftChecked = getOneDriftNoticeOrFault({ cwd });
 
-  // the three facts the sweep holds a stop for, each checked only where the repo declares it
-  //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, a mod pin past
-  //   its role, and a mod fault
+  // the four facts the sweep holds a stop for, each checked only where the repo declares it
+  //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, an owned role
+  //   whose content a birth set aside, a mod pin past its role, and a mod fault. an owned content
+  //   defect needs no declaration: a stop that runs at all checks it
+  //   (`rule.forbid.content-checks-that-halt-enroll`)
   const relevance = getOneStopSweepRelevance({ gitroot: cwd });
-  const { over } = relevance.isBudgeted
+  const { over, defects } = relevance.isBudgeted
     ? await genOneRepoThisBootBudgetVerdict({ cwd })
-    : { over: [] };
+    : { over: [], defects: await getAllRepoThisRoleContentDefects({ cwd }) };
   const { drifts } = relevance.isModded
     ? getAllRoleModDriftsOfRepo({}, context)
     : { drifts: [] };
   const isOver = over.length > 0;
+  const isDefected = defects.length > 0;
   const isDrifted = drifts.length > 0;
 
   // each readout is the human surface, and one stop names every fact at once under one echo of
-  //   the invocation. the budget and drift readouts print even when the fault sweep throws, so a
-  //   defect in the sweep never erases them
+  //   the invocation. the budget, defect, and drift readouts print even when the fault sweep
+  //   throws, so a defect in the sweep never erases them
   const readoutsHeld = [
     ...(isOver
       ? [asBootSweepOverBudgetReadout({ invocation, over, cwd })]
+      : []),
+    ...(isDefected
+      ? [asRoleContentDefectHookReadout({ invocation, defects })]
       : []),
     ...(isDrifted ? [asRoleModDriftHookReadout({ invocation, drifts })] : []),
   ];
@@ -156,16 +171,29 @@ const invokeRolesCostForHook = async (input: {
   const isFaulted = faults.length > 0;
 
   // a fault alone holds the first stop of a turn and names its fix; a stop claude already held
-  //   passes, so a fault the brain cannot cure pesters each turn and never loops the seat
-  const isHoldOwed = isOver || isDrifted || (isFaulted && !input.isStopHeld);
+  //   passes, so a fault the brain cannot cure pesters each turn and never loops the seat. an
+  //   owned content defect holds every stop, as a boot past its cap does: the clone can repair it
+  const isHoldOwed =
+    isOver || isDefected || isDrifted || (isFaulted && !input.isStopHeld);
 
-  // no hold owed: the clone's boot drift notice (or its fault) is the whole answer
+  // no hold owed: the clone's boot drift notice (or its fault), and a linked role's content
+  //   defect, are the whole answer. a linked defect is its supplier's, so it warns and never holds
   if (!isHoldOwed) {
     if (driftChecked.fault) throw driftChecked.fault;
-    if (driftChecked.notice)
-      console.log(
-        JSON.stringify({ systemMessage: driftChecked.notice.lines.join('\n') }),
-      );
+    const defectsLinked = await getAllLinkedRoleContentDefects({}, context);
+    const notices = [
+      ...(driftChecked.notice ? [driftChecked.notice.lines] : []),
+      ...(defectsLinked.length > 0
+        ? [
+            asRoleContentDefectHookWarnLines({
+              invocation,
+              defects: defectsLinked,
+            }),
+          ]
+        : []),
+    ];
+    if (notices.length > 0)
+      console.log(asHookNoticeReply({ notices }));
     return;
   }
 
@@ -259,6 +287,7 @@ const isRoleModMarkApplied = (input: {
  */
 const invokeRolesCostForAll = async (): Promise<void> => {
   const cwd = process.cwd();
+  const context = new ContextCli({ cwd, gitroot: cwd });
   const { costs, globs } = await getAllRepoBootSpecCosts({
     cwd,
     globs: null,
@@ -275,7 +304,7 @@ const invokeRolesCostForAll = async (): Promise<void> => {
   //   a role the roster already priced is named by its row's mark, never a second time here
   const { lines: linesUncosted, withheld } = genRoleModsUncostedReadout(
     { roleDirsPriced: costs.map((one) => dirname(one.pathToSpec)) },
-    new ContextCli({ cwd, gitroot: cwd }),
+    context,
   );
   // the reach and ownership blocks each close on a blank line, so this one opens on none
   //   and closes on one, like its peers
@@ -284,11 +313,27 @@ const invokeRolesCostForAll = async (): Promise<void> => {
       (line) => console.log(line),
     );
 
+  // each content defect a boot sets aside, owned or linked, is marked and named; a report never
+  //   gates, so the arm still exits 0 (`rule.forbid.content-checks-that-halt-enroll`)
+  const defects = [
+    ...(await getAllRepoThisRoleContentDefects({ cwd })),
+    ...(await getAllLinkedRoleContentDefects({}, context)),
+  ];
+  const linesDefects = asRoleContentDefectReceiptLines(
+    { defects, for: 'human' },
+    { getIsSweepArmed: () => isRepoStopSweepArmed({ gitroot: cwd }) },
+  );
+  const printDefects = (): void =>
+    [...linesDefects, ...(linesDefects.length > 0 ? [''] : [])].forEach(
+      (line) => console.log(line),
+    );
+
   const over = getAllSpecsOverBudget({ costs });
   if (costs.length === 0) {
     console.log(asBootCostSweepSummary({ costs, over, withheld }));
     linesReach.forEach((line) => console.log(line));
     printUncosted();
+    printDefects();
     return;
   }
 
@@ -304,8 +349,14 @@ const invokeRolesCostForAll = async (): Promise<void> => {
     plan: getOneRoleModMarkForRoleDir({ roleDir: dirname(one.pathToSpec) }),
   }));
   marks.forEach(({ one, plan }) => {
-    // a modded role's row carries the mark of what its mod does
-    console.log(asBootCostSweepRow({ one, cwd, widthTokens, plan }));
+    // a modded role's row carries the mark of what its mod does; a defective one, a 🟡 tag
+    const tagDefects = asRoleContentDefectRowTag({
+      defects,
+      roleDir: asRoleDirRelOfSpec({ pathToSpec: one.pathToSpec, cwd }),
+    });
+    console.log(
+      `${asBootCostSweepRow({ one, cwd, widthTokens, plan })}${tagDefects}`,
+    );
 
     // each declared subject, as the focus a seat may enroll at (`role::subject`)
     asBootCostSweepSubjectLines({ one, widthTokens }).forEach((line) =>
@@ -327,6 +378,7 @@ const invokeRolesCostForAll = async (): Promise<void> => {
   }).forEach((line) => console.log(line));
 
   printUncosted();
+  printDefects();
 };
 
 /**
@@ -477,6 +529,18 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
           limit: getOneRankLimit({ raw: opts.top, fallback: 10 }),
         }))
           console.log(line);
+
+        // name each content defect the render set aside, as the roster does; a report never
+        //   gates (`rule.forbid.content-checks-that-halt-enroll`). the report above already ends
+        //   on a blank line, so the receipt follows with no blank of its own, as on the roster
+        const linesDefects = asRoleContentDefectReceiptLines(
+          { defects: payload.defects, for: 'human' },
+          {
+            getIsSweepArmed: () =>
+              isRepoStopSweepArmed({ gitroot: process.cwd() }),
+          },
+        );
+        if (linesDefects.length > 0) console.log(linesDefects.join('\n'));
       },
     );
 };

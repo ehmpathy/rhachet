@@ -1,3 +1,5 @@
+import type { RoleContentDefect } from '@src/domain.objects/RoleContentDefect';
+
 import type { BootStats } from './BootStats';
 
 /**
@@ -41,6 +43,12 @@ export type BrainDirBootRender = {
    * .note = null where the brain dir sits outside the actor layout, so no actor holds it
    */
   drift: (BootDriftSweep & { actorDir: string }) | null;
+  /**
+   * .what = each content defect the render set aside, across every role
+   * .why = a content defect never halts a render (`rule.forbid.content-checks-that-halt-enroll`);
+   *        the caller prints one 🟡 receipt per defect, so the set-aside is never silent
+   */
+  defects: RoleContentDefect[];
 };
 
 /**
