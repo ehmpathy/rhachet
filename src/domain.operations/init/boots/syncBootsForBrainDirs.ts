@@ -1,4 +1,5 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
+import type { RoleContentDefect } from '@src/domain.objects/RoleContentDefect';
 import { REPO_ACTOR_EXID } from '@src/domain.operations/actor/enrolled/constants';
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
 import type { BrainDirSettingsLayout } from '@src/domain.operations/actor/enrolled/setBrainDirSettingsLayout';
@@ -39,6 +40,9 @@ import { syncActiveActorBrainDirs } from './syncActiveActorBrainDirs';
  *         that ran before the role inits reports its own change at once
  *         (`setRepoActorBrainDirLayoutBeforeInits`), so this sync finds it in place and names
  *         naught twice
+ * .note = `defectsDeclared` names each content defect a declared actor's re-derive render set
+ *         aside, in actor order; that render is no member of `renders`, so the caller adds
+ *         them to its one receipt
  * .note = `modsChanged` names each role whose modded view this sync rewrote, so the caller
  *         can tell the author that live clones keep their prior boot (usecase 8)
  * .note = `modsReverted` names each role whose mod is gone, now returned to its published form
@@ -58,6 +62,7 @@ export const syncBootsForBrainDirs = async (
   settings: BrainDirSettingsLayout | null;
   settingsReplaced: BrainDirSyncSettingsReplaced[];
   excludesDropped: string[];
+  defectsDeclared: RoleContentDefect[];
   modsChanged: string[];
   modsReverted: string[];
   modsSkipped: Array<{ role: string; error: Error }>;
@@ -128,7 +133,7 @@ export const syncBootsForBrainDirs = async (
         },
         context,
       )
-    : { failures: [] };
+    : { failures: [], defects: [] };
 
   // each active actor; its own failures are already collected per scope
   const actorOutcome = await syncActiveActorBrainDirs(
@@ -156,6 +161,7 @@ export const syncBootsForBrainDirs = async (
       settings: repoActorOutcome.settings,
     }),
     excludesDropped: repoActorOutcome.excludesDropped,
+    defectsDeclared: declaredOutcome.defects,
     modsChanged,
     modsReverted,
     modsSkipped,

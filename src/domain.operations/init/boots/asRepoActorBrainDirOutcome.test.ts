@@ -15,6 +15,7 @@ const render: BrainDirBootRender = {
   bootMdCreated: true,
   bootMdChanged: true,
   drift: null,
+  defects: [],
 };
 const symlink = {
   effect: 'CREATED' as const,
