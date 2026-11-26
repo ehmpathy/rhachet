@@ -980,10 +980,6 @@ exports[`rhx enroll --roles (acceptance) given: [case7c] a delta actor re-derive
       }
     ]
   },
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
     "**/.claude/CLAUDE.md",
