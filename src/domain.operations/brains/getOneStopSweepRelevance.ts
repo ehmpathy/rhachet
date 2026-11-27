@@ -1,7 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
-import { getAllRoleModEntries } from '@src/domain.operations/role/getAllRoleModEntries';
+import { isRepoSweepArmedByMods } from '@src/domain.operations/mods/isRepoSweepArmedByMods';
 
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,12 +17,14 @@ import { join } from 'node:path';
  *         and names the fault, never skips it
  * .note = `isCloned` is whether any actor has a clone dir; the drift check itself narrows
  *         further at the stop, to the one clone the stop belongs to
+ * .note = `isModded` counts a mod, a stray entry, or an unreadable mods path: the sweep names
+ *         every mod fault, and a fault no role carries has no other surface that repeats it
  */
 export const getOneStopSweepRelevance = (input: {
   gitroot: string;
 }): { isBudgeted: boolean; isModded: boolean; isCloned: boolean } => ({
   isBudgeted: isRepoThisBudgeted({ gitroot: input.gitroot }),
-  isModded: getAllRoleModEntries({ cwd: input.gitroot }).slugs.length > 0,
+  isModded: isRepoSweepArmedByMods({ gitroot: input.gitroot }),
   isCloned: isRepoWithAnyClone({ gitroot: input.gitroot }),
 });
 

@@ -21,16 +21,20 @@ import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoB
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
+import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
 import { setCloneBootDriftNoticeForStop } from '@src/domain.operations/clone/setCloneBootDriftNoticeForStop';
 import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
+import { asRoleModFaultsHookReadout } from '@src/domain.operations/mods/asRoleModFaultsHookReadout';
 import { genRoleModsUncostedReadout } from '@src/domain.operations/mods/genRoleModsUncostedReadout';
 import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRoleModDriftsOfRepo';
+import { getAllRoleModFaultsOfRepo } from '@src/domain.operations/mods/getAllRoleModFaultsOfRepo';
 import { getOneRoleModMarkForRoleDir } from '@src/domain.operations/mods/getOneRoleModMarkForRoleDir';
+import { asTreesUnderOneRoot } from '@src/utils/asTreesUnderOneRoot';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 import { getOneTokensColumnWidth } from '@src/utils/getOneTokensColumnWidth';
 
-import { dirname, relative } from 'node:path';
+import { dirname } from 'node:path';
 import { asFlagList } from './asFlagList';
 import { asSubjectFlagValues } from './asSubjectFlagValues';
 import {
@@ -97,29 +101,66 @@ const isHookWhenValue = (input: { value: string }): boolean =>
  *   only stall it. drift alone is a notice (a hook `systemMessage` on stdout, exit 0); beside a
  *   budget or mod block, its lines ride the same stderr. a drift fault is a malfunction (exit 1)
  *
- * .note = silent within budget, on a matched pin, and with no drift notice owed
- * .note = a refused mod is the boot's and the render's to refuse, never the stop's
+ * .note = silent within budget, on a matched pin, on sound mods, and with no drift notice owed,
+ *   so the hook prints only when a human or a clone must act
+ * .note = a mod fault no longer refuses a boot — its role boots as published — so the stop is the
+ *   surface that cannot be missed; it holds the first stop of each turn until each fault is cured,
+ *   and reads each mod as it stands, so a cure clears the next stop with no re-render
  */
-const invokeRolesCostForHook = async (): Promise<void> => {
+const invokeRolesCostForHook = async (input: {
+  /**
+   * whether claude already held this stop once, read at the cli edge from the var the hook
+   *   dispatcher exports (`HOOK_DISPATCH.envStopHeld`)
+   */
+  isStopHeld: boolean;
+}): Promise<void> => {
   const cwd = process.cwd();
   const invocation = 'roles cost --all --when hook.onStop';
+  const context = new ContextCli({ cwd, gitroot: cwd });
 
   // the clone this stop runs in, checked for drift; it reads @this clone alone, and a fault is
   //   kept, so the budget still runs
   const driftChecked = getOneDriftNoticeOrFault({ cwd });
 
-  // the two drifts the sweep blocks a stop for, each run only where the repo declares it: an
-  //   owned boot past its cap, a mod pin past its role (`rule.require.narrow-hooks-to-their-relevance`)
+  // the three facts the sweep holds a stop for, each checked only where the repo declares it
+  //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, a mod pin past
+  //   its role, and a mod fault
   const relevance = getOneStopSweepRelevance({ gitroot: cwd });
   const { over } = relevance.isBudgeted
     ? await genOneRepoThisBootBudgetVerdict({ cwd })
     : { over: [] };
   const { drifts } = relevance.isModded
-    ? getAllRoleModDriftsOfRepo({}, new ContextCli({ cwd, gitroot: cwd }))
+    ? getAllRoleModDriftsOfRepo({}, context)
     : { drifts: [] };
+  const isOver = over.length > 0;
+  const isDrifted = drifts.length > 0;
 
-  // no block owed: the drift notice (or its fault) is the whole answer
-  if (over.length === 0 && drifts.length === 0) {
+  // each readout is the human surface, and one stop names every fact at once under one echo of
+  //   the invocation. the budget and drift readouts print even when the fault sweep throws, so a
+  //   defect in the sweep never erases them
+  const readoutsHeld = [
+    ...(isOver
+      ? [asBootSweepOverBudgetReadout({ invocation, over, cwd })]
+      : []),
+    ...(isDrifted ? [asRoleModDriftHookReadout({ invocation, drifts })] : []),
+  ];
+  const faults = relevance.isModded
+    ? await getAllRoleModFaultsOfRepo({}, context).catch((error: unknown) => {
+        if (readoutsHeld.length > 0)
+          console.error(
+            asTreesUnderOneRoot({ trees: readoutsHeld }).join('\n'),
+          );
+        throw error;
+      })
+    : [];
+  const isFaulted = faults.length > 0;
+
+  // a fault alone holds the first stop of a turn and names its fix; a stop claude already held
+  //   passes, so a fault the brain cannot cure pesters each turn and never loops the seat
+  const isHoldOwed = isOver || isDrifted || (isFaulted && !input.isStopHeld);
+
+  // no hold owed: the clone's boot drift notice (or its fault) is the whole answer
+  if (!isHoldOwed) {
     if (driftChecked.fault) throw driftChecked.fault;
     if (driftChecked.notice)
       console.log(
@@ -128,37 +169,18 @@ const invokeRolesCostForHook = async (): Promise<void> => {
     return;
   }
 
-  // a block owed: the drift notice or fault rides the same stderr, so one stop names every drift
+  // a hold owed: the drift notice or fault rides the same stderr, so one stop names every drift
   if (driftChecked.notice) console.error(driftChecked.notice.lines.join('\n'));
   if (driftChecked.fault) console.error(`💥 ${driftChecked.fault.message}`);
+  const readouts = [
+    ...readoutsHeld,
+    ...(isFaulted ? [asRoleModFaultsHookReadout({ invocation, faults })] : []),
+  ];
+  console.error(asTreesUnderOneRoot({ trees: readouts }).join('\n'));
 
-  // each readout is the human surface; both print, so one stop names every drift at once
-  if (over.length > 0)
-    console.error(
-      asBootSweepOverBudgetReadout({ invocation, over, cwd }).join('\n'),
-    );
-  if (drifts.length > 0)
-    console.error(asRoleModDriftHookReadout({ invocation, drifts }).join('\n'));
-
-  // the error carries the same facts for a caller to branch on; a mod drift alone has its own
-  if (over.length === 0)
-    throw new ConstraintError(
-      'modded roles moved off the version their mods pin',
-      {
-        hint: 'review each mod against the installed release, then set its `of:` to the installed version',
-        modsDrifted: drifts.map((one) => one.pathToSpec),
-      },
-    );
-  throw new ConstraintError('boot specs exceed their declared budget', {
-    hint: 'trim a resource — catalogize a set, condense or ref a say entry, list one under `not` — or raise budget.tokens deliberately',
-    // `specsOver`, never `over` — the boot halt's `over` is a token COUNT, and one key name
-    // across the two refusals must hold one type
-    specsOver: over.map((one) => relative(cwd, one.pathToSpec)),
-    // named only when a mod drifted too, so a plain budget breach reads as it always has
-    ...(drifts.length > 0 && {
-      modsDrifted: drifts.map((one) => one.pathToSpec),
-    }),
-  });
+  // the tree is the whole hold: each fact, its fix, and the move that clears it. the hook sets
+  //   its own exit 2, so no cli error tail restates the tree a second time below it
+  process.exitCode = 2;
 };
 
 /**
@@ -197,6 +219,14 @@ const getOneDriftNoticeOrFault = (input: {
 };
 
 /**
+ * .what = whether claude already held this stop once (`stop_hook_active`), as the hook
+ *         dispatcher exports it
+ * .why = a second hold of the same stop would loop the seat on a fault the brain cannot cure
+ */
+const isStopHeldOnce = (input: { env: NodeJS.ProcessEnv }): boolean =>
+  input.env[HOOK_DISPATCH.envStopHeld] === '1';
+
+/**
  * .what = the token count of each spec in a sweep roster, in roster order
  * .why = the tokens column width is a property of the roster, so it reads these counts
  */
@@ -205,6 +235,15 @@ const getAllTokensOfCosts = (input: { costs: BootSpecCost[] }): number[] =>
     one.tokens,
     ...one.subjects.map((subject) => subject.tokens),
   ]);
+
+/**
+ * .what = whether a role's mod mark is a plan its boot applied
+ * .why = a stale or refused mod is skipped, so its role boots published; only a plan is a mod
+ *        in the boot
+ */
+const isRoleModMarkApplied = (input: {
+  mark: ReturnType<typeof getOneRoleModMarkForRoleDir>;
+}): boolean => input.mark !== null && typeof input.mark === 'object';
 
 /**
  * .what = the repo-wide arm — every boot spec this repo can reach, costed
@@ -280,8 +319,10 @@ const invokeRolesCostForAll = async (): Promise<void> => {
   //    of them the reader can act on. it prints naught where no spec is linked
   asBootCostSweepOwnershipLines({
     costs,
+    // a stale or refused mod is skipped, so its row prices the published boot: no shadow of
+    //   the mod is in it to trim
     pathsToSpecModded: marks
-      .filter(({ plan }) => plan !== null)
+      .filter(({ plan }) => isRoleModMarkApplied({ mark: plan }))
       .map(({ one }) => one.pathToSpec),
   }).forEach((line) => console.log(line));
 
@@ -374,7 +415,10 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
               },
             );
           // a hook caller gets the quiet `.this` check
-          if (opts.when) return await invokeRolesCostForHook();
+          if (opts.when)
+            return await invokeRolesCostForHook({
+              isStopHeld: isStopHeldOnce({ env: process.env }),
+            });
 
           // a human gets the full roster
           return await invokeRolesCostForAll();
