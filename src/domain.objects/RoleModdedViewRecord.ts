@@ -16,6 +16,21 @@ export interface RoleModdedViewSource {
 }
 
 /**
+ * .what = the kind dirs a modded view rebuilds from per-file links
+ * .why = `roles link` mounts each of these, and a mod may shadow or add a file in each; one list,
+ *        so the render, the undo, the drift check and the record never disagree on which dirs
+ *        a view owns
+ */
+export const ROLE_VIEW_KINDS = ['briefs', 'skills', 'inits'] as const;
+export type RoleViewKind = (typeof ROLE_VIEW_KINDS)[number];
+
+/**
+ * .what = the published sources of each kind dir of a role
+ * .note = a record written before `inits` joined the view has no `inits`; it reads as none
+ */
+export type RoleModdedViewSources = Record<RoleViewKind, RoleModdedViewSource[]>;
+
+/**
  * .what = what a view's hook check was made against: the installed version of the role's package
  * .why = a hook ships with the package, so a bump can add a hook over a `not`ed skill while the
  *        file set stays as it was; a view whose basis moved is stale, so the check runs again
@@ -39,10 +54,7 @@ export interface RoleModdedViewHookBasis {
  * .note = `hookBasis` is null where the mod `not`s no skill, so no hook check was owed
  */
 export interface RoleModdedViewRecord {
-  sources: {
-    briefs: RoleModdedViewSource[];
-    skills: RoleModdedViewSource[];
-  };
+  sources: RoleModdedViewSources;
   paths: string[];
   hookBasis: RoleModdedViewHookBasis | null;
   refusal: {

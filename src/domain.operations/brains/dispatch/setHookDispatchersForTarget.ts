@@ -1,9 +1,12 @@
 import type { BrainSpecifier } from '@src/domain.objects/BrainSpecifier';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { detectBrainReplsInRepo } from '@src/domain.operations/brains/detectBrainReplsInRepo';
+import { setMechRecordBesideManifest } from '@src/domain.operations/mech/setMechRecordBesideManifest';
 
 import { relative } from 'node:path';
+import { asHookDispatchEventsOfAdapter } from './asHookDispatchEventsOfAdapter';
 import { asRuleCountsByEvent } from './asRuleCountsByEvent';
+import { asRuleCountsUnwiredByEvent } from './asRuleCountsUnwiredByEvent';
 import { getOneBrainHookDispatchOfTarget } from './getOneBrainHookDispatchOfTarget';
 import { setHookDispatchersViaAdapter } from './setHookDispatchersViaAdapter';
 import { setHookDispatchManifestRederived } from './setHookDispatchManifestRederived';
@@ -53,16 +56,26 @@ export const setHookDispatchersForTarget = async (
         manifestPath: dispatch.manifestPath,
         repoPath: context.cwd,
       });
+      // compile the mech lines of this manifest's roles beside it, for the dispatcher (F8)
+      setMechRecordBesideManifest({
+        manifestPath: dispatch.manifestPath,
+        rules: rules ?? [],
+        repoPath: context.cwd,
+      });
       const manifestPathRel = relative(context.cwd, dispatch.manifestPath);
       const swap = await setHookDispatchersViaAdapter({
         adapter: dispatch.adapterOfBrain,
         rules,
         manifestPathRel,
       });
+      const events = asHookDispatchEventsOfAdapter({
+        adapter: dispatch.adapterOfBrain,
+      });
       swaps.push({
         brain,
         rules: rules?.length ?? 0,
-        rulesByEvent: asRuleCountsByEvent({ rules }),
+        rulesByEvent: asRuleCountsByEvent({ rules, events }),
+        rulesUnwired: asRuleCountsUnwiredByEvent({ rules, events }),
         manifestPathRel,
         ...swap,
       });
@@ -84,6 +97,8 @@ export interface HookDispatchSwap {
   rules: number;
   /** each wired claude event's rule count, `0` where none; one leaf per dispatcher */
   rulesByEvent: Array<{ event: string; rules: number }>;
+  /** each event whose rules no dispatcher reaches, since the brain's adapter cannot place it */
+  rulesUnwired: Array<{ event: string; rules: number }>;
   manifestPathRel: string;
   dispatchers: number;
   dispatchersSet: number;

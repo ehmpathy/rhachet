@@ -1,5 +1,7 @@
 import type { RoleRegistry } from '@src/domain.objects';
+import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
+import { BRAIN_HOOK_EVENTS } from '@src/domain.operations/brains/dispatch/constants';
 
 /**
  * .what = describes a hook that boots a role through `roles boot --role`
@@ -7,7 +9,7 @@ import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootComma
  */
 export interface RoleBootHookViolation {
   roleSlug: string;
-  hookType: 'onBoot' | 'onTool' | 'onStop' | 'onTalk';
+  hookType: BrainHookEvent;
   hookIndex: number;
   command: string;
 }
@@ -22,7 +24,7 @@ export interface RoleBootHookViolation {
 export const findRolesWithRoleBootHooks = (input: {
   registry: RoleRegistry;
 }): RoleBootHookViolation[] => {
-  const hookTypes = ['onBoot', 'onTool', 'onStop', 'onTalk'] as const;
+  const hookTypes = BRAIN_HOOK_EVENTS;
   return input.registry.roles.flatMap((role) =>
     hookTypes.flatMap((hookType) =>
       (role.hooks?.onBrain?.[hookType] ?? []).flatMap((hook, hookIndex) =>

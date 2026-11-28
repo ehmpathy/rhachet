@@ -12,7 +12,8 @@ import { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOOK_DISPATCH } from './constants';
+import { asHookDispatchEventsOfAdapter } from './asHookDispatchEventsOfAdapter';
+import { HOOK_DISPATCH, HOOK_DISPATCH_EVENTS } from './constants';
 import { setHookDispatchersViaAdapter } from './setHookDispatchersViaAdapter';
 
 /**
@@ -87,22 +88,18 @@ describe('setHookDispatchersViaAdapter', () => {
           'the dispatcher is upserted before the role hook is taken back, so no seat meets a gap',
           () => {
             expect(result.calls).toEqual([
-              `upsert ${HOOK_DISPATCH.author}`,
-              `upsert ${HOOK_DISPATCH.author}`,
-              `upsert ${HOOK_DISPATCH.author}`,
-              `upsert ${HOOK_DISPATCH.author}`,
+              ...HOOK_DISPATCH_EVENTS.flatMap(() => [
+                `upsert ${HOOK_DISPATCH.author}`,
+              ]),
               'del repo=test/role=tester',
             ]);
           },
         );
 
-        then('the settings then hold the four dispatchers alone', () => {
-          expect(result.after.map((hook) => hook.author)).toEqual([
-            HOOK_DISPATCH.author,
-            HOOK_DISPATCH.author,
-            HOOK_DISPATCH.author,
-            HOOK_DISPATCH.author,
-          ]);
+        then('the settings then have one dispatcher per event alone', () => {
+          expect(result.after.flatMap((hook) => [hook.author])).toEqual(
+            HOOK_DISPATCH_EVENTS.flatMap(() => [HOOK_DISPATCH.author]),
+          );
         });
       });
     },
@@ -195,14 +192,22 @@ describe('setHookDispatchersViaAdapter', () => {
         });
 
         then(
-          'the Stop dispatcher stays in place, beside the other three',
+          'the Stop dispatcher stays in place, beside the others',
           () => {
             expect(
               result.after
                 .filter((hook) => hook.author === HOOK_DISPATCH.author)
-                .map((hook) => hook.event)
+                .flatMap((hook) => [hook.event])
                 .sort(),
-            ).toEqual(['onBoot', 'onStop', 'onTalk', 'onTool']);
+            ).toEqual([
+              'onBoot',
+              'onPermission',
+              'onStop',
+              'onStop',
+              'onTalk',
+              'onTool',
+              'onTool',
+            ]);
           },
         );
       });
@@ -299,8 +304,8 @@ describe('setHookDispatchersViaAdapter', () => {
           expect(
             result.after
               .filter((hook) => hook.author === HOOK_DISPATCH.author)
-              .map((hook) => hook.filter?.what ?? '*'),
-          ).toEqual(['*', '*', '*', '*']);
+              .flatMap((hook) => [hook.filter?.what ?? '*']),
+          ).toEqual(HOOK_DISPATCH_EVENTS.flatMap(() => ['*']));
         });
 
         then('the hand-added hook stays under its own matcher', async () => {
@@ -335,29 +340,116 @@ describe('setHookDispatchersViaAdapter', () => {
       then(
         'every dispatcher is taken back: a wire at an absent manifest would refuse every call',
         () => {
-          expect(result.calls).toEqual([
-            `del ${HOOK_DISPATCH.author}`,
-            `del ${HOOK_DISPATCH.author}`,
-            `del ${HOOK_DISPATCH.author}`,
-            `del ${HOOK_DISPATCH.author}`,
-          ]);
+          expect(result.calls).toEqual(
+            HOOK_DISPATCH_EVENTS.flatMap(() => [`del ${HOOK_DISPATCH.author}`]),
+          );
           expect(result.after).toEqual([]);
         },
       );
 
       then(
-        'the swap counts the four it took back, so the sync can name them',
+        'the swap counts each one it took back, so the sync can name them',
         () => {
           expect(result.swap).toEqual({
             dispatchers: 0,
             dispatchersSet: 0,
-            dispatchersTakenBack: 4,
+            dispatchersTakenBack: HOOK_DISPATCH_EVENTS.length,
             roleHooksTakenBack: 0,
           });
         },
       );
     });
   });
+
+  given(
+    '[case8] a PostToolUse dispatcher a prior sync left under PreToolUse, with no `when`',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const base = await genSceneWired({ slug: 'dispatch-swap-moment' });
+        const found = await base.adapter.dao.get.all();
+        const wire = found.find((hook) => hook.command.endsWith(' PostToolUse'))!;
+
+        // the same dispatcher, written as a before-hook: it lands under PreToolUse
+        await base.adapter.dao.set.upsert({
+          hook: new BrainHook({
+            author: wire.author,
+            event: wire.event,
+            command: wire.command,
+            timeout: wire.timeout,
+          }),
+        });
+        return { ...base, wire };
+      });
+
+      when('[t0] the dispatchers are set again', () => {
+        const result = useBeforeAll(async () => {
+          const calls: string[] = [];
+          await setHookDispatchersViaAdapter({
+            adapter: asAdapterRecorded({ adapter: scene.adapter, calls }),
+            rules: RULES,
+            manifestPathRel: '.claude/hooks.dispatch.manifest',
+          });
+          const settings = await readClaudeCodeSettings({
+            from: scene.repoPath,
+          });
+          return { calls, settings };
+        });
+
+        then(
+          'the moment counts as a difference: the wire is rewritten once',
+          () => {
+            expect(result.calls).toEqual([`upsert ${HOOK_DISPATCH.author}`]);
+          },
+        );
+
+        then('the wire now sits under PostToolUse, and not PreToolUse', () => {
+          const commandsOf = (event: 'PreToolUse' | 'PostToolUse') =>
+            (result.settings.hooks?.[event] ?? []).flatMap((entry) =>
+              entry.hooks.flatMap((hook) => [hook.command]),
+            );
+          expect(commandsOf('PostToolUse')).toContain(scene.wire.command);
+          expect(commandsOf('PreToolUse')).not.toContain(scene.wire.command);
+        });
+      });
+    },
+  );
+
+  given(
+    '[case9] an adapter that names no hook moments, as a supplier published before them',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = genTempDir({ slug: 'dispatch-swap-baseline' });
+        mkdirSync(join(repoPath, '.claude'), { recursive: true });
+        const { hookMoments: _omitted, ...adapter } =
+          genBrainHooksAdapterForClaudeCode({ repoPath });
+        return { adapter, repoPath };
+      });
+
+      when('[t0] the dispatchers are set for rules that include an after hook', () => {
+        const result = useBeforeAll(async () => {
+          const swap = await setHookDispatchersViaAdapter({
+            adapter: scene.adapter,
+            rules: [...RULES, asRule({ event: 'PostToolUse', matcher: '*' })],
+            manifestPathRel: '.claude/hooks.dispatch.manifest',
+          });
+          const settings = await readClaudeCodeSettings({
+            from: scene.repoPath,
+          });
+          return { swap, settings };
+        });
+
+        then('only the four base events are wired', () => {
+          expect(result.swap.dispatchers).toEqual(4);
+          expect(Object.keys(result.settings.hooks ?? {}).sort()).toEqual([
+            'PreToolUse',
+            'SessionStart',
+            'Stop',
+            'UserPromptSubmit',
+          ]);
+        });
+      });
+    },
+  );
 
   ADAPTERS.forEach((each, index) =>
     given(
@@ -386,14 +478,20 @@ describe('setHookDispatchersViaAdapter', () => {
             return { calls, second };
           });
 
-          then('the first set wrote one `*` dispatcher per event', () => {
-            expect(scene.first).toEqual({
-              dispatchers: 4,
-              dispatchersSet: 4,
-              dispatchersTakenBack: 0,
-              roleHooksTakenBack: 0,
-            });
-          });
+          then(
+            'the first set wrote one `*` dispatcher per event the adapter places',
+            () => {
+              const placeable = asHookDispatchEventsOfAdapter({
+                adapter: scene.adapter,
+              }).length;
+              expect(scene.first).toEqual({
+                dispatchers: placeable,
+                dispatchersSet: placeable,
+                dispatchersTakenBack: 0,
+                roleHooksTakenBack: 0,
+              });
+            },
+          );
 
           then(
             'the second set writes naught, so a rerun reads as a no-op',

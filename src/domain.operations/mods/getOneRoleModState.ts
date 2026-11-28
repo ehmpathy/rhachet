@@ -1,5 +1,5 @@
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import type { RoleModdedViewSource } from '@src/domain.objects/RoleModdedViewRecord';
+import type { RoleModdedViewSources } from '@src/domain.objects/RoleModdedViewRecord';
 import type { RoleModPlan } from '@src/domain.objects/RoleModPlan';
 import type { RoleModSpec } from '@src/domain.objects/RoleModSpec';
 import { asRoleDir } from '@src/domain.operations/role/asRoleDir';
@@ -9,7 +9,7 @@ import { asRoleModdedViewLinks } from './asRoleModdedViewLinks';
 import { assertRoleModModeMatchesRole } from './assertRoleModModeMatchesRole';
 import { computeRoleModPlan } from './computeRoleModPlan';
 import { getAllRolePublishedFiles } from './getAllRolePublishedFiles';
-import { getAllRoleViewSources } from './getAllRoleViewSources';
+import { getAllRoleViewSourcesByKind } from './getAllRoleViewSourcesByKind';
 import { getOneRoleModdedViewRecord } from './getOneRoleModdedViewRecord';
 import { getOneRoleModTarget } from './getOneRoleModTarget';
 
@@ -31,7 +31,7 @@ export const getOneRoleModState = (input: {
   spec: RoleModSpec;
   target: RoleLinkRef;
   roleDir: string;
-  sources: { briefs: RoleModdedViewSource[]; skills: RoleModdedViewSource[] };
+  sources: RoleModdedViewSources;
   plan: RoleModPlan;
   links: Map<string, string>;
 } => {
@@ -48,10 +48,7 @@ export const getOneRoleModState = (input: {
   // the role as published, whether its view is modded yet or not
   const roleDir = asRoleDir({ cwd: input.cwd, ref: target });
   const record = getOneRoleModdedViewRecord({ roleDir });
-  const sources = {
-    briefs: getAllRoleViewSources({ roleDir, kind: 'briefs', record }),
-    skills: getAllRoleViewSources({ roleDir, kind: 'skills', record }),
-  };
+  const sources = getAllRoleViewSourcesByKind({ roleDir, record });
   const filesPublished = getAllRolePublishedFiles({ roleDir, sources });
 
   // what the mod does, and the view that does it

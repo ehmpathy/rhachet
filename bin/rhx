@@ -4,6 +4,22 @@
 #
 # .note = keyrack is short-circuited to avoid skill proxy overhead
 
+# put the project's own node_modules/.bin first on PATH, once
+# .why = a hook calls rhx by its package path, with no `npx` to put the project bins on PATH; a
+#   skill that then calls `rhx` or `npx` would find a global copy, or pay an `npx` lookup per call
+# .note = only where rhx runs from inside a project's node_modules; a global rhx leaves PATH as is
+case "$0" in
+  */node_modules/rhachet/bin/*)
+    RHX_PROJECT_BIN="$(cd "${0%/rhachet/bin/*}/.bin" 2>/dev/null && pwd)"
+    if [ -n "$RHX_PROJECT_BIN" ]; then
+      case "$PATH:" in
+        "$RHX_PROJECT_BIN:"*) ;;
+        *) PATH="$RHX_PROJECT_BIN:$PATH"; export PATH ;;
+      esac
+    fi
+    ;;
+esac
+
 # follow symlinks to find the real bin directory (handles pnpm hoisted mode)
 # .note = POSIX shell has no const/immutable constructs; mutation is the only mechanism
 #         for loops. this is the standard idiom used by git, docker, and all major shell projects.

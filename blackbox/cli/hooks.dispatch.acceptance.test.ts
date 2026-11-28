@@ -8,11 +8,13 @@ import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
   symlinkSync,
   unlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
@@ -2294,7 +2296,18 @@ module.exports = { getRoleRegistry };
       });
 
       then('the clone actor holds one `*` wire per mapped event, named at its own manifest', () => {
-        const events = ['PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit'];
+        // the enroll writes the clone settings itself, in claude's own event names, so every
+        //   dispatch event is placeable (F3); the repo actor's four are the installed adapter's,
+        //   which declares no hookMoments yet (F18)
+        const events = [
+          'PermissionRequest',
+          'PostToolUse',
+          'PreToolUse',
+          'SessionStart',
+          'Stop',
+          'StopFailure',
+          'UserPromptSubmit',
+        ];
         expect(Object.keys(scene.settings.hooks).sort()).toEqual(events);
         for (const event of events) {
           const hooks = asHooksOfEvent({ settings: scene.settings, event });
@@ -2799,6 +2812,232 @@ module.exports = { getRoleRegistry };
           ].join('\n'),
         ).toMatchSnapshot();
       });
+    });
+  });
+
+  given('[case9] a manifest beside its compiled mech record (vision case=1, case=4 [t7], F8)', () => {
+    // the record is what `rhx init --hooks` compiles from each mech.yml; here it is written by hand,
+    //   so each dispatcher path is reached with no role churn. one entry per rule:
+    //   author · command · line · fits · deny · safety · cpu · wall · source
+    const AUTHOR = 'repo=test/role=tester';
+    const SOURCE = '.agent/repo=test/role=tester/mech.yml';
+    const HEAD = '# rhachet hooks.dispatch.mech · compiled from mech.yml at init --hooks; the dispatcher reads this file, never the yaml';
+    const COMMAND = {
+      readme: 'echo "readme guard ran" 1>&2; exit 2',
+      planmode: 'touch planmode.ran; echo "planmode guard ran"',
+      badfits: 'touch badfits.ran',
+      sound: 'echo "sound rule ran"',
+    } as const;
+    const asRecordEntry = (input: { command: string; name: string; fits?: string; deny?: string }): string =>
+      [AUTHOR, input.command, input.name, input.fits ?? '', input.deny ?? '', '1', '', '', SOURCE].join('\x1f');
+
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      mkdirSync(join(cwd, '.claude'), { recursive: true });
+      mkdirSync(join(cwd, '.agent/repo=test/role=tester'), { recursive: true });
+
+      // the source first, then the record, so the record is the newer of the two
+      writeFileSync(join(cwd, SOURCE), 'hook:\n  readme:\n    fits: x\n');
+      const past = new Date(Date.now() - 60_000);
+      utimesSync(join(cwd, SOURCE), past, past);
+      writeFileSync(
+        join(cwd, '.claude/priced.manifest'),
+        asManifestOfCommands({
+          rows: [
+            { event: 'PreToolUse', matcher: 'Write', timeout: 5, command: COMMAND.readme },
+            { event: 'PreToolUse', matcher: 'EnterPlanMode', timeout: 5, command: COMMAND.planmode },
+            { event: 'PreToolUse', matcher: 'Edit', timeout: 5, command: COMMAND.badfits },
+          ],
+        }),
+      );
+      writeFileSync(
+        join(cwd, '.claude/priced.mech'),
+        [
+          HEAD,
+          `#@source\x1f${SOURCE}`,
+          asRecordEntry({ command: COMMAND.readme, name: 'forbid-shouted-readme', fits: '"file_path":"[^"]*/[A-Z]+\\.md"' }),
+          asRecordEntry({ command: COMMAND.planmode, name: 'forbid-planmode', deny: '✋ ConstraintError: EnterPlanMode is forbidden' }),
+          asRecordEntry({ command: COMMAND.badfits, name: 'bad-fits', fits: '([' }),
+          '',
+        ].join('\n'),
+      );
+      const asPayloadOfWrite = (filePath: string): string =>
+        JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: filePath } });
+      const dispatch = (input: { manifest: string; event: string; payload: string }) =>
+        runAsClaude({
+          cwd,
+          command: `bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/${input.manifest}.manifest ${input.event}`,
+          payload: input.payload,
+        });
+      const priced = (payload: string) => dispatch({ manifest: 'priced', event: 'PreToolUse', payload });
+
+      const fresh = {
+        misfit: priced(asPayloadOfWrite('src/readme.notes.md')),
+        fit: priced(asPayloadOfWrite('docs/README.md')),
+        deny: priced(asPayloadOfTool('EnterPlanMode')),
+        planmodeRan: existsSync(join(cwd, 'planmode.ran')),
+        badfits: priced(asPayloadOfTool('Edit')),
+        badfitsRan: existsSync(join(cwd, 'badfits.ran')),
+      };
+
+      // the source moves past the record: every rule of its role runs at the stock price
+      const future = new Date(Date.now() + 60_000);
+      utimesSync(join(cwd, SOURCE), future, future);
+      const stale = {
+        misfit: priced(asPayloadOfWrite('src/readme.notes.md')),
+        again: priced(asPayloadOfWrite('src/readme.notes.md')),
+      };
+
+      // a malformed rule on an event that cannot gate a tool call, beside a sound one
+      writeFileSync(
+        join(cwd, '.claude/malformed.manifest'),
+        [
+          '# rhachet hooks.dispatch manifest v1',
+          ['PostToolUse', '*', '5', AUTHOR].join('\x1f'),
+          ['PostToolUse', '*', '5', AUTHOR, 'foreign', '', '', '', COMMAND.sound, ''].join('\x1f'),
+          '',
+        ].join('\n'),
+      );
+      const malformed = dispatch({
+        manifest: 'malformed',
+        event: 'PostToolUse',
+        payload: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Bash' }),
+      });
+
+      return { fresh, stale, malformed };
+    });
+
+    when('[t0] a Write the fits regex rules out', () => {
+      then('the rule is skipped in-process: exit 0, no stdout, no stderr', () => {
+        expect(scene.fresh.misfit).toEqual({ code: 0, stdout: '', stderr: '' });
+      });
+    });
+
+    when('[t1] a Write the fits regex matches', () => {
+      then('the rule runs, and refuses as it would alone', () => {
+        expect(scene.fresh.fit.code).toEqual(2);
+        expect(`${scene.fresh.fit.stdout}${scene.fresh.fit.stderr}`).toContain('readme guard ran');
+      });
+    });
+
+    when('[t2] a call a deny line names', () => {
+      then('no process starts, and the call is blocked with the deny text and the 🪝 line', () => {
+        expect(scene.fresh.planmodeRan).toEqual(false);
+        expect(scene.fresh.deny.code).toEqual(2);
+        expect(scene.fresh.deny.stderr).toContain('✋ ConstraintError: EnterPlanMode is forbidden');
+        expect(scene.fresh.deny.stderr).toContain(
+          `🪝 hooks.dispatch PreToolUse blocked by ${COMMAND.planmode} (deny)`,
+        );
+      });
+    });
+
+    when('[t3] a rule whose fits regex does not compile', () => {
+      then('the rule runs anyway, and stderr names the regex and its fix', () => {
+        expect(scene.fresh.badfitsRan).toEqual(true);
+        expect(scene.fresh.badfits.stderr).toContain('💥 MalfunctionError: hook line fits is no valid regex: `([`');
+        expect(scene.fresh.badfits.stderr).toContain('fix the fits: regex of its mech.yml line');
+      });
+    });
+
+    when('[t4] the mech.yml moved after the record was written, with no init', () => {
+      then('the rule runs at the stock price: the fits skip no longer applies', () => {
+        expect(scene.stale.misfit.code).toEqual(2);
+        expect(`${scene.stale.misfit.stdout}${scene.stale.misfit.stderr}`).toContain('readme guard ran');
+      });
+
+      then('stderr names the staleness and its cure', () => {
+        expect(scene.stale.misfit.stderr).toContain(
+          '🟡 test/tester mech.yml changed after the last init; its hooks run at the stock price',
+        );
+        expect(scene.stale.misfit.stderr).toContain('└─ fix = rhx init --hooks');
+      });
+
+      then('the staleness is named once per seat, never on every call', () => {
+        expect(`${scene.stale.again.stdout}${scene.stale.again.stderr}`).toContain('readme guard ran');
+        expect(scene.stale.again.stderr).not.toContain('mech.yml changed after the last init');
+      });
+    });
+
+    when('[t5] a malformed rule on an event that cannot gate a tool call (vision case=1 [t4])', () => {
+      then('that rule alone is skipped, and every other rule runs', () => {
+        expect(scene.malformed.code).toEqual(0);
+        expect(scene.malformed.stdout).toContain('sound rule ran');
+      });
+
+      then('stderr names the line and the fix', () => {
+        expect(scene.malformed.stderr).toContain('🟡 hook dispatch manifest line 2 is malformed');
+        expect(scene.malformed.stderr).toContain('rhx init --hooks');
+      });
+    });
+
+    then('the calls a human reads match the snapshot', () => {
+      expect(
+        [
+          '=== a deny line, no process ===',
+          asCallView(scene.fresh.deny),
+          '=== a fits regex that does not compile ===',
+          asCallView(scene.fresh.badfits),
+          '=== a stale mech.yml ===',
+          asCallView(scene.stale.misfit),
+          '=== a malformed rule beside a sound one ===',
+          asCallView(scene.malformed),
+        ].join('\n'),
+      ).toMatchSnapshot();
+    });
+  });
+
+  given('[case10] a role that prices its stock hooks in a mech.yml, compiled by init (F8)', () => {
+    // end to end: init parses the role's mech.yml and writes the record beside the manifest; the
+    //   dispatcher then skips the `fits` line and denies the `deny` line, each with no process
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setAllExecutable({ dir: join(cwd, 'node_modules/rhachet-roles-test/roles') });
+      setRhachetLinkedInto({ cwd });
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-mech-home' }) };
+      const initFirst = invokeRhachetCliBinary({ args: ['init', '--roles', 'tester', '--hooks'], cwd, env });
+      writeFileSync(
+        join(cwd, '.agent/repo=test/role=tester/mech.yml'),
+        [
+          'hook:',
+          '  crash:',
+          "    fits: 'zz-never-in-a-payload'",
+          '  trap:',
+          '    on: onTool Bash',
+          "    deny: '✋ ConstraintError: trap is denied by its mech line'",
+          '',
+        ].join('\n'),
+      );
+      const init = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env });
+      const settings = JSON.parse(readFileSync(join(cwd, '.claude/settings.of.repo.json'), 'utf-8'));
+      const command = asHooksOfEvent({ settings, event: 'PreToolUse' })[0]!.command;
+      const call = runAsClaude({ cwd, command, payload: asPayloadBash('echo crash') });
+      const recordPath = join(cwd, '.claude/hooks.dispatch.mech');
+      const record = existsSync(recordPath) ? readFileSync(recordPath, 'utf-8') : null;
+      return { initFirst, init, call, record };
+    });
+
+    then('both inits succeed', () => {
+      expect(scene.initFirst.status).toEqual(0);
+      expect(scene.init.status).toEqual(0);
+    });
+
+    then('init writes the record beside the manifest, with its source and one entry per priced rule', () => {
+      expect(scene.record).not.toBeNull();
+      expect(scene.record).toContain('#@source\x1f.agent/repo=test/role=tester/mech.yml');
+      expect(scene.record).toContain('\x1fcrash\x1fzz-never-in-a-payload\x1f');
+      expect(scene.record).toContain('\x1ftrap\x1f\x1f✋ ConstraintError: trap is denied by its mech line\x1f');
+    });
+
+    then('the fits line skips its rule: the crash rule never runs on a payload it would have crashed on', () => {
+      expect(scene.call.stderr).not.toContain('boom');
+    });
+
+    then('the deny line blocks with its text, and its rule never runs', () => {
+      expect(scene.call.code).toEqual(2);
+      expect(scene.call.stderr).toContain('✋ ConstraintError: trap is denied by its mech line');
+      expect(scene.call.stderr).toContain('trap.sh (deny)');
+      expect(scene.call.stderr).not.toContain('trap fired');
     });
   });
 });

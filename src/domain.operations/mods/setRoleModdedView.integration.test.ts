@@ -47,6 +47,7 @@ const setViewOfMod = (input: {
   setRoleModdedView({
     roleDir: input.roleDir,
     sources: {
+      inits: [],
       briefs: [
         {
           at: '',
@@ -223,7 +224,7 @@ describe('setRoleModdedView', () => {
         const error = await getError(async () =>
           setRoleModdedView({
             roleDir: repo.roleDir,
-            sources: { briefs: [], skills: [] },
+            sources: { briefs: [], skills: [], inits: [] },
             links: new Map([
               [
                 'briefs/howto.paddle-out.md',

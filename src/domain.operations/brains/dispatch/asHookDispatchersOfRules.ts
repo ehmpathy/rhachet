@@ -2,21 +2,24 @@ import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
 import { asHookDispatcherCommand } from './asHookDispatcherCommand';
 import { asHookDispatcherTimeoutSeconds } from './asHookDispatcherTimeoutSeconds';
-import { HOOK_DISPATCH_EVENTS } from './constants';
+import type { HookDispatchEvent } from './constants';
 
 /**
  * .what = the one dispatcher hook per claude event a manifest needs
- * .why = a row added after a seat starts fires on its next event with no settings write
+ * .why = a rule added after a seat starts fires on its next event with no settings write
  *
- * .note = every mapped event, matcher `*`; the dispatcher filters each row by its own matcher
+ * .note = every event in `events`, matcher `*`; the dispatcher filters each rule by its own matcher
+ * .note = `events` is what the brain can place (`asHookDispatchEventsOfAdapter`), in
+ *   `HOOK_DISPATCH_EVENTS` order; a brain whose settings rhachet writes direct passes them all
  * .note = `rules: null` = no manifest = no wires; `rules: []` = empty manifest = every wire
- * .note = timeout = max(floor, slowest rule) + margin, in `HOOK_DISPATCH_EVENTS` order
+ * .note = timeout = max(floor, slowest rule) + margin
  */
 export const asHookDispatchersOfRules = (input: {
   rules: HookDispatchRule[] | null;
+  events: HookDispatchEvent[];
   manifestPathRel: string;
 }): Array<{
-  event: string;
+  event: HookDispatchEvent;
   matcher: string;
   timeoutSeconds: number;
   command: string;
@@ -25,8 +28,8 @@ export const asHookDispatchersOfRules = (input: {
   if (!input.rules) return [];
   const rules = input.rules;
 
-  // one wire per mapped event, rows or not
-  return HOOK_DISPATCH_EVENTS.map((event) => ({
+  // one wire per placeable event, rules or not
+  return input.events.map((event) => ({
     event,
     matcher: '*',
     timeoutSeconds: asHookDispatcherTimeoutSeconds({ rules, event }),

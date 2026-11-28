@@ -1,4 +1,6 @@
 import type { RoleRegistry } from '@src/domain.objects';
+import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
+import { BRAIN_HOOK_EVENTS } from '@src/domain.operations/brains/dispatch/constants';
 
 /**
  * .what = describes a hook that uses a forbidden npx pattern
@@ -6,7 +8,7 @@ import type { RoleRegistry } from '@src/domain.objects';
  */
 export interface ForbiddenNpxHookViolation {
   roleSlug: string;
-  hookType: 'onBoot' | 'onTool' | 'onStop' | 'onTalk';
+  hookType: BrainHookEvent;
   hookIndex: number;
   command: string;
 }
@@ -55,7 +57,7 @@ export const findRolesWithForbiddenNpxHooks = (input: {
   const { registry } = input;
   const violations: ForbiddenNpxHookViolation[] = [];
 
-  const hookTypes = ['onBoot', 'onTool', 'onStop', 'onTalk'] as const;
+  const hookTypes = BRAIN_HOOK_EVENTS;
 
   // iterate all roles in the registry
   for (const role of registry.roles) {

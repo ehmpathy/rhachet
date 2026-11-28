@@ -1299,13 +1299,13 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
 "
 `;
 
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4] a mod that holds a readme when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
+exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4] a mod that has a readme when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "✗ brain://repo=ambient/boot.md not written
    ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds readme.md, a kind a mod cannot change
    ├─ mod = .agent/repo=.mods/role=surfer/
    ├─ subject = readme.md
-   └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+   └─ fix = a mod may carry only briefs/, skills/ and inits/ files and a mech.yml; for a readme or a keyrack.yml, use a .this role or an upstream pr
 ",
   "stdout": "
 🔧 init 1 role(s)...
@@ -1331,7 +1331,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 }
 `;
 
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4] a mod that holds a readme when: [t0] init renders the view, then the sweep runs and the role is booted then: the boot stdout and stderr match their snapshot 1`] = `
+exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4] a mod that has a readme when: [t0] init renders the view, then the sweep runs and the role is booted then: the boot stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "
 ✋ ConstraintError: the mod of role=surfer is refused: it holds readme.md, a kind a mod cannot change
@@ -1339,7 +1339,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 {
   "mod": ".agent/repo=.mods/role=surfer/",
   "subject": "readme.md",
-  "fix": "a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr"
+  "fix": "a mod may carry only briefs/, skills/ and inits/ files and a mech.yml; for a readme or a keyrack.yml, use a .this role or an upstream pr"
 }
 
 [args] roles,boot,--repo,test,--role,surfer
@@ -1349,7 +1349,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 }
 `;
 
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4] a mod that holds a readme when: [t0] init renders the view, then the sweep runs and the role is booted then: the sweep stdout and stderr match their snapshot 1`] = `
+exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4] a mod that has a readme when: [t0] init renders the view, then the sweep runs and the role is booted then: the sweep stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "
 🟡 a boot spec could not be read — it is absent from the roster below
@@ -1377,14 +1377,9 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 }
 `;
 
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5] a mod that holds an init when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
+exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5] a mod that ships an init and a mech.yml (F15) when: [t0] init renders the view then: init stdout and stderr match their snapshot 1`] = `
 {
-  "stderr": "✗ brain://repo=ambient/boot.md not written
-   ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds inits/claude.hooks.sh, a kind a mod cannot change
-   ├─ mod = .agent/repo=.mods/role=surfer/
-   ├─ subject = inits/claude.hooks.sh
-   └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
-",
+  "stderr": "",
   "stdout": "
 🔧 init 1 role(s)...
 
@@ -1405,63 +1400,32 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-",
-}
-`;
-
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5] a mod that holds an init when: [t0] init renders the view, then the sweep runs and the role is booted then: the boot stdout and stderr match their snapshot 1`] = `
-{
-  "stderr": "
-✋ ConstraintError: the mod of role=surfer is refused: it holds inits/claude.hooks.sh, a kind a mod cannot change
-
-{
-  "mod": ".agent/repo=.mods/role=surfer/",
-  "subject": "inits/claude.hooks.sh",
-  "fix": "a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr"
-}
-
-[args] roles,boot,--repo,test,--role,surfer
-
-",
-  "stdout": "",
-}
-`;
-
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5] a mod that holds an init when: [t0] init renders the view, then the sweep runs and the role is booted then: the sweep stdout and stderr match their snapshot 1`] = `
-{
-  "stderr": "
-🟡 a boot spec could not be read — it is absent from the roster below
-   ├─ spec  = .agent/repo=test/role=surfer/boot.yml
-   ├─ fault = ✋ ConstraintError: the mod of role=surfer is refused: it holds inits/claude.hooks.sh, a kind a mod cannot change
-   └─ hint: repair the spec, or report it upstream where it is a linked role
-
-",
-  "stdout": "🧢 0 boot specs priced — 1 withheld by a mod (named below)
-   │
-   └─ swept
-      ├─ .agent/repo=*/role=*/boot.yml
-      ├─ .behavior/*/boot.yml
-      ├─ .route/*/boot.yml
-      └─ src/domain.roles/*/boot.yml
-
-   .note = a spec outside these paths is not swept. name it directly to cost it —
-           \`roles cost --what <path>\`.
-
 🧢 .agent/repo=.mods
-   └─ [~] modded, refused (rhx roles boot names why)
-      └─ test/surfer
+   ├─ rendered
+   │  └─ role=surfer
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
 
 ",
 }
 `;
 
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6] a mod that holds a keyrack manifest when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
+exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6] a mod that has a keyrack manifest when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "✗ brain://repo=ambient/boot.md not written
    ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds keyrack.yml, a kind a mod cannot change
    ├─ mod = .agent/repo=.mods/role=surfer/
    ├─ subject = keyrack.yml
-   └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+   └─ fix = a mod may carry only briefs/, skills/ and inits/ files and a mech.yml; for a readme or a keyrack.yml, use a .this role or an upstream pr
 ",
   "stdout": "
 🔧 init 1 role(s)...
@@ -1487,7 +1451,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
 }
 `;
 
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6] a mod that holds a keyrack manifest when: [t0] init renders the view, then the sweep runs and the role is booted then: the boot stdout and stderr match their snapshot 1`] = `
+exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6] a mod that has a keyrack manifest when: [t0] init renders the view, then the sweep runs and the role is booted then: the boot stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "
 ✋ ConstraintError: the mod of role=surfer is refused: it holds keyrack.yml, a kind a mod cannot change
@@ -1495,7 +1459,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
 {
   "mod": ".agent/repo=.mods/role=surfer/",
   "subject": "keyrack.yml",
-  "fix": "a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr"
+  "fix": "a mod may carry only briefs/, skills/ and inits/ files and a mech.yml; for a readme or a keyrack.yml, use a .this role or an upstream pr"
 }
 
 [args] roles,boot,--repo,test,--role,surfer
@@ -1505,7 +1469,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
 }
 `;
 
-exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6] a mod that holds a keyrack manifest when: [t0] init renders the view, then the sweep runs and the role is booted then: the sweep stdout and stderr match their snapshot 1`] = `
+exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6] a mod that has a keyrack manifest when: [t0] init renders the view, then the sweep runs and the role is booted then: the sweep stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "
 🟡 a boot spec could not be read — it is absent from the roster below

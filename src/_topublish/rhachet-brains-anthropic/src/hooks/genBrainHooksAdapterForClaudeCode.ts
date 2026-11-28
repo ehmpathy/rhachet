@@ -15,13 +15,15 @@ import {
 /**
  * .what = every claude event bucket a rhachet hook event may be written to
  * .why = one rhachet event spans several claude buckets (onBoot: SessionStart and the
- *   compact events; onTool: PreToolUse and PostToolUse), so a delete or a move must search all
+ *   compact events; onTool: PreToolUse and PostToolUse; onStop: Stop and StopFailure), so a
+ *   delete or a move must search all
  */
 const getClaudeEventsForHookEvent = (event: BrainHookEvent): string[] => {
   if (event === 'onBoot') return ['SessionStart', 'PreCompact', 'PostCompact'];
   if (event === 'onTool') return ['PreToolUse', 'PostToolUse'];
   if (event === 'onTalk') return ['UserPromptSubmit'];
-  return ['Stop'];
+  if (event === 'onPermission') return ['PermissionRequest'];
+  return ['Stop', 'StopFailure'];
 };
 
 /**
@@ -35,6 +37,16 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
 
   return {
     slug: 'claude-code',
+    // every event × moment translateHookToClaudeCode places
+    hookMoments: [
+      { event: 'onBoot', when: 'before' },
+      { event: 'onTool', when: 'before' },
+      { event: 'onTool', when: 'after' },
+      { event: 'onPermission', when: 'before' },
+      { event: 'onTalk', when: 'before' },
+      { event: 'onStop', when: 'before' },
+      { event: 'onStop', when: 'after' },
+    ],
     dao: {
       get: {
         /**

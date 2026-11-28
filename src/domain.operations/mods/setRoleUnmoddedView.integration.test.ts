@@ -72,6 +72,7 @@ describe('setRoleUnmoddedView', () => {
           {
             roleDir: scene.roleDir,
             sources: {
+              inits: [],
               briefs: [
                 { at: 'briefs.point', target: target('briefs.point') },
                 { at: 'briefs.reef', target: target('briefs.reef') },
@@ -131,6 +132,7 @@ describe('setRoleUnmoddedView', () => {
           {
             roleDir: scene.roleDir,
             sources: {
+              inits: [],
               briefs: [
                 { at: 'point', target: target('briefs.point') },
                 { at: 'reef', target: target('briefs.reef') },

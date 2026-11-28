@@ -1,7 +1,8 @@
 import {
   type RoleModdedViewHookBasis,
   RoleModdedViewRecord,
-  type RoleModdedViewSource,
+  ROLE_VIEW_KINDS,
+  type RoleModdedViewSources,
 } from '@src/domain.objects/RoleModdedViewRecord';
 import { setRoleViewLinks } from '@src/domain.operations/invoke/link/setRoleViewLinks';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
@@ -24,12 +25,12 @@ import { setRoleKindDirSwapped } from './setRoleKindDirSwapped';
  */
 export const setRoleModdedView = (input: {
   roleDir: string;
-  sources: { briefs: RoleModdedViewSource[]; skills: RoleModdedViewSource[] };
+  sources: RoleModdedViewSources;
   links: Map<string, string>;
   hookBasis: RoleModdedViewHookBasis | null;
 }): void => {
   // refuse before any write
-  for (const kind of ['briefs', 'skills'] as const)
+  for (const kind of ROLE_VIEW_KINDS)
     assertRoleKindDirLinksOnly({ kindDir: join(input.roleDir, kind) });
 
   // the record keeps the sources the per-dir links named, before the links go; atomic, since
@@ -48,7 +49,7 @@ export const setRoleModdedView = (input: {
     )}\n`,
   });
 
-  for (const kind of ['briefs', 'skills'] as const) {
+  for (const kind of ROLE_VIEW_KINDS) {
     const linksOfKind = [...input.links].filter(([path]) =>
       path.startsWith(`${kind}/`),
     );

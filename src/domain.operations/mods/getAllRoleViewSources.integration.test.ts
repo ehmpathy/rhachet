@@ -84,7 +84,11 @@ describe('getAllRoleViewSources', () => {
         join(roleDir, 'briefs', 'surf-wax.md'),
       );
       const record = new RoleModdedViewRecord({
-        sources: { briefs: [{ at: '', target: 'store' }], skills: [] },
+        sources: {
+          briefs: [{ at: '', target: 'store' }],
+          skills: [],
+          inits: [],
+        },
         paths: ['briefs/surf-wax.md'],
         hookBasis: null,
         refusal: null,

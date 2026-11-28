@@ -1,3 +1,5 @@
+import { ConstraintError } from 'helpful-errors';
+
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
@@ -124,6 +126,14 @@ const getHookImplementation = (meta: OpencodePluginMeta): string => {
       },
     },`;
   }
+
+  // opencode has no permission prompt to hook; a silent plugin would drop the guard
+  if (event === 'onPermission')
+    throw new ConstraintError('opencode has no permission moment to hook', {
+      author: meta.author,
+      command,
+      hint: 'declare this guard as an onTool hook for opencode, or enroll a brain with a permission moment (claude code)',
+    });
 
   // fallback - should not reach here
   return `    // unknown event: ${event}`;

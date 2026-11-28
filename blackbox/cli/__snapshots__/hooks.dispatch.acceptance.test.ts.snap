@@ -662,3 +662,41 @@ exports[`hook dispatcher (one process per claude event) given: [case8] a seat sy
       ├─ 4 dispatchers taken back from the settings
       └─ manifest = .claude/hooks.dispatch.manifest"
 `;
+
+exports[`hook dispatcher (one process per claude event) given: [case9] a manifest beside its compiled mech record (vision case=1, case=4 [t7], F8) then: the calls a human reads match the snapshot 1`] = `
+"=== a deny line, no process ===
+exit = 2
+--- stdout ---
+(empty)
+--- stderr ---
+✋ ConstraintError: EnterPlanMode is forbidden
+🪝 hooks.dispatch PreToolUse blocked by touch planmode.ran; echo "planmode guard ran" (deny)
+
+=== a fits regex that does not compile ===
+exit = 1
+--- stdout ---
+(empty)
+--- stderr ---
+💥 MalfunctionError: hook line fits is no valid regex: \`([\` (\`touch badfits.ran\`); the rule ran
+   └─ fix = fix the fits: regex of its mech.yml line
+
+=== a stale mech.yml ===
+exit = 2
+--- stdout ---
+(empty)
+--- stderr ---
+🟡 test/tester mech.yml changed after the last init; its hooks run at the stock price
+└─ fix = rhx init --hooks
+readme guard ran
+🪝 hooks.dispatch PreToolUse blocked by echo "readme guard ran" 1>&2; exit 2
+
+=== a malformed rule beside a sound one ===
+exit = 0
+--- stdout ---
+sound rule ran
+
+--- stderr ---
+🟡 hook dispatch manifest line 2 is malformed (it has no command (a truncated row)); that rule alone is skipped
+   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+"
+`;

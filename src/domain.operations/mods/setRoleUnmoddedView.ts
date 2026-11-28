@@ -1,5 +1,8 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
-import type { RoleModdedViewSource } from '@src/domain.objects/RoleModdedViewRecord';
+import {
+  ROLE_VIEW_KINDS,
+  type RoleModdedViewSources,
+} from '@src/domain.objects/RoleModdedViewRecord';
 import { setRoleViewLinks } from '@src/domain.operations/invoke/link/setRoleViewLinks';
 import { symlinkResourceDirectories } from '@src/domain.operations/invoke/link/symlinkResourceDirectories';
 
@@ -20,15 +23,15 @@ import { setRoleKindDirSwapped } from './setRoleKindDirSwapped';
 export const setRoleUnmoddedView = (
   input: {
     roleDir: string;
-    sources: { briefs: RoleModdedViewSource[]; skills: RoleModdedViewSource[] };
+    sources: RoleModdedViewSources;
   },
   context: ContextCli,
 ): void => {
   // refuse before any write, so a stray file leaves the role dir untouched
-  for (const kind of ['briefs', 'skills'] as const)
+  for (const kind of ROLE_VIEW_KINDS)
     assertRoleKindDirLinksOnly({ kindDir: join(input.roleDir, kind) });
 
-  for (const kind of ['briefs', 'skills'] as const) {
+  for (const kind of ROLE_VIEW_KINDS) {
     const kindDir = join(input.roleDir, kind);
     const sources = input.sources[kind];
 

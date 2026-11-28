@@ -31,6 +31,7 @@ export const asHookCommandsOfRegistryRole = (input: {
       ...(onBrain.onTool ?? []),
       ...(onBrain.onStop ?? []),
       ...(onBrain.onTalk ?? []),
+      ...(onBrain.onPermission ?? []),
     ].map((hook) => hook.command),
     error: null,
   };

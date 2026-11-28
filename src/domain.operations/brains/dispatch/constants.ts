@@ -1,31 +1,69 @@
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 
 /**
- * .what = the claude hook event each rhachet hook event lands under, as the claude adapter maps it
- * .note = `filter.when: 'after'` lands under PreToolUse, where the adapter places it
+ * .what = every claude event a dispatcher is wired on, as a closed set
+ * .why = the matcher key table is a record over this set, so an event cannot be wired until it
+ *   declares the key its matcher reads
  */
-export const CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT: Record<BrainHookEvent, string> =
-  {
-    onBoot: 'SessionStart',
-    onTool: 'PreToolUse',
-    onTalk: 'UserPromptSubmit',
-    onStop: 'Stop',
-  };
+export type HookDispatchEvent =
+  | 'SessionStart'
+  | 'PreToolUse'
+  | 'PostToolUse'
+  | 'PermissionRequest'
+  | 'UserPromptSubmit'
+  | 'Stop'
+  | 'StopFailure';
+
+/**
+ * .what = the claude hook event each rhachet hook event lands under, as the claude adapter places it
+ * .note = this is the event of a hook with no `filter.when`, or `when: 'before'`; an `after` hook
+ *   lands under `CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT`
+ */
+export const CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT: Record<
+  BrainHookEvent,
+  HookDispatchEvent
+> = {
+  onBoot: 'SessionStart',
+  onTool: 'PreToolUse',
+  onPermission: 'PermissionRequest',
+  onTalk: 'UserPromptSubmit',
+  onStop: 'Stop',
+};
+
+/**
+ * .what = the claude hook event a `filter.when: 'after'` hook lands under, or null where its event
+ *   has no after moment
+ * .why = an after-hook on PreToolUse would run before the tool; on PostToolUse it runs after it.
+ *   an `onStop` after-hook fires when the turn ends on an api error (StopFailure), never on Stop
+ */
+export const CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT: Record<
+  BrainHookEvent,
+  HookDispatchEvent | null
+> = {
+  onBoot: null,
+  onTool: 'PostToolUse',
+  onPermission: null,
+  onTalk: null,
+  onStop: 'StopFailure',
+};
 
 /**
  * .what = the payload key each wired event's matcher reads, or null where claude applies no matcher
- * .why = `bin/hooks.dispatch.sh` runs every row of a keyless event, whatever its matcher; a record
- *   over every `BrainHookEvent` makes a new event declare its key before it can be wired, and
+ * .why = `bin/hooks.dispatch.sh` runs every rule of a keyless event, whatever its matcher; a record
+ *   over every `HookDispatchEvent` makes a new event declare its key before it can be wired, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the bash key table differs
  */
-export const HOOK_DISPATCH_MATCHER_KEY_OF_BRAIN_HOOK_EVENT: Record<
-  BrainHookEvent,
+export const HOOK_DISPATCH_MATCHER_KEY_OF_EVENT: Record<
+  HookDispatchEvent,
   string | null
 > = {
-  onBoot: 'source',
-  onTool: 'tool_name',
-  onTalk: null,
-  onStop: null,
+  SessionStart: 'source',
+  PreToolUse: 'tool_name',
+  PostToolUse: 'tool_name',
+  PermissionRequest: 'tool_name',
+  UserPromptSubmit: null,
+  Stop: null,
+  StopFailure: null,
 };
 
 /**
@@ -34,18 +72,24 @@ export const HOOK_DISPATCH_MATCHER_KEY_OF_BRAIN_HOOK_EVENT: Record<
 export const BRAIN_HOOK_EVENTS: BrainHookEvent[] = [
   'onBoot',
   'onTool',
+  'onPermission',
   'onTalk',
   'onStop',
 ];
 
 /**
- * .what = every claude event a manifest row can name, in one fixed order
- * .why = each gets one dispatcher wire, rows or not, so a row added after a seat starts rides a
+ * .what = every claude event a manifest rule can name, in one fixed order
+ * .why = each gets one dispatcher wire, rules or not, so a rule added after a seat starts rides a
  *   wire already in place
+ * .note = each rhachet event's own event, then its after event where it has one
  */
-export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
-  (event) => CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event],
-);
+export const HOOK_DISPATCH_EVENTS: HookDispatchEvent[] =
+  BRAIN_HOOK_EVENTS.flatMap((event) => {
+    const eventAfter = CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT[event];
+    return eventAfter
+      ? [CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event], eventAfter]
+      : [CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event]];
+  });
 
 /**
  * .what = the names the hook dispatcher is known by
