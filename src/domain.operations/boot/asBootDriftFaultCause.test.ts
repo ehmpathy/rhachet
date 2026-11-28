@@ -32,7 +32,7 @@ describe('asBootDriftFaultCause', () => {
         const error = new MalfunctionError(
           'a boot drift file could not be read',
           {
-            path: '/a/boots/serial=abc/boot.md',
+            path: '/a/clones/serial=abc/boot/boot.md',
             cause: Object.assign(new Error('ENOENT: absent'), {
               code: 'ENOENT',
             }),
@@ -46,7 +46,7 @@ describe('asBootDriftFaultCause', () => {
   given('[case2b] a malfunction thrown for a broken invariant', () => {
     then('it is null, so the caller rethrows: no errno cause', () => {
       const error = new MalfunctionError('a spawn boot meta was malformed', {
-        path: '/a/boots/serial=abc/boot.meta.json',
+        path: '/a/clones/serial=abc/boot/boot.meta.json',
       });
       expect(asBootDriftFaultCause({ error })).toBeNull();
     });

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { getCloneDir } from '../clone/getCloneDir';
 import { asBootContentHash } from './asBootContentHash';
 import { asBootDriftFaultCause } from './asBootDriftFaultCause';
 import { asBootDriftSweepSummary } from './asBootDriftSweepSummary';
 import type { BootDriftFault, BootDriftSweep } from './BrainDirBootRender';
-import { getActorBootSpawnedPaths } from './getActorBootSpawnedPaths';
 import { getAllActorBootSpawnedSerials } from './getAllActorBootSpawnedSerials';
 import { setActorBootDrift } from './setActorBootDrift';
 
@@ -17,9 +17,9 @@ import { setActorBootDrift } from './setActorBootDrift';
  *         hash costs one meta read (`setActorBootDrift`)
  * .note = a filesystem fault on one clone is collected, so the rest still write, and the caller
  *         names each with its cause; any other error rethrows (`asBootDriftFaultCause`)
- * .note = an actor with no `boots/` dir has no clone to reach; the sweep is a no-op
- * .note = the boot layer reads no clone dir: the spawn boots are keyed by serial, so the sweep
- *         needs naught from the clone layer
+ * .note = an actor with no clone that holds a spawn boot has none to reach; the sweep is a no-op
+ * .note = each spawn boot lives in its clone dir, at `clones/serial=<serial>/boot/`; a fault names
+ *         the clone dir, so its line reads `in serial=<serial>/` and says which clone missed
  */
 export const setActorBootDrifts = (input: {
   actorDir: string;
@@ -91,7 +91,7 @@ const asResultsOfBootUnread = (input: {
     serial,
     outcome: 'fault',
     fault: {
-      path: getActorBootSpawnedPaths({ actorDir: input.actorDir, serial }).dir,
+      path: getCloneDir({ actorDir: input.actorDir, serial }),
       reason: `drift not written, the current boot could not be read (${input.cause.message}) — the clone keeps its prior drift`,
       cause: input.cause,
     },
@@ -121,10 +121,7 @@ const setOneCloneDrift = (input: {
       serial: input.serial,
       outcome: 'fault',
       fault: {
-        path: getActorBootSpawnedPaths({
-          actorDir: input.actorDir,
-          serial: input.serial,
-        }).dir,
+        path: getCloneDir({ actorDir: input.actorDir, serial: input.serial }),
         reason: `drift not written (${cause.message}) — the clone keeps its prior drift`,
         cause,
       },

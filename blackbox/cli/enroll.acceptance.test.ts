@@ -3383,7 +3383,7 @@ describe('rhx enroll --as slug collision (acceptance)', () => {
  * .what = the argv a real enroll hands the brain cli, read at the far end of the spawn
  * .why = rhachet owns the boot context: every clone spawns with `--system-prompt-file
  *   <its spawn boot's boot.md>` (the actor's boot bytes at spawn, kept per clone under
- *   `boots/serial=<serial>/`), so the vendor default prompt is gone and the corpus is the system
+ *   `clones/serial=<serial>/boot/`), so the vendor default prompt is gone and the corpus is the system
  *   prompt, where the prompt cache shares it across sessions. this clamps that the pair
  *   survives every layer between the argv builder and the cli, that no other prompt flag
  *   rides beside it, and that a passthrough cannot fork it
@@ -3416,7 +3416,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         const index = argv.list.indexOf('--system-prompt-file');
         expect(index).toBeGreaterThan(-1);
         expect(argv.list[index + 1]).toMatch(
-          /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/boots\/serial=[0-9a-f-]{36}\/boot\.md$/,
+          /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/clones\/serial=[0-9a-f-]{36}\/boot\/boot\.md$/,
         );
       });
 
@@ -3424,7 +3424,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         const index = argv.list.indexOf('--system-prompt-file');
         const bootMdPath = argv.list[index + 1]!;
         const actorBootMdPath = join(
-          dirname(dirname(dirname(bootMdPath))),
+          dirname(dirname(dirname(dirname(bootMdPath)))),
           'brain',
           '.claude',
           'boot.md',
@@ -3468,7 +3468,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
       });
 
       then('the spawn boot dir is named by the clone serial', () => {
-        expect(argv.list[5]).toMatch(/\/boots\/serial=[0-9a-f-]{36}$/);
+        expect(argv.list[5]).toMatch(/\/clones\/serial=[0-9a-f-]{36}\/boot$/);
       });
 
       then('the recorded argv is locked to a snapshot', () => {
@@ -3511,7 +3511,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         expect(argv.list[4]).toEqual('--add-dir');
         expect(argv.list[6]).toEqual('--system-prompt-file');
         expect(argv.list[7]).toMatch(
-          /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/boots\/serial=[0-9a-f-]{36}\/boot\.md$/,
+          /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/clones\/serial=[0-9a-f-]{36}\/boot\/boot\.md$/,
         );
         expect(argv.list).toHaveLength(12);
         expect(argv.list.slice(8)).toEqual([
@@ -3667,10 +3667,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
           existsSync(join(cloneDir, 'boot.spawned.resumed')),
         );
         expect(resumed).toHaveLength(1);
-        const resumedActorDir = dirname(dirname(resumed[0]!));
-        expect(
-          existsSync(join(resumedActorDir, 'boots', basename(resumed[0]!))),
-        ).toBe(false);
+        expect(existsSync(join(resumed[0]!, 'boot'))).toBe(false);
       });
 
       then('a later `rhx init` exits 0: a resume holds no drift to fault', () => {
@@ -3774,7 +3771,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
 
       const readers = useThen('the drift readers name the first spawn, by its own serial', () => {
         // the chain from a real spawn: its spawn boot, its meta, and the serial its hook inherits
-        const actorDir = dirname(dirname(dirname(before.bootMdPath)));
+        const actorDir = dirname(dirname(dirname(dirname(before.bootMdPath))));
         const serials = readdirSync(join(actorDir, 'clones'))
           .map(String)
           .filter((name) => name.startsWith('serial='))
@@ -3787,7 +3784,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
           logOnError: false,
         });
         const hook = invokeRhachetCliBinary({
-          args: ['clone', 'boot', 'drift', '--when', 'hook.onStop'],
+          args: ['roles', 'cost', '--all', '--when', 'hook.onStop'],
           cwd: dir,
           env: { RHACHET_CLONE_SERIAL: serial },
           logOnError: false,
@@ -3799,7 +3796,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
           inspect,
           hook,
           serial,
-          spawnDir: basename(dirname(before.bootMdPath)),
+          spawnDir: basename(dirname(dirname(before.bootMdPath))),
           spawnedHash: meta.spawned.hash,
         };
       });
@@ -3888,10 +3885,12 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         const spawnDirs = readdirSync(join(dir, '.agent', '.actors'))
           .filter((name) => name.startsWith('actor.via.'))
           .flatMap((actor) => {
-            const bootsDir = join(dir, '.agent', '.actors', actor, 'boots');
-            return existsSync(bootsDir)
-              ? readdirSync(bootsDir).map((name) => join(bootsDir, String(name)))
-              : [];
+            const clonesDir = join(dir, '.agent', '.actors', actor, 'clones');
+            if (!existsSync(clonesDir)) return [];
+            return readdirSync(clonesDir)
+              .filter((name) => String(name).startsWith('serial='))
+              .map((name) => join(clonesDir, String(name), 'boot'))
+              .filter((bootDir) => existsSync(join(bootDir, 'boot.meta.json')));
           });
         for (const spawnDir of spawnDirs) {
           chmodSync(join(spawnDir, 'CLAUDE.md'), 0o400);

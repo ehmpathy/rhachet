@@ -14,13 +14,13 @@ describe('asBootDriftFaultLines', () => {
       const lines = asBootDriftFaultLines({
         faults: [
           {
-            path: '/repo/.agent/.actors/a/boots/serial=aaaa',
+            path: '/repo/.agent/.actors/a/clones/serial=aaaa',
             reason:
               'drift not written (EACCES) — the clone keeps its prior drift',
             cause: new Error('EACCES'),
           },
           {
-            path: '/repo/.agent/.actors/a/boots/serial=bbbb',
+            path: '/repo/.agent/.actors/a/clones/serial=bbbb',
             reason:
               'drift not written, the current boot could not be read (EISDIR) — the clone keeps its prior drift',
             cause: new Error('EISDIR'),

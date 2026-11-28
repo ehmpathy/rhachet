@@ -541,11 +541,12 @@ describe('genCloneOndisk.integration', () => {
     });
 
     when('[t0] genCloneOndisk runs', () => {
-      then('the clone holds its own spawn boot, keyed by its serial', () => {
+      then('the clone holds its own spawn boot, inside its clone dir', () => {
         const spawnDir = join(
           scene.actorDir,
-          'boots',
+          'clones',
           `serial=${scene.result.clone.serial}`,
+          'boot',
         );
         expect(readFileSync(join(spawnDir, 'boot.md'), 'utf8')).toEqual(BOOT);
         expect(readFileSync(join(spawnDir, 'CLAUDE.md'), 'utf8')).toEqual('');
@@ -557,13 +558,17 @@ describe('genCloneOndisk.integration', () => {
         });
       });
 
-      then('the clone dir holds no copy of the boot', () => {
+      then('the actor dir holds no boots dir beside its clones', () => {
+        expect(existsSync(join(scene.actorDir, 'boots'))).toBe(false);
+      });
+
+      then('the clone is listed: its identity was written', () => {
         const cloneDir = join(
           scene.actorDir,
           'clones',
           `serial=${scene.result.clone.serial}`,
         );
-        expect(existsSync(join(cloneDir, 'boot.md'))).toBe(false);
+        expect(existsSync(join(cloneDir, 'identity.json'))).toBe(true);
       });
     });
   });
@@ -595,7 +600,13 @@ describe('genCloneOndisk.integration', () => {
         then(
           'no spawn boot is made: the clone spawned on no boot to drift from',
           () => {
-            expect(existsSync(join(scene.actorDir, 'boots'))).toBe(false);
+            const bootDir = join(
+              scene.actorDir,
+              'clones',
+              `serial=${scene.result.clone.serial}`,
+              'boot',
+            );
+            expect(existsSync(bootDir)).toBe(false);
           },
         );
       });

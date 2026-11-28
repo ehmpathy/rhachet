@@ -8,7 +8,7 @@ import { setActorBootDrift } from './setActorBootDrift';
 
 /**
  * .what = write the boot one clone spawns on: the actor's current `boot.md` bytes, kept at
- *         `<actor>/boots/serial=<serial>/boot.md`, with its meta and its drift `CLAUDE.md` beside
+ *         `<actor>/clones/serial=<serial>/boot/boot.md`, with its meta and its drift `CLAUDE.md` beside
  * .why = the clone's system prompt is read from this `boot.md`, so the bytes it holds are exactly
  *        the bytes its drift is computed from, whatever render lands after
  *

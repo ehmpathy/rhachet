@@ -66,8 +66,9 @@ describe('setCloneBootDriftNudgeTold', () => {
         expect(result.first).not.toBeNull();
         expect(result.first!.lines[0]).toEqual('😶 boot drift of @:driver');
         expect(result.first!.lines.join('\n')).toContain(
-          'rhx clone say @:driver --what /compact',
+          'to take the current boot, respawn',
         );
+        expect(result.first!.lines.join('\n')).not.toContain('/compact');
       });
 
       then('the drift is latched as told before the lines return', () => {

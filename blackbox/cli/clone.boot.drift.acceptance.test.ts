@@ -17,10 +17,11 @@ import { setActorBootDrifts } from '@src/domain.operations/boot/setActorBootDrif
 import { setCloneBootSpawnedResumed } from '@src/domain.operations/clone/setCloneBootSpawnedResumed';
 
 /**
- * .what = acceptance for `rhx clone boot drift` through the built binary, cred-free
- * .why = the drift readout and the onStop hook arm are a contract a human and a role hook
- *        call by name; the wire-up from argv to exit code is proven here, at the level they
- *        invoke it
+ * .what = acceptance for `rhx clone boot drift` and the stop-time drift notice, through the built
+ *         binary, cred-free
+ * .why = the drift readout is a contract a human calls by name, and the drift notice rides the
+ *        framework stop sweep (`roles cost --all --when hook.onStop`) that rhachet arms itself;
+ *        the wire-up from argv to exit code is proven here, at the level each is invoked
  * .note = a drifted clone is plain disk state (a spawn boot, its meta, its drift), so case2 seeds
  *         it through the fixture ops, as `clone.get-advisory` does, and drives only the binary
  */
@@ -95,7 +96,7 @@ describe('rhx clone boot drift (acceptance)', () => {
     when('[t2] the onStop hook runs in a process that is no clone', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['clone', 'boot', 'drift', '--when', 'hook.onStop'],
+          args: ['roles', 'cost', '--all', '--when', 'hook.onStop'],
           cwd: repo.path,
         }),
       );
@@ -110,7 +111,7 @@ describe('rhx clone boot drift (acceptance)', () => {
     when('[t3] the onStop hook runs with a serial no clone on disk holds', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['clone', 'boot', 'drift', '--when', 'hook.onStop'],
+          args: ['roles', 'cost', '--all', '--when', 'hook.onStop'],
           cwd: repo.path,
           env: { RHACHET_CLONE_SERIAL: '00000000-0000-0000-0000-000000000000' },
           logOnError: false,
@@ -128,30 +129,18 @@ describe('rhx clone boot drift (acceptance)', () => {
       });
     });
 
-    when('[t4] the hook moment rides --of', () => {
+    when('[t4] the readout is asked for a stop-time moment it no longer owns', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: [
-            'clone',
-            'boot',
-            'drift',
-            '--when',
-            'hook.onStop',
-            '--of',
-            '@:ghost',
-          ],
+          args: ['clone', 'boot', 'drift', '--when', 'hook.onStop'],
           cwd: repo.path,
           logOnError: false,
         }),
       );
 
-      then('it refuses the pair with exit 2, never drops --of', () => {
+      then('it refuses the unknown flag with exit 2: the stop sweep owns the notice', () => {
         expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('--of cannot ride --when hook.onStop');
-      });
-
-      then('the error matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        expect(result.stderr).toContain('--when');
       });
     });
 
@@ -233,12 +222,13 @@ describe('rhx clone boot drift (acceptance)', () => {
         }),
       );
 
-      then('it exits 0 and names the drift a compacted clone must hold', () => {
+      then('it exits 0, names the drift, and names a respawn as the one cure', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toMatch(/drift = [0-9a-f]{16}/);
         expect(result.stdout).toContain('1 block drifted since this clone spawned');
         expect(result.stdout).toContain('over the 200 line threshold');
-        expect(result.stdout).toContain('; if it does not, respawn it');
+        expect(result.stdout).toContain('respawn: exit this session, then spawn a fresh clone');
+        expect(result.stdout).not.toContain('/compact');
       });
 
       then('the tree matches snapshot', () => {
@@ -274,31 +264,10 @@ describe('rhx clone boot drift (acceptance)', () => {
       });
     });
 
-    when('[t0c] the hook moment rides --output', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['clone', 'boot', 'drift', '--when', 'hook.onStop', '--output', 'json'],
-          cwd: scene.repoPath,
-          env: { RHACHET_CLONE_SERIAL: scene.serial },
-          logOnError: false,
-        }),
-      );
-
-      then('it refuses with exit 2 and names the inspector form', () => {
-        expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('--output cannot ride --when hook.onStop');
-        expect(result.stderr).toContain('--output json');
-      });
-
-      then('the error matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] the onStop hook runs inside the clone, twice', () => {
+    when('[t1] the stop sweep runs inside the clone, twice', () => {
       const result = useBeforeAll(async () => {
         const env = { RHACHET_CLONE_SERIAL: scene.serial };
-        const args = ['clone', 'boot', 'drift', '--when', 'hook.onStop'];
+        const args = ['roles', 'cost', '--all', '--when', 'hook.onStop'];
         const first = invokeRhachetCliBinary({
           args,
           cwd: scene.repoPath,
@@ -316,10 +285,10 @@ describe('rhx clone boot drift (acceptance)', () => {
           const { systemMessage } = JSON.parse(result.first.stdout) as {
             systemMessage: string;
           };
-          expect(systemMessage).toContain('to take it');
           expect(systemMessage).toContain(
-            'rhx clone say @:reviewer --what /compact',
+            'respawn: exit this session, then spawn a fresh clone',
           );
+          expect(systemMessage).not.toContain('/compact');
         },
       );
 
@@ -406,7 +375,7 @@ describe('rhx clone boot drift (acceptance)', () => {
     when('[t1] the onStop hook runs inside the clone', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['clone', 'boot', 'drift', '--when', 'hook.onStop'],
+          args: ['roles', 'cost', '--all', '--when', 'hook.onStop'],
           cwd: scene.repoPath,
           env: { RHACHET_CLONE_SERIAL: scene.serial },
           logOnError: false,
@@ -416,7 +385,7 @@ describe('rhx clone boot drift (acceptance)', () => {
       then('the notice names respawn and offers no /compact', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toContain('past the 2000 line cap');
-        expect(result.stdout).toContain('to take it, respawn');
+        expect(result.stdout).toContain('to take the current boot, respawn');
         expect(result.stdout).not.toContain('/compact');
       });
 
@@ -499,7 +468,7 @@ describe('rhx clone boot drift (acceptance)', () => {
 
     when('[t1] the onStop hook runs inside each of the four clones', () => {
       const results = useBeforeAll(async () => {
-        const args = ['clone', 'boot', 'drift', '--when', 'hook.onStop'];
+        const args = ['roles', 'cost', '--all', '--when', 'hook.onStop'];
         const runIn = (serial: string) =>
           invokeRhachetCliBinary({
             args,
@@ -686,7 +655,7 @@ describe('rhx clone boot drift (acceptance)', () => {
         expect(result.status).toEqual(1);
         expect(result.stderr).toContain('💥 MalfunctionError');
         expect(result.stderr).toContain(
-          'boots/serial=6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/boot.md',
+          'clones/serial=6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/boot/boot.md',
         );
         expect(result.stderr).toContain('respawn the clone');
       });
@@ -699,7 +668,7 @@ describe('rhx clone boot drift (acceptance)', () => {
     when('[t1] the onStop hook runs inside `@:latched`', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['clone', 'boot', 'drift', '--when', 'hook.onStop'],
+          args: ['roles', 'cost', '--all', '--when', 'hook.onStop'],
           cwd: scene.repoPath,
           env: { RHACHET_CLONE_SERIAL: scene.latched.serial },
           logOnError: false,

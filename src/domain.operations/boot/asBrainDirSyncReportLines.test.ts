@@ -97,7 +97,7 @@ describe('asBrainDirSyncReportLines', () => {
               rewritten: ['bbbb', 'cccc'],
               faults: [
                 {
-                  path: '/repo/.agent/.actors/a/boots/serial=aaaa',
+                  path: '/repo/.agent/.actors/a/clones/serial=aaaa',
                   reason:
                     'drift not written (EACCES) — the clone keeps its prior drift',
                   cause: new Error('EACCES'),

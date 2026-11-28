@@ -4,7 +4,7 @@ import { asBrainCliSpawnArgs } from './asBrainCliSpawnArgs';
 import { asBrainCliSpawnArgsWithBootSpawned } from './asBrainCliSpawnArgsWithBootSpawned';
 
 const BOOT_SPAWNED_DIR =
-  '/repo/.agent/.actors/a/boots/serial=7c1e0b8a-3f2d-4a51-9e6b-2d8f0c4a1b3e';
+  '/repo/.agent/.actors/a/clones/serial=7c1e0b8a-3f2d-4a51-9e6b-2d8f0c4a1b3e/boot';
 const CONFIG_PATH =
   '/repo/.agent/.actors/a/brain/.claude/settings.of.repo.json';
 

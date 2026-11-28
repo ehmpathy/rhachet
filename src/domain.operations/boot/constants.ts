@@ -10,12 +10,10 @@ export const BRAIN_DIR_BOOT_FILENAMES = {
 } as const;
 
 /**
- * .what = the prefix of a clone's spawn boot dir name: `serial=<serial>`, under `<actor>/boots/`
- * .why = one owner for the format, so the writer, the sweep, and the reap never disagree
- * .note = the dir sits beside the clone dir, never inside it: a clone dir is staged under a temp
- *         name and renamed after the spawn, while the brain cli keeps its boot paths for life
+ * .what = the name of a clone's spawn boot dir, inside its clone dir: `clones/serial=<s>/boot/`
+ * .why = one owner for the name, so the writer, the sweep, and the reader never disagree
  */
-export const BOOT_SPAWNED_DIR_PREFIX = 'serial=';
+export const BOOT_SPAWNED_DIR_NAME = 'boot';
 
 /**
  * .what = the three file names a clone's spawn boot dir holds

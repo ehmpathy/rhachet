@@ -427,8 +427,8 @@ describe('rhx clone prune (acceptance)', () => {
   });
 
   given('[case2c] each clone holds its own spawn boot', () => {
-    // a DEAD clone and a DEAF clone, each with a spawn boot at `<actor>/boots/serial=<s>/`.
-    // the spawn boot lives and dies with its clone, so prune needs no reap of its own for it
+    // a DEAD clone and a DEAF clone, each with a spawn boot at `<actor>/clones/serial=<s>/boot/`.
+    // the spawn boot lives in its clone dir, so the reap of that dir takes it too
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'clone-prune-spawn-boot' });
       setupEnrollFixture({ dir });

@@ -15,7 +15,7 @@ import { BRAIN_DIR_BOOT_FILENAMES } from '../boot/constants';
  *   it must hold no per-worktree or per-home path (claude globs each pattern against absolute
  *   paths: https://code.claude.com/docs/en/memory). a glob over every door is safe now that the
  *   clone's own door is excluded too — no door of any brain dir is one a clone should read
- * .note = a spawn boot dir (`<actor>/boots/serial=<serial>/CLAUDE.md`) sits outside every
+ * .note = a spawn boot dir (`<actor>/clones/serial=<serial>/boot/CLAUDE.md`) sits outside every
  *   `.claude` dir, so these globs never hide the drift
  * .note = the door names come from `BRAIN_DIR_BOOT_FILENAMES`, never a re-spelled literal:
  *   that constant is the one source the pointer writer also reads, so a rename there reaches

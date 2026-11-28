@@ -28,7 +28,7 @@ exports[`asCloneBootDriftLines given: [case2] a boot that changed only outside t
   "😶 boot drift of @:reviewer",
   "   ├─ no block drifted; the boot changed outside the briefs, which only a respawn takes",
   "   ├─ 212 lines of drift, over the 200 line threshold",
-  "   └─ to take it, respawn the clone — the new boot loads whole, from the shared cache",
+  "   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)",
 ]
 `;
 
@@ -50,24 +50,19 @@ exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief
   "   ├─ 2 blocks drifted since this clone spawned (1 changed, 1 added)",
   "   ├─ 230 lines of drift, over the 200 line threshold",
   "   ├─ the boot also changed outside the briefs, which only a respawn takes",
-  "   ├─ the clone reads the drift in at its next compaction",
-  "   ├─ to take it now",
-  "   │  └─ rhx clone say @:reviewer --what /compact",
-  "   └─ after a compaction it holds drift = fedcba9876543210; if it does not, respawn it",
+  "   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on",
+  "   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)",
 ]
 `;
 
-exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief and outside the briefs when: [t1] the clone is nudged then: it names both, then the two ways out 1`] = `
+exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief and outside the briefs when: [t1] the clone is nudged then: it names both, then a respawn as its one cure 1`] = `
 [
   "😶 boot drift of @:reviewer",
   "   ├─ 2 blocks drifted since this clone spawned (1 changed, 1 added)",
   "   ├─ 230 lines of drift, over the 200 line threshold",
   "   ├─ the boot also changed outside the briefs, which only a respawn takes",
-  "   └─ to take it",
-  "      ├─ /compact — the clone reads the drift in, its conversation kept",
-  "      │  ├─ type it in this session, or send it: rhx clone say @:reviewer --what /compact",
-  "      │  └─ after it, the clone holds drift = fedcba9876543210",
-  "      └─ respawn — the new boot loads whole, from the shared cache; the sure cure",
+  "   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on",
+  "   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)",
 ]
 `;
 
@@ -77,7 +72,7 @@ exports[`asCloneBootDriftLines given: [case3b] a drift past the carry cap when: 
   "   ├─ 1000 blocks drifted since this clone spawned (1000 changed)",
   "   ├─ 12034 lines of drift, over the 200 line threshold",
   "   ├─ past the 2000 line cap, the drift carries no block, so a compaction takes naught",
-  "   └─ to take it, respawn the clone — the new boot loads whole, from the shared cache",
+  "   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)",
 ]
 `;
 

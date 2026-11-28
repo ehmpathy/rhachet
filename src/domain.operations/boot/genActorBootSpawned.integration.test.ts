@@ -5,7 +5,6 @@ import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrai
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { asBootContentHash } from './asBootContentHash';
-import { delActorBootSpawned } from './delActorBootSpawned';
 import { genActorBootSpawned } from './genActorBootSpawned';
 import { getActorBootSpawnedPaths } from './getActorBootSpawnedPaths';
 import { getAllActorBootSpawnedSerials } from './getAllActorBootSpawnedSerials';
@@ -23,6 +22,7 @@ const BOOT_V1 = [
 const BOOT_V2 = BOOT_V1.replace('dawn', 'dusk');
 
 const SERIAL = '0000aaaa-1111-2222-3333-444455556666';
+const SERIAL_RESUMED = '9999bbbb-1111-2222-3333-444455556666';
 
 /**
  * .what = an actor with a rendered boot at `boot`
@@ -71,12 +71,15 @@ describe('genActorBootSpawned', () => {
         return { ...scene, spawned, paths };
       });
 
-      then('the spawn boot lives under boots/serial=<serial>/', () => {
-        expect(result.spawned.dir).toEqual(
-          join(result.actorDir, 'boots', `serial=${SERIAL}`),
-        );
-        expect(readFileSync(result.paths.bootMd, 'utf8')).toEqual(BOOT_V1);
-      });
+      then(
+        'the spawn boot lives in the clone dir, at clones/serial=<serial>/boot/',
+        () => {
+          expect(result.spawned.dir).toEqual(
+            join(result.actorDir, 'clones', `serial=${SERIAL}`, 'boot'),
+          );
+          expect(readFileSync(result.paths.bootMd, 'utf8')).toEqual(BOOT_V1);
+        },
+      );
 
       then('the meta names the spawn hash, and the drift keyed to it', () => {
         const meta = getOneActorBootSpawnedMeta({
@@ -148,24 +151,45 @@ describe('genActorBootSpawned', () => {
     });
   });
 
-  given('[case4] a clone is reaped', () => {
-    when('[t0] its spawn boot is deleted twice', () => {
+  given(
+    '[case4] a clones dir with one spawn boot, a clone with none, and a stray entry',
+    () => {
+      when('[t0] the sweep lists its clones', () => {
+        const result = useBeforeAll(async () => {
+          const scene = genActorWithBoot({ boot: BOOT_V1 });
+          genActorBootSpawned({ actorDir: scene.actorDir, serial: SERIAL });
+          const clonesDir = join(scene.actorDir, 'clones');
+          mkdirSync(join(clonesDir, `serial=${SERIAL_RESUMED}`), {
+            recursive: true,
+          });
+          mkdirSync(join(clonesDir, '.slugs'), { recursive: true });
+          return {
+            serials: getAllActorBootSpawnedSerials({
+              actorDir: scene.actorDir,
+            }),
+          };
+        });
+
+        then('only the clone that holds a spawn boot is listed', () => {
+          expect(result.serials).toEqual([SERIAL]);
+        });
+      });
+    },
+  );
+
+  given('[case5] an actor whose clones dir is absent', () => {
+    when('[t0] the sweep lists its clones', () => {
       const result = useBeforeAll(async () => {
         const scene = genActorWithBoot({ boot: BOOT_V1 });
-        const spawned = genActorBootSpawned({
-          actorDir: scene.actorDir,
-          serial: SERIAL,
-        })!;
-        delActorBootSpawned({ actorDir: scene.actorDir, serial: SERIAL });
-        delActorBootSpawned({ actorDir: scene.actorDir, serial: SERIAL });
-        return { ...scene, spawned };
+        return {
+          clonesDirFound: existsSync(join(scene.actorDir, 'clones')),
+          serials: getAllActorBootSpawnedSerials({ actorDir: scene.actorDir }),
+        };
       });
 
-      then('the spawn boot dir is gone, and the second reap is a no-op', () => {
-        expect(existsSync(result.spawned.dir)).toBe(false);
-        expect(
-          getAllActorBootSpawnedSerials({ actorDir: result.actorDir }),
-        ).toEqual([]);
+      then('it lists none, and makes no clones dir', () => {
+        expect(result.serials).toEqual([]);
+        expect(result.clonesDirFound).toBe(false);
       });
     });
   });

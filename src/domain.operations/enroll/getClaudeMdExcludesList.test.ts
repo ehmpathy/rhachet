@@ -44,12 +44,12 @@ describe('getClaudeMdExcludesList', () => {
           // the drift a clone must read, by its absolute path and by its repo-relative one
           expect(
             isExcluded(
-              `${repo}/.agent/.actors/actor.via.hash=abc/boots/serial=0000aaaa-1111-2222-3333-444455556666/CLAUDE.md`,
+              `${repo}/.agent/.actors/actor.via.hash=abc/clones/serial=0000aaaa-1111-2222-3333-444455556666/boot/CLAUDE.md`,
             ),
           ).toBe(false);
           expect(
             isExcluded(
-              '.agent/.actors/actor.via.hash=abc/boots/serial=0000aaaa-1111-2222-3333-444455556666/CLAUDE.md',
+              '.agent/.actors/actor.via.hash=abc/clones/serial=0000aaaa-1111-2222-3333-444455556666/boot/CLAUDE.md',
             ),
           ).toBe(false);
 

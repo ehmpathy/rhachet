@@ -1,4 +1,3 @@
-import { delActorBootSpawned } from '../boot/delActorBootSpawned';
 import { genActorBootSpawned } from '../boot/genActorBootSpawned';
 import { BRAIN_CLI_BOOT_FLAG } from '../enroll/asBrainCliSpawnArgs';
 import { asBrainCliSpawnArgsWithBootSpawned } from '../enroll/asBrainCliSpawnArgsWithBootSpawned';
@@ -7,7 +6,7 @@ import { delCloneStagedDir } from './delCloneStagedDir';
 import { setCloneBootSpawnedResumed } from './setCloneBootSpawnedResumed';
 
 /**
- * .what = write the boot a clone spawns on, keyed by its serial, and return the argv pointed at it
+ * .what = write the boot a clone spawns on, inside its clone dir, and return the argv pointed at it
  * .why = the system prompt reads the spawn boot's bytes, and its drift rides the `CLAUDE.md`
  *        beside them, which every later render of the actor re-writes. so the drift base and the
  *        system prompt are the same bytes, and the clone owns both
@@ -18,13 +17,13 @@ import { setCloneBootSpawnedResumed } from './setCloneBootSpawnedResumed';
  *         not the boot it holds: no spawn boot is written, only a `resumed` marker, so no reader
  *         claims the clone is current. the carry of the prior session's boot is a dream
  *         (`dreams/v2026_11_17.feat.resume-carries-its-session-boot-revision.md`)
- * .note = a fault reaps the staged dir and the spawn boot, as a spawn fault does in
+ * .note = a fault reaps the clone dir, spawn boot included, as a spawn fault does in
  *         `genCloneOndisk`
  */
 export const genCloneBootSpawnedForSpawn = (input: {
   actorDir: string;
   serial: string;
-  stagedCloneDir: string;
+  cloneDir: string;
   args: string[];
 }): { args: string[] } => {
   // an argv that names no boot spawns as given
@@ -33,7 +32,7 @@ export const genCloneBootSpawnedForSpawn = (input: {
   try {
     // a resume holds its session's boot, never this spawn's: mark it, write no spawn boot
     if (isBrainCliSpawnArgsResume({ args: input.args })) {
-      setCloneBootSpawnedResumed({ cloneDir: input.stagedCloneDir });
+      setCloneBootSpawnedResumed({ cloneDir: input.cloneDir });
       return { args: input.args };
     }
 
@@ -53,8 +52,7 @@ export const genCloneBootSpawnedForSpawn = (input: {
       }),
     };
   } catch (error) {
-    delActorBootSpawned({ actorDir: input.actorDir, serial: input.serial });
-    delCloneStagedDir({ cloneDir: input.stagedCloneDir });
+    delCloneStagedDir({ cloneDir: input.cloneDir });
     throw error;
   }
 };

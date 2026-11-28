@@ -10,8 +10,8 @@ import { isBootDriftOverThreshold } from './isBootDriftOverThreshold';
  *
  * .note = `for = nudge` is the onStop notice: it reaches the human who watches the clone's
  *         session (a hook `systemMessage`), never the clone itself, which cannot reliably compact
- *         itself. it names the two ways out. `for = inspect` speaks to an editor or an enroller
- *         and names the check a compacted clone must pass
+ *         itself. `for = inspect` speaks to an editor or an enroller. both name one cure: a respawn
+ *         (`RESPAWN_LINE`)
  * .note = the copy never says the drift loaded: it reads disk, and cannot see the clone's memory
  */
 export const asCloneBootDriftLines = (input: {
@@ -70,8 +70,7 @@ export const asCloneBootDriftLines = (input: {
           '   ├─ the boot also changed outside the briefs, which only a respawn takes',
         ]
       : [];
-  const respawnOnlyLine =
-    '   └─ to take it, respawn the clone — the new boot loads whole, from the shared cache';
+  const respawnOnlyLine = RESPAWN_LINE;
 
   // past the cap, the drift file carries no block: a compaction takes naught, so respawn is the one cure
   const capLine = `past the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap, the drift carries no block, so a compaction takes naught`;
@@ -111,27 +110,18 @@ export const asCloneBootDriftLines = (input: {
       `   └─ ${sizeLine}; a compaction takes naught of it, so respawn the clone`,
     ];
 
-  // the notice: to the human who watches the clone, with the two ways out
+  // the notice: to the human who watches the clone, with its one cure
   if (input.for === 'nudge')
     return [
       header,
       `   ├─ ${blocksLine}`,
       `   ├─ ${sizeLine}`,
       ...outsideLines,
-      '   └─ to take it',
-      '      ├─ /compact — the clone reads the drift in, its conversation kept',
-      `      │  ├─ type it in this session, or send it: rhx clone say ${input.address} --what /compact`,
-      `      │  └─ after it, the clone holds drift = ${input.drift.drift}`,
-      '      └─ respawn — the new boot loads whole, from the shared cache; the sure cure',
+      '   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on',
+      RESPAWN_LINE,
     ];
 
-  // the inspector: to an editor or an enroller, with when the drift lands and the check it passed
-  const takeNowLines = isOver
-    ? [
-        '   ├─ to take it now',
-        `   │  └─ rhx clone say ${input.address} --what /compact`,
-      ]
-    : [];
+  // the inspector: to an editor or an enroller, with its one cure
   return [
     header,
     spawnLine,
@@ -139,8 +129,16 @@ export const asCloneBootDriftLines = (input: {
     `   ├─ ${blocksLine}`,
     `   ├─ ${sizeLine}`,
     ...outsideLines,
-    '   ├─ the clone reads the drift in at its next compaction',
-    ...takeNowLines,
-    `   └─ after a compaction it holds drift = ${input.drift.drift}; if it does not, respawn it`,
+    '   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on',
+    RESPAWN_LINE,
   ];
 };
+
+/**
+ * .what = the one cure for a boot drift: a respawn onto the current boot
+ * .why = only a fresh spawn changes the system prompt; a compaction re-reads the drift `CLAUDE.md`
+ *        and leaves the system prompt as it booted. no `rhx clone reboot` verb exists, so the line
+ *        names the two acts a respawn is today
+ */
+const RESPAWN_LINE =
+  '   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (`rhx enroll`)';

@@ -42,9 +42,6 @@ briefs:
     - briefs/domain.terms/**
     - briefs/domain.terms/term=*._.choice.reason.md
     - briefs/domain.terms/term=*._.choice.example=*.md
-    # a recipe for a role author who declares the drift hook; read by the path the pr and F2
-    # cite, at the moment a role declares it, never from a roster read in this repo
-    - briefs/howto.declare-the-boot-drift-hook.md
     # the requirement cases: the inventory root rides at ref and links each case by path, so a
     # case is one read away from its row (rule.always.boot-an-oversized-subdomain-as-its-catalog)
     - briefs/behavior/inventory.of=requirements.case=*.md
@@ -58,6 +55,8 @@ briefs:
     # indexes (actor-clone-hierarchy, enrollment-identity) ride at ref, read on demand
     - briefs/catalog.of=actor-clone-design._.md
     - briefs/rule.forbid.per-clone-config.md
+    # hook scope — the wide read is typed while a hook is written, before any brief is looked up
+    - briefs/rule.require.narrow-hooks-to-their-relevance.md
     # one brain dir layout for every actor — the repo actor is an actor. said, because
     # the two-kinds misread happens while a design is drawn, before any brief is looked up.
     # its detail rides at ref, cited from it: define.brain-dir-repo-vs-actor (who writes

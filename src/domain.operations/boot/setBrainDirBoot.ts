@@ -23,7 +23,7 @@ import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';
  * .why = a clone boots from its brain dir; the corpus is written at render time, never
  *        per session, so every clone of one brain dir reads the same bytes
  *
- * .note = the drift write reaches past the brain dir, into each clone's `boots/serial=*` dir
+ * .note = the drift write reaches past the brain dir, into each clone's `clones/serial=<serial>/boot/` dir
  *         (`setActorBootDrifts`): a live clone of the actor takes the new boot at its next
  *         compaction. the outcome rides back as `drift`, null for a brain dir with no actor
  *

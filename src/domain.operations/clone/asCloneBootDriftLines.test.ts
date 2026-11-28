@@ -4,6 +4,10 @@ import { asCloneBootDriftLines } from './asCloneBootDriftLines';
 
 const COUNTS_NONE = { changed: 0, added: 0, removed: 0 };
 
+/** the one cure every drift tree ends on */
+const RESPAWN_LINE_EXPECTED =
+  '   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (`rhx enroll`)';
+
 describe('asCloneBootDriftLines', () => {
   given('[case1] a clone that spawned on the current boot', () => {
     when('[t0] it is inspected', () => {
@@ -110,9 +114,7 @@ describe('asCloneBootDriftLines', () => {
         'the nudge offers no /compact: it names respawn as the one way out',
         () => {
           expect(lines.join('\n')).not.toContain('/compact');
-          expect(lines.at(-1)).toEqual(
-            '   └─ to take it, respawn the clone — the new boot loads whole, from the shared cache',
-          );
+          expect(lines.at(-1)).toEqual(RESPAWN_LINE_EXPECTED);
         },
       );
     });
@@ -212,22 +214,23 @@ describe('asCloneBootDriftLines', () => {
           drift,
         });
 
-        then('it names both, then the two ways out', () => {
+        then('it names both, then a respawn as its one cure', () => {
           expect(lines).toContain(
             '   ├─ 2 blocks drifted since this clone spawned (1 changed, 1 added)',
           );
           expect(lines).toContain(
             '   ├─ the boot also changed outside the briefs, which only a respawn takes',
           );
-          expect(lines).toContain('   └─ to take it');
+          expect(lines.at(-1)).toEqual(RESPAWN_LINE_EXPECTED);
           expect(lines).toMatchSnapshot();
         });
 
         then(
-          'it speaks to the human who watches the clone: it names the say that compacts it',
+          'it never offers a compaction as a cure: a compaction never changes the system prompt',
           () => {
+            expect(lines.join('\n')).not.toContain('/compact');
             expect(lines).toContain(
-              '      │  ├─ type it in this session, or send it: rhx clone say @:reviewer --what /compact',
+              '   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on',
             );
             expect(lines.join('\n')).not.toContain('you ');
           },

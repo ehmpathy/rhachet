@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { ConstraintError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 import { ContextCli } from '@src/domain.objects/ContextCli';
@@ -21,10 +21,13 @@ import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoB
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
+import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
+import { setCloneBootDriftNoticeForStop } from '@src/domain.operations/clone/setCloneBootDriftNoticeForStop';
 import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
 import { genRoleModsUncostedReadout } from '@src/domain.operations/mods/genRoleModsUncostedReadout';
 import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRoleModDriftsOfRepo';
 import { getOneRoleModMarkForRoleDir } from '@src/domain.operations/mods/getOneRoleModMarkForRoleDir';
+import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 import { getOneTokensColumnWidth } from '@src/utils/getOneTokensColumnWidth';
 
 import { dirname, relative } from 'node:path';
@@ -81,29 +84,53 @@ const isHookWhenValue = (input: { value: string }): boolean =>
 
 /**
  * .what = the hook arm — this repo's own `.agent/repo=.this` boots checked against their cap,
- *         and each mod's `of:` pin checked against the role installed
- * .why = both drift with no upkeep, and a stop hook is the one moment every session passes
+ *         each mod's `of:` pin checked against the role installed, and the clone this stop runs
+ *         in checked for boot drift
+ * .why = all three drift with no upkeep, and a stop hook is the one moment every session passes
  *        through. a clone that never boots a modded role still stops, so the stop is where it
- *        learns its repo's mod now reads against a release it was not written for. the hook
- *        holds the stop the moment either drifts, and says naught otherwise
+ *        learns its repo's mod now reads against a release it was not written for; a long-lived
+ *        clone learns there that its boot moved on. one sweep names every drift at once
  *
  * 🔴 .note = it caps `.agent/repo=.this/role=*` ALONE. a linked role is its supplier's to
  *   cap (`rule.forbid.framework-owned-hooks`); a mod pin is this repo's own declaration
+ * 🔴 .note = a boot drift never blocks a stop: a clone cannot respawn itself, so a block would
+ *   only stall it. drift alone is a notice (a hook `systemMessage` on stdout, exit 0); beside a
+ *   budget or mod block, its lines ride the same stderr. a drift fault is a malfunction (exit 1)
  *
- * .note = silent within budget and on a matched pin, so the hook prints only when a human must act
+ * .note = silent within budget, on a matched pin, and with no drift notice owed
  * .note = a refused mod is the boot's and the render's to refuse, never the stop's
  */
 const invokeRolesCostForHook = async (): Promise<void> => {
   const cwd = process.cwd();
   const invocation = 'roles cost --all --when hook.onStop';
 
-  // the two drifts the sweep holds a stop for: an owned boot past its cap, a mod pin past its role
-  const { over } = await genOneRepoThisBootBudgetVerdict({ cwd });
-  const { drifts } = getAllRoleModDriftsOfRepo(
-    {},
-    new ContextCli({ cwd, gitroot: cwd }),
-  );
-  if (over.length === 0 && drifts.length === 0) return;
+  // the clone this stop runs in, checked for drift; it reads @this clone alone, and a fault is
+  //   kept, so the budget still runs
+  const driftChecked = getOneDriftNoticeOrFault({ cwd });
+
+  // the two drifts the sweep blocks a stop for, each run only where the repo declares it: an
+  //   owned boot past its cap, a mod pin past its role (`rule.require.narrow-hooks-to-their-relevance`)
+  const relevance = getOneStopSweepRelevance({ gitroot: cwd });
+  const { over } = relevance.isBudgeted
+    ? await genOneRepoThisBootBudgetVerdict({ cwd })
+    : { over: [] };
+  const { drifts } = relevance.isModded
+    ? getAllRoleModDriftsOfRepo({}, new ContextCli({ cwd, gitroot: cwd }))
+    : { drifts: [] };
+
+  // no block owed: the drift notice (or its fault) is the whole answer
+  if (over.length === 0 && drifts.length === 0) {
+    if (driftChecked.fault) throw driftChecked.fault;
+    if (driftChecked.notice)
+      console.log(
+        JSON.stringify({ systemMessage: driftChecked.notice.lines.join('\n') }),
+      );
+    return;
+  }
+
+  // a block owed: the drift notice or fault rides the same stderr, so one stop names every drift
+  if (driftChecked.notice) console.error(driftChecked.notice.lines.join('\n'));
+  if (driftChecked.fault) console.error(`💥 ${driftChecked.fault.message}`);
 
   // each readout is the human surface; both print, so one stop names every drift at once
   if (over.length > 0)
@@ -132,6 +159,41 @@ const invokeRolesCostForHook = async (): Promise<void> => {
       modsDrifted: drifts.map((one) => one.pathToSpec),
     }),
   });
+};
+
+/**
+ * .what = the boot drift notice this stop owes, or the fault that stopped its check
+ * .why = a drift fault must never mask a budget or mod block, so it is returned, never thrown
+ * .note = `--when hook.onStop` is its one caller
+ */
+const getOneDriftNoticeOrFault = (input: {
+  cwd: string;
+}): { notice: { lines: string[] } | null; fault: Error | null } => {
+  try {
+    const notice = setCloneBootDriftNoticeForStop({
+      cwd: input.cwd,
+      serial: process.env[CLONE_ENV_KEYS.serial] ?? null,
+    });
+    return { notice, fault: null };
+  } catch (error) {
+    // every drift fault is kept and thrown after the budget check; the op recasts a constraint
+    //   to a malfunction (`asBootDriftHookFault`), so a drift fault alone never exits 2
+    if (!(error instanceof Error))
+      return {
+        notice: null,
+        fault: new MalfunctionError('the boot drift check failed', {
+          thrown: String(error),
+        }),
+      };
+    if (error instanceof ConstraintError)
+      return {
+        notice: null,
+        fault: new MalfunctionError('the boot drift check failed', {
+          cause: error,
+        }),
+      };
+    return { notice: null, fault: error };
+  }
 };
 
 /**

@@ -5,14 +5,13 @@ import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { getActorOndiskDir } from '../actor/enrolled/getActorOndiskDir';
 import { getActorsIndexDir } from '../actor/enrolled/getActorsIndexDir';
-import { delActorBootSpawned } from '../boot/delActorBootSpawned';
 import { getCloneDir } from './getCloneDir';
 import { getCloneHistoryDir } from './getCloneHistoryDir';
 import { getCloneSocketPath } from './getCloneSocketPath';
 
 /**
- * .what = reap one DEAD clone's whole on-disk footprint — its dir, its spawn boot
- *   (`<actor>/boots/serial=<s>/`), its socket file, and its global index entries
+ * .what = reap one DEAD clone's whole on-disk footprint — its dir (spawn boot
+ *   included), its socket file, and its global index entries
  *   (`.serials/`, `.slugs/`, `.exids/`)
  * .why =
  *   - `rhx clone prune` removes the clones a human no longer needs. unlike
@@ -74,10 +73,7 @@ export const delClone = (input: {
     delFileSync({ path: join(exidsDir, `${exid}.ambiguous`) });
   }
 
-  // remove the spawn boot (its boot, meta and drift): it lives and dies with the clone
-  delActorBootSpawned({ actorDir, serial: input.clone.serial });
-
-  // remove the clone dir last (identity + history links)
+  // remove the clone dir last (identity, history links, and its spawn boot)
   rmSync(cloneDir, { recursive: true, force: true });
 };
 

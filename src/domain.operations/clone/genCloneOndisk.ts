@@ -1,6 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
 import { now } from 'iso-time';
-import { getUuid } from 'uuid-fns';
 
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
@@ -11,13 +10,10 @@ import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActo
 import { getActorsRootDir } from '@src/domain.operations/actor/enrolled/getActorsRootDir';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { getOneActorOndiskExid } from '@src/domain.operations/actor/enrolled/getOneActorOndiskExid';
-import { delActorBootSpawned } from '@src/domain.operations/boot/delActorBootSpawned';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
-import { mkdirSync, renameSync } from 'node:fs';
-import { join } from 'node:path';
-import { asCloneDirName } from './asCloneDirName';
+import { mkdirSync } from 'node:fs';
 import { asCloneSocketOmissionReasonError } from './asCloneSocketOmissionReasonError';
 import {
   type CloneSlugClaimState,
@@ -70,8 +66,8 @@ import { setCloneSlugIndex } from './setCloneSlugIndex';
  *   caller (invokeEnroll) renders the outcome and awaits `spawn.waitForExit` to
  *   forward the child's code. `spawn` is null on a reuse (no new child)
  * .note = the slug is claimed (an atomic exclusive symlink) AFTER the spawn but
- *   BEFORE the temp dir is renamed into place, so a concurrent-bake loser reaps its
- *   still-temp-named dir and `clone list` never shows a ghost row
+ *   BEFORE the identity.json lands, so a concurrent-bake loser reaps a dir no reader
+ *   counts as a clone and `clone list` never shows a ghost row
  */
 export const genCloneOndisk = async (
   input: {
@@ -234,25 +230,21 @@ export const genCloneOndisk = async (
       rhachetRealpath: getRhachetRealpathFromProcess(),
     });
 
-  // stage the clone dir under a temp name, so a loser reaps before it is enumerable.
-  // compose asCloneDirName so the `serial=` token has ONE owner (never a hand-rebuilt
-  // literal) — the dot-prefix + uuid + `.tmp` mark it non-enumerable + collision-free
-  const tempDir = join(
-    actorDir,
-    'clones',
-    `.${asCloneDirName({ serial })}.${getUuid()}.tmp`,
-  );
-  mkdirSync(tempDir, { recursive: true });
+  // make the clone dir at its final path, before the spawn: the brain cli holds the paths of
+  // its spawn boot, which lives inside this dir, for its whole life. the dir is no clone to any
+  // reader until its identity.json lands, below (getAllClonesForActor, getOneCloneHydrated), so a
+  // half-built dir is never a ghost row. a serial is fresh, so no other bake can race for it
+  mkdirSync(cloneDir, { recursive: true });
 
   // the brain dir exists before the spawn, so its birth precedes every clone of it
   // and the history link routes this clone to it (D8)
   mkdirSync(brainDir, { recursive: true });
 
-  // spawn on the clone's own copy of the actor's boot, keyed by its serial
+  // spawn on the clone's own copy of the actor's boot, in its own dir
   const { args } = genCloneBootSpawnedForSpawn({
     actorDir,
     serial,
-    stagedCloneDir: tempDir,
+    cloneDir,
     args: input.args,
   });
 
@@ -266,7 +258,7 @@ export const genCloneOndisk = async (
 
   // spawn the brain — through the pty (socket) or plain (fallback)
   //
-  // ⚠️ the reap is the CALLER's, and it is unconditional. the staged dir was created
+  // ⚠️ the reap is the CALLER's, and it is unconditional. the clone dir was created
   //   before the spawn, so it must not survive a failure of any party — the same reap
   //   the slug-race loser below performs, minus the spawn it never got. `genCloneSpawn`
   //   deliberately reaps naught, so this dir's lifecycle has ONE owner
@@ -310,29 +302,12 @@ export const genCloneOndisk = async (
           : genPtyCloneHostFromProcess()),
     },
   ).catch((error: unknown) => {
-    delActorBootSpawned({ actorDir, serial });
-    delCloneStagedDir({ cloneDir: tempDir });
+    delCloneStagedDir({ cloneDir });
     throw error;
   });
 
-  // persist the identity AFTER the spawn, so hostPid names the SPAWNED CHILD
-  // (spawn.pid) — never the enroll wrapper (process.pid). the orphan-verdict
-  // safety check asks "is the RECORDED pid still the same live brain?"; a wrapper
-  // pid would make that check read a killed-wrapper as "not alive" and report
-  // orphan=false in the exact SIGKILL scenario the feature exists to catch.
-  // spawnedAt stays the PRE-spawn stamp above (the history-link window depends on it)
-  setCloneIdentity({
-    cloneDir: tempDir,
-    serial,
-    slug: input.slug,
-    socketEligible,
-    spawnedAt,
-    hostHash: getHomeHash(),
-    hostPid: spawn.pid,
-    hostPidStartedAt: now(),
-  });
-
-  // claim the global slug index AFTER the spawn, BEFORE the rename
+  // claim the global slug index AFTER the spawn, BEFORE the identity lands: a racer that
+  // loses the slug has no identity.json yet, so no reader ever lists it before its reap
   if (input.slug !== null) {
     try {
       setCloneSlugIndex({
@@ -342,21 +317,35 @@ export const genCloneOndisk = async (
         serial,
       });
     } catch (error) {
-      // a concurrent racer won the slug — reap this loser's whole spawn + dir + spawn boot
+      // a concurrent racer won the slug — reap this loser's whole spawn + dir, spawn boot included
       await delCloneSpawn({
         spawn,
         socketPath,
-        dir: tempDir,
+        dir: cloneDir,
       });
-      delActorBootSpawned({ actorDir, serial });
       throw error;
     }
   }
 
-  // promote the temp dir into place — now the serial dir is enumerable
-  renameSync(tempDir, cloneDir);
+  // persist the identity AFTER the spawn, so hostPid names the SPAWNED CHILD
+  // (spawn.pid) — never the enroll wrapper (process.pid). the orphan-verdict
+  // safety check asks "is the RECORDED pid still the same live brain?"; a wrapper
+  // pid would make that check read a killed-wrapper as "not alive" and report
+  // orphan=false in the exact SIGKILL scenario the feature exists to catch.
+  // spawnedAt stays the PRE-spawn stamp above (the history-link window depends on it)
+  // the identity lands last of the dir's own writes — now the serial dir is a clone to every reader
+  setCloneIdentity({
+    cloneDir,
+    serial,
+    slug: input.slug,
+    socketEligible,
+    spawnedAt,
+    hostHash: getHomeHash(),
+    hostPid: spawn.pid,
+    hostPidStartedAt: now(),
+  });
 
-  // write the global serial index (AFTER the rename, so the target dir is real) —
+  // write the global serial index (AFTER the identity, so the target is a clone) —
   // turns a reach-by-serial into one readlink instead of a full-actor scan. a serial
   // is unique + fresh, so this is a plain findsert (no collision, no reap)
   setCloneSerialIndex({ actorsRoot, actorExid: exid, serial });
