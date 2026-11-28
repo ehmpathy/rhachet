@@ -26,13 +26,23 @@ const NONE: { excludes: { dropped: string[] } } = { excludes: { dropped: [] } };
 
 const SETTLEMENTS = [
   {
-    row: { actorExid: 'hash=aaaa', outcome: { error: faultA }, upgrades: NONE, details: [] },
+    row: {
+      actorExid: 'hash=aaaa',
+      outcome: { error: faultA },
+      upgrades: NONE,
+      details: [],
+    },
     fault: faultA,
     skip: null,
     targetReadonly: null,
   },
   {
-    row: { actorExid: 'hash=bbbb', outcome: { changes: '+1' }, upgrades: NONE, details: [] },
+    row: {
+      actorExid: 'hash=bbbb',
+      outcome: { changes: '+1' },
+      upgrades: NONE,
+      details: [],
+    },
     fault: null,
     skip: null,
     targetReadonly: target,
@@ -49,7 +59,12 @@ const SETTLEMENTS = [
     targetReadonly: null,
   },
   {
-    row: { actorExid: 'hash=dddd', outcome: { error: faultB }, upgrades: NONE, details: [] },
+    row: {
+      actorExid: 'hash=dddd',
+      outcome: { error: faultB },
+      upgrades: NONE,
+      details: [],
+    },
     fault: faultB,
     skip: null,
     targetReadonly: null,
