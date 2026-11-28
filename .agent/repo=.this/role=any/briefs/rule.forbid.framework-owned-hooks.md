@@ -117,7 +117,7 @@ framework-owned hook. three repo-owned declarations arm it, and each drifts with
 |---|---|---|
 | the budget gate | a `.agent/repo=.this` boot that declares `budget.tokens` | the boot grows past its cap |
 | the mod pin | a mod under `.agent/repo=.mods/role=<role>/` whose `of:` names an `@version` | the installed role moves off the pin |
-| the boot drift | an actors dir, `.agent/.actors/`, which `rhx init` and `rhx enroll` make | a live clone's boot moves on since it spawned |
+| the boot drift | a clone dir, `.agent/.actors/<actor>/clones/serial=<s>/`, which a human's `rhx enroll` makes | a live clone's boot moves on since it spawned |
 
 the boot drift is an arm because a clone that spawned before a render keeps its spawn boot as its
 system prompt; the stop is the one moment its human learns of it. it never blocks: drift alone is a
@@ -138,9 +138,9 @@ the sweep keeps every property the rule protects except the declaration site:
 
 | the property | how the sweep keeps it |
 |---|---|
-| a human asked | 🔴 only a budget in a `.this` `boot.yml`, a mod dir, or an actors dir a human's `rhx init` or `rhx enroll` made, arms it. none, no hook |
+| a human asked | 🔴 only a budget in a `.this` `boot.yml`, a mod dir, or a clone a human's `rhx enroll` spawned, arms it. none, no hook. an actors dir alone is no arm: `rhx init` makes one in every repo |
 | a coordinate | relayed under the first budgeted role, else `role=any`: `author: repo=.this/role=$slug` |
-| a consumer can switch it off | delete the budget, the mods, and the actors dir. the next `init --hooks` removes the entry |
+| a consumer can switch it off | delete the budget and the mods, and prune the clones. the next `init --hooks` removes the entry |
 | one sweep, never N | armed once per repo, never once per arm, role, or mod, since the sweep is repo-wide |
 | silent unless a human must act | within budget and on a matched pin, the stop prints naught and exits 0 |
 

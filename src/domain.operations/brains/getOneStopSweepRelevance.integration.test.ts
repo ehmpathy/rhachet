@@ -39,7 +39,17 @@ describe('getOneStopSweepRelevance', () => {
         dir: join(repo, '.agent', 'repo=.this', 'role=any'),
         files: { 'boot.yml': 'briefs:\n  say: []\n' },
       });
-      mkdirSync(join(repo, '.agent', '.actors'), { recursive: true });
+      mkdirSync(
+        join(
+          repo,
+          '.agent',
+          '.actors',
+          'actor.via.hash=abc',
+          'clones',
+          'serial=abc',
+        ),
+        { recursive: true },
+      );
       return { relevance: getOneStopSweepRelevance({ gitroot: repo }) };
     });
 
@@ -52,6 +62,32 @@ describe('getOneStopSweepRelevance', () => {
             isModded: false,
             isCloned: true,
           });
+        },
+      );
+    });
+  });
+
+  given('[case2.1] an initialized repo whose actors have no clone', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genTempDir({ slug: 'sweep-relevance-unspawned' });
+      mkdirSync(
+        join(repo, '.agent', '.actors', 'actor.via.repo=ambient', 'brain'),
+        { recursive: true },
+      );
+      mkdirSync(
+        join(repo, '.agent', '.actors', 'actor.via.hash=abc', 'clones'),
+        {
+          recursive: true,
+        },
+      );
+      return { relevance: getOneStopSweepRelevance({ gitroot: repo }) };
+    });
+
+    when('[t0] its relevance is read', () => {
+      then(
+        'the drift check is not relevant: an actors dir alone is no clone',
+        () => {
+          expect(scene.relevance.isCloned).toEqual(false);
         },
       );
     });

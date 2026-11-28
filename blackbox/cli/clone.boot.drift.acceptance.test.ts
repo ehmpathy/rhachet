@@ -138,10 +138,14 @@ describe('rhx clone boot drift (acceptance)', () => {
         }),
       );
 
-      then('it refuses the unknown flag with exit 2: the stop sweep owns the notice', () => {
-        expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('--when');
-      });
+      then(
+        'it refuses the unknown flag, names it, and exits non-zero: the stop sweep owns the notice',
+        () => {
+          // the refusal contract (define.invariant.an-unknown-flag-is-refused-never-dropped)
+          expect(result.status).not.toEqual(0);
+          expect(result.stderr).toContain('--when');
+        },
+      );
     });
 
     when('[t5] the readout names a ghost clone, with --output json', () => {

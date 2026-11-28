@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setCloneBootDriftNoticeForStop given: [case1] a clone whose boot drifted past the threshold when: [t0] its stop is checked twice, then the boot moves and twice more then: the notice matches snapshot 1`] = `
+"😶 boot drift of @:$CLONE
+   ├─ 1 block drifted since this clone spawned (1 added)
+   ├─ 252 lines of drift, over the 200 line threshold
+   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on
+   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)"
+`;

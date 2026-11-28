@@ -50,20 +50,7 @@ exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone e
   "serial": "__SERIAL__"
 }
 
-[args] clone,boot,drift,--when,hook.onStop
-
-"
-`;
-
-exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone enrolled when: [t4] the hook moment rides --of then: the error matches snapshot 1`] = `
-"
-✋ ConstraintError: --of cannot ride --when hook.onStop
-
-{
-  "hint": "the hook reads the clone it runs in; to inspect another clone, drop --when: rhx clone boot drift --of @:ghost"
-}
-
-[args] clone,boot,drift,--when,hook.onStop,--of,@:ghost
+[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;
@@ -102,10 +89,8 @@ exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot dri
    ├─ drift = 713459dc785f201a
    ├─ 1 block drifted since this clone spawned (1 added)
    ├─ 252 lines of drift, over the 200 line threshold
-   ├─ the clone reads the drift in at its next compaction
-   ├─ to take it now
-   │  └─ rhx clone say @:reviewer --what /compact
-   └─ after a compaction it holds drift = 713459dc785f201a; if it does not, respawn it
+   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on
+   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)
 "
 `;
 
@@ -130,29 +115,12 @@ exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot dri
 "
 `;
 
-exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot drifted past the threshold when: [t0c] the hook moment rides --output then: the error matches snapshot 1`] = `
-"{
-  "class": "ConstraintError",
-  "message": "--output cannot ride --when hook.onStop",
-  "hint": "the hook answers with a hook systemMessage; for json, inspect: rhx clone boot drift --of @:<slug|serial> --output json",
-  "reachState": null,
-  "reachCause": null,
-  "metadata": {
-    "hint": "the hook answers with a hook systemMessage; for json, inspect: rhx clone boot drift --of @:<slug|serial> --output json"
-  }
-}
-"
-`;
-
-exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot drifted past the threshold when: [t1] the onStop hook runs inside the clone, twice then: the notice matches snapshot 1`] = `
+exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot drifted past the threshold when: [t1] the stop sweep runs inside the clone, twice then: the notice matches snapshot 1`] = `
 "😶 boot drift of @:reviewer
    ├─ 1 block drifted since this clone spawned (1 added)
    ├─ 252 lines of drift, over the 200 line threshold
-   └─ to take it
-      ├─ /compact — the clone reads the drift in, its conversation kept
-      │  ├─ type it in this session, or send it: rhx clone say @:reviewer --what /compact
-      │  └─ after it, the clone holds drift = 713459dc785f201a
-      └─ respawn — the new boot loads whole, from the shared cache; the sure cure"
+   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on
+   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)"
 `;
 
 exports[`rhx clone boot drift (acceptance) given: [case3] a clone whose boot drifted past the 2000 line carry cap when: [t0] \`clone boot drift --of @:capped\` runs then: the tree matches snapshot 1`] = `
@@ -191,7 +159,7 @@ exports[`rhx clone boot drift (acceptance) given: [case3] a clone whose boot dri
    ├─ 1 block drifted since this clone spawned (1 added)
    ├─ 2512 lines of drift, over the 200 line threshold
    ├─ past the 2000 line cap, the drift carries no block, so a compaction takes naught
-   └─ to take it, respawn the clone — the new boot loads whole, from the shared cache"
+   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)"
 `;
 
 exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t0] \`clone boot drift --of @:<serial>\` reads the slugless clone then: the tree matches snapshot 1`] = `
@@ -200,8 +168,8 @@ exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one act
    ├─ drift = 47ecf0e142ec8df3
    ├─ 1 block drifted since this clone spawned (1 added)
    ├─ 17 lines of drift, under the 200 line threshold
-   ├─ the clone reads the drift in at its next compaction
-   └─ after a compaction it holds drift = 47ecf0e142ec8df3; if it does not, respawn it
+   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on
+   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)
 "
 `;
 
@@ -295,10 +263,10 @@ exports[`rhx clone boot drift (acceptance) given: [case5] three clones whose dri
 
 {
   "hint": "respawn the clone (\`rhx enroll\`): it boots on the current boot and reads no file of the old one",
-  "path": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/boots/serial=__SERIAL__/boot.md",
+  "path": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/boot/boot.md",
   "cause": {
     "class": "Error",
-    "message": "ENOENT: no such file or directory, open '/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/boots/serial=__SERIAL__/boot.md'"
+    "message": "ENOENT: no such file or directory, open '/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/boot/boot.md'"
   }
 }
 
@@ -320,7 +288,7 @@ exports[`rhx clone boot drift (acceptance) given: [case5] three clones whose dri
   }
 }
 
-[args] clone,boot,drift,--when,hook.onStop
+[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;
@@ -331,7 +299,7 @@ exports[`rhx clone boot drift (acceptance) given: [case5] three clones whose dri
 
 {
   "hint": "run \`rhx init\` to re-write every drift; if a render is in flight, re-run this once it ends",
-  "path": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/boots/serial=__SERIAL__/CLAUDE.md"
+  "path": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/boot/CLAUDE.md"
 }
 
 [args] clone,boot,drift,--of,@:stale

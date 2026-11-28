@@ -28,7 +28,7 @@ export const REPO_THIS_BUDGET_HOOK_COMMAND = `./node_modules/.bin/rhachet ${REPO
  * .why = three facts drift with no upkeep, and a drift no stop names is a drift no clone learns
  *        of: a `.this` boot past its `budget.tokens`, a mod whose `of:` pin no longer names the
  *        installed role, and a live clone whose boot moved on since it spawned. a budget in a
- *        `.this` role's `boot.yml`, a mod dir under `.agent/repo=.mods`, or an actors dir arms
+ *        `.this` role's `boot.yml`, a mod dir under `.agent/repo=.mods`, or a clone dir arms
  *        it; rhachet adds the sweep, so no human has to wire it
  *        (`rule.forbid.framework-owned-hooks` names these as its three exceptions)
  */
@@ -129,7 +129,7 @@ export const getAllRepoThisRolesWithHooks = (input: {
   }
 
   // a mod pin drifts like a budget, and a clone's boot drifts once it outlives a render, so a mod
-  //   dir or an actors dir arms the same one sweep where no budget did. the stop reads the same
+  //   dir or a clone dir arms the same one sweep where no budget did. the stop reads the same
   //   relevance, so it runs only the checks that armed it
   const { isModded, isCloned } = getOneStopSweepRelevance({
     gitroot: input.gitroot,

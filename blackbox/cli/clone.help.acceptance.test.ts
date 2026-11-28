@@ -64,7 +64,7 @@ describe('rhx actor/clone --help (acceptance)', () => {
       {
         label: '[t9] clone boot drift --help',
         args: ['clone', 'boot', 'drift', '--help'],
-        must: '--when',
+        must: '--of',
       },
     ] as const;
 

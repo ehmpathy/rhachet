@@ -321,7 +321,17 @@ describe('getAllRepoThisRolesWithHooks', () => {
   given('[case10] a repo with clones, and no budget and no mod', () => {
     const scene = useBeforeAll(async () => {
       const repo = genTempDir({ slug: 'repo-this-hooks-cloned' });
-      mkdirSync(join(repo, '.agent', '.actors'), { recursive: true });
+      mkdirSync(
+        join(
+          repo,
+          '.agent',
+          '.actors',
+          'actor.via.hash=abc',
+          'clones',
+          'serial=abc',
+        ),
+        { recursive: true },
+      );
       return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
     });
 
@@ -350,7 +360,17 @@ describe('getAllRepoThisRolesWithHooks', () => {
         slug: 'repo-this-hooks-cloned-budgeted',
         roles: { tuner: BOOT_YML_BUDGETED },
       });
-      mkdirSync(join(repo, '.agent', '.actors'), { recursive: true });
+      mkdirSync(
+        join(
+          repo,
+          '.agent',
+          '.actors',
+          'actor.via.hash=abc',
+          'clones',
+          'serial=abc',
+        ),
+        { recursive: true },
+      );
       return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
     });
 

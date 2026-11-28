@@ -15,7 +15,7 @@ import { join } from 'node:path';
  * .note = each answer is a few stats and small reads; none globs a tree
  * .note = a `.this` boot.yml that fails to parse reads as budgeted, so the budget verdict runs
  *         and names the fault, never skips it
- * .note = `isCloned` is whether the repo has an actors dir; the drift check itself narrows
+ * .note = `isCloned` is whether any actor has a clone dir; the drift check itself narrows
  *         further at the stop, to the one clone the stop belongs to
  */
 export const getOneStopSweepRelevance = (input: {
@@ -23,11 +23,37 @@ export const getOneStopSweepRelevance = (input: {
 }): { isBudgeted: boolean; isModded: boolean; isCloned: boolean } => ({
   isBudgeted: isRepoThisBudgeted({ gitroot: input.gitroot }),
   isModded: getAllRoleModEntries({ cwd: input.gitroot }).slugs.length > 0,
-  isCloned:
-    statSync(join(input.gitroot, '.agent', '.actors'), {
-      throwIfNoEntry: false,
-    })?.isDirectory() ?? false,
+  isCloned: isRepoWithAnyClone({ gitroot: input.gitroot }),
 });
+
+/**
+ * .what = whether any actor of this repo has a clone dir (`clones/serial=*`)
+ * .why = the drift check is relevant only where a clone exists. the actors dir alone is no
+ *        sign: `rhx init` makes it for the repo actor in every repo, clone or none
+ * .note = it stops at the first clone it finds; it never lists every clone
+ * .note = an absent actors or clones dir has no clone; every other errno throws (failhide)
+ */
+const isRepoWithAnyClone = (input: { gitroot: string }): boolean => {
+  const actorsDir = join(input.gitroot, '.agent', '.actors');
+  return getAllDirNamesOrNone({ dir: actorsDir }).some((actorDirName) =>
+    getAllDirNamesOrNone({
+      dir: join(actorsDir, actorDirName, 'clones'),
+    }).some((name) => name.startsWith('serial=')),
+  );
+};
+
+/**
+ * .what = the entry names of a dir, or none when the dir is absent or is no dir
+ */
+const getAllDirNamesOrNone = (input: { dir: string }): string[] => {
+  try {
+    return readdirSync(input.dir);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException)?.code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return [];
+    throw error;
+  }
+};
 
 /**
  * .what = whether any `.agent/repo=.this` role's boot.yml declares a budget
