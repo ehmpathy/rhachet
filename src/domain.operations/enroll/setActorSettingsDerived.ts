@@ -67,11 +67,28 @@ export const setActorSettingsDerived = async (input: {
 };
 
 /**
+ * .what = whether a brain dir's `settings.of.repo.json` is present yet not a real file (a dir,
+ *   a symlink)
+ * .why = each read that runs before the layout findsert skips such a file, so the findsert
+ *   refuses it with its own fix. a read first would throw a raw `EISDIR` errno, with no hint,
+ *   and hide that refusal
+ */
+const isRepoSettingsNotARealFile = (input: { brainDir: string }): boolean => {
+  const statRepo = lstatSync(
+    join(input.brainDir, CLAUDE_SETTINGS_FILENAMES.repo),
+    { throwIfNoEntry: false },
+  );
+  return !!statRepo && !statRepo.isFile();
+};
+
+/**
  * .what = the `claudeMdExcludes` of a brain dir's settings.of.repo.json, or [] where absent
+ * .note = a `settings.of.repo.json` that is not a real file yields [] (`isRepoSettingsNotARealFile`)
  */
 const getAllClaudeMdExcludesOfBrainDir = async (input: {
   brainDir: string;
 }): Promise<string[]> => {
+  if (isRepoSettingsNotARealFile(input)) return [];
   const settings = await readClaudeCodeSettings({
     from: dirname(input.brainDir),
   });
@@ -92,20 +109,13 @@ const getAllClaudeMdExcludesOfBrainDir = async (input: {
  *        move itself reads as no change
  * .note = a settings hook's timeout is in claude's unit, seconds, as the published claude
  *   adapter writes it; the manifest holds seconds too, so both read as written
- * .note = a `settings.of.repo.json` that is not a real file (a dir, a symlink) yields no hooks
- *   here, so the layout findsert that follows refuses it with its own fix. a read first would
- *   throw a raw `EISDIR` errno, with no hint, and hide that refusal
+ * .note = a `settings.of.repo.json` that is not a real file yields no hooks
+ *   (`isRepoSettingsNotARealFile`)
  */
 const getAllHooksByKeyOfBrainDir = async (input: {
   brainDir: string;
 }): Promise<Map<string, string>> => {
-  const statRepo = lstatSync(
-    join(input.brainDir, CLAUDE_SETTINGS_FILENAMES.repo),
-    {
-      throwIfNoEntry: false,
-    },
-  );
-  if (statRepo && !statRepo.isFile()) return new Map();
+  if (isRepoSettingsNotARealFile(input)) return new Map();
   const settings = await readClaudeCodeSettings({
     from: dirname(input.brainDir),
   });

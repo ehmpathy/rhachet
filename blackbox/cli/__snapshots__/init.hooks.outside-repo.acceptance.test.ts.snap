@@ -9,9 +9,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case1] an ac
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -37,9 +39,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case2] an ac
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -60,9 +64,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case3] an ac
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -88,9 +94,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case4] an ac
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -145,9 +153,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case5] a rep
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -250,9 +260,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case9] a fau
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -283,9 +295,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case10] the 
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -311,9 +325,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case11] the 
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -358,9 +374,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case12] a fa
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -438,9 +456,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case15] an a
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -467,9 +487,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case16] an a
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
@@ -558,9 +580,11 @@ exports[`rhachet init --hooks never writes outside the repo given: [case19] a sk
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 3 rules → 2 dispatchers, one per event
+      ├─ 3 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 2 rules
-      │  └─ PreToolUse = 1 rule
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks

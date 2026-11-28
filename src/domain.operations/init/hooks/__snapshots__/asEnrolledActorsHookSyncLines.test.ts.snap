@@ -52,3 +52,19 @@ exports[`asEnrolledActorsHookSyncLines given: [case8] a change and a skip, each 
       ├─ skipped = outside the repo
       └─ roles = tester"
 `;
+
+exports[`asEnrolledActorsHookSyncLines given: [case9] the repo actor, whose derivation dropped two per-machine excludes when: [t0] the block is rendered then: the block matches snapshot 1`] = `
+"🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+      ├─ claudeMdExcludes dropped /home/camper/.claude/CLAUDE.md — an absolute path; the excludes keep only portable globs
+      └─ claudeMdExcludes dropped /home/fixturehuman/.claude/CLAUDE.md — an absolute path; the excludes keep only portable globs"
+`;
+
+exports[`asEnrolledActorsHookSyncLines given: [case10] a hash actor beside the repo actor, each with a dropped exclude when: [t0] the block is rendered then: the block matches snapshot 1`] = `
+"🧢 apply hooks to enrolled actors...
+   ├─ repo=ambient
+   │  └─ claudeMdExcludes dropped /home/camper/.claude/CLAUDE.md — an absolute path; the excludes keep only portable globs
+   └─ hash=9c1e0000: ~1
+      ├─ claudeMdExcludes dropped /home/camper/.claude/CLAUDE.md — an absolute path; the excludes keep only portable globs
+      └─ claudeMdExcludes dropped /home/camper/git/repo-moved/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md — an absolute path; the excludes keep only portable globs"
+`;
