@@ -117,10 +117,18 @@ describe('setRepoActorBrainDirLayout', () => {
         ).toEqual('settings.of.grove.json');
       });
 
-      then('settings.of.grove.json is an arrow to the home settings', () => {
+      then('settings.of.grove.json is an arrow to the home link', () => {
         expect(
           readlinkSync(
             join(scene.first.repoActorBrainDir, 'settings.of.grove.json'),
+          ),
+        ).toEqual('.home/.claude/settings.json');
+      });
+
+      then('the home link is an arrow to the home settings', () => {
+        expect(
+          readlinkSync(
+            join(scene.first.repoActorBrainDir, '.home/.claude/settings.json'),
           ),
         ).toEqual(join(scene.home, '.claude', 'settings.json'));
       });
