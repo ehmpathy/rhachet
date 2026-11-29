@@ -5,6 +5,8 @@ import { MechQuarantineMarker } from '@src/domain.objects/MechQuarantineMarker';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { asMechQuarantinePaths } from './asMechQuarantinePaths';
+import type { MechUnitLine } from './asMechUnitLinesOfFiles';
+import type { MechSystemctl } from './getOneMechSystemctl';
 import type { MechTrialOutcome } from './getOneMechTrialOutcome';
 import { setMechQuarantineLifted } from './setMechQuarantineLifted';
 
@@ -52,7 +54,27 @@ const LINE = {
   cpu: 100,
   wall: 200,
   breach: null,
-}; /**
+};
+
+const UNIT_LINE: MechUnitLine = {
+  ...LINE,
+  kind: 'daemon',
+  unit: 'guard.service',
+  timer: null,
+  cpuPerMinute: null,
+};
+
+/**
+ * .what = a systemctl that answers `is-enabled` with one value
+ */
+const genSystemctl =
+  (input: { enabled: string }): MechSystemctl =>
+  ({ args }) => ({
+    status: 0,
+    stdout: args[0] === 'is-enabled' ? `${input.enabled}\n` : '',
+  });
+
+/**
  * .what = a trial outcome of one run, over or under
  */
 const genTrial = (input: { isOver: boolean }) => (): MechTrialOutcome => ({
@@ -81,7 +103,7 @@ describe('setMechQuarantineLifted', () => {
               },
               nowS: 1_800_000_000,
             },
-            { getTrialOutcome: genTrial({ isOver: false }) },
+            { systemctl: null, getTrialOutcome: genTrial({ isOver: false }) },
           ),
         );
 
@@ -114,7 +136,7 @@ describe('setMechQuarantineLifted', () => {
           },
           nowS: 1_800_000_000,
         },
-        { getTrialOutcome: genTrial({ isOver: false }) },
+        { systemctl: null, getTrialOutcome: genTrial({ isOver: false }) },
       );
       expect(outcome.kind).toEqual('refused');
       expect(outcome.kind === 'refused' && outcome.refusal).toEqual({
@@ -142,7 +164,7 @@ describe('setMechQuarantineLifted', () => {
           },
           nowS: 1_800_000_000,
         },
-        { getTrialOutcome: genTrial({ isOver: true }) },
+        { systemctl: null, getTrialOutcome: genTrial({ isOver: true }) },
       );
       expect(outcome.kind === 'refused' && outcome.refusal.reason).toEqual(
         'trial-over',
@@ -168,10 +190,122 @@ describe('setMechQuarantineLifted', () => {
           },
           nowS: 1_800_000_000,
         },
-        { getTrialOutcome: genTrial({ isOver: false }) },
+        { systemctl: null, getTrialOutcome: genTrial({ isOver: false }) },
       );
       expect(outcome.kind).toEqual('lifted');
       expect(existsSync(scene.markerPath)).toBe(false);
     });
+  });
+
+  given('[case5] a daemon whose unmask does not take', () => {
+    const scene = useBeforeAll(async () => genScene());
+
+    then('it is refused as still masked, and the marker stays', () => {
+      const outcome = setMechQuarantineLifted(
+        {
+          quarantineDir: scene.quarantineDir,
+          marker: genMarker({ kind: 'daemon' }),
+          line: UNIT_LINE,
+          how: { kind: 'plain' },
+          nowS: 1_800_000_000,
+        },
+        { systemctl: genSystemctl({ enabled: 'masked' }) },
+      );
+      expect(outcome).toEqual({
+        kind: 'refused',
+        refusal: { reason: 'still-masked', enabled: 'masked' },
+        trial: null,
+      });
+      expect(existsSync(scene.markerPath)).toBe(true);
+    });
+  });
+
+  given('[case6] a daemon whose unmask takes', () => {
+    const scene = useBeforeAll(async () => genScene());
+
+    then('the marker is lifted, with the read-back', () => {
+      const outcome = setMechQuarantineLifted(
+        {
+          quarantineDir: scene.quarantineDir,
+          marker: genMarker({ kind: 'daemon' }),
+          line: UNIT_LINE,
+          how: { kind: 'plain' },
+          nowS: 1_800_000_000,
+        },
+        { systemctl: genSystemctl({ enabled: 'enabled' }) },
+      );
+      expect(outcome).toEqual({
+        kind: 'lifted',
+        enabled: 'enabled',
+        trial: null,
+      });
+      expect(existsSync(scene.markerPath)).toBe(false);
+    });
+  });
+
+  given('[case7] a daemon asked to lift by trial', () => {
+    const scene = useBeforeAll(async () => genScene());
+
+    then('it is refused, and no unit is touched', () => {
+      const calls: string[][] = [];
+      const outcome = setMechQuarantineLifted(
+        {
+          quarantineDir: scene.quarantineDir,
+          marker: genMarker({ kind: 'daemon' }),
+          line: UNIT_LINE,
+          how: {
+            kind: 'trial',
+            runs: 3,
+            payloadPath: '/dev/null',
+            repoPath: '/',
+          },
+          nowS: 1_800_000_000,
+        },
+        {
+          systemctl: ({ args }) => {
+            calls.push(args);
+            return { status: 0, stdout: '' };
+          },
+        },
+      );
+      expect(outcome.kind === 'refused' && outcome.refusal.reason).toEqual(
+        'trial-on-unit',
+      );
+      expect(calls).toEqual([]);
+      expect(existsSync(scene.markerPath)).toBe(true);
+    });
+  });
+
+  given('[case8] a cron marker whose line has left mech.yml', () => {
+    const scene = useBeforeAll(async () => genScene());
+
+    then(
+      'a plain lift is refused, and the marker stays to find the mask by',
+      () => {
+        const calls: string[][] = [];
+        const outcome = setMechQuarantineLifted(
+          {
+            quarantineDir: scene.quarantineDir,
+            marker: genMarker({ kind: 'cron' }),
+            line: null,
+            how: { kind: 'plain' },
+            nowS: 1_800_000_000,
+          },
+          {
+            systemctl: ({ args }) => {
+              calls.push(args);
+              return { status: 0, stdout: '' };
+            },
+          },
+        );
+        expect(outcome).toEqual({
+          kind: 'refused',
+          refusal: { reason: 'unit-without-line' },
+          trial: null,
+        });
+        expect(calls).toEqual([]);
+        expect(existsSync(scene.markerPath)).toBe(true);
+      },
+    );
   });
 });

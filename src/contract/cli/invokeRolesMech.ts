@@ -5,6 +5,8 @@ import { getEpochSecondsOfNow } from '@src/domain.operations/mech/getEpochSecond
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
 import { emitCliRefusal } from './emitCliRefusal';
+import { invokeRolesMechQuarantineDelOfUnit } from './invokeRolesMechQuarantineDelOfUnit';
+import { invokeRolesMechUnits } from './invokeRolesMechUnits';
 
 /**
  * .what = the day count of `--days`, a positive whole number
@@ -657,6 +659,17 @@ const invokeRolesMechQuarantineDel = async (input: {
     return;
   }
 
+  // a unit's marker: lifted plainly, with its unit unmasked
+  if (marker.kind === 'cron' || marker.kind === 'daemon')
+    return invokeRolesMechQuarantineDelOfUnit({
+      marker,
+      header,
+      mode: input.mode,
+      trial: input.trial,
+      quarantineDir: scene.quarantineDir,
+      refuse,
+    });
+
   // the preconditions of the lift, before the plan or the apply
   const [
     { asMechQuarantineLiftRefusal },
@@ -675,6 +688,8 @@ const invokeRolesMechQuarantineDel = async (input: {
     asMechQuarantineLiftRefusalLines({
       refusal,
       key,
+      kind: marker.kind,
+      unit: null,
       trialRuns: input.trial,
       bounds,
     });
@@ -707,7 +722,7 @@ const invokeRolesMechQuarantineDel = async (input: {
         how: { kind: 'plain' },
         nowS: getEpochSecondsOfNow(),
       },
-      {},
+      { systemctl: null },
     );
     [header, '   └─ lifted', `      └─ ${key} (strikes cleared)`].forEach(
       (it) => console.log(it),
@@ -741,7 +756,7 @@ const invokeRolesMechQuarantineDel = async (input: {
       },
       nowS: getEpochSecondsOfNow(),
     },
-    {},
+    { systemctl: null },
   );
   if (lifted.kind === 'refused') return refuse(refusalLinesOf(lifted.refusal));
   const outcome = lifted.trial;
@@ -906,4 +921,6 @@ export const invokeRolesMech = ({ command }: { command: Command }): void => {
         });
       },
     );
+
+  invokeRolesMechUnits({ command: mechCommand });
 };

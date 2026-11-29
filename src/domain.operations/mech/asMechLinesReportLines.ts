@@ -56,11 +56,13 @@ const asGroupLines = (input: {
  * .note = `dropped` names each drop line, with its why
  * .note = `quarantined` names each benched line; a safety line over its line has a marker too, yet
  *   runs live, so it has its own group with the cure
+ * .note = `unsupported` names each cron or daemon line where this host has no user systemd
  */
 export const asMechLinesReportLines = (input: {
   mechFiles: MechFileOfRole[];
   roles: HasRepo<Role>[];
   markers: MechQuarantineMarker[];
+  isSystemdReachable: boolean;
 }): string[] => {
   if (!input.mechFiles.length) return [];
   const countLines = input.mechFiles.reduce(
@@ -116,10 +118,22 @@ export const asMechLinesReportLines = (input: {
     .filter((marker) => marker.safety)
     .flatMap((marker) => [marker.key.replace(/^\./, '')]);
 
+  // each timed or resident line this host cannot run
+  const unsupported = input.isSystemdReachable
+    ? []
+    : input.mechFiles.flatMap((one) =>
+        one.file.lines
+          .filter((line) => line.kind === 'cron' || line.kind === 'daemon')
+          .flatMap((line) => [
+            `${asMechKey({ repoSlug: one.repoSlug, roleSlug: one.roleSlug, name: line.name })} (${line.kind}, no systemd user on this host)`,
+          ]),
+      );
+
   const groups = [
     { label: 'unpriced', keys: [...new Set(unpriced)] },
     { label: 'quarantined', keys: quarantined },
     { label: 'dropped', keys: dropped },
+    { label: 'unsupported', keys: unsupported },
     {
       label: '✋ over its line, a safety hook kept live',
       keys: safetyOver.length

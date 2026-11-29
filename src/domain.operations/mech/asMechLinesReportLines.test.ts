@@ -52,6 +52,7 @@ describe('asMechLinesReportLines', () => {
           }),
         ],
         markers: [],
+        isSystemdReachable: true,
       }),
     ).toEqual([]);
   });
@@ -92,6 +93,7 @@ describe('asMechLinesReportLines', () => {
         }),
       ],
       markers: [],
+      isSystemdReachable: true,
     });
     expect(lines.join('\n')).toContain(
       'ehmpathy.mechanic.forbid-shouted-readme',
@@ -126,24 +128,24 @@ describe('asMechLinesReportLines', () => {
         }),
       ],
       markers: [],
+      isSystemdReachable: true,
     });
     expect(lines).toEqual(['🧮 hook lines', '   └─ 1 line in 1 mech.yml']);
   });
 
-  test('names each benched line, and each safety line kept live', () => {
+  test('names each benched line, each unsupported unit line, and each safety line kept live', () => {
     const lines = asMechLinesReportLines({
       mechFiles: [
         genMechFile({
-          repoSlug: 'ehmpathy',
-          roleSlug: 'mechanic',
+          repoSlug: 'bhrain',
+          roleSlug: 'driver',
           text: [
-            'hook:',
-            '  forbid-shouted-readme:',
-            '    on: onTool Write',
-            '    run: bash a/x.sh',
+            'daemon:',
+            '  route-reminder-daemon:',
+            '    unit: reminder.service',
             '    cost:',
             '      pute:',
-            '        cpu: 40',
+            '        cpu.per.min: 600',
           ].join('\n'),
         }),
       ],
@@ -158,11 +160,34 @@ describe('asMechLinesReportLines', () => {
           text: '{"safety":true}',
         }),
       ],
+      isSystemdReachable: false,
     });
-    expect(lines.join('\n')).toContain('quarantined');
+    expect(lines.join('\n')).toContain(
+      'bhrain.driver.route-reminder-daemon (daemon, no systemd user on this host)',
+    );
     expect(lines.join('\n')).toContain(
       'cure its cost, then rhx roles mech quarantine del --mech ehmpathy.mechanic.check-permissions',
     );
     expect(lines.join('\n')).toMatchSnapshot();
+  });
+
+  test('a host with a user systemd names no unit line unsupported', () => {
+    const lines = asMechLinesReportLines({
+      mechFiles: [
+        genMechFile({
+          repoSlug: 'bhrain',
+          roleSlug: 'driver',
+          text: [
+            'daemon:',
+            '  route-reminder-daemon:',
+            '    unit: reminder.service',
+          ].join('\n'),
+        }),
+      ],
+      roles: [],
+      markers: [],
+      isSystemdReachable: true,
+    });
+    expect(lines.join('\n')).not.toContain('unsupported');
   });
 });

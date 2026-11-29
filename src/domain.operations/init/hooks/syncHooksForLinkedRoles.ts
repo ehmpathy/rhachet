@@ -268,6 +268,7 @@ export const syncHooksForLinkedRoles = async (
   //   has no mech.yml)
   const mechScene = getOneMechInitReportScene({
     repoPath: context.gitroot,
+    mechFiles,
     env: process.env,
   });
   const mechLines = asMechLinesReportLines({ mechFiles, roles, ...mechScene });

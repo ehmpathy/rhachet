@@ -1,0 +1,47 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechUnitDropinFiles given: [case1] the unit lines of a repo when: [t0] the files are cast then: a drop-in calls the strike by its absolute invocation 1`] = `
+[
+  "# the strike of a priced unit (rhachet roles mech units): one ledger entry per run, at its stop
+[Service]
+CPUAccounting=yes
+Environment=CLAUDE_PROJECT_DIR=/repo
+ExecStopPost=-/usr/bin/node /pkg/bin/run.jit roles mech units strike --unit %n
+",
+  "# the strike of a priced unit (rhachet roles mech units): one ledger entry per run, at its stop
+[Service]
+CPUAccounting=yes
+Environment=CLAUDE_PROJECT_DIR=/repo
+ExecStopPost=-/usr/bin/node /pkg/bin/run.jit roles mech units strike --unit %n
+",
+  "# the strike of a priced unit (rhachet roles mech units): one ledger entry per run, at its stop
+[Service]
+CPUAccounting=yes
+Environment=CLAUDE_PROJECT_DIR=/repo
+ExecStopPost=-/usr/bin/node /pkg/bin/run.jit roles mech units strike --unit %n
+",
+  "[Unit]
+Description=rhachet mech units poll of /repo
+[Service]
+Type=oneshot
+Environment=CLAUDE_PROJECT_DIR=/repo
+ExecStart=/usr/bin/node /pkg/bin/run.jit roles mech units poll
+",
+  "[Unit]
+Description=rhachet mech units poll timer of /repo
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+",
+]
+`;
+
+exports[`asMechUnitLinesOfFiles given: [case1] a mech.yml with crons and a daemon then: each line is keyed as a hook line is keyed 1`] = `
+[
+  ".this.ops.backup",
+  ".this.ops.nightly",
+  ".this.ops.watcher",
+]
+`;

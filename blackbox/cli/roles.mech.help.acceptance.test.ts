@@ -10,13 +10,18 @@ import {
  * .what = each new subcommand, the path to its `--help`, and the options its help names
  */
 const SUBCOMMANDS: Array<{ path: string[]; options: string[] }> = [
-  { path: ['roles', 'mech'], options: ['cost', 'ledger', 'measure', 'quarantine'] },
+  { path: ['roles', 'mech'], options: ['cost', 'ledger', 'measure', 'quarantine', 'units'] },
   { path: ['roles', 'mech', 'quarantine'], options: ['get', 'del'] },
+  { path: ['roles', 'mech', 'units'], options: ['install', 'strike', 'poll', 'census'] },
   { path: ['roles', 'mech', 'cost'], options: ['--kind', '--min-runs', '--output'] },
   { path: ['roles', 'mech', 'ledger'], options: ['--days', '--output'] },
   { path: ['roles', 'mech', 'measure'], options: ['--hook', '--corpus', '--runs', '--output'] },
   { path: ['roles', 'mech', 'quarantine', 'get'], options: ['--mech', '--output'] },
   { path: ['roles', 'mech', 'quarantine', 'del'], options: ['--mech', '--trial', '--mode'] },
+  { path: ['roles', 'mech', 'units', 'install'], options: ['--mode', '--enable'] },
+  { path: ['roles', 'mech', 'units', 'strike'], options: ['--unit'] },
+  { path: ['roles', 'mech', 'units', 'poll'], options: [] },
+  { path: ['roles', 'mech', 'units', 'census'], options: ['--unit'] },
 ];
 
 describe('rhachet roles mech --help', () => {

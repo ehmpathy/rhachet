@@ -1,6 +1,8 @@
 import { ConstraintError } from 'helpful-errors';
 import { getError, given, then } from 'test-fns';
 
+import { asMechFileOfYamlText } from './asMechFileOfYamlText';
+import { asMechUnitLinesOfFiles } from './asMechUnitLinesOfFiles';
 import {
   assertMechLedgerKeyFits,
   MECH_LEDGER_KEY_MAX,
@@ -34,6 +36,36 @@ describe('assertMechLedgerKeyFits', () => {
       expect(error.message).toContain(
         `${PATH}: the line x has a ledger key of 161 chars`,
       );
+    });
+  });
+
+  given('[case3] a unit line whose name makes its key too long', () => {
+    then('the compile of the unit lines refuses it', async () => {
+      const lineName = 'n'.repeat(MECH_LEDGER_KEY_MAX);
+      const error = await getError(async () =>
+        asMechUnitLinesOfFiles({
+          files: [
+            {
+              repoSlug: '.this',
+              roleSlug: 'ops',
+              path: PATH,
+              file: asMechFileOfYamlText({
+                path: PATH,
+                text: [
+                  'cron:',
+                  `  ${lineName}:`,
+                  '    timer: nightly.timer',
+                  '    run: bash nightly.sh',
+                  '    cost:',
+                  '      pute:',
+                  '        cpu: 5000',
+                ].join('\n'),
+              }),
+            },
+          ],
+        }),
+      );
+      expect(error).toBeInstanceOf(ConstraintError);
     });
   });
 });

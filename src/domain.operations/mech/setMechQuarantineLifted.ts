@@ -4,23 +4,27 @@ import type { MechQuarantineMarker } from '@src/domain.objects/MechQuarantineMar
 
 import {
   asMechQuarantineLiftRefusal,
+  isMechUnitLine,
   type MechQuarantineLiftRefusal,
 } from './asMechQuarantineLiftRefusal';
 import type { MechRecordLine } from './asMechRecordLines';
 import { asMechTripGateOfLine } from './asMechTripGateOfLine';
 import { delMechQuarantineMarker } from './delMechQuarantineMarker';
+import type { MechSystemctl } from './getOneMechSystemctl';
 import {
   getOneMechTrialOutcome,
   type MechTrialOutcome,
 } from './getOneMechTrialOutcome';
+import { setMechUnitReleased } from './setMechUnitReleased';
 
 /**
- * .what = the outcome of one lift: lifted (with the trial it passed, if any), or refused with its
- *   reason
+ * .what = the outcome of one lift: lifted (with the unit's read-back, or the trial it passed), or
+ *   refused with its reason
  */
 export type MechQuarantineLiftOutcome =
   | {
       kind: 'lifted';
+      enabled: string | null;
       trial: MechTrialOutcome | null;
     }
   | {
@@ -32,11 +36,12 @@ export type MechQuarantineLiftOutcome =
 /**
  * .what = lift one quarantine marker, in the one order the rules allow
  * .why = a marker is the bench; to lift it blind would run a line the rules still forbid, so the
- *   preconditions and the trial both sit behind this one write path
+ *   preconditions, the unmask of a unit, and the trial all sit behind this one write path
  *
+ * .note = a unit is unmasked first; its marker goes only once the unmask took
  * .note = a trial lifts the marker only where every run is under every bound; its release window
  *   is the marker's breach window, else the line's trip gate
- * .note = a refusal touches naught: the marker and the strikes stay as they were
+ * .note = a refusal touches naught: the marker, the strikes and the unit stay as they were
  */
 export const setMechQuarantineLifted = (
   input: {
@@ -49,6 +54,7 @@ export const setMechQuarantineLifted = (
     nowS: number;
   },
   context: {
+    systemctl: MechSystemctl | null;
     getTrialOutcome?: typeof getOneMechTrialOutcome;
   },
 ): MechQuarantineLiftOutcome => {
@@ -56,15 +62,28 @@ export const setMechQuarantineLifted = (
   const refusal = asMechQuarantineLiftRefusal(input);
   if (refusal) return { kind: 'refused', refusal, trial: null };
 
-  // a plain lift: the marker goes, its strikes cleared
+  // a plain lift: the unit unmasked first, where one runs it
   if (input.how.kind === 'plain') {
+    const released =
+      input.line && isMechUnitLine(input.line) && context.systemctl
+        ? setMechUnitReleased(
+            { line: input.line },
+            { systemctl: context.systemctl },
+          )
+        : null;
+    if (released?.isMasked)
+      return {
+        kind: 'refused',
+        refusal: { reason: 'still-masked', enabled: released.enabled },
+        trial: null,
+      };
     delMechQuarantineMarker({
       quarantineDir: input.quarantineDir,
       key: input.marker.key,
       nowS: input.nowS,
       releasedBy: { kind: 'plain' },
     });
-    return { kind: 'lifted', trial: null };
+    return { kind: 'lifted', enabled: released?.enabled ?? null, trial: null };
   }
 
   // a lift by trial: every run under every bound, else the marker stays
@@ -98,5 +117,5 @@ export const setMechQuarantineLifted = (
           : toMilliseconds(input.marker.breachWindow) / 1000,
     },
   });
-  return { kind: 'lifted', trial };
+  return { kind: 'lifted', enabled: null, trial };
 };
