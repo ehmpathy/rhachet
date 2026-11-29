@@ -14,6 +14,7 @@ import {
   readdirSync,
   symlinkSync,
   unlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
@@ -3010,6 +3011,133 @@ module.exports = { getRoleRegistry };
           scene.permission.stdout.split(scene.cwd).join('$CWD').replace(/hash=[0-9a-f]+/g, 'hash=__HEX__').trim(),
         ].join('\n'),
       ).toMatchSnapshot();
+    });
+  });
+
+  given('[case11] a manifest beside its compiled mech record', () => {
+    // the record is what `rhx init --hooks` compiles from each mech.yml; here it is written by hand,
+    //   so each dispatcher path is reached with no role churn. one entry per rule:
+    //   author · command · line · fits · deny · safety · cpu · wall · source
+    // the claim each case proves: a record cuts cost and never changes what the call returns
+    const AUTHOR = 'repo=test/role=tester';
+    const SOURCE = '.agent/repo=test/role=tester/mech.yml';
+    const HEAD = '# rhachet hooks.dispatch.mech · compiled from mech.yml at init --hooks; the dispatcher reads this file, never the yaml';
+    const COMMAND = {
+      // a guard that refuses only a README, as its fits declares
+      readme: `grep -qE '"file_path":"[^"]*/[A-Z]+[.]md"' && { echo "readme guard ran" 1>&2; exit 2; }; exit 0`,
+      planmode: "touch planmode.ran; echo '✋ ConstraintError: EnterPlanMode is forbidden' 1>&2; exit 2",
+      badfits: 'touch badfits.ran',
+    } as const;
+    const asRecordEntry = (input: { command: string; name: string; fits?: string; deny?: string }): string =>
+      [AUTHOR, input.command, input.name, input.fits ?? '', input.deny ?? '', '1', '', '', SOURCE].join('\x1f');
+    const manifestText = asManifestOfCommands({
+      rows: [
+        { event: 'PreToolUse', matcher: 'Write', timeout: 5, command: COMMAND.readme },
+        { event: 'PreToolUse', matcher: 'EnterPlanMode', timeout: 5, command: COMMAND.planmode },
+        { event: 'PreToolUse', matcher: 'Edit', timeout: 5, command: COMMAND.badfits },
+      ],
+    });
+
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      mkdirSync(join(cwd, '.claude'), { recursive: true });
+      mkdirSync(join(cwd, '.agent/repo=test/role=tester'), { recursive: true });
+
+      // the source first, then the record, so the record is the newer of the two
+      writeFileSync(join(cwd, SOURCE), 'hook:\n  readme:\n    fits: x\n');
+      const past = new Date(Date.now() - 60_000);
+      utimesSync(join(cwd, SOURCE), past, past);
+
+      // one manifest with a record (priced), and the same manifest with none (stock)
+      writeFileSync(join(cwd, '.claude/priced.manifest'), manifestText);
+      writeFileSync(join(cwd, '.claude/stock.manifest'), manifestText);
+      writeFileSync(
+        join(cwd, '.claude/priced.mech'),
+        [
+          HEAD,
+          `#@source\x1f${SOURCE}`,
+          asRecordEntry({ command: COMMAND.readme, name: 'forbid-shouted-readme', fits: '"file_path":"[^"]*/[A-Z]+\\.md"' }),
+          asRecordEntry({ command: COMMAND.planmode, name: 'forbid-planmode', deny: '✋ ConstraintError: EnterPlanMode is forbidden' }),
+          asRecordEntry({ command: COMMAND.badfits, name: 'bad-fits', fits: '([' }),
+          '',
+        ].join('\n'),
+      );
+      const asPayloadOfWrite = (filePath: string): string =>
+        JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: filePath } });
+      const dispatch = (input: { manifest: string; payload: string }) =>
+        runAsClaude({
+          cwd,
+          command: `bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/${input.manifest}.manifest PreToolUse`,
+          payload: input.payload,
+        });
+      const priced = (payload: string) => dispatch({ manifest: 'priced', payload });
+      const stock = (payload: string) => dispatch({ manifest: 'stock', payload });
+
+      const fresh = {
+        misfit: priced(asPayloadOfWrite('src/readme.notes.md')),
+        fit: priced(asPayloadOfWrite('docs/README.md')),
+        deny: priced(asPayloadOfTool('EnterPlanMode')),
+        planmodeRan: existsSync(join(cwd, 'planmode.ran')),
+        badfits: priced(asPayloadOfTool('Edit')),
+        badfitsRan: existsSync(join(cwd, 'badfits.ran')),
+      };
+      const stockOf = {
+        misfit: stock(asPayloadOfWrite('src/readme.notes.md')),
+        fit: stock(asPayloadOfWrite('docs/README.md')),
+        deny: stock(asPayloadOfTool('EnterPlanMode')),
+        badfits: stock(asPayloadOfTool('Edit')),
+      };
+
+      // the source moves past the record: every rule of its role runs at the stock price
+      const future = new Date(Date.now() + 60_000);
+      utimesSync(join(cwd, SOURCE), future, future);
+      unlinkSync(join(cwd, 'planmode.ran'));
+      const staleDeny = priced(asPayloadOfTool('EnterPlanMode'));
+      const stale = { deny: staleDeny, planmodeRan: existsSync(join(cwd, 'planmode.ran')) };
+
+      return { fresh, stockOf, stale };
+    });
+
+    when('[t0] a Write the fits regex rules out', () => {
+      then('the rule is skipped in-process, and the call returns what its stock run returns', () => {
+        expect(scene.fresh.misfit).toEqual({ code: 0, stdout: '', stderr: '' });
+        expect(scene.fresh.misfit).toEqual(scene.stockOf.misfit);
+      });
+    });
+
+    when('[t1] a Write the fits regex matches', () => {
+      then('the rule runs, and returns what its stock run returns', () => {
+        expect(scene.fresh.fit.code).toEqual(2);
+        expect(scene.fresh.fit).toEqual(scene.stockOf.fit);
+      });
+    });
+
+    when('[t2] a call a deny line names', () => {
+      then('no process starts', () => {
+        expect(scene.fresh.planmodeRan).toEqual(false);
+      });
+
+      then('the call returns byte for byte what its stock run returns', () => {
+        expect(scene.fresh.deny.code).toEqual(2);
+        expect(scene.fresh.deny.stderr).toContain('✋ ConstraintError: EnterPlanMode is forbidden');
+        expect(scene.fresh.deny.stderr).toContain(`🪝 hooks.dispatch PreToolUse blocked by ${COMMAND.planmode}`);
+        expect(scene.fresh.deny).toEqual(scene.stockOf.deny);
+      });
+    });
+
+    when('[t3] a rule whose fits regex does not compile', () => {
+      then('the rule runs, and returns what its stock run returns', () => {
+        expect(scene.fresh.badfitsRan).toEqual(true);
+        expect(scene.fresh.badfits).toEqual(scene.stockOf.badfits);
+      });
+    });
+
+    when('[t4] the mech.yml moved after the record was written, with no init', () => {
+      then('the deny no longer applies: its rule runs, and returns what its stock run returns', () => {
+        expect(scene.stale.planmodeRan).toEqual(true);
+        expect(scene.stale.deny).toEqual(scene.stockOf.deny);
+      });
     });
   });
 

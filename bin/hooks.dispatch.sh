@@ -52,6 +52,11 @@
 #     read, or per-call files it cannot create, fails closed with the fix
 #     named: exit 2, save on UserPromptSubmit and on a Stop claude already
 #     held (`stop_hook_active`), which exit 1, so no seat is held in a loop
+#   - the compiled mech record beside the manifest (`hooks.dispatch.mech`)
+#     skips a rule whose `fits` regex misses the payload, and writes a `deny`
+#     line's text with no process (exit 2, the same tail line its rule would
+#     earn); a mech.yml newer than the record runs its role's rules at the
+#     stock price
 #   - the per-call files are private (umask 077), named by pid plus a
 #     random part, created under noclobber so a planted entry is never
 #     written through, and removed on any exit
@@ -174,6 +179,42 @@ __rhx_dispatch_trace="${RHACHET_HOOKS_DISPATCH_TRACE:-}"
 __rhx_dispatch_traced=''
 __rhx_dispatch_t0="${EPOCHREALTIME:-}"
 
+# the compiled mech record beside the manifest (`rhx init --hooks` writes it from each mech.yml):
+#   per priced rule, a `fits` regex the payload must match before the rule runs, or a `deny` text
+#   written in place of a run, with no process
+#   fields per entry, split by \x1f: author · command · line · fits · deny · safety · cpu · wall · source
+# .note = a mech.yml newer than the record is stale: its rules run at the stock price (no skip, no
+#   deny), so a stale record never decides in place of the rule it would replace
+# .note = parallel arrays with a linear lookup: bash 3.2 has no associative array, and a record
+#   carries one entry per priced rule, a handful
+# .note = `<name>.manifest` reads `<name>.mech`, as `asMechRecordPathOfManifest` writes it
+__rhx_dispatch_mech="${__rhx_dispatch_manifest%.manifest}.mech"
+__rhx_dispatch_mn=0
+__rhx_dispatch_stale=$'\x1e'
+if [[ -f "$__rhx_dispatch_mech" ]]; then
+  IFS= read -r __rhx_dispatch_mhead < "$__rhx_dispatch_mech"
+  if [[ "$__rhx_dispatch_mhead" == '# rhachet hooks.dispatch.mech '* ]]; then
+    while IFS=$'\x1f' read -r __rhx_dispatch_m_author __rhx_dispatch_m_command __rhx_dispatch_m_name __rhx_dispatch_m_fits __rhx_dispatch_m_deny __rhx_dispatch_m_safety __rhx_dispatch_m_cpu __rhx_dispatch_m_wall __rhx_dispatch_m_source __rhx_dispatch_m_breach || [[ -n "$__rhx_dispatch_m_author" ]]; do
+      case "$__rhx_dispatch_m_author" in
+        '#@source')
+          [[ "$__rhx_dispatch_m_command" -nt "$__rhx_dispatch_mech" ]] && __rhx_dispatch_stale="${__rhx_dispatch_stale}${__rhx_dispatch_m_command}"$'\x1e'
+          continue
+          ;;
+        '' | \#*) continue ;;
+      esac
+      __rhx_dispatch_m_key[__rhx_dispatch_mn]="${__rhx_dispatch_m_author}"$'\x1f'"${__rhx_dispatch_m_command}"
+      __rhx_dispatch_m_fitsof[__rhx_dispatch_mn]="$__rhx_dispatch_m_fits"
+      __rhx_dispatch_m_denyof[__rhx_dispatch_mn]="$__rhx_dispatch_m_deny"
+      __rhx_dispatch_m_sourceof[__rhx_dispatch_mn]="$__rhx_dispatch_m_source"
+      __rhx_dispatch_mn=$((__rhx_dispatch_mn + 1))
+    done < "$__rhx_dispatch_mech"
+  fi
+fi
+
+# a deny writes its text in place of a run; collected here, merged as a block below
+__rhx_dispatch_deny_err=''
+__rhx_dispatch_deny_by=''
+
 # select the rules that fit this event and its matcher, in manifest order
 __rhx_dispatch_n=0
 __rhx_dispatch_skips=0
@@ -246,6 +287,40 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
     [[ -n "$__rhx_dispatch_trace" ]] && __rhx_dispatch_traced="${__rhx_dispatch_traced}hooks.dispatch[$$] ${__rhx_dispatch_event} · skip, matcher ${__rhx_dispatch_f_matcher} does not fit ${__rhx_dispatch_key:-(no key)} · ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}}"$'\n'
     __rhx_dispatch_skips=$((__rhx_dispatch_skips + 1))
     continue
+  fi
+
+  # a priced rule: its record entry may deny the call with no process, or skip a payload its
+  #   `fits` regex rules out; a rule whose mech.yml is stale runs at the stock price
+  __rhx_dispatch_mf=-1
+  __rhx_dispatch_mj=0
+  while (( __rhx_dispatch_mj < __rhx_dispatch_mn )); do
+    if [[ "${__rhx_dispatch_m_key[__rhx_dispatch_mj]}" == "${__rhx_dispatch_f_author}"$'\x1f'"${__rhx_dispatch_f_command}" ]]; then
+      __rhx_dispatch_mf="$__rhx_dispatch_mj"
+      break
+    fi
+    __rhx_dispatch_mj=$((__rhx_dispatch_mj + 1))
+  done
+  if (( __rhx_dispatch_mf >= 0 )) && [[ "$__rhx_dispatch_stale" != *$'\x1e'"${__rhx_dispatch_m_sourceof[__rhx_dispatch_mf]}"$'\x1e'* ]]; then
+    __rhx_dispatch_mfits="${__rhx_dispatch_m_fitsof[__rhx_dispatch_mf]}"
+    __rhx_dispatch_mdeny="${__rhx_dispatch_m_denyof[__rhx_dispatch_mf]}"
+    if [[ -n "$__rhx_dispatch_mdeny" ]]; then
+      # a deny line: the text its rule would write, with the same 🪝 tail line, exit 2, and no process
+      __rhx_dispatch_deny_err="${__rhx_dispatch_deny_err}${__rhx_dispatch_mdeny}"$'\n'
+      __rhx_dispatch_deny_by="${__rhx_dispatch_deny_by}🪝 hooks.dispatch ${__rhx_dispatch_event} blocked by ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}}"$'\n'
+      [[ -n "$__rhx_dispatch_trace" ]] && __rhx_dispatch_traced="${__rhx_dispatch_traced}hooks.dispatch[$$] ${__rhx_dispatch_event} · deny, no process · ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}}"$'\n'
+      continue
+    fi
+    if [[ -n "$__rhx_dispatch_mfits" ]]; then
+      # a fits regex over the raw payload: a misfit is a call the rule would allow, so it is skipped;
+      #   a regex bash cannot parse returns 2, and the rule runs, as it would with no record
+      [[ "$__rhx_dispatch_payload" =~ $__rhx_dispatch_mfits ]]
+      __rhx_dispatch_rs=$?
+      if (( __rhx_dispatch_rs == 1 )); then
+        [[ -n "$__rhx_dispatch_trace" ]] && __rhx_dispatch_traced="${__rhx_dispatch_traced}hooks.dispatch[$$] ${__rhx_dispatch_event} · skip, fits ${__rhx_dispatch_mfits} does not match the payload · ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}}"$'\n'
+        __rhx_dispatch_skips=$((__rhx_dispatch_skips + 1))
+        continue
+      fi
+    fi
   fi
 
   __rhx_dispatch_timeout[__rhx_dispatch_n]="$__rhx_dispatch_f_timeout"
@@ -409,6 +484,13 @@ __rhx_dispatch_stdout=''
 __rhx_dispatch_err_block=''
 __rhx_dispatch_by_block=''
 __rhx_dispatch_err_crash=''
+
+# a deny line blocked with no process: its text leads the block, ahead of any rule that ran
+if [[ -n "$__rhx_dispatch_deny_by" ]]; then
+  __rhx_dispatch_blocked=1
+  __rhx_dispatch_err_block="$__rhx_dispatch_deny_err"
+  __rhx_dispatch_by_block="$__rhx_dispatch_deny_by"
+fi
 __rhx_dispatch_i=0
 while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
   __rhx_dispatch_o=''
