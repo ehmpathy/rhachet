@@ -3,8 +3,8 @@
 exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
 "Usage: rhachet roles mech [options] [command]
 
-read what each priced mech costs and spent, and measure a hook against its stock
-twin
+read what each priced mech costs and spent, measure a hook against its stock
+twin, and lift a hook from quarantine
 
 Options:
   -h, --help         display help for command
@@ -16,6 +16,7 @@ Commands:
                      then per event
   measure [options]  one priced hook against its stock twin: parity of verdicts,
                      and cost, over a payload corpus
+  quarantine         read and lift the quarantine of a priced hook
   help [command]     display help for command
 "
 `;
@@ -59,6 +60,47 @@ Options:
   --corpus <dir>   a dir of hook payloads, <tool>/*.json or *.json (default:
                    .corpus/<line> beside its mech.yml)
   --runs <count>   the runs of each payload, each side (default: 5)
+  --output <form>  tree or json (default: tree)
+  -h, --help       display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech quarantine --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech quarantine [options] [command]
+
+read and lift the quarantine of a priced hook
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  get [options]   name each benched hook, and every priced line
+  del [options]   lift the quarantine of one hook (plan by default)
+  help [command]  display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech quarantine del --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech quarantine del [options]
+
+lift the quarantine of one hook (plan by default)
+
+Options:
+  --mech <name>     the line, by its name or its full key
+  --mode <mode>     plan or apply (default: plan)
+  --trial <runs>    lift only if this many runs each fall under every bound
+  --payload <file>  the stdin of each trial run (default: none)
+  -h, --help        display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech quarantine get --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech quarantine get [options]
+
+name each benched hook, and every priced line
+
+Options:
+  --mech <name>    one line, by its name or its full key
   --output <form>  tree or json (default: tree)
   -h, --help       display help for command
 "

@@ -4,6 +4,7 @@ import type { Role } from '@src/domain.objects/Role';
 
 import { asMechFileOfYamlText } from './asMechFileOfYamlText';
 import { asMechLinesReportLines } from './asMechLinesReportLines';
+import { asMechQuarantineMarkerOfJson } from './asMechQuarantineMarkerOfJson';
 import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 
 const DIR = '.agent/repo=ehmpathy/role=mechanic/inits/claude.hooks';
@@ -50,6 +51,7 @@ describe('asMechLinesReportLines', () => {
             commands: ['bash a/x.sh'],
           }),
         ],
+        markers: [],
       }),
     ).toEqual([]);
   });
@@ -89,6 +91,7 @@ describe('asMechLinesReportLines', () => {
           ],
         }),
       ],
+      markers: [],
     });
     expect(lines.join('\n')).toContain(
       'ehmpathy.mechanic.forbid-shouted-readme',
@@ -122,7 +125,44 @@ describe('asMechLinesReportLines', () => {
           commands: ['bash a/x.sh'],
         }),
       ],
+      markers: [],
     });
     expect(lines).toEqual(['🧮 hook lines', '   └─ 1 line in 1 mech.yml']);
+  });
+
+  test('names each benched line, and each safety line kept live', () => {
+    const lines = asMechLinesReportLines({
+      mechFiles: [
+        genMechFile({
+          repoSlug: 'ehmpathy',
+          roleSlug: 'mechanic',
+          text: [
+            'hook:',
+            '  forbid-shouted-readme:',
+            '    on: onTool Write',
+            '    run: bash a/x.sh',
+            '    cost:',
+            '      pute:',
+            '        cpu: 40',
+          ].join('\n'),
+        }),
+      ],
+      roles: [],
+      markers: [
+        asMechQuarantineMarkerOfJson({
+          key: 'ehmpathy.mechanic.forbid-shouted-readme',
+          text: '{"safety":false}',
+        }),
+        asMechQuarantineMarkerOfJson({
+          key: 'ehmpathy.mechanic.check-permissions',
+          text: '{"safety":true}',
+        }),
+      ],
+    });
+    expect(lines.join('\n')).toContain('quarantined');
+    expect(lines.join('\n')).toContain(
+      'cure its cost, then rhx roles mech quarantine del --mech ehmpathy.mechanic.check-permissions',
+    );
+    expect(lines.join('\n')).toMatchSnapshot();
   });
 });

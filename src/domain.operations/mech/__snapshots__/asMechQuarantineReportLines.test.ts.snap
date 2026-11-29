@@ -1,0 +1,14 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechQuarantineReportLines given: [case3] a marker with no instant, and no --mech then: the quarantined branch, then the lines, with the benched one marked 1`] = `
+[
+  "🪝 roles mech quarantine get",
+  "   ├─ quarantined",
+  "   │  └─ ehmpathy.mechanic.forbid-shouted-readme",
+  "   │     ├─ kind hook · 48 of 951 runs over its line (5%)",
+  "   │     └─ lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.forbid-shouted-readme",
+  "   └─ lines",
+  "      ├─ ehmpathy.mechanic.forbid-shouted-readme · cpu 44 · wall 85 · quarantined",
+  "      └─ ehmpathy.mechanic.check-permissions · cpu — · wall 30",
+]
+`;

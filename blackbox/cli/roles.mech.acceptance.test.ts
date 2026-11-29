@@ -1,8 +1,8 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { now } from 'iso-time';
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -277,6 +277,296 @@ describe('rhachet roles mech ledger', () => {
     });
   });
 });
+
+/**
+ * .what = a quarantine root with a marker for each key named, as a trip writes them
+ */
+const genQuarantineDir = (input: { keys: string[] }): string => {
+  const dir = genTempDir({ slug: 'roles-mech-quarantine' });
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  mkdirSync(join(dir, 'strikes'), { recursive: true });
+  input.keys.forEach((key) => {
+    writeFileSync(
+      join(dir, 'tools', `${key}.json`),
+      `${JSON.stringify({
+        tool: key.split('.').slice(2).join('.'),
+        kind: 'hook',
+        key,
+        safety: false,
+        breach: { runs: 3, window_s: 3600, over: [{}, {}, {}], share_pct: 5, window_runs: 60 },
+        trips: 1,
+        at: 1764374400,
+      })}\n`,
+    );
+    writeFileSync(join(dir, 'strikes', `${key}.tsv`), '1764374400\tcpu\t90\t80\t1.5\tseat\t\n');
+  });
+  return dir;
+};
+
+describe('rhachet roles mech quarantine', () => {
+  given('[case1] a seat with no marker', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = await genMechRepo({ entries: null });
+      const env = { ...ENV, RHACHET_QUARANTINE_DIR: genQuarantineDir({ keys: [] }) };
+      return { repo, env };
+    });
+
+    when('[t0] roles mech quarantine get', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'mech', 'quarantine', 'get'],
+          cwd: scene.repo.path,
+          env: scene.env,
+        }),
+      );
+
+      then('exit 0, the empty line, and every priced line', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('   ├─ no mech quarantined');
+        expect(result.stdout).toContain('      ├─ ehmpathy.mechanic.guard.fast · cpu 44 · wall 85');
+      });
+
+      then('the readout renders as snapshotted — on STDOUT', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-get-empty');
+      });
+    });
+
+    when('[t1] roles mech quarantine get --mech guard.fst (a name no line and no marker knows)', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'mech', 'quarantine', 'get', '--mech', 'guard.fst'],
+          cwd: scene.repo.path,
+          env: scene.env,
+          logOnError: false,
+        }),
+      );
+
+      then('exit 2, stdout empty, and stderr names the nearest keys and the fix', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stdout).toEqual('');
+        expect(result.stderr).toContain(
+          '✋ ConstraintError: no mech is named `guard.fst`: no mech.yml line and no marker holds it, so its quarantine state is unknown, not free',
+        );
+        expect(result.stderr).toContain('   ├─ nearest: ehmpathy.mechanic.guard.fast');
+        expect(result.stderr).toContain(
+          '   └─ fix: name a line from `rhx roles mech quarantine get`, or its full key',
+        );
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-get-unknown');
+      });
+    });
+  });
+
+  given('[case2] a seat whose onstop line is benched', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = await genMechRepo({ entries: null });
+      const dir = genQuarantineDir({ keys: ['ehmpathy.mechanic.onstop'] });
+      const env = { ...ENV, RHACHET_QUARANTINE_DIR: dir };
+      const run = (args: string[]) =>
+        invokeRhachetCliBinary({ args, cwd: repo.path, env, logOnError: false });
+      const marker = join(dir, 'tools', 'ehmpathy.mechanic.onstop.json');
+      const strikes = join(dir, 'strikes', 'ehmpathy.mechanic.onstop.tsv');
+
+      const get = run(['roles', 'mech', 'quarantine', 'get', '--mech', 'onstop']);
+      const plan = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop']);
+      const isMarkerAfterPlan = existsSync(marker);
+      const apply = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop', '--mode', 'apply']);
+      const isMarkerAfterApply = existsSync(marker);
+      const strikesAfterApply = readFileSync(strikes, 'utf-8');
+      const again = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop', '--mode', 'apply']);
+      const againTrial = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop', '--trial', '3', '--mode', 'apply']);
+      return { get, plan, isMarkerAfterPlan, apply, isMarkerAfterApply, strikesAfterApply, again, againTrial };
+    });
+
+    when('[t0] get --mech onstop (a short name)', () => {
+      then('the marker alone, by its full key, with its receipt and the lift command', () => {
+        expect(scene.get.status).toEqual(0);
+        expect(scene.get.stdout).toContain('🪝 roles mech quarantine get --mech onstop');
+        expect(scene.get.stdout).toContain('      └─ ehmpathy.mechanic.onstop');
+        expect(scene.get.stdout).toContain('kind hook · 3 of 60 runs over its line (5%) · since 2025-11-29T00:00:00Z');
+        expect(scene.get.stdout).toContain('lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop');
+        expect(scene.get.stdout).not.toContain('└─ lines');
+      });
+    });
+
+    when('[t1] del --mech onstop (plan by default)', () => {
+      then('a plan branch, and the marker stays', () => {
+        expect(scene.plan.status).toEqual(0);
+        expect(scene.plan.stdout).toContain('   └─ plan');
+        expect(scene.plan.stdout).toContain(
+          '      ├─ lift ehmpathy.mechanic.onstop (clear its strikes and its marker)',
+        );
+        expect(scene.plan.stdout).toContain('      └─ --mode apply removes the marker');
+        expect(scene.isMarkerAfterPlan).toEqual(true);
+      });
+    });
+
+    when('[t2] del --mech onstop --mode apply', () => {
+      then('a lifted branch: the marker is gone, and the strikes are cleared', () => {
+        expect(scene.apply.status).toEqual(0);
+        expect(scene.apply.stdout).toContain('   └─ lifted');
+        expect(scene.apply.stdout).toContain('      └─ ehmpathy.mechanic.onstop (strikes cleared)');
+        expect(scene.isMarkerAfterApply).toEqual(false);
+        expect(scene.strikesAfterApply).toMatch(/^#since \d+\n$/);
+      });
+
+      then('the plan and the lift render as snapshotted — on STDOUT', () => {
+        expect(
+          asSnapshotSafe([scene.get.stdout, scene.plan.stdout, scene.apply.stdout].join('\n')),
+        ).toMatchSnapshot('stdout-get-plan-apply');
+      });
+    });
+
+    when('[t3] del --mode apply again, with no marker left', () => {
+      then('exit 0: a del converges, and stdout says naught is lifted', () => {
+        expect(scene.again.status).toEqual(0);
+        expect(scene.again.stdout).toContain('naught to lift');
+        expect(scene.again.stdout).toContain('ehmpathy.mechanic.onstop has no marker');
+        expect(scene.again.stderr).toEqual('');
+      });
+
+      then('the no-op renders as snapshotted — on STDOUT', () => {
+        expect(asMasked(scene.again.stdout)).toMatchSnapshot('stdout-del-absent');
+      });
+    });
+
+    when('[t4] del --trial 3 --mode apply, with no marker left', () => {
+      then('exit 0 with naught to lift, and no trial runs', () => {
+        expect(scene.againTrial.status).toEqual(0);
+        expect(scene.againTrial.stdout).toContain('naught to lift');
+        expect(scene.againTrial.stdout).not.toContain('baseline');
+        expect(scene.againTrial.stderr).toEqual('');
+      });
+    });
+  });
+
+  given('[case3] a seat whose onstop line is benched, read as json', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = await genMechRepo({ entries: null });
+      const dir = genQuarantineDir({ keys: ['ehmpathy.mechanic.onstop'] });
+      const env = { ...ENV, RHACHET_QUARANTINE_DIR: dir };
+      const run = (args: string[]) =>
+        invokeRhachetCliBinary({ args, cwd: repo.path, env, logOnError: false });
+      return {
+        dir,
+        all: run(['roles', 'mech', 'quarantine', 'get', '--output', 'json']),
+        one: run(['roles', 'mech', 'quarantine', 'get', '--mech', 'guard.fast', '--output', 'json']),
+      };
+    });
+
+    when('[t0] roles mech quarantine get --output json', () => {
+      then('the quarantine dir and each marker arrive as one json object', () => {
+        expect(scene.all.status).toEqual(0);
+        expect(scene.all.stderr).toEqual('');
+        const parsed = JSON.parse(scene.all.stdout);
+        expect(Object.keys(parsed).sort()).toEqual(['markers', 'quarantineDir']);
+        expect(parsed.quarantineDir).toEqual(scene.dir);
+        expect(parsed.markers).toHaveLength(1);
+        expect(parsed.markers[0]).toEqual({
+          key: 'ehmpathy.mechanic.onstop',
+          lineName: 'onstop',
+          kind: 'hook',
+          safety: false,
+          strikes: 3,
+          breachRuns: 3,
+          breachWindow: { seconds: 3600 },
+          windowRuns: 60,
+          sharePct: 5,
+          trips: 1,
+          trialRefused: false,
+          at: '2025-11-29T00:00:00Z',
+        });
+      });
+
+      then('the contract renders as snapshotted — on STDOUT', () => {
+        expect(
+          asMasked(scene.all.stdout).replace(/"quarantineDir": "[^"]+"/, '"quarantineDir": "<dir>"'),
+        ).toMatchSnapshot('stdout-get-json');
+      });
+    });
+
+    when('[t1] roles mech quarantine get --mech guard.fast --output json (a line with no marker)', () => {
+      then('no marker arrives, and the exit is 0', () => {
+        expect(scene.one.status).toEqual(0);
+        expect(JSON.parse(scene.one.stdout).markers).toEqual([]);
+      });
+    });
+  });
+
+  given('[case4] two benched lines, one cured and one that still burns (vision case=7 [t2] [t3])', () => {
+    // the cured line runs `true`; the burner spins bash past a 1 ms cpu line
+    const recordText = [
+      MECH_RECORD_HEAD,
+      `#@source${SEP}.agent/repo=ehmpathy/role=mechanic/mech.yml`,
+      ['repo=ehmpathy/role=mechanic', 'true', 'cured', '', '', '0', '1000', '60000', 'mech.yml'].join(SEP),
+      ['repo=ehmpathy/role=mechanic', "bash -c 'i=0; while ((i<200000)); do ((i++)); done'", 'burner', '', '', '0', '1', '60000', 'mech.yml'].join(SEP),
+      '',
+    ].join('\n');
+    const scene = useBeforeAll(async () => {
+      const repo = await genMechRepo({ entries: null, recordText });
+      const dir = genQuarantineDir({
+        keys: ['ehmpathy.mechanic.cured', 'ehmpathy.mechanic.burner'],
+      });
+      const env = { ...ENV, RHACHET_QUARANTINE_DIR: dir };
+      const run = (args: string[]) =>
+        invokeRhachetCliBinary({ args, cwd: repo.path, env, logOnError: false });
+      const cured = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'cured', '--trial', '3', '--mode', 'apply']);
+      const burner = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'burner', '--trial', '3', '--mode', 'apply']);
+      return {
+        cured,
+        burner,
+        isCuredMarker: existsSync(join(dir, 'tools', 'ehmpathy.mechanic.cured.json')),
+        curedStub: existsSync(join(dir, 'tools', 'ehmpathy.mechanic.cured.released'))
+          ? readFileSync(join(dir, 'tools', 'ehmpathy.mechanic.cured.released'), 'utf-8')
+          : null,
+        isBurnerMarker: existsSync(join(dir, 'tools', 'ehmpathy.mechanic.burner.json')),
+      };
+    });
+
+    when('[t0] the cured line, by a trial of 3', () => {
+      then('5 empty runs set the baseline, each run is net of it, and the line is lifted', () => {
+        expect(scene.cured.status).toEqual(0);
+        expect(scene.cured.stdout).toMatch(/├─ baseline = 5 empty runs · cpu \d+ ms · wall \d+ ms/);
+        expect(scene.cured.stdout).toMatch(/├─ run 3 = cpu \d+ · wall \d+ \(net of baseline\)/);
+        expect(scene.cured.stdout).toContain(
+          '      └─ ehmpathy.mechanic.cured (released by trial, 3 runs under every bound)',
+        );
+        expect(scene.isCuredMarker).toEqual(false);
+      });
+
+      then('the release renders as snapshotted — on STDOUT', () => {
+        expect(asMasked(scene.cured.stdout)).toMatchSnapshot('stdout-trial-released');
+      });
+
+      then('a stub names the release by trial and its window', () => {
+        expect(scene.curedStub).toContain('released.by: trial');
+        expect(scene.curedStub).toContain('tool: ehmpathy.mechanic.cured');
+        expect(scene.curedStub).toContain('window_s: 3600');
+      });
+    });
+
+    when('[t1] the burner, by a trial of 3', () => {
+      then('the release is refused, exit 2, and the marker stays', () => {
+        expect(scene.burner.status).toEqual(2);
+        expect(scene.burner.stdout).toEqual('');
+        expect(scene.burner.stderr).toMatch(
+          /✋ ConstraintError: trial refused: run 1 spent cpu \d+ ms against a line of 1/,
+        );
+        expect(scene.burner.stderr).toContain('   ├─ mech = ehmpathy.mechanic.burner');
+        expect(scene.burner.stderr).toContain('   ├─ the marker stays');
+        expect(scene.burner.stderr).toContain('   └─ fix: cure the cost, then retry the trial');
+        expect(scene.isBurnerMarker).toEqual(true);
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asMasked(scene.burner.stderr)).toMatchSnapshot('stderr-trial-refused');
+      });
+    });
+  });
+});
+
 /**
  * .what = a seat with one priced role: its mech.yml, its manifest, its record, and a ledger
  * .note = guard and check are wired; spare is declared and wired by no rule; one `*` rule is
@@ -700,6 +990,92 @@ describe('rhachet roles mech measure', () => {
 
       then('the refusal renders as snapshotted — on STDERR', () => {
         expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-measure-typo');
+      });
+    });
+  });
+});
+
+describe('rhachet roles cost --all --when hook.onStop, the mech trip', () => {
+  given('[case1] two lines over their line in a share of the last hour, one of them a safety hook (vision case=7 [t1])', () => {
+    const scene = useBeforeAll(async () => {
+      // ten runs of each line, three of each over its cpu line; load1 0, so no strike is excused
+      const at = Math.floor(Date.now() / 1000) - 120;
+      const asRuns = (input: { mech: string; cpuOver: number; cpuUnder: number }) => [
+        ...Array.from({ length: 7 }, () =>
+          asEntryLine({ mech: input.mech, at, cpu: input.cpuUnder, wall: 5, load1: 0 }),
+        ),
+        ...Array.from({ length: 3 }, () =>
+          asEntryLine({ mech: input.mech, at, cpu: input.cpuOver, wall: 5, load1: 0 }),
+        ),
+      ];
+      const repo = await genMechRepo({
+        entries: [
+          ...asRuns({ mech: 'ehmpathy.mechanic.onstop', cpuOver: 50, cpuUnder: 2 }),
+          ...asRuns({ mech: 'ehmpathy.mechanic.guard.fast', cpuOver: 90, cpuUnder: 2 }),
+        ],
+      });
+      const dir = genQuarantineDir({ keys: [] });
+      // the sweep reads its seat from the cwd, never from the session that runs the suite
+      const env = {
+        ...ENV,
+        RHACHET_QUARANTINE_DIR: dir,
+        CLAUDE_PROJECT_DIR: undefined,
+        CLAUDE_CONFIG_DIR: undefined,
+      };
+      const run = (args: string[]) =>
+        invokeRhachetCliBinary({ args, cwd: repo.path, env, logOnError: false });
+      const sweep = ['roles', 'cost', '--all', '--when', 'hook.onStop'];
+
+      // the first stop trips both; the second finds both marked; a lift then a stop stays quiet
+      const first = run(sweep);
+      const isMarkerOnstop = existsSync(join(dir, 'tools', 'ehmpathy.mechanic.onstop.json'));
+      const isMarkerGuard = existsSync(join(dir, 'tools', 'ehmpathy.mechanic.guard.fast.json'));
+      const second = run(sweep);
+      const lift = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop', '--mode', 'apply']);
+      const afterLift = run(sweep);
+      const isMarkerOnstopAfterLift = existsSync(join(dir, 'tools', 'ehmpathy.mechanic.onstop.json'));
+      return { first, isMarkerOnstop, isMarkerGuard, second, lift, afterLift, isMarkerOnstopAfterLift };
+    });
+
+    when('[t0] the first stop', () => {
+      then('exit 2, and both lines are marked', () => {
+        expect(scene.first.status).toEqual(2);
+        expect(scene.isMarkerOnstop).toEqual(true);
+        expect(scene.isMarkerGuard).toEqual(true);
+      });
+
+      then('stderr names the benched hook, the safety hook kept live, and the lift by trial', () => {
+        expect(scene.first.stderr).toContain(
+          '✋ ConstraintError: 2 hooks over their lines in a share of their runs',
+        );
+        expect(scene.first.stderr).toContain('ehmpathy.mechanic.onstop (quarantined)');
+        expect(scene.first.stderr).toContain(
+          'ehmpathy.mechanic.guard.fast (✋ over its line, a safety hook kept live)',
+        );
+        expect(scene.first.stderr).toContain('3 of 10 runs in the last 1h over cpu 10 · wall 20');
+        expect(scene.first.stderr).toContain(
+          'lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop --trial 3 --mode apply',
+        );
+      });
+
+      then('the notice renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(scene.first.stderr)).toMatchSnapshot('stderr-stop-trip');
+      });
+    });
+
+    when('[t1] the next stop, with both lines already marked', () => {
+      then('exit 0 and silent: each trip blocks one stop, never every stop after', () => {
+        expect(scene.second.status).toEqual(0);
+        expect(scene.second.stderr).toEqual('');
+      });
+    });
+
+    when('[t2] a lift of onstop, then a stop over the same ledger', () => {
+      then('the lift clears its strikes for good: no re-trip on the runs before it', () => {
+        expect(scene.lift.status).toEqual(0);
+        expect(scene.afterLift.status).toEqual(0);
+        expect(scene.afterLift.stderr).toEqual('');
+        expect(scene.isMarkerOnstopAfterLift).toEqual(false);
       });
     });
   });

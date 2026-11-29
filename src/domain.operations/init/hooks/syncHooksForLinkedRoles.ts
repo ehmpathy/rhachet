@@ -13,6 +13,7 @@ import { setActorSettingsDerived } from '@src/domain.operations/enroll/setActorS
 import { asMechLinesReportLines } from '@src/domain.operations/mech/asMechLinesReportLines';
 import { assertNoMechSilentDropForRepo } from '@src/domain.operations/mech/assertNoMechSilentDropForRepo';
 import { getAllMechFilesOfRepo } from '@src/domain.operations/mech/getAllMechFilesOfRepo';
+import { getOneMechInitReportScene } from '@src/domain.operations/mech/getOneMechInitReportScene';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
@@ -265,7 +266,11 @@ export const syncHooksForLinkedRoles = async (
 
   // the hook lines report: each hook the role mech.yml files price, or not (none where the repo
   //   has no mech.yml)
-  const mechLines = asMechLinesReportLines({ mechFiles, roles });
+  const mechScene = getOneMechInitReportScene({
+    repoPath: context.gitroot,
+    env: process.env,
+  });
+  const mechLines = asMechLinesReportLines({ mechFiles, roles, ...mechScene });
   if (mechLines.length > 0) {
     console.log('');
     mechLines.forEach((line) => console.log(line));

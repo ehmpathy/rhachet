@@ -10,10 +10,13 @@ import {
  * .what = each new subcommand, the path to its `--help`, and the options its help names
  */
 const SUBCOMMANDS: Array<{ path: string[]; options: string[] }> = [
-  { path: ['roles', 'mech'], options: ['cost', 'ledger', 'measure'] },
+  { path: ['roles', 'mech'], options: ['cost', 'ledger', 'measure', 'quarantine'] },
+  { path: ['roles', 'mech', 'quarantine'], options: ['get', 'del'] },
   { path: ['roles', 'mech', 'cost'], options: ['--kind', '--min-runs', '--output'] },
   { path: ['roles', 'mech', 'ledger'], options: ['--days', '--output'] },
   { path: ['roles', 'mech', 'measure'], options: ['--hook', '--corpus', '--runs', '--output'] },
+  { path: ['roles', 'mech', 'quarantine', 'get'], options: ['--mech', '--output'] },
+  { path: ['roles', 'mech', 'quarantine', 'del'], options: ['--mech', '--trial', '--mode'] },
 ];
 
 describe('rhachet roles mech --help', () => {

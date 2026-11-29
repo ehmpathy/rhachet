@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechTripHookReadout given: [case2] a benched hook and a safety hook then: the safety hook is named as kept live 1`] = `
+[
+  "🪝 roles cost --all --when hook.onStop",
+  "   ├─ ✋ ConstraintError: 2 hooks over their lines in a share of their runs",
+  "   │  ├─ ehmpathy.mechanic.guard (quarantined)",
+  "   │  │  ├─ 4 of 50 runs in the last 1h over cpu 40 · wall 100",
+  "   │  │  └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.guard --trial 4 --mode apply",
+  "   │  │",
+  "   │  └─ ehmpathy.mechanic.check-permissions (✋ over its line, a safety hook kept live)",
+  "   │     ├─ 3 of 20 runs in the last 1h over cpu — · wall 100",
+  "   │     └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.check-permissions --trial 3 --mode apply",
+  "   │",
+  "   └─ a benched hook skips each run until it is lifted; see them all with rhx roles mech quarantine get",
+  "",
+]
+`;

@@ -1,5 +1,34 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet roles cost --all --when hook.onStop, the mech trip given: [case1] two lines over their line in a share of the last hour, one of them a safety hook (vision case=7 [t1]) when: [t0] the first stop then: the notice renders as snapshotted — on STDERR: stderr-stop-trip 1`] = `
+"🪝 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 2 hooks over their lines in a share of their runs
+   │  ├─ ehmpathy.mechanic.guard.fast (✋ over its line, a safety hook kept live)
+   │  │  ├─ 3 of 10 runs in the last 1h over cpu 44 · wall 85
+   │  │  └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.guard.fast --trial 3 --mode apply
+   │  │
+   │  └─ ehmpathy.mechanic.onstop (quarantined)
+   │     ├─ 3 of 10 runs in the last 1h over cpu 10 · wall 20
+   │     └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop --trial 3 --mode apply
+   │
+   └─ a benched hook skips each run until it is lifted; see them all with rhx roles mech quarantine get
+
+
+✋ ConstraintError: priced hooks ran over their lines
+
+{
+  "hint": "cure each cost, then lift it with \`rhx roles mech quarantine del --mech <key> --trial 3 --mode apply\`",
+  "mechsOver": [
+    "ehmpathy.mechanic.guard.fast",
+    "ehmpathy.mechanic.onstop"
+  ]
+}
+
+[args] roles,cost,--all,--when,hook.onStop
+
+"
+`;
+
 exports[`rhachet roles mech cost given: [case1] a seat with two wired hooks, one over its line, and one idle hook (vision case=5 [t0]) when: [t0] roles mech cost then: the readout renders as snapshotted — on STDOUT: stdout-cost 1`] = `
 "🧮 roles mech cost --kind hook --hours 72
    ├─ ehmpathy/mechanic
@@ -534,5 +563,93 @@ exports[`rhachet roles mech measure given: [case1] a seat with a deny line, a fi
 
 [args] roles,mech,measure,--hook,forbid-plnmode,--corpus,corpus
 
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case1] a seat with no marker when: [t0] roles mech quarantine get then: the readout renders as snapshotted — on STDOUT: stdout-get-empty 1`] = `
+"🪝 roles mech quarantine get
+   ├─ no mech quarantined
+   └─ lines
+      ├─ ehmpathy.mechanic.guard.fast · cpu 44 · wall 85
+      ├─ ehmpathy.mechanic.check-permissions · cpu 20 · wall 30
+      └─ ehmpathy.mechanic.onstop · cpu 10 · wall 20
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case1] a seat with no marker when: [t1] roles mech quarantine get --mech guard.fst (a name no line and no marker knows) then: the refusal renders as snapshotted — on STDERR: stderr-get-unknown 1`] = `
+"✋ ConstraintError: no mech is named \`guard.fst\`: no mech.yml line and no marker holds it, so its quarantine state is unknown, not free
+   ├─ nearest: ehmpathy.mechanic.guard.fast
+   └─ fix: name a line from \`rhx roles mech quarantine get\`, or its full key
+[args] roles,mech,quarantine,get,--mech,guard.fst
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case2] a seat whose onstop line is benched when: [t2] del --mech onstop --mode apply then: the plan and the lift render as snapshotted — on STDOUT: stdout-get-plan-apply 1`] = `
+"🪝 roles mech quarantine get --mech onstop
+   └─ quarantined
+      └─ ehmpathy.mechanic.onstop
+         ├─ kind hook · 3 of 60 runs over its line (5%) · since __TIMESTAMP__
+         └─ lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop
+
+🪝 roles mech quarantine del --mech onstop --mode plan
+   └─ plan
+      ├─ lift ehmpathy.mechanic.onstop (clear its strikes and its marker)
+      └─ --mode apply removes the marker
+
+🪝 roles mech quarantine del --mech onstop --mode apply
+   └─ lifted
+      └─ ehmpathy.mechanic.onstop (strikes cleared)
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case2] a seat whose onstop line is benched when: [t3] del --mode apply again, with no marker left then: the no-op renders as snapshotted — on STDOUT: stdout-del-absent 1`] = `
+"🪝 roles mech quarantine del --mech onstop --mode apply
+   └─ naught to lift
+      └─ ehmpathy.mechanic.onstop has no marker
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case3] a seat whose onstop line is benched, read as json when: [t0] roles mech quarantine get --output json then: the contract renders as snapshotted — on STDOUT: stdout-get-json 1`] = `
+"{
+  "quarantineDir": "<dir>",
+  "markers": [
+    {
+      "key": "ehmpathy.mechanic.onstop",
+      "lineName": "onstop",
+      "kind": "hook",
+      "safety": false,
+      "strikes": 3,
+      "breachRuns": 3,
+      "breachWindow": {
+        "seconds": 3600
+      },
+      "windowRuns": 60,
+      "sharePct": 5,
+      "trips": 1,
+      "trialRefused": false,
+      "at": "__TIMESTAMP__"
+    }
+  ]
+}
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case4] two benched lines, one cured and one that still burns (vision case=7 [t2] [t3]) when: [t0] the cured line, by a trial of 3 then: the release renders as snapshotted — on STDOUT: stdout-trial-released 1`] = `
+"🪝 roles mech quarantine del --mech cured --trial 3 --mode apply
+   ├─ baseline = 5 empty runs · cpu <n> ms · wall <n> ms
+   ├─ run 1 = cpu <n> · wall <n> (net of baseline)
+   ├─ run 2 = cpu <n> · wall <n> (net of baseline)
+   ├─ run 3 = cpu <n> · wall <n> (net of baseline)
+   └─ lifted
+      └─ ehmpathy.mechanic.cured (released by trial, 3 runs under every bound)
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case4] two benched lines, one cured and one that still burns (vision case=7 [t2] [t3]) when: [t1] the burner, by a trial of 3 then: the refusal renders as snapshotted — on STDERR: stderr-trial-refused 1`] = `
+"✋ ConstraintError: trial refused: run 1 spent cpu <n> ms against a line of 1
+   ├─ mech = ehmpathy.mechanic.burner
+   ├─ the marker stays
+   └─ fix: cure the cost, then retry the trial
+[args] roles,mech,quarantine,del,--mech,burner,--trial,3,--mode,apply
 "
 `;

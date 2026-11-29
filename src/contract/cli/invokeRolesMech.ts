@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
-import { ConstraintError } from 'helpful-errors';
+import { ConstraintError, UnexpectedCodePathError } from 'helpful-errors';
 
+import { getEpochSecondsOfNow } from '@src/domain.operations/mech/getEpochSecondsOfNow';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
 import { emitCliRefusal } from './emitCliRefusal';
@@ -471,7 +472,296 @@ const invokeRolesMechLedger = async (input: {
     files: files.length,
     linesUnread,
   }).forEach((line) => console.log(line));
-}; /**
+};
+
+/**
+ * .what = the mode of `--mode`, plan or apply; plan by default
+ */
+const asModeOfFlag = (input: { raw: string | undefined }): 'plan' | 'apply' => {
+  if (input.raw === undefined || input.raw === 'plan') return 'plan';
+  if (input.raw === 'apply') return 'apply';
+  return ConstraintError.throw('--mode must be one of plan, apply', {
+    mode: input.raw,
+    hint: 'pass `--mode apply` to lift the marker, or drop it to see the plan',
+  });
+};
+
+/**
+ * .what = the run count of `--trial`, a positive whole number, or null where absent
+ */
+const asTrialOfFlag = (input: { raw: string | undefined }): number | null => {
+  if (input.raw === undefined) return null;
+  if (!/^[1-9]\d*$/.test(input.raw))
+    ConstraintError.throw('--trial must be a positive whole number of runs', {
+      trial: input.raw,
+      hint: 'pass a count of runs, e.g. `--trial 3`',
+    });
+  return Number(input.raw);
+};
+
+/**
+ * .what = the seat's priced lines, its quarantine root, its markers, and the key a name names
+ * .why = `get` and `del` read the same three things, and refuse an unknown name the same way
+ *
+ * .note = an unknown name prints the pinned refusal on stderr and returns null; the caller sets
+ *   exit 2 and prints naught on stdout
+ */
+const getOneMechQuarantineScene = async (input: {
+  mech: string | null;
+}): Promise<{
+  lines: import('@src/domain.operations/mech/asMechRecordLines').MechRecordLine[];
+  markers: import('@src/domain.objects/MechQuarantineMarker').MechQuarantineMarker[];
+  quarantineDir: string;
+  repoPath: string;
+  key: string | null;
+} | null> => {
+  const [
+    { existsSync, readFileSync },
+    { asMechRecordLines },
+    { getOneMechRecordPathOfRepo },
+    { getOneMechQuarantineDirOfRepo },
+    { getAllMechQuarantineMarkers },
+    { asMechKeyOfName },
+    { asMechNearestKeys },
+  ] = await Promise.all([
+    import('node:fs'),
+    import('@src/domain.operations/mech/asMechRecordLines'),
+    import('@src/domain.operations/mech/getOneMechRecordPathOfRepo'),
+    import('@src/domain.operations/mech/getOneMechQuarantineDirOfRepo'),
+    import('@src/domain.operations/mech/getAllMechQuarantineMarkers'),
+    import('@src/domain.operations/mech/asMechKeyOfName'),
+    import('@src/domain.operations/mech/asMechNearestKeys'),
+  ]);
+  const repoPath = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+  const configDir = process.env.CLAUDE_CONFIG_DIR ?? null;
+
+  // the priced lines, the root, and its markers
+  const recordPath = getOneMechRecordPathOfRepo({ repoPath, configDir });
+  const lines = asMechRecordLines({
+    recordText: getFileContentOrNull({ path: recordPath }),
+  });
+  const quarantineDir = getOneMechQuarantineDirOfRepo({
+    repoPath,
+    quarantineDirOverride: process.env.RHACHET_QUARANTINE_DIR ?? null,
+  });
+  const markers = getAllMechQuarantineMarkers({ quarantineDir });
+
+  // the key the name names; an unknown name is refused, never read as free
+  if (input.mech === null)
+    return { lines, markers, quarantineDir, repoPath, key: null };
+  const named = asMechKeyOfName({ name: input.mech, lines, markers });
+  if (named.kind === 'found')
+    return { lines, markers, quarantineDir, repoPath, key: named.key };
+  if (named.kind === 'ambiguous') {
+    emitCliRefusal({
+      lines: [
+        `✋ ConstraintError: \`${input.mech}\` names ${named.keys.length} mechs, one per role that shares the line name`,
+        ...named.keys.map((one) => `   ├─ ${one}`),
+        '   └─ fix: name the full key of the one you mean',
+      ],
+    });
+    return null;
+  }
+  const nearest = asMechNearestKeys({
+    name: input.mech,
+    candidates: [
+      ...new Set([
+        ...lines.map((line) => line.key),
+        ...markers.map((marker) => marker.key),
+      ]),
+    ],
+  });
+  emitCliRefusal({
+    lines: [
+      `✋ ConstraintError: no mech is named \`${input.mech}\`: no mech.yml line and no marker holds it, so its quarantine state is unknown, not free`,
+      `   ├─ nearest: ${nearest.length ? nearest.join(', ') : '(no priced line, no marker)'}`,
+      '   └─ fix: name a line from `rhx roles mech quarantine get`, or its full key',
+    ],
+  });
+  return null;
+};
+
+/**
+ * .what = the `roles mech quarantine get` arm: name each benched line, and every priced line
+ * .why = answers "which hook is benched, why, and how do i lift it?" (case=7 [t0])
+ */
+const invokeRolesMechQuarantineGet = async (input: {
+  mech: string | null;
+  output: 'tree' | 'json';
+}): Promise<void> => {
+  const scene = await getOneMechQuarantineScene({ mech: input.mech });
+  if (!scene) {
+    process.exitCode = 2;
+    return;
+  }
+  const { asMechQuarantineReportLines } = await import(
+    '@src/domain.operations/mech/asMechQuarantineReportLines'
+  );
+  const mech =
+    input.mech !== null && scene.key !== null
+      ? { typed: input.mech, key: scene.key }
+      : null;
+
+  // the json contract, or the readout
+  if (input.output === 'json') {
+    console.log(
+      JSON.stringify(
+        {
+          quarantineDir: scene.quarantineDir,
+          markers: scene.markers.filter(
+            (marker) => mech === null || marker.key === mech.key,
+          ),
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+  asMechQuarantineReportLines({
+    markers: scene.markers,
+    lines: scene.lines,
+    mech,
+  }).forEach((line) => console.log(line));
+};
+
+/**
+ * .what = the `roles mech quarantine del` arm: lift one benched line, plainly or by trial
+ * .why = the only way a marker leaves (case=7 [t1] [t2] [t3]); plan by default
+ *
+ * .note = a refusal names the fix on stderr, sets exit 2, and leaves the marker in place
+ */
+const invokeRolesMechQuarantineDel = async (input: {
+  mech: string;
+  mode: 'plan' | 'apply';
+  trial: number | null;
+  payload: string | null;
+}): Promise<void> => {
+  const scene = await getOneMechQuarantineScene({ mech: input.mech });
+  if (!scene || scene.key === null) {
+    process.exitCode = 2;
+    return;
+  }
+  const key = scene.key;
+  const header = `🪝 roles mech quarantine del --mech ${input.mech}${input.trial === null ? '' : ` --trial ${input.trial}`} --mode ${input.mode}`;
+  const refuse = (lines: string[]): void => emitCliRefusal({ lines });
+
+  // a line with no marker: naught to lift; a del converges, so a re-run says so and exits 0
+  const marker = scene.markers.find((it) => it.key === key);
+  if (!marker) {
+    console.log(
+      [header, '   └─ naught to lift', `      └─ ${key} has no marker`].join(
+        '\n',
+      ),
+    );
+    return;
+  }
+
+  // the preconditions of the lift, before the plan or the apply
+  const [
+    { asMechQuarantineLiftRefusal },
+    { setMechQuarantineLifted },
+    { asMechQuarantineLiftRefusalLines },
+  ] = await Promise.all([
+    import('@src/domain.operations/mech/asMechQuarantineLiftRefusal'),
+    import('@src/domain.operations/mech/setMechQuarantineLifted'),
+    import('./asMechQuarantineLiftRefusalLines'),
+  ]);
+  const line = scene.lines.find((it) => it.key === key) ?? null;
+  const bounds = { cpu: line?.cpu ?? null, wall: line?.wall ?? null };
+  const refusalLinesOf = (
+    refusal: Parameters<typeof asMechQuarantineLiftRefusalLines>[0]['refusal'],
+  ): string[] =>
+    asMechQuarantineLiftRefusalLines({
+      refusal,
+      key,
+      trialRuns: input.trial,
+      bounds,
+    });
+  const refusal = asMechQuarantineLiftRefusal({
+    marker,
+    line,
+    how:
+      input.trial === null
+        ? { kind: 'plain' }
+        : { kind: 'trial', runs: input.trial },
+  });
+  if (refusal) return refuse(refusalLinesOf(refusal));
+
+  // a plain lift: plan, then apply
+  if (input.trial === null) {
+    if (input.mode === 'plan') {
+      [
+        header,
+        '   └─ plan',
+        `      ├─ lift ${key} (clear its strikes and its marker)`,
+        '      └─ --mode apply removes the marker',
+      ].forEach((it) => console.log(it));
+      return;
+    }
+    setMechQuarantineLifted(
+      {
+        quarantineDir: scene.quarantineDir,
+        marker,
+        line,
+        how: { kind: 'plain' },
+        nowS: getEpochSecondsOfNow(),
+      },
+      {},
+    );
+    [header, '   └─ lifted', `      └─ ${key} (strikes cleared)`].forEach(
+      (it) => console.log(it),
+    );
+    return;
+  }
+
+  // a lift by trial: the plan
+  if (!line) return refuse(refusalLinesOf({ reason: 'no-line' }));
+  if (input.mode === 'plan') {
+    [
+      header,
+      '   └─ plan',
+      `      ├─ run ${key} ${input.trial} times, net of 5 empty runs, against cpu ${line.cpu ?? '—'} · wall ${line.wall ?? '—'}`,
+      '      └─ --mode apply runs the trial, and lifts the marker only if every run is under every bound',
+    ].forEach((it) => console.log(it));
+    return;
+  }
+
+  // the trial: the marker goes only where every run is under every bound
+  const lifted = setMechQuarantineLifted(
+    {
+      quarantineDir: scene.quarantineDir,
+      marker,
+      line,
+      how: {
+        kind: 'trial',
+        runs: input.trial,
+        payloadPath: input.payload ?? '/dev/null',
+        repoPath: scene.repoPath,
+      },
+      nowS: getEpochSecondsOfNow(),
+    },
+    {},
+  );
+  if (lifted.kind === 'refused') return refuse(refusalLinesOf(lifted.refusal));
+  const outcome = lifted.trial;
+  if (!outcome)
+    throw new UnexpectedCodePathError('a lift by trial returned no trial', {
+      key,
+    });
+  [
+    header,
+    `   ├─ baseline = ${outcome.baseline.runs} empty runs · cpu ${outcome.baseline.cpu} ms · wall ${outcome.baseline.wall} ms`,
+    ...outcome.runs.map(
+      (run, index) =>
+        `   ├─ run ${index + 1} = cpu ${run.cpu} · wall ${run.wall} (net of baseline)`,
+    ),
+    '   └─ lifted',
+    `      └─ ${key} (released by trial, ${input.trial} runs under every bound)`,
+  ].forEach((it) => console.log(it));
+};
+
+/**
  * .what = adds the "roles mech" subcommand to the CLI
  * .why = reads what each priced hook (mech.yml) spent, from the run ledger the dispatcher keeps
  */
@@ -479,7 +769,7 @@ export const invokeRolesMech = ({ command }: { command: Command }): void => {
   const mechCommand = command
     .command('mech')
     .description(
-      'read what each priced mech costs and spent, and measure a hook against its stock twin',
+      'read what each priced mech costs and spent, measure a hook against its stock twin, and lift a hook from quarantine',
     );
 
   mechCommand
@@ -571,6 +861,48 @@ export const invokeRolesMech = ({ command }: { command: Command }): void => {
             fallback: 5,
           }),
           output: asOutputOfFlag({ raw: opts.output }),
+        });
+      },
+    );
+
+  const quarantineCommand = mechCommand
+    .command('quarantine')
+    .description('read and lift the quarantine of a priced hook');
+
+  quarantineCommand
+    .command('get')
+    .description('name each benched hook, and every priced line')
+    .option('--mech <name>', 'one line, by its name or its full key')
+    .option('--output <form>', 'tree or json (default: tree)')
+    .action(async (opts: { mech?: string; output?: string }) => {
+      const output = asOutputOfFlag({ raw: opts.output });
+      await invokeRolesMechQuarantineGet({ mech: opts.mech ?? null, output });
+    });
+
+  quarantineCommand
+    .command('del')
+    .description('lift the quarantine of one hook (plan by default)')
+    .requiredOption('--mech <name>', 'the line, by its name or its full key')
+    .option('--mode <mode>', 'plan or apply (default: plan)')
+    .option(
+      '--trial <runs>',
+      'lift only if this many runs each fall under every bound',
+    )
+    .option('--payload <file>', 'the stdin of each trial run (default: none)')
+    .action(
+      async (opts: {
+        mech: string;
+        mode?: string;
+        trial?: string;
+        payload?: string;
+      }) => {
+        const mode = asModeOfFlag({ raw: opts.mode });
+        const trial = asTrialOfFlag({ raw: opts.trial });
+        await invokeRolesMechQuarantineDel({
+          mech: opts.mech,
+          mode,
+          trial,
+          payload: opts.payload ?? null,
         });
       },
     );

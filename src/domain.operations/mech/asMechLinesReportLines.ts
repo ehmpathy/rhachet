@@ -1,5 +1,6 @@
 import { BRAIN_HOOK_EVENTS } from '@src/domain.objects/BrainHookEvent';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
+import type { MechQuarantineMarker } from '@src/domain.objects/MechQuarantineMarker';
 import type { Role } from '@src/domain.objects/Role';
 
 import { asMechLinesOfRole } from './asMechLinesOfRole';
@@ -53,10 +54,13 @@ const asGroupLines = (input: {
  * .note = `unpriced` names each hook of a linked role that no line with a cost binds; it runs
  *   at the stock price
  * .note = `dropped` names each drop line, with its why
+ * .note = `quarantined` names each benched line; a safety line over its line has a marker too, yet
+ *   runs live, so it has its own group with the cure
  */
 export const asMechLinesReportLines = (input: {
   mechFiles: MechFileOfRole[];
   roles: HasRepo<Role>[];
+  markers: MechQuarantineMarker[];
 }): string[] => {
   if (!input.mechFiles.length) return [];
   const countLines = input.mechFiles.reduce(
@@ -104,9 +108,27 @@ export const asMechLinesReportLines = (input: {
       ),
   );
 
+  // each benched line, and each safety line over its line that the dispatcher keeps live
+  const quarantined = input.markers
+    .filter((marker) => !marker.safety)
+    .flatMap((marker) => [marker.key.replace(/^\./, '')]);
+  const safetyOver = input.markers
+    .filter((marker) => marker.safety)
+    .flatMap((marker) => [marker.key.replace(/^\./, '')]);
+
   const groups = [
     { label: 'unpriced', keys: [...new Set(unpriced)] },
+    { label: 'quarantined', keys: quarantined },
     { label: 'dropped', keys: dropped },
+    {
+      label: '✋ over its line, a safety hook kept live',
+      keys: safetyOver.length
+        ? [
+            ...safetyOver,
+            `cure its cost, then rhx roles mech quarantine del --mech ${safetyOver.length === 1 ? safetyOver[0] : '<key>'}`,
+          ]
+        : [],
+    },
   ].filter((group) => group.keys.length);
   const countFiles = input.mechFiles.length;
   return [
