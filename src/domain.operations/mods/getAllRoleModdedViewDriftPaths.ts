@@ -1,3 +1,4 @@
+import { ROLE_VIEW_KINDS } from '@src/domain.objects/RoleModdedViewRecord';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
 
 import { lstatSync, readlinkSync } from 'node:fs';
@@ -41,7 +42,7 @@ export const getAllRoleModdedViewDriftPaths = (input: {
   links: Map<string, string>;
 }): string[] => {
   const actual = new Map(
-    (['briefs', 'skills'] as const).flatMap((kind) =>
+    ROLE_VIEW_KINDS.flatMap((kind) =>
       getAllViewLinks({ roleDir: input.roleDir, pathRel: kind }),
     ),
   );

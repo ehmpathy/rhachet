@@ -1,6 +1,7 @@
 import type { BrainSpecifier } from '@src/domain.objects/BrainSpecifier';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { detectBrainReplsInRepo } from '@src/domain.operations/brains/detectBrainReplsInRepo';
+import { setMechRecordBesideManifest } from '@src/domain.operations/mech/setMechRecordBesideManifest';
 
 import { relative } from 'node:path';
 import { asHookDispatchEventsOfAdapter } from './asHookDispatchEventsOfAdapter';
@@ -53,6 +54,12 @@ export const setHookDispatchersForTarget = async (
     try {
       const { rules } = await setHookDispatchManifestRederived({
         manifestPath: dispatch.manifestPath,
+        repoPath: context.cwd,
+      });
+      // compile the mech lines of this manifest's roles beside it, for the dispatcher (F8)
+      setMechRecordBesideManifest({
+        manifestPath: dispatch.manifestPath,
+        rules: rules ?? [],
         repoPath: context.cwd,
       });
       const manifestPathRel = relative(context.cwd, dispatch.manifestPath);

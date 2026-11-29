@@ -8,6 +8,7 @@ import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -3007,6 +3008,81 @@ module.exports = { getRoleRegistry };
           scene.afterless.stderr.split(scene.cwd).join('$CWD').trim(),
           '=== an onPermission hook, stranded (stdout) ===',
           scene.permission.stdout.split(scene.cwd).join('$CWD').replace(/hash=[0-9a-f]+/g, 'hash=__HEX__').trim(),
+        ].join('\n'),
+      ).toMatchSnapshot();
+    });
+  });
+
+  given('[case10] a mech.yml in the old form, met by init', () => {
+    // an upgrade meets each old-form line at once: one refusal lists every line at its file:line,
+    //   with its fix, and init writes no record and no manifest until the file is moved
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setAllExecutable({ dir: join(cwd, 'node_modules/rhachet-roles-test/roles') });
+      setRhachetLinkedInto({ cwd });
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-mech-old-home' }) };
+      const initFirst = invokeRhachetCliBinary({ args: ['init', '--roles', 'tester', '--hooks'], cwd, env });
+      const mechPath = join(cwd, '.agent/repo=test/role=tester/mech.yml');
+      const recordPath = join(cwd, '.claude/hooks.dispatch.mech');
+      const manifestPath = join(cwd, '.claude/hooks.dispatch.manifest');
+      const readOrNull = (path: string): string | null => (existsSync(path) ? readFileSync(path, 'utf-8') : null);
+      const before = { record: readOrNull(recordPath), manifest: readOrNull(manifestPath) };
+
+      // three lines to move: a claude event name, the onTool: key, and a bare Stop
+      writeFileSync(
+        mechPath,
+        [
+          'hook:',
+          '  a:',
+          '    on: PreToolUse Write',
+          '  b:',
+          '    on: onTool Write',
+          "    onTool: '[A-Z]+\\.md'",
+          '  c:',
+          '    on: Stop',
+          '',
+        ].join('\n'),
+      );
+      const initMany = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env, logOnError: false });
+      const afterMany = { record: readOrNull(recordPath), manifest: readOrNull(manifestPath) };
+
+      // one line to move: refused as that line alone
+      writeFileSync(mechPath, ['hook:', '  c:', '    on: Stop', ''].join('\n'));
+      const initOne = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env, logOnError: false });
+      return { cwd, initFirst, before, initMany, afterMany, initOne };
+    });
+
+    when('[t0] init --hooks meets three old-form lines', () => {
+      then('it refuses with exit 2, and lists each line at its file:line', () => {
+        expect(scene.initFirst.status).toEqual(0);
+        expect(scene.initMany.status).toEqual(2);
+        expect(scene.initMany.stderr).toContain('mech.yml: 3 lines to change');
+        ['mech.yml:3', 'mech.yml:6', 'mech.yml:8'].forEach((at) =>
+          expect(scene.initMany.stderr).toContain(at),
+        );
+        expect(scene.initMany.stderr).toContain('`onTool:` is no line key');
+      });
+
+      then('it writes naught: the record and the manifest are as they were', () => {
+        expect(scene.afterMany).toEqual(scene.before);
+      });
+    });
+
+    when('[t1] init --hooks meets one old-form line', () => {
+      then('it refuses with exit 2, and names that line alone', () => {
+        expect(scene.initOne.status).toEqual(2);
+        expect(scene.initOne.stderr).toContain('mech.yml:3: ');
+        expect(scene.initOne.stderr).not.toContain('lines to change');
+      });
+    });
+
+    then('the refusals a human reads match the snapshot — on STDERR', () => {
+      expect(
+        [
+          '=== three lines to move ===',
+          scene.initMany.stderr.split(scene.cwd).join('$CWD').trim(),
+          '=== one line to move ===',
+          scene.initOne.stderr.split(scene.cwd).join('$CWD').trim(),
         ].join('\n'),
       ).toMatchSnapshot();
     });

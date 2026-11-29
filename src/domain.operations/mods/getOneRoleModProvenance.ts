@@ -1,6 +1,5 @@
 import type { RoleModPlan } from '@src/domain.objects/RoleModPlan';
-
-import { asBriefPathLessMin } from './asBriefPathLessMin';
+import { asBriefPathLessMin } from '@src/domain.operations/briefs/asBriefPathLessMin';
 
 /**
  * .what = whether one role-relative path in a modded view is a mod's shadow, its add, or the

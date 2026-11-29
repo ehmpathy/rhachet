@@ -4,14 +4,27 @@ import picomatch from 'picomatch';
 import type { RoleBootSpec } from '@src/domain.objects/RoleBootSpec';
 import { RoleModPlan } from '@src/domain.objects/RoleModPlan';
 import type { RoleModSpec } from '@src/domain.objects/RoleModSpec';
+import { asBriefPathLessMin } from '@src/domain.operations/briefs/asBriefPathLessMin';
 import { getAllRoleBootSpecGlobs } from '@src/domain.operations/role/getAllRoleBootSpecGlobs';
 
-import { asBriefPathLessMin } from './asBriefPathLessMin';
 import { asRoleModRefusalError } from './asRoleModRefusalError';
 import { asRoleResourceKind as asResourceKind } from './asRoleResourceKind';
 import { isRoleModFileLitter } from './isRoleModFileLitter';
 
 type ResourceKind = NonNullable<ReturnType<typeof asResourceKind>>;
+
+/**
+ * .what = the kinds a boot.yml names by say, ref and not
+ * .why = briefs and skills boot; inits never boot, so no glob names them
+ */
+type ResourceKindBooted = Exclude<ResourceKind, 'inits'>;
+
+/**
+ * .what = the mod file that prices the role's mechs
+ * .why = it is read in place, beside the package's own (a mod line overlays the package line of
+ *   its name), so it never joins the view
+ */
+const MECH_FILENAME = 'mech.yml';
 
 /**
  * .what = every glob one key (say, ref, or not) declares for one kind, across every section
@@ -20,7 +33,7 @@ type ResourceKind = NonNullable<ReturnType<typeof asResourceKind>>;
  */
 const getAllSpecGlobs = (input: {
   sections: RoleBootSpec | null;
-  kind: ResourceKind;
+  kind: ResourceKindBooted;
   key: 'say' | 'ref' | 'not';
 }): string[] =>
   getAllRoleBootSpecGlobs({
@@ -62,9 +75,9 @@ const getOneNearestPath = (input: {
   ).path;
 
 /**
- * .what = the out-of-scope refusal for a mod file outside briefs and skills
- * .why = a readme changes no behavior; an init or a hook writes actor config; a keyrack is a
- *        credential manifest. each is refused loud, never ignored (usecase 11)
+ * .what = the out-of-scope refusal for a mod file outside briefs, skills, inits and mech.yml
+ * .why = a readme changes no behavior; a keyrack is a credential manifest. each is refused
+ *        loud, never ignored (usecase 11)
  */
 const asOutOfScopeRefusal = (input: { role: string; path: string }) =>
   asRoleModRefusalError({
@@ -72,7 +85,7 @@ const asOutOfScopeRefusal = (input: { role: string; path: string }) =>
     problem: `it holds ${input.path}, a kind a mod cannot change`,
     subject: input.path,
     nearest: null,
-    fix: 'a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr',
+    fix: 'a mod may carry only briefs/, skills/ and inits/ files and a mech.yml; for a readme or a keyrack.yml, use a .this role or an upstream pr',
   });
 
 /**
@@ -138,7 +151,7 @@ const assertRoleModAddsSurviveNots = (input: {
   ] as const;
   for (const path of input.adds) {
     const kind = asResourceKind({ path });
-    if (!kind) continue;
+    if (!kind || kind === 'inits') continue;
     const pathMatched = asBriefPathLessMin({ path });
     for (const source of sources) {
       const glob = getAllSpecGlobs({
@@ -191,15 +204,16 @@ export const computeRoleModPlan = (input: {
   const modded = new Set(filesMod);
 
   // the matcher of every say/ref glob, per kind
-  const asDeclaredMatcher = (kind: ResourceKind) =>
+  const asDeclaredMatcher = (kind: ResourceKindBooted) =>
     asGlobMatcher({
       globs: (['say', 'ref'] as const).flatMap((key) =>
         getAllSpecGlobs({ sections: input.spec.sections, kind, key }),
       ),
     });
-  const isDeclared = {
+  const isDeclared: Record<ResourceKind, (path: string) => boolean> = {
     briefs: asDeclaredMatcher('briefs'),
     skills: asDeclaredMatcher('skills'),
+    inits: () => true, // an init never boots, so no glob names it; an unheld one is an add
   };
 
   // sort each mod file into shadow or add, or refuse it
@@ -208,6 +222,9 @@ export const computeRoleModPlan = (input: {
   const shadows: string[] = [];
   const adds: string[] = [];
   for (const path of [...filesMod].sort()) {
+    // the mod's mech.yml is read in place, never viewed
+    if (path === MECH_FILENAME) continue;
+
     const kind = asResourceKind({ path });
     if (!kind) throw asOutOfScopeRefusal({ role, path });
 

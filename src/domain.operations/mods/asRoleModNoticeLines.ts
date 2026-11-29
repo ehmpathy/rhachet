@@ -1,6 +1,5 @@
 import type { RoleModPlan } from '@src/domain.objects/RoleModPlan';
-
-import { asBriefPathLessMin } from './asBriefPathLessMin';
+import { asBriefPathLessMin } from '@src/domain.operations/briefs/asBriefPathLessMin';
 
 /**
  * .what = the notice atop a modded role's section of a boot

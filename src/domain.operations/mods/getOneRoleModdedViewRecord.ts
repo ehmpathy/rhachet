@@ -37,13 +37,15 @@ export const getOneRoleModdedViewRecord = (input: {
       path,
       roleDir: input.roleDir,
       problem:
-        'its shape is not { sources: { briefs, skills }, paths, hookBasis: null | { version }, refusal: null | { message, metadata, paths } }',
+        'its shape is not { sources: { briefs, skills, inits? }, paths, hookBasis: null | { version }, refusal: null | { message, metadata, paths } }',
     });
 
   // a record with no hookBasis carries no hook check, so it reads as null; a view that now
   //   `not`s a skill is then stale, and the check runs again
+  // a record from before inits joined the view names no inits source, so it reads as none
   return new RoleModdedViewRecord({
     ...parsed,
+    sources: { ...parsed.sources, inits: parsed.sources.inits ?? [] },
     hookBasis: parsed.hookBasis ?? null,
   });
 };
@@ -61,6 +63,8 @@ const isRoleModdedViewRecordShape = (
     record !== null &&
     Array.isArray(record.sources?.briefs) &&
     Array.isArray(record.sources?.skills) &&
+    (record.sources?.inits === undefined ||
+      Array.isArray(record.sources.inits)) &&
     Array.isArray(record.paths) &&
     isRoleModdedViewHookBasisShape({ value: record.hookBasis }) &&
     isRoleModdedViewRefusalShape({ value: record.refusal })

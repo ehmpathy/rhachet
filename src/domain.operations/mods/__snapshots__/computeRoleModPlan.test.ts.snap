@@ -21,13 +21,13 @@ exports[`computeRoleModPlan given: [case3] a mod file the plan cannot place when
 }"
 `;
 
-exports[`computeRoleModPlan given: [case3] a mod file the plan cannot place when: [t2] a file outside briefs and skills then: it is refused as out of scope 1`] = `
+exports[`computeRoleModPlan given: [case3] a mod file the plan cannot place when: [t2] a file outside briefs, skills, inits and mech.yml then: it is refused as out of scope 1`] = `
 "✋ ConstraintError: the mod of role=mechanic is refused: it holds keyrack.yml, a kind a mod cannot change
 
 {
   "mod": ".agent/repo=.mods/role=mechanic/",
   "subject": "keyrack.yml",
-  "fix": "a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr"
+  "fix": "a mod may carry only briefs/, skills/ and inits/ files and a mech.yml; for a readme or a keyrack.yml, use a .this role or an upstream pr"
 }"
 `;
 

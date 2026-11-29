@@ -773,3 +773,41 @@ exports[`hook dispatcher (one process per claude event) given: [case9] a role wh
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md"
 `;
+
+exports[`hook dispatcher (one process per claude event) given: [case10] a mech.yml in the old form, met by init then: the refusals a human reads match the snapshot — on STDERR 1`] = `
+"=== three lines to move ===
+✋ MechParseRefusals: mech.yml: 3 lines to change
+
+{
+  "lines": [
+    {
+      "at": ".agent/repo=test/role=tester/mech.yml:3: \`on:\` names claude's event PreToolUse",
+      "found": "on: PreToolUse Write",
+      "fix": "on: onTool Write"
+    },
+    {
+      "at": ".agent/repo=test/role=tester/mech.yml:6: \`onTool:\` is no line key",
+      "found": "onTool: '[A-Z]+\\\\.md'",
+      "fix": "fits: '[A-Z]+\\\\.md'"
+    },
+    {
+      "at": ".agent/repo=test/role=tester/mech.yml:8: \`on:\` names claude's event Stop",
+      "found": "on: Stop",
+      "fix": "on: onStop"
+    }
+  ],
+  "fix": "change each line listed, then run init again"
+}
+
+[args] init,--hooks
+=== one line to move ===
+✋ MechParseRefusal: .agent/repo=test/role=tester/mech.yml:3: \`on:\` names claude's event Stop
+
+{
+  "found": "on: Stop",
+  "why": "a role file names rhachet's brain events; the adapter turns them into claude's",
+  "fix": "on: onStop"
+}
+
+[args] init,--hooks"
+`;
