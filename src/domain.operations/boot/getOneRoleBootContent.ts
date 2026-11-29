@@ -139,6 +139,7 @@ export const getOneRoleBootContent = async (input: {
     pathToReadme: readmeFile,
     briefsSay: bootPlan.briefs.say,
     skillsSay: bootPlan.skills.say,
+    overlay: null,
   });
   const asSaid = (tag: BootSayResource['tag']) =>
     saidAll

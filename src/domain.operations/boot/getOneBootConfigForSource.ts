@@ -2,6 +2,7 @@ import { parseRoleBootYaml } from '@src/domain.operations/role/parseRoleBootYaml
 import { readOneBootSpecFile } from '@src/domain.operations/role/readOneBootSpecFile';
 
 import { statSync } from 'node:fs';
+import type { BootOverlay } from './BootOverlay';
 import type { BootSource } from './BootSource';
 
 /**
@@ -25,8 +26,18 @@ import type { BootSource } from './BootSource';
  */
 export const getOneBootConfigForSource = (input: {
   source: BootSource;
+  overlay: BootOverlay | null;
 }): ReturnType<typeof parseRoleBootYaml> | null => {
   const { source } = input;
+
+  // a proposed spec is parsed from its proposed bytes, present on disk or not
+  const contentProposed = input.overlay?.get(source.pathToSpec) ?? null;
+  if (contentProposed !== null)
+    return parseRoleBootYaml({
+      content: contentProposed,
+      path: source.pathToSpec,
+    });
+
   if (
     !source.specIsDeclared &&
     !statSync(source.pathToSpec, { throwIfNoEntry: false })

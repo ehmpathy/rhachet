@@ -1,9 +1,10 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { RoleBriefRef } from '@src/domain.operations/role/briefs/getRoleBriefRefs';
-import { extractSkillDocumentation } from '@src/domain.operations/role/extractSkillDocumentation';
+import { extractSkillDocumentationFromContent } from '@src/domain.operations/role/extractSkillDocumentation';
 
 import { readFileSync } from 'node:fs';
+import type { BootOverlay } from './BootOverlay';
 
 /**
  * .what = reads one say resource, and classifies a vanished file as a caller fault
@@ -71,36 +72,40 @@ export const getAllBootSayResources = (input: {
   pathToReadme: string | null;
   briefsSay: RoleBriefRef[];
   skillsSay: string[];
-}): BootSayResource[] => [
-  ...(input.pathToReadme
-    ? [
-        {
-          tag: 'readme' as const,
-          pathToLabel: input.pathToReadme,
-          content: readOneSayResource({
-            path: input.pathToReadme,
-            read: (path) => readFileSync(path, 'utf-8'),
-          }),
-        },
-      ]
-    : []),
-  ...input.briefsSay.map((ref) => {
-    const pathToRender = ref.pathToMinified ?? ref.pathToOriginal;
-    return {
-      tag: 'brief.say' as const,
-      pathToLabel: pathToRender,
-      content: readOneSayResource({
-        path: pathToRender,
-        read: (path) => readFileSync(path, 'utf-8'),
-      }),
-    };
-  }),
-  ...input.skillsSay.map((filepath) => ({
-    tag: 'skill.say' as const,
-    pathToLabel: filepath,
-    content: readOneSayResource({
-      path: filepath,
-      read: (path) => extractSkillDocumentation(path),
+
+  // .note = the proposed bytes of some files; a say file it names is read from it, never the disk
+  overlay: BootOverlay | null;
+}): BootSayResource[] => {
+  const readText = (path: string): string =>
+    input.overlay?.get(path) ?? readFileSync(path, 'utf-8');
+  return [
+    ...(input.pathToReadme
+      ? [
+          {
+            tag: 'readme' as const,
+            pathToLabel: input.pathToReadme,
+            content: readOneSayResource({
+              path: input.pathToReadme,
+              read: readText,
+            }),
+          },
+        ]
+      : []),
+    ...input.briefsSay.map((ref) => {
+      const pathToRender = ref.pathToMinified ?? ref.pathToOriginal;
+      return {
+        tag: 'brief.say' as const,
+        pathToLabel: pathToRender,
+        content: readOneSayResource({ path: pathToRender, read: readText }),
+      };
     }),
-  })),
-];
+    ...input.skillsSay.map((filepath) => ({
+      tag: 'skill.say' as const,
+      pathToLabel: filepath,
+      content: readOneSayResource({
+        path: filepath,
+        read: (path) => extractSkillDocumentationFromContent(readText(path)),
+      }),
+    })),
+  ];
+};

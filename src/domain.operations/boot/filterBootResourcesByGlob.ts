@@ -1,5 +1,7 @@
 import glob from 'fast-glob';
 
+import { getAllPathsAbsentMatched } from './getAllPathsAbsentMatched';
+
 /**
  * .what = filters items by glob match on a key path
  * .why = enables filter of refs/objects where the match key differs from the item
@@ -28,6 +30,15 @@ export const filterByGlob = async <T>(input: {
     });
     matches.forEach((m) => matched.add(m));
   }
+
+  // an item no disk glob can see (a proposed file, a vanished one) is matched by the patterns
+  getAllPathsAbsentMatched({
+    paths: input.items
+      .map(input.getMatchPath)
+      .filter((path) => !matched.has(path)),
+    globs: input.globs,
+    cwd: input.cwd,
+  }).forEach((path) => matched.add(path));
 
   // filter items to only those whose match path matched, sorted by that path so a render is byte-stable
   return input.items
