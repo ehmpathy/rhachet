@@ -8,8 +8,10 @@
 .agent/.cache/
 .agent/.notes/
 .artifact
+.cache/
 .claude/scheduled_tasks.lock
 .env
+.log/slowtest/
 .review/
 .serverless
 .temp

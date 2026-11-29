@@ -1,6 +1,6 @@
 import { ConstraintError, HelpfulError } from 'helpful-errors';
 
-import { asKeyrackSlugParts } from '../asKeyrackSlugParts';
+import { asKeyrackSlugParts } from '@src/domain.operations/keyrack/asKeyrackSlugParts';
 
 /**
  * .what = cast an isolated unlock fault (its cause + the env) into a clean errored-key tip

@@ -1,8 +1,8 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { ActorOndisk } from '@src/domain.objects/ActorOndisk';
+import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
 
-import { getAllActorsOndisk } from '../actor/enrolled/getAllActorsOndisk';
 import type { ActorRef } from './asActorRef';
 import { isActorExidMatchedByPrefix } from './isActorExidMatchedByPrefix';
 

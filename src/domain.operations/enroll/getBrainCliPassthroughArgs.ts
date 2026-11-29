@@ -1,4 +1,4 @@
-import { isRolesFlag } from '../roles/deltas/isRolesFlag';
+import { isRolesFlag } from '@src/domain.operations/roles/deltas/isRolesFlag';
 
 // the enroll-consumed flags that TAKE A VALUE (the flag + its next token drop)
 const VALUE_FLAGS = new Set(['--brain', '--as', '--output', '--reason']);

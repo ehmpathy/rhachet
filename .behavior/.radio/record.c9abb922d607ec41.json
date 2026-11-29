@@ -1,0 +1,19 @@
+{
+  "key": "c9abb922d607ec41",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "declastruct-aws"
+  },
+  "exid": null,
+  "title": "fix(cycles): break the sdks/index <-> getDeclastructAwsProvider require cycle",
+  "description": "## what\n\nbreak the require cycle inside declastruct-aws, then publish.\n\n## why\n\n`dpdm --transform` over `declastruct-aws@1.10.1` reports a cycle in its own dist:\n\n- `dist/contract/sdks/index.js` <-> `dist/domain.operations/provider/getDeclastructAwsProvider.js`\n\nit also carries its own older aws-sdk / smithy copies (`@aws-sdk/client-sts`, `@aws-sdk/nested-clients`\n3.943, `@aws-crypto/crc32`) that dpdm flags.\n\nehmpathy/rhachet loads declastruct-aws as an optional peer, by dynamic import, for its `aws.params`\nkeyrack vault. it is a devDependency there, so its `.dpdmrc.yaml` excludes it with a citation to this\nissue. a consumer who installs the peer still loads the cycle at runtime; the exclude should go once\nthis ships.\n\n## done when\n\n- a published declastruct-aws whose own dist has no require cycle (`dpdm --transform` reports 0 over its\n  entry)\n- its aws-sdk deps are on releases dpdm reports clean",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 4,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "133"
+}

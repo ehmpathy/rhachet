@@ -10,7 +10,7 @@ import { AWS_STATIC_CREDS_EXPORT_ENV } from './genAwsStaticCredsExport';
  *   invoked without --experimental-vm-modules". static env creds take the synchronous env
  *   provider instead — a real backend, no mock. this is the same handoff CI performs with a role
  *
- * .note = 🔴 no keyrack source and no aws cli here. `jest.integration.globalSetup.ts` sources
+ * .note = 🔴 no keyrack source and no aws cli here. `jest.integration.prepare.ts` sources
  *   keyrack and exports the static creds ONCE per run (genAwsStaticCredsExport). per suite file,
  *   each was a child process on a loaded box: the python aws cli alone took 14.6s to start
  *   (past this helper's old 10s bound), and the keyrack daemon's peer lookup timed out — 15 of

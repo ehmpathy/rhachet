@@ -1,8 +1,8 @@
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
 import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { chmodSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-
-import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 /**
  * .what = blackbox acceptance for the `aws.whoami` developer skill's full user-facing surface — the
@@ -73,9 +73,7 @@ const genCleanEnv = (input: { dir: string }): NodeJS.ProcessEnv => ({
 
 // spawn the skill with the fake bin dir first on PATH and no startup file, so the PATH fakes
 // intercept `npx rhx keyrack ...` and `aws sts ...` with no real keyrack/AWS
-const runSkillWithFakes = (input: {
-  dir: string;
-}): SpawnSyncReturns<string> =>
+const runSkillWithFakes = (input: { dir: string }): SpawnSyncReturns<string> =>
   spawnSync('bash', [SKILL_PATH, '--env', 'test'], {
     env: genCleanEnv({ dir: input.dir }),
     encoding: 'utf-8',
@@ -116,9 +114,12 @@ describe('aws.whoami skill surface', () => {
         runSkillWithFakes({ dir: scene.dir }),
       );
 
-      then('it exits 2 (unlock the session — a caller-fixable constraint)', () => {
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'it exits 2 (unlock the session — a caller-fixable constraint)',
+        () => {
+          expect(result.status).toEqual(2);
+        },
+      );
 
       then('stderr names the empty-profile failure and the fix', () => {
         expect(result.stderr).toContain(

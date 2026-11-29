@@ -59,9 +59,12 @@ describe('keyrack session commands', () => {
       // .note = `toBeDefined()` was a failhide: a status is ALWAYS defined once a binary
       //         has run, so the assertion passed for a crash exactly as for a success.
       //         relock is idempotent by design, so the honest claim is exit 0
-      then('it exits 0 — relock with no keys held is a no-op, not a fault', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'it exits 0 — relock with no keys held is a no-op, not a fault',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
     });
 
     when('[t1] relock with --key flag is executed', () => {
@@ -75,9 +78,12 @@ describe('keyrack session commands', () => {
         }),
       );
 
-      then('it exits 0 — a named key that holds no grant is a no-op too', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'it exits 0 — a named key that holds no grant is a no-op too',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
     });
   });
 
@@ -267,63 +273,66 @@ describe('keyrack session commands', () => {
      *         BRANCH, not merely the string — a hint made unconditional in either
      *         direction turns exactly one of them red
      */
-    when('[t2] get names a reach AND the key, across a whole-repo sweep', () => {
-      const result = useThen('it completes', () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: [
-            'keyrack',
-            'get',
-            '--for',
-            'repo',
-            '--key',
-            'API_KEY',
-            '--reach',
-            'beav@ehmpathy.com',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t2] get names a reach AND the key, across a whole-repo sweep',
+      () => {
+        const result = useThen('it completes', () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: [
+              'keyrack',
+              'get',
+              '--for',
+              'repo',
+              '--key',
+              'API_KEY',
+              '--reach',
+              'beav@ehmpathy.com',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          }),
+        );
 
-      then('it is still refused — a reach cannot ride a sweep', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--reach requires a key');
-      });
+        then('it is still refused — a reach cannot ride a sweep', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('--reach requires a key');
+        });
 
-      // THE clamp. the fix named must be the one the human has NOT applied
-      then('the hint names the sweep as the flag to drop', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('drop --for repo');
-      });
+        // THE clamp. the fix named must be the one the human has NOT applied
+        then('the hint names the sweep as the flag to drop', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('drop --for repo');
+        });
 
-      // the negative half — without it, a hint that printed BOTH sentences would pass above
-      then('it does not tell them to name a key they already named', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).not.toContain('name the key');
-      });
+        // the negative half — without it, a hint that printed BOTH sentences would pass above
+        then('it does not tell them to name a key they already named', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).not.toContain('name the key');
+        });
 
-      // the hint must be copy-pasteable: it echoes the key they typed, not a placeholder
-      then('the suggested command carries their own key, not $KEY', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--key API_KEY --reach beav@ehmpathy.com');
-        expect(output).not.toContain('$KEY');
-      });
+        // the hint must be copy-pasteable: it echoes the key they typed, not a placeholder
+        then('the suggested command carries their own key, not $KEY', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('--key API_KEY --reach beav@ehmpathy.com');
+          expect(output).not.toContain('$KEY');
+        });
 
-      then('it exits 2 — a caller-fixable refusal, never a defect', () => {
-        expect(result.status).toEqual(2);
-      });
+        then('it exits 2 — a caller-fixable refusal, never a defect', () => {
+          expect(result.status).toEqual(2);
+        });
 
-      // two streams, never concatenated — see the note at [t0]
-      then('the refusal renders the whole blocked tree: stdout', () => {
-        expect(result.stdout).toMatchSnapshot('stdout');
-      });
+        // two streams, never concatenated — see the note at [t0]
+        then('the refusal renders the whole blocked tree: stdout', () => {
+          expect(result.stdout).toMatchSnapshot('stdout');
+        });
 
-      then('the refusal renders the whole blocked tree: stderr', () => {
-        expect(result.stderr).toMatchSnapshot('stderr');
-      });
-    });
+        then('the refusal renders the whole blocked tree: stderr', () => {
+          expect(result.stderr).toMatchSnapshot('stderr');
+        });
+      },
+    );
   });
 
   /**
@@ -716,59 +725,72 @@ describe('keyrack session commands', () => {
    * .note = found by a real terminal runthrough, never by a read of the code
    *         (`rule.prefer.prevent-over-correct`, rung 3: catch it early, before the cost)
    */
-  given('[case7] a reach without its key, on an unreadable host manifest', () => {
-    const repo = useBeforeAll(async () => {
-      const made = await genTestTempRepo({ fixture: 'with-keyrack-manifest' });
+  given(
+    '[case7] a reach without its key, on an unreadable host manifest',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const made = await genTestTempRepo({
+          fixture: 'with-keyrack-manifest',
+        });
 
-      // plant a manifest that EXISTS and cannot be decrypted. plain bytes, not age
-      // ciphertext — the point is only that the read fails, and a fake identity would be a
-      // second artifact to keep in sync with the age contract for no gain
-      await mkdir(join(made.path, '.rhachet', 'keyrack'), { recursive: true });
-      await writeFile(
-        join(made.path, '.rhachet', 'keyrack', 'keyrack.host.age'),
-        'not-age-ciphertext',
-      );
+        // plant a manifest that EXISTS and cannot be decrypted. plain bytes, not age
+        // ciphertext — the point is only that the read fails, and a fake identity would be a
+        // second artifact to keep in sync with the age contract for no gain
+        await mkdir(join(made.path, '.rhachet', 'keyrack'), {
+          recursive: true,
+        });
+        await writeFile(
+          join(made.path, '.rhachet', 'keyrack', 'keyrack.host.age'),
+          'not-age-ciphertext',
+        );
 
-      return made;
-    });
-
-    when('[t0] unlock names a reach but no key', () => {
-      const result = useThen('it completes', () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: [
-            'keyrack',
-            'unlock',
-            '--env',
-            'test',
-            '--reach',
-            'beav@ehmpathy.com',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
-
-      // ⚠️ THE clamp. under the late guard this is `1` — the decrypt blew up first, and a
-      //    caller who reads `$?` was told their flag mistake was a defect of ours
-      then('it exits 2 — the flag mistake is judged before the manifest is opened', () => {
-        expect(result.status).toEqual(2);
+        return made;
       });
 
-      then('the refusal is the reach one, and it names the fix', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--reach requires a key');
-        expect(output).toContain('beav@ehmpathy.com');
-      });
+      when('[t0] unlock names a reach but no key', () => {
+        const result = useThen('it completes', () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: [
+              'keyrack',
+              'unlock',
+              '--env',
+              'test',
+              '--reach',
+              'beav@ehmpathy.com',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          }),
+        );
 
-      // the second half of the clamp, and it is not redundant: an exit code alone would pass
-      // for any refusal, and what makes this a defect is which cause the human was handed
-      then('the ssh-identity error never surfaces — it was never the cause', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).not.toContain('no identity could decrypt manifest');
-        expect(output).not.toContain('UnexpectedCodePathError');
+        // ⚠️ THE clamp. under the late guard this is `1` — the decrypt blew up first, and a
+        //    caller who reads `$?` was told their flag mistake was a defect of ours
+        then(
+          'it exits 2 — the flag mistake is judged before the manifest is opened',
+          () => {
+            expect(result.status).toEqual(2);
+          },
+        );
+
+        then('the refusal is the reach one, and it names the fix', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('--reach requires a key');
+          expect(output).toContain('beav@ehmpathy.com');
+        });
+
+        // the second half of the clamp, and it is not redundant: an exit code alone would pass
+        // for any refusal, and what makes this a defect is which cause the human was handed
+        then(
+          'the ssh-identity error never surfaces — it was never the cause',
+          () => {
+            const output = result.stdout + result.stderr;
+            expect(output).not.toContain('no identity could decrypt manifest');
+            expect(output).not.toContain('UnexpectedCodePathError');
+          },
+        );
       });
-    });
-  });
+    },
+  );
 });

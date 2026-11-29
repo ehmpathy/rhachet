@@ -1,9 +1,8 @@
-import { chmodSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { chmodSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -103,9 +102,12 @@ describe('calc.tokens', () => {
         expect(result.status).toEqual(2);
       });
 
-      then('the refusal names the cause, and parts it from a zero-match', () => {
-        expect(result.stderr).toContain('matched 1 file, and it is empty');
-      });
+      then(
+        'the refusal names the cause, and parts it from a zero-match',
+        () => {
+          expect(result.stderr).toContain('matched 1 file, and it is empty');
+        },
+      );
 
       then('stdout stays empty — a piped caller sees no half-document', () => {
         expect(result.stdout).not.toContain('{');
@@ -168,7 +170,9 @@ describe('calc.tokens', () => {
     });
 
     when('[t2] a flag is followed by another flag', () => {
-      const result = useBeforeAll(async () => invoke(['--paths', '--top', '3']));
+      const result = useBeforeAll(async () =>
+        invoke(['--paths', '--top', '3']),
+      );
 
       then(
         'it refuses on the MISPAIRED flag, never on the glob that never arrived',

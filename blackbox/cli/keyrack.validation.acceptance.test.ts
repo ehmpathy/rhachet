@@ -32,7 +32,9 @@ describe('keyrack validation', () => {
 
       then('error mentions manifest not found', () => {
         const output = result.stdout + result.stderr;
-        expect(output).toMatch(/manifest.*not found|keyrack\.yml|keyrack init/i);
+        expect(output).toMatch(
+          /manifest.*not found|keyrack\.yml|keyrack init/i,
+        );
       });
 
       then('stderr matches snapshot', () => {
@@ -56,7 +58,9 @@ describe('keyrack validation', () => {
 
       then('error mentions manifest not found', () => {
         const output = result.stdout + result.stderr;
-        expect(output).toMatch(/manifest.*not found|keyrack\.yml|keyrack init/i);
+        expect(output).toMatch(
+          /manifest.*not found|keyrack\.yml|keyrack init/i,
+        );
       });
 
       then('stderr matches snapshot', () => {
@@ -74,38 +78,47 @@ describe('keyrack validation', () => {
       genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
     );
 
-    when('[t0] keyrack get --key XAI_API_KEY --json (key not configured)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.XAI_API_KEY', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path, XAI_API_KEY: undefined },
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] keyrack get --key XAI_API_KEY --json (key not configured)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.XAI_API_KEY',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path, XAI_API_KEY: undefined },
+            logOnError: false,
+          }),
+        );
 
-      then('status is absent (key in manifest but no vault file)', () => {
-        const parsed = JSON.parse(result.stdout);
-        // .note = inferKeyrackKeyStatusWhenNotGranted returns 'absent' when no vault file exists
-        expect(parsed.status).toEqual('absent');
-      });
+        then('status is absent (key in manifest but no vault file)', () => {
+          const parsed = JSON.parse(result.stdout);
+          // .note = inferKeyrackKeyStatusWhenNotGranted returns 'absent' when no vault file exists
+          expect(parsed.status).toEqual('absent');
+        });
 
-      then('message indicates key needs to be set', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.message).toMatch(/does not exist|set/i);
-      });
+        then('message indicates key needs to be set', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.message).toMatch(/does not exist|set/i);
+        });
 
-      then('fix instructions are provided', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.fix).toBeDefined();
-        expect(parsed.fix).toMatch(/keyrack set/i);
-      });
+        then('fix instructions are provided', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.fix).toBeDefined();
+          expect(parsed.fix).toMatch(/keyrack set/i);
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] keyrack get --key XAI_API_KEY (human readable)', () => {
       const result = useBeforeAll(async () =>
@@ -143,7 +156,11 @@ describe('keyrack validation', () => {
         invokeRhachetCliBinary({
           args: ['keyrack', 'get', '--for', 'repo', '--env', 'test', '--json'],
           cwd: repo.path,
-          env: { HOME: repo.path, XAI_API_KEY: undefined, GITHUB_APP_CREDS: undefined },
+          env: {
+            HOME: repo.path,
+            XAI_API_KEY: undefined,
+            GITHUB_APP_CREDS: undefined,
+          },
           logOnError: false,
         }),
       );
@@ -154,13 +171,16 @@ describe('keyrack validation', () => {
         expect(parsed.length).toEqual(2);
       });
 
-      then('all attempts have absent status (keys in manifest but no vault file)', () => {
-        const parsed = JSON.parse(result.stdout);
-        // .note = inferKeyrackKeyStatusWhenNotGranted returns 'absent' when no vault file exists
-        for (const attempt of parsed) {
-          expect(attempt.status).toEqual('absent');
-        }
-      });
+      then(
+        'all attempts have absent status (keys in manifest but no vault file)',
+        () => {
+          const parsed = JSON.parse(result.stdout);
+          // .note = inferKeyrackKeyStatusWhenNotGranted returns 'absent' when no vault file exists
+          for (const attempt of parsed) {
+            expect(attempt.status).toEqual('absent');
+          }
+        },
+      );
 
       then('stdout matches snapshot', () => {
         const parsed = JSON.parse(result.stdout);

@@ -121,7 +121,9 @@ describe('keyrack list — rows no scope flag can address', () => {
          */
         then('stderr names EACH dropped row, not merely a count', () => {
           const said = asSnapshotSafe(result.stderr);
-          expect(said).toContain('2 row(s) on this rack carry no scope a filter can read');
+          expect(said).toContain(
+            '2 row(s) on this rack carry no scope a filter can read',
+          );
           expect(said).toContain('LEGACY_KEY');
           expect(said).toContain('testorg.mainframe.OTHER_KEY');
         });
@@ -139,11 +141,14 @@ describe('keyrack list — rows no scope flag can address', () => {
          *    as flatly wrong. the render must name the RULE it breaks — `<env>` must be a
          *    recognized env — so the human can see `mainframe` is not one
          */
-        then('stderr explains the look-alike row, not just the bare one', () => {
-          const said = asSnapshotSafe(result.stderr);
-          expect(said).toContain('must be one of');
-          expect(said).toContain('LOOKS like a slug');
-        });
+        then(
+          'stderr explains the look-alike row, not just the bare one',
+          () => {
+            const said = asSnapshotSafe(result.stderr);
+            expect(said).toContain('must be one of');
+            expect(said).toContain('LOOKS like a slug');
+          },
+        );
 
         then('stderr names the fix a human can act on', () => {
           const said = asSnapshotSafe(result.stderr);
@@ -186,7 +191,9 @@ describe('keyrack list — rows no scope flag can address', () => {
 
         then('stderr announces the same two rows', () => {
           const said = asSnapshotSafe(result.stderr);
-          expect(said).toContain('2 row(s) on this rack carry no scope a filter can read');
+          expect(said).toContain(
+            '2 row(s) on this rack carry no scope a filter can read',
+          );
           expect(said).toContain('LEGACY_KEY');
           expect(said).toContain('testorg.mainframe.OTHER_KEY');
         });

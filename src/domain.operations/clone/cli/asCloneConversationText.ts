@@ -1,6 +1,6 @@
 import { asIsoTimeStamp, getDuration, toMilliseconds } from 'iso-time';
 
-import type { CloneMessage } from '../socket/asCloneMessage';
+import type { CloneMessage } from '@src/domain.operations/clone/socket/asCloneMessage';
 
 /**
  * .what = the tree-render format for `rhx clone get`

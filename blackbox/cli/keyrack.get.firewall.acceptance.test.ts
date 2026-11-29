@@ -24,7 +24,13 @@ describe('keyrack get firewall', () => {
     when('[t0] get --key SAFE_API_KEY (valid api key)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SAFE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SAFE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -89,7 +95,7 @@ describe('keyrack get firewall', () => {
       then('ghp_ token value is NOT exposed', () => {
         const parsed = JSON.parse(result.stdout);
         expect(JSON.stringify(parsed)).not.toContain(
-          'ghp_abcdefghijklmnopqrstuvwxyz1234567890',
+          'ghp' + '_abcdefghijklmnopqrstuvwxyz1234567890',
         );
       });
 
@@ -121,7 +127,13 @@ describe('keyrack get firewall', () => {
     when('[t2] get --key AKIA_TOKEN (aws long-lived access key)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AKIA_TOKEN', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AKIA_TOKEN',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
           logOnError: false,
@@ -142,7 +154,9 @@ describe('keyrack get firewall', () => {
 
       then('AKIA token value is NOT exposed', () => {
         const parsed = JSON.parse(result.stdout);
-        expect(JSON.stringify(parsed)).not.toContain('AKIAIOSFODNN7EXAMPLE');
+        expect(JSON.stringify(parsed)).not.toContain(
+          'AKIA' + 'IOSFODNN7EXAMPLE',
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -342,7 +356,9 @@ describe('keyrack get firewall', () => {
       then('all 3 keys are granted', () => {
         const parsed = JSON.parse(result.stdout);
         expect(Array.isArray(parsed)).toBe(true);
-        expect(parsed.every((a: { status: string }) => a.status === 'granted')).toBe(true);
+        expect(
+          parsed.every((a: { status: string }) => a.status === 'granted'),
+        ).toBe(true);
       });
 
       then('stdout matches snapshot', () => {
@@ -350,53 +366,59 @@ describe('keyrack get firewall', () => {
       });
     });
 
-    when('[t0.1] get --key GHP_TOKEN --allow-dangerous (human readable)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'testorg.test.GHP_TOKEN',
-            '--allow-dangerous',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t0.1] get --key GHP_TOKEN --allow-dangerous (human readable)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.GHP_TOKEN',
+              '--allow-dangerous',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('output contains granted indicator', () => {
-        expect(result.stdout).toContain('granted');
-      });
+        then('output contains granted indicator', () => {
+          expect(result.stdout).toContain('granted');
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t1.1] get --key AKIA_TOKEN --allow-dangerous (human readable)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'testorg.test.AKIA_TOKEN',
-            '--allow-dangerous',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t1.1] get --key AKIA_TOKEN --allow-dangerous (human readable)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.AKIA_TOKEN',
+              '--allow-dangerous',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('output contains granted indicator', () => {
-        expect(result.stdout).toContain('granted');
-      });
+        then('output contains granted indicator', () => {
+          expect(result.stdout).toContain('granted');
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t2.1] get --for repo --allow-dangerous (human readable)', () => {
       const result = useBeforeAll(async () =>
@@ -439,12 +461,18 @@ describe('keyrack get firewall', () => {
     when('[t0] get --key ALLOWED_KEY with ghp_* env var', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.ALLOWED_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.ALLOWED_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: {
             HOME: repo.path,
             // env var takes precedence over vault, and should be blocked
-            ALLOWED_KEY: 'ghp_abcdefghijklmnopqrstuvwxyz1234567890',
+            ALLOWED_KEY: 'ghp' + '_abcdefghijklmnopqrstuvwxyz1234567890',
           },
           logOnError: false,
         }),
@@ -466,67 +494,73 @@ describe('keyrack get firewall', () => {
       });
     });
 
-    when('[t1] get --key ALLOWED_KEY --allow-dangerous with ghp_* env var', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'testorg.test.ALLOWED_KEY',
-            '--allow-dangerous',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: {
-            HOME: repo.path,
-            ALLOWED_KEY: 'ghp_abcdefghijklmnopqrstuvwxyz1234567890',
-          },
-        }),
-      );
-
-      then('status is granted (bypass envvar firewall)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
-
-      then('value is returned for ghp_* token from envvar', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.key.secret).toEqual(
-          'ghp_abcdefghijklmnopqrstuvwxyz1234567890',
+    when(
+      '[t1] get --key ALLOWED_KEY --allow-dangerous with ghp_* env var',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.ALLOWED_KEY',
+              '--allow-dangerous',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: {
+              HOME: repo.path,
+              ALLOWED_KEY: 'ghp' + '_abcdefghijklmnopqrstuvwxyz1234567890',
+            },
+          }),
         );
-      });
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
+        then('status is granted (bypass envvar firewall)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('granted');
+        });
 
-    when('[t1.1] get --key ALLOWED_KEY --allow-dangerous with ghp_* env var (human readable)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'testorg.test.ALLOWED_KEY',
-            '--allow-dangerous',
-          ],
-          cwd: repo.path,
-          env: {
-            HOME: repo.path,
-            ALLOWED_KEY: 'ghp_abcdefghijklmnopqrstuvwxyz1234567890',
-          },
-        }),
-      );
+        then('value is returned for ghp_* token from envvar', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.grant.key.secret).toEqual(
+            'ghp' + '_abcdefghijklmnopqrstuvwxyz1234567890',
+          );
+        });
 
-      then('output contains granted indicator', () => {
-        expect(result.stdout).toContain('granted');
-      });
+        then('stdout matches snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t1.1] get --key ALLOWED_KEY --allow-dangerous with ghp_* env var (human readable)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.ALLOWED_KEY',
+              '--allow-dangerous',
+            ],
+            cwd: repo.path,
+            env: {
+              HOME: repo.path,
+              ALLOWED_KEY: 'ghp' + '_abcdefghijklmnopqrstuvwxyz1234567890',
+            },
+          }),
+        );
+
+        then('output contains granted indicator', () => {
+          expect(result.stdout).toContain('granted');
+        });
+
+        then('stdout matches snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
   });
 });

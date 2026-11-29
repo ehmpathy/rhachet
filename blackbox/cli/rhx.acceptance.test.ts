@@ -206,7 +206,13 @@ describe('rhx', () => {
       const rhxResult = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           binary: 'rhx',
-          args: ['echo-args', '--scope', 'invoice', '--scope', 'name://should create'],
+          args: [
+            'echo-args',
+            '--scope',
+            'invoice',
+            '--scope',
+            'name://should create',
+          ],
           cwd: repo.path,
         }),
       );
@@ -319,7 +325,9 @@ describe('rhx', () => {
 
       then('architect is linked (routed to init, not the skill proxy)', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
+        );
       });
 
       then('--keys was injected (keyrack init ran)', () => {
@@ -354,7 +362,9 @@ describe('rhx', () => {
 
       then('architect is linked', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
+        );
       });
 
       then('--keys was NOT injected (no keyrack init)', () => {
@@ -390,10 +400,12 @@ describe('rhx', () => {
 
       then('ergonomist is removed, architect untouched', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'ergonomist' })).toEqual(
-          false,
+        expect(
+          getOneIsRoleLinked({ dir: testDir, role: 'ergonomist' }),
+        ).toEqual(false);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
         );
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
       });
 
       then('the alias remove-path summary matches snapshot', () => {
@@ -405,45 +417,53 @@ describe('rhx', () => {
       });
     });
 
-    when('[t2.1] `rhx init -ergonomist` with a prepare:rhachet replay (🔴 inventory case=1)', () => {
-      const testDir = genTempDir({ slug: 'rhx-init-alias-remove-prepare' });
-      beforeAll(() => {
-        setupRoleFixtureRepo({ dir: testDir });
-        invokeRhachetCliBinary({
-          args: ['init', '--roles', 'architect', 'ergonomist'],
-          cwd: testDir,
+    when(
+      '[t2.1] `rhx init -ergonomist` with a prepare:rhachet replay (🔴 inventory case=1)',
+      () => {
+        const testDir = genTempDir({ slug: 'rhx-init-alias-remove-prepare' });
+        beforeAll(() => {
+          setupRoleFixtureRepo({ dir: testDir });
+          invokeRhachetCliBinary({
+            args: ['init', '--roles', 'architect', 'ergonomist'],
+            cwd: testDir,
+          });
+          setFixturePrepareRhachet({
+            dir: testDir,
+            command: 'rhachet init --hooks --roles architect ergonomist',
+          });
         });
-        setFixturePrepareRhachet({
-          dir: testDir,
-          command: 'rhachet init --hooks --roles architect ergonomist',
-        });
-      });
 
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: ['init', '-ergonomist'],
-          cwd: testDir,
-        }),
-      );
-
-      then('ergonomist leaves the replay; architect and --hooks stay', () => {
-        // the critical clamp, via the bare-sigil alias a human actually types
-        expect(run.status).toEqual(0);
-        expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual(
-          'rhachet init --hooks --roles architect',
+        const run = useThen('exits 0', () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: ['init', '-ergonomist'],
+            cwd: testDir,
+          }),
         );
-      });
 
-      then('the alias remove-path summary, with its replay row, matches snapshot', () => {
-        // the `↻ [updated] scripts["prepare:rhachet"]` row is a new output variant;
-        //   the snapshot locks its glyph, indent and order via the alias a human types
-        expect(run.stdout).toContain('↻ [updated] scripts["prepare:rhachet"]');
-        expect(
-          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
-        ).toMatchSnapshot();
-      });
-    });
+        then('ergonomist leaves the replay; architect and --hooks stay', () => {
+          // the critical clamp, via the bare-sigil alias a human actually types
+          expect(run.status).toEqual(0);
+          expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual(
+            'rhachet init --hooks --roles architect',
+          );
+        });
+
+        then(
+          'the alias remove-path summary, with its replay row, matches snapshot',
+          () => {
+            // the `↻ [updated] scripts["prepare:rhachet"]` row is a new output variant;
+            //   the snapshot locks its glyph, indent and order via the alias a human types
+            expect(run.stdout).toContain(
+              '↻ [updated] scripts["prepare:rhachet"]',
+            );
+            expect(
+              asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+            ).toMatchSnapshot();
+          },
+        );
+      },
+    );
 
     when('[t3] `rhx init +architect -ergonomist` (x4 multi-sigil)', () => {
       const testDir = genTempDir({ slug: 'rhx-init-alias-multi' });
@@ -465,10 +485,12 @@ describe('rhx', () => {
 
       then('architect added, ergonomist removed', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'ergonomist' })).toEqual(
-          false,
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
         );
+        expect(
+          getOneIsRoleLinked({ dir: testDir, role: 'ergonomist' }),
+        ).toEqual(false);
       });
 
       then('--keys and --hooks were injected once', () => {
@@ -477,35 +499,40 @@ describe('rhx', () => {
       });
     });
 
-    when('[t4] `rhx init architect ergonomist` (x5 bare absolute names)', () => {
-      const testDir = genTempDir({ slug: 'rhx-init-alias-absolute' });
-      beforeAll(() => setupRoleFixtureRepo({ dir: testDir }));
+    when(
+      '[t4] `rhx init architect ergonomist` (x5 bare absolute names)',
+      () => {
+        const testDir = genTempDir({ slug: 'rhx-init-alias-absolute' });
+        beforeAll(() => setupRoleFixtureRepo({ dir: testDir }));
 
-      // bare absolute names carry no recognized flag, so the alias expands them
-      // to `run init --keys --hooks --roles architect ergonomist` — the absolute
-      // form that replaces the set. mode select is flag-driven: tokens-only tail
-      // (bare names or sigils) => alias mode; a recognized flag => passthrough.
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: ['init', 'architect', 'ergonomist'],
-          cwd: testDir,
-        }),
-      );
-
-      then('both roles are linked (absolute set via the alias)', () => {
-        expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'ergonomist' })).toEqual(
-          true,
+        // bare absolute names carry no recognized flag, so the alias expands them
+        // to `run init --keys --hooks --roles architect ergonomist` — the absolute
+        // form that replaces the set. mode select is flag-driven: tokens-only tail
+        // (bare names or sigils) => alias mode; a recognized flag => passthrough.
+        const run = useThen('exits 0', () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: ['init', 'architect', 'ergonomist'],
+            cwd: testDir,
+          }),
         );
-      });
 
-      then('--keys and --hooks were injected (ready-to-use)', () => {
-        expect(run.stdout).toContain('🔑 keyrack init');
-        expect(run.stdout).toContain('search for linked roles with hooks');
-      });
-    });
+        then('both roles are linked (absolute set via the alias)', () => {
+          expect(run.status).toEqual(0);
+          expect(
+            getOneIsRoleLinked({ dir: testDir, role: 'architect' }),
+          ).toEqual(true);
+          expect(
+            getOneIsRoleLinked({ dir: testDir, role: 'ergonomist' }),
+          ).toEqual(true);
+        });
+
+        then('--keys and --hooks were injected (ready-to-use)', () => {
+          expect(run.stdout).toContain('🔑 keyrack init');
+          expect(run.stdout).toContain('search for linked roles with hooks');
+        });
+      },
+    );
 
     when('[t5] `rhx init --help` (x6 help not mistaken for sigil)', () => {
       const testDir = genTempDir({ slug: 'rhx-init-alias-help' });
@@ -580,7 +607,10 @@ describe('rhx', () => {
           //   redact only the array and the snapshot re-couples to the full linked-role
           //   inventory through the hint — a new role package would then redden an
           //   error-SHAPE clamp that has no stake in the roster
-          .replace(/("hint":\s*"available roles: )[^"]*"/, '$1$AVAILABLE_ROLES"');
+          .replace(
+            /("hint":\s*"available roles: )[^"]*"/,
+            '$1$AVAILABLE_ROLES"',
+          );
         expect(masked).toMatchSnapshot();
       });
     });
@@ -622,12 +652,15 @@ describe('rhx', () => {
         expect(rhxResult.status).toEqual(0);
       });
 
-      then('stdout lists the clone subcommands (list, say, get, whoami)', () => {
-        expect(rhxResult.stdout).toContain('list');
-        expect(rhxResult.stdout).toContain('say');
-        expect(rhxResult.stdout).toContain('get');
-        expect(rhxResult.stdout).toContain('whoami');
-      });
+      then(
+        'stdout lists the clone subcommands (list, say, get, whoami)',
+        () => {
+          expect(rhxResult.stdout).toContain('list');
+          expect(rhxResult.stdout).toContain('say');
+          expect(rhxResult.stdout).toContain('get');
+          expect(rhxResult.stdout).toContain('whoami');
+        },
+      );
 
       then('rhx output matches the routed rhachet clone output', () => {
         expect(rhxResult.stdout).toEqual(rhachetResult.stdout);

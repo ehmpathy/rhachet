@@ -268,20 +268,26 @@ describe('keyrack env-all-owner-scope', () => {
         expect(parsed['testorg.all.MECHANIC_LIST_TOKEN']).toBeDefined();
       });
 
-      then('mechanic list does NOT contain testorg.all.FOREMAN_LIST_TOKEN', () => {
-        const parsed = JSON.parse(mechanicList.stdout);
-        expect(parsed['testorg.all.FOREMAN_LIST_TOKEN']).toBeUndefined();
-      });
+      then(
+        'mechanic list does NOT contain testorg.all.FOREMAN_LIST_TOKEN',
+        () => {
+          const parsed = JSON.parse(mechanicList.stdout);
+          expect(parsed['testorg.all.FOREMAN_LIST_TOKEN']).toBeUndefined();
+        },
+      );
 
       then('foreman list contains testorg.all.FOREMAN_LIST_TOKEN', () => {
         const parsed = JSON.parse(foremanList.stdout);
         expect(parsed['testorg.all.FOREMAN_LIST_TOKEN']).toBeDefined();
       });
 
-      then('foreman list does NOT contain testorg.all.MECHANIC_LIST_TOKEN', () => {
-        const parsed = JSON.parse(foremanList.stdout);
-        expect(parsed['testorg.all.MECHANIC_LIST_TOKEN']).toBeUndefined();
-      });
+      then(
+        'foreman list does NOT contain testorg.all.MECHANIC_LIST_TOKEN',
+        () => {
+          const parsed = JSON.parse(foremanList.stdout);
+          expect(parsed['testorg.all.MECHANIC_LIST_TOKEN']).toBeUndefined();
+        },
+      );
     });
   });
 });

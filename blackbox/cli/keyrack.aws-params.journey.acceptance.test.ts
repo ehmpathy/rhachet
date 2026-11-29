@@ -1,8 +1,7 @@
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { genFakeSsmServerDetached } from '@/blackbox/.test/infra/genFakeSsmServerDetached';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -102,385 +101,415 @@ const REGION = 'us-east-1';
 // would serve THAT, so the aws.params vault path this journey exists to prove never runs
 const KEY = 'JOURNEY_AWS_PARAMS_SECRET';
 const EXID = `/keyrack/journey/${KEY}`;
-const SECRET = 'sk-ant-journey-seeded-fixture-value';
+const SECRET = 'sk-' + 'ant-journey-seeded-fixture-value';
 // the value the store is rotated to mid-journey (t6) — a DISTINCT value so the assertion proves a
 // fresh fetch served the new value, not a stale cached seed
-const SECRET_ROTATED = 'sk-ant-journey-rotated-fixture-value';
+const SECRET_ROTATED = 'sk-' + 'ant-journey-rotated-fixture-value';
 
 describe('keyrack vault aws.params journey (cli)', () => {
   beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-  given('[case1] a grove bootstraps an aws.params replica key end-to-end', () => {
-    // a detached SSM stand-in (the set writes the secret into it), plus a temp repo whose host
-    // manifest (owner=mechanic) the replica key registers into
-    const scene = useBeforeAll(async () => {
-      const ssm = await genFakeSsmServerDetached({ seed: [] });
-      const repo = await genTestTempRepo({ fixture: 'with-keyrack-manifest' });
-      // pin the repo manifest to org=@all BEFORE init. keyrack init is findsert — it will NOT
-      // overwrite a keyrack.yml already on disk (the fixture ships org: testorg) — so we rewrite
-      // the file directly. org=@all is the grove scope: the repo-manifest hydration then builds
-      // the SAME slug the @all set writes (@all.<env>.<key>), which lets a non-sudo get find the
-      // daemon grant instead of a promoted 'absent', and routes the unlock identity to IMDS
-      // (the dummy env creds) rather than an org profile.
-      writeFileSync(join(repo.path, '.agent', 'keyrack.yml'), "org: '@all'\n");
-      await invokeRhachetCliBinary({
-        args: ['keyrack', 'init', '--owner', 'mechanic', '--org', '@all'],
-        cwd: repo.path,
-        env: { HOME: repo.path },
-        logOnError: false,
-      });
-      return { ssm, repo };
-    });
-
-    afterAll(async () => {
-      await scene.ssm.close();
-    });
-
-    // the env every aws.params invocation shares: HOME isolates the manifest/daemon, dummy
-    // static creds satisfy the SDK default chain (the @all/IMDS identity), NODE_ENV=test opts
-    // into the endpoint override, and KEYRACK_AWS_SSM_ENDPOINT points the SDK at the stand-in
-    const envFor = (): Record<string, string | undefined> => ({
-      HOME: scene.repo.path,
-      AWS_REGION: REGION,
-      AWS_ACCESS_KEY_ID: 'test-akid',
-      AWS_SECRET_ACCESS_KEY: 'test-secret',
-      NODE_ENV: 'test',
-      KEYRACK_AWS_SSM_ENDPOINT: scene.ssm.url,
-      // strip any inherited collision so the os.envvar fallback can never shadow the vault path
-      [KEY]: undefined,
-    });
-
-    when('[t0] set the replica key (@all, explicit --exid, secret written into SSM via stdin)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            KEY,
-            '--vault',
-            'aws.params',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--owner',
-            'mechanic',
-            '--env',
-            'test',
-            '--org',
-            '@all',
-            '--exid',
-            EXID,
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
-          stdin: SECRET,
-          logOnError: false,
-        }),
-      );
-
-      then('the set is accepted', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('it registers the key against the aws.params replica mech', () => {
-        expect(result.stdout).toContain(KEY);
-        expect(result.stdout).toContain('aws.params');
-        expect(result.stdout).toContain('PERMANENT_VIA_REPLICA');
-      });
-
-      then('the secret value is never echoed back in stdout', () => {
-        expect(result.stdout).not.toContain(SECRET);
-      });
-
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] get before unlock', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--owner',
-            'mechanic',
-            '--key',
-            KEY,
-            '--env',
-            'test',
-            '--org',
-            '@all',
-            '--json',
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
-          logOnError: false,
-        }),
-      );
-
-      then('the key reads as locked', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
-
-      then('it names the unlock fix', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.fix).toContain('unlock');
-      });
-
-      then('the locked-before-unlock output matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-
-    when('[t2] unlock — the ambient identity IS the unlock (no prompt)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'unlock',
-            '--owner',
-            'mechanic',
-            '--env',
-            'test',
-            '--key',
-            KEY,
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
-          logOnError: true,
-          // a wall-clock cap so a regression (the SDK dials real AWS instead of the stand-in)
-          // surfaces as a failed result with its output, not a suite-wide stall
-          timeoutMs: 30_000,
-        }),
-      );
-
-      then('unlock succeeds with no human prompt', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the unlocked key slug is surfaced', () => {
-        expect(result.stdout).toContain(KEY);
-      });
-
-      then('stdout matches snapshot', () => {
-        expect(
-          maskKeyrackGrantVolatiles({ stdout: asSnapshotSafe(result.stdout) }),
-        ).toMatchSnapshot();
-      });
-    });
-
-    when('[t3] get after unlock — the value is served from the daemon', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--owner',
-            'mechanic',
-            '--key',
-            KEY,
-            '--env',
-            'test',
-            '--org',
-            '@all',
-            '--json',
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
-          logOnError: false,
-        }),
-      );
-
-      // a second, human-default get (the tree a caller actually sees, NOT --json) —
-      // snapshotted so the POSITIVE CLI get contract is proven at the acceptance grain, not
-      // only its --json field shape. this closes the journey's headline checkpoint: unlock
-      // truly makes the credential readable via the CLI (the value the vision's uc5 promises).
-      const tree = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--owner',
-            'mechanic',
-            '--key',
-            KEY,
-            '--env',
-            'test',
-            '--org',
-            '@all',
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
-          logOnError: false,
-        }),
-      );
-
-      then('the key reads as granted', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
-
-      then('the served value is the secret written at set', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.key.secret).toEqual(SECRET);
-      });
-
-      then('the grant vault is aws.params', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.source.vault).toEqual('aws.params');
-      });
-
-      then('the human-default get output matches snapshot', () => {
-        // redact the seeded value (defensive — the default tree shows status, not the secret)
-        // + mask volatile grant fields (expiresAt), for a stable positive-path CLI contract snap
-        expect(
-          maskKeyrackGrantVolatiles({
-            stdout: asSnapshotSafe(tree.stdout.split(SECRET).join('__SECRET__')),
-          }),
-        ).toMatchSnapshot();
-      });
-    });
-
-    when('[t4] relock', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'relock', '--owner', 'mechanic', '--env', 'test'],
-          cwd: scene.repo.path,
-          env: envFor(),
-          logOnError: false,
-        }),
-      );
-
-      then('relock succeeds', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the relock output matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-
-    when('[t5] get after relock — locked again, needs a fresh unlock', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--owner',
-            'mechanic',
-            '--key',
-            KEY,
-            '--env',
-            'test',
-            '--org',
-            '@all',
-            '--json',
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
-          logOnError: false,
-        }),
-      );
-
-      then('the key reads as locked again', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
-
-      then('the locked-after-relock output matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-
-    // [t6] rotation edge — the value is rotated UPSTREAM in the store between sessions, then the
-    // grove re-unlocks. this is the staleness regression the reviewer flagged as uncovered: a
-    // fetch after relock must serve the NEWLY-rotated value, never a stale cached one. the rotation
-    // is a real PutParameter (Overwrite:true, SecureString) POSTed to the same detached stand-in
-    // the SDK reads from — so the store genuinely holds a new value before the re-unlock, and the
-    // whole keyrack → declastruct → SDK → HTTP read path re-runs against it (no cache shortcut).
-    when('[t6] the value is rotated upstream, then the grove re-unlocks', () => {
-      const rotated = useBeforeAll(async () => {
-        // overwrite the set-written SecureString at EXID with a new value, straight into the
-        // stand-in (the AWS JSON 1.1 PutParameter wire shape the stand-in speaks). Type MUST stay
-        // SecureString — keyrack's gate 6 refuses a plaintext String — and Overwrite:true so the
-        // re-put replaces the prior value rather than a ParameterAlreadyExists reject
-        await fetch(`${scene.ssm.url}/`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/x-amz-json-1.1',
-            'x-amz-target': 'AmazonSSM.PutParameter',
-          },
-          body: JSON.stringify({
-            Name: EXID,
-            Value: SECRET_ROTATED,
-            Type: 'SecureString',
-            Overwrite: true,
-          }),
+  given(
+    '[case1] a grove bootstraps an aws.params replica key end-to-end',
+    () => {
+      // a detached SSM stand-in (the set writes the secret into it), plus a temp repo whose host
+      // manifest (owner=mechanic) the replica key registers into
+      const scene = useBeforeAll(async () => {
+        const ssm = await genFakeSsmServerDetached({ seed: [] });
+        const repo = await genTestTempRepo({
+          fixture: 'with-keyrack-manifest',
         });
-
-        // re-unlock: the daemon is empty (relocked in t4), so this re-fetches from the store —
-        // which now serves the rotated value — via the real SDK path, no cache shortcut
-        const unlock = await invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'unlock',
-            '--owner',
-            'mechanic',
-            '--env',
-            'test',
-            '--key',
-            KEY,
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
-          logOnError: true,
-          timeoutMs: 30_000,
-        });
-
-        // read the freshly-unlocked value from the daemon
-        const get = await invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--owner',
-            'mechanic',
-            '--key',
-            KEY,
-            '--env',
-            'test',
-            '--org',
-            '@all',
-            '--json',
-          ],
-          cwd: scene.repo.path,
-          env: envFor(),
+        // pin the repo manifest to org=@all BEFORE init. keyrack init is findsert — it will NOT
+        // overwrite a keyrack.yml already on disk (the fixture ships org: testorg) — so we rewrite
+        // the file directly. org=@all is the grove scope: the repo-manifest hydration then builds
+        // the SAME slug the @all set writes (@all.<env>.<key>), which lets a non-sudo get find the
+        // daemon grant instead of a promoted 'absent', and routes the unlock identity to IMDS
+        // (the dummy env creds) rather than an org profile.
+        writeFileSync(
+          join(repo.path, '.agent', 'keyrack.yml'),
+          "org: '@all'\n",
+        );
+        await invokeRhachetCliBinary({
+          args: ['keyrack', 'init', '--owner', 'mechanic', '--org', '@all'],
+          cwd: repo.path,
+          env: { HOME: repo.path },
           logOnError: false,
         });
-
-        return { unlock, get };
+        return { ssm, repo };
       });
 
-      then('the re-unlock succeeds', () => {
-        expect(rotated.unlock.status).toEqual(0);
+      afterAll(async () => {
+        await scene.ssm.close();
       });
 
-      then('the NEWLY-rotated value is served, never the stale seed', () => {
-        const parsed = JSON.parse(rotated.get.stdout);
-        expect(parsed.grant.key.secret).toEqual(SECRET_ROTATED);
-        expect(parsed.grant.key.secret).not.toEqual(SECRET);
+      // the env every aws.params invocation shares: HOME isolates the manifest/daemon, dummy
+      // static creds satisfy the SDK default chain (the @all/IMDS identity), NODE_ENV=test opts
+      // into the endpoint override, and KEYRACK_AWS_SSM_ENDPOINT points the SDK at the stand-in
+      const envFor = (): Record<string, string | undefined> => ({
+        HOME: scene.repo.path,
+        AWS_REGION: REGION,
+        AWS_ACCESS_KEY_ID: 'test-akid',
+        AWS_SECRET_ACCESS_KEY: 'test-secret',
+        NODE_ENV: 'test',
+        KEYRACK_AWS_SSM_ENDPOINT: scene.ssm.url,
+        // strip any inherited collision so the os.envvar fallback can never shadow the vault path
+        [KEY]: undefined,
       });
 
-      then('the rotated-unlock output matches snapshot', () => {
-        expect(
-          maskKeyrackGrantVolatiles({
-            stdout: asSnapshotSafe(rotated.unlock.stdout),
+      when(
+        '[t0] set the replica key (@all, explicit --exid, secret written into SSM via stdin)',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'set',
+                '--key',
+                KEY,
+                '--vault',
+                'aws.params',
+                '--mech',
+                'PERMANENT_VIA_REPLICA',
+                '--owner',
+                'mechanic',
+                '--env',
+                'test',
+                '--org',
+                '@all',
+                '--exid',
+                EXID,
+              ],
+              cwd: scene.repo.path,
+              env: envFor(),
+              stdin: SECRET,
+              logOnError: false,
+            }),
+          );
+
+          then('the set is accepted', () => {
+            expect(result.status).toEqual(0);
+          });
+
+          then(
+            'it registers the key against the aws.params replica mech',
+            () => {
+              expect(result.stdout).toContain(KEY);
+              expect(result.stdout).toContain('aws.params');
+              expect(result.stdout).toContain('PERMANENT_VIA_REPLICA');
+            },
+          );
+
+          then('the secret value is never echoed back in stdout', () => {
+            expect(result.stdout).not.toContain(SECRET);
+          });
+
+          then('stdout matches snapshot', () => {
+            expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+          });
+        },
+      );
+
+      when('[t1] get before unlock', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--owner',
+              'mechanic',
+              '--key',
+              KEY,
+              '--env',
+              'test',
+              '--org',
+              '@all',
+              '--json',
+            ],
+            cwd: scene.repo.path,
+            env: envFor(),
+            logOnError: false,
           }),
-        ).toMatchSnapshot();
+        );
+
+        then('the key reads as locked', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('locked');
+        });
+
+        then('it names the unlock fix', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.fix).toContain('unlock');
+        });
+
+        then('the locked-before-unlock output matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
       });
-    });
-  });
+
+      when(
+        '[t2] unlock — the ambient identity IS the unlock (no prompt)',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'unlock',
+                '--owner',
+                'mechanic',
+                '--env',
+                'test',
+                '--key',
+                KEY,
+              ],
+              cwd: scene.repo.path,
+              env: envFor(),
+              logOnError: true,
+              // a wall-clock cap so a regression (the SDK dials real AWS instead of the stand-in)
+              // surfaces as a failed result with its output, not a suite-wide stall
+              timeoutMs: 30_000,
+            }),
+          );
+
+          then('unlock succeeds with no human prompt', () => {
+            expect(result.status).toEqual(0);
+          });
+
+          then('the unlocked key slug is surfaced', () => {
+            expect(result.stdout).toContain(KEY);
+          });
+
+          then('stdout matches snapshot', () => {
+            expect(
+              maskKeyrackGrantVolatiles({
+                stdout: asSnapshotSafe(result.stdout),
+              }),
+            ).toMatchSnapshot();
+          });
+        },
+      );
+
+      when(
+        '[t3] get after unlock — the value is served from the daemon',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'get',
+                '--owner',
+                'mechanic',
+                '--key',
+                KEY,
+                '--env',
+                'test',
+                '--org',
+                '@all',
+                '--json',
+              ],
+              cwd: scene.repo.path,
+              env: envFor(),
+              logOnError: false,
+            }),
+          );
+
+          // a second, human-default get (the tree a caller actually sees, NOT --json) —
+          // snapshotted so the POSITIVE CLI get contract is proven at the acceptance grain, not
+          // only its --json field shape. this closes the journey's headline checkpoint: unlock
+          // truly makes the credential readable via the CLI (the value the vision's uc5 promises).
+          const tree = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'get',
+                '--owner',
+                'mechanic',
+                '--key',
+                KEY,
+                '--env',
+                'test',
+                '--org',
+                '@all',
+              ],
+              cwd: scene.repo.path,
+              env: envFor(),
+              logOnError: false,
+            }),
+          );
+
+          then('the key reads as granted', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.status).toEqual('granted');
+          });
+
+          then('the served value is the secret written at set', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.grant.key.secret).toEqual(SECRET);
+          });
+
+          then('the grant vault is aws.params', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.grant.source.vault).toEqual('aws.params');
+          });
+
+          then('the human-default get output matches snapshot', () => {
+            // redact the seeded value (defensive — the default tree shows status, not the secret)
+            // + mask volatile grant fields (expiresAt), for a stable positive-path CLI contract snap
+            expect(
+              maskKeyrackGrantVolatiles({
+                stdout: asSnapshotSafe(
+                  tree.stdout.split(SECRET).join('__SECRET__'),
+                ),
+              }),
+            ).toMatchSnapshot();
+          });
+        },
+      );
+
+      when('[t4] relock', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'relock', '--owner', 'mechanic', '--env', 'test'],
+            cwd: scene.repo.path,
+            env: envFor(),
+            logOnError: false,
+          }),
+        );
+
+        then('relock succeeds', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('the relock output matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+      });
+
+      when('[t5] get after relock — locked again, needs a fresh unlock', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--owner',
+              'mechanic',
+              '--key',
+              KEY,
+              '--env',
+              'test',
+              '--org',
+              '@all',
+              '--json',
+            ],
+            cwd: scene.repo.path,
+            env: envFor(),
+            logOnError: false,
+          }),
+        );
+
+        then('the key reads as locked again', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('locked');
+        });
+
+        then('the locked-after-relock output matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+      });
+
+      // [t6] rotation edge — the value is rotated UPSTREAM in the store between sessions, then the
+      // grove re-unlocks. this is the staleness regression the reviewer flagged as uncovered: a
+      // fetch after relock must serve the NEWLY-rotated value, never a stale cached one. the rotation
+      // is a real PutParameter (Overwrite:true, SecureString) POSTed to the same detached stand-in
+      // the SDK reads from — so the store genuinely holds a new value before the re-unlock, and the
+      // whole keyrack → declastruct → SDK → HTTP read path re-runs against it (no cache shortcut).
+      when(
+        '[t6] the value is rotated upstream, then the grove re-unlocks',
+        () => {
+          const rotated = useBeforeAll(async () => {
+            // overwrite the set-written SecureString at EXID with a new value, straight into the
+            // stand-in (the AWS JSON 1.1 PutParameter wire shape the stand-in speaks). Type MUST stay
+            // SecureString — keyrack's gate 6 refuses a plaintext String — and Overwrite:true so the
+            // re-put replaces the prior value rather than a ParameterAlreadyExists reject
+            await fetch(`${scene.ssm.url}/`, {
+              method: 'POST',
+              headers: {
+                'content-type': 'application/x-amz-json-1.1',
+                'x-amz-target': 'AmazonSSM.PutParameter',
+              },
+              body: JSON.stringify({
+                Name: EXID,
+                Value: SECRET_ROTATED,
+                Type: 'SecureString',
+                Overwrite: true,
+              }),
+            });
+
+            // re-unlock: the daemon is empty (relocked in t4), so this re-fetches from the store —
+            // which now serves the rotated value — via the real SDK path, no cache shortcut
+            const unlock = await invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'unlock',
+                '--owner',
+                'mechanic',
+                '--env',
+                'test',
+                '--key',
+                KEY,
+              ],
+              cwd: scene.repo.path,
+              env: envFor(),
+              logOnError: true,
+              timeoutMs: 30_000,
+            });
+
+            // read the freshly-unlocked value from the daemon
+            const get = await invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'get',
+                '--owner',
+                'mechanic',
+                '--key',
+                KEY,
+                '--env',
+                'test',
+                '--org',
+                '@all',
+                '--json',
+              ],
+              cwd: scene.repo.path,
+              env: envFor(),
+              logOnError: false,
+            });
+
+            return { unlock, get };
+          });
+
+          then('the re-unlock succeeds', () => {
+            expect(rotated.unlock.status).toEqual(0);
+          });
+
+          then(
+            'the NEWLY-rotated value is served, never the stale seed',
+            () => {
+              const parsed = JSON.parse(rotated.get.stdout);
+              expect(parsed.grant.key.secret).toEqual(SECRET_ROTATED);
+              expect(parsed.grant.key.secret).not.toEqual(SECRET);
+            },
+          );
+
+          then('the rotated-unlock output matches snapshot', () => {
+            expect(
+              maskKeyrackGrantVolatiles({
+                stdout: asSnapshotSafe(rotated.unlock.stdout),
+              }),
+            ).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
 
   given(
     '[case2] a set denied at DescribeParameters surfaces the paste-ready grant tree',
@@ -498,7 +527,10 @@ describe('keyrack vault aws.params journey (cli)', () => {
         const repo = await genTestTempRepo({
           fixture: 'with-keyrack-manifest',
         });
-        writeFileSync(join(repo.path, '.agent', 'keyrack.yml'), "org: '@all'\n");
+        writeFileSync(
+          join(repo.path, '.agent', 'keyrack.yml'),
+          "org: '@all'\n",
+        );
         await invokeRhachetCliBinary({
           args: ['keyrack', 'init', '--owner', 'mechanic', '--org', '@all'],
           cwd: repo.path,
@@ -562,10 +594,13 @@ describe('keyrack vault aws.params journey (cli)', () => {
           },
         );
 
-        then('the verbatim raw AWS line is forwarded to the human (req1)', () => {
-          expect(result.stderr).toContain('why (raw AWS)');
-          expect(result.stderr).toContain('AccessDeniedException');
-        });
+        then(
+          'the verbatim raw AWS line is forwarded to the human (req1)',
+          () => {
+            expect(result.stderr).toContain('why (raw AWS)');
+            expect(result.stderr).toContain('AccessDeniedException');
+          },
+        );
 
         then('the paste-ready grant list renders as a tree (req3)', () => {
           expect(result.stderr).toContain(

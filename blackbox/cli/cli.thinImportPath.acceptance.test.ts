@@ -11,8 +11,14 @@ import { resolve } from 'node:path';
  *   clone, act, keyrack) for a command that needs ~1300. the witness is the BUILT dist under real
  *   node, so the probe runs the built invoke with a Module._load recorder
  */
-const INVOKE_DIST_PATH = resolve(__dirname, '../../dist/contract/cli/invoke.js');
-const PROBE_PATH = resolve(__dirname, '../.test/infra/probe.thinImportPath.cjs');
+const INVOKE_DIST_PATH = resolve(
+  __dirname,
+  '../../dist/contract/cli/invoke.js',
+);
+const PROBE_PATH = resolve(
+  __dirname,
+  '../.test/infra/probe.thinImportPath.cjs',
+);
 
 /**
  * .what = run the built cli under the probe
@@ -90,13 +96,16 @@ describe('cli thin import path', () => {
         expect(peersLoaded).toEqual([]);
       });
 
-      then('it loads neither the aws sdk nor the rhachet-artifact-git barrel', () => {
-        const heavyLoaded = report.packages.filter(
-          (name) =>
-            name.startsWith('@aws-sdk/') || name === 'rhachet-artifact-git',
-        );
-        expect(heavyLoaded).toEqual([]);
-      });
+      then(
+        'it loads neither the aws sdk nor the rhachet-artifact-git barrel',
+        () => {
+          const heavyLoaded = report.packages.filter(
+            (name) =>
+              name.startsWith('@aws-sdk/') || name === 'rhachet-artifact-git',
+          );
+          expect(heavyLoaded).toEqual([]);
+        },
+      );
 
       then('its load count stays near the measured healthy 580', () => {
         // 🔴 the bound is set NEAR the healthy count, never merely under the eager one.

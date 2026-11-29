@@ -1,6 +1,7 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempDirNonRepo } from '@src/.test/infra/genTestTempDirNonRepo';
+
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
@@ -27,44 +28,47 @@ describe('keyrack roundtrip', () => {
       return r;
     });
 
-    when('[t0] set --key SUDO_SECURE_KEY --env sudo --vault os.secure --mech PERMANENT_VIA_REPLICA', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'SUDO_SECURE_KEY',
-            '--env',
-            'sudo',
-            '--vault',
-            'os.secure',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--org',
-            '@all',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'sudo-secure-secret-value\n',
-        }),
-      );
+    when(
+      '[t0] set --key SUDO_SECURE_KEY --env sudo --vault os.secure --mech PERMANENT_VIA_REPLICA',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'SUDO_SECURE_KEY',
+              '--env',
+              'sudo',
+              '--vault',
+              'os.secure',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--org',
+              '@all',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'sudo-secure-secret-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('response contains env: sudo', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.env).toEqual('sudo');
-      });
+        then('response contains env: sudo', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.env).toEqual('sudo');
+        });
 
-      then('response contains vault: os.secure', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.vault).toEqual('os.secure');
-      });
-    });
+        then('response contains vault: os.secure', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.vault).toEqual('os.secure');
+        });
+      },
+    );
 
     when('[t1] get before unlock (returns locked)', () => {
       const result = useBeforeAll(async () =>
@@ -395,35 +399,38 @@ describe('keyrack roundtrip', () => {
       return r;
     });
 
-    when('[t0] set --key REGULAR_DIRECT_KEY --env prod --vault os.direct', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'REGULAR_DIRECT_KEY',
-            '--env',
-            'prod',
-            '--vault',
-            'os.direct',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'regular-direct-secret-value\n',
-        }),
-      );
+    when(
+      '[t0] set --key REGULAR_DIRECT_KEY --env prod --vault os.direct',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'REGULAR_DIRECT_KEY',
+              '--env',
+              'prod',
+              '--vault',
+              'os.direct',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'regular-direct-secret-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('response contains vault: os.direct', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.vault).toEqual('os.direct');
-      });
-    });
+        then('response contains vault: os.direct', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.vault).toEqual('os.direct');
+        });
+      },
+    );
 
     when('[t1] get before unlock (returns locked)', () => {
       const result = useBeforeAll(async () =>
@@ -525,37 +532,40 @@ describe('keyrack roundtrip', () => {
       return r;
     });
 
-    when('[t0] set --key REGULAR_SECURE_KEY --env prod --vault os.secure --mech PERMANENT_VIA_REPLICA', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'REGULAR_SECURE_KEY',
-            '--env',
-            'prod',
-            '--vault',
-            'os.secure',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'regular-secure-secret-value\n',
-        }),
-      );
+    when(
+      '[t0] set --key REGULAR_SECURE_KEY --env prod --vault os.secure --mech PERMANENT_VIA_REPLICA',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'REGULAR_SECURE_KEY',
+              '--env',
+              'prod',
+              '--vault',
+              'os.secure',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'regular-secure-secret-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('response contains vault: os.secure', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.vault).toEqual('os.secure');
-      });
-    });
+        then('response contains vault: os.secure', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.vault).toEqual('os.secure');
+        });
+      },
+    );
 
     when('[t1] get before unlock (returns locked)', () => {
       const result = useBeforeAll(async () =>
@@ -667,78 +677,94 @@ describe('keyrack roundtrip', () => {
       return r;
     });
 
-    when('[t0] set --key PROBE --org @all --env camp --vault os.secure --mech PERMANENT_VIA_REPLICA', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'PROBE',
-            '--org',
-            '@all',
-            '--env',
-            'camp',
-            '--vault',
-            'os.secure',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'all-camp-probe-secret-value\n',
-        }),
-      );
+    when(
+      '[t0] set --key PROBE --org @all --env camp --vault os.secure --mech PERMANENT_VIA_REPLICA',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'PROBE',
+              '--org',
+              '@all',
+              '--env',
+              'camp',
+              '--vault',
+              'os.secure',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'all-camp-probe-secret-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('response registers the machine-wide @all slug', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.slug).toEqual('@all.camp.PROBE');
-      });
-    });
+        then('response registers the machine-wide @all slug', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.slug).toEqual('@all.camp.PROBE');
+        });
+      },
+    );
 
-    when('[t1] get --key @all.camp.PROBE (full slug, no --org) before unlock', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', '@all.camp.PROBE', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t1] get --key @all.camp.PROBE (full slug, no --org) before unlock',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'get', '--key', '@all.camp.PROBE', '--json'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          }),
+        );
 
-      then('does NOT throw ORG_MISMATCH (F1: @all is exempt from the manifest-org check)', () => {
-        expect(result.stdout).not.toContain("is not on this manifest's org allowlist");
-        expect(result.stderr).not.toContain("is not on this manifest's org allowlist");
-      });
+        then(
+          'does NOT throw ORG_MISMATCH (F1: @all is exempt from the manifest-org check)',
+          () => {
+            expect(result.stdout).not.toContain(
+              "is not on this manifest's org allowlist",
+            );
+            expect(result.stderr).not.toContain(
+              "is not on this manifest's org allowlist",
+            );
+          },
+        );
 
-      then('status is locked (readable, just not yet unlocked)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
-    });
+        then('status is locked (readable, just not yet unlocked)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('locked');
+        });
+      },
+    );
 
-    when('[t2] unlock --env camp (enumerates @all.camp.* even with a repo manifest)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'camp'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t2] unlock --env camp (enumerates @all.camp.* even with a repo manifest)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'unlock', '--env', 'camp'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('output contains the unlocked @all slug (F2)', () => {
-        expect(result.stdout).toContain('PROBE');
-      });
-    });
+        then('output contains the unlocked @all slug (F2)', () => {
+          expect(result.stdout).toContain('PROBE');
+        });
+      },
+    );
 
     when('[t3] get --key @all.camp.PROBE (full slug) after unlock', () => {
       const result = useBeforeAll(async () =>
@@ -760,35 +786,40 @@ describe('keyrack roundtrip', () => {
       });
     });
 
-    when('[t4] get --org @all --env camp (the --org read form) after unlock', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'PROBE',
-            '--org',
-            '@all',
-            '--env',
-            'camp',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t4] get --org @all --env camp (the --org read form) after unlock',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'PROBE',
+              '--org',
+              '@all',
+              '--env',
+              'camp',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('status is granted (both read forms agree — F6)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
+        then('status is granted (both read forms agree — F6)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('granted');
+        });
 
-      then('value matches what was set', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.key.secret).toEqual('all-camp-probe-secret-value');
-      });
-    });
+        then('value matches what was set', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.grant.key.secret).toEqual(
+            'all-camp-probe-secret-value',
+          );
+        });
+      },
+    );
 
     when('[t5] list shows the @all entry (list agrees with get — F6)', () => {
       const result = useBeforeAll(async () =>
@@ -820,85 +851,95 @@ describe('keyrack roundtrip', () => {
    * .why = clamps F7: with the same HOME (where the host manifest + ssh identity live) but a cwd
    *   OUTSIDE any git repo, unlock + get for an @all key still work.
    */
-  given('[case6] @all read from a non-git cwd (credential helper from any clone)', () => {
-    // kill daemon to isolate from prior cases
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+  given(
+    '[case6] @all read from a non-git cwd (credential helper from any clone)',
+    () => {
+      // kill daemon to isolate from prior cases
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-    const scene = useBeforeAll(async () => {
-      // a real repo where the @all key is SET (host manifest lands under HOME=repo.path)
-      const repo = await genTestTempRepo({ fixture: 'with-keyrack-multi-env' });
-      await invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: repo.path,
-        env: { HOME: repo.path },
+      const scene = useBeforeAll(async () => {
+        // a real repo where the @all key is SET (host manifest lands under HOME=repo.path)
+        const repo = await genTestTempRepo({
+          fixture: 'with-keyrack-multi-env',
+        });
+        await invokeRhachetCliBinary({
+          args: ['keyrack', 'init'],
+          cwd: repo.path,
+          env: { HOME: repo.path },
+        });
+        await invokeRhachetCliBinary({
+          args: [
+            'keyrack',
+            'set',
+            '--key',
+            'PROBE',
+            '--org',
+            '@all',
+            '--env',
+            'camp',
+            '--vault',
+            'os.secure',
+            '--mech',
+            'PERMANENT_VIA_REPLICA',
+            '--json',
+          ],
+          cwd: repo.path,
+          env: { HOME: repo.path },
+          stdin: 'non-repo-cwd-secret-value\n',
+        });
+        // a cwd that is NOT a git repo — the non-repo twin of genTestTempRepo (same
+        // os.tmpdir() root, never git-inited), so unlock/get must tolerate a non-repo cwd
+        const nonRepoCwd = genTestTempDirNonRepo({ label: 'keyrack' }).path;
+        return { repo, nonRepoCwd };
       });
-      await invokeRhachetCliBinary({
-        args: [
-          'keyrack',
-          'set',
-          '--key',
-          'PROBE',
-          '--org',
-          '@all',
-          '--env',
-          'camp',
-          '--vault',
-          'os.secure',
-          '--mech',
-          'PERMANENT_VIA_REPLICA',
-          '--json',
-        ],
-        cwd: repo.path,
-        env: { HOME: repo.path },
-        stdin: 'non-repo-cwd-secret-value\n',
-      });
-      // a cwd that is NOT a git repo — the non-repo twin of genTestTempRepo (same
-      // os.tmpdir() root, never git-inited), so unlock/get must tolerate a non-repo cwd
-      const nonRepoCwd = genTestTempDirNonRepo({ label: 'keyrack' }).path;
-      return { repo, nonRepoCwd };
-    });
 
-    when('[t0] unlock --env camp from a non-git cwd (same HOME)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'camp'],
-          cwd: scene.nonRepoCwd,
-          env: { HOME: scene.repo.path },
-        }),
+      when('[t0] unlock --env camp from a non-git cwd (same HOME)', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'unlock', '--env', 'camp'],
+            cwd: scene.nonRepoCwd,
+            env: { HOME: scene.repo.path },
+          }),
+        );
+
+        then('exits with status 0 (no "not a git repo" crash — F7)', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('does NOT complain about a git repo absence', () => {
+          expect(result.stdout).not.toContain('not a git');
+          expect(result.stderr).not.toContain('not a git');
+        });
+
+        then('output contains the unlocked @all slug', () => {
+          expect(result.stdout).toContain('PROBE');
+        });
+      });
+
+      when(
+        '[t1] get --key @all.camp.PROBE from a non-git cwd (same HOME)',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: ['keyrack', 'get', '--key', '@all.camp.PROBE', '--json'],
+              cwd: scene.nonRepoCwd,
+              env: { HOME: scene.repo.path },
+            }),
+          );
+
+          then('status is granted (readable from a non-repo cwd — F7)', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.status).toEqual('granted');
+          });
+
+          then('value matches what was set', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.grant.key.secret).toEqual(
+              'non-repo-cwd-secret-value',
+            );
+          });
+        },
       );
-
-      then('exits with status 0 (no "not a git repo" crash — F7)', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('does NOT complain about a git repo absence', () => {
-        expect(result.stdout).not.toContain('not a git');
-        expect(result.stderr).not.toContain('not a git');
-      });
-
-      then('output contains the unlocked @all slug', () => {
-        expect(result.stdout).toContain('PROBE');
-      });
-    });
-
-    when('[t1] get --key @all.camp.PROBE from a non-git cwd (same HOME)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', '@all.camp.PROBE', '--json'],
-          cwd: scene.nonRepoCwd,
-          env: { HOME: scene.repo.path },
-        }),
-      );
-
-      then('status is granted (readable from a non-repo cwd — F7)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
-
-      then('value matches what was set', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.key.secret).toEqual('non-repo-cwd-secret-value');
-      });
-    });
-  });
+    },
+  );
 });

@@ -1,8 +1,8 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asPtySnapshotSafe,
@@ -51,7 +51,10 @@ import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDae
  */
 
 const RHACHET_BIN = resolve(__dirname, '../../bin/run');
-const PTY_WITH_ANSWERS = resolve(__dirname, '../.test/assets/pty-with-answers.js');
+const PTY_WITH_ANSWERS = resolve(
+  __dirname,
+  '../.test/assets/pty-with-answers.js',
+);
 
 /**
  * .what = write a per-case mock gh executable and return its dir
@@ -63,7 +66,14 @@ const genMockGhDir = (input: { home: string; body: string[] }): string => {
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     `${dir}/gh`,
-    ['#!/usr/bin/env bash', 'ARGS="$*"', 'case "$ARGS" in', ...input.body, '  *) echo "mock gh: unknown: $ARGS" >&2; exit 1 ;;', 'esac'].join('\n'),
+    [
+      '#!/usr/bin/env bash',
+      'ARGS="$*"',
+      'case "$ARGS" in',
+      ...input.body,
+      '  *) echo "mock gh: unknown: $ARGS" >&2; exit 1 ;;',
+      'esac',
+    ].join('\n'),
     'utf-8',
   );
   chmodSync(`${dir}/gh`, 0o755);
@@ -116,7 +126,9 @@ describe('keyrack set github-app discovery (acceptance)', () => {
     // a bare temp repo is enough — `--help` short-circuits in commander before the set
     // action runs, so no manifest, mock gh, or org is needed; HOME is pinned so the help
     // probe never touches the real home
-    const repo = useBeforeAll(async () => genTestTempRepo({ fixture: 'minimal' }));
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'minimal' }),
+    );
 
     when('[t0] the caller asks for `keyrack set --help`', () => {
       const result = useBeforeAll(async () =>
@@ -140,65 +152,77 @@ describe('keyrack set github-app discovery (acceptance)', () => {
     });
   });
 
-  given('[case1] an admin adds an app (registry empty, admin can list installs)', () => {
-    const repo = useBeforeAll(async () => {
-      const r = await genRepoForOrg({ org: 'adminorg' });
-      // pem the guided setup reads off disk (real fs read + real age encryption)
-      writeFileSync(
-        `${r.path}/mock-app.pem`,
-        [
-          '-----BEGIN RSA PRIVATE KEY-----',
-          'MIIEpQIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaXBkvQRkz0Pj/Gx',
-          '-----END RSA PRIVATE KEY-----',
-        ].join('\n'),
-        'utf-8',
-      );
-      // keyrack-infra exists, registry absent (404 → empty), admin install-list has one
-      // app, and the auto-register PUT succeeds
-      const mockDir = genMockGhDir({
-        home: r.path,
-        body: [
-          '  "auth status") exit 0 ;;',
-          '  "repo view adminorg/keyrack-infra --json name") echo \'{"name":"keyrack-infra"}\'; exit 0 ;;',
-          '  "api /repos/adminorg/keyrack-infra/contents/registry/github-apps.json") echo "HTTP 404: Not Found" >&2; exit 1 ;;',
-          '  "api /orgs/adminorg/installations") echo \'{"installations":[{"id":78901234,"app_id":123456,"app_slug":"adminorg-bot"}]}\'; exit 0 ;;',
-          '  "api --method PUT /repos/adminorg/keyrack-infra/contents/registry/github-apps.json"*) exit 0 ;;',
-        ],
-      });
-      return { ...r, mockDir };
-    });
-
-    when('[t0] `keyrack set --mech EPHEMERAL_VIA_GITHUB_APP` runs (auto-select + pem)', () => {
-      const result = useBeforeAll(async () =>
-        spawnSync(
-          'node',
+  given(
+    '[case1] an admin adds an app (registry empty, admin can list installs)',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const r = await genRepoForOrg({ org: 'adminorg' });
+        // pem the guided setup reads off disk (real fs read + real age encryption)
+        writeFileSync(
+          `${r.path}/mock-app.pem`,
           [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP`,
-            '.pem',
-            './mock-app.pem',
+            '-----BEGIN RSA ' + 'PRIVATE KEY-----',
+            'MIIEpQIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaXBkvQRkz0Pj/Gx',
+            '-----END RSA PRIVATE KEY-----',
+          ].join('\n'),
+          'utf-8',
+        );
+        // keyrack-infra exists, registry absent (404 → empty), admin install-list has one
+        // app, and the auto-register PUT succeeds
+        const mockDir = genMockGhDir({
+          home: r.path,
+          body: [
+            '  "auth status") exit 0 ;;',
+            '  "repo view adminorg/keyrack-infra --json name") echo \'{"name":"keyrack-infra"}\'; exit 0 ;;',
+            '  "api /repos/adminorg/keyrack-infra/contents/registry/github-apps.json") echo "HTTP 404: Not Found" >&2; exit 1 ;;',
+            '  "api /orgs/adminorg/installations") echo \'{"installations":[{"id":78901234,"app_id":123456,"app_slug":"adminorg-bot"}]}\'; exit 0 ;;',
+            '  "api --method PUT /repos/adminorg/keyrack-infra/contents/registry/github-apps.json"*) exit 0 ;;',
           ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, ...envWithMock({ home: repo.path, mockDir: repo.mockDir }) },
-            timeout: 60000,
-          },
-        ),
+        });
+        return { ...r, mockDir };
+      });
+
+      when(
+        '[t0] `keyrack set --mech EPHEMERAL_VIA_GITHUB_APP` runs (auto-select + pem)',
+        () => {
+          const result = useBeforeAll(async () =>
+            spawnSync(
+              'node',
+              [
+                PTY_WITH_ANSWERS,
+                `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP`,
+                '.pem',
+                './mock-app.pem',
+              ],
+              {
+                encoding: 'utf-8',
+                cwd: repo.path,
+                env: {
+                  ...process.env,
+                  ...envWithMock({ home: repo.path, mockDir: repo.mockDir }),
+                },
+                timeout: 60000,
+              },
+            ),
+          );
+
+          then('it exits success', () => {
+            expect(result.status).toEqual(0);
+          });
+
+          then(
+            'the auto-register guided-setup + summary stdout stays locked',
+            () => {
+              // the shared helper, not an inline strip — it applies the identical five scrubs
+              // (ansi, osc, \r, ·, end-of-line whitespace) AND the same 🔐 tree-start slice, plus a
+              // pid redaction the inline copy lacked. one implementation cannot drift from itself
+              expect(asPtySnapshotSafe(result.stdout)).toMatchSnapshot();
+            },
+          );
+        },
       );
-
-      then('it exits success', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the auto-register guided-setup + summary stdout stays locked', () => {
-        // the shared helper, not an inline strip — it applies the identical five scrubs
-        // (ansi, osc, \r, ·, end-of-line whitespace) AND the same 🔐 tree-start slice, plus a
-        // pid redaction the inline copy lacked. one implementation cannot drift from itself
-        expect(asPtySnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 
   given('[case2] keyrack-infra is not initialized for the org', () => {
     const repo = useBeforeAll(async () => {
@@ -219,8 +243,16 @@ describe('keyrack set github-app discovery (acceptance)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: [
-            'keyrack', 'set', '--key', 'GITHUB_TOKEN', '--env', 'test',
-            '--vault', 'os.secure', '--mech', 'EPHEMERAL_VIA_GITHUB_APP',
+            'keyrack',
+            'set',
+            '--key',
+            'GITHUB_TOKEN',
+            '--env',
+            'test',
+            '--vault',
+            'os.secure',
+            '--mech',
+            'EPHEMERAL_VIA_GITHUB_APP',
           ],
           cwd: repo.path,
           env: envWithMock({ home: repo.path, mockDir: repo.mockDir }),
@@ -232,51 +264,68 @@ describe('keyrack set github-app discovery (acceptance)', () => {
         expect(result.status).toEqual(2);
       });
 
-      then('the blocked treestruct stderr (init-first contract) stays locked', () => {
-        expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case3] the registry is empty and the caller is a member (403)', () => {
-    const repo = useBeforeAll(async () => {
-      const r = await genRepoForOrg({ org: 'noapporg' });
-      // keyrack-infra exists, registry absent (404 → empty), install-list forbidden (403
-      // → member) → fail loud "ask an admin" before any prompt
-      const mockDir = genMockGhDir({
-        home: r.path,
-        body: [
-          '  "auth status") exit 0 ;;',
-          '  "repo view noapporg/keyrack-infra --json name") echo \'{"name":"keyrack-infra"}\'; exit 0 ;;',
-          '  "api /repos/noapporg/keyrack-infra/contents/registry/github-apps.json") echo "HTTP 404: Not Found" >&2; exit 1 ;;',
-          '  "api /orgs/noapporg/installations") echo "HTTP 403: Must have admin rights to Repository." >&2; exit 1 ;;',
-        ],
-      });
-      return { ...r, mockDir };
-    });
-
-    when('[t0] `keyrack set --mech EPHEMERAL_VIA_GITHUB_APP` runs', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack', 'set', '--key', 'GITHUB_TOKEN', '--env', 'test',
-            '--vault', 'os.secure', '--mech', 'EPHEMERAL_VIA_GITHUB_APP',
-          ],
-          cwd: repo.path,
-          env: envWithMock({ home: repo.path, mockDir: repo.mockDir }),
-          logOnError: false,
-        }),
+      then(
+        'the blocked treestruct stderr (init-first contract) stays locked',
+        () => {
+          expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
+        },
       );
-
-      then('it exits non-zero (caller-fixable, exit 2)', () => {
-        expect(result.status).toEqual(2);
-      });
-
-      then('the blocked treestruct stderr (ask-an-admin contract) stays locked', () => {
-        expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
-      });
     });
   });
+
+  given(
+    '[case3] the registry is empty and the caller is a member (403)',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const r = await genRepoForOrg({ org: 'noapporg' });
+        // keyrack-infra exists, registry absent (404 → empty), install-list forbidden (403
+        // → member) → fail loud "ask an admin" before any prompt
+        const mockDir = genMockGhDir({
+          home: r.path,
+          body: [
+            '  "auth status") exit 0 ;;',
+            '  "repo view noapporg/keyrack-infra --json name") echo \'{"name":"keyrack-infra"}\'; exit 0 ;;',
+            '  "api /repos/noapporg/keyrack-infra/contents/registry/github-apps.json") echo "HTTP 404: Not Found" >&2; exit 1 ;;',
+            '  "api /orgs/noapporg/installations") echo "HTTP 403: Must have admin rights to Repository." >&2; exit 1 ;;',
+          ],
+        });
+        return { ...r, mockDir };
+      });
+
+      when('[t0] `keyrack set --mech EPHEMERAL_VIA_GITHUB_APP` runs', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'GITHUB_TOKEN',
+              '--env',
+              'test',
+              '--vault',
+              'os.secure',
+              '--mech',
+              'EPHEMERAL_VIA_GITHUB_APP',
+            ],
+            cwd: repo.path,
+            env: envWithMock({ home: repo.path, mockDir: repo.mockDir }),
+            logOnError: false,
+          }),
+        );
+
+        then('it exits non-zero (caller-fixable, exit 2)', () => {
+          expect(result.status).toEqual(2);
+        });
+
+        then(
+          'the blocked treestruct stderr (ask-an-admin contract) stays locked',
+          () => {
+            expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
+          },
+        );
+      });
+    },
+  );
 
   /**
    * .what = the wish's HEADLINE journey at the grain a human runs it — a repo declared by
@@ -323,7 +372,7 @@ describe('keyrack set github-app discovery (acceptance)', () => {
       writeFileSync(
         `${r.path}/mock-app.pem`,
         [
-          '-----BEGIN RSA PRIVATE KEY-----',
+          '-----BEGIN RSA ' + 'PRIVATE KEY-----',
           'MIIEpQIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaXBkvQRkz0Pj/Gx',
           '-----END RSA PRIVATE KEY-----',
         ].join('\n'),

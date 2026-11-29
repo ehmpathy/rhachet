@@ -1,6 +1,6 @@
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
+import { getCloneReachState } from '@src/domain.operations/clone/getCloneReachState';
 
-import { getCloneReachState } from '../getCloneReachState';
 import {
   asBootCacheLeadWaitUntil,
   type BootCacheLead,

@@ -1,5 +1,6 @@
-import { computeCloneInputState } from '../screen/computeCloneInputState';
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
+import { computeCloneInputState } from '@src/domain.operations/clone/screen/computeCloneInputState';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import {
   CLONE_SUBMIT_READY_POLL_MS,
   CLONE_SUBMIT_RESEND_MAX,

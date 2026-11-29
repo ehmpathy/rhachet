@@ -1,7 +1,7 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -18,50 +18,53 @@ describe('keyrack set', () => {
       genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
     );
 
-    when('[t0] keyrack set --key NEW_KEY --mech PERMANENT_VIA_REPLICA --vault os.direct --json', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'NEW_KEY',
-            '--env',
-            'test',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--vault',
-            'os.direct',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'new-key-test-value\n',
-        }),
-      );
+    when(
+      '[t0] keyrack set --key NEW_KEY --mech PERMANENT_VIA_REPLICA --vault os.direct --json',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'NEW_KEY',
+              '--env',
+              'test',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--vault',
+              'os.direct',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'new-key-test-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('output contains configured key', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.slug).toEqual('testorg.test.NEW_KEY');
-        expect(parsed.mech).toEqual('PERMANENT_VIA_REPLICA');
-        expect(parsed.vault).toEqual('os.direct');
-      });
+        then('output contains configured key', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.slug).toEqual('testorg.test.NEW_KEY');
+          expect(parsed.mech).toEqual('PERMANENT_VIA_REPLICA');
+          expect(parsed.vault).toEqual('os.direct');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        // redact timestamps for stable snapshots
-        const snapped = {
-          ...parsed,
-          createdAt: '__TIMESTAMP__',
-          updatedAt: '__TIMESTAMP__',
-        };
-        expect(snapped).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          // redact timestamps for stable snapshots
+          const snapped = {
+            ...parsed,
+            createdAt: '__TIMESTAMP__',
+            updatedAt: '__TIMESTAMP__',
+          };
+          expect(snapped).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] keyrack list after set', () => {
       // first set the key
@@ -96,7 +99,9 @@ describe('keyrack set', () => {
       then('list shows configured key', () => {
         const parsed = JSON.parse(listResult.stdout);
         expect(parsed['testorg.test.ANOTHER_KEY']).toBeDefined();
-        expect(parsed['testorg.test.ANOTHER_KEY'].mech).toEqual('PERMANENT_VIA_REPLICA');
+        expect(parsed['testorg.test.ANOTHER_KEY'].mech).toEqual(
+          'PERMANENT_VIA_REPLICA',
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -105,7 +110,11 @@ describe('keyrack set', () => {
         const snapped = Object.fromEntries(
           Object.entries(parsed).map(([k, v]: [string, any]) => [
             k,
-            { ...(v as Record<string, unknown>), createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' },
+            {
+              ...(v as Record<string, unknown>),
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            },
           ]),
         );
         expect(snapped).toMatchSnapshot();
@@ -300,7 +309,8 @@ describe('keyrack set', () => {
       {
         appId: '3234162',
         privateKey:
-          '-----BEGIN RSA PRIVATE KEY-----\nMIIE...line2\nline3\n-----END RSA PRIVATE KEY-----',
+          '-----BEGIN RSA ' +
+          'PRIVATE KEY-----\nMIIE...line2\nline3\n-----END RSA PRIVATE KEY-----',
         installationId: '120377098',
       },
       null,
@@ -861,19 +871,25 @@ describe('keyrack set', () => {
         expect(result.stdout + result.stderr).not.toMatch(/unknown option/i);
       });
 
-      then('it is refused, and the refusal names the vault as the cause', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('github.secrets');
-        expect(output).toContain('--reach');
-      });
+      then(
+        'it is refused, and the refusal names the vault as the cause',
+        () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('github.secrets');
+          expect(output).toContain('--reach');
+        },
+      );
 
       // the WRITE consequence must be said out loud: a shared flat address means the second
       // reach OVERWRITES the first, and a credential is lost with no signal. a message
       // that only said "unsupported" would leave a human to guess whether their first key
       // survived (`rule.require.errors-name-the-fix`)
-      then('the refusal names the harm it prevents, not just the rejection', () => {
-        expect(result.stdout + result.stderr).toContain('overwrite');
-      });
+      then(
+        'the refusal names the harm it prevents, not just the rejection',
+        () => {
+          expect(result.stdout + result.stderr).toContain('overwrite');
+        },
+      );
 
       // .note = the same blind spot the note below names, applied to the EXIT CODE: a
       //         change that kept this exact tree while it dropped the exit to 1 would go

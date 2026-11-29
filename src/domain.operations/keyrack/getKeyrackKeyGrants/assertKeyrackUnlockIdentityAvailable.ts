@@ -1,8 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 
 import { daoKeyrackHostManifest } from '@src/access/daos/daoKeyrackHostManifest';
-
-import type { ContextKeyrack } from '../genContextKeyrack';
+import type { ContextKeyrack } from '@src/domain.operations/keyrack/genContextKeyrack';
 
 /**
  * .what = asserts an unlock identity is discoverable via a one-time host-manifest load + decrypt

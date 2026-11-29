@@ -1,15 +1,8 @@
 import { ConstraintError } from 'helpful-errors';
+import { given, then, useBeforeAll, useThen, useWhen, when } from 'test-fns';
+
 import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  given,
-  then,
-  useBeforeAll,
-  useThen,
-  useWhen,
-  when,
-} from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -49,9 +42,12 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
         expect(result.stdout).toMatch(/tokens ≈ \d+ \/ unlimited budget/);
       });
 
-      then('it writes naught to stderr — a budgetless boot is never refused', () => {
-        expect(result.stderr).toEqual('');
-      });
+      then(
+        'it writes naught to stderr — a budgetless boot is never refused',
+        () => {
+          expect(result.stderr).toEqual('');
+        },
+      );
 
       then('and the whole render is snapshotted', () => {
         // .readout = `asSnapshotSafe` over raw STDOUT
@@ -203,16 +199,27 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('it names the overage, and says the spec is not the caller\u2019s', () => {
-        expect(result.stderr).toContain('over budget');
-        expect(result.stderr).toContain('not yours to trim');
-      });
+      then(
+        'it names the overage, and says the spec is not the caller\u2019s',
+        () => {
+          expect(result.stderr).toContain('over budget');
+          expect(result.stderr).toContain('not yours to trim');
+        },
+      );
 
-      then('it offers NO remedy ladder — every rung would be unreachable', () => {
-        // each strategy would name a write into a version-pinned store
-        for (const verb of ['catalogize', 'condense', 'reference', 'eliminate'])
-          expect(result.stderr).not.toContain(verb);
-      });
+      then(
+        'it offers NO remedy ladder — every rung would be unreachable',
+        () => {
+          // each strategy would name a write into a version-pinned store
+          for (const verb of [
+            'catalogize',
+            'condense',
+            'reference',
+            'eliminate',
+          ])
+            expect(result.stderr).not.toContain(verb);
+        },
+      );
 
       then('the warn renders as snapshotted — on STDERR', () => {
         // .readout = `asSnapshotSafe` over raw STDERR — no error-readout wrapper
@@ -257,11 +264,19 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
         },
       );
 
-      then('the report offers NO remedy ladder — it never advises at all', () => {
-        // a report does not advise; the ladder belongs at the halt only
-        for (const verb of ['catalogize', 'condense', 'reference', 'eliminate'])
-          expect(result.stdout).not.toContain(verb);
-      });
+      then(
+        'the report offers NO remedy ladder — it never advises at all',
+        () => {
+          // a report does not advise; the ladder belongs at the halt only
+          for (const verb of [
+            'catalogize',
+            'condense',
+            'reference',
+            'eliminate',
+          ])
+            expect(result.stdout).not.toContain(verb);
+        },
+      );
 
       then('the roster renders as snapshotted — on STDOUT', () => {
         // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
@@ -376,7 +391,7 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
               // each margin is a re-plan without the subject; `shared.md` and all chrome
               //    survive every drop, so the margins sum to less than the payload
               const payload = Number(
-                /payload  = ([\d,]+) tokens/
+                /payload {2}= ([\d,]+) tokens/
                   .exec(result.stderr)?.[1]
                   ?.replace(/,/g, ''),
               );
@@ -396,15 +411,18 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
             },
           );
 
-          then('🔴 BOTH printed commands carry the selection that was measured', () => {
-            // the header and the cost command both carry the caller's `--subject`, so the cost
-            //   the author reruns matches the slice the halt quoted
-            const [header, ...rest] = result.stderr.split('\n');
-            expect(header).toContain('--subject review,fulcrums');
+          then(
+            '🔴 BOTH printed commands carry the selection that was measured',
+            () => {
+              // the header and the cost command both carry the caller's `--subject`, so the cost
+              //   the author reruns matches the slice the halt quoted
+              const [header, ...rest] = result.stderr.split('\n');
+              expect(header).toContain('--subject review,fulcrums');
 
-            const lineCost = rest.find((line) => line.includes('cost'));
-            expect(lineCost).toContain('--subject review,fulcrums');
-          });
+              const lineCost = rest.find((line) => line.includes('cost'));
+              expect(lineCost).toContain('--subject review,fulcrums');
+            },
+          );
 
           then('the halt names NO individual resource', () => {
             // the gate sees cost, never value
@@ -445,9 +463,12 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
             }),
           );
 
-          then('exits with status 2 — the same verdict as the comma form', () => {
-            expect(result.status).toEqual(2);
-          });
+          then(
+            'exits with status 2 — the same verdict as the comma form',
+            () => {
+              expect(result.status).toEqual(2);
+            },
+          );
 
           then('🔴 BOTH subjects were in scope — none dropped', () => {
             expect(result.stderr).toContain('in scope — 2 subjects');
@@ -568,16 +589,21 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
         }),
       );
 
-      then('🔴 it STEERS rather than refuses — exit 0, and the payload lands', () => {
-        // under the cap, the gate steers and never halts
-        expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('<stats>');
-        expect(result.stdout).toContain('# core');
-      });
+      then(
+        '🔴 it STEERS rather than refuses — exit 0, and the payload lands',
+        () => {
+          // under the cap, the gate steers and never halts
+          expect(result.status).toEqual(0);
+          expect(result.stdout).toContain('<stats>');
+          expect(result.stdout).toContain('# core');
+        },
+      );
 
       then('🔴 the headroom is in the HIGH band — asserted as a range', () => {
         const used = Number(
-          /budget = [\d,]+ \/ [\d,]+ tokens \((\d+)% used\)/.exec(result.stdout)?.[1],
+          /budget = [\d,]+ \/ [\d,]+ tokens \((\d+)% used\)/.exec(
+            result.stdout,
+          )?.[1],
         );
 
         // the pair bounds the band from both sides
@@ -585,15 +611,18 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
         expect(used).toBeLessThanOrEqual(100);
       });
 
-      then('🔴 no refusal reaches stderr — a steer is silent about remedy', () => {
-        // a steer shows the number and offers no ladder
-        expect(result.stderr).not.toContain('over budget');
-        expect(result.stderr).not.toContain('some resources must go');
-        expect(result.stderr).not.toContain('cheapest first');
+      then(
+        '🔴 no refusal reaches stderr — a steer is silent about remedy',
+        () => {
+          // a steer shows the number and offers no ladder
+          expect(result.stderr).not.toContain('over budget');
+          expect(result.stderr).not.toContain('some resources must go');
+          expect(result.stderr).not.toContain('cheapest first');
 
-        // and naught else either — a steer writes no line to stderr at all
-        expect(result.stderr).toEqual('');
-      });
+          // and naught else either — a steer writes no line to stderr at all
+          expect(result.stderr).toEqual('');
+        },
+      );
 
       then('the steer line renders as snapshotted — on STDOUT', () => {
         // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
@@ -608,96 +637,102 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
    * .what = the steer tracks the payload across two boots
    * .note = every assertion here is relational, never a literal percentage
    */
-  given('[case8] a cap with room for TWO boots, and a say set that grows', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-boot-budget-climb' }),
-    );
-
-    // an object, never a bare number: `useWhen`/`useThen` return a proxy, which cannot wrap a primitive
-    const steerBefore = useWhen('[t0] the role boots', () => {
-      const readout = useThen(
-        'it steers — exit 0, and under its cap',
-        async () => {
-          const result = await invokeRhachetCliBinary({
-            args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
-            cwd: repo.path,
-          });
-
-          expect(result.status).toEqual(0);
-          expect(result.stderr).not.toContain('over budget');
-
-          return {
-            used: Number(
-              /budget = [\d,]+ \/ [\d,]+ tokens \((\d+)% used\)/.exec(
-                result.stdout,
-              )?.[1],
-            ),
-            stdout: asSnapshotSafe(result.stdout),
-          };
-        },
+  given(
+    '[case8] a cap with room for TWO boots, and a say set that grows',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-boot-budget-climb' }),
       );
 
-      return readout;
-    });
+      // an object, never a bare number: `useWhen`/`useThen` return a proxy, which cannot wrap a primitive
+      const steerBefore = useWhen('[t0] the role boots', () => {
+        const readout = useThen(
+          'it steers — exit 0, and under its cap',
+          async () => {
+            const result = await invokeRhachetCliBinary({
+              args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
+              cwd: repo.path,
+            });
 
-    when('[t1] a brief lands in the say set, and the role boots again', () => {
-      const steerAfter = useThen(
-        'the SECOND boot steers too — exit 0, and still under its cap',
-        async () => {
-          // the new brief matches the spec's glob, so the spec itself is untouched
-          writeFileSync(
-            join(
-              repo.path,
-              '.agent/repo=.this/role=any/briefs/second.md',
+            expect(result.status).toEqual(0);
+            expect(result.stderr).not.toContain('over budget');
+
+            return {
+              used: Number(
+                /budget = [\d,]+ \/ [\d,]+ tokens \((\d+)% used\)/.exec(
+                  result.stdout,
+                )?.[1],
               ),
-            [
-              '# second',
-              '',
-              'a brief the author wrote between the two boots. it costs real tokens, and it is',
-              'small enough that the payload still lands under the cap — so what the author sees',
-              'is a steer that moved, never a refusal.',
-              '',
-            ].join('\n'),
+              stdout: asSnapshotSafe(result.stdout),
+            };
+          },
+        );
+
+        return readout;
+      });
+
+      when(
+        '[t1] a brief lands in the say set, and the role boots again',
+        () => {
+          const steerAfter = useThen(
+            'the SECOND boot steers too — exit 0, and still under its cap',
+            async () => {
+              // the new brief matches the spec's glob, so the spec itself is untouched
+              writeFileSync(
+                join(repo.path, '.agent/repo=.this/role=any/briefs/second.md'),
+                [
+                  '# second',
+                  '',
+                  'a brief the author wrote between the two boots. it costs real tokens, and it is',
+                  'small enough that the payload still lands under the cap — so what the author sees',
+                  'is a steer that moved, never a refusal.',
+                  '',
+                ].join('\n'),
+              );
+
+              const result = await invokeRhachetCliBinary({
+                args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
+                cwd: repo.path,
+              });
+
+              expect(result.status).toEqual(0);
+              expect(result.stderr).not.toContain('over budget');
+
+              return {
+                used: Number(
+                  /budget = [\d,]+ \/ [\d,]+ tokens \((\d+)% used\)/.exec(
+                    result.stdout,
+                  )?.[1],
+                ),
+                stdout: asSnapshotSafe(result.stdout),
+              };
+            },
           );
 
-          const result = await invokeRhachetCliBinary({
-            args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
-            cwd: repo.path,
+          then('🔴 the headroom CLIMBED — the steer tracks the payload', () => {
+            // a constant or stale steer line fails here
+            expect(steerAfter.used).toBeGreaterThan(steerBefore.used);
           });
 
-          expect(result.status).toEqual(0);
-          expect(result.stderr).not.toContain('over budget');
+          then(
+            '🔴 and BOTH boots landed under — a climb, never a breach',
+            () => {
+              // the climb alone would also pass on a breach
+              expect(steerBefore.used).toBeLessThanOrEqual(100);
+              expect(steerAfter.used).toBeLessThanOrEqual(100);
+            },
+          );
 
-          return {
-            used: Number(
-              /budget = [\d,]+ \/ [\d,]+ tokens \((\d+)% used\)/.exec(
-                result.stdout,
-              )?.[1],
-            ),
-            stdout: asSnapshotSafe(result.stdout),
-          };
+          then('and BOTH renders are pinned — the climb, seen', () => {
+            // .readout = `asSnapshotSafe` over raw STDOUT, captured in each `[tn]` above
+            // .note = the pair is for review; the climb itself is graded by `toBeGreaterThan`
+            expect(steerBefore.stdout).toMatchSnapshot('stdout-climb-before');
+            expect(steerAfter.stdout).toMatchSnapshot('stdout-climb-after');
+          });
         },
       );
-
-      then('🔴 the headroom CLIMBED — the steer tracks the payload', () => {
-        // a constant or stale steer line fails here
-        expect(steerAfter.used).toBeGreaterThan(steerBefore.used);
-      });
-
-      then('🔴 and BOTH boots landed under — a climb, never a breach', () => {
-        // the climb alone would also pass on a breach
-        expect(steerBefore.used).toBeLessThanOrEqual(100);
-        expect(steerAfter.used).toBeLessThanOrEqual(100);
-      });
-
-      then('and BOTH renders are pinned — the climb, seen', () => {
-        // .readout = `asSnapshotSafe` over raw STDOUT, captured in each `[tn]` above
-        // .note = the pair is for review; the climb itself is graded by `toBeGreaterThan`
-        expect(steerBefore.stdout).toMatchSnapshot('stdout-climb-before');
-        expect(steerAfter.stdout).toMatchSnapshot('stdout-climb-after');
-      });
-    });
-  });
+    },
+  );
 
   /**
    * .what = the authorship loop (vision `case=7.the-authorship-loop`): boot, meet the halt,
@@ -794,17 +829,22 @@ describe('rhachet roles boot — the budget gate, on a role coordinate', () => {
         expect(pass.spec).toContain('tokens: 400');
       });
 
-      then('🔴 the recovered boot lands UNDER — the loop actually closes', () => {
-        // .note = the status flip in `[t1]` grades that `condense` moves the counted payload
-        expect(pass.used).toBeLessThanOrEqual(100);
-      });
+      then(
+        '🔴 the recovered boot lands UNDER — the loop actually closes',
+        () => {
+          // .note = the status flip in `[t1]` grades that `condense` moves the counted payload
+          expect(pass.used).toBeLessThanOrEqual(100);
+        },
+      );
 
       then('the body carries the CONDENSED variant, not the original', () => {
         // the negative proves the `.min` replaced its source rather than joined it
         expect(pass.stdout).toContain(
           'a boot renders only where its payload sits under',
         );
-        expect(pass.stdout).not.toContain('.what the ladder deliberately omits');
+        expect(pass.stdout).not.toContain(
+          '.what the ladder deliberately omits',
+        );
       });
 
       then('the recovered render matches its snapshot — on STDOUT', () => {

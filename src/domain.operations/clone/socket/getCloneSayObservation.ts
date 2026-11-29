@@ -1,9 +1,9 @@
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
+import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
+import { getCloneSubmittedCount } from '@src/domain.operations/clone/getCloneSubmittedCount';
+import { getOneCloneTraceSinkToLog } from '@src/domain.operations/clone/getOneCloneTraceSinkToLog';
+import { isBrainCliExitCommand } from '@src/domain.operations/clone/isBrainCliExitCommand';
 
-import { genCloneHistoryRelink } from '../genCloneHistoryRelink';
-import { getCloneSubmittedCount } from '../getCloneSubmittedCount';
-import { getOneCloneTraceSinkToLog } from '../getOneCloneTraceSinkToLog';
-import { isBrainCliExitCommand } from '../isBrainCliExitCommand';
 import { asCloneObservationScreen } from './asCloneObservationScreen';
 import { asCloneProbeReason } from './asCloneProbeReason';
 import type { CloneSayDebugCycle } from './computeCloneSayDebugReport';

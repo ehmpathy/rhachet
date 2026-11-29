@@ -1,4 +1,5 @@
-import type { CloneGetReply } from '../socket/asCloneGetReply';
+import type { CloneGetReply } from '@src/domain.operations/clone/socket/asCloneGetReply';
+
 import type { CloneGetWhat } from './asCloneGetWhat';
 
 /**

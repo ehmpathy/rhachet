@@ -57,7 +57,6 @@ const asBlockSkeleton = (output: string): string => {
     const open = bare.match(/^<([a-z][\w.]*)(?:\s[^>]*)?>$/);
     if (open && BOOT_BLOCK_TAGS.includes(open[1]!)) {
       kept.push(`${indent}<${open[1]}>`);
-      continue;
     }
     // every other line is a doc body, a ref path, or an end tag — all dropped
   }
@@ -76,106 +75,123 @@ const asBlockSkeleton = (output: string): string => {
  *   so the skeleton is what is snapped.
  */
 describe('rhachet with published packages', () => {
-  given('[case1] repo with published rhachet + rhachet-roles-ehmpathy via pnpm', () => {
-    const repo = useBeforeAll(async () => {
-      // create temp repo with package.json that depends on published packages
-      // pnpm install runs to fetch the real published packages
-      const r = genTestTempRepo({ fixture: 'with-published-roles', install: true });
-      return r;
-    });
+  given(
+    '[case1] repo with published rhachet + rhachet-roles-ehmpathy via pnpm',
+    () => {
+      const repo = useBeforeAll(async () => {
+        // create temp repo with package.json that depends on published packages
+        // pnpm install runs to fetch the real published packages
+        const r = genTestTempRepo({
+          fixture: 'with-published-roles',
+          install: true,
+        });
+        return r;
+      });
 
-    when('[t0] roles link --repo ehmpathy --role mechanic', () => {
-      const result = useBeforeAll(async () => {
-        return invokeRhachetCliBinary({
-          args: ['roles', 'link', '--repo', 'ehmpathy', '--role', 'mechanic'],
-          cwd: repo.path,
+      when('[t0] roles link --repo ehmpathy --role mechanic', () => {
+        const result = useBeforeAll(async () => {
+          return invokeRhachetCliBinary({
+            args: ['roles', 'link', '--repo', 'ehmpathy', '--role', 'mechanic'],
+            cwd: repo.path,
+          });
+        });
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
         });
       });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-    });
+      when('[t1] roles boot --repo ehmpathy --role mechanic', () => {
+        const result = useBeforeAll(async () => {
+          // first link
+          invokeRhachetCliBinary({
+            args: ['roles', 'link', '--repo', 'ehmpathy', '--role', 'mechanic'],
+            cwd: repo.path,
+            logOnError: false,
+          });
 
-    when('[t1] roles boot --repo ehmpathy --role mechanic', () => {
-      const result = useBeforeAll(async () => {
-        // first link
-        invokeRhachetCliBinary({
-          args: ['roles', 'link', '--repo', 'ehmpathy', '--role', 'mechanic'],
-          cwd: repo.path,
-          logOnError: false,
+          // then boot
+          return invokeRhachetCliBinary({
+            args: ['roles', 'boot', '--repo', 'ehmpathy', '--role', 'mechanic'],
+            cwd: repo.path,
+          });
         });
 
-        // then boot
-        return invokeRhachetCliBinary({
-          args: ['roles', 'boot', '--repo', 'ehmpathy', '--role', 'mechanic'],
-          cwd: repo.path,
-        });
-      });
-
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('it emits a rendered payload', () => {
-        // `<stats>` and `quant` appear only in a rendered payload, whatever briefs upstream ships
-        expect(result.stdout).toContain('<stats>');
-        expect(result.stdout).toContain('quant');
-      });
-
-      then('🔴 the whole payload reaches a pipe, closed stats block and all', () => {
-        // the payload exceeds the 64KB pipe buffer, and stdout is read through a pipe, as a hook
-        // reads it. a truncated payload lacks its closed stats tail
-        expect(result.stdout.length).toBeGreaterThan(65536);
-        expect(result.stdout.trimEnd().endsWith('</stats>')).toEqual(true);
-        expect(result.stdout.split('<stats>').length - 1).toEqual(2);
-      });
-
-      then('the payload came from the published ehmpathy package', () => {
-        // the resource paths carry the role coordinates, so this proves the renderer read
-        // THROUGH the link `roles link` made rather than from some fixture in the temp repo
-        expect(result.stdout).toContain('repo=ehmpathy/role=mechanic');
-      });
-
-      then('the rendered SHAPE matches its snapshot', () => {
-        // .readout = `asBlockSkeleton` over raw STDOUT — the block order plus the masked
-        //   stats tree. it pins the block structure the `toContain` checks above do not
-        //   (`rule.require.contract-snapshot-exhaustiveness`)
-        expect(asBlockSkeleton(result.stdout)).toMatchSnapshot('skeleton');
-      });
-    });
-
-    when('[t2] roles boot, read through a pipe whose reader waits', () => {
-      const result = useBeforeAll(async () => {
-        // first link
-        invokeRhachetCliBinary({
-          args: ['roles', 'link', '--repo', 'ehmpathy', '--role', 'mechanic'],
-          cwd: repo.path,
-          logOnError: false,
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
         });
 
-        // then boot, into a reader that lets the pipe fill before it reads
-        return invokeRhachetCliBinaryViaSlowPipe({
-          args: ['roles', 'boot', '--repo', 'ehmpathy', '--role', 'mechanic'],
-          cwd: repo.path,
-          readerDelayMs: 2000,
+        then('it emits a rendered payload', () => {
+          // `<stats>` and `quant` appear only in a rendered payload, whatever briefs upstream ships
+          expect(result.stdout).toContain('<stats>');
+          expect(result.stdout).toContain('quant');
+        });
+
+        then(
+          '🔴 the whole payload reaches a pipe, closed stats block and all',
+          () => {
+            // the payload exceeds the 64KB pipe buffer, and stdout is read through a pipe, as a hook
+            // reads it. a truncated payload lacks its closed stats tail
+            expect(result.stdout.length).toBeGreaterThan(65536);
+            expect(result.stdout.trimEnd().endsWith('</stats>')).toEqual(true);
+            expect(result.stdout.split('<stats>').length - 1).toEqual(2);
+          },
+        );
+
+        then('the payload came from the published ehmpathy package', () => {
+          // the resource paths carry the role coordinates, so this proves the renderer read
+          // THROUGH the link `roles link` made rather than from some fixture in the temp repo
+          expect(result.stdout).toContain('repo=ehmpathy/role=mechanic');
+        });
+
+        then('the rendered SHAPE matches its snapshot', () => {
+          // .readout = `asBlockSkeleton` over raw STDOUT — the block order plus the masked
+          //   stats tree. it pins the block structure the `toContain` checks above do not
+          //   (`rule.require.contract-snapshot-exhaustiveness`)
+          expect(asBlockSkeleton(result.stdout)).toMatchSnapshot('skeleton');
         });
       });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+      when('[t2] roles boot, read through a pipe whose reader waits', () => {
+        const result = useBeforeAll(async () => {
+          // first link
+          invokeRhachetCliBinary({
+            args: ['roles', 'link', '--repo', 'ehmpathy', '--role', 'mechanic'],
+            cwd: repo.path,
+            logOnError: false,
+          });
 
-      then('🔴 every byte reaches a late reader, closed stats block and all', () => {
-        // a writer that drops on a full pipe delivers ~one pipe buffer (64KB) here and exits 0
-        expect(result.stdout.length).toBeGreaterThan(65536);
-        expect(result.stdout.trimEnd().endsWith('</stats>')).toEqual(true);
-        expect(result.stdout.split('<stats>').length - 1).toEqual(2);
-      });
+          // then boot, into a reader that lets the pipe fill before it reads
+          return invokeRhachetCliBinaryViaSlowPipe({
+            args: ['roles', 'boot', '--repo', 'ehmpathy', '--role', 'mechanic'],
+            cwd: repo.path,
+            readerDelayMs: 2000,
+          });
+        });
 
-      then('the late reader sees the same block shape as a prompt one', () => {
-        expect(asBlockSkeleton(result.stdout)).toContain('<also>\n  <briefs.ref>');
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then(
+          '🔴 every byte reaches a late reader, closed stats block and all',
+          () => {
+            // a writer that drops on a full pipe delivers ~one pipe buffer (64KB) here and exits 0
+            expect(result.stdout.length).toBeGreaterThan(65536);
+            expect(result.stdout.trimEnd().endsWith('</stats>')).toEqual(true);
+            expect(result.stdout.split('<stats>').length - 1).toEqual(2);
+          },
+        );
+
+        then(
+          'the late reader sees the same block shape as a prompt one',
+          () => {
+            expect(asBlockSkeleton(result.stdout)).toContain(
+              '<also>\n  <briefs.ref>',
+            );
+          },
+        );
       });
-    });
-  });
+    },
+  );
 });

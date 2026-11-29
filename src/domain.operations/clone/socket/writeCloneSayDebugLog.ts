@@ -1,7 +1,8 @@
 import { appendFileSync, mkdirSync } from 'fs';
 import { dirname } from 'path';
 
-import { getCloneTraceSink } from '../getCloneTraceSink';
+import { getCloneTraceSink } from '@src/domain.operations/clone/getCloneTraceSink';
+
 import {
   type CloneSayLogCapture,
   computeCloneSayDebugReport,

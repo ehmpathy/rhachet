@@ -2,11 +2,11 @@ import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import { keyrack } from '@src/contract/sdk.keyrack';
+import { relockKeyrack } from '@src/domain.operations/keyrack/session/relockKeyrack';
 
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { relockKeyrack } from '../session/relockKeyrack';
 import { getKeyrackKeySecrets } from './getKeyrackKeySecrets';
 
 /**

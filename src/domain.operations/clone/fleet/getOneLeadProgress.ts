@@ -1,9 +1,9 @@
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
+import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
+import { getCloneDir } from '@src/domain.operations/clone/getCloneDir';
+import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 
-import { genCloneHistoryRelink } from '../genCloneHistoryRelink';
-import { getCloneDir } from '../getCloneDir';
-import { getOneCloneByRef } from '../getOneCloneByRef';
 import { getCloneTranscriptProgress } from './getCloneTranscriptProgress';
 
 /**

@@ -1,9 +1,8 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -27,7 +26,8 @@ describe('shell dispatch', () => {
       then('every fast-path roles subcommand is routed to run.bun', () => {
         // pin the dispatcher's roles route table
         const [, caseRoles] =
-          /roles\)\s*\n\s*case "\$2" in\s*\n\s*([^)]+)\)/.exec(dispatcher) ?? [];
+          /roles\)\s*\n\s*case "\$2" in\s*\n\s*([^)]+)\)/.exec(dispatcher) ??
+          [];
         expect(caseRoles).toBeDefined();
         expect(
           caseRoles!

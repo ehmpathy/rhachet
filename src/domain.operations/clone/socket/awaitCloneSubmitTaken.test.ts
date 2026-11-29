@@ -1,6 +1,7 @@
 import { given, then, when } from 'test-fns';
 
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import { awaitCloneSubmitTaken } from './awaitCloneSubmitTaken';
 import { CLONE_SUBMIT_RESEND_MAX } from './constants';
 

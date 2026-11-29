@@ -1,9 +1,8 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { getOneStatsCount } from '@/blackbox/.test/infra/getOneStatsCount';
 import {
@@ -36,7 +35,9 @@ describe('rhachet roles cost', () => {
 
       then('it heads with the COST verb, never the boot verb', () => {
         // the header takes `source.coordinates` and supplies its own verb
-        expect(result.stdout).toContain('🧢 roles cost --repo .this --role any');
+        expect(result.stdout).toContain(
+          '🧢 roles cost --repo .this --role any',
+        );
         expect(result.stdout).not.toContain('roles boot');
       });
 
@@ -48,7 +49,9 @@ describe('rhachet roles cost', () => {
 
       then('it says the boot is uncapped, rather than omit the line', () => {
         // an absent budget is a fact about this boot, so it is stated
-        expect(result.stdout).toContain('none declared — this boot is uncapped');
+        expect(result.stdout).toContain(
+          'none declared — this boot is uncapped',
+        );
       });
 
       then('it names the chrome residual', () => {
@@ -197,13 +200,16 @@ describe('rhachet roles cost', () => {
         }),
       );
 
-      then('exits with status 0, and heads with the manifest coordinate', () => {
-        // the header names the flags the caller typed, behind the cost verb
-        expect(result.status).toEqual(0);
-        expect(result.stdout).toContain(
-          `🧢 roles cost --what ${PATH_SPEC}/boot.under.yml`,
-        );
-      });
+      then(
+        'exits with status 0, and heads with the manifest coordinate',
+        () => {
+          // the header names the flags the caller typed, behind the cost verb
+          expect(result.status).toEqual(0);
+          expect(result.stdout).toContain(
+            `🧢 roles cost --what ${PATH_SPEC}/boot.under.yml`,
+          );
+        },
+      );
 
       then('it ranks each batch by what it costs', () => {
         expect(result.stdout).toContain('where the tokens go');
@@ -212,7 +218,9 @@ describe('rhachet roles cost', () => {
 
       then('the manifest report renders as snapshotted — on STDOUT', () => {
         // .readout = `asSnapshotSafe` over raw STDOUT
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-manifest');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-manifest',
+        );
       });
     });
 
@@ -492,227 +500,255 @@ describe('rhachet roles cost', () => {
   /**
    * .what = the repo-wide arm, `roles cost --all`: one report over every swept spec
    */
-  given('[case8] a repo whose THREE specs all fit the budgets they declare', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-boot-budgets-many' }),
-    );
-
-    when('[t0] roles cost --all', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'cost', '--all'],
-          cwd: repo.path,
-        }),
+  given(
+    '[case8] a repo whose THREE specs all fit the budgets they declare',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-boot-budgets-many' }),
       );
 
-      then('exits with status 0, and no spec warns', () => {
-        expect(result.status).toEqual(0);
-        expect(result.stderr.trim()).toEqual('');
-      });
-
-      then('it counts all three, and none is over', () => {
-        expect(result.stdout).toContain('3 boot specs');
-        expect(result.stdout).toContain('3 budgeted, all within budget');
-      });
-
-      then('it prints a row PER SPEC — the headroom steer', () => {
-        // the caller asked for the roster, so a clean one still prints
-        for (const slug of ['alpha', 'bravo', 'charlie'])
-          expect(result.stdout).toContain(`role=${slug}`);
-      });
-
-      /**
-       * .what = the bound is disclosed on the populated arm too; `[case11]` clamps the empty arm
-       */
-      then('it discloses the bound it swept, beside the roster', () => {
-        expect(result.stdout).toContain('.agent/repo=*/role=*/boot.yml');
-        expect(result.stdout).toContain('not swept');
-        expect(result.stdout).toContain('roles cost --what');
-      });
-
-      /**
-       * .what = one terminal elbow at the roster's depth, and it belongs to the reach header
-       * .note = a snapshot cannot grade well-formedness (`rule.require.clamp-edge-cases`)
-       */
-      then('exactly ONE branch closes at the roster depth', () => {
-        const terminal = result.stdout
-          .split('\n')
-          .filter((line) => line.startsWith('   └─'));
-
-        expect(terminal).toHaveLength(1);
-        expect(terminal[0]).toContain('swept');
-      });
-
-      then('the roster renders as snapshotted — on STDOUT', () => {
-        // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
-          'stdout-all-under',
+      when('[t0] roles cost --all', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'cost', '--all'],
+            cwd: repo.path,
+          }),
         );
+
+        then('exits with status 0, and no spec warns', () => {
+          expect(result.status).toEqual(0);
+          expect(result.stderr.trim()).toEqual('');
+        });
+
+        then('it counts all three, and none is over', () => {
+          expect(result.stdout).toContain('3 boot specs');
+          expect(result.stdout).toContain('3 budgeted, all within budget');
+        });
+
+        then('it prints a row PER SPEC — the headroom steer', () => {
+          // the caller asked for the roster, so a clean one still prints
+          for (const slug of ['alpha', 'bravo', 'charlie'])
+            expect(result.stdout).toContain(`role=${slug}`);
+        });
+
+        /**
+         * .what = the bound is disclosed on the populated arm too; `[case11]` clamps the empty arm
+         */
+        then('it discloses the bound it swept, beside the roster', () => {
+          expect(result.stdout).toContain('.agent/repo=*/role=*/boot.yml');
+          expect(result.stdout).toContain('not swept');
+          expect(result.stdout).toContain('roles cost --what');
+        });
+
+        /**
+         * .what = one terminal elbow at the roster's depth, and it belongs to the reach header
+         * .note = a snapshot cannot grade well-formedness (`rule.require.clamp-edge-cases`)
+         */
+        then('exactly ONE branch closes at the roster depth', () => {
+          const terminal = result.stdout
+            .split('\n')
+            .filter((line) => line.startsWith('   └─'));
+
+          expect(terminal).toHaveLength(1);
+          expect(terminal[0]).toContain('swept');
+        });
+
+        then('the roster renders as snapshotted — on STDOUT', () => {
+          // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+            'stdout-all-under',
+          );
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * .what = all three row shapes at once — under, over, uncapped — so the budget column is
    *   proven per spec
    */
-  given('[case9] a repo with one spec under, one over, and one uncapped', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-boot-budgets-mixed' }),
-    );
-
-    when('[t0] roles cost --all', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'cost', '--all'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
+  given(
+    '[case9] a repo with one spec under, one over, and one uncapped',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-boot-budgets-mixed' }),
       );
 
-      then('exits 0 — a report answers, it never refuses, even over budget', () => {
-        // requirement 9: `--all` is a report a human typed; the refusal is the hook arm's
-        expect(result.status).toEqual(0);
-        expect(result.stderr.trim()).toEqual('');
-      });
-
-      then('it counts three specs, two budgeted, one over', () => {
-        expect(result.stdout).toContain('3 boot specs');
-        expect(result.stdout).toContain('2 budgeted, 1 over budget');
-      });
-
-      then('the over-budget row carries the marker, and no other does', () => {
-        const rows = result.stdout
-          .split('\n')
-          .filter((line) => line.includes('role='));
-        const marked = rows.filter((line) => line.includes('🟡'));
-        expect(marked).toHaveLength(1);
-        expect(marked[0]).toContain('role=breached');
-      });
-
-      then('the uncapped row says so, rather than render a blank column', () => {
-        // an absent cap is a FACT about that spec. a blank would read as "the report forgot"
-        expect(result.stdout).toContain('(no budget)');
-      });
-
-      then('no spec here declares a subject, so no focus row renders', () => {
-        // an unfocused roster must print as it did before subjects were priced (wish bound)
-        expect(result.stdout).not.toContain('::');
-      });
-
-      then('the mixed roster renders as snapshotted — on STDOUT', () => {
-        // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
-          'stdout-all-mixed',
+      when('[t0] roles cost --all', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'cost', '--all'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
         );
-      });
-    });
 
-    when('[t1] roles cost --all --role capped', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'cost', '--all', '--role', 'capped'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
-      );
-
-      then('it refuses — the sweep picks its own sources', () => {
-        // a coordinate beside `--all` names a narrow the sweep cannot honor
-        expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('--all cannot be used with');
-      });
-
-      then('the refusal renders as snapshotted — on STDERR', () => {
-        // .readout = `asSnapshotSafe` over raw STDERR
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
-          'stderr-all-with-role',
+        then(
+          'exits 0 — a report answers, it never refuses, even over budget',
+          () => {
+            // requirement 9: `--all` is a report a human typed; the refusal is the hook arm's
+            expect(result.status).toEqual(0);
+            expect(result.stderr.trim()).toEqual('');
+          },
         );
-      });
-    });
 
-    // `[t2]` and `[t3]`: `invokeRolesCostForAll` takes no input, so `--top` and `--if-present`
-    //    are refused under `--all` rather than dropped (`rule.forbid.failhide`)
-    when('[t2] roles cost --all --top 3', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'cost', '--all', '--top', '3'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
-      );
+        then('it counts three specs, two budgeted, one over', () => {
+          expect(result.stdout).toContain('3 boot specs');
+          expect(result.stdout).toContain('2 budgeted, 1 over budget');
+        });
 
-      then('it refuses — the roster ranks no batches to take a top of', () => {
-        expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('--all cannot be used with');
-        expect(result.stderr).toContain('--top');
-      });
-
-      then('the refusal renders as snapshotted — on STDERR', () => {
-        // .readout = `asSnapshotSafe` over raw STDERR
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
-          'stderr-all-with-top',
+        then(
+          'the over-budget row carries the marker, and no other does',
+          () => {
+            const rows = result.stdout
+              .split('\n')
+              .filter((line) => line.includes('role='));
+            const marked = rows.filter((line) => line.includes('🟡'));
+            expect(marked).toHaveLength(1);
+            expect(marked[0]).toContain('role=breached');
+          },
         );
-      });
-    });
 
-    when('[t3] roles cost --all --if-present', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'cost', '--all', '--if-present'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
-      );
-
-      then('it refuses — the sweep names no role dir to tolerate', () => {
-        expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('--all cannot be used with');
-        expect(result.stderr).toContain('--if-present');
-      });
-
-      then('the refusal renders as snapshotted — on STDERR', () => {
-        // .readout = `asSnapshotSafe` over raw STDERR
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
-          'stderr-all-with-if-present',
+        then(
+          'the uncapped row says so, rather than render a blank column',
+          () => {
+            // an absent cap is a FACT about that spec. a blank would read as "the report forgot"
+            expect(result.stdout).toContain('(no budget)');
+          },
         );
-      });
-    });
 
-    // `[t4]`: the report and the gate must agree on one count, since `roles cost` is where an
-    //    author goes to find what the `roles boot` halt refused (`F17`)
-    when('[t4] roles cost --all, then roles boot on the over-budget spec', () => {
-      const cost = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'cost', '--all'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
+        then('no spec here declares a subject, so no focus row renders', () => {
+          // an unfocused roster must print as it did before subjects were priced (wish bound)
+          expect(result.stdout).not.toContain('::');
+        });
+
+        then('the mixed roster renders as snapshotted — on STDOUT', () => {
+          // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+            'stdout-all-mixed',
+          );
+        });
+      });
+
+      when('[t1] roles cost --all --role capped', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'cost', '--all', '--role', 'capped'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then('it refuses — the sweep picks its own sources', () => {
+          // a coordinate beside `--all` names a narrow the sweep cannot honor
+          expect(result.status).toEqual(2);
+          expect(result.stderr).toContain('--all cannot be used with');
+        });
+
+        then('the refusal renders as snapshotted — on STDERR', () => {
+          // .readout = `asSnapshotSafe` over raw STDERR
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+            'stderr-all-with-role',
+          );
+        });
+      });
+
+      // `[t2]` and `[t3]`: `invokeRolesCostForAll` takes no input, so `--top` and `--if-present`
+      //    are refused under `--all` rather than dropped (`rule.forbid.failhide`)
+      when('[t2] roles cost --all --top 3', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'cost', '--all', '--top', '3'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then(
+          'it refuses — the roster ranks no batches to take a top of',
+          () => {
+            expect(result.status).toEqual(2);
+            expect(result.stderr).toContain('--all cannot be used with');
+            expect(result.stderr).toContain('--top');
+          },
+        );
+
+        then('the refusal renders as snapshotted — on STDERR', () => {
+          // .readout = `asSnapshotSafe` over raw STDERR
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+            'stderr-all-with-top',
+          );
+        });
+      });
+
+      when('[t3] roles cost --all --if-present', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'cost', '--all', '--if-present'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then('it refuses — the sweep names no role dir to tolerate', () => {
+          expect(result.status).toEqual(2);
+          expect(result.stderr).toContain('--all cannot be used with');
+          expect(result.stderr).toContain('--if-present');
+        });
+
+        then('the refusal renders as snapshotted — on STDERR', () => {
+          // .readout = `asSnapshotSafe` over raw STDERR
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+            'stderr-all-with-if-present',
+          );
+        });
+      });
+
+      // `[t4]`: the report and the gate must agree on one count, since `roles cost` is where an
+      //    author goes to find what the `roles boot` halt refused (`F17`)
+      when(
+        '[t4] roles cost --all, then roles boot on the over-budget spec',
+        () => {
+          const cost = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: ['roles', 'cost', '--all'],
+              cwd: repo.path,
+              logOnError: false,
+            }),
+          );
+          const boot = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: ['roles', 'boot', '--repo', '.this', '--role', 'breached'],
+              cwd: repo.path,
+              logOnError: false,
+            }),
+          );
+
+          then('the boot gate halts the spec the report marked over', () => {
+            expect(boot.status).toEqual(2);
+          });
+
+          then(
+            'the report and the gate name one token count for that spec',
+            () => {
+              // the cost row reads `<tokens> / <cap> tokens`; the halt reads `payload  = <tokens> tokens`
+              const costRow = cost.stdout
+                .split('\n')
+                .find((line) => line.includes('role=breached'));
+              const costTokens = costRow?.match(
+                /([\d,]+) \/ [\d,]+ tokens/,
+              )?.[1];
+              const bootTokens = boot.stderr.match(
+                /payload\s+=\s+([\d,]+) tokens/,
+              )?.[1];
+              expect(costTokens).toBeDefined();
+              expect(bootTokens).toEqual(costTokens);
+            },
+          );
+        },
       );
-      const boot = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'boot', '--repo', '.this', '--role', 'breached'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
-      );
-
-      then('the boot gate halts the spec the report marked over', () => {
-        expect(boot.status).toEqual(2);
-      });
-
-      then('the report and the gate name one token count for that spec', () => {
-        // the cost row reads `<tokens> / <cap> tokens`; the halt reads `payload  = <tokens> tokens`
-        const costRow = cost.stdout
-          .split('\n')
-          .find((line) => line.includes('role=breached'));
-        const costTokens = costRow?.match(/([\d,]+) \/ [\d,]+ tokens/)?.[1];
-        const bootTokens = boot.stderr.match(/payload\s+=\s+([\d,]+) tokens/)?.[1];
-        expect(costTokens).toBeDefined();
-        expect(bootTokens).toEqual(costTokens);
-      });
-    });
-  });
+    },
+  );
 
   given('[case7] a role dir with mixed compression', () => {
     const repo = useBeforeAll(async () =>
@@ -887,10 +923,13 @@ describe('rhachet roles cost', () => {
         }),
       );
 
-      then('exits 0 — a LINKED spec over its cap is reported, never refused', () => {
-        // this repo cannot edit the linked spec (requirement 8's ownership split)
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'exits 0 — a LINKED spec over its cap is reported, never refused',
+        () => {
+          // this repo cannot edit the linked spec (requirement 8's ownership split)
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('it costs BOTH specs — the own one and the linked one', () => {
         expect(result.stdout).toContain('2 boot specs');
@@ -920,12 +959,15 @@ describe('rhachet roles cost', () => {
         expect(result.stdout).toContain('warns on it rather than halts');
       });
 
-      then('the mixed-ownership roster renders as snapshotted — on STDOUT', () => {
-        // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
-          'stdout-all-mixed-ownership',
-        );
-      });
+      then(
+        'the mixed-ownership roster renders as snapshotted — on STDOUT',
+        () => {
+          // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+            'stdout-all-mixed-ownership',
+          );
+        },
+      );
     });
   });
 
@@ -992,16 +1034,19 @@ describe('rhachet roles cost', () => {
         expect(resultScoped.stdout).not.toContain('fulcrums.md');
       });
 
-      then('the header quotes the slice it measured, unlike the whole spec', () => {
-        // a narrowed readout that heads with the whole spec's line names no slice, so a
-        // reader cannot tell which payload the number belongs to
-        expect(resultScoped.stdout).toContain(
-          '🧢 roles cost --repo .this --role any --subject review\n',
-        );
-        expect(resultAll.stdout).toContain(
-          '🧢 roles cost --repo .this --role any\n',
-        );
-      });
+      then(
+        'the header quotes the slice it measured, unlike the whole spec',
+        () => {
+          // a narrowed readout that heads with the whole spec's line names no slice, so a
+          // reader cannot tell which payload the number belongs to
+          expect(resultScoped.stdout).toContain(
+            '🧢 roles cost --repo .this --role any --subject review\n',
+          );
+          expect(resultAll.stdout).toContain(
+            '🧢 roles cost --repo .this --role any\n',
+          );
+        },
+      );
 
       then('the scoped report renders as snapshotted — on STDOUT', () => {
         // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
@@ -1049,11 +1094,14 @@ describe('rhachet roles cost', () => {
         expect(resultBoth.stdout).toContain('fulcrums.md');
       });
 
-      then('the header quotes both subjects, in the canonical comma form', () => {
-        expect(resultBoth.stdout).toContain(
-          '🧢 roles cost --repo .this --role any --subject review,fulcrums\n',
-        );
-      });
+      then(
+        'the header quotes both subjects, in the canonical comma form',
+        () => {
+          expect(resultBoth.stdout).toContain(
+            '🧢 roles cost --repo .this --role any --subject review,fulcrums\n',
+          );
+        },
+      );
 
       then('two subjects cost STRICTLY MORE than one', () => {
         // the comma split is the flag's contract (`getAllSubjectSlugs`)
@@ -1115,87 +1163,96 @@ describe('rhachet roles cost', () => {
    * .why = an unbudgeted role with subjects is a common real state, and a route spec may
    *   declare subjects too; the roster must render both rows a human sizes a seat by
    */
-  given('[case13.b] an unbudgeted role and a route spec, each with a subject', () => {
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'with-boot-budget-subject' });
+  given(
+    '[case13.b] an unbudgeted role and a route spec, each with a subject',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({
+          fixture: 'with-boot-budget-subject',
+        });
 
-      // the role keeps its two subjects and drops its cap
-      writeFileSync(
-        join(r.path, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
-        [
-          'always:',
-          '  briefs:',
-          '    say:',
-          '      - briefs/shared.md',
-          'subject.review:',
-          '  briefs:',
-          '    say:',
-          '      - briefs/review.md',
-          'subject.fulcrums:',
-          '  briefs:',
-          '    say:',
-          '      - briefs/fulcrums.md',
-          '',
-        ].join('\n'),
-      );
-
-      // a route spec, which names no role, declares one subject
-      const routeDir = join(r.path, '.behavior', 'v2026_10_23.demo');
-      mkdirSync(routeDir, { recursive: true });
-      writeFileSync(join(routeDir, 'wish.md'), '# wish\n');
-      writeFileSync(join(routeDir, 'review.md'), '# review\n');
-      writeFileSync(
-        join(routeDir, 'boot.yml'),
-        [
-          'always:',
-          '  briefs:',
-          '    say:',
-          "      - 'wish.md'",
-          'subject.review:',
-          '  briefs:',
-          '    say:',
-          "      - 'review.md'",
-          '',
-        ].join('\n'),
-      );
-      return r;
-    });
-
-    when('[t0] roles cost --all', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'cost', '--all'],
-          cwd: repo.path,
-        }),
-      );
-      // a focus row ends its cost with two spaces and the focus label
-      const asFocusRow = (focus: string): string | undefined =>
-        result.stdout
-          .split('\n')
-          .find((line) => line.endsWith(`  ${focus}`));
-
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('a focus of an uncapped spec states its absent cap, as its spec row does', () => {
-        expect(asFocusRow('any::review')).toContain('(no budget)');
-        expect(asFocusRow('any::fulcrums')).toContain('(no budget)');
-      });
-
-      then('a focus of a route spec reads as the bare subject, with no dangled separator', () => {
-        expect(asFocusRow('review')).toContain('(no budget)');
-        expect(result.stdout).not.toContain('  ::review');
-      });
-
-      then('the uncapped roster renders as snapshotted — on STDOUT', () => {
-        // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
-          'stdout-all-subject-uncapped',
+        // the role keeps its two subjects and drops its cap
+        writeFileSync(
+          join(r.path, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+          [
+            'always:',
+            '  briefs:',
+            '    say:',
+            '      - briefs/shared.md',
+            'subject.review:',
+            '  briefs:',
+            '    say:',
+            '      - briefs/review.md',
+            'subject.fulcrums:',
+            '  briefs:',
+            '    say:',
+            '      - briefs/fulcrums.md',
+            '',
+          ].join('\n'),
         );
+
+        // a route spec, which names no role, declares one subject
+        const routeDir = join(r.path, '.behavior', 'v2026_10_23.demo');
+        mkdirSync(routeDir, { recursive: true });
+        writeFileSync(join(routeDir, 'wish.md'), '# wish\n');
+        writeFileSync(join(routeDir, 'review.md'), '# review\n');
+        writeFileSync(
+          join(routeDir, 'boot.yml'),
+          [
+            'always:',
+            '  briefs:',
+            '    say:',
+            "      - 'wish.md'",
+            'subject.review:',
+            '  briefs:',
+            '    say:',
+            "      - 'review.md'",
+            '',
+          ].join('\n'),
+        );
+        return r;
       });
-    });
-  });
+
+      when('[t0] roles cost --all', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'cost', '--all'],
+            cwd: repo.path,
+          }),
+        );
+        // a focus row ends its cost with two spaces and the focus label
+        const asFocusRow = (focus: string): string | undefined =>
+          result.stdout.split('\n').find((line) => line.endsWith(`  ${focus}`));
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then(
+          'a focus of an uncapped spec states its absent cap, as its spec row does',
+          () => {
+            expect(asFocusRow('any::review')).toContain('(no budget)');
+            expect(asFocusRow('any::fulcrums')).toContain('(no budget)');
+          },
+        );
+
+        then(
+          'a focus of a route spec reads as the bare subject, with no dangled separator',
+          () => {
+            expect(asFocusRow('review')).toContain('(no budget)');
+            expect(result.stdout).not.toContain('  ::review');
+          },
+        );
+
+        then('the uncapped roster renders as snapshotted — on STDOUT', () => {
+          // .readout = `asSnapshotSafe` over raw STDOUT — no error-readout wrapper
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+            'stdout-all-subject-uncapped',
+          );
+        });
+      });
+    },
+  );
 
   given('[case14] a role dir that holds no resources', () => {
     const repo = useBeforeAll(async () => {
@@ -1254,13 +1311,16 @@ describe('rhachet roles cost', () => {
         }),
       );
 
-      then('it refuses, as roles boot does: --subject requires subject mode', () => {
-        // a caller-fixable spec defect is a constraint (`rule.require.exit-code-semantics`)
-        expect(result.status).toEqual(2);
-        expect(result.stderr).toContain(
-          '--subject requires boot.yml in subject mode',
-        );
-      });
+      then(
+        'it refuses, as roles boot does: --subject requires subject mode',
+        () => {
+          // a caller-fixable spec defect is a constraint (`rule.require.exit-code-semantics`)
+          expect(result.status).toEqual(2);
+          expect(result.stderr).toContain(
+            '--subject requires boot.yml in subject mode',
+          );
+        },
+      );
 
       then('the refusal renders as snapshotted — on STDERR', () => {
         // .readout = `asSnapshotSafe` over raw STDERR — no error-readout wrapper

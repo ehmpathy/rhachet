@@ -1,9 +1,8 @@
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-
-import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
-
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -56,20 +55,23 @@ describe('get.package.format', () => {
 
       // the help (`.sh`) and the verdict (`.ts`) render from two files; this pins that their
       // root glyphs agree (`rule.prefer.emoji-language` — one grain, one glyph)
-      then('the verdict roots on the SAME glyph its own help does', async () => {
-        const help = await invoke(['help']);
+      then(
+        'the verdict roots on the SAME glyph its own help does',
+        async () => {
+          const help = await invoke(['help']);
 
-        const rootOfFirstLineWith = (text: string, needle: string): string =>
-          text
-            .split('\n')
-            .find((line) => line.includes(needle))!
-            .trim()
-            .slice(0, 2);
+          const rootOfFirstLineWith = (text: string, needle: string): string =>
+            text
+              .split('\n')
+              .find((line) => line.includes(needle))!
+              .trim()
+              .slice(0, 2);
 
-        expect(
-          rootOfFirstLineWith(result.stdout, 'get.package.format --package'),
-        ).toEqual(rootOfFirstLineWith(help.stdout, 'get.package.format —'));
-      });
+          expect(
+            rootOfFirstLineWith(result.stdout, 'get.package.format --package'),
+          ).toEqual(rootOfFirstLineWith(help.stdout, 'get.package.format —'));
+        },
+      );
     });
   });
 
@@ -132,11 +134,14 @@ describe('get.package.format', () => {
         expect(result.status).toEqual(2);
       });
 
-      then('the refusal names the absent value, never a phantom package', () => {
-        expect(result.stderr).toContain('ConstraintError');
-        expect(result.stderr).toContain('--package needs a value');
-        expect(result.stderr).not.toContain('is not installed');
-      });
+      then(
+        'the refusal names the absent value, never a phantom package',
+        () => {
+          expect(result.stderr).toContain('ConstraintError');
+          expect(result.stderr).toContain('--package needs a value');
+          expect(result.stderr).not.toContain('is not installed');
+        },
+      );
 
       then('the refusal matches its snapshot', () => {
         expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();

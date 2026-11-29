@@ -1,8 +1,7 @@
-import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
-
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { measureAverageMs } from '@/blackbox/.test/infra/measureAverageMs';
 
@@ -36,7 +35,12 @@ describe('rhachet roles boot performance (budget)', () => {
           fn: () => {
             const result = spawnSync(
               RHACHET_BIN,
-              ['roles', 'boot', '--what', '.behavior/v2026_09_17.demo/boot.yml'],
+              [
+                'roles',
+                'boot',
+                '--what',
+                '.behavior/v2026_09_17.demo/boot.yml',
+              ],
               { cwd: repo.path, stdio: 'pipe' },
             );
             expect(result.status).toEqual(0);

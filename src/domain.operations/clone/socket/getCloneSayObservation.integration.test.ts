@@ -3,10 +3,10 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
 import { CloneOndisk } from '@src/domain.objects/CloneOndisk';
+import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
 
 import { connect, createServer, type Socket } from 'node:net';
-import { getCloneSocketPath } from '../getCloneSocketPath';
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
 import { genCloneSocketServer } from './genCloneSocketServer';
 import { getCloneSayObservation } from './getCloneSayObservation';
 

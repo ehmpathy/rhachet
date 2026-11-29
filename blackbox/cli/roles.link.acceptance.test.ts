@@ -1,3 +1,5 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -8,8 +10,6 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -41,24 +41,33 @@ describe('rhachet roles link', () => {
       });
 
       then('creates .agent/repo=test-repo/readme.md with repo readme', () => {
-        const readmePath = resolve(repo.path, '.agent/repo=test-repo/readme.md');
+        const readmePath = resolve(
+          repo.path,
+          '.agent/repo=test-repo/readme.md',
+        );
         const content = readFileSync(readmePath, 'utf-8');
         expect(content).toContain('Test Repository');
         expect(content).toContain('test repo readme for acceptance tests');
       });
 
-      then('creates .agent/repo=test-repo/role=tester/readme.md with role readme', () => {
-        const readmePath = resolve(
-          repo.path,
-          '.agent/repo=test-repo/role=tester/readme.md',
-        );
-        const content = readFileSync(readmePath, 'utf-8');
-        expect(content).toContain('Tester Role');
-        expect(content).toContain('tester role readme for acceptance tests');
-      });
+      then(
+        'creates .agent/repo=test-repo/role=tester/readme.md with role readme',
+        () => {
+          const readmePath = resolve(
+            repo.path,
+            '.agent/repo=test-repo/role=tester/readme.md',
+          );
+          const content = readFileSync(readmePath, 'utf-8');
+          expect(content).toContain('Tester Role');
+          expect(content).toContain('tester role readme for acceptance tests');
+        },
+      );
 
       then('repo readme is a symlink to source file', () => {
-        const readmePath = resolve(repo.path, '.agent/repo=test-repo/readme.md');
+        const readmePath = resolve(
+          repo.path,
+          '.agent/repo=test-repo/readme.md',
+        );
         const stats = lstatSync(readmePath);
         expect(stats.isSymbolicLink()).toBe(true);
 
@@ -134,9 +143,9 @@ describe('rhachet roles link', () => {
       then('root .gitignore gains only the default actor negation', () => {
         // the linked roles stay ignored from within .agent/repo=*; the root spares the default brain dir
         const content = readFileSync(join(repo.path, '.gitignore'), 'utf-8');
-        expect(content.split('\n').filter((line) => line.includes('.agent'))).toEqual(
-          ['!.agent/.actors/actor.via.repo=ambient/'],
-        );
+        expect(
+          content.split('\n').filter((line) => line.includes('.agent')),
+        ).toEqual(['!.agent/.actors/actor.via.repo=ambient/']);
       });
 
       /**
@@ -151,17 +160,20 @@ describe('rhachet roles link', () => {
        *   for an EMPTY file, so the brief tag is what proves the corpus actually landed and
        *   the census alone was dropped
        */
-      then('the rendered boot.md carries the corpus and not the census block', () => {
-        const boot = readFileSync(
-          join(
-            repo.path,
-            '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
-          ),
-          'utf-8',
-        );
-        expect(boot).not.toContain('<stats>');
-        expect(boot).toContain('<brief.say');
-      });
+      then(
+        'the rendered boot.md carries the corpus and not the census block',
+        () => {
+          const boot = readFileSync(
+            join(
+              repo.path,
+              '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
+            ),
+            'utf-8',
+          );
+          expect(boot).not.toContain('<stats>');
+          expect(boot).toContain('<brief.say');
+        },
+      );
     });
 
     when('[t1] roles link --role tester (without --repo)', () => {
@@ -236,65 +248,71 @@ describe('rhachet roles link', () => {
     });
   });
 
-  given('[case3] repo without rhachet.use.ts but with rhachet-roles packages', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-roles-packages' }),
-    );
-
-    when('[t0] roles link --role tester', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'link', '--role', 'tester'],
-          cwd: repo.path,
-        }),
+  given(
+    '[case3] repo without rhachet.use.ts but with rhachet-roles packages',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-roles-packages' }),
       );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('stdout contains discovery message', () => {
-        expect(result.stdout).toContain('discover roles from packages');
-      });
-
-      then('creates .agent directory structure', () => {
-        const readmePath = resolve(repo.path, '.agent/readme.md');
-        const content = readFileSync(readmePath, 'utf-8');
-        expect(content).toContain('agent');
-      });
-
-      then('links role from discovered package', () => {
-        const roleReadmePath = resolve(
-          repo.path,
-          '.agent/repo=test/role=tester/readme.md',
+      when('[t0] roles link --role tester', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'link', '--role', 'tester'],
+            cwd: repo.path,
+          }),
         );
-        const content = readFileSync(roleReadmePath, 'utf-8');
-        expect(content).toContain('Tester Role');
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('stdout contains discovery message', () => {
+          expect(result.stdout).toContain('discover roles from packages');
+        });
+
+        then('creates .agent directory structure', () => {
+          const readmePath = resolve(repo.path, '.agent/readme.md');
+          const content = readFileSync(readmePath, 'utf-8');
+          expect(content).toContain('agent');
+        });
+
+        then('links role from discovered package', () => {
+          const roleReadmePath = resolve(
+            repo.path,
+            '.agent/repo=test/role=tester/readme.md',
+          );
+          const content = readFileSync(roleReadmePath, 'utf-8');
+          expect(content).toContain('Tester Role');
+        });
+
+        then('creates .gitignore inside .agent/repo=test/', () => {
+          const gitignorePath = resolve(
+            repo.path,
+            '.agent/repo=test/.gitignore',
+          );
+          expect(existsSync(gitignorePath)).toBe(true);
+
+          const content = readFileSync(gitignorePath, 'utf-8');
+          expect(content).toContain('.what = tells git to ignore this dir');
+          expect(content).toContain('*');
+        });
       });
 
-      then('creates .gitignore inside .agent/repo=test/', () => {
-        const gitignorePath = resolve(repo.path, '.agent/repo=test/.gitignore');
-        expect(existsSync(gitignorePath)).toBe(true);
+      when('[t1] roles link --role test/tester (with repo prefix)', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'link', '--role', 'tester', '--repo', 'test'],
+            cwd: repo.path,
+          }),
+        );
 
-        const content = readFileSync(gitignorePath, 'utf-8');
-        expect(content).toContain('.what = tells git to ignore this dir');
-        expect(content).toContain('*');
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
       });
-    });
-
-    when('[t1] roles link --role test/tester (with repo prefix)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'link', '--role', 'tester', '--repo', 'test'],
-          cwd: repo.path,
-        }),
-      );
-
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-    });
-  });
+    },
+  );
 
   given('[case4] repo with role that has boot and keyrack', () => {
     const repo = useBeforeAll(async () =>
@@ -403,14 +421,17 @@ describe('rhachet roles link', () => {
     });
 
     when('[t0] that PATH is searched for a claude', () => {
-      then('it finds none — so the case is hermetic, never host-dependent', () => {
-        const probe = spawnSync('/bin/sh', ['-c', 'command -v claude'], {
-          env: { ...process.env, PATH: brainless.path },
-          encoding: 'utf-8',
-        });
-        expect(probe.status).not.toEqual(0);
-        expect((probe.stdout ?? '').trim()).toEqual('');
-      });
+      then(
+        'it finds none — so the case is hermetic, never host-dependent',
+        () => {
+          const probe = spawnSync('/bin/sh', ['-c', 'command -v claude'], {
+            env: { ...process.env, PATH: brainless.path },
+            encoding: 'utf-8',
+          });
+          expect(probe.status).not.toEqual(0);
+          expect((probe.stdout ?? '').trim()).toEqual('');
+        },
+      );
     });
 
     when('[t1] roles link runs on that brainless PATH', () => {
@@ -422,9 +443,12 @@ describe('rhachet roles link', () => {
         }),
       );
 
-      then('exits with status 0 — an absent brain-cli permits the sweep', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'exits with status 0 — an absent brain-cli permits the sweep',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('the default brain dir boot.md still rendered', () => {
         const bootPath = resolve(

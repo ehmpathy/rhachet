@@ -1,6 +1,7 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
-import { computeCloneUnreachableHint } from '../computeCloneUnreachableHint';
+import { computeCloneUnreachableHint } from '@src/domain.operations/clone/computeCloneUnreachableHint';
+
 import { asCloneDispatchAck } from './asCloneDispatchAck';
 import {
   type CloneWithheldReason,
