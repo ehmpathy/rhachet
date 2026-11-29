@@ -93,7 +93,7 @@ const runAsClaude = (input: {
   env?: Record<string, string | undefined>;
 }): { code: number; stdout: string; stderr: string } => {
   const env = Object.fromEntries(
-    Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+    Object.entries({ ...process.env, HOME: input.cwd, CLAUDE_CONFIG_DIR: undefined, CLAUDE_PROJECT_DIR: undefined, ...input.env }).filter(
       (entry): entry is [string, string] => entry[1] !== undefined,
     ),
   );
@@ -122,7 +122,7 @@ const runAsClaudeAsync = (input: {
 }): Promise<{ code: number; stdout: string; stderr: string }> =>
   new Promise((done, fail) => {
     const env = Object.fromEntries(
-      Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+      Object.entries({ ...process.env, HOME: input.cwd, CLAUDE_CONFIG_DIR: undefined, CLAUDE_PROJECT_DIR: undefined, ...input.env }).filter(
         (entry): entry is [string, string] => entry[1] !== undefined,
       ),
     );
@@ -2899,13 +2899,81 @@ module.exports = { getRoleRegistry };
           '',
         ].join('\n'),
       );
+      // its own record, so the ledger is on for it and names the malformed rule; the source goes back
+      //   to the past, so this record is fresh
+      utimesSync(join(cwd, SOURCE), past, past);
+      writeFileSync(
+        join(cwd, '.claude/malformed.mech'),
+        [HEAD, `#@source\x1f${SOURCE}`, asRecordEntry({ command: COMMAND.sound, name: 'sound' }), ''].join('\n'),
+      );
       const malformed = dispatch({
         manifest: 'malformed',
         event: 'PostToolUse',
         payload: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Bash' }),
       });
 
-      return { fresh, stale, malformed };
+      // the run ledger: the manifests sit in a plain `.claude` dir with no actor, so the entries land
+      //   in the repo's fallback dir, made untracked
+      const ledgerDir = join(cwd, '.agent/.mech/ledger');
+      const ledger = (existsSync(ledgerDir) ? readdirSync(ledgerDir) : []).flatMap((file) =>
+        readFileSync(join(ledgerDir, file), 'utf-8')
+          .split('\n')
+          .filter((line) => line.length > 0)
+          .map((line) => ({ file, entry: JSON.parse(line) as Record<string, unknown> })),
+      );
+      const ledgerIgnore = existsSync(join(cwd, '.agent/.mech/.gitignore'))
+        ? readFileSync(join(cwd, '.agent/.mech/.gitignore'), 'utf-8')
+        : null;
+
+      return { fresh, stale, malformed, ledger, ledgerIgnore };
+    });
+
+    when('[t6] the run ledger of these calls (vision case=5, line 3)', () => {
+      const KEY = {
+        readme: 'repo=test.role=tester.forbid-shouted-readme',
+        planmode: 'repo=test.role=tester.forbid-planmode',
+        badfits: 'repo=test.role=tester.bad-fits',
+        sound: 'repo=test.role=tester.sound',
+      };
+      const entriesOf = (mech: string) => scene.ledger.map((it) => it.entry).filter((entry) => entry.mech === mech);
+
+      then('each entry lands in one UTC day file, and the fallback dir is untracked', () => {
+        const files = [...new Set(scene.ledger.map((it) => it.file))];
+        expect(files).toHaveLength(1);
+        expect(files[0]).toMatch(/^\d{4}-\d{2}-\d{2}\.jsonl$/);
+        expect(scene.ledgerIgnore).toContain('*');
+      });
+
+      then('a fits skip is an entry marked skipped, with no cost', () => {
+        const skips = entriesOf(KEY.readme).filter((entry) => entry.skipped === 1);
+        expect(skips).toHaveLength(1);
+        expect(skips[0]).toMatchObject({ event: 'PreToolUse', exit: 0, cpu: 0, wall: 0 });
+      });
+
+      then('a run is an entry with its exit and a measured cpu and wall', () => {
+        const runs = entriesOf(KEY.readme).filter((entry) => entry.skipped === undefined);
+        // the fit run, then the two stale runs at the stock price; the readme guard exits 2 on each
+        expect(runs.map((entry) => entry.exit)).toEqual([2, 2, 2]);
+        runs.map((entry) => {
+          expect(entry.cpu).toEqual(expect.any(Number));
+          expect(entry.cpu as number).toBeGreaterThanOrEqual(0);
+          expect(entry.wall as number).toBeGreaterThanOrEqual(0);
+          expect(entry).toMatchObject({ delegated: 0, struck: 0, at: expect.any(Number) });
+        });
+      });
+
+      then('a deny is an entry cut `deny`, exit 2, with no process', () => {
+        expect(entriesOf(KEY.planmode)).toEqual([expect.objectContaining({ cut: 'deny', exit: 2, cpu: 0, wall: 0 })]);
+      });
+
+      then('a rule whose fits is no valid regex still runs, and its run is an entry', () => {
+        expect(entriesOf(KEY.badfits)).toEqual([expect.objectContaining({ exit: 0 })]);
+      });
+
+      then('a malformed rule is an entry cut `malformed` that names its line, beside the sound run', () => {
+        expect(entriesOf('malformed:line2')).toEqual([expect.objectContaining({ cut: 'malformed', event: 'PostToolUse' })]);
+        expect(entriesOf(KEY.sound)).toEqual([expect.objectContaining({ exit: 0, event: 'PostToolUse' })]);
+      });
     });
 
     when('[t0] a Write the fits regex rules out', () => {
@@ -3014,7 +3082,27 @@ module.exports = { getRoleRegistry };
       const call = runAsClaude({ cwd, command, payload: asPayloadBash('echo crash') });
       const recordPath = join(cwd, '.claude/hooks.dispatch.mech');
       const record = existsSync(recordPath) ? readFileSync(recordPath, 'utf-8') : null;
-      return { initFirst, init, call, record };
+
+      // `.claude` is the repo actor's brain dir, so the entries land in that actor's ledger dir
+      const ledgerDir = join(cwd, '.agent/.actors/actor.via.repo=ambient/.mech/ledger');
+      const ledger = (existsSync(ledgerDir) ? readdirSync(ledgerDir) : []).flatMap((file) =>
+        readFileSync(join(ledgerDir, file), 'utf-8')
+          .split('\n')
+          .filter((line) => line.length > 0)
+          .map((line) => JSON.parse(line) as Record<string, unknown>),
+      );
+      const isFallbackAbsent = !existsSync(join(cwd, '.agent/.mech'));
+      return { initFirst, init, call, record, ledger, isFallbackAbsent };
+    });
+
+    then('the run ledger of the repo actor names the skip and the deny, and no fallback dir is made', () => {
+      expect(scene.ledger).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ mech: expect.stringMatching(/\.crash$/), skipped: 1 }),
+          expect.objectContaining({ mech: expect.stringMatching(/\.trap$/), cut: 'deny', exit: 2 }),
+        ]),
+      );
+      expect(scene.isFallbackAbsent).toEqual(true);
     });
 
     then('both inits succeed', () => {
