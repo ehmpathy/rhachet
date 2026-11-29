@@ -219,6 +219,19 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 }"
 `;
 
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t22b] PermissionRequest fails toward the human (vision case=8) then: [t1] the deny decision matches the snapshot 1`] = `
+"{
+  "hookSpecificOutput": {
+    "hookEventName": "PermissionRequest",
+    "decision": {
+      "behavior": "deny",
+      "message": "✋ ConstraintError: rm -rf outside the repo is not allowed\\n🪝 hooks.dispatch PermissionRequest blocked by echo '✋ ConstraintError: rm -rf outside the repo is not allowed' >&2; exit 2",
+      "interrupt": false
+    }
+  }
+}"
+`;
+
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t24] a SessionStart where one rule emits json context and another plain context then: the context claude reads matches the snapshot 1`] = `
 "{
   "hookSpecificOutput": {

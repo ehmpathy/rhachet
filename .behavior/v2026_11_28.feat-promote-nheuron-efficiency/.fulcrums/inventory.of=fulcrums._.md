@@ -22,4 +22,5 @@
 | F18 | an adapter declares the hook moments it can place; one that declares none gets #847's four | clean | open | 85% |
 | F19 | an after moment is `when: after` beside `on:`, never a seventh event word | clean | open | 80% |
 | F20 | a hook under its line reads `within`, never `holds` | clean | open | 80% |
-| F21 | the pr carries main's dependency pins; the role bumps ride a later pr | clean | open | 90% || F22 | the trip rides the stop sweep, as its third arm (a role mech.yml) | clean | open — commander's call | 65% |
+| F21 | the pr carries main's dependency pins; the role bumps ride a later pr | clean | open | 90% |
+| F22 | the trip rides the stop sweep, as its third arm (a role mech.yml) | clean | open — commander's call | 65% |

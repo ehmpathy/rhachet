@@ -1431,6 +1431,98 @@ describe('hook dispatcher (one process per claude event)', () => {
       });
     });
 
+    when('[t22b] PermissionRequest fails toward the human (vision case=8)', () => {
+      const asBehaviorJson = (behavior: 'allow' | 'deny'): string =>
+        JSON.stringify({
+          hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior } },
+        });
+      const allow = `printf '%s' '${asBehaviorJson('allow')}'`;
+      const payload = JSON.stringify({ hook_event_name: 'PermissionRequest', tool_name: 'Bash' });
+      const dispatch = (input: { name: string; lines: Array<{ timeout: number; command: string }> }) =>
+        scene.dispatchManifest({
+          name: input.name,
+          manifest: asManifestOfCommands({
+            rows: input.lines.map((line) => ({ event: 'PermissionRequest', matcher: 'Bash', ...line })),
+          }),
+          event: 'PermissionRequest',
+          payload,
+        });
+      const result = useBeforeAll(async () => ({
+        allowAlone: dispatch({ name: 'permission-allow', lines: [{ timeout: 5, command: allow }] }),
+        blocked: dispatch({
+          name: 'permission-blocked',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 5, command: "echo '✋ ConstraintError: rm -rf outside the repo is not allowed' >&2; exit 2" },
+          ],
+        }),
+        crashed: dispatch({
+          name: 'permission-crashed',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 5, command: "echo 'the guard broke' >&2; exit 3" },
+          ],
+        }),
+        hung: dispatch({
+          name: 'permission-hung',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 1, command: 'sleep 30' },
+          ],
+        }),
+        absent: runAsClaude({
+          cwd: scene.cwd,
+          command: 'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/absent.manifest PermissionRequest',
+          payload,
+        }),
+      }));
+
+      then('[t0] an allow alone stands', () => {
+        expect(result.allowAlone.code).toEqual(0);
+        expect(result.allowAlone.stdout).toEqual(asBehaviorJson('allow'));
+      });
+
+      then('[t1] a block is written as a deny decision, exit 0, with the blocker named', () => {
+        expect(result.blocked.code).toEqual(0);
+        const decision = JSON.parse(result.blocked.stdout).hookSpecificOutput;
+        expect(decision.hookEventName).toEqual('PermissionRequest');
+        expect(decision.decision.behavior).toEqual('deny');
+        expect(decision.decision.interrupt).toEqual(false);
+        expect(decision.decision.message).toContain(
+          '✋ ConstraintError: rm -rf outside the repo is not allowed',
+        );
+        expect(decision.decision.message).toContain('🪝 hooks.dispatch PermissionRequest blocked by');
+      });
+
+      then('[t1] the deny decision matches the snapshot', () => {
+        expect(JSON.stringify(JSON.parse(result.blocked.stdout), null, 2)).toMatchSnapshot();
+      });
+
+      then('[t2] a crash beside an allow drops the allow: stdout empty, its own code, the cause named', () => {
+        expect(result.crashed.code).toEqual(3);
+        expect(result.crashed.stdout).toEqual('');
+        expect(result.crashed.stderr).toContain('the guard broke');
+        expect(result.crashed.stderr).toContain(
+          '💥 MalfunctionError: a PermissionRequest rule failed, so no allow beside it stands; the prompt goes to the human',
+        );
+      });
+
+      then('[t2] a hang beside an allow drops the allow too, exit 124', () => {
+        expect(result.hung.code).toEqual(124);
+        expect(result.hung.stdout).toEqual('');
+        expect(result.hung.stderr).toContain('timed out after 1s');
+        expect(result.hung.stderr).toContain(
+          '💥 MalfunctionError: a PermissionRequest rule failed, so no allow beside it stands; the prompt goes to the human',
+        );
+      });
+
+      then('[t3] an absent manifest exits 1, stdout empty: the prompt shows', () => {
+        expect(result.absent.code).toEqual(1);
+        expect(result.absent.stdout).toEqual('');
+        expect(result.absent.stderr).toContain('✋ ConstraintError: hook dispatch manifest not found');
+      });
+    });
+
     when('[t23] a rule whose EXIT trap turns any crash into a block hangs past its timeout', () => {
       const result = useBeforeAll(async () => {
         // the trap the mechanic guards set: any exit other than 0 or 2 becomes 2
