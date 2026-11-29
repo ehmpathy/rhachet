@@ -108,7 +108,7 @@ const extractRhachetOutput = (input: {
 
 /**
  * .what = reads the `└─ N created` count beneath `✨ hooks` from upgrade stdout
- * .why = the summary snapshot pins the count as a literal; this also asserts it equals the rules
+ * .why = a case on the latest published role masks the count in its snapshot; this asserts it equals the rules
  *        the sync landed in the manifest, so a created count the manifest does not hold is red
  */
 const getHookCountCreated = (input: { stdout: string }): number | null => {
@@ -117,6 +117,18 @@ const getHookCountCreated = (input: { stdout: string }): number | null => {
   );
   return match ? Number(match[1]) : null;
 };
+
+/**
+ * .what = the summary with the `✨ hooks` created count masked as `<n>`
+ * .why = a case that upgrades to the latest published role creates as many hooks as that release
+ *        declares, so a literal count turns red on each upstream release that adds a hook. the
+ *        count is still proven: it must equal the manifest's rules (getManifestRuleCount)
+ */
+const asSummaryWithHookCountMasked = (input: { summary: string }): string =>
+  input.summary.replace(
+    /(✨ hooks\n(?:\s+[├│].*\n)*\s+[├└]─ )\d+( created)/,
+    '$1<n>$2',
+  );
 
 /**
  * .what = the rule rows the repo's hook dispatch manifest holds
@@ -1007,11 +1019,11 @@ describe('rhachet upgrade', () => {
         expect(count).toEqual(getManifestRuleCount({ repoPath: scene.repo.path }));
       });
 
-      then('stdout.summary matches snapshot', () => {
+      then('stdout.summary matches snapshot, its hook count masked', () => {
         const { summary } = extractRhachetOutput({
           stdout: result.upgradeResult.stdout,
         });
-        expect(summary).toMatchSnapshot();
+        expect(asSummaryWithHookCountMasked({ summary })).toMatchSnapshot();
       });
     });
   });
@@ -1089,11 +1101,11 @@ describe('rhachet upgrade', () => {
         ).toMatchSnapshot();
       });
 
-      then('stdout.summary matches snapshot', () => {
+      then('stdout.summary matches snapshot, its hook count masked', () => {
         const { summary } = extractRhachetOutput({
           stdout: result.upgradeResult.stdout,
         });
-        expect(summary).toMatchSnapshot();
+        expect(asSummaryWithHookCountMasked({ summary })).toMatchSnapshot();
       });
     });
   });
