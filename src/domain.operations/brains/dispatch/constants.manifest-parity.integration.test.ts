@@ -78,7 +78,11 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
               /__rhx_dispatch_f_matcher" =~ (\S+) \]\]/g,
             ),
           ].map((match) => match[1]!);
-          expect(patterns).toEqual([HOOK_DISPATCH_MATCHER_LIST.source]);
+          // two reads: the rule match, and the malformed-rule gate check; each must equal it
+          expect(patterns.length).toBeGreaterThan(0);
+          expect([...new Set(patterns)]).toEqual([
+            HOOK_DISPATCH_MATCHER_LIST.source,
+          ]);
         });
       });
 
