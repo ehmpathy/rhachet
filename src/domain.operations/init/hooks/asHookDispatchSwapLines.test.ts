@@ -13,6 +13,7 @@ const genSwap = (
     { event: 'UserPromptSubmit', rules: 1 },
     { event: 'Stop', rules: 1 },
   ],
+  rulesUnwired: [],
   manifestPathRel: '.claude/hooks.dispatch.manifest',
   dispatchers: 4,
   dispatchersSet: 4,
@@ -90,6 +91,26 @@ describe('asHookDispatchSwapLines', () => {
       ],
     });
     expect(lines[0]).toEqual('🪝 hook dispatchers set');
+    expect(lines.join('\n')).toMatchSnapshot();
+  });
+
+  test('a brain whose adapter cannot place an event names its rules as unsupported, on every sync', () => {
+    // an older supplier adapter places the four base events; a PostToolUse rule has no wire
+    const lines = asHookDispatchSwapLines({
+      swaps: [
+        genSwap({
+          dispatchersSet: 0,
+          roleHooksTakenBack: 0,
+          rulesUnwired: [
+            { event: 'PostToolUse', rules: 2 },
+            { event: 'StopFailure', rules: 1 },
+          ],
+        }),
+      ],
+    });
+    expect(lines[0]).toEqual('🪝 hook dispatchers set');
+    expect(lines.join('\n')).toContain('🟡 3 rules unsupported');
+    expect(lines.join('\n')).toContain('PostToolUse = 2 rules');
     expect(lines.join('\n')).toMatchSnapshot();
   });
 

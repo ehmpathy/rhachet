@@ -8,7 +8,8 @@ import type { HookDispatchSwap } from '@src/domain.operations/brains/dispatch/se
  *   `no changes needed` while the settings changed
  *
  * .note = a brain whose dispatchers were already in place, with no role hook to move and no
- *   dispatcher taken back, prints naught, so a re-sync stays quiet
+ *   dispatcher taken back, prints naught, so a re-sync stays quiet; a rule its brain cannot place
+ *   prints on every sync, since it never runs until fixed
  */
 export const asHookDispatchSwapLines = (input: {
   swaps: HookDispatchSwap[];
@@ -17,7 +18,8 @@ export const asHookDispatchSwapLines = (input: {
     (swap) =>
       swap.dispatchersSet > 0 ||
       swap.dispatchersTakenBack > 0 ||
-      swap.roleHooksTakenBack > 0,
+      swap.roleHooksTakenBack > 0 ||
+      swap.rulesUnwired.length > 0,
   );
   if (swapsChanged.length === 0) return [];
   return [
@@ -34,6 +36,20 @@ export const asHookDispatchSwapLines = (input: {
               `${each.event} = ${each.rules} ${asNoun({ count: each.rules, noun: 'rule' })}`,
           ),
         },
+        ...(swap.rulesUnwired.length > 0
+          ? [
+              {
+                text: `🟡 ${asRuleCountOfAll({ entries: swap.rulesUnwired })} unsupported, on events this brain cannot place`,
+                children: [
+                  ...swap.rulesUnwired.map(
+                    (each) =>
+                      `${each.event} = ${each.rules} ${asNoun({ count: each.rules, noun: 'rule' })}`,
+                  ),
+                  `fix = upgrade the brain supplier package, or move the rules to an event it places`,
+                ],
+              },
+            ]
+          : []),
         ...(swap.dispatchersTakenBack > 0
           ? [
               {
@@ -68,6 +84,16 @@ export const asHookDispatchSwapLines = (input: {
       ];
     }),
   ];
+};
+
+/**
+ * .what = the total rules across entries, with its noun (`3 rules`)
+ */
+const asRuleCountOfAll = (input: {
+  entries: Array<{ rules: number }>;
+}): string => {
+  const count = input.entries.reduce((sum, each) => sum + each.rules, 0);
+  return `${count} ${asNoun({ count, noun: 'rule' })}`;
 };
 
 /**

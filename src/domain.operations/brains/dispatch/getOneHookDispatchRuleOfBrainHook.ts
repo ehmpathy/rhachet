@@ -80,7 +80,10 @@ export const getOneHookDispatchRuleOfBrainHook = (input: {
 
   // the fields every kind shares, as the claude adapter would write them
   const shared = {
-    event: asClaudeEventOfBrainHookEvent({ event: hook.event }),
+    event: asClaudeEventOfBrainHookEvent({
+      event: hook.event,
+      when: hook.filter?.when ?? null,
+    }),
     matcher,
     timeoutSeconds: asTimeoutSecondsOfBrainHook({ timeout: hook.timeout }),
     author: hook.author,

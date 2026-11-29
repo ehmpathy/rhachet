@@ -7,5 +7,16 @@
  *   - onTool → PreToolUse/PostToolUse (claudecode), tool.execute.before/after (opencode)
  *   - onStop → Stop (claudecode), session.idle (opencode)
  *   - onTalk → UserPromptSubmit (claudecode), chat.message (opencode)
+ * .note = `filter.when: 'after'` moves onTool to PostToolUse and onStop to StopFailure (claudecode)
  */
 export type BrainHookEvent = 'onBoot' | 'onTool' | 'onStop' | 'onTalk';
+
+/**
+ * .what = every rhachet hook event, as a list typed without a cast
+ */
+export const BRAIN_HOOK_EVENTS: BrainHookEvent[] = [
+  'onBoot',
+  'onTool',
+  'onTalk',
+  'onStop',
+];
