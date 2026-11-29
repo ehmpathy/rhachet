@@ -165,6 +165,7 @@ describe('asSettingsWithHookDispatchers', () => {
             commandOf('SessionStart'),
             commandOf('PreToolUse'),
             commandOf('PostToolUse'),
+            commandOf('PermissionRequest'),
             commandOf('UserPromptSubmit'),
             commandOf('StopFailure'),
           ]);
@@ -231,6 +232,9 @@ describe('asSettingsWithHookDispatchers', () => {
             ],
             PostToolUse: [
               { matcher: '*', hooks: [dispatcherOf('PostToolUse')] },
+            ],
+            PermissionRequest: [
+              { matcher: '*', hooks: [dispatcherOf('PermissionRequest')] },
             ],
             UserPromptSubmit: [
               { matcher: '*', hooks: [dispatcherOf('UserPromptSubmit')] },

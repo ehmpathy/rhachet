@@ -199,6 +199,7 @@ describe('setHookDispatchersViaAdapter', () => {
               .sort(),
           ).toEqual([
             'onBoot',
+            'onPermission',
             'onStop',
             'onStop',
             'onTalk',

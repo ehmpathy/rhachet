@@ -69,6 +69,7 @@ const WHEN_HOOK_BY_EVENT: { [K in BrainHookEvent]: `hook.${K}` } = {
   onTool: 'hook.onTool',
   onStop: 'hook.onStop',
   onTalk: 'hook.onTalk',
+  onPermission: 'hook.onPermission',
 };
 const WHEN_HOOK_VALUES: readonly string[] = Object.values(WHEN_HOOK_BY_EVENT);
 

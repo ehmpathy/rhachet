@@ -26,6 +26,7 @@ describe('asRuleCountsByEvent', () => {
             { event: 'SessionStart', rules: 2 },
             { event: 'PreToolUse', rules: 3 },
             { event: 'PostToolUse', rules: 1 },
+            { event: 'PermissionRequest', rules: 0 },
             { event: 'UserPromptSubmit', rules: 0 },
             { event: 'Stop', rules: 1 },
             { event: 'StopFailure', rules: 0 },

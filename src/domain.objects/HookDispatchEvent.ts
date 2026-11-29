@@ -32,6 +32,7 @@ export const CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT: Record<
 > = {
   onBoot: 'SessionStart',
   onTool: 'PreToolUse',
+  onPermission: 'PermissionRequest',
   onTalk: 'UserPromptSubmit',
   onStop: 'Stop',
 };
@@ -48,6 +49,7 @@ export const CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT: Record<
 > = {
   onBoot: null,
   onTool: 'PostToolUse',
+  onPermission: null,
   onTalk: null,
   onStop: 'StopFailure',
 };

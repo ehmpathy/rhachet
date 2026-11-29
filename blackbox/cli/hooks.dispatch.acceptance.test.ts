@@ -1460,6 +1460,98 @@ describe('hook dispatcher (one process per claude event)', () => {
       });
     });
 
+    when('[t22b] PermissionRequest fails toward the human', () => {
+      const asBehaviorJson = (behavior: 'allow' | 'deny'): string =>
+        JSON.stringify({
+          hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior } },
+        });
+      const allow = `printf '%s' '${asBehaviorJson('allow')}'`;
+      const payload = JSON.stringify({ hook_event_name: 'PermissionRequest', tool_name: 'Bash' });
+      const dispatch = (input: { name: string; lines: Array<{ timeout: number; command: string }> }) =>
+        scene.dispatchManifest({
+          name: input.name,
+          manifest: asManifestOfCommands({
+            rows: input.lines.map((line) => ({ event: 'PermissionRequest', matcher: 'Bash', ...line })),
+          }),
+          event: 'PermissionRequest',
+          payload,
+        });
+      const result = useBeforeAll(async () => ({
+        allowAlone: dispatch({ name: 'permission-allow', lines: [{ timeout: 5, command: allow }] }),
+        blocked: dispatch({
+          name: 'permission-blocked',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 5, command: "echo '✋ ConstraintError: rm -rf outside the repo is not allowed' >&2; exit 2" },
+          ],
+        }),
+        crashed: dispatch({
+          name: 'permission-crashed',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 5, command: "echo 'the guard broke' >&2; exit 3" },
+          ],
+        }),
+        hung: dispatch({
+          name: 'permission-hung',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 1, command: 'sleep 30' },
+          ],
+        }),
+        absent: runAsClaude({
+          cwd: scene.cwd,
+          command: 'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/absent.manifest PermissionRequest',
+          payload,
+        }),
+      }));
+
+      then('[t0] an allow alone stands', () => {
+        expect(result.allowAlone.code).toEqual(0);
+        expect(result.allowAlone.stdout).toEqual(asBehaviorJson('allow'));
+      });
+
+      then('[t1] a block is written as a deny decision, exit 0, with the blocker named', () => {
+        expect(result.blocked.code).toEqual(0);
+        const decision = JSON.parse(result.blocked.stdout).hookSpecificOutput;
+        expect(decision.hookEventName).toEqual('PermissionRequest');
+        expect(decision.decision.behavior).toEqual('deny');
+        expect(decision.decision.interrupt).toEqual(false);
+        expect(decision.decision.message).toContain(
+          '✋ ConstraintError: rm -rf outside the repo is not allowed',
+        );
+        expect(decision.decision.message).toContain('🪝 hooks.dispatch PermissionRequest blocked by');
+      });
+
+      then('[t1] the deny decision matches the snapshot', () => {
+        expect(JSON.stringify(JSON.parse(result.blocked.stdout), null, 2)).toMatchSnapshot();
+      });
+
+      then('[t2] a crash beside an allow drops the allow: stdout empty, its own code, the cause named', () => {
+        expect(result.crashed.code).toEqual(3);
+        expect(result.crashed.stdout).toEqual('');
+        expect(result.crashed.stderr).toContain('the guard broke');
+        expect(result.crashed.stderr).toContain(
+          '💥 MalfunctionError: a PermissionRequest rule failed, so no allow beside it stands; the prompt goes to the human',
+        );
+      });
+
+      then('[t2] a hang beside an allow drops the allow too, exit 124', () => {
+        expect(result.hung.code).toEqual(124);
+        expect(result.hung.stdout).toEqual('');
+        expect(result.hung.stderr).toContain('timed out after 1s');
+        expect(result.hung.stderr).toContain(
+          '💥 MalfunctionError: a PermissionRequest rule failed, so no allow beside it stands; the prompt goes to the human',
+        );
+      });
+
+      then('[t3] an absent manifest exits 1, stdout empty: the prompt shows', () => {
+        expect(result.absent.code).toEqual(1);
+        expect(result.absent.stdout).toEqual('');
+        expect(result.absent.stderr).toContain('✋ ConstraintError: hook dispatch manifest not found');
+      });
+    });
+
     when('[t23] a rule whose EXIT trap turns any crash into a block hangs past its timeout', () => {
       const result = useBeforeAll(async () => {
         // the trap the mechanic guards set: any exit other than 0 or 2 becomes 2
@@ -2329,7 +2421,15 @@ module.exports = { getRoleRegistry };
         // the enroll writes the clone settings itself, in claude's own event names, so each after
         //   event is placeable too; the repo actor's four are the installed adapter's, which
         //   declares no hookMoments yet
-        const events = ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop', 'StopFailure', 'UserPromptSubmit'];
+        const events = [
+          'PermissionRequest',
+          'PostToolUse',
+          'PreToolUse',
+          'SessionStart',
+          'Stop',
+          'StopFailure',
+          'UserPromptSubmit',
+        ];
         expect(Object.keys(scene.settings.hooks).sort()).toEqual(events);
         for (const event of events) {
           const hooks = asHooksOfEvent({ settings: scene.settings, event });
@@ -2834,6 +2934,81 @@ module.exports = { getRoleRegistry };
           ].join('\n'),
         ).toMatchSnapshot();
       });
+    });
+  });
+
+  given('[case9] a role whose hooks sit where the installed adapter cannot place them', () => {
+    // an after hook on an event with no after moment is refused at sync; an onPermission rule on an
+    //   adapter that declares no hookMoments is named as stranded, never dropped in silence
+    const asRoleRegistry = (input: { hooks: string }): string => `
+const getRoleRegistry = () => ({
+  slug: 'test',
+  readme: { uri: 'readme.md' },
+  roles: [
+    {
+      slug: 'tester',
+      name: 'Tester',
+      purpose: 'test role whose hooks the adapter cannot place',
+      readme: { uri: 'roles/tester/readme.md' },
+      traits: [],
+      skills: { dirs: { uri: 'roles/tester/skills' }, refs: [] },
+      briefs: { dirs: { uri: 'roles/tester/briefs' } },
+      inits: { dirs: { uri: 'roles/tester/inits' } },
+      ${input.hooks}
+    },
+  ],
+});
+module.exports = { getRoleRegistry };
+`;
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      const registryPath = join(cwd, 'node_modules/rhachet-roles-test/dist/index.js');
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-placement-home' }) };
+      const syncHooks = (input: { hooks: string }) => {
+        writeFileSync(registryPath, asRoleRegistry({ hooks: input.hooks }));
+        return invokeRhachetCliBinary({ args: ['init', '--roles', 'tester', '--hooks'], cwd, env, logOnError: false });
+      };
+      const afterless = syncHooks({
+        hooks: `hooks: { onBrain: { onBoot: [{ command: 'echo boot', timeout: 'PT10S', filter: { when: 'after' } }] } },`,
+      });
+      const permission = syncHooks({
+        hooks: `hooks: { onBrain: { onPermission: [{ command: 'echo permit', timeout: 'PT10S' }] } },`,
+      });
+      return { cwd, afterless, permission };
+    });
+
+    when('[t0] an onBoot hook asks for an after moment', () => {
+      then('the sync refuses the rule with its fix, wires no rule for it, and exits nonzero', () => {
+        // a hook-sync fault set exits 1, at its harsher owner (asHookSyncFailureHeader); the rule
+        //   still names its own class and fix
+        expect(scene.afterless.status).toEqual(1);
+        expect(scene.afterless.stdout).toContain('✋ ConstraintError: a onBoot hook has no after moment');
+        expect(scene.afterless.stdout).toContain("hint = drop `when: 'after'` from the onBoot hook");
+        expect(scene.afterless.stdout).toContain('0 rules → 4 dispatchers, one per event');
+        expect(scene.afterless.stdout).toContain('💥 MalfunctionError: 1 hook sync error');
+      });
+    });
+
+    when('[t1] an onPermission hook, on an adapter that declares no hookMoments', () => {
+      then('the sync succeeds, and names the stranded rule', () => {
+        expect(scene.permission.status).toEqual(0);
+        expect(scene.permission.stdout).toContain('🟡 1 rule unsupported, on events this brain cannot place');
+        expect(scene.permission.stdout).toContain('PermissionRequest = 1 rule');
+      });
+    });
+
+    then('the outputs a human reads match the snapshot', () => {
+      expect(
+        [
+          '=== an after hook on onBoot (stdout) ===',
+          scene.afterless.stdout.split(scene.cwd).join('$CWD').trim(),
+          '=== an after hook on onBoot (stderr) ===',
+          scene.afterless.stderr.split(scene.cwd).join('$CWD').trim(),
+          '=== an onPermission hook, stranded (stdout) ===',
+          scene.permission.stdout.split(scene.cwd).join('$CWD').replace(/hash=[0-9a-f]+/g, 'hash=__HEX__').trim(),
+        ].join('\n'),
+      ).toMatchSnapshot();
     });
   });
 });

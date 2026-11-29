@@ -16,6 +16,7 @@ const TEST_CASES: Array<{
   { hook: 'onTool', when: null, claude: 'PreToolUse' },
   { hook: 'onTool', when: 'before', claude: 'PreToolUse' },
   { hook: 'onTool', when: 'after', claude: 'PostToolUse' },
+  { hook: 'onPermission', when: null, claude: 'PermissionRequest' },
   { hook: 'onTalk', when: null, claude: 'UserPromptSubmit' },
   { hook: 'onStop', when: null, claude: 'Stop' },
   { hook: 'onStop', when: 'after', claude: 'StopFailure' },
@@ -41,7 +42,7 @@ describe('asClaudeEventOfBrainHookEvent', () => {
     expect(error.message).toContain('no claude event');
   });
 
-  const AFTERLESS: BrainHookEvent[] = ['onBoot', 'onTalk'];
+  const AFTERLESS: BrainHookEvent[] = ['onBoot', 'onPermission', 'onTalk'];
   AFTERLESS.map((hook) =>
     test(`refuses an after ${hook} hook, and names the fix`, async () => {
       const error = await getError(async () =>

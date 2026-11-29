@@ -83,6 +83,12 @@ describe('getOneHookDispatchRuleOfBrainHook', () => {
         when: 'after',
         expected: 'StopFailure',
       },
+      {
+        description: 'an onPermission hook lands under PermissionRequest',
+        event: 'onPermission',
+        when: null,
+        expected: 'PermissionRequest',
+      },
     ] as const;
     CASES.map((thisCase) =>
       test(thisCase.description, () => {

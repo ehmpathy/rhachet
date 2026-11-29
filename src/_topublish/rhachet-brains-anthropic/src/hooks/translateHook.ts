@@ -23,6 +23,7 @@ const VALID_BOOT_EVENTS = [
 const EVENT_MAP: Record<BrainHookEvent, string> = {
   onBoot: 'SessionStart',
   onTool: 'PreToolUse',
+  onPermission: 'PermissionRequest',
   onStop: 'Stop',
   onTalk: 'UserPromptSubmit',
 };

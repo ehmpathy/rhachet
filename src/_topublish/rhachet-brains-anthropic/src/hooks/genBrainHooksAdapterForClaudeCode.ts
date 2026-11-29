@@ -22,6 +22,7 @@ const getClaudeEventsForHookEvent = (event: BrainHookEvent): string[] => {
   if (event === 'onBoot') return ['SessionStart', 'PreCompact', 'PostCompact'];
   if (event === 'onTool') return ['PreToolUse', 'PostToolUse'];
   if (event === 'onTalk') return ['UserPromptSubmit'];
+  if (event === 'onPermission') return ['PermissionRequest'];
   return ['Stop', 'StopFailure'];
 };
 
@@ -41,6 +42,7 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
       { event: 'onBoot', when: 'before' },
       { event: 'onTool', when: 'before' },
       { event: 'onTool', when: 'after' },
+      { event: 'onPermission', when: 'before' },
       { event: 'onTalk', when: 'before' },
       { event: 'onStop', when: 'before' },
       { event: 'onStop', when: 'after' },

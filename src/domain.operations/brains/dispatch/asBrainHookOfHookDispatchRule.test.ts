@@ -21,6 +21,7 @@ describe('asBrainHookOfHookDispatchRule', () => {
     { claude: 'UserPromptSubmit', hook: 'onTalk' },
     { claude: 'Stop', hook: 'onStop' },
     { claude: 'PostToolUse', hook: 'onTool' },
+    { claude: 'PermissionRequest', hook: 'onPermission' },
     { claude: 'StopFailure', hook: 'onStop' },
   ] as const;
   EVENT_CASES.map((thisCase) =>
