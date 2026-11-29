@@ -3,7 +3,8 @@ import { ConstraintError } from 'helpful-errors';
 import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
 import { getOneTreeSpine } from '@src/utils/getOneTreeSpine';
 
-import { asMechTripGateOfLine, type MechTrip } from './asMechTripsOfLedger';
+import { asMechTripGateOfLine } from './asMechTripGateOfLine';
+import type { MechTrip } from './asMechTripsOfLedger';
 
 /**
  * .what = a window of seconds in the unit a mech.yml declares it in: `1h`, `30m`, `90s`

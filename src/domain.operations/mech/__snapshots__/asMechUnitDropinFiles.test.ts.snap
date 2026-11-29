@@ -1,0 +1,48 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechUnitDropinFiles given: [case1] two priced services, listed out of order then: the files match the snapshot 1`] = `
+{
+  "files": [
+    {
+      "body": "# the strike of a priced unit (rhachet roles mech units): one ledger entry per run, at its stop
+[Service]
+CPUAccounting=yes
+Environment=CLAUDE_PROJECT_DIR=/home/user/repo-a
+ExecStopPost=-/usr/bin/node /opt/rhachet/bin/cli.js roles mech units strike --unit %n
+",
+      "path": "/home/user/.config/systemd/user/alpha.service.d/50-rhachet-mech.conf",
+    },
+    {
+      "body": "# the strike of a priced unit (rhachet roles mech units): one ledger entry per run, at its stop
+[Service]
+CPUAccounting=yes
+Environment=CLAUDE_PROJECT_DIR=/home/user/repo-a
+ExecStopPost=-/usr/bin/node /opt/rhachet/bin/cli.js roles mech units strike --unit %n
+",
+      "path": "/home/user/.config/systemd/user/zeta.service.d/50-rhachet-mech.conf",
+    },
+    {
+      "body": "[Unit]
+Description=rhachet mech units poll of /home/user/repo-a
+[Service]
+Type=oneshot
+Environment=CLAUDE_PROJECT_DIR=/home/user/repo-a
+ExecStart=/usr/bin/node /opt/rhachet/bin/cli.js roles mech units poll
+",
+      "path": "/home/user/.config/systemd/user/rhachet-mech-poll-ef4de21f.service",
+    },
+    {
+      "body": "[Unit]
+Description=rhachet mech units poll timer of /home/user/repo-a
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+",
+      "path": "/home/user/.config/systemd/user/rhachet-mech-poll-ef4de21f.timer",
+    },
+  ],
+  "pollTimer": "rhachet-mech-poll-ef4de21f.timer",
+}
+`;

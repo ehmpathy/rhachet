@@ -1,12 +1,15 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+
+import { statSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
 /**
- * .what = the first line of a file, or null where it cannot be read
+ * .what = the first line of a file, or null where no file is there
+ * .note = one read, no exist probe: a file that goes between a probe and a read is an absence
  */
 const asFirstLineOfFile = (input: { path: string }): string | null => {
-  if (!existsSync(input.path)) return null;
-  return readFileSync(input.path, 'utf-8').split('\n')[0] ?? null;
+  const text = getFileContentOrNull({ path: input.path });
+  return text === null ? null : (text.split('\n')[0] ?? null);
 };
 
 /**
@@ -28,9 +31,10 @@ export const getOneMechQuarantineDirOfRepo = (input: {
   // the override wins
   if (input.quarantineDirOverride) return input.quarantineDirOverride;
 
-  // a main checkout: its `.git` is a dir
+  // a main checkout: its `.git` is a dir; one stat, no exist probe, so an unreadable `.git`
+  //   throws, never reads as absent
   const dotGit = join(input.repoPath, '.git');
-  if (existsSync(dotGit) && statSync(dotGit).isDirectory())
+  if (statSync(dotGit, { throwIfNoEntry: false })?.isDirectory())
     return join(dotGit, 'rhachet', 'quarantine');
 
   // no git: the repo's own dir

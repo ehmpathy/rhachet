@@ -49,10 +49,10 @@ export const MECH_COST_STATUSES: MechCostStatus[] = [
 export const asMechCostStatusOfLine = (input: {
   line: MechLine;
   isWired: boolean;
-  isMarked: boolean;
+  isQuarantined: boolean;
 }): MechCostStatus => {
   const { line } = input;
-  if (input.isMarked && !line.safety) return 'quarantined';
+  if (input.isQuarantined && !line.safety) return 'quarantined';
   if (line.parent !== null) return 'in';
   if (line.drop || line.status === 'retire') return 'retired';
   if (line.kind === 'hook' && input.isWired) return 'run';

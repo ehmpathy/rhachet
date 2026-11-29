@@ -140,7 +140,7 @@ the sweep keeps every property the rule protects except the declaration site:
 
 ### .the write-time twin — the budget gate, one moment earlier
 
-the budget arm fires at a second moment: `boot.cap.check.sh --when hook.onTool`, a `PreToolUse`
+the budget arm fires at a second moment: `boot.budget.check.sh --when hook.onTool`, a `PreToolUse`
 rule on `Edit|Write|MultiEdit`. it refuses the write that would lift a `.this` boot past its budget,
 leave an orphan `.md.min`, or add a `boot.yml` entry the boot drops. the stop sweep learns of the
 breach a stop later, in every seat; the writer is the one seat that can cure it in one edit.

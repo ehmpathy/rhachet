@@ -1,5 +1,6 @@
 import { then } from 'test-fns';
 
+import { asIntakeArrivalMsOfId } from './asIntakeArrivalMsOfId';
 import { asIntakeIdOfTurn } from './asIntakeIdOfTurn';
 import { asIntakeTurnOfTranscriptRecord } from './asIntakeTurnOfTranscriptRecord';
 
@@ -115,14 +116,14 @@ describe('asIntakeTurnOfTranscriptRecord', () => {
 });
 
 describe('asIntakeIdOfTurn', () => {
-  then('an id sorts by the instant of its turn', () => {
+  then('an id sorts by its arrival', () => {
     const earlier = asIntakeIdOfTurn({
-      atMs: 1_800_000_000_000,
+      arrivalMs: 1_800_000_000_000,
       transcript: '/t',
       byte: 900,
     });
     const later = asIntakeIdOfTurn({
-      atMs: 1_800_000_000_001,
+      arrivalMs: 1_800_000_000_001,
       transcript: '/t',
       byte: 0,
     });
@@ -130,9 +131,25 @@ describe('asIntakeIdOfTurn', () => {
     expect(earlier).toMatch(/^[0-9A-HJKMNP-TV-Z]{10}[0-9A-F]{6}$/);
   });
 
-  then('the same turn casts the same id', () => {
-    expect(asIntakeIdOfTurn({ atMs: 5, transcript: '/t', byte: 3 })).toEqual(
-      asIntakeIdOfTurn({ atMs: 5, transcript: '/t', byte: 3 }),
-    );
+  then('the same arrival and place cast the same id', () => {
+    expect(
+      asIntakeIdOfTurn({ arrivalMs: 5, transcript: '/t', byte: 3 }),
+    ).toEqual(asIntakeIdOfTurn({ arrivalMs: 5, transcript: '/t', byte: 3 }));
+  });
+});
+
+describe('asIntakeArrivalMsOfId', () => {
+  then('it decodes the arrival an id was cast with', () => {
+    const id = asIntakeIdOfTurn({
+      arrivalMs: 1_800_000_000_123,
+      transcript: '/t',
+      byte: 0,
+    });
+    expect(asIntakeArrivalMsOfId({ id })).toEqual(1_800_000_000_123);
+  });
+
+  then('an id of another shape decodes to null', () => {
+    expect(asIntakeArrivalMsOfId({ id: 'short' })).toEqual(null);
+    expect(asIntakeArrivalMsOfId({ id: 'UUUUUUUUUU000000' })).toEqual(null);
   });
 });

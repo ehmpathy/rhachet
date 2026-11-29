@@ -1,6 +1,8 @@
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { setFileAtomic } from '@src/infra/setFileAtomic';
 
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { asMechRecordPathOfManifest } from './asMechRecordPathOfManifest';
 import { asMechRecordText } from './asMechRecordText';
 import { getAllMechFilesOfRepo } from './getAllMechFilesOfRepo';
@@ -29,14 +31,15 @@ export const setMechRecordBesideManifest = (input: {
 
   // no source: a prior record goes, so a dispatcher never reads a price no file declares
   if (text === null) {
-    if (existsSync(recordPath)) rmSync(recordPath);
+    rmSync(recordPath, { force: true });
     return { recordPath, written: false };
   }
 
   // write it each init, even unchanged: its mtime must pass every source, or an edit that
   //   leaves the record the same reads as stale on every call after
-  const isChanged =
-    !existsSync(recordPath) || readFileSync(recordPath, 'utf8') !== text;
-  writeFileSync(recordPath, text);
+  // write it whole: a live dispatcher reads it on each call, and must see the old or the new
+  //   record, never a torn one
+  const isChanged = getFileContentOrNull({ path: recordPath }) !== text;
+  setFileAtomic({ path: recordPath, content: text });
   return { recordPath, written: isChanged };
 };

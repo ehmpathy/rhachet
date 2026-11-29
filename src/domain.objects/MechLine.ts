@@ -1,4 +1,5 @@
 import { DomainLiteral } from 'domain-objects';
+import type { IsoDuration } from 'iso-time';
 
 import type { BrainHookEvent } from './BrainHookEvent';
 
@@ -59,7 +60,8 @@ export interface MechLineCost {
  *   fits and runs naught
  * .note = `front` names the run the line had before its swap, so a manifest not yet
  *   rewritten still finds its line
- * .note = `breach.window` is a duration, `{ seconds }`
+ * .note = `breach.window` and `timeout` are durations, `{ seconds }`; `timeout` is null where
+ *   the line declares none
  */
 export interface MechLine {
   name: string;
@@ -67,7 +69,7 @@ export interface MechLine {
   sourceLine: number;
   on: MechLineMoment | null;
   run: string | null;
-  timeoutSeconds: number | null;
+  timeout: IsoDuration | null;
   cost: MechLineCost;
   delegate: { cpu: number | null; wall: number | null } | null;
   breach: { runs: number; window: { seconds: number } };

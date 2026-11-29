@@ -2,8 +2,8 @@ import { ConstraintError } from 'helpful-errors';
 
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
-import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { asMechRecordPathOfManifest } from './asMechRecordPathOfManifest';
 import { asMechSilentDropsOfRecord } from './asMechSilentDropsOfRecord';
@@ -24,9 +24,7 @@ export const assertNoMechSilentDropForRepo = (input: {
   const recordPath = asMechRecordPathOfManifest({
     manifestPath: join(input.repoPath, '.claude', 'hooks.dispatch.manifest'),
   });
-  const recordText = existsSync(recordPath)
-    ? readFileSync(recordPath, 'utf8')
-    : null;
+  const recordText = getFileContentOrNull({ path: recordPath });
   const drops = asMechSilentDropsOfRecord({
     recordText,
     roles: input.roles,

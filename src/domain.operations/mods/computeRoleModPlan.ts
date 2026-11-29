@@ -4,9 +4,9 @@ import picomatch from 'picomatch';
 import type { RoleBootSpec } from '@src/domain.objects/RoleBootSpec';
 import { RoleModPlan } from '@src/domain.objects/RoleModPlan';
 import type { RoleModSpec } from '@src/domain.objects/RoleModSpec';
+import { asBriefPathLessMin } from '@src/domain.operations/briefs/asBriefPathLessMin';
 import { getAllRoleBootSpecGlobs } from '@src/domain.operations/role/getAllRoleBootSpecGlobs';
 
-import { asBriefPathLessMin } from './asBriefPathLessMin';
 import { asRoleModRefusalError } from './asRoleModRefusalError';
 import { asRoleResourceKind as asResourceKind } from './asRoleResourceKind';
 import { isRoleModFileLitter } from './isRoleModFileLitter';

@@ -16,3 +16,14 @@ export type BrainHookEvent =
   | 'onPermission'
   | 'onStop'
   | 'onTalk';
+
+/**
+ * .what = every rhachet hook event, as a list typed without a cast
+ */
+export const BRAIN_HOOK_EVENTS: BrainHookEvent[] = [
+  'onBoot',
+  'onTool',
+  'onPermission',
+  'onTalk',
+  'onStop',
+];

@@ -1,9 +1,10 @@
+import { BRAIN_HOOK_EVENTS } from '@src/domain.objects/BrainHookEvent';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
-import { BRAIN_HOOK_EVENTS } from '@src/domain.operations/brains/dispatch/constants';
 
 import { asMechLinesOfRole } from './asMechLinesOfRole';
 import { MECH_RECORD_HEAD } from './asMechRecordText';
+import { asMechRepoRoleOfAuthor } from './asMechRepoRoleOfAuthor';
 import { asRunPathOfCommand } from './asRunPathOfCommand';
 import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { isMechLineOfHookCommand } from './isMechLineOfHookCommand';
@@ -16,16 +17,6 @@ export interface MechSilentDrop {
   command: string;
   lineName: string;
 }
-
-/**
- * .what = the repo and role an author names
- */
-const asRepoRoleOfAuthor = (
-  author: string,
-): { repoSlug: string; roleSlug: string } | null => {
-  const found = /^repo=([^/]+)\/role=([^/]+)$/.exec(author);
-  return found ? { repoSlug: found[1]!, roleSlug: found[2]! } : null;
-};
 
 /**
  * .what = each rule the prior compiled record bound to a line, which this render would drop
@@ -55,7 +46,7 @@ export const asMechSilentDropsOfRecord = (input: {
     }));
 
   return entries.filter((entry) => {
-    const author = asRepoRoleOfAuthor(entry.author);
+    const author = asMechRepoRoleOfAuthor({ author: entry.author });
     if (!author) return false;
     const role = input.roles.find(
       (one) => one.repo === author.repoSlug && one.slug === author.roleSlug,

@@ -183,13 +183,13 @@ export const genBootPayload = async (
     // .note = null = no selection, so every subject boots; `[]` = an explicit empty selection
     subjects: string[] | null;
   },
-  context?: {
+  options?: {
     // .note = the proposed bytes of some files, read in place of the disk (a write-time check)
-    overlay: BootOverlay;
+    overlay?: BootOverlay;
   },
 ): Promise<BootPayload | null> => {
   const { source, subjects } = input;
-  const overlay = context?.overlay ?? null;
+  const overlay = options?.overlay ?? null;
 
   // a modded role boots its view only once that view is proven fresh (F8, F14), and the proof
   //   precedes the walk, so no file read before it can come from a view mid-render. a read that
@@ -362,7 +362,7 @@ export const genBootPayload = async (
             //   prices its drop as the always-only payload, which is the truth
             subjects: inScope.filter((slug) => slug !== drop.slug),
           },
-          context,
+          options,
         ),
     };
   };

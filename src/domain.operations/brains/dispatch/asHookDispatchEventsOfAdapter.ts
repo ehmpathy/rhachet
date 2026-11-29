@@ -1,11 +1,11 @@
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
-
 import {
   CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
   CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
-  HOOK_DISPATCH_EVENTS,
   type HookDispatchEvent,
-} from './constants';
+} from '@src/domain.objects/HookDispatchEvent';
+
+import { HOOK_DISPATCH_EVENTS } from './constants';
 
 type HookMoment = NonNullable<BrainHooksAdapter['hookMoments']>[number];
 

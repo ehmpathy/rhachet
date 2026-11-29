@@ -59,3 +59,5 @@ UserPromptSubmit*5repo=bhrain/role=achieverrhx-skill.agent/repo=bhrain/role
 Stop*5repo=bhrain/role=telepathrhx-skill.agent/repo=bhrain/role=telepath/skills/elucidate.summary.sh🪨 run solid skill repo=bhrain/role=telepath/skill=elucidate.summary--skillelucidate.summary--whenhook.onStop./node_modules/.bin/rhx elucidate.summary --when hook.onStop
 # Stop · * · 30s · repo=bhuild/role=dispatcher · node -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop
 Stop*30repo=bhuild/role=dispatcherforeignnode -e "import('rhachet-roles-bhuild/cli').then(m => m.cli.phoneNotifications())" -- get --when hook.onStop
+# PreToolUse · Edit|Write|MultiEdit · 30s · repo=.this/role=any · bash ./node_modules/rhachet/bin/boot.budget.check.sh --when hook.onTool
+PreToolUseEdit|Write|MultiEdit30repo=.this/role=anyshell./node_modules/rhachet/bin/boot.budget.check.sh--whenhook.onToolbash ./node_modules/rhachet/bin/boot.budget.check.sh --when hook.onToolbefore

@@ -120,7 +120,7 @@ describe('asMechCostRolesOfScene', () => {
     const roles = asMechCostRolesOfScene({
       mechFiles: [MECHANIC],
       recordLines: RECORD_LINES,
-      keysMarked: new Set(),
+      keysQuarantined: new Set(),
       entries: ENTRIES,
       kind: 'hook',
       minRuns: 20,
@@ -151,7 +151,7 @@ describe('asMechCostRolesOfScene', () => {
     const roles = asMechCostRolesOfScene({
       mechFiles: [MECHANIC],
       recordLines: RECORD_LINES,
-      keysMarked: new Set(['ehmpathy.mechanic.guard']),
+      keysQuarantined: new Set(['ehmpathy.mechanic.guard']),
       entries: ENTRIES,
       kind: 'hook',
       minRuns: 20,
@@ -167,7 +167,7 @@ describe('asMechCostRolesOfScene', () => {
     const roles = asMechCostRolesOfScene({
       mechFiles: [MECHANIC],
       recordLines: RECORD_LINES,
-      keysMarked: new Set(),
+      keysQuarantined: new Set(),
       entries: ENTRIES,
       kind: 'hook',
       minRuns: 30,
@@ -183,7 +183,7 @@ describe('asMechCostRolesOfScene', () => {
     const roles = asMechCostRolesOfScene({
       mechFiles: [MECHANIC],
       recordLines: RECORD_LINES,
-      keysMarked: new Set(),
+      keysQuarantined: new Set(),
       entries: ENTRIES,
       kind: 'cron',
       minRuns: 20,
@@ -202,7 +202,7 @@ describe('asMechCostRolesOfScene', () => {
         asMechCostRolesOfScene({
           mechFiles: [MECHANIC],
           recordLines: RECORD_LINES,
-          keysMarked: new Set(),
+          keysQuarantined: new Set(),
           entries: ENTRIES,
           kind: 'daemon',
           minRuns: 20,

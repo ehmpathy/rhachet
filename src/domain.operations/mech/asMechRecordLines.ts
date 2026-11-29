@@ -23,8 +23,8 @@ export interface MechRecordLine {
  * .what = the breach of a record entry, or null where either field is absent
  */
 const asBreachOfFields = (input: {
-  runs: string | undefined;
-  windowS: string | undefined;
+  runs: string | null;
+  windowS: string | null;
 }): MechRecordLine['breach'] => {
   const runs = asBoundOfField(input.runs);
   const windowS = asBoundOfField(input.windowS);
@@ -34,7 +34,7 @@ const asBreachOfFields = (input: {
 /**
  * .what = a whole-number field of the record, or null where empty
  */
-const asBoundOfField = (field: string | undefined): number | null =>
+const asBoundOfField = (field: string | null): number | null =>
   field && /^\d+$/.test(field) ? Number(field) : null;
 
 /**
@@ -55,19 +55,17 @@ export const asMechRecordLines = (input: {
     .split('\n')
     .filter((line) => line.length && !line.startsWith('#'))
     .flatMap((line) => {
-      const [
-        author,
-        command,
-        lineName,
-        ,
-        ,
-        safety,
-        cpu,
-        wall,
-        ,
-        breachRuns,
-        breachWindowS,
-      ] = line.split('\x1f');
+      // each field, or null where the entry is cut short
+      const fields = line.split('\x1f');
+      const fieldAt = (index: number): string | null => fields[index] ?? null;
+      const author = fieldAt(0);
+      const command = fieldAt(1);
+      const lineName = fieldAt(2);
+      const safety = fieldAt(5);
+      const cpu = fieldAt(6);
+      const wall = fieldAt(7);
+      const breachRuns = fieldAt(9);
+      const breachWindowS = fieldAt(10);
       if (!author || !lineName) return [];
       return [
         {

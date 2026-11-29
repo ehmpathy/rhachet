@@ -1,10 +1,10 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { asMechUnitLineOfName } from './asMechUnitLineOfName';
 import type { MechUnitLine } from './asMechUnitLinesOfFiles';
 import { asMechUnitRunOfShow } from './asMechUnitRunOfShow';
-import { genMechUnitVerdictOfRun } from './genMechUnitVerdictOfRun';
 import type { MechSystemctl } from './getOneMechSystemctl';
+import { isMechLineBenched } from './isMechLineBenched';
+import { setMechUnitBenched } from './setMechUnitBenched';
+import { setMechUnitRunJudged } from './setMechUnitRunJudged';
 
 /**
  * .what = the keys systemd reports for the run of a unit that just ended
@@ -47,9 +47,13 @@ export const genMechUnitStrike = (
   const line = asMechUnitLineOfName({ lines: input.lines, unit: input.unit });
   if (!line) return { outcome: 'unpriced', key: null };
 
-  // a stop the bench itself sent is no run
-  const markerPath = join(input.quarantineDir, 'tools', `${line.key}.json`);
-  if (existsSync(markerPath)) return { outcome: 'benched', key: line.key };
+  // a stop the bench itself sent is no run; a safety unit is never benched, so each run is measured
+  // .note = the bench is set again, idempotently: a unit that runs while its marker stands (an
+  //   unmask that landed while its marker stayed) converges to the mask the marker implies
+  if (isMechLineBenched({ line, quarantineDir: input.quarantineDir })) {
+    setMechUnitBenched({ line, isNoBlock: true }, context);
+    return { outcome: 'benched', key: line.key };
+  }
 
   // the run, from the unit's own accounts, then its verdict
   const run = asMechUnitRunOfShow({
@@ -57,7 +61,7 @@ export const genMechUnitStrike = (
       args: ['show', '-p', SHOW_KEYS_OF_RUN, input.unit],
     }).stdout,
   });
-  const verdict = genMechUnitVerdictOfRun(
+  const verdict = setMechUnitRunJudged(
     {
       line,
       run,

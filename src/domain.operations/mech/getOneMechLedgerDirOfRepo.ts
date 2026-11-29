@@ -1,7 +1,7 @@
-import { existsSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { asActorDirOfConfigDir } from '@src/domain.operations/actor/asActorDirOfConfigDir';
+import { getOneRepoActorDirOfRepo } from '@src/domain.operations/actor/getOneRepoActorDirOfRepo';
 
-const BRAIN_DIR_SUFFIX = '/brain/.claude';
+import { join } from 'node:path';
 
 /**
  * .what = the run ledger dir this clone writes to, found as the dispatcher finds it
@@ -23,25 +23,12 @@ export const getOneMechLedgerDirOfRepo = (input: {
   if (input.ledgerDirOverride) return input.ledgerDirOverride;
 
   // the clone's own actor
-  const configDir = input.configDir?.replace(/\/+$/, '') ?? '';
-  if (configDir.endsWith(BRAIN_DIR_SUFFIX))
-    return join(configDir.slice(0, -BRAIN_DIR_SUFFIX.length), '.mech/ledger');
+  const actorDir = asActorDirOfConfigDir({ configDir: input.configDir });
+  if (actorDir !== null) return join(actorDir, '.mech/ledger');
 
-  // the repo actor, where `.claude` resolves to its brain dir
-  const repoActorBrain = join(
-    input.repoPath,
-    '.agent/.actors/actor.via.repo=ambient/brain/.claude',
-  );
-  const repoClaude = join(input.repoPath, '.claude');
-  const isRepoActor =
-    existsSync(repoClaude) &&
-    existsSync(repoActorBrain) &&
-    realpathSync(repoClaude) === realpathSync(repoActorBrain);
-  if (isRepoActor)
-    return join(
-      input.repoPath,
-      '.agent/.actors/actor.via.repo=ambient/.mech/ledger',
-    );
+  // the repo actor, where `.claude` reaches its brain dir
+  const repoActorDir = getOneRepoActorDirOfRepo({ repoPath: input.repoPath });
+  if (repoActorDir !== null) return join(repoActorDir, '.mech/ledger');
 
   // the fallback of a repo with no actor dir
   return join(input.repoPath, '.agent/.mech/ledger');

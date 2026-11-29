@@ -1,13 +1,10 @@
-import { asIsoTimeStamp } from 'iso-time';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
-import { existsSync, readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
+import { asMechLedgerRangeOfWindow } from './asMechLedgerRangeOfWindow';
 import { asMechRecordLines } from './asMechRecordLines';
-import {
-  asMechTripGateOfLine,
-  asMechTripsOfLedger,
-  type MechTrip,
-} from './asMechTripsOfLedger';
+import { asMechTripGateOfLine } from './asMechTripGateOfLine';
+import { asMechTripsOfLedger, type MechTrip } from './asMechTripsOfLedger';
 import { genMechQuarantineMarker } from './genMechQuarantineMarker';
 import { getAllMechLedgerEntries } from './getAllMechLedgerEntries';
 import { getAllMechQuarantineMarkers } from './getAllMechQuarantineMarkers';
@@ -39,9 +36,7 @@ export const genMechQuarantineMarkersOfLedger = (input: {
     configDir: input.configDir,
   });
   const lines = asMechRecordLines({
-    recordText: existsSync(recordPath)
-      ? readFileSync(recordPath, 'utf-8')
-      : null,
+    recordText: getFileContentOrNull({ path: recordPath }),
   });
   const quarantineDir = getOneMechQuarantineDirOfRepo({
     repoPath: input.repoPath,
@@ -59,10 +54,7 @@ export const genMechQuarantineMarkersOfLedger = (input: {
       configDir: input.configDir,
       ledgerDirOverride: input.ledgerDirOverride,
     }),
-    range: {
-      since: asIsoTimeStamp(new Date((input.nowS - windowS) * 1000)),
-      until: asIsoTimeStamp(new Date(input.nowS * 1000)),
-    },
+    range: asMechLedgerRangeOfWindow({ nowS: input.nowS, windowS }),
   });
   const trips = asMechTripsOfLedger({
     lines,

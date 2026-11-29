@@ -55,6 +55,21 @@ incidental field to a **required** one on a published contract. see the dispute 
   the `github://org=` convention inside the github-app mech, because that mech alone must read a
   reach as an org. that convention lives in the mech, never in the domain. dispute closed.
 
+### dispute: `mech` as the price of a role hook — raised 2026-11-29 — status: OPEN
+
+- raised.by = the efficiency promotion (#872, pr #875), in its consistent-conventions self review
+- claim = the promotion adds a second sense: a role's `mech.yml` prices its hooks (cpu, wall, fits, deny,
+  safety), and `roles mech cost | ledger | measure | quarantine | units` read and bench by that price
+  (`MechFile`, `MechLine`). the word comes from nheuron's patch, the contract the wish promotes; nheuron's seats
+  already ship `mech.yml` files under that name
+- counter = this cluster declares `mech` as how a credential is acquired and delivered. two concepts under one
+  word in contracts is `rule.forbid.domain-term-ambiguity`; the senses differ by concept, not by boundary, so a
+  boundary qualifier does not cure it. a split keeps `mech` for its first sense and coins a word for the hook
+  price
+- resolution = open, the commander's call (F25 of `v2026_11_28.feat-promote-nheuron-efficiency`): rename the hook
+  price surface before release (a dirty rename: files, verbs, the `mech.yml` contract nheuron's seats ship), or
+  amend this cluster to declare both senses, each boundary-qualified (`keyrack.mech`, `role.mech`)
+
 ## .evidence
 
 ### the axis is orthogonal to the other three, provably

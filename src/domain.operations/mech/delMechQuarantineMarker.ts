@@ -1,5 +1,7 @@
-import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { setFileAtomic } from '@src/infra/setFileAtomic';
+
+import { rmSync } from 'node:fs';
+import { asMechQuarantinePaths } from './asMechQuarantinePaths';
 
 /**
  * .what = lift one line's quarantine: clear its strikes and remove its marker, in one step
@@ -12,6 +14,8 @@ import { join } from 'node:path';
  *   `window_s`): a re-trip inside one window of it marks the new marker `trial: refused`. a plain
  *   lift removes any stub
  * .note = idempotent: an absent marker or stub is no error
+ * .note = a blind write: a caller lifts through `setMechQuarantineLifted`, which owns the order and
+ *   the refusals; only it and the tests call this
  */
 export const delMechQuarantineMarker = (input: {
   quarantineDir: string;
@@ -19,26 +23,23 @@ export const delMechQuarantineMarker = (input: {
   nowS: number;
   releasedBy: { kind: 'plain' } | { kind: 'trial'; windowS: number };
 }): void => {
-  const toolsDir = join(input.quarantineDir, 'tools');
-  const strikesDir = join(input.quarantineDir, 'strikes');
-  const stubPath = join(toolsDir, `${input.key}.released`);
+  const { markerPath, stubPath, strikesPath } = asMechQuarantinePaths({
+    quarantineDir: input.quarantineDir,
+    key: input.key,
+  });
 
   // the strikes: cleared, with a floor the trip never reads past
-  mkdirSync(strikesDir, { recursive: true });
-  writeFileSync(join(strikesDir, `${input.key}.tsv`), `#since ${input.nowS}\n`);
+  setFileAtomic({ path: strikesPath, content: `#since ${input.nowS}\n` });
 
   // the stub: written by a trial, removed by a plain lift
   if (input.releasedBy.kind === 'trial') {
-    mkdirSync(toolsDir, { recursive: true });
-    const stubTemp = `${stubPath}.tmp.${process.pid}`;
-    writeFileSync(
-      stubTemp,
-      `released.by: trial\nat: ${input.nowS}\ntool: ${input.key}\nwindow_s: ${input.releasedBy.windowS}\n`,
-    );
-    renameSync(stubTemp, stubPath);
+    setFileAtomic({
+      path: stubPath,
+      content: `released.by: trial\nat: ${input.nowS}\ntool: ${input.key}\nwindow_s: ${input.releasedBy.windowS}\n`,
+    });
   }
   if (input.releasedBy.kind === 'plain') rmSync(stubPath, { force: true });
 
   // the marker: removed last, so a failure above leaves the line benched
-  rmSync(join(toolsDir, `${input.key}.json`), { force: true });
+  rmSync(markerPath, { force: true });
 };

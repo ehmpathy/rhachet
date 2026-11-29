@@ -1,6 +1,11 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
+import { asIntakeAckCountOfSpan } from '@src/domain.operations/intake/asIntakeAckCountOfSpan';
+import { asIntakeUnreadCountOfCursor } from '@src/domain.operations/intake/asIntakeUnreadCountOfCursor';
+
+import { emitCliRefusal } from './emitCliRefusal';
+
 /**
  * .what = a consumer name: lowercase words, the name of its cursor file
  */
@@ -77,6 +82,23 @@ const getOneTranscriptOfStdin = async (): Promise<string | null> => {
 };
 
 /**
+ * .what = the caller `intake capture --when` names: a stop hook, or a hand run where absent
+ * .why = a hook command declares who calls it (`rule.require.when-names-the-caller`); a capture
+ *   reads the Stop's transcript, so a stop hook is the one hook that may call it, and any other
+ *   value is a misdeclared hook that must refuse loud at its first run
+ */
+const asIntakeCaptureCallerOfFlag = (input: {
+  raw: string | null;
+}): 'hook.onStop' | 'hand' => {
+  if (input.raw === null) return 'hand';
+  if (input.raw === 'hook.onStop') return 'hook.onStop';
+  return ConstraintError.throw('--when must be hook.onStop', {
+    when: input.raw,
+    hint: 'a capture reads the Stop transcript: wire it as an onStop hook with `--when hook.onStop`, or drop --when for a hand run',
+  });
+};
+
+/**
  * .what = the `intake capture` arm: the Stop's one read of the transcript
  * .why = a role that consumes the human's words wires this as its Stop hook; many roles may wire
  *   it, since a second capture of one Stop reads no byte
@@ -126,25 +148,41 @@ const invokeIntakeCapture = async (input: {
 const invokeIntakeRead = async (input: {
   consumer: string;
   output: 'tree' | 'json';
+  limit: number | null;
 }): Promise<void> => {
   const [{ getAllIntakeEntries }, { getAllIntakeCursors }] = await Promise.all([
     import('@src/domain.operations/intake/getAllIntakeEntries'),
     import('@src/domain.operations/intake/getAllIntakeCursors'),
   ]);
   const intakeDir = await getOneIntakeDirOfEnv();
-  const through =
-    getAllIntakeCursors({ intakeDir }).find(
-      (one) => one.consumer === input.consumer,
-    )?.through ?? null;
-  const entries = getAllIntakeEntries({ intakeDir }).entries.filter(
+  const cursors = getAllIntakeCursors({ intakeDir });
+  const cursor = cursors.find((one) => one.consumer === input.consumer) ?? null;
+  const through = cursor?.through ?? null;
+  const entriesPast = getAllIntakeEntries({ intakeDir }).entries.filter(
     (entry) => through === null || entry.id > through,
   );
+
+  // the first `--limit` entries past the cursor; an ack of the last moves on to the rest
+  const entries =
+    input.limit === null ? entriesPast : entriesPast.slice(0, input.limit);
+  const countRest = entriesPast.length - entries.length;
   if (input.output === 'json') {
     console.log(
-      JSON.stringify({ consumer: input.consumer, through, entries }, null, 2),
+      JSON.stringify(
+        { consumer: input.consumer, through, entries, rest: countRest },
+        null,
+        2,
+      ),
     );
     return;
   }
+
+  // a consumer with no cursor reads the whole intake: say so, and name the known consumers, so a
+  //   mistyped name is seen at once
+  const consumersKnown = cursors.map((one) => one.consumer);
+  const cursorLine = cursor
+    ? `   └─ cursor = ${through ?? '(none)'}`
+    : `   └─ cursor = (none) · a first read for ${input.consumer} · known consumers = ${consumersKnown.length ? consumersKnown.join(', ') : '(none yet)'}`;
   const last = entries[entries.length - 1] ?? null;
   [
     `💬 intake read --consumer ${input.consumer}`,
@@ -154,13 +192,30 @@ const invokeIntakeRead = async (input: {
             `   ├─ ${entry.at} · ${entry.id} · ${asTextOneLine({ text: entry.text })}${entry.origin === 'doubtful' ? ' · origin doubtful (no sender mark, kept)' : ''}`,
         )
       : ['   ├─ (no entry past the cursor)']),
-    `   └─ cursor = ${through ?? '(none)'}`,
+    ...(countRest
+      ? [
+          `   ├─ ${countRest} more past these; ack through ${last?.id}, then read again`,
+        ]
+      : []),
+    cursorLine,
     ...(last
       ? [
           `      └─ ack with rhx intake ack --consumer ${input.consumer} --through ${last.id}`,
         ]
       : []),
   ].forEach((line) => console.log(line));
+};
+
+/**
+ * .what = the entry count of `--limit`, a positive whole number, or null where absent
+ */
+const asLimitOfFlag = (input: { raw: string | undefined }): number | null => {
+  if (input.raw === undefined) return null;
+  if (/^[1-9]\d*$/.test(input.raw)) return Number(input.raw);
+  return ConstraintError.throw('--limit must be a positive whole number', {
+    limit: input.raw,
+    hint: 'pass a count of entries, e.g. `--limit 20`, or drop it to read all',
+  });
 };
 
 /**
@@ -187,13 +242,12 @@ const invokeIntakeAck = async (input: {
   const header = `💬 intake ack --consumer ${input.consumer} --through ${input.through}`;
   const { entries } = getAllIntakeEntries({ intakeDir });
   if (!entries.some((entry) => entry.id === input.through)) {
-    console.error(
-      [
+    emitCliRefusal({
+      lines: [
         `✋ ConstraintError: the intake has no entry \`${input.through}\`, so no cursor moves`,
         `   └─ fix: ack an id that \`rhx intake read --consumer ${input.consumer}\` shows`,
-      ].join('\n'),
-    );
-    process.exitCode = 2;
+      ],
+    });
     return;
   }
   const cursors = getAllIntakeCursors({ intakeDir });
@@ -215,9 +269,11 @@ const invokeIntakeAck = async (input: {
     ].forEach((line) => console.log(line));
     return;
   }
-  const count = entries.filter(
-    (entry) => (from === null || entry.id > from) && entry.id <= input.through,
-  ).length;
+  const count = asIntakeAckCountOfSpan({
+    entries,
+    from,
+    through: input.through,
+  });
   setIntakeCursor({
     intakeDir,
     consumer: input.consumer,
@@ -234,9 +290,7 @@ const invokeIntakeAck = async (input: {
 /**
  * .what = the `intake get` arm: the intake's size, and how far behind each consumer is
  */
-const invokeIntakeGet = async (input: {
-  output: 'tree' | 'json';
-}): Promise<void> => {
+const invokeIntakeGet = async (): Promise<void> => {
   const [{ getAllIntakeEntries }, { getAllIntakeCursors }] = await Promise.all([
     import('@src/domain.operations/intake/getAllIntakeEntries'),
     import('@src/domain.operations/intake/getAllIntakeCursors'),
@@ -245,29 +299,11 @@ const invokeIntakeGet = async (input: {
   const { entries, files } = getAllIntakeEntries({ intakeDir });
   const cursors = getAllIntakeCursors({ intakeDir }).map((one) => ({
     ...one,
-    unread: entries.filter(
-      (entry) => one.through === null || entry.id > one.through,
-    ).length,
+    unread: asIntakeUnreadCountOfCursor({ entries, through: one.through }),
   }));
   const doubtful = entries.filter(
     (entry) => entry.origin === 'doubtful',
   ).length;
-  if (input.output === 'json') {
-    console.log(
-      JSON.stringify(
-        {
-          intakeDir,
-          entries: entries.length,
-          doubtful,
-          dayFiles: files.length,
-          cursors,
-        },
-        null,
-        2,
-      ),
-    );
-    return;
-  }
   [
     '💬 intake get',
     `   ├─ intake = ${intakeDir}`,
@@ -303,7 +339,12 @@ export const invokeIntake = ({ program }: { program: Command }): void => {
       '--transcript <path>',
       'the transcript to read (default: `transcript_path` of the Stop payload on stdin)',
     )
-    .action(async (opts: { transcript?: string }) => {
+    .option(
+      '--when <caller>',
+      'the hook that calls this: hook.onStop (default: a hand run)',
+    )
+    .action(async (opts: { transcript?: string; when?: string }) => {
+      asIntakeCaptureCallerOfFlag({ raw: opts.when ?? null });
       await invokeIntakeCapture({ transcript: opts.transcript ?? null });
     });
 
@@ -315,12 +356,19 @@ export const invokeIntake = ({ program }: { program: Command }): void => {
       'the consumer whose cursor to read from',
     )
     .option('--output <form>', 'tree or json (default: tree)')
-    .action(async (opts: { consumer: string; output?: string }) => {
-      await invokeIntakeRead({
-        consumer: asConsumerOfFlag({ raw: opts.consumer }),
-        output: asOutputOfFlag({ raw: opts.output }),
-      });
-    });
+    .option(
+      '--limit <count>',
+      'the first <count> entries past the cursor (default: all)',
+    )
+    .action(
+      async (opts: { consumer: string; output?: string; limit?: string }) => {
+        await invokeIntakeRead({
+          consumer: asConsumerOfFlag({ raw: opts.consumer }),
+          output: asOutputOfFlag({ raw: opts.output }),
+          limit: asLimitOfFlag({ raw: opts.limit }),
+        });
+      },
+    );
 
   intakeCommand
     .command('ack')
@@ -339,8 +387,7 @@ export const invokeIntake = ({ program }: { program: Command }): void => {
   intakeCommand
     .command('get')
     .description('the size of the intake, and how far behind each consumer is')
-    .option('--output <form>', 'tree or json (default: tree)')
-    .action(async (opts: { output?: string }) => {
-      await invokeIntakeGet({ output: asOutputOfFlag({ raw: opts.output }) });
+    .action(async () => {
+      await invokeIntakeGet();
     });
 };

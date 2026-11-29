@@ -1,5 +1,5 @@
 import { DomainLiteral } from 'domain-objects';
-import type { IsoTimeStamp } from 'iso-time';
+import type { IsoDuration, IsoTimeStamp } from 'iso-time';
 
 /**
  * .what = the quarantine marker of one priced line: the fact that the line was benched
@@ -20,7 +20,7 @@ export interface MechQuarantineMarker {
   safety: boolean;
   strikes: number;
   breachRuns: number | null;
-  breachWindowS: number | null;
+  breachWindow: IsoDuration | null;
   windowRuns: number | null;
   sharePct: number | null;
   trips: number;

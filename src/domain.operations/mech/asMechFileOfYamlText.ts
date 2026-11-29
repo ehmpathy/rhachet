@@ -1,15 +1,22 @@
 import { ConstraintError } from 'helpful-errors';
 import {
   isMap,
+  isNode,
   isScalar,
   isSeq,
   LineCounter,
-  type Node,
   type Pair,
   parseDocument,
 } from 'yaml';
 
-import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
+import {
+  BRAIN_HOOK_EVENTS,
+  type BrainHookEvent,
+} from '@src/domain.objects/BrainHookEvent';
+import {
+  CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
+  CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
+} from '@src/domain.objects/HookDispatchEvent';
 import { MechFile } from '@src/domain.objects/MechFile';
 import {
   MechLine,
@@ -17,12 +24,6 @@ import {
   type MechLineKind,
   type MechLineMoment,
 } from '@src/domain.objects/MechLine';
-
-import {
-  BRAIN_HOOK_EVENTS,
-  CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
-  CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
-} from '../brains/dispatch/constants';
 
 const SECTIONS: MechLineKind[] = ['hook', 'cron', 'daemon', 'skill'];
 const BREACH_DEFAULT = { runs: 3, window: { seconds: 3600 } };
@@ -37,31 +38,117 @@ interface MechParseSource {
 }
 
 /**
+ * .what = one mech.yml refusal, with its `file:line` and fix kept as fields
+ * .why = a file with many lines to change is refused once, with every line listed; the list reads
+ *   these fields, never the serialized message
+ */
+export class MechParseRefusal extends ConstraintError {
+  public readonly at: string;
+  public readonly found: string;
+  public readonly fix: string;
+  constructor(input: {
+    at: string;
+    found: string;
+    why: string | null;
+    fix: string;
+  }) {
+    super(input.at, {
+      found: input.found,
+      ...(input.why ? { why: input.why } : {}),
+      fix: input.fix,
+    });
+    this.at = input.at;
+    this.found = input.found;
+    this.fix = input.fix;
+  }
+}
+
+/**
  * .what = refuses at `file:line`, with what was found and the fix
  * .why = every mech.yml refusal names the exact line a human must change
  */
-const refuse = (input: {
-  source: MechParseSource;
-  line: number;
-  what: string;
-  why?: string;
-  fix: string;
-}): never => {
-  throw new ConstraintError(
-    `${input.source.path}:${input.line}: ${input.what}`,
-    {
-      found: (input.source.lines[input.line - 1] ?? '').trim(),
-      ...(input.why ? { why: input.why } : {}),
-      fix: input.fix,
-    },
-  );
+const refuse = (
+  input: {
+    source: MechParseSource;
+    line: number;
+    what: string;
+    fix: string;
+  },
+  options?: { why: string | null },
+): never => {
+  throw new MechParseRefusal({
+    at: `${input.source.path}:${input.line}: ${input.what}`,
+    found: (input.source.lines[input.line - 1] ?? '').trim(),
+    why: options?.why ?? null,
+    fix: input.fix,
+  });
+};
+
+/**
+ * .what = run one line's parse; a refusal joins the list and the line is skipped
+ * .why = the first `init --hooks` lists every line to move, never one per rerun
+ * .note = only a MechParseRefusal is kept; any other error is a defect and throws
+ */
+const asRefusalCollected = <T>(input: {
+  refusals: MechParseRefusal[];
+  run: () => T;
+}): T | null => {
+  try {
+    return input.run();
+  } catch (error) {
+    if (!(error instanceof MechParseRefusal)) throw error;
+    input.refusals.push(error);
+    return null;
+  }
+};
+
+/**
+ * .what = many mech.yml refusals as one, each line listed with its fix
+ */
+export class MechParseRefusals extends ConstraintError {
+  public readonly refusals: MechParseRefusal[];
+  constructor(input: { scope: string; refusals: MechParseRefusal[] }) {
+    super(`${input.scope}: ${input.refusals.length} lines to change`, {
+      lines: input.refusals.map((refusal) => ({
+        at: refusal.at,
+        found: refusal.found,
+        fix: refusal.fix,
+      })),
+      fix: 'change each line listed, then run init again',
+    });
+    this.refusals = input.refusals;
+  }
+}
+
+/**
+ * .what = the refusals a thrown value carries: one, many, or none where it is no parse refusal
+ */
+export const asMechParseRefusalsOfError = (input: {
+  error: unknown;
+}): MechParseRefusal[] | null => {
+  if (input.error instanceof MechParseRefusals) return input.error.refusals;
+  if (input.error instanceof MechParseRefusal) return [input.error];
+  return null;
+};
+
+/**
+ * .what = throw the refusals of a parse: one as itself, more as one refusal that lists each line
+ */
+export const assertNoMechParseRefusals = (input: {
+  scope: string;
+  refusals: MechParseRefusal[];
+}): void => {
+  const [first, ...rest] = input.refusals;
+  if (!first) return;
+  if (!rest.length) throw first;
+  throw new MechParseRefusals(input);
 };
 
 /**
  * .what = the 1-based line a yaml node starts on
  */
 const lineOf = (input: { source: MechParseSource; node: unknown }): number => {
-  const range = (input.node as Node | null)?.range;
+  const range = isNode(input.node) ? input.node.range : null;
   if (!range) return 1;
   return input.source.counter.linePos(range[0]).line;
 };
@@ -209,8 +296,8 @@ const asMoment = (input: {
   const text = (asText(input.value) ?? '').trim();
   const [eventWord, ...matcherWords] = text.split(/\s+/);
   const matcher = matcherWords.join(' ').trim() || '*';
-  if (BRAIN_HOOK_EVENTS.includes(eventWord as BrainHookEvent))
-    return { event: eventWord as BrainHookEvent, matcher };
+  const event = BRAIN_HOOK_EVENTS.find((one) => one === eventWord);
+  if (event) return { event, matcher };
 
   // a claude event name: named with its rhachet form
   const rhachetForm = asRhachetFormOfClaudeEvent({
@@ -219,14 +306,31 @@ const asMoment = (input: {
   if (rhachetForm) {
     const matcherPart = matcher === '*' ? '' : ` ${matcher}`;
     const whenPart = rhachetForm.when === 'after' ? ', with `when: after`' : '';
-    return refuse({
-      source: input.source,
-      line: input.line,
-      what: `\`on:\` names claude's event ${eventWord}`,
-      why: "a role file names rhachet's brain events; the adapter turns them into claude's",
-      fix: `on: ${rhachetForm.event}${matcherPart}${whenPart}`,
-    });
+    return refuse(
+      {
+        source: input.source,
+        line: input.line,
+        what: `\`on:\` names claude's event ${eventWord}`,
+        fix: `on: ${rhachetForm.event}${matcherPart}${whenPart}`,
+      },
+      {
+        why: "a role file names rhachet's brain events; the adapter turns them into claude's",
+      },
+    );
   }
+  // a claude event rhachet places no hook on: named as claude's, with the generic choices
+  if (CLAUDE_EVENTS_UNPLACED.includes(eventWord ?? ''))
+    return refuse(
+      {
+        source: input.source,
+        line: input.line,
+        what: `\`on:\` names claude's event ${eventWord}, which no rhachet event places`,
+        fix: `on: <${BRAIN_HOOK_EVENTS.join(' | ')}> <matcher>`,
+      },
+      {
+        why: "a role file names rhachet's brain events; the adapter turns them into claude's",
+      },
+    );
   return refuse({
     source: input.source,
     line: input.line,
@@ -234,6 +338,18 @@ const asMoment = (input: {
     fix: `on: <${BRAIN_HOOK_EVENTS.join(' | ')}> <matcher>`,
   });
 };
+
+/**
+ * .what = the claude events no rhachet event lands under, so a line keyed on one is named as a
+ *   brain event rather than an unknown word
+ */
+const CLAUDE_EVENTS_UNPLACED: string[] = [
+  'SubagentStop',
+  'SubagentStart',
+  'PreCompact',
+  'SessionEnd',
+  'Notification',
+];
 
 /**
  * .what = a value of `fits:` or `deny:`, a hook line key: never empty, never a tab
@@ -294,9 +410,12 @@ const asCost = (input: {
       what: '`cost` has nested keys, not a value',
       fix: 'nest it — cost: / pute: / cpu: N',
     });
+  // .note = deliberate mutation: one walk over the cost keys fills three locals, `toke`, and the
+  //   `pute` and `time` copies (their `cpu`, `reads`, `ram`, `spawns`, `cpuPerMinute`, and `wall`
+  //   fills); the input cost is never touched
   const pute = { ...input.cost.pute };
   const time = { ...input.cost.time };
-  let toke = input.cost.toke; // .note = deliberate mutation: one walk over the cost keys
+  let toke = input.cost.toke;
   for (const pair of input.value.items) {
     const key = keyOf(pair);
     const line = lineOf({ source: input.source, node: pair.key });
@@ -327,20 +446,36 @@ const asCost = (input: {
           key: full,
           value: leaf.value,
         });
-      if (full === 'cost.pute.cpu') pute.cpu = asLeaf();
-      else if (full === 'cost.pute.reads') pute.reads = asLeaf();
-      else if (full === 'cost.pute.ram') pute.ram = asLeaf();
-      else if (full === 'cost.pute.spawns') pute.spawns = asLeaf();
-      else if (full === 'cost.time.wall') time.wall = asLeaf();
-      else if (full === 'cost.pute.cpu.per.min' && input.kind === 'daemon')
+      if (full === 'cost.pute.cpu') {
+        pute.cpu = asLeaf();
+        continue;
+      }
+      if (full === 'cost.pute.reads') {
+        pute.reads = asLeaf();
+        continue;
+      }
+      if (full === 'cost.pute.ram') {
+        pute.ram = asLeaf();
+        continue;
+      }
+      if (full === 'cost.pute.spawns') {
+        pute.spawns = asLeaf();
+        continue;
+      }
+      if (full === 'cost.time.wall') {
+        time.wall = asLeaf();
+        continue;
+      }
+      if (full === 'cost.pute.cpu.per.min' && input.kind === 'daemon') {
         pute.cpuPerMinute = asLeaf();
-      else
-        return refuse({
-          source: input.source,
-          line: leafLine,
-          what: `unknown key \`${full}\``,
-          fix: 'the keys are cost.pute.{cpu, reads, ram, spawns} and cost.time.wall (cost.pute.cpu.per.min on a daemon: line)',
-        });
+        continue;
+      }
+      return refuse({
+        source: input.source,
+        line: leafLine,
+        what: `unknown key \`${full}\``,
+        fix: 'the keys are cost.pute.{cpu, reads, ram, spawns} and cost.time.wall (cost.pute.cpu.per.min on a daemon: line)',
+      });
     }
   }
   return { pute, time, toke };
@@ -351,25 +486,29 @@ const asCost = (input: {
  */
 const asRefusalOfFlatKey = (input: {
   key: string;
-}): { what: string; why?: string; fix: string } | null => {
+}): { what: string; why: string | null; fix: string } | null => {
   if (input.key === 'cost.pute')
     return {
       what: 'a flat cost key is not a line key',
+      why: null,
       fix: 'nest it — cost: / pute: / cpu: N',
     };
   if (input.key === 'cost.time')
     return {
       what: 'a flat cost key is not a line key',
+      why: null,
       fix: 'nest it — cost: / time: / wall: N',
     };
   if (input.key.startsWith('count.'))
     return {
       what: 'a flat count key is not a line key',
+      why: null,
       fix: `nest it — cost: / pute: / ${input.key.slice('count.'.length)}: N`,
     };
   if (input.key === 'kind')
     return {
       what: '`kind:` is no line key: the section names the kind',
+      why: null,
       fix: 'move the line under hook:, cron:, daemon:, or skill:',
     };
   if (input.key === 'onTool')
@@ -421,7 +560,7 @@ const asMechLineDraft = (input: {
     whenDraft: null,
     fields: {
       run: null,
-      timeoutSeconds: null,
+      timeout: null,
       cost: {
         pute: {
           cpu: null,
@@ -462,13 +601,10 @@ const asMechLineDraft = (input: {
         key === 'onTool'
           ? (source.lines[line - 1] ?? '').trim().replace(/^onTool:/, 'fits:')
           : null;
-      return refuse({
-        source,
-        line,
-        what: flat.what,
-        why: flat.why,
-        fix: fixOfOnTool ?? flat.fix,
-      });
+      return refuse(
+        { source, line, what: flat.what, fix: fixOfOnTool ?? flat.fix },
+        { why: flat.why },
+      );
     }
 
     // keys of one section only
@@ -510,24 +646,74 @@ const asMechLineDraft = (input: {
       draft.whenDraft = { value: when, line };
       continue;
     }
-    if (key === 'run') fields.run = asText(value);
-    else if (key === 'in') {
-      fields.parent = asText(value);
-      if (!fields.parent)
-        return refuse({
-          source,
-          line,
-          what: '`in:` names no parent line',
-          fix: 'in: <the line that runs and measures this one>',
-        });
-    } else if (key === 'cost')
+    // the keys of one value each
+    if (key === 'run') {
+      fields.run = asText(value);
+      continue;
+    }
+    if (key === 'status') {
+      fields.status = asText(value);
+      continue;
+    }
+    if (key === 'why') {
+      fields.why = asText(value);
+      continue;
+    }
+    if (key === 'unit') {
+      fields.unit = asText(value);
+      continue;
+    }
+    if (key === 'timer') {
+      fields.timer = asText(value);
+      continue;
+    }
+    if (key === 'safety') {
+      fields.safety = asBoolean({ source, line, key, value });
+      continue;
+    }
+    if (key === 'drop') {
+      fields.drop = asBoolean({ source, line, key, value });
+      continue;
+    }
+    if (key === 'timeout') {
+      fields.timeout = { seconds: asWholeNumber({ source, line, key, value }) };
+      continue;
+    }
+    if (key === 'breach') {
+      fields.breach = asBreach({ source, line, value, fallback: input.breach });
+      continue;
+    }
+    if (key === 'fits') {
+      fields.fits = asJudgedValue({ source, line, key, value, kind });
+      continue;
+    }
+    if (key === 'deny') {
+      fields.deny = asJudgedValue({ source, line, key, value, kind });
+      continue;
+    }
+    if (key === 'replaces') {
+      fields.replaces = isSeq(value)
+        ? value.items.map((item) => asText(item) ?? '').filter(Boolean)
+        : (asText(value) ?? '')
+            .split(',')
+            .map((word) => word.trim())
+            .filter(Boolean);
+      continue;
+    }
+
+    // the cost keys
+    if (key === 'cost') {
       fields.cost = asCost({ source, line, value, kind, cost: fields.cost });
-    else if (key === 'cost.toke')
+      continue;
+    }
+    if (key === 'cost.toke') {
       fields.cost = {
         ...fields.cost,
         toke: asWholeNumber({ source, line, key, value }),
       };
-    else if (key === 'cost.pute.cpu.per.min') {
+      continue;
+    }
+    if (key === 'cost.pute.cpu.per.min') {
       if (kind !== 'daemon')
         return refuse({
           source,
@@ -542,26 +728,35 @@ const asMechLineDraft = (input: {
           cpuPerMinute: asWholeNumber({ source, line, key, value }),
         },
       };
-    } else if (key === 'status') fields.status = asText(value);
-    else if (key === 'why') fields.why = asText(value);
-    else if (key === 'replaces')
-      fields.replaces = isSeq(value)
-        ? value.items.map((item) => asText(item) ?? '').filter(Boolean)
-        : (asText(value) ?? '')
-            .split(',')
-            .map((word) => word.trim())
-            .filter(Boolean);
-    else if (key === 'breach')
-      fields.breach = asBreach({ source, line, value, fallback: input.breach });
-    else if (key === 'safety')
-      fields.safety = asBoolean({ source, line, key, value });
-    else if (key === 'drop')
-      fields.drop = asBoolean({ source, line, key, value });
-    else if (key === 'timeout')
-      fields.timeoutSeconds = asWholeNumber({ source, line, key, value });
-    else if (key === 'unit') fields.unit = asText(value);
-    else if (key === 'timer') fields.timer = asText(value);
-    else if (key === 'delegate') {
+      continue;
+    }
+
+    // the keys that name another line or command
+    if (key === 'in') {
+      fields.parent = asText(value);
+      if (!fields.parent)
+        return refuse({
+          source,
+          line,
+          what: '`in:` names no parent line',
+          fix: 'in: <the line that runs and measures this one>',
+        });
+      continue;
+    }
+    if (key === 'front') {
+      fields.front = asText(value);
+      if (!fields.front)
+        return refuse({
+          source,
+          line,
+          what: '`front:` names no command',
+          fix: 'front: <the run the line had before its swap>',
+        });
+      continue;
+    }
+
+    // the hand-off pair
+    if (key === 'delegate') {
       if (!isMap(value))
         return refuse({
           source,
@@ -586,26 +781,16 @@ const asMechLineDraft = (input: {
                 value: wall,
               }),
       };
-    } else if (key === 'fits')
-      fields.fits = asJudgedValue({ source, line, key, value, kind });
-    else if (key === 'deny')
-      fields.deny = asJudgedValue({ source, line, key, value, kind });
-    else if (key === 'front') {
-      fields.front = asText(value);
-      if (!fields.front)
-        return refuse({
-          source,
-          line,
-          what: '`front:` names no command',
-          fix: 'front: <the run the line had before its swap>',
-        });
-    } else
-      return refuse({
-        source,
-        line,
-        what: `unknown key \`${key}\` of a line`,
-        fix: 'the keys are on, when, run, timeout, cost, delegate, breach, status, why, replaces, safety, drop, fits, deny, front, in, unit, timer',
-      });
+      continue;
+    }
+
+    // a key no line has
+    return refuse({
+      source,
+      line,
+      what: `unknown key \`${key}\` of a line`,
+      fix: 'the keys are on, when, run, timeout, cost, delegate, breach, status, why, replaces, safety, drop, fits, deny, front, in, unit, timer',
+    });
   }
   return draft;
 };
@@ -620,8 +805,8 @@ const asMechLineOfDraft = (input: {
 }): MechLine => {
   const { source, draft } = input;
   const { fields } = draft;
-  const at = (what: string, fix: string, why?: string): never =>
-    refuse({ source, line: draft.sourceLine, what, fix, why });
+  const at = (what: string, fix: string): never =>
+    refuse({ source, line: draft.sourceLine, what, fix });
 
   // the moment: rhachet's event, and its when
   if (draft.whenDraft && !draft.onDraft)
@@ -786,19 +971,23 @@ export const asMechFileOfYamlText = (input: {
       source,
       line: 1,
       what: 'the root names no keys',
-      fix: 'the root has breach, max.*, and the sections hook: cron: daemon: skill:',
+      fix: 'the root has breach, max.hooks, max.hooks.why, and the sections hook: cron: daemon: skill:',
     });
 
   // the root
-  let breach = BREACH_DEFAULT; // .note = deliberate mutation: the root breach may come after a section
+  // .note = deliberate mutation: one walk over the root keys fills four locals, `breach`,
+  //   `maxHooksCount`, `maxHooksWhy`, and the `sectionPairs` list; the root breach may come after a
+  //   section, so each fills as the walk reads
+  let breach = BREACH_DEFAULT;
   let maxHooksCount: number | null = null;
   let maxHooksWhy: string | null = null;
   const sectionPairs: Array<{ kind: MechLineKind; pair: Pair }> = [];
   for (const pair of doc.contents.items) {
     const key = keyOf(pair);
     const line = lineOf({ source, node: pair.key });
-    if (SECTIONS.includes(key as MechLineKind)) {
-      sectionPairs.push({ kind: key as MechLineKind, pair });
+    const section = SECTIONS.find((kind) => kind === key);
+    if (section) {
+      sectionPairs.push({ kind: section, pair });
       continue;
     }
     if (key === 'breach') {
@@ -818,7 +1007,6 @@ export const asMechFileOfYamlText = (input: {
       maxHooksWhy = asText(pair.value);
       continue;
     }
-    if (key.startsWith('max.')) continue;
     if (key === 'per.tool' || key === 'tools')
       return refuse({
         source,
@@ -830,12 +1018,16 @@ export const asMechFileOfYamlText = (input: {
       source,
       line,
       what: `unknown root key \`${key}\``,
-      fix: 'the root has breach, max.*, and the sections hook: cron: daemon: skill:',
+      fix: 'the root has breach, max.hooks, max.hooks.why, and the sections hook: cron: daemon: skill:',
     });
   }
 
   // the lines, section by section, in file order
+  // .note = deliberate mutation: the `drafts` list fills as each line is read, since a twin name
+  //   is judged against the drafts read so far, and the first twin refuses
+  // .note = deliberate mutation: `refusals` gathers each line's refusal, so one run names them all
   const drafts: MechLineDraft[] = [];
+  const refusals: MechParseRefusal[] = [];
   for (const { kind, pair } of sectionPairs) {
     if (pair.value === null || (isScalar(pair.value) && !asText(pair.value)))
       continue;
@@ -847,7 +1039,11 @@ export const asMechFileOfYamlText = (input: {
         fix: `${kind}: / <name>: / <keys>`,
       });
     for (const linePair of pair.value.items) {
-      const draft = asMechLineDraft({ source, kind, pair: linePair, breach });
+      const draft = asRefusalCollected({
+        refusals,
+        run: () => asMechLineDraft({ source, kind, pair: linePair, breach }),
+      });
+      if (!draft) continue;
       const twin = drafts.find((other) => other.name === draft.name);
       if (twin)
         return refuse({
@@ -860,9 +1056,14 @@ export const asMechFileOfYamlText = (input: {
     }
   }
   const names = new Set(drafts.map((draft) => draft.name));
-  const lines = drafts.map((draft) =>
-    asMechLineOfDraft({ source, draft, names }),
-  );
+  const lines = drafts.flatMap((draft) => {
+    const line = asRefusalCollected({
+      refusals,
+      run: () => asMechLineOfDraft({ source, draft, names }),
+    });
+    return line ? [line] : [];
+  });
+  assertNoMechParseRefusals({ scope: input.path, refusals });
 
   return new MechFile({
     path: input.path,

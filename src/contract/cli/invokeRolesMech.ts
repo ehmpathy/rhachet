@@ -1,10 +1,12 @@
 import type { Command } from 'commander';
-import { ConstraintError } from 'helpful-errors';
+import { ConstraintError, UnexpectedCodePathError } from 'helpful-errors';
 
-import {
-  invokeRolesMechQuarantineDelOfUnit,
-  invokeRolesMechUnits,
-} from './invokeRolesMechUnits';
+import { getEpochSecondsOfNow } from '@src/domain.operations/mech/getEpochSecondsOfNow';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+
+import { emitCliRefusal } from './emitCliRefusal';
+import { invokeRolesMechQuarantineDelOfUnit } from './invokeRolesMechQuarantineDelOfUnit';
+import { invokeRolesMechUnits } from './invokeRolesMechUnits';
 
 /**
  * .what = the day count of `--days`, a positive whole number
@@ -128,8 +130,6 @@ const invokeRolesMechCost = async (input: {
   ]);
   const repoPath = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
   const configDir = process.env.CLAUDE_CONFIG_DIR ?? null;
-  const readOrNull = (path: string): string | null =>
-    existsSync(path) ? readFileSync(path, 'utf-8') : null;
 
   // the declared lines, of the one role asked for or of every role
   const mechFiles = getAllMechFilesOfRepo({ repoPath }).filter(
@@ -138,7 +138,7 @@ const invokeRolesMechCost = async (input: {
 
   // what this seat's dispatcher reads: its manifest, its record, and its markers
   const manifestPath = getOneMechManifestPathOfRepo({ repoPath, configDir });
-  const manifestText = readOrNull(manifestPath);
+  const manifestText = getFileContentOrNull({ path: manifestPath });
   const rules = manifestText
     ? asHookDispatchRulesFromManifestText({
         text: manifestText,
@@ -146,9 +146,11 @@ const invokeRolesMechCost = async (input: {
       })
     : [];
   const recordLines = asMechRecordLines({
-    recordText: readOrNull(asMechRecordPathOfManifest({ manifestPath })),
+    recordText: getFileContentOrNull({
+      path: asMechRecordPathOfManifest({ manifestPath }),
+    }),
   });
-  const keysMarked = new Set(
+  const keysQuarantined = new Set(
     getAllMechQuarantineMarkers({
       quarantineDir: getOneMechQuarantineDirOfRepo({
         repoPath,
@@ -172,14 +174,14 @@ const invokeRolesMechCost = async (input: {
   const roles = asMechCostRolesOfScene({
     mechFiles,
     recordLines,
-    keysMarked,
+    keysQuarantined,
     entries,
     kind: input.kind,
     minRuns: input.minRuns,
   });
   const events =
     input.kind === 'hook'
-      ? asMechCostEventsOfRules({ rules, mechFiles, keysMarked })
+      ? asMechCostEventsOfRules({ rules, mechFiles, keysQuarantined })
       : [];
 
   // the json contract, or the readout
@@ -266,9 +268,10 @@ const invokeRolesMechMeasure = async (input: {
   // the rules this seat's dispatcher runs, and the priced lines of every role
   const manifestPath = getOneMechManifestPathOfRepo({ repoPath, configDir });
   const mechFiles = getAllMechFilesOfRepo({ repoPath });
-  const rules = existsSync(manifestPath)
+  const manifestText = getFileContentOrNull({ path: manifestPath });
+  const rules = manifestText
     ? asHookDispatchRulesFromManifestText({
-        text: readFileSync(manifestPath, 'utf-8'),
+        text: manifestText,
         path: manifestPath,
       })
     : [];
@@ -401,10 +404,7 @@ const invokeRolesMechMeasure = async (input: {
       );
     if (input.output === 'tree')
       report.stdout.forEach((line) => console.log(line));
-    if (report.stderr) {
-      console.error(report.stderr.join('\n'));
-      process.exitCode = 2;
-    }
+    if (report.stderr) emitCliRefusal({ lines: report.stderr });
   } finally {
     rmSync(scratchDir, { recursive: true, force: true });
   }
@@ -439,14 +439,12 @@ const invokeRolesMechLedger = async (input: {
     import('@src/domain.operations/mech/getOneMechLedgerDirOfRepo'),
     import('@src/domain.operations/mech/getOneMechRecordPathOfRepo'),
   ]);
-  const repoPath = process.cwd();
+  const repoPath = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
   const configDir = process.env.CLAUDE_CONFIG_DIR ?? null;
 
   // the priced lines this seat's dispatcher reads
   const recordPath = getOneMechRecordPathOfRepo({ repoPath, configDir });
-  const recordText = existsSync(recordPath)
-    ? readFileSync(recordPath, 'utf-8')
-    : null;
+  const recordText = getFileContentOrNull({ path: recordPath });
   const lines = asMechRecordLines({ recordText });
 
   // what each line spent in the window
@@ -542,9 +540,7 @@ const getOneMechQuarantineScene = async (input: {
   // the priced lines, the root, and its markers
   const recordPath = getOneMechRecordPathOfRepo({ repoPath, configDir });
   const lines = asMechRecordLines({
-    recordText: existsSync(recordPath)
-      ? readFileSync(recordPath, 'utf-8')
-      : null,
+    recordText: getFileContentOrNull({ path: recordPath }),
   });
   const quarantineDir = getOneMechQuarantineDirOfRepo({
     repoPath,
@@ -566,13 +562,13 @@ const getOneMechQuarantineScene = async (input: {
       ]),
     ],
   });
-  console.error(
-    [
+  emitCliRefusal({
+    lines: [
       `✋ ConstraintError: no mech is named \`${input.mech}\`: no mech.yml line and no marker holds it, so its quarantine state is unknown, not free`,
       `   ├─ nearest: ${nearest.length ? nearest.join(', ') : '(no priced line, no marker)'}`,
       '   └─ fix: name a line from `rhx roles mech quarantine get`, or its full key',
-    ].join('\n'),
-  );
+    ],
+  });
   return null;
 };
 
@@ -639,33 +635,62 @@ const invokeRolesMechQuarantineDel = async (input: {
   }
   const key = scene.key;
   const header = `🪝 roles mech quarantine del --mech ${input.mech}${input.trial === null ? '' : ` --trial ${input.trial}`} --mode ${input.mode}`;
-  const refuse = (lines: string[]): void => {
-    console.error(lines.join('\n'));
-    process.exitCode = 2;
-  };
+  const refuse = (lines: string[]): void => emitCliRefusal({ lines });
 
-  // a line with no marker: naught to lift
+  // a line with no marker: naught to lift; a del converges, so a re-run says so and exits 0
   const marker = scene.markers.find((it) => it.key === key);
-  if (!marker)
-    return refuse([
-      `✋ ConstraintError: ${key} has no marker, so naught is lifted`,
-      '   └─ fix: read which lines are benched with `rhx roles mech quarantine get`',
-    ]);
+  if (!marker) {
+    console.log(
+      [header, '   └─ naught to lift', `      └─ ${key} has no marker`].join(
+        '\n',
+      ),
+    );
+    return;
+  }
 
   // a unit's marker: lifted plainly, with its unit unmasked
-  const { delMechQuarantineMarker } = await import(
-    '@src/domain.operations/mech/delMechQuarantineMarker'
-  );
   if (marker.kind === 'cron' || marker.kind === 'daemon')
     return invokeRolesMechQuarantineDelOfUnit({
-      key,
-      kind: marker.kind,
+      marker,
       header,
       mode: input.mode,
       trial: input.trial,
       quarantineDir: scene.quarantineDir,
       refuse,
     });
+
+  // the preconditions of the lift, before the plan or the apply
+  const [
+    { asMechQuarantineLiftRefusal },
+    { setMechQuarantineLifted },
+    { asMechQuarantineLiftRefusalLines },
+  ] = await Promise.all([
+    import('@src/domain.operations/mech/asMechQuarantineLiftRefusal'),
+    import('@src/domain.operations/mech/setMechQuarantineLifted'),
+    import('./asMechQuarantineLiftRefusalLines'),
+  ]);
+  const line = scene.lines.find((it) => it.key === key) ?? null;
+  const bounds = { cpu: line?.cpu ?? null, wall: line?.wall ?? null };
+  const refusalLinesOf = (
+    refusal: Parameters<typeof asMechQuarantineLiftRefusalLines>[0]['refusal'],
+  ): string[] =>
+    asMechQuarantineLiftRefusalLines({
+      refusal,
+      key,
+      kind: marker.kind,
+      unit: null,
+      trialRuns: input.trial,
+      bounds,
+    });
+  const refusal = asMechQuarantineLiftRefusal({
+    marker,
+    line,
+    how:
+      input.trial === null
+        ? { kind: 'plain' }
+        : { kind: 'trial', runs: input.trial },
+  });
+  if (refusal) return refuse(refusalLinesOf(refusal));
 
   // a plain lift: plan, then apply
   if (input.trial === null) {
@@ -675,38 +700,27 @@ const invokeRolesMechQuarantineDel = async (input: {
         '   └─ plan',
         `      ├─ lift ${key} (clear its strikes and its marker)`,
         '      └─ --mode apply removes the marker',
-      ].forEach((line) => console.log(line));
+      ].forEach((it) => console.log(it));
       return;
     }
-    delMechQuarantineMarker({
-      quarantineDir: scene.quarantineDir,
-      key,
-      nowS: Math.floor(Date.now() / 1000),
-      releasedBy: { kind: 'plain' },
-    });
+    setMechQuarantineLifted(
+      {
+        quarantineDir: scene.quarantineDir,
+        marker,
+        line,
+        how: { kind: 'plain' },
+        nowS: getEpochSecondsOfNow(),
+      },
+      { systemctl: null },
+    );
     [header, '   └─ lifted', `      └─ ${key} (strikes cleared)`].forEach(
-      (line) => console.log(line),
+      (it) => console.log(it),
     );
     return;
   }
 
-  // a lift by trial: refused where a trial cannot prove the cure
-  if (marker.trialRefused)
-    return refuse([
-      `✋ ConstraintError: ${key} re-tripped in one window of a release by trial, so a trial cannot lift it again`,
-      `   └─ fix: cure the cost, then lift it plainly with \`rhx roles mech quarantine del --mech ${key} --mode apply\``,
-    ]);
-  const line = scene.lines.find((it) => it.key === key);
-  if (!line)
-    return refuse([
-      `✋ ConstraintError: ${key} has no line in the compiled record, so no trial can read its bounds`,
-      `   └─ fix: run \`rhx init --hooks\`, or lift it plainly with \`rhx roles mech quarantine del --mech ${key} --mode apply\``,
-    ]);
-  if (marker.breachRuns !== null && input.trial < marker.breachRuns)
-    return refuse([
-      `✋ ConstraintError: --trial ${input.trial} is under the breach of ${marker.breachRuns} runs`,
-      `   └─ fix: pass \`--trial ${marker.breachRuns}\` or more`,
-    ]);
+  // a lift by trial: the plan
+  if (!line) return refuse(refusalLinesOf({ reason: 'no-line' }));
   if (input.mode === 'plan') {
     [
       header,
@@ -717,42 +731,28 @@ const invokeRolesMechQuarantineDel = async (input: {
     return;
   }
 
-  // the trial
-  const { getOneMechTrialOutcome } = await import(
-    '@src/domain.operations/mech/getOneMechTrialOutcome'
-  );
-  const outcome = getOneMechTrialOutcome({
-    command: line.command,
-    bounds: { cpu: line.cpu, wall: line.wall },
-    runs: input.trial,
-    payloadPath: input.payload ?? '/dev/null',
-    repoPath: scene.repoPath,
-  });
-  const runOver = outcome.runs.findIndex((run) => run.over !== null);
-  if (runOver >= 0) {
-    const run = outcome.runs[runOver];
-    const spent =
-      run?.over === 'timeout'
-        ? 'ran past its timeout'
-        : run?.over === 'wall'
-          ? `spent wall ${run.wall} ms against a line of ${line.wall}`
-          : `spent cpu ${run?.cpu} ms against a line of ${line.cpu}`;
-    return refuse([
-      `✋ ConstraintError: trial refused: run ${runOver + 1} ${spent}`,
-      `   ├─ mech = ${key}`,
-      '   ├─ the marker stays',
-      '   └─ fix: cure the cost, then retry the trial',
-    ]);
-  }
-  delMechQuarantineMarker({
-    quarantineDir: scene.quarantineDir,
-    key,
-    nowS: Math.floor(Date.now() / 1000),
-    releasedBy: {
-      kind: 'trial',
-      windowS: marker.breachWindowS ?? 3600,
+  // the trial: the marker goes only where every run is under every bound
+  const lifted = setMechQuarantineLifted(
+    {
+      quarantineDir: scene.quarantineDir,
+      marker,
+      line,
+      how: {
+        kind: 'trial',
+        runs: input.trial,
+        payloadPath: input.payload ?? '/dev/null',
+        repoPath: scene.repoPath,
+      },
+      nowS: getEpochSecondsOfNow(),
     },
-  });
+    { systemctl: null },
+  );
+  if (lifted.kind === 'refused') return refuse(refusalLinesOf(lifted.refusal));
+  const outcome = lifted.trial;
+  if (!outcome)
+    throw new UnexpectedCodePathError('a lift by trial returned no trial', {
+      key,
+    });
   [
     header,
     `   ├─ baseline = ${outcome.baseline.runs} empty runs · cpu ${outcome.baseline.cpu} ms · wall ${outcome.baseline.wall} ms`,

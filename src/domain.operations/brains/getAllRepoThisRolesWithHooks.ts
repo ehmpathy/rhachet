@@ -34,17 +34,17 @@ export const REPO_THIS_BUDGET_HOOK_COMMAND = `./node_modules/.bin/rhachet ${REPO
  *        to wire it (`rule.forbid.framework-owned-hooks` names these as its three arms)
  */
 /**
- * .what = the full command of the write-time boot cap: a PreToolUse check of each Edit, Write, and
+ * .what = the full command of the write-time boot budget: a PreToolUse check of each Edit, Write, and
  *         MultiEdit against the budget of the `.this` boot it lands in
  * .why = the stop sweep learns of a breach a stop after the write, in every seat. the writer is the
  *        one seat that can cure it in one edit, so the same budget is checked at the write too: the
  *        stop sweep's budget arm, at the moment of the write (`rule.forbid.framework-owned-hooks`)
  *
  * .note = a node process of its own, never the bun binary, behind a bash front that passes a call
- *   which names no `.this` role path with no fork (`bin/boot.cap.check.sh`)
+ *   which names no `.this` role path with no fork (`bin/boot.budget.check.sh`)
  */
-export const REPO_THIS_BOOT_CAP_WRITE_HOOK_COMMAND =
-  'bash ./node_modules/rhachet/bin/boot.cap.check.sh --when hook.onTool';
+export const REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND =
+  'bash ./node_modules/rhachet/bin/boot.budget.check.sh --when hook.onTool';
 
 // the stop sweep alone: what a mod pin or a mech line arms, since neither is a budget to cap at the write
 const REPO_THIS_SWEEP_HOOKS: RoleHooksOnBrain = {
@@ -56,7 +56,7 @@ const REPO_THIS_BUDGET_HOOKS: RoleHooksOnBrain = {
   ...REPO_THIS_SWEEP_HOOKS,
   onTool: [
     {
-      command: REPO_THIS_BOOT_CAP_WRITE_HOOK_COMMAND,
+      command: REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
       timeout: 'PT30S',
       filter: { what: 'Edit|Write|MultiEdit', when: 'before' },
     },

@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { asMechUnitLineOfName } from './asMechUnitLineOfName';
 import type { MechUnitLine } from './asMechUnitLinesOfFiles';
 import { asMechUnitTimerOfLine } from './asMechUnitTimerOfLine';
 import type { MechSystemctl } from './getOneMechSystemctl';
+import { isMechQuarantineMarkerPresent } from './isMechQuarantineMarkerPresent';
 
 /**
  * .what = the first word of each line of a `--plain --no-legend` list: the unit names
@@ -68,7 +67,10 @@ export const getAllMechUnitCensus = (
   const orphanMasks = input.lines
     .filter(
       (line) =>
-        !existsSync(join(input.quarantineDir, 'tools', `${line.key}.json`)),
+        !isMechQuarantineMarkerPresent({
+          quarantineDir: input.quarantineDir,
+          key: line.key,
+        }),
     )
     .flatMap((line) =>
       [line.unit, asMechUnitTimerOfLine({ line })]

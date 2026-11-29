@@ -1,11 +1,6 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from 'node:fs';
-import { dirname } from 'node:path';
+import { setFileAtomic } from '@src/infra/setFileAtomic';
+
+import { existsSync, readFileSync } from 'node:fs';
 import type { MechSystemctl } from './getOneMechSystemctl';
 
 /**
@@ -14,7 +9,7 @@ import type { MechSystemctl } from './getOneMechSystemctl';
  *   the install, so the write is an upsert of each
  *
  * .note = idempotent: a file whose body already matches is left as it is, and is named `kept`
- * .note = each file is written by tmp + rename, so systemd never reads half of one
+ * .note = each file is written whole by `setFileAtomic`, so systemd never reads half of one
  * .note = `daemon-reload` runs once, after every write; the poll timer is enabled with `--now`
  *   only where the caller asks (`isPollEnabled`)
  */
@@ -32,12 +27,9 @@ export const setMechUnitDropins = (
   const toWrite = input.files.filter((file) => !isKept(file));
 
   // each file, whole or not at all
-  toWrite.forEach((file) => {
-    mkdirSync(dirname(file.path), { recursive: true });
-    const temp = `${file.path}.tmp.${process.pid}`;
-    writeFileSync(temp, file.body);
-    renameSync(temp, file.path);
-  });
+  toWrite.forEach((file) =>
+    setFileAtomic({ path: file.path, content: file.body }),
+  );
 
   // the manager reads them, then the poll starts where asked
   context.systemctl({ args: ['daemon-reload'] });

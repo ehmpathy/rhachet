@@ -40,7 +40,7 @@ const asToolsOfMatcher = (input: { matcher: string }): string[] =>
 export const asMechCostEventsOfRules = (input: {
   rules: HookDispatchRule[];
   mechFiles: MechFileOfRole[];
-  keysMarked: Set<string>;
+  keysQuarantined: Set<string>;
 }): MechCostEvent[] => {
   // each rule, with whether it is benched and whether it starts a process
   const judged = input.rules.map((rule) => {
@@ -51,7 +51,7 @@ export const asMechCostEventsOfRules = (input: {
     const isBenched =
       !!found &&
       !found.line.safety &&
-      input.keysMarked.has(
+      input.keysQuarantined.has(
         asMechLedgerKey({ author: rule.author, lineName: found.line.name }),
       );
     return { rule, isBenched, isDeny: !!found?.line.deny };

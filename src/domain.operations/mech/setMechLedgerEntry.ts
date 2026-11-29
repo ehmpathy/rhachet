@@ -1,5 +1,10 @@
+import { asIsoDateStamp } from 'iso-time';
+
+import type { MechLedgerEntry } from '@src/domain.objects/MechLedgerEntry';
+
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { asEpochSecondsOfIsoTimeStamp } from './asEpochSecondsOfIsoTimeStamp';
 
 /**
  * .what = append one run to the run ledger, as the dispatcher appends a hook's run
@@ -14,19 +19,10 @@ import { dirname, join } from 'node:path';
  */
 export const setMechLedgerEntry = (input: {
   ledgerDir: string;
-  entry: {
-    mech: string;
-    atS: number;
-    event: string;
-    exit: number;
-    cpu: number;
-    wall: number;
-    load1: number;
-    cut: 'timeout' | null;
-  };
+  entry: MechLedgerEntry;
 }): void => {
   const { entry } = input;
-  const day = new Date(entry.atS * 1000).toISOString().slice(0, 10);
+  const day = asIsoDateStamp(entry.at);
   mkdirSync(input.ledgerDir, { recursive: true });
 
   // the fallback dir stays untracked
@@ -45,13 +41,13 @@ export const setMechLedgerEntry = (input: {
     join(input.ledgerDir, `${day}.jsonl`),
     `${JSON.stringify({
       mech: entry.mech.slice(0, 160),
-      at: entry.atS,
+      at: asEpochSecondsOfIsoTimeStamp({ at: entry.at }),
       event: entry.event,
       exit: entry.exit,
       cpu: entry.cpu,
       wall: entry.wall,
-      delegated: 0,
-      struck: 0,
+      delegated: entry.delegated ? 1 : 0,
+      struck: entry.struck ? 1 : 0,
       load1: entry.load1,
       ...(entry.cut !== null && { cut: entry.cut }),
     })}\n`,

@@ -1,6 +1,6 @@
 import type { RoleRegistry } from '@src/domain.objects';
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
-import { BRAIN_HOOK_EVENTS } from '@src/domain.operations/brains/dispatch/constants';
+import { BRAIN_HOOK_EVENTS } from '@src/domain.objects/BrainHookEvent';
 
 /**
  * .what = describes a hook that uses a forbidden npx pattern

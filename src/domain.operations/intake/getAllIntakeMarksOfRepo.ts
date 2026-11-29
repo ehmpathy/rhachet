@@ -1,9 +1,27 @@
 import { ConstraintError } from 'helpful-errors';
-import { parse } from 'yaml';
+import { parse, YAMLParseError } from 'yaml';
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { IntakeMarks } from './asIntakeTurnOfTranscriptRecord';
+
+/**
+ * .what = the yaml of one `intake.yml`, or a refusal that names the file and the line at fault
+ * .why = a typo in a role's own file is the author's to fix, so it refuses as a ConstraintError;
+ *   only a yaml syntax error is caught, and any other error rises as is
+ */
+const asYamlOfIntakeText = (input: { path: string; text: string }): unknown => {
+  try {
+    return parse(input.text);
+  } catch (error) {
+    if (!(error instanceof YAMLParseError)) throw error;
+    return ConstraintError.throw(`${input.path} has invalid yaml`, {
+      path: input.path,
+      yaml: error.message.split('\n')[0],
+      hint: "write `drop:` and `doubt:`, each a list of prefixes, e.g. `drop: ['📞 text from']`",
+    });
+  }
+};
 
 /**
  * .what = the marks one `intake.yml` declares, or a refusal that names the fix
@@ -13,7 +31,7 @@ const asIntakeMarksOfYamlText = (input: {
   path: string;
   text: string;
 }): IntakeMarks => {
-  const parsed: unknown = parse(input.text) ?? {};
+  const parsed: unknown = asYamlOfIntakeText(input) ?? {};
   const asList = (key: 'drop' | 'doubt'): string[] => {
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
       return ConstraintError.throw(`${input.path} is no yaml object`, {

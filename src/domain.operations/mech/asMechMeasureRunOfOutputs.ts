@@ -21,15 +21,16 @@ export type MechMeasurePath =
  *
  * .note = `verdict` is read from the exit, as claude reads it: 2 blocks, 0 allows, any other errs
  * .note = `text` is the stderr the brain would read, the dispatcher's own 🪝 lines left out
- * .note = `cpuMs` is the cpu of the dispatcher and every process it waited, from bash `times`
+ * .note = `cpu` is the cpu of the dispatcher and every process it waited, from bash `times`
+ * .note = `cpu` and `wall` are durations in whole milliseconds, an `IsoDurationShape`
  */
 export interface MechMeasureRun {
   verdict: 'blocked' | 'allowed' | 'errored';
   exit: number;
   text: string;
   path: MechMeasurePath;
-  cpuMs: number;
-  wallMs: number;
+  cpu: { milliseconds: number };
+  wall: { milliseconds: number };
 }
 
 /**
@@ -44,10 +45,12 @@ const PATH_PHRASES: { path: MechMeasurePath; phrase: string }[] = [
 ];
 
 /**
- * .what = the ms of the second line of bash `times`: the user and sys cpu of the waited children
+ * .what = the cpu of the second line of bash `times`: the user and sys cpu of the waited children
  * .note = 0 where the line is absent or unread: a run with no `times` spent no cpu we can see
  */
-const asCpuMsOfTimesText = (input: { timesText: string }): number => {
+const asCpuOfTimesText = (input: {
+  timesText: string;
+}): { milliseconds: number } => {
   const linesOfTimes = input.timesText.split('\n').filter((one) => one.trim());
   const children = linesOfTimes[1] ?? '';
   const parts = [...children.matchAll(/(\d+)m([\d.]+)s/g)];
@@ -55,7 +58,7 @@ const asCpuMsOfTimesText = (input: { timesText: string }): number => {
     (sum, part) => sum + Number(part[1]) * 60 + Number(part[2]),
     0,
   );
-  return Math.round(seconds * 1000);
+  return { milliseconds: Math.round(seconds * 1000) };
 };
 
 /**
@@ -68,7 +71,7 @@ export const asMechMeasureRunOfOutputs = (input: {
   stderr: string;
   traceText: string;
   timesText: string;
-  wallMs: number;
+  wall: { milliseconds: number };
 }): MechMeasureRun => {
   const exit = input.status ?? -1;
   const verdict = exit === 2 ? 'blocked' : exit === 0 ? 'allowed' : 'errored';
@@ -85,7 +88,7 @@ export const asMechMeasureRunOfOutputs = (input: {
     exit,
     text,
     path,
-    cpuMs: asCpuMsOfTimesText({ timesText: input.timesText }),
-    wallMs: Math.round(input.wallMs),
+    cpu: asCpuOfTimesText({ timesText: input.timesText }),
+    wall: { milliseconds: Math.round(input.wall.milliseconds) },
   };
 };

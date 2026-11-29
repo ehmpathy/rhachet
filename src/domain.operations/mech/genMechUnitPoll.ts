@@ -1,17 +1,15 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { join } from 'node:path';
+import { setFileAtomic } from '@src/infra/setFileAtomic';
+
+import { rmSync } from 'node:fs';
+import { asMechCpuRateOfPoll } from './asMechCpuRateOfPoll';
+import { asMechQuarantinePaths } from './asMechQuarantinePaths';
 import type { MechUnitLine } from './asMechUnitLinesOfFiles';
 import { asSystemdPropsOfShow } from './asSystemdPropsOfShow';
-import { genMechUnitVerdictOfRun } from './genMechUnitVerdictOfRun';
+import { getOneFileTextOrNull } from './getOneFileTextOrNull';
 import type { MechSystemctl } from './getOneMechSystemctl';
+import { isMechLineBenched } from './isMechLineBenched';
 import { setMechUnitBenched } from './setMechUnitBenched';
+import { setMechUnitRunJudged } from './setMechUnitRunJudged';
 
 /**
  * .what = the outcome of one poll of one daemon
@@ -35,8 +33,9 @@ export type MechUnitPollOutcome =
 const getOneBaselineOfFile = (input: {
   path: string;
 }): { atS: number; nsec: number } | null => {
-  if (!existsSync(input.path)) return null;
-  const found = /^(\d+) (\d+)$/.exec(readFileSync(input.path, 'utf-8').trim());
+  const text = getOneFileTextOrNull({ path: input.path });
+  if (text === null) return null;
+  const found = /^(\d+) (\d+)$/.exec(text.trim());
   return found ? { atS: Number(found[1]), nsec: Number(found[2]) } : null;
 };
 
@@ -47,7 +46,7 @@ const getOneBaselineOfFile = (input: {
  *
  * .note = the rate is cpu ms per wall minute where the line declares `cost.pute.cpu.per.min`,
  *   else cpu ms per poll interval against `cost.pute.cpu`
- * .note = the baseline sits at `<quarantine dir>/poll/<key>`, written by tmp + rename
+ * .note = the baseline sits at `<quarantine dir>/poll/<key>`, written whole by `setFileAtomic`
  * .note = a poll entry has no wall (-1): a daemon's wall is its uptime, never a cost
  */
 export const genMechUnitPoll = (
@@ -63,11 +62,13 @@ export const genMechUnitPoll = (
   input.lines
     .filter((line) => line.kind === 'daemon')
     .map((line): { key: string; outcome: MechUnitPollOutcome } => {
-      const pollDir = join(input.quarantineDir, 'poll');
-      const baselinePath = join(pollDir, line.key);
+      const { baselinePath } = asMechQuarantinePaths({
+        quarantineDir: input.quarantineDir,
+        key: line.key,
+      });
 
-      // a benched daemon is stopped again, never read
-      if (existsSync(join(input.quarantineDir, 'tools', `${line.key}.json`))) {
+      // a benched daemon is stopped again, never read; a safety daemon stays live
+      if (isMechLineBenched({ line, quarantineDir: input.quarantineDir })) {
         setMechUnitBenched({ line, isNoBlock: false }, context);
         return { key: line.key, outcome: 'benched' };
       }
@@ -87,22 +88,20 @@ export const genMechUnitPoll = (
       // this read becomes the next baseline
       const nsec = Number(nsecText);
       const prior = getOneBaselineOfFile({ path: baselinePath });
-      mkdirSync(pollDir, { recursive: true });
-      const baselineTemp = `${baselinePath}.tmp.${process.pid}`;
-      writeFileSync(baselineTemp, `${input.nowS} ${nsec}\n`);
-      renameSync(baselineTemp, baselinePath);
+      setFileAtomic({ path: baselinePath, content: `${input.nowS} ${nsec}\n` });
       const isRateRead =
         prior !== null && nsec >= prior.nsec && input.nowS > prior.atS;
       if (!prior || !isRateRead) return { key: line.key, outcome: 'baseline' };
 
       // the rate, against the bound the line declares for it
-      const elapsedS = input.nowS - prior.atS;
-      const spentMs = Math.floor((nsec - prior.nsec) / 1_000_000);
-      const isPerMinute = line.cpuPerMinute !== null;
-      const rate = Math.floor(
-        (spentMs * (isPerMinute ? 60 : input.pollIntervalS)) / elapsedS,
-      );
-      const verdict = genMechUnitVerdictOfRun(
+      const rate = asMechCpuRateOfPoll({
+        nsec,
+        priorNsec: prior.nsec,
+        elapsedS: input.nowS - prior.atS,
+        isPerMinute: line.cpuPerMinute !== null,
+        pollIntervalS: input.pollIntervalS,
+      });
+      const verdict = setMechUnitRunJudged(
         {
           line: { ...line, cpu: line.cpuPerMinute ?? line.cpu, wall: null },
           run: { cpu: rate, wall: -1, exit: 0, isTimeout: false },

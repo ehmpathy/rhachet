@@ -1,7 +1,11 @@
 import { ConstraintError } from 'helpful-errors';
 import { getError } from 'test-fns';
 
-import { asMechFileOfYamlText } from './asMechFileOfYamlText';
+import {
+  asMechFileOfYamlText,
+  MechParseRefusal,
+  MechParseRefusals,
+} from './asMechFileOfYamlText';
 
 const PATH = '.agent/repo=ehmpathy/role=mechanic/mech.yml';
 
@@ -106,7 +110,7 @@ describe('asMechFileOfYamlText', () => {
 
     test('reads timeout, safety, replaces and the flat token key', () => {
       const line = lineNamed('forbid-shouted-readme');
-      expect(line.timeoutSeconds).toEqual(25);
+      expect(line.timeout).toEqual({ seconds: 25 });
       expect(line.safety).toEqual(true);
       expect(line.replaces).toEqual(['a', 'b']);
       expect(line.cost.toke).toEqual(0);
@@ -180,6 +184,15 @@ describe('asMechFileOfYamlText', () => {
         },
       },
       {
+        description: 'a claude event no rhachet event places, in `on:`',
+        text: ['hook:', '  x:', '    on: SubagentStop'].join('\n'),
+        expect: {
+          line: 3,
+          what: "`on:` names claude's event SubagentStop, which no rhachet event places",
+          fix: 'on: <onBoot | onTool | onPermission | onTalk | onStop> <matcher>',
+        },
+      },
+      {
         description: 'the `onTool:` key (F17)',
         text: [
           'hook:',
@@ -217,7 +230,16 @@ describe('asMechFileOfYamlText', () => {
         expect: {
           line: 1,
           what: 'unknown root key `hooks`',
-          fix: 'the root has breach, max.*, and the sections hook: cron: daemon: skill:',
+          fix: 'the root has breach, max.hooks, max.hooks.why, and the sections hook: cron: daemon: skill:',
+        },
+      },
+      {
+        description: 'a typo of a max key, never skipped as a future max.* key',
+        text: ['max.hookz: 12', 'hook:', '  x:', '    on: onTool'].join('\n'),
+        expect: {
+          line: 1,
+          what: 'unknown root key `max.hookz`',
+          fix: 'the root has breach, max.hooks, max.hooks.why, and the sections hook: cron: daemon: skill:',
         },
       },
       {
@@ -384,5 +406,44 @@ describe('asMechFileOfYamlText', () => {
         );
       }),
     );
+  });
+
+  describe('a file with many lines to move', () => {
+    test('one refusal lists every line, each at its file:line with its fix', async () => {
+      const error = await getError(async () =>
+        asMechFileOfYamlText({
+          path: PATH,
+          text: [
+            'hook:',
+            '  a:',
+            '    on: PreToolUse Write',
+            '  b:',
+            '    on: onTool Write',
+            "    onTool: '[A-Z]+\\.md'",
+            '  c:',
+            '    on: Stop',
+          ].join('\n'),
+        }),
+      );
+      expect(error).toBeInstanceOf(MechParseRefusals);
+      const refusals = (error as MechParseRefusals).refusals;
+      expect(refusals.map((refusal) => refusal.at.split(': ')[0])).toEqual([
+        `${PATH}:3`,
+        `${PATH}:6`,
+        `${PATH}:8`,
+      ]);
+      expect(error.message).toContain(`${PATH}: 3 lines to change`);
+    });
+
+    test('a file with one line to move is refused as that line alone', async () => {
+      const error = await getError(async () =>
+        asMechFileOfYamlText({
+          path: PATH,
+          text: ['hook:', '  c:', '    on: Stop'].join('\n'),
+        }),
+      );
+      expect(error).toBeInstanceOf(MechParseRefusal);
+      expect(error.message).toContain(`${PATH}:3: `);
+    });
   });
 });

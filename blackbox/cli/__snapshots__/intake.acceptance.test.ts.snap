@@ -1,5 +1,93 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t0] the turn stops: intake capture then: the capture renders as snapshotted, on stdout: stdout-capture-first 1`] = `
+"💬 intake capture
+   └─ kept 1, doubtful 1, dropped 2
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t1] a second Stop, with no new bytes then: the capture renders as snapshotted, on stdout: stdout-capture-second 1`] = `
+"💬 intake capture
+   └─ kept 0, doubtful 0, dropped 0
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t2] a new human turn, then a Stop then: the capture renders as snapshotted, on stdout: stdout-capture-third 1`] = `
+"💬 intake capture
+   └─ kept 1, doubtful 0, dropped 0
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t3] the journalist reads, then acks through the second entry then: the ack renders as snapshotted, on stdout: stdout-ack 1`] = `
+"💬 intake ack --consumer journalist --through <id>
+   ├─ cursor moved
+   │  └─ journalist = (none) → <id> (2 entries)
+   └─ cursors untouched
+      └─ inbox
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t3] the journalist reads, then acks through the second entry then: the inbox json renders as snapshotted, on stdout: stdout-read-json-inbox 1`] = `
+"{
+  "consumer": "inbox",
+  "through": "<id>",
+  "entries": [
+    {
+      "id": "<id>",
+      "at": "__TIMESTAMP__",
+      "text": "🦫 run the units suite again",
+      "transcript": "/TMP_REPO/.scratch/session.jsonl",
+      "byte": 643,
+      "origin": "doubtful"
+    },
+    {
+      "id": "<id>",
+      "at": "__TIMESTAMP__",
+      "text": "why does check-permissions still trip?",
+      "transcript": "/TMP_REPO/.scratch/session.jsonl",
+      "byte": 767
+    }
+  ],
+  "rest": 0
+}
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t3] the journalist reads, then acks through the second entry then: the journalist json renders as snapshotted, on stdout: stdout-read-json-journalist 1`] = `
+"{
+  "consumer": "journalist",
+  "through": "<id>",
+  "entries": [
+    {
+      "id": "<id>",
+      "at": "__TIMESTAMP__",
+      "text": "why does check-permissions still trip?",
+      "transcript": "/TMP_REPO/.scratch/session.jsonl",
+      "byte": 767
+    }
+  ],
+  "rest": 0
+}
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t3] the journalist reads, then acks through the second entry then: the read renders as snapshotted, on stdout: stdout-read 1`] = `
+"💬 intake read --consumer journalist
+   ├─ __TIMESTAMP__ · <id> · "skip the units for now, ship the rest first"
+   ├─ __TIMESTAMP__ · <id> · "🦫 run the units suite again" · origin doubtful (no sender mark, kept)
+   ├─ __TIMESTAMP__ · <id> · "why does check-permissions still trip?"
+   └─ cursor = (none) · a first read for journalist · known consumers = (none yet)
+      └─ ack with rhx intake ack --consumer journalist --through <id>
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t4] an ack through an id the intake has none of then: the refusal renders as snapshotted, on stderr: stderr-ack-unknown 1`] = `
+"✋ ConstraintError: the intake has no entry \`<id>\`, so no cursor moves
+   └─ fix: ack an id that \`rhx intake read --consumer journalist\` shows
+[args] intake,ack,--consumer,journalist,--through,<id>
+"
+`;
+
 exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t5] intake get then: the readout renders as snapshotted, on stdout: stdout-get 1`] = `
 "💬 intake get
    ├─ intake = <intake>
@@ -7,5 +95,44 @@ exports[`rhachet intake given: [case1] a transcript with a human turn, mechanize
    └─ cursors
       ├─ inbox = <id> (2 unread)
       └─ journalist = <id> (1 unread)
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t6] a read under a mistyped consumer name then: the read renders as snapshotted, on stdout: stdout-read-first 1`] = `
+"💬 intake read --consumer journalst
+   ├─ __TIMESTAMP__ · <id> · "skip the units for now, ship the rest first"
+   ├─ __TIMESTAMP__ · <id> · "🦫 run the units suite again" · origin doubtful (no sender mark, kept)
+   ├─ __TIMESTAMP__ · <id> · "why does check-permissions still trip?"
+   └─ cursor = (none) · a first read for journalst · known consumers = inbox, journalist
+      └─ ack with rhx intake ack --consumer journalst --through <id>
+"
+`;
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t7] a read with --limit then: the limited read renders as snapshotted, on stdout: stdout-read-limit 1`] = `
+"💬 intake read --consumer inbox
+   ├─ __TIMESTAMP__ · <id> · "🦫 run the units suite again" · origin doubtful (no sender mark, kept)
+   ├─ 1 more past these; ack through <id>, then read again
+   └─ cursor = <id>
+      └─ ack with rhx intake ack --consumer inbox --through <id>
+"
+`;
+
+exports[`rhachet intake given: [case2] a Stop that names its caller with --when when: [t0] intake capture --when hook.onStop then: the capture renders as snapshotted, on stdout: stdout-capture-when-on-stop 1`] = `
+"💬 intake capture
+   └─ kept 1, doubtful 1, dropped 2
+"
+`;
+
+exports[`rhachet intake given: [case2] a Stop that names its caller with --when when: [t1] intake capture --when hook.onTool then: the refusal renders as snapshotted, on stderr: stderr-capture-when-on-tool 1`] = `
+"
+✋ ConstraintError: --when must be hook.onStop
+
+{
+  "hint": "a capture reads the Stop transcript: wire it as an onStop hook with \`--when hook.onStop\`, or drop --when for a hand run",
+  "when": "hook.onTool"
+}
+
+[args] intake,capture,--when,hook.onTool
+
 "
 `;

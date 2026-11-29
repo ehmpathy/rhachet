@@ -50,12 +50,14 @@ export const genMechMeasureRun = (input: {
       },
     },
   );
-  const wallMs = Number(process.hrtime.bigint() - began) / 1_000_000;
+  const wall = {
+    milliseconds: Number(process.hrtime.bigint() - began) / 1_000_000,
+  };
   return asMechMeasureRunOfOutputs({
     status: result.status,
     stderr: result.stderr ?? '',
     traceText: readFileSync(input.tracePath, 'utf-8'),
     timesText: String(result.output?.[3] ?? ''),
-    wallMs,
+    wall,
   });
 };

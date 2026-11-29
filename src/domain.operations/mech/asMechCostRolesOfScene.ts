@@ -58,7 +58,7 @@ const asCountsOfStatuses = (input: {
 export const asMechCostRolesOfScene = (input: {
   mechFiles: MechFileOfRole[];
   recordLines: MechRecordLine[];
-  keysMarked: Set<string>;
+  keysQuarantined: Set<string>;
   entries: MechLedgerEntry[];
   kind: MechLineKind;
   minRuns: number;
@@ -94,7 +94,7 @@ export const asMechCostRolesOfScene = (input: {
         status: asMechCostStatusOfLine({
           line,
           isWired: !!recordLine,
-          isMarked: input.keysMarked.has(key),
+          isQuarantined: input.keysQuarantined.has(key),
         }),
         isMeasured: (grade?.runs ?? 0) > 0,
         isOver:

@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
+import { getIsPathPresent } from '@/blackbox/.test/infra/getIsPathPresent';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -1033,9 +1034,10 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
         const roleDir = path.join(repo.path, '.agent', 'repo=test', 'role=surfer');
         const init = await fs.readFile(path.join(roleDir, 'inits', 'claude.hooks.sh'), 'utf8');
         expect(init).toContain('echo modded');
-        const isMechViewed = await fs
-          .lstat(path.join(roleDir, 'mech.yml'))
-          .then(() => true, () => false);
+        const isMechViewed = await getIsPathPresent({
+          path: path.join(roleDir, 'mech.yml'),
+          isLink: true,
+        });
         expect(isMechViewed).toEqual(false);
       });
 
@@ -1249,12 +1251,6 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
   given('[case13.1] `rhx list` over a role whose mod shadows one skill and nots another', () => {
     const repo = useBeforeAll(async () => {
       const one = await genTestTempRepo({ fixture: 'with-mods' });
-
-      // `rhx list` reads the repo's rhachet config; the fixture ships none
-      await fs.writeFile(
-        path.join(one.path, 'rhachet.use.ts'),
-        'export const getRoleRegistries = () => [];\nexport const getBrainRepls = () => [];\n',
-      );
 
       // the mod shadows wax.board.sh and nots wax.lib.sh
       const pathShadow = asModPath({ repo: one.path, rel: 'skills/wax.board.sh' });

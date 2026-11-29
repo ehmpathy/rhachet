@@ -52,8 +52,10 @@ echo "🐚 hooks.dispatch.draft.check --path $path"
 
 # parse first: a draft that does not parse is never run
 if ! errs="$(bash -n "$path" 2>&1)"; then
-  echo "   └─ ⛈️ parse error"
-  echo "$errs" | sed 's/^/      /'
+  echo "   └─ ✋ does not parse"
+  echo "✋ ConstraintError: the draft $path does not parse" >&2
+  echo "$errs" | sed 's/^/   ├─ /' >&2
+  echo "   └─ fix = repair the line named above; a draft that does not parse is never run" >&2
   exit 2
 fi
 echo "   ├─ ✨ parses"
@@ -80,13 +82,15 @@ for i in "${!names[@]}"; do
     continue
   fi
   fails=$((fails + 1))
-  echo "   ├─ ⛈️ ${names[$i]} differs"
+  echo "   ├─ ✋ ${names[$i]} differs"
   echo "   │  ├─ live = exit $lc, ${#lo} bytes"
   echo "   │  └─ draft = exit $dc, ${#do_} bytes"
 done
 
 if (( fails > 0 )); then
-  echo "   └─ ⛈️ $fails of ${#names[@]} sample events differ; keep the draft off the live file"
+  echo "   └─ ✋ $fails of ${#names[@]} sample events differ"
+  echo "✋ ConstraintError: the draft differs from the live dispatcher on $fails of ${#names[@]} sample events" >&2
+  echo "   └─ fix = keep the draft off $live; repair it until each sample event matches" >&2
   exit 2
 fi
 echo "   └─ ✨ every sample event matches; safe to copy over $live"

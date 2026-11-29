@@ -21,6 +21,7 @@ import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoB
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
+import { getEpochSecondsOfNow } from '@src/domain.operations/mech/getEpochSecondsOfNow';
 import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
 import { genRoleModsUncostedReadout } from '@src/domain.operations/mods/genRoleModsUncostedReadout';
 import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRoleModDriftsOfRepo';
@@ -172,7 +173,7 @@ const genMechTripsOfStop = async (input: {
     configDir: process.env.CLAUDE_CONFIG_DIR ?? null,
     ledgerDirOverride: process.env.RHACHET_MECH_LEDGER_DIR ?? null,
     quarantineDirOverride: process.env.RHACHET_QUARANTINE_DIR ?? null,
-    nowS: Math.floor(Date.now() / 1000),
+    nowS: getEpochSecondsOfNow(),
   });
   return tripsNew;
 };

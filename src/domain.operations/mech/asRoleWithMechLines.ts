@@ -1,15 +1,15 @@
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
+import { BRAIN_HOOK_EVENTS } from '@src/domain.objects/BrainHookEvent';
 import type { MechLine } from '@src/domain.objects/MechLine';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHookOnBrain } from '@src/domain.objects/RoleHookOnBrain';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
-import { BRAIN_HOOK_EVENTS } from '@src/domain.operations/brains/dispatch/constants';
 
 import { asRunPathOfCommand } from './asRunPathOfCommand';
 import { isMechLineInPlaceOfHookCommand } from './isMechLineInPlaceOfHookCommand';
 import { isMechLineOfHookCommand } from './isMechLineOfHookCommand';
 
-const TIMEOUT_SECONDS_DEFAULT = 10;
+const TIMEOUT_DEFAULT = { seconds: 10 };
 
 /**
  * .what = is this line an own hook: a hook line that runs a file on a moment?
@@ -31,7 +31,7 @@ const asRoleHookOfMechLine = (line: MechLine): RoleHookOnBrain => {
   const isFiltered = line.on!.matcher !== '*' || line.on!.when === 'after';
   return {
     command: line.run!,
-    timeout: { seconds: line.timeoutSeconds ?? TIMEOUT_SECONDS_DEFAULT },
+    timeout: line.timeout ?? TIMEOUT_DEFAULT,
     ...(isFiltered
       ? {
           filter: {

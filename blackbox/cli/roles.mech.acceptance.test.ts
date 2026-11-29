@@ -39,9 +39,20 @@ const asEntryLine = (input: {
   at: number;
   cpu: number;
   wall: number;
+  load1?: number;
   extra?: string;
 }): string =>
-  `{"mech":"${input.mech}","at":${input.at},"event":"PreToolUse","exit":0,"cpu":${input.cpu},"wall":${input.wall},"delegated":0,"struck":0,"load1":1.5${input.extra ?? ''}}`;
+  `{"mech":"${input.mech}","at":${input.at},"event":"PreToolUse","exit":0,"cpu":${input.cpu},"wall":${input.wall},"delegated":0,"struck":0,"load1":${input.load1 ?? 1.5}${input.extra ?? ''}}`;
+
+/**
+ * .what = mask the bytes of a readout that move per run: ms figures, the cpu and wall pair of a
+ *   run, and the stock twin's pair
+ */
+const asMasked = (text: string): string =>
+  asSnapshotSafe(text)
+    .replace(/\b\d+ ms\b/g, '<n> ms')
+    .replace(/\(stock \d+ · \d+\)/g, '(stock <n> · <n>)')
+    .replace(/cpu \d+ · wall \d+/g, 'cpu <n> · wall <n>');
 
 /**
  * .what = a temp repo with the record beside a plain `.claude` manifest path, and an optional
@@ -69,7 +80,12 @@ const genMechRepo = async (input: {
   return repo;
 };
 
-const ENV = { RHACHET_MECH_LEDGER_DIR: undefined };
+// no seat from the host session leaks in: each case names its own repo by its cwd or its env
+const ENV = {
+  RHACHET_MECH_LEDGER_DIR: undefined,
+  CLAUDE_PROJECT_DIR: undefined,
+  CLAUDE_CONFIG_DIR: undefined,
+};
 
 describe('rhachet roles mech ledger', () => {
   given('[case1] a seat whose ledger has runs for two of its three lines', () => {
@@ -147,6 +163,61 @@ describe('rhachet roles mech ledger', () => {
           ['ehmpathy.mechanic.onstop', 0, 'no data'],
         ]);
       });
+
+      then('the json renders as snapshotted — on STDOUT', () => {
+        // the day file is named for the day of the run, so its name is masked
+        expect(
+          asSnapshotSafe(result.stdout).replace(
+            /\d{4}-\d{2}-\d{2}\.jsonl/g,
+            '<day>.jsonl',
+          ),
+        ).toMatchSnapshot('stdout-ledger-json');
+      });
+    });
+  });
+
+  given('[case1b] the same seat, run from a subdir of its repo', () => {
+    const scene = useBeforeAll(async () => {
+      const at = Math.floor(Date.now() / 1000) - 60;
+      const repo = await genMechRepo({
+        entries: [
+          asEntryLine({ mech: 'ehmpathy.mechanic.guard.fast', at, cpu: 6, wall: 9 }),
+          asEntryLine({ mech: 'ehmpathy.mechanic.check-permissions', at, cpu: 607, wall: 1043 }),
+        ],
+      });
+      const subdir = join(repo.path, 'packages', 'deep');
+      mkdirSync(subdir, { recursive: true });
+      const args = ['roles', 'mech', 'ledger', '--output', 'json'];
+      const fromRoot = invokeRhachetCliBinary({ args, cwd: repo.path, env: ENV });
+      const fromSubdir = invokeRhachetCliBinary({
+        args,
+        cwd: subdir,
+        env: { ...ENV, CLAUDE_PROJECT_DIR: repo.path },
+      });
+      return { fromRoot, fromSubdir };
+    });
+
+    when('[t0] roles mech ledger, with CLAUDE_PROJECT_DIR at the repo root and a cwd below it', () => {
+      then('it reads the same day files and the same lines as a run from the root', () => {
+        expect(scene.fromRoot.status).toEqual(0);
+        expect(scene.fromSubdir.status).toEqual(0);
+        const root = JSON.parse(scene.fromRoot.stdout);
+        const subdir = JSON.parse(scene.fromSubdir.stdout);
+        expect(root.files).toHaveLength(1);
+        expect(subdir.files).toEqual(root.files);
+        expect(subdir.linesUnread).toEqual(root.linesUnread);
+        expect(subdir.grades).toEqual(root.grades);
+        expect(
+          Array.from(subdir.grades, (grade: { line: { key: string }; runs: number }) => [
+            grade.line.key,
+            grade.runs,
+          ]),
+        ).toEqual([
+          ['ehmpathy.mechanic.guard.fast', 1],
+          ['ehmpathy.mechanic.check-permissions', 1],
+          ['ehmpathy.mechanic.onstop', 0],
+        ]);
+      });
     });
   });
 
@@ -169,6 +240,12 @@ describe('rhachet roles mech ledger', () => {
         );
         expect(result.stdout).toContain('run ledger, 0 day files, 1d');
       });
+
+      then('the fresh readout renders as snapshotted — on STDOUT', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-ledger-fresh',
+        );
+      });
     });
   });
 
@@ -189,6 +266,13 @@ describe('rhachet roles mech ledger', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain('--days must be a positive whole number');
         expect(result.stderr).toContain('--days 3');
+        expect(result.stderr).toContain('[args] roles,mech,ledger,--days,two');
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+          'stderr-ledger-days-two',
+        );
       });
     });
   });
@@ -292,7 +376,8 @@ describe('rhachet roles mech quarantine', () => {
       const isMarkerAfterApply = existsSync(marker);
       const strikesAfterApply = readFileSync(strikes, 'utf-8');
       const again = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop', '--mode', 'apply']);
-      return { get, plan, isMarkerAfterPlan, apply, isMarkerAfterApply, strikesAfterApply, again };
+      const againTrial = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop', '--trial', '3', '--mode', 'apply']);
+      return { get, plan, isMarkerAfterPlan, apply, isMarkerAfterApply, strikesAfterApply, again, againTrial };
     });
 
     when('[t0] get --mech onstop (a short name)', () => {
@@ -335,15 +420,82 @@ describe('rhachet roles mech quarantine', () => {
     });
 
     when('[t3] del --mode apply again, with no marker left', () => {
-      then('exit 2: naught is lifted, and stderr names where to look', () => {
-        expect(scene.again.status).toEqual(2);
-        expect(scene.again.stderr).toContain('ehmpathy.mechanic.onstop has no marker');
-        expect(scene.again.stderr).toContain('rhx roles mech quarantine get');
+      then('exit 0: a del converges, and stdout says naught is lifted', () => {
+        expect(scene.again.status).toEqual(0);
+        expect(scene.again.stdout).toContain('naught to lift');
+        expect(scene.again.stdout).toContain('ehmpathy.mechanic.onstop has no marker');
+        expect(scene.again.stderr).toEqual('');
+      });
+
+      then('the no-op renders as snapshotted — on STDOUT', () => {
+        expect(asMasked(scene.again.stdout)).toMatchSnapshot('stdout-del-absent');
+      });
+    });
+
+    when('[t4] del --trial 3 --mode apply, with no marker left', () => {
+      then('exit 0 with naught to lift, and no trial runs', () => {
+        expect(scene.againTrial.status).toEqual(0);
+        expect(scene.againTrial.stdout).toContain('naught to lift');
+        expect(scene.againTrial.stdout).not.toContain('baseline');
+        expect(scene.againTrial.stderr).toEqual('');
       });
     });
   });
 
-  given('[case3] two benched lines, one cured and one that still burns (vision case=7 [t2] [t3])', () => {
+  given('[case3] a seat whose onstop line is benched, read as json', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = await genMechRepo({ entries: null });
+      const dir = genQuarantineDir({ keys: ['ehmpathy.mechanic.onstop'] });
+      const env = { ...ENV, RHACHET_QUARANTINE_DIR: dir };
+      const run = (args: string[]) =>
+        invokeRhachetCliBinary({ args, cwd: repo.path, env, logOnError: false });
+      return {
+        dir,
+        all: run(['roles', 'mech', 'quarantine', 'get', '--output', 'json']),
+        one: run(['roles', 'mech', 'quarantine', 'get', '--mech', 'guard.fast', '--output', 'json']),
+      };
+    });
+
+    when('[t0] roles mech quarantine get --output json', () => {
+      then('the quarantine dir and each marker arrive as one json object', () => {
+        expect(scene.all.status).toEqual(0);
+        expect(scene.all.stderr).toEqual('');
+        const parsed = JSON.parse(scene.all.stdout);
+        expect(Object.keys(parsed).sort()).toEqual(['markers', 'quarantineDir']);
+        expect(parsed.quarantineDir).toEqual(scene.dir);
+        expect(parsed.markers).toHaveLength(1);
+        expect(parsed.markers[0]).toEqual({
+          key: 'ehmpathy.mechanic.onstop',
+          lineName: 'onstop',
+          kind: 'hook',
+          safety: false,
+          strikes: 3,
+          breachRuns: 3,
+          breachWindow: { seconds: 3600 },
+          windowRuns: 60,
+          sharePct: 5,
+          trips: 1,
+          trialRefused: false,
+          at: '2025-11-29T00:00:00Z',
+        });
+      });
+
+      then('the contract renders as snapshotted — on STDOUT', () => {
+        expect(
+          asMasked(scene.all.stdout).replace(/"quarantineDir": "[^"]+"/, '"quarantineDir": "<dir>"'),
+        ).toMatchSnapshot('stdout-get-json');
+      });
+    });
+
+    when('[t1] roles mech quarantine get --mech guard.fast --output json (a line with no marker)', () => {
+      then('no marker arrives, and the exit is 0', () => {
+        expect(scene.one.status).toEqual(0);
+        expect(JSON.parse(scene.one.stdout).markers).toEqual([]);
+      });
+    });
+  });
+
+  given('[case4] two benched lines, one cured and one that still burns (vision case=7 [t2] [t3])', () => {
     // the cured line runs `true`; the burner spins bash past a 1 ms cpu line
     const recordText = [
       MECH_RECORD_HEAD,
@@ -384,6 +536,10 @@ describe('rhachet roles mech quarantine', () => {
         expect(scene.isCuredMarker).toEqual(false);
       });
 
+      then('the release renders as snapshotted — on STDOUT', () => {
+        expect(asMasked(scene.cured.stdout)).toMatchSnapshot('stdout-trial-released');
+      });
+
       then('a stub names the release by trial and its window', () => {
         expect(scene.curedStub).toContain('released.by: trial');
         expect(scene.curedStub).toContain('tool: ehmpathy.mechanic.cured');
@@ -402,6 +558,10 @@ describe('rhachet roles mech quarantine', () => {
         expect(scene.burner.stderr).toContain('   ├─ the marker stays');
         expect(scene.burner.stderr).toContain('   └─ fix: cure the cost, then retry the trial');
         expect(scene.isBurnerMarker).toEqual(true);
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asMasked(scene.burner.stderr)).toMatchSnapshot('stderr-trial-refused');
       });
     });
   });
@@ -535,6 +695,10 @@ describe('rhachet roles mech cost', () => {
         expect(parsed.roles[0]).toMatchObject({ label: 'ehmpathy/mechanic', over: 1, measured: 2 });
         expect(parsed.events.map((one) => one.matcher)).toEqual(['*', 'Bash', 'Edit', 'Write']);
       });
+
+      then('the json renders as snapshotted — on STDOUT', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-cost-json');
+      });
     });
 
     when('[t2] roles mech cost --kind crons (a plural reads alike)', () => {
@@ -551,6 +715,10 @@ describe('rhachet roles mech cost', () => {
         expect(result.stdout).toContain('no role prices a cron line');
         expect(result.stdout).not.toContain('events');
       });
+
+      then('the readout renders as snapshotted — on STDOUT', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-cost-crons');
+      });
     });
 
     when('[t3] roles mech cost --min-runs 30 (a floor above the runs seen)', () => {
@@ -565,6 +733,10 @@ describe('rhachet roles mech cost', () => {
       then('the line under the floor is measured, never judged over', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toContain('over = 0 · measured = 2');
+      });
+
+      then('the readout renders as snapshotted — on STDOUT', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-cost-min-runs');
       });
     });
 
@@ -581,6 +753,11 @@ describe('rhachet roles mech cost', () => {
       then('it refuses with exit 2 and names the kinds', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain('--kind must be one of hook, cron, daemon, skill');
+        expect(result.stderr).toContain('[args] roles,mech,cost,--kind,tool');
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-cost-kind-tool');
       });
     });
   });
@@ -688,6 +865,10 @@ describe('rhachet roles mech measure', () => {
         expect(result.stdout).toMatch(/fit = cpu \d+ ms · wall \d+ ms \(stock \d+ · \d+\) · deny text, no process/);
         expect(result.stdout).toMatch(/misfit = cpu \d+ ms · wall \d+ ms \(stock \d+ · \d+\) · the matcher skips it/);
       });
+
+      then('the measure renders as snapshotted — on STDOUT', () => {
+        expect(asMasked(result.stdout)).toMatchSnapshot('stdout-measure-hook');
+      });
     });
 
     when('[t1] measure --hook forbid-readme (a fits that covers every stock refusal)', () => {
@@ -698,6 +879,65 @@ describe('rhachet roles mech measure', () => {
         expect(result.stdout).toContain('payloads = 4 (1 fit, 3 misfit)');
         expect(result.stdout).toContain('4 of 4 verdicts match the stock twin');
         expect(result.stdout).toMatch(/misfit = .*its fits skip it/);
+      });
+
+      then('the measure renders as snapshotted — on STDOUT', () => {
+        expect(asMasked(result.stdout)).toMatchSnapshot('stdout-measure-readme');
+      });
+    });
+
+    when('[t1b] measure --hook forbid-planmode --output json', () => {
+      const result = useBeforeAll(async () =>
+        run(['--hook', 'forbid-planmode', '--corpus', 'corpus', '--runs', '2', '--output', 'json']),
+      );
+
+      then('the key, runs, parity, and each payload arrive as one json object', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stderr).toEqual('');
+        const parsed = JSON.parse(result.stdout);
+        expect(Object.keys(parsed).sort()).toEqual(['cases', 'corpus', 'isParity', 'key', 'runs']);
+        expect(parsed.key).toEqual('ehmpathy.mechanic.forbid-planmode');
+        expect(parsed.runs).toEqual(2);
+        expect(parsed.isParity).toEqual(true);
+        expect(Array.isArray(parsed.cases)).toEqual(true);
+        expect(parsed.cases).toHaveLength(4);
+        expect(
+          Array.from(parsed.cases, (one: { name: string }) => one.name),
+        ).toEqual([
+          'Bash/pwd.json',
+          'EnterPlanMode/enter.json',
+          'Write/notes.json',
+          'Write/readme.json',
+        ]);
+        parsed.cases.forEach(
+          (one: { stock: unknown[]; fast: unknown[] }) => {
+            expect(one.stock).toHaveLength(2);
+            expect(one.fast).toHaveLength(2);
+          },
+        );
+        // the deny line answers at the dispatcher with no process; its stock twin runs the hook
+        const plan = parsed.cases[1];
+        expect(plan.stock[0]).toMatchObject({ verdict: 'blocked', exit: 2, path: 'ran' });
+        expect(plan.fast[0]).toMatchObject({
+          verdict: 'blocked',
+          exit: 2,
+          text: 'plan mode is forbidden here',
+          path: 'deny',
+        });
+        expect(Object.keys(plan.fast[0]).sort()).toEqual(['cpu', 'exit', 'path', 'text', 'verdict', 'wall']);
+        expect(typeof plan.fast[0].cpu.milliseconds).toEqual('number');
+        expect(typeof plan.fast[0].wall.milliseconds).toEqual('number');
+      });
+
+      then('the contract renders as snapshotted — on STDOUT', () => {
+        expect(
+          asMasked(result.stdout)
+            .replace(/"corpus": "[^"]+"/, '"corpus": "<corpus>"')
+            .replace(
+              /"(cpu|wall)": \{(\s*)"milliseconds": [\d.]+/g,
+              '"$1": {$2"milliseconds": <n>',
+            ),
+        ).toMatchSnapshot('stdout-measure-json');
       });
     });
 
@@ -728,6 +968,11 @@ describe('rhachet roles mech measure', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain('no payload to measure `ehmpathy.mechanic.forbid-planmode` against');
         expect(result.stderr).toContain('.agent/repo=ehmpathy/role=mechanic/.corpus/forbid-planmode');
+        expect(result.stderr).toContain('[args] roles,mech,measure,--hook,forbid-planmode');
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-measure-no-corpus');
       });
     });
 
@@ -738,6 +983,13 @@ describe('rhachet roles mech measure', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain('no wired hook is named `forbid-plnmode`');
         expect(result.stderr).toContain('ehmpathy.mechanic.forbid-planmode');
+        expect(result.stderr).toContain(
+          '[args] roles,mech,measure,--hook,forbid-plnmode,--corpus,corpus',
+        );
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-measure-typo');
       });
     });
   });
@@ -750,10 +1002,10 @@ describe('rhachet roles cost --all --when hook.onStop, the mech trip', () => {
       const at = Math.floor(Date.now() / 1000) - 120;
       const asRuns = (input: { mech: string; cpuOver: number; cpuUnder: number }) => [
         ...Array.from({ length: 7 }, () =>
-          asEntryLine({ mech: input.mech, at, cpu: input.cpuUnder, wall: 5, extra: ',"load1":0' }),
+          asEntryLine({ mech: input.mech, at, cpu: input.cpuUnder, wall: 5, load1: 0 }),
         ),
         ...Array.from({ length: 3 }, () =>
-          asEntryLine({ mech: input.mech, at, cpu: input.cpuOver, wall: 5, extra: ',"load1":0' }),
+          asEntryLine({ mech: input.mech, at, cpu: input.cpuOver, wall: 5, load1: 0 }),
         ),
       ];
       const repo = await genMechRepo({

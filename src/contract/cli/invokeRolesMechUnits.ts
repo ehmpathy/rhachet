@@ -1,6 +1,11 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
+import { getEpochSecondsOfNow } from '@src/domain.operations/mech/getEpochSecondsOfNow';
+
+import { asBranchesOfItems } from './asBranchesOfItems';
+import { getOneMechUnitScene } from './getOneMechUnitScene';
+
 /**
  * .what = the mode of `--mode`, plan or apply
  */
@@ -11,89 +16,6 @@ const asModeOfFlag = (input: { raw: string | undefined }): 'plan' | 'apply' => {
     mode: input.raw,
     hint: 'pass `--mode apply` to write the units, or drop it to see the plan',
   });
-};
-
-/**
- * .what = the child branches of one section of a tree, under a trunk that goes on or ends
- */
-const asBranchesOfItems = (input: {
-  items: string[];
-  empty: string;
-  isLastSection: boolean;
-}): string[] => {
-  const trunk = input.isLastSection ? '      ' : '   │  ';
-  const items = input.items.length ? input.items : [input.empty];
-  return items.map(
-    (item, index) =>
-      `${trunk}${index === items.length - 1 ? '└─' : '├─'} ${item}`,
-  );
-};
-
-/**
- * .what = the scene every unit verb reads: the repo, its unit lines, its roots, and systemctl
- * .why = four verbs read the same five things; each is resolved once, here
- *
- * .note = null where this host has no user systemd: the pinned refusal is on stderr, and the
- *   caller sets exit 2 (F6). hook and skill quarantine never reach this
- * .note = `RHACHET_MECH_SYSTEMCTL` names a stand-in systemctl (a test's); default `systemctl`
- * .note = a unit runs with no CLAUDE_CONFIG_DIR, so its ledger is the repo actor's, the one a
- *   bare `rhx roles mech cost` reads
- */
-const getOneMechUnitScene = async (): Promise<{
-  repoPath: string;
-  lines: import('@src/domain.operations/mech/asMechUnitLinesOfFiles').MechUnitLine[];
-  ledgerDir: string;
-  quarantineDir: string;
-  systemctl: import('@src/domain.operations/mech/getOneMechSystemctl').MechSystemctl;
-} | null> => {
-  const [
-    { getAllMechFilesOfRepo },
-    { asMechUnitLinesOfFiles },
-    { getOneMechLedgerDirOfRepo },
-    { getOneMechQuarantineDirOfRepo },
-    { getOneMechSystemctl },
-    { isMechSystemdReachable },
-  ] = await Promise.all([
-    import('@src/domain.operations/mech/getAllMechFilesOfRepo'),
-    import('@src/domain.operations/mech/asMechUnitLinesOfFiles'),
-    import('@src/domain.operations/mech/getOneMechLedgerDirOfRepo'),
-    import('@src/domain.operations/mech/getOneMechQuarantineDirOfRepo'),
-    import('@src/domain.operations/mech/getOneMechSystemctl'),
-    import('@src/domain.operations/mech/isMechSystemdReachable'),
-  ]);
-  const binary = process.env.RHACHET_MECH_SYSTEMCTL ?? 'systemctl';
-  const systemctl = getOneMechSystemctl({ binary });
-
-  // no user systemd: refuse loud, never no-op
-  if (!isMechSystemdReachable({}, { systemctl })) {
-    console.error(
-      [
-        '✋ ConstraintError: unit quarantine needs systemd user units, and this host has none',
-        `   ├─ checked = ${binary} --user show-environment (not found)`,
-        '   └─ fix: run unit verbs on a linux host with a user systemd; hook and skill quarantine work here as-is',
-      ].join('\n'),
-    );
-    return null;
-  }
-
-  // the repo, its unit lines, and its two roots
-  const repoPath = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-  return {
-    repoPath,
-    lines: asMechUnitLinesOfFiles({
-      files: getAllMechFilesOfRepo({ repoPath }),
-    }),
-    ledgerDir: getOneMechLedgerDirOfRepo({
-      repoPath,
-      configDir: process.env.CLAUDE_CONFIG_DIR ?? null,
-      ledgerDirOverride: process.env.RHACHET_MECH_LEDGER_DIR ?? null,
-    }),
-    quarantineDir: getOneMechQuarantineDirOfRepo({
-      repoPath,
-      quarantineDirOverride: process.env.RHACHET_QUARANTINE_DIR ?? null,
-    }),
-    systemctl,
-  };
 };
 
 /**
@@ -213,7 +135,7 @@ const invokeRolesMechUnitsStrike = async (input: {
       lines: scene.lines,
       ledgerDir: scene.ledgerDir,
       quarantineDir: scene.quarantineDir,
-      nowS: Math.floor(Date.now() / 1000),
+      nowS: getEpochSecondsOfNow(),
     },
     { systemctl: scene.systemctl },
   );
@@ -254,7 +176,7 @@ const invokeRolesMechUnitsPoll = async (): Promise<void> => {
       ledgerDir: scene.ledgerDir,
       quarantineDir: scene.quarantineDir,
       pollIntervalS: Number(intervalRaw),
-      nowS: Math.floor(Date.now() / 1000),
+      nowS: getEpochSecondsOfNow(),
     },
     { systemctl: scene.systemctl },
   );
@@ -331,100 +253,6 @@ const invokeRolesMechUnitsCensus = async (input: {
       isLastSection: true,
     }),
   ].forEach((line) => console.log(line));
-};
-
-/**
- * .what = the unit arm of `roles mech quarantine del`: unmask a benched unit, then lift its marker
- * .why = one verb lifts every marker (case=7); a unit's lift is half done until its manager may
- *   start it again, so the unmask comes first and the marker goes only once it took
- *
- * .note = a trial runs a hook against a payload; a unit has none, so `--trial` is refused
- * .note = a marker whose line no mech.yml declares names no unit: only the marker is lifted
- * .note = an unmask that did not take is refused with exit 2, and the marker stays
- */
-export const invokeRolesMechQuarantineDelOfUnit = async (input: {
-  key: string;
-  kind: 'cron' | 'daemon';
-  header: string;
-  mode: 'plan' | 'apply';
-  trial: number | null;
-  quarantineDir: string;
-  refuse: (lines: string[]) => void;
-}): Promise<void> => {
-  if (input.trial !== null)
-    return input.refuse([
-      `✋ ConstraintError: ${input.key} is a ${input.kind}, and a trial runs only a hook`,
-      `   └─ fix: cure the cost, then lift it plainly with \`rhx roles mech quarantine del --mech ${input.key} --mode apply\``,
-    ]);
-  const scene = await getOneMechUnitScene();
-  if (!scene) {
-    process.exitCode = 2;
-    return;
-  }
-  const [
-    { asMechUnitTimerOfLine },
-    { setMechUnitReleased },
-    { delMechQuarantineMarker },
-  ] = await Promise.all([
-    import('@src/domain.operations/mech/asMechUnitTimerOfLine'),
-    import('@src/domain.operations/mech/setMechUnitReleased'),
-    import('@src/domain.operations/mech/delMechQuarantineMarker'),
-  ]);
-  const line = scene.lines.find((one) => one.key === input.key) ?? null;
-  const steps = line
-    ? [
-        `unmask ${line.unit} and ${asMechUnitTimerOfLine({ line })}`,
-        line.kind === 'cron'
-          ? `start ${asMechUnitTimerOfLine({ line })}`
-          : `restart ${line.unit}`,
-        `lift ${input.key} (clear its strikes and its marker)`,
-      ]
-    : [
-        `lift ${input.key} (no mech.yml line names its unit, so naught is unmasked)`,
-      ];
-
-  // the plan
-  if (input.mode === 'plan') {
-    [
-      input.header,
-      '   └─ plan',
-      ...asBranchesOfItems({
-        items: [...steps, '--mode apply runs these, in order'],
-        empty: '',
-        isLastSection: true,
-      }),
-    ].forEach((one) => console.log(one));
-    return;
-  }
-
-  // the unmask first; the marker stays where it did not take
-  const released = line
-    ? setMechUnitReleased({ line }, { systemctl: scene.systemctl })
-    : null;
-  if (released?.isMasked)
-    return input.refuse([
-      `✋ ConstraintError: ${line?.unit} is still masked after the unmask, so its marker stays`,
-      `   ├─ is-enabled = ${released.enabled}`,
-      `   └─ fix: read \`systemctl --user status ${line?.unit}\`, unmask it by hand, then retry`,
-    ]);
-  delMechQuarantineMarker({
-    quarantineDir: input.quarantineDir,
-    key: input.key,
-    nowS: Math.floor(Date.now() / 1000),
-    releasedBy: { kind: 'plain' },
-  });
-  [
-    input.header,
-    '   └─ lifted',
-    ...asBranchesOfItems({
-      items: [
-        `${input.key} (strikes cleared)`,
-        ...(released ? [`is-enabled = ${released.enabled}`] : []),
-      ],
-      empty: '',
-      isLastSection: true,
-    }),
-  ].forEach((one) => console.log(one));
 };
 
 /**

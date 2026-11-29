@@ -34,22 +34,22 @@ const [LINE_HOOK, LINE_CRON] = ((): [MechLine, MechLine] => {
 
 const TEST_CASES: {
   description: string;
-  given: { line: MechLine; isWired: boolean; isMarked: boolean };
+  given: { line: MechLine; isWired: boolean; isQuarantined: boolean };
   expect: ReturnType<typeof asMechCostStatusOfLine>;
 }[] = [
   {
     description: 'a wired hook runs',
-    given: { line: LINE_HOOK, isWired: true, isMarked: false },
+    given: { line: LINE_HOOK, isWired: true, isQuarantined: false },
     expect: 'run',
   },
   {
     description: 'a hook no manifest wires, with no status, is idle',
-    given: { line: LINE_HOOK, isWired: false, isMarked: false },
+    given: { line: LINE_HOOK, isWired: false, isQuarantined: false },
     expect: 'idle',
   },
   {
     description: 'a marked hook reads quarantined before its wire',
-    given: { line: LINE_HOOK, isWired: true, isMarked: true },
+    given: { line: LINE_HOOK, isWired: true, isQuarantined: true },
     expect: 'quarantined',
   },
   {
@@ -57,7 +57,7 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_HOOK, { safety: true }),
       isWired: true,
-      isMarked: true,
+      isQuarantined: true,
     },
     expect: 'run',
   },
@@ -66,7 +66,7 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_HOOK, { parent: 'guard-all', status: 'planned' }),
       isWired: false,
-      isMarked: false,
+      isQuarantined: false,
     },
     expect: 'in',
   },
@@ -75,7 +75,7 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_HOOK, { drop: true }),
       isWired: false,
-      isMarked: false,
+      isQuarantined: false,
     },
     expect: 'retired',
   },
@@ -84,7 +84,7 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_HOOK, { status: 'retire' }),
       isWired: true,
-      isMarked: false,
+      isQuarantined: false,
     },
     expect: 'retired',
   },
@@ -93,7 +93,7 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_HOOK, { status: 'planned' }),
       isWired: false,
-      isMarked: false,
+      isQuarantined: false,
     },
     expect: 'planned',
   },
@@ -102,7 +102,7 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_HOOK, { status: 'external' }),
       isWired: false,
-      isMarked: false,
+      isQuarantined: false,
     },
     expect: 'external',
   },
@@ -111,7 +111,7 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_HOOK, { status: 'wired' }),
       isWired: false,
-      isMarked: false,
+      isQuarantined: false,
     },
     expect: 'unwired',
   },
@@ -120,13 +120,13 @@ const TEST_CASES: {
     given: {
       line: withLine(LINE_CRON, { status: 'built' }),
       isWired: false,
-      isMarked: false,
+      isQuarantined: false,
     },
     expect: 'run',
   },
   {
     description: 'a cron with no status is idle',
-    given: { line: LINE_CRON, isWired: false, isMarked: false },
+    given: { line: LINE_CRON, isWired: false, isQuarantined: false },
     expect: 'idle',
   },
 ];

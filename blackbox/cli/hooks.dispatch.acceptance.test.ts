@@ -3048,10 +3048,17 @@ module.exports = { getRoleRegistry };
         // the fit run, then the two stale runs at the stock price; the readme guard exits 2 on each
         expect(runs.map((entry) => entry.exit)).toEqual([2, 2, 2]);
         runs.map((entry) => {
-          expect(entry.cpu).toEqual(expect.any(Number));
+          // cpu and wall are whole ms, and `at` is epoch seconds of this run
+          expect(typeof entry.cpu).toEqual('number');
+          expect(Number.isInteger(entry.cpu)).toEqual(true);
           expect(entry.cpu as number).toBeGreaterThanOrEqual(0);
           expect(entry.wall as number).toBeGreaterThanOrEqual(0);
-          expect(entry).toMatchObject({ delegated: 0, struck: 0, at: expect.any(Number) });
+          expect(entry).toMatchObject({ delegated: 0, struck: 0 });
+          expect(typeof entry.at).toEqual('number');
+          expect(Number(entry.at)).toBeGreaterThan(1_700_000_000);
+          expect(Number(entry.at)).toBeLessThanOrEqual(
+            Math.floor(Date.now() / 1000) + 5,
+          );
         });
       });
 
@@ -3298,6 +3305,22 @@ module.exports = { getRoleRegistry };
       asMarkers(join(cwd, '.git/rhachet/quarantine'));
       const viaGit = { call: dispatch({ RHACHET_QUARANTINE_DIR: undefined }), ran: ranOf() };
 
+      // the ts reader of the same roots: the cli that lists and lifts what the dispatcher benches
+      const readOf = (env: Record<string, string | undefined>) => {
+        const read = invokeRhachetCliBinary({
+          args: ['roles', 'mech', 'quarantine', 'get', '--output', 'json'],
+          cwd,
+          env,
+          logOnError: false,
+        });
+        return {
+          status: read.status,
+          parsed: JSON.parse(read.stdout) as { quarantineDir: string; markers: Array<{ key: string }> },
+        };
+      };
+      const readEnv = readOf({ RHACHET_QUARANTINE_DIR: envRoot });
+      const readGit = readOf({ RHACHET_QUARANTINE_DIR: undefined });
+
       // the run ledger, at the repo's fallback dir (a plain `.claude` dir, no actor)
       const ledgerDir = join(cwd, '.agent/.mech/ledger');
       const ledger = (existsSync(ledgerDir) ? readdirSync(ledgerDir) : []).flatMap((file) =>
@@ -3307,7 +3330,7 @@ module.exports = { getRoleRegistry };
           .map((line) => JSON.parse(line) as Record<string, unknown>),
       );
 
-      return { viaEnv, viaGit, ledger };
+      return { cwd, envRoot, viaEnv, viaGit, readEnv, readGit, ledger };
     });
 
     when('[t0] the event fires with the root an env names', () => {
@@ -3343,6 +3366,178 @@ module.exports = { getRoleRegistry };
           runs.forEach((entry) => expect(entry.cut).toBeUndefined());
         });
       });
+    });
+
+    when('[t3] the ts reader lists the same roots (parity with the dispatcher)', () => {
+      then('it resolves the root an env names to the dir the dispatcher read', () => {
+        expect(scene.readEnv.status).toEqual(0);
+        expect(scene.readEnv.parsed.quarantineDir).toEqual(scene.envRoot);
+      });
+
+      then('with no env, it resolves the root under the git common dir, as the dispatcher did', () => {
+        expect(scene.readGit.status).toEqual(0);
+        expect(scene.readGit.parsed.quarantineDir).toMatch(/\.git\/rhachet\/quarantine$/);
+      });
+
+      then('at each root, it names the two marked lines by the key the dispatcher logs', () => {
+        const keysLogged = [...new Set(scene.ledger.map((entry) => entry.mech as string))]
+          .filter((mech) => mech !== 'test.tester.free')
+          .sort();
+        expect(keysLogged).toEqual(['test.tester.benched', 'test.tester.guarded']);
+        [scene.readEnv, scene.readGit].forEach((read) =>
+          expect(read.parsed.markers.map((marker) => marker.key).sort()).toEqual(keysLogged),
+        );
+      });
+    });
+  });
+
+  given('[case12] a mech.yml in the old form, met by init (vision case=4, F16, F17)', () => {
+    // an upgrade meets each old-form line at once: one refusal lists every line at its file:line,
+    //   with its fix, and init writes no record and no manifest until the file is moved
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setAllExecutable({ dir: join(cwd, 'node_modules/rhachet-roles-test/roles') });
+      setRhachetLinkedInto({ cwd });
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-mech-old-home' }) };
+      const initFirst = invokeRhachetCliBinary({ args: ['init', '--roles', 'tester', '--hooks'], cwd, env });
+      const mechPath = join(cwd, '.agent/repo=test/role=tester/mech.yml');
+      const recordPath = join(cwd, '.claude/hooks.dispatch.mech');
+      const manifestPath = join(cwd, '.claude/hooks.dispatch.manifest');
+      const readOrNull = (path: string): string | null => (existsSync(path) ? readFileSync(path, 'utf-8') : null);
+      const before = { record: readOrNull(recordPath), manifest: readOrNull(manifestPath) };
+
+      // three lines to move: a claude event name, the onTool: key, and a bare Stop
+      writeFileSync(
+        mechPath,
+        [
+          'hook:',
+          '  a:',
+          '    on: PreToolUse Write',
+          '  b:',
+          '    on: onTool Write',
+          "    onTool: '[A-Z]+\\.md'",
+          '  c:',
+          '    on: Stop',
+          '',
+        ].join('\n'),
+      );
+      const initMany = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env, logOnError: false });
+      const afterMany = { record: readOrNull(recordPath), manifest: readOrNull(manifestPath) };
+
+      // one line to move: refused as that line alone
+      writeFileSync(mechPath, ['hook:', '  c:', '    on: Stop', ''].join('\n'));
+      const initOne = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env, logOnError: false });
+      return { cwd, initFirst, before, initMany, afterMany, initOne };
+    });
+
+    when('[t0] init --hooks meets three old-form lines', () => {
+      then('it refuses with exit 2, and lists each line at its file:line', () => {
+        expect(scene.initFirst.status).toEqual(0);
+        expect(scene.initMany.status).toEqual(2);
+        expect(scene.initMany.stderr).toContain('mech.yml: 3 lines to change');
+        ['mech.yml:3', 'mech.yml:6', 'mech.yml:8'].forEach((at) =>
+          expect(scene.initMany.stderr).toContain(at),
+        );
+        expect(scene.initMany.stderr).toContain('`onTool:` is no line key');
+      });
+
+      then('it writes naught: the record and the manifest are as they were', () => {
+        expect(scene.afterMany).toEqual(scene.before);
+      });
+    });
+
+    when('[t1] init --hooks meets one old-form line', () => {
+      then('it refuses with exit 2, and names that line alone', () => {
+        expect(scene.initOne.status).toEqual(2);
+        expect(scene.initOne.stderr).toContain('mech.yml:3: ');
+        expect(scene.initOne.stderr).not.toContain('lines to change');
+      });
+    });
+
+    then('the refusals a human reads match the snapshot — on STDERR', () => {
+      expect(
+        [
+          '=== three lines to move ===',
+          scene.initMany.stderr.split(scene.cwd).join('$CWD').trim(),
+          '=== one line to move ===',
+          scene.initOne.stderr.split(scene.cwd).join('$CWD').trim(),
+        ].join('\n'),
+      ).toMatchSnapshot();
+    });
+  });
+
+  given('[case13] a role whose hooks sit where the installed adapter cannot place them (F18)', () => {
+    // an after hook on an event with no after moment is refused at sync; an onPermission rule on an
+    //   adapter that declares no hookMoments is named as stranded, never dropped in silence
+    const asRoleRegistry = (input: { hooks: string }): string => `
+const getRoleRegistry = () => ({
+  slug: 'test',
+  readme: { uri: 'readme.md' },
+  roles: [
+    {
+      slug: 'tester',
+      name: 'Tester',
+      purpose: 'test role whose hooks the adapter cannot place',
+      readme: { uri: 'roles/tester/readme.md' },
+      traits: [],
+      skills: { dirs: { uri: 'roles/tester/skills' }, refs: [] },
+      briefs: { dirs: { uri: 'roles/tester/briefs' } },
+      inits: { dirs: { uri: 'roles/tester/inits' } },
+      ${input.hooks}
+    },
+  ],
+});
+module.exports = { getRoleRegistry };
+`;
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      const registryPath = join(cwd, 'node_modules/rhachet-roles-test/dist/index.js');
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-placement-home' }) };
+      const syncHooks = (input: { hooks: string }) => {
+        writeFileSync(registryPath, asRoleRegistry({ hooks: input.hooks }));
+        return invokeRhachetCliBinary({ args: ['init', '--roles', 'tester', '--hooks'], cwd, env, logOnError: false });
+      };
+      const afterless = syncHooks({
+        hooks: `hooks: { onBrain: { onBoot: [{ command: 'echo boot', timeout: 'PT10S', filter: { when: 'after' } }] } },`,
+      });
+      const permission = syncHooks({
+        hooks: `hooks: { onBrain: { onPermission: [{ command: 'echo permit', timeout: 'PT10S' }] } },`,
+      });
+      return { cwd, afterless, permission };
+    });
+
+    when('[t0] an onBoot hook asks for an after moment', () => {
+      then('the sync refuses the rule with its fix, wires no rule for it, and exits nonzero', () => {
+        // a hook-sync fault set exits 1, at its harsher owner (asHookSyncFailureHeader); the row
+        //   still names its own class and fix
+        expect(scene.afterless.status).toEqual(1);
+        expect(scene.afterless.stdout).toContain('✋ ConstraintError: a onBoot hook has no after moment');
+        expect(scene.afterless.stdout).toContain("hint = drop `when: 'after'` from the onBoot hook");
+        expect(scene.afterless.stdout).toContain('0 rules → 4 dispatchers, one per event');
+        expect(scene.afterless.stdout).toContain('💥 MalfunctionError: 1 hook sync error');
+      });
+    });
+
+    when('[t1] an onPermission hook, on an adapter that declares no hookMoments', () => {
+      then('the sync succeeds, and names the stranded rule', () => {
+        expect(scene.permission.status).toEqual(0);
+        expect(scene.permission.stdout).toContain('🟡 1 rule unsupported, on events this brain cannot place');
+        expect(scene.permission.stdout).toContain('PermissionRequest = 1 rule');
+      });
+    });
+
+    then('the outputs a human reads match the snapshot', () => {
+      expect(
+        [
+          '=== an after hook on onBoot (stdout) ===',
+          scene.afterless.stdout.split(scene.cwd).join('$CWD').trim(),
+          '=== an after hook on onBoot (stderr) ===',
+          scene.afterless.stderr.split(scene.cwd).join('$CWD').trim(),
+          '=== an onPermission hook, stranded (stdout) ===',
+          scene.permission.stdout.split(scene.cwd).join('$CWD').replace(/hash=[0-9a-f]+/g, 'hash=__HEX__').trim(),
+        ].join('\n'),
+      ).toMatchSnapshot();
     });
   });
 });

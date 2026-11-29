@@ -68,7 +68,7 @@ describe('asMechCostEventsOfRules', () => {
           genRule({ event: 'Stop', matcher: '*', file: 'onstop.sh' }),
         ],
         mechFiles: [MECHANIC],
-        keysMarked: new Set(['ehmpathy.mechanic.guard']),
+        keysQuarantined: new Set(['ehmpathy.mechanic.guard']),
       });
 
       then(
@@ -125,7 +125,7 @@ describe('asMechCostEventsOfRules', () => {
         asMechCostEventsOfRules({
           rules: [],
           mechFiles: [MECHANIC],
-          keysMarked: new Set(),
+          keysQuarantined: new Set(),
         }),
       ).toEqual([]);
     });

@@ -1,12 +1,11 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
-
 import {
   CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
   CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
   type HookDispatchEvent,
-} from './constants';
+} from '@src/domain.objects/HookDispatchEvent';
 
 /**
  * .what = the claude hook event a rhachet hook event lands under, as the claude adapter places it

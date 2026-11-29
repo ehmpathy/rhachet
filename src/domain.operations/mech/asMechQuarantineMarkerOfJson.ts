@@ -1,14 +1,8 @@
-import { asIsoTimeStamp } from 'iso-time';
-
 import { MechQuarantineMarker } from '@src/domain.objects/MechQuarantineMarker';
+import { asJsonObjectOrNull } from '@src/infra/asJsonObjectOrNull';
+import { asRecordOrNull } from '@src/infra/asRecordOrNull';
 
-/**
- * .what = a field of a parsed object as a record, or null
- */
-const asRecordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
+import { asIsoTimeStampOfEpochSeconds } from './asIsoTimeStampOfEpochSeconds';
 
 /**
  * .what = a number field, or null where absent or not a finite number
@@ -39,16 +33,10 @@ export const asMechQuarantineMarkerOfJson = (input: {
   text: string;
 }): MechQuarantineMarker => {
   // parse the body; a body that is no json object reads as an empty receipt
-  const body = ((): Record<string, unknown> => {
-    try {
-      return asRecordOf(JSON.parse(input.text)) ?? {};
-    } catch (error) {
-      if (error instanceof SyntaxError) return {};
-      throw error;
-    }
-  })();
-  const breach = asRecordOf(body.breach) ?? {};
+  const body = asJsonObjectOrNull({ content: input.text }) ?? {};
+  const breach = asRecordOrNull({ value: body.breach }) ?? {};
   const at = asNumberOf(body.at);
+  const breachWindowSeconds = asNumberOf(breach.window_s);
 
   return new MechQuarantineMarker({
     key: input.key,
@@ -60,11 +48,12 @@ export const asMechQuarantineMarkerOfJson = (input: {
     safety: body.safety === true,
     strikes: Array.isArray(breach.over) ? breach.over.length : 0,
     breachRuns: asNumberOf(breach.runs),
-    breachWindowS: asNumberOf(breach.window_s),
+    breachWindow:
+      breachWindowSeconds === null ? null : { seconds: breachWindowSeconds },
     windowRuns: asNumberOf(breach.window_runs),
     sharePct: asNumberOf(breach.share_pct),
     trips: asNumberOf(body.trips) ?? 1,
     trialRefused: body.trial === 'refused',
-    at: at === null ? null : asIsoTimeStamp(new Date(at * 1000)),
+    at: asIsoTimeStampOfEpochSeconds({ seconds: at }),
   });
 };

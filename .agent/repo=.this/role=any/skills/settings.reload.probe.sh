@@ -45,8 +45,14 @@ if [[ -z "$BRAIN_DIR" ]]; then
   echo "✋ ConstraintError: --brain-dir is required" >&2
   exit 2
 fi
-REPO_ROOT="$(git rev-parse --show-toplevel)"
-BRAIN_DIR_ABS="$(cd "$BRAIN_DIR" && pwd)"
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "✋ ConstraintError: run from inside a git repo" >&2
+  exit 2
+}
+BRAIN_DIR_ABS="$(cd "$BRAIN_DIR" 2>/dev/null && pwd)" || {
+  echo "✋ ConstraintError: --brain-dir $BRAIN_DIR is not a dir" >&2
+  exit 2
+}
 case "$BRAIN_DIR_ABS" in
   "$REPO_ROOT"/*) ;;
   *) echo "✋ ConstraintError: --brain-dir must sit inside the repo" >&2; exit 2 ;;

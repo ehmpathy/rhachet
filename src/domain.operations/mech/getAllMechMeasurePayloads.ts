@@ -1,3 +1,5 @@
+import { asJsonObjectOrNull } from '@src/infra/asJsonObjectOrNull';
+
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -17,16 +19,11 @@ export interface MechMeasurePayload {
  * .what = the `hook_event_name` a payload names, or null
  */
 const asEventOfPayloadText = (input: { text: string }): string | null => {
-  try {
-    const parsed = JSON.parse(input.text) as { hook_event_name?: unknown };
-    return typeof parsed.hook_event_name === 'string'
-      ? parsed.hook_event_name
-      : null;
-  } catch (error) {
-    // a payload that is no json names no event; any other error is real
-    if (!(error instanceof SyntaxError)) throw error;
-    return null;
-  }
+  // a payload that is no json object names no event
+  const parsed = asJsonObjectOrNull({ content: input.text });
+  return typeof parsed?.hook_event_name === 'string'
+    ? parsed.hook_event_name
+    : null;
 };
 
 /**

@@ -1,4 +1,4 @@
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { HOOK_DISPATCH_MANIFEST_NAME } from '@src/domain.objects/HookDispatchEvent';
 
 import { join } from 'node:path';
 
@@ -17,5 +17,5 @@ export const getOneMechManifestPathOfRepo = (input: {
   const brainDir = configDir.endsWith(BRAIN_DIR_SUFFIX)
     ? configDir
     : join(input.repoPath, '.claude');
-  return join(brainDir, HOOK_DISPATCH.manifest);
+  return join(brainDir, HOOK_DISPATCH_MANIFEST_NAME);
 };

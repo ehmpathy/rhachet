@@ -1,3 +1,4 @@
+import { asJsonObjectOrNull } from '@src/infra/asJsonObjectOrNull';
 import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
 
 import type {
@@ -34,18 +35,10 @@ const PATH_WORDS: Record<MechMeasurePath, string> = {
  */
 const asPayloadWords = (input: { payload: MechMeasurePayload }): string => {
   const words = ((): string => {
-    try {
-      const parsed = JSON.parse(input.payload.text) as {
-        tool_name?: unknown;
-        tool_input?: unknown;
-      };
-      if (typeof parsed.tool_name !== 'string') return input.payload.text;
-      return `${parsed.tool_name} ${JSON.stringify(parsed.tool_input ?? {})}`;
-    } catch (error) {
-      // a payload that is no json reads as its raw text; any other error is real
-      if (!(error instanceof SyntaxError)) throw error;
-      return input.payload.text;
-    }
+    // a payload that is no json object, or names no tool, reads as its raw text
+    const parsed = asJsonObjectOrNull({ content: input.payload.text });
+    if (typeof parsed?.tool_name !== 'string') return input.payload.text;
+    return `${parsed.tool_name} ${JSON.stringify(parsed.tool_input ?? {})}`;
   })().replace(/\s+/g, ' ');
   return words.length > 96 ? `${words.slice(0, 95)}…` : words;
 };
@@ -136,16 +129,16 @@ export const asMechMeasureReportLines = (input: {
   ]
     .filter((one) => one.cases.length > 0)
     .map((one, index, all) => {
-      const figure = (side: 'stock' | 'fast', pick: keyof MechMeasureRun) =>
+      const figure = (of: { side: 'stock' | 'fast'; pick: 'cpu' | 'wall' }) =>
         asMedianOfRuns({
           cases: one.cases,
-          side,
-          pick: (run) => Number(run[pick]),
+          side: of.side,
+          pick: (run) => run[of.pick].milliseconds,
         });
       const notes = [...new Set(one.cases.map((c) => c.fast[0]!.path))]
         .map((path) => PATH_WORDS[path])
         .join(', ');
-      return `      ${getOneTreeElbow({ index, length: all.length })} ${one.label} = cpu ${figure('fast', 'cpuMs')} ms · wall ${figure('fast', 'wallMs')} ms (stock ${figure('stock', 'cpuMs')} · ${figure('stock', 'wallMs')}) · ${notes}`;
+      return `      ${getOneTreeElbow({ index, length: all.length })} ${one.label} = cpu ${figure({ side: 'fast', pick: 'cpu' })} ms · wall ${figure({ side: 'fast', pick: 'wall' })} ms (stock ${figure({ side: 'stock', pick: 'cpu' })} · ${figure({ side: 'stock', pick: 'wall' })}) · ${notes}`;
     });
 
   const stdout = [

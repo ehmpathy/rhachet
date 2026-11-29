@@ -1,8 +1,7 @@
-import { existsSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { asActorDirOfConfigDir } from '@src/domain.operations/actor/asActorDirOfConfigDir';
+import { getOneRepoActorDirOfRepo } from '@src/domain.operations/actor/getOneRepoActorDirOfRepo';
 
-const BRAIN_DIR_SUFFIX = '/brain/.claude';
-const REPO_ACTOR_DIR = '.agent/.actors/actor.via.repo=ambient';
+import { join } from 'node:path';
 
 /**
  * .what = the intake dir of the clone that runs now: `<actor dir>/.intake`
@@ -24,18 +23,12 @@ export const getOneIntakeDirOfRepo = (input: {
   if (input.intakeDirOverride) return input.intakeDirOverride;
 
   // the clone's own actor
-  const configDir = input.configDir?.replace(/\/+$/, '') ?? '';
-  if (configDir.endsWith(BRAIN_DIR_SUFFIX))
-    return join(configDir.slice(0, -BRAIN_DIR_SUFFIX.length), '.intake');
+  const actorDir = asActorDirOfConfigDir({ configDir: input.configDir });
+  if (actorDir !== null) return join(actorDir, '.intake');
 
-  // the repo actor, where `.claude` resolves to its brain dir
-  const repoActorBrain = join(input.repoPath, REPO_ACTOR_DIR, 'brain/.claude');
-  const repoClaude = join(input.repoPath, '.claude');
-  const isRepoActor =
-    existsSync(repoClaude) &&
-    existsSync(repoActorBrain) &&
-    realpathSync(repoClaude) === realpathSync(repoActorBrain);
-  if (isRepoActor) return join(input.repoPath, REPO_ACTOR_DIR, '.intake');
+  // the repo actor, where `.claude` reaches its brain dir
+  const repoActorDir = getOneRepoActorDirOfRepo({ repoPath: input.repoPath });
+  if (repoActorDir !== null) return join(repoActorDir, '.intake');
 
   // the fallback of a repo with no actor dir
   return join(input.repoPath, '.agent/.intake');

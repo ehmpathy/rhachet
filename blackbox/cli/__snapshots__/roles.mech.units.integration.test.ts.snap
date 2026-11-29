@@ -1,0 +1,98 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case1] a host with no user systemd, as a stand-in tells it when: [t0] roles mech units census then: the refusal renders as snapshotted — on STDERR: stderr-no-systemd 1`] = `
+"✋ ConstraintError: unit quarantine needs systemd user units, and this host has none
+   ├─ checked = <systemctl> --user show-environment (not found)
+   └─ fix: run unit verbs on a linux host with a user systemd; hook quarantine works here as-is
+[args] roles,mech,units,census
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case2] a host with a user systemd, and a priced cron and daemon when: [t0] roles mech units install (plan by default) then: the plan renders as snapshotted — on STDOUT: stdout-install-plan 1`] = `
+"🪝 roles mech units install --mode plan
+   ├─ lines
+   │  ├─ .this.ops.nightly (cron, nightly.service)
+   │  └─ .this.ops.watcher (daemon, watcher.service)
+   │
+   └─ plan
+      ├─ write /TMP_REPO/.scratch/units/nightly.service.d/50-rhachet-mech.conf
+      ├─ write /TMP_REPO/.scratch/units/watcher.service.d/50-rhachet-mech.conf
+      ├─ write /TMP_REPO/.scratch/units/rhachet-mech-poll-<id>.service
+      ├─ write /TMP_REPO/.scratch/units/rhachet-mech-poll-<id>.timer
+      └─ --mode apply writes them and reloads the user manager; --enable starts the poll
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case2] a host with a user systemd, and a priced cron and daemon when: [t1] roles mech units install --mode apply --enable then: the apply renders as snapshotted — on STDOUT: stdout-install-apply 1`] = `
+"🪝 roles mech units install --mode apply --enable
+   ├─ lines
+   │  ├─ .this.ops.nightly (cron, nightly.service)
+   │  └─ .this.ops.watcher (daemon, watcher.service)
+   │
+   └─ installed
+      ├─ wrote /TMP_REPO/.scratch/units/nightly.service.d/50-rhachet-mech.conf
+      ├─ wrote /TMP_REPO/.scratch/units/watcher.service.d/50-rhachet-mech.conf
+      ├─ wrote /TMP_REPO/.scratch/units/rhachet-mech-poll-<id>.service
+      ├─ wrote /TMP_REPO/.scratch/units/rhachet-mech-poll-<id>.timer
+      └─ enabled rhachet-mech-poll-<id>.timer
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case2] a host with a user systemd, and a priced cron and daemon when: [t2] roles mech units strike --unit nightly.service, a run systemd cut then: the strike renders as snapshotted — on STDOUT: stdout-strike 1`] = `
+"🪝 roles mech units strike --unit nightly.service
+   └─ tripped = .this.ops.nightly
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case2] a host with a user systemd, and a priced cron and daemon when: [t3] roles mech quarantine del --mech .this.ops.nightly (plan by default) then: the plan renders as snapshotted — on STDOUT: stdout-del-unit-plan 1`] = `
+"🪝 roles mech quarantine del --mech .this.ops.nightly --mode plan
+   └─ plan
+      ├─ unmask nightly.service and nightly.timer
+      ├─ start nightly.timer
+      ├─ lift .this.ops.nightly (clear its strikes and its marker)
+      └─ --mode apply runs these, in order
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case2] a host with a user systemd, and a priced cron and daemon when: [t4] roles mech quarantine del --mech .this.ops.nightly --trial 3 then: the refusal renders as snapshotted — on STDERR: stderr-del-unit-trial 1`] = `
+"✋ ConstraintError: .this.ops.nightly is a cron, and a trial runs only a hook
+   └─ fix: cure the cost, then lift it plainly with \`rhx roles mech quarantine del --mech .this.ops.nightly --mode apply\`
+[args] roles,mech,quarantine,del,--mech,.this.ops.nightly,--trial,3
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case2] a host with a user systemd, and a priced cron and daemon when: [t5] roles mech quarantine del --mech .this.ops.nightly --mode apply then: the lift renders as snapshotted — on STDOUT: stdout-del-unit-apply 1`] = `
+"🪝 roles mech quarantine del --mech .this.ops.nightly --mode apply
+   └─ lifted
+      ├─ .this.ops.nightly (strikes cleared)
+      └─ is-enabled = static
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case2] a host with a user systemd, and a priced cron and daemon when: [t6] roles mech units census then: the census renders as snapshotted — on STDOUT: stdout-census 1`] = `
+"🪝 roles mech units census
+   ├─ units
+   │  ├─ nightly.service = .this.ops.nightly
+   │  ├─ nightly.timer = .this.ops.nightly
+   │  ├─ other.service = unpriced
+   │  └─ watcher.service = .this.ops.watcher
+   │
+   ├─ orphan masks
+   │  └─ watcher.service (of .this.ops.watcher, no marker; fix = systemctl --user unmask watcher.service)
+   │
+   └─ unpriced processes
+      └─ (none)
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case3] a priced daemon that spends cpu between two polls when: [t0] roles mech units poll, the first read then: the baseline renders as snapshotted — on STDOUT: stdout-poll-baseline 1`] = `
+"🪝 roles mech units poll
+   └─ .this.ops.watcher = baseline
+"
+`;
+
+exports[`rhachet roles mech units, against a stand-in systemctl given: [case3] a priced daemon that spends cpu between two polls when: [t1] roles mech units poll, a later read of a daemon within its gate then: the rate renders as snapshotted — on STDOUT: stdout-poll-measured 1`] = `
+"🪝 roles mech units poll
+   └─ .this.ops.watcher = measured
+"
+`;

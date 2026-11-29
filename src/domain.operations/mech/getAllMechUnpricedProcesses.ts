@@ -1,5 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { asCpuSecondsOfClockTicks } from './asCpuSecondsOfClockTicks';
+import { getOneFileTextOrNull } from './getOneFileTextOrNull';
 
 /**
  * .what = the parts of one `/proc/<pid>/stat` line a census reads, or null where unread
@@ -25,27 +27,13 @@ const asStatOfText = (input: {
 };
 
 /**
- * .what = the text of a file, or null where it is gone (a process that just exited)
- */
-const asTextOfFileOrNull = (input: { path: string }): string | null => {
-  try {
-    return readFileSync(input.path, 'utf-8');
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    if ('code' in error && (error.code === 'ENOENT' || error.code === 'ESRCH'))
-      return null;
-    throw error;
-  }
-};
-
-/**
  * .what = the cgroup path of a process (`0::/user.slice/...` → `/user.slice/...`), or null
  */
 const asCgroupOfProcess = (input: {
   procDir: string;
   pid: number;
 }): string | null => {
-  const text = asTextOfFileOrNull({
+  const text = getOneFileTextOrNull({
     path: join(input.procDir, `${input.pid}`, 'cgroup'),
   });
   const first = (text ?? '').split('\n')[0] ?? '';
@@ -81,7 +69,7 @@ export const getAllMechUnpricedProcesses = (input: {
   const procs = readdirSync(input.procDir)
     .filter((name) => /^\d+$/.test(name))
     .flatMap((name) => {
-      const text = asTextOfFileOrNull({
+      const text = getOneFileTextOrNull({
         path: join(input.procDir, name, 'stat'),
       });
       const stat = text === null ? null : asStatOfText({ text });
@@ -94,17 +82,22 @@ export const getAllMechUnpricedProcesses = (input: {
   );
 
   // the lineage of a pid, nearest first, at most 64 deep
-  const lineageOf = (pid: number, depth: number): number[] => {
-    const parent = parentByPid[pid];
-    if (parent === undefined || depth >= 64) return [pid];
-    return [pid, ...lineageOf(parent, depth + 1)];
+  const lineageOf = (lineage: { pid: number; depth: number }): number[] => {
+    const parent = parentByPid[lineage.pid];
+    if (parent === undefined || lineage.depth >= 64) return [lineage.pid];
+    return [
+      lineage.pid,
+      ...lineageOf({ pid: parent, depth: lineage.depth + 1 }),
+    ];
   };
-  const ancestors = new Set(lineageOf(input.selfPid, 0));
+  const ancestors = new Set(lineageOf({ pid: input.selfPid, depth: 0 }));
 
   // the seat's processes that are neither this census nor of its line
   return procs
     .filter((proc) => !ancestors.has(proc.pid))
-    .filter((proc) => !lineageOf(proc.pid, 0).includes(input.selfPid))
+    .filter(
+      (proc) => !lineageOf({ pid: proc.pid, depth: 0 }).includes(input.selfPid),
+    )
     .filter(
       (proc) =>
         asCgroupOfProcess({ procDir: input.procDir, pid: proc.pid }) === seat,
@@ -113,6 +106,6 @@ export const getAllMechUnpricedProcesses = (input: {
     .map((proc) => ({
       comm: proc.stat.comm,
       pid: proc.pid,
-      cpuS: Math.floor(proc.stat.ticks / 100),
+      cpuS: asCpuSecondsOfClockTicks({ ticks: proc.stat.ticks }),
     }));
 };

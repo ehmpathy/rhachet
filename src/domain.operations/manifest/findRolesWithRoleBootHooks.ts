@@ -1,7 +1,7 @@
 import type { RoleRegistry } from '@src/domain.objects';
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
+import { BRAIN_HOOK_EVENTS } from '@src/domain.objects/BrainHookEvent';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
-import { BRAIN_HOOK_EVENTS } from '@src/domain.operations/brains/dispatch/constants';
 
 /**
  * .what = describes a hook that boots a role through `roles boot --role`

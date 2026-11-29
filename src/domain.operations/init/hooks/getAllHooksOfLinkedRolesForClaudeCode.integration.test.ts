@@ -11,7 +11,7 @@ import {
 import { genSampleFileTree } from '@src/.test/assets/genSampleFileTree';
 import { genBrainHooksAdapterForClaudeCode } from '@src/_topublish/rhachet-brains-anthropic/src/hooks/genBrainHooksAdapterForClaudeCode';
 import {
-  REPO_THIS_BOOT_CAP_WRITE_HOOK_COMMAND,
+  REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
   REPO_THIS_BUDGET_HOOK_COMMAND,
 } from '@src/domain.operations/brains/getAllRepoThisRolesWithHooks';
 
@@ -128,7 +128,7 @@ describe('getAllHooksOfLinkedRolesForClaudeCode', () => {
               REPO_THIS_BUDGET_HOOK_COMMAND,
             );
             expect(JSON.stringify(scene.hooks)).toContain(
-              REPO_THIS_BOOT_CAP_WRITE_HOOK_COMMAND,
+              REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
             );
             expect(Object.keys(scene.hooks).sort()).toEqual([
               'PreToolUse',

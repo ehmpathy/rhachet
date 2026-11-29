@@ -1,0 +1,56 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t3] a new brief that lifts the boot past its budget then: stderr names the count, the budget, the file, and the fix 1`] = `
+"✋ ConstraintError: boot budget at write: this edit lifts the any boot to N tokens, over its budget of 5,000
+   ├─ spec = .agent/repo=.this/role=any/boot.yml
+   ├─ file = .agent/repo=.this/role=any/briefs/overgrown.md
+   ├─ count = N
+   ├─ why = a boot past its budget fails every seat’s stop check until the count is back under it
+   ├─ new file = this write adds a path the boot reaches; list it under not in boot.yml and it adds naught
+   ├─ fix: move argument to ref and keep each cue; a write that shrinks the boot is always allowed, so trim first, then repeat this write
+   │  ├─ catalogize = boot one catalog at say, and list its members under not, each still one read away
+   │  ├─ condense = cut a say brief to its cue in a .md.min beside its .md
+   │  ├─ reference = move a brief from say to ref, or eject a dated case to its own .example=<id>.md
+   │  └─ eliminate = list a brief under not, or delete one a peer already covers
+   ├─ where the tokens go: rhx cost --what .agent/repo=.this/role=any/boot.yml
+   └─ measure: exact, the boot’s own render and count with this edit applied in memory; no file on disk changed
+[args] --when,hook.onTool
+"
+`;
+
+exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t4] an orphan .md.min, with no .md beside it then: the refusal renders as snapshotted — on STDERR: stderr-orphan-md-min 1`] = `
+"✋ ConstraintError: orphan .md.min: .agent/repo=.this/role=any/boot.yml boots a brief whose .md source is absent
+   ├─ file = .agent/repo=.this/role=any/briefs/lonely.md.min
+   ├─ source = .agent/repo=.this/role=any/briefs/lonely.md (absent)
+   ├─ why = a .md.min condenses the .md beside it, and the .md carries the argument; with no .md no one can trim or audit the brief
+   └─ fix: write the .md source first, then its .md.min. a brief with no argument to keep is a plain .md
+[args] --when,hook.onTool
+"
+`;
+
+exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t5] a boot.yml edit that adds a say entry which names a .md.min then: the refusal renders as snapshotted — on STDERR: stderr-boot-yml-dropped-entry 1`] = `
+"✋ ConstraintError: .agent/repo=.this/role=any/boot.yml names an entry that boots naught
+   ├─ file = .agent/repo=.this/role=any/boot.yml
+   ├─ entry = say briefs/core.md.min (names a .md.min)
+   ├─ why = the boot serves the .md.min of each .md an entry names, so an entry that names the .min selects naught; a say entry the not list names is dropped. either way the brief leaves the boot with no error
+   └─ fix: name the .md source in the entry (the boot then serves its .md.min), and strike it from the not list
+[args] --when,hook.onTool
+"
+`;
+
+exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t7] a hand run that names no caller then: the refusal renders as snapshotted — on STDERR: stderr-hand-run-no-caller 1`] = `
+"✋ ConstraintError: --when must be hook.onTool (got '')
+   └─ fix: bash node_modules/rhachet/bin/boot.budget.check.sh --when hook.onTool, with the tool call json on stdin
+[args] 
+"
+`;
+
+exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t8] a boot.yml write that the boot itself refuses to read then: the notice renders as snapshotted — on STDERR: stderr-spec-refused 1`] = `
+"🟡 boot budget at write: the measure could not run (✋ ConstraintError: boot.yml has invalid yaml); this write is allowed unchecked, and the stop sweep still measures the boot
+"
+`;
+
+exports[`boot.budget.check.sh --when hook.onTool given: [case2] the front copied where no built entry sits beside it when: [t0] a Write to a \`.this\` role path then: the notice renders as snapshotted — on STDERR: stderr-no-entry 1`] = `
+"🟡 boot budget at write: the measure could not run (no node on PATH, or no /PATH_STRIPPED); this write is allowed unchecked, and the stop sweep still measures the boot
+"
+`;

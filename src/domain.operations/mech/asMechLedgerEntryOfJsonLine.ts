@@ -1,9 +1,10 @@
-import { asIsoTimeStamp } from 'iso-time';
-
 import {
   MechLedgerEntry,
   type MechLedgerEntryCut,
 } from '@src/domain.objects/MechLedgerEntry';
+import { asJsonObjectOrNull } from '@src/infra/asJsonObjectOrNull';
+
+import { asIsoTimeStampOfEpochSeconds } from './asIsoTimeStampOfEpochSeconds';
 
 const CUTS: MechLedgerEntryCut[] = [
   'skipped',
@@ -29,21 +30,11 @@ export const asMechLedgerEntryOfJsonLine = (input: {
   line: string;
 }): MechLedgerEntry | null => {
   // parse the line; a line that is no json object is no entry
-  const parsed = ((): Record<string, unknown> | null => {
-    try {
-      const value: unknown = JSON.parse(input.line);
-      return value && typeof value === 'object' && !Array.isArray(value)
-        ? (value as Record<string, unknown>)
-        : null;
-    } catch (error) {
-      if (error instanceof SyntaxError) return null;
-      throw error;
-    }
-  })();
+  const parsed = asJsonObjectOrNull({ content: input.line });
   if (!parsed) return null;
 
   // the fields every entry carries
-  const at = asNumberOf(parsed.at);
+  const at = asIsoTimeStampOfEpochSeconds({ seconds: asNumberOf(parsed.at) });
   const exit = asNumberOf(parsed.exit);
   const cpu = asNumberOf(parsed.cpu);
   const wall = asNumberOf(parsed.wall);
@@ -58,7 +49,7 @@ export const asMechLedgerEntryOfJsonLine = (input: {
 
   return new MechLedgerEntry({
     mech: parsed.mech,
-    at: asIsoTimeStamp(new Date(at * 1000)),
+    at,
     event: typeof parsed.event === 'string' ? parsed.event : '',
     exit,
     cpu,

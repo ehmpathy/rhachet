@@ -1,12 +1,13 @@
 import { MalfunctionError } from 'helpful-errors';
 
-import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
-
 import {
   BRAIN_HOOK_EVENTS,
+  type BrainHookEvent,
+} from '@src/domain.objects/BrainHookEvent';
+import {
   CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
   CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
-} from './constants';
+} from '@src/domain.objects/HookDispatchEvent';
 
 /**
  * .what = the rhachet hook event a claude hook event reads back as

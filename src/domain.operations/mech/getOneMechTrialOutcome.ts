@@ -1,14 +1,12 @@
+import { MalfunctionError } from 'helpful-errors';
+
 import { spawnSync } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
-
-/**
- * .what = one measured run of a trial, net of the baseline
- */
-export interface MechTrialRun {
-  cpu: number;
-  wall: number;
-  over: 'cpu' | 'wall' | 'timeout' | null;
-}
+import { asMechTrialMeasureOfSpawn } from './asMechTrialMeasureOfSpawn';
+import {
+  asMechTrialRunOfMeasure,
+  type MechTrialRun,
+} from './asMechTrialRunOfMeasure';
 
 /**
  * .what = the outcome of a trial: the baseline, and each run against the line
@@ -19,50 +17,70 @@ export interface MechTrialOutcome {
 }
 
 /**
- * .what = the bash that runs one command under a payload and prints the cpu of its children
- * .note = `times` prints two lines; the second is the children's user and sys, as `XmY.ZZZs`
+ * .what = one raw run of a command: its child cpu and its wall, both ms, and whether it was cut
  */
-const TRIAL_SCRIPT =
-  '( env -u BASH_ENV bash -c "$1" < "$2" > /dev/null 2>&1 ); echo "rc=$?"; times';
-
-/**
- * .what = the ms of a `times` field, `XmY.ZZZs`
- */
-const asMsOfTimesField = (input: { field: string }): number => {
-  const parts = /^(\d+)m(\d+)[.,](\d{3})s$/.exec(input.field);
-  if (!parts) return 0;
-  return (
-    (Number(parts[1]) * 60 + Number(parts[2])) * 1000 + Number(parts[3] ?? 0)
-  );
-};
-
-/**
- * .what = one run of a command: its child cpu and its wall, both ms, and its exit
- */
-const runOnce = (input: {
+export type MechTrialRunOnce = (input: {
   command: string;
   payloadPath: string;
   repoPath: string;
-  timeoutMs: number;
-}): { cpu: number; wall: number; isTimeout: boolean } => {
+  timeout: { milliseconds: number };
+}) => { cpu: number; wall: number; isTimeout: boolean };
+
+/**
+ * .what = the bash that runs one command under a payload and prints the cpu of its children
+ * .note = `times` prints two lines; the second is the children's user and sys, as `XmY.ZZZs`
+ */
+const TRIAL_COMMAND =
+  '( env -u BASH_ENV bash -c "$1" < "$2" > /dev/null 2>&1 ); echo "rc=$?"; times';
+
+/**
+ * .what = whether a spawn error means the run was cut by its timeout, never that it could not start
+ * .note = spawnSync reports a timeout as an `ETIMEDOUT` error beside the kill signal
+ */
+const isSpawnErrorTimeout = (input: { error: Error }): boolean =>
+  'code' in input.error && input.error.code === 'ETIMEDOUT';
+
+/**
+ * .what = one run of a command in a real bash, timed
+ * .why = the raw i/o of a trial; injectable, so the judgement is testable with a stand-in
+ *
+ * .note = a run that could not start fails loud: a measure of zero would read as under every bound,
+ *   and lift a quarantine on a hook that never ran
+ */
+const runOnceViaBash: MechTrialRunOnce = (input) => {
   const began = performance.now();
   const result = spawnSync(
     'bash',
-    ['-c', TRIAL_SCRIPT, 'mech-trial', input.command, input.payloadPath],
-    { cwd: input.repoPath, encoding: 'utf-8', timeout: input.timeoutMs },
+    ['-c', TRIAL_COMMAND, 'mech-trial', input.command, input.payloadPath],
+    {
+      cwd: input.repoPath,
+      encoding: 'utf-8',
+      timeout: input.timeout.milliseconds,
+    },
   );
   const wall = Math.round(performance.now() - began);
-  const lineOfChildren = (result.stdout ?? '').trim().split('\n').pop() ?? '';
-  const [user = '', sys = ''] = lineOfChildren.split(' ');
-  const rc = /rc=(\d+)/.exec(result.stdout ?? '')?.[1];
-  const isTimeout =
-    result.signal !== null || rc === '124' || rc === '137' || rc === '143';
+
+  // a run that never started refuses the trial
+  if (result.error && !isSpawnErrorTimeout({ error: result.error }))
+    MalfunctionError.throw('the trial run could not start', {
+      command: input.command,
+      cwd: input.repoPath,
+      error: result.error.message,
+      hint: 'check that bash is on PATH and the repo dir exists; the quarantine stays in place',
+    });
   return {
-    cpu: asMsOfTimesField({ field: user }) + asMsOfTimesField({ field: sys }),
+    ...asMechTrialMeasureOfSpawn({
+      stdout: result.stdout ?? null,
+      signal: result.signal ?? null,
+    }),
     wall,
-    isTimeout,
   };
 };
+
+/**
+ * .what = whether the box has no free core now
+ */
+const isBoxLoadedNow = (): boolean => (loadavg()[0] ?? 0) >= cpus().length;
 
 /**
  * .what = the median of a list of numbers, 0 where empty
@@ -97,25 +115,30 @@ const asBaselineCommandOf = (input: { command: string }): string => {
  * .note = a run is over on cpu past the line; on wall past the line while the box has a free core,
  *   or past 5 times the line at any load; on a timeout or a kill
  * .note = the payload is the file a run reads on stdin; /dev/null where none is named
+ * .note = the runner and the load probe default to the real bash and the real box
  */
-export const getOneMechTrialOutcome = (input: {
-  command: string;
-  bounds: { cpu: number | null; wall: number | null };
-  runs: number;
-  payloadPath: string;
-  repoPath: string;
-}): MechTrialOutcome => {
-  const timeoutMs = 60_000;
-  const context = {
+export const getOneMechTrialOutcome = (
+  input: {
+    command: string;
+    bounds: { cpu: number | null; wall: number | null };
+    runs: number;
+    payloadPath: string;
+    repoPath: string;
+  },
+  context?: { runOnce?: MechTrialRunOnce; isBoxLoaded?: () => boolean },
+): MechTrialOutcome => {
+  const runOnce = context?.runOnce ?? runOnceViaBash;
+  const isBoxLoaded = (context?.isBoxLoaded ?? isBoxLoadedNow)();
+  const where = {
     payloadPath: input.payloadPath,
     repoPath: input.repoPath,
-    timeoutMs,
+    timeout: { milliseconds: 60_000 },
   };
 
   // the baseline: the harness and the interpreter, with no hook body
   const baselineCommand = asBaselineCommandOf({ command: input.command });
   const baselineRuns = Array.from({ length: 5 }, () =>
-    runOnce({ ...context, command: baselineCommand }),
+    runOnce({ ...where, command: baselineCommand }),
   );
   const baseline = {
     runs: baselineRuns.length,
@@ -123,24 +146,17 @@ export const getOneMechTrialOutcome = (input: {
     wall: asMedianOf({ values: baselineRuns.map((run) => run.wall) }),
   };
 
-  // the box: a wall read past the line counts only where a core is free
-  const cores = cpus().length;
-  const isBoxLoaded = (loadavg()[0] ?? 0) >= cores;
-
   // each run, net of the baseline, judged on its line
-  const runs = Array.from({ length: input.runs }, (): MechTrialRun => {
-    const measured = runOnce({ ...context, command: input.command });
-    const cpu = Math.max(0, measured.cpu - baseline.cpu);
-    const wall = Math.max(0, measured.wall - baseline.wall);
-    if (measured.isTimeout) return { cpu, wall, over: 'timeout' };
-    if (input.bounds.cpu !== null && cpu > input.bounds.cpu)
-      return { cpu, wall, over: 'cpu' };
-    const isWallOver =
-      input.bounds.wall !== null &&
-      (wall > 5 * input.bounds.wall ||
-        (wall > input.bounds.wall && !isBoxLoaded));
-    return { cpu, wall, over: isWallOver ? 'wall' : null };
-  });
+  const runs = Array.from(
+    { length: input.runs },
+    (): MechTrialRun =>
+      asMechTrialRunOfMeasure({
+        measured: runOnce({ ...where, command: input.command }),
+        baseline,
+        bounds: input.bounds,
+        isBoxLoaded,
+      }),
+  );
 
   return { baseline, runs };
 };

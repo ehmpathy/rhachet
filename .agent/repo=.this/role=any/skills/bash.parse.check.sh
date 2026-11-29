@@ -48,6 +48,8 @@ if errs="$(bash -n "$path" 2>&1)"; then
   echo "   └─ ✨ parses"
   exit 0
 fi
-echo "   └─ ⛈️ parse error"
-echo "$errs" | sed 's/^/      /'
+echo "   └─ ✋ does not parse"
+echo "✋ ConstraintError: $path does not parse" >&2
+echo "$errs" | sed 's/^/   ├─ /' >&2
+echo "   └─ fix = repair the line named above, then rerun rhx bash.parse.check --path $path" >&2
 exit 2

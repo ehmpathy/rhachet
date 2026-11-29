@@ -28,6 +28,16 @@ const asLine = (input: {
 /**
  * .what = a temp repo with one role that declares the mark its sends carry, and a transcript
  */
+/**
+ * .what = mask the bytes of an intake readout that move per run: the intake dir, entry ids, and
+ *   iso stamps
+ */
+const asMasked = (text: string): string =>
+  asSnapshotSafe(text)
+    .replace(/intake = \S+/g, 'intake = <intake>')
+    .replace(/\b[0-9A-Z]{16}\b/g, '<id>')
+    .replace(/\b\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, '<iso>');
+
 const genIntakeRepo = async () => {
   const repo = await genTestTempRepo({ fixture: 'minimal' });
   const roleDir = join(repo.path, '.agent', 'repo=.this', 'role=dispatch');
@@ -125,6 +135,10 @@ describe('rhachet intake', () => {
           expect(entries[0]?.transcript).toEqual(scene.transcriptPath);
           expect(typeof entries[0]?.byte).toEqual('number');
         });
+
+        then('the capture renders as snapshotted, on stdout', () => {
+          expect(asMasked(result.stdout)).toMatchSnapshot('stdout-capture-first');
+        });
       });
 
       when('[t1] a second Stop, with no new bytes', () => {
@@ -134,6 +148,10 @@ describe('rhachet intake', () => {
           expect(result.status).toEqual(0);
           expect(result.stdout).toContain('kept 0, doubtful 0, dropped 0');
           expect(scene.readEntries()).toHaveLength(2);
+        });
+
+        then('the capture renders as snapshotted, on stdout', () => {
+          expect(asMasked(result.stdout)).toMatchSnapshot('stdout-capture-second');
         });
       });
 
@@ -153,6 +171,10 @@ describe('rhachet intake', () => {
         then('only the new turn is kept', () => {
           expect(result.stdout).toContain('kept 1, doubtful 0, dropped 0');
           expect(scene.readEntries()).toHaveLength(3);
+        });
+
+        then('the capture renders as snapshotted, on stdout', () => {
+          expect(asMasked(result.stdout)).toMatchSnapshot('stdout-capture-third');
         });
       });
 
@@ -188,6 +210,10 @@ describe('rhachet intake', () => {
           expect(read.stdout).toContain('cursor = (none)');
         });
 
+        then('the read renders as snapshotted, on stdout', () => {
+          expect(asMasked(read.stdout)).toMatchSnapshot('stdout-read');
+        });
+
         then('the ack moves the journalist cursor, and names the inbox cursor left alone', () => {
           expect(ack.status).toEqual(0);
           expect(ack.stdout).toContain('cursor moved');
@@ -196,9 +222,25 @@ describe('rhachet intake', () => {
           expect(ack.stdout).toContain('└─ inbox');
         });
 
+        then('the ack renders as snapshotted, on stdout', () => {
+          expect(asMasked(ack.stdout)).toMatchSnapshot('stdout-ack');
+        });
+
         then('the journalist reads one entry past its cursor; the inbox still reads two', () => {
           expect(JSON.parse(readAfter.stdout).entries).toHaveLength(1);
           expect(JSON.parse(readInbox.stdout).entries).toHaveLength(2);
+        });
+
+        then('the journalist json renders as snapshotted, on stdout', () => {
+          expect(asMasked(readAfter.stdout)).toMatchSnapshot(
+            'stdout-read-json-journalist',
+          );
+        });
+
+        then('the inbox json renders as snapshotted, on stdout', () => {
+          expect(asMasked(readInbox.stdout)).toMatchSnapshot(
+            'stdout-read-json-inbox',
+          );
         });
       });
 
@@ -219,6 +261,13 @@ describe('rhachet intake', () => {
           expect(result.stderr).toContain(
             '✋ ConstraintError: the intake has no entry `0000000000NOPE00`, so no cursor moves',
           );
+          expect(result.stderr).toContain(
+            '[args] intake,ack,--consumer,journalist,--through,0000000000NOPE00',
+          );
+        });
+
+        then('the refusal renders as snapshotted, on stderr', () => {
+          expect(asMasked(result.stderr)).toMatchSnapshot('stderr-ack-unknown');
         });
       });
 
@@ -240,6 +289,103 @@ describe('rhachet intake', () => {
           ).toMatchSnapshot('stdout-get');
         });
       });
+
+      when('[t6] a read under a mistyped consumer name', () => {
+        const result = useBeforeAll(async () =>
+          scene.invoke(['intake', 'read', '--consumer', 'journalst']),
+        );
+
+        then('it says this is a first read, and names the known consumers', () => {
+          expect(result.status).toEqual(0);
+          expect(result.stdout).toContain(
+            'cursor = (none) · a first read for journalst · known consumers = inbox, journalist',
+          );
+        });
+
+        then('the read renders as snapshotted, on stdout', () => {
+          expect(asMasked(result.stdout)).toMatchSnapshot('stdout-read-first');
+        });
+      });
+
+      when('[t7] a read with --limit', () => {
+        const limited = useBeforeAll(async () =>
+          scene.invoke(['intake', 'read', '--consumer', 'inbox', '--limit', '1']),
+        );
+        const refused = useBeforeAll(async () =>
+          scene.invoke(['intake', 'read', '--consumer', 'inbox', '--limit', '0']),
+        );
+
+        then('it shows the first entry past the cursor, and counts the rest', () => {
+          expect(limited.status).toEqual(0);
+          expect(limited.stdout).toContain('1 more past these');
+        });
+
+        then('the limited read renders as snapshotted, on stdout', () => {
+          expect(asMasked(limited.stdout)).toMatchSnapshot('stdout-read-limit');
+        });
+
+        then('a limit that is no positive whole number is refused, exit 2', () => {
+          expect(refused.status).toEqual(2);
+          expect(refused.stderr).toContain('--limit must be a positive whole number');
+        });
+      });
     },
   );
+
+  given('[case2] a Stop that names its caller with --when', () => {
+    const scene = useBeforeAll(async () => genIntakeRepo());
+    const captureWhen = (when: string) =>
+      invokeRhachetCliBinary({
+        args: ['intake', 'capture', '--when', when],
+        cwd: scene.repo.path,
+        env: {
+          CLAUDE_PROJECT_DIR: scene.repo.path,
+          RHACHET_INTAKE_DIR: scene.intakeDir,
+        },
+        stdin: JSON.stringify({
+          session_id: 's1',
+          transcript_path: scene.transcriptPath,
+        }),
+      });
+
+    when('[t0] intake capture --when hook.onStop', () => {
+      const result = useBeforeAll(async () => captureWhen('hook.onStop'));
+
+      then('it captures as a hand run does, exit 0', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('kept 1, doubtful 1, dropped 2');
+        expect(scene.readEntries()).toHaveLength(2);
+      });
+
+      then('the capture renders as snapshotted, on stdout', () => {
+        expect(asMasked(result.stdout)).toMatchSnapshot(
+          'stdout-capture-when-on-stop',
+        );
+      });
+    });
+
+    when('[t1] intake capture --when hook.onTool', () => {
+      const result = useBeforeAll(async () => captureWhen('hook.onTool'));
+
+      then('it is refused with exit 2, and echoes the args', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stdout).toEqual('');
+        expect(result.stderr).toContain('✋ ConstraintError');
+        expect(result.stderr).toContain('hook.onStop');
+        expect(result.stderr).toContain(
+          '[args] intake,capture,--when,hook.onTool',
+        );
+      });
+
+      then('the refusal renders as snapshotted, on stderr', () => {
+        expect(asMasked(result.stderr)).toMatchSnapshot(
+          'stderr-capture-when-on-tool',
+        );
+      });
+
+      then('no entry is added past the first capture', () => {
+        expect(scene.readEntries()).toHaveLength(2);
+      });
+    });
+  });
 });

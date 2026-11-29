@@ -1,4 +1,4 @@
-import { CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT } from './constants';
+import { CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT } from '@src/domain.objects/HookDispatchEvent';
 
 /**
  * .what = whether a claude event is the after moment of a rhachet event (PostToolUse, StopFailure)

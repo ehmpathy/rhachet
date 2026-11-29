@@ -1,5 +1,8 @@
+import { asJsonObjectOrNull } from '@src/infra/asJsonObjectOrNull';
+
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { asOrderOfIntakeIds } from './asOrderOfIntakeIds';
 
 /**
  * .what = one kept turn of the human, as the intake day file has it
@@ -20,19 +23,12 @@ export interface IntakeEntry {
 /**
  * .what = an entry of one json line, or null where the line is torn or of another shape
  */
-const asIntakeEntryOfJsonLine = (input: {
+export const asIntakeEntryOfJsonLine = (input: {
   line: string;
 }): IntakeEntry | null => {
-  const parsed: unknown = (() => {
-    try {
-      return JSON.parse(input.line);
-    } catch (error) {
-      if (error instanceof SyntaxError) return null;
-      throw error;
-    }
-  })();
-  if (typeof parsed !== 'object' || parsed === null) return null;
-  const fieldOf = (key: string): unknown => Reflect.get(parsed, key);
+  const parsed = asJsonObjectOrNull({ content: input.line });
+  if (parsed === null) return null;
+  const fieldOf = (key: string): unknown => parsed[key];
   const id = fieldOf('id');
   const at = fieldOf('at');
   const text = fieldOf('text');
@@ -77,6 +73,6 @@ export const getAllIntakeEntries = (input: {
       const entry = asIntakeEntryOfJsonLine({ line });
       return entry ? [entry] : [];
     })
-    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    .sort(asOrderOfIntakeIds);
   return { entries, files };
 };

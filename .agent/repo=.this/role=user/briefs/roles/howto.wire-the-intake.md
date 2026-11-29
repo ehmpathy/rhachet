@@ -15,14 +15,22 @@ Role.build({
   // ...
   hooks: {
     onBrain: {
-      onStop: [{ command: 'npx rhachet intake capture', timeout: 'PT10S' }],
+      onStop: [
+        {
+          command: './node_modules/.bin/rhachet intake capture --when hook.onStop',
+          timeout: 'PT10S',
+        },
+      ],
     },
   },
 });
 ```
 
+- `--when hook.onStop` names the caller (`rule.require.when-names-the-caller`). any other value is
+  refused, exit 2, at the first Stop, so a misdeclared hook surfaces at once
+- call the bin by path, never `npx`: `assertRegistryHooksNoNpx` refuses npx in a role hook
 - the capture reads `transcript_path` from the Stop payload on stdin
-- it never exits 2, so it never blocks a stop
+- a capture that is wired right never exits 2, so it never blocks a stop
 - two roles may both wire it. the second capture of one Stop finds no new byte and reads naught
 
 ## .declare the marks your role sends
@@ -47,10 +55,10 @@ doubt:
 ## .read and ack
 
 ```sh
-npx rhachet intake read --consumer journalist              # every entry past your cursor; moves no cursor
-npx rhachet intake read --consumer journalist --output json
-npx rhachet intake ack  --consumer journalist --through <id>   # moves only your cursor
-npx rhachet intake get                                     # size, and each cursor's unread count
+./node_modules/.bin/rhachet intake read --consumer journalist              # every entry past your cursor; moves no cursor
+./node_modules/.bin/rhachet intake read --consumer journalist --output json
+./node_modules/.bin/rhachet intake ack  --consumer journalist --through <id>   # moves only your cursor
+./node_modules/.bin/rhachet intake get                                     # size, and each cursor's unread count
 ```
 
 - a read moves no cursor. a consumer that crashes mid-read reads the same entries again

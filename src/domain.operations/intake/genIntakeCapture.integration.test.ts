@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -8,7 +9,7 @@ import {
   utimesSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { genIntakeCapture } from './genIntakeCapture';
 
 const MARKS = { drop: ['📞 text from'], doubt: [] };
@@ -146,10 +147,8 @@ describe('genIntakeCapture', () => {
           paths.transcriptPath,
           asTypedLine({ text: 'two', at: '2026-11-29T06:02:00.000Z' }),
         );
-        const lockName = readdirSync(paths.intakeDir)
-          .find((name) => name.startsWith('offset.'))!
-          .replace('offset.', 'lock.');
-        const lockPath = join(paths.intakeDir, lockName);
+        // one lock per intake, shared by every transcript the intake reads
+        const lockPath = join(paths.intakeDir, 'lock');
         writeFileSync(lockPath, '');
         return { ...paths, lockPath };
       });
@@ -207,6 +206,133 @@ describe('genIntakeCapture', () => {
       );
     },
   );
+
+  given(
+    '[case5] two transcripts of one intake, the later turn captured first',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const paths = genScene();
+        const transcriptLate = join(
+          dirname(paths.transcriptPath),
+          'peer.jsonl',
+        );
+        writeFileSync(
+          paths.transcriptPath,
+          asTypedLine({ text: 'turn later', at: '2026-11-29T06:05:00.000Z' }),
+        );
+        writeFileSync(
+          transcriptLate,
+          asTypedLine({ text: 'turn earlier', at: '2026-11-29T06:00:00.000Z' }),
+        );
+        genIntakeCapture({ ...paths, marks: MARKS, nowMs: NOW_MS });
+        const [cursor] = getAllEntryLines({ intakeDir: paths.intakeDir }).map(
+          (line) => JSON.parse(line).id as string,
+        );
+        return { ...paths, transcriptLate, cursor: cursor ?? '' };
+      });
+
+      when(
+        '[t0] the peer transcript is captured after a consumer acked the first id',
+        () => {
+          const read = useBeforeAll(async () => {
+            genIntakeCapture({
+              transcriptPath: scene.transcriptLate,
+              intakeDir: scene.intakeDir,
+              marks: MARKS,
+              nowMs: NOW_MS,
+            });
+            return {
+              entries: getAllEntryLines({ intakeDir: scene.intakeDir }).map(
+                (line) => JSON.parse(line) as { id: string; text: string },
+              ),
+            };
+          });
+
+          then(
+            'the turn captured late sorts past the acked cursor, so no read skips it',
+            () => {
+              const late = read.entries.find(
+                (entry) => entry.text === 'turn earlier',
+              );
+              expect((late?.id ?? '') > scene.cursor).toBe(true);
+            },
+          );
+        },
+      );
+
+      when(
+        '[t1] the offset of the first transcript is lost, then it is captured again',
+        () => {
+          const outcome = useBeforeAll(async () => {
+            readdirSync(scene.intakeDir)
+              .filter((name) => name.startsWith('offset.'))
+              .forEach((name) =>
+                writeFileSync(join(scene.intakeDir, name), '0\n'),
+              );
+            return genIntakeCapture({
+              ...scene,
+              marks: MARKS,
+              nowMs: NOW_MS + 60_000,
+            });
+          });
+
+          then('the replay appends no duplicate', () => {
+            expect(outcome.kept).toEqual(0);
+            expect(
+              getAllEntryLines({ intakeDir: scene.intakeDir }),
+            ).toHaveLength(2);
+          });
+        },
+      );
+    },
+  );
+
+  given('[case6] a day file whose last line a crash left torn', () => {
+    const scene = useBeforeAll(async () => {
+      const paths = genScene();
+      writeFileSync(
+        paths.transcriptPath,
+        asTypedLine({ text: 'before', at: '2026-11-29T06:00:00.000Z' }),
+      );
+      genIntakeCapture({ ...paths, marks: MARKS, nowMs: NOW_MS });
+      const dayName = readdirSync(paths.intakeDir).find((name) =>
+        name.endsWith('.jsonl'),
+      );
+      if (!dayName)
+        throw new MalfunctionError('the first capture wrote no day file', {
+          intakeDir: paths.intakeDir,
+          hint: 'a capture of one typed turn must write <date>.jsonl',
+        });
+      appendFileSync(join(paths.intakeDir, dayName), '{"id":"torn');
+      appendFileSync(
+        paths.transcriptPath,
+        asTypedLine({ text: 'after', at: '2026-11-29T06:01:00.000Z' }),
+      );
+      return paths;
+    });
+
+    when('[t0] the Stop captures the next turn', () => {
+      const read = useBeforeAll(async () => {
+        genIntakeCapture({ ...scene, marks: MARKS, nowMs: NOW_MS + 1 });
+        return {
+          texts: getAllEntryLines({ intakeDir: scene.intakeDir }).flatMap(
+            (line) => {
+              try {
+                return [JSON.parse(line).text as string];
+              } catch (error) {
+                if (!(error instanceof SyntaxError)) throw error;
+                return [];
+              }
+            },
+          ),
+        };
+      });
+
+      then('the new entry sits on a line of its own, whole', () => {
+        expect(read.texts).toEqual(['before', 'after']);
+      });
+    });
+  });
 
   given('[case4] a transcript path that does not exist', () => {
     then('the capture reads naught and writes no intake dir', () => {

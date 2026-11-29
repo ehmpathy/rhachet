@@ -1,6 +1,5 @@
+import type { HookDispatchEvent } from '@src/domain.objects/HookDispatchEvent';
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
-
-import type { HookDispatchEvent } from './constants';
 
 /**
  * .what = each wired claude event's rule count, `0` where the event has none

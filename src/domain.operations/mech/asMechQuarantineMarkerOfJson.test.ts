@@ -35,7 +35,7 @@ describe('asMechQuarantineMarkerOfJson', () => {
         safety: false,
         strikes: 3,
         breachRuns: 3,
-        breachWindowS: 3600,
+        breachWindow: { seconds: 3600 },
         windowRuns: 951,
         sharePct: 5,
         trips: 2,

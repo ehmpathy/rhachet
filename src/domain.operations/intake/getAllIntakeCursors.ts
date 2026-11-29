@@ -13,7 +13,7 @@ export const getAllIntakeCursors = (input: {
 }): Array<{ consumer: string; through: string | null }> => {
   if (!existsSync(input.intakeDir)) return [];
   return readdirSync(input.intakeDir)
-    .filter((name) => name.startsWith('cursor.') && !name.includes('.tmp.'))
+    .filter((name) => name.startsWith('cursor.'))
     .sort()
     .map((name) => {
       const through = readFileSync(join(input.intakeDir, name), 'utf-8').trim();

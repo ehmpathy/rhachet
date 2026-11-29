@@ -3,8 +3,8 @@ import { asSystemdPropsOfShow } from './asSystemdPropsOfShow';
 /**
  * .what = a whole number field of systemd, or null where absent or no whole number
  */
-const asWholeOf = (value: string | undefined): number | null =>
-  value !== undefined && /^\d+$/.test(value) ? Number(value) : null;
+const asWholeOf = (value: string | null): number | null =>
+  value !== null && /^\d+$/.test(value) ? Number(value) : null;
 
 /**
  * .what = the cost of the run of a unit that just ended, from its own systemd accounts
@@ -20,10 +20,10 @@ export const asMechUnitRunOfShow = (input: {
   text: string;
 }): { cpu: number; wall: number; exit: number; isTimeout: boolean } => {
   const props = asSystemdPropsOfShow({ text: input.text });
-  const nsec = asWholeOf(props.CPUUsageNSec);
-  const start = asWholeOf(props.ExecMainStartTimestampMonotonic);
-  const end = asWholeOf(props.ExecMainExitTimestampMonotonic);
-  const status = asWholeOf(props.ExecMainStatus);
+  const nsec = asWholeOf(props.CPUUsageNSec ?? null);
+  const start = asWholeOf(props.ExecMainStartTimestampMonotonic ?? null);
+  const end = asWholeOf(props.ExecMainExitTimestampMonotonic ?? null);
+  const status = asWholeOf(props.ExecMainStatus ?? null);
   const isWallRead =
     start !== null && end !== null && start > 0 && end >= start;
   const isExited = props.ExecMainCode === '1';

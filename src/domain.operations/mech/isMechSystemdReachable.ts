@@ -7,7 +7,6 @@ import type { MechSystemctl } from './getOneMechSystemctl';
  *
  * .note = `show-environment` is the cheapest call that needs a live user manager
  */
-export const isMechSystemdReachable = (
-  _input: Record<string, never>,
-  context: { systemctl: MechSystemctl },
-): boolean => context.systemctl({ args: ['show-environment'] }).status === 0;
+export const isMechSystemdReachable = (input: {
+  systemctl: MechSystemctl;
+}): boolean => input.systemctl({ args: ['show-environment'] }).status === 0;

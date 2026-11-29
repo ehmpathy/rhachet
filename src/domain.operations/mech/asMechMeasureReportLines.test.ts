@@ -10,15 +10,15 @@ import type { MechMeasureRun } from './asMechMeasureRunOfOutputs';
  * .what = `count` like runs of one side, at one cpu and wall
  */
 const genRuns = (input: {
-  run: Omit<MechMeasureRun, 'cpuMs' | 'wallMs'>;
-  cpuMs: number;
-  wallMs: number;
+  run: Omit<MechMeasureRun, 'cpu' | 'wall'>;
+  cpu: number;
+  wall: number;
   count: number;
 }): MechMeasureRun[] =>
   Array.from({ length: input.count }, () => ({
     ...input.run,
-    cpuMs: input.cpuMs,
-    wallMs: input.wallMs,
+    cpu: { milliseconds: input.cpu },
+    wall: { milliseconds: input.wall },
   }));
 
 const BLOCKED_BY_HOOK = {
@@ -43,16 +43,16 @@ const SKIPPED_BY_FITS = { ...ALLOWED_BY_HOOK, path: 'fits' } as const;
 const genCase = (input: {
   name: string;
   text: string;
-  stock: Omit<MechMeasureRun, 'cpuMs' | 'wallMs'>;
-  fast: Omit<MechMeasureRun, 'cpuMs' | 'wallMs'>;
+  stock: Omit<MechMeasureRun, 'cpu' | 'wall'>;
+  fast: Omit<MechMeasureRun, 'cpu' | 'wall'>;
   fastCpuMs: number;
 }): MechMeasureCase => ({
   payload: { name: input.name, text: input.text, event: 'PreToolUse' },
-  stock: genRuns({ run: input.stock, cpuMs: 38, wallMs: 41, count: 3 }),
+  stock: genRuns({ run: input.stock, cpu: 38, wall: 41, count: 3 }),
   fast: genRuns({
     run: input.fast,
-    cpuMs: input.fastCpuMs,
-    wallMs: input.fastCpuMs + 2,
+    cpu: input.fastCpuMs,
+    wall: input.fastCpuMs + 2,
     count: 3,
   }),
 });
@@ -194,6 +194,31 @@ describe('asMechMeasureReportLines', () => {
           );
         },
       );
+    },
+  );
+
+  given(
+    '[case4] a payload that is json, but no object (a corpus file of `null`)',
+    () => {
+      const report = asMechMeasureReportLines({
+        invocation: INVOCATION,
+        key: 'ehmpathy.mechanic.forbid-planmode',
+        corpusPath: 'corpus',
+        runs: 3,
+        cases: [
+          genCase({
+            name: 'null.json',
+            text: 'null',
+            stock: ALLOWED_BY_HOOK,
+            fast: BLOCKED_BY_DENY,
+            fastCpuMs: 3,
+          }),
+        ],
+      });
+
+      then('it reads as its raw text, never a throw', () => {
+        expect(report.stderr).toContain('      ├─ payload = null');
+      });
     },
   );
 });

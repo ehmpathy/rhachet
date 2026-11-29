@@ -39,6 +39,10 @@ const TEST_CASES_NO_ENTRY = [
   { description: 'a torn line', line: '{"mech":"k","at":' },
   { description: 'a json array', line: '[1,2]' },
   {
+    description: 'an at past the range of a Date, never a RangeError',
+    line: '{"mech":"k","at":1e300,"event":"Stop","exit":0,"cpu":1,"wall":1}',
+  },
+  {
     description: 'an entry with no mech',
     line: `{"at":${AT},"exit":0,"cpu":1,"wall":1}`,
   },

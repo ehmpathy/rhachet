@@ -14,7 +14,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   getAllRepoThisRolesWithHooks,
-  REPO_THIS_BOOT_CAP_WRITE_HOOK_COMMAND,
+  REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
   REPO_THIS_BUDGET_HOOK_COMMAND,
 } from './getAllRepoThisRolesWithHooks';
 
@@ -23,7 +23,7 @@ const HOOKS_OF_BUDGET = {
   onStop: [{ command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' }],
   onTool: [
     {
-      command: REPO_THIS_BOOT_CAP_WRITE_HOOK_COMMAND,
+      command: REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
       timeout: 'PT30S',
       filter: { what: 'Edit|Write|MultiEdit', when: 'before' },
     },
@@ -117,8 +117,8 @@ describe('getAllRepoThisRolesWithHooks', () => {
           expect(REPO_THIS_BUDGET_HOOK_COMMAND).toEqual(
             './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
           );
-          expect(REPO_THIS_BOOT_CAP_WRITE_HOOK_COMMAND).toEqual(
-            'bash ./node_modules/rhachet/bin/boot.cap.check.sh --when hook.onTool',
+          expect(REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND).toEqual(
+            'bash ./node_modules/rhachet/bin/boot.budget.check.sh --when hook.onTool',
           );
         },
       );

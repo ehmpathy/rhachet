@@ -1,5 +1,17 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`asMechLinesReportLines names each benched line, each unsupported unit line, and each safety line kept live 1`] = `
+"🧮 hook lines
+   ├─ 1 line in 1 mech.yml
+   ├─ quarantined
+   │  └─ ehmpathy.mechanic.forbid-shouted-readme
+   ├─ unsupported
+   │  └─ bhrain.driver.route-reminder-daemon (daemon, no systemd user on this host)
+   └─ ✋ over its line, a safety hook kept live
+      ├─ ehmpathy.mechanic.check-permissions
+      └─ cure its cost, then rhx roles mech quarantine del --mech ehmpathy.mechanic.check-permissions"
+`;
+
 exports[`asMechLinesReportLines names each hook no priced line binds, and each drop, with its why 1`] = `
 "🧮 hook lines
    ├─ 2 lines in 1 mech.yml

@@ -1,8 +1,8 @@
+import type { HookDispatchEvent } from '@src/domain.objects/HookDispatchEvent';
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
 import { asHookDispatcherCommand } from './asHookDispatcherCommand';
 import { asHookDispatcherTimeoutSeconds } from './asHookDispatcherTimeoutSeconds';
-import type { HookDispatchEvent } from './constants';
 
 /**
  * .what = the one dispatcher hook per claude event a manifest needs
