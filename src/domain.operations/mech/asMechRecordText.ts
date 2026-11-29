@@ -2,6 +2,7 @@ import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
 import { asMechLineOfHookDispatchRule } from './asMechLineOfHookDispatchRule';
 import type { MechFileOfRole } from './getAllMechFilesOfRepo';
+import { isMechFileSourceOfAuthor } from './isMechFileSourceOfAuthor';
 
 const SEP = '\x1f';
 
@@ -10,18 +11,6 @@ const SEP = '\x1f';
  */
 export const MECH_RECORD_HEAD =
   '# rhachet hooks.dispatch.mech · compiled from mech.yml at init --hooks; the dispatcher reads this file, never the yaml';
-
-/**
- * .what = is this mech.yml a source of a rule by this author? (a mod prices the role of its slug)
- */
-const isSourceOfAuthor = (input: {
-  mechFile: MechFileOfRole;
-  author: string;
-}): boolean =>
-  input.author.endsWith(`/role=${input.mechFile.roleSlug}`) &&
-  (input.mechFile.repoSlug === '.mods' ||
-    input.author ===
-      `repo=${input.mechFile.repoSlug}/role=${input.mechFile.roleSlug}`);
 
 /**
  * .what = the compiled per-hook record the dispatcher reads on each call
@@ -45,7 +34,7 @@ export const asMechRecordText = (input: {
   const authors = [...new Set(input.rules.map((rule) => rule.author))];
   const sources = input.mechFiles
     .filter((mechFile) =>
-      authors.some((author) => isSourceOfAuthor({ mechFile, author })),
+      authors.some((author) => isMechFileSourceOfAuthor({ mechFile, author })),
     )
     .map((mechFile) => mechFile.path);
   if (!sources.length) return null;

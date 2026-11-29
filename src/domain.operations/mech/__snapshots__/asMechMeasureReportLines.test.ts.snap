@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechMeasureReportLines given: [case1] a deny hook whose every verdict matches its stock twin then: the readout reads as before 1`] = `
+"🧮 roles mech measure --hook forbid-planmode --runs 3
+   ├─ hook = ehmpathy.mechanic.forbid-planmode
+   ├─ corpus = .agent/repo=ehmpathy/role=mechanic/.corpus/forbid-planmode
+   ├─ payloads = 2 (1 fit, 1 misfit)
+   ├─ parity
+   │  └─ 2 of 2 verdicts match the stock twin (1 blocked, 1 of them with the same text; 1 allowed)
+   └─ cost, median of 3, through the dispatcher
+      ├─ fit = cpu 4 ms · wall 6 ms (stock 38 · 41) · deny text, no process
+      └─ misfit = cpu 3 ms · wall 5 ms (stock 38 · 41) · the matcher skips it"
+`;

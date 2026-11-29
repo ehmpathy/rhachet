@@ -407,6 +407,342 @@ describe('rhachet roles mech quarantine', () => {
   });
 });
 
+/**
+ * .what = a seat with one priced role: its mech.yml, its manifest, its record, and a ledger
+ * .note = guard and check are wired; spare is declared and wired by no rule; one `*` rule is
+ *   unpriced; guard runs past its cpu line in each of its 20 runs
+ */
+const genCostRepo = async () => {
+  const at = Math.floor(Date.now() / 1000) - 60;
+  const repo = await genMechRepo({
+    recordText: [
+      MECH_RECORD_HEAD,
+      `#@source${SEP}.agent/repo=ehmpathy/role=mechanic/mech.yml`,
+      ['repo=ehmpathy/role=mechanic', 'bash hooks/guard.sh', 'guard', '', '', '0', '40', '100', 'mech.yml'].join(SEP),
+      ['repo=ehmpathy/role=mechanic', 'bash hooks/check.sh', 'check', '', '', '0', '40', '100', 'mech.yml'].join(SEP),
+      '',
+    ].join('\n'),
+    entries: [
+      ...Array.from({ length: 20 }, () =>
+        asEntryLine({ mech: 'ehmpathy.mechanic.guard', at, cpu: 90, wall: 150 }),
+      ),
+      ...Array.from({ length: 20 }, () =>
+        asEntryLine({ mech: 'ehmpathy.mechanic.check', at, cpu: 5, wall: 10 }),
+      ),
+    ],
+  });
+  const roleDir = join(repo.path, '.agent', 'repo=ehmpathy', 'role=mechanic');
+  mkdirSync(roleDir, { recursive: true });
+  writeFileSync(
+    join(roleDir, 'mech.yml'),
+    [
+      'hook:',
+      '  guard:',
+      '    on: onTool Bash',
+      '    run: bash hooks/guard.sh',
+      '    cost:',
+      '      pute:',
+      '        cpu: 40',
+      '      time:',
+      '        wall: 100',
+      '  check:',
+      '    on: onTool Write',
+      '    run: bash hooks/check.sh',
+      '    cost:',
+      '      pute:',
+      '        cpu: 40',
+      '      time:',
+      '        wall: 100',
+      '  spare:',
+      '    on: onTool Edit',
+      '    run: bash hooks/spare.sh',
+      '',
+    ].join('\n'),
+  );
+  const asManifestLine = (input: { matcher: string; command: string }) =>
+    ['PreToolUse', input.matcher, '10', 'repo=ehmpathy/role=mechanic', 'shell', '', '', '', input.command, 'before'].join(SEP);
+  writeFileSync(
+    join(repo.path, '.claude', 'hooks.dispatch.manifest'),
+    [
+      `# rhachet hooks.dispatch manifest v1 — written by \`rhx init --hooks\`; fields split by \\x1f`,
+      asManifestLine({ matcher: 'Bash', command: 'bash hooks/guard.sh' }),
+      asManifestLine({ matcher: 'Write|Edit', command: 'bash hooks/check.sh' }),
+      asManifestLine({ matcher: '*', command: 'bash hooks/unpriced.sh' }),
+      '',
+    ].join('\n'),
+  );
+  return repo;
+};
+
+describe('rhachet roles mech cost', () => {
+  given('[case1] a seat with two wired hooks, one over its line, and one idle hook (vision case=5 [t0])', () => {
+    const repo = useBeforeAll(async () => genCostRepo());
+    const env = {
+      ...ENV,
+      RHACHET_QUARANTINE_DIR: undefined,
+      CLAUDE_PROJECT_DIR: undefined,
+      CLAUDE_CONFIG_DIR: undefined,
+    };
+
+    when('[t0] roles mech cost', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({ args: ['roles', 'mech', 'cost'], cwd: repo.path, env }),
+      );
+
+      then('exits with status 0', () => {
+        expect(result.status).toEqual(0);
+      });
+
+      then('the role names what it runs, what idles, and the one over its line', () => {
+        expect(result.stdout).toContain('ehmpathy/mechanic');
+        expect(result.stdout).toContain('run = 2 · idle = 1');
+        expect(result.stdout).toContain('over = 1 · measured = 2');
+      });
+
+      then('each tool names the rules it meets and the processes it starts', () => {
+        expect(result.stdout).toContain('PreToolUse * = 1 rule (live 1, quarantined 0) · starts 1');
+        expect(result.stdout).toContain('PreToolUse Bash = 2 rules (live 2, quarantined 0) · starts 2');
+        expect(result.stdout).toContain('PreToolUse Edit = 2 rules (live 2, quarantined 0) · starts 2');
+      });
+
+      then('the readout renders as snapshotted — on STDOUT', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-cost');
+      });
+    });
+
+    when('[t1] roles mech cost --output json', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'mech', 'cost', '--output', 'json'],
+          cwd: repo.path,
+          env,
+        }),
+      );
+
+      then('the same figures arrive as one json object', () => {
+        expect(result.status).toEqual(0);
+        const parsed = JSON.parse(result.stdout) as {
+          kind: string;
+          hours: number;
+          dayFiles: number;
+          roles: Array<{ label: string; over: number; measured: number }>;
+          events: Array<{ matcher: string; rules: number }>;
+        };
+        expect(parsed.kind).toEqual('hook');
+        expect(parsed.hours).toEqual(72);
+        expect(parsed.dayFiles).toEqual(1);
+        expect(parsed.roles).toHaveLength(1);
+        expect(parsed.roles[0]).toMatchObject({ label: 'ehmpathy/mechanic', over: 1, measured: 2 });
+        expect(parsed.events.map((one) => one.matcher)).toEqual(['*', 'Bash', 'Edit', 'Write']);
+      });
+    });
+
+    when('[t2] roles mech cost --kind crons (a plural reads alike)', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'mech', 'cost', '--kind', 'crons'],
+          cwd: repo.path,
+          env,
+        }),
+      );
+
+      then('no role prices a cron line, and no event renders', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('no role prices a cron line');
+        expect(result.stdout).not.toContain('events');
+      });
+    });
+
+    when('[t3] roles mech cost --min-runs 30 (a floor above the runs seen)', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'mech', 'cost', '--min-runs', '30'],
+          cwd: repo.path,
+          env,
+        }),
+      );
+
+      then('the line under the floor is measured, never judged over', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('over = 0 · measured = 2');
+      });
+    });
+
+    when('[t4] roles mech cost --kind tool (no section of mech.yml)', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'mech', 'cost', '--kind', 'tool'],
+          cwd: repo.path,
+          env,
+          logOnError: false,
+        }),
+      );
+
+      then('it refuses with exit 2 and names the kinds', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--kind must be one of hook, cron, daemon, skill');
+      });
+    });
+  });
+});
+
+/**
+ * .what = a seat with three priced hooks and real hook files, plus a corpus of payloads
+ * .note = forbid-planmode is a deny line on EnterPlanMode; forbid-readme fits every README;
+ *   forbid-shout fits only docs/README, so it skips a root README its stock hook refuses
+ */
+const genMeasureRepo = async () => {
+  const repo = await genMechRepo({ entries: null, recordText: `${MECH_RECORD_HEAD}\n` });
+  const roleDir = join(repo.path, '.agent', 'repo=ehmpathy', 'role=mechanic');
+  const hooksDir = join(repo.path, 'hooks');
+  mkdirSync(roleDir, { recursive: true });
+  mkdirSync(hooksDir, { recursive: true });
+  writeFileSync(
+    join(roleDir, 'mech.yml'),
+    [
+      'hook:',
+      '  forbid-planmode:',
+      '    on: onTool EnterPlanMode',
+      '    run: bash hooks/forbid-planmode.sh',
+      "    deny: 'plan mode is forbidden here'",
+      '  forbid-readme:',
+      '    on: onTool Write',
+      '    run: bash hooks/forbid-readme.sh',
+      "    fits: 'README'",
+      '  forbid-shout:',
+      '    on: onTool Write',
+      '    run: bash hooks/forbid-shout.sh',
+      "    fits: 'docs/README'",
+      '',
+    ].join('\n'),
+  );
+  const refuseReadme = [
+    'payload="$(cat)"',
+    'if [[ "$payload" == *README* ]]; then echo "no shouted readme" >&2; exit 2; fi',
+    'exit 0',
+    '',
+  ].join('\n');
+  writeFileSync(join(hooksDir, 'forbid-readme.sh'), refuseReadme);
+  writeFileSync(join(hooksDir, 'forbid-shout.sh'), refuseReadme);
+  writeFileSync(
+    join(hooksDir, 'forbid-planmode.sh'),
+    'cat > /dev/null\necho "plan mode is forbidden here" >&2\nexit 2\n',
+  );
+  const asManifestLine = (input: { matcher: string; file: string }) =>
+    ['PreToolUse', input.matcher, '10', 'repo=ehmpathy/role=mechanic', 'shell', `hooks/${input.file}`, '', '', `bash hooks/${input.file}`, 'before'].join(SEP);
+  writeFileSync(
+    join(repo.path, '.claude', 'hooks.dispatch.manifest'),
+    [
+      `# rhachet hooks.dispatch manifest v1 — written by \`rhx init --hooks\`; fields split by \\x1f`,
+      asManifestLine({ matcher: 'EnterPlanMode', file: 'forbid-planmode.sh' }),
+      asManifestLine({ matcher: 'Write|Edit', file: 'forbid-readme.sh' }),
+      asManifestLine({ matcher: 'Write|Edit', file: 'forbid-shout.sh' }),
+      '',
+    ].join('\n'),
+  );
+
+  // one corpus of payloads, by tool
+  const asPayload = (input: { tool: string; toolInput: object }) =>
+    JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: input.tool, tool_input: input.toolInput });
+  const corpus = {
+    'EnterPlanMode/enter.json': asPayload({ tool: 'EnterPlanMode', toolInput: {} }),
+    'Write/readme.json': asPayload({ tool: 'Write', toolInput: { file_path: 'README.md' } }),
+    'Write/notes.json': asPayload({ tool: 'Write', toolInput: { file_path: 'notes.md' } }),
+    'Bash/pwd.json': asPayload({ tool: 'Bash', toolInput: { command: 'pwd' } }),
+  };
+  Object.entries(corpus).forEach(([name, text]) => {
+    mkdirSync(join(repo.path, 'corpus', name.split('/')[0]!), { recursive: true });
+    writeFileSync(join(repo.path, 'corpus', name), text);
+  });
+  return repo;
+};
+
+describe('rhachet roles mech measure', () => {
+  given('[case1] a seat with a deny line, a fits line, and a fits too narrow for its hook', () => {
+    const repo = useBeforeAll(async () => genMeasureRepo());
+    const env = { ...ENV, CLAUDE_PROJECT_DIR: undefined, CLAUDE_CONFIG_DIR: undefined };
+    const run = (args: string[]) =>
+      invokeRhachetCliBinary({
+        args: ['roles', 'mech', 'measure', ...args],
+        cwd: repo.path,
+        env,
+        logOnError: false,
+      });
+
+    when('[t0] measure --hook forbid-planmode (a deny line, by its short name)', () => {
+      const result = useBeforeAll(async () => run(['--hook', 'forbid-planmode', '--corpus', 'corpus', '--runs', '2']));
+
+      then('exit 0, cast to the full key', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('hook = ehmpathy.mechanic.forbid-planmode');
+      });
+
+      then('every verdict matches; the deny block carries the stock text', () => {
+        expect(result.stdout).toContain('payloads = 4 (1 fit, 3 misfit)');
+        expect(result.stdout).toContain(
+          '4 of 4 verdicts match the stock twin (1 blocked, 1 of them with the same text; 3 allowed)',
+        );
+      });
+
+      then('the fit is a deny with no process, the misfits skipped by the matcher', () => {
+        expect(result.stdout).toMatch(/fit = cpu \d+ ms · wall \d+ ms \(stock \d+ · \d+\) · deny text, no process/);
+        expect(result.stdout).toMatch(/misfit = cpu \d+ ms · wall \d+ ms \(stock \d+ · \d+\) · the matcher skips it/);
+      });
+    });
+
+    when('[t1] measure --hook forbid-readme (a fits that covers every stock refusal)', () => {
+      const result = useBeforeAll(async () => run(['--hook', 'forbid-readme', '--corpus', 'corpus', '--runs', '1']));
+
+      then('exit 0: the readme runs the hook, notes is skipped by its fits', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('payloads = 4 (1 fit, 3 misfit)');
+        expect(result.stdout).toContain('4 of 4 verdicts match the stock twin');
+        expect(result.stdout).toMatch(/misfit = .*its fits skip it/);
+      });
+    });
+
+    when('[t2] measure --hook forbid-shout (a fits too narrow: a root README skips)', () => {
+      const result = useBeforeAll(async () => run(['--hook', 'forbid-shout', '--corpus', 'corpus', '--runs', '1']));
+
+      then('exit 2, and stderr names the payload, both verdicts, and the fix', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain(
+          '✋ ConstraintError: the prefiltered hook disagrees with its stock twin on 1 of 4 payloads',
+        );
+        expect(result.stderr).toContain('payload = Write {"file_path":"README.md"}');
+        expect(result.stderr).toContain('stock = blocked · prefiltered = skipped (its fits skip it)');
+        expect(result.stderr).toContain(
+          'fix: widen the fits: regex of its mech.yml line so every stock refusal fits it',
+        );
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-measure-mismatch');
+      });
+    });
+
+    when('[t3] measure --hook forbid-planmode with no corpus beside its mech.yml', () => {
+      const result = useBeforeAll(async () => run(['--hook', 'forbid-planmode']));
+
+      then('exit 2, and the refusal names the corpus dir and how to fill it', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('no payload to measure `ehmpathy.mechanic.forbid-planmode` against');
+        expect(result.stderr).toContain('.agent/repo=ehmpathy/role=mechanic/.corpus/forbid-planmode');
+      });
+    });
+
+    when('[t4] measure --hook forbid-plnmode (a typo)', () => {
+      const result = useBeforeAll(async () => run(['--hook', 'forbid-plnmode', '--corpus', 'corpus']));
+
+      then('exit 2, and the refusal names the nearest wired keys', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('no wired hook is named `forbid-plnmode`');
+        expect(result.stderr).toContain('ehmpathy.mechanic.forbid-planmode');
+      });
+    });
+  });
+});
+
 describe('rhachet roles cost --all --when hook.onStop, the mech trip', () => {
   given('[case1] two lines over their line in a share of the last hour, one of them a safety hook (vision case=7 [t1])', () => {
     const scene = useBeforeAll(async () => {
