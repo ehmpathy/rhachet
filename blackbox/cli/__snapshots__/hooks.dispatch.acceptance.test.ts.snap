@@ -431,13 +431,15 @@ exit = 0
 exports[`hook dispatcher (one process per claude event) given: [case3] an enrolled clone actor, whose role then adds a row on a tool no prior row named when: [t1] the role adds an Agent row, and the hooks sync again then: the later sync a human reads, the actor pass included, matches the snapshot 1`] = `
 "🔭 search for linked roles with hooks...
    ├─ test/helper
-   └─ test/tester
+   ├─ test/tester
+   └─ .this/any
 
 🪝 apply hooks to brains...
-   └─ test/tester → anthropic/claude/code: +1
+   ├─ test/tester → anthropic/claude/code: +1
+   └─ .this/any → anthropic/claude/code: +1
 
 ✨ hooks
-   └─ 1 created
+   └─ 2 created
 
 🧢 apply hooks to enrolled actors...
    └─ hash=__HEX__: +1
