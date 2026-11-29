@@ -3094,9 +3094,26 @@ module.exports = { getRoleRegistry };
       utimesSync(join(cwd, SOURCE), future, future);
       unlinkSync(join(cwd, 'planmode.ran'));
       const staleDeny = priced(asPayloadOfTool('EnterPlanMode'));
-      const stale = { deny: staleDeny, planmodeRan: existsSync(join(cwd, 'planmode.ran')) };
+      const stale = {
+        deny: staleDeny,
+        planmodeRan: existsSync(join(cwd, 'planmode.ran')),
+        again: priced(asPayloadOfTool('EnterPlanMode')),
+      };
 
-      return { fresh, stockOf, stale };
+      // a malformed rule on Write, beside the sound Edit rule: an Edit call it cannot gate
+      const [manifestHead, ...manifestRest] = manifestText.split('\n');
+      writeFileSync(
+        join(cwd, '.claude/malformed.manifest'),
+        [manifestHead, ['PreToolUse', 'Write', '5', AUTHOR].join('\x1f'), ...manifestRest].join('\n'),
+      );
+      unlinkSync(join(cwd, 'badfits.ran'));
+      const malformed = {
+        edit: dispatch({ manifest: 'malformed', payload: asPayloadOfTool('Edit') }),
+        badfitsRan: existsSync(join(cwd, 'badfits.ran')),
+        write: dispatch({ manifest: 'malformed', payload: asPayloadOfWrite('docs/README.md') }),
+      };
+
+      return { fresh, stockOf, stale, malformed };
     });
 
     when('[t0] a Write the fits regex rules out', () => {
@@ -3118,25 +3135,77 @@ module.exports = { getRoleRegistry };
         expect(scene.fresh.planmodeRan).toEqual(false);
       });
 
-      then('the call returns byte for byte what its stock run returns', () => {
+      then('the call returns the stock verdict, its tail line marked `(deny)`', () => {
         expect(scene.fresh.deny.code).toEqual(2);
         expect(scene.fresh.deny.stderr).toContain('✋ ConstraintError: EnterPlanMode is forbidden');
-        expect(scene.fresh.deny.stderr).toContain(`🪝 hooks.dispatch PreToolUse blocked by ${COMMAND.planmode}`);
-        expect(scene.fresh.deny).toEqual(scene.stockOf.deny);
+        expect(scene.fresh.deny.stderr).toContain(`🪝 hooks.dispatch PreToolUse blocked by ${COMMAND.planmode} (deny)`);
+        expect(scene.fresh.deny).toEqual({
+          ...scene.stockOf.deny,
+          stderr: scene.stockOf.deny.stderr.replace(
+            `blocked by ${COMMAND.planmode}`,
+            `blocked by ${COMMAND.planmode} (deny)`,
+          ),
+        });
       });
     });
 
     when('[t3] a rule whose fits regex does not compile', () => {
-      then('the rule runs, and returns what its stock run returns', () => {
+      then('the rule runs, and the verdict is its stock verdict', () => {
         expect(scene.fresh.badfitsRan).toEqual(true);
-        expect(scene.fresh.badfits).toEqual(scene.stockOf.badfits);
+        expect(scene.fresh.badfits.code).toEqual(scene.stockOf.badfits.code);
+        expect(scene.fresh.badfits.stdout).toEqual(scene.stockOf.badfits.stdout);
+      });
+
+      then('stderr names the regex, the rule, and the fix', () => {
+        expect(scene.fresh.badfits.stderr).toContain('🟡 hook line fits is no valid regex: `([`');
+        expect(scene.fresh.badfits.stderr).toContain('fix = fix the fits: regex of its mech.yml line');
+        expect(scene.fresh.badfits.stderr).toMatchSnapshot();
       });
     });
 
     when('[t4] the mech.yml moved after the record was written, with no init', () => {
-      then('the deny no longer applies: its rule runs, and returns what its stock run returns', () => {
+      then('the deny no longer applies: its rule runs, with the stock verdict', () => {
         expect(scene.stale.planmodeRan).toEqual(true);
-        expect(scene.stale.deny).toEqual(scene.stockOf.deny);
+        expect(scene.stale.deny.code).toEqual(scene.stockOf.deny.code);
+        expect(scene.stale.deny.stdout).toEqual(scene.stockOf.deny.stdout);
+        expect(scene.stale.deny.stderr).toContain(scene.stockOf.deny.stderr);
+      });
+
+      then('stderr names the stale mech.yml and the fix, on the first call', () => {
+        expect(scene.stale.deny.stderr).toContain(
+          '🟡 test/tester mech.yml changed after the last init; its hooks run at the stock price',
+        );
+        expect(scene.stale.deny.stderr).toContain('fix = run `npx rhx init --hooks` to rewrite the record');
+        expect(scene.stale.deny.stderr).toMatchSnapshot();
+      });
+
+      then('a second call names it no more, and returns what its stock run returns', () => {
+        expect(scene.stale.again).toEqual(scene.stockOf.deny);
+      });
+    });
+
+    when('[t5] a malformed rule that cannot gate the call, beside a sound rule', () => {
+      then('the sound rule runs, and the call passes', () => {
+        expect(scene.malformed.badfitsRan).toEqual(true);
+        expect(scene.malformed.edit.code).toEqual(0);
+        expect(scene.malformed.edit.stdout).toEqual('');
+      });
+
+      then('stderr names the malformed line and the fix', () => {
+        expect(scene.malformed.edit.stderr).toContain(
+          '🟡 hook dispatch manifest line 2 is malformed',
+        );
+        expect(scene.malformed.edit.stderr).toContain('rhx init --hooks');
+        expect(scene.malformed.edit.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t6] the same malformed rule, on a call it could gate', () => {
+      then('the dispatcher fails closed and names the fix, as before', () => {
+        expect(scene.malformed.write.code).toEqual(2);
+        expect(scene.malformed.write.stderr).toContain(
+          '✋ ConstraintError: hook dispatch manifest row is malformed',
+        );
       });
     });
   });

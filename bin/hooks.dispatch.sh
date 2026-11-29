@@ -48,15 +48,17 @@
 #     the rule's own)
 #   - an rhx rule prints the frame `rhx` printed (`🪨 run solid skill …`,
 #     `💪 init role …`), and its stderr only on a nonzero exit, trimmed
-#   - an absent manifest, one of a version other than v1, a row it cannot
-#     read, or per-call files it cannot create, fails closed with the fix
-#     named: exit 2, save on UserPromptSubmit and on a Stop claude already
-#     held (`stop_hook_active`), which exit 1, so no seat is held in a loop
+#   - an absent manifest, one of a version other than v1, a malformed rule
+#     that could gate this tool call, or per-call files it cannot create,
+#     fails closed with the fix named: exit 2, save on UserPromptSubmit and on
+#     a Stop claude already held (`stop_hook_active`), which exit 1, so no
+#     seat is held in a loop; any other malformed rule is skipped alone, named
 #   - the compiled mech record beside the manifest (`hooks.dispatch.mech`)
 #     skips a rule whose `fits` regex misses the payload, and writes a `deny`
-#     line's text with no process (exit 2, the same tail line its rule would
-#     earn); a mech.yml newer than the record runs its role's rules at the
-#     stock price
+#     line's text with no process (exit 2, its tail line marked `(deny)`); a
+#     `fits` regex bash cannot parse runs its rule, named; a mech.yml newer
+#     than the record runs its role's rules at the stock price, named once
+#     per seat
 #   - the per-call files are private (umask 077), named by pid plus a
 #     random part, created under noclobber so a planted entry is never
 #     written through, and removed on any exit
@@ -191,6 +193,8 @@ __rhx_dispatch_t0="${EPOCHREALTIME:-}"
 __rhx_dispatch_mech="${__rhx_dispatch_manifest%.manifest}.mech"
 __rhx_dispatch_mn=0
 __rhx_dispatch_stale=$'\x1e'
+__rhx_dispatch_stale_note=''
+__rhx_dispatch_fits_note=''
 if [[ -f "$__rhx_dispatch_mech" ]]; then
   IFS= read -r __rhx_dispatch_mhead < "$__rhx_dispatch_mech"
   if [[ "$__rhx_dispatch_mhead" == '# rhachet hooks.dispatch.mech '* ]]; then
@@ -249,6 +253,35 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
       ;;
   esac
   [[ -n "$__rhx_dispatch_f_extra" ]] && __rhx_dispatch_f_command='' __rhx_dispatch_why='it holds more fields than v1 declares'
+
+  # a malformed rule that could gate this call (a tool-call guard whose matcher is absent, `*`, or
+  #   could fit this tool) fails closed below; any other is skipped alone, named on stderr, and
+  #   every other rule runs as before
+  if [[ -z "$__rhx_dispatch_f_command" ]]; then
+    __rhx_dispatch_gates=0
+    case "$__rhx_dispatch_event" in
+      PreToolUse | PermissionRequest)
+        __rhx_dispatch_gates=1
+        if [[ -n "$__rhx_dispatch_f_matcher" && "$__rhx_dispatch_f_matcher" != '*' ]]; then
+          if [[ "$__rhx_dispatch_f_matcher" =~ ^[A-Za-z0-9_|,]+$ ]]; then
+            case "|${__rhx_dispatch_f_matcher//,/|}|" in
+              *"|${__rhx_dispatch_key}|"*) ;;
+              *) __rhx_dispatch_gates=0 ;;
+            esac
+          else
+            [[ "$__rhx_dispatch_key" =~ $__rhx_dispatch_f_matcher ]]
+            (( $? == 1 )) && __rhx_dispatch_gates=0
+          fi
+        fi
+        ;;
+    esac
+    if [[ "$__rhx_dispatch_gates" == 0 ]]; then
+      printf '%s\n' "🟡 hook dispatch manifest line ${__rhx_dispatch_ln} is malformed (${__rhx_dispatch_why}); that rule alone is skipped" "   └─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
+      [[ -n "$__rhx_dispatch_trace" ]] && __rhx_dispatch_traced="${__rhx_dispatch_traced}hooks.dispatch[$$] ${__rhx_dispatch_event} · skip, malformed line ${__rhx_dispatch_ln}"$'\n'
+      __rhx_dispatch_skips=$((__rhx_dispatch_skips + 1))
+      continue
+    fi
+  fi
   if [[ -z "$__rhx_dispatch_f_command" ]]; then
     printf '%s\n' "✋ ConstraintError: hook dispatch manifest row is malformed" >&2
     printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
@@ -304,15 +337,15 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
     __rhx_dispatch_mfits="${__rhx_dispatch_m_fitsof[__rhx_dispatch_mf]}"
     __rhx_dispatch_mdeny="${__rhx_dispatch_m_denyof[__rhx_dispatch_mf]}"
     if [[ -n "$__rhx_dispatch_mdeny" ]]; then
-      # a deny line: the text its rule would write, with the same 🪝 tail line, exit 2, and no process
+      # a deny line: the text its rule would write, a 🪝 tail line marked `(deny)`, exit 2, and no process
       __rhx_dispatch_deny_err="${__rhx_dispatch_deny_err}${__rhx_dispatch_mdeny}"$'\n'
-      __rhx_dispatch_deny_by="${__rhx_dispatch_deny_by}🪝 hooks.dispatch ${__rhx_dispatch_event} blocked by ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}}"$'\n'
+      __rhx_dispatch_deny_by="${__rhx_dispatch_deny_by}🪝 hooks.dispatch ${__rhx_dispatch_event} blocked by ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}} (deny)"$'\n'
       [[ -n "$__rhx_dispatch_trace" ]] && __rhx_dispatch_traced="${__rhx_dispatch_traced}hooks.dispatch[$$] ${__rhx_dispatch_event} · deny, no process · ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}}"$'\n'
       continue
     fi
     if [[ -n "$__rhx_dispatch_mfits" ]]; then
       # a fits regex over the raw payload: a misfit is a call the rule would allow, so it is skipped;
-      #   a regex bash cannot parse returns 2, and the rule runs, as it would with no record
+      #   a regex bash cannot parse returns 2, and the rule runs, named, never skipped quietly
       [[ "$__rhx_dispatch_payload" =~ $__rhx_dispatch_mfits ]]
       __rhx_dispatch_rs=$?
       if (( __rhx_dispatch_rs == 1 )); then
@@ -320,7 +353,15 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
         __rhx_dispatch_skips=$((__rhx_dispatch_skips + 1))
         continue
       fi
+      __rhx_dispatch_f_nm="${__rhx_dispatch_f_path}"
+      [[ -n "$__rhx_dispatch_f_nm" ]] || __rhx_dispatch_f_nm="\`${__rhx_dispatch_f_command}\`"
+      (( __rhx_dispatch_rs == 2 )) && __rhx_dispatch_fits_note="${__rhx_dispatch_fits_note}🟡 hook line fits is no valid regex: \`${__rhx_dispatch_mfits}\` (${__rhx_dispatch_f_nm}); the rule ran at the stock price"$'\n'"   └─ fix = fix the fits: regex of its mech.yml line"$'\n'
     fi
+  fi
+  # a priced rule whose mech.yml is stale: named once per seat, below
+  if (( __rhx_dispatch_mf >= 0 )) && [[ "$__rhx_dispatch_stale" == *$'\x1e'"${__rhx_dispatch_m_sourceof[__rhx_dispatch_mf]}"$'\x1e'* ]]; then
+    __rhx_dispatch_ms="${__rhx_dispatch_m_sourceof[__rhx_dispatch_mf]}"
+    [[ "$__rhx_dispatch_stale_note" == *"${__rhx_dispatch_ms}"$'\n'* ]] || __rhx_dispatch_stale_note="${__rhx_dispatch_stale_note}${__rhx_dispatch_ms}"$'\n'
   fi
 
   __rhx_dispatch_timeout[__rhx_dispatch_n]="$__rhx_dispatch_f_timeout"
@@ -331,6 +372,27 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
   __rhx_dispatch_command[__rhx_dispatch_n]="$__rhx_dispatch_f_command"
   __rhx_dispatch_n=$((__rhx_dispatch_n + 1))
 done < "$__rhx_dispatch_manifest"
+
+# a stale mech.yml is named once per seat: a marker per source, beside the record, takes the
+#   source's own mtime (`touch -r`, so a clock skew or a future mtime cannot re-arm it); the line
+#   shows again only once the source moves past its marker. the next init rewrites the record
+#   and ends the staleness
+# .note = `touch` forks, on the stale path alone; a fresh record costs no fork
+if [[ -n "$__rhx_dispatch_stale_note" ]]; then
+  while IFS= read -r __rhx_dispatch_ms; do
+    [[ -z "$__rhx_dispatch_ms" ]] && continue
+    __rhx_dispatch_mark="${__rhx_dispatch_mech}.stale.${__rhx_dispatch_ms//\//_}"
+    [[ -f "$__rhx_dispatch_mark" && ! "$__rhx_dispatch_ms" -nt "$__rhx_dispatch_mark" ]] && continue
+    __rhx_dispatch_ml="${__rhx_dispatch_ms#.agent/repo=}"
+    __rhx_dispatch_ml="${__rhx_dispatch_ml%/mech.yml}"
+    __rhx_dispatch_ml="${__rhx_dispatch_ml/\/role=/\/}"
+    printf '%s\n' "🟡 ${__rhx_dispatch_ml} mech.yml changed after the last init; its hooks run at the stock price" "   └─ fix = run \`npx rhx init --hooks\` to rewrite the record" >&2
+    touch -r "$__rhx_dispatch_ms" "$__rhx_dispatch_mark" 2> /dev/null
+  done <<< "$__rhx_dispatch_stale_note"
+fi
+
+# a fits regex bash cannot parse: its rule ran at the stock price, so the verdict stands; named, never quiet
+[[ -n "$__rhx_dispatch_fits_note" ]] && printf '%s' "$__rhx_dispatch_fits_note" >&2
 
 # start each rule in its own subshell, all at once
 __rhx_dispatch_i=0
