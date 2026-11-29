@@ -253,14 +253,10 @@ exports[`rhx enroll --roles (acceptance) given: [case2] the POSITIVE regression 
     "pr": ""
   },
   "claudeMdExcludes": [
-    "/TMP_TEST_DIR/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.claude/CLAUDE.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
-    "**/!(brain)/.claude/CLAUDE.md",
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
-    "/TMP_TEST_DIR/.claude/rules/**",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/rules/**"
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -316,8 +312,10 @@ exports[`rhx enroll --roles (acceptance) given: [case2b] the PRIMARY journey —
     "pr": ""
   },
   "claudeMdExcludes": [
-    "**/!(brain)/.claude/CLAUDE.md",
-    "**/CLAUDE.local.md"
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
+    "**/CLAUDE.local.md",
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -662,8 +660,10 @@ exports[`rhx enroll --roles (acceptance) given: [case2f] a committed repo actor 
     "padding": 0
   },
   "claudeMdExcludes": [
-    "**/!(brain)/.claude/CLAUDE.md",
-    "**/CLAUDE.local.md"
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
+    "**/CLAUDE.local.md",
+    "**/.claude/rules/**"
   ],
   "attribution": {
     "commit": "",
@@ -721,14 +721,10 @@ exports[`rhx enroll --roles (acceptance) given: [case3] positive replace — bar
     "pr": ""
   },
   "claudeMdExcludes": [
-    "/TMP_TEST_DIR/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.claude/CLAUDE.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
-    "**/!(brain)/.claude/CLAUDE.md",
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
-    "/TMP_TEST_DIR/.claude/rules/**",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/rules/**"
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -775,8 +771,10 @@ exports[`rhx enroll --roles (acceptance) given: [case4] positive add — \`+arch
     "pr": ""
   },
   "claudeMdExcludes": [
-    "**/!(brain)/.claude/CLAUDE.md",
-    "**/CLAUDE.local.md"
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
+    "**/CLAUDE.local.md",
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -813,14 +811,10 @@ exports[`rhx enroll --roles (acceptance) given: [case5] positive mixed — \`-dr
     "pr": ""
   },
   "claudeMdExcludes": [
-    "/TMP_TEST_DIR/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.claude/CLAUDE.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
-    "**/!(brain)/.claude/CLAUDE.md",
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
-    "/TMP_TEST_DIR/.claude/rules/**",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/rules/**"
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -857,14 +851,10 @@ exports[`rhx enroll --roles (acceptance) given: [case6] positive mixed — \`"-d
     "pr": ""
   },
   "claudeMdExcludes": [
-    "/TMP_TEST_DIR/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.claude/CLAUDE.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
-    "**/!(brain)/.claude/CLAUDE.md",
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
-    "/TMP_TEST_DIR/.claude/rules/**",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/rules/**"
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -901,14 +891,10 @@ exports[`rhx enroll --roles (acceptance) given: [case7] the \`-r\` short alias r
     "pr": ""
   },
   "claudeMdExcludes": [
-    "/TMP_TEST_DIR/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.claude/CLAUDE.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
-    "**/!(brain)/.claude/CLAUDE.md",
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
-    "/TMP_TEST_DIR/.claude/rules/**",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/rules/**"
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -945,14 +931,10 @@ exports[`rhx enroll --roles (acceptance) given: [case7b] a bare role delta after
     "pr": ""
   },
   "claudeMdExcludes": [
-    "/TMP_TEST_DIR/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.claude/CLAUDE.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
-    "**/!(brain)/.claude/CLAUDE.md",
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
-    "/TMP_TEST_DIR/.claude/rules/**",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/rules/**"
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -979,14 +961,10 @@ exports[`rhx enroll --roles (acceptance) given: [case7c] a delta actor re-derive
     "pr": ""
   },
   "claudeMdExcludes": [
-    "/TMP_TEST_DIR/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.claude/CLAUDE.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/AGENTS.md",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
-    "**/!(brain)/.claude/CLAUDE.md",
+    "**/.claude/AGENTS.md",
+    "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
-    "/TMP_TEST_DIR/.claude/rules/**",
-    "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/rules/**"
+    "**/.claude/rules/**"
   ]
 }
 "
@@ -1200,8 +1178,10 @@ exports[`rhx enroll owns the system prompt (acceptance) given: [case1] a linked 
   "user",
   "--settings",
   "$TESTDIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json",
+  "--add-dir",
+  "$TESTDIR/.agent/.actors/actor.via.repo=ambient/clones/serial=$SERIAL/boot",
   "--system-prompt-file",
-  "$TESTDIR/.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md",
+  "$TESTDIR/.agent/.actors/actor.via.repo=ambient/clones/serial=$SERIAL/boot/boot.md",
 ]
 `;
 
@@ -1259,15 +1239,14 @@ exports[`rhx enroll owns the system prompt (acceptance) given: [case1] a linked 
 exports[`rhx enroll owns the system prompt (acceptance) given: [case2] a repo brief that boots whole, edited between two spawns when: [t0] a clone spawns, then the brief is edited and \`rhx init --hooks\` runs then: init tells the editor the live clone gets the edit, at its next compaction 1`] = `
 [
   "   └─ drift",
-  "      ├─ 1 spawn revision re-written",
-  "      └─ 1 clone refers to it; a live one takes the drift at its next compaction",
+  "      └─ 1 clone drift re-written; a live clone takes it at its next compaction",
 ]
 `;
 
-exports[`rhx enroll owns the system prompt (acceptance) given: [case2] a repo brief that boots whole, edited between two spawns when: [t1] a live revision cannot take its drift, then the brief is edited and a clone spawns then: the fault block matches snapshot 1`] = `
+exports[`rhx enroll owns the system prompt (acceptance) given: [case2] a repo brief that boots whole, edited between two spawns when: [t1] the live spawn boots cannot take their drift, then the brief is edited and a clone spawns then: the fault block matches snapshot 1`] = `
 "🟡 a boot drift was not written; this clone still spawns, but live clones keep a stale drift
-   ├─ ✗ in sha256=$HASH1/, drift not written (EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/boots/sha256=$HASH1/.CLAUDE.md.__PID__.__HEX__.tmp') — its clones keep their prior drift
-   ├─ ✗ in sha256=$HASH2/, drift not written (EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/boots/sha256=$HASH2/.CLAUDE.md.__PID__.__HEX__.tmp') — its clones keep their prior drift
+   ├─ ✗ in serial=$SERIAL1/, drift not written (EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/clones/serial=$SERIAL1/boot/.CLAUDE.md.__PID__.__HEX__.tmp') — the clone keeps its prior drift
+   ├─ ✗ in serial=$SERIAL2/, drift not written (EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/clones/serial=$SERIAL2/boot/.CLAUDE.md.__PID__.__HEX__.tmp') — the clone keeps its prior drift
    └─ to fix, run \`rhx init\`, which re-writes every drift"
 `;
 
