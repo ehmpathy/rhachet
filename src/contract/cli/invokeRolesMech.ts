@@ -1,6 +1,11 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
+import {
+  invokeRolesMechQuarantineDelOfUnit,
+  invokeRolesMechUnits,
+} from './invokeRolesMechUnits';
+
 /**
  * .what = the day count of `--days`, a positive whole number
  * .why = a typo must refuse loud, never grade an empty window as `no data`
@@ -647,10 +652,22 @@ const invokeRolesMechQuarantineDel = async (input: {
       '   └─ fix: read which lines are benched with `rhx roles mech quarantine get`',
     ]);
 
-  // a plain lift: plan, then apply
+  // a unit's marker: lifted plainly, with its unit unmasked
   const { delMechQuarantineMarker } = await import(
     '@src/domain.operations/mech/delMechQuarantineMarker'
   );
+  if (marker.kind === 'cron' || marker.kind === 'daemon')
+    return invokeRolesMechQuarantineDelOfUnit({
+      key,
+      kind: marker.kind,
+      header,
+      mode: input.mode,
+      trial: input.trial,
+      quarantineDir: scene.quarantineDir,
+      refuse,
+    });
+
+  // a plain lift: plan, then apply
   if (input.trial === null) {
     if (input.mode === 'plan') {
       [
@@ -893,4 +910,6 @@ export const invokeRolesMech = ({ command }: { command: Command }): void => {
         });
       },
     );
+
+  invokeRolesMechUnits({ command: mechCommand });
 };

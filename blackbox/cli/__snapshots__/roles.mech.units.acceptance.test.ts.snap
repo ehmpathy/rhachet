@@ -1,0 +1,34 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet roles mech units given: [case1] a host with no user systemd when: [t0] roles mech units census then: the refusal renders as snapshotted — on STDERR: stderr-no-systemd 1`] = `
+"✋ ConstraintError: unit quarantine needs systemd user units, and this host has none
+   ├─ checked = <systemctl> --user show-environment (not found)
+   └─ fix: run unit verbs on a linux host with a user systemd; hook and skill quarantine work here as-is
+"
+`;
+
+exports[`rhachet roles mech units given: [case2] a host with a user systemd, and a priced cron and daemon when: [t3] roles mech quarantine del --mech .this.ops.nightly (plan by default) then: the plan renders as snapshotted — on STDOUT: stdout-del-unit-plan 1`] = `
+"🪝 roles mech quarantine del --mech .this.ops.nightly --mode plan
+   └─ plan
+      ├─ unmask nightly.service and nightly.timer
+      ├─ start nightly.timer
+      ├─ lift .this.ops.nightly (clear its strikes and its marker)
+      └─ --mode apply runs these, in order
+"
+`;
+
+exports[`rhachet roles mech units given: [case2] a host with a user systemd, and a priced cron and daemon when: [t6] roles mech units census then: the census renders as snapshotted — on STDOUT: stdout-census 1`] = `
+"🪝 roles mech units census
+   ├─ units
+   │  ├─ nightly.service = .this.ops.nightly
+   │  ├─ nightly.timer = .this.ops.nightly
+   │  ├─ other.service = unpriced
+   │  └─ watcher.service = .this.ops.watcher
+   │
+   ├─ orphan masks
+   │  └─ watcher.service (of .this.ops.watcher, no marker; fix = systemctl --user unmask watcher.service)
+   │
+   └─ unpriced processes
+      └─ (none)
+"
+`;

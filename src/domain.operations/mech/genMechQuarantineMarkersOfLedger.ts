@@ -78,7 +78,12 @@ export const genMechQuarantineMarkersOfLedger = (input: {
   // the markers, findserted; only a new one is named
   const tripsNew = trips.filter(
     (trip) =>
-      genMechQuarantineMarker({ quarantineDir, trip, nowS: input.nowS }).isNew,
+      genMechQuarantineMarker({
+        quarantineDir,
+        trip,
+        kind: 'hook',
+        nowS: input.nowS,
+      }).isNew,
   );
   return { quarantineDir, tripsNew };
 };

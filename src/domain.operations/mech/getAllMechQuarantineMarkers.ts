@@ -10,7 +10,9 @@ import { asMechQuarantineMarkerOfJson } from './asMechQuarantineMarkerOfJson';
  *   it lifts
  *
  * .note = a root with no `tools/` dir has no marker; a temp file of a write in flight
- *   (`.<key>.json.tmp.*`) is no marker
+ *   (`.<key>.json.tmp.<pid>`) ends in its pid, never `.json`, so it is no marker
+ * .note = a key may start with a dot: a `.this` or `.mods` role keys `.this.<role>.<line>`, so a
+ *   dot at the front never marks a file as a temp
  */
 export const getAllMechQuarantineMarkers = (input: {
   quarantineDir: string;
@@ -18,7 +20,7 @@ export const getAllMechQuarantineMarkers = (input: {
   const toolsDir = join(input.quarantineDir, 'tools');
   if (!existsSync(toolsDir)) return [];
   return readdirSync(toolsDir)
-    .filter((file) => file.endsWith('.json') && !file.startsWith('.'))
+    .filter((file) => file.endsWith('.json'))
     .sort()
     .map((file) =>
       asMechQuarantineMarkerOfJson({

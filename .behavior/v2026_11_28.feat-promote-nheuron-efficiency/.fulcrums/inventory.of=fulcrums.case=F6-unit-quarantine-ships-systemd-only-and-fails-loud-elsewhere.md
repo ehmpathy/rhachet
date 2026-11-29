@@ -9,8 +9,12 @@
 ## .taken
 (b). the wish closes #864 in this pr, so (c) drops a stated requirement. the verbs mutate the user's systemd
 (drop-ins under `~/.config/systemd/user`, a poll timer, masks), linux only; nheuron's own `census` and `install`
-error or no-op on macos. (b) keeps the contract and makes the boundary loud. the dead `tool.quarantine.sh` and
-the `orphan-mask` fix text that points at it are not ported; census names `roles mech quarantine del` instead.
+error or no-op on macos. (b) keeps the contract and makes the boundary loud.
+
+as shipped: `roles mech units install | strike | poll | census`, each behind `isMechSystemdReachable`
+(`systemctl --user show-environment`); a unit's marker lifts through `roles mech quarantine del`, which unmasks
+the unit first and keeps the marker where the unmask did not take. an orphan mask has no marker to lift, so
+census names `systemctl --user unmask <unit>` as its fix; the dead `tool.quarantine.sh` text is not ported.
 
 ## .rework
 clean: the check is one guard at the verb entry.

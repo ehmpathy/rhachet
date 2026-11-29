@@ -45,6 +45,7 @@ const asRoleOfAuthor = (input: { author: string }): string =>
 export const genMechQuarantineMarker = (input: {
   quarantineDir: string;
   trip: MechTrip;
+  kind: 'hook' | 'cron' | 'daemon';
   nowS: number;
 }): { isNew: boolean } => {
   const toolsDir = join(input.quarantineDir, 'tools');
@@ -63,7 +64,7 @@ export const genMechQuarantineMarker = (input: {
   const body = {
     tool: line.lineName,
     role: asRoleOfAuthor({ author: line.author }),
-    kind: 'hook',
+    kind: input.kind,
     key: line.key,
     safety: line.safety,
     line: { 'cost.pute': line.cpu, 'cost.time': line.wall },
