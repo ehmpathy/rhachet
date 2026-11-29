@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`boot.cap.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t3] a new brief that lifts the boot past its budget then: stderr names the count, the budget, the file, and the fix 1`] = `
+"✋ ConstraintError: boot cap at write: this edit lifts the any boot to N tokens, over its budget of 5,000
+   ├─ spec = .agent/repo=.this/role=any/boot.yml
+   ├─ file = .agent/repo=.this/role=any/briefs/overgrown.md
+   ├─ count = N
+   ├─ why = a boot past its budget fails every seat’s stop check until the count is back under it
+   ├─ new file = this write adds a path the boot reaches; list it under not in boot.yml and it adds naught
+   ├─ fix: move argument to ref and keep each cue; a write that shrinks the boot is always allowed, so trim first, then repeat this write
+   │  ├─ catalogize = boot one catalog at say, and list its members under not, each still one read away
+   │  ├─ condense = cut a say brief to its cue in a .md.min beside its .md
+   │  ├─ reference = move a brief from say to ref, or eject a dated case to its own .example=<id>.md
+   │  └─ eliminate = list a brief under not, or delete one a peer already covers
+   ├─ where the tokens go: rhx cost --what .agent/repo=.this/role=any/boot.yml
+   └─ measure: exact, the boot’s own render and count with this edit applied in memory; no file on disk changed
+"
+`;

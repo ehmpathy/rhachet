@@ -4,7 +4,9 @@ import type { BootBudget } from '@src/domain.objects/RoleBootSpec';
 import { asBootPayloadBatches } from '@src/domain.operations/boot/asBootPayloadBatches';
 import { asBootRemedyMode } from '@src/domain.operations/boot/asBootRemedyMode';
 import { asBootStatsLines } from '@src/domain.operations/boot/asBootStatsLines';
+import { asBootWalkWithOverlay } from '@src/domain.operations/boot/asBootWalkWithOverlay';
 import type { BootBatch } from '@src/domain.operations/boot/BootBatch';
+import type { BootOverlay } from '@src/domain.operations/boot/BootOverlay';
 import type { BootPayloadMeasurable } from '@src/domain.operations/boot/BootPayloadMeasurable';
 import type { BootSource } from '@src/domain.operations/boot/BootSource';
 import { calcBootSayChars } from '@src/domain.operations/boot/calcBootSayChars';
@@ -174,13 +176,20 @@ const getAllSkillFilesFromFiles = (input: {
  * .note = returns null for exactly one case — a source whose universe holds no resource.
  *   the caller decides what that means: `roles boot` warns, a pre-publish gate skips.
  */
-export const genBootPayload = async (input: {
-  source: BootSource;
+export const genBootPayload = async (
+  input: {
+    source: BootSource;
 
-  // .note = null = no selection, so every subject boots; `[]` = an explicit empty selection
-  subjects: string[] | null;
-}): Promise<BootPayload | null> => {
+    // .note = null = no selection, so every subject boots; `[]` = an explicit empty selection
+    subjects: string[] | null;
+  },
+  context?: {
+    // .note = the proposed bytes of some files, read in place of the disk (a write-time check)
+    overlay: BootOverlay;
+  },
+): Promise<BootPayload | null> => {
   const { source, subjects } = input;
+  const overlay = context?.overlay ?? null;
 
   // a modded role boots its view only once that view is proven fresh (F8, F14), and the proof
   //   precedes the walk, so no file read before it can come from a view mid-render. a read that
@@ -201,13 +210,18 @@ export const genBootPayload = async (input: {
   //
   // .note = the walk never enters `node_modules`, `.git`, or `dist` — trees no boot cites,
   //   whose size has no bound, and which a symlinked package graph can re-enter by many routes
+  //
+  // .note = a proposed file the disk lacks joins the walk, as its write would add it
   const allFiles = getAllFilesOncePerRealPath({
-    files: [
-      ...getAllFilesFromDir(
+    files: asBootWalkWithOverlay({
+      files: getAllFilesFromDir(
         { dir: source.rootDir },
         { skipDirNames: BOOT_WALK_DIRS_SKIPPED },
       ),
-    ].sort(),
+      overlay,
+      rootDir: source.rootDir,
+      skipDirNames: BOOT_WALK_DIRS_SKIPPED,
+    }),
   });
 
   const readmeFile = getOneReadmeFromFiles({
@@ -235,7 +249,7 @@ export const genBootPayload = async (input: {
 
   // load and parse the boot spec if present (a computed spec may be absent; a declared one
   //   may not — `getOneBootConfigForSource` owns that split)
-  const bootConfig = getOneBootConfigForSource({ source });
+  const bootConfig = getOneBootConfigForSource({ source, overlay });
 
   // the declared cap, or null
   const budget = bootConfig?.budget ?? null;
@@ -272,6 +286,7 @@ export const genBootPayload = async (input: {
     pathToReadme: readmeFile ?? null,
     briefsSay: bootPlan.briefs.say,
     skillsSay: bootPlan.skills.say,
+    overlay,
   });
 
   // only say resources carry chars; a ref emits its path and never its content
@@ -339,13 +354,16 @@ export const genBootPayload = async (input: {
     return {
       inScope,
       genPayloadWithout: async (drop) =>
-        await genBootPayload({
-          source,
-          // ⚠️ `[]` is NOT read as "no selection" downstream — `computeBootPlan` takes
-          //   `input.subjects ?? every slug`, and `[] ?? x` is `[]`. so a roster of one
-          //   prices its drop as the always-only payload, which is the truth
-          subjects: inScope.filter((slug) => slug !== drop.slug),
-        }),
+        await genBootPayload(
+          {
+            source,
+            // ⚠️ `[]` is NOT read as "no selection" downstream — `computeBootPlan` takes
+            //   `input.subjects ?? every slug`, and `[] ?? x` is `[]`. so a roster of one
+            //   prices its drop as the always-only payload, which is the truth
+            subjects: inScope.filter((slug) => slug !== drop.slug),
+          },
+          context,
+        ),
     };
   };
 
