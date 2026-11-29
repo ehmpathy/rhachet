@@ -45,16 +45,9 @@ export const invokeRolesMechQuarantineDelOfUnit = async (input: {
       bounds: { cpu: null, wall: null },
     });
 
-  // a trial is refused before the unit scene is read
-  const refusalEarly = asMechQuarantineLiftRefusal({
-    marker: input.marker,
-    line: null,
-    how:
-      input.trial === null
-        ? { kind: 'plain' }
-        : { kind: 'trial', runs: input.trial },
-  });
-  if (refusalEarly) return input.refuse(refusalLinesOf(refusalEarly, null));
+  // a trial is refused before the unit scene is read, since a unit has no payload to run
+  if (input.trial !== null)
+    return input.refuse(refusalLinesOf({ reason: 'trial-on-unit' }, null));
 
   const scene = await getOneMechUnitScene();
   if (!scene) {
@@ -62,6 +55,14 @@ export const invokeRolesMechQuarantineDelOfUnit = async (input: {
     return;
   }
   const line = scene.lines.find((one) => one.key === key) ?? null;
+
+  // the preconditions, once the line is read: the plan refuses what the apply would
+  const refusal = asMechQuarantineLiftRefusal({
+    marker: input.marker,
+    line,
+    how: { kind: 'plain' },
+  });
+  if (refusal) return input.refuse(refusalLinesOf(refusal, null));
 
   // the plan
   if (input.mode === 'plan') {
