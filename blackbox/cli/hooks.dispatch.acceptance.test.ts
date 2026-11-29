@@ -3284,4 +3284,136 @@ module.exports = { getRoleRegistry };
       ).toMatchSnapshot();
     });
   });
+
+  given('[case12] a priced rule beside an unpriced one, and the run ledger', () => {
+    // a priced rule (one with a record entry) runs under a measure subshell and appends one ledger
+    //   entry per event; an unpriced rule forks as before, and writes none
+    const AUTHOR = 'repo=test/role=tester';
+    const SOURCE = '.agent/repo=test/role=tester/mech.yml';
+    const HEAD = '# rhachet hooks.dispatch.mech · compiled from mech.yml at init --hooks; the dispatcher reads this file, never the yaml';
+    const COMMAND = {
+      // a pass writes no stderr a test can read, so each run leaves a marker file instead
+      priced: 'touch priced.ran; [ -n "${RHACHET_HOOK_DELEGATE:-}" ] && touch priced.dlg; exit 0',
+      unpriced: 'touch unpriced.ran; [ -n "${RHACHET_HOOK_DELEGATE:-}" ] && touch unpriced.dlg; exit 0',
+      denied: "echo 'the denied rule ran' 1>&2; exit 2",
+      skipped: "echo 'the skipped rule ran' 1>&2; exit 2",
+    } as const;
+    const asRecordEntry = (input: { command: string; name: string; fits?: string; deny?: string }): string =>
+      [AUTHOR, input.command, input.name, input.fits ?? '', input.deny ?? '', '1', '', '', SOURCE].join('\x1f');
+
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      mkdirSync(join(cwd, '.claude'), { recursive: true });
+      mkdirSync(join(cwd, '.agent/repo=test/role=tester'), { recursive: true });
+      writeFileSync(join(cwd, SOURCE), 'hook:\n  priced:\n    fits: x\n');
+      const past = new Date(Date.now() - 60_000);
+      utimesSync(join(cwd, SOURCE), past, past);
+      writeFileSync(
+        join(cwd, '.claude/priced.manifest'),
+        asManifestOfCommands({
+          rows: [
+            { event: 'PreToolUse', matcher: 'Bash', timeout: 5, command: COMMAND.priced },
+            { event: 'PreToolUse', matcher: 'Bash', timeout: 5, command: COMMAND.unpriced },
+            { event: 'PreToolUse', matcher: 'EnterPlanMode', timeout: 5, command: COMMAND.denied },
+            { event: 'PreToolUse', matcher: 'Write', timeout: 5, command: COMMAND.skipped },
+          ],
+        }),
+      );
+      writeFileSync(
+        join(cwd, '.claude/priced.mech'),
+        [
+          HEAD,
+          `#@source\x1f${SOURCE}`,
+          asRecordEntry({ command: COMMAND.priced, name: 'priced-run' }),
+          asRecordEntry({ command: COMMAND.denied, name: 'denied-run', deny: '✋ ConstraintError: denied' }),
+          asRecordEntry({ command: COMMAND.skipped, name: 'skipped-run', fits: 'never-in-a-payload' }),
+          '',
+        ].join('\n'),
+      );
+      const ledgerDir = genTempDir({ slug: 'hooks-dispatch-ledger' });
+      const offDir = genTempDir({ slug: 'hooks-dispatch-ledger-off' });
+      const dispatch = (input: { payload: string; env: Record<string, string> }) =>
+        runAsClaude({
+          cwd,
+          command: 'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/priced.manifest PreToolUse',
+          payload: input.payload,
+          env: input.env,
+        });
+      const bash = dispatch({ payload: asPayloadBash('pwd'), env: { RHACHET_MECH_LEDGER_DIR: ledgerDir } });
+      const deny = dispatch({ payload: asPayloadOfTool('EnterPlanMode'), env: { RHACHET_MECH_LEDGER_DIR: ledgerDir } });
+      const write = dispatch({
+        payload: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: 'a.md' } }),
+        env: { RHACHET_MECH_LEDGER_DIR: ledgerDir },
+      });
+      const off = dispatch({ payload: asPayloadBash('pwd'), env: { RHACHET_MECH_LEDGER_DIR: offDir, RHACHET_MECH_LEDGER: '0' } });
+      const entries = readdirSync(ledgerDir)
+        .filter((name) => name.endsWith('.jsonl'))
+        .flatMap((name) => readFileSync(join(ledgerDir, name), 'utf-8').split('\n'))
+        .filter((line) => line.length > 0)
+        .map((line) => JSON.parse(line) as Record<string, unknown>);
+      const dispatcherText = readFileSync(join(cwd, 'node_modules/rhachet/bin/hooks.dispatch.sh'), 'utf-8');
+      const ran = {
+        priced: existsSync(join(cwd, 'priced.ran')),
+        unpriced: existsSync(join(cwd, 'unpriced.ran')),
+        pricedDlg: existsSync(join(cwd, 'priced.dlg')),
+        unpricedDlg: existsSync(join(cwd, 'unpriced.dlg')),
+      };
+      return { bash, deny, write, off, entries, ran, offFiles: readdirSync(offDir), dispatcherText };
+    });
+
+    when('[t0] the dispatcher text is read', () => {
+      then('its two copies of the rule text match line for line', () => {
+        const copies = [...scene.dispatcherText.matchAll(/# rule text: begin\n([\s\S]*?)# rule text: end/g)].map((match) =>
+          match[1]!
+            .split('\n')
+            .map((line) => line.trim())
+            .join('\n'),
+        );
+        expect(copies).toHaveLength(2);
+        expect(copies[0]).toEqual(copies[1]);
+      });
+    });
+
+    when('[t1] a Bash call meets a priced rule and an unpriced rule', () => {
+      then('both run, and the call passes', () => {
+        expect(scene.bash).toEqual({ code: 0, stdout: '', stderr: '' });
+        expect(scene.ran.priced).toEqual(true);
+        expect(scene.ran.unpriced).toEqual(true);
+      });
+
+      then('only the priced rule sees the delegate signal', () => {
+        expect(scene.ran.pricedDlg).toEqual(true);
+        expect(scene.ran.unpricedDlg).toEqual(false);
+      });
+
+      then('the ledger has one run entry, for the priced rule alone', () => {
+        // the Bash call and the ledger-off call both run the priced rule; only the first writes here
+        const runs = scene.entries.filter((entry) => entry.mech === 'test.tester.priced-run');
+        expect(runs).toHaveLength(1);
+        expect(runs[0]).toMatchObject({ event: 'PreToolUse', exit: 0, delegated: 0, struck: 0 });
+        expect(runs[0]!.cpu).toBeGreaterThanOrEqual(0);
+        expect(runs[0]!.wall).toBeGreaterThanOrEqual(0);
+        expect(scene.entries.filter((entry) => String(entry.mech).includes('unpriced'))).toHaveLength(0);
+      });
+    });
+
+    when('[t2] a deny and a fits skip', () => {
+      then('each verdict is its own, and each writes one entry named so', () => {
+        expect(scene.deny.code).toEqual(2);
+        // the tail line quotes the rule's command; the rule's own output line never appears
+        expect(scene.deny.stderr.split('\n')).not.toContain('the denied rule ran');
+        expect(scene.write).toEqual({ code: 0, stdout: '', stderr: '' });
+        expect(scene.entries.find((entry) => entry.mech === 'test.tester.denied-run')).toMatchObject({ exit: 2, cut: 'deny' });
+        expect(scene.entries.find((entry) => entry.mech === 'test.tester.skipped-run')).toMatchObject({ exit: 0, skipped: 1 });
+      });
+    });
+
+    when('[t3] RHACHET_MECH_LEDGER=0', () => {
+      then('the call passes, and no ledger file is written', () => {
+        expect(scene.off.code).toEqual(0);
+        expect(scene.offFiles).toEqual([]);
+      });
+    });
+  });
 });
