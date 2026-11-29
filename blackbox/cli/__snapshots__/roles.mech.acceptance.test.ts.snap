@@ -11,3 +11,38 @@ exports[`rhachet roles mech ledger given: [case1] a seat whose ledger has runs f
       └─ run ledger, 1 day file, 1d, 1 lines unread
 "
 `;
+
+exports[`rhachet roles mech quarantine given: [case1] a seat with no marker when: [t0] roles mech quarantine get then: the readout renders as snapshotted — on STDOUT: stdout-get-empty 1`] = `
+"🪝 roles mech quarantine get
+   ├─ no mech quarantined
+   └─ lines
+      ├─ ehmpathy.mechanic.guard.fast · cpu 44 · wall 85
+      ├─ ehmpathy.mechanic.check-permissions · cpu 20 · wall 30
+      └─ ehmpathy.mechanic.onstop · cpu 10 · wall 20
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case1] a seat with no marker when: [t1] roles mech quarantine get --mech guard.fst (a name no line and no marker knows) then: the refusal renders as snapshotted — on STDERR: stderr-get-unknown 1`] = `
+"✋ ConstraintError: no mech is named \`guard.fst\`: no mech.yml line and no marker holds it, so its quarantine state is unknown, not free
+   ├─ nearest: ehmpathy.mechanic.guard.fast
+   └─ fix: name a line from \`rhx roles mech quarantine get\`, or its full key
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case2] a seat whose onstop line is benched when: [t2] del --mech onstop --mode apply then: the plan and the lift render as snapshotted — on STDOUT: stdout-get-plan-apply 1`] = `
+"🪝 roles mech quarantine get --mech onstop
+   └─ quarantined
+      └─ ehmpathy.mechanic.onstop
+         ├─ kind hook · 3 of 60 runs over its line (5%) · since __TIMESTAMP__
+         └─ lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop
+
+🪝 roles mech quarantine del --mech onstop --mode plan
+   └─ plan
+      ├─ lift ehmpathy.mechanic.onstop (clear its strikes and its marker)
+      └─ --mode apply removes the marker
+
+🪝 roles mech quarantine del --mech onstop --mode apply
+   └─ lifted
+      └─ ehmpathy.mechanic.onstop (strikes cleared)
+"
+`;
