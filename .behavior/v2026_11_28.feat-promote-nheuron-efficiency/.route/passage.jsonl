@@ -284,3 +284,7 @@
 {"stone":"5.1.execution.from_vision","status":"conceded","reviewer":"enroll-impl-behavior-intent","about":"nitpick.6","given":"5.1.execution.from_vision._.review.i006.e0c986a62c0f518fce.r010._.given.by_peer.enroll-impl-behavior-intent.md","severity":"better","reason":"conceded review.peer: enroll-impl-behavior-intent nitpick.6 (better)"}
 {"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: enroll-impl-behavior-intent"}
 {"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"exhausted","reason":"an urgent concession earned a round (enroll-impl-arch-defects); peer reviewer budget exhausted: repo-rules, behavior-intent-coverage, enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"exhausted","reason":"an urgent concession earned a round (enroll-impl-arch-defects); peer reviewer budget exhausted: repo-rules, behavior-intent-coverage, enroll-impl-arch-defects"}

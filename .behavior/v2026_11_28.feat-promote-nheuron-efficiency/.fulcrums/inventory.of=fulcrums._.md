@@ -40,3 +40,6 @@
 | F36 | the three deferrals a reviewer named each clear the bar of a dedicated pr or a wisher call | clean | open | 75% |
 | F37 | the split of the mech and intake cli arms into a file each rides a later pr | dirty | open | 70% |
 | F38 | a hook-sync fault set of constraints alone keeps exit 1 and the 💥 header here; exit 2 rides a later pr | dirty | open | 75% |
+| F39 | the split of pr 875 is one stack, with the #858 contract at its base and #853 above it | clean | open | 85% |
+| F40 | the efficiency pr writes the stock tail line for a deny; the ` (deny)` suffix rides #880 | clean | open | 80% |
+| F41 | the intake work is parked on a branch for the #879 crew, in no pr of this crew | clean | open | 80% |
