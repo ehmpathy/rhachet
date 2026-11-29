@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllMechLedgerGrades given: [case1] four priced lines, each with its own story in the ledger when: [t0] the lines are graded then: the readout names each verdict, in an aligned table 1`] = `
+"🧮 roles mech ledger --days 1
+   ├─ hook                                 runs  clean cpu p50/p95  wall p50  line   struck  load1  verdict
+   ├─ ehmpathy.mechanic.guard.fast            2  6 ms / 14 ms       9 ms      44/85  0       2      within
+   ├─ ehmpathy.mechanic.check-permissions     2  607 ms / 880 ms    1043 ms   20/30  1       2      over (clean cpu)
+   ├─ ehmpathy.mechanic.web.fast              4  4 ms / 4 ms        5 ms      20/30  0       2      within (clean; deleg thin = 3)
+   ├─ ehmpathy.mechanic.onstop                0  —                  —         10/20  —       —      no data
+   └─ summary
+      ├─ hooks = 4 · within = 2 · over = 1 · no data = 1 · thin deleg = 1
+      └─ run ledger, 1 day file, 1d"
+`;
