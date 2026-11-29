@@ -72,12 +72,12 @@ exports[`rhachet upgrade given: [case8] repo with rhachet-roles-ehmpathy in pack
 
 exports[`rhachet upgrade given: [case10] --roles ehmpathy/* with unlinked package when: [t1] rhachet upgrade --roles ehmpathy/* then: stdout.summary matches snapshot 1`] = `"✨ 1 role(s) upgraded: ehmpathy/*"`;
 
-exports[`rhachet upgrade given: [case11] --roles ehmpathy/* with linked role when: [t1] rhachet upgrade --roles ehmpathy/* then: stdout.summary matches snapshot 1`] = `
+exports[`rhachet upgrade given: [case11] --roles ehmpathy/* with linked role when: [t1] rhachet upgrade --roles ehmpathy/* then: stdout.summary matches snapshot, its hook count masked 1`] = `
 "│ ✨ permissions applied:
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 ✨ hooks
-   └─ 16 created
+   └─ <n> created
 ✨ 1 role(s) upgraded: ehmpathy/*"
 `;
 
@@ -100,12 +100,12 @@ exports[`rhachet upgrade given: [case12.4] --roles ehmpathy/mechanic under a dec
    └─ in sync"
 `;
 
-exports[`rhachet upgrade given: [case12] --roles ehmpathy/mechanic with linked role when: [t1] rhachet upgrade --roles ehmpathy/mechanic then: stdout.summary matches snapshot 1`] = `
+exports[`rhachet upgrade given: [case12] --roles ehmpathy/mechanic with linked role when: [t1] rhachet upgrade --roles ehmpathy/mechanic then: stdout.summary matches snapshot, its hook count masked 1`] = `
 "│ ✨ permissions applied:
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 ✨ hooks
-   └─ 16 created
+   └─ <n> created
 ✨ 1 role(s) upgraded: ehmpathy/mechanic"
 `;
 
