@@ -23,6 +23,7 @@
 | brief | what it settles |
 |---|---|
 | `roles/howto.mod-a-role` | shadow, add, or not a package role's files via `.agent/repo=.mods/`, with no release |
+| `roles/howto.wire-the-intake` | wire `rhachet intake capture` on a role's onStop, declare its send marks in `intake.yml`, read from a cursor |
 
 ## .brains — the sdk surface for brains
 

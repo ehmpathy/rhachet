@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet intake given: [case1] a transcript with a human turn, mechanized sends, and a doubtful turn when: [t5] intake get then: the readout renders as snapshotted, on stdout: stdout-get 1`] = `
+"💬 intake get
+   ├─ intake = <intake>
+   ├─ 3 entries (1 doubtful), 1 day files
+   └─ cursors
+      ├─ inbox = <id> (2 unread)
+      └─ journalist = <id> (1 unread)
+"
+`;
