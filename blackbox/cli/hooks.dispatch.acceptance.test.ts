@@ -12,6 +12,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   symlinkSync,
   unlinkSync,
   utimesSync,
@@ -2930,10 +2931,10 @@ module.exports = { getRoleRegistry };
 
     when('[t6] the run ledger of these calls (vision case=5, line 3)', () => {
       const KEY = {
-        readme: 'repo=test.role=tester.forbid-shouted-readme',
-        planmode: 'repo=test.role=tester.forbid-planmode',
-        badfits: 'repo=test.role=tester.bad-fits',
-        sound: 'repo=test.role=tester.sound',
+        readme: 'test.tester.forbid-shouted-readme',
+        planmode: 'test.tester.forbid-planmode',
+        badfits: 'test.tester.bad-fits',
+        sound: 'test.tester.sound',
       };
       const entriesOf = (mech: string) => scene.ledger.map((it) => it.entry).filter((entry) => entry.mech === mech);
 
@@ -3126,6 +3127,130 @@ module.exports = { getRoleRegistry };
       expect(scene.call.stderr).toContain('✋ ConstraintError: trap is denied by its mech line');
       expect(scene.call.stderr).toContain('trap.sh (deny)');
       expect(scene.call.stderr).not.toContain('trap fired');
+    });
+  });
+
+  given('[case11] a priced line with a quarantine marker (vision case=6, case=7)', () => {
+    // three priced lines of one role on one event: `benched` (not safety, marked), `guarded` (a
+    //   safety line, marked), and `free` (not safety, no marker). the marker is the file a trip
+    //   writes, `<root>/tools/<key>.json`, here written by hand
+    const AUTHOR = 'repo=test/role=tester';
+    const SOURCE = '.agent/repo=test/role=tester/mech.yml';
+    const HEAD = '# rhachet hooks.dispatch.mech · compiled from mech.yml at init --hooks; the dispatcher reads this file, never the yaml';
+    const COMMAND = {
+      benched: 'touch benched.ran',
+      guarded: 'touch guarded.ran',
+      free: 'touch free.ran',
+    } as const;
+    const asRecordEntry = (input: { command: string; name: string; safety: '0' | '1' }): string =>
+      [AUTHOR, input.command, input.name, '', '', input.safety, '', '', SOURCE].join('\x1f');
+
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      mkdirSync(join(cwd, '.claude'), { recursive: true });
+      mkdirSync(join(cwd, '.agent/repo=test/role=tester'), { recursive: true });
+
+      // the source first, then the record, so the record is the newer of the two
+      writeFileSync(join(cwd, SOURCE), 'hook:\n  benched:\n    cpu: 10\n');
+      const past = new Date(Date.now() - 60_000);
+      utimesSync(join(cwd, SOURCE), past, past);
+      writeFileSync(
+        join(cwd, '.claude/q.manifest'),
+        asManifestOfCommands({
+          rows: [
+            { event: 'PreToolUse', matcher: 'Bash', timeout: 5, command: COMMAND.benched },
+            { event: 'PreToolUse', matcher: 'Bash', timeout: 5, command: COMMAND.guarded },
+            { event: 'PreToolUse', matcher: 'Bash', timeout: 5, command: COMMAND.free },
+          ],
+        }),
+      );
+      writeFileSync(
+        join(cwd, '.claude/q.mech'),
+        [
+          HEAD,
+          `#@source\x1f${SOURCE}`,
+          asRecordEntry({ command: COMMAND.benched, name: 'benched', safety: '0' }),
+          asRecordEntry({ command: COMMAND.guarded, name: 'guarded', safety: '1' }),
+          asRecordEntry({ command: COMMAND.free, name: 'free', safety: '0' }),
+          '',
+        ].join('\n'),
+      );
+      const ranOf = () => ({
+        benched: existsSync(join(cwd, 'benched.ran')),
+        guarded: existsSync(join(cwd, 'guarded.ran')),
+        free: existsSync(join(cwd, 'free.ran')),
+      });
+      const asMarkers = (root: string) => {
+        mkdirSync(join(root, 'tools'), { recursive: true });
+        writeFileSync(join(root, 'tools', 'test.tester.benched.json'), '{}\n');
+        writeFileSync(join(root, 'tools', 'test.tester.guarded.json'), '{}\n');
+      };
+      const dispatch = (env: Record<string, string | undefined>) =>
+        runAsClaude({
+          cwd,
+          command: 'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/q.manifest PreToolUse',
+          payload: asPayloadOfTool('Bash'),
+          env,
+        });
+
+      // the root an env names
+      const envRoot = genTempDir({ slug: 'hooks-dispatch-quarantine' });
+      asMarkers(envRoot);
+      const viaEnv = { call: dispatch({ RHACHET_QUARANTINE_DIR: envRoot }), ran: ranOf() };
+
+      // no env: the root of the repo's git common dir, shared by its every worktree
+      rmSync(join(cwd, 'benched.ran'), { force: true });
+      rmSync(join(cwd, 'guarded.ran'), { force: true });
+      rmSync(join(cwd, 'free.ran'), { force: true });
+      asMarkers(join(cwd, '.git/rhachet/quarantine'));
+      const viaGit = { call: dispatch({ RHACHET_QUARANTINE_DIR: undefined }), ran: ranOf() };
+
+      // the run ledger, at the repo's fallback dir (a plain `.claude` dir, no actor)
+      const ledgerDir = join(cwd, '.agent/.mech/ledger');
+      const ledger = (existsSync(ledgerDir) ? readdirSync(ledgerDir) : []).flatMap((file) =>
+        readFileSync(join(ledgerDir, file), 'utf-8')
+          .split('\n')
+          .filter((line) => line.length > 0)
+          .map((line) => JSON.parse(line) as Record<string, unknown>),
+      );
+
+      return { viaEnv, viaGit, ledger };
+    });
+
+    when('[t0] the event fires with the root an env names', () => {
+      then('the call passes', () => {
+        expect(scene.viaEnv.call.code).toEqual(0);
+      });
+
+      then('a marked line starts no process, a marked safety line stays live, an unmarked line runs', () => {
+        expect(scene.viaEnv.ran).toEqual({ benched: false, guarded: true, free: true });
+      });
+    });
+
+    when('[t1] the event fires with no env, markers under the git common dir', () => {
+      then('the same lines are benched and run', () => {
+        expect(scene.viaGit.call.code).toEqual(0);
+        expect(scene.viaGit.ran).toEqual({ benched: false, guarded: true, free: true });
+      });
+    });
+
+    when('[t2] the run ledger of these calls', () => {
+      then('each benched call is an entry cut `quarantined`, with no cost', () => {
+        const benched = scene.ledger.filter((entry) => entry.mech === 'test.tester.benched');
+        expect(benched).toEqual([
+          expect.objectContaining({ cut: 'quarantined', exit: 0, cpu: 0, wall: 0 }),
+          expect.objectContaining({ cut: 'quarantined', exit: 0, cpu: 0, wall: 0 }),
+        ]);
+      });
+
+      then('the safety line and the free line are plain runs', () => {
+        ['test.tester.guarded', 'test.tester.free'].forEach((mech) => {
+          const runs = scene.ledger.filter((entry) => entry.mech === mech);
+          expect(runs).toHaveLength(2);
+          runs.forEach((entry) => expect(entry.cut).toBeUndefined());
+        });
+      });
     });
   });
 });

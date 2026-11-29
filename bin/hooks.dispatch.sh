@@ -204,9 +204,39 @@ if [[ -f "$__rhx_dispatch_mech" ]]; then
       __rhx_dispatch_m_denyof[__rhx_dispatch_mn]="$__rhx_dispatch_m_deny"
       __rhx_dispatch_m_nameof[__rhx_dispatch_mn]="$__rhx_dispatch_m_name"
       __rhx_dispatch_m_sourceof[__rhx_dispatch_mn]="$__rhx_dispatch_m_source"
+      __rhx_dispatch_m_safetyof[__rhx_dispatch_mn]="$__rhx_dispatch_m_safety"
       __rhx_dispatch_mn=$((__rhx_dispatch_mn + 1))
     done < "$__rhx_dispatch_mech"
   fi
+fi
+
+# the quarantine root: RHACHET_QUARANTINE_DIR, else <git common dir>/rhachet/quarantine (one root
+#   for every worktree of the repo), else <project>/.agent/.quarantine where no git is found. a
+#   marker <root>/tools/<key>.json benches its line: the rule starts no process, a safety line
+#   excepted (it stays live). read only where a record loaded, and only once the tools dir exists
+# .note = `roles mech quarantine` resolves the same root (getOneMechQuarantineDirOfRepo)
+__rhx_dispatch_qroot=''
+if (( __rhx_dispatch_mn > 0 )); then
+  __rhx_dispatch_qroot="${RHACHET_QUARANTINE_DIR:-}"
+  if [[ -z "$__rhx_dispatch_qroot" ]]; then
+    __rhx_dispatch_qproj="${CLAUDE_PROJECT_DIR:-$PWD}"
+    if [[ -d "$__rhx_dispatch_qproj/.git" ]]; then
+      __rhx_dispatch_qroot="$__rhx_dispatch_qproj/.git/rhachet/quarantine"
+    elif [[ -f "$__rhx_dispatch_qproj/.git" ]]; then
+      { IFS= read -r __rhx_dispatch_qline < "$__rhx_dispatch_qproj/.git"; } 2> /dev/null
+      __rhx_dispatch_qgd="${__rhx_dispatch_qline#gitdir: }"
+      [[ "$__rhx_dispatch_qgd" == /* ]] || __rhx_dispatch_qgd="$__rhx_dispatch_qproj/$__rhx_dispatch_qgd"
+      __rhx_dispatch_qcd="$__rhx_dispatch_qgd"
+      if [[ -f "$__rhx_dispatch_qgd/commondir" ]]; then
+        { IFS= read -r __rhx_dispatch_qcd < "$__rhx_dispatch_qgd/commondir"; } 2> /dev/null
+        [[ "$__rhx_dispatch_qcd" == /* ]] || __rhx_dispatch_qcd="$__rhx_dispatch_qgd/$__rhx_dispatch_qcd"
+      fi
+      __rhx_dispatch_qroot="$__rhx_dispatch_qcd/rhachet/quarantine"
+    else
+      __rhx_dispatch_qroot="$__rhx_dispatch_qproj/.agent/.quarantine"
+    fi
+  fi
+  [[ -d "$__rhx_dispatch_qroot/tools" ]] || __rhx_dispatch_qroot=''
 fi
 
 # the run ledger of this clone: one JSONL entry per priced rule this event met (a run, a fits
@@ -339,17 +369,29 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
     fi
     __rhx_dispatch_mj=$((__rhx_dispatch_mj + 1))
   done
-  # the ledger key of a priced rule: <repo>.<role>.<line>, its chars made safe for a json string
-  __rhx_dispatch_lk=''
-  if (( __rhx_dispatch_mf >= 0 && __rhx_dispatch_lon )); then
-    __rhx_dispatch_lk="${__rhx_dispatch_f_author//\//.}.${__rhx_dispatch_m_nameof[__rhx_dispatch_mf]}"
-    __rhx_dispatch_lk="${__rhx_dispatch_lk//[^A-Za-z0-9._:=-]/_}"
+  # the key of a priced rule: <repo>.<role>.<line> (`repo=` and `role=` dropped), its chars made
+  #   safe for a json string and a file name; the ledger entry and the quarantine marker share it
+  # .note = `asMechLedgerKey` casts the same way, so a verb reads what the dispatcher wrote
+  __rhx_dispatch_qk=''
+  if (( __rhx_dispatch_mf >= 0 )); then
+    __rhx_dispatch_qk="${__rhx_dispatch_f_author#repo=}"
+    __rhx_dispatch_qk="${__rhx_dispatch_qk//\/role=/.}"
+    __rhx_dispatch_qk="${__rhx_dispatch_qk//\//.}.${__rhx_dispatch_m_nameof[__rhx_dispatch_mf]}"
+    __rhx_dispatch_qk="${__rhx_dispatch_qk//[^A-Za-z0-9._:=-]/_}"
   fi
+  __rhx_dispatch_lk=''
+  (( __rhx_dispatch_lon )) && __rhx_dispatch_lk="$__rhx_dispatch_qk"
   if (( __rhx_dispatch_mf >= 0 )); then
     __rhx_dispatch_ms="${__rhx_dispatch_m_sourceof[__rhx_dispatch_mf]}"
     __rhx_dispatch_mfits="${__rhx_dispatch_m_fitsof[__rhx_dispatch_mf]}"
     __rhx_dispatch_mdeny="${__rhx_dispatch_m_denyof[__rhx_dispatch_mf]}"
-    if [[ "$__rhx_dispatch_stale" == *$'\x1e'"${__rhx_dispatch_ms}"$'\x1e'* ]]; then
+    if [[ -n "$__rhx_dispatch_qroot" && "${__rhx_dispatch_m_safetyof[__rhx_dispatch_mf]}" != 1 && -e "${__rhx_dispatch_qroot}/tools/${__rhx_dispatch_qk}.json" ]]; then
+      # a quarantined line: its marker benches it, so it starts no process (a safety line stays live)
+      [[ -n "$__rhx_dispatch_trace" ]] && __rhx_dispatch_traced="${__rhx_dispatch_traced}hooks.dispatch[$$] ${__rhx_dispatch_event} · skip, quarantined ${__rhx_dispatch_qk} · ${__rhx_dispatch_f_path:-${__rhx_dispatch_f_command}}"$'\n'
+      __rhx_dispatch_skips=$((__rhx_dispatch_skips + 1))
+      [[ -n "$__rhx_dispatch_lk" ]] && __rhx_dispatch_lpend="${__rhx_dispatch_lpend}${__rhx_dispatch_lk}"$'\x1f0\x1f0\x1f0\x1f0\x1fquarantined\n'
+      continue
+    elif [[ "$__rhx_dispatch_stale" == *$'\x1e'"${__rhx_dispatch_ms}"$'\x1e'* ]]; then
       [[ "$__rhx_dispatch_stale_note" == *"${__rhx_dispatch_ms}"$'\n'* ]] || __rhx_dispatch_stale_note="${__rhx_dispatch_stale_note}${__rhx_dispatch_ms}"$'\n'
     elif [[ -n "$__rhx_dispatch_mdeny" ]]; then
       # a deny line: its text and the 🪝 line, exit 2, and no process

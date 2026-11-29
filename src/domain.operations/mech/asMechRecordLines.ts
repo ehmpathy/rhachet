@@ -11,6 +11,7 @@ export interface MechRecordLine {
   author: string;
   command: string;
   lineName: string;
+  safety: boolean;
   cpu: number | null;
   wall: number | null;
 }
@@ -38,7 +39,8 @@ export const asMechRecordLines = (input: {
     .split('\n')
     .filter((line) => line.length && !line.startsWith('#'))
     .flatMap((line) => {
-      const [author, command, lineName, , , , cpu, wall] = line.split('\x1f');
+      const [author, command, lineName, , , safety, cpu, wall] =
+        line.split('\x1f');
       if (!author || !lineName) return [];
       return [
         {
@@ -46,6 +48,7 @@ export const asMechRecordLines = (input: {
           author,
           command: command ?? '',
           lineName,
+          safety: safety === '1',
           cpu: asBoundOfField(cpu),
           wall: asBoundOfField(wall),
         },

@@ -5,7 +5,13 @@ import {
   type MechLedgerEntryCut,
 } from '@src/domain.objects/MechLedgerEntry';
 
-const CUTS: MechLedgerEntryCut[] = ['skipped', 'deny', 'malformed', 'timeout'];
+const CUTS: MechLedgerEntryCut[] = [
+  'skipped',
+  'deny',
+  'malformed',
+  'timeout',
+  'quarantined',
+];
 
 /**
  * .what = a number field of a parsed entry, or null where absent or not a finite number

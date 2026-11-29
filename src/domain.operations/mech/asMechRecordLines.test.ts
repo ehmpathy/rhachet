@@ -35,26 +35,31 @@ describe('asMechRecordLines', () => {
       '',
     ].join('\n');
 
-    then('each rule reads as a line with its ledger key and bounds', () => {
-      expect(asMechRecordLines({ recordText })).toEqual([
-        {
-          key: 'repo=ehmpathy.role=mechanic.guard',
-          author: 'repo=ehmpathy/role=mechanic',
-          command: 'bash a.sh',
-          lineName: 'guard',
-          cpu: 44,
-          wall: 85,
-        },
-        {
-          key: 'repo=ehmpathy.role=mechanic.notice',
-          author: 'repo=ehmpathy/role=mechanic',
-          command: 'bash b.sh',
-          lineName: 'notice',
-          cpu: null,
-          wall: null,
-        },
-      ]);
-    });
+    then(
+      'each rule reads as a line with its ledger key, its safety flag, and its bounds',
+      () => {
+        expect(asMechRecordLines({ recordText })).toEqual([
+          {
+            key: 'ehmpathy.mechanic.guard',
+            author: 'repo=ehmpathy/role=mechanic',
+            command: 'bash a.sh',
+            lineName: 'guard',
+            safety: true,
+            cpu: 44,
+            wall: 85,
+          },
+          {
+            key: 'ehmpathy.mechanic.notice',
+            author: 'repo=ehmpathy/role=mechanic',
+            command: 'bash b.sh',
+            lineName: 'notice',
+            safety: false,
+            cpu: null,
+            wall: null,
+          },
+        ]);
+      },
+    );
   });
 
   given('[case2] no record, or one of another head', () => {

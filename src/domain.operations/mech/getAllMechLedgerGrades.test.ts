@@ -18,10 +18,11 @@ const genLine = (input: {
   cpu: number | null;
   wall: number | null;
 }): MechRecordLine => ({
-  key: `repo=ehmpathy.role=mechanic.${input.lineName}`,
+  key: `ehmpathy.mechanic.${input.lineName}`,
   author: 'repo=ehmpathy/role=mechanic',
   command: `bash ${input.lineName}.sh`,
   lineName: input.lineName,
+  safety: false,
   cpu: input.cpu,
   wall: input.wall,
 });

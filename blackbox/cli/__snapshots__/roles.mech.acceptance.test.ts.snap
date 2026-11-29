@@ -2,10 +2,10 @@
 
 exports[`rhachet roles mech ledger given: [case1] a seat whose ledger has runs for two of its three lines when: [t0] roles mech ledger then: the readout renders as snapshotted — on STDOUT: stdout-ledger 1`] = `
 "🧮 roles mech ledger --days 1
-   ├─ hook                                           runs  clean cpu p50/p95  wall p50  line   struck  load1  verdict
-   ├─ repo=ehmpathy.role=mechanic.guard.fast            2  6 ms / 14 ms       9 ms      44/85  0       1.5    within
-   ├─ repo=ehmpathy.role=mechanic.check-permissions     2  607 ms / 880 ms    1043 ms   20/30  0       1.5    over (clean cpu)
-   ├─ repo=ehmpathy.role=mechanic.onstop                0  —                  —         10/20  —       —      no data
+   ├─ hook                                 runs  clean cpu p50/p95  wall p50  line   struck  load1  verdict
+   ├─ ehmpathy.mechanic.guard.fast            2  6 ms / 14 ms       9 ms      44/85  0       1.5    within
+   ├─ ehmpathy.mechanic.check-permissions     2  607 ms / 880 ms    1043 ms   20/30  0       1.5    over (clean cpu)
+   ├─ ehmpathy.mechanic.onstop                0  —                  —         10/20  —       —      no data
    └─ summary
       ├─ hooks = 3 · within = 1 · over = 1 · no data = 1 · thin deleg = 0
       └─ run ledger, 1 day file, 1d, 1 lines unread

@@ -74,11 +74,11 @@ describe('rhachet roles mech ledger', () => {
       const at = Math.floor(Date.now() / 1000) - 60;
       return genMechRepo({
         entries: [
-          asEntryLine({ mech: 'repo=ehmpathy.role=mechanic.guard.fast', at, cpu: 6, wall: 9 }),
-          asEntryLine({ mech: 'repo=ehmpathy.role=mechanic.guard.fast', at, cpu: 14, wall: 9 }),
-          asEntryLine({ mech: 'repo=ehmpathy.role=mechanic.guard.fast', at, cpu: 0, wall: 0, extra: ',"skipped":1' }),
-          asEntryLine({ mech: 'repo=ehmpathy.role=mechanic.check-permissions', at, cpu: 607, wall: 1043 }),
-          asEntryLine({ mech: 'repo=ehmpathy.role=mechanic.check-permissions', at, cpu: 880, wall: 1043 }),
+          asEntryLine({ mech: 'ehmpathy.mechanic.guard.fast', at, cpu: 6, wall: 9 }),
+          asEntryLine({ mech: 'ehmpathy.mechanic.guard.fast', at, cpu: 14, wall: 9 }),
+          asEntryLine({ mech: 'ehmpathy.mechanic.guard.fast', at, cpu: 0, wall: 0, extra: ',"skipped":1' }),
+          asEntryLine({ mech: 'ehmpathy.mechanic.check-permissions', at, cpu: 607, wall: 1043 }),
+          asEntryLine({ mech: 'ehmpathy.mechanic.check-permissions', at, cpu: 880, wall: 1043 }),
           '{"mech":"torn',
         ],
       });
@@ -139,9 +139,9 @@ describe('rhachet roles mech ledger', () => {
         expect(
           parsed.grades.map((grade) => [grade.line.key, grade.runs, grade.verdict]),
         ).toEqual([
-          ['repo=ehmpathy.role=mechanic.guard.fast', 2, 'within'],
-          ['repo=ehmpathy.role=mechanic.check-permissions', 2, 'over (clean cpu)'],
-          ['repo=ehmpathy.role=mechanic.onstop', 0, 'no data'],
+          ['ehmpathy.mechanic.guard.fast', 2, 'within'],
+          ['ehmpathy.mechanic.check-permissions', 2, 'over (clean cpu)'],
+          ['ehmpathy.mechanic.onstop', 0, 'no data'],
         ]);
       });
     });
