@@ -1,18 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
-import { given, then, useBeforeAll, when } from 'test-fns';
-import { genTempDir } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { describeBrainLiveOnDemand } from '@src/.test/infra/describeBrainLiveOnDemand';
-
-import {
-  asCloneSayHeadSnapshotSafe,
-  enrollRealClaudeAndWaitReach,
-  expectCloneSaySuccessTree,
-  getRealClaudeOrThrow,
-  setupEnrollFixture,
-  setRealClaudeFirstRunAccepted,
-} from '@/blackbox/.test/infra/enrollCloneHarness';
-import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
@@ -21,6 +10,16 @@ import { getCloneSubmittedCount } from '@src/domain.operations/clone/getCloneSub
 import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 import { getCloneInputStateOrBlind } from '@src/domain.operations/clone/socket/getCloneInputStateOrBlind';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
+
+import {
+  asCloneSayHeadSnapshotSafe,
+  enrollRealClaudeAndWaitReach,
+  expectCloneSaySuccessTree,
+  getRealClaudeOrThrow,
+  setRealClaudeFirstRunAccepted,
+  setupEnrollFixture,
+} from '@/blackbox/.test/infra/enrollCloneHarness';
+import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
 /**
  * .what = the A1 measurement, and 🔴 **it REFUTES the claim it was written to confirm**. a
@@ -215,188 +214,208 @@ const captureQueuedWindow = async (input: {
   return { onScreen, transcriptCount };
 };
 
-describeBrainLiveOnDemand('A1 refuted — a brain-cli writes a QUEUED message to the transcript at submit (real acceptance)', () => {
-  given('[case1] a real claude with a turn already in flight', () => {
-    const scene = useBeforeAll(async () => {
-      // the loud gate — a ConstraintError (exit 2) when the real brain or its
-      // credentials are absent; this tier proves the premise or fails, never skips
-      const { binDir } = getRealClaudeOrThrow();
+describeBrainLiveOnDemand(
+  'A1 refuted — a brain-cli writes a QUEUED message to the transcript at submit (real acceptance)',
+  () => {
+    given('[case1] a real claude with a turn already in flight', () => {
+      const scene = useBeforeAll(async () => {
+        // the loud gate — a ConstraintError (exit 2) when the real brain or its
+        // credentials are absent; this tier proves the premise or fails, never skips
+        const { binDir } = getRealClaudeOrThrow();
 
-      const dir = genTempDir({ slug: 'clone-a1' });
-      setupEnrollFixture({ dir });
-      setRealClaudeFirstRunAccepted({ dir });
+        const dir = genTempDir({ slug: 'clone-a1' });
+        setupEnrollFixture({ dir });
+        setRealClaudeFirstRunAccepted({ dir });
 
-      const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
-      const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
+        const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
+        const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
 
-      const repoPath = getOneRepoPath({ from: dir });
-      const clone = getOneCloneByRef({
-        repoPath,
-        ref: asCloneRef({ raw: enrolled.address }),
+        const repoPath = getOneRepoPath({ from: dir });
+        const clone = getOneCloneByRef({
+          repoPath,
+          ref: asCloneRef({ raw: enrolled.address }),
+        });
+        if (clone === null)
+          throw new MalfunctionError(
+            'the enrolled clone was not found on disk',
+            {
+              address: enrolled.address,
+              hint: 'the enroll printed an address no clone dir answers to; check .agent/.actors/ under the fixture dir',
+            },
+          );
+
+        return { dir, env, repoPath, clone, ...enrolled };
       });
-      if (clone === null)
-        throw new MalfunctionError('the enrolled clone was not found on disk', {
-          address: enrolled.address,
-          hint: 'the enroll printed an address no clone dir answers to; check .agent/.actors/ under the fixture dir',
-        });
-
-      return { dir, env, repoPath, clone, ...enrolled };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
-
-    when('[t0] a second message is dispatched while the first turn streams', () => {
-      const observed = useBeforeAll(async () => {
-        // 🔴 the premise, asserted rather than assumed: `enqueued` is reachable ONLY while
-        // the screen probe answers. a blind probe collapses the verdict to the
-        // transcript-only path, which reports `released` — correct product behavior, and a
-        // false red for this journey. the harness's own waits read the RENDER, never this
-        // channel, so the capability is waited on directly here
-        await awaitProbeCapableOrThrow({ clone: scene.clone, timeoutMs: 30000 });
-
-        // M1 — a reply long enough that its turn is still IN FLIGHT by the time M2's
-        // dispatch reaches the socket. 2000 lines streams for a long while on the haiku
-        // this tier pins, against a ~1-2s M2 dispatch cost — an order of magnitude of
-        // margin, where 60 lines left almost none and 400 measured as marginal
-        const m1 =
-          'Print each integer from 1 to 2000, one per line, and no other text.';
-        const m1Dispatch = await dispatchViaCli({
-          dir: scene.dir,
-          env: scene.env,
-          address: scene.address,
-          message: m1,
-        });
-
-        // M2 — a unique sentinel dispatched INTO the in-flight turn, with NO transcript
-        // poll in between: M1's own SUCCESS verdict is already the proof the brain holds
-        // it, so a second wait for M1's disk write only burns the window this test needs
-        // open
-        const m2 = `A1-QUEUED-${Date.now().toString(36)}`;
-        const m2Dispatch = await dispatchViaCli({
-          dir: scene.dir,
-          env: scene.env,
-          address: scene.address,
-          message: m2,
-        });
-
-        // the A1 observation: at the first instant M2 is on screen, is it absent from
-        // the transcript?
-        const window = await captureQueuedWindow({
-          bg: scene.bg,
-          clone: scene.clone,
-          repoPath: scene.repoPath,
-          message: m2,
-          timeoutMs: 20000,
-        });
-
-        // M1's own transcript count, read AFTER the window rather than before M2 —
-        // the same assertion, taken at a moment that costs the observation naught
-        const m1Count = readSubmittedCount({
-          clone: scene.clone,
-          repoPath: scene.repoPath,
-          message: m1,
-        });
-
-        return { m1, m1Count, m1Dispatch, m2, m2Dispatch, window };
+      afterAll(async () => {
+        await scene.bg.kill();
       });
 
-      then('the first message was submitted (the brain is genuinely busy)', () => {
-        // two independent reads of the same fact: the shipped contract's own verdict at
-        // dispatch, and the transcript on disk afterward
-        //
-        // ⚠️ 🔴 the premise M1 carries is **the brain HOLDS it**, and BOTH success words
-        //   satisfy that — so the assert is over the success SET, never over one word. it
-        //   once demanded `said to` alone, and the demand was wrong on its own terms:
-        //   - `said to` (released) ⇒ the brain took M1 as a turn ⇒ busy from now
-        //   - `enqueued` ⇒ the brain was ALREADY busy with a prior turn at M1's dispatch,
-        //     so M1 waits behind it ⇒ busy from now, and busy for LONGER
-        //   ⇒ an `enqueued` M1 is a STRONGER busy-ness precondition, not a collapsed one.
-        //     measured 2026-09-18 under an 11-suite parallel realbrain tier: M1 came back
-        //     `enqueued for @:4c92db0f — mid-turn; lands next` and this row reddened while
-        //     every observation downstream of it held
-        //   - and the busy-ness this journey actually needs at the observation window is
-        //     proven directly by M2's own `enqueued` verdict, two rows below — never
-        //     inferred from M1's word
-        // .note = the verdict is still asserted, and still strictly: what widened is the
-        //   SET, from one word to the shipped success pair. a `withheld` or an `absent` M1
-        //   reddens this row exactly as before, so no defect class was traded away
-        expect(observed.m1Dispatch.stdout).toMatch(/said to|enqueued for/);
-        expect(observed.m1Count).toBeGreaterThanOrEqual(1);
-      });
-
-      then(
-        'the contract itself reported the second message as ENQUEUED — the A1 precondition',
+      when(
+        '[t0] a second message is dispatched while the first turn streams',
         () => {
-          expect(observed.m2Dispatch.stdout).toContain('enqueued');
-        },
-      );
+          const observed = useBeforeAll(async () => {
+            // 🔴 the premise, asserted rather than assumed: `enqueued` is reachable ONLY while
+            // the screen probe answers. a blind probe collapses the verdict to the
+            // transcript-only path, which reports `released` — correct product behavior, and a
+            // false red for this journey. the harness's own waits read the RENDER, never this
+            // channel, so the capability is waited on directly here
+            await awaitProbeCapableOrThrow({
+              clone: scene.clone,
+              timeoutMs: 30000,
+            });
 
-      then(
-        'both live say trees name a SUCCESS verdict, addressed to THIS clone',
-        () => {
-          // the branch-invariant properties a `toContain` cannot reach: the head glyph, the
-          // `@:` sigil, the address that must belong to the clone dispatched to, and the
-          // tail shape (at most one leaf; `enqueued for` owes its leaf plus a detail suffix).
-          // ⇒ a tree addressed to some OTHER clone carries `enqueued` too, so the contains
-          //   above passes on it. this is what refuses it
-          expectCloneSaySuccessTree({
-            stdout: observed.m1Dispatch.stdout,
-            serial: scene.serial,
+            // M1 — a reply long enough that its turn is still IN FLIGHT by the time M2's
+            // dispatch reaches the socket. 2000 lines streams for a long while on the haiku
+            // this tier pins, against a ~1-2s M2 dispatch cost — an order of magnitude of
+            // margin, where 60 lines left almost none and 400 measured as marginal
+            const m1 =
+              'Print each integer from 1 to 2000, one per line, and no other text.';
+            const m1Dispatch = await dispatchViaCli({
+              dir: scene.dir,
+              env: scene.env,
+              address: scene.address,
+              message: m1,
+            });
+
+            // M2 — a unique sentinel dispatched INTO the in-flight turn, with NO transcript
+            // poll in between: M1's own SUCCESS verdict is already the proof the brain holds
+            // it, so a second wait for M1's disk write only burns the window this test needs
+            // open
+            const m2 = `A1-QUEUED-${Date.now().toString(36)}`;
+            const m2Dispatch = await dispatchViaCli({
+              dir: scene.dir,
+              env: scene.env,
+              address: scene.address,
+              message: m2,
+            });
+
+            // the A1 observation: at the first instant M2 is on screen, is it absent from
+            // the transcript?
+            const window = await captureQueuedWindow({
+              bg: scene.bg,
+              clone: scene.clone,
+              repoPath: scene.repoPath,
+              message: m2,
+              timeoutMs: 20000,
+            });
+
+            // M1's own transcript count, read AFTER the window rather than before M2 —
+            // the same assertion, taken at a moment that costs the observation naught
+            const m1Count = readSubmittedCount({
+              clone: scene.clone,
+              repoPath: scene.repoPath,
+              message: m1,
+            });
+
+            return { m1, m1Count, m1Dispatch, m2, m2Dispatch, window };
           });
-          expectCloneSaySuccessTree({
-            stdout: observed.m2Dispatch.stdout,
-            serial: scene.serial,
+
+          then(
+            'the first message was submitted (the brain is genuinely busy)',
+            () => {
+              // two independent reads of the same fact: the shipped contract's own verdict at
+              // dispatch, and the transcript on disk afterward
+              //
+              // ⚠️ 🔴 the premise M1 carries is **the brain HOLDS it**, and BOTH success words
+              //   satisfy that — so the assert is over the success SET, never over one word. it
+              //   once demanded `said to` alone, and the demand was wrong on its own terms:
+              //   - `said to` (released) ⇒ the brain took M1 as a turn ⇒ busy from now
+              //   - `enqueued` ⇒ the brain was ALREADY busy with a prior turn at M1's dispatch,
+              //     so M1 waits behind it ⇒ busy from now, and busy for LONGER
+              //   ⇒ an `enqueued` M1 is a STRONGER busy-ness precondition, not a collapsed one.
+              //     measured 2026-09-18 under an 11-suite parallel realbrain tier: M1 came back
+              //     `enqueued for @:4c92db0f — mid-turn; lands next` and this row reddened while
+              //     every observation downstream of it held
+              //   - and the busy-ness this journey actually needs at the observation window is
+              //     proven directly by M2's own `enqueued` verdict, two rows below — never
+              //     inferred from M1's word
+              // .note = the verdict is still asserted, and still strictly: what widened is the
+              //   SET, from one word to the shipped success pair. a `withheld` or an `absent` M1
+              //   reddens this row exactly as before, so no defect class was traded away
+              expect(observed.m1Dispatch.stdout).toMatch(
+                /said to|enqueued for/,
+              );
+              expect(observed.m1Count).toBeGreaterThanOrEqual(1);
+            },
+          );
+
+          then(
+            'the contract itself reported the second message as ENQUEUED — the A1 precondition',
+            () => {
+              expect(observed.m2Dispatch.stdout).toContain('enqueued');
+            },
+          );
+
+          then(
+            'both live say trees name a SUCCESS verdict, addressed to THIS clone',
+            () => {
+              // the branch-invariant properties a `toContain` cannot reach: the head glyph, the
+              // `@:` sigil, the address that must belong to the clone dispatched to, and the
+              // tail shape (at most one leaf; `enqueued for` owes its leaf plus a detail suffix).
+              // ⇒ a tree addressed to some OTHER clone carries `enqueued` too, so the contains
+              //   above passes on it. this is what refuses it
+              expectCloneSaySuccessTree({
+                stdout: observed.m1Dispatch.stdout,
+                serial: scene.serial,
+              });
+              expectCloneSaySuccessTree({
+                stdout: observed.m2Dispatch.stdout,
+                serial: scene.serial,
+              });
+            },
+          );
+
+          then(
+            'the LIVE say heads render as snapped (masked vibecheck)',
+            () => {
+              // the vibecheck half the assertions above cannot give: a reviewer of this PR reads
+              // the shape a live pty + socket + subprocess actually put on stdout, with no run of
+              // their own. the mask drops the two fields that are a read of state — the verdict
+              // word and the address — so what the key holds is the render-invariant envelope
+              expect({
+                m1: asCloneSayHeadSnapshotSafe({
+                  stdout: observed.m1Dispatch.stdout,
+                }),
+                m2: asCloneSayHeadSnapshotSafe({
+                  stdout: observed.m2Dispatch.stdout,
+                }),
+              }).toMatchSnapshot();
+            },
+          );
+
+          then('the queued second message rendered on the pty screen', () => {
+            expect(observed.window.onScreen).toBe(true);
           });
-        },
-      );
 
-      then('the LIVE say heads render as snapped (masked vibecheck)', () => {
-        // the vibecheck half the assertions above cannot give: a reviewer of this PR reads
-        // the shape a live pty + socket + subprocess actually put on stdout, with no run of
-        // their own. the mask drops the two fields that are a read of state — the verdict
-        // word and the address — so what the key holds is the render-invariant envelope
-        expect({
-          m1: asCloneSayHeadSnapshotSafe({
-            stdout: observed.m1Dispatch.stdout,
-          }),
-          m2: asCloneSayHeadSnapshotSafe({
-            stdout: observed.m2Dispatch.stdout,
-          }),
-        }).toMatchSnapshot();
-      });
+          then(
+            '🔴 A1 REFUTED — the queued message was ALREADY in the transcript, exactly once',
+            () => {
+              // the measurement that inverts the premise. A1 predicted 0 here. it reads 1 — the
+              // brain wrote the user turn at SUBMIT, and the message is nonetheless still HELD
+              // (the `enqueued` verdict above is the contract's own word for that).
+              //
+              // EXACTLY 1, never `>= 1`: a double write at submit would make a count-based rise
+              // ambiguous in a second way, so the tighter assert is the one worth taking. the
+              // release-side read is out of scope (see the .note in the header)
+              expect(observed.window.transcriptCount).toEqual(1);
+            },
+          );
 
-      then('the queued second message rendered on the pty screen', () => {
-        expect(observed.window.onScreen).toBe(true);
-      });
-
-      then(
-        '🔴 A1 REFUTED — the queued message was ALREADY in the transcript, exactly once',
-        () => {
-          // the measurement that inverts the premise. A1 predicted 0 here. it reads 1 — the
-          // brain wrote the user turn at SUBMIT, and the message is nonetheless still HELD
-          // (the `enqueued` verdict above is the contract's own word for that).
-          //
-          // EXACTLY 1, never `>= 1`: a double write at submit would make a count-based rise
-          // ambiguous in a second way, so the tighter assert is the one worth taking. the
-          // release-side read is out of scope (see the .note in the header)
-          expect(observed.window.transcriptCount).toEqual(1);
-        },
-      );
-
-      then(
-        '⇒ so the transcript CANNOT part `enqueued` from `released` — the screen read is what does',
-        () => {
-          // the corollary, asserted as the PAIR rather than restated in prose: one dispatch
-          // carries an `enqueued` verdict AND a risen transcript count at the same instant.
-          // any verdict computed from the transcript alone would have to call this
-          // `released`, which is the exact mislabel the `queued` screen field exists to
-          // close. this row is what goes red if a future brain-cli defers the write to
-          // release — the signal that the screen read had become unnecessary
-          expect(observed.m2Dispatch.stdout).toContain('enqueued');
-          expect(observed.window.transcriptCount).toBeGreaterThanOrEqual(1);
+          then(
+            '⇒ so the transcript CANNOT part `enqueued` from `released` — the screen read is what does',
+            () => {
+              // the corollary, asserted as the PAIR rather than restated in prose: one dispatch
+              // carries an `enqueued` verdict AND a risen transcript count at the same instant.
+              // any verdict computed from the transcript alone would have to call this
+              // `released`, which is the exact mislabel the `queued` screen field exists to
+              // close. this row is what goes red if a future brain-cli defers the write to
+              // release — the signal that the screen read had become unnecessary
+              expect(observed.m2Dispatch.stdout).toContain('enqueued');
+              expect(observed.window.transcriptCount).toBeGreaterThanOrEqual(1);
+            },
+          );
         },
       );
     });
-  });
-});
+  },
+);

@@ -5,11 +5,11 @@ import { getUuid } from 'uuid-fns';
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { setCloneTranscriptRow } from '@src/.test/assets/setCloneTranscriptRow';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
+import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { existsSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { getOneCloneByRef } from '../getOneCloneByRef';
 import {
   BOOT_CACHE_LEAD_UNANSWERED_MS,
   BOOT_CACHE_LEAD_UNSENT_MS,

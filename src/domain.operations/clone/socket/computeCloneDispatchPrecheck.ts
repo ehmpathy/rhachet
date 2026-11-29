@@ -1,4 +1,4 @@
-import type { CloneInputState } from '../screen/computeCloneInputState';
+import type { CloneInputState } from '@src/domain.operations/clone/screen/computeCloneInputState';
 
 /**
  * .what = the reasons a server-side dequeue pre-check refuses a write — the `withheld`

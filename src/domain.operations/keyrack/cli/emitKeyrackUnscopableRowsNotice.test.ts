@@ -1,6 +1,7 @@
 import { given, then, when } from 'test-fns';
 
-import { KEYRACK_VALID_ENVS } from '../constants';
+import { KEYRACK_VALID_ENVS } from '@src/domain.operations/keyrack/constants';
+
 import { emitKeyrackUnscopableRowsNotice } from './emitKeyrackUnscopableRowsNotice';
 
 /**

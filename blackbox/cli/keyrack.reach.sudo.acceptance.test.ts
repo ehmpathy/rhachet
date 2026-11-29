@@ -1,6 +1,7 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
-
 import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -8,8 +9,6 @@ import {
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
 
 /**
  * .what = a SUDO key cut at a reach, driven through the real cli → socket → daemon wire
@@ -209,9 +208,12 @@ describe('keyrack reach on a sudo key', () => {
       //    destructive `del` path, applied here to the refusal: a stderr-only snap is blind to
       //    whatever APPEARS on stdout, so a refusal that leaked a byte there would drift with
       //    no visible diff. the empty snapshot is what makes stdout's silence provable
-      then('the refusal leaves stdout empty — the sibling stream, snapped', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout');
-      });
+      then(
+        'the refusal leaves stdout empty — the sibling stream, snapped',
+        () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout');
+        },
+      );
     });
 
     /**
@@ -447,119 +449,128 @@ describe('keyrack reach on a sudo key', () => {
    * .note = the peer reach is asserted to SURVIVE — a `del` that removed both would satisfy any
    *         "it is gone" assertion while it destroyed a credential nobody asked it to touch
    */
-  given('[case2] a reach-cut sudo key, deleted from a repo with no manifest', () => {
-    const repo = useBeforeAll(async () => {
-      const repoFound = await genTestTempRepo({
-        fixture: 'with-keyrack-sudo-reach',
-      });
-      // DELETE the repo manifest — this is what forces `del` down the org-DERIVATION branch
-      rmSync(join(repoFound.path, '.agent', 'keyrack.yml'), { force: true });
-      return repoFound;
-    });
-
-    when('[t0] the key is deleted at one reach, with the org left to derive', () => {
-      const deleted = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          // .note = deliberately NO `--org` — to name it would skip the derivation branch
-          //         entirely and prove not one thing about the read under test
-          args: [
-            'keyrack',
-            'del',
-            '--env',
-            'sudo',
-            '--key',
-            'SUDO_AT_REACH',
-            '--reach',
-            'github://org=ehmpathy',
-          ],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
-        }),
-      );
-
-      // ⛔ THE clamp. before the repair this exited 2 with
-      //    `key 'SUDO_AT_REACH' not found in host manifest for env 'sudo'` — on a rack that
-      //    plainly holds it, twice over
-      then('it exits 0 — the org was derived from the slug, never the address', () => {
-        expect(deleted.status).toEqual(0);
-      });
-
-      then('the refusal message is absent — the key was found', () => {
-        const rendered = `${deleted.stdout}${deleted.stderr}`;
-        expect(rendered).not.toContain('not found in host manifest');
-      });
-
-      // ⛔ THE HOLE A PEER REVIEW FOUND IN THIS VERY CLAMP, CLOSED. every assertion above is
-      //    NEGATIVE — exit 0, and an error phrase absent. a `del` that FOUND the key and then
-      //    silently failed to remove it would satisfy all of them, and the peer-survives case
-      //    below would pass too. so the clamp proved the key was FOUND and never that it DIED
-      // .note = `list --json` is keyed by ADDRESS, which makes it the exact instrument this
-      //         case wants: it proves the addressed entry is gone WITHOUT a parse of the
-      //         address, and in the same read it proves the peer address is still filed
-      //         (`keyrack.del.acceptance.test.ts` uses this same probe at four cases)
-      then('the target address is truly gone, and ONLY it', async () => {
-        const listed = await invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--json'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
+  given(
+    '[case2] a reach-cut sudo key, deleted from a repo with no manifest',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const repoFound = await genTestTempRepo({
+          fixture: 'with-keyrack-sudo-reach',
         });
-        const rack = JSON.parse(listed.stdout) as Record<string, unknown>;
-
-        // the address that was named is gone
-        expect(
-          rack['@all.sudo.SUDO_AT_REACH@github://org=ehmpathy'],
-        ).toBeUndefined();
-
-        // ⚠️ and the peer address is STILL FILED. a `del` that swept by slug would have
-        //    taken both, and every other assertion in this case would have stayed green
-        expect(
-          rack['@all.sudo.SUDO_AT_REACH@github://org=ahbode'],
-        ).toBeDefined();
+        // DELETE the repo manifest — this is what forces `del` down the org-DERIVATION branch
+        rmSync(join(repoFound.path, '.agent', 'keyrack.yml'), { force: true });
+        return repoFound;
       });
 
-      // ⚠️ `del` is a DESTRUCTIVE path with its own renderer (`asKeyrackDelReport`), so the
-      //    human must be able to read WHICH key died at a glance. BOTH streams are snapped,
-      //    the empty one too — a stdout-only snap is blind to content that appears on the
-      //    unsnapped stream, and the empty stderr snap is what proves it stays empty
-      //    (the shape `keyrack.del.acceptance.test.ts` sets for every destructive case)
-      then('the destruction renders as snapped', () => {
-        expect(asSnapshotSafe(deleted.stdout)).toMatchSnapshot('stdout');
-      });
+      when(
+        '[t0] the key is deleted at one reach, with the org left to derive',
+        () => {
+          const deleted = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              // .note = deliberately NO `--org` — to name it would skip the derivation branch
+              //         entirely and prove not one thing about the read under test
+              args: [
+                'keyrack',
+                'del',
+                '--env',
+                'sudo',
+                '--key',
+                'SUDO_AT_REACH',
+                '--reach',
+                'github://org=ehmpathy',
+              ],
+              cwd: repo.path,
+              env: envIsolated(repo.path),
+              logOnError: false,
+            }),
+          );
 
-      then('stderr matches snapshot', () => {
-        expect(asSnapshotSafe(deleted.stderr)).toMatchSnapshot('stderr');
-      });
+          // ⛔ THE clamp. before the repair this exited 2 with
+          //    `key 'SUDO_AT_REACH' not found in host manifest for env 'sudo'` — on a rack that
+          //    plainly holds it, twice over
+          then(
+            'it exits 0 — the org was derived from the slug, never the address',
+            () => {
+              expect(deleted.status).toEqual(0);
+            },
+          );
 
-      // ⚠️ the peer reach must SURVIVE. a del that swept both addresses would pass every
-      //    assertion above while it destroyed a credential the human never named
-      // .note = the spawn sits in `useBeforeAll`, as every peer invocation in these three files
-      //         does, rather than inside the `then` body. it reads the rack AFTER `deleted`
-      //         (declaration order fixes that), so the sequence is pinned by the scene rather
-      //         than by which `then` jest happens to run first
-      const unlockedPeer = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'unlock',
-            '--env',
-            'sudo',
-            '--key',
-            'SUDO_AT_REACH',
-            '--reach',
-            'github://org=ahbode',
-          ],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
-        }),
+          then('the refusal message is absent — the key was found', () => {
+            const rendered = `${deleted.stdout}${deleted.stderr}`;
+            expect(rendered).not.toContain('not found in host manifest');
+          });
+
+          // ⛔ THE HOLE A PEER REVIEW FOUND IN THIS VERY CLAMP, CLOSED. every assertion above is
+          //    NEGATIVE — exit 0, and an error phrase absent. a `del` that FOUND the key and then
+          //    silently failed to remove it would satisfy all of them, and the peer-survives case
+          //    below would pass too. so the clamp proved the key was FOUND and never that it DIED
+          // .note = `list --json` is keyed by ADDRESS, which makes it the exact instrument this
+          //         case wants: it proves the addressed entry is gone WITHOUT a parse of the
+          //         address, and in the same read it proves the peer address is still filed
+          //         (`keyrack.del.acceptance.test.ts` uses this same probe at four cases)
+          then('the target address is truly gone, and ONLY it', async () => {
+            const listed = await invokeRhachetCliBinary({
+              args: ['keyrack', 'list', '--json'],
+              cwd: repo.path,
+              env: envIsolated(repo.path),
+              logOnError: false,
+            });
+            const rack = JSON.parse(listed.stdout) as Record<string, unknown>;
+
+            // the address that was named is gone
+            expect(
+              rack['@all.sudo.SUDO_AT_REACH@github://org=ehmpathy'],
+            ).toBeUndefined();
+
+            // ⚠️ and the peer address is STILL FILED. a `del` that swept by slug would have
+            //    taken both, and every other assertion in this case would have stayed green
+            expect(
+              rack['@all.sudo.SUDO_AT_REACH@github://org=ahbode'],
+            ).toBeDefined();
+          });
+
+          // ⚠️ `del` is a DESTRUCTIVE path with its own renderer (`asKeyrackDelReport`), so the
+          //    human must be able to read WHICH key died at a glance. BOTH streams are snapped,
+          //    the empty one too — a stdout-only snap is blind to content that appears on the
+          //    unsnapped stream, and the empty stderr snap is what proves it stays empty
+          //    (the shape `keyrack.del.acceptance.test.ts` sets for every destructive case)
+          then('the destruction renders as snapped', () => {
+            expect(asSnapshotSafe(deleted.stdout)).toMatchSnapshot('stdout');
+          });
+
+          then('stderr matches snapshot', () => {
+            expect(asSnapshotSafe(deleted.stderr)).toMatchSnapshot('stderr');
+          });
+
+          // ⚠️ the peer reach must SURVIVE. a del that swept both addresses would pass every
+          //    assertion above while it destroyed a credential the human never named
+          // .note = the spawn sits in `useBeforeAll`, as every peer invocation in these three files
+          //         does, rather than inside the `then` body. it reads the rack AFTER `deleted`
+          //         (declaration order fixes that), so the sequence is pinned by the scene rather
+          //         than by which `then` jest happens to run first
+          const unlockedPeer = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'unlock',
+                '--env',
+                'sudo',
+                '--key',
+                'SUDO_AT_REACH',
+                '--reach',
+                'github://org=ahbode',
+              ],
+              cwd: repo.path,
+              env: envIsolated(repo.path),
+              logOnError: false,
+            }),
+          );
+
+          then('the PEER reach is untouched and still unlocks', () => {
+            expect(unlockedPeer.status).toEqual(0);
+            expect(unlockedPeer.stdout).toContain('reach: github://org=ahbode');
+          });
+        },
       );
-
-      then('the PEER reach is untouched and still unlocks', () => {
-        expect(unlockedPeer.status).toEqual(0);
-        expect(unlockedPeer.stdout).toContain('reach: github://org=ahbode');
-      });
-    });
-  });
+    },
+  );
 });

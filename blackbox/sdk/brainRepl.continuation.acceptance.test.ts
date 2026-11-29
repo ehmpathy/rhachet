@@ -1,11 +1,11 @@
 import { given, then, when } from 'test-fns';
 import { z } from 'zod';
 
-// import from dist to verify export works for consumers
-import type { BrainRepl } from '../../dist';
-
 // import test fixtures from shared infra
 import { genMockedBrainRepl } from '@src/.test.assets/genMockedBrainRepl';
+
+// import from dist to verify export works for consumers
+import type { BrainRepl } from '../../dist';
 
 /**
  * acceptance tests for BrainRepl continuation via episode and series references
@@ -74,7 +74,9 @@ describe('brainRepl.continuation', () => {
           throw new Error('series must not be null for BrainRepl');
 
         // new series has more episodes
-        expect(second.series.episodes.length).toBeGreaterThan(firstEpisodeCount);
+        expect(second.series.episodes.length).toBeGreaterThan(
+          firstEpisodeCount,
+        );
         // prior series is unchanged (immutable)
         expect(first.series.episodes.length).toEqual(firstEpisodeCount);
       });

@@ -3,7 +3,8 @@ import { createServer, type Server, type Socket } from 'net';
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
-import { getCloneSocketPath } from '../getCloneSocketPath';
+import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
+
 import { sayClone } from './sayClone';
 
 /**

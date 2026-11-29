@@ -10,6 +10,10 @@ import {
 } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
+import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
+import { isCloneLive } from '@src/domain.operations/clone/isCloneLive';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import {
   existsSync,
   realpathSync,
@@ -18,9 +22,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { connect, createServer, type Socket } from 'node:net';
-import { getCloneSocketPath } from '../getCloneSocketPath';
-import { isCloneLive } from '../isCloneLive';
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
 import { asCloneDispatchAckFrame } from './asCloneDispatchAckFrame';
 import { genCloneSocketServer } from './genCloneSocketServer';
 import { getCloneInputState } from './getCloneInputState';

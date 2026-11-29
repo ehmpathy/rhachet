@@ -12,7 +12,7 @@ import type { GStitcher } from '@src/domain.objects/Stitcher';
 import { StitchSetEvent } from '@src/domain.objects/StitchSetEvent';
 import { withStitchTrail } from '@src/domain.operations/stitch/withStitchTrail';
 
-import { enweaveOneStitcher } from './enweaveOneStitcher';
+import type { enweaveOneStitcher } from './enweaveOneStitcher';
 
 export class StitcherHaltedError extends HelpfulError<{
   reason: string;
@@ -28,12 +28,15 @@ export class StitcherHaltedError extends HelpfulError<{
  * .note =
  *   - will halt by default after 100 cycles or 1 hr, configurable
  *   - if halted, will fail fast; can resume halted weaves on demand, after repair
+ *   - `enweave` is the dispatcher, injected so this module never imports enweaveOneStitcher at
+ *     runtime (the dispatcher imports each composite; a runtime import back is a module cycle)
  */
 export const enweaveOneCycle = withStitchTrail(
   async <TStitcher extends GStitcher>(
     input: {
       stitcher: StitchCycle<TStitcher>;
       threads: TStitcher['threads'];
+      enweave: typeof enweaveOneStitcher;
     },
     context: TStitcher['context'],
   ): Promise<StitchSetEvent<TStitcher['threads'], TStitcher['output']>> => {
@@ -97,7 +100,7 @@ export const enweaveOneCycle = withStitchTrail(
 
       // run the repeatee step
       const { stitch: repeateeStitch, threads: afterRepeatee } =
-        await enweaveOneStitcher(
+        await input.enweave(
           { stitcher: repeatee, threads: progress.threads },
           context,
         );
@@ -109,7 +112,7 @@ export const enweaveOneCycle = withStitchTrail(
 
       // run the decider to determine whether to continue
       const { stitch: deciderStitch, threads: afterDecider } =
-        await enweaveOneStitcher(
+        await input.enweave(
           { stitcher: decider, threads: progress.threads },
           context,
         );

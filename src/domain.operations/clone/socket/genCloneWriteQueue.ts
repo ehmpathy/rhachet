@@ -1,6 +1,6 @@
+import { getCloneTraceSink } from '@src/domain.operations/clone/getCloneTraceSink';
 import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 
-import { getCloneTraceSink } from '../getCloneTraceSink';
 import type { CloneWithheldReason } from './computeCloneDispatchPrecheck';
 import type { CloneOperationalRejectReason } from './computeCloneOperationalRejectClass';
 import { CLONE_WRITE_QUEUE_MAX_DEPTH } from './constants';

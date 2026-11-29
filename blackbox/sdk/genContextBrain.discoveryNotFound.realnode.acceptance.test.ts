@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
 
 /**
@@ -78,9 +77,12 @@ describe('genContextBrain.discoveryNotFound.realnode.acceptance', () => {
           expect(report.generic?.message).toContain('esmfix/repl-beta');
         });
 
-        then('the rendered discovery not-found message matches snapshot', () => {
-          expect(report.generic?.message).toMatchSnapshot();
-        });
+        then(
+          'the rendered discovery not-found message matches snapshot',
+          () => {
+            expect(report.generic?.message).toMatchSnapshot();
+          },
+        );
       });
 
       when('[t1] a typed repl choice matches no fixture repl', () => {

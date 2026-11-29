@@ -1,8 +1,8 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -348,21 +348,24 @@ env.test:
       //    phrase match by a trace that contains the phrase. this command rendered TWO
       //    error shapes inches apart: its `--reach` guard gave the blocked tree while its
       //    usage guards gave a stack trace (`rule.forbid.surprises`)
-      then('the refusal renders as the blocked tree, never a raw class dump', () => {
-        const output = result.stderr + result.stdout;
-        // keyrack roots on its own lock, never the generic `🐚` shell nor a role mascot
-        // (`rule.require.keyrack-emoji-palette`)
-        expect(output).toContain('🔐 keyrack get');
-        expect(output).toContain('✋ ConstraintError:');
-        expect(output).not.toContain('bummer dude');
-        expect(output).not.toContain('🐢');
-        expect(output).not.toContain('BadRequestError');
-        // the DUMP is forbidden, never the CLASS at the node — told apart by COLUMN, not by
-        // the token. a bare word ban forbids the class anywhere, which is the regression
-        // itself encoded as a clamp (`rule.require.unabridged-error-prefix`)
-        expect(output).not.toMatch(/^✋ ConstraintError:/m);
-        expect(output).not.toContain('[args]');
-      });
+      then(
+        'the refusal renders as the blocked tree, never a raw class dump',
+        () => {
+          const output = result.stderr + result.stdout;
+          // keyrack roots on its own lock, never the generic `🐚` shell nor a role mascot
+          // (`rule.require.keyrack-emoji-palette`)
+          expect(output).toContain('🔐 keyrack get');
+          expect(output).toContain('✋ ConstraintError:');
+          expect(output).not.toContain('bummer dude');
+          expect(output).not.toContain('🐢');
+          expect(output).not.toContain('BadRequestError');
+          // the DUMP is forbidden, never the CLASS at the node — told apart by COLUMN, not by
+          // the token. a bare word ban forbids the class anywhere, which is the regression
+          // itself encoded as a clamp (`rule.require.unabridged-error-prefix`)
+          expect(output).not.toMatch(/^✋ ConstraintError:/m);
+          expect(output).not.toContain('[args]');
+        },
+      );
 
       then('the refusal names the fix', () => {
         const output = result.stderr + result.stdout;
@@ -394,19 +397,22 @@ env.test:
       // .note = the second of `get`'s usage refusals, clamped for the same reason. both
       //         are far likelier to be hit than any vault-level fault — they are what a
       //         human meets the first time they type the command from memory
-      then('the refusal renders as the blocked tree, never a raw class dump', () => {
-        const output = result.stderr + result.stdout;
-        expect(output).toContain('🔐 keyrack get');
-        expect(output).toContain('✋ ConstraintError:');
-        expect(output).not.toContain('bummer dude');
-        expect(output).not.toContain('🐢');
-        expect(output).not.toContain('BadRequestError');
-        // the DUMP is forbidden, never the CLASS at the node — told apart by COLUMN, not by
-        // the token. a bare word ban forbids the class anywhere, which is the regression
-        // itself encoded as a clamp (`rule.require.unabridged-error-prefix`)
-        expect(output).not.toMatch(/^✋ ConstraintError:/m);
-        expect(output).not.toContain('[args]');
-      });
+      then(
+        'the refusal renders as the blocked tree, never a raw class dump',
+        () => {
+          const output = result.stderr + result.stdout;
+          expect(output).toContain('🔐 keyrack get');
+          expect(output).toContain('✋ ConstraintError:');
+          expect(output).not.toContain('bummer dude');
+          expect(output).not.toContain('🐢');
+          expect(output).not.toContain('BadRequestError');
+          // the DUMP is forbidden, never the CLASS at the node — told apart by COLUMN, not by
+          // the token. a bare word ban forbids the class anywhere, which is the regression
+          // itself encoded as a clamp (`rule.require.unabridged-error-prefix`)
+          expect(output).not.toMatch(/^✋ ConstraintError:/m);
+          expect(output).not.toContain('[args]');
+        },
+      );
     });
   });
 
@@ -580,9 +586,12 @@ env.test:
         );
       });
 
-      then('keyrack exits 0 — a closed pipe is normal, the way `yes | head` is', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'keyrack exits 0 — a closed pipe is normal, the way `yes | head` is',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('no raw node stack trace reaches a human', () => {
         // each of the three is a distinct fingerprint of the crash, so a partial
@@ -772,9 +781,12 @@ env.test:
         }),
       );
 
-      then('exits with status 0 (opt-in does not break an available get)', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'exits with status 0 (opt-in does not break an available get)',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('stdout is raw secret value', () => {
         expect(result.stdout).toEqual(envValue);

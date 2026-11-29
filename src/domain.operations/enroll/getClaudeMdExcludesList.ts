@@ -1,5 +1,6 @@
+import { BRAIN_DIR_BOOT_FILENAMES } from '@src/domain.operations/boot/constants';
+
 import { join } from 'node:path';
-import { BRAIN_DIR_BOOT_FILENAMES } from '../boot/constants';
 
 /**
  * .what = the `claudeMdExcludes` an enrolled clone carries: each repo door in both

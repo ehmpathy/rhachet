@@ -27,90 +27,99 @@ describe('keyrack key-expansion', () => {
       });
     });
 
-    when('[t0] get --key testorg.prep.AWS_PROFILE --json (without unlock)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'testorg.prep.AWS_PROFILE',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-        }),
-      );
+    when(
+      '[t0] get --key testorg.prep.AWS_PROFILE --json (without unlock)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.prep.AWS_PROFILE',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+          }),
+        );
 
-      then('status is locked (vault key requires unlock)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
+        then('status is locked (vault key requires unlock)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('locked');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t0.5] unlock prep then get --key testorg.prep.AWS_PROFILE --json', () => {
-      // unlock prep keys into daemon
-      useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'prep'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-        }),
-      );
+    when(
+      '[t0.5] unlock prep then get --key testorg.prep.AWS_PROFILE --json',
+      () => {
+        // unlock prep keys into daemon
+        useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'unlock', '--env', 'prep'],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+          }),
+        );
 
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'testorg.prep.AWS_PROFILE',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-        }),
-      );
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.prep.AWS_PROFILE',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+          }),
+        );
 
-      then('status is granted after unlock', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
+        then('status is granted after unlock', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('granted');
+        });
 
-      then('grant.slug contains raw key name AWS_PROFILE', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.slug).toEqual('testorg.prep.AWS_PROFILE');
-      });
+        then('grant.slug contains raw key name AWS_PROFILE', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.grant.slug).toEqual('testorg.prep.AWS_PROFILE');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t1] get --key testorg.prep.AWS_PROFILE (human readable, without unlock)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.prep.AWS_PROFILE'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-        }),
-      );
+    when(
+      '[t1] get --key testorg.prep.AWS_PROFILE (human readable, without unlock)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'get', '--key', 'testorg.prep.AWS_PROFILE'],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+          }),
+        );
 
-      then('output contains locked and AWS_PROFILE', () => {
-        expect(result.stdout).toContain('locked');
-        expect(result.stdout).toContain('AWS_PROFILE');
-      });
+        then('output contains locked and AWS_PROFILE', () => {
+          expect(result.stdout).toContain('locked');
+          expect(result.stdout).toContain('AWS_PROFILE');
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -175,7 +184,15 @@ describe('keyrack key-expansion', () => {
     when('[t1] get --key AWS_PROFILE --env prep (without unlock)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'AWS_PROFILE', '--env', 'prep', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'AWS_PROFILE',
+            '--env',
+            'prep',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
         }),
@@ -203,7 +220,15 @@ describe('keyrack key-expansion', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'AWS_PROFILE', '--env', 'prep', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'AWS_PROFILE',
+            '--env',
+            'prep',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
         }),
@@ -242,7 +267,15 @@ describe('keyrack key-expansion', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'SHARED_API_KEY', '--env', 'prod', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'SHARED_API_KEY',
+            '--env',
+            'prod',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
         }),

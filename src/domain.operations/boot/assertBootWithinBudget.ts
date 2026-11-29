@@ -1,8 +1,8 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { BootBudget } from '@src/domain.objects/RoleBootSpec';
+import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 
-import { getOneBrainTokenCounter } from '../brainCost/getOneBrainTokenCounter';
 import {
   asBootBudgetReadout,
   type BootBudgetRung,

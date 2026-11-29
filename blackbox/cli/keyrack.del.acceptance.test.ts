@@ -42,12 +42,7 @@ describe('keyrack del', () => {
     when('[t0] del with full slug (testorg.test.DEL_FULL_SLUG_KEY)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'del',
-            '--key',
-            'testorg.test.DEL_FULL_SLUG_KEY',
-          ],
+          args: ['keyrack', 'del', '--key', 'testorg.test.DEL_FULL_SLUG_KEY'],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -108,14 +103,7 @@ describe('keyrack del', () => {
     when('[t0] del with raw key and --env test', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'del',
-            '--key',
-            'DEL_RAW_KEY',
-            '--env',
-            'test',
-          ],
+          args: ['keyrack', 'del', '--key', 'DEL_RAW_KEY', '--env', 'test'],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -172,12 +160,7 @@ describe('keyrack del', () => {
     when('[t0] del with full slug, no --env', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'del',
-            '--key',
-            'testorg.prod.DEL_INFER_KEY',
-          ],
+          args: ['keyrack', 'del', '--key', 'testorg.prod.DEL_INFER_KEY'],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -215,12 +198,7 @@ describe('keyrack del', () => {
     when('[t0] del with full slug from different org', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'del',
-            '--key',
-            'wrongorg.test.SOME_KEY',
-          ],
+          args: ['keyrack', 'del', '--key', 'wrongorg.test.SOME_KEY'],
           cwd: repo.path,
           env: { HOME: repo.path },
           logOnError: false,
@@ -248,35 +226,38 @@ describe('keyrack del', () => {
       //    was the ONE command whose refusal read that way; `set`, `source`, and `unlock`
       //    each render the blocked tree for the identical error class
       //    (`rule.forbid.surprises`)
-      then('the refusal renders as the blocked tree, never a raw class dump', () => {
-        const output = result.stdout + result.stderr;
-        // .note = keyrack roots EVERY output — success or blocked — on its own lock glyph,
-        //         never the generic treestruct shell `🐚` and never a role mascot. a keyrack
-        //         refusal is about a credential, not about whichever role typed the command
-        //         (`rule.require.keyrack-emoji-palette`)
-        expect(output).toContain('🔐 keyrack del');
-        expect(output).toContain('✋ ConstraintError:');
+      then(
+        'the refusal renders as the blocked tree, never a raw class dump',
+        () => {
+          const output = result.stdout + result.stderr;
+          // .note = keyrack roots EVERY output — success or blocked — on its own lock glyph,
+          //         never the generic treestruct shell `🐚` and never a role mascot. a keyrack
+          //         refusal is about a credential, not about whichever role typed the command
+          //         (`rule.require.keyrack-emoji-palette`)
+          expect(output).toContain('🔐 keyrack del');
+          expect(output).toContain('✋ ConstraintError:');
 
-        // ⛔ the mascot must never come back. a `🐢 bummer dude...` banner is a DEFECT here by
-        //    that same rule, and this branch carried one until it was rebased onto the fix —
-        //    so the regression net stays
-        expect(output).not.toContain('bummer dude');
-        expect(output).not.toContain('🐢');
+          // ⛔ the mascot must never come back. a `🐢 bummer dude...` banner is a DEFECT here by
+          //    that same rule, and this branch carried one until it was rebased onto the fix —
+          //    so the regression net stays
+          expect(output).not.toContain('bummer dude');
+          expect(output).not.toContain('🐢');
 
-        // ⚠️ the PARENT class is forbidden — it names no owner and no exit code, so a throw
-        //    site that reaches for one owes a leaf instead (`rule.forbid.helpful-error-parents`)
-        expect(output).not.toContain('BadRequestError');
+          // ⚠️ the PARENT class is forbidden — it names no owner and no exit code, so a throw
+          //    site that reaches for one owes a leaf instead (`rule.forbid.helpful-error-parents`)
+          expect(output).not.toContain('BadRequestError');
 
-        // ⚠️ the LEAF class is REQUIRED at the node (asserted above) and forbidden only as a
-        //    flush-left DUMP — the two are told apart by COLUMN, never by the token.
-        // ⚠️ .why = this row read `not.toContain('ConstraintError')` under the comment "the
-        //    class name is an internal fact; a human owes none of it". that premise is FALSE
-        //    and is the origin of this regression: the class is the one token that says WHO
-        //    must fix the fault and what the exit code is, so it is the most actionable field
-        //    a human is owed, never an internal fact (`rule.require.unabridged-error-prefix`)
-        expect(output).not.toMatch(/^✋ ConstraintError:/m);
-        expect(output).not.toContain('[args]');
-      });
+          // ⚠️ the LEAF class is REQUIRED at the node (asserted above) and forbidden only as a
+          //    flush-left DUMP — the two are told apart by COLUMN, never by the token.
+          // ⚠️ .why = this row read `not.toContain('ConstraintError')` under the comment "the
+          //    class name is an internal fact; a human owes none of it". that premise is FALSE
+          //    and is the origin of this regression: the class is the one token that says WHO
+          //    must fix the fault and what the exit code is, so it is the most actionable field
+          //    a human is owed, never an internal fact (`rule.require.unabridged-error-prefix`)
+          expect(output).not.toMatch(/^✋ ConstraintError:/m);
+          expect(output).not.toContain('[args]');
+        },
+      );
 
       // a refusal that only names the symptom has done half its job
       // (`rule.require.errors-name-the-fix`)
@@ -337,18 +318,21 @@ describe('keyrack del', () => {
       //         `[case4]` is. these are the two a human is far likelier to hit than any
       //         vault-level refusal, so a fix that wrapped only the domain call would have
       //         left BOTH of them raw and still read as done
-      then('the refusal renders as the blocked tree, never a raw class dump', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('🔐 keyrack del');
-        expect(output).toContain('✋ ConstraintError:');
-        expect(output).not.toContain('bummer dude');
-        expect(output).not.toContain('🐢');
-        // the PARENT is forbidden outright; the LEAF only as a flush-left dump
-        // (`rule.forbid.helpful-error-parents` + `rule.require.unabridged-error-prefix`)
-        expect(output).not.toContain('BadRequestError');
-        expect(output).not.toMatch(/^✋ ConstraintError:/m);
-        expect(output).not.toContain('[args]');
-      });
+      then(
+        'the refusal renders as the blocked tree, never a raw class dump',
+        () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('🔐 keyrack del');
+          expect(output).toContain('✋ ConstraintError:');
+          expect(output).not.toContain('bummer dude');
+          expect(output).not.toContain('🐢');
+          // the PARENT is forbidden outright; the LEAF only as a flush-left dump
+          // (`rule.forbid.helpful-error-parents` + `rule.require.unabridged-error-prefix`)
+          expect(output).not.toContain('BadRequestError');
+          expect(output).not.toMatch(/^✋ ConstraintError:/m);
+          expect(output).not.toContain('[args]');
+        },
+      );
 
       // the fix here is the more useful half: it names the env the slug actually carries,
       // which is the one fact the human did not have
@@ -596,9 +580,12 @@ describe('keyrack del', () => {
       //         (`rule.forbid.nonidempotent-mutations`). without this line every other
       //         assertion below would still pass on a CRASH, because a stack trace that
       //         happens to name the exid satisfies both the `toContain` and the snapshot
-      then('exits with status 0 — an addressed miss is a no-op, not a crash', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'exits with status 0 — an addressed miss is a no-op, not a crash',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('the peer that IS held is not destroyed as a side effect', () => {
         const listResult = invokeRhachetCliBinary({

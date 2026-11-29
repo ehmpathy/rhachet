@@ -39,7 +39,9 @@ describe('keyrack vault os.secure', () => {
       then('json contains SECURE_API_KEY with os.secure vault', () => {
         const parsed = JSON.parse(result.stdout);
         expect(parsed['testorg.test.SECURE_API_KEY']).toBeDefined();
-        expect(parsed['testorg.test.SECURE_API_KEY'].vault).toEqual('os.secure');
+        expect(parsed['testorg.test.SECURE_API_KEY'].vault).toEqual(
+          'os.secure',
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -48,7 +50,11 @@ describe('keyrack vault os.secure', () => {
         const snapped = Object.fromEntries(
           Object.entries(parsed).map(([k, v]: [string, any]) => [
             k,
-            { ...(v as Record<string, unknown>), createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' },
+            {
+              ...(v as Record<string, unknown>),
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            },
           ]),
         );
         expect(snapped).toMatchSnapshot();
@@ -90,50 +96,53 @@ describe('keyrack vault os.secure', () => {
       genTestTempRepo({ fixture: 'with-vault-os-secure' }),
     );
 
-    when('[t0] keyrack set --key NEW_KEY --mech PERMANENT_VIA_REPLICA --vault os.secure', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'NEW_KEY',
-            '--env',
-            'test',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--vault',
-            'os.secure',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'test-new-key-value\n',
-        }),
-      );
+    when(
+      '[t0] keyrack set --key NEW_KEY --mech PERMANENT_VIA_REPLICA --vault os.secure',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'NEW_KEY',
+              '--env',
+              'test',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--vault',
+              'os.secure',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'test-new-key-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('output contains configured key', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.slug).toEqual('testorg.test.NEW_KEY');
-        expect(parsed.mech).toEqual('PERMANENT_VIA_REPLICA');
-        expect(parsed.vault).toEqual('os.secure');
-      });
+        then('output contains configured key', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.slug).toEqual('testorg.test.NEW_KEY');
+          expect(parsed.mech).toEqual('PERMANENT_VIA_REPLICA');
+          expect(parsed.vault).toEqual('os.secure');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        // redact timestamps for stable snapshots
-        const snapped = {
-          ...parsed,
-          createdAt: '__TIMESTAMP__',
-          updatedAt: '__TIMESTAMP__',
-        };
-        expect(snapped).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          // redact timestamps for stable snapshots
+          const snapped = {
+            ...parsed,
+            createdAt: '__TIMESTAMP__',
+            updatedAt: '__TIMESTAMP__',
+          };
+          expect(snapped).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] keyrack list after set', () => {
       // first set the key
@@ -168,7 +177,9 @@ describe('keyrack vault os.secure', () => {
       then('list shows the new key', () => {
         const parsed = JSON.parse(listResult.stdout);
         expect(parsed['testorg.test.ANOTHER_SECURE_KEY']).toBeDefined();
-        expect(parsed['testorg.test.ANOTHER_SECURE_KEY'].vault).toEqual('os.secure');
+        expect(parsed['testorg.test.ANOTHER_SECURE_KEY'].vault).toEqual(
+          'os.secure',
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -177,7 +188,11 @@ describe('keyrack vault os.secure', () => {
         const snapped = Object.fromEntries(
           Object.entries(parsed).map(([k, v]: [string, any]) => [
             k,
-            { ...(v as Record<string, unknown>), createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' },
+            {
+              ...(v as Record<string, unknown>),
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            },
           ]),
         );
         expect(snapped).toMatchSnapshot();
@@ -244,7 +259,13 @@ describe('keyrack vault os.secure', () => {
     when('[t0] keyrack get --key SECURE_API_KEY without unlock', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -277,7 +298,13 @@ describe('keyrack vault os.secure', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -451,7 +478,13 @@ describe('keyrack vault os.secure', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -484,7 +517,13 @@ describe('keyrack vault os.secure', () => {
     when('[t0] get SECURE_API_KEY without unlock', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -511,7 +550,13 @@ describe('keyrack vault os.secure', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),

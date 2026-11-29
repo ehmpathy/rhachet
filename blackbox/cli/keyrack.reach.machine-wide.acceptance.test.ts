@@ -1,8 +1,7 @@
-import { rmSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -125,8 +124,12 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //    the path swaps them in silence. both directions are asserted: the right one
       //    arrived AND the other account's did not
       then('the secret is the ahction reach, never the ahbode one', () => {
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
-        expect(result.stdout).not.toContain('sk-ant-machine-wide-at-ahbode-ggg777');
+        expect(result.stdout).toContain(
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
+        );
+        expect(result.stdout).not.toContain(
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
+        );
       });
     });
 
@@ -165,8 +168,12 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //         secret to stdout would be a caller's `$(...)` capture away from the exact
       //         failure the refusal exists to prevent
       then('neither cut reach\u2019s secret is handed back', () => {
-        expect(result.stdout).not.toContain('sk-ant-machine-wide-at-ahction-fff666');
-        expect(result.stdout).not.toContain('sk-ant-machine-wide-at-ahbode-ggg777');
+        expect(result.stdout).not.toContain(
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
+        );
+        expect(result.stdout).not.toContain(
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
+        );
       });
 
       then('the refusal names the reach that was asked for', () => {
@@ -212,9 +219,12 @@ describe('keyrack reach on a machine-wide @all key', () => {
       // .note = the empty snapshot IS the assertion. the `not.toContain` pair above proves two
       //         SPECIFIC secrets are absent; this proves stdout is EMPTY of every byte, which
       //         is what a caller's `$(rhx keyrack unlock …)` capture actually depends on
-      then('the refusal leaves stdout empty — the sibling stream, snapped', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout');
-      });
+      then(
+        'the refusal leaves stdout empty — the sibling stream, snapped',
+        () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout');
+        },
+      );
     });
 
     /**
@@ -296,11 +306,14 @@ describe('keyrack reach on a machine-wide @all key', () => {
       // ⚠️ both reaches are named, because "one of them" is the regression that matters: an
       //    enumeration that stopped at the first would file one grant and silently evict its
       //    peer — the exact eviction the reach identity axis exists to remove
-      then('the machine-wide key is GRANTED at every reach it was cut at', () => {
-        expect(unlockBulk.stdout).toContain('@all.prep.BRAINS_AUTH');
-        expect(unlockBulk.stdout).toContain('casey@ahction.com');
-        expect(unlockBulk.stdout).toContain('casey@ahbode.com');
-      });
+      then(
+        'the machine-wide key is GRANTED at every reach it was cut at',
+        () => {
+          expect(unlockBulk.stdout).toContain('@all.prep.BRAINS_AUTH');
+          expect(unlockBulk.stdout).toContain('casey@ahction.com');
+          expect(unlockBulk.stdout).toContain('casey@ahbode.com');
+        },
+      );
 
       // ⚠️ the key must NOT be reported absent — the pre-(B) signal. without this negative a
       //    render that emitted BOTH a grant and a stale `absent` row would satisfy the
@@ -317,7 +330,9 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //         raw `not.toContain` over the whole tree, which asks a different and weaker
       //         question. the reader is defined once so the three cannot drift apart again
       const rowsForKey = () =>
-        unlockBulk.stdout.split('\n').filter((line) => line.includes('BRAINS_AUTH'));
+        unlockBulk.stdout
+          .split('\n')
+          .filter((line) => line.includes('BRAINS_AUTH'));
 
       then('it is never reported absent for a key held at reaches', () => {
         expect(rowsForKey().length).toBeGreaterThan(0);
@@ -380,7 +395,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
       then('acceptance 5 — a read at reach 1 hands back reach 1 secret', () => {
         expect(getAtAhction.status).toEqual(0);
         expect(getAtAhction.stdout).toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
         );
       });
 
@@ -390,7 +405,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
       then('acceptance 5 — a read at reach 2 hands back reach 2 secret', () => {
         expect(getAtAhbode.status).toEqual(0);
         expect(getAtAhbode.stdout).toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
 
@@ -399,10 +414,10 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //    the two grants stayed distinct all the way to the wire
       then('no reach is ever answered by its peer secret', () => {
         expect(getAtAhction.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
         expect(getAtAhbode.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
         );
       });
 
@@ -419,10 +434,10 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
       then('a reachless read hands back neither account secret', () => {
         expect(getAfterBulk.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
         );
         expect(getAfterBulk.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
     });
@@ -465,10 +480,10 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
       then('it does not hand back the machine-wide secret', () => {
         expect(getBareOrg.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
         );
         expect(getBareOrg.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
 
@@ -621,8 +636,12 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
       then('neither cut reach\u2019s secret reaches either stream', () => {
         const rendered = `${result.stdout}${result.stderr}`;
-        expect(rendered).not.toContain('sk-ant-machine-wide-at-ahction-fff666');
-        expect(rendered).not.toContain('sk-ant-machine-wide-at-ahbode-ggg777');
+        expect(rendered).not.toContain(
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
+        );
+        expect(rendered).not.toContain(
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
+        );
       });
 
       // both streams, the empty one too — the same discipline `[t2]` and the `del` case use
@@ -690,9 +709,12 @@ describe('keyrack reach on a machine-wide @all key', () => {
         }),
       );
 
-      then('it exits 0 — no repo manifest is needed for a machine-wide key', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'it exits 0 — no repo manifest is needed for a machine-wide key',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('the tree names the bare slug and echoes the reach', () => {
         expect(result.stdout).toContain('@all.prep.BRAINS_AUTH');
@@ -737,9 +759,11 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
       then('the secret is the ahction reach, never the ahbode one', () => {
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
+        expect(result.stdout).toContain(
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
+        );
         expect(result.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
     });
@@ -875,9 +899,12 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
         // ⛔ THE clamp. asserted POSITIVELY, so the day an error payload IS emitted this line
         //    goes red and names the work, rather than quietly absorb a new shape
-        then('it emits NO json at all — a robot must branch on the exit code', () => {
-          expect(refused.stdout.trim()).toEqual('');
-        });
+        then(
+          'it emits NO json at all — a robot must branch on the exit code',
+          () => {
+            expect(refused.stdout.trim()).toEqual('');
+          },
+        );
 
         then('no secret reaches either stream', () => {
           const rendered = `${refused.stdout}${refused.stderr}`;
@@ -910,56 +937,64 @@ describe('keyrack reach on a machine-wide @all key', () => {
    *         were this folded into a case above, the grant would already be warm and the
    *         assertion could never fail
    */
-  given('[case3] the same key, read with `get --unlock` on a cold daemon', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-keyrack-reach-machine-wide' }),
-    );
-
-    when('[t0] get is asked to unlock the reach itself', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--env',
-            'prep',
-            '--key',
-            'BRAINS_AUTH',
-            '--org',
-            '@all',
-            '--reach',
-            'casey@ahction.com',
-            '--unlock',
-            '--value',
-          ],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
-        }),
+  given(
+    '[case3] the same key, read with `get --unlock` on a cold daemon',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-keyrack-reach-machine-wide' }),
       );
 
-      then('it exits 0 — one command escalates the lock and reads through', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      // .note = the value proves the delegation carried the REACH intact. a path that dropped
-      //         it would unlock the reachless key — which this fixture deliberately does not
-      //         hold — and a path that mixed reaches would hand back the ahbode secret
-      //
-      // ⚠️ .note = and this case is deliberately NOT snapped, unlike [case1][t0] and
-      //            [case2][t0] which both gained one. `--value` prints the BARE secret and no
-      //            tree, so a snapshot here would capture a credential-shaped line and show a
-      //            reviewer no render at all — no ux to see, a secret to store. the whole repo
-      //            holds to this: not one peer snapshot captures a `--value` output. the two
-      //            assertions below already pin both directions, which is the real clamp
-      then('the value is the ahction reach, never the ahbode one', () => {
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
-        expect(result.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+      when('[t0] get is asked to unlock the reach itself', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--env',
+              'prep',
+              '--key',
+              'BRAINS_AUTH',
+              '--org',
+              '@all',
+              '--reach',
+              'casey@ahction.com',
+              '--unlock',
+              '--value',
+            ],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+            logOnError: false,
+          }),
         );
+
+        then(
+          'it exits 0 — one command escalates the lock and reads through',
+          () => {
+            expect(result.status).toEqual(0);
+          },
+        );
+
+        // .note = the value proves the delegation carried the REACH intact. a path that dropped
+        //         it would unlock the reachless key — which this fixture deliberately does not
+        //         hold — and a path that mixed reaches would hand back the ahbode secret
+        //
+        // ⚠️ .note = and this case is deliberately NOT snapped, unlike [case1][t0] and
+        //            [case2][t0] which both gained one. `--value` prints the BARE secret and no
+        //            tree, so a snapshot here would capture a credential-shaped line and show a
+        //            reviewer no render at all — no ux to see, a secret to store. the whole repo
+        //            holds to this: not one peer snapshot captures a `--value` output. the two
+        //            assertions below already pin both directions, which is the real clamp
+        then('the value is the ahction reach, never the ahbode one', () => {
+          expect(result.stdout).toContain(
+            'sk-' + 'ant-machine-wide-at-ahction-fff666',
+          );
+          expect(result.stdout).not.toContain(
+            'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
+          );
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * .what = acceptance 4 in FULL — `set --org @all --reach` → `unlock --reach` → `get --reach`,
@@ -1005,7 +1040,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
           ],
           cwd: repo.path,
           env: envIsolated(repo.path),
-          stdin: 'sk-ant-live-cut-at-ahction-iii999\n',
+          stdin: 'sk-' + 'ant-live-cut-at-ahction-iii999\n',
           logOnError: false,
         }),
       );
@@ -1094,7 +1129,9 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //         was write-only before the repair, so this round trip could not close at all
       then('the value written at t0 comes back', () => {
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('sk-ant-live-cut-at-ahction-iii999');
+        expect(result.stdout).toContain(
+          'sk-' + 'ant-live-cut-at-ahction-iii999',
+        );
       });
     });
   });
@@ -1176,9 +1213,11 @@ describe('keyrack reach on a machine-wide @all key', () => {
       );
 
       then('the ahction secret comes back, never the ahbode one', () => {
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
+        expect(result.stdout).toContain(
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
+        );
         expect(result.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
     });

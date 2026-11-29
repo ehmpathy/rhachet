@@ -1,3 +1,5 @@
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
 import {
   chmodSync,
   lstatSync,
@@ -8,9 +10,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-
-import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
@@ -179,9 +178,12 @@ describe('role inits meet the split brain dir layout', () => {
         ).toEqual(GROVE_CONTENT);
       });
 
-      then('the migration is still reported, though it ran before the inits', () => {
-        expect(result.stdout).toContain('linked');
-      });
+      then(
+        'the migration is still reported, though it ran before the inits',
+        () => {
+          expect(result.stdout).toContain('linked');
+        },
+      );
     });
 
     when('[t1] rhx init --roles tester --hooks, again', () => {
@@ -206,103 +208,119 @@ describe('role inits meet the split brain dir layout', () => {
     });
   });
 
-  given('[case2] a migrated repo with no hooked roles and no settings.of.repo.json', () => {
-    const scene = useBeforeAll(async () => {
-      const repo = await genTestTempRepo({ fixture: 'with-roles-full' });
-      const home = genHomeWithGrove({ slug: 'role-inits-nohooks-home' });
+  given(
+    '[case2] a migrated repo with no hooked roles and no settings.of.repo.json',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repo = await genTestTempRepo({ fixture: 'with-roles-full' });
+        const home = genHomeWithGrove({ slug: 'role-inits-nohooks-home' });
 
-      // migrate once, then drop settings.of.repo.json, as a repo from before the guarantee holds
-      invokeRhachetCliBinary({
-        args: ['init', '--roles', 'reviewer'],
-        cwd: repo.path,
-        env: { HOME: home },
-      });
-      rmSync(join(repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.of.repo.json'), {
-        force: true,
-      });
-      return { repo, home };
-    });
-
-    when('[t0] rhx init --roles reviewer, with no hook sync', () => {
-      const result = useBeforeAll(async () =>
+        // migrate once, then drop settings.of.repo.json, as a repo from before the guarantee holds
         invokeRhachetCliBinary({
           args: ['init', '--roles', 'reviewer'],
-          cwd: scene.repo.path,
-          env: { HOME: scene.home },
-          logOnError: false,
-        }),
-      );
-
-      then('exits 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('settings.of.repo.json is a real file, findserted empty', () => {
-        const path = join(scene.repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.of.repo.json');
-        expect(lstatSync(path).isFile()).toBe(true);
-        expect(readFileSync(path, 'utf8')).toEqual('{}\n');
-      });
-    });
-  });
-
-  given('[case3] a legacy repo with a linked role whose init writes allows', () => {
-    const scene = useBeforeAll(async () => {
-      const repo = await genRepoWithPermissionInit();
-      const home = genHomeWithGrove({ slug: 'role-inits-upgrade-home' });
-
-      // link the tester role, then return the brain dir to its pre-layout shape
-      invokeRhachetCliBinary({
-        args: ['init', '--roles', 'tester'],
-        cwd: repo.path,
-        env: { HOME: home },
-      });
-      setRepoToLegacyLayout({ repoPath: repo.path });
-      return { repo, home };
-    });
-
-    when('[t0] rhx upgrade --roles test/tester --which local, once', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'test/tester', '--which', 'local'],
-          cwd: scene.repo.path,
-          env: { HOME: scene.home },
-          logOnError: false,
-        }),
-      );
-
-      then('exits 0: the init met the link and settings.of.repo.json', () => {
-        expect({ status: result.status, stdout: result.stdout }).toMatchObject({
-          status: 0,
+          cwd: repo.path,
+          env: { HOME: home },
         });
-        expect(result.stdout).toContain('tester init: allow written');
+        rmSync(join(repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.of.repo.json'), {
+          force: true,
+        });
+        return { repo, home };
       });
 
-      then('the allow is in the repo actor settings.of.repo.json', () => {
-        expect(
-          getRepoSettings({ repoPath: scene.repo.path }).permissions?.allow,
-        ).toEqual([INIT_ALLOW]);
+      when('[t0] rhx init --roles reviewer, with no hook sync', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['init', '--roles', 'reviewer'],
+            cwd: scene.repo.path,
+            env: { HOME: scene.home },
+            logOnError: false,
+          }),
+        );
+
+        then('exits 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('settings.of.repo.json is a real file, findserted empty', () => {
+          const path = join(
+            scene.repo.path,
+            REPO_ACTOR_BRAIN_DIR,
+            'settings.of.repo.json',
+          );
+          expect(lstatSync(path).isFile()).toBe(true);
+          expect(readFileSync(path, 'utf8')).toEqual('{}\n');
+        });
+      });
+    },
+  );
+
+  given(
+    '[case3] a legacy repo with a linked role whose init writes allows',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repo = await genRepoWithPermissionInit();
+        const home = genHomeWithGrove({ slug: 'role-inits-upgrade-home' });
+
+        // link the tester role, then return the brain dir to its pre-layout shape
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', 'tester'],
+          cwd: repo.path,
+          env: { HOME: home },
+        });
+        setRepoToLegacyLayout({ repoPath: repo.path });
+        return { repo, home };
       });
 
-      then('the hooks the upgrade synced sit beside it: naught dropped', () => {
-        expect(
-          getRepoSettings({ repoPath: scene.repo.path }).hooks?.SessionStart
-            ?.length,
-        ).toBeGreaterThan(0);
-      });
+      when('[t0] rhx upgrade --roles test/tester --which local, once', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'test/tester', '--which', 'local'],
+            cwd: scene.repo.path,
+            env: { HOME: scene.home },
+            logOnError: false,
+          }),
+        );
 
-      then("claude's settings.json is the grove arrow", () => {
-        expect(
-          readlinkSync(
-            join(scene.repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.json'),
-          ),
-        ).toEqual('settings.of.grove.json');
-      });
+        then('exits 0: the init met the link and settings.of.repo.json', () => {
+          expect({
+            status: result.status,
+            stdout: result.stdout,
+          }).toMatchObject({
+            status: 0,
+          });
+          expect(result.stdout).toContain('tester init: allow written');
+        });
 
-      then('the home settings are byte-identical', () => {
-        expect(
-          readFileSync(join(scene.home, '.claude', 'settings.json'), 'utf8'),
-        ).toEqual(GROVE_CONTENT);
+        then('the allow is in the repo actor settings.of.repo.json', () => {
+          expect(
+            getRepoSettings({ repoPath: scene.repo.path }).permissions?.allow,
+          ).toEqual([INIT_ALLOW]);
+        });
+
+        then(
+          'the hooks the upgrade synced sit beside it: naught dropped',
+          () => {
+            expect(
+              getRepoSettings({ repoPath: scene.repo.path }).hooks?.SessionStart
+                ?.length,
+            ).toBeGreaterThan(0);
+          },
+        );
+
+        then("claude's settings.json is the grove arrow", () => {
+          expect(
+            readlinkSync(
+              join(scene.repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.json'),
+            ),
+          ).toEqual('settings.of.grove.json');
+        });
+
+        then('the home settings are byte-identical', () => {
+          expect(
+            readFileSync(join(scene.home, '.claude', 'settings.json'), 'utf8'),
+          ).toEqual(GROVE_CONTENT);
+        });
       });
-    });
-  });
+    },
+  );
 });

@@ -1,9 +1,9 @@
 import type { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
+import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
+import { getActorsRootDir } from '@src/domain.operations/actor/enrolled/getActorsRootDir';
+import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
 
-import { getActorOndiskDir } from '../actor/enrolled/getActorOndiskDir';
-import { getActorsRootDir } from '../actor/enrolled/getActorsRootDir';
-import { getAllActorsOndisk } from '../actor/enrolled/getAllActorsOndisk';
 import { getAllClonesForActor } from './getAllClonesForActor';
 
 /**

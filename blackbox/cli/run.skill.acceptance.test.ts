@@ -86,11 +86,14 @@ describe('rhachet run', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('--help is passed through to skill (not intercepted by rhachet)', () => {
-        // skill outputs "args: $@" so --help should appear after "args:"
-        expect(result.stdout).toMatch(/args:.*--help/);
-        expect(result.stdout).toMatchSnapshot();
-      });
+      then(
+        '--help is passed through to skill (not intercepted by rhachet)',
+        () => {
+          // skill outputs "args: $@" so --help should appear after "args:"
+          expect(result.stdout).toMatch(/args:.*--help/);
+          expect(result.stdout).toMatchSnapshot();
+        },
+      );
     });
   });
 
@@ -244,9 +247,12 @@ describe('rhachet run', () => {
         expect(result.status).not.toEqual(0);
       });
 
-      then('stderr contains helpful error about --attempts not supported', () => {
-        expect(result.stderr).toContain('--attempts is not supported');
-      });
+      then(
+        'stderr contains helpful error about --attempts not supported',
+        () => {
+          expect(result.stderr).toContain('--attempts is not supported');
+        },
+      );
 
       then('stderr suggests using ask or act instead', () => {
         expect(result.stderr).toMatch(/ask.*--attempts|act.*--attempts/);
@@ -254,43 +260,49 @@ describe('rhachet run', () => {
     });
   });
 
-  given('[case6] short flags on run (`-r`/`-s`) after the enroll `-r` fix', () => {
-    // regression clamp: the `--roles` fix made the argv preprocessor recognize
-    // `-r`. `-r` is ALSO run's `--role` alias, so a command-blind encode would
-    // rewrite the later `-s` (`--skill`) into a `\u0000s` null byte and break
-    // run. this proves run's short flags parse identically to the long form.
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-skills' }),
-    );
-
-    when('[t0] `run -r any -s say-hello` (short-flag form)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['run', '-r', 'any', '-s', 'say-hello'],
-          cwd: repo.path,
-        }),
+  given(
+    '[case6] short flags on run (`-r`/`-s`) after the enroll `-r` fix',
+    () => {
+      // regression clamp: the `--roles` fix made the argv preprocessor recognize
+      // `-r`. `-r` is ALSO run's `--role` alias, so a command-blind encode would
+      // rewrite the later `-s` (`--skill`) into a `\u0000s` null byte and break
+      // run. this proves run's short flags parse identically to the long form.
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-skills' }),
       );
 
-      then('the short flags parse — no null byte leaks into stderr', () => {
-        expect(result.stderr).not.toContain('\u0000');
-      });
+      when('[t0] `run -r any -s say-hello` (short-flag form)', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['run', '-r', 'any', '-s', 'say-hello'],
+            cwd: repo.path,
+          }),
+        );
 
-      then('`-s` is understood — no absent-`--skill` option error', () => {
-        expect(result.stderr).not.toContain("required option '-s");
-        expect(result.stderr).not.toContain('required option');
-      });
+        then('the short flags parse — no null byte leaks into stderr', () => {
+          expect(result.stderr).not.toContain('\u0000');
+        });
 
-      then('exits 0 — parses identically to `--role any --skill say-hello`', () => {
-        expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('say-hello');
-      });
+        then('`-s` is understood — no absent-`--skill` option error', () => {
+          expect(result.stderr).not.toContain("required option '-s");
+          expect(result.stderr).not.toContain('required option');
+        });
 
-      then('the short-flag stderr is locked to a snapshot', () => {
-        // snapshot the caller-faced stderr so a reviewer sees the exact `-r`/`-s`
-        // output in the pr diff and any future drift surfaces — mirrors the
-        // clamp pattern act/ask use for the same short-flag regression
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        then(
+          'exits 0 — parses identically to `--role any --skill say-hello`',
+          () => {
+            expect(result.status).toEqual(0);
+            expect(result.stdout).toContain('say-hello');
+          },
+        );
+
+        then('the short-flag stderr is locked to a snapshot', () => {
+          // snapshot the caller-faced stderr so a reviewer sees the exact `-r`/`-s`
+          // output in the pr diff and any future drift surfaces — mirrors the
+          // clamp pattern act/ask use for the same short-flag regression
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 });

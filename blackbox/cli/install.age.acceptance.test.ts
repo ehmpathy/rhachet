@@ -1,9 +1,8 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestPathWithout } from '../.test/infra/genTestPathWithout';
 import {
   asSnapshotSafe,
@@ -178,13 +177,16 @@ describe('install.age', () => {
         expect(result.stderr).toContain('age: exec format error');
       });
 
-      then('its hint names a cure that runs on any host, never the apt-only one', () => {
-        // this row fires before the apt gate, so it reaches hosts with no apt-get
-        expect(result.stderr).toContain(
-          'https://github.com/FiloSottile/age#installation',
-        );
-        expect(result.stderr).not.toContain('apt-get');
-      });
+      then(
+        'its hint names a cure that runs on any host, never the apt-only one',
+        () => {
+          // this row fires before the apt gate, so it reaches hosts with no apt-get
+          expect(result.stderr).toContain(
+            'https://github.com/FiloSottile/age#installation',
+          );
+          expect(result.stderr).not.toContain('apt-get');
+        },
+      );
 
       then('it never reports presence on stdout', () => {
         expect(result.stdout).not.toContain('already on PATH');
@@ -285,14 +287,19 @@ describe('install.age', () => {
         invoke(['--mode', 'apply'], { path: pathNoApt }),
       );
 
-      then('it refuses at exit 2 — the platform is the caller to change', () => {
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'it refuses at exit 2 — the platform is the caller to change',
+        () => {
+          expect(result.status).toEqual(2);
+        },
+      );
 
       then('the refusal names its class and a portable fix', () => {
         expect(result.stderr).toContain('ConstraintError');
         expect(result.stderr).toContain('apt-get not found');
-        expect(result.stderr).toContain('https://github.com/FiloSottile/age#installation');
+        expect(result.stderr).toContain(
+          'https://github.com/FiloSottile/age#installation',
+        );
       });
 
       then('the refusal matches its snapshot', () => {
@@ -363,82 +370,91 @@ describe('install.age', () => {
     });
   });
 
-  given('[case9] apply mode, where apt reports success and leaves no age', () => {
-    /**
-     * .why = the verify arm is the defect the skill exists to catch: a zero exit that left no
-     *   binary on PATH (`rule.forbid.mechanism-inferred-from-outcome`)
-     */
-    const pathAptLies = genOnePathWithStubs({
-      withheld: ['age'],
-      stubs: { 'apt-get': 'exit 0', sudo: 'exit 0' },
-    });
-
-    when('[t0] it is invoked with --mode apply', () => {
-      const result = useBeforeAll(async () =>
-        invoke(['--mode', 'apply'], { path: pathAptLies }),
-      );
-
-      then('it exits 1 — a zero exit is not a binary on PATH', () => {
-        expect(result.status).toEqual(1);
+  given(
+    '[case9] apply mode, where apt reports success and leaves no age',
+    () => {
+      /**
+       * .why = the verify arm is the defect the skill exists to catch: a zero exit that left no
+       *   binary on PATH (`rule.forbid.mechanism-inferred-from-outcome`)
+       */
+      const pathAptLies = genOnePathWithStubs({
+        withheld: ['age'],
+        stubs: { 'apt-get': 'exit 0', sudo: 'exit 0' },
       });
 
-      then('the refusal names the gap between the exit and the PATH', () => {
-        expect(result.stderr).toContain('MalfunctionError');
-        expect(result.stderr).toContain('age is not on PATH');
-      });
-
-      then('the stdout names the command it ran', () => {
-        expect(result.stdout).toContain('📦 install.age');
-        expect(result.stdout).toContain('sudo apt-get install -y age');
-      });
-
-      then('the refusal matches its snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case10] apply mode, where sudo needs a password and no tty exists', () => {
-    /**
-     * .why = sudo wants a password and no tty exists: a constraint, never an apt malfunction
-     * .note = `INSTALL_AGE_TEST_TTY_PATH` points the tty probe at a path that cannot open
-     */
-    const pathSudoNeedsPassword = genOnePathWithStubs({
-      withheld: ['age'],
-      stubs: {
-        'apt-get': 'exit 0',
-        sudo: '[[ "$1" == "-n" ]] && exit 1\nexit 0',
-      },
-    });
-
-    when('[t0] it is invoked with --mode apply', () => {
-      const result = useBeforeAll(async () =>
-        invoke(['--mode', 'apply'], {
-          path: pathSudoNeedsPassword,
-          env: { INSTALL_AGE_TEST_TTY_PATH: '/nonexistent/install-age-tty' },
-        }),
-      );
-
-      then('it refuses at exit 2 — a human holds the key', () => {
-        expect(result.status).toEqual(2);
-      });
-
-      then('the refusal names the absent tty and hands over the command', () => {
-        expect(result.stderr).toContain('ConstraintError');
-        expect(result.stderr).toContain(
-          'sudo needs a password, and this shell has no tty',
+      when('[t0] it is invoked with --mode apply', () => {
+        const result = useBeforeAll(async () =>
+          invoke(['--mode', 'apply'], { path: pathAptLies }),
         );
-        expect(result.stderr).toContain('sudo apt-get install -y age');
 
-        // the tty refusal is a constraint, never an apt failure
-        expect(result.stderr).not.toContain('apt-get failed');
+        then('it exits 1 — a zero exit is not a binary on PATH', () => {
+          expect(result.status).toEqual(1);
+        });
+
+        then('the refusal names the gap between the exit and the PATH', () => {
+          expect(result.stderr).toContain('MalfunctionError');
+          expect(result.stderr).toContain('age is not on PATH');
+        });
+
+        then('the stdout names the command it ran', () => {
+          expect(result.stdout).toContain('📦 install.age');
+          expect(result.stdout).toContain('sudo apt-get install -y age');
+        });
+
+        then('the refusal matches its snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given(
+    '[case10] apply mode, where sudo needs a password and no tty exists',
+    () => {
+      /**
+       * .why = sudo wants a password and no tty exists: a constraint, never an apt malfunction
+       * .note = `INSTALL_AGE_TEST_TTY_PATH` points the tty probe at a path that cannot open
+       */
+      const pathSudoNeedsPassword = genOnePathWithStubs({
+        withheld: ['age'],
+        stubs: {
+          'apt-get': 'exit 0',
+          sudo: '[[ "$1" == "-n" ]] && exit 1\nexit 0',
+        },
       });
 
-      then('the refusal matches its snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      when('[t0] it is invoked with --mode apply', () => {
+        const result = useBeforeAll(async () =>
+          invoke(['--mode', 'apply'], {
+            path: pathSudoNeedsPassword,
+            env: { INSTALL_AGE_TEST_TTY_PATH: '/nonexistent/install-age-tty' },
+          }),
+        );
+
+        then('it refuses at exit 2 — a human holds the key', () => {
+          expect(result.status).toEqual(2);
+        });
+
+        then(
+          'the refusal names the absent tty and hands over the command',
+          () => {
+            expect(result.stderr).toContain('ConstraintError');
+            expect(result.stderr).toContain(
+              'sudo needs a password, and this shell has no tty',
+            );
+            expect(result.stderr).toContain('sudo apt-get install -y age');
+
+            // the tty refusal is a constraint, never an apt failure
+            expect(result.stderr).not.toContain('apt-get failed');
+          },
+        );
+
+        then('the refusal matches its snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
   given('[case11] apply mode, where the install succeeds', () => {
     /**
@@ -512,5 +528,4 @@ describe('install.age', () => {
       });
     });
   });
-
 });

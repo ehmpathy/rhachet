@@ -1,13 +1,14 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import type { PickOne } from 'type-fns';
 
-import { asKeyrackAttemptSlug } from '../asKeyrackAttemptSlug';
-import { asKeyrackKeyName } from '../asKeyrackKeyName';
-import { assertKeyrackExportNamesDistinct } from '../assertKeyrackExportNamesDistinct';
-import { formatKeyrackGetAllOutput } from '../cli/formatKeyrackGetOneOutput';
-import { getKeyrackKeyGrants } from '../getKeyrackKeyGrants/getKeyrackKeyGrants';
-import { isKeyrackGrantAttemptLocked } from '../isKeyrackGrantAttemptLocked';
-import { asKeyrackAttemptReach } from '../reach/asKeyrackAttemptAddress';
+import { asKeyrackAttemptSlug } from '@src/domain.operations/keyrack/asKeyrackAttemptSlug';
+import { asKeyrackKeyName } from '@src/domain.operations/keyrack/asKeyrackKeyName';
+import { assertKeyrackExportNamesDistinct } from '@src/domain.operations/keyrack/assertKeyrackExportNamesDistinct';
+import { formatKeyrackGetAllOutput } from '@src/domain.operations/keyrack/cli/formatKeyrackGetOneOutput';
+import { getKeyrackKeyGrants } from '@src/domain.operations/keyrack/getKeyrackKeyGrants/getKeyrackKeyGrants';
+import { isKeyrackGrantAttemptLocked } from '@src/domain.operations/keyrack/isKeyrackGrantAttemptLocked';
+import { asKeyrackAttemptReach } from '@src/domain.operations/keyrack/reach/asKeyrackAttemptAddress';
+
 import { asKeyrackAttemptDetail } from './asKeyrackAttemptDetail';
 import { isKeyrackGrantAttemptCallerFix } from './isKeyrackGrantAttemptCallerFix';
 

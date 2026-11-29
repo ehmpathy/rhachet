@@ -95,7 +95,13 @@ describe('keyrack vault-ossecure', () => {
 
       const getResult = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.KEY_FOR_LOCKED_TEST', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.KEY_FOR_LOCKED_TEST',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
           logOnError: false,
@@ -125,7 +131,13 @@ describe('keyrack vault-ossecure', () => {
 
       const getResult = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -151,42 +163,55 @@ describe('keyrack vault-ossecure', () => {
       });
     });
 
-    when('[t3] unlock then get SECURE_API_KEY via raw key name with --env test', () => {
-      // unlock keys into daemon
-      useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'test'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t3] unlock then get SECURE_API_KEY via raw key name with --env test',
+      () => {
+        // unlock keys into daemon
+        useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'unlock', '--env', 'test'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      const getResult = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'SECURE_API_KEY', '--env', 'test', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+        const getResult = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'SECURE_API_KEY',
+              '--env',
+              'test',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('get exits with status 0', () => {
-        expect(getResult.status).toEqual(0);
-      });
+        then('get exits with status 0', () => {
+          expect(getResult.status).toEqual(0);
+        });
 
-      then('status is granted after unlock', () => {
-        const parsed = JSON.parse(getResult.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
+        then('status is granted after unlock', () => {
+          const parsed = JSON.parse(getResult.stdout);
+          expect(parsed.status).toEqual('granted');
+        });
 
-      then('expands to full slug testorg.test.SECURE_API_KEY', () => {
-        const parsed = JSON.parse(getResult.stdout);
-        expect(parsed.grant.slug).toEqual('testorg.test.SECURE_API_KEY');
-      });
+        then('expands to full slug testorg.test.SECURE_API_KEY', () => {
+          const parsed = JSON.parse(getResult.stdout);
+          expect(parsed.grant.slug).toEqual('testorg.test.SECURE_API_KEY');
+        });
 
-      then('value is correct', () => {
-        const parsed = JSON.parse(getResult.stdout);
-        expect(parsed.grant.key.secret).toEqual('portable-secure-value-xyz789');
-      });
-    });
+        then('value is correct', () => {
+          const parsed = JSON.parse(getResult.stdout);
+          expect(parsed.grant.key.secret).toEqual(
+            'portable-secure-value-xyz789',
+          );
+        });
+      },
+    );
   });
 });

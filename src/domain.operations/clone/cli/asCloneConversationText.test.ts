@@ -1,6 +1,7 @@
 import { given, then, when } from 'test-fns';
 
-import type { CloneMessage } from '../socket/asCloneMessage';
+import type { CloneMessage } from '@src/domain.operations/clone/socket/asCloneMessage';
+
 import { asCloneConversationText } from './asCloneConversationText';
 
 const CONVERSATION: CloneMessage[] = [

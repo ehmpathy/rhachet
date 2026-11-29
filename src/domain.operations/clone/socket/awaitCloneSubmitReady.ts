@@ -1,5 +1,6 @@
-import { computeCloneInputState } from '../screen/computeCloneInputState';
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
+import { computeCloneInputState } from '@src/domain.operations/clone/screen/computeCloneInputState';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import { computeCloneSubmitDelay } from './computeCloneSubmitDelay';
 import {
   CLONE_SUBMIT_READY_BUDGET_MS,

@@ -6,20 +6,23 @@ import type { GStitcher } from '@src/domain.objects/Stitcher';
 import { StitchSetEvent } from '@src/domain.objects/StitchSetEvent';
 import { withStitchTrail } from '@src/domain.operations/stitch/withStitchTrail';
 
-import { enweaveOneStitcher } from './enweaveOneStitcher';
+import type { enweaveOneStitcher } from './enweaveOneStitcher';
 
 /**
- * .what = executes a StitchChoice by first running the decider to choose an option, then running the chosen option
+ * .what = executes a StitchChoice: the decider picks an option, then the chosen option runs
  * .why =
- *   - enables runtime branching based on input, context, or prior stitches
+ *   - enables runtime branches based on input, context, or prior stitches
  *   - helps model decision trees, dynamic workflows, and rule-based logic
  *   - separates decision logic (decider) from action logic (options)
+ * .note = `enweave` is the dispatcher, injected so this module never imports enweaveOneStitcher at
+ *         runtime (the dispatcher imports each composite; a runtime import back is a module cycle)
  */
 export const enweaveOneChoice = withStitchTrail(
   async <TStitcher extends GStitcher>(
     input: {
       stitcher: StitchChoice<TStitcher>;
       threads: TStitcher['threads'];
+      enweave: typeof enweaveOneStitcher;
     },
     context: TStitcher['context'],
   ): Promise<StitchSetEvent<TStitcher['threads'], TStitcher['output']>> => {
@@ -27,7 +30,7 @@ export const enweaveOneChoice = withStitchTrail(
 
     // run the decider
     const { stitch: decisionStitch, threads: threadsAfterDecide } =
-      await enweaveOneStitcher(
+      await input.enweave(
         {
           stitcher: decider,
           threads: input.threads,
@@ -53,7 +56,7 @@ export const enweaveOneChoice = withStitchTrail(
 
     // run the chosen stitcher
     const { stitch: resultStitch, threads: threadsAfterChoice } =
-      await enweaveOneStitcher(
+      await input.enweave(
         {
           stitcher: chosenStitcher,
           threads: threadsAfterDecide,

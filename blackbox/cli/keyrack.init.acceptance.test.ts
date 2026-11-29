@@ -1,10 +1,9 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -231,7 +230,6 @@ describe('keyrack init', () => {
         expect(parsed.host.owner).toEqual('pubkey-test');
       });
     });
-
   });
 
   /**

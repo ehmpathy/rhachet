@@ -210,9 +210,12 @@ describe('keyrack ttl clamp (e17)', () => {
         expect(unlockResult.status).toEqual(0);
       });
 
-      then('the full 60m is honored — the clamp bites only where a bound exists', () => {
-        expect(unlockResult.stdout).toContain('60m');
-      });
+      then(
+        'the full 60m is honored — the clamp bites only where a bound exists',
+        () => {
+          expect(unlockResult.stdout).toContain('60m');
+        },
+      );
 
       // .note = the absent warn is the claim, not a side effect. a cap notice on an uncapped
       //         key would be a caution readers learn to skip, and it would take the real ones

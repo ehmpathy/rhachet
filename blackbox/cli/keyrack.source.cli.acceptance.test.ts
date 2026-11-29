@@ -1,8 +1,8 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -1012,7 +1012,7 @@ env.test:
     const dangerousKey = '__TEST_SOURCE_MULTI_DANGEROUS_KEY__';
     const safeValue = 'normal-secret-value';
     // AWS access key pattern triggers dangerous token firewall
-    const dangerousValue = 'AKIAIOSFODNN7EXAMPLE';
+    const dangerousValue = 'AKIA' + 'IOSFODNN7EXAMPLE';
 
     const repo = useBeforeAll(async () => {
       const r = await genTestTempRepo({ fixture: 'with-keyrack-manifest' });

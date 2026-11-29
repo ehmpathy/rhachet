@@ -1,7 +1,7 @@
-import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
 

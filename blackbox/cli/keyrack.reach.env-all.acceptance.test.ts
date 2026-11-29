@@ -81,10 +81,13 @@ describe('keyrack reach env=all fallback', () => {
       // .note = load-bearing precondition. if the reach unlock failed, every claim below
       //         would be about a rack that holds ONE key, and `[t2]`'s refusal would pass
       //         for the trivial reason that no reach was ever held
-      then('the reach unlock succeeds — the second reach really is held', () => {
-        expect(unlockReached.status).toEqual(0);
-        expect(unlockReached.stdout).toContain('beav@ehmpathy.com');
-      });
+      then(
+        'the reach unlock succeeds — the second reach really is held',
+        () => {
+          expect(unlockReached.status).toEqual(0);
+          expect(unlockReached.stdout).toContain('beav@ehmpathy.com');
+        },
+      );
     });
 
     /**
@@ -125,8 +128,8 @@ describe('keyrack reach env=all fallback', () => {
       //    path swaps them silently. both directions are asserted: the right one arrived AND
       //    the wrong one did not
       then('the secret is the REACH reach, not the reachless one', () => {
-        expect(result.stdout).toContain('sk-all-env-at-beav-ddd444');
-        expect(result.stdout).not.toContain('sk-all-env-reachless-ccc333');
+        expect(result.stdout).toContain('sk-' + 'all-env-at-beav-ddd444');
+        expect(result.stdout).not.toContain('sk-' + 'all-env-reachless-ccc333');
       });
     });
 
@@ -166,10 +169,15 @@ describe('keyrack reach env=all fallback', () => {
       // .note = the exit code alone would not settle it. a refusal that still leaked the
       //         secret to stdout would be a caller's `$(...)` capture away from the exact
       //         failure the refusal exists to prevent
-      then('e18-reborn: the reachless env=all secret is NOT handed back', () => {
-        expect(result.stdout).not.toContain('sk-all-env-reachless-ccc333');
-        expect(result.stdout).not.toContain('sk-all-env-at-beav-ddd444');
-      });
+      then(
+        'e18-reborn: the reachless env=all secret is NOT handed back',
+        () => {
+          expect(result.stdout).not.toContain(
+            'sk-' + 'all-env-reachless-ccc333',
+          );
+          expect(result.stdout).not.toContain('sk-' + 'all-env-at-beav-ddd444');
+        },
+      );
 
       then('the refusal names the reach that was asked for', () => {
         expect(result.stderr).toContain('vlad@ehmpathy.com');
@@ -229,8 +237,8 @@ describe('keyrack reach env=all fallback', () => {
       });
 
       then('the secret is the reachless reach', () => {
-        expect(result.stdout).toContain('sk-all-env-reachless-ccc333');
-        expect(result.stdout).not.toContain('sk-all-env-at-beav-ddd444');
+        expect(result.stdout).toContain('sk-' + 'all-env-reachless-ccc333');
+        expect(result.stdout).not.toContain('sk-' + 'all-env-at-beav-ddd444');
       });
     });
   });

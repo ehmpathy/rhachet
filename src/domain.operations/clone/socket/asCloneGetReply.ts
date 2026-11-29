@@ -1,10 +1,11 @@
-import type { CloneInputContent } from '../screen/computeCloneInputContent';
+import type { CloneInputContent } from '@src/domain.operations/clone/screen/computeCloneInputContent';
 import {
   type CloneInputState,
   isCloneFocus,
   isCloneInputRegion,
-} from '../screen/computeCloneInputState';
-import type { CloneScreenLive } from '../screen/genCloneScreenFeed';
+} from '@src/domain.operations/clone/screen/computeCloneInputState';
+import type { CloneScreenLive } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import { CloneWireCorruptionError } from './CloneWireCorruptionError';
 
 /**

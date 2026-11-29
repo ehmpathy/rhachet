@@ -1,4 +1,4 @@
-import { getKeyrackBlockedReport } from '../getKeyrackBlockedReport';
+import { getKeyrackBlockedReport } from '@src/domain.operations/keyrack/getKeyrackBlockedReport';
 
 /**
  * .what = build the human-readable blocked tree report for a `keyrack infra init` failure

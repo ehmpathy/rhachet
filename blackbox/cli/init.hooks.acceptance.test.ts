@@ -1,6 +1,5 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
@@ -133,7 +132,11 @@ describe('rhachet init --hooks', () => {
       });
 
       then('claude settings.json has SessionStart hooks', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         expect(config.hooks.SessionStart).toBeDefined();
@@ -141,7 +144,11 @@ describe('rhachet init --hooks', () => {
       });
 
       then('claude settings.json has PreToolUse hooks', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         expect(config.hooks.PreToolUse).toBeDefined();
@@ -149,60 +156,78 @@ describe('rhachet init --hooks', () => {
       });
 
       then('hooks have correct author namespace', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         const firstHook = asFlatHooks(config.hooks.SessionStart)[0]!;
         expect(firstHook.author).toContain('repo=test/role=tester');
       });
 
-      then('the written hooks take the NESTED claude shape, never the legacy flat one', async () => {
-        // `asFlatHooks` reads both shapes on purpose (a seeded prior config may be flat), so
-        //   the author asserts above cannot tell a writer that reverted to the flat shape.
-        //   this reads the raw file and pins the shape the writer must emit
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
-        const content = await fs.readFile(configPath, 'utf-8');
-        const config = JSON.parse(content);
-        for (const entry of config.hooks.SessionStart) {
-          expect(entry).toHaveProperty('hooks');
-          expect(entry).not.toHaveProperty('command');
-          expect(entry.hooks[0]).toHaveProperty('command');
-          expect(entry.hooks[0].author).toContain('repo=test/role=tester');
-        }
-      });
+      then(
+        'the written hooks take the NESTED claude shape, never the legacy flat one',
+        async () => {
+          // `asFlatHooks` reads both shapes on purpose (a seeded prior config may be flat), so
+          //   the author asserts above cannot tell a writer that reverted to the flat shape.
+          //   this reads the raw file and pins the shape the writer must emit
+          const configPath = path.join(
+            repo.path,
+            '.claude',
+            'settings.of.repo.json',
+          );
+          const content = await fs.readFile(configPath, 'utf-8');
+          const config = JSON.parse(content);
+          for (const entry of config.hooks.SessionStart) {
+            expect(entry).toHaveProperty('hooks');
+            expect(entry).not.toHaveProperty('command');
+            expect(entry.hooks[0]).toHaveProperty('command');
+            expect(entry.hooks[0].author).toContain('repo=test/role=tester');
+          }
+        },
+      );
     });
 
-    when('[t3] init --roles tester --hooks to link and apply in one command', () => {
-      const repoFresh = useBeforeAll(async () =>
-        genTestTempRepo({ fixture: 'with-role-hooks' }),
-      );
+    when(
+      '[t3] init --roles tester --hooks to link and apply in one command',
+      () => {
+        const repoFresh = useBeforeAll(async () =>
+          genTestTempRepo({ fixture: 'with-role-hooks' }),
+        );
 
-      const result = useBeforeAll(async () =>
-        invokeWithoutGrove({
-          args: ['init', '--roles', 'tester', '--hooks'],
-          cwd: repoFresh.path,
-        }),
-      );
+        const result = useBeforeAll(async () =>
+          invokeWithoutGrove({
+            args: ['init', '--roles', 'tester', '--hooks'],
+            cwd: repoFresh.path,
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('role is linked', () => {
-        expect(result.stdout).toContain('repo=test/role=tester');
-      });
+        then('role is linked', () => {
+          expect(result.stdout).toContain('repo=test/role=tester');
+        });
 
-      then('hooks are applied', () => {
-        expect(result.stdout).toContain('created');
-      });
+        then('hooks are applied', () => {
+          expect(result.stdout).toContain('created');
+        });
 
-      then('claude settings.json has hooks', async () => {
-        const configPath = path.join(repoFresh.path, '.claude', 'settings.of.repo.json');
-        const content = await fs.readFile(configPath, 'utf-8');
-        const config = JSON.parse(content);
-        expect(Object.keys(config.hooks).length).toBeGreaterThan(0);
-      });
-    });
+        then('claude settings.json has hooks', async () => {
+          const configPath = path.join(
+            repoFresh.path,
+            '.claude',
+            'settings.of.repo.json',
+          );
+          const content = await fs.readFile(configPath, 'utf-8');
+          const config = JSON.parse(content);
+          expect(Object.keys(config.hooks).length).toBeGreaterThan(0);
+        });
+      },
+    );
   });
 
   given('[case3] repo with role hooks - idempotency test', () => {
@@ -229,7 +254,11 @@ describe('rhachet init --hooks', () => {
       });
 
       then('hooks remain correctly configured', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         expect(config.hooks.SessionStart).toBeDefined();
@@ -282,21 +311,27 @@ describe('rhachet init --hooks', () => {
 
     when('[t0] hooks are initially applied', () => {
       then('claude settings.json has 2 SessionStart hooks', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         expect(config.hooks.SessionStart).toHaveLength(2);
       });
     });
 
-    when('[t1] role removes one hook declaration and init --hooks is re-run', () => {
-      const result = useBeforeAll(async () => {
-        // modify the role to have only 1 onBoot hook instead of 2
-        const roleIndexPath = path.join(
-          repo.path,
-          'node_modules/rhachet-roles-test/dist/index.js',
-        );
-        const modifiedRole = `
+    when(
+      '[t1] role removes one hook declaration and init --hooks is re-run',
+      () => {
+        const result = useBeforeAll(async () => {
+          // modify the role to have only 1 onBoot hook instead of 2
+          const roleIndexPath = path.join(
+            repo.path,
+            'node_modules/rhachet-roles-test/dist/index.js',
+          );
+          const modifiedRole = `
 const getRoleRegistry = () => ({
   slug: 'test',
   readme: { uri: 'readme.md' },
@@ -325,32 +360,40 @@ const getRoleRegistry = () => ({
 });
 module.exports = { getRoleRegistry };
 `;
-        await fs.writeFile(roleIndexPath, modifiedRole, 'utf-8');
+          await fs.writeFile(roleIndexPath, modifiedRole, 'utf-8');
 
-        // re-run init --hooks
-        return invokeWithoutGrove({
-          args: ['init', '--hooks'],
-          cwd: repo.path,
+          // re-run init --hooks
+          return invokeWithoutGrove({
+            args: ['init', '--hooks'],
+            cwd: repo.path,
+          });
         });
-      });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('stdout indicates hooks were deleted', () => {
-        expect(result.stdout).toContain('deleted');
-      });
+        then('stdout indicates hooks were deleted', () => {
+          expect(result.stdout).toContain('deleted');
+        });
 
-      then('claude settings.json now has only 1 SessionStart hook', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
-        const content = await fs.readFile(configPath, 'utf-8');
-        const config = JSON.parse(content);
-        const hooks = asFlatHooks(config.hooks.SessionStart);
-        expect(hooks).toHaveLength(1);
-        expect(hooks[0]!.command).toContain('boot-hook-1');
-      });
-    });
+        then(
+          'claude settings.json now has only 1 SessionStart hook',
+          async () => {
+            const configPath = path.join(
+              repo.path,
+              '.claude',
+              'settings.of.repo.json',
+            );
+            const content = await fs.readFile(configPath, 'utf-8');
+            const config = JSON.parse(content);
+            const hooks = asFlatHooks(config.hooks.SessionStart);
+            expect(hooks).toHaveLength(1);
+            expect(hooks[0]!.command).toContain('boot-hook-1');
+          },
+        );
+      },
+    );
   });
 
   given('[case7] a repo with an enrolled actor on disk (usecase.9)', () => {
@@ -449,12 +492,19 @@ module.exports = { getRoleRegistry };
         },
       );
 
-      then('the repo root config ALSO still carries the role hooks', async () => {
-        const rootConfigPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
-        const content = await fs.readFile(rootConfigPath, 'utf-8');
-        const config = JSON.parse(content);
-        expect(config.hooks.SessionStart.length).toBeGreaterThan(0);
-      });
+      then(
+        'the repo root config ALSO still carries the role hooks',
+        async () => {
+          const rootConfigPath = path.join(
+            repo.path,
+            '.claude',
+            'settings.of.repo.json',
+          );
+          const content = await fs.readFile(rootConfigPath, 'utf-8');
+          const config = JSON.parse(content);
+          expect(config.hooks.SessionStart.length).toBeGreaterThan(0);
+        },
+      );
     });
   });
 
@@ -607,7 +657,11 @@ module.exports = { getRoleRegistry };
       });
 
       then('claude settings.json has hooks from both roles', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         // tester has 2 onBoot hooks, reviewer has 1
@@ -615,26 +669,34 @@ module.exports = { getRoleRegistry };
       });
 
       then('hooks have distinct author namespaces', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         const authors = asFlatHooks(config.hooks.SessionStart).map(
           (h) => h.author,
         );
-        expect(authors).toContainEqual(
-          expect.stringContaining('role=tester'),
-        );
+        expect(authors).toContainEqual(expect.stringContaining('role=tester'));
         expect(authors).toContainEqual(
           expect.stringContaining('role=reviewer'),
         );
       });
 
       then('each role has correct commands', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         const hooks = asFlatHooks(config.hooks.SessionStart);
-        const testerHooks = hooks.filter((h) => h.author.includes('role=tester'));
+        const testerHooks = hooks.filter((h) =>
+          h.author.includes('role=tester'),
+        );
         const reviewerHooks = hooks.filter((h) =>
           h.author.includes('role=reviewer'),
         );
@@ -665,7 +727,11 @@ module.exports = { getRoleRegistry };
       });
 
       then('tester hooks are removed', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         const authors = asFlatHooks(config.hooks.SessionStart).map(
@@ -677,7 +743,11 @@ module.exports = { getRoleRegistry };
       });
 
       then('reviewer hooks remain', async () => {
-        const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
+        const configPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
         const content = await fs.readFile(configPath, 'utf-8');
         const config = JSON.parse(content);
         const hooks = asFlatHooks(config.hooks.SessionStart);

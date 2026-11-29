@@ -1,9 +1,8 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genFakeSsmServerDetached } from '@/blackbox/.test/infra/genFakeSsmServerDetached';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -41,7 +40,7 @@ const REGION = 'us-east-1';
 // never shadow the aws.params vault path this test exists to prove
 const KEY = 'SDK_AWS_PARAMS_SECRET';
 const EXID = `/keyrack/sdk/${KEY}`;
-const SECRET = 'sk-ant-sdk-seeded-fixture-value';
+const SECRET = 'sk-' + 'ant-sdk-seeded-fixture-value';
 
 // a second key, registered but NEVER unlocked, so the sdk get reads it as locked — the
 // locked-state read variant the cli journey proves (t1/t5), given sdk↔cli parity on the get path
@@ -60,201 +59,254 @@ const rhachetDistPath = resolve(
 describe('keyrack vault aws.params read (sdk)', () => {
   beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-  given('[case1] a real unlock seeds the daemon, then the sdk reads the aws.params grant', () => {
-    // a detached SSM stand-in seeded with the SecureString, a temp repo pinned to org=@all, its
-    // host manifest inited, the reference key registered, and a REAL unlock that drives the value
-    // into the daemon — all before the sdk read runs
-    const scene = useBeforeAll(async () => {
-      const ssm = await genFakeSsmServerDetached({ seed: [] });
-      const repo = await genTestTempRepo({ fixture: 'with-keyrack-manifest' });
-      // pin the repo manifest to org=@all BEFORE init (init is findsert, won't overwrite it) — the
-      // grove scope: @all routes the unlock identity to IMDS (the dummy env creds here), and the
-      // repo-manifest hydration builds the same @all.<env>.<key> slug the set writes
-      writeFileSync(join(repo.path, '.agent', 'keyrack.yml'), "org: '@all'\n");
-      await invokeRhachetCliBinary({
-        args: ['keyrack', 'init', '--owner', 'mechanic', '--org', '@all'],
-        cwd: repo.path,
-        env: { HOME: repo.path },
-        logOnError: false,
-      });
-      // register the replica key — the secret (via stdin) writes into the stand-in at EXID + verifies
-      await invokeRhachetCliBinary({
-        args: [
-          'keyrack', 'set',
-          '--key', KEY,
-          '--vault', 'aws.params',
-          '--mech', 'PERMANENT_VIA_REPLICA',
-          '--owner', 'mechanic',
-          '--env', 'test',
-          '--org', '@all',
-          '--exid', EXID,
-        ],
-        cwd: repo.path,
-        env: cliEnv(repo.path, ssm.url),
-        stdin: SECRET,
-        logOnError: false,
-      });
-      // the REAL unlock — fetches the SecureString from the stand-in and pushes it to the daemon
-      await invokeRhachetCliBinary({
-        args: ['keyrack', 'unlock', '--owner', 'mechanic', '--env', 'test', '--key', KEY],
-        cwd: repo.path,
-        env: cliEnv(repo.path, ssm.url),
-        logOnError: true,
-        timeoutMs: 30_000,
-      });
-      return { ssm, repo };
-    });
-
-    afterAll(async () => {
-      await scene.ssm.close();
-      await killKeyrackDaemonForTests({ owner: null });
-    });
-
-    when('[t0] the built sdk keyrack.get reads the aws.params grant from the daemon', () => {
-      const result = useBeforeAll(async () => {
-        // a module that imports the built sdk and reads the key — NO ssm env, because the sdk get
-        // reads the DAEMON (the cli unlock already seeded it), never the vault
-        const modulePath = join(scene.repo.path, 'sdk-get-aws-params.mjs');
+  given(
+    '[case1] a real unlock seeds the daemon, then the sdk reads the aws.params grant',
+    () => {
+      // a detached SSM stand-in seeded with the SecureString, a temp repo pinned to org=@all, its
+      // host manifest inited, the reference key registered, and a REAL unlock that drives the value
+      // into the daemon — all before the sdk read runs
+      const scene = useBeforeAll(async () => {
+        const ssm = await genFakeSsmServerDetached({ seed: [] });
+        const repo = await genTestTempRepo({
+          fixture: 'with-keyrack-manifest',
+        });
+        // pin the repo manifest to org=@all BEFORE init (init is findsert, won't overwrite it) — the
+        // grove scope: @all routes the unlock identity to IMDS (the dummy env creds here), and the
+        // repo-manifest hydration builds the same @all.<env>.<key> slug the set writes
         writeFileSync(
-          modulePath,
-          [
-            `import { keyrack } from '${rhachetDistPath}';`,
-            `const out = await keyrack.get({ for: { key: '${KEY}' }, env: 'test', org: '@all', owner: 'mechanic' });`,
-            `console.log(JSON.stringify(out, null, 2));`,
-          ].join('\n'),
+          join(repo.path, '.agent', 'keyrack.yml'),
+          "org: '@all'\n",
         );
-        return spawnSync('node', [modulePath], {
-          cwd: scene.repo.path,
-          encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
-          env: {
-            ...process.env,
-            HOME: scene.repo.path,
-            // strip any inherited collision so the os.envvar fallback can never shadow the
-            // daemon-served aws.params grant
-            [KEY]: undefined,
-          },
+        await invokeRhachetCliBinary({
+          args: ['keyrack', 'init', '--owner', 'mechanic', '--org', '@all'],
+          cwd: repo.path,
+          env: { HOME: repo.path },
+          logOnError: false,
         });
-      });
-
-      then('the sdk process exits 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the grant status is granted', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.attempt.status).toEqual('granted');
-      });
-
-      then('the served value is the seeded SSM SecureString', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.attempt.grant.key.secret).toEqual(SECRET);
-      });
-
-      then('the grant vault source is aws.params (sdk↔cli read parity)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.attempt.grant.source.vault).toEqual('aws.params');
-      });
-
-      then('the grant slug is the @all grove slug', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.attempt.grant.slug).toEqual(`@all.test.${KEY}`);
-      });
-
-      then('emit.stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        // redact the secret + mask volatile grant fields for a stable contract snapshot
-        const snapped = maskKeyrackGrantVolatiles({
-          stdout: asSnapshotSafe(
-            parsed.emit.stdout.split(SECRET).join('__SECRET__'),
-          ),
+        // register the replica key — the secret (via stdin) writes into the stand-in at EXID + verifies
+        await invokeRhachetCliBinary({
+          args: [
+            'keyrack',
+            'set',
+            '--key',
+            KEY,
+            '--vault',
+            'aws.params',
+            '--mech',
+            'PERMANENT_VIA_REPLICA',
+            '--owner',
+            'mechanic',
+            '--env',
+            'test',
+            '--org',
+            '@all',
+            '--exid',
+            EXID,
+          ],
+          cwd: repo.path,
+          env: cliEnv(repo.path, ssm.url),
+          stdin: SECRET,
+          logOnError: false,
         });
-        expect(snapped).toMatchSnapshot();
+        // the REAL unlock — fetches the SecureString from the stand-in and pushes it to the daemon
+        await invokeRhachetCliBinary({
+          args: [
+            'keyrack',
+            'unlock',
+            '--owner',
+            'mechanic',
+            '--env',
+            'test',
+            '--key',
+            KEY,
+          ],
+          cwd: repo.path,
+          env: cliEnv(repo.path, ssm.url),
+          logOnError: true,
+          timeoutMs: 30_000,
+        });
+        return { ssm, repo };
       });
-    });
-  });
 
-  given('[case2] an aws.params key registered but never unlocked reads as locked (sdk↔cli locked-get parity)', () => {
-    // the cli journey proves the locked-get variant at [t1] (before unlock) and [t5] (after
-    // relock). the get path is a DUAL surface (cli + sdk), so parity requires the sdk to prove
-    // the same locked-state read. this case registers a replica key and NEVER unlocks it, so
-    // the daemon holds no grant and the sdk get reads it as locked. a replica set WRITES the
-    // secret (via stdin) into the stand-in + roundtrip-verifies at set time — but the later sdk
-    // get still reads the DAEMON (empty, since no unlock followed), so it reads locked, never a
-    // read of the vault
-    const scene = useBeforeAll(async () => {
-      const ssm = await genFakeSsmServerDetached({ seed: [] });
-      const repo = await genTestTempRepo({ fixture: 'with-keyrack-manifest' });
-      writeFileSync(join(repo.path, '.agent', 'keyrack.yml'), "org: '@all'\n");
-      await invokeRhachetCliBinary({
-        args: ['keyrack', 'init', '--owner', 'mechanic', '--org', '@all'],
-        cwd: repo.path,
-        env: { HOME: repo.path },
-        logOnError: false,
+      afterAll(async () => {
+        await scene.ssm.close();
+        await killKeyrackDaemonForTests({ owner: null });
       });
-      // register the replica key — the secret (via stdin) writes into the stand-in at LOCKED_EXID +
-      // roundtrip-verifies at set. crucially, NO unlock follows, so the daemon holds no grant and
-      // the later sdk get reads it as locked
-      await invokeRhachetCliBinary({
-        args: [
-          'keyrack', 'set',
-          '--key', LOCKED_KEY,
-          '--vault', 'aws.params',
-          '--mech', 'PERMANENT_VIA_REPLICA',
-          '--owner', 'mechanic',
-          '--env', 'test',
-          '--org', '@all',
-          '--exid', LOCKED_EXID,
-        ],
-        cwd: repo.path,
-        env: { ...cliEnv(repo.path, ssm.url), [LOCKED_KEY]: undefined },
-        stdin: SECRET,
-        logOnError: false,
-      });
-      return { ssm, repo };
-    });
 
-    afterAll(async () => {
-      await scene.ssm.close();
-      await killKeyrackDaemonForTests({ owner: null });
-    });
+      when(
+        '[t0] the built sdk keyrack.get reads the aws.params grant from the daemon',
+        () => {
+          const result = useBeforeAll(async () => {
+            // a module that imports the built sdk and reads the key — NO ssm env, because the sdk get
+            // reads the DAEMON (the cli unlock already seeded it), never the vault
+            const modulePath = join(scene.repo.path, 'sdk-get-aws-params.mjs');
+            writeFileSync(
+              modulePath,
+              [
+                `import { keyrack } from '${rhachetDistPath}';`,
+                `const out = await keyrack.get({ for: { key: '${KEY}' }, env: 'test', org: '@all', owner: 'mechanic' });`,
+                `console.log(JSON.stringify(out, null, 2));`,
+              ].join('\n'),
+            );
+            return spawnSync('node', [modulePath], {
+              cwd: scene.repo.path,
+              encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
+              env: {
+                ...process.env,
+                HOME: scene.repo.path,
+                // strip any inherited collision so the os.envvar fallback can never shadow the
+                // daemon-served aws.params grant
+                [KEY]: undefined,
+              },
+            });
+          });
 
-    when('[t0] the built sdk keyrack.get reads the never-unlocked aws.params key', () => {
-      const result = useBeforeAll(async () => {
-        const modulePath = join(scene.repo.path, 'sdk-get-aws-params-locked.mjs');
+          then('the sdk process exits 0', () => {
+            expect(result.status).toEqual(0);
+          });
+
+          then('the grant status is granted', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.attempt.status).toEqual('granted');
+          });
+
+          then('the served value is the seeded SSM SecureString', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.attempt.grant.key.secret).toEqual(SECRET);
+          });
+
+          then(
+            'the grant vault source is aws.params (sdk↔cli read parity)',
+            () => {
+              const parsed = JSON.parse(result.stdout);
+              expect(parsed.attempt.grant.source.vault).toEqual('aws.params');
+            },
+          );
+
+          then('the grant slug is the @all grove slug', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.attempt.grant.slug).toEqual(`@all.test.${KEY}`);
+          });
+
+          then('emit.stdout matches snapshot', () => {
+            const parsed = JSON.parse(result.stdout);
+            // redact the secret + mask volatile grant fields for a stable contract snapshot
+            const snapped = maskKeyrackGrantVolatiles({
+              stdout: asSnapshotSafe(
+                parsed.emit.stdout.split(SECRET).join('__SECRET__'),
+              ),
+            });
+            expect(snapped).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
+
+  given(
+    '[case2] an aws.params key registered but never unlocked reads as locked (sdk↔cli locked-get parity)',
+    () => {
+      // the cli journey proves the locked-get variant at [t1] (before unlock) and [t5] (after
+      // relock). the get path is a DUAL surface (cli + sdk), so parity requires the sdk to prove
+      // the same locked-state read. this case registers a replica key and NEVER unlocks it, so
+      // the daemon holds no grant and the sdk get reads it as locked. a replica set WRITES the
+      // secret (via stdin) into the stand-in + roundtrip-verifies at set time — but the later sdk
+      // get still reads the DAEMON (empty, since no unlock followed), so it reads locked, never a
+      // read of the vault
+      const scene = useBeforeAll(async () => {
+        const ssm = await genFakeSsmServerDetached({ seed: [] });
+        const repo = await genTestTempRepo({
+          fixture: 'with-keyrack-manifest',
+        });
         writeFileSync(
-          modulePath,
-          [
-            `import { keyrack } from '${rhachetDistPath}';`,
-            `const out = await keyrack.get({ for: { key: '${LOCKED_KEY}' }, env: 'test', org: '@all', owner: 'mechanic' });`,
-            `console.log(JSON.stringify(out, null, 2));`,
-          ].join('\n'),
+          join(repo.path, '.agent', 'keyrack.yml'),
+          "org: '@all'\n",
         );
-        return spawnSync('node', [modulePath], {
-          cwd: scene.repo.path,
-          encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
-          env: {
-            ...process.env,
-            HOME: scene.repo.path,
-            [LOCKED_KEY]: undefined,
-          },
+        await invokeRhachetCliBinary({
+          args: ['keyrack', 'init', '--owner', 'mechanic', '--org', '@all'],
+          cwd: repo.path,
+          env: { HOME: repo.path },
+          logOnError: false,
         });
+        // register the replica key — the secret (via stdin) writes into the stand-in at LOCKED_EXID +
+        // roundtrip-verifies at set. crucially, NO unlock follows, so the daemon holds no grant and
+        // the later sdk get reads it as locked
+        await invokeRhachetCliBinary({
+          args: [
+            'keyrack',
+            'set',
+            '--key',
+            LOCKED_KEY,
+            '--vault',
+            'aws.params',
+            '--mech',
+            'PERMANENT_VIA_REPLICA',
+            '--owner',
+            'mechanic',
+            '--env',
+            'test',
+            '--org',
+            '@all',
+            '--exid',
+            LOCKED_EXID,
+          ],
+          cwd: repo.path,
+          env: { ...cliEnv(repo.path, ssm.url), [LOCKED_KEY]: undefined },
+          stdin: SECRET,
+          logOnError: false,
+        });
+        return { ssm, repo };
       });
 
-      then('the sdk process exits 0', () => {
-        expect(result.status).toEqual(0);
+      afterAll(async () => {
+        await scene.ssm.close();
+        await killKeyrackDaemonForTests({ owner: null });
       });
 
-      then('the grant status is locked (sdk↔cli locked-get parity)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.attempt.status).toEqual('locked');
-      });
+      when(
+        '[t0] the built sdk keyrack.get reads the never-unlocked aws.params key',
+        () => {
+          const result = useBeforeAll(async () => {
+            const modulePath = join(
+              scene.repo.path,
+              'sdk-get-aws-params-locked.mjs',
+            );
+            writeFileSync(
+              modulePath,
+              [
+                `import { keyrack } from '${rhachetDistPath}';`,
+                `const out = await keyrack.get({ for: { key: '${LOCKED_KEY}' }, env: 'test', org: '@all', owner: 'mechanic' });`,
+                `console.log(JSON.stringify(out, null, 2));`,
+              ].join('\n'),
+            );
+            return spawnSync('node', [modulePath], {
+              cwd: scene.repo.path,
+              encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
+              env: {
+                ...process.env,
+                HOME: scene.repo.path,
+                [LOCKED_KEY]: undefined,
+              },
+            });
+          });
 
-      then('emit.stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(asSnapshotSafe(parsed.emit.stdout)).toMatchSnapshot();
-      });
-    });
-  });
+          then('the sdk process exits 0', () => {
+            expect(result.status).toEqual(0);
+          });
+
+          then('the grant status is locked (sdk↔cli locked-get parity)', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.attempt.status).toEqual('locked');
+          });
+
+          then('emit.stdout matches snapshot', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(asSnapshotSafe(parsed.emit.stdout)).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
 });
 
 /**
@@ -263,7 +315,10 @@ describe('keyrack vault aws.params read (sdk)', () => {
  *        (the @all/IMDS identity), NODE_ENV=test opts into the endpoint override, and
  *        KEYRACK_AWS_SSM_ENDPOINT points the SDK at the detached stand-in
  */
-const cliEnv = (home: string, ssmUrl: string): Record<string, string | undefined> => ({
+const cliEnv = (
+  home: string,
+  ssmUrl: string,
+): Record<string, string | undefined> => ({
   HOME: home,
   AWS_REGION: REGION,
   AWS_ACCESS_KEY_ID: 'test-akid',

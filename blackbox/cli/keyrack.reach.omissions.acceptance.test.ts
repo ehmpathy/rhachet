@@ -62,9 +62,12 @@ describe('keyrack reach omissions — the tip a human pastes', () => {
       // human reads, and the style bytes are exactly what would make a text probe lie
       const rendered = () => asSnapshotSafe(result.stdout);
 
-      then('the healthy key still unlocks — the batch is not wholly broken', () => {
-        expect(rendered()).toContain('testorg.prep.REPO_KEY');
-      });
+      then(
+        'the healthy key still unlocks — the batch is not wholly broken',
+        () => {
+          expect(rendered()).toContain('testorg.prep.REPO_KEY');
+        },
+      );
 
       // ⚠️ THE EXIT CODE, clamped at journey grain — and it is a SURPRISE worth a clamp.
       //    `lost` and `absent` are BENIGN omissions, so this batch exits 0 even though two
@@ -100,7 +103,9 @@ describe('keyrack reach omissions — the tip a human pastes', () => {
           const command = line.slice(line.indexOf('tip:') + 'tip:'.length);
           const beforeComment = command.split('#')[0]!.trim();
           // a runnable line, and the whole of it: `rhx keyrack …`, with no prose after it
-          expect(beforeComment).toMatch(/^rhx keyrack [a-z]+( --[a-z-]+ \S+)+$/);
+          expect(beforeComment).toMatch(
+            /^rhx keyrack [a-z]+( --[a-z-]+ \S+)+$/,
+          );
         }
       });
 
@@ -142,15 +147,18 @@ describe('keyrack reach omissions — the tip a human pastes', () => {
       // ⚠️ and the named reach never discloses ITSELF. a line that read
       //    `--reach A  # also cut at: A` would tell a human to pick between one account and
       //    the same account — an unambiguous claim, and an absurd one
-      then('a disclosed peer is never the reach the command already names', () => {
-        for (const line of rendered().split('\n')) {
-          if (!line.includes('also cut at:')) continue;
-          const [command, disclosure] = line.split('#') as [string, string];
-          const reachNamed = command.match(/--reach (\S+)/)?.[1];
-          expect(reachNamed).toBeDefined();
-          expect(disclosure).not.toContain(reachNamed!);
-        }
-      });
+      then(
+        'a disclosed peer is never the reach the command already names',
+        () => {
+          for (const line of rendered().split('\n')) {
+            if (!line.includes('also cut at:')) continue;
+            const [command, disclosure] = line.split('#') as [string, string];
+            const reachNamed = command.match(/--reach (\S+)/)?.[1];
+            expect(reachNamed).toBeDefined();
+            expect(disclosure).not.toContain(reachNamed!);
+          }
+        },
+      );
 
       // ⚠️ the GROVE-grain flag rides along, and it is not decoration. without `--org @all` a
       //    `set` infers grain from the repo manifest — and this fixture's manifest names
@@ -191,24 +199,27 @@ describe('keyrack reach omissions — the tip a human pastes', () => {
       //         heads a branch and its `status:` hangs beneath, so a line-scoped probe for
       //         "a line that holds both" can never match. the branch is read from its slug
       //         head to the next sibling head, which is the unit the human actually reads
-      then('the `os.envvar` mislabel is pinned, never silently tolerated', () => {
-        const lines = rendered().split('\n');
-        const headAt = lines.findIndex((line) =>
-          line.includes('@all.prep.ENVVAR_AT_REACH'),
-        );
-        expect(headAt).toBeGreaterThan(-1);
+      then(
+        'the `os.envvar` mislabel is pinned, never silently tolerated',
+        () => {
+          const lines = rendered().split('\n');
+          const headAt = lines.findIndex((line) =>
+            line.includes('@all.prep.ENVVAR_AT_REACH'),
+          );
+          expect(headAt).toBeGreaterThan(-1);
 
-        // every line under the head, up to the next slug head. a head is the one line shape
-        // that carries a dotted `.prep.` slug — a `tip:` leaf spells the env as `--env prep`
-        const branch: string[] = [];
-        for (const line of lines.slice(headAt + 1)) {
-          if (line.includes('.prep.')) break;
-          branch.push(line);
-        }
-        expect(branch.some((line) => line.includes('status: absent'))).toEqual(
-          true,
-        );
-      });
+          // every line under the head, up to the next slug head. a head is the one line shape
+          // that carries a dotted `.prep.` slug — a `tip:` leaf spells the env as `--env prep`
+          const branch: string[] = [];
+          for (const line of lines.slice(headAt + 1)) {
+            if (line.includes('.prep.')) break;
+            branch.push(line);
+          }
+          expect(
+            branch.some((line) => line.includes('status: absent')),
+          ).toEqual(true);
+        },
+      );
 
       // ⚠️ the whole transcript, so a reviewer can SEE the ux rather than infer it from text
       //    probes. this is the render that carries all three tip shapes at once — the
@@ -270,16 +281,19 @@ describe('keyrack reach omissions — the tip a human pastes', () => {
       // ⛔ THE ROBOT TWIN of the render defect. two rows of ONE slug, and each must carry
       //    its OWN reach — absent that a consumer sees two identical rows and cannot tell
       //    two accounts failed from one row rendered twice (`rule.forbid.ambiguous-labels`)
-      then('two omitted rows of one slug carry their OWN distinct reaches', () => {
-        const rowsLost = payload.omitted.filter(
-          (row) => row.slug === '@all.prep.LOST_AT_REACH',
-        );
-        expect(rowsLost.length).toEqual(2);
-        expect(rowsLost.map((row) => row.reach?.exid).sort()).toEqual([
-          'casey@ahbode.com',
-          'casey@ahction.com',
-        ]);
-      });
+      then(
+        'two omitted rows of one slug carry their OWN distinct reaches',
+        () => {
+          const rowsLost = payload.omitted.filter(
+            (row) => row.slug === '@all.prep.LOST_AT_REACH',
+          );
+          expect(rowsLost.length).toEqual(2);
+          expect(rowsLost.map((row) => row.reach?.exid).sort()).toEqual([
+            'casey@ahbode.com',
+            'casey@ahction.com',
+          ]);
+        },
+      );
 
       // ⚠️ e16 on the OMISSION side. `reach` is OPTIONAL, never nullable —
       //    `JSON.stringify` DROPS an absent field but EMITS a null one, so a `null` here
@@ -338,8 +352,7 @@ describe('keyrack reach omissions — the tip a human pastes', () => {
         }),
       );
 
-      const rendered = () =>
-        asSnapshotSafe(`${result.stdout}${result.stderr}`);
+      const rendered = () => asSnapshotSafe(`${result.stdout}${result.stderr}`);
 
       // ⚠️ the reach the human NAMED is the reach reported on. a keyed ask that answered
       //    about the peer would send them to re-cut the wrong account — the same
@@ -385,198 +398,202 @@ describe('keyrack reach omissions — the tip a human pastes', () => {
    *         - `remote` — a `github.secrets` entry, whose `get` is `null` by construction. the
    *           row is filed BEFORE any adapter method runs, so not one `gh` call is made
    */
-  given('[case2] a rack whose reach-held key faults on a caller-fixable cause', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-keyrack-reach-omission-faults' }),
-    );
-
-    /**
-     * .what = a bulk `unlock --env prep` over a rack that holds:
-     *         - `ERRORED_AT_REACH` at ONE reach on `os.direct`, whose stored blob disagrees with
-     *           the host manifest's mech → a `ConstraintError` the loop isolates as `errored`
-     *         - `REMOTE_KEY`, reachless, on `github.secrets` — a write-only vault → `remote`
-     *         - `REPO_KEY`, healthy, so the batch is not wholly broken
-     * .why = one invocation proves the per-key fault ISOLATION (a live fault on one key never
-     *        aborts a co-batched healthy credential), both uncovered reasons, and the exit code
-     *        the grove branches on
-     */
-    when('[t0] the whole rack is unlocked in bulk', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'prep'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
-        }),
-      );
-
-      const rendered = () => asSnapshotSafe(`${result.stdout}${result.stderr}`);
-
-      // ⛔ THE FAULT-ISOLATION CLAMP, at journey grain. the loop's whole reason for a try/catch
-      //    is that "one flaky key never crashes the rest" — and that promise had no journey
-      //    proof. a regression that let the fault escape would abort before this row rendered
-      then('a live fault on one key never takes down a healthy peer', () => {
-        expect(rendered()).toContain('testorg.prep.REPO_KEY');
-      });
-
-      then('the faulted key renders as its own errored row', () => {
-        expect(rendered()).toContain('@all.prep.ERRORED_AT_REACH');
-        expect(rendered()).toContain('status: errored');
-      });
-
-      // ⚠️ the row names WHICH account faulted. a vault-level fault hits every reach of a slug
-      //    at once, so a row with no reach leaf leaves a human unable to tell which account
-      //    failed — the same ambiguity `[case1][t0]` proves the `lost` rows are spared
-      then('the errored row names the reach it faulted at', () => {
-        expect(rendered()).toContain('reach: casey@ahction.com');
-      });
-
-      // ⛔ THE EXIT CODE, and the reason this case exists. `errored` is the ONE reason that
-      //    moves the code off 0, and the SPECIFIC code follows the cause class: every cause
-      //    here is caller-fixable (a `ConstraintError` — a manifest to correct), so a retry
-      //    loop is told to fix config rather than retry blind (`rule.require.exit-code-semantics`)
-      then('a caller-fixable fault exits 2, never 0 and never 1', () => {
-        expect(result.status).toEqual(2);
-      });
-
-      // ⚠️ `remote` is the one omission with NO read-side remedy: the vault's `get` is null by
-      //    construction, so the value can never be fetched from this host. it must therefore
-      //    never be tipped to retry the unlock — a command guaranteed to fail forever — and it
-      //    is tipped to `set` instead, which is the one operation a write-only vault DOES
-      //    support (`rule.require.errors-name-the-fix`)
-      then('the write-only vault renders as remote', () => {
-        expect(rendered()).toContain('@all.prep.REMOTE_KEY');
-        expect(rendered()).toContain('status: remote');
-      });
-
-      then('a remote key is never tipped to retry the unlock', () => {
-        const lines = rendered().split('\n');
-        const headAt = lines.findIndex((line) =>
-          line.includes('@all.prep.REMOTE_KEY'),
-        );
-        const tipOfRow = lines
-          .slice(headAt)
-          .find((line) => line.includes('tip:'));
-        expect(tipOfRow).toBeDefined();
-        expect(tipOfRow).not.toContain('keyrack unlock');
-      });
-
-      // ⛔ THE HUMAN TWIN of the exit-code split, and it had no coverage either. one `errored`
-      //    STATUS renders two different remedies, chosen by the same cause class the exit code
-      //    reads: a caller-fixable `ConstraintError` says `fix:` (a correction exists), a
-      //    server fault says `retry:` (none does). `[case3]` clamps the other side, so the pair
-      //    pins the inversion rather than either half alone
-      then('a caller-fixable fault is tipped to FIX, never to retry', () => {
-        expect(rendered()).toContain(
-          'tip: mech mismatch: host manifest and blob disagree — fix:',
-        );
-      });
-
-      // ⚠️ and it is reachless BY CONSTRUCTION, not by fixture accident. `github.secrets` is
-      //    `UNADDRESSABLE`, so a reach-held entry on it is either skipped (an enumerated reach
-      //    under a bulk ask) or refused loudly (a reach the caller named) — never rendered as
-      //    `remote`. this pins that `remote` is only ever reachable on a reachless entry
-      then('a remote row carries no reach leaf', () => {
-        const lines = rendered().split('\n');
-        const headAt = lines.findIndex((line) =>
-          line.includes('@all.prep.REMOTE_KEY'),
-        );
-        expect(headAt).toBeGreaterThan(-1);
-        const branch: string[] = [];
-        for (const line of lines.slice(headAt + 1)) {
-          if (line.includes('.prep.')) break;
-          branch.push(line);
-        }
-        expect(branch.some((line) => line.includes('reach:'))).toEqual(false);
-      });
-
-      then('no credential of any key leaks into the fault render', () => {
-        expect(rendered()).not.toContain('sk-repo-scoped-hhh888');
-      });
-
-      // ⚠️ the whole transcript, so a reviewer SEES the two uncovered statuses rather than
-      //    infers them from text probes. this is the render a human meets when a batch half
-      //    faults, and it is the artifact a composition regression would show at a glance
-      then('the whole render is snapped', () => {
-        expect(rendered()).toMatchSnapshot('rendered');
-      });
-    });
-
-    /**
-     * .what = the SAME bulk unlock, asked in ROBOT mode (`--json`)
-     * .why = the exit code and the `omitted` payload are the two halves the grove reads, and
-     *        neither had coverage for these reasons. a robot that cannot tell `errored` from
-     *        `lost` cannot tell "fix your config" from "this key was never filled"
-     */
-    when('[t1] the same bulk unlock, asked in robot mode (--json)', () => {
-      const repoRobot = useBeforeAll(async () =>
+  given(
+    '[case2] a rack whose reach-held key faults on a caller-fixable cause',
+    () => {
+      const repo = useBeforeAll(async () =>
         genTestTempRepo({ fixture: 'with-keyrack-reach-omission-faults' }),
       );
 
-      const unlockJson = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'prep', '--json'],
-          cwd: repoRobot.path,
-          env: envIsolated(repoRobot.path),
-          logOnError: false,
-        }),
-      );
-
-      const payload = useBeforeAll(async () => {
-        return JSON.parse(unlockJson.stdout) as {
-          unlocked: { slug: string }[];
-          omitted: {
-            slug: string;
-            reason: string;
-            reach?: { exid: string };
-          }[];
-        };
-      });
-
-      // ⚠️ a NON-ZERO exit still emits parseable json. a robot reads the payload to learn WHICH
-      //    key faulted, so an exit-2 run that truncated or prose-wrapped its stdout would leave
-      //    the consumer with a code and no diagnosis (`rule.require.errors-name-the-fix`)
-      then('it exits 2 and still emits parseable json', () => {
-        expect(unlockJson.status).toEqual(2);
-        expect(Array.isArray(payload.omitted)).toEqual(true);
-      });
-
-      then('the errored row reaches the wire with its own reach', () => {
-        const rowErrored = payload.omitted.find(
-          (row) => row.slug === '@all.prep.ERRORED_AT_REACH',
+      /**
+       * .what = a bulk `unlock --env prep` over a rack that holds:
+       *         - `ERRORED_AT_REACH` at ONE reach on `os.direct`, whose stored blob disagrees with
+       *           the host manifest's mech → a `ConstraintError` the loop isolates as `errored`
+       *         - `REMOTE_KEY`, reachless, on `github.secrets` — a write-only vault → `remote`
+       *         - `REPO_KEY`, healthy, so the batch is not wholly broken
+       * .why = one invocation proves the per-key fault ISOLATION (a live fault on one key never
+       *        aborts a co-batched healthy credential), both uncovered reasons, and the exit code
+       *        the grove branches on
+       */
+      when('[t0] the whole rack is unlocked in bulk', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'unlock', '--env', 'prep'],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+            logOnError: false,
+          }),
         );
-        expect(rowErrored?.reason).toEqual('errored');
-        expect(rowErrored?.reach?.exid).toEqual('casey@ahction.com');
+
+        const rendered = () =>
+          asSnapshotSafe(`${result.stdout}${result.stderr}`);
+
+        // ⛔ THE FAULT-ISOLATION CLAMP, at journey grain. the loop's whole reason for a try/catch
+        //    is that "one flaky key never crashes the rest" — and that promise had no journey
+        //    proof. a regression that let the fault escape would abort before this row rendered
+        then('a live fault on one key never takes down a healthy peer', () => {
+          expect(rendered()).toContain('testorg.prep.REPO_KEY');
+        });
+
+        then('the faulted key renders as its own errored row', () => {
+          expect(rendered()).toContain('@all.prep.ERRORED_AT_REACH');
+          expect(rendered()).toContain('status: errored');
+        });
+
+        // ⚠️ the row names WHICH account faulted. a vault-level fault hits every reach of a slug
+        //    at once, so a row with no reach leaf leaves a human unable to tell which account
+        //    failed — the same ambiguity `[case1][t0]` proves the `lost` rows are spared
+        then('the errored row names the reach it faulted at', () => {
+          expect(rendered()).toContain('reach: casey@ahction.com');
+        });
+
+        // ⛔ THE EXIT CODE, and the reason this case exists. `errored` is the ONE reason that
+        //    moves the code off 0, and the SPECIFIC code follows the cause class: every cause
+        //    here is caller-fixable (a `ConstraintError` — a manifest to correct), so a retry
+        //    loop is told to fix config rather than retry blind (`rule.require.exit-code-semantics`)
+        then('a caller-fixable fault exits 2, never 0 and never 1', () => {
+          expect(result.status).toEqual(2);
+        });
+
+        // ⚠️ `remote` is the one omission with NO read-side remedy: the vault's `get` is null by
+        //    construction, so the value can never be fetched from this host. it must therefore
+        //    never be tipped to retry the unlock — a command guaranteed to fail forever — and it
+        //    is tipped to `set` instead, which is the one operation a write-only vault DOES
+        //    support (`rule.require.errors-name-the-fix`)
+        then('the write-only vault renders as remote', () => {
+          expect(rendered()).toContain('@all.prep.REMOTE_KEY');
+          expect(rendered()).toContain('status: remote');
+        });
+
+        then('a remote key is never tipped to retry the unlock', () => {
+          const lines = rendered().split('\n');
+          const headAt = lines.findIndex((line) =>
+            line.includes('@all.prep.REMOTE_KEY'),
+          );
+          const tipOfRow = lines
+            .slice(headAt)
+            .find((line) => line.includes('tip:'));
+          expect(tipOfRow).toBeDefined();
+          expect(tipOfRow).not.toContain('keyrack unlock');
+        });
+
+        // ⛔ THE HUMAN TWIN of the exit-code split, and it had no coverage either. one `errored`
+        //    STATUS renders two different remedies, chosen by the same cause class the exit code
+        //    reads: a caller-fixable `ConstraintError` says `fix:` (a correction exists), a
+        //    server fault says `retry:` (none does). `[case3]` clamps the other side, so the pair
+        //    pins the inversion rather than either half alone
+        then('a caller-fixable fault is tipped to FIX, never to retry', () => {
+          expect(rendered()).toContain(
+            'tip: mech mismatch: host manifest and blob disagree — fix:',
+          );
+        });
+
+        // ⚠️ and it is reachless BY CONSTRUCTION, not by fixture accident. `github.secrets` is
+        //    `UNADDRESSABLE`, so a reach-held entry on it is either skipped (an enumerated reach
+        //    under a bulk ask) or refused loudly (a reach the caller named) — never rendered as
+        //    `remote`. this pins that `remote` is only ever reachable on a reachless entry
+        then('a remote row carries no reach leaf', () => {
+          const lines = rendered().split('\n');
+          const headAt = lines.findIndex((line) =>
+            line.includes('@all.prep.REMOTE_KEY'),
+          );
+          expect(headAt).toBeGreaterThan(-1);
+          const branch: string[] = [];
+          for (const line of lines.slice(headAt + 1)) {
+            if (line.includes('.prep.')) break;
+            branch.push(line);
+          }
+          expect(branch.some((line) => line.includes('reach:'))).toEqual(false);
+        });
+
+        then('no credential of any key leaks into the fault render', () => {
+          expect(rendered()).not.toContain('sk-' + 'repo-scoped-hhh888');
+        });
+
+        // ⚠️ the whole transcript, so a reviewer SEES the two uncovered statuses rather than
+        //    infers them from text probes. this is the render a human meets when a batch half
+        //    faults, and it is the artifact a composition regression would show at a glance
+        then('the whole render is snapped', () => {
+          expect(rendered()).toMatchSnapshot('rendered');
+        });
       });
 
-      // ⚠️ e16 on the `remote` row: `reach` is OPTIONAL, never nullable — `JSON.stringify`
-      //    DROPS an absent field but EMITS a null one, so only `in` tells the two apart
-      then('the remote row reaches the wire with NO reach key at all', () => {
-        const rowRemote = payload.omitted.find(
-          (row) => row.slug === '@all.prep.REMOTE_KEY',
+      /**
+       * .what = the SAME bulk unlock, asked in ROBOT mode (`--json`)
+       * .why = the exit code and the `omitted` payload are the two halves the grove reads, and
+       *        neither had coverage for these reasons. a robot that cannot tell `errored` from
+       *        `lost` cannot tell "fix your config" from "this key was never filled"
+       */
+      when('[t1] the same bulk unlock, asked in robot mode (--json)', () => {
+        const repoRobot = useBeforeAll(async () =>
+          genTestTempRepo({ fixture: 'with-keyrack-reach-omission-faults' }),
         );
-        expect(rowRemote?.reason).toEqual('remote');
-        expect('reach' in rowRemote!).toEqual(false);
-      });
 
-      then('the healthy key is still granted alongside the faults', () => {
-        expect(payload.unlocked.map((row) => row.slug)).toContain(
-          'testorg.prep.REPO_KEY',
+        const unlockJson = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'unlock', '--env', 'prep', '--json'],
+            cwd: repoRobot.path,
+            env: envIsolated(repoRobot.path),
+            logOnError: false,
+          }),
         );
-      });
 
-      // ⚠️ PROJECTED, never raw — an unlock payload carries `key.secret` on its granted rows
-      then('the projected omitted payload is snapped', () => {
-        expect(
-          payload.omitted.map((row) => ({
-            slug: row.slug,
-            reason: row.reason,
-            ...(row.reach ? { reach: row.reach } : {}),
-          })),
-        ).toMatchSnapshot('omitted.projected');
+        const payload = useBeforeAll(async () => {
+          return JSON.parse(unlockJson.stdout) as {
+            unlocked: { slug: string }[];
+            omitted: {
+              slug: string;
+              reason: string;
+              reach?: { exid: string };
+            }[];
+          };
+        });
+
+        // ⚠️ a NON-ZERO exit still emits parseable json. a robot reads the payload to learn WHICH
+        //    key faulted, so an exit-2 run that truncated or prose-wrapped its stdout would leave
+        //    the consumer with a code and no diagnosis (`rule.require.errors-name-the-fix`)
+        then('it exits 2 and still emits parseable json', () => {
+          expect(unlockJson.status).toEqual(2);
+          expect(Array.isArray(payload.omitted)).toEqual(true);
+        });
+
+        then('the errored row reaches the wire with its own reach', () => {
+          const rowErrored = payload.omitted.find(
+            (row) => row.slug === '@all.prep.ERRORED_AT_REACH',
+          );
+          expect(rowErrored?.reason).toEqual('errored');
+          expect(rowErrored?.reach?.exid).toEqual('casey@ahction.com');
+        });
+
+        // ⚠️ e16 on the `remote` row: `reach` is OPTIONAL, never nullable — `JSON.stringify`
+        //    DROPS an absent field but EMITS a null one, so only `in` tells the two apart
+        then('the remote row reaches the wire with NO reach key at all', () => {
+          const rowRemote = payload.omitted.find(
+            (row) => row.slug === '@all.prep.REMOTE_KEY',
+          );
+          expect(rowRemote?.reason).toEqual('remote');
+          expect('reach' in rowRemote!).toEqual(false);
+        });
+
+        then('the healthy key is still granted alongside the faults', () => {
+          expect(payload.unlocked.map((row) => row.slug)).toContain(
+            'testorg.prep.REPO_KEY',
+          );
+        });
+
+        // ⚠️ PROJECTED, never raw — an unlock payload carries `key.secret` on its granted rows
+        then('the projected omitted payload is snapped', () => {
+          expect(
+            payload.omitted.map((row) => ({
+              slug: row.slug,
+              reason: row.reason,
+              ...(row.reach ? { reach: row.reach } : {}),
+            })),
+          ).toMatchSnapshot('omitted.projected');
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * .what = the OTHER half of the errored exit-code discriminant — a SERVER-fault cause

@@ -1,8 +1,15 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { resolve } from 'node:path';
 import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -27,7 +34,10 @@ const RHACHET_BIN = resolve(__dirname, '../../bin/run');
  * .what = path to the PTY answer-feeder helper
  * .why = watches stdout for prompt patterns and sends answers on detection (not timing)
  */
-const PTY_WITH_ANSWERS = resolve(__dirname, '../.test/assets/pty-with-answers.js');
+const PTY_WITH_ANSWERS = resolve(
+  __dirname,
+  '../.test/assets/pty-with-answers.js',
+);
 
 /**
  * .what = env vars with mock aws CLI on PATH
@@ -49,7 +59,9 @@ const envWithMockAws = (home: string) => ({
 const asUnlockSnapshotSafe = (
   parsed: Record<string, unknown>,
 ): Record<string, unknown> => {
-  const unlocked = parsed.unlocked as Array<Record<string, unknown>> | undefined;
+  const unlocked = parsed.unlocked as
+    | Array<Record<string, unknown>>
+    | undefined;
   if (!unlocked) return parsed;
   return {
     ...parsed,
@@ -155,53 +167,56 @@ describe('keyrack vault aws.config', () => {
       genTestTempRepo({ fixture: 'with-vault-aws-iam-sso' }),
     );
 
-    when('[t0] keyrack set --key NEW_AWS_KEY --mech EPHEMERAL_VIA_AWS_SSO --vault aws.config', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'NEW_AWS_KEY',
-            '--env',
-            'test',
-            '--mech',
-            'EPHEMERAL_VIA_AWS_SSO',
-            '--vault',
-            'aws.config',
-            '--exid',
-            'testorg-test',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: envWithMockAws(repo.path),
-        }),
-      );
+    when(
+      '[t0] keyrack set --key NEW_AWS_KEY --mech EPHEMERAL_VIA_AWS_SSO --vault aws.config',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'NEW_AWS_KEY',
+              '--env',
+              'test',
+              '--mech',
+              'EPHEMERAL_VIA_AWS_SSO',
+              '--vault',
+              'aws.config',
+              '--exid',
+              'testorg-test',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: envWithMockAws(repo.path),
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('output contains configured key', () => {
-        const parsed = JSON.parse(result.stdout);
-        // single result returned as object, not array
-        const entry = Array.isArray(parsed) ? parsed[0] : parsed;
-        expect(entry.slug).toEqual('testorg.test.NEW_AWS_KEY');
-        expect(entry.mech).toEqual('EPHEMERAL_VIA_AWS_SSO');
-        expect(entry.vault).toEqual('aws.config');
-      });
+        then('output contains configured key', () => {
+          const parsed = JSON.parse(result.stdout);
+          // single result returned as object, not array
+          const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+          expect(entry.slug).toEqual('testorg.test.NEW_AWS_KEY');
+          expect(entry.mech).toEqual('EPHEMERAL_VIA_AWS_SSO');
+          expect(entry.vault).toEqual('aws.config');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        const entry = Array.isArray(parsed) ? parsed[0] : parsed;
-        const snapped = {
-          ...entry,
-          createdAt: '__TIMESTAMP__',
-          updatedAt: '__TIMESTAMP__',
-        };
-        expect(snapped).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+          const snapped = {
+            ...entry,
+            createdAt: '__TIMESTAMP__',
+            updatedAt: '__TIMESTAMP__',
+          };
+          expect(snapped).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] keyrack list after set', () => {
       // first set the key
@@ -284,35 +299,47 @@ describe('keyrack vault aws.config', () => {
       genTestTempRepo({ fixture: 'with-vault-aws-iam-sso' }),
     );
 
-    when('[t0] keyrack get --key AWS_PROFILE --json (no valid sso session)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] keyrack get --key AWS_PROFILE --json (no valid sso session)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.AWS_PROFILE',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+            logOnError: false,
+          }),
+        );
 
-      then('returns absent status (aws.config cannot be checked without manifest)', () => {
-        const parsed = JSON.parse(result.stdout);
-        // .note = aws.config vault cannot be checked without manifest decrypt
-        // .note = exid (profile name) varies and is stored in encrypted manifest
-        expect(parsed.status).toEqual('absent');
-      });
+        then(
+          'returns absent status (aws.config cannot be checked without manifest)',
+          () => {
+            const parsed = JSON.parse(result.stdout);
+            // .note = aws.config vault cannot be checked without manifest decrypt
+            // .note = exid (profile name) varies and is stored in encrypted manifest
+            expect(parsed.status).toEqual('absent');
+          },
+        );
 
-      then('fix mentions set', () => {
-        const parsed = JSON.parse(result.stdout);
-        const fix = parsed.fix?.toLowerCase() ?? '';
-        // .note = since status is 'absent', fix suggests set (not unlock)
-        expect(fix).toContain('set');
-      });
+        then('fix mentions set', () => {
+          const parsed = JSON.parse(result.stdout);
+          const fix = parsed.fix?.toLowerCase() ?? '';
+          // .note = since status is 'absent', fix suggests set (not unlock)
+          expect(fix).toContain('set');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -417,54 +444,57 @@ describe('keyrack vault aws.config', () => {
       genTestTempRepo({ fixture: 'with-vault-aws-iam-sso' }),
     );
 
-    when('[t0] keyrack set --key INFERRED_KEY --vault aws.config (no --mech)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'INFERRED_KEY',
-            '--env',
-            'test',
-            '--vault',
-            'aws.config',
-            '--exid',
-            'testorg-test',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: envWithMockAws(repo.path),
-        }),
-      );
+    when(
+      '[t0] keyrack set --key INFERRED_KEY --vault aws.config (no --mech)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'INFERRED_KEY',
+              '--env',
+              'test',
+              '--vault',
+              'aws.config',
+              '--exid',
+              'testorg-test',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: envWithMockAws(repo.path),
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('mech is inferred as EPHEMERAL_VIA_AWS_SSO', () => {
-        const parsed = JSON.parse(result.stdout);
-        const entry = Array.isArray(parsed) ? parsed[0] : parsed;
-        expect(entry.mech).toEqual('EPHEMERAL_VIA_AWS_SSO');
-      });
+        then('mech is inferred as EPHEMERAL_VIA_AWS_SSO', () => {
+          const parsed = JSON.parse(result.stdout);
+          const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+          expect(entry.mech).toEqual('EPHEMERAL_VIA_AWS_SSO');
+        });
 
-      then('vault is aws.config', () => {
-        const parsed = JSON.parse(result.stdout);
-        const entry = Array.isArray(parsed) ? parsed[0] : parsed;
-        expect(entry.vault).toEqual('aws.config');
-      });
+        then('vault is aws.config', () => {
+          const parsed = JSON.parse(result.stdout);
+          const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+          expect(entry.vault).toEqual('aws.config');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        const entry = Array.isArray(parsed) ? parsed[0] : parsed;
-        const snapped = {
-          ...entry,
-          createdAt: '__TIMESTAMP__',
-          updatedAt: '__TIMESTAMP__',
-        };
-        expect(snapped).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+          const snapped = {
+            ...entry,
+            createdAt: '__TIMESTAMP__',
+            updatedAt: '__TIMESTAMP__',
+          };
+          expect(snapped).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] keyrack list shows inferred mech', () => {
       // first set the key without --mech
@@ -756,21 +786,24 @@ describe('keyrack vault aws.config', () => {
         expect(snapped).toMatchSnapshot();
       });
 
-      then('repo manifest has AWS_PROFILE exactly once in env.test', async () => {
-        const fs = await import('node:fs/promises');
-        const manifestPath = `${repo.path}/.agent/keyrack.yml`;
-        const manifest = await fs.readFile(manifestPath, 'utf-8');
+      then(
+        'repo manifest has AWS_PROFILE exactly once in env.test',
+        async () => {
+          const fs = await import('node:fs/promises');
+          const manifestPath = `${repo.path}/.agent/keyrack.yml`;
+          const manifest = await fs.readFile(manifestPath, 'utf-8');
 
-        // count occurrences of AWS_PROFILE in env.test section
-        // parse the yaml to check the env.test array
-        const yaml = await import('yaml');
-        const parsed = yaml.parse(manifest);
-        const testKeys = parsed['env.test'] || [];
-        const awsProfileCount = testKeys.filter(
-          (k: string) => k === 'AWS_PROFILE',
-        ).length;
-        expect(awsProfileCount).toEqual(1);
-      });
+          // count occurrences of AWS_PROFILE in env.test section
+          // parse the yaml to check the env.test array
+          const yaml = await import('yaml');
+          const parsed = yaml.parse(manifest);
+          const testKeys = parsed['env.test'] || [];
+          const awsProfileCount = testKeys.filter(
+            (k: string) => k === 'AWS_PROFILE',
+          ).length;
+          expect(awsProfileCount).toEqual(1);
+        },
+      );
 
       then('repo manifest snapshot', async () => {
         const fs = await import('node:fs/promises');
@@ -1018,79 +1051,91 @@ describe('keyrack vault aws.config', () => {
      */
     const envMockAws = () => envWithMockAws(repo.path);
 
-    when('[t0] keyrack set --vault aws.config via guided wizard (pseudo-TTY)', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
-        // helper detects "choice" prompts in stdout and sends answers on detection (not timing)
-        // answers: 1 (portal), 1 (account), 1 (role), empty (accept suggested name)
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key AWS_PROFILE --env test --vault aws.config`,
-            'choice',
-            '1', '1', '1', '',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, ...envMockAws() },
-            timeout: 60000,
+    when(
+      '[t0] keyrack set --vault aws.config via guided wizard (pseudo-TTY)',
+      () => {
+        const result = useBeforeAll(async () => {
+          // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
+          // helper detects "choice" prompts in stdout and sends answers on detection (not timing)
+          // answers: 1 (portal), 1 (account), 1 (role), empty (accept suggested name)
+          const r = spawnSync(
+            'node',
+            [
+              PTY_WITH_ANSWERS,
+              `${RHACHET_BIN} keyrack set --key AWS_PROFILE --env test --vault aws.config`,
+              'choice',
+              '1',
+              '1',
+              '1',
+              '',
+            ],
+            {
+              encoding: 'utf-8',
+              cwd: repo.path,
+              env: { ...process.env, ...envMockAws() },
+              timeout: 60000,
+            },
+          );
+          return r;
+        });
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('output contains wizard prompts', () => {
+          const out = result.stdout;
+          expect(out).toContain('which sso domain');
+          expect(out).toContain('which account');
+          expect(out).toContain('which role');
+          expect(out).toContain('what should we call it');
+        });
+
+        then(
+          'host manifest has entry with derived profile name as exid',
+          () => {
+            // the profile name is stored as exid in the encrypted host manifest
+            // verify via list --json which reads from the host manifest
+            const listResult = invokeRhachetCliBinary({
+              args: ['keyrack', 'list', '--json'],
+              cwd: repo.path,
+              env: {
+                HOME: repo.path,
+                PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
+              },
+            });
+            const parsed = JSON.parse(listResult.stdout);
+            const entry = parsed['testorg.test.AWS_PROFILE'];
+            expect(entry).toBeDefined();
+            expect(entry.exid).toEqual('testorg.dev');
           },
         );
-        return r;
-      });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('output contains wizard prompts', () => {
-        const out = result.stdout;
-        expect(out).toContain('which sso domain');
-        expect(out).toContain('which account');
-        expect(out).toContain('which role');
-        expect(out).toContain('what should we call it');
-      });
-
-      then('host manifest has entry with derived profile name as exid', () => {
-        // the profile name is stored as exid in the encrypted host manifest
-        // verify via list --json which reads from the host manifest
-        const listResult = invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path, PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}` },
+        then('~/.aws/config has the new profile section', () => {
+          const configPath = `${repo.path}/.aws/config`;
+          const config = readFileSync(configPath, 'utf-8');
+          expect(config).toContain('[profile testorg.dev]');
+          expect(config).toContain('sso_account_id = 123456789012');
+          expect(config).toContain('sso_role_name = AdministratorAccess');
         });
-        const parsed = JSON.parse(listResult.stdout);
-        const entry = parsed['testorg.test.AWS_PROFILE'];
-        expect(entry).toBeDefined();
-        expect(entry.exid).toEqual('testorg.dev');
-      });
 
-      then('~/.aws/config has the new profile section', () => {
-        const configPath = `${repo.path}/.aws/config`;
-        const config = readFileSync(configPath, 'utf-8');
-        expect(config).toContain('[profile testorg.dev]');
-        expect(config).toContain('sso_account_id = 123456789012');
-        expect(config).toContain('sso_role_name = AdministratorAccess');
-      });
-
-      then('stdout matches snapshot', () => {
-        // strip ANSI escape codes and PTY control sequences for stable snapshot
-        const stripped = result.stdout
-          .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
-          .replace(/\x1B\]/g, '') // OSC sequences
-          .replace(/\r/g, '') // carriage returns from PTY
-          .replace(/·/g, '') // middle dots from PTY
-          .replace(/[ \t]+$/gm, ''); // trim end-of-line spaces/tabs (not newlines)
-        // trim PTY echo noise before tree header
-        const treeStart = stripped.indexOf('\u{1F510}');
-        const clean = stripped
-          .slice(treeStart >= 0 ? treeStart : 0)
-          .trim();
-        expect(clean).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          // strip ANSI escape codes and PTY control sequences for stable snapshot
+          const stripped = result.stdout
+            // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+            .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
+            // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+            .replace(/\x1B\]/g, '') // OSC sequences
+            .replace(/\r/g, '') // carriage returns from PTY
+            .replace(/·/g, '') // middle dots from PTY
+            .replace(/[ \t]+$/gm, ''); // trim end-of-line spaces/tabs (not newlines)
+          // trim PTY echo noise before tree header
+          const treeStart = stripped.indexOf('\u{1F510}');
+          const clean = stripped.slice(treeStart >= 0 ? treeStart : 0).trim();
+          expect(clean).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] keyrack list --json after guided set', () => {
       const result = useBeforeAll(async () =>
@@ -1133,7 +1178,13 @@ describe('keyrack vault aws.config', () => {
     when('[t2] keyrack get before unlock', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envMockAws(),
           logOnError: false,
@@ -1173,7 +1224,13 @@ describe('keyrack vault aws.config', () => {
     when('[t4] keyrack get after unlock', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envMockAws(),
         }),
@@ -1218,7 +1275,13 @@ describe('keyrack vault aws.config', () => {
     when('[t6] keyrack get after relock', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envMockAws(),
           logOnError: false,
@@ -1470,462 +1533,537 @@ describe('keyrack vault aws.config', () => {
     });
   });
 
-  given('[case16] set key WITHOUT identity collision (no prior session)', () => {
-    // .what = guided setup when no prior SSO session exists
-    // .why = verify pre-logout step shows "clear" even with no session (defensive)
+  given(
+    '[case16] set key WITHOUT identity collision (no prior session)',
+    () => {
+      // .what = guided setup when no prior SSO session exists
+      // .why = verify pre-logout step shows "clear" even with no session (defensive)
 
-    // cleanup daemon between cases
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
-    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
+      // cleanup daemon between cases
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+      afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'minimal' });
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'minimal' });
 
-      // keyrack init
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: r.path,
-        env: { HOME: r.path },
-      });
+        // keyrack init
+        invokeRhachetCliBinary({
+          args: ['keyrack', 'init'],
+          cwd: r.path,
+          env: { HOME: r.path },
+        });
 
-      // write repo manifest
-      const agentDir = `${r.path}/.agent`;
-      if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
-      writeFileSync(
-        `${agentDir}/keyrack.yml`,
-        'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
-        'utf-8',
-      );
-
-      // pre-populate ~/.aws/config with sso-session and extant profiles
-      // .note = profiles use $org.$env pattern for common prefix extraction
-      const awsDir = `${r.path}/.aws`;
-      mkdirSync(awsDir, { recursive: true });
-      writeFileSync(
-        `${awsDir}/config`,
-        [
-          '[sso-session testorg-sso]',
-          'sso_start_url = https://d-12345abcde.awsapps.com/start',
-          'sso_region = us-east-1',
-          '',
-          '[profile testorg.prod]',
-          'sso_session = testorg-sso',
-          'sso_account_id = 111111111111',
-          'sso_role_name = AdminRole',
-          '',
-          '[profile testorg.prep]',
-          'sso_session = testorg-sso',
-          'sso_account_id = 222222222222',
-          'sso_role_name = AdminRole',
-          '',
-        ].join('\n'),
-        'utf-8',
-      );
-
-      // pre-populate mock token (simulates what aws sso login creates)
-      // .note = NO startUrl field so pre-logout won't clear it
-      // .note = this simulates the cache that exists AFTER successful login
-      const ssoCacheDir = `${r.path}/.aws/sso/cache`;
-      mkdirSync(ssoCacheDir, { recursive: true });
-      writeFileSync(
-        `${ssoCacheDir}/mock-token.json`,
-        JSON.stringify({
-          accessToken: 'mock-access-token-for-test',
-          expiresAt: '2099-01-01T00:00:00Z',
-        }),
-        'utf-8',
-      );
-
-      return r;
-    });
-
-    when('[t0] keyrack set --vault aws.config via guided wizard (no prior session)', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY helper
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key AWS_PROFILE --env test --vault aws.config`,
-            'choice',
-            '1', '1', '1', '',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: {
-              ...process.env,
-              ...envIsolated(repo.path),
-              PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
-              AWS_SDK_MOCK: '1',
-              MOCK_AWS_IDENTITY: 'alice', // valid session
-            },
-            timeout: 60000,
-          },
+        // write repo manifest
+        const agentDir = `${r.path}/.agent`;
+        if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
+        writeFileSync(
+          `${agentDir}/keyrack.yml`,
+          'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
+          'utf-8',
         );
+
+        // pre-populate ~/.aws/config with sso-session and extant profiles
+        // .note = profiles use $org.$env pattern for common prefix extraction
+        const awsDir = `${r.path}/.aws`;
+        mkdirSync(awsDir, { recursive: true });
+        writeFileSync(
+          `${awsDir}/config`,
+          [
+            '[sso-session testorg-sso]',
+            'sso_start_url = https://d-12345abcde.awsapps.com/start',
+            'sso_region = us-east-1',
+            '',
+            '[profile testorg.prod]',
+            'sso_session = testorg-sso',
+            'sso_account_id = 111111111111',
+            'sso_role_name = AdminRole',
+            '',
+            '[profile testorg.prep]',
+            'sso_session = testorg-sso',
+            'sso_account_id = 222222222222',
+            'sso_role_name = AdminRole',
+            '',
+          ].join('\n'),
+          'utf-8',
+        );
+
+        // pre-populate mock token (simulates what aws sso login creates)
+        // .note = NO startUrl field so pre-logout won't clear it
+        // .note = this simulates the cache that exists AFTER successful login
+        const ssoCacheDir = `${r.path}/.aws/sso/cache`;
+        mkdirSync(ssoCacheDir, { recursive: true });
+        writeFileSync(
+          `${ssoCacheDir}/mock-token.json`,
+          JSON.stringify({
+            accessToken: 'mock-access-token-for-test',
+            expiresAt: '2099-01-01T00:00:00Z',
+          }),
+          'utf-8',
+        );
+
         return r;
       });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+      when(
+        '[t0] keyrack set --vault aws.config via guided wizard (no prior session)',
+        () => {
+          const result = useBeforeAll(async () => {
+            // invoke via pseudo-TTY helper
+            const r = spawnSync(
+              'node',
+              [
+                PTY_WITH_ANSWERS,
+                `${RHACHET_BIN} keyrack set --key AWS_PROFILE --env test --vault aws.config`,
+                'choice',
+                '1',
+                '1',
+                '1',
+                '',
+              ],
+              {
+                encoding: 'utf-8',
+                cwd: repo.path,
+                env: {
+                  ...process.env,
+                  ...envIsolated(repo.path),
+                  PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
+                  AWS_SDK_MOCK: '1',
+                  MOCK_AWS_IDENTITY: 'alice', // valid session
+                },
+                timeout: 60000,
+              },
+            );
+            return r;
+          });
 
-      then('output contains pre-logout step with clear (no collision)', () => {
-        const out = result.stdout;
-        // pre-logout step shows as "with sso prior?" with clear
-        expect(out).toContain('which sso domain');
-        expect(out).toMatch(/sso prior|prior.*clear/i);
-      });
+          then('exits with status 0', () => {
+            expect(result.status).toEqual(0);
+          });
 
-      then('stdout matches snapshot', () => {
-        const stripped = result.stdout
-          .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '')
-          .replace(/\x1B\]/g, '')
-          .replace(/\r/g, '')
-          .replace(/·/g, '')
-          .replace(/[ \t]+$/gm, '');  // only strip spaces/tabs, not newlines
-        const treeStart = stripped.indexOf('\u{1F510}');
-        const clean = stripped
-          .slice(treeStart >= 0 ? treeStart : 0)
-          .trim();
-        expect(clean).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case17] set key WITH identity collision (different user cached)', () => {
-    // .what = guided setup when different user SSO session is cached
-    // .why = verify pre-logout clears conflict session before browser auth
-
-    // cleanup daemon between cases
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
-    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
-
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'minimal' });
-
-      // keyrack init
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: r.path,
-        env: { HOME: r.path },
-      });
-
-      // write repo manifest
-      const agentDir = `${r.path}/.agent`;
-      if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
-      writeFileSync(
-        `${agentDir}/keyrack.yml`,
-        'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
-        'utf-8',
-      );
-
-      // pre-populate ~/.aws/config with sso-session and extant profiles
-      // .note = profiles use $org.$env pattern for common prefix extraction
-      const awsDir = `${r.path}/.aws`;
-      mkdirSync(awsDir, { recursive: true });
-      writeFileSync(
-        `${awsDir}/config`,
-        [
-          '[sso-session testorg-sso]',
-          'sso_start_url = https://d-12345abcde.awsapps.com/start',
-          'sso_region = us-east-1',
-          '',
-          '[profile testorg.prod]',
-          'sso_session = testorg-sso',
-          'sso_account_id = 111111111111',
-          'sso_role_name = AdminRole',
-          '',
-          '[profile testorg.prep]',
-          'sso_session = testorg-sso',
-          'sso_account_id = 222222222222',
-          'sso_role_name = AdminRole',
-          '',
-        ].join('\n'),
-        'utf-8',
-      );
-
-      // pre-populate SSO cache with bob session (will be cleared by pre-logout)
-      const ssoCacheDir = `${r.path}/.aws/sso/cache`;
-      mkdirSync(ssoCacheDir, { recursive: true });
-      writeFileSync(
-        `${ssoCacheDir}/bob-wrong-user.json`,
-        JSON.stringify({
-          startUrl: 'https://d-12345abcde.awsapps.com/start',
-          region: 'us-east-1',
-          accessToken: 'bobs-access-token-will-be-cleared',
-          expiresAt: '2099-01-01T00:00:00Z',
-        }),
-        'utf-8',
-      );
-
-      // also add mock token (simulates what aws sso login creates AFTER clear)
-      // .note = NO startUrl field so pre-logout won't clear it
-      // .note = this is what remains after bob's session is cleared and alice logs in
-      writeFileSync(
-        `${ssoCacheDir}/mock-token.json`,
-        JSON.stringify({
-          accessToken: 'mock-access-token-for-test',
-          expiresAt: '2099-01-01T00:00:00Z',
-        }),
-        'utf-8',
-      );
-
-      return r;
-    });
-
-    when('[t0] keyrack set --vault aws.config via guided wizard (bob cached, alice auth)', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY helper
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key AWS_PROFILE --env test --vault aws.config`,
-            'choice',
-            '1', '1', '1', '',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: {
-              ...process.env,
-              ...envIsolated(repo.path),
-              PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
-              AWS_SDK_MOCK: '1',
-              MOCK_AWS_IDENTITY: 'alice', // alice authenticates after cache clear
+          then(
+            'output contains pre-logout step with clear (no collision)',
+            () => {
+              const out = result.stdout;
+              // pre-logout step shows as "with sso prior?" with clear
+              expect(out).toContain('which sso domain');
+              expect(out).toMatch(/sso prior|prior.*clear/i);
             },
-            timeout: 60000,
-          },
+          );
+
+          then('stdout matches snapshot', () => {
+            const stripped = result.stdout
+              // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+              .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '')
+              // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+              .replace(/\x1B\]/g, '')
+              .replace(/\r/g, '')
+              .replace(/·/g, '')
+              .replace(/[ \t]+$/gm, ''); // only strip spaces/tabs, not newlines
+            const treeStart = stripped.indexOf('\u{1F510}');
+            const clean = stripped.slice(treeStart >= 0 ? treeStart : 0).trim();
+            expect(clean).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
+
+  given(
+    '[case17] set key WITH identity collision (different user cached)',
+    () => {
+      // .what = guided setup when different user SSO session is cached
+      // .why = verify pre-logout clears conflict session before browser auth
+
+      // cleanup daemon between cases
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+      afterAll(() => killKeyrackDaemonForTests({ owner: null }));
+
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'minimal' });
+
+        // keyrack init
+        invokeRhachetCliBinary({
+          args: ['keyrack', 'init'],
+          cwd: r.path,
+          env: { HOME: r.path },
+        });
+
+        // write repo manifest
+        const agentDir = `${r.path}/.agent`;
+        if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
+        writeFileSync(
+          `${agentDir}/keyrack.yml`,
+          'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
+          'utf-8',
         );
+
+        // pre-populate ~/.aws/config with sso-session and extant profiles
+        // .note = profiles use $org.$env pattern for common prefix extraction
+        const awsDir = `${r.path}/.aws`;
+        mkdirSync(awsDir, { recursive: true });
+        writeFileSync(
+          `${awsDir}/config`,
+          [
+            '[sso-session testorg-sso]',
+            'sso_start_url = https://d-12345abcde.awsapps.com/start',
+            'sso_region = us-east-1',
+            '',
+            '[profile testorg.prod]',
+            'sso_session = testorg-sso',
+            'sso_account_id = 111111111111',
+            'sso_role_name = AdminRole',
+            '',
+            '[profile testorg.prep]',
+            'sso_session = testorg-sso',
+            'sso_account_id = 222222222222',
+            'sso_role_name = AdminRole',
+            '',
+          ].join('\n'),
+          'utf-8',
+        );
+
+        // pre-populate SSO cache with bob session (will be cleared by pre-logout)
+        const ssoCacheDir = `${r.path}/.aws/sso/cache`;
+        mkdirSync(ssoCacheDir, { recursive: true });
+        writeFileSync(
+          `${ssoCacheDir}/bob-wrong-user.json`,
+          JSON.stringify({
+            startUrl: 'https://d-12345abcde.awsapps.com/start',
+            region: 'us-east-1',
+            accessToken: 'bobs-access-token-will-be-cleared',
+            expiresAt: '2099-01-01T00:00:00Z',
+          }),
+          'utf-8',
+        );
+
+        // also add mock token (simulates what aws sso login creates AFTER clear)
+        // .note = NO startUrl field so pre-logout won't clear it
+        // .note = this is what remains after bob's session is cleared and alice logs in
+        writeFileSync(
+          `${ssoCacheDir}/mock-token.json`,
+          JSON.stringify({
+            accessToken: 'mock-access-token-for-test',
+            expiresAt: '2099-01-01T00:00:00Z',
+          }),
+          'utf-8',
+        );
+
         return r;
       });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+      when(
+        '[t0] keyrack set --vault aws.config via guided wizard (bob cached, alice auth)',
+        () => {
+          const result = useBeforeAll(async () => {
+            // invoke via pseudo-TTY helper
+            const r = spawnSync(
+              'node',
+              [
+                PTY_WITH_ANSWERS,
+                `${RHACHET_BIN} keyrack set --key AWS_PROFILE --env test --vault aws.config`,
+                'choice',
+                '1',
+                '1',
+                '1',
+                '',
+              ],
+              {
+                encoding: 'utf-8',
+                cwd: repo.path,
+                env: {
+                  ...process.env,
+                  ...envIsolated(repo.path),
+                  PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
+                  AWS_SDK_MOCK: '1',
+                  MOCK_AWS_IDENTITY: 'alice', // alice authenticates after cache clear
+                },
+                timeout: 60000,
+              },
+            );
+            return r;
+          });
 
-      then('output contains pre-logout step (cache cleared before auth)', () => {
-        const out = result.stdout;
-        // pre-logout step clears bob session before browser auth
-        expect(out).toContain('which sso domain');
-        expect(out).toMatch(/sso prior|prior.*clear/i);
-      });
+          then('exits with status 0', () => {
+            expect(result.status).toEqual(0);
+          });
 
-      then('bob session was cleared from cache', () => {
-        const ssoCacheDir = `${repo.path}/.aws/sso/cache`;
-        const files = existsSync(ssoCacheDir) ? readdirSync(ssoCacheDir) : [];
-        // bob session file should be gone (cleared by pre-logout)
-        expect(files).not.toContain('bob-wrong-user.json');
-      });
+          then(
+            'output contains pre-logout step (cache cleared before auth)',
+            () => {
+              const out = result.stdout;
+              // pre-logout step clears bob session before browser auth
+              expect(out).toContain('which sso domain');
+              expect(out).toMatch(/sso prior|prior.*clear/i);
+            },
+          );
 
-      then('stdout matches snapshot', () => {
-        const stripped = result.stdout
-          .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '')
-          .replace(/\x1B\]/g, '')
-          .replace(/\r/g, '')
-          .replace(/·/g, '')
-          .replace(/[ \t]+$/gm, ''); // trim end-of-line spaces/tabs (not newlines)
-        const treeStart = stripped.indexOf('\u{1F510}');
-        const clean = stripped
-          .slice(treeStart >= 0 ? treeStart : 0)
-          .trim();
-        // mask the cached session's expiry stamp, so the snapshot holds no raw timestamp
-        expect(asSnapshotSafe(clean)).toMatchSnapshot();
-      });
-    });
-  });
+          then('bob session was cleared from cache', () => {
+            const ssoCacheDir = `${repo.path}/.aws/sso/cache`;
+            const files = existsSync(ssoCacheDir)
+              ? readdirSync(ssoCacheDir)
+              : [];
+            // bob session file should be gone (cleared by pre-logout)
+            expect(files).not.toContain('bob-wrong-user.json');
+          });
 
-  given('[case18] unlock mode 1: invalid session recovers to correct user', () => {
-    // .what = unlock when the post-login session is invalid (mode 1), then a
-    //         single re-login recovers to the correct user
-    // .why = prove the CLI surfaces the "clear, no prior session" → authenticated
-    //        recovery tree even though per-key unlock runs silent
-
-    // cleanup daemon between cases
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
-    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
-
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'minimal' });
-
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: r.path,
-        env: { HOME: r.path },
-      });
-
-      const agentDir = `${r.path}/.agent`;
-      if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
-      writeFileSync(
-        `${agentDir}/keyrack.yml`,
-        'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
-        'utf-8',
-      );
-
-      const awsDir = `${r.path}/.aws`;
-      mkdirSync(awsDir, { recursive: true });
-      writeFileSync(
-        `${awsDir}/config`,
-        [
-          '[profile testorg.dev]',
-          'sso_session = testorg-sso',
-          'sso_account_id = 123456789012',
-          'sso_role_name = AdministratorAccess',
-          '',
-          '[sso-session testorg-sso]',
-          'sso_start_url = https://d-12345abcde.awsapps.com/start',
-          'sso_region = us-east-1',
-          '',
-        ].join('\n'),
-        'utf-8',
-      );
-
-      // pre-create host manifest entry (captures meta.awsSsoUsername = alice)
-      invokeRhachetCliBinary({
-        args: [
-          'keyrack', 'set', '--key', 'AWS_PROFILE', '--env', 'test',
-          '--vault', 'aws.config', '--exid', 'testorg.dev',
-        ],
-        cwd: r.path,
-        env: {
-          ...envIsolated(r.path),
-          PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
-          AWS_SDK_MOCK: '1',
-          MOCK_AWS_IDENTITY: 'alice',
+          then('stdout matches snapshot', () => {
+            const stripped = result.stdout
+              // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+              .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '')
+              // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+              .replace(/\x1B\]/g, '')
+              .replace(/\r/g, '')
+              .replace(/·/g, '')
+              .replace(/[ \t]+$/gm, ''); // trim end-of-line spaces/tabs (not newlines)
+            const treeStart = stripped.indexOf('\u{1F510}');
+            const clean = stripped.slice(treeStart >= 0 ? treeStart : 0).trim();
+            // mask the cached session's expiry stamp, so the snapshot holds no raw timestamp
+            expect(asSnapshotSafe(clean)).toMatchSnapshot();
+          });
         },
-      });
+      );
+    },
+  );
 
-      return r;
-    });
+  given(
+    '[case18] unlock mode 1: invalid session recovers to correct user',
+    () => {
+      // .what = unlock when the post-login session is invalid (mode 1), then a
+      //         single re-login recovers to the correct user
+      // .why = prove the CLI surfaces the "clear, no prior session" → authenticated
+      //        recovery tree even though per-key unlock runs silent
 
-    when('[t0] keyrack unlock with invalid session that recovers to alice', () => {
-      const result = useBeforeAll(async () =>
+      // cleanup daemon between cases
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+      afterAll(() => killKeyrackDaemonForTests({ owner: null }));
+
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'minimal' });
+
         invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
-          cwd: repo.path,
+          args: ['keyrack', 'init'],
+          cwd: r.path,
+          env: { HOME: r.path },
+        });
+
+        const agentDir = `${r.path}/.agent`;
+        if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
+        writeFileSync(
+          `${agentDir}/keyrack.yml`,
+          'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
+          'utf-8',
+        );
+
+        const awsDir = `${r.path}/.aws`;
+        mkdirSync(awsDir, { recursive: true });
+        writeFileSync(
+          `${awsDir}/config`,
+          [
+            '[profile testorg.dev]',
+            'sso_session = testorg-sso',
+            'sso_account_id = 123456789012',
+            'sso_role_name = AdministratorAccess',
+            '',
+            '[sso-session testorg-sso]',
+            'sso_start_url = https://d-12345abcde.awsapps.com/start',
+            'sso_region = us-east-1',
+            '',
+          ].join('\n'),
+          'utf-8',
+        );
+
+        // pre-create host manifest entry (captures meta.awsSsoUsername = alice)
+        invokeRhachetCliBinary({
+          args: [
+            'keyrack',
+            'set',
+            '--key',
+            'AWS_PROFILE',
+            '--env',
+            'test',
+            '--vault',
+            'aws.config',
+            '--exid',
+            'testorg.dev',
+          ],
+          cwd: r.path,
           env: {
-            ...envIsolated(repo.path),
+            ...envIsolated(r.path),
             PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
             AWS_SDK_MOCK: '1',
-            // sts@login0 invalid → login → sts@login1 alice
-            MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
-            MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
+            MOCK_AWS_IDENTITY: 'alice',
           },
-        }),
-      );
+        });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
+        return r;
       });
 
-      then('output renders the no-prior-session recovery tree', () => {
-        expect(result.stdout).toContain('with sso prior?');
-        expect(result.stdout).toContain('clear, no prior session');
-        expect(result.stdout).toContain('authenticated as alice@acme.com');
-      });
+      when(
+        '[t0] keyrack unlock with invalid session that recovers to alice',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'unlock',
+                '--env',
+                'test',
+                '--key',
+                'AWS_PROFILE',
+              ],
+              cwd: repo.path,
+              env: {
+                ...envIsolated(repo.path),
+                PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
+                AWS_SDK_MOCK: '1',
+                // sts@login0 invalid → login → sts@login1 alice
+                MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
+                MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
+              },
+            }),
+          );
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
-  });
+          then('exits with status 0', () => {
+            expect(result.status).toEqual(0);
+          });
 
-  given('[case19] unlock mode 2 deep: wrong user persists, then recovers', () => {
-    // .what = unlock when the browser re-auths as the wrong user AGAIN after the
-    //         first login, which forces a second logout+retry inside recovery (mode 2 deep)
-    // .why = prove the full vision tree — with the "wrong user, logout browser
-    //        session" recovery loop line — surfaces in the CLI
+          then('output renders the no-prior-session recovery tree', () => {
+            expect(result.stdout).toContain('with sso prior?');
+            expect(result.stdout).toContain('clear, no prior session');
+            expect(result.stdout).toContain('authenticated as alice@acme.com');
+          });
 
-    // cleanup daemon between cases
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
-    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
-
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'minimal' });
-
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: r.path,
-        env: { HOME: r.path },
-      });
-
-      const agentDir = `${r.path}/.agent`;
-      if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
-      writeFileSync(
-        `${agentDir}/keyrack.yml`,
-        'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
-        'utf-8',
-      );
-
-      const awsDir = `${r.path}/.aws`;
-      mkdirSync(awsDir, { recursive: true });
-      writeFileSync(
-        `${awsDir}/config`,
-        [
-          '[profile testorg.dev]',
-          'sso_session = testorg-sso',
-          'sso_account_id = 123456789012',
-          'sso_role_name = AdministratorAccess',
-          '',
-          '[sso-session testorg-sso]',
-          'sso_start_url = https://d-12345abcde.awsapps.com/start',
-          'sso_region = us-east-1',
-          '',
-        ].join('\n'),
-        'utf-8',
-      );
-
-      // pre-create host manifest entry (captures meta.awsSsoUsername = alice)
-      invokeRhachetCliBinary({
-        args: [
-          'keyrack', 'set', '--key', 'AWS_PROFILE', '--env', 'test',
-          '--vault', 'aws.config', '--exid', 'testorg.dev',
-        ],
-        cwd: r.path,
-        env: {
-          ...envIsolated(r.path),
-          PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
-          AWS_SDK_MOCK: '1',
-          MOCK_AWS_IDENTITY: 'alice',
+          then('stdout matches snapshot', () => {
+            expect(result.stdout).toMatchSnapshot();
+          });
         },
-      });
+      );
+    },
+  );
 
-      return r;
-    });
+  given(
+    '[case19] unlock mode 2 deep: wrong user persists, then recovers',
+    () => {
+      // .what = unlock when the browser re-auths as the wrong user AGAIN after the
+      //         first login, which forces a second logout+retry inside recovery (mode 2 deep)
+      // .why = prove the full vision tree — with the "wrong user, logout browser
+      //        session" recovery loop line — surfaces in the CLI
 
-    when('[t0] keyrack unlock where re-auth stays wrong once, then recovers', () => {
-      const result = useBeforeAll(async () =>
+      // cleanup daemon between cases
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+      afterAll(() => killKeyrackDaemonForTests({ owner: null }));
+
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'minimal' });
+
         invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
-          cwd: repo.path,
+          args: ['keyrack', 'init'],
+          cwd: r.path,
+          env: { HOME: r.path },
+        });
+
+        const agentDir = `${r.path}/.agent`;
+        if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
+        writeFileSync(
+          `${agentDir}/keyrack.yml`,
+          'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
+          'utf-8',
+        );
+
+        const awsDir = `${r.path}/.aws`;
+        mkdirSync(awsDir, { recursive: true });
+        writeFileSync(
+          `${awsDir}/config`,
+          [
+            '[profile testorg.dev]',
+            'sso_session = testorg-sso',
+            'sso_account_id = 123456789012',
+            'sso_role_name = AdministratorAccess',
+            '',
+            '[sso-session testorg-sso]',
+            'sso_start_url = https://d-12345abcde.awsapps.com/start',
+            'sso_region = us-east-1',
+            '',
+          ].join('\n'),
+          'utf-8',
+        );
+
+        // pre-create host manifest entry (captures meta.awsSsoUsername = alice)
+        invokeRhachetCliBinary({
+          args: [
+            'keyrack',
+            'set',
+            '--key',
+            'AWS_PROFILE',
+            '--env',
+            'test',
+            '--vault',
+            'aws.config',
+            '--exid',
+            'testorg.dev',
+          ],
+          cwd: r.path,
           env: {
-            ...envIsolated(repo.path),
+            ...envIsolated(r.path),
             PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
             AWS_SDK_MOCK: '1',
-            // sts@login0 bob (mismatch) → login → sts@login1 bob (still wrong)
-            // → recovery logout+login → sts@login2 alice (recovered)
-            MOCK_AWS_IDENTITY_STAGES: 'bob,bob,alice',
-            MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
+            MOCK_AWS_IDENTITY: 'alice',
           },
-        }),
+        });
+
+        return r;
+      });
+
+      when(
+        '[t0] keyrack unlock where re-auth stays wrong once, then recovers',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'unlock',
+                '--env',
+                'test',
+                '--key',
+                'AWS_PROFILE',
+              ],
+              cwd: repo.path,
+              env: {
+                ...envIsolated(repo.path),
+                PATH: `${MOCK_AWS_CLI_DIR}:${process.env.PATH}`,
+                AWS_SDK_MOCK: '1',
+                // sts@login0 bob (mismatch) → login → sts@login1 bob (still wrong)
+                // → recovery logout+login → sts@login2 alice (recovered)
+                MOCK_AWS_IDENTITY_STAGES: 'bob,bob,alice',
+                MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
+              },
+            }),
+          );
+
+          then('exits with status 0', () => {
+            expect(result.status).toEqual(0);
+          });
+
+          then(
+            'output renders the full deep-recovery tree with the wrong-user loop',
+            () => {
+              expect(result.stdout).toContain('with sso prior?');
+              expect(result.stdout).toContain('session user mismatch');
+              expect(result.stdout).toContain(
+                'wrong user, logout browser session',
+              );
+              expect(result.stdout).toContain('logged out, retry login');
+              expect(result.stdout).toContain(
+                'authenticated as alice@acme.com',
+              );
+            },
+          );
+
+          then('stdout matches snapshot', () => {
+            expect(result.stdout).toMatchSnapshot();
+          });
+        },
       );
-
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('output renders the full deep-recovery tree with the wrong-user loop', () => {
-        expect(result.stdout).toContain('with sso prior?');
-        expect(result.stdout).toContain('session user mismatch');
-        expect(result.stdout).toContain('wrong user, logout browser session');
-        expect(result.stdout).toContain('logged out, retry login');
-        expect(result.stdout).toContain('authenticated as alice@acme.com');
-      });
-
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 });

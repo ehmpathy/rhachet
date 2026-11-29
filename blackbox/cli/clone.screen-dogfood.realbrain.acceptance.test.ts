@@ -1,19 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { given, then, useBeforeAll, when } from 'test-fns';
-import { genTempDir } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { describeBrainLiveOnDemand } from '@src/.test/infra/describeBrainLiveOnDemand';
-
-import {
-  asCloneSayHeadSnapshotSafe,
-  enrollRealClaudeAndWaitReach,
-  getRealClaudeOrThrow,
-  setupEnrollFixture,
-  setRealClaudeFirstRunAccepted,
-} from '@/blackbox/.test/infra/enrollCloneHarness';
-import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
 import { getCloneSubmittedCount } from '@src/domain.operations/clone/getCloneSubmittedCount';
@@ -24,6 +12,17 @@ import {
   type CloneScreenLive,
 } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
+
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  asCloneSayHeadSnapshotSafe,
+  enrollRealClaudeAndWaitReach,
+  getRealClaudeOrThrow,
+  setRealClaudeFirstRunAccepted,
+  setupEnrollFixture,
+} from '@/blackbox/.test/infra/enrollCloneHarness';
+import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
 /**
  * .what = the screen dogfood — feed a LIVE claude's raw pty stream through the
@@ -72,7 +71,8 @@ const renderScreen = async (input: {
   rows: number;
 }): Promise<string[]> => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { Terminal } = require('@xterm/headless') as typeof import('@xterm/headless');
+  const { Terminal } =
+    require('@xterm/headless') as typeof import('@xterm/headless');
   const term = new Terminal({
     cols: input.cols,
     rows: input.rows,
@@ -111,7 +111,8 @@ const renderScreenWithDim = async (input: {
   rows: number;
 }): Promise<{ lines: string[]; linesBright: string[] }> => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { Terminal } = require('@xterm/headless') as typeof import('@xterm/headless');
+  const { Terminal } =
+    require('@xterm/headless') as typeof import('@xterm/headless');
   const term = new Terminal({
     cols: input.cols,
     rows: input.rows,
@@ -326,551 +327,596 @@ const asSayVerdict = (stdout: string): 'enqueued' | 'released' | 'other' => {
   return 'other';
 };
 
-describeBrainLiveOnDemand('screen dogfood — a real brain-cli renders its input states (real acceptance)', () => {
-  given('[case1] a live claude, freshly enrolled and idle', () => {
-    const scene = useBeforeAll(async () => {
-      const { binDir } = getRealClaudeOrThrow();
+describeBrainLiveOnDemand(
+  'screen dogfood — a real brain-cli renders its input states (real acceptance)',
+  () => {
+    given('[case1] a live claude, freshly enrolled and idle', () => {
+      const scene = useBeforeAll(async () => {
+        const { binDir } = getRealClaudeOrThrow();
 
-      const dir = genTempDir({ slug: 'clone-screen-dogfood' });
-      setupEnrollFixture({ dir });
-      setRealClaudeFirstRunAccepted({ dir });
+        const dir = genTempDir({ slug: 'clone-screen-dogfood' });
+        setupEnrollFixture({ dir });
+        setRealClaudeFirstRunAccepted({ dir });
 
-      const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
-      const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
+        const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
+        const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
 
-      const repoPath = getOneRepoPath({ from: dir });
-      const clone = getOneCloneByRef({
-        repoPath,
-        ref: asCloneRef({ raw: enrolled.address }),
-      });
-      if (clone === null)
-        throw new MalfunctionError('the enrolled clone was not found on disk', {
-          address: enrolled.address,
-          hint: 'the enroll printed an address no clone dir answers to; check .agent/.actors/ under the fixture dir',
+        const repoPath = getOneRepoPath({ from: dir });
+        const clone = getOneCloneByRef({
+          repoPath,
+          ref: asCloneRef({ raw: enrolled.address }),
         });
-      return { dir, env, repoPath, clone, ...enrolled };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
-
-    when('[t0] the three input states are captured and rendered', () => {
-      const observed = useBeforeAll(async () => {
-        // ── state A: IDLE — the input box at rest, right after ready ──
-        // captured WITH dim attributes: the idle box holds the brain's own greyed placeholder,
-        // which is the cheapest live specimen of the ghost text that made a peer permanently
-        // deaf (the color-blind-classifier defect). the `then` below measures that it IS dim
-        const idle = await renderScreenWithDim({
-          stream: scene.bg.getOutput(),
-          cols: PTY_COLS,
-          rows: PTY_ROWS,
-        });
-        const rowsIdle = idle.lines;
-        const rowsIdleBright = idle.linesBright;
-
-        // ── state B: DIRTY INPUT — type raw keystrokes, do NOT submit ──
-        // this is the human-mid-type case the pre-check must refuse (R4, case=2)
-        const dirty = `DIRTY-${Date.now().toString(36)}`;
-        scene.bg.write(dirty);
-        // poll until the typed keystrokes echo into the input region — a fixed sleep would
-        // bet on the brain's echo latency (rule.forbid.behavior-hazards)
-        const rowsDirty = (
-          await pollRenderedUntil({
-            read: () => scene.bg.getOutput(),
-            cols: PTY_COLS,
-            rows: PTY_ROWS,
-            until: (rows) => nonBlank(rows).some((r) => r.includes(dirty)),
-            boundMs: 15000,
-          })
-        ).rows;
-        // clear the dirty region so it does not corrupt the queued capture — a ctrl-U
-        // kills the input line; poll until the region reads `clear` again (the kill rendered)
-        scene.bg.write('\u0015');
-        await pollRenderedUntil({
-          read: () => scene.bg.getOutput(),
-          cols: PTY_COLS,
-          rows: PTY_ROWS,
-          until: (rows) =>
-            computeCloneInputState({ screen: asScreenLive(rows), message: dirty })
-              .input === 'clear',
-          boundMs: 15000,
-        });
-
-        // ── state C: QUEUED — a message held behind an in-flight turn ──
-        // M1 keeps the brain busy; M2 dispatched into that turn sits enqueued. `say`
-        // returns at its `enqueued` verdict, so M2 is observable while still held.
-        //
-        // 🔴 the arrange is GATED ON M2'S OWN VERDICT, and that is the whole repair. state C is
-        //   a TRANSIENT window — open exactly while m1's turn runs — and a sampler that only
-        //   watches the screen cannot part "the window opened and I missed it" from "the window
-        //   never opened". so the capture used to assert against a state the brain may never have
-        //   entered, and reported `queuedHeld: false` for both causes.
-        //   ⇒ `say --await enqueue` returns WHILE THE HOLD IS LIVE, so its verdict answers that
-        //   question in-band, before a single row is rendered (asSayVerdict):
-        //   | m2's verdict | what it proves | what this arrange does |
-        //   |---|---|---|
-        //   | `enqueued` | the brain HELD it, microseconds ago | sample — a miss is now a REAL defect |
-        //   | `released` | m1's turn had already ended; no queued screen ever existed | re-arrange with a wider window |
-        //   ⇒ so the poll below only ever runs against a window the CONTRACT says is open, and no
-        //   assert is ever made about a state the brain did not enter.
-        // 🔴 and the escalation is the one lever that widens rather than races: measured
-        //   2026-09-18, a print of 400 lost its window under a FULL-tier run (contended by 125
-        //   peer suites) where the same code held on a scoped run. the window is set by how fast
-        //   the brain streams — NETWORK-bound — while every observer step is CPU-bound, so a
-        //   contended host slows the observer and leaves the window exactly as wide
-        //   (`rule.forbid.time-assumptions`). a longer task is the only knob on the window's own
-        //   side, and once m1's turn has ended no poll bound recovers a drained queue.
-        // .note = a print task, deliberately — its duration scales with the count and it needs
-        //   no tool call, so the window widens with no new permission surface (case=6's prompt
-        //   defect is exactly what a tool-call task would risk here)
-        // .note = the counts ESCALATE rather than repeat: a re-arrange at the same width would
-        //   re-run the identical bet, and a bet re-rolled is not a bound (rule.forbid.failhide).
-        //   each attempt also leaves the prior m2 as a turn the brain must still run, so a later
-        //   attempt's m1 is itself more likely to queue — the retry compounds in its own favor.
-        const queuedArrangeCounts = [400, 1200, 3000];
-        // .note = deliberate mutation — a bounded arrange loop with a trail, local to this capture
-        const queuedTrail: {
-          printCount: number;
-          verdict: 'enqueued' | 'released' | 'other';
-        }[] = [];
-        let m2 = '';
-        // the stdout of the m2 dispatch, carried so its masked head can be snapped. it is the
-        // one say tree this journey drives through the shipped contract, and the mask drops both
-        // volatile fields (the verdict word, the address), so the key is stable across rungs
-        let m2SayStdout = '';
-        let queued: Awaited<ReturnType<typeof pollRenderedWithDimUntil>> = {
-          lines: [],
-          linesBright: [],
-          ms: 0,
-          held: false,
-        };
-        for (const printCount of queuedArrangeCounts) {
-          const m1 = `Print each integer from 1 to ${printCount}, one per line, and no other text.`;
-          await dispatchViaCli({
-            dir: scene.dir,
-            env: scene.env,
-            address: scene.address,
-            message: m1,
-          });
-          // poll until M1's own text has LEFT the input box AND rendered as a submitted turn
-          // (it committed, the brain is now busy), so M2 dispatched next sits enqueued — never a
-          // fixed bet on the submit+turn latency
-          await pollRenderedUntil({
-            read: () => scene.bg.getOutput(),
-            cols: PTY_COLS,
-            rows: PTY_ROWS,
-            until: (rows) => {
-              const state = computeCloneInputState({
-                screen: asScreenLive(rows),
-                message: m1,
-              });
-              return state.countInInput === 0 && state.countOnScreen >= 1;
-            },
-            boundMs: 30000,
-          });
-          m2 = `QUEUED-${Date.now().toString(36)}`;
-          const said = await dispatchViaCli({
-            dir: scene.dir,
-            env: scene.env,
-            address: scene.address,
-            message: m2,
-          });
-          queuedTrail.push({ printCount, verdict: said.verdict });
-          m2SayStdout = said.stdout;
-          // the window never opened — re-arrange wider rather than sample a state that is not
-          // there. NOT a swallowed failure: an exhausted loop throws below, naming every attempt.
-          if (said.verdict !== 'enqueued') continue;
-
-          // poll the RENDERED grid until m2 shows AND prod's own `queued` read fires, bounded —
-          // this measures render latency (Q11): the floor a `--await` poll must respect.
-          //
-          // 🔴 the poll is DIM-AWARE and the predicate is prod's read, so all three grids below
-          //   come from ONE render moment and that moment IS a queued state by construction.
-          //   measured 2026-09-18: a cheap poll on m2's text alone stopped on a screen where m2
-          //   had already rendered as a SUBMITTED turn — m2's text is on the grid in both the
-          //   held and the released case — and the later dim re-render then read a drained queue.
-          //   prod's `queued` is the only predicate that parts the two, and it needs the dim pair.
-          queued = await pollRenderedWithDimUntil({
-            read: () => scene.bg.getOutput(),
-            cols: PTY_COLS,
-            rows: PTY_ROWS,
-            until: (grids) =>
-              grids.lines.some((r) => r.includes(m2)) &&
-              computeCloneInputState({
-                screen: asScreenLive(grids.lines, grids.linesBright),
-                message: m2,
-              }).queued,
-            // 30s, the same bound its two sibling polls carry — a 20s bound here was the tightest
-            // in the capture while its predicate is the STRICTEST (two conditions, one of them a
-            // dim read), which is backwards
-            boundMs: 30000,
-          });
-          // 🔴 the ladder climbs on a SAMPLE miss too, never only on a verdict miss. measured
-          //   2026-09-19: an unconditional `break` here left the escalation unreachable in the
-          //   exact case it was built for — `trail: [{ printCount: 400, verdict: 'enqueued' }]`,
-          //   with 1200 and 3000 never attempted. the two misses are DIFFERENT events:
-          //   | the miss | what closed the window |
-          //   |---|---|
-          //   | verdict ≠ `enqueued` | m1s turn ended BEFORE m2 landed — the brain never held it |
-          //   | verdict `enqueued`, `held: false` | the brain DID hold it, and the hold ended before
-          //     this polls first rendered sample — a narrower window, same knob |
-          //   ⇒ both want a LONGER m1, so both belong on this ladder. to break on the first is to
-          //   re-roll one bet and call it a bound (rule.forbid.failhide)
-          if (queued.held) break;
-        }
-        // 🔴 the ladder exhausted with no sampled queued screen. the throw NAMES which of the two
-        //   causes it is, because they take opposite repairs and the trail alone reads alike
-        //   (rule.require.failloud):
-        //   - no attempt ever reported `enqueued` → the window never opened at any width
-        //   - an attempt reported `enqueued` and no poll ever read a queued grid → the brains own
-        //     read saw the hold and this test's re-emulation could not, even at 3000 lines. that is
-        //     a defect in the READ, never a window too narrow
-        if (!queued.held) {
-          const heldAnAttempt = queuedTrail.some(
-            (row) => row.verdict === 'enqueued',
-          );
+        if (clone === null)
           throw new MalfunctionError(
-            heldAnAttempt
-              ? 'a `clone say` reported `enqueued` at every rung, and no render poll ever read a queued grid — the brain HELD the message and the screen read could not see it'
-              : 'no `clone say` reported `enqueued`, so the brain never held a message and no queued screen existed to sample',
+            'the enrolled clone was not found on disk',
             {
-              trail: queuedTrail,
-              hint: heldAnAttempt
-                ? 'the daemons own `computeCloneInputState` answered `queued` (thats what minted the `enqueued` verdict) while this tests re-emulation of the same stream did not. read the dim queue-hint clause in computeCloneInputState against the captured grids — a lost DIM attribute in the test feed reads as an empty queue'
-                : 'every attempt released straight through, so m1s turn ended before m2 landed. raise the print counts, or read the verdicts above for a `withheld`/`other` that names a different cause',
+              address: enrolled.address,
+              hint: 'the enroll printed an address no clone dir answers to; check .agent/.actors/ under the fixture dir',
             },
           );
-        }
-        // .note = ONE full grid, never a full/dim pair of names — they were two labels for one
-        //   read the moment the poll became dim-aware, and a second label for one value invites
-        //   a future reader to believe the two came from different renders
-        const rowsQueued = queued.lines;
-        const rowsQueuedBright = queued.linesBright;
-        // the elapsed ms is the latency ONLY when the queued state was actually reached; a miss
-        // stays -1
-        const queuedAtMs = queued.held ? queued.ms : -1;
-
-        // .note = Q10 has two halves, split across two `given`s because they need OPPOSITE
-        //   brain states. this capture serves the READ half: state C leaves the brain busy, so
-        //   its screen is genuinely multi-row and proves the region read spans rows. the
-        //   DISPATCH half needs an IDLE brain to render a paste promptly, so it lives in
-        //   [case2] on its own clone — measured 2026-09-17: a paste into a brain congested by
-        //   m1's print task did not render within a 60s bound.
-
-        // ── emit the measured grids to a research artifact for the build to read ──
-        // .note = written to the hermetic temp dir, NEVER the tracked `.behavior/` tree — a
-        //   run carries a per-run epoch + serials, so a write into a committed file would
-        //   dirty the tree non-hermetically each run. the stable representative capture is
-        //   checked in separately at 5.1.execution.research.screens.captured.md
-        const section = (title: string, rows: string[]): string =>
-          [`## ${title}`, '```', ...nonBlank(rows), '```', ''].join('\n');
-        writeFileSync(
-          join(scene.dir, '5.1.execution.research.screens.captured.md'),
-          [
-            '# 5.1 research — measured brain-cli screens (real haiku)',
-            '',
-            `captured at epoch ${Date.now()} at ${PTY_COLS}x${PTY_ROWS}`,
-            '',
-            section('state A — idle (input box at rest)', rowsIdle),
-            section(`state B — dirty input (typed "${dirty}", unsubmitted)`, rowsDirty),
-            section(`state C — queued (m2="${m2}" behind an in-flight turn)`, rowsQueued),
-            `render latency (m2 first on rendered grid): ${queuedAtMs}ms`,
-            '',
-          ].join('\n'),
-          'utf-8',
-        );
-
-        return {
-          rowsIdle,
-          rowsIdleBright,
-          rowsDirty,
-          dirty,
-          rowsQueued,
-          rowsQueuedBright,
-          // whether the poll REACHED the queued state, over elapsed at its bound. carried
-          // because a miss makes every state-C grid a drained screen, and a `then` that reads
-          // one without this flag reports an empty band — a symptom two hops from its cause
-          queuedHeld: queued.held,
-          m2,
-          m2SayStdout,
-          queuedAtMs,
-          // the arrange trail — one row per attempt, with the verdict that decided it. carried so
-          // a `queuedHeld: false` names which of the two causes it is: an `enqueued` row present
-          // means the window WAS open and the sampler missed it (a real defect); its absence can
-          // no longer reach here at all, since the throw above fires first
-          queuedTrail,
-        };
+        return { dir, env, repoPath, clone, ...enrolled };
+      });
+      afterAll(async () => {
+        await scene.bg.kill();
       });
 
-      then('[Q7] the idle screen renders a locatable input region', () => {
-        // the real premise invariant 1 rests on: the input BAND is locatable on the
-        // captured screen — not merely that SOME row rendered. prove it with the exact
-        // classifier prod keys on: `computeCloneInputState` returns `focus: 'input'`
-        // ONLY when `getInputBand` found the `❯` region fenced by a full-width `─` rule
-        // pair at the viewport foot (measured, real haiku v2.1.87). a screen with no
-        // band classifies `unrecognized`; a menu classifies `modal` — both fail this.
-        // the idle box holds only the placeholder, so the region reads `clear`
-        const state = computeCloneInputState({
-          screen: asScreenLive(observed.rowsIdle, observed.rowsIdleBright),
-          message: '',
-        });
-        expect(state.focus).toBe('input');
-        expect(state.input).toBe('clear');
-      });
+      when('[t0] the three input states are captured and rendered', () => {
+        const observed = useBeforeAll(async () => {
+          // ── state A: IDLE — the input box at rest, right after ready ──
+          // captured WITH dim attributes: the idle box holds the brain's own greyed placeholder,
+          // which is the cheapest live specimen of the ghost text that made a peer permanently
+          // deaf (the color-blind-classifier defect). the `then` below measures that it IS dim
+          const idle = await renderScreenWithDim({
+            stream: scene.bg.getOutput(),
+            cols: PTY_COLS,
+            rows: PTY_ROWS,
+          });
+          const rowsIdle = idle.lines;
+          const rowsIdleBright = idle.linesBright;
 
-      then('[Q7] the brain draws its own box text DIM — the ghost signal is real', () => {
-        // 🔴 THE measurement the color-blind-classifier cure rests on. prod keys the
-        // dirty/clear decision on the DIM attribute: the brain dims what IT drew and leaves
-        // what the HUMAN typed at default intensity, so an all-dim box holds no human work.
-        // that claim was TESTIMONY until this clamp — and a wrong claim there is not a rough
-        // read, it is a clone that refuses every `say` forever (measured 2026-09-17: a peer
-        // went deaf on `❯ now reply with exactly: …`, its own suggested next turn).
-        //
-        // 🔴 the specimen is state C's QUEUE HINT row, never the idle placeholder.
-        //   measured 2026-09-18 against claude v2.1.87: an IDLE box renders its band with NO
-        //   text at all — `❯` plus the cursor cell and no placeholder — so the vacuity guard
-        //   below fired on an empty full-screen read and the clamp could prove naught. the
-        //   brain's OWN queue hint (`❯ Press up to edit queued messages`, drawn inside the
-        //   band while its queue holds) is a strictly better specimen on both counts: it is
-        //   provably present at this version, and it is the exact cell prod's `queued` read
-        //   keys on — so a dim regression here breaks the `enqueued`/`released` split itself.
-        // .note = the CLAIM is unchanged (`rule.forbid.test-intent-violations`) — the brain
-        //   dims what it drew, full carries it, bright-only does not. only the live cell the
-        //   claim is measured against moved, to one this brain version actually renders.
-        const bandOf = (rows: string[]): string[] => {
-          const ruleRows = rows
-            .map((row, index) => ({ row: row.trim(), index }))
-            .filter((it) => /^─+$/.test(it.row) && it.row.length >= 20)
-            .map((it) => it.index);
-          if (ruleRows.length < 2) return [];
-          return rows.slice(
-            ruleRows[ruleRows.length - 2]! + 1,
-            ruleRows[ruleRows.length - 1]!,
-          );
-        };
-        const contentOf = (rows: string[]): string =>
-          rows
-            .map((row) => row.replace(/^\s*❯\s?/, '').trim())
-            .join('\n')
-            .trim();
-
-        // 🔴 asserted as ONE object so a failure NAMES the grid it read (rule.require.failloud).
-        //   the prior shape asserted `full.length > 0` alone, and its failure said only
-        //   `Expected: > 0 / Received: 0` — which cannot part "the band was absent" from "the
-        //   band was found and held no text", and those take opposite repairs. one wasted
-        //   round each way, measured 2026-09-18
-        // asserted FIRST: every grid this `then` reads is state C's, and state C is only state C
-        // when the poll reached it. a miss leaves a DRAINED screen in the same variables, whose
-        // band is legitimately empty — so without this line the failure below reads as a dim
-        // regression when the true cause is a window that closed (measured 2026-09-18, one
-        // wasted diagnosis)
-        //
-        // 🔴 asserted WITH the arrange trail, so the failure names which cause it is. the arrange
-        //   now throws when no attempt reported `enqueued`, so a `false` that reaches HERE means
-        //   the brain DID hold the message and the sampler still missed the screen — a real defect
-        //   in the read, never a window that never opened. the trail proves that in the diff
-        //   itself rather than leaves it to a log hunt (rule.require.failloud)
-        expect({
-          queuedHeld: observed.queuedHeld,
-          heldAnAttempt: observed.queuedTrail.some(
-            (row) => row.verdict === 'enqueued',
-          ),
-          trail: observed.queuedTrail,
-        }).toEqual({
-          queuedHeld: true,
-          heldAnAttempt: true,
-          trail: observed.queuedTrail,
-        });
-
-        const full = contentOf(bandOf(observed.rowsQueued));
-        expect({
-          // the full screen carries the hint — else this measures an empty band and would pass
-          // vacuously, whatever the dim attribute does. and it must be the brain's OWN hint,
-          // never a stray row, so a render that drops the hint fails HERE rather than silently
-          // re-opens the vacuous pass
-          full,
-          // and the bright-only screen of the SAME band is empty — the hint is dim, every cell
-          bright: contentOf(bandOf(observed.rowsQueuedBright)),
-          // the reads the diagnosis needs when either of the two above surprises — a band that
-          // was never located reads `[]`, one located and empty reads its own rows, and the two
-          // take opposite repairs
-          bandRows: bandOf(observed.rowsQueued).length > 0,
-          bandLocated: bandOf(observed.rowsQueuedBright).length > 0,
-        }).toEqual({
-          full: expect.stringMatching(/Press up to edit queued/),
-          bright: '',
-          bandRows: true,
-          bandLocated: true,
-        });
-      });
-
-      then('[Q7] the typed-but-unsubmitted text renders in the input region', () => {
-        // the dirty keystrokes echo onto the rendered grid — this is the `buffered`
-        // state the pre-check must detect and refuse (R4)
-        const dirty = nonBlank(observed.rowsDirty);
-        expect(dirty.some((r) => r.includes(observed.dirty))).toBe(true);
-      });
-
-      then('[Q6/Q11] the queued message renders on the grid within the poll floor', () => {
-        expect(observed.rowsQueued.some((r) => r.includes(observed.m2))).toBe(true);
-        // render latency is bounded — the floor a `--await` poll respects
-        expect(observed.queuedAtMs).toBeGreaterThanOrEqual(0);
-        expect(observed.queuedAtMs).toBeLessThan(20000);
-      });
-
-      then('the LIVE m2 say head is a success tree, and the masker proves it', () => {
-        // 🔴 the masked HEAD is a constant, and that is why this is an assert rather than a
-        // snapshot. `asCloneSayHeadSnapshotSafe` replaces the verdict with `<verdict>` and
-        // `@:\S+.*$` with `@:<address>` — the tail replacement eats the WHOLE remainder — so
-        // every success head in every suite collapses to the same one string,
-        // `😶🎙️ <verdict> @:<address>`, already locked at
-        // `__snapshots__/clone.transcript-lag.realbrain.acceptance.test.ts.snap`. a third key
-        // on that constant carries no detection power; what actually detects a drifted head is
-        // the masker's OWN guard, which throws a ConstraintError on a head that is not
-        // `😶🎙️ (said to|enqueued for) @:…`. ⇒ so the guard is the detector, and this row runs it
-        expect(
-          asCloneSayHeadSnapshotSafe({ stdout: observed.m2SayStdout }),
-        ).toEqual('😶🎙️ <verdict> @:<address>');
-      });
-
-      then('[Q10] the region read covers a multi-row screen (V — the region rationale)', () => {
-        // V's region rationale: the read classifies a REGION across several rows, never a
-        // single row — because a REAL brain screen IS multi-row. prove it against the queued
-        // capture, which the brain rendered across many rows (m1's turn plus its output) and
-        // within which the region read located m2 (Q6). a row-scoped read would miss content
-        // off the band's row.
-        // .note = this is the READ half of Q10; the DISPATCH half is clamped in [case2] against
-        //   a real 3-line bracketed-paste say. both are owed: a frame that lands every line is
-        //   useless if the read only ever looks at one row, and the reverse holds too.
-        const screen = nonBlank(observed.rowsQueued);
-        expect(screen.length).toBeGreaterThanOrEqual(2); // the real screen is genuinely multi-row
-        const state = computeCloneInputState({
-          screen: asScreenLive(observed.rowsQueued),
-          message: observed.m2,
-        });
-        // the region read found m2 among the many rows — it read a REGION, not a lone row
-        expect(state.countOnScreen).toBeGreaterThanOrEqual(1);
-      });
-    });
-  });
-
-  given('[case2] a live claude, freshly enrolled and idle — for a multi-line say', () => {
-    // .why a SECOND clone = the dispatch half of Q10 needs an IDLE brain. [case1] state C
-    //   deliberately congests its brain with a 60-line task and leaves it congested, so a
-    //   paste dispatched into that scene does not render within a generous bound (measured
-    //   2026-09-17, 60s). the read half and the dispatch half want opposite brain states, so
-    //   each gets its own clone rather than one fragile sequence.
-    const scene = useBeforeAll(async () => {
-      const { binDir } = getRealClaudeOrThrow();
-
-      const dir = genTempDir({ slug: 'clone-screen-dogfood-multiline' });
-      setupEnrollFixture({ dir });
-      setRealClaudeFirstRunAccepted({ dir });
-
-      const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
-      const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
-
-      const repoPath = getOneRepoPath({ from: dir });
-      const clone = getOneCloneByRef({
-        repoPath,
-        ref: asCloneRef({ raw: enrolled.address }),
-      });
-      if (clone === null)
-        throw new MalfunctionError('the enrolled clone was not found on disk', {
-          address: enrolled.address,
-          hint: 'the enroll printed an address no clone dir answers to; check .agent/.actors/ under the fixture dir',
-        });
-      return { dir, env, repoPath, clone, ...enrolled };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
-
-    when('[t0] a three-line message is dispatched', () => {
-      const observed = useBeforeAll(async () => {
-        const mlTag = `ML-${Date.now().toString(36)}`;
-        const mlLines = [`${mlTag}-alpha`, `${mlTag}-bravo`, `${mlTag}-charlie`];
-        await dispatchViaCli({
-          dir: scene.dir,
-          env: scene.env,
-          address: scene.address,
-          message: mlLines.join('\n'),
-        });
-        // poll the RENDERED grid until every line shows — a fixed sleep would bet on the
-        // brain's paste-commit latency (rule.forbid.behavior-hazards)
-        const rowsMulti = (
+          // ── state B: DIRTY INPUT — type raw keystrokes, do NOT submit ──
+          // this is the human-mid-type case the pre-check must refuse (R4, case=2)
+          const dirty = `DIRTY-${Date.now().toString(36)}`;
+          scene.bg.write(dirty);
+          // poll until the typed keystrokes echo into the input region — a fixed sleep would
+          // bet on the brain's echo latency (rule.forbid.behavior-hazards)
+          const rowsDirty = (
+            await pollRenderedUntil({
+              read: () => scene.bg.getOutput(),
+              cols: PTY_COLS,
+              rows: PTY_ROWS,
+              until: (rows) => nonBlank(rows).some((r) => r.includes(dirty)),
+              boundMs: 15000,
+            })
+          ).rows;
+          // clear the dirty region so it does not corrupt the queued capture — a ctrl-U
+          // kills the input line; poll until the region reads `clear` again (the kill rendered)
+          scene.bg.write('\u0015');
           await pollRenderedUntil({
             read: () => scene.bg.getOutput(),
             cols: PTY_COLS,
             rows: PTY_ROWS,
             until: (rows) =>
-              mlLines.every((line) =>
-                nonBlank(rows).some((r) => r.includes(line)),
+              computeCloneInputState({
+                screen: asScreenLive(rows),
+                message: dirty,
+              }).input === 'clear',
+            boundMs: 15000,
+          });
+
+          // ── state C: QUEUED — a message held behind an in-flight turn ──
+          // M1 keeps the brain busy; M2 dispatched into that turn sits enqueued. `say`
+          // returns at its `enqueued` verdict, so M2 is observable while still held.
+          //
+          // 🔴 the arrange is GATED ON M2'S OWN VERDICT, and that is the whole repair. state C is
+          //   a TRANSIENT window — open exactly while m1's turn runs — and a sampler that only
+          //   watches the screen cannot part "the window opened and I missed it" from "the window
+          //   never opened". so the capture used to assert against a state the brain may never have
+          //   entered, and reported `queuedHeld: false` for both causes.
+          //   ⇒ `say --await enqueue` returns WHILE THE HOLD IS LIVE, so its verdict answers that
+          //   question in-band, before a single row is rendered (asSayVerdict):
+          //   | m2's verdict | what it proves | what this arrange does |
+          //   |---|---|---|
+          //   | `enqueued` | the brain HELD it, microseconds ago | sample — a miss is now a REAL defect |
+          //   | `released` | m1's turn had already ended; no queued screen ever existed | re-arrange with a wider window |
+          //   ⇒ so the poll below only ever runs against a window the CONTRACT says is open, and no
+          //   assert is ever made about a state the brain did not enter.
+          // 🔴 and the escalation is the one lever that widens rather than races: measured
+          //   2026-09-18, a print of 400 lost its window under a FULL-tier run (contended by 125
+          //   peer suites) where the same code held on a scoped run. the window is set by how fast
+          //   the brain streams — NETWORK-bound — while every observer step is CPU-bound, so a
+          //   contended host slows the observer and leaves the window exactly as wide
+          //   (`rule.forbid.time-assumptions`). a longer task is the only knob on the window's own
+          //   side, and once m1's turn has ended no poll bound recovers a drained queue.
+          // .note = a print task, deliberately — its duration scales with the count and it needs
+          //   no tool call, so the window widens with no new permission surface (case=6's prompt
+          //   defect is exactly what a tool-call task would risk here)
+          // .note = the counts ESCALATE rather than repeat: a re-arrange at the same width would
+          //   re-run the identical bet, and a bet re-rolled is not a bound (rule.forbid.failhide).
+          //   each attempt also leaves the prior m2 as a turn the brain must still run, so a later
+          //   attempt's m1 is itself more likely to queue — the retry compounds in its own favor.
+          const queuedArrangeCounts = [400, 1200, 3000];
+          // .note = deliberate mutation — a bounded arrange loop with a trail, local to this capture
+          const queuedTrail: {
+            printCount: number;
+            verdict: 'enqueued' | 'released' | 'other';
+          }[] = [];
+          let m2 = '';
+          // the stdout of the m2 dispatch, carried so its masked head can be snapped. it is the
+          // one say tree this journey drives through the shipped contract, and the mask drops both
+          // volatile fields (the verdict word, the address), so the key is stable across rungs
+          let m2SayStdout = '';
+          let queued: Awaited<ReturnType<typeof pollRenderedWithDimUntil>> = {
+            lines: [],
+            linesBright: [],
+            ms: 0,
+            held: false,
+          };
+          for (const printCount of queuedArrangeCounts) {
+            const m1 = `Print each integer from 1 to ${printCount}, one per line, and no other text.`;
+            await dispatchViaCli({
+              dir: scene.dir,
+              env: scene.env,
+              address: scene.address,
+              message: m1,
+            });
+            // poll until M1's own text has LEFT the input box AND rendered as a submitted turn
+            // (it committed, the brain is now busy), so M2 dispatched next sits enqueued — never a
+            // fixed bet on the submit+turn latency
+            await pollRenderedUntil({
+              read: () => scene.bg.getOutput(),
+              cols: PTY_COLS,
+              rows: PTY_ROWS,
+              until: (rows) => {
+                const state = computeCloneInputState({
+                  screen: asScreenLive(rows),
+                  message: m1,
+                });
+                return state.countInInput === 0 && state.countOnScreen >= 1;
+              },
+              boundMs: 30000,
+            });
+            m2 = `QUEUED-${Date.now().toString(36)}`;
+            const said = await dispatchViaCli({
+              dir: scene.dir,
+              env: scene.env,
+              address: scene.address,
+              message: m2,
+            });
+            queuedTrail.push({ printCount, verdict: said.verdict });
+            m2SayStdout = said.stdout;
+            // the window never opened — re-arrange wider rather than sample a state that is not
+            // there. NOT a swallowed failure: an exhausted loop throws below, naming every attempt.
+            if (said.verdict !== 'enqueued') continue;
+
+            // poll the RENDERED grid until m2 shows AND prod's own `queued` read fires, bounded —
+            // this measures render latency (Q11): the floor a `--await` poll must respect.
+            //
+            // 🔴 the poll is DIM-AWARE and the predicate is prod's read, so all three grids below
+            //   come from ONE render moment and that moment IS a queued state by construction.
+            //   measured 2026-09-18: a cheap poll on m2's text alone stopped on a screen where m2
+            //   had already rendered as a SUBMITTED turn — m2's text is on the grid in both the
+            //   held and the released case — and the later dim re-render then read a drained queue.
+            //   prod's `queued` is the only predicate that parts the two, and it needs the dim pair.
+            queued = await pollRenderedWithDimUntil({
+              read: () => scene.bg.getOutput(),
+              cols: PTY_COLS,
+              rows: PTY_ROWS,
+              until: (grids) =>
+                grids.lines.some((r) => r.includes(m2)) &&
+                computeCloneInputState({
+                  screen: asScreenLive(grids.lines, grids.linesBright),
+                  message: m2,
+                }).queued,
+              // 30s, the same bound its two sibling polls carry — a 20s bound here was the tightest
+              // in the capture while its predicate is the STRICTEST (two conditions, one of them a
+              // dim read), which is backwards
+              boundMs: 30000,
+            });
+            // 🔴 the ladder climbs on a SAMPLE miss too, never only on a verdict miss. measured
+            //   2026-09-19: an unconditional `break` here left the escalation unreachable in the
+            //   exact case it was built for — `trail: [{ printCount: 400, verdict: 'enqueued' }]`,
+            //   with 1200 and 3000 never attempted. the two misses are DIFFERENT events:
+            //   | the miss | what closed the window |
+            //   |---|---|
+            //   | verdict ≠ `enqueued` | m1s turn ended BEFORE m2 landed — the brain never held it |
+            //   | verdict `enqueued`, `held: false` | the brain DID hold it, and the hold ended before
+            //     this polls first rendered sample — a narrower window, same knob |
+            //   ⇒ both want a LONGER m1, so both belong on this ladder. to break on the first is to
+            //   re-roll one bet and call it a bound (rule.forbid.failhide)
+            if (queued.held) break;
+          }
+          // 🔴 the ladder exhausted with no sampled queued screen. the throw NAMES which of the two
+          //   causes it is, because they take opposite repairs and the trail alone reads alike
+          //   (rule.require.failloud):
+          //   - no attempt ever reported `enqueued` → the window never opened at any width
+          //   - an attempt reported `enqueued` and no poll ever read a queued grid → the brains own
+          //     read saw the hold and this test's re-emulation could not, even at 3000 lines. that is
+          //     a defect in the READ, never a window too narrow
+          if (!queued.held) {
+            const heldAnAttempt = queuedTrail.some(
+              (row) => row.verdict === 'enqueued',
+            );
+            throw new MalfunctionError(
+              heldAnAttempt
+                ? 'a `clone say` reported `enqueued` at every rung, and no render poll ever read a queued grid — the brain HELD the message and the screen read could not see it'
+                : 'no `clone say` reported `enqueued`, so the brain never held a message and no queued screen existed to sample',
+              {
+                trail: queuedTrail,
+                hint: heldAnAttempt
+                  ? 'the daemons own `computeCloneInputState` answered `queued` (thats what minted the `enqueued` verdict) while this tests re-emulation of the same stream did not. read the dim queue-hint clause in computeCloneInputState against the captured grids — a lost DIM attribute in the test feed reads as an empty queue'
+                  : 'every attempt released straight through, so m1s turn ended before m2 landed. raise the print counts, or read the verdicts above for a `withheld`/`other` that names a different cause',
+              },
+            );
+          }
+          // .note = ONE full grid, never a full/dim pair of names — they were two labels for one
+          //   read the moment the poll became dim-aware, and a second label for one value invites
+          //   a future reader to believe the two came from different renders
+          const rowsQueued = queued.lines;
+          const rowsQueuedBright = queued.linesBright;
+          // the elapsed ms is the latency ONLY when the queued state was actually reached; a miss
+          // stays -1
+          const queuedAtMs = queued.held ? queued.ms : -1;
+
+          // .note = Q10 has two halves, split across two `given`s because they need OPPOSITE
+          //   brain states. this capture serves the READ half: state C leaves the brain busy, so
+          //   its screen is genuinely multi-row and proves the region read spans rows. the
+          //   DISPATCH half needs an IDLE brain to render a paste promptly, so it lives in
+          //   [case2] on its own clone — measured 2026-09-17: a paste into a brain congested by
+          //   m1's print task did not render within a 60s bound.
+
+          // ── emit the measured grids to a research artifact for the build to read ──
+          // .note = written to the hermetic temp dir, NEVER the tracked `.behavior/` tree — a
+          //   run carries a per-run epoch + serials, so a write into a committed file would
+          //   dirty the tree non-hermetically each run. the stable representative capture is
+          //   checked in separately at 5.1.execution.research.screens.captured.md
+          const section = (title: string, rows: string[]): string =>
+            [`## ${title}`, '```', ...nonBlank(rows), '```', ''].join('\n');
+          writeFileSync(
+            join(scene.dir, '5.1.execution.research.screens.captured.md'),
+            [
+              '# 5.1 research — measured brain-cli screens (real haiku)',
+              '',
+              `captured at epoch ${Date.now()} at ${PTY_COLS}x${PTY_ROWS}`,
+              '',
+              section('state A — idle (input box at rest)', rowsIdle),
+              section(
+                `state B — dirty input (typed "${dirty}", unsubmitted)`,
+                rowsDirty,
               ),
-            boundMs: 60000,
-          })
-        ).rows;
+              section(
+                `state C — queued (m2="${m2}" behind an in-flight turn)`,
+                rowsQueued,
+              ),
+              `render latency (m2 first on rendered grid): ${queuedAtMs}ms`,
+              '',
+            ].join('\n'),
+            'utf-8',
+          );
 
-        // then poll the TRANSCRIPT for the joined message as ONE turn — the authoritative
-        // read, and the only one that parts the four mechanisms (see the `then` below)
-        const joined = mlLines.join('\n');
-        const deadline = Date.now() + 60000;
-        // .note = deliberate mutation — a bounded poll counter local to this loop
-        let turnsJoined = 0;
-        while (turnsJoined < 1 && Date.now() < deadline) {
-          genCloneHistoryRelink({
-            repoPath: scene.repoPath,
-            clone: scene.clone,
+          return {
+            rowsIdle,
+            rowsIdleBright,
+            rowsDirty,
+            dirty,
+            rowsQueued,
+            rowsQueuedBright,
+            // whether the poll REACHED the queued state, over elapsed at its bound. carried
+            // because a miss makes every state-C grid a drained screen, and a `then` that reads
+            // one without this flag reports an empty band — a symptom two hops from its cause
+            queuedHeld: queued.held,
+            m2,
+            m2SayStdout,
+            queuedAtMs,
+            // the arrange trail — one row per attempt, with the verdict that decided it. carried so
+            // a `queuedHeld: false` names which of the two causes it is: an `enqueued` row present
+            // means the window WAS open and the sampler missed it (a real defect); its absence can
+            // no longer reach here at all, since the throw above fires first
+            queuedTrail,
+          };
+        });
+
+        then('[Q7] the idle screen renders a locatable input region', () => {
+          // the real premise invariant 1 rests on: the input BAND is locatable on the
+          // captured screen — not merely that SOME row rendered. prove it with the exact
+          // classifier prod keys on: `computeCloneInputState` returns `focus: 'input'`
+          // ONLY when `getInputBand` found the `❯` region fenced by a full-width `─` rule
+          // pair at the viewport foot (measured, real haiku v2.1.87). a screen with no
+          // band classifies `unrecognized`; a menu classifies `modal` — both fail this.
+          // the idle box holds only the placeholder, so the region reads `clear`
+          const state = computeCloneInputState({
+            screen: asScreenLive(observed.rowsIdle, observed.rowsIdleBright),
+            message: '',
           });
-          turnsJoined = getCloneSubmittedCount({
-            clone: scene.clone,
-            message: joined,
-          });
-          if (turnsJoined < 1)
-            await new Promise((wake) => setTimeout(wake, 250));
-        }
+          expect(state.focus).toBe('input');
+          expect(state.input).toBe('clear');
+        });
 
-        return { mlLines, rowsMulti, joined, turnsJoined };
-      });
+        then(
+          '[Q7] the brain draws its own box text DIM — the ghost signal is real',
+          () => {
+            // 🔴 THE measurement the color-blind-classifier cure rests on. prod keys the
+            // dirty/clear decision on the DIM attribute: the brain dims what IT drew and leaves
+            // what the HUMAN typed at default intensity, so an all-dim box holds no human work.
+            // that claim was TESTIMONY until this clamp — and a wrong claim there is not a rough
+            // read, it is a clone that refuses every `say` forever (measured 2026-09-17: a peer
+            // went deaf on `❯ now reply with exactly: …`, its own suggested next turn).
+            //
+            // 🔴 the specimen is state C's QUEUE HINT row, never the idle placeholder.
+            //   measured 2026-09-18 against claude v2.1.87: an IDLE box renders its band with NO
+            //   text at all — `❯` plus the cursor cell and no placeholder — so the vacuity guard
+            //   below fired on an empty full-screen read and the clamp could prove naught. the
+            //   brain's OWN queue hint (`❯ Press up to edit queued messages`, drawn inside the
+            //   band while its queue holds) is a strictly better specimen on both counts: it is
+            //   provably present at this version, and it is the exact cell prod's `queued` read
+            //   keys on — so a dim regression here breaks the `enqueued`/`released` split itself.
+            // .note = the CLAIM is unchanged (`rule.forbid.test-intent-violations`) — the brain
+            //   dims what it drew, full carries it, bright-only does not. only the live cell the
+            //   claim is measured against moved, to one this brain version actually renders.
+            const bandOf = (rows: string[]): string[] => {
+              const ruleRows = rows
+                .map((row, index) => ({ row: row.trim(), index }))
+                .filter((it) => /^─+$/.test(it.row) && it.row.length >= 20)
+                .map((it) => it.index);
+              if (ruleRows.length < 2) return [];
+              return rows.slice(
+                ruleRows[ruleRows.length - 2]! + 1,
+                ruleRows[ruleRows.length - 1]!,
+              );
+            };
+            const contentOf = (rows: string[]): string =>
+              rows
+                .map((row) => row.replace(/^\s*❯\s?/, '').trim())
+                .join('\n')
+                .trim();
 
-      then('[Q10] the three lines commit as ONE turn, VERBATIM', () => {
-        // 🔴 THE clamp on the multi-line cure. `getCloneSubmittedCount` matches the message
-        // JSON-ESCAPED, so the needle is `alpha\nbravo\ncharlie` — present in the transcript
-        // only if the brain recorded the three lines as a SINGLE user turn with real newlines
-        // between them. it catches BOTH mechanisms this cure rejected:
-        //   `\x1b\r` (ESC+CR, the PRIOR mechanism, and the defect this cure closes) — the ESC
-        //     is eaten, every line but the LAST is discarded, so the needle never appears.
-        //     mutation-dogfooded 2026-09-17: this clamp went RED (0), as did the render clamp
-        //   `\` + CR — honored, but each non-final line keeps a literal `\` at its end, so the
-        //     transcript holds `alpha\\\nbravo` and the needle misses
-        // .what it does NOT catch, measured: a RAW `\n` bulk write. mutation-dogfooded
-        //   2026-09-17 by a dropped paste wrap — the clamp stayed GREEN, so claude-code
-        //   v2.1.87 inserts a raw `\n` into the box rather than submits at it. that is an
-        //   INCIDENTAL property of one version, never a contract: `\r` is what a terminal
-        //   sends for Enter, so a version that binds `\n` too would split the turn. bracketed
-        //   paste is the terminal PROTOCOL for "insert these bytes, interpret no key", so it
-        //   holds by spec rather than by luck. the MECHANISM is pinned by the unit clamp
-        //   (asCloneDispatchFrame.test.ts asserts the markers); this clamps the OUTCOME.
-        expect(observed.turnsJoined).toBe(1);
-      });
+            // 🔴 asserted as ONE object so a failure NAMES the grid it read (rule.require.failloud).
+            //   the prior shape asserted `full.length > 0` alone, and its failure said only
+            //   `Expected: > 0 / Received: 0` — which cannot part "the band was absent" from "the
+            //   band was found and held no text", and those take opposite repairs. one wasted
+            //   round each way, measured 2026-09-18
+            // asserted FIRST: every grid this `then` reads is state C's, and state C is only state C
+            // when the poll reached it. a miss leaves a DRAINED screen in the same variables, whose
+            // band is legitimately empty — so without this line the failure below reads as a dim
+            // regression when the true cause is a window that closed (measured 2026-09-18, one
+            // wasted diagnosis)
+            //
+            // 🔴 asserted WITH the arrange trail, so the failure names which cause it is. the arrange
+            //   now throws when no attempt reported `enqueued`, so a `false` that reaches HERE means
+            //   the brain DID hold the message and the sampler still missed the screen — a real defect
+            //   in the read, never a window that never opened. the trail proves that in the diff
+            //   itself rather than leaves it to a log hunt (rule.require.failloud)
+            expect({
+              queuedHeld: observed.queuedHeld,
+              heldAnAttempt: observed.queuedTrail.some(
+                (row) => row.verdict === 'enqueued',
+              ),
+              trail: observed.queuedTrail,
+            }).toEqual({
+              queuedHeld: true,
+              heldAnAttempt: true,
+              trail: observed.queuedTrail,
+            });
 
-      then('[Q10] and they render across several rows (the multi-row height)', () => {
-        // the render half — weaker than the turn clamp above, and still owed: the caller's
-        // bytes must reach the SCREEN across rows, not merely the transcript
-        const screen = nonBlank(observed.rowsMulti);
-        const rowsHit = observed.mlLines.map((line) =>
-          screen.findIndex((r) => r.includes(line)),
+            const full = contentOf(bandOf(observed.rowsQueued));
+            expect({
+              // the full screen carries the hint — else this measures an empty band and would pass
+              // vacuously, whatever the dim attribute does. and it must be the brain's OWN hint,
+              // never a stray row, so a render that drops the hint fails HERE rather than silently
+              // re-opens the vacuous pass
+              full,
+              // and the bright-only screen of the SAME band is empty — the hint is dim, every cell
+              bright: contentOf(bandOf(observed.rowsQueuedBright)),
+              // the reads the diagnosis needs when either of the two above surprises — a band that
+              // was never located reads `[]`, one located and empty reads its own rows, and the two
+              // take opposite repairs
+              bandRows: bandOf(observed.rowsQueued).length > 0,
+              bandLocated: bandOf(observed.rowsQueuedBright).length > 0,
+            }).toEqual({
+              full: expect.stringMatching(/Press up to edit queued/),
+              bright: '',
+              bandRows: true,
+              bandLocated: true,
+            });
+          },
         );
-        // every line survived the dispatch — no byte of the caller's message was discarded
-        expect(
-          observed.mlLines.filter((_, index) => rowsHit[index]! < 0),
-        ).toEqual([]);
-        // and they occupy DISTINCT rows — one shared row would mean the newlines were eaten
-        // and the lines concatenated
-        expect(new Set(rowsHit).size).toBe(observed.mlLines.length);
-        // no paste-marker text leaked into the rendered message
-        for (const row of rowsHit) expect(screen[row]).not.toContain('200~');
+
+        then(
+          '[Q7] the typed-but-unsubmitted text renders in the input region',
+          () => {
+            // the dirty keystrokes echo onto the rendered grid — this is the `buffered`
+            // state the pre-check must detect and refuse (R4)
+            const dirty = nonBlank(observed.rowsDirty);
+            expect(dirty.some((r) => r.includes(observed.dirty))).toBe(true);
+          },
+        );
+
+        then(
+          '[Q6/Q11] the queued message renders on the grid within the poll floor',
+          () => {
+            expect(
+              observed.rowsQueued.some((r) => r.includes(observed.m2)),
+            ).toBe(true);
+            // render latency is bounded — the floor a `--await` poll respects
+            expect(observed.queuedAtMs).toBeGreaterThanOrEqual(0);
+            expect(observed.queuedAtMs).toBeLessThan(20000);
+          },
+        );
+
+        then(
+          'the LIVE m2 say head is a success tree, and the masker proves it',
+          () => {
+            // 🔴 the masked HEAD is a constant, and that is why this is an assert rather than a
+            // snapshot. `asCloneSayHeadSnapshotSafe` replaces the verdict with `<verdict>` and
+            // `@:\S+.*$` with `@:<address>` — the tail replacement eats the WHOLE remainder — so
+            // every success head in every suite collapses to the same one string,
+            // `😶🎙️ <verdict> @:<address>`, already locked at
+            // `__snapshots__/clone.transcript-lag.realbrain.acceptance.test.ts.snap`. a third key
+            // on that constant carries no detection power; what actually detects a drifted head is
+            // the masker's OWN guard, which throws a ConstraintError on a head that is not
+            // `😶🎙️ (said to|enqueued for) @:…`. ⇒ so the guard is the detector, and this row runs it
+            expect(
+              asCloneSayHeadSnapshotSafe({ stdout: observed.m2SayStdout }),
+            ).toEqual('😶🎙️ <verdict> @:<address>');
+          },
+        );
+
+        then(
+          '[Q10] the region read covers a multi-row screen (V — the region rationale)',
+          () => {
+            // V's region rationale: the read classifies a REGION across several rows, never a
+            // single row — because a REAL brain screen IS multi-row. prove it against the queued
+            // capture, which the brain rendered across many rows (m1's turn plus its output) and
+            // within which the region read located m2 (Q6). a row-scoped read would miss content
+            // off the band's row.
+            // .note = this is the READ half of Q10; the DISPATCH half is clamped in [case2] against
+            //   a real 3-line bracketed-paste say. both are owed: a frame that lands every line is
+            //   useless if the read only ever looks at one row, and the reverse holds too.
+            const screen = nonBlank(observed.rowsQueued);
+            expect(screen.length).toBeGreaterThanOrEqual(2); // the real screen is genuinely multi-row
+            const state = computeCloneInputState({
+              screen: asScreenLive(observed.rowsQueued),
+              message: observed.m2,
+            });
+            // the region read found m2 among the many rows — it read a REGION, not a lone row
+            expect(state.countOnScreen).toBeGreaterThanOrEqual(1);
+          },
+        );
       });
     });
-  });
-});
+
+    given(
+      '[case2] a live claude, freshly enrolled and idle — for a multi-line say',
+      () => {
+        // .why a SECOND clone = the dispatch half of Q10 needs an IDLE brain. [case1] state C
+        //   deliberately congests its brain with a 60-line task and leaves it congested, so a
+        //   paste dispatched into that scene does not render within a generous bound (measured
+        //   2026-09-17, 60s). the read half and the dispatch half want opposite brain states, so
+        //   each gets its own clone rather than one fragile sequence.
+        const scene = useBeforeAll(async () => {
+          const { binDir } = getRealClaudeOrThrow();
+
+          const dir = genTempDir({ slug: 'clone-screen-dogfood-multiline' });
+          setupEnrollFixture({ dir });
+          setRealClaudeFirstRunAccepted({ dir });
+
+          const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
+          const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
+
+          const repoPath = getOneRepoPath({ from: dir });
+          const clone = getOneCloneByRef({
+            repoPath,
+            ref: asCloneRef({ raw: enrolled.address }),
+          });
+          if (clone === null)
+            throw new MalfunctionError(
+              'the enrolled clone was not found on disk',
+              {
+                address: enrolled.address,
+                hint: 'the enroll printed an address no clone dir answers to; check .agent/.actors/ under the fixture dir',
+              },
+            );
+          return { dir, env, repoPath, clone, ...enrolled };
+        });
+        afterAll(async () => {
+          await scene.bg.kill();
+        });
+
+        when('[t0] a three-line message is dispatched', () => {
+          const observed = useBeforeAll(async () => {
+            const mlTag = `ML-${Date.now().toString(36)}`;
+            const mlLines = [
+              `${mlTag}-alpha`,
+              `${mlTag}-bravo`,
+              `${mlTag}-charlie`,
+            ];
+            await dispatchViaCli({
+              dir: scene.dir,
+              env: scene.env,
+              address: scene.address,
+              message: mlLines.join('\n'),
+            });
+            // poll the RENDERED grid until every line shows — a fixed sleep would bet on the
+            // brain's paste-commit latency (rule.forbid.behavior-hazards)
+            const rowsMulti = (
+              await pollRenderedUntil({
+                read: () => scene.bg.getOutput(),
+                cols: PTY_COLS,
+                rows: PTY_ROWS,
+                until: (rows) =>
+                  mlLines.every((line) =>
+                    nonBlank(rows).some((r) => r.includes(line)),
+                  ),
+                boundMs: 60000,
+              })
+            ).rows;
+
+            // then poll the TRANSCRIPT for the joined message as ONE turn — the authoritative
+            // read, and the only one that parts the four mechanisms (see the `then` below)
+            const joined = mlLines.join('\n');
+            const deadline = Date.now() + 60000;
+            // .note = deliberate mutation — a bounded poll counter local to this loop
+            let turnsJoined = 0;
+            while (turnsJoined < 1 && Date.now() < deadline) {
+              genCloneHistoryRelink({
+                repoPath: scene.repoPath,
+                clone: scene.clone,
+              });
+              turnsJoined = getCloneSubmittedCount({
+                clone: scene.clone,
+                message: joined,
+              });
+              if (turnsJoined < 1)
+                await new Promise((wake) => setTimeout(wake, 250));
+            }
+
+            return { mlLines, rowsMulti, joined, turnsJoined };
+          });
+
+          then('[Q10] the three lines commit as ONE turn, VERBATIM', () => {
+            // 🔴 THE clamp on the multi-line cure. `getCloneSubmittedCount` matches the message
+            // JSON-ESCAPED, so the needle is `alpha\nbravo\ncharlie` — present in the transcript
+            // only if the brain recorded the three lines as a SINGLE user turn with real newlines
+            // between them. it catches BOTH mechanisms this cure rejected:
+            //   `\x1b\r` (ESC+CR, the PRIOR mechanism, and the defect this cure closes) — the ESC
+            //     is eaten, every line but the LAST is discarded, so the needle never appears.
+            //     mutation-dogfooded 2026-09-17: this clamp went RED (0), as did the render clamp
+            //   `\` + CR — honored, but each non-final line keeps a literal `\` at its end, so the
+            //     transcript holds `alpha\\\nbravo` and the needle misses
+            // .what it does NOT catch, measured: a RAW `\n` bulk write. mutation-dogfooded
+            //   2026-09-17 by a dropped paste wrap — the clamp stayed GREEN, so claude-code
+            //   v2.1.87 inserts a raw `\n` into the box rather than submits at it. that is an
+            //   INCIDENTAL property of one version, never a contract: `\r` is what a terminal
+            //   sends for Enter, so a version that binds `\n` too would split the turn. bracketed
+            //   paste is the terminal PROTOCOL for "insert these bytes, interpret no key", so it
+            //   holds by spec rather than by luck. the MECHANISM is pinned by the unit clamp
+            //   (asCloneDispatchFrame.test.ts asserts the markers); this clamps the OUTCOME.
+            expect(observed.turnsJoined).toBe(1);
+          });
+
+          then(
+            '[Q10] and they render across several rows (the multi-row height)',
+            () => {
+              // the render half — weaker than the turn clamp above, and still owed: the caller's
+              // bytes must reach the SCREEN across rows, not merely the transcript
+              const screen = nonBlank(observed.rowsMulti);
+              const rowsHit = observed.mlLines.map((line) =>
+                screen.findIndex((r) => r.includes(line)),
+              );
+              // every line survived the dispatch — no byte of the caller's message was discarded
+              expect(
+                observed.mlLines.filter((_, index) => rowsHit[index]! < 0),
+              ).toEqual([]);
+              // and they occupy DISTINCT rows — one shared row would mean the newlines were eaten
+              // and the lines concatenated
+              expect(new Set(rowsHit).size).toBe(observed.mlLines.length);
+              // no paste-marker text leaked into the rendered message
+              for (const row of rowsHit)
+                expect(screen[row]).not.toContain('200~');
+            },
+          );
+        });
+      },
+    );
+  },
+);

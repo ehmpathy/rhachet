@@ -1,10 +1,10 @@
+import { genTempDir, given, then, useThen, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { genTempDir, given, then, useThen, when } from 'test-fns';
-
-import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
 import { asSnapshotSafe } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
 
 /**
  * .what = SDK acceptance tests for is-optional-if-has keyrack feature
@@ -91,11 +91,15 @@ console.log('alternative value:', process.env.${alternativeKey});
       });
 
       then('stdout shows completion', () => {
-        expect(result.stdout).toContain('strict mode passed with alternative present');
+        expect(result.stdout).toContain(
+          'strict mode passed with alternative present',
+        );
       });
 
       then('alternative key is injected into process.env', () => {
-        expect(result.stdout).toContain(`alternative value: ${alternativeValue}`);
+        expect(result.stdout).toContain(
+          `alternative value: ${alternativeValue}`,
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -245,7 +249,9 @@ console.log('alternative value:', process.env.${alternativeKey});
 
       then('both keys are in process.env', () => {
         expect(result.stdout).toContain(`primary value: ${primaryValue}`);
-        expect(result.stdout).toContain(`alternative value: ${alternativeValue}`);
+        expect(result.stdout).toContain(
+          `alternative value: ${alternativeValue}`,
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -338,19 +344,21 @@ console.log('should not reach here');
     const alternativeKey = '__TEST_SDK_OPT_GRADED_ALT__';
     const alternativeValue = 'alternative-graded-value';
 
-    when('[t0] keyrack.source() with graded key and alternative present', () => {
-      const result = useThen('sdk call succeeds', async () => {
-        const testDir = genTempDir({
-          slug: 'keyrack-sdk-opt-graded',
-          symlink: [{ at: 'node_modules', to: 'node_modules' }],
-          git: true,
-        });
+    when(
+      '[t0] keyrack.source() with graded key and alternative present',
+      () => {
+        const result = useThen('sdk call succeeds', async () => {
+          const testDir = genTempDir({
+            slug: 'keyrack-sdk-opt-graded',
+            symlink: [{ at: 'node_modules', to: 'node_modules' }],
+            git: true,
+          });
 
-        const agentDir = join(testDir, '.agent');
-        spawnSync('mkdir', ['-p', agentDir]);
-        writeFileSync(
-          join(agentDir, 'keyrack.yml'),
-          `org: testorg
+          const agentDir = join(testDir, '.agent');
+          spawnSync('mkdir', ['-p', agentDir]);
+          writeFileSync(
+            join(agentDir, 'keyrack.yml'),
+            `org: testorg
 
 env.test:
   - key: ${primaryKey}
@@ -358,57 +366,62 @@ env.test:
     grade: ephemeral
   - ${alternativeKey}
 `,
-        );
+          );
 
-        spawnSync('git', ['add', '.'], { cwd: testDir });
-        spawnSync('git', ['commit', '-m', 'add keyrack.yml'], { cwd: testDir });
+          spawnSync('git', ['add', '.'], { cwd: testDir });
+          spawnSync('git', ['commit', '-m', 'add keyrack.yml'], {
+            cwd: testDir,
+          });
 
-        const modulePath = join(testDir, 'test-opt-graded.mjs');
-        writeFileSync(
-          modulePath,
-          `
+          const modulePath = join(testDir, 'test-opt-graded.mjs');
+          writeFileSync(
+            modulePath,
+            `
 import { keyrack } from '${rhachetDistPath}';
 
 keyrack.source({ env: 'test', owner: 'testorg' });
 console.log('graded key waived');
 console.log('alternative value:', process.env.${alternativeKey});
 `,
-        );
+          );
 
-        const spawnResult = spawnSync('node', [modulePath], {
-          cwd: testDir,
-          encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
-          env: {
-            ...process.env,
-            HOME: testDir,
-            XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
-            [alternativeKey]: alternativeValue,
-          },
+          const spawnResult = spawnSync('node', [modulePath], {
+            cwd: testDir,
+            encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
+            env: {
+              ...process.env,
+              HOME: testDir,
+              XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
+              [alternativeKey]: alternativeValue,
+            },
+          });
+
+          return {
+            status: spawnResult.status,
+            stdout: spawnResult.stdout,
+            stderr: spawnResult.stderr,
+          };
         });
 
-        return {
-          status: spawnResult.status,
-          stdout: spawnResult.stdout,
-          stderr: spawnResult.stderr,
-        };
-      });
+        then('exits with code 0 (graded key waived)', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('exits with code 0 (graded key waived)', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('alternative key is in process.env', () => {
+          expect(result.stdout).toContain(
+            `alternative value: ${alternativeValue}`,
+          );
+        });
 
-      then('alternative key is in process.env', () => {
-        expect(result.stdout).toContain(`alternative value: ${alternativeValue}`);
-      });
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-
-      then('stderr matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
+        then('stderr matches snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case5] alternative key NOT in manifest but present in env', () => {
@@ -421,75 +434,80 @@ console.log('alternative value:', process.env.${alternativeKey});
     const alternativeKey = '__TEST_SDK_OPT_ENV_ONLY_ALT__'; // NOT in manifest
     const alternativeValue = 'env-only-alternative-value';
 
-    when('[t0] keyrack.source() with alternative in env but not in manifest', () => {
-      const result = useThen('sdk call succeeds', async () => {
-        const testDir = genTempDir({
-          slug: 'keyrack-sdk-opt-env-only',
-          symlink: [{ at: 'node_modules', to: 'node_modules' }],
-          git: true,
-        });
+    when(
+      '[t0] keyrack.source() with alternative in env but not in manifest',
+      () => {
+        const result = useThen('sdk call succeeds', async () => {
+          const testDir = genTempDir({
+            slug: 'keyrack-sdk-opt-env-only',
+            symlink: [{ at: 'node_modules', to: 'node_modules' }],
+            git: true,
+          });
 
-        const agentDir = join(testDir, '.agent');
-        spawnSync('mkdir', ['-p', agentDir]);
-        writeFileSync(
-          join(agentDir, 'keyrack.yml'),
-          `org: testorg
+          const agentDir = join(testDir, '.agent');
+          spawnSync('mkdir', ['-p', agentDir]);
+          writeFileSync(
+            join(agentDir, 'keyrack.yml'),
+            `org: testorg
 
 env.test:
   - key: ${primaryKey}
     is-optional-if-has: ${alternativeKey}
 `,
-        );
-        // note: alternativeKey is NOT listed in manifest
+          );
+          // note: alternativeKey is NOT listed in manifest
 
-        spawnSync('git', ['add', '.'], { cwd: testDir });
-        spawnSync('git', ['commit', '-m', 'add keyrack.yml'], { cwd: testDir });
+          spawnSync('git', ['add', '.'], { cwd: testDir });
+          spawnSync('git', ['commit', '-m', 'add keyrack.yml'], {
+            cwd: testDir,
+          });
 
-        const modulePath = join(testDir, 'test-opt-env-only.mjs');
-        writeFileSync(
-          modulePath,
-          `
+          const modulePath = join(testDir, 'test-opt-env-only.mjs');
+          writeFileSync(
+            modulePath,
+            `
 import { keyrack } from '${rhachetDistPath}';
 
 keyrack.source({ env: 'test', owner: 'testorg' });
 console.log('waiver checks env, not manifest');
 `,
-        );
+          );
 
-        const spawnResult = spawnSync('node', [modulePath], {
-          cwd: testDir,
-          encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
-          env: {
-            ...process.env,
-            HOME: testDir,
-            XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
-            [alternativeKey]: alternativeValue, // in env but not manifest
-          },
+          const spawnResult = spawnSync('node', [modulePath], {
+            cwd: testDir,
+            encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
+            env: {
+              ...process.env,
+              HOME: testDir,
+              XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
+              [alternativeKey]: alternativeValue, // in env but not manifest
+            },
+          });
+
+          return {
+            status: spawnResult.status,
+            stdout: spawnResult.stdout,
+            stderr: spawnResult.stderr,
+          };
         });
 
-        return {
-          status: spawnResult.status,
-          stdout: spawnResult.stdout,
-          stderr: spawnResult.stderr,
-        };
-      });
+        then('exits with code 0 (waiver checks env, not manifest)', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('exits with code 0 (waiver checks env, not manifest)', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('stdout shows completion', () => {
+          expect(result.stdout).toContain('waiver checks env, not manifest');
+        });
 
-      then('stdout shows completion', () => {
-        expect(result.stdout).toContain('waiver checks env, not manifest');
-      });
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-
-      then('stderr matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
+        then('stderr matches snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] keyrack.source() without alternative in env', () => {
       const result = useThen('sdk call fails', async () => {

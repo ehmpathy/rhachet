@@ -1,7 +1,6 @@
 import type { KeyrackHostVault } from '@src/domain.objects/keyrack/KeyrackHostVault';
 import type { KeyrackKeyReach } from '@src/domain.objects/keyrack/KeyrackKeyReach';
-
-import { isKeyrackVaultReachUnaddressable } from '../reach/isKeyrackVaultReachUnaddressable';
+import { isKeyrackVaultReachUnaddressable } from '@src/domain.operations/keyrack/reach/isKeyrackVaultReachUnaddressable';
 
 /**
  * .what = decide what an unlock loop does with one target: skip it, and whether it may vouch

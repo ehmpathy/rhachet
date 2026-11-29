@@ -1,7 +1,8 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { given, then, useBeforeAll, when } from 'test-fns';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -24,56 +25,59 @@ describe('keyrack sudo', () => {
       genTestTempRepo({ fixture: 'with-keyrack-multi-env' }),
     );
 
-    when('[t0] set --key SUDO_TOKEN --env sudo --vault os.direct --json', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'SUDO_TOKEN',
-            '--env',
-            'sudo',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--vault',
-            'os.direct',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'sudo-token-value\n',
-        }),
-      );
+    when(
+      '[t0] set --key SUDO_TOKEN --env sudo --vault os.direct --json',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'SUDO_TOKEN',
+              '--env',
+              'sudo',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--vault',
+              'os.direct',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'sudo-token-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('response contains env: sudo', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.env).toEqual('sudo');
-      });
+        then('response contains env: sudo', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.env).toEqual('sudo');
+        });
 
-      then('response contains org resolved from manifest', () => {
-        const parsed = JSON.parse(result.stdout);
-        // @this is resolved to actual org name at storage time
-        expect(parsed.org).toEqual('testorg');
-      });
+        then('response contains org resolved from manifest', () => {
+          const parsed = JSON.parse(result.stdout);
+          // @this is resolved to actual org name at storage time
+          expect(parsed.org).toEqual('testorg');
+        });
 
-      then('slug follows org.env.key pattern', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.slug).toMatch(/^testorg\.sudo\.SUDO_TOKEN$/);
-      });
+        then('slug follows org.env.key pattern', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.slug).toMatch(/^testorg\.sudo\.SUDO_TOKEN$/);
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        // redact timestamps for stable snapshots
-        if (parsed.createdAt) parsed.createdAt = '__TIMESTAMP__';
-        if (parsed.updatedAt) parsed.updatedAt = '__TIMESTAMP__';
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          // redact timestamps for stable snapshots
+          if (parsed.createdAt) parsed.createdAt = '__TIMESTAMP__';
+          if (parsed.updatedAt) parsed.updatedAt = '__TIMESTAMP__';
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t1] set --key SUDO_TOKEN --env sudo (human readable)', () => {
       const result = useBeforeAll(async () =>
@@ -322,14 +326,17 @@ describe('keyrack sudo', () => {
       });
 
       // it is the keyrack blocked tree, named for the command a human typed
-      then('it renders as the branded blocked tree, and names its class', () => {
-        const said = asSnapshotSafe(result.stderr);
-        expect(said).toContain('keyrack source');
-        // ⚠️ the node names the CLASS, never the term `blocked`
-        //    (`rule.require.unabridged-error-prefix`) — `✋` already says *refused*, so
-        //    `ConstraintError` is what adds the owner (the caller) and the exit code (2)
-        expect(said).toContain('✋ ConstraintError: ');
-      });
+      then(
+        'it renders as the branded blocked tree, and names its class',
+        () => {
+          const said = asSnapshotSafe(result.stderr);
+          expect(said).toContain('keyrack source');
+          // ⚠️ the node names the CLASS, never the term `blocked`
+          //    (`rule.require.unabridged-error-prefix`) — `✋` already says *refused*, so
+          //    `ConstraintError` is what adds the owner (the caller) and the exit code (2)
+          expect(said).toContain('✋ ConstraintError: ');
+        },
+      );
 
       /**
        * ⚠️ stdout must stay EMPTY. `source` is eval'd by a shell — `eval "$(rhx keyrack
@@ -351,14 +358,7 @@ describe('keyrack sudo', () => {
     when('[t3] source --env sudo --key TEST_KEY', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'source',
-            '--env',
-            'sudo',
-            '--key',
-            'TEST_KEY',
-          ],
+          args: ['keyrack', 'source', '--env', 'sudo', '--key', 'TEST_KEY'],
           cwd: repo.path,
           env: { HOME: repo.path },
           logOnError: false,
@@ -1051,7 +1051,9 @@ describe('keyrack sudo', () => {
 
       then('sudo key is in host manifest', () => {
         const parsed = JSON.parse(result.stdout);
-        const sudoKey = Object.keys(parsed).find((k) => k.includes('SUDO_ISOLATED'));
+        const sudoKey = Object.keys(parsed).find((k) =>
+          k.includes('SUDO_ISOLATED'),
+        );
         expect(sudoKey).toBeDefined();
       });
     });
@@ -1205,7 +1207,14 @@ describe('keyrack sudo', () => {
         env: { HOME: r.path },
       });
       const unlockSudoResult = await invokeRhachetCliBinary({
-        args: ['keyrack', 'unlock', '--env', 'sudo', '--key', 'SUDO_RELOCK_TEST'],
+        args: [
+          'keyrack',
+          'unlock',
+          '--env',
+          'sudo',
+          '--key',
+          'SUDO_RELOCK_TEST',
+        ],
         cwd: r.path,
         env: { HOME: r.path },
       });
@@ -1472,8 +1481,7 @@ describe('keyrack sudo', () => {
         const sessionIdStr = readFileSync(sessionidPath, 'utf-8').trim();
         const sessionId = parseInt(sessionIdStr, 10);
         const uid = process.getuid?.();
-        const runtimeDir =
-          process.env['XDG_RUNTIME_DIR'] ?? `/run/user/${uid}`;
+        const runtimeDir = process.env['XDG_RUNTIME_DIR'] ?? `/run/user/${uid}`;
 
         // compute home hash for repo.path (the HOME used in unlock command)
         const realPath = realpathSync(repo.path);

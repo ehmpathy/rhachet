@@ -1,6 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 
-import type { BrainTokenCounter } from '../brainCost/getOneBrainTokenCounter';
+import type { BrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
+
 import { asBootEmittedPayload } from './asBootEmittedPayload';
 import type { BootPayloadMeasurable } from './BootPayloadMeasurable';
 

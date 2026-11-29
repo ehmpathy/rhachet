@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asPtySnapshotSafe,
@@ -20,7 +20,10 @@ const RHACHET_BIN = resolve(__dirname, '../../bin/run');
  * .what = path to the PTY answer-feeder helper
  * .why = watches stdout for prompt patterns and sends answers on detection (not timing)
  */
-const PTY_WITH_ANSWERS = resolve(__dirname, '../.test/assets/pty-with-answers.js');
+const PTY_WITH_ANSWERS = resolve(
+  __dirname,
+  '../.test/assets/pty-with-answers.js',
+);
 
 describe('keyrack fill cli', () => {
   /**
@@ -271,57 +274,62 @@ describe('keyrack fill cli', () => {
       return r;
     });
 
-    when('[t0] keyrack fill --env test via pseudo-TTY (prompts for mech)', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY so interactive prompts work
-        // prompt pattern: "choice" for mech selection, "enter secret for" for secret input
-        // answers: 1 (PERMANENT_VIA_REPLICA), then the secret value
-        // .note = withStdoutPrefix handles indentation; prompts have no hardcoded indent
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack fill --env test`,
-            'choice: |enter secret for',
-            '1', // select PERMANENT_VIA_REPLICA
-            'test-fill-secret-value',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, HOME: repo.path },
-            timeout: 60000,
-          },
-        );
-        return r;
-      });
+    when(
+      '[t0] keyrack fill --env test via pseudo-TTY (prompts for mech)',
+      () => {
+        const result = useBeforeAll(async () => {
+          // invoke via pseudo-TTY so interactive prompts work
+          // prompt pattern: "choice" for mech selection, "enter secret for" for secret input
+          // answers: 1 (PERMANENT_VIA_REPLICA), then the secret value
+          // .note = withStdoutPrefix handles indentation; prompts have no hardcoded indent
+          const r = spawnSync(
+            'node',
+            [
+              PTY_WITH_ANSWERS,
+              `${RHACHET_BIN} keyrack fill --env test`,
+              'choice: |enter secret for',
+              '1', // select PERMANENT_VIA_REPLICA
+              'test-fill-secret-value',
+            ],
+            {
+              encoding: 'utf-8',
+              cwd: repo.path,
+              env: { ...process.env, HOME: repo.path },
+              timeout: 60000,
+            },
+          );
+          return r;
+        });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('output contains mechanism selection prompt', () => {
-        const out = result.stdout;
-        // should show "which mechanism?" and available mechs
-        expect(out).toContain('which mechanism');
-        expect(out).toMatch(/PERMANENT_VIA_REPLICA|EPHEMERAL_VIA_GITHUB_APP/i);
-      });
+        then('output contains mechanism selection prompt', () => {
+          const out = result.stdout;
+          // should show "which mechanism?" and available mechs
+          expect(out).toContain('which mechanism');
+          expect(out).toMatch(
+            /PERMANENT_VIA_REPLICA|EPHEMERAL_VIA_GITHUB_APP/i,
+          );
+        });
 
-      then('output shows key was set', () => {
-        const out = result.stdout;
-        expect(out).toContain('API_KEY');
-      });
+        then('output shows key was set', () => {
+          const out = result.stdout;
+          expect(out).toContain('API_KEY');
+        });
 
-      then('stdout matches snapshot', () => {
-        // the shared helper, not an inline strip. it now carries the daemon-spawn-notice
-        // scrub too, so the flake that scrub exists to kill is dead for EVERY pty case
-        // rather than the one that happened to hand-roll it
-        // .note = the helper uses `[ \t]+$`, not `\s+$`. `\s` matches `\n`, so the inline
-        //         copy's version collapsed runs of blank lines, which erased the separators
-        //         a command deliberately emits between its sections
-        expect(asPtySnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          // the shared helper, not an inline strip. it now carries the daemon-spawn-notice
+          // scrub too, so the flake that scrub exists to kill is dead for EVERY pty case
+          // rather than the one that happened to hand-roll it
+          // .note = the helper uses `[ \t]+$`, not `\s+$`. `\s` matches `\n`, so the inline
+          //         copy's version collapsed runs of blank lines, which erased the separators
+          //         a command deliberately emits between its sections
+          expect(asPtySnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -329,38 +337,44 @@ describe('keyrack fill cli', () => {
    * proves the camp env, now advertised in fill's help text, is accepted by
    * fill (exit 0, empty is not an error) rather than rejected (positive journey)
    */
-  given('[case8] repo with keyrack manifest (test keys only), fill camp', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
-    );
-
-    when('[t0] rhx keyrack fill --env camp (no camp keys exist)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: ['keyrack', 'fill', '--env', 'camp'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
+  given(
+    '[case8] repo with keyrack manifest (test keys only), fill camp',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
       );
 
-      then('exits with status 0 (camp is accepted; empty is not an error)', () => {
-        expect(result.status).toEqual(0);
-      });
+      when('[t0] rhx keyrack fill --env camp (no camp keys exist)', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: ['keyrack', 'fill', '--env', 'camp'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('output does not reject camp as an invalid env', () => {
-        expect(result.stderr).not.toContain('invalid --env');
-      });
+        then(
+          'exits with status 0 (camp is accepted; empty is not an error)',
+          () => {
+            expect(result.status).toEqual(0);
+          },
+        );
 
-      then('shows no keys found message', () => {
-        expect(result.stdout.toLowerCase()).toContain('no keys');
-      });
+        then('output does not reject camp as an invalid env', () => {
+          expect(result.stderr).not.toContain('invalid --env');
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
+        then('shows no keys found message', () => {
+          expect(result.stdout.toLowerCase()).toContain('no keys');
+        });
+
+        then('stdout matches snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * [case9] a repo manifest that DECLARES reaches, driven through the real cli

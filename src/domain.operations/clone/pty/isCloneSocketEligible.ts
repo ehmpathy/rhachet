@@ -1,6 +1,5 @@
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
-
-import { isBrainSocketCapable } from '../../brain/isBrainSocketCapable';
+import { isBrainSocketCapable } from '@src/domain.operations/brain/isBrainSocketCapable';
 
 /**
  * .what = should this enroll stand up a managed-pty socket for the clone?

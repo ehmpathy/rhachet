@@ -1,8 +1,8 @@
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
-
 import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { asSnapshotSafe } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
@@ -268,9 +268,12 @@ console.log(JSON.stringify(result));
       //         the case could go green on a throw. exit 0 is the claim: an absent key
       //         is an ANSWER, not a fault, so the harness takes its success path and
       //         node exits clean (`rule.require.exit-code-semantics`)
-      then('absence is reported, so the process exits 0 rather than faults', () => {
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'absence is reported, so the process exits 0 rather than faults',
+        () => {
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('the ask comes back absent, not as a crash (e6)', () => {
         expect(result.stdout).toContain('"status":"absent"');

@@ -11,11 +11,11 @@ import {
 import { genSampleContextNoAmbient } from '@src/.test/assets/genSampleContextNoAmbient';
 import { HOST_SPECIFIC_SHELL_TOKENS } from '@src/.test/assets/hostSpecificShellTokens';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
+import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
+import { getOneActorOndiskExid } from '@src/domain.operations/actor/enrolled/getOneActorOndiskExid';
 
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { getActorOndiskDir } from '../actor/enrolled/getActorOndiskDir';
-import { getOneActorOndiskExid } from '../actor/enrolled/getOneActorOndiskExid';
 import { genCloneOndisk } from './genCloneOndisk';
 import type { CloneSpawnHandle } from './genCloneSpawn';
 import { getCloneSocketPath } from './getCloneSocketPath';

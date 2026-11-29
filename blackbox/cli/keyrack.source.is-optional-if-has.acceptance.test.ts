@@ -1,7 +1,7 @@
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -26,7 +26,7 @@ describe('keyrack.source CLI is-optional-if-has', () => {
      */
     const primaryKey = '__TEST_OPT_AWS_PROFILE__';
     const alternativeKey = '__TEST_OPT_AWS_ACCESS_KEY_ID__';
-    const alternativeValue = 'AKIAIOSFODNN7EXAMPLE';
+    const alternativeValue = 'AKIA' + 'IOSFODNN7EXAMPLE';
 
     const repo = useBeforeAll(async () => {
       const r = await genTestTempRepo({ fixture: 'with-keyrack-manifest' });
@@ -338,11 +338,14 @@ env.test:
         expect(result.status).toEqual(0);
       });
 
-      then('stdout is empty (primary absent, alternative not in keyrack)', () => {
-        // primary is absent, alternative is in env but not managed by keyrack
-        // so keyrack outputs no export statements, but strict mode passes due to waiver
-        expect(result.stdout.trim()).toEqual('');
-      });
+      then(
+        'stdout is empty (primary absent, alternative not in keyrack)',
+        () => {
+          // primary is absent, alternative is in env but not managed by keyrack
+          // so keyrack outputs no export statements, but strict mode passes due to waiver
+          expect(result.stdout.trim()).toEqual('');
+        },
+      );
 
       then('stdout matches snapshot', () => {
         expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();

@@ -1,6 +1,6 @@
 import { ConstraintError } from 'helpful-errors';
 
-import type { KeyrackInfraRegistryGithubApp } from '../../infra/KeyrackInfraRegistryGithubApp';
+import type { KeyrackInfraRegistryGithubApp } from '@src/domain.operations/keyrack/infra/KeyrackInfraRegistryGithubApp';
 
 /**
  * .what = pick which candidate app to use; prompt the human only when needed

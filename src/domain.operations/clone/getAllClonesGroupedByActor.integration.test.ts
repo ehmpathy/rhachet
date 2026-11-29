@@ -2,8 +2,8 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { genSampleContextNoAmbient } from '@src/.test/assets/genSampleContextNoAmbient';
+import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
 
-import { findsertActorOndisk } from '../actor/enrolled/findsertActorOndisk';
 import { getAllClonesGroupedByActor } from './getAllClonesGroupedByActor';
 
 describe('getAllClonesGroupedByActor.integration', () => {

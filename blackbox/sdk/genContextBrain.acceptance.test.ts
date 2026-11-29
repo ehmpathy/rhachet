@@ -1,18 +1,17 @@
 import { given, then, when } from 'test-fns';
 
+// import test fixtures from shared infra
+import { genMockedBrainAtom } from '@src/.test.assets/genMockedBrainAtom';
+import { genMockedBrainRepl } from '@src/.test.assets/genMockedBrainRepl';
+
 // import from dist to verify export works for consumers
 import {
-  BrainAtom,
-  BrainChoice,
-  BrainRepl,
+  type BrainAtom,
+  type BrainRepl,
   genContextBrain,
   isBrainAtom,
   isBrainRepl,
 } from '../../dist';
-
-// import test fixtures from shared infra
-import { genMockedBrainAtom } from '@src/.test.assets/genMockedBrainAtom';
-import { genMockedBrainRepl } from '@src/.test.assets/genMockedBrainRepl';
 
 describe('genContextBrain', () => {
   given('[case1] choice: string (generic)', () => {
@@ -132,5 +131,4 @@ describe('genContextBrain', () => {
       });
     });
   });
-
 });

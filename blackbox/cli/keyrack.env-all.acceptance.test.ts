@@ -114,7 +114,14 @@ describe('keyrack env=all roundtrip', () => {
     when('[t1] unlock key with --env test (fallback to env=all)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'test', '--key', 'UNIVERSAL_KEY'],
+          args: [
+            'keyrack',
+            'unlock',
+            '--env',
+            'test',
+            '--key',
+            'UNIVERSAL_KEY',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -170,7 +177,14 @@ describe('keyrack env=all roundtrip', () => {
     when('[t3] unlock key with --env prod (fallback to env=all)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'prod', '--key', 'UNIVERSAL_KEY'],
+          args: [
+            'keyrack',
+            'unlock',
+            '--env',
+            'prod',
+            '--key',
+            'UNIVERSAL_KEY',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -464,7 +478,14 @@ describe('keyrack env=all roundtrip', () => {
     when('[t2] unlock with --env test (fallback to env=all)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'test', '--key', 'DEFAULT_ALL_KEY'],
+          args: [
+            'keyrack',
+            'unlock',
+            '--env',
+            'test',
+            '--key',
+            'DEFAULT_ALL_KEY',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -480,37 +501,40 @@ describe('keyrack env=all roundtrip', () => {
       });
     });
 
-    when('[t3] get with --env test (key was found via fallback at unlock)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'DEFAULT_ALL_KEY',
-            '--env',
-            'test',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t3] get with --env test (key was found via fallback at unlock)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'DEFAULT_ALL_KEY',
+              '--env',
+              'test',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('status is granted', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
+        then('status is granted', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('granted');
+        });
 
-      then('value matches', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.key.secret).toEqual('default-all-value');
-      });
-    });
+        then('value matches', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.grant.key.secret).toEqual('default-all-value');
+        });
+      },
+    );
   });
 
   /**
@@ -599,72 +623,81 @@ describe('keyrack env=all roundtrip', () => {
    *         - if env=all key exists in vault, status is "locked" (not "absent")
    *         - fix suggests "unlock" (not "set") because key exists
    */
-  given('[case6] get returns locked when only env=all exists (inference checks env=all)', () => {
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+  given(
+    '[case6] get returns locked when only env=all exists (inference checks env=all)',
+    () => {
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'with-keyrack-multi-env' });
-      await invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: r.path,
-        env: { HOME: r.path },
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'with-keyrack-multi-env' });
+        await invokeRhachetCliBinary({
+          args: ['keyrack', 'init'],
+          cwd: r.path,
+          env: { HOME: r.path },
+        });
+        return r;
       });
-      return r;
-    });
 
-    when('[t0] set key with env=all', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'LOCKED_KEY',
-            '--env',
-            'all',
-            '--vault',
-            'os.direct',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'locked-key-value\n',
-        }),
+      when('[t0] set key with env=all', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'LOCKED_KEY',
+              '--env',
+              'all',
+              '--vault',
+              'os.direct',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'locked-key-value\n',
+          }),
+        );
+
+        then('key is set', () => {
+          expect(result.status).toEqual(0);
+        });
+      });
+
+      when(
+        '[t1] get with --env test (inference finds env=all in vault)',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'get',
+                '--key',
+                'LOCKED_KEY',
+                '--env',
+                'test',
+                '--json',
+              ],
+              cwd: repo.path,
+              env: { HOME: repo.path },
+              logOnError: false,
+            }),
+          );
+
+          then(
+            'status is locked (inference finds env=all key in vault)',
+            () => {
+              const parsed = JSON.parse(result.stdout);
+              expect(parsed.status).toEqual('locked');
+            },
+          );
+
+          then('fix suggests keyrack unlock (because key exists)', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.fix).toContain('unlock');
+          });
+        },
       );
-
-      then('key is set', () => {
-        expect(result.status).toEqual(0);
-      });
-    });
-
-    when('[t1] get with --env test (inference finds env=all in vault)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'LOCKED_KEY',
-            '--env',
-            'test',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
-
-      then('status is locked (inference finds env=all key in vault)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
-
-      then('fix suggests keyrack unlock (because key exists)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.fix).toContain('unlock');
-      });
-    });
-  });
+    },
+  );
 
   /**
    * [uc7] get returns env=all key for any env via daemon fallback
@@ -676,122 +709,135 @@ describe('keyrack env=all roundtrip', () => {
    *
    * .ref = rule.require.lookup-time-fallback: fallback at lookup, not storage
    */
-  given('[case7] get returns env=all key for any env via daemon fallback', () => {
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+  given(
+    '[case7] get returns env=all key for any env via daemon fallback',
+    () => {
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'with-keyrack-multi-env' });
-      await invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: r.path,
-        env: { HOME: r.path },
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'with-keyrack-multi-env' });
+        await invokeRhachetCliBinary({
+          args: ['keyrack', 'init'],
+          cwd: r.path,
+          env: { HOME: r.path },
+        });
+        return r;
       });
-      return r;
-    });
 
-    when('[t0] set key with env=all', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'CROSS_ENV_KEY',
-            '--env',
-            'all',
-            '--vault',
-            'os.direct',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'cross-env-secret\n',
-        }),
+      when('[t0] set key with env=all', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'CROSS_ENV_KEY',
+              '--env',
+              'all',
+              '--vault',
+              'os.direct',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'cross-env-secret\n',
+          }),
+        );
+
+        then('key is set for env=all', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.env).toEqual('all');
+        });
+      });
+
+      when('[t1] unlock key with --env prod (fallback to env=all)', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'unlock',
+              '--env',
+              'prod',
+              '--key',
+              'CROSS_ENV_KEY',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('output shows env=all key (fallback found)', () => {
+          expect(result.stdout).toContain('.all.');
+        });
+      });
+
+      when('[t2] get key with --env prod (after unlock for prod)', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'CROSS_ENV_KEY',
+              '--env',
+              'prod',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
+
+        then('status is granted', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('granted');
+        });
+
+        then('value matches what was set', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.grant.key.secret).toEqual('cross-env-secret');
+        });
+      });
+
+      when(
+        '[t3] get key with --env test (daemon fallback finds env=all)',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'get',
+                '--key',
+                'CROSS_ENV_KEY',
+                '--env',
+                'test',
+                '--json',
+              ],
+              cwd: repo.path,
+              env: { HOME: repo.path },
+            }),
+          );
+
+          then('status is granted (daemon fallback finds env=all key)', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.status).toEqual('granted');
+          });
+
+          then('returns the env=all grant', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.grant.key.secret).toEqual('cross-env-secret');
+          });
+
+          then('slug shows env=all (true identity)', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed.grant.slug).toContain('.all.');
+          });
+        },
       );
-
-      then('key is set for env=all', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.env).toEqual('all');
-      });
-    });
-
-    when('[t1] unlock key with --env prod (fallback to env=all)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--env', 'prod', '--key', 'CROSS_ENV_KEY'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
-
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('output shows env=all key (fallback found)', () => {
-        expect(result.stdout).toContain('.all.');
-      });
-    });
-
-    when('[t2] get key with --env prod (after unlock for prod)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'CROSS_ENV_KEY',
-            '--env',
-            'prod',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
-
-      then('status is granted', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
-
-      then('value matches what was set', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.key.secret).toEqual('cross-env-secret');
-      });
-    });
-
-    when('[t3] get key with --env test (daemon fallback finds env=all)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'CROSS_ENV_KEY',
-            '--env',
-            'test',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
-
-      then('status is granted (daemon fallback finds env=all key)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
-
-      then('returns the env=all grant', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.key.secret).toEqual('cross-env-secret');
-      });
-
-      then('slug shows env=all (true identity)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.slug).toContain('.all.');
-      });
-    });
-  });
+    },
+  );
 });

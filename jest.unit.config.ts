@@ -12,47 +12,46 @@ process.env.FORCE_COLOR = 'true';
 // https://jestjs.io/docs/configuration
 const config: Config = {
   verbose: true,
-  reporters: [['default', { summaryThreshold: 0 }]], // ensure we always get a failure summary at the bottom, to avoid the hunt
+  reporters: [
+    ['default', { summaryThreshold: 0 }], // ensure we always get a failure summary at the bottom, to avoid the hunt
+    ['test-fns/slowtest.reporter.jest', { slow: '10s', output: '.log/slowtest/unit.report.json' }],
+  ],
   testEnvironment: 'node',
   moduleFileExtensions: ['js', 'ts'],
   moduleNameMapper: {
     '^@src/(.*)$': '<rootDir>/src/$1',
-    // map esm subpath exports for noble/scure packages
-    // handle imports with .js extension (from age-encryption)
-    '^@noble/hashes/(.*)\\.js$': '<rootDir>/node_modules/@noble/hashes/$1.js',
-    '^@noble/curves/(.*)\\.js$': '<rootDir>/node_modules/@noble/curves/$1.js',
-    // handle imports without .js extension
-    '^@noble/hashes/([^.]+)$': '<rootDir>/node_modules/@noble/hashes/$1.js',
-    '^@noble/curves/([^.]+)$': '<rootDir>/node_modules/@noble/curves/$1.js',
-    '^@scure/base$': '<rootDir>/node_modules/@scure/base/index.js',
   },
   transform: {
     '^.+\\.(t|j)sx?$': '@swc/jest',
   },
   transformIgnorePatterns: [
-    // transform esm modules that jest needs to handle (supports both npm and pnpm layouts)
-    'node_modules/(?!(\\.pnpm/(age-encryption|@noble|@scure|@octokit|universal-user-agent|universal-github-app-jwt)[^/]*/node_modules/(age-encryption|@noble|@scure|@octokit|universal-user-agent|universal-github-app-jwt)/|(age-encryption|@noble|@scure|@octokit|universal-user-agent|universal-github-app-jwt)/))',
+    // here's an example of how to ignore esm module transformation, when needed
+    // 'node_modules/(?!(@octokit|universal-user-agent|before-after-hook)/)',
   ],
   testMatch: [
     // note: order matters
-    '**/*.test.ts',
+    '**/*.test.ts', // also matches the `._.unit.test` kind seam
     '!**/*.acceptance.test.ts',
     '!**/*.integration.test.ts',
-    '!**/.yalc/**',
+    '!**/*.evaluation.test.ts',
+    '!**/*._.acpt.test.ts',
+    '!**/*._.intg.test.ts',
+    '!**/*._.eval.test.ts',
+    '!**/.agent/.actors/**', // rhachet host-local state; holds a scratch clone of this repo, whose suites are not ours
     '!**/.agent/.cache/**',
+    '!**/.yalc/**',
   ],
-  // also keep jest's obsolete-snapshot scan out of the rmsafe trash — a deleted
-  // .snap lands there and would otherwise be flagged obsolete (a local-only false
-  // positive; the testMatch negation alone does not cover the snapshot scan)
-  // an actor's brain dir holds what its brain-cli installs (e.g. plugin marketplaces, with
-  // their own tests), so it is no test root
-  testPathIgnorePatterns: ['/node_modules/', '/.agent/.cache/', '/.agent/.actors/'],
+  // skip all of `.agent/`: rhachet roles, host-local clones, and the rmsafe trash live there. a test
+  // there would run as ours, and a snapshot there would read as obsolete (the haste map scans it).
+  // except `.agent/repo=.this/`: this repo's own skills keep their tests beside them
+  testPathIgnorePatterns: ['/node_modules/', '/\\.agent/(?!repo=\\.this/)'],
+  modulePathIgnorePatterns: ['<rootDir>/\\.agent/(?!repo=\\.this/)'],
   setupFilesAfterEnv: ['./jest.unit.env.ts'],
 
-  // reclaim the temp dirs `genTempDir` mints. both keys are required: the setup mints
-  // this run's id BEFORE jest forks its workers (a worker inherits only a copy of the
-  // env that existed at fork), and the teardown reclaims exactly the dirs that id
-  // stamped. wire one alone and every dir is stamped and never reclaimed
+  // reclaim every temp dir genTempDir made this run (test-fns autoprune; needs test-fns >=1.16,
+  // the floor is 1.17). jest needs BOTH keys -- globalSetup stamps the run, globalTeardown reclaims
+  // its dirs. one key without the other stamps and never reclaims, a half-wired state test-fns itself
+  // detects + reports at runtime.
   globalSetup: 'test-fns/autoprune.setup.jest',
   globalTeardown: 'test-fns/autoprune.teardown.jest',
 

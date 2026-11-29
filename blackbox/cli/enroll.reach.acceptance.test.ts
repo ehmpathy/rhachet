@@ -1,6 +1,13 @@
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { asPtyAddonFileName } from '@src/.test/assets/asPtyAddonFileName';
+// the ONE owner of the crumb's text. an exact-text read through it beats a shape regex:
+// the regex re-derives the short-serial rule in a second place, and matches ANY clone
+import { asCloneReachBreadcrumb } from '@src/domain.operations/clone/asCloneReachBreadcrumb';
+
+import { accessSync, constants } from 'node:fs';
+import { join } from 'node:path';
 import {
   asCliErrorFrameFromOutput,
   asCliErrorJsonFromOutput,
@@ -19,13 +26,6 @@ import {
   invokeRhachetCliBinaryAsync,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { spawnRhachetCliBackground } from '@/blackbox/.test/infra/spawnRhachetCliBackground';
-// the ONE owner of the crumb's text. an exact-text read through it beats a shape regex:
-// the regex re-derives the short-serial rule in a second place, and matches ANY clone
-import { asCloneReachBreadcrumb } from '@src/domain.operations/clone/asCloneReachBreadcrumb';
-import { asPtyAddonFileName } from '@src/.test/assets/asPtyAddonFileName';
-
-import { accessSync, constants } from 'node:fs';
-import { join } from 'node:path';
 
 /**
  * .what = refuses, loudly, on a host whose pty-support verdict is not the one the
@@ -229,18 +229,21 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
     });
 
     when('[t0] the machine reads stdout', () => {
-      then('a parseable handoff carries the clone`s serial + reachability', () => {
-        const parsed = JSON.parse(scene.handoffRaw) as {
-          outcome: string;
-          serial: string;
-          slug: string | null;
-          socketEligible: boolean;
-        };
-        expect(parsed.outcome).toEqual('baked');
-        expect(parsed.serial).toMatch(/^[0-9a-f-]{36}$/);
-        expect(parsed.slug).toEqual('super');
-        expect(parsed.socketEligible).toEqual(true);
-      });
+      then(
+        'a parseable handoff carries the clone`s serial + reachability',
+        () => {
+          const parsed = JSON.parse(scene.handoffRaw) as {
+            outcome: string;
+            serial: string;
+            slug: string | null;
+            socketEligible: boolean;
+          };
+          expect(parsed.outcome).toEqual('baked');
+          expect(parsed.serial).toMatch(/^[0-9a-f-]{36}$/);
+          expect(parsed.slug).toEqual('super');
+          expect(parsed.socketEligible).toEqual(true);
+        },
+      );
 
       then('the json handoff shape is locked (machine contract)', () => {
         // the serial (a uuid) is masked; outcome/slug/socketEligible are stable —
@@ -250,107 +253,122 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
     });
   });
 
-  given('[case2t] a NAMED enroll in DEFAULT tree mode (the human variant)', () => {
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'enroll-named-tree' });
-      const configDir = genTempDir({ slug: 'enroll-named-tree-cfg' });
-      setupEnrollFixture({ dir });
-      const stubPath = setupRichStubBrainPath({ dir });
-      const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
+  given(
+    '[case2t] a NAMED enroll in DEFAULT tree mode (the human variant)',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'enroll-named-tree' });
+        const configDir = genTempDir({ slug: 'enroll-named-tree-cfg' });
+        setupEnrollFixture({ dir });
+        const stubPath = setupRichStubBrainPath({ dir });
+        const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
 
-      // the tree twin of case2's --as json handoff: enroll the SAME named clone in
-      // default (tree) mode, so we lock the human experience of a NAMED enroll
-      const bg = spawnRhachetCliBackground({
-        args: ['enroll', 'claude', '--as', '@:super'],
-        cwd: dir,
-        env,
+        // the tree twin of case2's --as json handoff: enroll the SAME named clone in
+        // default (tree) mode, so we lock the human experience of a NAMED enroll
+        const bg = spawnRhachetCliBackground({
+          args: ['enroll', 'claude', '--as', '@:super'],
+          cwd: dir,
+          env,
+        });
+        await bg.waitForOutput({
+          pattern: /ready serial=([0-9a-f-]{36})/,
+          timeoutMs: 20000,
+        });
+        return { dir, env, bg };
       });
-      await bg.waitForOutput({
-        pattern: /ready serial=([0-9a-f-]{36})/,
-        timeoutMs: 20000,
-      });
-      return { dir, env, bg };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
-
-    when('[t0] the NAMED clone spawns in tree mode', () => {
-      /**
-       * 🚨 .what = a NAMED enroll emits the reach breadcrumb, addressed by its SLUG
-       *
-       * .why = this case asserted the OPPOSITE until 2026-09-06 — `not.toContain`,
-       *   under the comment *"a named enroll needs no reach hint"*. that comment was
-       *   a driver's scope call written as though settled, and the wisher reversed it.
-       *
-       *   ⚠️ the old row was a test that proved an ABSENCE, which is the weakest shape
-       *   a clamp can take: it passes for the right reason and for every wrong one
-       *   (a crashed enroll emits no breadcrumb either). the row now pins a PRESENCE
-       *   and the exact address, so it fails if the line is dropped OR misaddressed.
-       *
-       * .why the slug, not the serial = `@:<slug>` is the clone's unique ref — the
-       *   address the human typed at `--as` and will retype (define.address-sigils)
-       */
-      then('the breadcrumb is shown, addressed by the slug the human chose', () => {
-        const out = scene.bg.getOutput();
-        expect(out).toContain('😶 clone enrolled');
-        expect(out).toContain('rhx clone say @:super --what');
-
-        // the read-back half carries the SAME address — a split would hand the human a
-        // say that reaches one clone and a get that reads another
-        expect(out).toContain('rhx clone get @:super --tail');
-      });
-    });
-  });
-
-  given('[case2c] a bare enroll (no --as) with --output json — the DEFAULT machine handoff', () => {
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'enroll-json-default' });
-      const configDir = genTempDir({ slug: 'enroll-json-default-cfg' });
-      setupEnrollFixture({ dir });
-      const stubPath = setupRichStubBrainPath({ dir });
-      const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
-
-      // no --as, so the handoff carries slug=null — the default machine contract, a
-      // distinct variant from the --as one above
-      // (rule.require.contract-snapshot-exhaustiveness, uc.11)
-      const bg = spawnRhachetCliBackground({
-        args: ['enroll', 'claude', '--output', 'json'],
-        cwd: dir,
-        env,
-      });
-      const handoff = await bg.waitForOutput({
-        pattern: /\{"outcome":[^\n]*\}/,
-        timeoutMs: 20000,
-      });
-      return { dir, env, bg, handoffRaw: handoff[0] };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
-
-    when('[t0] the machine reads stdout', () => {
-      then('a parseable handoff carries the serial + a NULL slug (unnamed default)', () => {
-        const parsed = JSON.parse(scene.handoffRaw) as {
-          outcome: string;
-          serial: string;
-          slug: string | null;
-          socketEligible: boolean;
-        };
-        expect(parsed.outcome).toEqual('baked');
-        expect(parsed.serial).toMatch(/^[0-9a-f-]{36}$/);
-        // NO --as → the clone is unnamed, so the machine handoff reports slug=null
-        expect(parsed.slug).toEqual(null);
-        expect(parsed.socketEligible).toEqual(true);
+      afterAll(async () => {
+        await scene.bg.kill();
       });
 
-      then('the default json handoff shape is locked (slug=null machine contract)', () => {
-        // the serial (a uuid) is masked; outcome/slug/socketEligible are stable — this
-        // locks the DEFAULT (unnamed) machine handoff, distinct from the --as variant
-        expect(asSnapshotSafe(scene.handoffRaw)).toMatchSnapshot();
+      when('[t0] the NAMED clone spawns in tree mode', () => {
+        /**
+         * 🚨 .what = a NAMED enroll emits the reach breadcrumb, addressed by its SLUG
+         *
+         * .why = this case asserted the OPPOSITE until 2026-09-06 — `not.toContain`,
+         *   under the comment *"a named enroll needs no reach hint"*. that comment was
+         *   a driver's scope call written as though settled, and the wisher reversed it.
+         *
+         *   ⚠️ the old row was a test that proved an ABSENCE, which is the weakest shape
+         *   a clamp can take: it passes for the right reason and for every wrong one
+         *   (a crashed enroll emits no breadcrumb either). the row now pins a PRESENCE
+         *   and the exact address, so it fails if the line is dropped OR misaddressed.
+         *
+         * .why the slug, not the serial = `@:<slug>` is the clone's unique ref — the
+         *   address the human typed at `--as` and will retype (define.address-sigils)
+         */
+        then(
+          'the breadcrumb is shown, addressed by the slug the human chose',
+          () => {
+            const out = scene.bg.getOutput();
+            expect(out).toContain('😶 clone enrolled');
+            expect(out).toContain('rhx clone say @:super --what');
+
+            // the read-back half carries the SAME address — a split would hand the human a
+            // say that reaches one clone and a get that reads another
+            expect(out).toContain('rhx clone get @:super --tail');
+          },
+        );
       });
-    });
-  });
+    },
+  );
+
+  given(
+    '[case2c] a bare enroll (no --as) with --output json — the DEFAULT machine handoff',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'enroll-json-default' });
+        const configDir = genTempDir({ slug: 'enroll-json-default-cfg' });
+        setupEnrollFixture({ dir });
+        const stubPath = setupRichStubBrainPath({ dir });
+        const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
+
+        // no --as, so the handoff carries slug=null — the default machine contract, a
+        // distinct variant from the --as one above
+        // (rule.require.contract-snapshot-exhaustiveness, uc.11)
+        const bg = spawnRhachetCliBackground({
+          args: ['enroll', 'claude', '--output', 'json'],
+          cwd: dir,
+          env,
+        });
+        const handoff = await bg.waitForOutput({
+          pattern: /\{"outcome":[^\n]*\}/,
+          timeoutMs: 20000,
+        });
+        return { dir, env, bg, handoffRaw: handoff[0] };
+      });
+      afterAll(async () => {
+        await scene.bg.kill();
+      });
+
+      when('[t0] the machine reads stdout', () => {
+        then(
+          'a parseable handoff carries the serial + a NULL slug (unnamed default)',
+          () => {
+            const parsed = JSON.parse(scene.handoffRaw) as {
+              outcome: string;
+              serial: string;
+              slug: string | null;
+              socketEligible: boolean;
+            };
+            expect(parsed.outcome).toEqual('baked');
+            expect(parsed.serial).toMatch(/^[0-9a-f-]{36}$/);
+            // NO --as → the clone is unnamed, so the machine handoff reports slug=null
+            expect(parsed.slug).toEqual(null);
+            expect(parsed.socketEligible).toEqual(true);
+          },
+        );
+
+        then(
+          'the default json handoff shape is locked (slug=null machine contract)',
+          () => {
+            // the serial (a uuid) is masked; outcome/slug/socketEligible are stable — this
+            // locks the DEFAULT (unnamed) machine handoff, distinct from the --as variant
+            expect(asSnapshotSafe(scene.handoffRaw)).toMatchSnapshot();
+          },
+        );
+      });
+    },
+  );
 
   given('[case3] an enroll with --no-socket (the fallback)', () => {
     const scene = useBeforeAll(async () => {
@@ -388,36 +406,42 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
         expect(listed.stdout).toContain('DEAF');
       });
 
-      then('the socketless clone-list format is locked (visual spot-check)', () => {
-        const listed = invokeRhachetCliBinary({
-          args: ['clone', 'list'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the socketless clone-list format is locked (visual spot-check)',
+        () => {
+          const listed = invokeRhachetCliBinary({
+            args: ['clone', 'list'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
+        },
+      );
 
-      then('`clone list --output json` carries reachState=DEAF as a field', () => {
-        // machine parity: a cron/comms consumer reads reach-state off a json field,
-        // never a tree glyph — so a DEAF clone must serialize `reachState: "DEAF"`
-        // in the machine view, not only render "DEAF" in the human tree
-        const listed = invokeRhachetCliBinary({
-          args: ['clone', 'list', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(listed.status).toEqual(0);
-        const parsed = JSON.parse(listed.stdout) as {
-          actors: { clones: { slug: string | null; reachState: string }[] }[];
-        };
-        const clonePlain = parsed.actors
-          .flatMap((actor) => actor.clones)
-          .find((clone) => clone.slug === 'plain');
-        expect(clonePlain).toBeDefined();
-        expect(clonePlain!.reachState).toEqual('DEAF');
-      });
+      then(
+        '`clone list --output json` carries reachState=DEAF as a field',
+        () => {
+          // machine parity: a cron/comms consumer reads reach-state off a json field,
+          // never a tree glyph — so a DEAF clone must serialize `reachState: "DEAF"`
+          // in the machine view, not only render "DEAF" in the human tree
+          const listed = invokeRhachetCliBinary({
+            args: ['clone', 'list', '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(listed.status).toEqual(0);
+          const parsed = JSON.parse(listed.stdout) as {
+            actors: { clones: { slug: string | null; reachState: string }[] }[];
+          };
+          const clonePlain = parsed.actors
+            .flatMap((actor) => actor.clones)
+            .find((clone) => clone.slug === 'plain');
+          expect(clonePlain).toBeDefined();
+          expect(clonePlain!.reachState).toEqual('DEAF');
+        },
+      );
 
       /**
        * 🚨 .why this row exists = every row above reads the clone AFTER the fact, through
@@ -454,103 +478,123 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
     });
 
     when('[t1] the DEAF clone is addressed by say vs get', () => {
-      then('`clone say` is refused loud — a DEAF clone cannot hear a say', () => {
-        // the security contract: a socketless clone has no channel to hear a
-        // dispatch, so `say` fails loud with the DEAF cause + a fix, never a
-        // silent drop (define.invariant.clone-socket-brain-cli-only)
-        const said = invokeRhachetCliBinary({
-          args: [
-            'clone',
-            'say',
-            '@:plain',
-            '--what',
-            'hello',
-            '--output',
-            'json',
-          ],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(said.status).toEqual(2);
-        const parsed = JSON.parse(said.stderr) as {
-          class: string;
-          reachState: string;
-          reachCause: string;
-          message: string;
-        };
-        expect(parsed.class).toEqual('ConstraintError');
-        expect(parsed.reachState).toEqual('DEAF');
-        // the finer reachCause surfaces end-to-end through the real cli, so a
-        // machine consumer branches on the exact fault (here DEAF == the coarse
-        // state, but wedged/exited/cross-host would carry only reachCause)
-        expect(parsed.reachCause).toEqual('DEAF');
-        expect(parsed.message).toContain('deaf');
-        // the DEAF-say json error is token-free (a reach-state refusal carries no
-        // serial), so the raw stderr snaps as-is
-        // (rule.require.contract-snapshot-exhaustiveness)
-        expect(asSnapshotSafe(said.stderr)).toMatchSnapshot();
-      });
+      then(
+        '`clone say` is refused loud — a DEAF clone cannot hear a say',
+        () => {
+          // the security contract: a socketless clone has no channel to hear a
+          // dispatch, so `say` fails loud with the DEAF cause + a fix, never a
+          // silent drop (define.invariant.clone-socket-brain-cli-only)
+          const said = invokeRhachetCliBinary({
+            args: [
+              'clone',
+              'say',
+              '@:plain',
+              '--what',
+              'hello',
+              '--output',
+              'json',
+            ],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(said.status).toEqual(2);
+          const parsed = JSON.parse(said.stderr) as {
+            class: string;
+            reachState: string;
+            reachCause: string;
+            message: string;
+          };
+          expect(parsed.class).toEqual('ConstraintError');
+          expect(parsed.reachState).toEqual('DEAF');
+          // the finer reachCause surfaces end-to-end through the real cli, so a
+          // machine consumer branches on the exact fault (here DEAF == the coarse
+          // state, but wedged/exited/cross-host would carry only reachCause)
+          expect(parsed.reachCause).toEqual('DEAF');
+          expect(parsed.message).toContain('deaf');
+          // the DEAF-say json error is token-free (a reach-state refusal carries no
+          // serial), so the raw stderr snaps as-is
+          // (rule.require.contract-snapshot-exhaustiveness)
+          expect(asSnapshotSafe(said.stderr)).toMatchSnapshot();
+        },
+      );
 
-      then('the DEAF-say human error format is locked (visual spot-check)', () => {
-        // the human counterpart of the json refusal above — with no --output json the
-        // caller reads the `✋ … deaf …` message plus its fix on stderr
-        // (rule.require.contract-snapshot-exhaustiveness)
-        const said = invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:plain', '--what', 'hello'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(said.status).toEqual(2);
-        expect(said.stderr.toLowerCase()).toContain('deaf');
-        expect(asSnapshotSafe(said.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the DEAF-say human error format is locked (visual spot-check)',
+        () => {
+          // the human counterpart of the json refusal above — with no --output json the
+          // caller reads the `✋ … deaf …` message plus its fix on stderr
+          // (rule.require.contract-snapshot-exhaustiveness)
+          const said = invokeRhachetCliBinary({
+            args: ['clone', 'say', '@:plain', '--what', 'hello'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(said.status).toEqual(2);
+          expect(said.stderr.toLowerCase()).toContain('deaf');
+          expect(asSnapshotSafe(said.stderr)).toMatchSnapshot();
+        },
+      );
 
-      then('`clone get` still observes it — DEAF is observe-only, not dead', () => {
-        // get reads the brain-cli`s own transcript, not the socket, so a DEAF
-        // clone stays observable (exit 0) even with no dispatch channel
-        const got = invokeRhachetCliBinary({
-          args: ['clone', 'get', '@:plain'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(got.status).toEqual(0);
-        // rule.require.status-feedback: a DEAF clone that took no say has an empty
-        // conversation, and the read must NAME that state rather than print blank
-        // stdout
-        expect(got.stdout).toContain('(no messages yet)');
-        // `get` on a socketless clone is a DISTINCT output variant — say is refused,
-        // get succeeds (rule.require.contract-snapshot-exhaustiveness)
-        expect(asSnapshotSafe(got.stdout)).toMatchSnapshot();
-      });
+      then(
+        '`clone get` still observes it — DEAF is observe-only, not dead',
+        () => {
+          // get reads the brain-cli`s own transcript, not the socket, so a DEAF
+          // clone stays observable (exit 0) even with no dispatch channel
+          const got = invokeRhachetCliBinary({
+            args: ['clone', 'get', '@:plain'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(got.status).toEqual(0);
+          // rule.require.status-feedback: a DEAF clone that took no say has an empty
+          // conversation, and the read must NAME that state rather than print blank
+          // stdout
+          expect(got.stdout).toContain('(no messages yet)');
+          // `get` on a socketless clone is a DISTINCT output variant — say is refused,
+          // get succeeds (rule.require.contract-snapshot-exhaustiveness)
+          expect(asSnapshotSafe(got.stdout)).toMatchSnapshot();
+        },
+      );
     });
 
     when('[t2] a MULTI-LINE message is dispatched via say', () => {
-      then('a multi-line say is ACCEPTED at the input layer — no longer refused for its newlines', () => {
-        // multi-line `say` is SUPPORTED: asCloneDispatchFrame wraps the message in the
-        // bracketed-paste markers, so each interior `\n` enters the input box as a real
-        // line and the whole block commits as ONE turn. `@:plain` is DEAF, so this lands
-        // on the reach-state refusal (exit
-        // 2, DEAF) — the SAME path a single-line say takes, which is what proves the
-        // newlines are not what stopped it
-        const said = invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:plain', '--what', '@stdin', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          stdin: 'line one\nline two\n',
-          logOnError: false,
-        });
-        expect(said.status).toEqual(2);
-        const parsed = JSON.parse(said.stderr) as {
-          class: string;
-          reachState: string;
-        };
-        // it got PAST the input layer to the DEAF reach refusal — NOT a multi-line refusal
-        expect(parsed.reachState).toEqual('DEAF');
-        expect(said.stderr.toLowerCase()).not.toContain('multi-line');
-      });
+      then(
+        'a multi-line say is ACCEPTED at the input layer — no longer refused for its newlines',
+        () => {
+          // multi-line `say` is SUPPORTED: asCloneDispatchFrame wraps the message in the
+          // bracketed-paste markers, so each interior `\n` enters the input box as a real
+          // line and the whole block commits as ONE turn. `@:plain` is DEAF, so this lands
+          // on the reach-state refusal (exit
+          // 2, DEAF) — the SAME path a single-line say takes, which is what proves the
+          // newlines are not what stopped it
+          const said = invokeRhachetCliBinary({
+            args: [
+              'clone',
+              'say',
+              '@:plain',
+              '--what',
+              '@stdin',
+              '--output',
+              'json',
+            ],
+            cwd: scene.dir,
+            env: scene.env,
+            stdin: 'line one\nline two\n',
+            logOnError: false,
+          });
+          expect(said.status).toEqual(2);
+          const parsed = JSON.parse(said.stderr) as {
+            class: string;
+            reachState: string;
+          };
+          // it got PAST the input layer to the DEAF reach refusal — NOT a multi-line refusal
+          expect(parsed.reachState).toEqual('DEAF');
+          expect(said.stderr.toLowerCase()).not.toContain('multi-line');
+        },
+      );
 
       then('a single-line say with a lone TAIL newline is NOT refused', () => {
         // a lone tail newline precedes the submit `\r` and is harmless — the guard
@@ -559,7 +603,15 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
         // the clone is DEAF, so this reaches the reach-state refusal (exit 2, DEAF),
         // NOT the multi-line refusal — proof the newline guard let it through
         const said = invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:plain', '--what', '@stdin', '--output', 'json'],
+          args: [
+            'clone',
+            'say',
+            '@:plain',
+            '--what',
+            '@stdin',
+            '--output',
+            'json',
+          ],
           cwd: scene.dir,
           env: scene.env,
           stdin: 'just one line\n',
@@ -576,164 +628,181 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
     });
   });
 
-  given('[case4] an interactive enroll on a host whose pty addon will NOT load', () => {
-    // the verbatim shape node-pty's OWN loader emits when all six candidate dirs miss
-    // (`lib/utils.js` → `loadNativeModule`). `isPtyAddonLoadError` matches by EMITTED
-    // SHAPE, never by a loose `.node` token, so only the real text drives the marker.
-    // the addon filename comes from its ONE owner (`asPtyAddonFileName`) — it is
-    // `conpty.node` on win32, and a literal here would be wrong there
-    const ptyLoadError = [
-      `Failed to load native module: ${asPtyAddonFileName(process.platform)},`,
-      `checked: build/Release, build/Debug,`,
-      `prebuilds/${process.platform}-${process.arch}:`,
-      `Error: Cannot find module`,
-      `'./prebuilds/${process.platform}-${process.arch}//${asPtyAddonFileName(process.platform)}'`,
-    ].join(' ');
+  given(
+    '[case4] an interactive enroll on a host whose pty addon will NOT load',
+    () => {
+      // the verbatim shape node-pty's OWN loader emits when all six candidate dirs miss
+      // (`lib/utils.js` → `loadNativeModule`). `isPtyAddonLoadError` matches by EMITTED
+      // SHAPE, never by a loose `.node` token, so only the real text drives the marker.
+      // the addon filename comes from its ONE owner (`asPtyAddonFileName`) — it is
+      // `conpty.node` on win32, and a literal here would be wrong there
+      const ptyLoadError = [
+        `Failed to load native module: ${asPtyAddonFileName(process.platform)},`,
+        `checked: build/Release, build/Debug,`,
+        `prebuilds/${process.platform}-${process.arch}:`,
+        `Error: Cannot find module`,
+        `'./prebuilds/${process.platform}-${process.arch}//${asPtyAddonFileName(process.platform)}'`,
+      ].join(' ');
 
-    const scene = useBeforeAll(async () => {
-      assertGlibcLinuxHost({ label: '[case4]' });
-      const dir = genTempDir({ slug: 'enroll-pty-absent' });
-      const configDir = genTempDir({ slug: 'enroll-pty-absent-cfg' });
-      setupEnrollFixture({ dir });
-      const stubPath = setupRichStubBrainPath({ dir });
+      const scene = useBeforeAll(async () => {
+        assertGlibcLinuxHost({ label: '[case4]' });
+        const dir = genTempDir({ slug: 'enroll-pty-absent' });
+        const configDir = genTempDir({ slug: 'enroll-pty-absent-cfg' });
+        setupEnrollFixture({ dir });
+        const stubPath = setupRichStubBrainPath({ dir });
 
-      // 🚨 the fault is injected INSIDE the child: the pty addon loads out of rhachet's
-      //   own dependency tree, which no env var relocates, so a PATH stub cannot reach
-      //   it. a `--require` preload is the one seam that can, and `bin/run.jit` is
-      //   plain node, so NODE_OPTIONS is honored
-      const preload = join(
-        __dirname,
-        '../../src/.test/assets/stubPtyAddonAbsent.cjs',
-      );
-      const env = {
-        PATH: stubPath,
-        CLAUDE_CONFIG_DIR: configDir,
-        NODE_OPTIONS: `--require ${preload}`,
-        RHACHET_TEST_PTY_LOAD_ERROR: ptyLoadError,
-      };
+        // 🚨 the fault is injected INSIDE the child: the pty addon loads out of rhachet's
+        //   own dependency tree, which no env var relocates, so a PATH stub cannot reach
+        //   it. a `--require` preload is the one seam that can, and `bin/run.jit` is
+        //   plain node, so NODE_OPTIONS is honored
+        const preload = join(
+          __dirname,
+          '../../src/.test/assets/stubPtyAddonAbsent.cjs',
+        );
+        const env = {
+          PATH: stubPath,
+          CLAUDE_CONFIG_DIR: configDir,
+          NODE_OPTIONS: `--require ${preload}`,
+          RHACHET_TEST_PTY_LOAD_ERROR: ptyLoadError,
+        };
 
-      // through the OUTER pty, because the report only fires when a socket is WANTED:
-      // isCloneSocketEligible = socketCapable ∧ interactive ∧ ¬noSocket. a spawnSync run
-      // is non-interactive, so it takes the quiet deaf path and never reaches here
-      const bg = spawnRhachetCliBackground({
-        args: ['enroll', 'claude'],
-        cwd: dir,
-        env,
+        // through the OUTER pty, because the report only fires when a socket is WANTED:
+        // isCloneSocketEligible = socketCapable ∧ interactive ∧ ¬noSocket. a spawnSync run
+        // is non-interactive, so it takes the quiet deaf path and never reaches here
+        const bg = spawnRhachetCliBackground({
+          args: ['enroll', 'claude'],
+          cwd: dir,
+          env,
+        });
+        const exitCode = await bg.waitForExit({ timeoutMs: 30000 });
+
+        // the MACHINE channel of the same fault — a second run, `--output json`. it is
+        // what the class split is FOR: a consumer branches on `class`, never on prose
+        const bgJson = spawnRhachetCliBackground({
+          args: ['enroll', 'claude', '--output', 'json'],
+          cwd: dir,
+          env,
+        });
+        const exitCodeJson = await bgJson.waitForExit({ timeoutMs: 30000 });
+
+        return {
+          dir,
+          bg,
+          bgJson,
+          exitCode,
+          exitCodeJson,
+          output: bg.getOutput(),
+          outputJson: bgJson.getOutput(),
+        };
       });
-      const exitCode = await bg.waitForExit({ timeoutMs: 30000 });
-
-      // the MACHINE channel of the same fault — a second run, `--output json`. it is
-      // what the class split is FOR: a consumer branches on `class`, never on prose
-      const bgJson = spawnRhachetCliBackground({
-        args: ['enroll', 'claude', '--output', 'json'],
-        cwd: dir,
-        env,
-      });
-      const exitCodeJson = await bgJson.waitForExit({ timeoutMs: 30000 });
-
-      return {
-        dir,
-        bg,
-        bgJson,
-        exitCode,
-        exitCodeJson,
-        output: bg.getOutput(),
-        outputJson: bgJson.getOutput(),
-      };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-      await scene.bgJson.kill();
-    });
-
-    when('[t0] the human reads their terminal', () => {
-      then('the enroll is refused LOUD — no clone, no silent degrade', () => {
-        // the wish's core complaint inverted: a capability that cannot stand up must SAY
-        // so on screen, never hand back a clone that only half works
-        expect(scene.output).toContain('the reach socket is unavailable');
-        // and no clone was baked — the throw precedes every dir/spawn in genCloneOndisk
-        expect(scene.output).not.toContain('😶 clone enrolled');
+      afterAll(async () => {
+        await scene.bg.kill();
+        await scene.bgJson.kill();
       });
 
-      then('the GLYPH names whose defect it is — 💥 ours, on a supported host', () => {
-        // 🚨 asserted as a RELATION — 💥 present AND `✋ the reach socket` absent —
-        //   because a lone `toContain` on one glyph is trivially true for BOTH classes
-        //   and can never redden on a misclassification. `asCliErrorGlyph` reads the
-        //   glyph off the error's own class.
-        //
-        //   this host is linux-x64, a platform we ship a prebuild for, so an
-        //   unloadable addon is OUR broken artifact: MalfunctionError, 💥
-        expect(scene.output).toContain('💥');
-        expect(scene.output).not.toContain('✋ the reach socket');
+      when('[t0] the human reads their terminal', () => {
+        then('the enroll is refused LOUD — no clone, no silent degrade', () => {
+          // the wish's core complaint inverted: a capability that cannot stand up must SAY
+          // so on screen, never hand back a clone that only half works
+          expect(scene.output).toContain('the reach socket is unavailable');
+          // and no clone was baked — the throw precedes every dir/spawn in genCloneOndisk
+          expect(scene.output).not.toContain('😶 clone enrolled');
+        });
+
+        then(
+          'the GLYPH names whose defect it is — 💥 ours, on a supported host',
+          () => {
+            // 🚨 asserted as a RELATION — 💥 present AND `✋ the reach socket` absent —
+            //   because a lone `toContain` on one glyph is trivially true for BOTH classes
+            //   and can never redden on a misclassification. `asCliErrorGlyph` reads the
+            //   glyph off the error's own class.
+            //
+            //   this host is linux-x64, a platform we ship a prebuild for, so an
+            //   unloadable addon is OUR broken artifact: MalfunctionError, 💥
+            expect(scene.output).toContain('💥');
+            expect(scene.output).not.toContain('✋ the reach socket');
+          },
+        );
+
+        then('the frame names a fix, and the fix is not the DEAD one', () => {
+          // 🚨 `pnpm rebuild node-pty` cannot serve the global case at all (`pnpm
+          //   rebuild` has no --global flag), so it is a cure that exits 0 and repairs
+          //   naught. its absence is asserted on the RENDERED screen
+          expect(scene.output).not.toContain('pnpm rebuild');
+
+          // 🚨 the fix is asserted by its SUBSTANCE, never by the branch marker it renders under.
+          //   this row once read `toMatch(/└─ \S/)` — a check that SOME non-space follows a box
+          //   character, which is a claim about the frame's LAYOUT and not about whether a fix
+          //   reached the human. it passed for any hint at all, a wrong one as readily as the
+          //   right one, and it reddened when `asCliErrorFrame` began to render metadata as a
+          //   json block rather than a `└─` branch — a change that made the fix MORE visible
+          expect(scene.output).toContain('reinstall rhachet');
+        });
+
+        then(
+          'the exit code carries the CLASS — who must act, for a machine',
+          () => {
+            // the class split's machine half. this fixture is DETERMINISTIC: the runner is a
+            // glibc host, so it lands on the `supported` row every time — the prebuild ships
+            // in the tarball, so an absent addon is OUR broken artifact
+            // (MalfunctionError → 1), never the caller's to amend
+            //
+            // 🚨 ONE exact code, never `expect([1, 2]).toContain(...)` — a set of accepted
+            //   codes is the failhide shape (`rule.forbid.failhide`), and it would leave a
+            //   flip to 2 green here while the `[t1]` json twin reddened
+            expect(scene.exitCode).toEqual(1);
+            // …and that it is NOT an unhandled throw: a HelpfulError renders its frame and
+            // sets process.exitCode; a raw crash would print a stack trace instead
+            expect(scene.output).not.toContain('at Object.<anonymous>');
+          },
+        );
+
+        then(
+          'the pty-absent enroll frame is locked (visual spot-check)',
+          () => {
+            // the pty stream carries fixture + brain-boot noise, so only the rhachet-authored
+            // error frame — the `<glyph> <Class>: <message>` line plus its metadata block — is
+            // deterministic. a payload snapshot cannot pin it: a correct error object rendered through a wrong
+            // glyph, a swallowed hint, or a truncated line is still a defect
+            // (rule.forbid.snapshot-visual-blemishes)
+            const frame = asCliErrorFrameFromOutput({ output: scene.output });
+            expect(asSnapshotSafe(frame)).toMatchSnapshot();
+          },
+        );
       });
 
-      then('the frame names a fix, and the fix is not the DEAD one', () => {
-        // 🚨 `pnpm rebuild node-pty` cannot serve the global case at all (`pnpm
-        //   rebuild` has no --global flag), so it is a cure that exits 0 and repairs
-        //   naught. its absence is asserted on the RENDERED screen
-        expect(scene.output).not.toContain('pnpm rebuild');
+      when('[t1] a MACHINE reads the same fault via --output json', () => {
+        then('the payload carries the CLASS a consumer branches on', () => {
+          // the machine half of the class split: a cron/comms consumer cannot read a
+          // glyph — it reads `class`, and on a supported host that must be the
+          // MalfunctionError that says "do not retry; this install is broken"
+          const parsed = asCliErrorJsonFromOutput({ output: scene.outputJson });
+          expect(parsed.class).toEqual('MalfunctionError');
+          expect(parsed.message).toContain('the reach socket is unavailable');
+        });
 
-        // 🚨 the fix is asserted by its SUBSTANCE, never by the branch marker it renders under.
-        //   this row once read `toMatch(/└─ \S/)` — a check that SOME non-space follows a box
-        //   character, which is a claim about the frame's LAYOUT and not about whether a fix
-        //   reached the human. it passed for any hint at all, a wrong one as readily as the
-        //   right one, and it reddened when `asCliErrorFrame` began to render metadata as a
-        //   json block rather than a `└─` branch — a change that made the fix MORE visible
-        expect(scene.output).toContain('reinstall rhachet');
-      });
+        then(
+          'the hint survives the json projection, with its datum inline',
+          () => {
+            // 🚨 `CliErrorJson` carries no `rhachetRealpath` key, so a hint that POINTS at
+            //   that field sends the reader to compare a line this channel never prints.
+            //   the datum must stay inline in the hint text
+            const parsed = asCliErrorJsonFromOutput({
+              output: scene.outputJson,
+            });
+            expect(parsed.hint).toContain('reinstall rhachet');
+            expect(parsed.hint).not.toContain('the `rhachetRealpath` above');
+          },
+        );
 
-      then('the exit code carries the CLASS — who must act, for a machine', () => {
-        // the class split's machine half. this fixture is DETERMINISTIC: the runner is a
-        // glibc host, so it lands on the `supported` row every time — the prebuild ships
-        // in the tarball, so an absent addon is OUR broken artifact
-        // (MalfunctionError → 1), never the caller's to amend
-        //
-        // 🚨 ONE exact code, never `expect([1, 2]).toContain(...)` — a set of accepted
-        //   codes is the failhide shape (`rule.forbid.failhide`), and it would leave a
-        //   flip to 2 green here while the `[t1]` json twin reddened
-        expect(scene.exitCode).toEqual(1);
-        // …and that it is NOT an unhandled throw: a HelpfulError renders its frame and
-        // sets process.exitCode; a raw crash would print a stack trace instead
-        expect(scene.output).not.toContain('at Object.<anonymous>');
+        then('the exit code matches the class the payload names', () => {
+          // both channels must agree on the party: MalfunctionError → 1. a screen, a
+          // payload, and a code that disagree are three reports of one fault
+          expect(scene.exitCodeJson).toEqual(1);
+        });
       });
-
-      then('the pty-absent enroll frame is locked (visual spot-check)', () => {
-        // the pty stream carries fixture + brain-boot noise, so only the rhachet-authored
-        // error frame — the `<glyph> <Class>: <message>` line plus its metadata block — is
-        // deterministic. a payload snapshot cannot pin it: a correct error object rendered through a wrong
-        // glyph, a swallowed hint, or a truncated line is still a defect
-        // (rule.forbid.snapshot-visual-blemishes)
-        const frame = asCliErrorFrameFromOutput({ output: scene.output });
-        expect(asSnapshotSafe(frame)).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] a MACHINE reads the same fault via --output json', () => {
-      then('the payload carries the CLASS a consumer branches on', () => {
-        // the machine half of the class split: a cron/comms consumer cannot read a
-        // glyph — it reads `class`, and on a supported host that must be the
-        // MalfunctionError that says "do not retry; this install is broken"
-        const parsed = asCliErrorJsonFromOutput({ output: scene.outputJson });
-        expect(parsed.class).toEqual('MalfunctionError');
-        expect(parsed.message).toContain('the reach socket is unavailable');
-      });
-
-      then('the hint survives the json projection, with its datum inline', () => {
-        // 🚨 `CliErrorJson` carries no `rhachetRealpath` key, so a hint that POINTS at
-        //   that field sends the reader to compare a line this channel never prints.
-        //   the datum must stay inline in the hint text
-        const parsed = asCliErrorJsonFromOutput({ output: scene.outputJson });
-        expect(parsed.hint).toContain('reinstall rhachet');
-        expect(parsed.hint).not.toContain('the `rhachetRealpath` above');
-      });
-
-      then('the exit code matches the class the payload names', () => {
-        // both channels must agree on the party: MalfunctionError → 1. a screen, a
-        // payload, and a code that disagree are three reports of one fault
-        expect(scene.exitCodeJson).toEqual(1);
-      });
-    });
-  });
+    },
+  );
 
   given(
     '[case5] the SAME fault on a host whose libc ships no upstream binary',
@@ -830,13 +899,16 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
           expect(scene.output).not.toContain('this install is damaged');
         });
 
-        then('the fix is the OPT-OUT, never a reinstall that cannot help', () => {
-          // 🚨 "reinstall rhachet" runs clean on a musl host and repairs naught, so the
-          //   ABSENCE of the wrong cure is asserted, never only the presence of the right
-          expect(scene.output).toContain('--no-socket');
-          expect(scene.output).not.toContain('reinstall rhachet');
-          expect(scene.output).not.toContain('pnpm rebuild');
-        });
+        then(
+          'the fix is the OPT-OUT, never a reinstall that cannot help',
+          () => {
+            // 🚨 "reinstall rhachet" runs clean on a musl host and repairs naught, so the
+            //   ABSENCE of the wrong cure is asserted, never only the presence of the right
+            expect(scene.output).toContain('--no-socket');
+            expect(scene.output).not.toContain('reinstall rhachet');
+            expect(scene.output).not.toContain('pnpm rebuild');
+          },
+        );
 
         then('the exit code carries the CLASS — the caller must act', () => {
           // ConstraintError → 2. a collapse of both rows into one class leaves
@@ -952,15 +1024,20 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
           expect(scene.output).not.toContain('💥');
         });
 
-        then('the message ADMITS the read failed, rather than guess a row', () => {
-          expect(scene.output).toContain("this host's libc could not be read");
-          // neither peer cause may be stated as fact here — to pick one is to hand a
-          // confident cure we cannot back
-          expect(scene.output).not.toContain('this install is damaged');
-          expect(scene.output).not.toContain(
-            'node-pty ships no prebuilt addon for this platform',
-          );
-        });
+        then(
+          'the message ADMITS the read failed, rather than guess a row',
+          () => {
+            expect(scene.output).toContain(
+              "this host's libc could not be read",
+            );
+            // neither peer cause may be stated as fact here — to pick one is to hand a
+            // confident cure we cannot back
+            expect(scene.output).not.toContain('this install is damaged');
+            expect(scene.output).not.toContain(
+              'node-pty ships no prebuilt addon for this platform',
+            );
+          },
+        );
 
         then('the fix is a DIAGNOSTIC that settles which row applies', () => {
           // 🚨 one command that works on BOTH branches, rather than a cure that runs
@@ -1229,16 +1306,19 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
           expect(scene.output).not.toContain('😶 clone enrolled');
         });
 
-        then('the message names the BIND, never the addon or the device', () => {
-          // 🚨 the row this case exists for. all three causes end the same enroll, and a
-          //   sentence that collapsed them would send a human to reinstall a package that
-          //   loaded fine, or to blame a kernel that granted the device it was asked for
-          expect(scene.output).not.toContain('node-pty failed to load');
-          expect(scene.output).not.toContain('ships no prebuilt addon');
-          expect(scene.output).not.toContain(
-            'the pty device could not be allocated',
-          );
-        });
+        then(
+          'the message names the BIND, never the addon or the device',
+          () => {
+            // 🚨 the row this case exists for. all three causes end the same enroll, and a
+            //   sentence that collapsed them would send a human to reinstall a package that
+            //   loaded fine, or to blame a kernel that granted the device it was asked for
+            expect(scene.output).not.toContain('node-pty failed to load');
+            expect(scene.output).not.toContain('ships no prebuilt addon');
+            expect(scene.output).not.toContain(
+              'the pty device could not be allocated',
+            );
+          },
+        );
 
         then('the GLYPH says OURS to repair — 💥, never ✋', () => {
           // 🚨 the inverse of `[case7]`, and the whole reason a rendered assertion is owed:
@@ -1258,22 +1338,25 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
           expect(scene.output).not.toContain('pnpm rebuild');
         });
 
-        then('the errno reaches the screen INLINE, not only in metadata', () => {
-          // the one value that tells a maintainer which syscall faulted. a hint that named
-          // the class without it would be unactionable on a bug report
-          //
-          // 🚨 the read is scoped to the HINT LINE, and that scoping is the whole assertion.
-          //   `asCliErrorFrame` renders metadata unredacted, so `socketErrno` puts `EACCES`
-          //   on screen whatever the hint says — a bare `output).toContain('EACCES')` passes
-          //   with the hint stripped bare, which was MEASURED (2026-09-05 dogfood: the
-          //   inline cause was deleted and this row alone stayed green). so it would assert
-          //   the metadata it names as the thing it must not settle for.
-          const hintLine = scene.output
-            .split('\n')
-            .find((line) => line.includes('"hint"'));
-          expect(hintLine).toBeDefined();
-          expect(hintLine).toContain('EACCES');
-        });
+        then(
+          'the errno reaches the screen INLINE, not only in metadata',
+          () => {
+            // the one value that tells a maintainer which syscall faulted. a hint that named
+            // the class without it would be unactionable on a bug report
+            //
+            // 🚨 the read is scoped to the HINT LINE, and that scoping is the whole assertion.
+            //   `asCliErrorFrame` renders metadata unredacted, so `socketErrno` puts `EACCES`
+            //   on screen whatever the hint says — a bare `output).toContain('EACCES')` passes
+            //   with the hint stripped bare, which was MEASURED (2026-09-05 dogfood: the
+            //   inline cause was deleted and this row alone stayed green). so it would assert
+            //   the metadata it names as the thing it must not settle for.
+            const hintLine = scene.output
+              .split('\n')
+              .find((line) => line.includes('"hint"'));
+            expect(hintLine).toBeDefined();
+            expect(hintLine).toContain('EACCES');
+          },
+        );
 
         then('the exit code carries the CLASS — the server must act', () => {
           expect(scene.exitCode).toEqual(1);
@@ -1373,68 +1456,79 @@ describe('rhx enroll reach surfaces (acceptance)', () => {
  *   drops all of them; it does not, and cannot, guard each handoff key alone
  */
 describe('the pty spawner strips the runner clone identity (acceptance)', () => {
-  given('[case1] the process that runs the suite carries a clone identity', () => {
-    const KEYS = [
-      'RHACHET_CLONE_DEPTH',
-      'RHACHET_CLONE_DEPTH_MINTED',
-      'RHACHET_CLONE_HOST_DETACHED',
-      'RHACHET_CLONE_LEAF',
-    ] as const;
-    const envBefore = Object.fromEntries(
-      KEYS.map((key) => [key, process.env[key]]),
-    );
-    beforeAll(() => {
-      // .note = deliberate mutation: the runner env IS the instrument (see above)
-      process.env.RHACHET_CLONE_DEPTH = '1';
-      process.env.RHACHET_CLONE_DEPTH_MINTED = '2';
-      process.env.RHACHET_CLONE_HOST_DETACHED = '1';
-      process.env.RHACHET_CLONE_LEAF = '1';
-    });
-    afterAll(() => {
-      // .note = deliberate mutation: restore each key exactly as it was found
-      for (const key of KEYS) {
-        const before = envBefore[key];
-        if (before === undefined) delete process.env[key];
-        else process.env[key] = before;
-      }
-    });
-
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'enroll-runner-depth' });
-      const configDir = genTempDir({ slug: 'enroll-runner-depth-cfg' });
-      setupEnrollFixture({ dir });
-      const stubPath = setupRichStubBrainPath({ dir });
-
-      const bg = spawnRhachetCliBackground({
-        args: ['enroll', 'claude'],
-        cwd: dir,
-        env: { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir },
+  given(
+    '[case1] the process that runs the suite carries a clone identity',
+    () => {
+      const KEYS = [
+        'RHACHET_CLONE_DEPTH',
+        'RHACHET_CLONE_DEPTH_MINTED',
+        'RHACHET_CLONE_HOST_DETACHED',
+        'RHACHET_CLONE_LEAF',
+      ] as const;
+      const envBefore = Object.fromEntries(
+        KEYS.map((key) => [key, process.env[key]]),
+      );
+      beforeAll(() => {
+        // .note = deliberate mutation: the runner env IS the instrument (see above)
+        process.env.RHACHET_CLONE_DEPTH = '1';
+        process.env.RHACHET_CLONE_DEPTH_MINTED = '2';
+        process.env.RHACHET_CLONE_HOST_DETACHED = '1';
+        process.env.RHACHET_CLONE_LEAF = '1';
       });
-      const outcome = await waitForReadyOrRefusal({ bg, timeoutMs: 20000 });
-      const depthDumped = outcome.ready
-        ? (await readStubEnvDumped({ dir })).depth
-        : null;
-
-      return { bg, ready: outcome.ready, output: bg.getOutput(), depthDumped };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
-
-    when('[t0] it enrolls a peer through the outer pty', () => {
-      then('the leaf refusal does NOT fire', () => {
-        expect(scene.output).not.toContain('a leaf clone may not spawn');
+      afterAll(() => {
+        // .note = deliberate mutation: restore each key exactly as it was found
+        for (const key of KEYS) {
+          const before = envBefore[key];
+          if (before === undefined) delete process.env[key];
+          else process.env[key] = before;
+        }
       });
 
-      then('the clone stands up — the runner identity never reached the enroll', () => {
-        expect(scene.ready).toEqual(true);
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'enroll-runner-depth' });
+        const configDir = genTempDir({ slug: 'enroll-runner-depth-cfg' });
+        setupEnrollFixture({ dir });
+        const stubPath = setupRichStubBrainPath({ dir });
+
+        const bg = spawnRhachetCliBackground({
+          args: ['enroll', 'claude'],
+          cwd: dir,
+          env: { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir },
+        });
+        const outcome = await waitForReadyOrRefusal({ bg, timeoutMs: 20000 });
+        const depthDumped = outcome.ready
+          ? (await readStubEnvDumped({ dir })).depth
+          : null;
+
+        return {
+          bg,
+          ready: outcome.ready,
+          output: bg.getOutput(),
+          depthDumped,
+        };
+      });
+      afterAll(async () => {
+        await scene.bg.kill();
       });
 
-      then('the clone is top-level — no leaked depth moved it', () => {
-        expect(scene.depthDumped).toEqual('0');
+      when('[t0] it enrolls a peer through the outer pty', () => {
+        then('the leaf refusal does NOT fire', () => {
+          expect(scene.output).not.toContain('a leaf clone may not spawn');
+        });
+
+        then(
+          'the clone stands up — the runner identity never reached the enroll',
+          () => {
+            expect(scene.ready).toEqual(true);
+          },
+        );
+
+        then('the clone is top-level — no leaked depth moved it', () => {
+          expect(scene.depthDumped).toEqual('0');
+        });
       });
-    });
-  });
+    },
+  );
 });
 
 /**
@@ -1516,9 +1610,12 @@ describe('a clone wraps its enroll in a fresh pty — a work clone sits one leve
         expect(scene.ready).toEqual(true);
       });
 
-      then('🔴 it was minted at depth 2, below its opener, never a fresh top level', () => {
-        expect(scene.depthDumped).toEqual('2');
-      });
+      then(
+        '🔴 it was minted at depth 2, below its opener, never a fresh top level',
+        () => {
+          expect(scene.depthDumped).toEqual('2');
+        },
+      );
     });
   });
 
@@ -1535,9 +1632,12 @@ describe('a clone wraps its enroll in a fresh pty — a work clone sits one leve
     });
 
     when('[t0] `rhx enroll claude` runs at that tty', () => {
-      then('🔴 it is refused — a pty wrap is no escape from the leaf rule', () => {
-        expect(scene.output).toContain('a leaf clone may not spawn');
-      });
+      then(
+        '🔴 it is refused — a pty wrap is no escape from the leaf rule',
+        () => {
+          expect(scene.output).toContain('a leaf clone may not spawn');
+        },
+      );
 
       then('no clone stands up', () => {
         expect(scene.ready).toEqual(false);
@@ -1647,9 +1747,12 @@ describe('an `--async` enroll at a terminal hands its depth to the detached host
         expect(scene.exitCode).toEqual(0);
       });
 
-      then('🔴 the detached clone is top-level — depth 0, the foreground verdict', () => {
-        expect(scene.depthDumped).toEqual('0');
-      });
+      then(
+        '🔴 the detached clone is top-level — depth 0, the foreground verdict',
+        () => {
+          expect(scene.depthDumped).toEqual('0');
+        },
+      );
     });
   });
 
@@ -1672,9 +1775,12 @@ describe('an `--async` enroll at a terminal hands its depth to the detached host
         expect(scene.depthDumped).toEqual('1');
       });
 
-      then('the detached clone is a work clone — it carries no leaf mark', () => {
-        expect(scene.leafDumped).toEqual(null);
-      });
+      then(
+        'the detached clone is a work clone — it carries no leaf mark',
+        () => {
+          expect(scene.leafDumped).toEqual(null);
+        },
+      );
     });
   });
 });

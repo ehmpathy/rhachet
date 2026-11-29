@@ -2,9 +2,9 @@ import { MalfunctionError } from 'helpful-errors';
 
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
+import { getCloneDir } from '@src/domain.operations/clone/getCloneDir';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
-import { getCloneDir } from '../getCloneDir';
 import { asBootCacheLeadDecision } from './asBootCacheLeadDecision';
 import { delBootCacheLeadsStale } from './delBootCacheLeadsStale';
 import { getBootCacheLeadPath } from './getBootCacheLeadPath';

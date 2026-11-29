@@ -4,7 +4,7 @@
  * .what = test runner for promptVisibleInput
  * .why = enables integration tests to invoke with piped stdin
  */
-import { promptVisibleInput } from '../promptVisibleInput';
+import { promptVisibleInput } from '@src/infra/promptVisibleInput';
 
 const main = async (): Promise<void> => {
   const result = await promptVisibleInput({ prompt: '' });

@@ -1,10 +1,8 @@
-import { execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { asBrainDirReportSnapshot } from '@/blackbox/.test/infra/asBrainDirReportSnapshot';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -128,7 +126,7 @@ const isSummaryLine = (input: { lines: string[]; index: number }): boolean => {
  *        snapshot stays human-legible (rule.forbid.snapshot-visual-blemishes)
  */
 const stripAnsiCodes = (input: string): string =>
-  // eslint-disable-next-line no-control-regex
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: strips ansi color codes by design
   input.replace(/\u001b\[[0-9;]*m/g, '');
 
 /**
@@ -169,8 +167,8 @@ const getInstalledVersion = (input: {
 
 describe('rhachet upgrade', () => {
   given('[case1] discoverability: user runs "update"', () => {
-    const repo = useBeforeAll(async () =>
-      await genTestTempRepo({ fixture: 'minimal' }),
+    const repo = useBeforeAll(
+      async () => await genTestTempRepo({ fixture: 'minimal' }),
     );
 
     when('[t0] rhachet update', () => {
@@ -196,125 +194,142 @@ describe('rhachet upgrade', () => {
     });
   });
 
-  given('[case2] upgrade --roles on repo without rhachet-roles packages', () => {
-    const repo = useBeforeAll(async () =>
-      await genTestTempRepo({ fixture: 'without-roles-packages' }),
-    );
-
-    when('[t0] rhachet upgrade --roles mechanic', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'mechanic'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
+  given(
+    '[case2] upgrade --roles on repo without rhachet-roles packages',
+    () => {
+      const repo = useBeforeAll(
+        async () =>
+          await genTestTempRepo({ fixture: 'without-roles-packages' }),
       );
 
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
-      });
-
-      then('stderr contains error about install failure', () => {
-        expect(result.stderr).toContain('install failed');
-      });
-    });
-  });
-
-  given('[case2b] upgrade --roles -ghostrole (lead-dash sentinel decode)', () => {
-    const repo = useBeforeAll(async () =>
-      await genTestTempRepo({ fixture: 'without-roles-packages' }),
-    );
-
-    when('[t0] rhachet upgrade --roles -ghostrole', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', '-ghostrole'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
-      );
-
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
-      });
-
-      then('the argv sentinel is decoded — no null byte leaks', () => {
-        // upgrade routes --roles through the shared getRoleDeltaTokens, so a
-        // lead-dash token decodes back to `-ghostrole` instead of `\u0000ghostrole`
-        expect(result.stderr).not.toContain('\u0000');
-        expect(result.stderr.toLowerCase()).toContain('ghostrole');
-      });
-
-      then('a typo names the CAUSE, never "cause unclassified"', () => {
-        // 🚨 the row this case exists to guard, end to end through the real binary
-        //   against the real registry. a typo'd role slug is the most common upgrade
-        //   failure there is, and before the `package-absent` classification it
-        //   reported as *"cause unclassified. read the pnpm output above"* — the
-        //   "go read the noise" guidance `rule.require.errors-name-the-fix` forbids,
-        //   on the one failure a human hits most
-        expect(result.stderr).toContain('a requested package does not exist');
-        expect(result.stderr).not.toContain('cause unclassified');
-      });
-
-      then('it exits 2 — the CALLER must repair the slug', () => {
-        // .why = `rule.require.exit-code-semantics`. exit 1 means "may be transient,
-        //   retry might help"; a retry with the same slug fails identically forever
-        expect(result.status).toEqual(2);
-      });
-
-      then('the human reads a framed report, never a node crash dump', () => {
-        // `invoke.ts` frames any `HelpfulError` into a clean report, never a stack trace
-        //   (`rule.require.errors-name-the-fix`); `[case16]` clamps the `MalfunctionError` leaf
-        expect(result.stderr).not.toContain('    at ');
-        expect(result.stderr).not.toContain('Node.js v');
-      });
-
-      then('the decoded error output is locked to a snapshot', () => {
-        // strip ansi color codes + mask the node version and the captured install
-        // log, so the crash dump snapshots clean and deterministic (no visual
-        // blemish, no host drift, no live registry response we do not own)
-        expect(
-          maskInstallOutput(
-            maskNodeVersion(stripAnsiCodes(asSnapshotSafe(result.stderr))),
-          ),
-        ).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case2c] upgrade --roles mechanic::flow (a focus is no package)', () => {
-    const repo = useBeforeAll(async () =>
-      await genTestTempRepo({ fixture: 'without-roles-packages' }),
-    );
-
-    when('[t0] rhachet upgrade --roles mechanic::flow', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'mechanic::flow'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 2 — the caller must name the package, not the focus', () => {
-        expect(result.status).toEqual(2);
-      });
-
-      then('the refusal names the focus and the package form', () => {
-        // the sentence that holds the focus, never the bare token, which the [args] echo also carries
-        expect(result.stderr).toContain(
-          "upgrade --roles names packages, and a package has no focus: 'mechanic::flow'",
+      when('[t0] rhachet upgrade --roles mechanic', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'mechanic'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
         );
-        expect(result.stderr).not.toContain('a requested package does not exist');
-      });
 
-      then('the refusal is locked to a snapshot', () => {
-        expect(
-          maskNodeVersion(stripAnsiCodes(asSnapshotSafe(result.stderr))),
-        ).toMatchSnapshot();
+        then('exits with non-zero status', () => {
+          expect(result.status).not.toEqual(0);
+        });
+
+        then('stderr contains error about install failure', () => {
+          expect(result.stderr).toContain('install failed');
+        });
       });
-    });
-  });
+    },
+  );
+
+  given(
+    '[case2b] upgrade --roles -ghostrole (lead-dash sentinel decode)',
+    () => {
+      const repo = useBeforeAll(
+        async () =>
+          await genTestTempRepo({ fixture: 'without-roles-packages' }),
+      );
+
+      when('[t0] rhachet upgrade --roles -ghostrole', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', '-ghostrole'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then('exits with non-zero status', () => {
+          expect(result.status).not.toEqual(0);
+        });
+
+        then('the argv sentinel is decoded — no null byte leaks', () => {
+          // upgrade routes --roles through the shared getRoleDeltaTokens, so a
+          // lead-dash token decodes back to `-ghostrole` instead of `\u0000ghostrole`
+          expect(result.stderr).not.toContain('\u0000');
+          expect(result.stderr.toLowerCase()).toContain('ghostrole');
+        });
+
+        then('a typo names the CAUSE, never "cause unclassified"', () => {
+          // 🚨 the row this case exists to guard, end to end through the real binary
+          //   against the real registry. a typo'd role slug is the most common upgrade
+          //   failure there is, and before the `package-absent` classification it
+          //   reported as *"cause unclassified. read the pnpm output above"* — the
+          //   "go read the noise" guidance `rule.require.errors-name-the-fix` forbids,
+          //   on the one failure a human hits most
+          expect(result.stderr).toContain('a requested package does not exist');
+          expect(result.stderr).not.toContain('cause unclassified');
+        });
+
+        then('it exits 2 — the CALLER must repair the slug', () => {
+          // .why = `rule.require.exit-code-semantics`. exit 1 means "may be transient,
+          //   retry might help"; a retry with the same slug fails identically forever
+          expect(result.status).toEqual(2);
+        });
+
+        then('the human reads a framed report, never a node crash dump', () => {
+          // `invoke.ts` frames any `HelpfulError` into a clean report, never a stack trace
+          //   (`rule.require.errors-name-the-fix`); `[case16]` clamps the `MalfunctionError` leaf
+          expect(result.stderr).not.toContain('    at ');
+          expect(result.stderr).not.toContain('Node.js v');
+        });
+
+        then('the decoded error output is locked to a snapshot', () => {
+          // strip ansi color codes + mask the node version and the captured install
+          // log, so the crash dump snapshots clean and deterministic (no visual
+          // blemish, no host drift, no live registry response we do not own)
+          expect(
+            maskInstallOutput(
+              maskNodeVersion(stripAnsiCodes(asSnapshotSafe(result.stderr))),
+            ),
+          ).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given(
+    '[case2c] upgrade --roles mechanic::flow (a focus is no package)',
+    () => {
+      const repo = useBeforeAll(
+        async () =>
+          await genTestTempRepo({ fixture: 'without-roles-packages' }),
+      );
+
+      when('[t0] rhachet upgrade --roles mechanic::flow', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'mechanic::flow'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then(
+          'it exits 2 — the caller must name the package, not the focus',
+          () => {
+            expect(result.status).toEqual(2);
+          },
+        );
+
+        then('the refusal names the focus and the package form', () => {
+          // the sentence that holds the focus, never the bare token, which the [args] echo also carries
+          expect(result.stderr).toContain(
+            "upgrade --roles names packages, and a package has no focus: 'mechanic::flow'",
+          );
+          expect(result.stderr).not.toContain(
+            'a requested package does not exist',
+          );
+        });
+
+        then('the refusal is locked to a snapshot', () => {
+          expect(
+            maskNodeVersion(stripAnsiCodes(asSnapshotSafe(result.stderr))),
+          ).toMatchSnapshot();
+        });
+      });
+    },
+  );
 
   // the unreadable-probe notice, as a human sees it through the compiled binary.
   //   three stubs prepended to PATH decide every ambient read this path makes, so the
@@ -392,95 +407,120 @@ describe('rhachet upgrade', () => {
 
   // a `MalfunctionError` off the local install path (`execNpmInstallLocal` ->
   //   `asNpmInstallFailureError`) reaches `invoke.ts`'s `HelpfulError` catch and renders framed
-  given('[case16] local install dies by signal (unclassified) — the human sees a framed report, never a raw crash dump', () => {
-    const scene = useBeforeAll(async () => {
-      const repo = await genTestTempRepo({ fixture: 'minimal' });
-      const stubDir = genTempDir({ slug: 'pnpm-local-crash' });
+  given(
+    '[case16] local install dies by signal (unclassified) — the human sees a framed report, never a raw crash dump',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repo = await genTestTempRepo({ fixture: 'minimal' });
+        const stubDir = genTempDir({ slug: 'pnpm-local-crash' });
 
-      // `pnpm` dies by signal — the `unclassified` branch (`result.signal !== null`)
-      //
-      // .why it prints a log = `execNpmInstall` replays the output and also puts it into
-      //   `metadata.output`, so an empty stub could not show a double print
-      // .why the log exceeds the tail bound = the tail must arrive bounded and below the hint
-      writeFileSync(
-        join(stubDir, 'pnpm'),
-        [
-          '#!/bin/sh',
-          `echo "${PNPM_LOG_MARKER_HEAD}"`,
-          `i=1; while [ $i -le ${PNPM_LOG_FILLER_LINES} ]; do echo "filler line $i"; i=$((i+1)); done`,
-          `echo "${PNPM_LOG_MARKER_TAIL}"`,
-          'kill -9 $$',
-          '',
-        ].join('\n'),
-        { mode: 0o755 },
+        // `pnpm` dies by signal — the `unclassified` branch (`result.signal !== null`)
+        //
+        // .why it prints a log = `execNpmInstall` replays the output and also puts it into
+        //   `metadata.output`, so an empty stub could not show a double print
+        // .why the log exceeds the tail bound = the tail must arrive bounded and below the hint
+        writeFileSync(
+          join(stubDir, 'pnpm'),
+          [
+            '#!/bin/sh',
+            `echo "${PNPM_LOG_MARKER_HEAD}"`,
+            `i=1; while [ $i -le ${PNPM_LOG_FILLER_LINES} ]; do echo "filler line $i"; i=$((i+1)); done`,
+            `echo "${PNPM_LOG_MARKER_TAIL}"`,
+            'kill -9 $$',
+            '',
+          ].join('\n'),
+          { mode: 0o755 },
+        );
+
+        // `--which local` isolates the local install path
+        const result = invokeRhachetCliBinary({
+          args: ['upgrade', '--self', '--which', 'local'],
+          cwd: repo.path,
+          env: { PATH: `${stubDir}:${process.env.PATH}` },
+          logOnError: false,
+        });
+
+        return { result };
+      });
+
+      when(
+        '[t0] rhachet upgrade --self --which local, with pnpm dead by signal',
+        () => {
+          then('exits 1 — the cause is unclassified, ours to diagnose', () => {
+            // exit 1 — a signal death is a malfunction, possibly transient
+            //   (`rule.require.exit-code-semantics`)
+            expect(scene.result.status).toEqual(1);
+          });
+
+          then(
+            'the human reads a framed report, never a node crash dump',
+            () => {
+              // an unhandled rejection would print a node stack; the cli frames it instead
+              expect(scene.result.stderr).not.toContain('    at ');
+              expect(scene.result.stderr).not.toContain('Node.js v');
+            },
+          );
+
+          then('the message names the cause and a diagnostic next step', () => {
+            expect(scene.result.stderr).toContain('cause unclassified');
+            expect(scene.result.stderr).toContain('rhx --version');
+          });
+
+          // the next four rows clamp how the captured log reaches a human: two demand the tail
+          //   be PRESENT in the error, two demand it be CONTAINED there
+          then(
+            'the whole package manager log is replayed on stdout — head and tail',
+            () => {
+              // the REPLAY channel owes the human every byte their package manager wrote; it
+              // is the error's metadata that is bounded, never this
+              expect(scene.result.stdout).toContain(PNPM_LOG_MARKER_HEAD);
+              expect(scene.result.stdout).toContain(PNPM_LOG_MARKER_TAIL);
+            },
+          );
+
+          then(
+            'the error keeps the log TAIL — metadata is never stripped',
+            () => {
+              // the tail holds the last error line, which the hint points to
+              expect(scene.result.stderr).toContain(PNPM_LOG_MARKER_TAIL);
+            },
+          );
+
+          then(
+            'but BOUNDS it — the head of the log is outside the tail',
+            () => {
+              // `asOutputTail` keeps the last 20 lines, and the stub prints well past that
+              expect(scene.result.stderr).not.toContain(PNPM_LOG_MARKER_HEAD);
+            },
+          );
+
+          then(
+            'and never lets the log bury the fix — hint renders first',
+            () => {
+              // `asCliErrorFrame` reorders the hint ahead of the log tail
+              const at = (needle: string): number =>
+                scene.result.stderr.indexOf(needle);
+              expect(at('"hint"')).toBeGreaterThan(-1);
+              expect(at(PNPM_LOG_MARKER_TAIL)).toBeGreaterThan(at('"hint"'));
+            },
+          );
+
+          then(
+            'the WHOLE framed report is pinned, not merely its tokens',
+            () => {
+              // pins the whole `asCliErrorFrame` render, beside the pointwise rows above
+              //   (`rule.forbid.failhide`)
+              expect(asSnapshotSafe(scene.result.stderr)).toMatchSnapshot();
+            },
+          );
+        },
       );
-
-      // `--which local` isolates the local install path
-      const result = invokeRhachetCliBinary({
-        args: ['upgrade', '--self', '--which', 'local'],
-        cwd: repo.path,
-        env: { PATH: `${stubDir}:${process.env.PATH}` },
-        logOnError: false,
-      });
-
-      return { result };
-    });
-
-    when('[t0] rhachet upgrade --self --which local, with pnpm dead by signal', () => {
-      then('exits 1 — the cause is unclassified, ours to diagnose', () => {
-        // exit 1 — a signal death is a malfunction, possibly transient
-        //   (`rule.require.exit-code-semantics`)
-        expect(scene.result.status).toEqual(1);
-      });
-
-      then('the human reads a framed report, never a node crash dump', () => {
-        // an unhandled rejection would print a node stack; the cli frames it instead
-        expect(scene.result.stderr).not.toContain('    at ');
-        expect(scene.result.stderr).not.toContain('Node.js v');
-      });
-
-      then('the message names the cause and a diagnostic next step', () => {
-        expect(scene.result.stderr).toContain('cause unclassified');
-        expect(scene.result.stderr).toContain('rhx --version');
-      });
-
-      // the next four rows clamp how the captured log reaches a human: two demand the tail
-      //   be PRESENT in the error, two demand it be CONTAINED there
-      then('the whole package manager log is replayed on stdout — head and tail', () => {
-        // the REPLAY channel owes the human every byte their package manager wrote; it
-        // is the error's metadata that is bounded, never this
-        expect(scene.result.stdout).toContain(PNPM_LOG_MARKER_HEAD);
-        expect(scene.result.stdout).toContain(PNPM_LOG_MARKER_TAIL);
-      });
-
-      then('the error keeps the log TAIL — metadata is never stripped', () => {
-        // the tail holds the last error line, which the hint points to
-        expect(scene.result.stderr).toContain(PNPM_LOG_MARKER_TAIL);
-      });
-
-      then('but BOUNDS it — the head of the log is outside the tail', () => {
-        // `asOutputTail` keeps the last 20 lines, and the stub prints well past that
-        expect(scene.result.stderr).not.toContain(PNPM_LOG_MARKER_HEAD);
-      });
-
-      then('and never lets the log bury the fix — hint renders first', () => {
-        // `asCliErrorFrame` reorders the hint ahead of the log tail
-        const at = (needle: string): number => scene.result.stderr.indexOf(needle);
-        expect(at('"hint"')).toBeGreaterThan(-1);
-        expect(at(PNPM_LOG_MARKER_TAIL)).toBeGreaterThan(at('"hint"'));
-      });
-
-      then('the WHOLE framed report is pinned, not merely its tokens', () => {
-        // pins the whole `asCliErrorFrame` render, beside the pointwise rows above
-        //   (`rule.forbid.failhide`)
-        expect(asSnapshotSafe(scene.result.stderr)).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 
   given('[case3] upgrade --help', () => {
-    const repo = useBeforeAll(async () =>
-      await genTestTempRepo({ fixture: 'minimal' }),
+    const repo = useBeforeAll(
+      async () => await genTestTempRepo({ fixture: 'minimal' }),
     );
 
     when('[t0] rhachet upgrade --help', () => {
@@ -563,7 +603,9 @@ describe('rhachet upgrade', () => {
 
       then('rhachet-roles-ehmpathy version is at least 1.17.20', () => {
         // version should be >= 1.17.20 (current latest, may be upgraded in future)
-        const [major, minor, patch] = result.versionAfter.split('.').map(Number);
+        const [major, minor, patch] = result.versionAfter
+          .split('.')
+          .map(Number);
         expect(major).toBeGreaterThanOrEqual(1);
         if (major === 1) {
           expect(minor).toBeGreaterThanOrEqual(17);
@@ -583,12 +625,15 @@ describe('rhachet upgrade', () => {
         expect(result.upgradeResult.stdout).not.toContain('🔧 init');
       });
 
-      then('stdout renders no brain dir tree (no linked role, so none renders)', () => {
-        // upgrade re-renders the brain dirs only beside the reinit of a linked role
-        expect(result.upgradeResult.stdout).not.toContain('🧠 brain dir');
-        // and no census line renders
-        expect(result.upgradeResult.stdout).not.toContain('boot.md (');
-      });
+      then(
+        'stdout renders no brain dir tree (no linked role, so none renders)',
+        () => {
+          // upgrade re-renders the brain dirs only beside the reinit of a linked role
+          expect(result.upgradeResult.stdout).not.toContain('🧠 brain dir');
+          // and no census line renders
+          expect(result.upgradeResult.stdout).not.toContain('boot.md (');
+        },
+      );
 
       then('stdout.header matches snapshot', () => {
         const { header } = extractRhachetOutput({
@@ -606,42 +651,46 @@ describe('rhachet upgrade', () => {
     });
   });
 
-  given('[case5] upgrade --brains on repo without rhachet-brains packages', () => {
-    const repo = useBeforeAll(async () =>
-      await genTestTempRepo({ fixture: 'without-roles-packages' }),
-    );
-
-    when('[t0] rhachet upgrade --brains anthropic', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['upgrade', '--brains', 'anthropic'],
-          cwd: repo.path,
-          logOnError: false,
-        }),
+  given(
+    '[case5] upgrade --brains on repo without rhachet-brains packages',
+    () => {
+      const repo = useBeforeAll(
+        async () =>
+          await genTestTempRepo({ fixture: 'without-roles-packages' }),
       );
 
-      // ⚠️ exit 2 EXACTLY, never `not.toEqual(0)` — a typo'd `--brains` spec is the
-      //   caller's to amend, and a loose non-zero assertion cannot part that from a
-      //   server fault (`rule.require.exit-code-semantics`)
-      then('exits 2 — the CALLER amends a bad spec, never us', () => {
-        expect(result.status).toEqual(2);
-      });
+      when('[t0] rhachet upgrade --brains anthropic', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['upgrade', '--brains', 'anthropic'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
 
-      then('it renders the ✋ frame, never the 💥 server-fault glyph', () => {
-        expect(result.stderr).toContain('✋ ConstraintError');
-        expect(result.stderr).not.toContain('💥');
-      });
+        // ⚠️ exit 2 EXACTLY, never `not.toEqual(0)` — a typo'd `--brains` spec is the
+        //   caller's to amend, and a loose non-zero assertion cannot part that from a
+        //   server fault (`rule.require.exit-code-semantics`)
+        then('exits 2 — the CALLER amends a bad spec, never us', () => {
+          expect(result.status).toEqual(2);
+        });
 
-      then('stderr contains error about brain package not installed', () => {
-        expect(result.stderr).toContain('brain package not installed');
-      });
+        then('it renders the ✋ frame, never the 💥 server-fault glyph', () => {
+          expect(result.stderr).toContain('✋ ConstraintError');
+          expect(result.stderr).not.toContain('💥');
+        });
 
-      then('the hint names a move that works on ANY package manager', () => {
-        expect(result.stderr).toContain('re-install');
-        expect(result.stderr).not.toContain('npm install');
+        then('stderr contains error about brain package not installed', () => {
+          expect(result.stderr).toContain('brain package not installed');
+        });
+
+        then('the hint names a move that works on ANY package manager', () => {
+          expect(result.stderr).toContain('re-install');
+          expect(result.stderr).not.toContain('npm install');
+        });
       });
-    });
-  });
+    },
+  );
 
   given('[case7] repo with rhachet-brains-anthropic@0.1.0 installed', () => {
     const scene = useBeforeAll(async () => {
@@ -689,7 +738,9 @@ describe('rhachet upgrade', () => {
 
       then('rhachet-brains-anthropic version is at least 0.1.0', () => {
         // version should be >= 0.1.0 (current latest, may be upgraded in future)
-        const [major, minor, patch] = result.versionAfter.split('.').map(Number);
+        const [major, minor, patch] = result.versionAfter
+          .split('.')
+          .map(Number);
         expect(major).toBeGreaterThanOrEqual(0);
         if (major === 0) {
           expect(minor).toBeGreaterThanOrEqual(1);
@@ -721,94 +772,99 @@ describe('rhachet upgrade', () => {
     });
   });
 
-  given('[case8] repo with rhachet-roles-ehmpathy in package.json but not linked', () => {
-    const scene = useBeforeAll(async () => {
-      // create temp repo and install dependencies
-      // note: fixture has NO .agent/ directory - roles are not linked
-      const repo = await genTestTempRepo({
-        fixture: 'with-roles-packages-pinned',
-        install: true,
-      });
-
-      // capture version before upgrade
-      const versionBefore = getInstalledVersion({
-        cwd: repo.path,
-        packageName: 'rhachet-roles-ehmpathy',
-      });
-
-      return { repo, versionBefore };
-    });
-
-    when('[t0] before upgrade', () => {
-      then('.agent/ has no linked roles', () => {
-        // verify the fixture has no .agent directory
-        const agentDirExists = existsSync(join(scene.repo.path, '.agent'));
-        expect(agentDirExists).toEqual(false);
-      });
-
-      then('rhachet-roles-ehmpathy is at 1.17.20', () => {
-        expect(scene.versionBefore).toEqual('1.17.20');
-      });
-    });
-
-    when('[t1] rhachet upgrade --roles *', () => {
-      const result = useBeforeAll(async () => {
-        // run the upgrade command with wildcard
-        // note: quote the * to prevent shell glob expansion
-        const upgradeResult = invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', '*'],
-          cwd: scene.repo.path,
+  given(
+    '[case8] repo with rhachet-roles-ehmpathy in package.json but not linked',
+    () => {
+      const scene = useBeforeAll(async () => {
+        // create temp repo and install dependencies
+        // note: fixture has NO .agent/ directory - roles are not linked
+        const repo = await genTestTempRepo({
+          fixture: 'with-roles-packages-pinned',
+          install: true,
         });
 
-        // capture version after upgrade
-        const versionAfter = getInstalledVersion({
-          cwd: scene.repo.path,
+        // capture version before upgrade
+        const versionBefore = getInstalledVersion({
+          cwd: repo.path,
           packageName: 'rhachet-roles-ehmpathy',
         });
 
-        return { upgradeResult, versionAfter };
+        return { repo, versionBefore };
       });
 
-      then('exits with status 0', () => {
-        expect(result.upgradeResult.status).toEqual(0);
+      when('[t0] before upgrade', () => {
+        then('.agent/ has no linked roles', () => {
+          // verify the fixture has no .agent directory
+          const agentDirExists = existsSync(join(scene.repo.path, '.agent'));
+          expect(agentDirExists).toEqual(false);
+        });
+
+        then('rhachet-roles-ehmpathy is at 1.17.20', () => {
+          expect(scene.versionBefore).toEqual('1.17.20');
+        });
       });
 
-      then('upgrades rhachet-roles-ehmpathy', () => {
-        // version should be >= 1.17.20 (package.json discovery works without link)
-        const [major, minor, patch] = result.versionAfter.split('.').map(Number);
-        expect(major).toBeGreaterThanOrEqual(1);
-        if (major === 1) {
-          expect(minor).toBeGreaterThanOrEqual(17);
-          if (minor === 17) {
-            expect(patch).toBeGreaterThanOrEqual(20);
+      when('[t1] rhachet upgrade --roles *', () => {
+        const result = useBeforeAll(async () => {
+          // run the upgrade command with wildcard
+          // note: quote the * to prevent shell glob expansion
+          const upgradeResult = invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', '*'],
+            cwd: scene.repo.path,
+          });
+
+          // capture version after upgrade
+          const versionAfter = getInstalledVersion({
+            cwd: scene.repo.path,
+            packageName: 'rhachet-roles-ehmpathy',
+          });
+
+          return { upgradeResult, versionAfter };
+        });
+
+        then('exits with status 0', () => {
+          expect(result.upgradeResult.status).toEqual(0);
+        });
+
+        then('upgrades rhachet-roles-ehmpathy', () => {
+          // version should be >= 1.17.20 (package.json discovery works without link)
+          const [major, minor, patch] = result.versionAfter
+            .split('.')
+            .map(Number);
+          expect(major).toBeGreaterThanOrEqual(1);
+          if (major === 1) {
+            expect(minor).toBeGreaterThanOrEqual(17);
+            if (minor === 17) {
+              expect(patch).toBeGreaterThanOrEqual(20);
+            }
           }
-        }
-      });
-
-      then('stdout contains role upgrade summary', () => {
-        expect(result.upgradeResult.stdout).toContain('role(s) upgraded');
-      });
-
-      then('reinit does NOT run (no linked roles)', () => {
-        // reinit outputs "🔧 init" when it runs - should NOT be present
-        expect(result.upgradeResult.stdout).not.toContain('🔧 init');
-      });
-
-      then('stdout.header matches snapshot', () => {
-        const { header } = extractRhachetOutput({
-          stdout: result.upgradeResult.stdout,
         });
-        expect(header).toMatchSnapshot();
-      });
 
-      then('stdout.summary matches snapshot', () => {
-        const { summary } = extractRhachetOutput({
-          stdout: result.upgradeResult.stdout,
+        then('stdout contains role upgrade summary', () => {
+          expect(result.upgradeResult.stdout).toContain('role(s) upgraded');
         });
-        expect(summary).toMatchSnapshot();
+
+        then('reinit does NOT run (no linked roles)', () => {
+          // reinit outputs "🔧 init" when it runs - should NOT be present
+          expect(result.upgradeResult.stdout).not.toContain('🔧 init');
+        });
+
+        then('stdout.header matches snapshot', () => {
+          const { header } = extractRhachetOutput({
+            stdout: result.upgradeResult.stdout,
+          });
+          expect(header).toMatchSnapshot();
+        });
+
+        then('stdout.summary matches snapshot', () => {
+          const { summary } = extractRhachetOutput({
+            stdout: result.upgradeResult.stdout,
+          });
+          expect(summary).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * upgrade vs reinit guarantee tests:
@@ -861,7 +917,9 @@ describe('rhachet upgrade', () => {
       });
 
       then('upgrades the package', () => {
-        const [major, minor, patch] = result.versionAfter.split('.').map(Number);
+        const [major, minor, patch] = result.versionAfter
+          .split('.')
+          .map(Number);
         expect(major).toBeGreaterThanOrEqual(1);
         if (major === 1) {
           expect(minor).toBeGreaterThanOrEqual(17);
@@ -920,7 +978,9 @@ describe('rhachet upgrade', () => {
       });
 
       then('upgrades the package', () => {
-        const [major, minor, patch] = result.versionAfter.split('.').map(Number);
+        const [major, minor, patch] = result.versionAfter
+          .split('.')
+          .map(Number);
         expect(major).toBeGreaterThanOrEqual(1);
       });
 
@@ -1023,22 +1083,27 @@ describe('rhachet upgrade', () => {
         expect(result.upgradeResult.stdout).toContain('🔧 init');
       });
 
-      then('the default brain dir reports as a tree, never a census line', () => {
-        // the reinit of a linked role re-renders the repo's brain dir; no actor is
-        //   enrolled here. a human reads one `🧠 brain dir` treestruct, never a census line
-        //   (`rule.require.treestruct-output`)
-        expect(result.upgradeResult.stdout).not.toContain('boot.md (default):');
+      then(
+        'the default brain dir reports as a tree, never a census line',
+        () => {
+          // the reinit of a linked role re-renders the repo's brain dir; no actor is
+          //   enrolled here. a human reads one `🧠 brain dir` treestruct, never a census line
+          //   (`rule.require.treestruct-output`)
+          expect(result.upgradeResult.stdout).not.toContain(
+            'boot.md (default):',
+          );
 
-        // and the corpus still landed — the report shape changed, the render did not
-        expect(
-          existsSync(
-            join(
-              scene.repo.path,
-              '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
+          // and the corpus still landed — the report shape changed, the render did not
+          expect(
+            existsSync(
+              join(
+                scene.repo.path,
+                '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
+              ),
             ),
-          ),
-        ).toEqual(true);
-      });
+          ).toEqual(true);
+        },
+      );
 
       then('the brain dir tree is locked to a snapshot', () => {
         // pins the tree's order, glyphs, and words, as `init` and `roles link` do
@@ -1058,375 +1123,425 @@ describe('rhachet upgrade', () => {
     });
   });
 
-  given('[case12.1] --roles ehmpathy/mechanic where <repo>/.claude and the default dir hold the same name', () => {
-    const scene = useBeforeAll(async () => {
-      // both <repo>/.claude and the default dir hold a settings.json. rhachet OWNS the
-      //   default brain dir, so the shared name is overwritten rather than refused — and
-      //   `<repo>/.claude/settings.json` is the copy the role's own init just merged
-      //   permissions into, so it is the live one and it must win
-      const repo = await genTestTempRepo({
-        fixture: 'with-roles-linked',
-        install: true,
-      });
-      mkdirSync(join(repo.path, '.claude'));
-      writeFileSync(join(repo.path, '.claude', 'settings.json'), '{"a":1}\n');
-      const defaultDir = join(
-        repo.path,
-        '.agent',
-        '.actors',
-        'actor.via.repo=ambient',
-        'brain',
-        '.claude',
-      );
-      mkdirSync(defaultDir, { recursive: true });
-      writeFileSync(join(defaultDir, 'settings.json'), '{"b":2}\n');
-      return { repo, defaultDir };
-    });
-
-    when('[t0] rhachet upgrade --roles ehmpathy/mechanic', () => {
-      const result = useBeforeAll(async () => {
-        const upgradeResult = invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'ehmpathy/mechanic'],
-          cwd: scene.repo.path,
-          logOnError: false,
+  given(
+    '[case12.1] --roles ehmpathy/mechanic where <repo>/.claude and the default dir hold the same name',
+    () => {
+      const scene = useBeforeAll(async () => {
+        // both <repo>/.claude and the default dir hold a settings.json. rhachet OWNS the
+        //   default brain dir, so the shared name is overwritten rather than refused — and
+        //   `<repo>/.claude/settings.json` is the copy the role's own init just merged
+        //   permissions into, so it is the live one and it must win
+        const repo = await genTestTempRepo({
+          fixture: 'with-roles-linked',
+          install: true,
         });
-        return { upgradeResult };
-      });
-
-      then('exits 0 — a shared name is no refusal', () => {
-        expect({
-          status: result.upgradeResult.status,
-          stderr: result.upgradeResult.stderr,
-        }).toMatchObject({ status: 0 });
-      });
-
-      then('the repo-side copy overwrote the default dir, and the stale one is gone', () => {
-        // `{"b":2}` was the default dir's copy. the migration carried the repo-side file
-        //   over it, so what remains is what `<repo>/.claude` held at sync time — the
-        //   role init's merge, never the stale `b`
-        // .note = on a box with no grove (`~/.claude/settings.json` absent), the layout
-        //   drops claude's name outright, so the stale copy is gone with the file
-        //   (inventory.of=requirements.case=7). either shape, no `b` survives anywhere
-        for (const name of ['settings.json', 'settings.of.repo.json']) {
-          const path = join(scene.defaultDir, name);
-          if (!existsSync(path)) continue;
-          expect(readFileSync(path, 'utf8')).not.toContain('"b"');
-        }
-      });
-
-      then('the overwritten row is marked, so a human knows what to diff', () => {
-        // an overwrite is silent harm unless the report names the row it replaced — the
-        //   one line a human may want to check against git
-        expect(result.upgradeResult.stdout).toMatch(
-          /\.claude\/settings\.json → \S+ \(replaced\)/,
+        mkdirSync(join(repo.path, '.claude'));
+        writeFileSync(join(repo.path, '.claude', 'settings.json'), '{"a":1}\n');
+        const defaultDir = join(
+          repo.path,
+          '.agent',
+          '.actors',
+          'actor.via.repo=ambient',
+          'brain',
+          '.claude',
         );
+        mkdirSync(defaultDir, { recursive: true });
+        writeFileSync(join(defaultDir, 'settings.json'), '{"b":2}\n');
+        return { repo, defaultDir };
       });
 
-      then('the brain dir tree is locked to a snapshot', () => {
-        // the overwrite is a user-faced surface on the upgrade contract, so it is snapped
-        // like every other render in this change
-        // (`rule.require.contract-snapshot-exhaustiveness`,
-        // `rule.require.test-coverage-by-grain` — a contract owes a snapshot). the
-        // asserts above fix the substance; this pins the whole frame — the tree layout,
-        // the row order, the `(replaced)` marker — so a reword shows in the pr diff
-        expect(
-          asBrainDirReportSnapshot({ stdout: result.upgradeResult.stdout }),
-        ).toMatchSnapshot();
-      });
-
-      then('the hook sync still runs, since the default boot.md rendered', () => {
-        // a shared name is no refusal, so the render reaches the hook sweep
-        expect(
-          existsSync(join(scene.defaultDir, 'boot.md')),
-        ).toEqual(true);
-      });
-    });
-  });
-
-  given('[case12.2] --roles ehmpathy/mechanic where the repo record holds mechanic at flow', () => {
-    const scene = useBeforeAll(async () => {
-      // the record `rhx init --roles +mechanic::flow` writes; an upgrade re-renders at it
-      const repo = await genTestTempRepo({
-        fixture: 'with-roles-linked',
-        install: true,
-      });
-      const actorDir = join(repo.path, '.agent/.actors/actor.via.repo=ambient');
-      mkdirSync(actorDir, { recursive: true });
-      writeFileSync(
-        join(actorDir, 'roles.foci.json'),
-        `${JSON.stringify({ mechanic: ['flow'] }, null, 2)}\n`,
-      );
-      return { repo, bootPath: join(actorDir, 'brain/.claude/boot.md') };
-    });
-
-    when('[t0] rhachet upgrade --roles ehmpathy/mechanic', () => {
-      const result = useBeforeAll(async () => ({
-        upgradeResult: invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'ehmpathy/mechanic'],
-          cwd: scene.repo.path,
-        }),
-      }));
-
-      then('exits with status 0', () => {
-        expect(result.upgradeResult.status).toEqual(0);
-      });
-
-      then('the repo actor boot is rendered at the recorded focus, never widened', () => {
-        const boot = readFileSync(scene.bootPath, 'utf8');
-        expect(boot).toContain('<focus given="flow"');
-        expect(boot).toContain('work.flow/rule.require.trust-but-verify.md');
-        expect(boot).not.toContain('rule.require.hook-wrapper-pattern.md');
-      });
-
-      then('the focus line the repo actor reads renders as snapshotted', () => {
-        const boot = readFileSync(scene.bootPath, 'utf8');
-        expect(
-          boot.split('\n').find((line) => line.startsWith('<focus given=')),
-        ).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case12.3] --roles ehmpathy/mechanic where the repo record is not json', () => {
-    const scene = useBeforeAll(async () => {
-      const repo = await genTestTempRepo({
-        fixture: 'with-roles-linked',
-        install: true,
-      });
-      const actorDir = join(repo.path, '.agent/.actors/actor.via.repo=ambient');
-      mkdirSync(actorDir, { recursive: true });
-      const fociPath = join(actorDir, 'roles.foci.json');
-      writeFileSync(fociPath, '{ mechanic: flow');
-      return { repo, fociPath };
-    });
-
-    when('[t0] rhachet upgrade --roles ehmpathy/mechanic', () => {
-      const result = useBeforeAll(async () => ({
-        upgradeResult: invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'ehmpathy/mechanic'],
-          cwd: scene.repo.path,
-          logOnError: false,
-        }),
-      }));
-
-      then('it halts as a malfunction and never overwrites the record', () => {
-        expect(result.upgradeResult.status).toEqual(1);
-        expect(readFileSync(scene.fociPath, 'utf8')).toEqual('{ mechanic: flow');
-      });
-
-      then('it names the record and the repair', () => {
-        expect(result.upgradeResult.stderr).toContain('roles.foci.json');
-        expect(result.upgradeResult.stderr).toContain(
-          '💥 MalfunctionError: ambient role foci record is not json',
-        );
-        expect(result.upgradeResult.stderr).toContain('cause = SyntaxError');
-        expect(result.upgradeResult.stderr).toContain('hint = repair');
-      });
-    });
-  });
-
-  given('[case13] --roles ehmpathy/designer with unlinked role (mechanic is linked)', () => {
-    const scene = useBeforeAll(async () => {
-      // fixture has .agent/repo=ehmpathy/role=mechanic/ (linked)
-      // but designer is NOT linked
-      const repo = await genTestTempRepo({
-        fixture: 'with-roles-linked',
-        install: true,
-      });
-
-      return { repo };
-    });
-
-    when('[t0] before upgrade', () => {
-      then('.agent/ has linked mechanic role', () => {
-        const agentDirExists = existsSync(
-          join(scene.repo.path, '.agent', 'repo=ehmpathy', 'role=mechanic'),
-        );
-        expect(agentDirExists).toEqual(true);
-      });
-
-      then('.agent/ does NOT have designer role', () => {
-        const agentDirExists = existsSync(
-          join(scene.repo.path, '.agent', 'repo=ehmpathy', 'role=designer'),
-        );
-        expect(agentDirExists).toEqual(false);
-      });
-    });
-
-    when('[t1] rhachet upgrade --roles ehmpathy/designer', () => {
-      const result = useBeforeAll(async () => {
-        const upgradeResult = invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'ehmpathy/designer'],
-          cwd: scene.repo.path,
+      when('[t0] rhachet upgrade --roles ehmpathy/mechanic', () => {
+        const result = useBeforeAll(async () => {
+          const upgradeResult = invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'ehmpathy/mechanic'],
+            cwd: scene.repo.path,
+            logOnError: false,
+          });
+          return { upgradeResult };
         });
 
-        return { upgradeResult };
-      });
-
-      then('exits with status 0', () => {
-        expect(result.upgradeResult.status).toEqual(0);
-      });
-
-      then('reinit does NOT run (designer is not linked)', () => {
-        // reinit outputs "🔧 init" when it runs - should NOT be present
-        expect(result.upgradeResult.stdout).not.toContain('🔧 init');
-      });
-
-      then('stdout.summary matches snapshot', () => {
-        const { summary } = extractRhachetOutput({
-          stdout: result.upgradeResult.stdout,
-        });
-        expect(summary).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case6] inside rhachet-roles-brain repo with file:. self-reference', () => {
-    const scene = useBeforeAll(async () => {
-      const repo = await genTestTempRepo({
-        fixture: 'with-file-dot-dep',
-        install: false,
-      });
-
-      return { repo };
-    });
-
-    when('[t0] rhachet upgrade --roles brain/thinker', () => {
-      const result = useBeforeAll(async () => {
-        // upgrade tries to resolve the role, which maps to rhachet-roles-brain
-        // since rhachet-roles-brain has file:. version, it should be skipped
-        const upgradeResult = invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'brain/thinker'],
-          cwd: scene.repo.path,
-          logOnError: false,
+        then('exits 0 — a shared name is no refusal', () => {
+          expect({
+            status: result.upgradeResult.status,
+            stderr: result.upgradeResult.stderr,
+          }).toMatchObject({ status: 0 });
         });
 
-        const packageJson = JSON.parse(
-          readFileSync(join(scene.repo.path, 'package.json'), 'utf-8'),
+        then(
+          'the repo-side copy overwrote the default dir, and the stale one is gone',
+          () => {
+            // `{"b":2}` was the default dir's copy. the migration carried the repo-side file
+            //   over it, so what remains is what `<repo>/.claude` held at sync time — the
+            //   role init's merge, never the stale `b`
+            // .note = on a box with no grove (`~/.claude/settings.json` absent), the layout
+            //   drops claude's name outright, so the stale copy is gone with the file
+            //   (inventory.of=requirements.case=7). either shape, no `b` survives anywhere
+            for (const name of ['settings.json', 'settings.of.repo.json']) {
+              const path = join(scene.defaultDir, name);
+              if (!existsSync(path)) continue;
+              expect(readFileSync(path, 'utf8')).not.toContain('"b"');
+            }
+          },
         );
 
-        return { upgradeResult, packageJson };
-      });
-
-      then('package.json still has rhachet-roles-brain as file:.', () => {
-        expect(result.packageJson.dependencies['rhachet-roles-brain']).toEqual(
-          'file:.',
+        then(
+          'the overwritten row is marked, so a human knows what to diff',
+          () => {
+            // an overwrite is silent harm unless the report names the row it replaced — the
+            //   one line a human may want to check against git
+            expect(result.upgradeResult.stdout).toMatch(
+              /\.claude\/settings\.json → \S+ \(replaced\)/,
+            );
+          },
         );
-      });
-    });
-  });
 
-  given('[case14] inside rhachet-roles-brain repo with link:. self-reference', () => {
-    const scene = useBeforeAll(async () => {
-      const repo = await genTestTempRepo({
-        fixture: 'with-link-dot-dep',
-        install: false,
-      });
-
-      return { repo };
-    });
-
-    when('[t0] rhachet upgrade --roles brain/thinker', () => {
-      const result = useBeforeAll(async () => {
-        // upgrade tries to resolve the role, which maps to rhachet-roles-brain
-        // since rhachet-roles-brain has link:. version, it should be skipped
-        const upgradeResult = invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'brain/thinker'],
-          cwd: scene.repo.path,
-          logOnError: false,
+        then('the brain dir tree is locked to a snapshot', () => {
+          // the overwrite is a user-faced surface on the upgrade contract, so it is snapped
+          // like every other render in this change
+          // (`rule.require.contract-snapshot-exhaustiveness`,
+          // `rule.require.test-coverage-by-grain` — a contract owes a snapshot). the
+          // asserts above fix the substance; this pins the whole frame — the tree layout,
+          // the row order, the `(replaced)` marker — so a reword shows in the pr diff
+          expect(
+            asBrainDirReportSnapshot({ stdout: result.upgradeResult.stdout }),
+          ).toMatchSnapshot();
         });
 
-        const packageJson = JSON.parse(
-          readFileSync(join(scene.repo.path, 'package.json'), 'utf-8'),
-        );
-
-        return { upgradeResult, packageJson };
-      });
-
-      then('package.json still has rhachet-roles-brain as link:.', () => {
-        expect(result.packageJson.dependencies['rhachet-roles-brain']).toEqual(
-          'link:.',
+        then(
+          'the hook sync still runs, since the default boot.md rendered',
+          () => {
+            // a shared name is no refusal, so the render reaches the hook sweep
+            expect(existsSync(join(scene.defaultDir, 'boot.md'))).toEqual(true);
+          },
         );
       });
-    });
-  });
+    },
+  );
+
+  given(
+    '[case12.2] --roles ehmpathy/mechanic where the repo record holds mechanic at flow',
+    () => {
+      const scene = useBeforeAll(async () => {
+        // the record `rhx init --roles +mechanic::flow` writes; an upgrade re-renders at it
+        const repo = await genTestTempRepo({
+          fixture: 'with-roles-linked',
+          install: true,
+        });
+        const actorDir = join(
+          repo.path,
+          '.agent/.actors/actor.via.repo=ambient',
+        );
+        mkdirSync(actorDir, { recursive: true });
+        writeFileSync(
+          join(actorDir, 'roles.foci.json'),
+          `${JSON.stringify({ mechanic: ['flow'] }, null, 2)}\n`,
+        );
+        return { repo, bootPath: join(actorDir, 'brain/.claude/boot.md') };
+      });
+
+      when('[t0] rhachet upgrade --roles ehmpathy/mechanic', () => {
+        const result = useBeforeAll(async () => ({
+          upgradeResult: invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'ehmpathy/mechanic'],
+            cwd: scene.repo.path,
+          }),
+        }));
+
+        then('exits with status 0', () => {
+          expect(result.upgradeResult.status).toEqual(0);
+        });
+
+        then(
+          'the repo actor boot is rendered at the recorded focus, never widened',
+          () => {
+            const boot = readFileSync(scene.bootPath, 'utf8');
+            expect(boot).toContain('<focus given="flow"');
+            expect(boot).toContain(
+              'work.flow/rule.require.trust-but-verify.md',
+            );
+            expect(boot).not.toContain('rule.require.hook-wrapper-pattern.md');
+          },
+        );
+
+        then(
+          'the focus line the repo actor reads renders as snapshotted',
+          () => {
+            const boot = readFileSync(scene.bootPath, 'utf8');
+            expect(
+              boot.split('\n').find((line) => line.startsWith('<focus given=')),
+            ).toMatchSnapshot();
+          },
+        );
+      });
+    },
+  );
+
+  given(
+    '[case12.3] --roles ehmpathy/mechanic where the repo record is not json',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repo = await genTestTempRepo({
+          fixture: 'with-roles-linked',
+          install: true,
+        });
+        const actorDir = join(
+          repo.path,
+          '.agent/.actors/actor.via.repo=ambient',
+        );
+        mkdirSync(actorDir, { recursive: true });
+        const fociPath = join(actorDir, 'roles.foci.json');
+        writeFileSync(fociPath, '{ mechanic: flow');
+        return { repo, fociPath };
+      });
+
+      when('[t0] rhachet upgrade --roles ehmpathy/mechanic', () => {
+        const result = useBeforeAll(async () => ({
+          upgradeResult: invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'ehmpathy/mechanic'],
+            cwd: scene.repo.path,
+            logOnError: false,
+          }),
+        }));
+
+        then(
+          'it halts as a malfunction and never overwrites the record',
+          () => {
+            expect(result.upgradeResult.status).toEqual(1);
+            expect(readFileSync(scene.fociPath, 'utf8')).toEqual(
+              '{ mechanic: flow',
+            );
+          },
+        );
+
+        then('it names the record and the repair', () => {
+          expect(result.upgradeResult.stderr).toContain('roles.foci.json');
+          expect(result.upgradeResult.stderr).toContain(
+            '💥 MalfunctionError: ambient role foci record is not json',
+          );
+          expect(result.upgradeResult.stderr).toContain('cause = SyntaxError');
+          expect(result.upgradeResult.stderr).toContain('hint = repair');
+        });
+      });
+    },
+  );
+
+  given(
+    '[case13] --roles ehmpathy/designer with unlinked role (mechanic is linked)',
+    () => {
+      const scene = useBeforeAll(async () => {
+        // fixture has .agent/repo=ehmpathy/role=mechanic/ (linked)
+        // but designer is NOT linked
+        const repo = await genTestTempRepo({
+          fixture: 'with-roles-linked',
+          install: true,
+        });
+
+        return { repo };
+      });
+
+      when('[t0] before upgrade', () => {
+        then('.agent/ has linked mechanic role', () => {
+          const agentDirExists = existsSync(
+            join(scene.repo.path, '.agent', 'repo=ehmpathy', 'role=mechanic'),
+          );
+          expect(agentDirExists).toEqual(true);
+        });
+
+        then('.agent/ does NOT have designer role', () => {
+          const agentDirExists = existsSync(
+            join(scene.repo.path, '.agent', 'repo=ehmpathy', 'role=designer'),
+          );
+          expect(agentDirExists).toEqual(false);
+        });
+      });
+
+      when('[t1] rhachet upgrade --roles ehmpathy/designer', () => {
+        const result = useBeforeAll(async () => {
+          const upgradeResult = invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'ehmpathy/designer'],
+            cwd: scene.repo.path,
+          });
+
+          return { upgradeResult };
+        });
+
+        then('exits with status 0', () => {
+          expect(result.upgradeResult.status).toEqual(0);
+        });
+
+        then('reinit does NOT run (designer is not linked)', () => {
+          // reinit outputs "🔧 init" when it runs - should NOT be present
+          expect(result.upgradeResult.stdout).not.toContain('🔧 init');
+        });
+
+        then('stdout.summary matches snapshot', () => {
+          const { summary } = extractRhachetOutput({
+            stdout: result.upgradeResult.stdout,
+          });
+          expect(summary).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given(
+    '[case6] inside rhachet-roles-brain repo with file:. self-reference',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repo = await genTestTempRepo({
+          fixture: 'with-file-dot-dep',
+          install: false,
+        });
+
+        return { repo };
+      });
+
+      when('[t0] rhachet upgrade --roles brain/thinker', () => {
+        const result = useBeforeAll(async () => {
+          // upgrade tries to resolve the role, which maps to rhachet-roles-brain
+          // since rhachet-roles-brain has file:. version, it should be skipped
+          const upgradeResult = invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'brain/thinker'],
+            cwd: scene.repo.path,
+            logOnError: false,
+          });
+
+          const packageJson = JSON.parse(
+            readFileSync(join(scene.repo.path, 'package.json'), 'utf-8'),
+          );
+
+          return { upgradeResult, packageJson };
+        });
+
+        then('package.json still has rhachet-roles-brain as file:.', () => {
+          expect(
+            result.packageJson.dependencies['rhachet-roles-brain'],
+          ).toEqual('file:.');
+        });
+      });
+    },
+  );
+
+  given(
+    '[case14] inside rhachet-roles-brain repo with link:. self-reference',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repo = await genTestTempRepo({
+          fixture: 'with-link-dot-dep',
+          install: false,
+        });
+
+        return { repo };
+      });
+
+      when('[t0] rhachet upgrade --roles brain/thinker', () => {
+        const result = useBeforeAll(async () => {
+          // upgrade tries to resolve the role, which maps to rhachet-roles-brain
+          // since rhachet-roles-brain has link:. version, it should be skipped
+          const upgradeResult = invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'brain/thinker'],
+            cwd: scene.repo.path,
+            logOnError: false,
+          });
+
+          const packageJson = JSON.parse(
+            readFileSync(join(scene.repo.path, 'package.json'), 'utf-8'),
+          );
+
+          return { upgradeResult, packageJson };
+        });
+
+        then('package.json still has rhachet-roles-brain as link:.', () => {
+          expect(
+            result.packageJson.dependencies['rhachet-roles-brain'],
+          ).toEqual('link:.');
+        });
+      });
+    },
+  );
 
   /**
    * .note = the written adapter is a test specimen whose subject IS the unclassified path, so
    *   its bare `Error` falls under `rule.forbid.helpful-error-parents`' specimen carve-out; it
    *   lives in `node_modules` of a temp repo, never under `src/.test/` (fulcrum F51)
    */
-  given('[case17] a linked role whose brain adapter refuses every hook write', () => {
-    // the fixture's deps are `file:` refs, so the upgrade installs naught and needs no network
-    const scene = useBeforeAll(async () => {
-      const repo = await genTestTempRepo({ fixture: 'with-role-hooks' });
+  given(
+    '[case17] a linked role whose brain adapter refuses every hook write',
+    () => {
+      // the fixture's deps are `file:` refs, so the upgrade installs naught and needs no network
+      const scene = useBeforeAll(async () => {
+        const repo = await genTestTempRepo({ fixture: 'with-role-hooks' });
 
-      // link the role first, so the upgrade has a linked role to re-sync
-      const linked = invokeRhachetCliBinary({
-        args: ['init', '--roles', 'tester'],
-        cwd: repo.path,
+        // link the role first, so the upgrade has a linked role to re-sync
+        const linked = invokeRhachetCliBinary({
+          args: ['init', '--roles', 'tester'],
+          cwd: repo.path,
+        });
+        if (linked.status !== 0)
+          throw new ConstraintError('init --roles tester failed', {
+            stderr: linked.stderr,
+            hint: 'run `npm run build` so the linked fixture sees a fresh dist, then re-run',
+          });
+
+        // swap in an adapter whose reads succeed and whose writes throw, so each hook write faults
+        writeFileSync(
+          join(repo.path, 'node_modules/rhachet-brains-test/dist/index.js'),
+          [
+            'const refuse = async () => { throw new Error("adapter refused the hook write"); };',
+            'const getBrainHooks = ({ brain }) => {',
+            "  if (brain !== 'claude-code' && brain !== 'anthropic/claude/code') return null;",
+            '  return {',
+            "    slug: 'claude-code',",
+            '    dao: {',
+            '      get: { one: async () => null, all: async () => [] },',
+            '      set: { findsert: refuse, upsert: refuse },',
+            '      del: refuse,',
+            '    },',
+            '  };',
+            '};',
+            'module.exports = { getBrainHooks };',
+          ].join('\n'),
+        );
+
+        return { repo };
       });
-      if (linked.status !== 0)
-        throw new ConstraintError('init --roles tester failed', {
-          stderr: linked.stderr,
-          hint: 'run `npm run build` so the linked fixture sees a fresh dist, then re-run',
+
+      when('[t0] rhachet upgrade --roles test/tester --which local', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['upgrade', '--roles', 'test/tester', '--which', 'local'],
+            cwd: scene.repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then('exits 1, since a hook sync fault is a malfunction', () => {
+          expect(result.status).toEqual(1);
         });
 
-      // swap in an adapter whose reads succeed and whose writes throw, so each hook write faults
-      writeFileSync(
-        join(repo.path, 'node_modules/rhachet-brains-test/dist/index.js'),
-        [
-          'const refuse = async () => { throw new Error("adapter refused the hook write"); };',
-          'const getBrainHooks = ({ brain }) => {',
-          "  if (brain !== 'claude-code' && brain !== 'anthropic/claude/code') return null;",
-          '  return {',
-          "    slug: 'claude-code',",
-          '    dao: {',
-          '      get: { one: async () => null, all: async () => [] },',
-          '      set: { findsert: refuse, upsert: refuse },',
-          '      del: refuse,',
-          '    },',
-          '  };',
-          '};',
-          'module.exports = { getBrainHooks };',
-        ].join('\n'),
-      );
+        then('stdout names the fault set under ONE header, once', () => {
+          // one fault set renders one way: a single header, with its rows, on one stream
+          expect(result.stdout).toContain(
+            '💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled',
+          );
+          expect(result.stdout.split('hook sync error')).toHaveLength(2);
+        });
 
-      return { repo };
-    });
-
-    when('[t0] rhachet upgrade --roles test/tester --which local', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['upgrade', '--roles', 'test/tester', '--which', 'local'],
-          cwd: scene.repo.path,
-          logOnError: false,
-        }),
-      );
-
-      then('exits 1, since a hook sync fault is a malfunction', () => {
-        expect(result.status).toEqual(1);
-      });
-
-      then('stdout names the fault set under ONE header, once', () => {
-        // one fault set renders one way: a single header, with its rows, on one stream
-        expect(result.stdout).toContain(
-          '💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled',
+        then(
+          'the fix hint rides the SAME stream as the faults it names',
+          () => {
+            expect(result.stdout).toContain(
+              'hint: hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
+            );
+            expect(result.stderr).not.toContain('hook');
+          },
         );
-        expect(result.stdout.split('hook sync error')).toHaveLength(2);
-      });
 
-      then('the fix hint rides the SAME stream as the faults it names', () => {
-        expect(result.stdout).toContain(
-          'hint: hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
-        );
-        expect(result.stderr).not.toContain('hook');
+        then('stdout.header matches snapshot', () => {
+          const { header } = extractRhachetOutput({ stdout: result.stdout });
+          expect(asSnapshotSafe(header)).toMatchSnapshot();
+        });
       });
-
-      then('stdout.header matches snapshot', () => {
-        const { header } = extractRhachetOutput({ stdout: result.stdout });
-        expect(asSnapshotSafe(header)).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 });

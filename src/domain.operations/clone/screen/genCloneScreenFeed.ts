@@ -1,6 +1,7 @@
 import type { IBufferCell, IBufferLine } from '@xterm/headless';
 
-import { getCloneTraceSink } from '../getCloneTraceSink';
+import { getCloneTraceSink } from '@src/domain.operations/clone/getCloneTraceSink';
+
 import type { EmulatorModule } from './getEmulatorModuleOrNull';
 
 /**

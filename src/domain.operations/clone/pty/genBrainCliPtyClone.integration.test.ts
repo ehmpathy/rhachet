@@ -9,13 +9,14 @@ import {
 } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
+import { genCloneSpawn } from '@src/domain.operations/clone/genCloneSpawn';
+import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
+import { isCloneLive } from '@src/domain.operations/clone/isCloneLive';
+import { getEmulatorModuleOrNull } from '@src/domain.operations/clone/screen/getEmulatorModuleOrNull';
+import { sayClone } from '@src/domain.operations/clone/socket/sayClone';
+
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { genCloneSpawn } from '../genCloneSpawn';
-import { getCloneSocketPath } from '../getCloneSocketPath';
-import { isCloneLive } from '../isCloneLive';
-import { getEmulatorModuleOrNull } from '../screen/getEmulatorModuleOrNull';
-import { sayClone } from '../socket/sayClone';
 import { genBrainCliPtyClone, type PtyCloneHost } from './genBrainCliPtyClone';
 import { getPtyHostTupleFromProcess } from './getPtyHostTupleFromProcess';
 import { getPtyModuleOrNull, type PtyModule } from './getPtyModuleOrNull';

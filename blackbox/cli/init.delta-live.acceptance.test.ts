@@ -2,12 +2,12 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { asSummaryBlock } from '@/blackbox/.test/infra/asSummaryBlock';
 import {
   enrollCloneAndWaitReady,
   setupEnrollFixture,
   setupRichStubBrainPath,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
-import { asSummaryBlock } from '@/blackbox/.test/infra/asSummaryBlock';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinaryAsync,
@@ -90,7 +90,9 @@ describe('init role delta → a delta actor with a live clone (acceptance)', () 
         // the screen a human reads when a delta actor with a live clone is re-derived; the
         //   snapshot lets a reviewer read it in the diff, and drift in it fails loud
         expect(
-          asSnapshotSafe(asSummaryBlock({ stdout: init.stdout, dir: scene.dir })),
+          asSnapshotSafe(
+            asSummaryBlock({ stdout: init.stdout, dir: scene.dir }),
+          ),
         ).toMatchSnapshot();
       });
 
@@ -104,17 +106,20 @@ describe('init role delta → a delta actor with a live clone (acceptance)', () 
         expect(manifest.rolesDelta).toEqual(['-architect']);
       });
 
-      then('the clone still reads LIVE — the init never touched it', async () => {
-        const listed = await invokeRhachetCliBinaryAsync({
-          args: ['clone', 'list'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(listed.status).toEqual(0);
-        expect(listed.stdout).toContain('lean');
-        expect(listed.stdout).toContain('LIVE');
-      });
+      then(
+        'the clone still reads LIVE — the init never touched it',
+        async () => {
+          const listed = await invokeRhachetCliBinaryAsync({
+            args: ['clone', 'list'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(listed.status).toEqual(0);
+          expect(listed.stdout).toContain('lean');
+          expect(listed.stdout).toContain('LIVE');
+        },
+      );
     });
   });
 });

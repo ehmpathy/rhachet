@@ -2,13 +2,27 @@ import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { execSync, spawnSync } from 'node:child_process';
-
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { join } from 'node:path';
 import { getAllActorHashDirNames } from '@/blackbox/.test/infra/brainDirBootJourney';
 import {
   asCloneSayHeadSnapshotSafe,
   expectCloneSaySuccessTree,
-  setupEnrollFixture,
   readStubEnvDumped,
+  setupEnrollFixture,
   setupRichStubBrainPath,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
 import {
@@ -20,22 +34,6 @@ import { setupRoleFixtureRepo } from '@/blackbox/.test/infra/roleFixtureRepo';
 import { seedRoleAuthoredHooks } from '@/blackbox/.test/infra/seedRoleAuthoredHooks';
 import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
 import { waitForFile } from '@/blackbox/.test/infra/waitForFile';
-
-import {
-  chmodSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  readlinkSync,
-  realpathSync,
-  renameSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { join } from 'node:path';
 
 /**
  * .what = replaces any test-fns temp dir path with a stable `$TESTDIR` token
@@ -230,13 +228,10 @@ const readEnrollmentConfig = (input: { dir: string }): string => {
   );
   const configPath = join(brainDir, 'settings.of.repo.json');
   if (!existsSync(configPath))
-    throw new MalfunctionError(
-      'no enrollment config artifact was authored',
-      {
-        configPath,
-        hint: 'check the stub brain exited 0 and that enroll wrote the config before the spawn',
-      },
-    );
+    throw new MalfunctionError('no enrollment config artifact was authored', {
+      configPath,
+      hint: 'check the stub brain exited 0 and that enroll wrote the config before the spawn',
+    });
   return readFileSync(configPath, 'utf-8');
 };
 
@@ -283,10 +278,7 @@ const readEnrollmentLogRaw = (input: { dir: string }): string => {
       logPath,
       hint: 'check the stub brain exited 0 and that enroll findserted the actor before the spawn',
     });
-  return readFileSync(logPath, 'utf-8').replace(
-    /"at":"[^"]+"/g,
-    '"at":"$AT"',
-  );
+  return readFileSync(logPath, 'utf-8').replace(/"at":"[^"]+"/g, '"at":"$AT"');
 };
 
 /**
@@ -322,139 +314,176 @@ describe('rhx enroll --roles (acceptance)', () => {
     const dir = genTempDir({ slug: 'enroll-decode' });
     beforeAll(() => setupEnrollFixture(dir));
 
-    when('[t0] `enroll claude --roles -ghostrole` (the regression path)', () => {
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-ghostrole'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('the sentinel is decoded — clean role name, NO null byte', () => {
-        expect(run.status).not.toEqual(0);
-        // the regression glued a NUL onto the role; the fix removes it
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('ghostrole');
-        expect(run.stderr.toLowerCase()).toContain('not found');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t0] `enroll claude --roles -ghostrole` (the regression path)',
+      () => {
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-ghostrole'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then('the sentinel is decoded — clean role name, NO null byte', () => {
+          expect(run.status).not.toEqual(0);
+          // the regression glued a NUL onto the role; the fix removes it
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr.toLowerCase()).toContain('ghostrole');
+          expect(run.stderr.toLowerCase()).toContain('not found');
+        });
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t0b] `enroll claude --roles -ghostrole --output json` (the machine channel)', () => {
-      // the MACHINE counterpart of t0: the human `✋` snapshot above renders the
-      // readable fix (the intended withCliOutputErrors contract, criteria uc.1); the
-      // STRUCTURED verification lives HERE — a cron/supervisor reads the same failure
-      // as a parseable {class,message,hint}, so the structured error shape is drift-
-      // locked in the machine channel (usecase.11 addendum 4). the role-not-found path
-      // thus owns BOTH its human AND its machine snapshot — exhaustive coverage per
-      // rule.require.contract-snapshot-exhaustiveness (this is where the pre-`✋`
-      // json debug data is preserved, NOT lost — it moved to --output json)
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-ghostrole', '--output', 'json'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0b] `enroll claude --roles -ghostrole --output json` (the machine channel)',
+      () => {
+        // the MACHINE counterpart of t0: the human `✋` snapshot above renders the
+        // readable fix (the intended withCliOutputErrors contract, criteria uc.1); the
+        // STRUCTURED verification lives HERE — a cron/supervisor reads the same failure
+        // as a parseable {class,message,hint}, so the structured error shape is drift-
+        // locked in the machine channel (usecase.11 addendum 4). the role-not-found path
+        // thus owns BOTH its human AND its machine snapshot — exhaustive coverage per
+        // rule.require.contract-snapshot-exhaustiveness (this is where the pre-`✋`
+        // json debug data is preserved, NOT lost — it moved to --output json)
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: [
+              'enroll',
+              'claude',
+              '--roles',
+              '-ghostrole',
+              '--output',
+              'json',
+            ],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
 
-      then('the failure is a parseable structured error, not human prose', () => {
-        expect(run.status).not.toEqual(0);
-        // the human tree glyph must NOT appear — this is the machine channel
-        expect(run.stderr).not.toContain('✋');
-        // stderr parses as json the consumer branches on by field — the structured
-        // {class,message,hint} the ergo/mech lenses feared was lost is captured here
-        const shape = JSON.parse(run.stderr) as {
-          class: string;
-          message: string;
-          hint: string | null;
-        };
-        expect(shape.class).toEqual('ConstraintError');
-        expect(shape.message.toLowerCase()).toContain('ghostrole');
-        expect(shape.message.toLowerCase()).toContain('not found');
-        // the rolesLinked context survives — it rides the hint field (never dropped)
-        expect(`${shape.hint}`.toLowerCase()).toContain('linked roles');
-      });
+        then(
+          'the failure is a parseable structured error, not human prose',
+          () => {
+            expect(run.status).not.toEqual(0);
+            // the human tree glyph must NOT appear — this is the machine channel
+            expect(run.stderr).not.toContain('✋');
+            // stderr parses as json the consumer branches on by field — the structured
+            // {class,message,hint} the ergo/mech lenses feared was lost is captured here
+            const shape = JSON.parse(run.stderr) as {
+              class: string;
+              message: string;
+              hint: string | null;
+            };
+            expect(shape.class).toEqual('ConstraintError');
+            expect(shape.message.toLowerCase()).toContain('ghostrole');
+            expect(shape.message.toLowerCase()).toContain('not found');
+            // the rolesLinked context survives — it rides the hint field (never dropped)
+            expect(`${shape.hint}`.toLowerCase()).toContain('linked roles');
+          },
+        );
 
-      then('the structured error is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+        then('the structured error is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t1] `enroll claude --roles -ghostrole,+architect` (comma form)', () => {
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-ghostrole,+architect'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('comma form reaches the shared grammar, decoded, no null byte', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('ghostrole');
-        expect(run.stderr.toLowerCase()).toContain('not found');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t1] `enroll claude --roles -ghostrole,+architect` (comma form)',
+      () => {
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-ghostrole,+architect'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then(
+          'comma form reaches the shared grammar, decoded, no null byte',
+          () => {
+            expect(run.status).not.toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr.toLowerCase()).toContain('ghostrole');
+            expect(run.stderr.toLowerCase()).toContain('not found');
+          },
+        );
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t2] `enroll claude --roles "-ghostrole +architect"` (quoted space form)', () => {
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-ghostrole +architect'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('quoted-space form reaches the shared grammar, decoded, no null byte', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('ghostrole');
-        expect(run.stderr.toLowerCase()).toContain('not found');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t2] `enroll claude --roles "-ghostrole +architect"` (quoted space form)',
+      () => {
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-ghostrole +architect'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then(
+          'quoted-space form reaches the shared grammar, decoded, no null byte',
+          () => {
+            expect(run.status).not.toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr.toLowerCase()).toContain('ghostrole');
+            expect(run.stderr.toLowerCase()).toContain('not found');
+          },
+        );
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t3] `enroll claude --roles +mechanic,-mechanic` (contradiction)', () => {
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '+mechanic,-mechanic'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('the shared grammar rejects add+remove of the same role', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('add and remove');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t3] `enroll claude --roles +mechanic,-mechanic` (contradiction)',
+      () => {
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '+mechanic,-mechanic'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then('the shared grammar rejects add+remove of the same role', () => {
+          expect(run.status).not.toEqual(0);
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr.toLowerCase()).toContain('add and remove');
+        });
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t4] `enroll claude --roles mechanic,+architect` (mixed call)', () => {
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', 'mechanic,+architect'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('the shared grammar rejects a mix of absolute and incremental', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('mix');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t4] `enroll claude --roles mechanic,+architect` (mixed call)',
+      () => {
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', 'mechanic,+architect'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then(
+          'the shared grammar rejects a mix of absolute and incremental',
+          () => {
+            expect(run.status).not.toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr.toLowerCase()).toContain('mix');
+          },
+        );
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t5] `enroll claude --roles +` (empty role after sigil)', () => {
       const run = useThen('exits non-zero', () =>
@@ -482,11 +511,14 @@ describe('rhx enroll --roles (acceptance)', () => {
           logOnError: false,
         }),
       );
-      then('the shared grammar rejects an empty spec (no roles specified)', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('no roles specified');
-      });
+      then(
+        'the shared grammar rejects an empty spec (no roles specified)',
+        () => {
+          expect(run.status).not.toEqual(0);
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr.toLowerCase()).toContain('no roles specified');
+        },
+      );
       then('the error output is locked to a snapshot', () => {
         expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
@@ -505,545 +537,684 @@ describe('rhx enroll --roles (acceptance)', () => {
       stubPath = setupStubBrainPath({ dir });
     });
 
-    when('[t0] `enroll claude --roles -driver` (known role, delta subtract)', () => {
-      const run = useThen('exits 0 (valid spec, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] `enroll claude --roles -driver` (known role, delta subtract)',
+      () => {
+        const run = useThen(
+          'exits 0 (valid spec, reaches the stub brain)',
+          () =>
+            invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--roles', '-driver'],
+              cwd: dir,
+              env: { PATH: stubPath },
+              logOnError: false,
+            }),
+        );
 
-      then('no null byte leaks and no "not found" — driver IS a known role', () => {
-        expect(run.status).toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).not.toContain('not found');
-      });
+        then(
+          'no null byte leaks and no "not found" — driver IS a known role',
+          () => {
+            expect(run.status).toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr.toLowerCase()).not.toContain('not found');
+          },
+        );
 
-      then('the authored config drops driver but keeps the other roles', () => {
-        const config = readEnrollmentConfig({ dir });
-        // driver's hook is filtered out (delta subtract honored)
-        expect(config).not.toContain('role=driver');
-        // the rest of the defaults survive
-        expect(config).toContain('role=mechanic');
-        expect(config).toContain('role=architect');
-      });
+        then(
+          'the authored config drops driver but keeps the other roles',
+          () => {
+            const config = readEnrollmentConfig({ dir });
+            // driver's hook is filtered out (delta subtract honored)
+            expect(config).not.toContain('role=driver');
+            // the rest of the defaults survive
+            expect(config).toContain('role=mechanic');
+            expect(config).toContain('role=architect');
+          },
+        );
 
-      then('the authored config body is locked to a snapshot', () => {
-        // the generated actor settings.of.repo.json IS the wish's real
-        // output. snapshot the full filtered-hook set so the retained role set
-        // (sort order, retained permissions, dropped driver hook) is drift-locked
-        // in the pr diff — the toContain checks above cannot catch a widened
-        // filter that keeps too much
-        expect(
-          asSnapshotSafe(readEnrollmentConfig({ dir })),
-        ).toMatchSnapshot();
-      });
-
-      then('the success output is locked to a snapshot', () => {
-        // the stub brain emits no output; this locks that the success path leaks
-        // no unexpected rhachet output to stderr before the spawn
-        expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
-      });
-
-      then('the hash actor boots with the rhachet intro first and trusts the repo', () => {
-        // a hash actor is not special: its boot opens with the intro (vision e10), and its
-        // own .claude.json trusts the repo, so its clone meets no trust prompt (vision e18)
-        expect(getOneEnrolledActorDirName({ dir })).toMatch(/^actor\.via\.hash=/);
-        expect(getOneEnrolledActorFirstMeet({ dir })).toEqual({
-          firstBriefPath: 'rhachet/intro',
-          isRepoTrusted: true,
+        then('the authored config body is locked to a snapshot', () => {
+          // the generated actor settings.of.repo.json IS the wish's real
+          // output. snapshot the full filtered-hook set so the retained role set
+          // (sort order, retained permissions, dropped driver hook) is drift-locked
+          // in the pr diff — the toContain checks above cannot catch a widened
+          // filter that keeps too much
+          expect(
+            asSnapshotSafe(readEnrollmentConfig({ dir })),
+          ).toMatchSnapshot();
         });
-      });
-    });
+
+        then('the success output is locked to a snapshot', () => {
+          // the stub brain emits no output; this locks that the success path leaks
+          // no unexpected rhachet output to stderr before the spawn
+          expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
+        });
+
+        then(
+          'the hash actor boots with the rhachet intro first and trusts the repo',
+          () => {
+            // a hash actor is not special: its boot opens with the intro (vision e10), and its
+            // own .claude.json trusts the repo, so its clone meets no trust prompt (vision e18)
+            expect(getOneEnrolledActorDirName({ dir })).toMatch(
+              /^actor\.via\.hash=/,
+            );
+            expect(getOneEnrolledActorFirstMeet({ dir })).toEqual({
+              firstBriefPath: 'rhachet/intro',
+              isRepoTrusted: true,
+            });
+          },
+        );
+      },
+    );
   });
 
-  given('[case2b] the PRIMARY journey — bare `enroll claude` keeps the DEFAULT roleset', () => {
-    // the wish's most common hot path: `rhx enroll claude` with NO --roles. it must
-    // boot the repo's FULL default roleset (mechanic + architect + driver) unchanged.
-    // the primary user experience owed a snapshot per rule.require.acceptance-journey-
-    // coverage — every user-faced contract variant, above all the default one, needs
-    // a locked snapshot so a regression in the default behavior cannot ship undetected
-    const dir = genTempDir({ slug: 'enroll-default-roles' });
-    let stubPath: string;
-    beforeAll(() => {
-      setupEnrollFixture(dir);
-      seedRoleAuthoredHooks({ dir });
-      stubPath = setupStubBrainPath({ dir });
-    });
-
-    // init already rendered the repo's brain dir; capture its corpus before the enroll.
-    // 🚨 held in an OBJECT rather than as a bare string: `useBeforeAll` hands back a proxy,
-    //   and a proxy over a primitive compares as the proxy inside `toEqual`, never as the
-    //   value. one property read resolves it, so the scene shape is what makes the
-    //   immutable-reference idiom safe here (`howto.write-bdd`)
-    const before = useBeforeAll(async () => ({
-      repoBoot: readFileSync(join(dir, '.claude', 'boot.md'), 'utf-8'),
-    }));
-
-    when('[t0] `enroll claude` (no --roles → the default roleset)', () => {
-      const run = useThen('exits 0 (valid bare path, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
-      );
-
-      then('no null byte leaks and no "not found" — the bare path is clean', () => {
-        expect(run.status).toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).not.toContain('not found');
-      });
-
-      then('the authored config keeps ALL default roles (none dropped, none added)', () => {
-        const config = readEnrollmentConfig({ dir });
-        expect(config).toContain('role=mechanic');
-        expect(config).toContain('role=architect');
-        expect(config).toContain('role=driver');
-      });
-
-      then('the authored default-roleset config body is locked to a snapshot', () => {
-        // the default-roleset config IS the primary user experience — snapshot the
-        // full authored hook set so a regression that silently drops OR adds a default
-        // role surfaces in the pr diff (the toContain checks above cannot catch a
-        // widened set that keeps too much)
-        //
-        // .note = its `claudeMdExcludes` holds two entries where [case2]'s hash actor holds
-        //   eight, by design: an actor's list never names its OWN doors, and this bare enroll
-        //   lands in the repo actor, whose doors are the repo's. so only the human's home
-        //   CLAUDE.md and `CLAUDE.local.md` remain. a hash actor additionally names the repo
-        //   actor's doors (define.brain-dir-repo-vs-actor, .invariants)
-        expect(
-          asSnapshotSafe(readEnrollmentConfig({ dir })),
-        ).toMatchSnapshot();
-      });
-
-      then('the success output is locked to a snapshot', () => {
-        // the stub brain emits no output; this locks that the bare default-roles
-        // success path leaks no unexpected rhachet output before the spawn
-        expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
-      });
-
-      then('the bare enroll lands in the repo actor and mints no hash actor', () => {
-        // a bare enroll takes the ambient roles, which live only in the repo actor —
-        // so the clone reads the repo actor's brain dir, the one `<repo>/.claude`
-        // points at, and its corpus is the same one init rendered
-        const actorsDir = join(dir, '.agent', '.actors');
-        const actorHashDirs = readdirSync(actorsDir).filter((name) =>
-          name.startsWith('actor.via.hash='),
-        );
-        expect(actorHashDirs).toEqual([]);
-        const brainDir = join(actorsDir, 'actor.via.repo=ambient', 'brain', '.claude');
-        expect(existsSync(join(brainDir, 'boot.md'))).toBe(true);
-        expect(existsSync(join(brainDir, 'AGENTS.md'))).toBe(true);
-        expect(existsSync(join(brainDir, 'settings.of.repo.json'))).toBe(true);
-        expect(realpathSync(join(dir, '.claude'))).toEqual(realpathSync(brainDir));
-        expect(readFileSync(join(dir, '.claude', 'boot.md'), 'utf-8')).toEqual(
-          before.repoBoot,
-        );
-      });
-
-      then('the repo actor boots with the rhachet intro first and trusts the repo', () => {
-        // the everyday `claude` lands here: its boot opens with the intro (vision e10), and
-        // the repo actor's .claude.json trusts the repo, so no trust prompt (vision e18)
-        expect(getOneEnrolledActorFirstMeet({ dir })).toEqual({
-          firstBriefPath: 'rhachet/intro',
-          isRepoTrusted: true,
-        });
-      });
-    });
-
-    when('[t1] the same bare enroll with --output json (the machine handoff)', () => {
-      // the MACHINE twin of the tree success above — a supervisor that spawns the bare
-      // enroll with --output json reads a parseable handoff off stdout. this path runs
-      // via spawnSync (NO tty), which is precisely the supervisor's case: it is the
-      // DETACHED variant, a peer of the attended pty handoff (case2c), and each owes its
-      // own snapshot per rule.require.contract-snapshot-exhaustiveness
-      const run = useThen('exits 0 (bare enroll, machine handoff)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--output', 'json'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
-      );
-
-      then('a parseable handoff carries the serial + a NULL slug', () => {
-        expect(run.status).toEqual(0);
-        const parsed = JSON.parse(run.stdout) as {
-          outcome: string;
-          serial: string;
-          slug: string | null;
-          socketEligible: boolean;
-        };
-        expect(parsed.outcome).toEqual('baked');
-        expect(parsed.serial).toMatch(/^[0-9a-f-]{36}$/);
-        expect(parsed.slug).toEqual(null);
-        // 🔴 REACHABLE, though no tty was present. this line once asserted `false`, with
-        //   the comment "no tty under spawnSync → no socket stands up" — it encoded the
-        //   defect as the contract. a tty decides how a clone is WATCHED, never whether
-        //   it can be REACHED, so a supervisor (which never has one) would have been
-        //   handed a clone it could not `say` to — the exact case the flag exists for
-        //   (`define.invariant.clone-attendance-is-a-mode-never-a-reach`)
-        expect(parsed.socketEligible).toEqual(true);
-      });
-
-      then('the detached machine handoff shape is locked (machine contract)', () => {
-        // the serial (a uuid) is masked; outcome/slug/socketEligible stay stable — this
-        // locks the DETACHED handoff, a peer of the attended pty variant
-        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case2c] the grove, through a real enroll, under a HOME the case pins', () => {
-    // the wish's central layout: `settings.of.grove.json -> ~/.claude/settings.json` and
-    // `settings.json -> settings.of.grove.json`. the layout op has its own integration
-    // suite; this case proves the enroll path calls it, on both grove branches, with
-    // a HOME the case owns — never the host's, which decides the branch per box
-    // (`rule.require.hermetic-tests`)
-    //
-    // .note = the default stub PATH suffices here: the stub dir LEADS the PATH, so the stub
-    //   is the `claude` that runs on every box, and no row reads the version scan that a
-    //   host install could join (the `shadowed` form exists for the rows that snap it)
-
-    when('[t0] the HOME holds a `.claude/settings.json`', () => {
-      const scene = useBeforeAll(async () => {
-        const dir = genTempDir({ slug: 'enroll-grove-present' });
-        setupEnrollFixture(dir);
-        const home = join(dir, '.home');
-        mkdirSync(join(home, '.claude'), { recursive: true });
-        const grove = join(home, '.claude', 'settings.json');
-        writeFileSync(grove, '{ "model": "haiku" }\n', 'utf-8');
-        const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver'],
-          cwd: dir,
-          env: { PATH: setupStubBrainPath({ dir }), HOME: home },
-          logOnError: false,
-        });
-        const brainDir = join(
-          dir,
-          '.agent',
-          '.actors',
-          getOneEnrolledActorDirName({ dir }),
-          'brain',
-          '.claude',
-        );
-        return { run, grove, brainDir };
-      });
-
-      then('enroll exits 0 and says naught of an absent grove', () => {
-        expect(scene.run.status).toEqual(0);
-        expect(scene.run.stderr).not.toContain('no grove at');
-      });
-
-      then('the grove-present output is locked to a snapshot', () => {
-        // the case pins HOME, so the grove holds; only the credential line goes, since an
-        //   ANTHROPIC_API_KEY in the runner's env decides it
-        expect(asSnapshotSafeOfCredential(scene.run.stderr)).toMatchSnapshot();
-      });
-
-      then('settings.of.grove.json and settings.json are both arrows', () => {
-        expect(
-          lstatSync(join(scene.brainDir, 'settings.of.grove.json')).isSymbolicLink(),
-        ).toEqual(true);
-        expect(
-          lstatSync(join(scene.brainDir, 'settings.json')).isSymbolicLink(),
-        ).toEqual(true);
-      });
-
-      then('settings.json resolves, through the grove, to the HOME file', () => {
-        expect(readlinkSync(join(scene.brainDir, 'settings.json'))).toEqual(
-          'settings.of.grove.json',
-        );
-        expect(realpathSync(join(scene.brainDir, 'settings.json'))).toEqual(
-          realpathSync(scene.grove),
-        );
-      });
-    });
-
-    when('[t1] the HOME holds no `.claude/settings.json`', () => {
-      const scene = useBeforeAll(async () => {
-        const dir = genTempDir({ slug: 'enroll-grove-absent' });
-        setupEnrollFixture(dir);
-        const home = join(dir, '.home');
-        mkdirSync(join(home, '.claude'), { recursive: true });
-        const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver'],
-          cwd: dir,
-          env: { PATH: setupStubBrainPath({ dir }), HOME: home },
-          logOnError: false,
-        });
-        const brainDir = join(
-          dir,
-          '.agent',
-          '.actors',
-          getOneEnrolledActorDirName({ dir }),
-          'brain',
-          '.claude',
-        );
-        return { run, brainDir };
-      });
-
-      then('enroll exits 0 and names the absent grove and its path', () => {
-        expect(scene.run.status).toEqual(0);
-        expect(scene.run.stderr).toContain('ℹ no grove at ');
-        expect(scene.run.stderr).toContain(join('.home', '.claude', 'settings.json'));
-      });
-
-      then('the absent-grove notice is locked to a snapshot', () => {
-        // the grove line is the subject, so it stays; only the credential line goes, since
-        //   an ANTHROPIC_API_KEY in the runner's env decides it, never the pinned HOME
-        expect(asSnapshotSafeOfCredential(scene.run.stderr)).toMatchSnapshot();
-      });
-
-      then('neither grove arrow is written — not even a broken one', () => {
-        // lstat, never existsSync: existsSync follows the link, so a broken arrow to the
-        //   absent grove would read as absent and the defect would ship green
-        expect(
-          lstatSync(join(scene.brainDir, 'settings.of.grove.json'), {
-            throwIfNoEntry: false,
-          }),
-        ).toBeUndefined();
-        expect(
-          lstatSync(join(scene.brainDir, 'settings.json'), {
-            throwIfNoEntry: false,
-          }),
-        ).toBeUndefined();
-      });
-    });
-  });
-
-  given('[case2d] a repo still at the legacy repo actor dir, enrolled before any init', () => {
-    // an everyday `claude` (a bare enroll) can run on an upgraded repo before its first
-    //   `rhx init`. were enroll to make `actor.via.repo=ambient` first, the legacy move would
-    //   skip forever (a current dir already exists) and strand the tracked config. so enroll
-    //   moves the legacy dir before it makes any actor dir
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'enroll-legacy-actor-dir' });
-      setupEnrollFixture(dir);
-
-      // roll the repo actor dir back to its legacy name, with a marker the move must carry
-      const actorsRoot = join(dir, '.agent', '.actors');
-      const dirLegacy = join(actorsRoot, 'actor.via.slug=.default');
-      const dirCurrent = join(actorsRoot, 'actor.via.repo=ambient');
-      renameSync(dirCurrent, dirLegacy);
-      const marker = join('brain', '.claude', 'keep.json');
-      writeFileSync(join(dirLegacy, marker), '{"keep":"legacy"}\n', 'utf-8');
-
-      // aim `<repo>/.claude` at the legacy brain dir, as a repo from before the rename holds it
-      const linkRepo = join(dir, '.claude');
-      rmSync(linkRepo, { recursive: true, force: true });
-      symlinkSync(
-        join('.agent', '.actors', 'actor.via.slug=.default', 'brain', '.claude'),
-        linkRepo,
-      );
-
-      const home = join(dir, '.home');
-      mkdirSync(join(home, '.claude'), { recursive: true });
-      const run = invokeRhachetCliBinary({
-        args: ['enroll', 'claude'],
-        cwd: dir,
-        env: { PATH: setupStubBrainPath({ dir }), HOME: home },
-        logOnError: false,
-      });
-      return { run, dirLegacy, dirCurrent, marker, linkRepo };
-    });
-
-    when('[t0] a bare enroll runs', () => {
-      then('enroll exits 0', () => {
-        expect({ status: scene.run.status, stderr: scene.run.stderr }).toMatchObject({
-          status: 0,
-        });
-      });
-
-      then('the legacy dir is gone', () => {
-        expect(existsSync(scene.dirLegacy)).toEqual(false);
-      });
-
-      then('its content now lives under the current name', () => {
-        expect(readFileSync(join(scene.dirCurrent, scene.marker), 'utf-8')).toEqual(
-          '{"keep":"legacy"}\n',
-        );
-      });
-
-      then('`<repo>/.claude` is repointed at the current brain dir, never left to dangle', () => {
-        expect(readlinkSync(scene.linkRepo)).toEqual(
-          join('.agent', '.actors', 'actor.via.repo=ambient', 'brain', '.claude'),
-        );
-        expect(readFileSync(join(scene.linkRepo, 'keep.json'), 'utf-8')).toEqual(
-          '{"keep":"legacy"}\n',
-        );
-      });
-
-      then('the enroll report is locked, so what a human reads on the move is reviewable', () => {
-        // the move itself prints no row of its own: the everyday `claude` reports as any
-        //   bare enroll does, and the move shows only in the files above. the lock pins that
-        expect(asSnapshotSafeOfCredential(scene.run.stderr)).toMatchSnapshot();
-        expect(asSnapshotSafe(scene.run.stdout)).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case2e] 🔴 core invariant — a `-driver` clone loads no driver hook from ANY layer', () => {
-    // claude MERGES hooks across every settings source it reads, so a filtered `--settings`
-    //   file proves naught on its own. this case reads every layer the recorded spawn argv
-    //   names and asserts none carries a driver hook; then it plants a driver hook in the
-    //   grove (the shape main shipped) and asserts enroll refuses before the brain starts
-    //   (`inventory.of=requirements.case=9`)
-
-    when('[t0] a `-driver` enroll in a repo whose roles author driver hooks', () => {
-      const scene = useBeforeAll(async () => {
-        const dir = genTempDir({ slug: 'enroll-invariant-no-driver-layer' });
+  given(
+    '[case2b] the PRIMARY journey — bare `enroll claude` keeps the DEFAULT roleset',
+    () => {
+      // the wish's most common hot path: `rhx enroll claude` with NO --roles. it must
+      // boot the repo's FULL default roleset (mechanic + architect + driver) unchanged.
+      // the primary user experience owed a snapshot per rule.require.acceptance-journey-
+      // coverage — every user-faced contract variant, above all the default one, needs
+      // a locked snapshot so a regression in the default behavior cannot ship undetected
+      const dir = genTempDir({ slug: 'enroll-default-roles' });
+      let stubPath: string;
+      beforeAll(() => {
         setupEnrollFixture(dir);
         seedRoleAuthoredHooks({ dir });
-        const home = join(dir, '.home');
-        mkdirSync(join(home, '.claude'), { recursive: true });
-        writeFileSync(join(home, '.claude', 'settings.json'), '{}\n', 'utf-8');
-        const recorder = setupArgvRecorderBrainPath({ dir });
-        const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver'],
-          cwd: dir,
-          env: { PATH: recorder.path, HOME: home },
-          logOnError: false,
+        stubPath = setupStubBrainPath({ dir });
+      });
+
+      // init already rendered the repo's brain dir; capture its corpus before the enroll.
+      // 🚨 held in an OBJECT rather than as a bare string: `useBeforeAll` hands back a proxy,
+      //   and a proxy over a primitive compares as the proxy inside `toEqual`, never as the
+      //   value. one property read resolves it, so the scene shape is what makes the
+      //   immutable-reference idiom safe here (`howto.write-bdd`)
+      const before = useBeforeAll(async () => ({
+        repoBoot: readFileSync(join(dir, '.claude', 'boot.md'), 'utf-8'),
+      }));
+
+      when('[t0] `enroll claude` (no --roles → the default roleset)', () => {
+        const run = useThen(
+          'exits 0 (valid bare path, reaches the stub brain)',
+          () =>
+            invokeRhachetCliBinary({
+              args: ['enroll', 'claude'],
+              cwd: dir,
+              env: { PATH: stubPath },
+              logOnError: false,
+            }),
+        );
+
+        then(
+          'no null byte leaks and no "not found" — the bare path is clean',
+          () => {
+            expect(run.status).toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr.toLowerCase()).not.toContain('not found');
+          },
+        );
+
+        then(
+          'the authored config keeps ALL default roles (none dropped, none added)',
+          () => {
+            const config = readEnrollmentConfig({ dir });
+            expect(config).toContain('role=mechanic');
+            expect(config).toContain('role=architect');
+            expect(config).toContain('role=driver');
+          },
+        );
+
+        then(
+          'the authored default-roleset config body is locked to a snapshot',
+          () => {
+            // the default-roleset config IS the primary user experience — snapshot the
+            // full authored hook set so a regression that silently drops OR adds a default
+            // role surfaces in the pr diff (the toContain checks above cannot catch a
+            // widened set that keeps too much)
+            //
+            // .note = its `claudeMdExcludes` holds two entries where [case2]'s hash actor holds
+            //   eight, by design: an actor's list never names its OWN doors, and this bare enroll
+            //   lands in the repo actor, whose doors are the repo's. so only the human's home
+            //   CLAUDE.md and `CLAUDE.local.md` remain. a hash actor additionally names the repo
+            //   actor's doors (define.brain-dir-repo-vs-actor, .invariants)
+            expect(
+              asSnapshotSafe(readEnrollmentConfig({ dir })),
+            ).toMatchSnapshot();
+          },
+        );
+
+        then('the success output is locked to a snapshot', () => {
+          // the stub brain emits no output; this locks that the bare default-roles
+          // success path leaks no unexpected rhachet output before the spawn
+          expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
         });
-        const argv = run.status === 0
-          ? await readRecordedBrainArgv({ recordPath: recorder.recordPath })
-          : [];
-        const brainDir = join(
-          dir,
-          '.agent',
-          '.actors',
-          getOneEnrolledActorDirName({ dir }),
-          'brain',
-          '.claude',
+
+        then(
+          'the bare enroll lands in the repo actor and mints no hash actor',
+          () => {
+            // a bare enroll takes the ambient roles, which live only in the repo actor —
+            // so the clone reads the repo actor's brain dir, the one `<repo>/.claude`
+            // points at, and its corpus is the same one init rendered
+            const actorsDir = join(dir, '.agent', '.actors');
+            const actorHashDirs = readdirSync(actorsDir).filter((name) =>
+              name.startsWith('actor.via.hash='),
+            );
+            expect(actorHashDirs).toEqual([]);
+            const brainDir = join(
+              actorsDir,
+              'actor.via.repo=ambient',
+              'brain',
+              '.claude',
+            );
+            expect(existsSync(join(brainDir, 'boot.md'))).toBe(true);
+            expect(existsSync(join(brainDir, 'AGENTS.md'))).toBe(true);
+            expect(existsSync(join(brainDir, 'settings.of.repo.json'))).toBe(
+              true,
+            );
+            expect(realpathSync(join(dir, '.claude'))).toEqual(
+              realpathSync(brainDir),
+            );
+            expect(
+              readFileSync(join(dir, '.claude', 'boot.md'), 'utf-8'),
+            ).toEqual(before.repoBoot);
+          },
         );
-        return { dir, run, argv, brainDir };
-      });
 
-      then('enroll exits 0', () => {
-        expect(scene.run.status).toEqual(0);
-      });
-
-      then('the spawn reads the user source alone, so no repo layer joins the merge', () => {
-        const index = scene.argv.indexOf('--setting-sources');
-        expect(scene.argv[index + 1]).toEqual('user');
-        expect(scene.argv.filter((arg) => arg === '--setting-sources')).toHaveLength(1);
-      });
-
-      then('no layer the clone reads carries a driver hook', () => {
-        const flagLayers = scene.argv.flatMap((arg, index) =>
-          arg === '--settings' ? [scene.argv[index + 1]!] : [],
+        then(
+          'the repo actor boots with the rhachet intro first and trusts the repo',
+          () => {
+            // the everyday `claude` lands here: its boot opens with the intro (vision e10), and
+            // the repo actor's .claude.json trusts the repo, so no trust prompt (vision e18)
+            expect(getOneEnrolledActorFirstMeet({ dir })).toEqual({
+              firstBriefPath: 'rhachet/intro',
+              isRepoTrusted: true,
+            });
+          },
         );
-        const layers = [join(scene.brainDir, 'settings.json'), ...flagLayers];
-        expect(flagLayers).toHaveLength(1);
-        for (const layer of layers) {
-          const content = existsSync(layer) ? readFileSync(layer, 'utf-8') : '';
-          expect({ layer, hasDriver: content.includes('role=driver') }).toEqual({
-            layer,
-            hasDriver: false,
+      });
+
+      when(
+        '[t1] the same bare enroll with --output json (the machine handoff)',
+        () => {
+          // the MACHINE twin of the tree success above — a supervisor that spawns the bare
+          // enroll with --output json reads a parseable handoff off stdout. this path runs
+          // via spawnSync (NO tty), which is precisely the supervisor's case: it is the
+          // DETACHED variant, a peer of the attended pty handoff (case2c), and each owes its
+          // own snapshot per rule.require.contract-snapshot-exhaustiveness
+          const run = useThen('exits 0 (bare enroll, machine handoff)', () =>
+            invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--output', 'json'],
+              cwd: dir,
+              env: { PATH: stubPath },
+              logOnError: false,
+            }),
+          );
+
+          then('a parseable handoff carries the serial + a NULL slug', () => {
+            expect(run.status).toEqual(0);
+            const parsed = JSON.parse(run.stdout) as {
+              outcome: string;
+              serial: string;
+              slug: string | null;
+              socketEligible: boolean;
+            };
+            expect(parsed.outcome).toEqual('baked');
+            expect(parsed.serial).toMatch(/^[0-9a-f-]{36}$/);
+            expect(parsed.slug).toEqual(null);
+            // 🔴 REACHABLE, though no tty was present. this line once asserted `false`, with
+            //   the comment "no tty under spawnSync → no socket stands up" — it encoded the
+            //   defect as the contract. a tty decides how a clone is WATCHED, never whether
+            //   it can be REACHED, so a supervisor (which never has one) would have been
+            //   handed a clone it could not `say` to — the exact case the flag exists for
+            //   (`define.invariant.clone-attendance-is-a-mode-never-a-reach`)
+            expect(parsed.socketEligible).toEqual(true);
           });
-        }
+
+          then(
+            'the detached machine handoff shape is locked (machine contract)',
+            () => {
+              // the serial (a uuid) is masked; outcome/slug/socketEligible stay stable — this
+              // locks the DETACHED handoff, a peer of the attended pty variant
+              expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+            },
+          );
+        },
+      );
+    },
+  );
+
+  given(
+    '[case2c] the grove, through a real enroll, under a HOME the case pins',
+    () => {
+      // the wish's central layout: `settings.of.grove.json -> ~/.claude/settings.json` and
+      // `settings.json -> settings.of.grove.json`. the layout op has its own integration
+      // suite; this case proves the enroll path calls it, on both grove branches, with
+      // a HOME the case owns — never the host's, which decides the branch per box
+      // (`rule.require.hermetic-tests`)
+      //
+      // .note = the default stub PATH suffices here: the stub dir LEADS the PATH, so the stub
+      //   is the `claude` that runs on every box, and no row reads the version scan that a
+      //   host install could join (the `shadowed` form exists for the rows that snap it)
+
+      when('[t0] the HOME holds a `.claude/settings.json`', () => {
+        const scene = useBeforeAll(async () => {
+          const dir = genTempDir({ slug: 'enroll-grove-present' });
+          setupEnrollFixture(dir);
+          const home = join(dir, '.home');
+          mkdirSync(join(home, '.claude'), { recursive: true });
+          const grove = join(home, '.claude', 'settings.json');
+          writeFileSync(grove, '{ "model": "haiku" }\n', 'utf-8');
+          const run = invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-driver'],
+            cwd: dir,
+            env: { PATH: setupStubBrainPath({ dir }), HOME: home },
+            logOnError: false,
+          });
+          const brainDir = join(
+            dir,
+            '.agent',
+            '.actors',
+            getOneEnrolledActorDirName({ dir }),
+            'brain',
+            '.claude',
+          );
+          return { run, grove, brainDir };
+        });
+
+        then('enroll exits 0 and says naught of an absent grove', () => {
+          expect(scene.run.status).toEqual(0);
+          expect(scene.run.stderr).not.toContain('no grove at');
+        });
+
+        then('the grove-present output is locked to a snapshot', () => {
+          // the case pins HOME, so the grove holds; only the credential line goes, since an
+          //   ANTHROPIC_API_KEY in the runner's env decides it
+          expect(
+            asSnapshotSafeOfCredential(scene.run.stderr),
+          ).toMatchSnapshot();
+        });
+
+        then('settings.of.grove.json and settings.json are both arrows', () => {
+          expect(
+            lstatSync(
+              join(scene.brainDir, 'settings.of.grove.json'),
+            ).isSymbolicLink(),
+          ).toEqual(true);
+          expect(
+            lstatSync(join(scene.brainDir, 'settings.json')).isSymbolicLink(),
+          ).toEqual(true);
+        });
+
+        then(
+          'settings.json resolves, through the grove, to the HOME file',
+          () => {
+            expect(readlinkSync(join(scene.brainDir, 'settings.json'))).toEqual(
+              'settings.of.grove.json',
+            );
+            expect(realpathSync(join(scene.brainDir, 'settings.json'))).toEqual(
+              realpathSync(scene.grove),
+            );
+          },
+        );
       });
 
-      then('the enrolled roles still boot their own hooks', () => {
-        const flagIndex = scene.argv.indexOf('--settings');
-        const content = readFileSync(scene.argv[flagIndex + 1]!, 'utf-8');
-        expect(content).toContain('repo=ehmpathy/role=mechanic');
-      });
-    });
+      when('[t1] the HOME holds no `.claude/settings.json`', () => {
+        const scene = useBeforeAll(async () => {
+          const dir = genTempDir({ slug: 'enroll-grove-absent' });
+          setupEnrollFixture(dir);
+          const home = join(dir, '.home');
+          mkdirSync(join(home, '.claude'), { recursive: true });
+          const run = invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-driver'],
+            cwd: dir,
+            env: { PATH: setupStubBrainPath({ dir }), HOME: home },
+            logOnError: false,
+          });
+          const brainDir = join(
+            dir,
+            '.agent',
+            '.actors',
+            getOneEnrolledActorDirName({ dir }),
+            'brain',
+            '.claude',
+          );
+          return { run, brainDir };
+        });
 
-    when('[t1] the HOME grove carries a driver-authored hook (the layout main shipped)', () => {
+        then('enroll exits 0 and names the absent grove and its path', () => {
+          expect(scene.run.status).toEqual(0);
+          expect(scene.run.stderr).toContain('ℹ no grove at ');
+          expect(scene.run.stderr).toContain(
+            join('.home', '.claude', 'settings.json'),
+          );
+        });
+
+        then('the absent-grove notice is locked to a snapshot', () => {
+          // the grove line is the subject, so it stays; only the credential line goes, since
+          //   an ANTHROPIC_API_KEY in the runner's env decides it, never the pinned HOME
+          expect(
+            asSnapshotSafeOfCredential(scene.run.stderr),
+          ).toMatchSnapshot();
+        });
+
+        then('neither grove arrow is written — not even a broken one', () => {
+          // lstat, never existsSync: existsSync follows the link, so a broken arrow to the
+          //   absent grove would read as absent and the defect would ship green
+          expect(
+            lstatSync(join(scene.brainDir, 'settings.of.grove.json'), {
+              throwIfNoEntry: false,
+            }),
+          ).toBeUndefined();
+          expect(
+            lstatSync(join(scene.brainDir, 'settings.json'), {
+              throwIfNoEntry: false,
+            }),
+          ).toBeUndefined();
+        });
+      });
+    },
+  );
+
+  given(
+    '[case2d] a repo still at the legacy repo actor dir, enrolled before any init',
+    () => {
+      // an everyday `claude` (a bare enroll) can run on an upgraded repo before its first
+      //   `rhx init`. were enroll to make `actor.via.repo=ambient` first, the legacy move would
+      //   skip forever (a current dir already exists) and strand the tracked config. so enroll
+      //   moves the legacy dir before it makes any actor dir
       const scene = useBeforeAll(async () => {
-        const dir = genTempDir({ slug: 'enroll-invariant-grove-leak' });
+        const dir = genTempDir({ slug: 'enroll-legacy-actor-dir' });
         setupEnrollFixture(dir);
+
+        // roll the repo actor dir back to its legacy name, with a marker the move must carry
+        const actorsRoot = join(dir, '.agent', '.actors');
+        const dirLegacy = join(actorsRoot, 'actor.via.slug=.default');
+        const dirCurrent = join(actorsRoot, 'actor.via.repo=ambient');
+        renameSync(dirCurrent, dirLegacy);
+        const marker = join('brain', '.claude', 'keep.json');
+        writeFileSync(join(dirLegacy, marker), '{"keep":"legacy"}\n', 'utf-8');
+
+        // aim `<repo>/.claude` at the legacy brain dir, as a repo from before the rename holds it
+        const linkRepo = join(dir, '.claude');
+        rmSync(linkRepo, { recursive: true, force: true });
+        symlinkSync(
+          join(
+            '.agent',
+            '.actors',
+            'actor.via.slug=.default',
+            'brain',
+            '.claude',
+          ),
+          linkRepo,
+        );
+
         const home = join(dir, '.home');
         mkdirSync(join(home, '.claude'), { recursive: true });
-        writeFileSync(
-          join(home, '.claude', 'settings.json'),
-          `${JSON.stringify(
-            {
-              hooks: {
-                SessionStart: [
-                  {
-                    matcher: '*',
-                    hooks: [
-                      { type: 'command', command: 'true', author: 'repo=bhrain/role=driver' },
-                    ],
-                  },
-                ],
-              },
-            },
-            null,
-            2,
-          )}\n`,
-          'utf-8',
-        );
-        const recorder = setupArgvRecorderBrainPath({ dir });
         const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver'],
+          args: ['enroll', 'claude'],
           cwd: dir,
-          env: { PATH: recorder.path, HOME: home },
+          env: { PATH: setupStubBrainPath({ dir }), HOME: home },
           logOnError: false,
         });
-        return { run, recorder };
+        return { run, dirLegacy, dirCurrent, marker, linkRepo };
       });
 
-      then('enroll refuses with exit 2, before the brain spawns', () => {
-        expect(scene.run.status).toEqual(2);
-        expect(existsSync(scene.recorder.recordPath)).toEqual(false);
+      when('[t0] a bare enroll runs', () => {
+        then('enroll exits 0', () => {
+          expect({
+            status: scene.run.status,
+            stderr: scene.run.stderr,
+          }).toMatchObject({
+            status: 0,
+          });
+        });
+
+        then('the legacy dir is gone', () => {
+          expect(existsSync(scene.dirLegacy)).toEqual(false);
+        });
+
+        then('its content now lives under the current name', () => {
+          expect(
+            readFileSync(join(scene.dirCurrent, scene.marker), 'utf-8'),
+          ).toEqual('{"keep":"legacy"}\n');
+        });
+
+        then(
+          '`<repo>/.claude` is repointed at the current brain dir, never left to dangle',
+          () => {
+            expect(readlinkSync(scene.linkRepo)).toEqual(
+              join(
+                '.agent',
+                '.actors',
+                'actor.via.repo=ambient',
+                'brain',
+                '.claude',
+              ),
+            );
+            expect(
+              readFileSync(join(scene.linkRepo, 'keep.json'), 'utf-8'),
+            ).toEqual('{"keep":"legacy"}\n');
+          },
+        );
+
+        then(
+          'the enroll report is locked, so what a human reads on the move is reviewable',
+          () => {
+            // the move itself prints no row of its own: the everyday `claude` reports as any
+            //   bare enroll does, and the move shows only in the files above. the lock pins that
+            expect(
+              asSnapshotSafeOfCredential(scene.run.stderr),
+            ).toMatchSnapshot();
+            expect(asSnapshotSafe(scene.run.stdout)).toMatchSnapshot();
+          },
+        );
       });
+    },
+  );
 
-      then('the refusal names the leaked author and the layer it came from', () => {
-        expect(scene.run.stderr).toContain('ConstraintError');
-        expect(scene.run.stderr).toContain('repo=bhrain/role=driver');
-        expect(scene.run.stderr).toContain('.home/.claude/settings.json');
-      });
+  given(
+    '[case2e] 🔴 core invariant — a `-driver` clone loads no driver hook from ANY layer',
+    () => {
+      // claude MERGES hooks across every settings source it reads, so a filtered `--settings`
+      //   file proves naught on its own. this case reads every layer the recorded spawn argv
+      //   names and asserts none carries a driver hook; then it plants a driver hook in the
+      //   grove (the shape main shipped) and asserts enroll refuses before the brain starts
+      //   (`inventory.of=requirements.case=9`)
 
-      then('the refusal is locked to a snapshot', () => {
-        expect(asSnapshotSafeOfCredential(scene.run.stderr)).toMatchSnapshot();
-      });
-    });
-  });
+      when(
+        '[t0] a `-driver` enroll in a repo whose roles author driver hooks',
+        () => {
+          const scene = useBeforeAll(async () => {
+            const dir = genTempDir({
+              slug: 'enroll-invariant-no-driver-layer',
+            });
+            setupEnrollFixture(dir);
+            seedRoleAuthoredHooks({ dir });
+            const home = join(dir, '.home');
+            mkdirSync(join(home, '.claude'), { recursive: true });
+            writeFileSync(
+              join(home, '.claude', 'settings.json'),
+              '{}\n',
+              'utf-8',
+            );
+            const recorder = setupArgvRecorderBrainPath({ dir });
+            const run = invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--roles', '-driver'],
+              cwd: dir,
+              env: { PATH: recorder.path, HOME: home },
+              logOnError: false,
+            });
+            const argv =
+              run.status === 0
+                ? await readRecordedBrainArgv({
+                    recordPath: recorder.recordPath,
+                  })
+                : [];
+            const brainDir = join(
+              dir,
+              '.agent',
+              '.actors',
+              getOneEnrolledActorDirName({ dir }),
+              'brain',
+              '.claude',
+            );
+            return { dir, run, argv, brainDir };
+          });
 
-  given('[case3] positive replace — bare `mechanic` keeps ONLY mechanic', () => {
-    const dir = genTempDir({ slug: 'enroll-positive-replace' });
-    let stubPath: string;
-    beforeAll(() => {
-      setupEnrollFixture(dir);
-      seedRoleAuthoredHooks({ dir });
-      stubPath = setupStubBrainPath({ dir });
-    });
+          then('enroll exits 0', () => {
+            expect(scene.run.status).toEqual(0);
+          });
 
-    when('[t0] `enroll claude --roles mechanic` (replace mode)', () => {
-      const run = useThen('exits 0 (valid spec, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', 'mechanic'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
+          then(
+            'the spawn reads the user source alone, so no repo layer joins the merge',
+            () => {
+              const index = scene.argv.indexOf('--setting-sources');
+              expect(scene.argv[index + 1]).toEqual('user');
+              expect(
+                scene.argv.filter((arg) => arg === '--setting-sources'),
+              ).toHaveLength(1);
+            },
+          );
+
+          then('no layer the clone reads carries a driver hook', () => {
+            const flagLayers = scene.argv.flatMap((arg, index) =>
+              arg === '--settings' ? [scene.argv[index + 1]!] : [],
+            );
+            const layers = [
+              join(scene.brainDir, 'settings.json'),
+              ...flagLayers,
+            ];
+            expect(flagLayers).toHaveLength(1);
+            for (const layer of layers) {
+              const content = existsSync(layer)
+                ? readFileSync(layer, 'utf-8')
+                : '';
+              expect({
+                layer,
+                hasDriver: content.includes('role=driver'),
+              }).toEqual({
+                layer,
+                hasDriver: false,
+              });
+            }
+          });
+
+          then('the enrolled roles still boot their own hooks', () => {
+            const flagIndex = scene.argv.indexOf('--settings');
+            const content = readFileSync(scene.argv[flagIndex + 1]!, 'utf-8');
+            expect(content).toContain('repo=ehmpathy/role=mechanic');
+          });
+        },
       );
 
-      then('the authored config keeps ONLY mechanic — driver + architect gone', () => {
-        expect(run.status).toEqual(0);
-        const config = readEnrollmentConfig({ dir });
-        expect(config).toContain('role=mechanic');
-        expect(config).not.toContain('role=driver');
-        expect(config).not.toContain('role=architect');
+      when(
+        '[t1] the HOME grove carries a driver-authored hook (the layout main shipped)',
+        () => {
+          const scene = useBeforeAll(async () => {
+            const dir = genTempDir({ slug: 'enroll-invariant-grove-leak' });
+            setupEnrollFixture(dir);
+            const home = join(dir, '.home');
+            mkdirSync(join(home, '.claude'), { recursive: true });
+            writeFileSync(
+              join(home, '.claude', 'settings.json'),
+              `${JSON.stringify(
+                {
+                  hooks: {
+                    SessionStart: [
+                      {
+                        matcher: '*',
+                        hooks: [
+                          {
+                            type: 'command',
+                            command: 'true',
+                            author: 'repo=bhrain/role=driver',
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                },
+                null,
+                2,
+              )}\n`,
+              'utf-8',
+            );
+            const recorder = setupArgvRecorderBrainPath({ dir });
+            const run = invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--roles', '-driver'],
+              cwd: dir,
+              env: { PATH: recorder.path, HOME: home },
+              logOnError: false,
+            });
+            return { run, recorder };
+          });
+
+          then('enroll refuses with exit 2, before the brain spawns', () => {
+            expect(scene.run.status).toEqual(2);
+            expect(existsSync(scene.recorder.recordPath)).toEqual(false);
+          });
+
+          then(
+            'the refusal names the leaked author and the layer it came from',
+            () => {
+              expect(scene.run.stderr).toContain('ConstraintError');
+              expect(scene.run.stderr).toContain('repo=bhrain/role=driver');
+              expect(scene.run.stderr).toContain('.home/.claude/settings.json');
+            },
+          );
+
+          then('the refusal is locked to a snapshot', () => {
+            expect(
+              asSnapshotSafeOfCredential(scene.run.stderr),
+            ).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
+
+  given(
+    '[case3] positive replace — bare `mechanic` keeps ONLY mechanic',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-positive-replace' });
+      let stubPath: string;
+      beforeAll(() => {
+        setupEnrollFixture(dir);
+        seedRoleAuthoredHooks({ dir });
+        stubPath = setupStubBrainPath({ dir });
       });
 
-      then('the authored config body is locked to a snapshot', () => {
-        // lock the replace-path retained hook set in the pr diff
-        expect(
-          asSnapshotSafe(readEnrollmentConfig({ dir })),
-        ).toMatchSnapshot();
+      when('[t0] `enroll claude --roles mechanic` (replace mode)', () => {
+        const run = useThen(
+          'exits 0 (valid spec, reaches the stub brain)',
+          () =>
+            invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--roles', 'mechanic'],
+              cwd: dir,
+              env: { PATH: stubPath },
+              logOnError: false,
+            }),
+        );
+
+        then(
+          'the authored config keeps ONLY mechanic — driver + architect gone',
+          () => {
+            expect(run.status).toEqual(0);
+            const config = readEnrollmentConfig({ dir });
+            expect(config).toContain('role=mechanic');
+            expect(config).not.toContain('role=driver');
+            expect(config).not.toContain('role=architect');
+          },
+        );
+
+        then('the authored config body is locked to a snapshot', () => {
+          // lock the replace-path retained hook set in the pr diff
+          expect(
+            asSnapshotSafe(readEnrollmentConfig({ dir })),
+          ).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
   given('[case4] positive add — `+architect` keeps the default set', () => {
     const dir = genTempDir({ slug: 'enroll-positive-add' });
@@ -1075,86 +1246,106 @@ describe('rhx enroll --roles (acceptance)', () => {
 
       then('the authored config body is locked to a snapshot', () => {
         // lock the full retained hook set for the add path in the pr diff
-        expect(
-          asSnapshotSafe(readEnrollmentConfig({ dir })),
-        ).toMatchSnapshot();
+        expect(asSnapshotSafe(readEnrollmentConfig({ dir }))).toMatchSnapshot();
       });
     });
   });
 
-  given('[case5] positive mixed — `-driver,+architect` (comma) drops driver', () => {
-    const dir = genTempDir({ slug: 'enroll-positive-mixed-comma' });
-    let stubPath: string;
-    beforeAll(() => {
-      setupEnrollFixture(dir);
-      seedRoleAuthoredHooks({ dir });
-      stubPath = setupStubBrainPath({ dir });
-    });
+  given(
+    '[case5] positive mixed — `-driver,+architect` (comma) drops driver',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-positive-mixed-comma' });
+      let stubPath: string;
+      beforeAll(() => {
+        setupEnrollFixture(dir);
+        seedRoleAuthoredHooks({ dir });
+        stubPath = setupStubBrainPath({ dir });
+      });
 
-    when('[t0] `enroll claude --roles -driver,+architect` (comma mixed)', () => {
-      const run = useThen('exits 0 (valid spec, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver,+architect'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
+      when(
+        '[t0] `enroll claude --roles -driver,+architect` (comma mixed)',
+        () => {
+          const run = useThen(
+            'exits 0 (valid spec, reaches the stub brain)',
+            () =>
+              invokeRhachetCliBinary({
+                args: ['enroll', 'claude', '--roles', '-driver,+architect'],
+                cwd: dir,
+                env: { PATH: stubPath },
+                logOnError: false,
+              }),
+          );
+
+          then(
+            'the comma mixed spec drops driver and keeps mechanic + architect',
+            () => {
+              expect(run.status).toEqual(0);
+              expect(run.stderr).not.toContain('\u0000');
+              const config = readEnrollmentConfig({ dir });
+              expect(config).not.toContain('role=driver');
+              expect(config).toContain('role=mechanic');
+              expect(config).toContain('role=architect');
+            },
+          );
+
+          then('the authored config body is locked to a snapshot', () => {
+            // lock the comma-form retained hook set in the pr diff
+            expect(
+              asSnapshotSafe(readEnrollmentConfig({ dir })),
+            ).toMatchSnapshot();
+          });
+        },
       );
+    },
+  );
 
-      then('the comma mixed spec drops driver and keeps mechanic + architect', () => {
-        expect(run.status).toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        const config = readEnrollmentConfig({ dir });
-        expect(config).not.toContain('role=driver');
-        expect(config).toContain('role=mechanic');
-        expect(config).toContain('role=architect');
+  given(
+    '[case6] positive mixed — `"-driver +architect"` (space) drops driver',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-positive-mixed-space' });
+      let stubPath: string;
+      beforeAll(() => {
+        setupEnrollFixture(dir);
+        seedRoleAuthoredHooks({ dir });
+        stubPath = setupStubBrainPath({ dir });
       });
 
-      then('the authored config body is locked to a snapshot', () => {
-        // lock the comma-form retained hook set in the pr diff
-        expect(
-          asSnapshotSafe(readEnrollmentConfig({ dir })),
-        ).toMatchSnapshot();
-      });
-    });
-  });
+      when(
+        '[t0] `enroll claude --roles "-driver +architect"` (quoted space mixed)',
+        () => {
+          const run = useThen(
+            'exits 0 (valid spec, reaches the stub brain)',
+            () =>
+              invokeRhachetCliBinary({
+                args: ['enroll', 'claude', '--roles', '-driver +architect'],
+                cwd: dir,
+                env: { PATH: stubPath },
+                logOnError: false,
+              }),
+          );
 
-  given('[case6] positive mixed — `"-driver +architect"` (space) drops driver', () => {
-    const dir = genTempDir({ slug: 'enroll-positive-mixed-space' });
-    let stubPath: string;
-    beforeAll(() => {
-      setupEnrollFixture(dir);
-      seedRoleAuthoredHooks({ dir });
-      stubPath = setupStubBrainPath({ dir });
-    });
+          then(
+            'the space mixed spec drops driver and keeps mechanic + architect',
+            () => {
+              expect(run.status).toEqual(0);
+              expect(run.stderr).not.toContain('\u0000');
+              const config = readEnrollmentConfig({ dir });
+              expect(config).not.toContain('role=driver');
+              expect(config).toContain('role=mechanic');
+              expect(config).toContain('role=architect');
+            },
+          );
 
-    when('[t0] `enroll claude --roles "-driver +architect"` (quoted space mixed)', () => {
-      const run = useThen('exits 0 (valid spec, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver +architect'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
+          then('the authored config body is locked to a snapshot', () => {
+            // lock the space-form retained hook set in the pr diff
+            expect(
+              asSnapshotSafe(readEnrollmentConfig({ dir })),
+            ).toMatchSnapshot();
+          });
+        },
       );
-
-      then('the space mixed spec drops driver and keeps mechanic + architect', () => {
-        expect(run.status).toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        const config = readEnrollmentConfig({ dir });
-        expect(config).not.toContain('role=driver');
-        expect(config).toContain('role=mechanic');
-        expect(config).toContain('role=architect');
-      });
-
-      then('the authored config body is locked to a snapshot', () => {
-        // lock the space-form retained hook set in the pr diff
-        expect(
-          asSnapshotSafe(readEnrollmentConfig({ dir })),
-        ).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 
   given('[case7] the `-r` short alias runs the full path end-to-end', () => {
     // the `-r` sentinel fix (getPreprocessedRoleArgv) was proven only at the unit
@@ -1168,104 +1359,130 @@ describe('rhx enroll --roles (acceptance)', () => {
       stubPath = setupStubBrainPath({ dir });
     });
 
-    when('[t0] `enroll claude -r -driver` (short alias + delta subtract)', () => {
-      const run = useThen('exits 0 (valid spec via `-r`, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '-r', '-driver'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
-      );
-
-      then('the `-r` alias decodes `-driver` cleanly — no null byte, driver dropped', () => {
-        expect(run.status).toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).not.toContain('not found');
-        const config = readEnrollmentConfig({ dir });
-        expect(config).not.toContain('role=driver');
-        expect(config).toContain('role=mechanic');
-        expect(config).toContain('role=architect');
-      });
-
-      then('the authored config body is locked to a snapshot', () => {
-        // case7 is the highest-value regression clamp (`-r` short alias through
-        // the real argv preprocessor — the exact seam the bug slipped through).
-        // lock its authored hook set so the `-r` delta result is drift-proof
-        expect(
-          asSnapshotSafe(readEnrollmentConfig({ dir })),
-        ).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case7b] a bare role delta after the brain is an alias of `--roles`', () => {
-    // `rhx enroll claude -driver` ≡ `rhx enroll claude --roles -driver`
-    // (inventory.of=requirements.case=4). a brain's own short flag still reaches the brain
-    const dir = genTempDir({ slug: 'enroll-bare-delta-alias' });
-    const scene = useBeforeAll(async () => {
-      setupEnrollFixture(dir);
-      seedRoleAuthoredHooks({ dir });
-      return setupArgvRecorderBrainPath({ dir });
-    });
-
-    when('[t0] `enroll claude -driver -c` (bare delta + a brain short flag)', () => {
-      const result = useThen('exits 0 and the stub records the spawn', async () => {
-        const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '-driver', '-c'],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
-        });
-        expect(run.status).toEqual(0);
-        return {
-          argv: await readRecordedBrainArgv({ recordPath: scene.recordPath }),
-          actorDirName: getOneEnrolledActorDirName({ dir }),
-        };
-      });
-
-      then('driver is dropped and the other roles stay', () => {
-        const config = readEnrollmentConfig({ dir });
-        expect(config).not.toContain('role=driver');
-        expect(config).toContain('role=mechanic');
-        expect(config).toContain('role=architect');
-      });
-
-      then('the brain receives `-c` and never `-driver`', () => {
-        expect(result.argv).toContain('-c');
-        expect(result.argv).not.toContain('-driver');
-      });
-
-      then('the actor is a hash actor (not the repo actor)', () => {
-        expect(result.actorDirName.startsWith('actor.via.hash=')).toEqual(true);
-      });
-
-      then('the authored config body is locked to a snapshot', () => {
-        // the toContain checks above cannot catch a widened filter that keeps too much
-        expect(asSnapshotSafe(readEnrollmentConfig({ dir }))).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] `enroll claude --roles -driver` in the same repo', () => {
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver'],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
-        }),
-      );
-
-      then('it lands in the one actor the bare alias made — no second actor', () => {
-        expect(run.status).toEqual(0);
-        // getOneEnrolledActorDirName throws on more than one hash actor
-        const hashDirs = readdirSync(join(dir, '.agent', '.actors')).filter(
-          (name) => name.startsWith('actor.via.hash='),
+    when(
+      '[t0] `enroll claude -r -driver` (short alias + delta subtract)',
+      () => {
+        const run = useThen(
+          'exits 0 (valid spec via `-r`, reaches the stub brain)',
+          () =>
+            invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '-r', '-driver'],
+              cwd: dir,
+              env: { PATH: stubPath },
+              logOnError: false,
+            }),
         );
-        expect(hashDirs).toEqual([getOneEnrolledActorDirName({ dir })]);
-      });
-    });
+
+        then(
+          'the `-r` alias decodes `-driver` cleanly — no null byte, driver dropped',
+          () => {
+            expect(run.status).toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr.toLowerCase()).not.toContain('not found');
+            const config = readEnrollmentConfig({ dir });
+            expect(config).not.toContain('role=driver');
+            expect(config).toContain('role=mechanic');
+            expect(config).toContain('role=architect');
+          },
+        );
+
+        then('the authored config body is locked to a snapshot', () => {
+          // case7 is the highest-value regression clamp (`-r` short alias through
+          // the real argv preprocessor — the exact seam the bug slipped through).
+          // lock its authored hook set so the `-r` delta result is drift-proof
+          expect(
+            asSnapshotSafe(readEnrollmentConfig({ dir })),
+          ).toMatchSnapshot();
+        });
+      },
+    );
   });
+
+  given(
+    '[case7b] a bare role delta after the brain is an alias of `--roles`',
+    () => {
+      // `rhx enroll claude -driver` ≡ `rhx enroll claude --roles -driver`
+      // (inventory.of=requirements.case=4). a brain's own short flag still reaches the brain
+      const dir = genTempDir({ slug: 'enroll-bare-delta-alias' });
+      const scene = useBeforeAll(async () => {
+        setupEnrollFixture(dir);
+        seedRoleAuthoredHooks({ dir });
+        return setupArgvRecorderBrainPath({ dir });
+      });
+
+      when(
+        '[t0] `enroll claude -driver -c` (bare delta + a brain short flag)',
+        () => {
+          const result = useThen(
+            'exits 0 and the stub records the spawn',
+            async () => {
+              const run = invokeRhachetCliBinary({
+                args: ['enroll', 'claude', '-driver', '-c'],
+                cwd: dir,
+                env: { PATH: scene.path },
+                logOnError: false,
+              });
+              expect(run.status).toEqual(0);
+              return {
+                argv: await readRecordedBrainArgv({
+                  recordPath: scene.recordPath,
+                }),
+                actorDirName: getOneEnrolledActorDirName({ dir }),
+              };
+            },
+          );
+
+          then('driver is dropped and the other roles stay', () => {
+            const config = readEnrollmentConfig({ dir });
+            expect(config).not.toContain('role=driver');
+            expect(config).toContain('role=mechanic');
+            expect(config).toContain('role=architect');
+          });
+
+          then('the brain receives `-c` and never `-driver`', () => {
+            expect(result.argv).toContain('-c');
+            expect(result.argv).not.toContain('-driver');
+          });
+
+          then('the actor is a hash actor (not the repo actor)', () => {
+            expect(result.actorDirName.startsWith('actor.via.hash=')).toEqual(
+              true,
+            );
+          });
+
+          then('the authored config body is locked to a snapshot', () => {
+            // the toContain checks above cannot catch a widened filter that keeps too much
+            expect(
+              asSnapshotSafe(readEnrollmentConfig({ dir })),
+            ).toMatchSnapshot();
+          });
+        },
+      );
+
+      when('[t1] `enroll claude --roles -driver` in the same repo', () => {
+        const run = useThen('exits 0', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-driver'],
+            cwd: dir,
+            env: { PATH: scene.path },
+            logOnError: false,
+          }),
+        );
+
+        then(
+          'it lands in the one actor the bare alias made — no second actor',
+          () => {
+            expect(run.status).toEqual(0);
+            // getOneEnrolledActorDirName throws on more than one hash actor
+            const hashDirs = readdirSync(join(dir, '.agent', '.actors')).filter(
+              (name) => name.startsWith('actor.via.hash='),
+            );
+            expect(hashDirs).toEqual([getOneEnrolledActorDirName({ dir })]);
+          },
+        );
+      });
+    },
+  );
 
   given('[case7c] a delta actor re-derives when the repo drops a role', () => {
     // `rhx init --roles -driver` reaches every actor delta'd from the ambient roles, not
@@ -1278,68 +1495,79 @@ describe('rhx enroll --roles (acceptance)', () => {
       stubPath = setupStubBrainPath({ dir });
     });
 
-    when('[t0] `enroll claude --roles -architect`, then `init --roles -driver`', () => {
-      const result = useThen('both exit 0', () => {
-        const enroll = invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-architect'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
+    when(
+      '[t0] `enroll claude --roles -architect`, then `init --roles -driver`',
+      () => {
+        const result = useThen('both exit 0', () => {
+          const enroll = invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-architect'],
+            cwd: dir,
+            env: { PATH: stubPath },
+            logOnError: false,
+          });
+          expect(enroll.status).toEqual(0);
+          const actorDirName = getOneEnrolledActorDirName({ dir });
+          const init = invokeRhachetCliBinary({
+            args: ['init', '--roles', '-driver'],
+            cwd: dir,
+            logOnError: false,
+          });
+          expect(init.status).toEqual(0);
+          return { actorDirName };
         });
-        expect(enroll.status).toEqual(0);
-        const actorDirName = getOneEnrolledActorDirName({ dir });
-        const init = invokeRhachetCliBinary({
-          args: ['init', '--roles', '-driver'],
-          cwd: dir,
-          logOnError: false,
+
+        then('the extant actor drops driver from its record', () => {
+          const manifest = JSON.parse(
+            readFileSync(
+              join(dir, '.agent', '.actors', result.actorDirName, 'actor.json'),
+              'utf-8',
+            ),
+          ) as { roles: string[]; rolesDelta: string[] | null };
+          expect(manifest.roles).toEqual(['mechanic']);
+          expect(manifest.rolesDelta).toEqual(['-architect']);
         });
-        expect(init.status).toEqual(0);
-        return { actorDirName };
-      });
 
-      then('the extant actor drops driver from its record', () => {
-        const manifest = JSON.parse(
-          readFileSync(
-            join(dir, '.agent', '.actors', result.actorDirName, 'actor.json'),
-            'utf-8',
-          ),
-        ) as { roles: string[]; rolesDelta: string[] | null };
-        expect(manifest.roles).toEqual(['mechanic']);
-        expect(manifest.rolesDelta).toEqual(['-architect']);
-      });
-
-      then('the extant actor drops driver from its settings.of.repo.json', () => {
-        const config = readEnrollmentConfig({ dir });
-        expect(config).not.toContain('role=driver');
-        expect(config).not.toContain('role=architect');
-        expect(config).toContain('role=mechanic');
-      });
-
-      then('the re-derived config body is locked to a snapshot', () => {
-        // the toContain checks above cannot catch a widened filter that keeps too much
-        expect(asSnapshotSafe(readEnrollmentConfig({ dir }))).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] `enroll claude --roles -architect` again, over the new ambient set', () => {
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-architect'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
-      );
-
-      then('it lands in the same actor — no second hash actor', () => {
-        expect(run.status).toEqual(0);
-        // [t0] left exactly one hash actor; a fresh identity would mint a second
-        const hashDirs = readdirSync(join(dir, '.agent', '.actors')).filter(
-          (name) => name.startsWith('actor.via.hash='),
+        then(
+          'the extant actor drops driver from its settings.of.repo.json',
+          () => {
+            const config = readEnrollmentConfig({ dir });
+            expect(config).not.toContain('role=driver');
+            expect(config).not.toContain('role=architect');
+            expect(config).toContain('role=mechanic');
+          },
         );
-        expect(hashDirs).toHaveLength(1);
-      });
-    });
+
+        then('the re-derived config body is locked to a snapshot', () => {
+          // the toContain checks above cannot catch a widened filter that keeps too much
+          expect(
+            asSnapshotSafe(readEnrollmentConfig({ dir })),
+          ).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t1] `enroll claude --roles -architect` again, over the new ambient set',
+      () => {
+        const run = useThen('exits 0', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-architect'],
+            cwd: dir,
+            env: { PATH: stubPath },
+            logOnError: false,
+          }),
+        );
+
+        then('it lands in the same actor — no second hash actor', () => {
+          expect(run.status).toEqual(0);
+          // [t0] left exactly one hash actor; a fresh identity would mint a second
+          const hashDirs = readdirSync(join(dir, '.agent', '.actors')).filter(
+            (name) => name.startsWith('actor.via.hash='),
+          );
+          expect(hashDirs).toHaveLength(1);
+        });
+      },
+    );
   });
 
   given('[case8] a repo with no .agent/ directory', () => {
@@ -1407,12 +1635,15 @@ describe('rhx enroll --roles (acceptance)', () => {
           logOnError: false,
         }),
       );
-      then('the replace-mode unknown role surfaces a did-you-mean suggestion', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('not found');
-        expect(run.stderr.toLowerCase()).toContain("did you mean 'mechanic'");
-      });
+      then(
+        'the replace-mode unknown role surfaces a did-you-mean suggestion',
+        () => {
+          expect(run.status).not.toEqual(0);
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr.toLowerCase()).toContain('not found');
+          expect(run.stderr.toLowerCase()).toContain("did you mean 'mechanic'");
+        },
+      );
       then('the error output is locked to a snapshot', () => {
         expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
@@ -1460,90 +1691,112 @@ describe('rhx enroll --roles (acceptance)', () => {
       });
     });
 
-    when('[t3] `enroll claude --roles -driver -architect` (unquoted space, 2 deltas)', () => {
-      // enroll's `--roles` is single-valued, so a SECOND space-separated role is
-      // left raw and commander would mangle it into a garbage spec. instead of a
-      // misleading "role not found", enroll now fails loud and points at the comma
-      // form. this is the friction hazard the space form hides for enroll alone.
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver', '-architect'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('enroll fails loud — the extra role and the comma-form fix are shown', () => {
-        expect(run.status).not.toEqual(0);
-        // no sentinel leak — neither the raw NUL control char NOR its json-escaped
-        // TEXT form (`\u0000`, which `JSON.stringify` emits into error metadata).
-        // the raw-char check alone is blind to the text form (the real leak surface).
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr).not.toContain('\\u0000');
-        // the decoded delta is shown to the human, not the encoded form
-        expect(run.stderr).toContain('-driver');
-        expect(run.stderr).toContain('-architect');
-        expect(run.stderr.toLowerCase()).toContain('single spec');
-        expect(run.stderr).toContain('--roles -driver,-reviewer');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t3] `enroll claude --roles -driver -architect` (unquoted space, 2 deltas)',
+      () => {
+        // enroll's `--roles` is single-valued, so a SECOND space-separated role is
+        // left raw and commander would mangle it into a garbage spec. instead of a
+        // misleading "role not found", enroll now fails loud and points at the comma
+        // form. this is the friction hazard the space form hides for enroll alone.
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', '-driver', '-architect'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then(
+          'enroll fails loud — the extra role and the comma-form fix are shown',
+          () => {
+            expect(run.status).not.toEqual(0);
+            // no sentinel leak — neither the raw NUL control char NOR its json-escaped
+            // TEXT form (`\u0000`, which `JSON.stringify` emits into error metadata).
+            // the raw-char check alone is blind to the text form (the real leak surface).
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr).not.toContain('\\u0000');
+            // the decoded delta is shown to the human, not the encoded form
+            expect(run.stderr).toContain('-driver');
+            expect(run.stderr).toContain('-architect');
+            expect(run.stderr.toLowerCase()).toContain('single spec');
+            expect(run.stderr).toContain('--roles -driver,-reviewer');
+          },
+        );
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t4] `enroll claude --as @:<uuid>` (an unreachable uuid-shaped handle)', () => {
-      // a uuid-shaped --as parses as a SERIAL on every reach path (say/get/list), so
-      // a clone named this way would be permanently unreachable by its own address.
-      // enroll must reject it at mint time, not let it fail loud only when a caller
-      // tries to reach it. isSafeCloneSlug once accepted a lowercase uuid, so the
-      // dead end shipped silently
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: [
-            'enroll',
-            'claude',
-            '--as',
-            '@:12345678-1234-1234-1234-123456789abc',
-          ],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('the uuid-shaped --as is rejected pre-spawn, the fix named', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('uuid-shaped');
-        expect(run.stderr.toLowerCase()).toContain('unreachable');
-        // the fix names a non-uuid handle
-        expect(run.stderr).toContain('--as @:driver');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t4] `enroll claude --as @:<uuid>` (an unreachable uuid-shaped handle)',
+      () => {
+        // a uuid-shaped --as parses as a SERIAL on every reach path (say/get/list), so
+        // a clone named this way would be permanently unreachable by its own address.
+        // enroll must reject it at mint time, not let it fail loud only when a caller
+        // tries to reach it. isSafeCloneSlug once accepted a lowercase uuid, so the
+        // dead end shipped silently
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: [
+              'enroll',
+              'claude',
+              '--as',
+              '@:12345678-1234-1234-1234-123456789abc',
+            ],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then(
+          'the uuid-shaped --as is rejected pre-spawn, the fix named',
+          () => {
+            expect(run.status).not.toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            expect(run.stderr.toLowerCase()).toContain('uuid-shaped');
+            expect(run.stderr.toLowerCase()).toContain('unreachable');
+            // the fix names a non-uuid handle
+            expect(run.stderr).toContain('--as @:driver');
+          },
+        );
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t4b] `enroll claude --as @:<unsafe>` (an unsafe-charset handle)', () => {
-      // a slug with uppercase / space / punctuation is rejected at mint time — a
-      // handle must be a safe path segment (lowercase, digits, - . _), so it can
-      // never traverse or collide. acceptance parity with the uuid case (t4), so
-      // BOTH `--as` rejection branches are locked at the blackbox grain
-      const runUnsafe = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--as', '@:Bad Slug!'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
-      then('the unsafe --as is rejected pre-spawn, the safe charset named', () => {
-        expect(runUnsafe.status).not.toEqual(0);
-        expect(runUnsafe.stderr).not.toContain('\u0000');
-        expect(runUnsafe.stderr.toLowerCase()).toContain('not a safe handle');
-        expect(runUnsafe.stderr.toLowerCase()).toContain('lowercase letters');
-        expect(runUnsafe.stderr).toContain('--as @:driver');
-      });
-      then('the error output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(runUnsafe.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t4b] `enroll claude --as @:<unsafe>` (an unsafe-charset handle)',
+      () => {
+        // a slug with uppercase / space / punctuation is rejected at mint time — a
+        // handle must be a safe path segment (lowercase, digits, - . _), so it can
+        // never traverse or collide. acceptance parity with the uuid case (t4), so
+        // BOTH `--as` rejection branches are locked at the blackbox grain
+        const runUnsafe = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--as', '@:Bad Slug!'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
+        then(
+          'the unsafe --as is rejected pre-spawn, the safe charset named',
+          () => {
+            expect(runUnsafe.status).not.toEqual(0);
+            expect(runUnsafe.stderr).not.toContain('\u0000');
+            expect(runUnsafe.stderr.toLowerCase()).toContain(
+              'not a safe handle',
+            );
+            expect(runUnsafe.stderr.toLowerCase()).toContain(
+              'lowercase letters',
+            );
+            expect(runUnsafe.stderr).toContain('--as @:driver');
+          },
+        );
+        then('the error output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(runUnsafe.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t4c] `enroll claude --as <no-marker>` (a dropped @: sigil)', () => {
       // a handle without the `@:` clone-grain marker is rejected with a did-you-mean
@@ -1558,7 +1811,9 @@ describe('rhx enroll --roles (acceptance)', () => {
       );
       then('the marker-less --as is rejected with a did-you-mean', () => {
         expect(runNoMarker.status).not.toEqual(0);
-        expect(runNoMarker.stderr.toLowerCase()).toContain('not a clone address');
+        expect(runNoMarker.stderr.toLowerCase()).toContain(
+          'not a clone address',
+        );
         expect(runNoMarker.stderr).toContain("did you mean '@:driver'");
       });
       then('the error output is locked to a snapshot', () => {
@@ -1566,42 +1821,48 @@ describe('rhx enroll --roles (acceptance)', () => {
       });
     });
 
-    when('[t5] `enroll claude --brain codex --output json` (failing enroll, machine channel)', () => {
-      // criteria usecase.11 addendum4, second scenario: a supervisor/cron that
-      // spawns enroll with --output json must, on FAILURE, get a machine-parseable
-      // STRUCTURED error (not human prose) with a non-zero exit — so it branches on
-      // error fields the same way it branches on the talk verbs' errors. the brain
-      // conflict is the cleanest failing enroll: it throws a ConstraintError at
-      // parse (pre-spawn), which withCliOutputErrors renders as json on stderr.
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--brain', 'codex', '--output', 'json'],
-          cwd: dir,
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t5] `enroll claude --brain codex --output json` (failing enroll, machine channel)',
+      () => {
+        // criteria usecase.11 addendum4, second scenario: a supervisor/cron that
+        // spawns enroll with --output json must, on FAILURE, get a machine-parseable
+        // STRUCTURED error (not human prose) with a non-zero exit — so it branches on
+        // error fields the same way it branches on the talk verbs' errors. the brain
+        // conflict is the cleanest failing enroll: it throws a ConstraintError at
+        // parse (pre-spawn), which withCliOutputErrors renders as json on stderr.
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--brain', 'codex', '--output', 'json'],
+            cwd: dir,
+            logOnError: false,
+          }),
+        );
 
-      then('the failure is a parseable structured error, not human prose', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        // the human tree glyph must NOT appear — this is the machine channel
-        expect(run.stderr).not.toContain('✋');
-        // stderr parses as json the consumer branches on by field
-        const shape = JSON.parse(run.stderr) as {
-          class: string;
-          message: string;
-          hint: string | null;
-        };
-        expect(shape.class).toEqual('ConstraintError');
-        expect(shape.message.toLowerCase()).toContain('brain conflict');
-        expect(shape.message).toContain('claude');
-        expect(shape.message).toContain('codex');
-      });
+        then(
+          'the failure is a parseable structured error, not human prose',
+          () => {
+            expect(run.status).not.toEqual(0);
+            expect(run.stderr).not.toContain('\u0000');
+            // the human tree glyph must NOT appear — this is the machine channel
+            expect(run.stderr).not.toContain('✋');
+            // stderr parses as json the consumer branches on by field
+            const shape = JSON.parse(run.stderr) as {
+              class: string;
+              message: string;
+              hint: string | null;
+            };
+            expect(shape.class).toEqual('ConstraintError');
+            expect(shape.message.toLowerCase()).toContain('brain conflict');
+            expect(shape.message).toContain('claude');
+            expect(shape.message).toContain('codex');
+          },
+        );
 
-      then('the structured error is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+        then('the structured error is locked to a snapshot', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -1615,57 +1876,60 @@ describe('rhx enroll --roles (acceptance)', () => {
    *   proves the two-binary PATH arithmetic. this proves the refusal survives the whole
    *   cli path — argv parse, pre-spawn order, stderr shape — and that it beats the spawn
    */
-  given('[case11] a linked repo whose `claude` sits BELOW the version floor', () => {
-    const dir = genTempDir({ slug: 'enroll-version-floor' });
-    let stubPath: string;
-    beforeAll(() => {
-      setupEnrollFixture(dir);
-      // 🚨 a hermetic two-stub PATH: the winner sits below the floor, and the one behind
-      //   it clears the floor, so the refusal renders its RICHER branch (the "a newer X
-      //   sits at Y but Z wins your PATH" hint plus a populated `shadowed`) — which is the
-      //   very branch this acceptance case exists to pin, and the one the integration
-      //   twin (`invokeEnroll.integration` case5, `shadowed: []`) cannot reach.
-      //   both versions are ours, so the snapshot is identical on every host
-      stubPath = setupStubBrainPath({
-        dir,
-        version: '2.1.87',
-        shadowed: '2.1.280',
-      });
-    });
-
-    when('[t0] `enroll claude --roles mechanic`', () => {
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', 'mechanic'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
-      );
-
-      then('it refuses before the spawn, and names the found version', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr).toContain('2.1.87');
+  given(
+    '[case11] a linked repo whose `claude` sits BELOW the version floor',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-version-floor' });
+      let stubPath: string;
+      beforeAll(() => {
+        setupEnrollFixture(dir);
+        // 🚨 a hermetic two-stub PATH: the winner sits below the floor, and the one behind
+        //   it clears the floor, so the refusal renders its RICHER branch (the "a newer X
+        //   sits at Y but Z wins your PATH" hint plus a populated `shadowed`) — which is the
+        //   very branch this acceptance case exists to pin, and the one the integration
+        //   twin (`invokeEnroll.integration` case5, `shadowed: []`) cannot reach.
+        //   both versions are ours, so the snapshot is identical on every host
+        stubPath = setupStubBrainPath({
+          dir,
+          version: '2.1.87',
+          shadowed: '2.1.280',
+        });
       });
 
-      then('the refusal carries a repair a human can run', () => {
-        expect(run.stderr.toLowerCase()).toContain('claude');
-        expect(
-          run.stderr.includes('claude update') ||
-            run.stderr.includes('@anthropic-ai/claude-code'),
-        ).toEqual(true);
-      });
+      when('[t0] `enroll claude --roles mechanic`', () => {
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--roles', 'mechanic'],
+            cwd: dir,
+            env: { PATH: stubPath },
+            logOnError: false,
+          }),
+        );
 
-      then('the refusal output is locked to a snapshot', () => {
-        // the stub dirs are masked FIRST, so the general masker never sees them and cannot
-        // collapse the winner and the shadowed dir into one indistinguishable token
-        expect(
-          asSnapshotSafe(maskStubBrainPaths(run.stderr)),
-        ).toMatchSnapshot();
+        then('it refuses before the spawn, and names the found version', () => {
+          expect(run.status).not.toEqual(0);
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr).toContain('2.1.87');
+        });
+
+        then('the refusal carries a repair a human can run', () => {
+          expect(run.stderr.toLowerCase()).toContain('claude');
+          expect(
+            run.stderr.includes('claude update') ||
+              run.stderr.includes('@anthropic-ai/claude-code'),
+          ).toEqual(true);
+        });
+
+        then('the refusal output is locked to a snapshot', () => {
+          // the stub dirs are masked FIRST, so the general masker never sees them and cannot
+          // collapse the winner and the shadowed dir into one indistinguishable token
+          expect(
+            asSnapshotSafe(maskStubBrainPaths(run.stderr)),
+          ).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * .what = an enroll on a host where `claude` is absent from PATH entirely
@@ -1694,14 +1958,17 @@ describe('rhx enroll --roles (acceptance)', () => {
     });
 
     when('[t0] that PATH is searched for a claude', () => {
-      then('it finds none — so the case is hermetic, never host-dependent', () => {
-        const probe = spawnSync('/bin/sh', ['-c', 'command -v claude'], {
-          env: { ...process.env, PATH: brainlessPath },
-          encoding: 'utf-8',
-        });
-        expect(probe.status).not.toEqual(0);
-        expect((probe.stdout ?? '').trim()).toEqual('');
-      });
+      then(
+        'it finds none — so the case is hermetic, never host-dependent',
+        () => {
+          const probe = spawnSync('/bin/sh', ['-c', 'command -v claude'], {
+            env: { ...process.env, PATH: brainlessPath },
+            encoding: 'utf-8',
+          });
+          expect(probe.status).not.toEqual(0);
+          expect((probe.stdout ?? '').trim()).toEqual('');
+        },
+      );
     });
 
     when('[t1] `enroll claude --roles mechanic`', () => {
@@ -1714,11 +1981,14 @@ describe('rhx enroll --roles (acceptance)', () => {
         }),
       );
 
-      then('it refuses before the spawn, and says the binary was not found', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr).toContain('not found on PATH');
-      });
+      then(
+        'it refuses before the spawn, and says the binary was not found',
+        () => {
+          expect(run.status).not.toEqual(0);
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr).toContain('not found on PATH');
+        },
+      );
 
       then('the refusal carries an install command a human can run', () => {
         expect(run.stderr).toContain('@anthropic-ai/claude-code');
@@ -1971,19 +2241,25 @@ describe('rhx enroll leaf clone (acceptance)', () => {
       // one read of the dump, shared by the asserts below
       const dumped = useThen('the child reports its env', () => readStubEnv());
 
-      then('🔴 the child was minted at depth 1 — the depth crossed the seam', () => {
-        expect(dumped.depth).toEqual('1');
-      });
+      then(
+        '🔴 the child was minted at depth 1 — the depth crossed the seam',
+        () => {
+          expect(dumped.depth).toEqual('1');
+        },
+      );
 
       then('the child is a work clone — it carries no leaf mark', () => {
         expect(dumped.leaf).toEqual(null);
       });
 
-      then('the child carries its OWN serial and socket, never the caller\u2019s', () => {
-        const handoff = JSON.parse(run.stdout) as { serial: string };
-        expect(dumped.serial).toEqual(handoff.serial);
-        expect(dumped.socket).toContain(handoff.serial);
-      });
+      then(
+        'the child carries its OWN serial and socket, never the caller\u2019s',
+        () => {
+          const handoff = JSON.parse(run.stdout) as { serial: string };
+          expect(dumped.serial).toEqual(handoff.serial);
+          expect(dumped.socket).toContain(handoff.serial);
+        },
+      );
 
       // 🔴 the host consumes BOTH of its handoff keys before it spawns. a child that
       //   inherits the host marker reads itself as a host, so its own `--async` enroll
@@ -2071,38 +2347,47 @@ describe('rhx enroll leaf clone (acceptance)', () => {
         expect(run.status).toEqual(0);
       });
 
-      then('🔴 the audit records the PIPED motive, never `@stdin` and never null', () => {
-        // the actor dir is hash-named, so the log is found by its ARTIFACT rather than
-        // by position. ⚠️ that filter carries weight: `.actors/` also holds `.gitignore`
-        // and a `.serials/` dir, and each sorts ahead of any hash — a first-entry read
-        // picked them and threw, which is a red-BY-ABSENCE, never the red this clamp is for
-        const actorsRoot = join(dir, '.agent', '.actors');
-        const logs = readdirSync(actorsRoot, { withFileTypes: true })
-          .filter((entry) => entry.isDirectory())
-          .map((entry) =>
-            join(actorsRoot, entry.name, 'roles', 'enrollment.jsonl'),
-          )
-          .filter((path) => existsSync(path));
-        expect(logs.length).toBeGreaterThan(0);
+      then(
+        '🔴 the audit records the PIPED motive, never `@stdin` and never null',
+        () => {
+          // the actor dir is hash-named, so the log is found by its ARTIFACT rather than
+          // by position. ⚠️ that filter carries weight: `.actors/` also holds `.gitignore`
+          // and a `.serials/` dir, and each sorts ahead of any hash — a first-entry read
+          // picked them and threw, which is a red-BY-ABSENCE, never the red this clamp is for
+          const actorsRoot = join(dir, '.agent', '.actors');
+          const logs = readdirSync(actorsRoot, { withFileTypes: true })
+            .filter((entry) => entry.isDirectory())
+            .map((entry) =>
+              join(actorsRoot, entry.name, 'roles', 'enrollment.jsonl'),
+            )
+            .filter((path) => existsSync(path));
+          expect(logs.length).toBeGreaterThan(0);
 
-        const reasons = logs.flatMap((path) =>
-          readFileSync(path, 'utf8')
-            .trim()
-            .split('\n')
-            .map((line) => (JSON.parse(line) as { reason: string | null }).reason),
-        );
+          const reasons = logs.flatMap((path) =>
+            readFileSync(path, 'utf8')
+              .trim()
+              .split('\n')
+              .map(
+                (line) =>
+                  (JSON.parse(line) as { reason: string | null }).reason,
+              ),
+          );
 
-        expect(reasons).toContain(motive);
-        expect(reasons).not.toContain('@stdin');
-      });
+          expect(reasons).toContain(motive);
+          expect(reasons).not.toContain('@stdin');
+        },
+      );
 
       // a pipe is no tty, so the sanctioned `--reason @stdin` channel mints its clone one
       //   level down (seed S1). under #577 that costs no capacity — the child is a work
       //   clone and may enroll its own — but the recorded depth must still tell the truth
-      then('the piped enroll mints its child at depth 1 — a pipe is no tty', async () => {
-        const dumped = await readStubEnvDumped({ dir });
-        expect(dumped.depth).toEqual('1');
-      });
+      then(
+        'the piped enroll mints its child at depth 1 — a pipe is no tty',
+        async () => {
+          const dumped = await readStubEnvDumped({ dir });
+          expect(dumped.depth).toEqual('1');
+        },
+      );
     });
   });
 
@@ -2261,262 +2546,312 @@ describe('rhx enroll leaf clone (acceptance)', () => {
  *   | `computeCloneEnrollMode` returns `watch` with no tty | 🔴 red — the caller blocks on a cli that never exits, and the `timeoutMs` cap fires |
  */
 describe('rhx enroll with no tty (acceptance)', () => {
-  given('[case1] a linked repo + a live stub brain, enrolled with NO tty', () => {
-    const dir = genTempDir({ slug: 'enroll-no-tty' });
-    const configDir = genTempDir({ slug: 'enroll-no-tty-cfg' });
-    let env: Record<string, string>;
-    beforeAll(() => {
-      setupEnrollFixture({ dir });
-      env = {
-        PATH: setupRichStubBrainPath({ dir }),
-        CLAUDE_CONFIG_DIR: configDir,
-      };
-    });
+  given(
+    '[case1] a linked repo + a live stub brain, enrolled with NO tty',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-no-tty' });
+      const configDir = genTempDir({ slug: 'enroll-no-tty-cfg' });
+      let env: Record<string, string>;
+      beforeAll(() => {
+        setupEnrollFixture({ dir });
+        env = {
+          PATH: setupRichStubBrainPath({ dir }),
+          CLAUDE_CONFIG_DIR: configDir,
+        };
+      });
 
-    when('[t0] `enroll claude --output json` runs through a piped stdio spawn', () => {
-      const run = useThen('it terminates on its own, exit 0', () =>
-        // ⚠️ `invokeRhachetCliBinary` is a spawnSync with PIPED stdio — the child's
-        //   `process.stdout.isTTY` is undefined, which is precisely the axis value
-        //   the pty-based reach suites can never produce
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--as', '@:nottty', '--output', 'json'],
-          cwd: dir,
-          env,
-          timeoutMs: 60_000,
-          logOnError: false,
-        }),
+      when(
+        '[t0] `enroll claude --output json` runs through a piped stdio spawn',
+        () => {
+          const run = useThen('it terminates on its own, exit 0', () =>
+            // ⚠️ `invokeRhachetCliBinary` is a spawnSync with PIPED stdio — the child's
+            //   `process.stdout.isTTY` is undefined, which is precisely the axis value
+            //   the pty-based reach suites can never produce
+            invokeRhachetCliBinary({
+              args: [
+                'enroll',
+                'claude',
+                '--as',
+                '@:nottty',
+                '--output',
+                'json',
+              ],
+              cwd: dir,
+              env,
+              timeoutMs: 60_000,
+              logOnError: false,
+            }),
+          );
+
+          // tear the detached host down through the stub's own `exit <code>` contract —
+          // an async enroll outlives its caller by design, so a case that leaves one up
+          // leaks a live, billed clone onto the host that ran the suite
+          afterAll(() => {
+            invokeRhachetCliBinary({
+              args: ['clone', 'say', '@:nottty', '--what', 'exit 0'],
+              cwd: dir,
+              env,
+              logOnError: false,
+            });
+          });
+
+          then(
+            'the caller is handed the clone address, never a blocked terminal',
+            () => {
+              expect(run.status).toEqual(0);
+              const handoff = JSON.parse(run.stdout) as {
+                serial: string;
+                socketEligible: boolean;
+              };
+              expect(handoff.serial).toMatch(/^[0-9a-f-]{36}$/);
+            },
+          );
+
+          then(
+            '🔴 the clone is REACHABLE — attendance gated no part of it',
+            () => {
+              const handoff = JSON.parse(run.stdout) as {
+                socketEligible: boolean;
+              };
+              expect(handoff.socketEligible).toEqual(true);
+            },
+          );
+
+          then(
+            '🔴 the clone ANSWERS a say — reach is proven, never asserted',
+            () => {
+              /**
+               * 🔴 .the gap this closes = the row above asserts `socketEligible`, a FLAG the
+               *   ENROLLER writes onto its own handoff. it says "i intended a socket", and no
+               *   more than that. so a clone whose brain-cli had already EXITED — socket
+               *   closed, file unlinked, host loop drained — still satisfied it, and this
+               *   suite stayed green while every real `say` to a fresh `--async` clone read
+               *   DEAD.
+               *
+               * ⚠️ .the measured cost of the gap = the whole acceptance tier was green (3606
+               *   tests, 2026-09-16) on the same day four consecutive `--async` enrolls each
+               *   handed back an address and each was dead within seconds. a flag assertion
+               *   cannot catch a dead clone, because the flag is written before the death.
+               *
+               * ⇒ so this row asserts the one thing intent cannot fake: the clone REPLIES. a
+               *   say that returns exit 0 means the socket accepted, the pty took the bytes,
+               *   and the brain was alive to be written to
+               */
+              const said = invokeRhachetCliBinary({
+                args: ['clone', 'say', '@:nottty', '--what', 'poke nottty'],
+                cwd: dir,
+                env,
+                logOnError: false,
+              });
+              expect(said.status).toEqual(0);
+              // ⚠️ a bare `/said to|enqueued for/` match is too weak: it admits a tree addressed
+              //   to SOME OTHER clone, which is exactly what a serial-collision defect would
+              //   render. the harness ties the verdict to THIS clone's address and asserts the
+              //   branch's structural tail
+              const { serial } = JSON.parse(run.stdout) as { serial: string };
+              expectCloneSaySuccessTree({
+                stdout: said.stdout,
+                serial,
+                slug: 'nottty',
+              });
+              // the masked live vibecheck — a human who reviews this PR sees the shape a real
+              // socket + subprocess + stdout write put on a terminal
+              expect(
+                asCloneSayHeadSnapshotSafe({ stdout: said.stdout }),
+              ).toMatchSnapshot();
+            },
+          );
+        },
       );
 
-      // tear the detached host down through the stub's own `exit <code>` contract —
-      // an async enroll outlives its caller by design, so a case that leaves one up
-      // leaks a live, billed clone onto the host that ran the suite
-      afterAll(() => {
-        invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:nottty', '--what', 'exit 0'],
-          cwd: dir,
-          env,
-          logOnError: false,
-        });
-      });
+      when(
+        '[t1] `enroll claude --async` with the mode named EXPLICITLY',
+        () => {
+          /**
+           * 🔴 .the second half of the same gap = [t0] passes no mode flag at all, so the
+           *   mode is INFERRED from the absent tty. that path never puts `--watch` or
+           *   `--async` on the argv, so it could never exercise the flag-leak class:
+           *   `getBrainCliPassthroughArgs` strips every flag enroll consumes off the RAW
+           *   argv, and `--watch`/`--async` were absent from its list. a brain cli answers
+           *   an unknown option with `error: unknown option '--async'` and EXITS, which
+           *   cascades — pty child dies, socket closes and unlinks, detached host's loop
+           *   drains, host exits. so the address was handed back and the clone was already
+           *   gone (measured 2026-09-17, four clones, one per flag form).
+           *
+           * ⚠️ .why the explicit form needs its OWN case = an inferred mode and a named
+           *   mode reach the same branch by different argv. only the named one puts the
+           *   token where the stripper must see it, and that token is the whole defect.
+           *   the unit clamp (`invokeEnroll.test.ts`) ties the two lists; this row proves
+           *   the tie holds end to end, through a real spawn, at the CLI surface
+           */
+          const run = useThen(
+            'an explicit --async enroll terminates on its own',
+            () =>
+              invokeRhachetCliBinary({
+                args: [
+                  'enroll',
+                  'claude',
+                  '--async',
+                  '--as',
+                  '@:asyncflag',
+                  '--output',
+                  'json',
+                ],
+                cwd: dir,
+                env,
+                timeoutMs: 60_000,
+                logOnError: false,
+              }),
+          );
 
-      then('the caller is handed the clone address, never a blocked terminal', () => {
-        expect(run.status).toEqual(0);
-        const handoff = JSON.parse(run.stdout) as {
-          serial: string;
-          socketEligible: boolean;
-        };
-        expect(handoff.serial).toMatch(/^[0-9a-f-]{36}$/);
-      });
+          afterAll(() => {
+            invokeRhachetCliBinary({
+              args: ['clone', 'say', '@:asyncflag', '--what', 'exit 0'],
+              cwd: dir,
+              env,
+              logOnError: false,
+            });
+          });
 
-      then('🔴 the clone is REACHABLE — attendance gated no part of it', () => {
-        const handoff = JSON.parse(run.stdout) as { socketEligible: boolean };
-        expect(handoff.socketEligible).toEqual(true);
-      });
+          then('the caller is handed the clone address, exit 0', () => {
+            expect(run.status).toEqual(0);
+            const handoff = JSON.parse(run.stdout) as { serial: string };
+            expect(handoff.serial).toMatch(/^[0-9a-f-]{36}$/);
+          });
 
-      then('🔴 the clone ANSWERS a say — reach is proven, never asserted', () => {
+          then(
+            '🔴 the clone ANSWERS — the explicit flag never reached the brain',
+            () => {
+              // the bite: with `--async` absent from BOOLEAN_FLAGS, the stub brain receives
+              // it, refuses it, and exits — so this say reads DEAD and the row goes red
+              const said = invokeRhachetCliBinary({
+                args: [
+                  'clone',
+                  'say',
+                  '@:asyncflag',
+                  '--what',
+                  'poke asyncflag',
+                ],
+                cwd: dir,
+                env,
+                logOnError: false,
+              });
+              expect(said.status).toEqual(0);
+              // the same two clamps as [t0]: tie the verdict to THIS clone, then vibecheck the live
+              // head render under a mask
+              const { serial } = JSON.parse(run.stdout) as { serial: string };
+              expectCloneSaySuccessTree({
+                stdout: said.stdout,
+                serial,
+                slug: 'asyncflag',
+              });
+              expect(
+                asCloneSayHeadSnapshotSafe({ stdout: said.stdout }),
+              ).toMatchSnapshot();
+            },
+          );
+        },
+      );
+
+      when(
+        '[t2] `enroll claude --await -p "<prompt>"` — the THIRD mode, stated',
+        () => {
+          /**
+           * 🔴 .the gap this closes = `await` was DERIVABLE and not STATABLE for a release.
+           *   `computeCloneEnrollMode` returned it whenever a print flag rode the passthrough,
+           *   so the mode existed, had a name, and had no surface — a caller who wanted *"hand
+           *   it this prompt and wait"* had to know that `-p` implies it rather than reach for
+           *   rhachet's own word. a settled vocabulary with one value absent from its own
+           *   surface teaches the surface rather than the vocabulary.
+           *
+           * ⚠️ .why the EXPLICIT form needs its own row, beside the inferred one = the same
+           *   argument [t1] makes for `--async`. an inferred mode never puts its token on the
+           *   argv, so it cannot exercise the strip class: `getBrainCliPassthroughArgs` cuts
+           *   every flag enroll consumes off the RAW argv, and a flag absent from that list
+           *   reaches the child, which refuses it and exits. so this row proves BOTH that the
+           *   mode is askable and that the ask does not poison the child.
+           *
+           * .the two clamps it ties = the caller gets the child's ANSWER on stdout (never an
+           *   enroll banner — the measured l3-lane defect), and the exit code is the child's
+           */
+          const run = useThen(
+            'an explicit --await enroll holds, then returns',
+            () =>
+              invokeRhachetCliBinary({
+                args: ['enroll', 'claude', '--await', '-p', 'poke awaitflag'],
+                cwd: dir,
+                env,
+                timeoutMs: 60_000,
+                logOnError: false,
+              }),
+          );
+
+          then(
+            'the child`s exit code is forwarded, never the enroller`s own',
+            () => {
+              expect(run.status).toEqual(0);
+            },
+          );
+
+          then(
+            '🔴 the caller is handed the ANSWER, never an enroll banner',
+            () => {
+              // the bite: derive `async` here and this reads the address handoff instead
+              expect(run.stdout).toContain('got:poke awaitflag');
+              expect(run.stdout).not.toContain('clone enrolled');
+            },
+          );
+
+          then('🔴 the --await token never reached the brain', () => {
+            // the bite: absent from BOOLEAN_FLAGS, the stub answers `unknown option
+            // '--await'` and exits 1, so the status row above reddens too
+            expect(run.stderr).not.toContain('unknown option');
+          });
+        },
+      );
+
+      when('[t3] two modes stated at once', () => {
         /**
-         * 🔴 .the gap this closes = the row above asserts `socketEligible`, a FLAG the
-         *   ENROLLER writes onto its own handoff. it says "i intended a socket", and no
-         *   more than that. so a clone whose brain-cli had already EXITED — socket
-         *   closed, file unlinked, host loop drained — still satisfied it, and this
-         *   suite stayed green while every real `say` to a fresh `--async` clone read
-         *   DEAD.
+         * 🔴 .the defect this refuses = the prior read was a ternary chain
+         *   (`watch ? 'watch' : async ? 'async' : null`), so `--watch --async` returned
+         *   `watch`, the second flag VANISHED, and the exit was 0. that is
+         *   `define.invariant.an-unknown-flag-is-refused-never-dropped` one grain in — the
+         *   flag was RECOGNIZED and then discarded, which costs the caller exactly what a
+         *   drop costs and is just as invisible.
          *
-         * ⚠️ .the measured cost of the gap = the whole acceptance tier was green (3606
-         *   tests, 2026-09-16) on the same day four consecutive `--async` enrolls each
-         *   handed back an address and each was dead within seconds. a flag assertion
-         *   cannot catch a dead clone, because the flag is written before the death.
-         *
-         * ⇒ so this row asserts the one thing intent cannot fake: the clone REPLIES. a
-         *   say that returns exit 0 means the socket accepted, the pty took the bytes,
-         *   and the brain was alive to be written to
+         * ⇒ and the cost grew with the axis: two modes have one pair to get wrong, three
+         *   have three pairs plus the triple, so a precedence chain hid four asks over one
          */
-        const said = invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:nottty', '--what', 'poke nottty'],
-          cwd: dir,
-          env,
-          logOnError: false,
-        });
-        expect(said.status).toEqual(0);
-        // ⚠️ a bare `/said to|enqueued for/` match is too weak: it admits a tree addressed
-        //   to SOME OTHER clone, which is exactly what a serial-collision defect would
-        //   render. the harness ties the verdict to THIS clone's address and asserts the
-        //   branch's structural tail
-        const { serial } = JSON.parse(run.stdout) as { serial: string };
-        expectCloneSaySuccessTree({
-          stdout: said.stdout,
-          serial,
-          slug: 'nottty',
-        });
-        // the masked live vibecheck — a human who reviews this PR sees the shape a real
-        // socket + subprocess + stdout write put on a terminal
-        expect(
-          asCloneSayHeadSnapshotSafe({ stdout: said.stdout }),
-        ).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] `enroll claude --async` with the mode named EXPLICITLY', () => {
-      /**
-       * 🔴 .the second half of the same gap = [t0] passes no mode flag at all, so the
-       *   mode is INFERRED from the absent tty. that path never puts `--watch` or
-       *   `--async` on the argv, so it could never exercise the flag-leak class:
-       *   `getBrainCliPassthroughArgs` strips every flag enroll consumes off the RAW
-       *   argv, and `--watch`/`--async` were absent from its list. a brain cli answers
-       *   an unknown option with `error: unknown option '--async'` and EXITS, which
-       *   cascades — pty child dies, socket closes and unlinks, detached host's loop
-       *   drains, host exits. so the address was handed back and the clone was already
-       *   gone (measured 2026-09-17, four clones, one per flag form).
-       *
-       * ⚠️ .why the explicit form needs its OWN case = an inferred mode and a named
-       *   mode reach the same branch by different argv. only the named one puts the
-       *   token where the stripper must see it, and that token is the whole defect.
-       *   the unit clamp (`invokeEnroll.test.ts`) ties the two lists; this row proves
-       *   the tie holds end to end, through a real spawn, at the CLI surface
-       */
-      const run = useThen(
-        'an explicit --async enroll terminates on its own',
-        () =>
+        const run = useThen('the clash is REFUSED, never resolved', () =>
           invokeRhachetCliBinary({
-            args: [
-              'enroll',
-              'claude',
-              '--async',
-              '--as',
-              '@:asyncflag',
-              '--output',
-              'json',
-            ],
+            args: ['enroll', 'claude', '--watch', '--async'],
             cwd: dir,
             env,
             timeoutMs: 60_000,
             logOnError: false,
           }),
-      );
+        );
 
-      afterAll(() => {
-        invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:asyncflag', '--what', 'exit 0'],
-          cwd: dir,
-          env,
-          logOnError: false,
+        then('the exit is a caller-fault code, never 0', () => {
+          expect(run.status).toEqual(2);
+        });
+
+        then(
+          '🔴 the refusal NAMES both flags, never merely counts them',
+          () => {
+            const rendered = `${run.stdout}${run.stderr}`;
+            expect(rendered).toContain('more than one mode');
+            expect(rendered).toContain('--watch');
+            expect(rendered).toContain('--async');
+          },
+        );
+
+        then('no clone was stood up — the refusal precedes the spawn', () => {
+          expect(`${run.stdout}${run.stderr}`).not.toContain('clone enrolled');
         });
       });
-
-      then('the caller is handed the clone address, exit 0', () => {
-        expect(run.status).toEqual(0);
-        const handoff = JSON.parse(run.stdout) as { serial: string };
-        expect(handoff.serial).toMatch(/^[0-9a-f-]{36}$/);
-      });
-
-      then('🔴 the clone ANSWERS — the explicit flag never reached the brain', () => {
-        // the bite: with `--async` absent from BOOLEAN_FLAGS, the stub brain receives
-        // it, refuses it, and exits — so this say reads DEAD and the row goes red
-        const said = invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:asyncflag', '--what', 'poke asyncflag'],
-          cwd: dir,
-          env,
-          logOnError: false,
-        });
-        expect(said.status).toEqual(0);
-        // the same two clamps as [t0]: tie the verdict to THIS clone, then vibecheck the live
-        // head render under a mask
-        const { serial } = JSON.parse(run.stdout) as { serial: string };
-        expectCloneSaySuccessTree({
-          stdout: said.stdout,
-          serial,
-          slug: 'asyncflag',
-        });
-        expect(
-          asCloneSayHeadSnapshotSafe({ stdout: said.stdout }),
-        ).toMatchSnapshot();
-      });
-    });
-
-    when('[t2] `enroll claude --await -p "<prompt>"` — the THIRD mode, stated', () => {
-      /**
-       * 🔴 .the gap this closes = `await` was DERIVABLE and not STATABLE for a release.
-       *   `computeCloneEnrollMode` returned it whenever a print flag rode the passthrough,
-       *   so the mode existed, had a name, and had no surface — a caller who wanted *"hand
-       *   it this prompt and wait"* had to know that `-p` implies it rather than reach for
-       *   rhachet's own word. a settled vocabulary with one value absent from its own
-       *   surface teaches the surface rather than the vocabulary.
-       *
-       * ⚠️ .why the EXPLICIT form needs its own row, beside the inferred one = the same
-       *   argument [t1] makes for `--async`. an inferred mode never puts its token on the
-       *   argv, so it cannot exercise the strip class: `getBrainCliPassthroughArgs` cuts
-       *   every flag enroll consumes off the RAW argv, and a flag absent from that list
-       *   reaches the child, which refuses it and exits. so this row proves BOTH that the
-       *   mode is askable and that the ask does not poison the child.
-       *
-       * .the two clamps it ties = the caller gets the child's ANSWER on stdout (never an
-       *   enroll banner — the measured l3-lane defect), and the exit code is the child's
-       */
-      const run = useThen('an explicit --await enroll holds, then returns', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--await', '-p', 'poke awaitflag'],
-          cwd: dir,
-          env,
-          timeoutMs: 60_000,
-          logOnError: false,
-        }),
-      );
-
-      then('the child`s exit code is forwarded, never the enroller`s own', () => {
-        expect(run.status).toEqual(0);
-      });
-
-      then('🔴 the caller is handed the ANSWER, never an enroll banner', () => {
-        // the bite: derive `async` here and this reads the address handoff instead
-        expect(run.stdout).toContain('got:poke awaitflag');
-        expect(run.stdout).not.toContain('clone enrolled');
-      });
-
-      then('🔴 the --await token never reached the brain', () => {
-        // the bite: absent from BOOLEAN_FLAGS, the stub answers `unknown option
-        // '--await'` and exits 1, so the status row above reddens too
-        expect(run.stderr).not.toContain('unknown option');
-      });
-    });
-
-    when('[t3] two modes stated at once', () => {
-      /**
-       * 🔴 .the defect this refuses = the prior read was a ternary chain
-       *   (`watch ? 'watch' : async ? 'async' : null`), so `--watch --async` returned
-       *   `watch`, the second flag VANISHED, and the exit was 0. that is
-       *   `define.invariant.an-unknown-flag-is-refused-never-dropped` one grain in — the
-       *   flag was RECOGNIZED and then discarded, which costs the caller exactly what a
-       *   drop costs and is just as invisible.
-       *
-       * ⇒ and the cost grew with the axis: two modes have one pair to get wrong, three
-       *   have three pairs plus the triple, so a precedence chain hid four asks over one
-       */
-      const run = useThen('the clash is REFUSED, never resolved', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--watch', '--async'],
-          cwd: dir,
-          env,
-          timeoutMs: 60_000,
-          logOnError: false,
-        }),
-      );
-
-      then('the exit is a caller-fault code, never 0', () => {
-        expect(run.status).toEqual(2);
-      });
-
-      then('🔴 the refusal NAMES both flags, never merely counts them', () => {
-        const rendered = `${run.stdout}${run.stderr}`;
-        expect(rendered).toContain('more than one mode');
-        expect(rendered).toContain('--watch');
-        expect(rendered).toContain('--async');
-      });
-
-      then('no clone was stood up — the refusal precedes the spawn', () => {
-        expect(`${run.stdout}${run.stderr}`).not.toContain('clone enrolled');
-      });
-    });
-  });
+    },
+  );
 });
 
 /**
@@ -2550,13 +2885,15 @@ describe('rhx enroll --reason (acceptance)', () => {
     });
 
     when('[t0] `enroll claude --reason "nightly cron refresh"` runs', () => {
-      const run = useThen('exits 0 (valid enroll, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--reason', 'nightly cron refresh'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
+      const run = useThen(
+        'exits 0 (valid enroll, reaches the stub brain)',
+        () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude', '--reason', 'nightly cron refresh'],
+            cwd: dir,
+            env: { PATH: stubPath },
+            logOnError: false,
+          }),
       );
 
       then('the audit log records WHY this enrollment happened', () => {
@@ -2582,25 +2919,30 @@ describe('rhx enroll --reason (acceptance)', () => {
       stubPath = setupReasonFixture(dir);
     });
 
-    when('[t0] `enroll claude --reason @stdin` with the motive piped in', () => {
-      const run = useThen('exits 0 (valid enroll, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--reason', '@stdin'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          stdin: 'payload-heavy motive from a pipe\nwith a second line',
-          logOnError: false,
-        }),
-      );
-
-      then('the piped motive is captured in the audit log (trimmed)', () => {
-        expect(run.status).toEqual(0);
-        const log = readEnrollmentLog({ dir });
-        expect(log.at(-1)!.reason).toEqual(
-          'payload-heavy motive from a pipe\nwith a second line',
+    when(
+      '[t0] `enroll claude --reason @stdin` with the motive piped in',
+      () => {
+        const run = useThen(
+          'exits 0 (valid enroll, reaches the stub brain)',
+          () =>
+            invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--reason', '@stdin'],
+              cwd: dir,
+              env: { PATH: stubPath },
+              stdin: 'payload-heavy motive from a pipe\nwith a second line',
+              logOnError: false,
+            }),
         );
-      });
-    });
+
+        then('the piped motive is captured in the audit log (trimmed)', () => {
+          expect(run.status).toEqual(0);
+          const log = readEnrollmentLog({ dir });
+          expect(log.at(-1)!.reason).toEqual(
+            'payload-heavy motive from a pipe\nwith a second line',
+          );
+        });
+      },
+    );
   });
 
   given('[case3] a linked repo, a bare enroll with NO `--reason`', () => {
@@ -2611,20 +2953,25 @@ describe('rhx enroll --reason (acceptance)', () => {
     });
 
     when('[t0] `enroll claude` runs with no motive', () => {
-      const run = useThen('exits 0 (valid enroll, reaches the stub brain)', () =>
-        invokeRhachetCliBinary({
-          args: ['enroll', 'claude'],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
+      const run = useThen(
+        'exits 0 (valid enroll, reaches the stub brain)',
+        () =>
+          invokeRhachetCliBinary({
+            args: ['enroll', 'claude'],
+            cwd: dir,
+            env: { PATH: stubPath },
+            logOnError: false,
+          }),
       );
 
-      then('the reason records as null — a truthful audit, never a fabrication', () => {
-        expect(run.status).toEqual(0);
-        const log = readEnrollmentLog({ dir });
-        expect(log.at(-1)!.reason).toBeNull();
-      });
+      then(
+        'the reason records as null — a truthful audit, never a fabrication',
+        () => {
+          expect(run.status).toEqual(0);
+          const log = readEnrollmentLog({ dir });
+          expect(log.at(-1)!.reason).toBeNull();
+        },
+      );
     });
   });
 });
@@ -2653,89 +3000,113 @@ describe('rhx enroll --as slug collision (acceptance)', () => {
     return setupStubBrainPath({ dir });
   };
 
-  given('[case1] `@:foreman` already claimed by the default-roleset actor', () => {
-    const dir = genTempDir({ slug: 'enroll-slug-collision' });
-    let stubPath: string;
-    beforeAll(() => {
-      stubPath = setupCollisionFixture(dir);
-      // enroll 1: default roleset → actor H1, claims `.slugs/foreman`
-      invokeRhachetCliBinary({
-        args: ['enroll', 'claude', '--as', '@:foreman'],
-        cwd: dir,
-        env: { PATH: stubPath },
-        logOnError: false,
-      });
-    });
-
-    when('[t0] a DIFFERENT actor tries `--as @:foreman` (`-driver` roleset)', () => {
-      const run = useThen('exits non-zero', () =>
+  given(
+    '[case1] `@:foreman` already claimed by the default-roleset actor',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-slug-collision' });
+      let stubPath: string;
+      beforeAll(() => {
+        stubPath = setupCollisionFixture(dir);
+        // enroll 1: default roleset → actor H1, claims `.slugs/foreman`
         invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-driver', '--as', '@:foreman'],
+          args: ['enroll', 'claude', '--as', '@:foreman'],
           cwd: dir,
           env: { PATH: stubPath },
           logOnError: false,
-        }),
+        });
+      });
+
+      when(
+        '[t0] a DIFFERENT actor tries `--as @:foreman` (`-driver` roleset)',
+        () => {
+          const run = useThen('exits non-zero', () =>
+            invokeRhachetCliBinary({
+              args: [
+                'enroll',
+                'claude',
+                '--roles',
+                '-driver',
+                '--as',
+                '@:foreman',
+              ],
+              cwd: dir,
+              env: { PATH: stubPath },
+              logOnError: false,
+            }),
+          );
+
+          then(
+            'the second actor is refused — the slug is globally claimed',
+            () => {
+              expect(run.status).not.toEqual(0);
+              expect(run.stderr).not.toContain('\u0000');
+              expect(run.stderr.toLowerCase()).toContain(
+                'already claimed by a different actor',
+              );
+              expect(run.stderr).toContain('foreman');
+              // the fix names the two ways forward: a new slug, or reach the extant clone
+              expect(run.stderr).toContain('--as @:<slug>');
+            },
+          );
+
+          then('the collision error is locked to a snapshot', () => {
+            expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+          });
+        },
       );
 
-      then('the second actor is refused — the slug is globally claimed', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain(
-          'already claimed by a different actor',
-        );
-        expect(run.stderr).toContain('foreman');
-        // the fix names the two ways forward: a new slug, or reach the extant clone
-        expect(run.stderr).toContain('--as @:<slug>');
-      });
+      when(
+        '[t1] the same collision under `--output json` (the machine twin)',
+        () => {
+          // a supervisor/cron that bakes with `--as @:<slug> --output json` must read a
+          // global slug collision as a structured error field, symmetric with the talk
+          // verbs — NOT scrape the human tree (usecase.11 addendum 4, second scenario).
+          // `.slugs/foreman` is still owned by the default-roleset actor from setup, so
+          // the `-driver` actor is refused again, deterministically
+          const run = useThen('exits non-zero with a machine shape', () =>
+            invokeRhachetCliBinary({
+              args: [
+                'enroll',
+                'claude',
+                '--roles',
+                '-driver',
+                '--as',
+                '@:foreman',
+                '--output',
+                'json',
+              ],
+              cwd: dir,
+              env: { PATH: stubPath },
+              logOnError: false,
+            }),
+          );
 
-      then('the collision error is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+          then(
+            'the collision is a parseable structured error, not prose',
+            () => {
+              expect(run.status).toEqual(2);
+              expect(run.stderr).not.toContain('✋');
+              const parsed = JSON.parse(run.stderr) as {
+                class: string;
+                message: string;
+              };
+              expect(parsed.class).toEqual('ConstraintError');
+              expect(parsed.message.toLowerCase()).toContain(
+                'already claimed by a different actor',
+              );
+            },
+          );
 
-    when('[t1] the same collision under `--output json` (the machine twin)', () => {
-      // a supervisor/cron that bakes with `--as @:<slug> --output json` must read a
-      // global slug collision as a structured error field, symmetric with the talk
-      // verbs — NOT scrape the human tree (usecase.11 addendum 4, second scenario).
-      // `.slugs/foreman` is still owned by the default-roleset actor from setup, so
-      // the `-driver` actor is refused again, deterministically
-      const run = useThen('exits non-zero with a machine shape', () =>
-        invokeRhachetCliBinary({
-          args: [
-            'enroll',
-            'claude',
-            '--roles',
-            '-driver',
-            '--as',
-            '@:foreman',
-            '--output',
-            'json',
-          ],
-          cwd: dir,
-          env: { PATH: stubPath },
-          logOnError: false,
-        }),
+          then(
+            'the collision json error shape is locked (machine contract)',
+            () => {
+              expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+            },
+          );
+        },
       );
-
-      then('the collision is a parseable structured error, not prose', () => {
-        expect(run.status).toEqual(2);
-        expect(run.stderr).not.toContain('✋');
-        const parsed = JSON.parse(run.stderr) as {
-          class: string;
-          message: string;
-        };
-        expect(parsed.class).toEqual('ConstraintError');
-        expect(parsed.message.toLowerCase()).toContain(
-          'already claimed by a different actor',
-        );
-      });
-
-      then('the collision json error shape is locked (machine contract)', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
-  });
-
+    },
+  );
 });
 
 /**
@@ -2747,208 +3118,254 @@ describe('rhx enroll --as slug collision (acceptance)', () => {
  *   rides beside it, and that a passthrough cannot fork it
  */
 describe('rhx enroll owns the system prompt (acceptance)', () => {
-  given('[case1] a linked repo whose `claude` records the argv it is spawned with', () => {
-    const dir = genTempDir({ slug: 'enroll-system-prompt' });
-    const scene = useBeforeAll(async () => {
-      setupRoleFixtureRepo({ dir });
-      invokeRhachetCliBinary({
-        args: ['init', '--roles', 'mechanic', 'architect', 'driver'],
-        cwd: dir,
-      });
-      return setupArgvRecorderBrainPath({ dir });
-    });
-
-    when('[t0] `enroll claude` (no passthrough)', () => {
-      const argv = useThen('exits 0 and the stub records the spawn', async () => {
-        const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude'],
+  given(
+    '[case1] a linked repo whose `claude` records the argv it is spawned with',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-system-prompt' });
+      const scene = useBeforeAll(async () => {
+        setupRoleFixtureRepo({ dir });
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', 'mechanic', 'architect', 'driver'],
           cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
         });
-        expect(run.status).toEqual(0);
-        return { list: await readRecordedBrainArgv({ recordPath: scene.recordPath }) };
+        return setupArgvRecorderBrainPath({ dir });
       });
 
-      then('`--system-prompt-file` is followed by the actor boot.md', () => {
-        const index = argv.list.indexOf('--system-prompt-file');
-        expect(index).toBeGreaterThan(-1);
-        expect(argv.list[index + 1]).toMatch(
-          /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/brain\/\.claude\/boot\.md$/,
+      when('[t0] `enroll claude` (no passthrough)', () => {
+        const argv = useThen(
+          'exits 0 and the stub records the spawn',
+          async () => {
+            const run = invokeRhachetCliBinary({
+              args: ['enroll', 'claude'],
+              cwd: dir,
+              env: { PATH: scene.path },
+              logOnError: false,
+            });
+            expect(run.status).toEqual(0);
+            return {
+              list: await readRecordedBrainArgv({
+                recordPath: scene.recordPath,
+              }),
+            };
+          },
         );
-      });
 
-      then('the boot file it names holds the rendered corpus', () => {
-        const index = argv.list.indexOf('--system-prompt-file');
-        const bootMdPath = argv.list[index + 1]!;
-        expect(existsSync(bootMdPath)).toEqual(true);
-        expect(readFileSync(bootMdPath, 'utf8')).toContain('<brief.');
-      });
-
-      then('`--system-prompt-file` appears exactly once', () => {
-        expect(argv.list.filter((arg) => arg === '--system-prompt-file')).toHaveLength(1);
-      });
-
-      then('no other flag touches the system prompt', () => {
-        for (const flag of [
-          '--system-prompt',
-          '--append-system-prompt',
-          '--append-system-prompt-file',
-          '--exclude-dynamic-system-prompt-sections',
-        ])
-          expect(argv.list).not.toContain(flag);
-      });
-
-      then('the prefix is exact: config source, config, then the boot file', () => {
-        expect(argv.list.slice(0, 2)).toEqual(['--setting-sources', 'user']);
-        expect(argv.list[2]).toEqual('--settings');
-        expect(argv.list[3]).toMatch(
-          /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/brain\/\.claude\/settings\.of\.repo\.json$/,
-        );
-        expect(argv.list[4]).toEqual('--system-prompt-file');
-        expect(argv.list).toHaveLength(6);
-      });
-
-      then('the recorded argv is locked to a snapshot', () => {
-        expect(
-          argv.list.map((arg) =>
-            arg === '' ? '<empty>' : maskTempDirBothNames({ text: arg, dir }),
-          ),
-        ).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] `enroll claude --model haiku --append-system-prompt <text>` (passthrough)', () => {
-      const argv = useThen('exits 0 and the stub records the spawn', async () => {
-        // clear [t0]'s record first, so the wait below can only see this spawn's argv
-        rmSync(scene.recordPath, { force: true });
-        const run = invokeRhachetCliBinary({
-          args: [
-            'enroll',
-            'claude',
-            '--model',
-            'haiku',
-            '--append-system-prompt',
-            'be brief',
-          ],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
+        then('`--system-prompt-file` is followed by the actor boot.md', () => {
+          const index = argv.list.indexOf('--system-prompt-file');
+          expect(index).toBeGreaterThan(-1);
+          expect(argv.list[index + 1]).toMatch(
+            /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/brain\/\.claude\/boot\.md$/,
+          );
         });
-        expect(run.status).toEqual(0);
-        return { list: await readRecordedBrainArgv({ recordPath: scene.recordPath }) };
-      });
 
-      then('the boot file still leads, and the passthrough follows it in order', () => {
-        expect(argv.list[4]).toEqual('--system-prompt-file');
-        expect(argv.list[5]).toMatch(
-          /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/brain\/\.claude\/boot\.md$/,
-        );
-        expect(argv.list).toHaveLength(10);
-        expect(argv.list.slice(6)).toEqual([
-          '--model',
-          'haiku',
-          '--append-system-prompt',
-          'be brief',
-        ]);
-      });
-    });
-
-    when('[t2] `enroll claude --system-prompt <text>` (a passthrough override)', () => {
-      const run = useThen('exits 2 — a constraint', () => {
-        rmSync(scene.recordPath, { force: true });
-        return invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--system-prompt', 'you are a pirate'],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
+        then('the boot file it names holds the rendered corpus', () => {
+          const index = argv.list.indexOf('--system-prompt-file');
+          const bootMdPath = argv.list[index + 1]!;
+          expect(existsSync(bootMdPath)).toEqual(true);
+          expect(readFileSync(bootMdPath, 'utf8')).toContain('<brief.');
         });
-      });
 
-      then('it refuses with exit 2', () => {
-        expect(run.status).toEqual(2);
-      });
-
-      then('the brain cli is never spawned', () => {
-        expect(existsSync(scene.recordPath)).toBe(false);
-      });
-
-      then('stderr names the owned slot and the additive flag to use', () => {
-        expect(run.stderr).toContain('enroll owns the system prompt');
-        expect(run.stderr).toContain('--append-system-prompt');
-      });
-
-      then('the refusal is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
-
-    when('[t3] `enroll claude --system-prompt-file=<path>` (the file form, inline)', () => {
-      const run = useThen('exits 2 — a constraint', () => {
-        rmSync(scene.recordPath, { force: true });
-        return invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--system-prompt-file=./prompt.md'],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
+        then('`--system-prompt-file` appears exactly once', () => {
+          expect(
+            argv.list.filter((arg) => arg === '--system-prompt-file'),
+          ).toHaveLength(1);
         });
-      });
 
-      then('it refuses with exit 2 and never spawns', () => {
-        expect(run.status).toEqual(2);
-        expect(existsSync(scene.recordPath)).toBe(false);
-      });
-
-      then('stderr names the owned slot, as for the spaced form', () => {
-        expect(run.stderr).toContain('enroll owns the system prompt');
-        expect(run.stderr).toContain('--append-system-prompt');
-      });
-
-      then('the refusal is locked to a snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
-
-    when('[t4] `enroll claude --system-prompt <text> --output json` (the machine channel)', () => {
-      const run = useThen('exits 2 — a constraint', () => {
-        rmSync(scene.recordPath, { force: true });
-        return invokeRhachetCliBinary({
-          args: [
-            'enroll',
-            'claude',
-            '--output',
-            'json',
+        then('no other flag touches the system prompt', () => {
+          for (const flag of [
             '--system-prompt',
-            'you are a pirate',
-          ],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
+            '--append-system-prompt',
+            '--append-system-prompt-file',
+            '--exclude-dynamic-system-prompt-sections',
+          ])
+            expect(argv.list).not.toContain(flag);
+        });
+
+        then(
+          'the prefix is exact: config source, config, then the boot file',
+          () => {
+            expect(argv.list.slice(0, 2)).toEqual([
+              '--setting-sources',
+              'user',
+            ]);
+            expect(argv.list[2]).toEqual('--settings');
+            expect(argv.list[3]).toMatch(
+              /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/brain\/\.claude\/settings\.of\.repo\.json$/,
+            );
+            expect(argv.list[4]).toEqual('--system-prompt-file');
+            expect(argv.list).toHaveLength(6);
+          },
+        );
+
+        then('the recorded argv is locked to a snapshot', () => {
+          expect(
+            argv.list.map((arg) =>
+              arg === '' ? '<empty>' : maskTempDirBothNames({ text: arg, dir }),
+            ),
+          ).toMatchSnapshot();
         });
       });
 
-      then('it refuses with exit 2 and never spawns', () => {
-        expect(run.status).toEqual(2);
-        expect(existsSync(scene.recordPath)).toBe(false);
-      });
+      when(
+        '[t1] `enroll claude --model haiku --append-system-prompt <text>` (passthrough)',
+        () => {
+          const argv = useThen(
+            'exits 0 and the stub records the spawn',
+            async () => {
+              // clear [t0]'s record first, so the wait below can only see this spawn's argv
+              rmSync(scene.recordPath, { force: true });
+              const run = invokeRhachetCliBinary({
+                args: [
+                  'enroll',
+                  'claude',
+                  '--model',
+                  'haiku',
+                  '--append-system-prompt',
+                  'be brief',
+                ],
+                cwd: dir,
+                env: { PATH: scene.path },
+                logOnError: false,
+              });
+              expect(run.status).toEqual(0);
+              return {
+                list: await readRecordedBrainArgv({
+                  recordPath: scene.recordPath,
+                }),
+              };
+            },
+          );
 
-      then('the refusal is a parseable constraint that names the override, not prose', () => {
-        expect(run.stderr).not.toContain('✋');
-        const parsed = JSON.parse(run.stderr) as {
-          class: string;
-          message: string;
-          metadata: { overrides: string[] };
-        };
-        expect(parsed.class).toEqual('ConstraintError');
-        expect(parsed.message).toContain('enroll owns the system prompt');
-        expect(parsed.metadata.overrides).toEqual(['--system-prompt']);
-      });
+          then(
+            'the boot file still leads, and the passthrough follows it in order',
+            () => {
+              expect(argv.list[4]).toEqual('--system-prompt-file');
+              expect(argv.list[5]).toMatch(
+                /\.agent\/\.actors\/actor\.via\.(repo|hash)=[^/]+\/brain\/\.claude\/boot\.md$/,
+              );
+              expect(argv.list).toHaveLength(10);
+              expect(argv.list.slice(6)).toEqual([
+                '--model',
+                'haiku',
+                '--append-system-prompt',
+                'be brief',
+              ]);
+            },
+          );
+        },
+      );
 
-      then('the json refusal a machine parses is locked', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
-  });
+      when(
+        '[t2] `enroll claude --system-prompt <text>` (a passthrough override)',
+        () => {
+          const run = useThen('exits 2 — a constraint', () => {
+            rmSync(scene.recordPath, { force: true });
+            return invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--system-prompt', 'you are a pirate'],
+              cwd: dir,
+              env: { PATH: scene.path },
+              logOnError: false,
+            });
+          });
+
+          then('it refuses with exit 2', () => {
+            expect(run.status).toEqual(2);
+          });
+
+          then('the brain cli is never spawned', () => {
+            expect(existsSync(scene.recordPath)).toBe(false);
+          });
+
+          then(
+            'stderr names the owned slot and the additive flag to use',
+            () => {
+              expect(run.stderr).toContain('enroll owns the system prompt');
+              expect(run.stderr).toContain('--append-system-prompt');
+            },
+          );
+
+          then('the refusal is locked to a snapshot', () => {
+            expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+          });
+        },
+      );
+
+      when(
+        '[t3] `enroll claude --system-prompt-file=<path>` (the file form, inline)',
+        () => {
+          const run = useThen('exits 2 — a constraint', () => {
+            rmSync(scene.recordPath, { force: true });
+            return invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--system-prompt-file=./prompt.md'],
+              cwd: dir,
+              env: { PATH: scene.path },
+              logOnError: false,
+            });
+          });
+
+          then('it refuses with exit 2 and never spawns', () => {
+            expect(run.status).toEqual(2);
+            expect(existsSync(scene.recordPath)).toBe(false);
+          });
+
+          then('stderr names the owned slot, as for the spaced form', () => {
+            expect(run.stderr).toContain('enroll owns the system prompt');
+            expect(run.stderr).toContain('--append-system-prompt');
+          });
+
+          then('the refusal is locked to a snapshot', () => {
+            expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+          });
+        },
+      );
+
+      when(
+        '[t4] `enroll claude --system-prompt <text> --output json` (the machine channel)',
+        () => {
+          const run = useThen('exits 2 — a constraint', () => {
+            rmSync(scene.recordPath, { force: true });
+            return invokeRhachetCliBinary({
+              args: [
+                'enroll',
+                'claude',
+                '--output',
+                'json',
+                '--system-prompt',
+                'you are a pirate',
+              ],
+              cwd: dir,
+              env: { PATH: scene.path },
+              logOnError: false,
+            });
+          });
+
+          then('it refuses with exit 2 and never spawns', () => {
+            expect(run.status).toEqual(2);
+            expect(existsSync(scene.recordPath)).toBe(false);
+          });
+
+          then(
+            'the refusal is a parseable constraint that names the override, not prose',
+            () => {
+              expect(run.stderr).not.toContain('✋');
+              const parsed = JSON.parse(run.stderr) as {
+                class: string;
+                message: string;
+                metadata: { overrides: string[] };
+              };
+              expect(parsed.class).toEqual('ConstraintError');
+              expect(parsed.message).toContain('enroll owns the system prompt');
+              expect(parsed.metadata.overrides).toEqual(['--system-prompt']);
+            },
+          );
+
+          then('the json refusal a machine parses is locked', () => {
+            expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
 
   /**
    * .what = a boot edit reaches the next spawn, through the same actor's boot.md
@@ -2958,92 +3375,132 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
    * .note = the live half (a clone already up keeps its spawn boot through `/compact`) is a
    *   brain-cli fact; the journey and `rhx boot.compact.probe` hold it
    */
-  given('[case2] a repo brief that boots whole, edited between two spawns', () => {
-    const dir = genTempDir({ slug: 'enroll-boot-edit' });
-    const briefsDir = join(dir, '.agent', 'repo=.this', 'role=any', 'briefs');
-    const briefPath = join(briefsDir, 'about-the-surf.md');
-    const asActorDirs = () =>
-      readdirSync(join(dir, '.agent', '.actors')).filter((name) =>
-        name.startsWith('actor.via.'),
+  given(
+    '[case2] a repo brief that boots whole, edited between two spawns',
+    () => {
+      const dir = genTempDir({ slug: 'enroll-boot-edit' });
+      const briefsDir = join(dir, '.agent', 'repo=.this', 'role=any', 'briefs');
+      const briefPath = join(briefsDir, 'about-the-surf.md');
+      const asActorDirs = () =>
+        readdirSync(join(dir, '.agent', '.actors')).filter((name) =>
+          name.startsWith('actor.via.'),
+        );
+      const scene = useBeforeAll(async () => {
+        setupRoleFixtureRepo({ dir });
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', 'mechanic'],
+          cwd: dir,
+        });
+        mkdirSync(briefsDir, { recursive: true });
+        writeFileSync(briefPath, '# the surf\n\nsentinel=SWELL_BEFORE_EDIT\n');
+        writeFileSync(
+          join(dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+          [
+            'always:',
+            '  briefs:',
+            '    say:',
+            '      - briefs/about-the-surf.md',
+            '',
+          ].join('\n'),
+        );
+        return setupArgvRecorderBrainPath({ dir });
+      });
+      const asBootMdPathOf = (list: string[]): string =>
+        list[list.indexOf('--system-prompt-file') + 1]!;
+
+      when(
+        '[t0] a clone spawns, then the brief is edited and `rhx init --hooks` runs',
+        () => {
+          const before = useThen(
+            'the first spawn records its boot file',
+            async () => {
+              const run = invokeRhachetCliBinary({
+                args: ['enroll', 'claude'],
+                cwd: dir,
+                env: { PATH: scene.path },
+                logOnError: false,
+              });
+              expect(run.status).toEqual(0);
+              const list = await readRecordedBrainArgv({
+                recordPath: scene.recordPath,
+              });
+              return {
+                bootMdPath: asBootMdPathOf(list),
+                bootMdContent: readFileSync(asBootMdPathOf(list), 'utf8'),
+                actorDirs: asActorDirs(),
+              };
+            },
+          );
+
+          const edited = useThen('init re-renders after the edit', () => {
+            writeFileSync(
+              briefPath,
+              '# the surf\n\nsentinel=SWELL_AFTER_EDIT\n',
+            );
+            return invokeRhachetCliBinary({
+              args: ['init', '--hooks'],
+              cwd: dir,
+              logOnError: false,
+            });
+          });
+
+          const after = useThen(
+            'the next spawn records its boot file',
+            async () => {
+              rmSync(scene.recordPath, { force: true });
+              const run = invokeRhachetCliBinary({
+                args: ['enroll', 'claude'],
+                cwd: dir,
+                env: { PATH: scene.path },
+                logOnError: false,
+              });
+              expect(run.status).toEqual(0);
+              const list = await readRecordedBrainArgv({
+                recordPath: scene.recordPath,
+              });
+              return {
+                bootMdPath: asBootMdPathOf(list),
+                actorDirs: asActorDirs(),
+              };
+            },
+          );
+
+          then('the first spawn booted the brief as it stood', () => {
+            expect(before.bootMdContent).toContain(
+              'sentinel=SWELL_BEFORE_EDIT',
+            );
+          });
+
+          then('init exits 0', () => {
+            expect(edited.status).toEqual(0);
+          });
+
+          then(
+            'the boot.md the first spawn read now holds the edit, in place',
+            () => {
+              const content = readFileSync(before.bootMdPath, 'utf8');
+              expect(content).toContain('sentinel=SWELL_AFTER_EDIT');
+              expect(content).not.toContain('sentinel=SWELL_BEFORE_EDIT');
+            },
+          );
+
+          then(
+            'the next spawn reads that same file: the edit reaches it',
+            () => {
+              expect(after.bootMdPath).toEqual(before.bootMdPath);
+            },
+          );
+
+          then(
+            'no new actor dir: the edit changed the content, not the actor',
+            () => {
+              expect(after.actorDirs).toEqual(before.actorDirs);
+            },
+          );
+        },
       );
-    const scene = useBeforeAll(async () => {
-      setupRoleFixtureRepo({ dir });
-      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
-      mkdirSync(briefsDir, { recursive: true });
-      writeFileSync(briefPath, '# the surf\n\nsentinel=SWELL_BEFORE_EDIT\n');
-      writeFileSync(
-        join(dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
-        ['always:', '  briefs:', '    say:', '      - briefs/about-the-surf.md', ''].join(
-          '\n',
-        ),
-      );
-      return setupArgvRecorderBrainPath({ dir });
-    });
-    const asBootMdPathOf = (list: string[]): string =>
-      list[list.indexOf('--system-prompt-file') + 1]!;
-
-    when('[t0] a clone spawns, then the brief is edited and `rhx init --hooks` runs', () => {
-      const before = useThen('the first spawn records its boot file', async () => {
-        const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude'],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
-        });
-        expect(run.status).toEqual(0);
-        const list = await readRecordedBrainArgv({ recordPath: scene.recordPath });
-        return {
-          bootMdPath: asBootMdPathOf(list),
-          bootMdContent: readFileSync(asBootMdPathOf(list), 'utf8'),
-          actorDirs: asActorDirs(),
-        };
-      });
-
-      const edited = useThen('init re-renders after the edit', () => {
-        writeFileSync(briefPath, '# the surf\n\nsentinel=SWELL_AFTER_EDIT\n');
-        return invokeRhachetCliBinary({
-          args: ['init', '--hooks'],
-          cwd: dir,
-          logOnError: false,
-        });
-      });
-
-      const after = useThen('the next spawn records its boot file', async () => {
-        rmSync(scene.recordPath, { force: true });
-        const run = invokeRhachetCliBinary({
-          args: ['enroll', 'claude'],
-          cwd: dir,
-          env: { PATH: scene.path },
-          logOnError: false,
-        });
-        expect(run.status).toEqual(0);
-        const list = await readRecordedBrainArgv({ recordPath: scene.recordPath });
-        return { bootMdPath: asBootMdPathOf(list), actorDirs: asActorDirs() };
-      });
-
-      then('the first spawn booted the brief as it stood', () => {
-        expect(before.bootMdContent).toContain('sentinel=SWELL_BEFORE_EDIT');
-      });
-
-      then('init exits 0', () => {
-        expect(edited.status).toEqual(0);
-      });
-
-      then('the boot.md the first spawn read now holds the edit, in place', () => {
-        const content = readFileSync(before.bootMdPath, 'utf8');
-        expect(content).toContain('sentinel=SWELL_AFTER_EDIT');
-        expect(content).not.toContain('sentinel=SWELL_BEFORE_EDIT');
-      });
-
-      then('the next spawn reads that same file: the edit reaches it', () => {
-        expect(after.bootMdPath).toEqual(before.bootMdPath);
-      });
-
-      then('no new actor dir: the edit changed the content, not the actor', () => {
-        expect(after.actorDirs).toEqual(before.actorDirs);
-      });
-    });
-  });
+    },
+  );
 });
 
 /**
@@ -3082,7 +3539,9 @@ describe('rhx enroll --help (acceptance)', () => {
 
       then('the help names the bare-delta alias of --roles', () => {
         // inventory.of=requirements.case=4: `rhx enroll claude -driver` ≡ `--roles -driver`
-        expect(run.stdout).toContain('rhx enroll claude -driver ≡ --roles -driver');
+        expect(run.stdout).toContain(
+          'rhx enroll claude -driver ≡ --roles -driver',
+        );
       });
 
       then('the help format is locked (visual spot-check)', () => {
@@ -3090,5 +3549,4 @@ describe('rhx enroll --help (acceptance)', () => {
       });
     });
   });
-
 });

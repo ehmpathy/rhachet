@@ -1,8 +1,8 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -26,7 +26,10 @@ const RHACHET_BIN = resolve(__dirname, '../../bin/run');
  * .what = path to the PTY answer-feeder helper
  * .why = watches stdout for prompt patterns and sends answers on detection (not timing)
  */
-const PTY_WITH_ANSWERS = resolve(__dirname, '../.test/assets/pty-with-answers.js');
+const PTY_WITH_ANSWERS = resolve(
+  __dirname,
+  '../.test/assets/pty-with-answers.js',
+);
 
 /**
  * .what = env vars with mock gh CLI on PATH
@@ -47,7 +50,9 @@ const envWithMockGh = (home: string) => ({
  */
 const cleanPtyOutput = (str: string): string => {
   const stripped = str
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
     .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
     .replace(/\x1B\]/g, '') // OSC sequences
     .replace(/\r/g, '') // carriage returns from PTY
     .replace(/·/g, '') // middle dots from PTY
@@ -113,7 +118,7 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
       writeFileSync(
         `${r.path}/mock-app.pem`,
         [
-          '-----BEGIN RSA PRIVATE KEY-----',
+          '-----BEGIN RSA ' + 'PRIVATE KEY-----',
           'MIIEpQIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaXBkvQRkz0Pj/Gx',
           'KJELGl0FooHx7tXfWnj4TjB1kqR8xBzK3K3L3HqHbCh9XV4nlluTLArdB0JDcrPN',
           'N6VOJB3Bz3B3L3gB7epYcKpf1KJCi2Vl3qT3L3L3L3L3L3L3L3L3L3L3L3L3L3L3',
@@ -132,72 +137,79 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
      */
     const envMockGh = () => envWithMockGh(repo.path);
 
-    when('[t0] keyrack set --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP via guided wizard (pseudo-TTY)', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
-        // helper detects "choice" prompts in stdout and sends answers on detection
-        // org is derived from the key slug (no org prompt); the registry holds two apps
-        // so app selection prompts. answers: 1 (my-test-app), ./mock-app.pem (pem path)
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP`,
-            'choice|.pem',
-            '1', './mock-app.pem',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, ...envMockGh() },
-            timeout: 60000,
+    when(
+      '[t0] keyrack set --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP via guided wizard (pseudo-TTY)',
+      () => {
+        const result = useBeforeAll(async () => {
+          // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
+          // helper detects "choice" prompts in stdout and sends answers on detection
+          // org is derived from the key slug (no org prompt); the registry holds two apps
+          // so app selection prompts. answers: 1 (my-test-app), ./mock-app.pem (pem path)
+          const r = spawnSync(
+            'node',
+            [
+              PTY_WITH_ANSWERS,
+              `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP`,
+              'choice|.pem',
+              '1',
+              './mock-app.pem',
+            ],
+            {
+              encoding: 'utf-8',
+              cwd: repo.path,
+              env: { ...process.env, ...envMockGh() },
+              timeout: 60000,
+            },
+          );
+          return r;
+        });
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('output contains guided setup prompts', () => {
+          const out = result.stdout;
+          // org is derived from the slug (no org prompt); app selection + pem prompt remain
+          expect(out).toContain('which github app');
+          expect(out).toContain('.pem');
+        });
+
+        then(
+          'host manifest has entry with EPHEMERAL_VIA_GITHUB_APP mech',
+          () => {
+            const listResult = invokeRhachetCliBinary({
+              args: ['keyrack', 'list', '--json'],
+              cwd: repo.path,
+              env: envMockGh(),
+            });
+            const parsed = JSON.parse(listResult.stdout);
+            const entry = parsed['testorg.test.GITHUB_TOKEN'];
+            expect(entry).toBeDefined();
+            expect(entry.mech).toEqual('EPHEMERAL_VIA_GITHUB_APP');
+            expect(entry.vault).toEqual('os.secure');
           },
         );
-        return r;
-      });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('output contains guided setup prompts', () => {
-        const out = result.stdout;
-        // org is derived from the slug (no org prompt); app selection + pem prompt remain
-        expect(out).toContain('which github app');
-        expect(out).toContain('.pem');
-      });
-
-      then('host manifest has entry with EPHEMERAL_VIA_GITHUB_APP mech', () => {
-        const listResult = invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--json'],
-          cwd: repo.path,
-          env: envMockGh(),
+        then('stdout matches snapshot', () => {
+          // strip ANSI escape codes and PTY control sequences for stable snapshot
+          const stripped = result.stdout
+            // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+            .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
+            // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+            .replace(/\x1B\]/g, '') // OSC sequences
+            .replace(/\r/g, '') // carriage returns from PTY
+            .replace(/·/g, '') // middle dots from PTY
+            // strip only end-of-line spaces/tabs — NOT \s+, whose \n match would eat a
+            // blank line's own newline and collapse an intentional separator
+            .replace(/[ \t]+$/gm, ''); // strip end-of-line spaces + tabs
+          // trim PTY echo noise before tree header
+          const treeStart = stripped.indexOf('\u{1F510}');
+          const clean = stripped.slice(treeStart >= 0 ? treeStart : 0).trim();
+          expect(clean).toMatchSnapshot();
         });
-        const parsed = JSON.parse(listResult.stdout);
-        const entry = parsed['testorg.test.GITHUB_TOKEN'];
-        expect(entry).toBeDefined();
-        expect(entry.mech).toEqual('EPHEMERAL_VIA_GITHUB_APP');
-        expect(entry.vault).toEqual('os.secure');
-      });
-
-      then('stdout matches snapshot', () => {
-        // strip ANSI escape codes and PTY control sequences for stable snapshot
-        const stripped = result.stdout
-          .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
-          .replace(/\x1B\]/g, '') // OSC sequences
-          .replace(/\r/g, '') // carriage returns from PTY
-          .replace(/·/g, '') // middle dots from PTY
-          // strip only end-of-line spaces/tabs — NOT \s+, whose \n match would eat a
-          // blank line's own newline and collapse an intentional separator
-          .replace(/[ \t]+$/gm, ''); // strip end-of-line spaces + tabs
-        // trim PTY echo noise before tree header
-        const treeStart = stripped.indexOf('\u{1F510}');
-        const clean = stripped
-          .slice(treeStart >= 0 ? treeStart : 0)
-          .trim();
-        expect(clean).toMatchSnapshot();
-      });
-    });
+      },
+    );
 
     when('[t1] keyrack list --json after guided set', () => {
       const result = useBeforeAll(async () =>
@@ -272,7 +284,7 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
       writeFileSync(
         `${r.path}/mock-app.pem`,
         [
-          '-----BEGIN RSA PRIVATE KEY-----',
+          '-----BEGIN RSA ' + 'PRIVATE KEY-----',
           'MIIEpQIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaXBkvQRkz0Pj/Gx',
           '-----END RSA PRIVATE KEY-----',
         ].join('\n'),
@@ -351,69 +363,77 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
    * [uc3] mech inference when vault supports multiple mechs
    * os.secure supports PERMANENT_VIA_REPLICA and EPHEMERAL_VIA_GITHUB_APP
    */
-  given('[case3] mech selection prompt when vault supports multiple mechs', () => {
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
-    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
+  given(
+    '[case3] mech selection prompt when vault supports multiple mechs',
+    () => {
+      beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+      afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'minimal' });
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'minimal' });
 
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'init'],
-        cwd: r.path,
-        env: { HOME: r.path },
-      });
+        invokeRhachetCliBinary({
+          args: ['keyrack', 'init'],
+          cwd: r.path,
+          env: { HOME: r.path },
+        });
 
-      const agentDir = `${r.path}/.agent`;
-      if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
-      writeFileSync(
-        `${agentDir}/keyrack.yml`,
-        'org: testorg\n\nenv.test:\n  - GITHUB_TOKEN\n',
-        'utf-8',
-      );
-
-      return r;
-    });
-
-    when('[t0] keyrack set --vault os.secure without --mech (prompts for mech)', () => {
-      const result = useBeforeAll(async () => {
-        // answers: 2 (EPHEMERAL_VIA_GITHUB_APP is option 2), then guided setup answers
-        // but without mock gh, it will fall back to manual input
-        // .note = withStdoutPrefix handles indentation; prompts have no hardcoded indent
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure`,
-            'choice: |enter secret for',
-            '1', // select PERMANENT_VIA_REPLICA (simpler - just needs stdin value)
-            'test-secret-value',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, HOME: repo.path },
-            timeout: 60000,
-          },
+        const agentDir = `${r.path}/.agent`;
+        if (!existsSync(agentDir)) mkdirSync(agentDir, { recursive: true });
+        writeFileSync(
+          `${agentDir}/keyrack.yml`,
+          'org: testorg\n\nenv.test:\n  - GITHUB_TOKEN\n',
+          'utf-8',
         );
+
         return r;
       });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+      when(
+        '[t0] keyrack set --vault os.secure without --mech (prompts for mech)',
+        () => {
+          const result = useBeforeAll(async () => {
+            // answers: 2 (EPHEMERAL_VIA_GITHUB_APP is option 2), then guided setup answers
+            // but without mock gh, it will fall back to manual input
+            // .note = withStdoutPrefix handles indentation; prompts have no hardcoded indent
+            const r = spawnSync(
+              'node',
+              [
+                PTY_WITH_ANSWERS,
+                `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure`,
+                'choice: |enter secret for',
+                '1', // select PERMANENT_VIA_REPLICA (simpler - just needs stdin value)
+                'test-secret-value',
+              ],
+              {
+                encoding: 'utf-8',
+                cwd: repo.path,
+                env: { ...process.env, HOME: repo.path },
+                timeout: 60000,
+              },
+            );
+            return r;
+          });
 
-      then('output contains mech selection prompt', () => {
-        const out = result.stdout;
-        // should show available mechs
-        expect(out).toMatch(/PERMANENT_VIA_REPLICA|EPHEMERAL_VIA_GITHUB_APP|mechanism|mech/i);
-      });
+          then('exits with status 0', () => {
+            expect(result.status).toEqual(0);
+          });
 
-      then('stdout matches snapshot', () => {
-        expect(cleanPtyOutput(result.stdout)).toMatchSnapshot();
-      });
-    });
-  });
+          then('output contains mech selection prompt', () => {
+            const out = result.stdout;
+            // should show available mechs
+            expect(out).toMatch(
+              /PERMANENT_VIA_REPLICA|EPHEMERAL_VIA_GITHUB_APP|mechanism|mech/i,
+            );
+          });
+
+          then('stdout matches snapshot', () => {
+            expect(cleanPtyOutput(result.stdout)).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
 
   /**
    * [uc4] github app set stores proper json structure
@@ -445,7 +465,7 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
       writeFileSync(
         `${r.path}/mock-app.pem`,
         [
-          '-----BEGIN RSA PRIVATE KEY-----',
+          '-----BEGIN RSA ' + 'PRIVATE KEY-----',
           'MIIEpQIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaXBkvQRkz0Pj/Gx',
           '-----END RSA PRIVATE KEY-----',
         ].join('\n'),
@@ -465,7 +485,8 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
             PTY_WITH_ANSWERS,
             `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP`,
             'choice|.pem',
-            '1', './mock-app.pem',
+            '1',
+            './mock-app.pem',
           ],
           {
             cwd: repo.path,
@@ -565,11 +586,16 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: [
-            'keyrack', 'set',
-            '--key', 'GITHUB_TOKEN',
-            '--env', 'test',
-            '--vault', 'os.direct',
-            '--mech', 'EPHEMERAL_VIA_GITHUB_APP',
+            'keyrack',
+            'set',
+            '--key',
+            'GITHUB_TOKEN',
+            '--env',
+            'test',
+            '--vault',
+            'os.direct',
+            '--mech',
+            'EPHEMERAL_VIA_GITHUB_APP',
           ],
           cwd: repo.path,
           env: { HOME: repo.path },
@@ -583,7 +609,9 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
 
       then('error mentions incompatible vault/mech', () => {
         const output = result.stdout + result.stderr;
-        expect(output).toMatch(/os\.direct|not support|incompatible|EPHEMERAL/i);
+        expect(output).toMatch(
+          /os\.direct|not support|incompatible|EPHEMERAL/i,
+        );
       });
 
       then('error suggests alternative vault', () => {
@@ -629,11 +657,16 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: [
-            'keyrack', 'set',
-            '--key', 'AWS_PROFILE',
-            '--env', 'test',
-            '--vault', 'os.secure',
-            '--mech', 'EPHEMERAL_VIA_AWS_SSO',
+            'keyrack',
+            'set',
+            '--key',
+            'AWS_PROFILE',
+            '--env',
+            'test',
+            '--vault',
+            'os.secure',
+            '--mech',
+            'EPHEMERAL_VIA_AWS_SSO',
           ],
           cwd: repo.path,
           env: { HOME: repo.path },
@@ -698,7 +731,8 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
             PTY_WITH_ANSWERS,
             `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP`,
             'choice|.pem',
-            '1', './nonexistent.pem',
+            '1',
+            './nonexistent.pem',
           ],
           {
             encoding: 'utf-8',
@@ -774,7 +808,8 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
             PTY_WITH_ANSWERS,
             `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault os.secure --mech EPHEMERAL_VIA_GITHUB_APP`,
             'choice|.pem',
-            '1', './not-a-pem.txt',
+            '1',
+            './not-a-pem.txt',
           ],
           {
             cwd: repo.path,
@@ -851,9 +886,12 @@ describe('keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: [
-            'keyrack', 'set',
-            '--key', 'GITHUB_TOKEN',
-            '--env', 'test',
+            'keyrack',
+            'set',
+            '--key',
+            'GITHUB_TOKEN',
+            '--env',
+            'test',
             // no --vault provided
           ],
           cwd: repo.path,

@@ -1,8 +1,8 @@
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -251,58 +251,72 @@ env.test:
       return r;
     });
 
-    when('[t0] rhx keyrack get --json without env var (isolated daemon)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: ['keyrack', 'get', '--for', 'repo', '--env', 'test', '--json'],
-          cwd: repo.path,
-          env: {
-            HOME: repo.path,
-            XDG_RUNTIME_DIR: join(repo.path, '.xdg-runtime'),
-            // no env var set → key not available
-          },
-          logOnError: false,
-        }),
-      );
-
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
-      });
-
-      then('returns JSON with absent key', () => {
-        const parsed = JSON.parse(result.stdout);
-        const absentKey = parsed.find(
-          (k: { status: string; slug?: string }) =>
-            k.status === 'absent' && k.slug?.includes(envKeyAbsent),
+    when(
+      '[t0] rhx keyrack get --json without env var (isolated daemon)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: [
+              'keyrack',
+              'get',
+              '--for',
+              'repo',
+              '--env',
+              'test',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: {
+              HOME: repo.path,
+              XDG_RUNTIME_DIR: join(repo.path, '.xdg-runtime'),
+              // no env var set → key not available
+            },
+            logOnError: false,
+          }),
         );
-        expect(absentKey).toBeDefined();
-        expect(absentKey.status).toEqual('absent');
-      });
-    });
 
-    when('[t1] rhx keyrack get (formatted) without env var (isolated daemon)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: ['keyrack', 'get', '--for', 'repo', '--env', 'test'],
-          cwd: repo.path,
-          env: {
-            HOME: repo.path,
-            XDG_RUNTIME_DIR: join(repo.path, '.xdg-runtime'),
-          },
-          logOnError: false,
-        }),
-      );
+        then('exits with non-zero status', () => {
+          expect(result.status).not.toEqual(0);
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
+        then('returns JSON with absent key', () => {
+          const parsed = JSON.parse(result.stdout);
+          const absentKey = parsed.find(
+            (k: { status: string; slug?: string }) =>
+              k.status === 'absent' && k.slug?.includes(envKeyAbsent),
+          );
+          expect(absentKey).toBeDefined();
+          expect(absentKey.status).toEqual('absent');
+        });
+      },
+    );
 
-      then('stderr matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
+    when(
+      '[t1] rhx keyrack get (formatted) without env var (isolated daemon)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: ['keyrack', 'get', '--for', 'repo', '--env', 'test'],
+            cwd: repo.path,
+            env: {
+              HOME: repo.path,
+              XDG_RUNTIME_DIR: join(repo.path, '.xdg-runtime'),
+            },
+            logOnError: false,
+          }),
+        );
+
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+
+        then('stderr matches snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case5] keys in env.all count for test env', () => {
@@ -462,28 +476,31 @@ env.test:
       });
     });
 
-    when('[t1] rhx keyrack get (formatted) without unlock (isolated daemon)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: ['keyrack', 'get', '--for', 'repo', '--env', 'test'],
-          cwd: repo.path,
-          env: {
-            HOME: repo.path,
-            XDG_RUNTIME_DIR: join(repo.path, '.xdg-runtime'),
-          },
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t1] rhx keyrack get (formatted) without unlock (isolated daemon)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: ['keyrack', 'get', '--for', 'repo', '--env', 'test'],
+            cwd: repo.path,
+            env: {
+              HOME: repo.path,
+              XDG_RUNTIME_DIR: join(repo.path, '.xdg-runtime'),
+            },
+            logOnError: false,
+          }),
+        );
 
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
 
-      then('stderr matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
+        then('stderr matches snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case7] keyrack.source() SDK with absent keys (strict mode)', () => {
@@ -492,7 +509,12 @@ env.test:
     const envKeyAbsent = '__TEST_SDK_STRICT_ABSENT__';
 
     // path to rhachet dist (for import in test module)
-    const rhachetDistPath = resolve(process.cwd(), 'dist', 'contract', 'sdk.keyrack.js');
+    const rhachetDistPath = resolve(
+      process.cwd(),
+      'dist',
+      'contract',
+      'sdk.keyrack.js',
+    );
 
     when('[t0] keyrack.source() called', () => {
       const result = useBeforeAll(async () => {
@@ -811,106 +833,115 @@ console.log('key2:', process.env.${envKey2} || 'undefined');
       });
     });
 
-    when('[t1] keyrack.source() with key filter for absent key (strict)', () => {
-      const result = useBeforeAll(async () => {
-        // create temp repo with node_modules symlink and git init
-        const testDir = genTempDir({
-          slug: 'keyrack-sdk-key-filter-absent',
-          symlink: [{ at: 'node_modules', to: 'node_modules' }],
-          git: true,
-        });
+    when(
+      '[t1] keyrack.source() with key filter for absent key (strict)',
+      () => {
+        const result = useBeforeAll(async () => {
+          // create temp repo with node_modules symlink and git init
+          const testDir = genTempDir({
+            slug: 'keyrack-sdk-key-filter-absent',
+            symlink: [{ at: 'node_modules', to: 'node_modules' }],
+            git: true,
+          });
 
-        // create .agent/keyrack.yml with key
-        const agentDir = join(testDir, '.agent');
-        spawnSync('mkdir', ['-p', agentDir]);
-        writeFileSync(
-          join(agentDir, 'keyrack.yml'),
-          `org: testorg
+          // create .agent/keyrack.yml with key
+          const agentDir = join(testDir, '.agent');
+          spawnSync('mkdir', ['-p', agentDir]);
+          writeFileSync(
+            join(agentDir, 'keyrack.yml'),
+            `org: testorg
 
 env.test:
   - ${envKey1}
 `,
-        );
+          );
 
-        // commit keyrack.yml so git root detection works
-        spawnSync('git', ['add', '.'], { cwd: testDir });
-        spawnSync('git', ['commit', '-m', 'add keyrack.yml'], { cwd: testDir });
+          // commit keyrack.yml so git root detection works
+          spawnSync('git', ['add', '.'], { cwd: testDir });
+          spawnSync('git', ['commit', '-m', 'add keyrack.yml'], {
+            cwd: testDir,
+          });
 
-        // create test module that calls keyrack.source() with key filter for absent key
-        const modulePath = join(testDir, 'test-key-filter-absent.mjs');
-        writeFileSync(
-          modulePath,
-          `
+          // create test module that calls keyrack.source() with key filter for absent key
+          const modulePath = join(testDir, 'test-key-filter-absent.mjs');
+          writeFileSync(
+            modulePath,
+            `
 import { keyrack } from '${rhachetDistPath}';
 
 // source key1 which is absent (no env var)
 keyrack.source({ env: 'test', owner: 'testorg', key: '${envKey1}' });
 console.log('should not reach here');
 `,
-        );
+          );
 
-        // run module WITHOUT env var set
-        const spawnResult = spawnSync('node', [modulePath], {
-          cwd: testDir,
-          encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
-          env: {
-            ...process.env,
-            HOME: testDir,
-            XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
-            // no env var for key1
-          },
+          // run module WITHOUT env var set
+          const spawnResult = spawnSync('node', [modulePath], {
+            cwd: testDir,
+            encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
+            env: {
+              ...process.env,
+              HOME: testDir,
+              XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
+              // no env var for key1
+            },
+          });
+
+          return {
+            status: spawnResult.status,
+            stdout: spawnResult.stdout,
+            stderr: spawnResult.stderr,
+          };
         });
 
-        return {
-          status: spawnResult.status,
-          stdout: spawnResult.stdout,
-          stderr: spawnResult.stderr,
-        };
-      });
-
-      then('exits with code 2 (constraint error)', () => {
-        expect(result.status).toEqual(2);
-      });
-
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-
-      then('stderr matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
-
-    when('[t2] keyrack.source() with key filter for absent key (lenient)', () => {
-      const result = useBeforeAll(async () => {
-        // create temp repo with node_modules symlink and git init
-        const testDir = genTempDir({
-          slug: 'keyrack-sdk-key-filter-lenient',
-          symlink: [{ at: 'node_modules', to: 'node_modules' }],
-          git: true,
+        then('exits with code 2 (constraint error)', () => {
+          expect(result.status).toEqual(2);
         });
 
-        // create .agent/keyrack.yml with key
-        const agentDir = join(testDir, '.agent');
-        spawnSync('mkdir', ['-p', agentDir]);
-        writeFileSync(
-          join(agentDir, 'keyrack.yml'),
-          `org: testorg
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+
+        then('stderr matches snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t2] keyrack.source() with key filter for absent key (lenient)',
+      () => {
+        const result = useBeforeAll(async () => {
+          // create temp repo with node_modules symlink and git init
+          const testDir = genTempDir({
+            slug: 'keyrack-sdk-key-filter-lenient',
+            symlink: [{ at: 'node_modules', to: 'node_modules' }],
+            git: true,
+          });
+
+          // create .agent/keyrack.yml with key
+          const agentDir = join(testDir, '.agent');
+          spawnSync('mkdir', ['-p', agentDir]);
+          writeFileSync(
+            join(agentDir, 'keyrack.yml'),
+            `org: testorg
 
 env.test:
   - ${envKey1}
 `,
-        );
+          );
 
-        // commit keyrack.yml so git root detection works
-        spawnSync('git', ['add', '.'], { cwd: testDir });
-        spawnSync('git', ['commit', '-m', 'add keyrack.yml'], { cwd: testDir });
+          // commit keyrack.yml so git root detection works
+          spawnSync('git', ['add', '.'], { cwd: testDir });
+          spawnSync('git', ['commit', '-m', 'add keyrack.yml'], {
+            cwd: testDir,
+          });
 
-        // create test module that calls keyrack.source() with key filter in lenient mode
-        const modulePath = join(testDir, 'test-key-filter-lenient.mjs');
-        writeFileSync(
-          modulePath,
-          `
+          // create test module that calls keyrack.source() with key filter in lenient mode
+          const modulePath = join(testDir, 'test-key-filter-lenient.mjs');
+          writeFileSync(
+            modulePath,
+            `
 import { keyrack } from '${rhachetDistPath}';
 
 // source key1 in lenient mode (should succeed even if absent)
@@ -918,47 +949,48 @@ keyrack.source({ env: 'test', owner: 'testorg', key: '${envKey1}', mode: 'lenien
 console.log('lenient key filter completed');
 console.log('key1:', process.env.${envKey1} || 'undefined');
 `,
-        );
+          );
 
-        // run module WITHOUT env var set
-        const spawnResult = spawnSync('node', [modulePath], {
-          cwd: testDir,
-          encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
-          env: {
-            ...process.env,
-            HOME: testDir,
-            XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
-            // no env var for key1
-          },
+          // run module WITHOUT env var set
+          const spawnResult = spawnSync('node', [modulePath], {
+            cwd: testDir,
+            encoding: 'utf8', // eslint-disable-line @cspell/spellchecker -- node api
+            env: {
+              ...process.env,
+              HOME: testDir,
+              XDG_RUNTIME_DIR: join(testDir, '.xdg-runtime'),
+              // no env var for key1
+            },
+          });
+
+          return {
+            status: spawnResult.status,
+            stdout: spawnResult.stdout,
+            stderr: spawnResult.stderr,
+          };
         });
 
-        return {
-          status: spawnResult.status,
-          stdout: spawnResult.stdout,
-          stderr: spawnResult.stderr,
-        };
-      });
+        then('exits with code 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('exits with code 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('stdout shows completion', () => {
+          expect(result.stdout).toContain('lenient key filter completed');
+        });
 
-      then('stdout shows completion', () => {
-        expect(result.stdout).toContain('lenient key filter completed');
-      });
+        then('key is undefined (not sourced)', () => {
+          expect(result.stdout).toContain('key1: undefined');
+        });
 
-      then('key is undefined (not sourced)', () => {
-        expect(result.stdout).toContain('key1: undefined');
-      });
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-
-      then('stderr matches snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
+        then('stderr matches snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case9] keyrack.source() SDK asked for a reach', () => {

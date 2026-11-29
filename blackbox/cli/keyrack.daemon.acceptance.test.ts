@@ -4,7 +4,6 @@ import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
 
-
 describe('keyrack daemon cache', () => {
   // kill any stale daemon to ensure fresh daemon with current code
   beforeAll(() => killKeyrackDaemonForTests());
@@ -42,7 +41,13 @@ describe('keyrack daemon cache', () => {
     when('[t0] keyrack get --key SECURE_API_KEY --json (no passphrase)', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -96,81 +101,105 @@ describe('keyrack daemon cache', () => {
       }),
     );
 
-    when('[t0] keyrack get --key SECURE_API_KEY --json (without unlock)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] keyrack get --key SECURE_API_KEY --json (without unlock)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.SECURE_API_KEY',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          }),
+        );
 
-      then('status is locked (vault keys require explicit unlock)', () => {
-        const parsed = JSON.parse(result.stdout);
-        // all vault keys require explicit unlock — no auto-discovery fallback
-        expect(parsed.status).toEqual('locked');
-      });
+        then('status is locked (vault keys require explicit unlock)', () => {
+          const parsed = JSON.parse(result.stdout);
+          // all vault keys require explicit unlock — no auto-discovery fallback
+          expect(parsed.status).toEqual('locked');
+        });
 
-      then('no secret is exposed', () => {
-        expect(result.stdout).not.toContain('portable-secure-value-xyz789');
-      });
+        then('no secret is exposed', () => {
+          expect(result.stdout).not.toContain('portable-secure-value-xyz789');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
    * [uc3] KEYRACK_PASSPHRASE env does not bypass unlock requirement
    * proves that vault keys always require explicit unlock, even with passphrase available
    */
-  given('[case3] repo with os.secure vault, KEYRACK_PASSPHRASE available', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-vault-os-secure' }),
-    );
+  given(
+    '[case3] repo with os.secure vault, KEYRACK_PASSPHRASE available',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-vault-os-secure' }),
+      );
 
-    // cleanup: relock to ensure daemon is empty
-    useBeforeAll(async () =>
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'relock'],
-        cwd: repo.path,
-        env: { HOME: repo.path },
-        logOnError: false,
-      }),
-    );
-
-    when('[t0] keyrack get with KEYRACK_PASSPHRASE env (without unlock)', () => {
-      const result = useBeforeAll(async () =>
+      // cleanup: relock to ensure daemon is empty
+      useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: ['keyrack', 'relock'],
           cwd: repo.path,
           env: { HOME: repo.path },
           logOnError: false,
         }),
       );
 
-      then('exits with status 2 (locked keys exit non-zero)', () => {
-        expect(result.status).toEqual(2);
-      });
+      when(
+        '[t0] keyrack get with KEYRACK_PASSPHRASE env (without unlock)',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'keyrack',
+                'get',
+                '--key',
+                'testorg.test.SECURE_API_KEY',
+                '--json',
+              ],
+              cwd: repo.path,
+              env: { HOME: repo.path },
+              logOnError: false,
+            }),
+          );
 
-      then('status is locked (passphrase does not bypass unlock requirement)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
+          then('exits with status 2 (locked keys exit non-zero)', () => {
+            expect(result.status).toEqual(2);
+          });
 
-      then('no secret is exposed', () => {
-        expect(result.stdout).not.toContain('portable-secure-value-xyz789');
-      });
+          then(
+            'status is locked (passphrase does not bypass unlock requirement)',
+            () => {
+              const parsed = JSON.parse(result.stdout);
+              expect(parsed.status).toEqual('locked');
+            },
+          );
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
-  });
+          then('no secret is exposed', () => {
+            expect(result.stdout).not.toContain('portable-secure-value-xyz789');
+          });
+
+          then('stdout matches snapshot', () => {
+            const parsed = JSON.parse(result.stdout);
+            expect(parsed).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
 
   /**
    * [uc5] mid-session unlock: robot can access keys after human unlocks mid-session
@@ -196,7 +225,13 @@ describe('keyrack daemon cache', () => {
     when('[t0] get before unlock (daemon empty)', () => {
       const resultBefore = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
           logOnError: false,
@@ -210,7 +245,9 @@ describe('keyrack daemon cache', () => {
       });
 
       then('no secret is exposed', () => {
-        expect(resultBefore.stdout).not.toContain('portable-secure-value-xyz789');
+        expect(resultBefore.stdout).not.toContain(
+          'portable-secure-value-xyz789',
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -232,7 +269,13 @@ describe('keyrack daemon cache', () => {
       // robot retries get
       const resultAfter = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -324,7 +367,13 @@ describe('keyrack daemon cache', () => {
       // robot gets key in json mode
       const getResult = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -377,35 +426,46 @@ describe('keyrack daemon cache', () => {
       }),
     );
 
-    when('[t0] keyrack get with KEYRACK_PASSPHRASE (daemon should still win)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t0] keyrack get with KEYRACK_PASSPHRASE (daemon should still win)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.SECURE_API_KEY',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('status is granted', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('granted');
-      });
+        then('status is granted', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('granted');
+        });
 
-      then('uses daemon cached value', () => {
-        const parsed = JSON.parse(result.stdout);
-        // both daemon and vault have the same value in this fixture
-        expect(parsed.grant.key.secret).toEqual('portable-secure-value-xyz789');
-      });
+        then('uses daemon cached value', () => {
+          const parsed = JSON.parse(result.stdout);
+          // both daemon and vault have the same value in this fixture
+          expect(parsed.grant.key.secret).toEqual(
+            'portable-secure-value-xyz789',
+          );
+        });
 
-      then('source preserves original vault (os.secure)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.grant.source.vault).toEqual('os.secure');
-      });
+        then('source preserves original vault (os.secure)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.grant.source.vault).toEqual('os.secure');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
   });
 });

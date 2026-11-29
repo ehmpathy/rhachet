@@ -1,13 +1,13 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
+import { isAgeCLIAvailable } from '@src/infra/ssh';
+
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
-import { isAgeCLIAvailable } from '@src/infra/ssh';
 
 describe('keyrack --prikey', () => {
   // kill daemons from prior test runs to prevent state leakage
@@ -346,14 +346,7 @@ describe('keyrack --prikey', () => {
 
         // step 1: init
         const initResult = await invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'init',
-            '--owner',
-            'robot',
-            '--prikey',
-            prikeyPath,
-          ],
+          args: ['keyrack', 'init', '--owner', 'robot', '--prikey', prikeyPath],
           cwd: repo.path,
           env: { HOME: repo.path },
         });
@@ -458,7 +451,14 @@ describe('keyrack --prikey', () => {
 
         // full flow
         const initResult = await invokeRhachetCliBinary({
-          args: ['keyrack', 'init', '--owner', 'robot2', '--prikey', prikeyPath],
+          args: [
+            'keyrack',
+            'init',
+            '--owner',
+            'robot2',
+            '--prikey',
+            prikeyPath,
+          ],
           cwd: repo2.path,
           env: { HOME: repo2.path },
         });
@@ -638,7 +638,9 @@ describe('keyrack --prikey', () => {
         const parsed = JSON.parse(result.stdout);
         const slugs = Object.keys(parsed);
         expect(slugs.length).toBeGreaterThan(0);
-        expect(slugs.some((slug: string) => slug.includes('LIST_TEST_KEY'))).toBe(true);
+        expect(
+          slugs.some((slug: string) => slug.includes('LIST_TEST_KEY')),
+        ).toBe(true);
       });
     });
   });
@@ -918,48 +920,51 @@ describe('keyrack --prikey', () => {
       });
     });
 
-    when('[t1] recipient set --owner robot --prikey /path/to/key --pubkey ... --label backup', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'recipient',
-            'set',
-            '--owner',
-            'robot',
-            '--prikey',
-            scene.prikeyPath,
-            '--pubkey',
-            scene.backupPubkey,
-            '--label',
-            'backup',
-            '--json',
-          ],
-          cwd: scene.repo.path,
-          env: { HOME: scene.repo.path },
-        }),
-      );
+    when(
+      '[t1] recipient set --owner robot --prikey /path/to/key --pubkey ... --label backup',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'recipient',
+              'set',
+              '--owner',
+              'robot',
+              '--prikey',
+              scene.prikeyPath,
+              '--pubkey',
+              scene.backupPubkey,
+              '--label',
+              'backup',
+              '--json',
+            ],
+            cwd: scene.repo.path,
+            env: { HOME: scene.repo.path },
+          }),
+        );
 
-      then('exits with status 0', () => {
-        // skip test if age CLI not available (required for ssh key recipients)
-        if (!isAgeCLIAvailable()) {
-          console.log('test skipped: age CLI not installed');
-          return;
-        }
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          // skip test if age CLI not available (required for ssh key recipients)
+          if (!isAgeCLIAvailable()) {
+            console.log('test skipped: age CLI not installed');
+            return;
+          }
+          expect(result.status).toEqual(0);
+        });
 
-      then('recipient added', () => {
-        // skip test if age CLI not available (required for ssh key recipients)
-        if (!isAgeCLIAvailable()) {
-          console.log('test skipped: age CLI not installed');
-          return;
-        }
-        // keyrack recipient set --json returns the added recipient object
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.label).toEqual('backup');
-      });
-    });
+        then('recipient added', () => {
+          // skip test if age CLI not available (required for ssh key recipients)
+          if (!isAgeCLIAvailable()) {
+            console.log('test skipped: age CLI not installed');
+            return;
+          }
+          // keyrack recipient set --json returns the added recipient object
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.label).toEqual('backup');
+        });
+      },
+    );
   });
 
   /**
@@ -1051,46 +1056,49 @@ describe('keyrack --prikey', () => {
       });
     });
 
-    when('[t1] recipient del --owner robot --prikey /path/to/key --label backup', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'recipient',
-            'del',
-            '--owner',
-            'robot',
-            '--prikey',
-            scene.prikeyPath,
-            '--label',
-            'backup',
-            '--json',
-          ],
-          cwd: scene.repo.path,
-          env: { HOME: scene.repo.path },
-        }),
-      );
+    when(
+      '[t1] recipient del --owner robot --prikey /path/to/key --label backup',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'recipient',
+              'del',
+              '--owner',
+              'robot',
+              '--prikey',
+              scene.prikeyPath,
+              '--label',
+              'backup',
+              '--json',
+            ],
+            cwd: scene.repo.path,
+            env: { HOME: scene.repo.path },
+          }),
+        );
 
-      then('exits with status 0', () => {
-        // skip test if age CLI not available (required for ssh key recipients)
-        if (!isAgeCLIAvailable()) {
-          console.log('test skipped: age CLI not installed');
-          return;
-        }
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          // skip test if age CLI not available (required for ssh key recipients)
+          if (!isAgeCLIAvailable()) {
+            console.log('test skipped: age CLI not installed');
+            return;
+          }
+          expect(result.status).toEqual(0);
+        });
 
-      then('recipient removed', () => {
-        // skip test if age CLI not available (required for ssh key recipients)
-        if (!isAgeCLIAvailable()) {
-          console.log('test skipped: age CLI not installed');
-          return;
-        }
-        // keyrack recipient del --json returns { deleted: label }
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.deleted).toEqual('backup');
-      });
-    });
+        then('recipient removed', () => {
+          // skip test if age CLI not available (required for ssh key recipients)
+          if (!isAgeCLIAvailable()) {
+            console.log('test skipped: age CLI not installed');
+            return;
+          }
+          // keyrack recipient del --json returns { deleted: label }
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.deleted).toEqual('backup');
+        });
+      },
+    );
   });
 
   /**
@@ -1123,41 +1131,44 @@ describe('keyrack --prikey', () => {
       return { repo, prikeyPath };
     });
 
-    when('[t0] set --vault os.secure without --prikey (discovery fails)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'SECURE_NO_PRIKEY',
-            '--env',
-            'sudo',
-            '--org',
-            '@all',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--vault',
-            'os.secure',
-            '--owner',
-            'robot',
-          ],
-          cwd: scene.repo.path,
-          env: { HOME: scene.repo.path },
-          stdin: 'should-fail\n',
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] set --vault os.secure without --prikey (discovery fails)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'SECURE_NO_PRIKEY',
+              '--env',
+              'sudo',
+              '--org',
+              '@all',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--vault',
+              'os.secure',
+              '--owner',
+              'robot',
+            ],
+            cwd: scene.repo.path,
+            env: { HOME: scene.repo.path },
+            stdin: 'should-fail\n',
+            logOnError: false,
+          }),
+        );
 
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
-      });
+        then('exits with non-zero status', () => {
+          expect(result.status).not.toEqual(0);
+        });
 
-      then('error mentions prikey or no match', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toMatch(/prikey|no match|decrypt/i);
-      });
-    });
+        then('error mentions prikey or no match', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toMatch(/prikey|no match|decrypt/i);
+        });
+      },
+    );
 
     when('[t1] set --vault os.secure --prikey (explicit key)', () => {
       // .note = use testorg from fixture, not @all (org validation rejects mismatch)

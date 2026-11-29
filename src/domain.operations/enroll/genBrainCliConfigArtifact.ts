@@ -3,6 +3,7 @@ import { REPO_ACTOR_EXID } from '@src/domain.operations/actor/enrolled/constants
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
+import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
 import {
   CLAUDE_SETTINGS_FILENAMES,
   readClaudeCodeSettings,
@@ -12,7 +13,6 @@ import { getHomeDir } from '@src/infra/getHomeDir';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { dirname, join } from 'node:path';
-import { getSupportedBrainCommand } from '../brain/getSupportedBrainCommand';
 import { asClaudeMdExcludesOutsideDirs } from './asClaudeMdExcludesOutsideDirs';
 import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';

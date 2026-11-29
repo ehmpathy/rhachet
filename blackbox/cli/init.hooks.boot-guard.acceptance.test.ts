@@ -1,6 +1,5 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
@@ -88,16 +87,19 @@ describe('rhachet init --hooks, boot guard for .agent/repo=.this/role=any', () =
         expect(isHooksYmlPresent).toEqual(false);
       });
 
-      then('settings.of.repo.json relays the Stop hook, authored by the repo role', async () => {
-        const stops = await getSettingsHooksStop({ repoPath: repo.path });
-        expect(stops).toContainEqual(
-          expect.objectContaining({
-            command:
-              './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
-            matcher: 'repo=.this/role=any',
-          }),
-        );
-      });
+      then(
+        'settings.of.repo.json relays the Stop hook, authored by the repo role',
+        async () => {
+          const stops = await getSettingsHooksStop({ repoPath: repo.path });
+          expect(stops).toContainEqual(
+            expect.objectContaining({
+              command:
+                './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
+              matcher: 'repo=.this/role=any',
+            }),
+          );
+        },
+      );
     });
 
     when('[t1] the onStop hook fires while the boot fits its budget', () => {
@@ -115,39 +117,49 @@ describe('rhachet init --hooks, boot guard for .agent/repo=.this/role=any', () =
       });
     });
 
-    when('[t2] a brief grows the boot past its budget, then the hook fires', () => {
-      const result = useThen('it runs', async () => {
-        await fs.writeFile(
-          path.join(roleDir(), 'briefs', 'overgrown.md'),
-          BRIEF_OVERGROWN,
-        );
-        return invokeRhachetCliBinary({
-          args: HOOK_ARGS,
-          cwd: repo.path,
-          logOnError: false,
+    when(
+      '[t2] a brief grows the boot past its budget, then the hook fires',
+      () => {
+        const result = useThen('it runs', async () => {
+          await fs.writeFile(
+            path.join(roleDir(), 'briefs', 'overgrown.md'),
+            BRIEF_OVERGROWN,
+          );
+          return invokeRhachetCliBinary({
+            args: HOOK_ARGS,
+            cwd: repo.path,
+            logOnError: false,
+          });
         });
-      });
 
-      then('exits with status 2, so the stop is held', () => {
-        expect(result.status).toEqual(2);
-      });
+        then('exits with status 2, so the stop is held', () => {
+          expect(result.status).toEqual(2);
+        });
 
-      then('stderr names the spec over budget and the remedies', () => {
-        expect(result.stderr).toContain(
-          '✋ ConstraintError: 1 boot spec over budget',
-        );
-        expect(result.stderr).toContain('.agent/repo=.this/role=any/boot.yml');
-        expect(result.stderr).toContain(
-          'rhx cost --what .agent/repo=.this/role=any/boot.yml',
-        );
-        expect(result.stderr).toContain(
-          'fix — four strategies, cheapest first',
-        );
-        for (const verb of ['catalogize', 'condense', 'reference', 'eliminate'])
-          expect(result.stderr).toContain(verb);
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
+        then('stderr names the spec over budget and the remedies', () => {
+          expect(result.stderr).toContain(
+            '✋ ConstraintError: 1 boot spec over budget',
+          );
+          expect(result.stderr).toContain(
+            '.agent/repo=.this/role=any/boot.yml',
+          );
+          expect(result.stderr).toContain(
+            'rhx cost --what .agent/repo=.this/role=any/boot.yml',
+          );
+          expect(result.stderr).toContain(
+            'fix — four strategies, cheapest first',
+          );
+          for (const verb of [
+            'catalogize',
+            'condense',
+            'reference',
+            'eliminate',
+          ])
+            expect(result.stderr).toContain(verb);
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t3] init --hooks runs again', () => {
       const result = useThen('it succeeds', async () =>
@@ -199,16 +211,19 @@ describe('rhachet init --hooks, boot guard for .agent/repo=.this/role=any', () =
         expect(result.stdout).not.toContain('+ boot.yml');
       });
 
-      then('the owner budget arms the Stop hook in settings.of.repo.json', async () => {
-        const stops = await getSettingsHooksStop({ repoPath: repo.path });
-        expect(stops).toContainEqual(
-          expect.objectContaining({
-            command:
-              './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
-            matcher: 'repo=.this/role=any',
-          }),
-        );
-      });
+      then(
+        'the owner budget arms the Stop hook in settings.of.repo.json',
+        async () => {
+          const stops = await getSettingsHooksStop({ repoPath: repo.path });
+          expect(stops).toContainEqual(
+            expect.objectContaining({
+              command:
+                './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
+              matcher: 'repo=.this/role=any',
+            }),
+          );
+        },
+      );
 
       then('the render matches its snapshot', () => {
         expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(

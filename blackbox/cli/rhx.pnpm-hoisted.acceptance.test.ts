@@ -1,9 +1,8 @@
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, symlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
-
-import { given, then, useBeforeAll, useThen, when } from 'test-fns';
-
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 
 /**

@@ -1,8 +1,9 @@
 import { ConstraintError } from 'helpful-errors';
 import { parse as parseYaml } from 'yaml';
 
+import { schemaKeyrackRepoManifest } from '@src/access/daos/daoKeyrackRepoManifest/schema';
+
 import { existsSync, readFileSync } from 'node:fs';
-import { schemaKeyrackRepoManifest } from '../schema';
 import { asKeyrackManifestOrgs } from './asKeyrackManifestOrgs';
 
 /**

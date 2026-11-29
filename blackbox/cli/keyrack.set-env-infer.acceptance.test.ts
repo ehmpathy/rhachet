@@ -33,34 +33,37 @@ describe('keyrack set env inference', () => {
       return r;
     });
 
-    when('[t0] set --key SHARED_API_KEY without --env (key in env.all only)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'SHARED_API_KEY',
-            '--vault',
-            'os.direct',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'shared-api-key-value\n',
-        }),
-      );
+    when(
+      '[t0] set --key SHARED_API_KEY without --env (key in env.all only)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'SHARED_API_KEY',
+              '--vault',
+              'os.direct',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'shared-api-key-value\n',
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('env is inferred as all (key in env.all only)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.env).toEqual('all');
-        expect(parsed.slug).toContain('.all.');
-      });
-    });
+        then('env is inferred as all (key in env.all only)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.env).toEqual('all');
+          expect(parsed.slug).toContain('.all.');
+        });
+      },
+    );
   });
 
   /**
@@ -80,44 +83,47 @@ describe('keyrack set env inference', () => {
       return r;
     });
 
-    when('[t0] set --key AWS_PROFILE without --env (key in prod + prep)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'AWS_PROFILE',
-            '--vault',
-            'os.direct',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'aws-profile-value\n',
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] set --key AWS_PROFILE without --env (key in prod + prep)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'AWS_PROFILE',
+              '--vault',
+              'os.direct',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'aws-profile-value\n',
+            logOnError: false,
+          }),
+        );
 
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
-      });
+        then('exits with non-zero status', () => {
+          expect(result.status).not.toEqual(0);
+        });
 
-      then('error mentions multiple envs', () => {
-        const output = result.stdout + result.stderr;
-        expect(output.toLowerCase()).toMatch(/multiple|ambiguous/);
-      });
+        then('error mentions multiple envs', () => {
+          const output = result.stdout + result.stderr;
+          expect(output.toLowerCase()).toMatch(/multiple|ambiguous/);
+        });
 
-      then('error tells user to specify --env', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--env');
-      });
+        then('error tells user to specify --env', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('--env');
+        });
 
-      then('error lists which envs the key appears in', () => {
-        const output = result.stdout + result.stderr;
-        // key is in env.prod and env.prep
-        expect(output).toMatch(/prod|prep/);
-      });
-    });
+        then('error lists which envs the key appears in', () => {
+          const output = result.stdout + result.stderr;
+          // key is in env.prod and env.prep
+          expect(output).toMatch(/prod|prep/);
+        });
+      },
+    );
 
     when('[t1] set --key AWS_PROFILE with explicit --env prod (works)', () => {
       const result = useBeforeAll(async () =>
@@ -168,38 +174,43 @@ describe('keyrack set env inference', () => {
       return r;
     });
 
-    when('[t0] set --key UNKNOWN_KEY without --env (key not in manifest)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'UNKNOWN_KEY',
-            '--vault',
-            'os.direct',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'unknown-key-value\n',
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] set --key UNKNOWN_KEY without --env (key not in manifest)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'UNKNOWN_KEY',
+              '--vault',
+              'os.direct',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'unknown-key-value\n',
+            logOnError: false,
+          }),
+        );
 
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
-      });
+        then('exits with non-zero status', () => {
+          expect(result.status).not.toEqual(0);
+        });
 
-      then('error mentions key not found in manifest', () => {
-        const output = result.stdout + result.stderr;
-        expect(output.toLowerCase()).toMatch(/not found|not in manifest|unknown/);
-      });
+        then('error mentions key not found in manifest', () => {
+          const output = result.stdout + result.stderr;
+          expect(output.toLowerCase()).toMatch(
+            /not found|not in manifest|unknown/,
+          );
+        });
 
-      then('error tells user to specify --env', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--env');
-      });
-    });
+        then('error tells user to specify --env', () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('--env');
+        });
+      },
+    );
 
     when('[t1] set --key UNKNOWN_KEY with explicit --env test (works)', () => {
       const result = useBeforeAll(async () =>

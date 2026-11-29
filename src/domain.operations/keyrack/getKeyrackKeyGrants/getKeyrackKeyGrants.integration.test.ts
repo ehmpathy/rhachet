@@ -2,9 +2,9 @@ import { ConstraintError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
 import { keyrack } from '@src/contract/sdk.keyrack';
+import { asKeyrackAttemptSlug } from '@src/domain.operations/keyrack/asKeyrackAttemptSlug';
+import { relockKeyrack } from '@src/domain.operations/keyrack/session/relockKeyrack';
 
-import { asKeyrackAttemptSlug } from '../asKeyrackAttemptSlug';
-import { relockKeyrack } from '../session/relockKeyrack';
 import { getKeyrackKeyGrants } from './getKeyrackKeyGrants';
 
 /**

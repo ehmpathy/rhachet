@@ -21,6 +21,7 @@ import { genContextStitchTrail } from '@src/domain.operations/context/genContext
 
 import { genStitchRoute } from './compose/genStitchRoute';
 import { enweaveOneRoute } from './enweaveOneRoute';
+import { enweaveOneStitcher } from './enweaveOneStitcher';
 
 describe('enweaveOneRoute', () => {
   const context = {
@@ -80,8 +81,12 @@ describe('enweaveOneRoute', () => {
             // it also throws an error; but we care about the @ts-expect-error below, since compile time is most important
             await getError(
               enweaveOneRoute(
-                // @ts-expect-error: 'author' does not exist in type 'Threads<"main">'.
-                { stitcher: route, threads: { author: threadAuthor } },
+                {
+                  stitcher: route,
+                  // @ts-expect-error: 'author' does not exist in type 'Threads<"main">'.
+                  threads: { author: threadAuthor },
+                  enweave: enweaveOneStitcher,
+                },
                 context,
               ),
             );
@@ -92,8 +97,12 @@ describe('enweaveOneRoute', () => {
           'there should be a compiletime error, when the input.threads does have the desired thread, but it was mislabeled',
           async () => {
             await enweaveOneRoute(
-              // @ts-expect-error: Type '"author"' is not assignable to type '"main"'.
-              { stitcher: route, threads: { main: threadAuthor } },
+              {
+                stitcher: route,
+                // @ts-expect-error: Type '"author"' is not assignable to type '"main"'.
+                threads: { main: threadAuthor },
+                enweave: enweaveOneStitcher,
+              },
               context,
             );
           },
@@ -108,7 +117,11 @@ describe('enweaveOneRoute', () => {
 
         then('it should successfully enweave the full route', async () => {
           const { stitch, threads } = await enweaveOneRoute(
-            { stitcher: route, threads: { main: threadMain } },
+            {
+              stitcher: route,
+              threads: { main: threadMain },
+              enweave: enweaveOneStitcher,
+            },
             context,
           );
           console.log(stitch.input);
@@ -215,6 +228,7 @@ export const sdkOpenMeteo = {
             {
               stitcher: route,
               threads,
+              enweave: enweaveOneStitcher,
             },
             context,
           );

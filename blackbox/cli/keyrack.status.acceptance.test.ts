@@ -1,3 +1,5 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import {
   chmodSync,
   existsSync,
@@ -7,8 +9,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { resolve } from 'node:path';
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -40,7 +40,9 @@ const envWithMockAws = (home: string) => ({
 const asUnlockSnapshotSafe = (
   parsed: Record<string, unknown>,
 ): Record<string, unknown> => {
-  const unlocked = parsed.unlocked as Array<Record<string, unknown>> | undefined;
+  const unlocked = parsed.unlocked as
+    | Array<Record<string, unknown>>
+    | undefined;
   if (!unlocked) return parsed;
   return {
     ...parsed,
@@ -179,52 +181,59 @@ describe('keyrack status: locked vs absent', () => {
               createdAt: '__TIMESTAMP__',
               updatedAt: '__TIMESTAMP__',
             }))
-          : { ...parsed, createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' };
+          : {
+              ...parsed,
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            };
         expect(snapped).toMatchSnapshot();
       });
     });
 
-    when('[t1] get --key LOCKED_KEY --env sudo --json (after set, before unlock)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            'LOCKED_KEY',
-            '--env',
-            'sudo',
-            '--org',
-            '@all',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t1] get --key LOCKED_KEY --env sudo --json (after set, before unlock)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'LOCKED_KEY',
+              '--env',
+              'sudo',
+              '--org',
+              '@all',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+            logOnError: false,
+          }),
+        );
 
-      then('status is locked (not absent)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
+        then('status is locked (not absent)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('locked');
+        });
 
-      then('message guides user to unlock', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.message).toContain('locked');
-        expect(parsed.message).toContain('unlock it first');
-      });
+        then('message guides user to unlock', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.message).toContain('locked');
+          expect(parsed.message).toContain('unlock it first');
+        });
 
-      then('fix contains unlock command', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.fix).toContain('unlock');
-      });
+        then('fix contains unlock command', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.fix).toContain('unlock');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -296,7 +305,11 @@ describe('keyrack status: locked vs absent', () => {
               createdAt: '__TIMESTAMP__',
               updatedAt: '__TIMESTAMP__',
             }))
-          : { ...parsed, createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' };
+          : {
+              ...parsed,
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            };
         expect(snapped).toMatchSnapshot();
       });
 
@@ -372,7 +385,11 @@ describe('keyrack status: locked vs absent', () => {
               createdAt: '__TIMESTAMP__',
               updatedAt: '__TIMESTAMP__',
             }))
-          : { ...parsed, createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' };
+          : {
+              ...parsed,
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            };
         expect(snapped).toMatchSnapshot();
       });
     });
@@ -530,19 +547,28 @@ describe('keyrack status: locked vs absent', () => {
       // .note = inventory-only design: absent because not stocked, regardless of ~/.aws/config
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
           logOnError: false,
         }),
       );
 
-      then('status is absent (no inventory entry, even if profile exists in ~/.aws/config)', () => {
-        const parsed = JSON.parse(result.stdout);
-        // .note = vision: "profile in config but not stocked → absent (correct)"
-        // .note = user needs to run set to register the key with keyrack
-        expect(parsed.status).toEqual('absent');
-      });
+      then(
+        'status is absent (no inventory entry, even if profile exists in ~/.aws/config)',
+        () => {
+          const parsed = JSON.parse(result.stdout);
+          // .note = vision: "profile in config but not stocked → absent (correct)"
+          // .note = user needs to run set to register the key with keyrack
+          expect(parsed.status).toEqual('absent');
+        },
+      );
 
       then('fix suggests set (not unlock)', () => {
         const parsed = JSON.parse(result.stdout);
@@ -608,13 +634,23 @@ describe('keyrack status: locked vs absent', () => {
               createdAt: '__TIMESTAMP__',
               updatedAt: '__TIMESTAMP__',
             }))
-          : { ...parsed, createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' };
+          : {
+              ...parsed,
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            };
         expect(snapped).toMatchSnapshot();
       });
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
           logOnError: false,
@@ -688,7 +724,13 @@ describe('keyrack status: locked vs absent', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envWithMockAws(repo.path),
         }),
@@ -727,7 +769,13 @@ describe('keyrack status: locked vs absent', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
           logOnError: false,
@@ -755,7 +803,13 @@ describe('keyrack status: locked vs absent', () => {
       // del
       const delResult = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'del', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'del',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
         }),
@@ -768,7 +822,13 @@ describe('keyrack status: locked vs absent', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
           logOnError: false,
@@ -845,7 +905,13 @@ describe('keyrack status: locked vs absent', () => {
     when('[t0] get for profile added externally', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.AWS_PROFILE', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.AWS_PROFILE',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
           logOnError: false,
@@ -937,7 +1003,13 @@ describe('keyrack status: locked vs absent', () => {
     when('[t0] get status for orphan key', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.ORPHAN_SECRET', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.ORPHAN_SECRET',
+            '--json',
+          ],
           cwd: repo.path,
           env: envIsolated(repo.path),
           logOnError: false,

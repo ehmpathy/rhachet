@@ -1,10 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
 
 /**
@@ -198,15 +197,18 @@ describe('getAvailableBrains.realnode.acceptance', () => {
         });
       });
 
-      when('[t0] one declared package fails to load beside a healthy one', () => {
-        then(
-          'the loop continues and the healthy package brains still populate',
-          () => {
-            expect(report.healthySurvived).toBe(true);
-            expect(report.atomCount).toBeGreaterThan(0);
-          },
-        );
-      });
+      when(
+        '[t0] one declared package fails to load beside a healthy one',
+        () => {
+          then(
+            'the loop continues and the healthy package brains still populate',
+            () => {
+              expect(report.healthySurvived).toBe(true);
+              expect(report.atomCount).toBeGreaterThan(0);
+            },
+          );
+        },
+      );
     },
   );
 

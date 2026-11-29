@@ -1,14 +1,14 @@
 import type { IPty } from 'node-pty';
 
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+import { genCloneScreenFeed } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+import type { EmulatorModule } from '@src/domain.operations/clone/screen/getEmulatorModuleOrNull';
+import { genCloneSocketServer } from '@src/domain.operations/clone/socket/genCloneSocketServer';
 import { asBrainCliSpawnEnv } from '@src/domain.operations/enroll/asBrainCliSpawnEnv';
 import { asCloneSpawnPlaceEnv } from '@src/domain.operations/spawn/asCloneSpawnPlaceEnv';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
-import { genCloneScreenFeed } from '../screen/genCloneScreenFeed';
-import type { EmulatorModule } from '../screen/getEmulatorModuleOrNull';
-import { genCloneSocketServer } from '../socket/genCloneSocketServer';
 import { asPtyGeometry } from './asPtyGeometry';
 import type { PtyModule } from './getPtyModuleOrNull';
 

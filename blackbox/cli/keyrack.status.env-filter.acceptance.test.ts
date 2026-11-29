@@ -1,6 +1,5 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
-
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { envIsolated } from '../.test/infra/envIsolated';
@@ -144,9 +143,9 @@ describe('keyrack status --env', () => {
       then('shows sudo key', () => {
         const parsed = JSON.parse(result.stdout);
         expect(parsed.keys.length).toBeGreaterThan(0);
-        expect(parsed.keys.every((k: { env: string }) => k.env === 'sudo')).toBe(
-          true,
-        );
+        expect(
+          parsed.keys.every((k: { env: string }) => k.env === 'sudo'),
+        ).toBe(true);
       });
 
       then('stdout matches snapshot', () => {
@@ -189,36 +188,39 @@ describe('keyrack status --env', () => {
       });
     });
 
-    when('[t3] status --env camp is accepted (proves camp is a valid env)', () => {
-      // before camp was added to KEYRACK_VALID_ENVS this threw "invalid --env";
-      // now it is accepted like any other env and returns empty (no camp keys)
-      const result = useThen('status succeeds', () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'status', '--env', 'camp', '--json'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-        }),
-      );
+    when(
+      '[t3] status --env camp is accepted (proves camp is a valid env)',
+      () => {
+        // before camp was added to KEYRACK_VALID_ENVS this threw "invalid --env";
+        // now it is accepted like any other env and returns empty (no camp keys)
+        const result = useThen('status succeeds', () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'status', '--env', 'camp', '--json'],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+          }),
+        );
 
-      then('exit code is 0 (camp is accepted, not rejected)', () => {
-        expect(result.status).toBe(0);
-      });
+        then('exit code is 0 (camp is accepted, not rejected)', () => {
+          expect(result.status).toBe(0);
+        });
 
-      then('keys array is empty', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.keys).toEqual([]);
-      });
+        then('keys array is empty', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.keys).toEqual([]);
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        // redact volatile fields
-        parsed.socketPath = '__REDACTED__';
-        for (const recipient of parsed.recipients ?? []) {
-          recipient.addedAt = '__REDACTED__';
-        }
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          // redact volatile fields
+          parsed.socketPath = '__REDACTED__';
+          for (const recipient of parsed.recipients ?? []) {
+            recipient.addedAt = '__REDACTED__';
+          }
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case3] status --env shows hint for non-sudo envs with keys', () => {
@@ -347,29 +349,35 @@ env.prep:
       }),
     );
 
-    when('[t0] status --env test (no keys in test, only sudo keys exist)', () => {
-      const result = useThen('status succeeds', () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'status', '--env', 'test'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-        }),
-      );
+    when(
+      '[t0] status --env test (no keys in test, only sudo keys exist)',
+      () => {
+        const result = useThen('status succeeds', () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'status', '--env', 'test'],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+          }),
+        );
 
-      then('exit code is 0', () => {
-        expect(result.status).toBe(0);
-      });
+        then('exit code is 0', () => {
+          expect(result.status).toBe(0);
+        });
 
-      then('output shows no keys in test WITHOUT hint (sudo is silent)', () => {
-        // sudo keys are filtered from hints, so no hint appears
-        expect(result.stdout).toContain('no keys in --env test');
-        expect(result.stdout).not.toContain('try --env');
-      });
+        then(
+          'output shows no keys in test WITHOUT hint (sudo is silent)',
+          () => {
+            // sudo keys are filtered from hints, so no hint appears
+            expect(result.stdout).toContain('no keys in --env test');
+            expect(result.stdout).not.toContain('try --env');
+          },
+        );
 
-      then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          expect(result.stdout).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case5] status with --env in isolated env (daemon inactive)', () => {

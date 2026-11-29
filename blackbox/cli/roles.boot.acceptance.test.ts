@@ -1,8 +1,7 @@
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -153,7 +152,9 @@ describe('rhachet roles boot', () => {
 
       then('the payload renders as snapshotted — on STDOUT', () => {
         // .readout = `asSnapshotSafe` over raw STDOUT
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-registry');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-registry',
+        );
       });
     });
   });
@@ -267,9 +268,7 @@ describe('rhachet roles boot', () => {
       });
 
       then('does not load verbose .md content', () => {
-        expect(result.stdout).not.toContain(
-          'verbose explanations',
-        );
+        expect(result.stdout).not.toContain('verbose explanations');
       });
 
       then('uses .min path in <brief> tag when min exists', () => {
@@ -337,15 +336,11 @@ describe('rhachet roles boot', () => {
       });
 
       then('loads .min content for briefs that have .min', () => {
-        expect(result.stdout).toContain(
-          'loader prefers minified variant',
-        );
+        expect(result.stdout).toContain('loader prefers minified variant');
       });
 
       then('loads .md content for briefs that lack .min', () => {
-        expect(result.stdout).toContain(
-          'backwards compatibility',
-        );
+        expect(result.stdout).toContain('backwards compatibility');
       });
 
       then('brief count is 2 (one compressed, one plain)', () => {
@@ -361,51 +356,56 @@ describe('rhachet roles boot', () => {
     });
   });
 
-  given('[case8] repo with .scratch and .archive directories that contain .md.min files', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-scratch-archive-min' }),
-    );
-
-    when('[t0] roles boot --repo .this --role any', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
-          cwd: repo.path,
-        }),
+  given(
+    '[case8] repo with .scratch and .archive directories that contain .md.min files',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-scratch-archive-min' }),
       );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('includes the normal brief via .min content', () => {
-        expect(result.stdout).toContain('included.brief.md');
-        expect(result.stdout).toContain('loader prefers minified variant for included brief');
-      });
-
-      then('excludes .min files in .scratch directory', () => {
-        expect(result.stdout).not.toContain('excluded.scratch.md');
-        expect(result.stdout).not.toContain('excluded scratch minified');
-      });
-
-      then('excludes .min files in .archive directory', () => {
-        expect(result.stdout).not.toContain('excluded.archive.md');
-        expect(result.stdout).not.toContain('excluded archive minified');
-      });
-
-      then('brief count is 1 (blocklisted .min files excluded)', () => {
-        expect(result.stdout).toContain('briefs = 1');
-      });
-
-      then('the payload renders as snapshotted — on STDOUT', () => {
-        // .readout = `asSnapshotSafe` over raw STDOUT. the blocklist must reach a `.md.min`
-        //   as it reaches a `.md`, so the snapshot pins the set that survived both filters
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
-          'stdout-scratch-archive-min-excluded',
+      when('[t0] roles boot --repo .this --role any', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
+            cwd: repo.path,
+          }),
         );
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('includes the normal brief via .min content', () => {
+          expect(result.stdout).toContain('included.brief.md');
+          expect(result.stdout).toContain(
+            'loader prefers minified variant for included brief',
+          );
+        });
+
+        then('excludes .min files in .scratch directory', () => {
+          expect(result.stdout).not.toContain('excluded.scratch.md');
+          expect(result.stdout).not.toContain('excluded scratch minified');
+        });
+
+        then('excludes .min files in .archive directory', () => {
+          expect(result.stdout).not.toContain('excluded.archive.md');
+          expect(result.stdout).not.toContain('excluded archive minified');
+        });
+
+        then('brief count is 1 (blocklisted .min files excluded)', () => {
+          expect(result.stdout).toContain('briefs = 1');
+        });
+
+        then('the payload renders as snapshotted — on STDOUT', () => {
+          // .readout = `asSnapshotSafe` over raw STDOUT. the blocklist must reach a `.md.min`
+          //   as it reaches a `.md`, so the snapshot pins the set that survived both filters
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+            'stdout-scratch-archive-min-excluded',
+          );
+        });
       });
-    });
-  });
+    },
+  );
 
   given('[case9] a role dir that holds no resources', () => {
     const repo = useBeforeAll(async () => {

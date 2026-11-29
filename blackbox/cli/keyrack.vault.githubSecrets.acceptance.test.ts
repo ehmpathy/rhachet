@@ -1,9 +1,9 @@
 import { MalfunctionError } from 'helpful-errors';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import {
   asGhSwapEnv,
   genFakeGithubApiServer,
@@ -94,7 +94,10 @@ import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDae
 const RHACHET_BIN = resolve(__dirname, '../../bin/run');
 
 // path to pty helper
-const PTY_WITH_ANSWERS = resolve(__dirname, '../.test/assets/pty-with-answers.js');
+const PTY_WITH_ANSWERS = resolve(
+  __dirname,
+  '../.test/assets/pty-with-answers.js',
+);
 
 /**
  * .what = env vars that point the REAL `gh` binary at the local https stand-in
@@ -129,12 +132,15 @@ const initKeyrackInScene = (input: { cwd: string }): void => {
     env: { HOME: input.cwd },
   });
   if (result.status !== 0)
-    throw new MalfunctionError('scene setup failed: `keyrack init` did not succeed', {
-      cwd: input.cwd,
-      status: result.status,
-      stdout: result.stdout,
-      stderr: result.stderr,
-    });
+    throw new MalfunctionError(
+      'scene setup failed: `keyrack init` did not succeed',
+      {
+        cwd: input.cwd,
+        status: result.status,
+        stdout: result.stdout,
+        stderr: result.stderr,
+      },
+    );
 };
 
 /**
@@ -143,7 +149,9 @@ const initKeyrackInScene = (input: { cwd: string }): void => {
  */
 const cleanPtyOutput = (str: string): string => {
   const stripped = str
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
     .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
     .replace(/\x1B\]/g, '') // OSC sequences
     .replace(/\r/g, '') // carriage returns from PTY
     .replace(/·/g, '') // middle dots from PTY
@@ -153,9 +161,7 @@ const cleanPtyOutput = (str: string): string => {
 
   // trim PTY echo noise before tree header
   const treeStart = stripped.indexOf('\u{1F510}');
-  return stripped
-    .slice(treeStart >= 0 ? treeStart : 0)
-    .trim();
+  return stripped.slice(treeStart >= 0 ? treeStart : 0).trim();
 };
 
 /**
@@ -192,37 +198,40 @@ describe('keyrack.vault.githubSecrets', () => {
 
     const envGhSwap = () => envWithGhSwap(repo.path);
 
-    when('[t0] keyrack set --key --vault github.secrets --mech PERMANENT_VIA_REPLICA via pty', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
-        // answers: secret value
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key NEW_SECRET --env test --vault github.secrets --mech PERMANENT_VIA_REPLICA`,
-            'secret', // prompt pattern to watch for
-            'my-secret-value-123', // answer
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, ...envGhSwap() },
-            timeout: 60000,
-          },
-        );
-        return r;
-      });
+    when(
+      '[t0] keyrack set --key --vault github.secrets --mech PERMANENT_VIA_REPLICA via pty',
+      () => {
+        const result = useBeforeAll(async () => {
+          // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
+          // answers: secret value
+          const r = spawnSync(
+            'node',
+            [
+              PTY_WITH_ANSWERS,
+              `${RHACHET_BIN} keyrack set --key NEW_SECRET --env test --vault github.secrets --mech PERMANENT_VIA_REPLICA`,
+              'secret', // prompt pattern to watch for
+              'my-secret-value-123', // answer
+            ],
+            {
+              encoding: 'utf-8',
+              cwd: repo.path,
+              env: { ...process.env, ...envGhSwap() },
+              timeout: 60000,
+            },
+          );
+          return r;
+        });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('stdout matches snapshot', () => {
-        const cleaned = cleanPtyOutput(result.stdout);
-        expect(cleaned).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const cleaned = cleanPtyOutput(result.stdout);
+          expect(cleaned).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -323,48 +332,51 @@ describe('keyrack.vault.githubSecrets', () => {
 
     const envGhSwap = () => envWithGhSwap(repo.path);
 
-    when('[t0] keyrack set --vault github.secrets without repository field via pty', () => {
-      const result = useBeforeAll(async () => {
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key NEW_SECRET --env test --vault github.secrets --mech PERMANENT_VIA_REPLICA`,
-            'secret',
-            'my-secret-value',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, ...envGhSwap() },
-            timeout: 60000,
-          },
-        );
-        return r;
-      });
+    when(
+      '[t0] keyrack set --vault github.secrets without repository field via pty',
+      () => {
+        const result = useBeforeAll(async () => {
+          const r = spawnSync(
+            'node',
+            [
+              PTY_WITH_ANSWERS,
+              `${RHACHET_BIN} keyrack set --key NEW_SECRET --env test --vault github.secrets --mech PERMANENT_VIA_REPLICA`,
+              'secret',
+              'my-secret-value',
+            ],
+            {
+              encoding: 'utf-8',
+              cwd: repo.path,
+              env: { ...process.env, ...envGhSwap() },
+              timeout: 60000,
+            },
+          );
+          return r;
+        });
 
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
-      });
+        then('exits with non-zero status', () => {
+          expect(result.status).not.toEqual(0);
+        });
 
-      then('output shows repository field required error', () => {
-        // error may appear in stdout or stderr per how the cli reports it
-        const output = `${result.stdout}\n${result.stderr}`;
-        const cleaned = cleanPtyOutput(output);
-        // the set action renders a caller-fixable ConstraintError as a blocked treestruct
-        // that NAMES ITS CLASS at the node; it roots on keyrack's own lock glyph 🔐 (no role
-        // mascot), so assert the domain-rooted blocked node + the caller-relevant content
-        // ⚠️ .note = the class name is CONTENT, never chrome — it is the one token that says
-        //         the caller must fix this (and that the exit is 2, not 1). what the tree
-        //         replaces is the flush-left exception DUMP, never the class itself
-        //         (`rule.require.unabridged-error-prefix`)
-        expect(cleaned).toContain('🔐');
-        expect(cleaned).not.toContain('🐢');
-        expect(cleaned).toContain('✋ ConstraintError: ');
-        expect(cleaned).toContain('package.json.repository required');
-        expect(cleaned).toContain('github.secrets vault');
-      });
-    });
+        then('output shows repository field required error', () => {
+          // error may appear in stdout or stderr per how the cli reports it
+          const output = `${result.stdout}\n${result.stderr}`;
+          const cleaned = cleanPtyOutput(output);
+          // the set action renders a caller-fixable ConstraintError as a blocked treestruct
+          // that NAMES ITS CLASS at the node; it roots on keyrack's own lock glyph 🔐 (no role
+          // mascot), so assert the domain-rooted blocked node + the caller-relevant content
+          // ⚠️ .note = the class name is CONTENT, never chrome — it is the one token that says
+          //         the caller must fix this (and that the exit is 2, not 1). what the tree
+          //         replaces is the flush-left exception DUMP, never the class itself
+          //         (`rule.require.unabridged-error-prefix`)
+          expect(cleaned).toContain('🔐');
+          expect(cleaned).not.toContain('🐢');
+          expect(cleaned).toContain('✋ ConstraintError: ');
+          expect(cleaned).toContain('package.json.repository required');
+          expect(cleaned).toContain('github.secrets vault');
+        });
+      },
+    );
   });
 
   /**
@@ -386,37 +398,41 @@ describe('keyrack.vault.githubSecrets', () => {
 
     const envGhSwap = () => envWithGhSwap(repo.path);
 
-    when('[t0] keyrack set --key --vault github.secrets --mech EPHEMERAL_VIA_GITHUB_APP via pty', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
-        // org is derived from the key slug (no org prompt); the registry holds two apps
-        // so app selection prompts. answers: 1 (my-test-app), pem path
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key GITHUB_APP_SECRET --env test --vault github.secrets --mech EPHEMERAL_VIA_GITHUB_APP`,
-            'choice|.pem',
-            '1', './mock-app.pem',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, ...envGhSwap() },
-            timeout: 60000,
-          },
-        );
-        return r;
-      });
+    when(
+      '[t0] keyrack set --key --vault github.secrets --mech EPHEMERAL_VIA_GITHUB_APP via pty',
+      () => {
+        const result = useBeforeAll(async () => {
+          // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
+          // org is derived from the key slug (no org prompt); the registry holds two apps
+          // so app selection prompts. answers: 1 (my-test-app), pem path
+          const r = spawnSync(
+            'node',
+            [
+              PTY_WITH_ANSWERS,
+              `${RHACHET_BIN} keyrack set --key GITHUB_APP_SECRET --env test --vault github.secrets --mech EPHEMERAL_VIA_GITHUB_APP`,
+              'choice|.pem',
+              '1',
+              './mock-app.pem',
+            ],
+            {
+              encoding: 'utf-8',
+              cwd: repo.path,
+              env: { ...process.env, ...envGhSwap() },
+              timeout: 60000,
+            },
+          );
+          return r;
+        });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('stdout matches snapshot', () => {
-        const cleaned = cleanPtyOutput(result.stdout);
-        expect(cleaned).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const cleaned = cleanPtyOutput(result.stdout);
+          expect(cleaned).toMatchSnapshot();
+        });
+      },
+    );
   });
 });

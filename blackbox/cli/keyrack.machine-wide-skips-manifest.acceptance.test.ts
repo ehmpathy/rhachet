@@ -1,8 +1,5 @@
-import { realpathSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
-import { genBrokenKeyrackManifestYml } from '@/blackbox/.test/infra/genBrokenKeyrackManifestYml';
 // ⚠️ .why.src-import = this ONE helper lives under `src/.test/` rather than beside its peers in
 //        `blackbox/.test/`, because an integration test needs it too. a temp-dir helper copied
 //        into both trees is a CLEANUP CONTRACT maintained twice — and this helper's contract is
@@ -15,6 +12,10 @@ import { genBrokenKeyrackManifestYml } from '@/blackbox/.test/infra/genBrokenKey
 //        (`invokeRhachetCliBinary`, every row). that rule leaves SETUP free, and this import is
 //        setup: it makes a directory and asserts none of the behavior under test
 import { genTestTempDirNonRepo } from '@src/.test/infra/genTestTempDirNonRepo';
+
+import { realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { genBrokenKeyrackManifestYml } from '@/blackbox/.test/infra/genBrokenKeyrackManifestYml';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -192,13 +193,7 @@ describe('keyrack machine-wide skips manifest', () => {
     when('[t2] that key is read by an @all slug — THE REPRO', () => {
       const result = useThen('the get succeeds', async () =>
         invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--key',
-            '@all.camp.MACHINE_KEY',
-            '--value',
-          ],
+          args: ['keyrack', 'get', '--key', '@all.camp.MACHINE_KEY', '--value'],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -381,98 +376,106 @@ describe('keyrack machine-wide skips manifest', () => {
       });
     });
 
-    when('[t9] a MACHINE-WIDE set is asked with --at, from INSIDE the repo', () => {
-      // ⚠️ .why = THE clamp for the cwd-keyed refusal. `--at` + `--org @all` is a contradiction
-      //        in the ASK, so it must refuse identically wherever it runs. keyed on `!gitroot`
-      //        instead, this exact command found a gitroot here and went on to HYDRATE the
-      //        broken manifest — which recreates the reported defect one flag over: a
-      //        machine-wide set that dies on an `extends` it never needed
-      // .note = case1's manifest extends an absent file, so a hydrate here throws loud. that is
-      //         what makes this row able to tell a refusal from a hydrate
-      const result = useThen('the set is attempted', async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'FOO',
-            '--env',
-            'camp',
-            '--org',
-            '@all',
-            '--at',
-            '.agent/keyrack.yml',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--vault',
-            'os.direct',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'x\n',
-          logOnError: false,
-        }),
-      );
-
-      then('it refuses on the contradiction, never on the extends', () => {
-        expect(result.status).toEqual(2);
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('contradictory');
-        // the tell: a hydrate would name the absent extends target instead
-        expect(output).not.toMatch(/extended keyrack not found|does-not-exist/i);
-      });
-
-      // ⚠️ .why = the row above pins WHY it refused; this pins what a human READS. a render
-      //    that loses the `🔐 keyrack` tree, dumps a class name, or drops the `fix:` leaf
-      //    still exits 2 and still holds the word "contradictory", so it sails through both
-      //    asserts. `[case3][t2]` snaps this same contradiction from a NON-repo cwd — the two
-      //    are the in-repo and out-of-repo halves of one refusal, and only the pair can show
-      //    they agree (`rule.require.contract-snapshot-exhaustiveness`)
-      then('the render a human sees is snapped', () => {
-        expect({
-          stdout: asTempCwdMasked({ output: result.stdout, cwd: repo.path }),
-          stderr: asTempCwdMasked({ output: result.stderr, cwd: repo.path }),
-        }).toMatchSnapshot();
-      });
-    });
-
-    when('[t4] a REPO-scoped key is read from the same repo — THE GUARD', () => {
-      // .why = this row is what makes the clamp bite. the fix narrows WHEN the manifest loads;
-      //        it must not soften HOW it fails for an ask that genuinely needs one
-      const result = useThen('the get is attempted', async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'REPO_KEY', '--env', 'test'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
-
-      then('it exits non-zero', () => {
-        expect(result.status).not.toEqual(0);
-      });
-
-      then('it still names the absent extends target', () => {
-        expect(result.stdout + result.stderr).toMatch(
-          /extended keyrack not found|does-not-exist/i,
-        );
-      });
-
-      // ⚠️ .why.snapped = the regex above proves the refusal MENTIONS the absent target; it
-      //        cannot prove the refusal still READS as one. the contract narrows when a manifest
-      //        loads, and the promise it must not break is that an ask which genuinely needs
-      //        one fails LOUD — so the shape of that failure is the contract, not just its
-      //        substring. a refusal degraded to a bare stack trace, or one that lost its `fix:`
-      //        leaf, satisfies the regex and fails the promise
-      then('the refusal render matches snapshot', () => {
-        expect(
-          asTempCwdMasked({
-            output: result.stdout + result.stderr,
+    when(
+      '[t9] a MACHINE-WIDE set is asked with --at, from INSIDE the repo',
+      () => {
+        // ⚠️ .why = THE clamp for the cwd-keyed refusal. `--at` + `--org @all` is a contradiction
+        //        in the ASK, so it must refuse identically wherever it runs. keyed on `!gitroot`
+        //        instead, this exact command found a gitroot here and went on to HYDRATE the
+        //        broken manifest — which recreates the reported defect one flag over: a
+        //        machine-wide set that dies on an `extends` it never needed
+        // .note = case1's manifest extends an absent file, so a hydrate here throws loud. that is
+        //         what makes this row able to tell a refusal from a hydrate
+        const result = useThen('the set is attempted', async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'FOO',
+              '--env',
+              'camp',
+              '--org',
+              '@all',
+              '--at',
+              '.agent/keyrack.yml',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--vault',
+              'os.direct',
+            ],
             cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'x\n',
+            logOnError: false,
           }),
-        ).toMatchSnapshot();
-      });
-    });
+        );
+
+        then('it refuses on the contradiction, never on the extends', () => {
+          expect(result.status).toEqual(2);
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('contradictory');
+          // the tell: a hydrate would name the absent extends target instead
+          expect(output).not.toMatch(
+            /extended keyrack not found|does-not-exist/i,
+          );
+        });
+
+        // ⚠️ .why = the row above pins WHY it refused; this pins what a human READS. a render
+        //    that loses the `🔐 keyrack` tree, dumps a class name, or drops the `fix:` leaf
+        //    still exits 2 and still holds the word "contradictory", so it sails through both
+        //    asserts. `[case3][t2]` snaps this same contradiction from a NON-repo cwd — the two
+        //    are the in-repo and out-of-repo halves of one refusal, and only the pair can show
+        //    they agree (`rule.require.contract-snapshot-exhaustiveness`)
+        then('the render a human sees is snapped', () => {
+          expect({
+            stdout: asTempCwdMasked({ output: result.stdout, cwd: repo.path }),
+            stderr: asTempCwdMasked({ output: result.stderr, cwd: repo.path }),
+          }).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t4] a REPO-scoped key is read from the same repo — THE GUARD',
+      () => {
+        // .why = this row is what makes the clamp bite. the fix narrows WHEN the manifest loads;
+        //        it must not soften HOW it fails for an ask that genuinely needs one
+        const result = useThen('the get is attempted', async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'get', '--key', 'REPO_KEY', '--env', 'test'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          }),
+        );
+
+        then('it exits non-zero', () => {
+          expect(result.status).not.toEqual(0);
+        });
+
+        then('it still names the absent extends target', () => {
+          expect(result.stdout + result.stderr).toMatch(
+            /extended keyrack not found|does-not-exist/i,
+          );
+        });
+
+        // ⚠️ .why.snapped = the regex above proves the refusal MENTIONS the absent target; it
+        //        cannot prove the refusal still READS as one. the contract narrows when a manifest
+        //        loads, and the promise it must not break is that an ask which genuinely needs
+        //        one fails LOUD — so the shape of that failure is the contract, not just its
+        //        substring. a refusal degraded to a bare stack trace, or one that lost its `fix:`
+        //        leaf, satisfies the regex and fails the promise
+        then('the refusal render matches snapshot', () => {
+          expect(
+            asTempCwdMasked({
+              output: result.stdout + result.stderr,
+              cwd: repo.path,
+            }),
+          ).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t5] a repo SWEEP is asked from the same repo — THE GUARD', () => {
       const result = useThen('the get is attempted', async () =>
@@ -608,7 +611,6 @@ describe('keyrack machine-wide skips manifest', () => {
       });
     });
 
-
     when('[t8] a machine-wide key is DELETED by --org @all', () => {
       // .why = `del` is the twin of [t0]'s `set` — both are class-2 verbs whose STRICT gitroot
       //        sat above their own `--org @all` branch (invokeKeyrack.ts:1070 for set, :1308 for
@@ -679,129 +681,141 @@ describe('keyrack machine-wide skips manifest', () => {
      *         `--org @all` row above stays green under it — so a suite without these two rows
      *         cannot detect the gap at all (rule.require.clamp-edge-cases)
      */
-    when('[t10] a machine-wide key is set by a BARE @all slug — no --org flag', () => {
-      const result = useThen('the set succeeds', async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            '@all.camp.SLUG_KEY',
-            '--env',
-            'camp',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--vault',
-            'os.direct',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          stdin: 'slug-secret-value\n',
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 0 — the slug names the org, so no flag is owed', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('it never refuses for want of a keyrack.yml', () => {
-        expect(result.stdout + result.stderr).not.toMatch(
-          /no keyrack\.yml found/i,
+    when(
+      '[t10] a machine-wide key is set by a BARE @all slug — no --org flag',
+      () => {
+        const result = useThen('the set succeeds', async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              '@all.camp.SLUG_KEY',
+              '--env',
+              'camp',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--vault',
+              'os.direct',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            stdin: 'slug-secret-value\n',
+            logOnError: false,
+          }),
         );
-      });
 
-      then('the slug is machine-wide, and is not re-prefixed', () => {
-        const parsed = JSON.parse(result.stdout) as { slug: string };
-        expect(parsed.slug).toEqual('@all.camp.SLUG_KEY');
-      });
-
-      // ⚠️ .why.snapped = the parsed field proves the org was not re-prefixed; the render proves
-      //        what the human is told about it. a set that echoed back the flag-form slug in its
-      //        prose while the json field stayed correct, or that added a warn about the
-      //        manifest it skipped, passes every assert above
-      then('the render a human sees is snapped', () => {
-        expect({
-          stdout: asTempCwdMasked({ output: result.stdout, cwd: repo.path }),
-          stderr: asTempCwdMasked({ output: result.stderr, cwd: repo.path }),
-        }).toMatchSnapshot();
-      });
-    });
-
-    when('[t11] that same key is deleted by a BARE @all slug — no --org flag', () => {
-      // ⚠️ the rack is read BEFORE the del, so `gone` below has teeth. asked only after, the
-      //    assert passes whether the key was removed or was never written under that name at
-      //    all — which is exactly what happened while `set` re-prefixed the slug: [t10] wrote
-      //    `@all.camp.@all.camp.SLUG_KEY`, so a `not.toContain('@all.camp.SLUG_KEY')` was true
-      //    by accident (rule.forbid.failhide)
-      // .note = held one level INSIDE an object — a bare array from `useThen` is a lazy proxy,
-      //         and a proxy is not iterable, so `toContain` throws rather than asserts
-      const listedBefore = useThen('the rack holds the key [t10] set', async () => {
-        const listed = await invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--org', '@all', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
+        then('it exits 0 — the slug names the org, so no flag is owed', () => {
+          expect(result.status).toEqual(0);
         });
-        return {
-          slugs: Object.keys(
-            JSON.parse(listed.stdout) as Record<string, unknown>,
-          ),
-        };
-      });
 
-      then('the key is present under its exact slug, before the del', () => {
-        expect(listedBefore.slugs).toContain('@all.camp.SLUG_KEY');
-      });
+        then('it never refuses for want of a keyrack.yml', () => {
+          expect(result.stdout + result.stderr).not.toMatch(
+            /no keyrack\.yml found/i,
+          );
+        });
 
-      const result = useThen('the del succeeds', async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'del',
-            '--key',
-            '@all.camp.SLUG_KEY',
-            '--env',
-            'camp',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
+        then('the slug is machine-wide, and is not re-prefixed', () => {
+          const parsed = JSON.parse(result.stdout) as { slug: string };
+          expect(parsed.slug).toEqual('@all.camp.SLUG_KEY');
+        });
 
-      then('it exits 0 — the twin of [t10], through the same one read', () => {
-        expect(result.status).toEqual(0);
-      });
+        // ⚠️ .why.snapped = the parsed field proves the org was not re-prefixed; the render proves
+        //        what the human is told about it. a set that echoed back the flag-form slug in its
+        //        prose while the json field stayed correct, or that added a warn about the
+        //        manifest it skipped, passes every assert above
+        then('the render a human sees is snapped', () => {
+          expect({
+            stdout: asTempCwdMasked({ output: result.stdout, cwd: repo.path }),
+            stderr: asTempCwdMasked({ output: result.stderr, cwd: repo.path }),
+          }).toMatchSnapshot();
+        });
+      },
+    );
 
-      then('it never refuses for want of a keyrack.yml', () => {
-        expect(result.stdout + result.stderr).not.toMatch(
-          /no keyrack\.yml found/i,
+    when(
+      '[t11] that same key is deleted by a BARE @all slug — no --org flag',
+      () => {
+        // ⚠️ the rack is read BEFORE the del, so `gone` below has teeth. asked only after, the
+        //    assert passes whether the key was removed or was never written under that name at
+        //    all — which is exactly what happened while `set` re-prefixed the slug: [t10] wrote
+        //    `@all.camp.@all.camp.SLUG_KEY`, so a `not.toContain('@all.camp.SLUG_KEY')` was true
+        //    by accident (rule.forbid.failhide)
+        // .note = held one level INSIDE an object — a bare array from `useThen` is a lazy proxy,
+        //         and a proxy is not iterable, so `toContain` throws rather than asserts
+        const listedBefore = useThen(
+          'the rack holds the key [t10] set',
+          async () => {
+            const listed = await invokeRhachetCliBinary({
+              args: ['keyrack', 'list', '--org', '@all', '--json'],
+              cwd: repo.path,
+              env: { HOME: repo.path },
+            });
+            return {
+              slugs: Object.keys(
+                JSON.parse(listed.stdout) as Record<string, unknown>,
+              ),
+            };
+          },
         );
-      });
 
-      then('the key is gone from the rack', async () => {
-        const listed = await invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--org', '@all', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
+        then('the key is present under its exact slug, before the del', () => {
+          expect(listedBefore.slugs).toContain('@all.camp.SLUG_KEY');
         });
-        const hosts = JSON.parse(listed.stdout) as Record<string, unknown>;
-        expect(Object.keys(hosts)).not.toContain('@all.camp.SLUG_KEY');
-      });
 
-      // ⚠️ .why.snapped = the twin of [t10] on the delete half, and the render is where the two
-      //        can drift apart. the asserts pin the exit code and the rack before and after, so
-      //        only the snapshot holds the sentence a human gets when a bare machine-wide slug
-      //        is dropped — and holds it to the same shape the `--org @all` del emits in [t8]
-      then('the render a human sees is snapped', () => {
-        expect({
-          stdout: asTempCwdMasked({ output: result.stdout, cwd: repo.path }),
-          stderr: asTempCwdMasked({ output: result.stderr, cwd: repo.path }),
-        }).toMatchSnapshot();
-      });
-    });
+        const result = useThen('the del succeeds', async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'del',
+              '--key',
+              '@all.camp.SLUG_KEY',
+              '--env',
+              'camp',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          }),
+        );
+
+        then(
+          'it exits 0 — the twin of [t10], through the same one read',
+          () => {
+            expect(result.status).toEqual(0);
+          },
+        );
+
+        then('it never refuses for want of a keyrack.yml', () => {
+          expect(result.stdout + result.stderr).not.toMatch(
+            /no keyrack\.yml found/i,
+          );
+        });
+
+        then('the key is gone from the rack', async () => {
+          const listed = await invokeRhachetCliBinary({
+            args: ['keyrack', 'list', '--org', '@all', '--json'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          });
+          const hosts = JSON.parse(listed.stdout) as Record<string, unknown>;
+          expect(Object.keys(hosts)).not.toContain('@all.camp.SLUG_KEY');
+        });
+
+        // ⚠️ .why.snapped = the twin of [t10] on the delete half, and the render is where the two
+        //        can drift apart. the asserts pin the exit code and the rack before and after, so
+        //        only the snapshot holds the sentence a human gets when a bare machine-wide slug
+        //        is dropped — and holds it to the same shape the `--org @all` del emits in [t8]
+        then('the render a human sees is snapped', () => {
+          expect({
+            stdout: asTempCwdMasked({ output: result.stdout, cwd: repo.path }),
+            stderr: asTempCwdMasked({ output: result.stderr, cwd: repo.path }),
+          }).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -996,11 +1010,14 @@ env.test:
         };
       });
 
-      then('both seed unlocks succeed — the session is warm before it is read', () => {
-        // .why = `status` reads the SESSION. an unattributed seed failure would surface two
-        //        asserts later as a filter defect, so it is caught here instead
-        expect(results.seeds.map((seed) => seed.status)).toEqual([0, 0]);
-      });
+      then(
+        'both seed unlocks succeed — the session is warm before it is read',
+        () => {
+          // .why = `status` reads the SESSION. an unattributed seed failure would surface two
+          //        asserts later as a filter defect, so it is caught here instead
+          expect(results.seeds.map((seed) => seed.status)).toEqual([0, 0]);
+        },
+      );
 
       then('each exits 0', () => {
         expect({ all: results.all.status, this: results.this.status }).toEqual({
@@ -1009,16 +1026,19 @@ env.test:
         });
       });
 
-      then('each render carries the keys its narrow owns, and only those', () => {
-        // ⚠️ .why = the teeth the snapshot below cannot grow on its own. a snapshot records
-        //         whatever it is handed, so an empty rack (a cold daemon, a filter that
-        //         excluded everything) snaps just as green as a correct one. these two pins are
-        //         what make the snapshot a record of the FILTER rather than of a blank tree
-        expect(results.all.stdout).toContain('@all.camp.MACHINE_KEY');
-        expect(results.all.stdout).not.toContain('testorg.test.REPO_KEY');
-        expect(results.this.stdout).toContain('testorg.test.REPO_KEY');
-        expect(results.this.stdout).not.toContain('@all.camp.MACHINE_KEY');
-      });
+      then(
+        'each render carries the keys its narrow owns, and only those',
+        () => {
+          // ⚠️ .why = the teeth the snapshot below cannot grow on its own. a snapshot records
+          //         whatever it is handed, so an empty rack (a cold daemon, a filter that
+          //         excluded everything) snaps just as green as a correct one. these two pins are
+          //         what make the snapshot a record of the FILTER rather than of a blank tree
+          expect(results.all.stdout).toContain('@all.camp.MACHINE_KEY');
+          expect(results.all.stdout).not.toContain('testorg.test.REPO_KEY');
+          expect(results.this.stdout).toContain('testorg.test.REPO_KEY');
+          expect(results.this.stdout).not.toContain('@all.camp.MACHINE_KEY');
+        },
+      );
 
       then('neither render wears a role mascot', () => {
         // .why = keyrack roots on `🔐` and its own palette, so this cli surface takes no one
@@ -1045,120 +1065,129 @@ env.test:
       });
     });
 
-    when('[t2b] the SAME warm rack is narrowed to an org that holds none', () => {
-      // ⚠️ .why = this is the journey `define.invariant.empty-render-names-its-cause` governs,
-      //        and it is clamped elsewhere only at the RENDERER grain
-      //        (`asKeyrackListTreestruct.test.ts [case3]`, `asKeyrackStatusEmptyNotice.test.ts
-      //        [case1]/[case4]`). a pure clamp proves the sentence is right when it is handed the
-      //        right arguments; it proves none of whether the ORCHESTRATOR hands them over.
-      //        `countBefore` is computed in `invokeKeyrack.ts` and passed down — so a wrong count,
-      //        an unwired narrow, or a fix line built from the expanded org rather than the
-      //        spelled one all pass every unit row and reach a human unchanged
-      //
-      // .note = the two `[t2a]` narrows are both NON-empty by design, and `[t5]`/`[t5b]` snap the
-      //         `@all` sweep, which is empty BY CONSTRUCTION. neither is this case: here the rack
-      //         genuinely holds keys and the filter matched none of them — the one shape where the
-      //         honest answer and the lying answer are the same bytes
-      // .note = `someorg` rather than a near-miss typo like `@al`: an org that simply holds no key
-      //         on this box is the LEGITIMATE ask whose honest answer is an empty set, so it pins
-      //         exit 0 as well as the sentence. a typo would test the same branch and invite a
-      //         reader to think the exit code should have moved
-      const results = useThen('both narrows answer', async () => {
-        const shared = { cwd: repo.path, env: { HOME: repo.path } };
-        // .note = the seeds are the SAME two the row above uses, and they are asserted below for
-        //         the same reason: against a cold daemon `status` renders `daemon: not found`,
-        //         which would satisfy "no key is listed" for a cause that is not the filter
-        // ⚠️ .why.awaited = the seeds are AWAITED before the reads are even started. `status`
-        //        reads the SESSION, so a read that races its own seed hits a cold daemon and
-        //        renders `daemon: not found` — which satisfies "no key is listed" for a cause
-        //        that is not the filter, and would make this row green for the wrong reason
-        //        (`code.test/rule.forbid.failhide`). the sibling rows in this `given` are safe
-        //        from that only because an earlier row happened to warm the daemon first; this
-        //        row does not lean on its neighbours
-        const seeds = await Promise.all(
-          ['test', 'camp'].map((env) =>
-            invokeRhachetCliBinary({
-              ...shared,
-              args: ['keyrack', 'unlock', '--env', env],
-            }),
-          ),
-        );
-        return {
-          seeds,
-          status: await invokeRhachetCliBinary({
-            ...shared,
-            args: ['keyrack', 'status', '--org', 'someorg'],
-          }),
-          list: await invokeRhachetCliBinary({
-            ...shared,
-            args: ['keyrack', 'list', '--org', 'someorg'],
-          }),
-        };
-      });
-
-      then('both seed unlocks succeed — the rack is warm and non-empty', () => {
-        expect(results.seeds.map((seed) => seed.status)).toEqual([0, 0]);
-      });
-
-      then('each exits 0 — an empty narrow is an answer, never a refusal', () => {
-        // .why = `--org someorg` for an org with no key on this box is a legitimate ask. an empty
-        //        narrow answers through the SENTENCE, never through the exit code
-        //        (`rule.require.exit-code-semantics`)
-        expect({
-          status: results.status.status,
-          list: results.list.status,
-        }).toEqual({ status: 0, list: 0 });
-      });
-
-      then('the FILTER bit — neither render lists a key', () => {
-        // ⚠️ the teeth the snapshot cannot grow on its own: without these, a render that listed
-        //    every key would snap just as green as one that listed none
-        for (const result of [results.status, results.list]) {
-          expect(result.stdout).not.toContain('@all.camp.MACHINE_KEY');
-          expect(result.stdout).not.toContain('testorg.test.REPO_KEY');
-        }
-      });
-
-      then('each names the FILTER as the cause, never the rack', () => {
-        // ⚠️ the invariant itself: the lying render says "you have no keys" for a rack that holds
-        //    them. these two pins are what tell the honest empty answer from the lying one
-        expect(results.list.stdout).toContain('no keys matched this filter');
-        expect(results.list.stdout).toContain('--org someorg');
-        expect(results.status.stdout).toContain('someorg');
-        for (const result of [results.status, results.list]) {
-          expect(result.stdout).not.toContain('no keys configured on host');
-          expect(result.stdout).not.toContain('(no keys unlocked)');
-        }
-      });
-
-      then('the count BEFORE the narrow reaches the human', () => {
-        // .why = `countBefore` is computed in the orchestrator and handed down. a unit clamp can
-        //        only prove the renderer spells whatever number it is given; this proves the
-        //        number is the rack's true size rather than the filtered zero
-        expect(results.list.stdout).toContain('keys held on this host');
-      });
-
-      then('each render carries a runnable next move', () => {
-        // `rule.require.errors-name-the-fix` — an empty answer owes a next move, same as an error
-        expect(results.list.stdout).toContain('fix:');
-        expect(results.status.stdout).toContain('--org');
-      });
-
-      then('the empty render each human reads is snapped', () => {
-        // ⚠️ .note = the host key COUNT is masked. this repo's fixture rack grows whenever a
-        //         sibling row sets a key, so a raw count is green exactly once
-        //         (`rule.require.snapshot-verified-on-independent-run`)
-        const asCountMasked = (output: string): string =>
-          asSnapshotSafe(output).replace(
-            /of: \d+ keys held/g,
-            'of: <N> keys held',
+    when(
+      '[t2b] the SAME warm rack is narrowed to an org that holds none',
+      () => {
+        // ⚠️ .why = this is the journey `define.invariant.empty-render-names-its-cause` governs,
+        //        and it is clamped elsewhere only at the RENDERER grain
+        //        (`asKeyrackListTreestruct.test.ts [case3]`, `asKeyrackStatusEmptyNotice.test.ts
+        //        [case1]/[case4]`). a pure clamp proves the sentence is right when it is handed the
+        //        right arguments; it proves none of whether the ORCHESTRATOR hands them over.
+        //        `countBefore` is computed in `invokeKeyrack.ts` and passed down — so a wrong count,
+        //        an unwired narrow, or a fix line built from the expanded org rather than the
+        //        spelled one all pass every unit row and reach a human unchanged
+        //
+        // .note = the two `[t2a]` narrows are both NON-empty by design, and `[t5]`/`[t5b]` snap the
+        //         `@all` sweep, which is empty BY CONSTRUCTION. neither is this case: here the rack
+        //         genuinely holds keys and the filter matched none of them — the one shape where the
+        //         honest answer and the lying answer are the same bytes
+        // .note = `someorg` rather than a near-miss typo like `@al`: an org that simply holds no key
+        //         on this box is the LEGITIMATE ask whose honest answer is an empty set, so it pins
+        //         exit 0 as well as the sentence. a typo would test the same branch and invite a
+        //         reader to think the exit code should have moved
+        const results = useThen('both narrows answer', async () => {
+          const shared = { cwd: repo.path, env: { HOME: repo.path } };
+          // .note = the seeds are the SAME two the row above uses, and they are asserted below for
+          //         the same reason: against a cold daemon `status` renders `daemon: not found`,
+          //         which would satisfy "no key is listed" for a cause that is not the filter
+          // ⚠️ .why.awaited = the seeds are AWAITED before the reads are even started. `status`
+          //        reads the SESSION, so a read that races its own seed hits a cold daemon and
+          //        renders `daemon: not found` — which satisfies "no key is listed" for a cause
+          //        that is not the filter, and would make this row green for the wrong reason
+          //        (`code.test/rule.forbid.failhide`). the sibling rows in this `given` are safe
+          //        from that only because an earlier row happened to warm the daemon first; this
+          //        row does not lean on its neighbours
+          const seeds = await Promise.all(
+            ['test', 'camp'].map((env) =>
+              invokeRhachetCliBinary({
+                ...shared,
+                args: ['keyrack', 'unlock', '--env', env],
+              }),
+            ),
           );
-        expect({
-          status: asCountMasked(results.status.stdout),
-          list: asCountMasked(results.list.stdout),
-        }).toMatchSnapshot();
-      });
-    });
+          return {
+            seeds,
+            status: await invokeRhachetCliBinary({
+              ...shared,
+              args: ['keyrack', 'status', '--org', 'someorg'],
+            }),
+            list: await invokeRhachetCliBinary({
+              ...shared,
+              args: ['keyrack', 'list', '--org', 'someorg'],
+            }),
+          };
+        });
+
+        then(
+          'both seed unlocks succeed — the rack is warm and non-empty',
+          () => {
+            expect(results.seeds.map((seed) => seed.status)).toEqual([0, 0]);
+          },
+        );
+
+        then(
+          'each exits 0 — an empty narrow is an answer, never a refusal',
+          () => {
+            // .why = `--org someorg` for an org with no key on this box is a legitimate ask. an empty
+            //        narrow answers through the SENTENCE, never through the exit code
+            //        (`rule.require.exit-code-semantics`)
+            expect({
+              status: results.status.status,
+              list: results.list.status,
+            }).toEqual({ status: 0, list: 0 });
+          },
+        );
+
+        then('the FILTER bit — neither render lists a key', () => {
+          // ⚠️ the teeth the snapshot cannot grow on its own: without these, a render that listed
+          //    every key would snap just as green as one that listed none
+          for (const result of [results.status, results.list]) {
+            expect(result.stdout).not.toContain('@all.camp.MACHINE_KEY');
+            expect(result.stdout).not.toContain('testorg.test.REPO_KEY');
+          }
+        });
+
+        then('each names the FILTER as the cause, never the rack', () => {
+          // ⚠️ the invariant itself: the lying render says "you have no keys" for a rack that holds
+          //    them. these two pins are what tell the honest empty answer from the lying one
+          expect(results.list.stdout).toContain('no keys matched this filter');
+          expect(results.list.stdout).toContain('--org someorg');
+          expect(results.status.stdout).toContain('someorg');
+          for (const result of [results.status, results.list]) {
+            expect(result.stdout).not.toContain('no keys configured on host');
+            expect(result.stdout).not.toContain('(no keys unlocked)');
+          }
+        });
+
+        then('the count BEFORE the narrow reaches the human', () => {
+          // .why = `countBefore` is computed in the orchestrator and handed down. a unit clamp can
+          //        only prove the renderer spells whatever number it is given; this proves the
+          //        number is the rack's true size rather than the filtered zero
+          expect(results.list.stdout).toContain('keys held on this host');
+        });
+
+        then('each render carries a runnable next move', () => {
+          // `rule.require.errors-name-the-fix` — an empty answer owes a next move, same as an error
+          expect(results.list.stdout).toContain('fix:');
+          expect(results.status.stdout).toContain('--org');
+        });
+
+        then('the empty render each human reads is snapped', () => {
+          // ⚠️ .note = the host key COUNT is masked. this repo's fixture rack grows whenever a
+          //         sibling row sets a key, so a raw count is green exactly once
+          //         (`rule.require.snapshot-verified-on-independent-run`)
+          const asCountMasked = (output: string): string =>
+            asSnapshotSafe(output).replace(
+              /of: \d+ keys held/g,
+              'of: <N> keys held',
+            );
+          expect({
+            status: asCountMasked(results.status.stdout),
+            list: asCountMasked(results.list.stdout),
+          }).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t3] a FULL repo slug is sourced with --org @all — THE GUARD', () => {
       // ⚠️ .why = `--org` carries TWO arities, and this row pins the boundary between them. on a
@@ -1211,9 +1240,12 @@ env.test:
         return { seed, sourced };
       });
 
-      then('the seed unlock succeeds — the key is granted before it is sourced', () => {
-        expect(result.seed.status).toEqual(0);
-      });
+      then(
+        'the seed unlock succeeds — the key is granted before it is sourced',
+        () => {
+          expect(result.seed.status).toEqual(0);
+        },
+      );
 
       // .note = stderr rides in the assertion deliberately. an exit-code-only expectation
       //         reports `1 !== 0` and hides WHY — an absent `--env`, say, whose cause only the
@@ -1228,9 +1260,12 @@ env.test:
         });
       });
 
-      then('the repo key is still exported — the flag did not filter it away', () => {
-        expect(result.sourced.stdout).toContain('REPO_KEY');
-      });
+      then(
+        'the repo key is still exported — the flag did not filter it away',
+        () => {
+          expect(result.sourced.stdout).toContain('REPO_KEY');
+        },
+      );
 
       // ⚠️ .why.snapped = the assert above proves the key survived the filter by substring alone.
       //        the render proves it was exported under its full repo slug and that no empty-narrow
@@ -1250,114 +1285,120 @@ env.test:
       });
     });
 
-    when('[t4] a BARE repo key is read by --org @this on both keyed verbs', () => {
-      // ⚠️ .why = the SELECTOR twin of [t2]'s filter row. on a keyed ask
-      //        `@this` must arrive at the lookup ABSENT, because absent is how that lookup
-      //        spells "take the manifest's org". handed the sigil verbatim it hits the mismatch
-      //        guard and throws `--org '@this' is not on this manifest's org allowlist` — for the
-      //        one value that names that very manifest
-      //
-      //        BOTH verbs ride this row on purpose: `get` hand-rolled the expansion inline and
-      //        `source` simply lacked it, so one flag carried two behaviors on two verbs. the
-      //        rule now has a name (asKeyrackSelectorOrg) and this row holds them to one answer
-      const results = useThen('both reads succeed', async () => {
-        // ⚠️ .note = CAPTURED and asserted below. a discarded seed whose unlock failed would
-        //         make both reads refuse as locked — a refusal that says not one word about the
-        //         sigil expansion this row exists to hold (`rule.require.failloud`)
-        const seed = invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--key', 'REPO_KEY', '--env', 'test'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
+    when(
+      '[t4] a BARE repo key is read by --org @this on both keyed verbs',
+      () => {
+        // ⚠️ .why = the SELECTOR twin of [t2]'s filter row. on a keyed ask
+        //        `@this` must arrive at the lookup ABSENT, because absent is how that lookup
+        //        spells "take the manifest's org". handed the sigil verbatim it hits the mismatch
+        //        guard and throws `--org '@this' is not on this manifest's org allowlist` — for the
+        //        one value that names that very manifest
+        //
+        //        BOTH verbs ride this row on purpose: `get` hand-rolled the expansion inline and
+        //        `source` simply lacked it, so one flag carried two behaviors on two verbs. the
+        //        rule now has a name (asKeyrackSelectorOrg) and this row holds them to one answer
+        const results = useThen('both reads succeed', async () => {
+          // ⚠️ .note = CAPTURED and asserted below. a discarded seed whose unlock failed would
+          //         make both reads refuse as locked — a refusal that says not one word about the
+          //         sigil expansion this row exists to hold (`rule.require.failloud`)
+          const seed = invokeRhachetCliBinary({
+            args: ['keyrack', 'unlock', '--key', 'REPO_KEY', '--env', 'test'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          });
+
+          const shared = {
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          };
+          return {
+            seed,
+            get: invokeRhachetCliBinary({
+              ...shared,
+              args: [
+                'keyrack',
+                'get',
+                '--key',
+                'REPO_KEY',
+                '--env',
+                'test',
+                '--org',
+                '@this',
+                '--value',
+              ],
+            }),
+            source: invokeRhachetCliBinary({
+              ...shared,
+              args: [
+                'keyrack',
+                'source',
+                '--key',
+                'REPO_KEY',
+                '--env',
+                'test',
+                '--org',
+                '@this',
+              ],
+            }),
+          };
         });
 
-        const shared = {
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        };
-        return {
-          seed,
-          get: invokeRhachetCliBinary({
-            ...shared,
-            args: [
-              'keyrack',
-              'get',
-              '--key',
-              'REPO_KEY',
-              '--env',
-              'test',
-              '--org',
-              '@this',
-              '--value',
-            ],
-          }),
-          source: invokeRhachetCliBinary({
-            ...shared,
-            args: [
-              'keyrack',
-              'source',
-              '--key',
-              'REPO_KEY',
-              '--env',
-              'test',
-              '--org',
-              '@this',
-            ],
-          }),
-        };
-      });
-
-      then('the seed unlock succeeds — the key is granted before it is read', () => {
-        expect(results.seed.status).toEqual(0);
-      });
-
-      // .note = stderr rides in each assertion deliberately — an exit-code-only expectation
-      //         reports `1 !== 0` and hides the ORG_MISMATCH message that names the defect
-      then('get exits 0 and yields the repo secret', () => {
-        expect({
-          status: results.get.status,
-          stderr: results.get.stderr,
-          value: results.get.stdout.trim(),
-        }).toEqual({ status: 0, stderr: '', value: 'repo-secret' });
-      });
-
-      then('source exits 0 and exports the repo key', () => {
-        expect({
-          status: results.source.status,
-          stderr: results.source.stderr,
-        }).toEqual({ status: 0, stderr: '' });
-        expect(results.source.stdout).toContain('REPO_KEY');
-      });
-
-      // ⚠️ .why.snapped = two verbs must answer one sigil the same way, and the asserts above see
-      //        a trimmed value and one substring. only the two renders side by side show that
-      //        agreement — a `get` that gained a trailing newline, or a `source` whose export
-      //        quotes drifted from its peer, stays green on both rows and breaks both consumers
-      then('the render each human sees is snapped', () => {
-        expect({
-          get: {
-            stdout: asTempCwdMasked({
-              output: results.get.stdout,
-              cwd: repo.path,
-            }),
-            stderr: asTempCwdMasked({
-              output: results.get.stderr,
-              cwd: repo.path,
-            }),
+        then(
+          'the seed unlock succeeds — the key is granted before it is read',
+          () => {
+            expect(results.seed.status).toEqual(0);
           },
-          source: {
-            stdout: asTempCwdMasked({
-              output: results.source.stdout,
-              cwd: repo.path,
-            }),
-            stderr: asTempCwdMasked({
-              output: results.source.stderr,
-              cwd: repo.path,
-            }),
-          },
-        }).toMatchSnapshot();
-      });
-    });
+        );
+
+        // .note = stderr rides in each assertion deliberately — an exit-code-only expectation
+        //         reports `1 !== 0` and hides the ORG_MISMATCH message that names the defect
+        then('get exits 0 and yields the repo secret', () => {
+          expect({
+            status: results.get.status,
+            stderr: results.get.stderr,
+            value: results.get.stdout.trim(),
+          }).toEqual({ status: 0, stderr: '', value: 'repo-secret' });
+        });
+
+        then('source exits 0 and exports the repo key', () => {
+          expect({
+            status: results.source.status,
+            stderr: results.source.stderr,
+          }).toEqual({ status: 0, stderr: '' });
+          expect(results.source.stdout).toContain('REPO_KEY');
+        });
+
+        // ⚠️ .why.snapped = two verbs must answer one sigil the same way, and the asserts above see
+        //        a trimmed value and one substring. only the two renders side by side show that
+        //        agreement — a `get` that gained a trailing newline, or a `source` whose export
+        //        quotes drifted from its peer, stays green on both rows and breaks both consumers
+        then('the render each human sees is snapped', () => {
+          expect({
+            get: {
+              stdout: asTempCwdMasked({
+                output: results.get.stdout,
+                cwd: repo.path,
+              }),
+              stderr: asTempCwdMasked({
+                output: results.get.stderr,
+                cwd: repo.path,
+              }),
+            },
+            source: {
+              stdout: asTempCwdMasked({
+                output: results.source.stdout,
+                cwd: repo.path,
+              }),
+              stderr: asTempCwdMasked({
+                output: results.source.stderr,
+                cwd: repo.path,
+              }),
+            },
+          }).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t5] a repo sweep is filtered to --org @all', () => {
       // ⚠️ .why = this narrow is empty BY CONSTRUCTION — a sweep yields only slugs the manifest
@@ -1378,13 +1419,16 @@ env.test:
         expect(result.status).toEqual(0);
       });
 
-      then('the note names the fix, and rides on stderr so an eval is safe', () => {
-        // .why = stdout is EVAL'd by the caller (`eval "$(rhx keyrack source ...)"`), so a
-        //        guidance line there would be executed as shell. the human must see it and
-        //        the shell must not
-        expect(result.stderr).toContain('--key @all.test.<name>');
-        expect(result.stdout).toEqual('');
-      });
+      then(
+        'the note names the fix, and rides on stderr so an eval is safe',
+        () => {
+          // .why = stdout is EVAL'd by the caller (`eval "$(rhx keyrack source ...)"`), so a
+          //        guidance line there would be executed as shell. the human must see it and
+          //        the shell must not
+          expect(result.stderr).toContain('--key @all.test.<name>');
+          expect(result.stdout).toEqual('');
+        },
+      );
 
       then('the note a human reads is snapped', () => {
         // ⚠️ .why = the SUCCESS-path render, which the asserts above cannot see. they check that
@@ -1400,114 +1444,131 @@ env.test:
       });
     });
 
-    when('[t5b] the SAME narrow is asked of get --for repo — the fifth sweep', () => {
-      // ⚠️ .why = `--org` was made a real filter on `unlock`, `source`, `list`, and `status`,
-      //        and `get --for repo` was missed — it accepted the flag and consulted it never,
-      //        so `--org @all` on a repo sweep returned EVERY repo key. a flag a human can
-      //        read but the code does not read is a published contract that partly works
-      // ⚠️ .why.pair = the filter and its empty-case notice ship together. to add the filter
-      //        alone would mint the exact silent-empty answer [t5]'s notice exists to close —
-      //        so this row asserts BOTH, and would go red on either half alone
-      // .note = the twin of [t5] one row up, deliberately adjacent: the two sweeps must answer
-      //         the same narrow the same way, and adjacency is what makes a divergence visible
-      const result = useThen('the get succeeds', async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'get',
-            '--for',
-            'repo',
-            '--env',
-            'test',
-            '--org',
-            '@all',
-            '--json',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 0 — an empty narrow is an answer, not a failure', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the FILTER bit — the repo keys are gone, not merely unmentioned', () => {
-        // ⚠️ .why = the half that goes red if `--org` is dropped again. without the filter this
-        //        repo's own keys come back, so an empty array is the whole assert
-        expect(JSON.parse(result.stdout)).toEqual([]);
-      });
-
-      then('the NOTICE bit — the fix names THIS verb, and rides on stderr', () => {
-        // ⚠️ .why = the emitter was widened by a `verb` input for exactly this line. a `get`
-        //        that answered `rhx keyrack source --key …` would hand a human a different
-        //        command than the one they ran (`rule.require.errors-name-the-fix`)
-        expect(result.stderr).toContain('rhx keyrack get --key @all.test.<name>');
-        // ⚠️ .why = stdout is PARSED here (`--json`), so a guidance line ON it breaks the parse.
-        //        the `JSON.parse` above proves stdout is VALID json; these two prove the notice
-        //        is not on it — together that is what "stderr, never stdout" means here. the
-        //        same rule holds for [t5]'s `source`, reached by a different route (eval, not
-        //        parse). a bare `stderr !== ''` adds no coverage over the toContain above
-        expect(result.stdout).not.toContain('heads up');
-        expect(result.stdout).not.toContain('rhx keyrack get --key');
-      });
-
-      // ⚠️ .why = the [t5] twin one row up snaps ITS stderr notice, and these two notices are
-      //    distinct renders — the emitter interpolates the verb, so `get` and `source` yield
-      //    different text from one template. the `toContain` above pins the one interpolated
-      //    line; a notice that lost the sentence around it, or its `heads up` header, still
-      //    carries that line. the snap is what makes this notice readable against its twin
-      then('the notice a human reads is snapped', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
-
-    when('[t6] the rack is listed by each provenance — the SUCCESS renders', () => {
-      // ⚠️ .why = `[t1]`/`[t2]` assert the JSON keys, which proves the FILTER and says none of
-      //        what a human reads. the refuse renders are snapped ([case3]); their success twins
-      //        were not, so a stray `└─` or a lost label would pass the whole suite
-      const results = useThen('both listings succeed', async () => {
-        const shared = {
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        };
-        return {
-          all: invokeRhachetCliBinary({
-            ...shared,
-            args: ['keyrack', 'list', '--org', '@all'],
+    when(
+      '[t5b] the SAME narrow is asked of get --for repo — the fifth sweep',
+      () => {
+        // ⚠️ .why = `--org` was made a real filter on `unlock`, `source`, `list`, and `status`,
+        //        and `get --for repo` was missed — it accepted the flag and consulted it never,
+        //        so `--org @all` on a repo sweep returned EVERY repo key. a flag a human can
+        //        read but the code does not read is a published contract that partly works
+        // ⚠️ .why.pair = the filter and its empty-case notice ship together. to add the filter
+        //        alone would mint the exact silent-empty answer [t5]'s notice exists to close —
+        //        so this row asserts BOTH, and would go red on either half alone
+        // .note = the twin of [t5] one row up, deliberately adjacent: the two sweeps must answer
+        //         the same narrow the same way, and adjacency is what makes a divergence visible
+        const result = useThen('the get succeeds', async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--for',
+              'repo',
+              '--env',
+              'test',
+              '--org',
+              '@all',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
           }),
-          this: invokeRhachetCliBinary({
-            ...shared,
-            args: ['keyrack', 'list', '--org', '@this'],
-          }),
-        };
-      });
+        );
 
-      then('each exits 0', () => {
-        expect({ all: results.all.status, this: results.this.status }).toEqual({
-          all: 0,
-          this: 0,
+        then('it exits 0 — an empty narrow is an answer, not a failure', () => {
+          expect(result.status).toEqual(0);
         });
-      });
 
-      then('neither render wears a role mascot', () => {
-        // .why = keyrack roots on `🔐` and its own palette. the assert is cheap and it is the
-        //        one a resnap cannot paper over — a mascot that returns still "renders fine"
-        for (const result of Object.values(results))
-          expect(result.stdout + result.stderr).not.toContain('🐢');
-      });
+        then(
+          'the FILTER bit — the repo keys are gone, not merely unmentioned',
+          () => {
+            // ⚠️ .why = the half that goes red if `--org` is dropped again. without the filter this
+            //        repo's own keys come back, so an empty array is the whole assert
+            expect(JSON.parse(result.stdout)).toEqual([]);
+          },
+        );
 
-      then('the filtered rack each human reads is snapped', () => {
-        // .note = through `asSnapshotSafe` like every other row here — the `list` render carries
-        //         no `tip:` today, but the strip is what keeps that true rather than lucky
-        expect({
-          all: asSnapshotSafe(results.all.stdout),
-          this: asSnapshotSafe(results.this.stdout),
-        }).toMatchSnapshot();
-      });
-    });
+        then(
+          'the NOTICE bit — the fix names THIS verb, and rides on stderr',
+          () => {
+            // ⚠️ .why = the emitter was widened by a `verb` input for exactly this line. a `get`
+            //        that answered `rhx keyrack source --key …` would hand a human a different
+            //        command than the one they ran (`rule.require.errors-name-the-fix`)
+            expect(result.stderr).toContain(
+              'rhx keyrack get --key @all.test.<name>',
+            );
+            // ⚠️ .why = stdout is PARSED here (`--json`), so a guidance line ON it breaks the parse.
+            //        the `JSON.parse` above proves stdout is VALID json; these two prove the notice
+            //        is not on it — together that is what "stderr, never stdout" means here. the
+            //        same rule holds for [t5]'s `source`, reached by a different route (eval, not
+            //        parse). a bare `stderr !== ''` adds no coverage over the toContain above
+            expect(result.stdout).not.toContain('heads up');
+            expect(result.stdout).not.toContain('rhx keyrack get --key');
+          },
+        );
+
+        // ⚠️ .why = the [t5] twin one row up snaps ITS stderr notice, and these two notices are
+        //    distinct renders — the emitter interpolates the verb, so `get` and `source` yield
+        //    different text from one template. the `toContain` above pins the one interpolated
+        //    line; a notice that lost the sentence around it, or its `heads up` header, still
+        //    carries that line. the snap is what makes this notice readable against its twin
+        then('the notice a human reads is snapped', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t6] the rack is listed by each provenance — the SUCCESS renders',
+      () => {
+        // ⚠️ .why = `[t1]`/`[t2]` assert the JSON keys, which proves the FILTER and says none of
+        //        what a human reads. the refuse renders are snapped ([case3]); their success twins
+        //        were not, so a stray `└─` or a lost label would pass the whole suite
+        const results = useThen('both listings succeed', async () => {
+          const shared = {
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          };
+          return {
+            all: invokeRhachetCliBinary({
+              ...shared,
+              args: ['keyrack', 'list', '--org', '@all'],
+            }),
+            this: invokeRhachetCliBinary({
+              ...shared,
+              args: ['keyrack', 'list', '--org', '@this'],
+            }),
+          };
+        });
+
+        then('each exits 0', () => {
+          expect({
+            all: results.all.status,
+            this: results.this.status,
+          }).toEqual({
+            all: 0,
+            this: 0,
+          });
+        });
+
+        then('neither render wears a role mascot', () => {
+          // .why = keyrack roots on `🔐` and its own palette. the assert is cheap and it is the
+          //        one a resnap cannot paper over — a mascot that returns still "renders fine"
+          for (const result of Object.values(results))
+            expect(result.stdout + result.stderr).not.toContain('🐢');
+        });
+
+        then('the filtered rack each human reads is snapped', () => {
+          // .note = through `asSnapshotSafe` like every other row here — the `list` render carries
+          //         no `tip:` today, but the strip is what keeps that true rather than lucky
+          expect({
+            all: asSnapshotSafe(results.all.stdout),
+            this: asSnapshotSafe(results.this.stdout),
+          }).toMatchSnapshot();
+        });
+      },
+    );
 
     /**
      * ⚠️ .why = `--env` is taught by NINE keyrack verbs and by `status`, the OTHER sweep over
@@ -1608,22 +1669,33 @@ env.test:
         ).toEqual(['@all.camp.MACHINE_KEY']);
       });
 
-      then('a contradictory pair yields an empty rack, not one axis alone', async () => {
-        // ⚠️ THE COMPOSITION CLAMP. `--env test` keeps only the repo slug; `--org @all` keeps
-        //    only the machine-wide one. together they must keep NEITHER. an implementation
-        //    where one axis silently overrode the other would return a non-empty rack here and
-        //    stay green on every row above
-        const result = await invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--env', 'test', '--org', '@all', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        });
-        expect(result.status).toEqual(0);
-        expect(
-          Object.keys(JSON.parse(result.stdout) as Record<string, unknown>),
-        ).toEqual([]);
-      });
+      then(
+        'a contradictory pair yields an empty rack, not one axis alone',
+        async () => {
+          // ⚠️ THE COMPOSITION CLAMP. `--env test` keeps only the repo slug; `--org @all` keeps
+          //    only the machine-wide one. together they must keep NEITHER. an implementation
+          //    where one axis silently overrode the other would return a non-empty rack here and
+          //    stay green on every row above
+          const result = await invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'list',
+              '--env',
+              'test',
+              '--org',
+              '@all',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          });
+          expect(result.status).toEqual(0);
+          expect(
+            Object.keys(JSON.parse(result.stdout) as Record<string, unknown>),
+          ).toEqual([]);
+        },
+      );
 
       then('an invalid --env refuses the same way status does', async () => {
         const result = await invokeRhachetCliBinary({
@@ -1765,9 +1837,12 @@ env.test:
         }),
       );
 
-      then('it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+        () => {
+          expect(result.status).toEqual(2);
+        },
+      );
 
       then('the render carries a fix, and no stack trace', () => {
         const output = result.stdout + result.stderr;
@@ -1786,49 +1861,52 @@ env.test:
       });
     });
 
-    when('[t2] a MACHINE-WIDE set is asked with --at — the contradiction', () => {
-      // ⚠️ .why = `--at` names a repo keyrack; `--org @all` declares a key that consults none.
-      //        the pair is incoherent WHEREVER it runs, so the refusal must be keyed on the ask
-      //        rather than the cwd — see [case1][t9] for the same command inside a repo
-      const result = useThen('the set is attempted', async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'set',
-            '--key',
-            'FOO',
-            '--env',
-            'camp',
-            '--org',
-            '@all',
-            '--at',
-            '.agent/keyrack.yml',
-            '--mech',
-            'PERMANENT_VIA_REPLICA',
-            '--vault',
-            'os.direct',
-          ],
-          cwd: cwd.path,
-          env: { HOME: cwd.path },
-          stdin: 'x\n',
-          logOnError: false,
-        }),
-      );
-
-      then('it names the contradiction, never the cwd', () => {
-        expect(result.status).toEqual(2);
-        expect(result.stdout + result.stderr).toContain('contradictory');
-      });
-
-      then('the render a human sees is snapped', () => {
-        expect(
-          asTempCwdMasked({
-            output: result.stdout + result.stderr,
+    when(
+      '[t2] a MACHINE-WIDE set is asked with --at — the contradiction',
+      () => {
+        // ⚠️ .why = `--at` names a repo keyrack; `--org @all` declares a key that consults none.
+        //        the pair is incoherent WHEREVER it runs, so the refusal must be keyed on the ask
+        //        rather than the cwd — see [case1][t9] for the same command inside a repo
+        const result = useThen('the set is attempted', async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'set',
+              '--key',
+              'FOO',
+              '--env',
+              'camp',
+              '--org',
+              '@all',
+              '--at',
+              '.agent/keyrack.yml',
+              '--mech',
+              'PERMANENT_VIA_REPLICA',
+              '--vault',
+              'os.direct',
+            ],
             cwd: cwd.path,
+            env: { HOME: cwd.path },
+            stdin: 'x\n',
+            logOnError: false,
           }),
-        ).toMatchSnapshot();
-      });
-    });
+        );
+
+        then('it names the contradiction, never the cwd', () => {
+          expect(result.status).toEqual(2);
+          expect(result.stdout + result.stderr).toContain('contradictory');
+        });
+
+        then('the render a human sees is snapped', () => {
+          expect(
+            asTempCwdMasked({
+              output: result.stdout + result.stderr,
+              cwd: cwd.path,
+            }),
+          ).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t3] the OTHER three sweep verbs are asked by --org @this', () => {
       // ⚠️ .why = every sweep verb, asked from a cwd that is set up for
@@ -1920,83 +1998,89 @@ env.test:
       });
     });
 
-    when('[t4] the last two repo-scoped verbs are asked — fill and firewall', () => {
-      // ⚠️ .why = [t1]'s crash shape, in the two verbs that never adopted the cure.
-      //        `getOneKeyrackRepoScopeForAsk` was cut precisely because a strict gitroot lookup
-      //        throws a raw `BadRequestError` a human meets as a crash, and `set`/`del`/`unlock`
-      //        were migrated to it — `fill` and `firewall` were not.
-      //
-      //        `fill` is the sharper case: its blocked-report guard opens its `try` one line
-      //        BELOW the gitroot lookup, so the guard is live and the crash walks straight over
-      //        it — one verb, two refusal qualities, for two faults that are both "you are not
-      //        set up here". `firewall` carries no guard at all
-      // .note = both verbs genuinely NEED a repo, so the refusal is correct either way. what is
-      //         under test is the RENDER, and only a snapshot can tell a named refusal from a
-      //         stack trace — the exact gap `rule.require.snapshots.[lesson]` names
-      const results = useThen('both are attempted', async () => {
-        const shared = {
-          cwd: cwd.path,
-          env: { HOME: cwd.path },
-          logOnError: false,
-        };
-        return {
-          fill: invokeRhachetCliBinary({
-            ...shared,
-            args: ['keyrack', 'fill', '--env', 'test', '--owner', 'ehmpath'],
-          }),
-          // .note = `--from`/`--into` are REQUIRED options, and both are consumed ABOVE the
-          //         gitroot lookup this case exercises. an empty stdin object is the cheapest
-          //         input that parses, so the run reaches the repo-scope refusal under test
-          //         rather than a halt at commander's own arity check
-          firewall: invokeRhachetCliBinary({
-            ...shared,
-            args: [
-              'keyrack',
-              'firewall',
-              '--env',
-              'test',
-              '--from',
-              'json(stdin://*)',
-              '--into',
-              'json',
-            ],
-            stdin: '{}',
-          }),
-        };
-      });
-
-      then('each refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect({
-          fill: results.fill.status,
-          firewall: results.firewall.status,
-        }).toEqual({ fill: 2, firewall: 2 });
-      });
-
-      then('neither render carries a stack trace', () => {
-        // .why = the asserts a resnap cannot paper over. a stack trace and a named refusal both
-        //        "fail" and both exit non-zero, so every functional assert stays green while a
-        //        human reads a crash report
-        for (const result of Object.values(results)) {
-          const output = result.stdout + result.stderr;
-          expect(output).not.toContain('Node.js v');
-          expect(output).not.toMatch(/\bat async \w+ \(/);
-          expect(output).not.toContain('Not inside a Git repository');
-        }
-      });
-
-      then('the render each human sees is snapped', () => {
-        expect({
-          fill: asTempCwdMasked({
-            output: results.fill.stdout + results.fill.stderr,
+    when(
+      '[t4] the last two repo-scoped verbs are asked — fill and firewall',
+      () => {
+        // ⚠️ .why = [t1]'s crash shape, in the two verbs that never adopted the cure.
+        //        `getOneKeyrackRepoScopeForAsk` was cut precisely because a strict gitroot lookup
+        //        throws a raw `BadRequestError` a human meets as a crash, and `set`/`del`/`unlock`
+        //        were migrated to it — `fill` and `firewall` were not.
+        //
+        //        `fill` is the sharper case: its blocked-report guard opens its `try` one line
+        //        BELOW the gitroot lookup, so the guard is live and the crash walks straight over
+        //        it — one verb, two refusal qualities, for two faults that are both "you are not
+        //        set up here". `firewall` carries no guard at all
+        // .note = both verbs genuinely NEED a repo, so the refusal is correct either way. what is
+        //         under test is the RENDER, and only a snapshot can tell a named refusal from a
+        //         stack trace — the exact gap `rule.require.snapshots.[lesson]` names
+        const results = useThen('both are attempted', async () => {
+          const shared = {
             cwd: cwd.path,
-          }),
-          firewall: asTempCwdMasked({
-            output: results.firewall.stdout + results.firewall.stderr,
-            cwd: cwd.path,
-          }),
-        }).toMatchSnapshot();
-      });
-    });
+            env: { HOME: cwd.path },
+            logOnError: false,
+          };
+          return {
+            fill: invokeRhachetCliBinary({
+              ...shared,
+              args: ['keyrack', 'fill', '--env', 'test', '--owner', 'ehmpath'],
+            }),
+            // .note = `--from`/`--into` are REQUIRED options, and both are consumed ABOVE the
+            //         gitroot lookup this case exercises. an empty stdin object is the cheapest
+            //         input that parses, so the run reaches the repo-scope refusal under test
+            //         rather than a halt at commander's own arity check
+            firewall: invokeRhachetCliBinary({
+              ...shared,
+              args: [
+                'keyrack',
+                'firewall',
+                '--env',
+                'test',
+                '--from',
+                'json(stdin://*)',
+                '--into',
+                'json',
+              ],
+              stdin: '{}',
+            }),
+          };
+        });
+
+        then(
+          'each refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+          () => {
+            expect({
+              fill: results.fill.status,
+              firewall: results.firewall.status,
+            }).toEqual({ fill: 2, firewall: 2 });
+          },
+        );
+
+        then('neither render carries a stack trace', () => {
+          // .why = the asserts a resnap cannot paper over. a stack trace and a named refusal both
+          //        "fail" and both exit non-zero, so every functional assert stays green while a
+          //        human reads a crash report
+          for (const result of Object.values(results)) {
+            const output = result.stdout + result.stderr;
+            expect(output).not.toContain('Node.js v');
+            expect(output).not.toMatch(/\bat async \w+ \(/);
+            expect(output).not.toContain('Not inside a Git repository');
+          }
+        });
+
+        then('the render each human sees is snapped', () => {
+          expect({
+            fill: asTempCwdMasked({
+              output: results.fill.stdout + results.fill.stderr,
+              cwd: cwd.path,
+            }),
+            firewall: asTempCwdMasked({
+              output: results.firewall.stdout + results.firewall.stderr,
+              cwd: cwd.path,
+            }),
+          }).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t5] the LAST keyed mutation is asked — del', () => {
       // ⚠️ .why = `del` is `set`'s exact shape one verb over, and it was the one keyed mutation
@@ -2017,9 +2101,12 @@ env.test:
         }),
       );
 
-      then('it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+        () => {
+          expect(result.status).toEqual(2);
+        },
+      );
 
       then('the render carries a fix, and no stack trace', () => {
         const output = result.stdout + result.stderr;
@@ -2029,16 +2116,19 @@ env.test:
         expect(output).not.toContain('Not inside a Git repository');
       });
 
-      then('STDOUT is untouched — a refused ask writes not one byte to it', () => {
-        // ⚠️ .why = `del` opened with a `console.log('')` — a blank line for the passphrase
-        //        prompt — emitted ABOVE the fetch that refuses the ask. so the output stream
-        //        was mutated before the decision to fail was taken, and a human who ran
-        //        `keyrack del` from their home dir got a stray blank on stdout under a refusal
-        //        that earned no line at all. the blank now waits until the scope resolves
-        // .note = the snapshot below would also catch it, but only as a diff a reader must
-        //         interpret. this states the rule: a refused mutation emits on stderr alone
-        expect(result.stdout).toEqual('');
-      });
+      then(
+        'STDOUT is untouched — a refused ask writes not one byte to it',
+        () => {
+          // ⚠️ .why = `del` opened with a `console.log('')` — a blank line for the passphrase
+          //        prompt — emitted ABOVE the fetch that refuses the ask. so the output stream
+          //        was mutated before the decision to fail was taken, and a human who ran
+          //        `keyrack del` from their home dir got a stray blank on stdout under a refusal
+          //        that earned no line at all. the blank now waits until the scope resolves
+          // .note = the snapshot below would also catch it, but only as a diff a reader must
+          //         interpret. this states the rule: a refused mutation emits on stderr alone
+          expect(result.stdout).toEqual('');
+        },
+      );
 
       then('the render a human sees is snapped', () => {
         expect(
@@ -2049,7 +2139,6 @@ env.test:
         ).toMatchSnapshot();
       });
     });
-
   });
 
   given('[case4] a repo with NO keyrack.yml at all', () => {
@@ -2075,26 +2164,32 @@ env.test:
         }),
       );
 
-      then('it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+        () => {
+          expect(result.status).toEqual(2);
+        },
+      );
 
-      then('the refusal renders as the blocked tree, never a class dump', () => {
-        // .why = the assert a resnap cannot paper over. a flush-left `✋ ConstraintError:`
-        //        with an `[args] keyrack,source,…` trailer and the `🔐 keyrack` tree both
-        //        exit 2 and both carry the word "keyrack" — so every functional assert
-        //        stays green while a human reads a raw class name and an args dump
-        // ⚠️ .note = the class name is REQUIRED at the tree node and FORBIDDEN flush-left.
-        //        the two asserts below are not in tension: the first demands the class
-        //        survive the render (`rule.require.unabridged-error-prefix`), the second
-        //        demands it arrive INSIDE the tree rather than as a raw dump beside it
-        //        (`rule.forbid.helpful-error-parents`)
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('🔐 keyrack');
-        expect(output).toContain('└─ ✋ ConstraintError: ');
-        expect(output).not.toMatch(/^✋ ConstraintError:/m);
-        expect(output).not.toContain('[args]');
-      });
+      then(
+        'the refusal renders as the blocked tree, never a class dump',
+        () => {
+          // .why = the assert a resnap cannot paper over. a flush-left `✋ ConstraintError:`
+          //        with an `[args] keyrack,source,…` trailer and the `🔐 keyrack` tree both
+          //        exit 2 and both carry the word "keyrack" — so every functional assert
+          //        stays green while a human reads a raw class name and an args dump
+          // ⚠️ .note = the class name is REQUIRED at the tree node and FORBIDDEN flush-left.
+          //        the two asserts below are not in tension: the first demands the class
+          //        survive the render (`rule.require.unabridged-error-prefix`), the second
+          //        demands it arrive INSIDE the tree rather than as a raw dump beside it
+          //        (`rule.forbid.helpful-error-parents`)
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('🔐 keyrack');
+          expect(output).toContain('└─ ✋ ConstraintError: ');
+          expect(output).not.toMatch(/^✋ ConstraintError:/m);
+          expect(output).not.toContain('[args]');
+        },
+      );
 
       then('not one line is emitted for a shell to eval', () => {
         // ⚠️ .why = `source`'s stdout is EVAL'd by the caller. a refusal that leaked one
@@ -2133,14 +2228,17 @@ env.test:
         }),
       );
 
-      then('it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        // ⚠️ .why = the POSITIVE anchor. the two `not.toContain` rows below say only what the
-        //        refusal is NOT, and the set of sentences that name neither string is
-        //        unbounded — a crash, a daemon fault, or a reworded message would satisfy them
-        //        while this row pinned no part of the ask-vs-repo distinction it claims to test
-        //        (`rule.forbid.failhide`). these three asserts are what bound it
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+        () => {
+          // ⚠️ .why = the POSITIVE anchor. the two `not.toContain` rows below say only what the
+          //        refusal is NOT, and the set of sentences that name neither string is
+          //        unbounded — a crash, a daemon fault, or a reworded message would satisfy them
+          //        while this row pinned no part of the ask-vs-repo distinction it claims to test
+          //        (`rule.forbid.failhide`). these three asserts are what bound it
+          expect(result.status).toEqual(2);
+        },
+      );
 
       then('the refusal names the machine-wide SLUG, and its absence', () => {
         // ⚠️ .why = the positive claim the row exists to make: an `@all` ask that cannot be
@@ -2225,12 +2323,15 @@ env.test:
         };
       });
 
-      then('each refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect({ set: results.set.status, del: results.del.status }).toEqual({
-          set: 2,
-          del: 2,
-        });
-      });
+      then(
+        'each refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+        () => {
+          expect({ set: results.set.status, del: results.del.status }).toEqual({
+            set: 2,
+            del: 2,
+          });
+        },
+      );
 
       then('each renders the blocked tree, and no class dump', () => {
         // ⚠️ .why = the assert with teeth on the emit-then-exit rework. both refusals now
@@ -2252,140 +2353,39 @@ env.test:
         }
       });
 
-      then('each names the absent keyrack.yml, and the command that makes one', () => {
-        // ⚠️ .why = the assert that pins WHICH refusal ran. "host manifest not found" also
-        //        exits 2 and also renders the blocked tree, so every row above would stand
-        //        green on it — this sentence is the one that names the repo manifest, and
-        //        so the one that proves the row reached its own subject
-        for (const result of Object.values(results)) {
-          const output = result.stdout + result.stderr;
-          expect(output).toContain('no keyrack.yml found');
-          expect(output).toContain('keyrack init');
-          expect(output).not.toContain('host manifest not found');
-        }
-      });
-
-      then('STDOUT is untouched — a refused mutation writes not one byte to it', () => {
-        // ⚠️ .why = the RULE stated, beside the snapshot that pins the sentence. a snapshot
-        //        defends whatever it records, so a stray blank at the head of `del` — a byte
-        //        emitted above a refusal that earned no line — would become its own baseline.
-        //        `[case3][t5]` states the same rule one branch shallower, above the cwd
-        //        refusal; a rule stated cannot be silently re-baselined the way a recorded
-        //        diff can
-        expect({ set: results.set.stdout, del: results.del.stdout }).toEqual({
-          set: '',
-          del: '',
-        });
-      });
-
-      then('the render each human sees is snapped', () => {
-        expect(
-          Object.fromEntries(
-            Object.entries(results).map(([verb, result]) => [
-              verb,
-              asTempCwdMasked({
-                output: result.stdout + result.stderr,
-                cwd: repoWithHostRack.path,
-              }),
-            ]),
-          ),
-        ).toMatchSnapshot();
-      });
-    });
-
-    when('[t3] the two SWEEPS are asked by --org @this — the expansion RENDER', () => {
-      // ⚠️ .why = [case3][t0] and [t3] look like they clamp this and do not. there the cwd's
-      //        HOME holds no host rack either, so `list` and `unlock` refuse at their
-      //        HOST-manifest guard — a branch ABOVE the `@this` expansion — and their renders
-      //        read green against a rule those rows never reach. only `status` gets there.
-      //        this case's repo is the one state that lets them through: a host rack PRESENT
-      //        (so the guard passes) and no `.agent/keyrack.yml` (so `@this` has no org to
-      //        expand to, and the expansion is the next fault on the path)
-      // ⚠️ .why.subject = the expansion RULE is clamped at its own grain
-      //        (`getOneKeyrackFilterOrg.integration.test.ts` [case3][t0]). what only a cli row
-      //        can show is that each verb ROUTES that ConstraintError through `KeyrackCommand`
-      //        rather than a raw class dump — one rule, one render, on every verb that reaches
-      //        it. `list` and `unlock` arrive by two different paths, and two paths is two
-      //        chances to diverge
-      // ⚠️ .note.scope = `source` is absent, and the omission is named rather than left as a
-      //        silent gap. a bare `source` is a REPO sweep, so its absent-keyrack.yml guard
-      //        fires ahead of the expansion no matter what host rack exists — no fixture in
-      //        this case can move it. `status` covers that route at [case3][t3]
-      const repoWithHostRack = useBeforeAll(async () =>
-        genTestTempRepo({ fixture: 'with-host-manifest-only' }),
+      then(
+        'each names the absent keyrack.yml, and the command that makes one',
+        () => {
+          // ⚠️ .why = the assert that pins WHICH refusal ran. "host manifest not found" also
+          //        exits 2 and also renders the blocked tree, so every row above would stand
+          //        green on it — this sentence is the one that names the repo manifest, and
+          //        so the one that proves the row reached its own subject
+          for (const result of Object.values(results)) {
+            const output = result.stdout + result.stderr;
+            expect(output).toContain('no keyrack.yml found');
+            expect(output).toContain('keyrack init');
+            expect(output).not.toContain('host manifest not found');
+          }
+        },
       );
 
-      const results = useThen('both sweeps are attempted', async () => {
-        const shared = {
-          cwd: repoWithHostRack.path,
-          env: { HOME: repoWithHostRack.path },
-          logOnError: false,
-        };
-        return {
-          list: await invokeRhachetCliBinary({
-            ...shared,
-            args: ['keyrack', 'list', '--org', '@this'],
-          }),
-          unlock: await invokeRhachetCliBinary({
-            ...shared,
-            args: ['keyrack', 'unlock', '--env', 'test', '--org', '@this'],
-          }),
-        };
-      });
-
-      then('neither refuses for the HOST rack — that guard is satisfied here', () => {
-        // ⚠️ .why = the row that proves the FIXTURE worked. without it this case could pass
-        //        for [case3][t0]'s reason and clamp the same branch a second time — which is
-        //        the exact fault it was cut to close
-        for (const result of Object.values(results)) {
-          const output = result.stdout + result.stderr;
-          expect(output).not.toContain('no host manifest found');
-          expect(output).not.toContain('host manifest not found');
-        }
-      });
-
-      then('each names the @this expansion as the cause', () => {
-        for (const result of Object.values(results)) {
-          const output = result.stdout + result.stderr;
-          expect(output).toContain('@this');
-          expect(output).toContain('keyrack.yml');
-        }
-      });
-
-      then('each refuses as a CONSTRAINT (exit 2), never a crash', () => {
-        expect({
-          list: results.list.status,
-          unlock: results.unlock.status,
-        }).toEqual({ list: 2, unlock: 2 });
-        for (const result of Object.values(results)) {
-          const output = result.stdout + result.stderr;
-          expect(output).not.toContain('Node.js v');
-          expect(output).not.toMatch(/\bat async \w+ \(/);
-        }
-      });
-
-      then('STDOUT is untouched — a refused sweep writes not one byte to it', () => {
-        // ⚠️ .why = the rule stated, and the row with teeth on `unlock`'s stray blank: its
-        //        `console.log('')` (which spaces a passphrase prompt) sits ABOVE the `--org`
-        //        validation, so `unlock` can put a byte on stdout above a refusal it has not
-        //        yet reached while `list` carries none. a snapshot defends whatever it
-        //        records, so that stray would become this row's own baseline — the exact trap
-        //        [t2]'s twin assert is written against, one block over
-        // ⚠️ .note.deeper = the byte was the SYMPTOM. the cause was order: the refusal landed
-        //        after the host rack was decrypted, so `--org @this` in a manifest-less repo
-        //        asked a human for their passphrase and THEN refused the flag. the fix hoists
-        //        the pure `asKeyrackFilterOrg` above both (`rule.require.solve-at-cause`), so
-        //        the blank is never reached rather than made conditional
-        expect({
-          list: results.list.stdout,
-          unlock: results.unlock.stdout,
-        }).toEqual({ list: '', unlock: '' });
-      });
+      then(
+        'STDOUT is untouched — a refused mutation writes not one byte to it',
+        () => {
+          // ⚠️ .why = the RULE stated, beside the snapshot that pins the sentence. a snapshot
+          //        defends whatever it records, so a stray blank at the head of `del` — a byte
+          //        emitted above a refusal that earned no line — would become its own baseline.
+          //        `[case3][t5]` states the same rule one branch shallower, above the cwd
+          //        refusal; a rule stated cannot be silently re-baselined the way a recorded
+          //        diff can
+          expect({ set: results.set.stdout, del: results.del.stdout }).toEqual({
+            set: '',
+            del: '',
+          });
+        },
+      );
 
       then('the render each human sees is snapped', () => {
-        // .why = two verbs, one rule. only a snapshot can show that both route the SAME
-        //        ConstraintError through the SAME boundary — an exit code cannot tell a
-        //        branded tree from a raw class dump
         expect(
           Object.fromEntries(
             Object.entries(results).map(([verb, result]) => [
@@ -2399,6 +2399,122 @@ env.test:
         ).toMatchSnapshot();
       });
     });
+
+    when(
+      '[t3] the two SWEEPS are asked by --org @this — the expansion RENDER',
+      () => {
+        // ⚠️ .why = [case3][t0] and [t3] look like they clamp this and do not. there the cwd's
+        //        HOME holds no host rack either, so `list` and `unlock` refuse at their
+        //        HOST-manifest guard — a branch ABOVE the `@this` expansion — and their renders
+        //        read green against a rule those rows never reach. only `status` gets there.
+        //        this case's repo is the one state that lets them through: a host rack PRESENT
+        //        (so the guard passes) and no `.agent/keyrack.yml` (so `@this` has no org to
+        //        expand to, and the expansion is the next fault on the path)
+        // ⚠️ .why.subject = the expansion RULE is clamped at its own grain
+        //        (`getOneKeyrackFilterOrg.integration.test.ts` [case3][t0]). what only a cli row
+        //        can show is that each verb ROUTES that ConstraintError through `KeyrackCommand`
+        //        rather than a raw class dump — one rule, one render, on every verb that reaches
+        //        it. `list` and `unlock` arrive by two different paths, and two paths is two
+        //        chances to diverge
+        // ⚠️ .note.scope = `source` is absent, and the omission is named rather than left as a
+        //        silent gap. a bare `source` is a REPO sweep, so its absent-keyrack.yml guard
+        //        fires ahead of the expansion no matter what host rack exists — no fixture in
+        //        this case can move it. `status` covers that route at [case3][t3]
+        const repoWithHostRack = useBeforeAll(async () =>
+          genTestTempRepo({ fixture: 'with-host-manifest-only' }),
+        );
+
+        const results = useThen('both sweeps are attempted', async () => {
+          const shared = {
+            cwd: repoWithHostRack.path,
+            env: { HOME: repoWithHostRack.path },
+            logOnError: false,
+          };
+          return {
+            list: await invokeRhachetCliBinary({
+              ...shared,
+              args: ['keyrack', 'list', '--org', '@this'],
+            }),
+            unlock: await invokeRhachetCliBinary({
+              ...shared,
+              args: ['keyrack', 'unlock', '--env', 'test', '--org', '@this'],
+            }),
+          };
+        });
+
+        then(
+          'neither refuses for the HOST rack — that guard is satisfied here',
+          () => {
+            // ⚠️ .why = the row that proves the FIXTURE worked. without it this case could pass
+            //        for [case3][t0]'s reason and clamp the same branch a second time — which is
+            //        the exact fault it was cut to close
+            for (const result of Object.values(results)) {
+              const output = result.stdout + result.stderr;
+              expect(output).not.toContain('no host manifest found');
+              expect(output).not.toContain('host manifest not found');
+            }
+          },
+        );
+
+        then('each names the @this expansion as the cause', () => {
+          for (const result of Object.values(results)) {
+            const output = result.stdout + result.stderr;
+            expect(output).toContain('@this');
+            expect(output).toContain('keyrack.yml');
+          }
+        });
+
+        then('each refuses as a CONSTRAINT (exit 2), never a crash', () => {
+          expect({
+            list: results.list.status,
+            unlock: results.unlock.status,
+          }).toEqual({ list: 2, unlock: 2 });
+          for (const result of Object.values(results)) {
+            const output = result.stdout + result.stderr;
+            expect(output).not.toContain('Node.js v');
+            expect(output).not.toMatch(/\bat async \w+ \(/);
+          }
+        });
+
+        then(
+          'STDOUT is untouched — a refused sweep writes not one byte to it',
+          () => {
+            // ⚠️ .why = the rule stated, and the row with teeth on `unlock`'s stray blank: its
+            //        `console.log('')` (which spaces a passphrase prompt) sits ABOVE the `--org`
+            //        validation, so `unlock` can put a byte on stdout above a refusal it has not
+            //        yet reached while `list` carries none. a snapshot defends whatever it
+            //        records, so that stray would become this row's own baseline — the exact trap
+            //        [t2]'s twin assert is written against, one block over
+            // ⚠️ .note.deeper = the byte was the SYMPTOM. the cause was order: the refusal landed
+            //        after the host rack was decrypted, so `--org @this` in a manifest-less repo
+            //        asked a human for their passphrase and THEN refused the flag. the fix hoists
+            //        the pure `asKeyrackFilterOrg` above both (`rule.require.solve-at-cause`), so
+            //        the blank is never reached rather than made conditional
+            expect({
+              list: results.list.stdout,
+              unlock: results.unlock.stdout,
+            }).toEqual({ list: '', unlock: '' });
+          },
+        );
+
+        then('the render each human sees is snapped', () => {
+          // .why = two verbs, one rule. only a snapshot can show that both route the SAME
+          //        ConstraintError through the SAME boundary — an exit code cannot tell a
+          //        branded tree from a raw class dump
+          expect(
+            Object.fromEntries(
+              Object.entries(results).map(([verb, result]) => [
+                verb,
+                asTempCwdMasked({
+                  output: result.stdout + result.stderr,
+                  cwd: repoWithHostRack.path,
+                }),
+              ]),
+            ),
+          ).toMatchSnapshot();
+        });
+      },
+    );
 
     when('[t4] a BARE source is asked — the SWEEP refusal', () => {
       // .why = a bare `source` names no key, so `--for repo` is its default scope — the ask a
@@ -2418,22 +2534,28 @@ env.test:
         }),
       );
 
-      then('it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+        () => {
+          expect(result.status).toEqual(2);
+        },
+      );
 
-      then('the refusal is the SWEEP fetch, never one of its two neighbours', () => {
-        // ⚠️ .why = `source` on this repo can refuse three ways, and all three exit 2 — so the
-        //        exit code names none of them. the two `not.toContain` lines are what make this
-        //        row a clamp rather than a coincidence: a refusal ORDER change that re-routed a
-        //        sweep into `[t0]`'s slug guard or `[t5]`'s :1040 would read GREEN on the
-        //        `toContain` alone — a presence assert cannot tell one refusal from its
-        //        neighbours
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--for repo requires keyrack.yml');
-        expect(output).not.toContain('cannot construct slug');
-        expect(output).not.toContain('keyrack.yml not found');
-      });
+      then(
+        'the refusal is the SWEEP fetch, never one of its two neighbours',
+        () => {
+          // ⚠️ .why = `source` on this repo can refuse three ways, and all three exit 2 — so the
+          //        exit code names none of them. the two `not.toContain` lines are what make this
+          //        row a clamp rather than a coincidence: a refusal ORDER change that re-routed a
+          //        sweep into `[t0]`'s slug guard or `[t5]`'s :1040 would read GREEN on the
+          //        `toContain` alone — a presence assert cannot tell one refusal from its
+          //        neighbours
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('--for repo requires keyrack.yml');
+          expect(output).not.toContain('cannot construct slug');
+          expect(output).not.toContain('keyrack.yml not found');
+        },
+      );
 
       then('not one line is emitted for a shell to eval', () => {
         // ⚠️ .why = `source`'s stdout is EVAL'd, so a refusal that leaked even a blank there is
@@ -2453,118 +2575,133 @@ env.test:
       });
     });
 
-    when('[t5] a KEYED source names a real org — this wish\u0027s own branch', () => {
-      // ⚠️ .why = `invokeKeyrack.ts:1040` — `if (!repoManifest && !isAskMachineWide)` — is
-      //        `source`'s load-vs-skip conditional, and this is the row on its REFUSE side
-      // .how = the ask must SURVIVE the grant fetch to reach it, and only a keyed ask with an
-      //        explicit non-`@all` org does: `getOneKeyrackGrantByKey.ts:86` builds the slug
-      //        from `--org` with no manifest read, so the fetch succeeds and :1040 is the next
-      //        fault. the three rows above each miss it by a DIFFERENT guard — `[t0]`'s bare
-      //        key cannot build a slug, `[t4]`'s sweep dies in the fetch, `[t1]`'s `@all` skips
-      //        the branch by design
-      // ⚠️ .note.route = a bare `source` looks like the way into this branch and is not: it
-      //        refuses one guard earlier — that route is `[t4]` — and never arrives here. a
-      //        clamp aimed at a branch it cannot reach has no teeth, so the ask here is spelled
-      //        with an explicit non-`@all` org instead
-      const result = useThen('the source is attempted', async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'source',
-            '--key',
-            'MY_KEY',
-            '--env',
-            'test',
-            '--org',
-            'someorg',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
-
-      then('it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect(result.status).toEqual(2);
-      });
-
-      then('the refusal is :1040, never one of its two neighbours', () => {
-        // ⚠️ .why = the assert that pins WHICH refusal ran. the exclusions are the teeth: with
-        //        the condition reverted to an unconditional `if (!repoManifest)`, this
-        //        row still refuses here — so only a test that also excludes the peer sentences
-        //        can tell "the branch keys on the ask" from "the branch always fires"
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('keyrack.yml not found');
-        expect(output).toContain('keyrack init');
-        expect(output).not.toContain('cannot construct slug');
-        expect(output).not.toContain('--for repo requires keyrack.yml');
-      });
-
-      then('not one line is emitted for a shell to eval', () => {
-        expect(result.stdout).toEqual('');
-      });
-
-      then('the render a human sees is snapped', () => {
-        expect(
-          asTempCwdMasked({
-            output: result.stdout + result.stderr,
+    when(
+      '[t5] a KEYED source names a real org — this wish\u0027s own branch',
+      () => {
+        // ⚠️ .why = `invokeKeyrack.ts:1040` — `if (!repoManifest && !isAskMachineWide)` — is
+        //        `source`'s load-vs-skip conditional, and this is the row on its REFUSE side
+        // .how = the ask must SURVIVE the grant fetch to reach it, and only a keyed ask with an
+        //        explicit non-`@all` org does: `getOneKeyrackGrantByKey.ts:86` builds the slug
+        //        from `--org` with no manifest read, so the fetch succeeds and :1040 is the next
+        //        fault. the three rows above each miss it by a DIFFERENT guard — `[t0]`'s bare
+        //        key cannot build a slug, `[t4]`'s sweep dies in the fetch, `[t1]`'s `@all` skips
+        //        the branch by design
+        // ⚠️ .note.route = a bare `source` looks like the way into this branch and is not: it
+        //        refuses one guard earlier — that route is `[t4]` — and never arrives here. a
+        //        clamp aimed at a branch it cannot reach has no teeth, so the ask here is spelled
+        //        with an explicit non-`@all` org instead
+        const result = useThen('the source is attempted', async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'source',
+              '--key',
+              'MY_KEY',
+              '--env',
+              'test',
+              '--org',
+              'someorg',
+            ],
             cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
           }),
-        ).toMatchSnapshot();
-      });
-    });
+        );
 
-    when('[t6] source is filtered by --org @this — the UNREACHABLE guard', () => {
-      // ⚠️ .why = no cwd reaches `source`'s `@this`-expansion refusal, so a row that claimed to
-      //        clamp it would be true by inheritance rather than by proof. this row does not
-      //        clamp that refusal — it proves the refusal CANNOT HAPPEN, which is the truer
-      //        answer and the one a reader needs
-      // ⚠️ .the reachability argument, and why each half holds:
-      //        - `source` calls `getOneKeyrackFilterOrg` at `invokeKeyrack.ts:980`, BELOW the
-      //          grant fetch. so a sweep in a manifest-less repo refuses in the fetch first —
-      //          `[t4]`'s sentence, which is what this row asserts
-      //        - in a repo WITH a manifest, `@this` expands to that manifest's org and the guard
-      //          has no cause to fire at all
-      //        - in a repo whose manifest cannot hydrate (`[case1]`), the load throws above :980
-      //        ⇒ every cwd reaches a different fault first. there is no cwd that arrives here
-      // .note = a row that cannot reach its branch is a clamp with no teeth. rather than write
-      //         one, this states the property the branch actually has, and pins the render a
-      //         human DOES get — so a future edit that hoists the filter validation (as
-      //         `unlock`'s hoist did) changes this snapshot and says so out loud
-      const result = useThen('the source is attempted', async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'source', '--env', 'test', '--org', '@this'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
-      );
+        then(
+          'it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+          () => {
+            expect(result.status).toEqual(2);
+          },
+        );
 
-      then('it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect(result.status).toEqual(2);
-      });
+        then('the refusal is :1040, never one of its two neighbours', () => {
+          // ⚠️ .why = the assert that pins WHICH refusal ran. the exclusions are the teeth: with
+          //        the condition reverted to an unconditional `if (!repoManifest)`, this
+          //        row still refuses here — so only a test that also excludes the peer sentences
+          //        can tell "the branch keys on the ask" from "the branch always fires"
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('keyrack.yml not found');
+          expect(output).toContain('keyrack init');
+          expect(output).not.toContain('cannot construct slug');
+          expect(output).not.toContain('--for repo requires keyrack.yml');
+        });
 
-      then('the sweep fault is reached FIRST — the expansion guard never runs', () => {
-        // ⚠️ .why = the `not.toContain` is the whole row. `list` and `unlock` on this exact ask
-        //        DO render the expansion refusal ([case4][t3]), so its absence here is a fact
-        //        about `source`'s guard ORDER, not about the sigil
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('--for repo requires keyrack.yml');
-        expect(output).not.toContain('@this names this repo');
-      });
+        then('not one line is emitted for a shell to eval', () => {
+          expect(result.stdout).toEqual('');
+        });
 
-      then('not one line is emitted for a shell to eval', () => {
-        expect(result.stdout).toEqual('');
-      });
+        then('the render a human sees is snapped', () => {
+          expect(
+            asTempCwdMasked({
+              output: result.stdout + result.stderr,
+              cwd: repo.path,
+            }),
+          ).toMatchSnapshot();
+        });
+      },
+    );
 
-      then('the render a human sees is snapped', () => {
-        expect(
-          asTempCwdMasked({
-            output: result.stdout + result.stderr,
+    when(
+      '[t6] source is filtered by --org @this — the UNREACHABLE guard',
+      () => {
+        // ⚠️ .why = no cwd reaches `source`'s `@this`-expansion refusal, so a row that claimed to
+        //        clamp it would be true by inheritance rather than by proof. this row does not
+        //        clamp that refusal — it proves the refusal CANNOT HAPPEN, which is the truer
+        //        answer and the one a reader needs
+        // ⚠️ .the reachability argument, and why each half holds:
+        //        - `source` calls `getOneKeyrackFilterOrg` at `invokeKeyrack.ts:980`, BELOW the
+        //          grant fetch. so a sweep in a manifest-less repo refuses in the fetch first —
+        //          `[t4]`'s sentence, which is what this row asserts
+        //        - in a repo WITH a manifest, `@this` expands to that manifest's org and the guard
+        //          has no cause to fire at all
+        //        - in a repo whose manifest cannot hydrate (`[case1]`), the load throws above :980
+        //        ⇒ every cwd reaches a different fault first. there is no cwd that arrives here
+        // .note = a row that cannot reach its branch is a clamp with no teeth. rather than write
+        //         one, this states the property the branch actually has, and pins the render a
+        //         human DOES get — so a future edit that hoists the filter validation (as
+        //         `unlock`'s hoist did) changes this snapshot and says so out loud
+        const result = useThen('the source is attempted', async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'source', '--env', 'test', '--org', '@this'],
             cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
           }),
-        ).toMatchSnapshot();
-      });
-    });
+        );
+
+        then(
+          'it refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+          () => {
+            expect(result.status).toEqual(2);
+          },
+        );
+
+        then(
+          'the sweep fault is reached FIRST — the expansion guard never runs',
+          () => {
+            // ⚠️ .why = the `not.toContain` is the whole row. `list` and `unlock` on this exact ask
+            //        DO render the expansion refusal ([case4][t3]), so its absence here is a fact
+            //        about `source`'s guard ORDER, not about the sigil
+            const output = result.stdout + result.stderr;
+            expect(output).toContain('--for repo requires keyrack.yml');
+            expect(output).not.toContain('@this names this repo');
+          },
+        );
+
+        then('not one line is emitted for a shell to eval', () => {
+          expect(result.stdout).toEqual('');
+        });
+
+        then('the render a human sees is snapped', () => {
+          expect(
+            asTempCwdMasked({
+              output: result.stdout + result.stderr,
+              cwd: repo.path,
+            }),
+          ).toMatchSnapshot();
+        });
+      },
+    );
   });
 });

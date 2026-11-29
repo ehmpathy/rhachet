@@ -12,6 +12,7 @@ import { genThread } from '@src/domain.operations/thread/genThread';
 import { asStitcher } from './compose/asStitcher';
 import { genStitchChoice } from './compose/genStitchChoice';
 import { enweaveOneChoice } from './enweaveOneChoice';
+import { enweaveOneStitcher } from './enweaveOneStitcher';
 
 describe('enweaveOneChoice', () => {
   const context = {
@@ -88,6 +89,7 @@ describe('enweaveOneChoice', () => {
           {
             stitcher: chooseNextStep,
             threads,
+            enweave: enweaveOneStitcher,
           },
           context,
         );
@@ -221,6 +223,7 @@ describe('enweaveOneChoice', () => {
             {
               stitcher: rootChoice,
               threads,
+              enweave: enweaveOneStitcher,
             },
             context,
           );
@@ -261,6 +264,7 @@ describe('enweaveOneChoice', () => {
             {
               stitcher: brokenChoice,
               threads,
+              enweave: enweaveOneStitcher,
             },
             context,
           ),

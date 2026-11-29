@@ -23,14 +23,22 @@ import { join } from 'node:path';
  *   temp-repo binary.
  */
 describe('build artifacts', () => {
-  given('[case1] a completed build (npm run build ran before the acceptance suite)', () => {
-    const distPackageJsonPath = join(process.cwd(), 'dist', 'package.json');
+  given(
+    '[case1] a completed build (npm run build ran before the acceptance suite)',
+    () => {
+      const distPackageJsonPath = join(process.cwd(), 'dist', 'package.json');
 
-    when('[t0] dist/package.json is read', () => {
-      then('it declares type commonjs (silences MODULE_TYPELESS_PACKAGE_JSON)', () => {
-        const parsed = JSON.parse(readFileSync(distPackageJsonPath, 'utf8'));
-        expect(parsed.type).toEqual('commonjs');
+      when('[t0] dist/package.json is read', () => {
+        then(
+          'it declares type commonjs (silences MODULE_TYPELESS_PACKAGE_JSON)',
+          () => {
+            const parsed = JSON.parse(
+              readFileSync(distPackageJsonPath, 'utf8'),
+            );
+            expect(parsed.type).toEqual('commonjs');
+          },
+        );
       });
-    });
-  });
+    },
+  );
 });

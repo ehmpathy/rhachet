@@ -1,21 +1,21 @@
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
+// the ONE owner of the short-serial projection — same read as its `clone.acceptance`
+// twin, so the two suites cannot drift apart on the form they each assert
+import { asCloneSerialHuman } from '@src/domain.operations/clone/asCloneSerialHuman';
+
+import { delimiter } from 'node:path';
 import {
   asCloneSayHeadSnapshotSafe,
   enrollRealClaudeAndWaitReach,
   expectCloneSaySuccessTree,
   getRealClaudeOrThrow,
   sayAndPollForMarker,
-  setupEnrollFixture,
   setRealClaudeFirstRunAccepted,
+  setupEnrollFixture,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
 import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
-// the ONE owner of the short-serial projection — same read as its `clone.acceptance`
-// twin, so the two suites cannot drift apart on the form they each assert
-import { asCloneSerialHuman } from '@src/domain.operations/clone/asCloneSerialHuman';
-
-import { delimiter } from 'node:path';
 
 // a real claude boot (~30-90s) + 5 conversational turns (each a think + transcript
 // write) far exceeds the 90s global hook cap in jest.acceptance.env.ts — raise it for
@@ -93,32 +93,38 @@ describe('rhx clone — a 5-turn conversation with a real @:joker (real acceptan
     });
 
     when('[t0] the joker is enrolled and live', () => {
-      then('the clone appears LIVE in `clone list`, by its @:joker slug', async () => {
-        const listed = await invokeRhachetCliBinaryAsync({
-          args: ['clone', 'list'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(listed.status).toEqual(0);
-        expect(listed.stdout).toContain('joker');
-        expect(listed.stdout).toContain('LIVE');
-      });
+      then(
+        'the clone appears LIVE in `clone list`, by its @:joker slug',
+        async () => {
+          const listed = await invokeRhachetCliBinaryAsync({
+            args: ['clone', 'list'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(listed.status).toEqual(0);
+          expect(listed.stdout).toContain('joker');
+          expect(listed.stdout).toContain('LIVE');
+        },
+      );
 
-      then('the on-disk actor is the REPO actor, never a slug actor (two-grain split)', async () => {
-        const listedJson = await invokeRhachetCliBinaryAsync({
-          args: ['clone', 'list', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        const parsed = JSON.parse(listedJson.stdout) as {
-          actors: { exid: string; clones: { slug: string | null }[] }[];
-        };
-        // the clone wears the joker handle; a bare enroll lands in the repo actor
-        expect(parsed.actors[0]!.exid).toEqual('repo=ambient');
-        expect(parsed.actors[0]!.clones[0]!.slug).toEqual('joker');
-      });
+      then(
+        'the on-disk actor is the REPO actor, never a slug actor (two-grain split)',
+        async () => {
+          const listedJson = await invokeRhachetCliBinaryAsync({
+            args: ['clone', 'list', '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          const parsed = JSON.parse(listedJson.stdout) as {
+            actors: { exid: string; clones: { slug: string | null }[] }[];
+          };
+          // the clone wears the joker handle; a bare enroll lands in the repo actor
+          expect(parsed.actors[0]!.exid).toEqual('repo=ambient');
+          expect(parsed.actors[0]!.clones[0]!.slug).toEqual('joker');
+        },
+      );
     });
 
     // .note = 🔴 every conversation turn dispatches UNFORCED, and that is the point of this
@@ -161,20 +167,23 @@ describe('rhx clone — a 5-turn conversation with a real @:joker (real acceptan
         expect(turn.lastRead).toContain(markerFor(1));
       });
 
-      then('the say tree names a SUCCESS verdict, addressed to this clone', () => {
-        // ⚠️ a FULL-stdout snapshot was tried here and is wrong: the verdict READS brain
-        // state, so a dispatch that races the brain's own turn renders `enqueued for` where
-        // an idle one renders `said to` — both exit 0, both correct, and the two differ in
-        // LINE COUNT. ⇒ the shapes are locked deterministically at the unit grain
-        // (computeCloneSayReport.test.ts); this asserts the live branch-invariant properties
-        expectCloneSaySuccessTree({
-          stdout: turn.said.stdout,
-          serial: scene.serial,
-          // ⚠️ this turn dispatches BY SLUG, and `say` echoes the address the caller
-          //   used — so the tree renders `@:joker`, never the serial
-          slug: 'joker',
-        });
-      });
+      then(
+        'the say tree names a SUCCESS verdict, addressed to this clone',
+        () => {
+          // ⚠️ a FULL-stdout snapshot was tried here and is wrong: the verdict READS brain
+          // state, so a dispatch that races the brain's own turn renders `enqueued for` where
+          // an idle one renders `said to` — both exit 0, both correct, and the two differ in
+          // LINE COUNT. ⇒ the shapes are locked deterministically at the unit grain
+          // (computeCloneSayReport.test.ts); this asserts the live branch-invariant properties
+          expectCloneSaySuccessTree({
+            stdout: turn.said.stdout,
+            serial: scene.serial,
+            // ⚠️ this turn dispatches BY SLUG, and `say` echoes the address the caller
+            //   used — so the tree renders `@:joker`, never the serial
+            slug: 'joker',
+          });
+        },
+      );
 
       then('the LIVE say head renders as snapped (masked vibecheck)', () => {
         // the complement to the assertion above: a human who reviews this PR sees the shape
@@ -186,49 +195,61 @@ describe('rhx clone — a 5-turn conversation with a real @:joker (real acceptan
       });
     });
 
-    when('[t2] turn 2 — "another one" BY SLUG (proves session continuity)', () => {
-      // "another" only makes sense if turn 1 is still in context — this is the crux of a
-      // conversation vs a stateless ping. the SAME live claude session must remember.
-      const turn = useThen('a context-dependent follow-up round-trips', () =>
-        sayAndPollForMarker({
-          address: '@:joker',
-          what: promptFor(
-            2,
-            'Ha! Tell me ANOTHER short one-line joke, on a different topic than before.',
-          ),
-          marker: markerFor(2),
-          dir: scene.dir,
-          env: scene.env,
-          getScreen: () => scene.bg.getOutput(),
-        }),
-      );
+    when(
+      '[t2] turn 2 — "another one" BY SLUG (proves session continuity)',
+      () => {
+        // "another" only makes sense if turn 1 is still in context — this is the crux of a
+        // conversation vs a stateless ping. the SAME live claude session must remember.
+        const turn = useThen('a context-dependent follow-up round-trips', () =>
+          sayAndPollForMarker({
+            address: '@:joker',
+            what: promptFor(
+              2,
+              'Ha! Tell me ANOTHER short one-line joke, on a different topic than before.',
+            ),
+            marker: markerFor(2),
+            dir: scene.dir,
+            env: scene.env,
+            getScreen: () => scene.bg.getOutput(),
+          }),
+        );
 
-      then('the follow-up is delivered and answered (continuity holds)', () => {
-        expect(turn.said.status).toEqual(0);
-        expect(turn.landed).toBe(true);
-        expect(turn.lastRead).toContain(markerFor(2));
-      });
-    });
+        then(
+          'the follow-up is delivered and answered (continuity holds)',
+          () => {
+            expect(turn.said.status).toEqual(0);
+            expect(turn.landed).toBe(true);
+            expect(turn.lastRead).toContain(markerFor(2));
+          },
+        );
+      },
+    );
 
-    when('[t3] turn 3 — one more, addressed BY SERIAL (address forms interchangeable)', () => {
-      // mid-conversation, switch from @:joker to @:<serial>; it must reach the SAME clone
-      const turn = useThen('the same clone answers by serial', () =>
-        sayAndPollForMarker({
-          address: `@:${scene.serial}`,
-          what: promptFor(3, 'One more short one-line joke, please.'),
-          marker: markerFor(3),
-          dir: scene.dir,
-          env: scene.env,
-          getScreen: () => scene.bg.getOutput(),
-        }),
-      );
+    when(
+      '[t3] turn 3 — one more, addressed BY SERIAL (address forms interchangeable)',
+      () => {
+        // mid-conversation, switch from @:joker to @:<serial>; it must reach the SAME clone
+        const turn = useThen('the same clone answers by serial', () =>
+          sayAndPollForMarker({
+            address: `@:${scene.serial}`,
+            what: promptFor(3, 'One more short one-line joke, please.'),
+            marker: markerFor(3),
+            dir: scene.dir,
+            env: scene.env,
+            getScreen: () => scene.bg.getOutput(),
+          }),
+        );
 
-      then('the by-serial dispatch reaches the same joker and answers', () => {
-        expect(turn.said.status).toEqual(0);
-        expect(turn.landed).toBe(true);
-        expect(turn.lastRead).toContain(markerFor(3));
-      });
-    });
+        then(
+          'the by-serial dispatch reaches the same joker and answers',
+          () => {
+            expect(turn.said.status).toEqual(0);
+            expect(turn.landed).toBe(true);
+            expect(turn.lastRead).toContain(markerFor(3));
+          },
+        );
+      },
+    );
 
     when('[t4] turn 4 — a joke request piped via `--what @stdin`', () => {
       const turn = useThen('a piped request round-trips like --what <m>', () =>
@@ -269,89 +290,122 @@ describe('rhx clone — a 5-turn conversation with a real @:joker (real acceptan
       });
     });
 
-    when('[t5] turn 5 — a QUESTION, not a joke (it is a real brain, not an echo)', () => {
-      const turn = useThen('the joker answers a question', () =>
-        sayAndPollForMarker({
-          address: '@:joker',
-          what: promptFor(5, 'In one sentence, what makes a joke funny?'),
-          marker: markerFor(5),
-          dir: scene.dir,
-          env: scene.env,
-          getScreen: () => scene.bg.getOutput(),
-        }),
-      );
-
-      then('the question is delivered and answered', () => {
-        expect(turn.said.status).toEqual(0);
-        expect(turn.landed).toBe(true);
-        expect(turn.lastRead).toContain(markerFor(5));
-      });
-    });
-
-    when('[t6] the WHOLE 5-turn conversation is observable via `get --tail all`', () => {
-      const reads = useThen('get --tail all carries every turn, --tail 1 bounds', async () => {
-        const all = await invokeRhachetCliBinaryAsync({
-          args: ['clone', 'get', '@:joker', '--output', 'json', '--tail', 'all'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        const one = await invokeRhachetCliBinaryAsync({
-          args: ['clone', 'get', '@:joker', '--output', 'json', '--tail', '1'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        return { all, one };
-      });
-
-      then('the full history carries ALL FIVE turn markers', () => {
-        expect(reads.all.status).toEqual(0);
-        const parsed = JSON.parse(reads.all.stdout) as {
-          messages: { direction: 'in' | 'out'; text: string }[];
-        };
-        const whole = parsed.messages.map((m) => m.text).join('\n');
-        for (let turn = 1; turn <= 5; turn++)
-          expect(whole).toContain(markerFor(turn));
-      });
-
-      then('`--tail 1` reads no more than `--tail all` (the bound holds)', () => {
-        const parsedAll = JSON.parse(reads.all.stdout) as {
-          messages: { direction: 'in' | 'out'; text: string }[];
-        };
-        const parsedOne = JSON.parse(reads.one.stdout) as {
-          messages: { direction: 'in' | 'out'; text: string }[];
-        };
-        expect(parsedOne.messages.length).toBeLessThanOrEqual(
-          parsedAll.messages.length,
+    when(
+      '[t5] turn 5 — a QUESTION, not a joke (it is a real brain, not an echo)',
+      () => {
+        const turn = useThen('the joker answers a question', () =>
+          sayAndPollForMarker({
+            address: '@:joker',
+            what: promptFor(5, 'In one sentence, what makes a joke funny?'),
+            marker: markerFor(5),
+            dir: scene.dir,
+            env: scene.env,
+            getScreen: () => scene.bg.getOutput(),
+          }),
         );
-      });
-    });
+
+        then('the question is delivered and answered', () => {
+          expect(turn.said.status).toEqual(0);
+          expect(turn.landed).toBe(true);
+          expect(turn.lastRead).toContain(markerFor(5));
+        });
+      },
+    );
+
+    when(
+      '[t6] the WHOLE 5-turn conversation is observable via `get --tail all`',
+      () => {
+        const reads = useThen(
+          'get --tail all carries every turn, --tail 1 bounds',
+          async () => {
+            const all = await invokeRhachetCliBinaryAsync({
+              args: [
+                'clone',
+                'get',
+                '@:joker',
+                '--output',
+                'json',
+                '--tail',
+                'all',
+              ],
+              cwd: scene.dir,
+              env: scene.env,
+              logOnError: false,
+            });
+            const one = await invokeRhachetCliBinaryAsync({
+              args: [
+                'clone',
+                'get',
+                '@:joker',
+                '--output',
+                'json',
+                '--tail',
+                '1',
+              ],
+              cwd: scene.dir,
+              env: scene.env,
+              logOnError: false,
+            });
+            return { all, one };
+          },
+        );
+
+        then('the full history carries ALL FIVE turn markers', () => {
+          expect(reads.all.status).toEqual(0);
+          const parsed = JSON.parse(reads.all.stdout) as {
+            messages: { direction: 'in' | 'out'; text: string }[];
+          };
+          const whole = parsed.messages.map((m) => m.text).join('\n');
+          for (let turn = 1; turn <= 5; turn++)
+            expect(whole).toContain(markerFor(turn));
+        });
+
+        then(
+          '`--tail 1` reads no more than `--tail all` (the bound holds)',
+          () => {
+            const parsedAll = JSON.parse(reads.all.stdout) as {
+              messages: { direction: 'in' | 'out'; text: string }[];
+            };
+            const parsedOne = JSON.parse(reads.one.stdout) as {
+              messages: { direction: 'in' | 'out'; text: string }[];
+            };
+            expect(parsedOne.messages.length).toBeLessThanOrEqual(
+              parsedAll.messages.length,
+            );
+          },
+        );
+      },
+    );
 
     when('[t7] the joker names ITSELF via `clone whoami`', () => {
-      const who = useThen('whoami from within the clone returns its own address', () =>
-        invokeRhachetCliBinaryAsync({
-          args: ['clone', 'whoami'],
-          cwd: scene.dir,
-          env: { ...scene.env, RHACHET_CLONE_SERIAL: scene.serial },
-          logOnError: false,
-        }),
+      const who = useThen(
+        'whoami from within the clone returns its own address',
+        () =>
+          invokeRhachetCliBinaryAsync({
+            args: ['clone', 'whoami'],
+            cwd: scene.dir,
+            env: { ...scene.env, RHACHET_CLONE_SERIAL: scene.serial },
+            logOnError: false,
+          }),
       );
 
-      then('whoami names this clone by its own @:joker slug + SHORT serial', () => {
-        expect(who.status).toEqual(0);
-        expect(who.stdout).toContain('joker');
+      then(
+        'whoami names this clone by its own @:joker slug + SHORT serial',
+        () => {
+          expect(who.status).toEqual(0);
+          expect(who.stdout).toContain('joker');
 
-        // the human tree carries the 8-hex form, the same one `clone list` renders
-        // (`rule.require.short-serial-for-unslugged-clones`, via `asCloneAddressHuman`).
-        // the canonical 36-char form is not lost — it stays on the `--output json` twin,
-        // which `clone.acceptance` [t5] clamps; a lossy serial in a MACHINE channel would
-        // be a defect, so the two channels are asserted apart rather than together
-        expect(who.stdout).toContain(
-          asCloneSerialHuman({ serial: scene.serial }),
-        );
-        expect(who.stdout).not.toContain(scene.serial);
-      });
+          // the human tree carries the 8-hex form, the same one `clone list` renders
+          // (`rule.require.short-serial-for-unslugged-clones`, via `asCloneAddressHuman`).
+          // the canonical 36-char form is not lost — it stays on the `--output json` twin,
+          // which `clone.acceptance` [t5] clamps; a lossy serial in a MACHINE channel would
+          // be a defect, so the two channels are asserted apart rather than together
+          expect(who.stdout).toContain(
+            asCloneSerialHuman({ serial: scene.serial }),
+          );
+          expect(who.stdout).not.toContain(scene.serial);
+        },
+      );
     });
   });
 });

@@ -1,4 +1,5 @@
-import type { CloneInputState } from '../screen/computeCloneInputState';
+import type { CloneInputState } from '@src/domain.operations/clone/screen/computeCloneInputState';
+
 import {
   type CloneDispatchPrecheck,
   computeCloneDispatchPrecheck,

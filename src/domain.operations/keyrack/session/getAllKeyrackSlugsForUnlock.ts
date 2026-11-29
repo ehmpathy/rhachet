@@ -2,14 +2,13 @@ import { ConstraintError } from 'helpful-errors';
 
 import type { KeyrackHostManifest } from '@src/domain.objects/keyrack/KeyrackHostManifest';
 import type { KeyrackRepoManifest } from '@src/domain.objects/keyrack/KeyrackRepoManifest';
-
-import { assertKeyrackEnvIsSpecified } from '../assertKeyrackEnvIsSpecified';
-import { assertKeyrackKeyAskSurvivedOrgFilter } from '../assertKeyrackKeyAskSurvivedOrgFilter';
-import { filterSlugsByKeyAsk } from '../filterSlugsByKeyAsk';
-import { getAllKeyrackSlugsForEnv } from '../getAllKeyrackSlugsForEnv';
-import { getAllKeyrackSlugsForOrg } from '../getAllKeyrackSlugsForOrg';
-import { getAllMachineWideSlugsForEnv } from '../getAllMachineWideSlugsForEnv';
-import { getAllSudoSlugsForKeyAsk } from '../getAllSudoSlugsForKeyAsk';
+import { assertKeyrackEnvIsSpecified } from '@src/domain.operations/keyrack/assertKeyrackEnvIsSpecified';
+import { assertKeyrackKeyAskSurvivedOrgFilter } from '@src/domain.operations/keyrack/assertKeyrackKeyAskSurvivedOrgFilter';
+import { filterSlugsByKeyAsk } from '@src/domain.operations/keyrack/filterSlugsByKeyAsk';
+import { getAllKeyrackSlugsForEnv } from '@src/domain.operations/keyrack/getAllKeyrackSlugsForEnv';
+import { getAllKeyrackSlugsForOrg } from '@src/domain.operations/keyrack/getAllKeyrackSlugsForOrg';
+import { getAllMachineWideSlugsForEnv } from '@src/domain.operations/keyrack/getAllMachineWideSlugsForEnv';
+import { getAllSudoSlugsForKeyAsk } from '@src/domain.operations/keyrack/getAllSudoSlugsForKeyAsk';
 
 /**
  * .what = the exact set of slugs one `keyrack unlock` ask sweeps, across all three of its

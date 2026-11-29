@@ -1,9 +1,10 @@
-import { computeCloneInputContent } from '../screen/computeCloneInputContent';
-import { computeCloneInputState } from '../screen/computeCloneInputState';
+import { computeCloneInputContent } from '@src/domain.operations/clone/screen/computeCloneInputContent';
+import { computeCloneInputState } from '@src/domain.operations/clone/screen/computeCloneInputState';
 import type {
   CloneScreenLive,
   CloneScreenRead,
-} from '../screen/genCloneScreenFeed';
+} from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import type { CloneGetReply } from './asCloneGetReply';
 
 /**

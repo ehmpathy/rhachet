@@ -1,7 +1,11 @@
 import { asIsoTimeStamp, now } from 'iso-time';
-import { given, then, useBeforeAll, useThen, when, genTempDir } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
+import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
+import { getCloneHistoryDir } from '@src/domain.operations/clone/getCloneHistoryDir';
+
+import { existsSync, writeFileSync } from 'node:fs';
 import {
   enrollCloneAndWaitReady,
   pollForCloneListState,
@@ -12,11 +16,6 @@ import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
-
-import { existsSync, writeFileSync } from 'node:fs';
-
-import { getCloneHistoryDir } from '@src/domain.operations/clone/getCloneHistoryDir';
-import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 
 /**
  * .what = THE mandated prune + reach-state-lifecycle clamp — a LIVE clone (keeper)
@@ -50,7 +49,11 @@ describe('rhx clone prune + reach-state lifecycle (acceptance)', () => {
       const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
 
       // the LIVE keeper — a socketed pty clone; it must SURVIVE the prune
-      const keeper = await enrollCloneAndWaitReady({ dir, env, as: '@:keeper' });
+      const keeper = await enrollCloneAndWaitReady({
+        dir,
+        env,
+        as: '@:keeper',
+      });
       // the socketless goner — `--no-socket` → a plain clone with NO socket, so it
       // reads DEAF while alive; it will flip DEAD once its process exits, then reap
       const goner = await enrollCloneAndWaitReady({
@@ -77,15 +80,18 @@ describe('rhx clone prune + reach-state lifecycle (acceptance)', () => {
         }),
       );
 
-      then('the keeper reads LIVE and the goner reads DEAF (socketless, alive)', () => {
-        expect(listed.status).toEqual(0);
-        expect(listed.stdout).toContain('@:keeper');
-        expect(listed.stdout).toContain('@:goner');
-        // a socketless clone whose process is alive is DEAF — observe-only, cannot
-        // hear a say (the transient middle state, wisher-mandated)
-        expect(listed.stdout).toContain('state=DEAF');
-        expect(listed.stdout).toContain('state=LIVE');
-      });
+      then(
+        'the keeper reads LIVE and the goner reads DEAF (socketless, alive)',
+        () => {
+          expect(listed.status).toEqual(0);
+          expect(listed.stdout).toContain('@:keeper');
+          expect(listed.stdout).toContain('@:goner');
+          // a socketless clone whose process is alive is DEAF — observe-only, cannot
+          // hear a say (the transient middle state, wisher-mandated)
+          expect(listed.stdout).toContain('state=DEAF');
+          expect(listed.stdout).toContain('state=LIVE');
+        },
+      );
 
       then('the alive-state list format is locked (DEAF + LIVE)', () => {
         // serial + since are masked; the slug + state words are deterministic,
@@ -205,21 +211,27 @@ describe('rhx clone prune + reach-state lifecycle (acceptance)', () => {
         expect(applied.pruned.stdout).toContain('@:goner');
       });
 
-      then('the goner is gone from `clone list`, the keeper survives LIVE', () => {
-        expect(applied.listed.status).toEqual(0);
-        // the dead clone`s footprint is reaped — no row, no reach-state line for it
-        expect(applied.listed.stdout).not.toContain('@:goner');
-        expect(applied.listed.stdout).toContain('@:keeper');
-        expect(applied.listed.stdout).toContain('state=LIVE');
-      });
+      then(
+        'the goner is gone from `clone list`, the keeper survives LIVE',
+        () => {
+          expect(applied.listed.status).toEqual(0);
+          // the dead clone`s footprint is reaped — no row, no reach-state line for it
+          expect(applied.listed.stdout).not.toContain('@:goner');
+          expect(applied.listed.stdout).toContain('@:keeper');
+          expect(applied.listed.stdout).toContain('state=LIVE');
+        },
+      );
 
       then('the prune-apply confirmation format is locked', () => {
         expect(asSnapshotSafe(applied.pruned.stdout)).toMatchSnapshot();
       });
 
-      then('the post-apply list format is locked (goner gone, keeper LIVE)', () => {
-        expect(asSnapshotSafe(applied.listed.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the post-apply list format is locked (goner gone, keeper LIVE)',
+        () => {
+          expect(asSnapshotSafe(applied.listed.stdout)).toMatchSnapshot();
+        },
+      );
     });
   });
 });
@@ -364,13 +376,16 @@ describe('rhx clone prune (acceptance)', () => {
         expect(applied.pruned.stdout).toContain('pruned: 2 dead clone(s)');
       });
 
-      then('the DEAF watcher survives the reap, the DEAD clones are gone', () => {
-        // apply removes only DEAD clones — the DEAF watcher (still active) remains
-        expect(applied.listed.status).toEqual(0);
-        expect(applied.listed.stdout).toContain('@:watcher');
-        expect(applied.listed.stdout).toContain('state=DEAF');
-        expect(applied.listed.stdout).not.toContain('@:doomed');
-      });
+      then(
+        'the DEAF watcher survives the reap, the DEAD clones are gone',
+        () => {
+          // apply removes only DEAD clones — the DEAF watcher (still active) remains
+          expect(applied.listed.status).toEqual(0);
+          expect(applied.listed.stdout).toContain('@:watcher');
+          expect(applied.listed.stdout).toContain('state=DEAF');
+          expect(applied.listed.stdout).not.toContain('@:doomed');
+        },
+      );
 
       then('the apply tree matches the snapshot', () => {
         expect(asSnapshotSafe(applied.pruned.stdout)).toMatchSnapshot();
@@ -378,50 +393,61 @@ describe('rhx clone prune (acceptance)', () => {
     });
   });
 
-  given('[case2b] apply --output json emits the populated machine shape', () => {
-    // a fresh fixture (its own 2 dead + 1 DEAF), so `apply --output json` runs as the
-    // SOLE prune and captures the POPULATED apply json — the plan json is snapped at
-    // case1 t1, but the apply json (`{mode:"apply",count,clones:[…]}`) is a DISTINCT
-    // machine shape a cron reads to confirm WHICH clones it reaped (rule.require.
-    // contract-snapshot-exhaustiveness). apply consumes the dead set, so it needs its
-    // own scene rather than a re-run over case2's already-reaped state
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'clone-prune-apply-json' });
-      setupEnrollFixture({ dir });
-      await provisionThreeClones(dir);
-      return { dir, env: { PATH: process.env.PATH ?? '' } };
-    });
+  given(
+    '[case2b] apply --output json emits the populated machine shape',
+    () => {
+      // a fresh fixture (its own 2 dead + 1 DEAF), so `apply --output json` runs as the
+      // SOLE prune and captures the POPULATED apply json — the plan json is snapped at
+      // case1 t1, but the apply json (`{mode:"apply",count,clones:[…]}`) is a DISTINCT
+      // machine shape a cron reads to confirm WHICH clones it reaped (rule.require.
+      // contract-snapshot-exhaustiveness). apply consumes the dead set, so it needs its
+      // own scene rather than a re-run over case2's already-reaped state
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'clone-prune-apply-json' });
+        setupEnrollFixture({ dir });
+        await provisionThreeClones(dir);
+        return { dir, env: { PATH: process.env.PATH ?? '' } };
+      });
 
-    when('[t0] `clone prune --mode apply --output json` commits + reports', () => {
-      const json = useThen('the apply json carries the two reaped clones', () =>
-        invokeRhachetCliBinary({
-          args: ['clone', 'prune', '--mode', 'apply', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
+      when(
+        '[t0] `clone prune --mode apply --output json` commits + reports',
+        () => {
+          const json = useThen(
+            'the apply json carries the two reaped clones',
+            () =>
+              invokeRhachetCliBinary({
+                args: ['clone', 'prune', '--mode', 'apply', '--output', 'json'],
+                cwd: scene.dir,
+                env: scene.env,
+                logOnError: false,
+              }),
+          );
+
+          then(
+            'the machine shape is mode=apply, count=2, omits the DEAF watcher',
+            () => {
+              expect(json.status).toEqual(0);
+              expect(json.stdout).not.toContain('├─');
+              const parsed = JSON.parse(json.stdout) as {
+                mode: string;
+                count: number;
+                clones: { slug: string | null }[];
+              };
+              expect(parsed.mode).toEqual('apply');
+              expect(parsed.count).toEqual(2);
+              expect(parsed.clones.map((c) => c.slug)).not.toContain('watcher');
+            },
+          );
+
+          then('the apply json shape is locked (machine contract)', () => {
+            // serial/since in each row are masked by asSnapshotSafe; the mode + count +
+            // row shape lock against drift, the machine twin of the apply TREE at case2 t0
+            expect(asSnapshotSafe(json.stdout)).toMatchSnapshot();
+          });
+        },
       );
-
-      then('the machine shape is mode=apply, count=2, omits the DEAF watcher', () => {
-        expect(json.status).toEqual(0);
-        expect(json.stdout).not.toContain('├─');
-        const parsed = JSON.parse(json.stdout) as {
-          mode: string;
-          count: number;
-          clones: { slug: string | null }[];
-        };
-        expect(parsed.mode).toEqual('apply');
-        expect(parsed.count).toEqual(2);
-        expect(parsed.clones.map((c) => c.slug)).not.toContain('watcher');
-      });
-
-      then('the apply json shape is locked (machine contract)', () => {
-        // serial/since in each row are masked by asSnapshotSafe; the mode + count +
-        // row shape lock against drift, the machine twin of the apply TREE at case2 t0
-        expect(asSnapshotSafe(json.stdout)).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 
   given('[case3] the --older-than gate holds back a fresh dead clone', () => {
     const scene = useBeforeAll(async () => {
@@ -448,38 +474,44 @@ describe('rhx clone prune (acceptance)', () => {
         }),
       );
 
-      then('the plan is empty — the fresh clone has not been dead an hour', () => {
-        expect(planned.status).toEqual(0);
-        expect(planned.stdout).toContain('no dead clones to prune');
-        expect(planned.stdout).not.toContain('@:fresh');
-      });
+      then(
+        'the plan is empty — the fresh clone has not been dead an hour',
+        () => {
+          expect(planned.status).toEqual(0);
+          expect(planned.stdout).toContain('no dead clones to prune');
+          expect(planned.stdout).not.toContain('@:fresh');
+        },
+      );
 
       then('the empty-plan tree matches the snapshot', () => {
         expect(asSnapshotSafe(planned.stdout)).toMatchSnapshot();
       });
 
-      then('the empty-plan json machine shape is locked (count 0, no clones)', () => {
-        // the MACHINE counterpart of the empty plan — a cron reads {mode, count:0,
-        // clones:[]} as fields, so a no-dead-clones result is a parseable zero, never a
-        // scrape of the human "(no dead clones)" line (uc.11 exhaustiveness)
-        const json = invokeRhachetCliBinary({
-          args: ['clone', 'prune', '--older-than', '1h', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(json.status).toEqual(0);
-        expect(json.stdout).not.toContain('├─');
-        const parsed = JSON.parse(json.stdout) as {
-          mode: string;
-          count: number;
-          clones: unknown[];
-        };
-        expect(parsed.mode).toEqual('plan');
-        expect(parsed.count).toEqual(0);
-        expect(parsed.clones).toEqual([]);
-        expect(asSnapshotSafe(json.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the empty-plan json machine shape is locked (count 0, no clones)',
+        () => {
+          // the MACHINE counterpart of the empty plan — a cron reads {mode, count:0,
+          // clones:[]} as fields, so a no-dead-clones result is a parseable zero, never a
+          // scrape of the human "(no dead clones)" line (uc.11 exhaustiveness)
+          const json = invokeRhachetCliBinary({
+            args: ['clone', 'prune', '--older-than', '1h', '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(json.status).toEqual(0);
+          expect(json.stdout).not.toContain('├─');
+          const parsed = JSON.parse(json.stdout) as {
+            mode: string;
+            count: number;
+            clones: unknown[];
+          };
+          expect(parsed.mode).toEqual('plan');
+          expect(parsed.count).toEqual(0);
+          expect(parsed.clones).toEqual([]);
+          expect(asSnapshotSafe(json.stdout)).toMatchSnapshot();
+        },
+      );
     });
 
     when('[t1] a bad `--older-than` value fails loud with the fix', () => {
@@ -520,22 +552,28 @@ describe('rhx clone prune (acceptance)', () => {
         }),
       );
 
-      then('it exits non-zero and emits a parseable error (no tree glyphs)', () => {
-        expect(badJson.status).not.toEqual(0);
-        expect(badJson.stderr).not.toContain('✋');
-        const parsed = JSON.parse(badJson.stderr) as {
-          class: string;
-          message: string;
-        };
-        expect(parsed.class).toEqual('ConstraintError');
-        expect(parsed.message).toContain('--older-than');
-      });
+      then(
+        'it exits non-zero and emits a parseable error (no tree glyphs)',
+        () => {
+          expect(badJson.status).not.toEqual(0);
+          expect(badJson.stderr).not.toContain('✋');
+          const parsed = JSON.parse(badJson.stderr) as {
+            class: string;
+            message: string;
+          };
+          expect(parsed.class).toEqual('ConstraintError');
+          expect(parsed.message).toContain('--older-than');
+        },
+      );
 
-      then('the bad `--older-than` json error shape is locked (machine contract)', () => {
-        // "soon" is a fixed literal, so the structured error is token-free — a
-        // widened/renamed field surfaces as a snapshot diff for a machine consumer
-        expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the bad `--older-than` json error shape is locked (machine contract)',
+        () => {
+          // "soon" is a fixed literal, so the structured error is token-free — a
+          // widened/renamed field surfaces as a snapshot diff for a machine consumer
+          expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
+        },
+      );
     });
 
     when('[t2] a bad `--mode` value fails loud with the fix', () => {
@@ -579,176 +617,208 @@ describe('rhx clone prune (acceptance)', () => {
         }),
       );
 
-      then('it exits non-zero and emits a parseable error (no tree glyphs)', () => {
-        expect(badJson.status).not.toEqual(0);
-        expect(badJson.stderr).not.toContain('✋');
-        const parsed = JSON.parse(badJson.stderr) as {
-          class: string;
-          message: string;
-        };
-        expect(parsed.class).toEqual('ConstraintError');
-        expect(parsed.message).toContain('--mode');
-      });
-
-      then('the bad `--mode` json error shape is locked (machine contract)', () => {
-        expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case4] a reap that fails mid-batch reaps the rest, then fails loud', () => {
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'clone-prune-resilient' });
-      setupEnrollFixture({ dir });
-
-      // the STUBBORN clone is attempted FIRST (earlier spawnedAt): its `history/`
-      // is a FILE, not a dir, so delClone's readdir throws ENOTDIR mid-reap. this
-      // is a deterministic, portable reap failure — no chmod (root bypasses it),
-      // no race — the same plant-a-broken-artifact discipline as clone.get-advisory
-      const stubborn = await genSampleCloneOndisk({
-        repoPath: dir,
-        serial: getUuid(),
-        slug: 'stubborn',
-        socketEligible: true, // socket-eligible, no server → DEAD → prunable
-        spawnedAt: asIsoTimeStamp('2026-08-11T00:00:00Z'),
-      });
-      writeFileSync(
-        getCloneHistoryDir({ cloneDir: stubborn.cloneDir }),
-        'x',
-        'utf8',
-      );
-
-      await genSampleCloneOndisk({
-        repoPath: dir,
-        serial: getUuid(),
-        slug: 'reapable',
-        socketEligible: true, // DEAD → prunable, attempted AFTER the stubborn throw
-        spawnedAt: asIsoTimeStamp('2026-08-11T01:00:00Z'),
-      });
-
-      return {
-        dir,
-        env: { PATH: process.env.PATH ?? '' },
-        stubbornCloneDir: stubborn.cloneDir,
-      };
-    });
-
-    when('[t0] `clone prune --mode apply` hits the stubborn clone first', () => {
-      const applied = useThen(
-        'the apply reaps what it can, then list re-reads',
+      then(
+        'it exits non-zero and emits a parseable error (no tree glyphs)',
         () => {
-          const pruned = invokeRhachetCliBinary({
-            args: ['clone', 'prune', '--mode', 'apply'],
-            cwd: scene.dir,
-            env: scene.env,
-            logOnError: false,
-          });
-          const listed = invokeRhachetCliBinary({
-            args: ['clone', 'list'],
-            cwd: scene.dir,
-            env: scene.env,
-            logOnError: false,
-          });
-          return { pruned, listed };
+          expect(badJson.status).not.toEqual(0);
+          expect(badJson.stderr).not.toContain('✋');
+          const parsed = JSON.parse(badJson.stderr) as {
+            class: string;
+            message: string;
+          };
+          expect(parsed.class).toEqual('ConstraintError');
+          expect(parsed.message).toContain('--mode');
         },
       );
 
-      then('it fails loud — a partial reap is never silently swallowed', () => {
-        // MalfunctionError = exit 1; the batch could not fully complete, and the
-        // failure surfaces rather than a false all-clear (rule.forbid.failhide)
-        expect(applied.pruned.status).toEqual(1);
-        expect(applied.pruned.stderr).toContain('could not be reaped');
-        expect(applied.pruned.stderr).toContain('rhx clone prune');
-      });
-
-      then('the RESILIENT loop still reaped the healthy peer', () => {
-        // the reapable clone was attempted AFTER the stubborn one threw, so its
-        // absence proves the batch did NOT abort on the first failure — DOGFOOD:
-        // drop the per-clone try/catch in invokeClonePrune and the loop aborts on
-        // stubborn, reapable survives, and this assertion goes red
-        expect(applied.listed.stdout).not.toContain('@:reapable');
-      });
-
-      then('the stubborn clone was genuinely NOT reaped (its dir survives)', () => {
-        // delClone threw before its final rmSync, so the stubborn dir is still on
-        // disk — proof the failure was real, not a false "pruned" that hid a clone
-        // left behind on one bad dir
-        expect(existsSync(scene.stubbornCloneDir)).toEqual(true);
-      });
-
-      then('the fail-loud message matches the snapshot', () => {
-        // the message is count-based ("pruned 1 clone(s), but 1 could not be reaped")
-        // + the filesystem-permissions hint — token-free, so it locks the exact text
-        expect(asSnapshotSafe(applied.pruned.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the bad `--mode` json error shape is locked (machine contract)',
+        () => {
+          expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
+        },
+      );
     });
   });
 
-  given('[case4b] the mid-batch reap failure emits a MACHINE json error', () => {
-    // the machine twin of case4: a supervisor that drives prune reads the partial-reap
-    // failure as a parseable structured error (class=MalfunctionError), never human
-    // tree prose. apply CONSUMES the reapable set, so a re-run over case4's already-
-    // reaped state would change the count — this needs its OWN fixture so the json
-    // apply is the SOLE prune and captures the POPULATED partial-failure shape (the
-    // most important path to lock: a fail-loud/no-failhide guarantee, uc.11)
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'clone-prune-resilient-json' });
-      setupEnrollFixture({ dir });
+  given(
+    '[case4] a reap that fails mid-batch reaps the rest, then fails loud',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'clone-prune-resilient' });
+        setupEnrollFixture({ dir });
 
-      // same plant as case4: the stubborn clone's `history/` is a FILE, so delClone's
-      // readdir throws ENOTDIR mid-reap — a deterministic, portable reap failure
-      const stubborn = await genSampleCloneOndisk({
-        repoPath: dir,
-        serial: getUuid(),
-        slug: 'stubborn',
-        socketEligible: true, // DEAD → prunable
-        spawnedAt: asIsoTimeStamp('2026-08-11T00:00:00Z'),
-      });
-      writeFileSync(
-        getCloneHistoryDir({ cloneDir: stubborn.cloneDir }),
-        'x',
-        'utf8',
-      );
+        // the STUBBORN clone is attempted FIRST (earlier spawnedAt): its `history/`
+        // is a FILE, not a dir, so delClone's readdir throws ENOTDIR mid-reap. this
+        // is a deterministic, portable reap failure — no chmod (root bypasses it),
+        // no race — the same plant-a-broken-artifact discipline as clone.get-advisory
+        const stubborn = await genSampleCloneOndisk({
+          repoPath: dir,
+          serial: getUuid(),
+          slug: 'stubborn',
+          socketEligible: true, // socket-eligible, no server → DEAD → prunable
+          spawnedAt: asIsoTimeStamp('2026-08-11T00:00:00Z'),
+        });
+        writeFileSync(
+          getCloneHistoryDir({ cloneDir: stubborn.cloneDir }),
+          'x',
+          'utf8',
+        );
 
-      await genSampleCloneOndisk({
-        repoPath: dir,
-        serial: getUuid(),
-        slug: 'reapable',
-        socketEligible: true, // DEAD → prunable, reaped AFTER the stubborn throw
-        spawnedAt: asIsoTimeStamp('2026-08-11T01:00:00Z'),
-      });
+        await genSampleCloneOndisk({
+          repoPath: dir,
+          serial: getUuid(),
+          slug: 'reapable',
+          socketEligible: true, // DEAD → prunable, attempted AFTER the stubborn throw
+          spawnedAt: asIsoTimeStamp('2026-08-11T01:00:00Z'),
+        });
 
-      return { dir, env: { PATH: process.env.PATH ?? '' } };
-    });
-
-    when('[t0] `clone prune --mode apply --output json` hits the stubborn clone', () => {
-      const pruned = useThen('the apply fails loud as a machine error', () =>
-        invokeRhachetCliBinary({
-          args: ['clone', 'prune', '--mode', 'apply', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 1 (a server fault) and emits a parseable error (no tree glyphs)', () => {
-        // MalfunctionError = exit 1; the partial reap is a server-side fault a machine
-        // branches on by field, never human tree prose (rule.forbid.friction-hazards)
-        expect(pruned.status).toEqual(1);
-        expect(pruned.stderr).not.toContain('✋');
-        const parsed = JSON.parse(pruned.stderr) as {
-          class: string;
-          message: string;
+        return {
+          dir,
+          env: { PATH: process.env.PATH ?? '' },
+          stubbornCloneDir: stubborn.cloneDir,
         };
-        expect(parsed.class).toEqual('MalfunctionError');
-        expect(parsed.message).toContain('could not be reaped');
       });
 
-      then('the mid-batch-failure json error shape is locked (machine contract)', () => {
-        // the message is count-based + token-free, so a widened/renamed structured-
-        // error field surfaces as a snapshot diff for a supervisor consumer
-        expect(asSnapshotSafe(pruned.stderr)).toMatchSnapshot();
+      when(
+        '[t0] `clone prune --mode apply` hits the stubborn clone first',
+        () => {
+          const applied = useThen(
+            'the apply reaps what it can, then list re-reads',
+            () => {
+              const pruned = invokeRhachetCliBinary({
+                args: ['clone', 'prune', '--mode', 'apply'],
+                cwd: scene.dir,
+                env: scene.env,
+                logOnError: false,
+              });
+              const listed = invokeRhachetCliBinary({
+                args: ['clone', 'list'],
+                cwd: scene.dir,
+                env: scene.env,
+                logOnError: false,
+              });
+              return { pruned, listed };
+            },
+          );
+
+          then(
+            'it fails loud — a partial reap is never silently swallowed',
+            () => {
+              // MalfunctionError = exit 1; the batch could not fully complete, and the
+              // failure surfaces rather than a false all-clear (rule.forbid.failhide)
+              expect(applied.pruned.status).toEqual(1);
+              expect(applied.pruned.stderr).toContain('could not be reaped');
+              expect(applied.pruned.stderr).toContain('rhx clone prune');
+            },
+          );
+
+          then('the RESILIENT loop still reaped the healthy peer', () => {
+            // the reapable clone was attempted AFTER the stubborn one threw, so its
+            // absence proves the batch did NOT abort on the first failure — DOGFOOD:
+            // drop the per-clone try/catch in invokeClonePrune and the loop aborts on
+            // stubborn, reapable survives, and this assertion goes red
+            expect(applied.listed.stdout).not.toContain('@:reapable');
+          });
+
+          then(
+            'the stubborn clone was genuinely NOT reaped (its dir survives)',
+            () => {
+              // delClone threw before its final rmSync, so the stubborn dir is still on
+              // disk — proof the failure was real, not a false "pruned" that hid a clone
+              // left behind on one bad dir
+              expect(existsSync(scene.stubbornCloneDir)).toEqual(true);
+            },
+          );
+
+          then('the fail-loud message matches the snapshot', () => {
+            // the message is count-based ("pruned 1 clone(s), but 1 could not be reaped")
+            // + the filesystem-permissions hint — token-free, so it locks the exact text
+            expect(asSnapshotSafe(applied.pruned.stderr)).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
+
+  given(
+    '[case4b] the mid-batch reap failure emits a MACHINE json error',
+    () => {
+      // the machine twin of case4: a supervisor that drives prune reads the partial-reap
+      // failure as a parseable structured error (class=MalfunctionError), never human
+      // tree prose. apply CONSUMES the reapable set, so a re-run over case4's already-
+      // reaped state would change the count — this needs its OWN fixture so the json
+      // apply is the SOLE prune and captures the POPULATED partial-failure shape (the
+      // most important path to lock: a fail-loud/no-failhide guarantee, uc.11)
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'clone-prune-resilient-json' });
+        setupEnrollFixture({ dir });
+
+        // same plant as case4: the stubborn clone's `history/` is a FILE, so delClone's
+        // readdir throws ENOTDIR mid-reap — a deterministic, portable reap failure
+        const stubborn = await genSampleCloneOndisk({
+          repoPath: dir,
+          serial: getUuid(),
+          slug: 'stubborn',
+          socketEligible: true, // DEAD → prunable
+          spawnedAt: asIsoTimeStamp('2026-08-11T00:00:00Z'),
+        });
+        writeFileSync(
+          getCloneHistoryDir({ cloneDir: stubborn.cloneDir }),
+          'x',
+          'utf8',
+        );
+
+        await genSampleCloneOndisk({
+          repoPath: dir,
+          serial: getUuid(),
+          slug: 'reapable',
+          socketEligible: true, // DEAD → prunable, reaped AFTER the stubborn throw
+          spawnedAt: asIsoTimeStamp('2026-08-11T01:00:00Z'),
+        });
+
+        return { dir, env: { PATH: process.env.PATH ?? '' } };
       });
-    });
-  });
+
+      when(
+        '[t0] `clone prune --mode apply --output json` hits the stubborn clone',
+        () => {
+          const pruned = useThen(
+            'the apply fails loud as a machine error',
+            () =>
+              invokeRhachetCliBinary({
+                args: ['clone', 'prune', '--mode', 'apply', '--output', 'json'],
+                cwd: scene.dir,
+                env: scene.env,
+                logOnError: false,
+              }),
+          );
+
+          then(
+            'it exits 1 (a server fault) and emits a parseable error (no tree glyphs)',
+            () => {
+              // MalfunctionError = exit 1; the partial reap is a server-side fault a machine
+              // branches on by field, never human tree prose (rule.forbid.friction-hazards)
+              expect(pruned.status).toEqual(1);
+              expect(pruned.stderr).not.toContain('✋');
+              const parsed = JSON.parse(pruned.stderr) as {
+                class: string;
+                message: string;
+              };
+              expect(parsed.class).toEqual('MalfunctionError');
+              expect(parsed.message).toContain('could not be reaped');
+            },
+          );
+
+          then(
+            'the mid-batch-failure json error shape is locked (machine contract)',
+            () => {
+              // the message is count-based + token-free, so a widened/renamed structured-
+              // error field surfaces as a snapshot diff for a supervisor consumer
+              expect(asSnapshotSafe(pruned.stderr)).toMatchSnapshot();
+            },
+          );
+        },
+      );
+    },
+  );
 });

@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
 
 /**
@@ -95,16 +94,19 @@ describe('brainContextEsmRequire.realnode.acceptance', () => {
         });
       });
 
-      when('[t1] Module._load records the contract module-eval require graph', () => {
-        // the RED/GREEN teeth: EVERY specifier require()d at eval whose real cjs require() would hit
-        // a pure-esm module, flagged by the shared subpath-precise detector (no hardcoded package
-        // list). an empty list proves no eager pure-esm require survives in the brain-context eval
-        // graph — so a NEW (as-yet-unnamed) landmine eagerly imported there cannot slip past. the
-        // report emits the deduped package names, so a failure names WHICH package leaked.
-        then('no pure-esm landmine is require()d at eval (the GREEN)', () => {
-          expect(report.esmLandminesLoadedAtEval).toEqual([]);
-        });
-      });
+      when(
+        '[t1] Module._load records the contract module-eval require graph',
+        () => {
+          // the RED/GREEN teeth: EVERY specifier require()d at eval whose real cjs require() would hit
+          // a pure-esm module, flagged by the shared subpath-precise detector (no hardcoded package
+          // list). an empty list proves no eager pure-esm require survives in the brain-context eval
+          // graph — so a NEW (as-yet-unnamed) landmine eagerly imported there cannot slip past. the
+          // report emits the deduped package names, so a failure names WHICH package leaked.
+          then('no pure-esm landmine is require()d at eval (the GREEN)', () => {
+            expect(report.esmLandminesLoadedAtEval).toEqual([]);
+          });
+        },
+      );
     },
   );
 });

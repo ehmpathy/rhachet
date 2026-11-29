@@ -11,6 +11,7 @@ import { genThread } from '@src/domain.operations/thread/genThread';
 
 import { genStitchCycle } from './compose/genStitchCycle';
 import { enweaveOneCycle, StitcherHaltedError } from './enweaveOneCycle';
+import { enweaveOneStitcher } from './enweaveOneStitcher';
 
 describe('enweaveOneCycle', () => {
   const context = {
@@ -56,7 +57,10 @@ describe('enweaveOneCycle', () => {
       };
 
       then('it should return after one cycle with A', async () => {
-        const result = await enweaveOneCycle({ stitcher, threads }, context);
+        const result = await enweaveOneCycle(
+          { stitcher, threads, enweave: enweaveOneStitcher },
+          context,
+        );
         expect(result.stitch.output).toBe('A');
         expect(result.threads.main.stitches.length).toBe(2);
       });
@@ -107,7 +111,10 @@ describe('enweaveOneCycle', () => {
       then(
         'it should run repeatee twice and return second output',
         async () => {
-          const result = await enweaveOneCycle({ stitcher, threads }, context);
+          const result = await enweaveOneCycle(
+            { stitcher, threads, enweave: enweaveOneStitcher },
+            context,
+          );
           expect(result.stitch.output).toBe('call-2');
           expect(result.threads.main.stitches.length).toBe(4); // 2 repeatee + 2 decider
         },
@@ -156,7 +163,10 @@ describe('enweaveOneCycle', () => {
         'it should throw a StitcherHaltedError(reason=DECIDED)',
         async () => {
           await expect(
-            enweaveOneCycle({ stitcher, threads }, context),
+            enweaveOneCycle(
+              { stitcher, threads, enweave: enweaveOneStitcher },
+              context,
+            ),
           ).rejects.toThrow(/DECIDED/);
         },
       );
@@ -203,7 +213,10 @@ describe('enweaveOneCycle', () => {
 
       then('it should halt after 5 repetitions', async () => {
         await expect(
-          enweaveOneCycle({ stitcher: stitcherCycle, threads }, context),
+          enweaveOneCycle(
+            { stitcher: stitcherCycle, threads, enweave: enweaveOneStitcher },
+            context,
+          ),
         ).rejects.toThrow(StitcherHaltedError);
       });
     });
@@ -252,7 +265,10 @@ describe('enweaveOneCycle', () => {
 
       then('it should halt due to time threshold', async () => {
         await expect(
-          enweaveOneCycle({ stitcher: stitcherCycle, threads }, context),
+          enweaveOneCycle(
+            { stitcher: stitcherCycle, threads, enweave: enweaveOneStitcher },
+            context,
+          ),
         ).rejects.toThrow(StitcherHaltedError);
       });
     });

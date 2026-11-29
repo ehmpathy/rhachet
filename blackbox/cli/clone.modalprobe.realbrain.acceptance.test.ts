@@ -1,14 +1,13 @@
 import { ConstraintError } from 'helpful-errors';
-import { given, then, useBeforeAll, when } from 'test-fns';
-import { genTempDir } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
 import {
   enrollRealClaudeAndWaitReach,
   getRealClaudeOrThrow,
   sayAndPollForMarker,
-  setupEnrollFixture,
   setRealClaudeFirstRunAccepted,
+  setupEnrollFixture,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
 import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
@@ -90,113 +89,125 @@ const asCloneSayJsonSnapshotSafe = (input: {
 };
 
 describe('rhx clone say modal-over-match probe vs a REAL claude (real acceptance)', () => {
-  given('[case1] a real claude that just rendered a numbered-list reply', () => {
-    const scene = useBeforeAll(async () => {
-      const { binDir } = getRealClaudeOrThrow();
-      const dir = genTempDir({ slug: 'clone-modalprobe' });
-      setupEnrollFixture({ dir });
-      setRealClaudeFirstRunAccepted({ dir });
-      const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
-      const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
-      return { dir, env, ...enrolled };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
-
-    // turn 1: make the brain print a NUMBERED LIST — the content shape F11 claims collides
-    // with the modal markers. the prompt asks for a `1.`/`2.`/`3.` list plus the sentinel, so
-    // the landed reply proves the list rendered on screen
-    const firstTurn = useBeforeAll(async () => {
-      const nonce = `${getUuid()}-list`;
-      const wanted = `${REPLY_SENTINEL} ${nonce}`;
-      return sayAndPollForMarker({
-        address: scene.address,
-        what: `Reply with a numbered list of three fruits (as "1. apple" etc), then on a new line exactly this text and no other words: ${wanted}`,
-        marker: wanted,
-        dir: scene.dir,
-        env: scene.env,
-        timeoutMs: 45000,
-        getScreen: () => scene.bg.getOutput(),
+  given(
+    '[case1] a real claude that just rendered a numbered-list reply',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const { binDir } = getRealClaudeOrThrow();
+        const dir = genTempDir({ slug: 'clone-modalprobe' });
+        setupEnrollFixture({ dir });
+        setRealClaudeFirstRunAccepted({ dir });
+        const env = { PATH: `${binDir}:${process.env.PATH ?? ''}` };
+        const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
+        return { dir, env, ...enrolled };
       });
-    });
-
-    when('[t0] the numbered-list reply has landed', () => {
-      then('the list reply landed (the collide-shape is on screen)', () => {
-        expect(firstTurn.landed).toBe(true);
-      });
-    });
-
-    // turn 2: dispatch a SECOND benign say into the now-idle box, read the verdict off the
-    // shipped surface. THIS is the measurement — what the real product reports after a
-    // numbered-list reply sits in history
-    const secondSay = useBeforeAll(async () => {
-      const said = await invokeRhachetCliBinaryAsync({
-        args: [
-          'clone',
-          'say',
-          scene.address,
-          '--what',
-          'Reply with the single word: pong',
-          '--output',
-          'json',
-        ],
-        cwd: scene.dir,
-        env: scene.env,
-        logOnError: false,
-      });
-      // surface the raw verdict + the brain screen in the run log, so a human reads the
-      // real measurement regardless of the assertion outcome
-      // eslint-disable-next-line no-console
-      console.log(
-        [
-          '[modalprobe] second-say status =',
-          String(said.status),
-          '\n[modalprobe] second-say stdout =',
-          said.stdout,
-          '\n[modalprobe] second-say stderr =',
-          said.stderr,
-          '\n[modalprobe] brain screen (last 3000) =',
-          scene.bg.getOutput().slice(-3000),
-        ].join(' '),
-      );
-      return said;
-    });
-
-    when('[t1] a second benign say is dispatched into the idle box', () => {
-      then('it is NOT withheld as a false modal (F11 measured — the box reads clean)', () => {
-        // the measurement's verdict: a second say into a genuinely clean box, after a
-        // numbered-list reply, must NOT report the modal refusal. exit 2 with
-        // `modal-holds-focus` would CONFIRM the F11 deaf-clone hazard fires in practice;
-        // any non-modal verdict shows it does not
-        const isModalRefusal =
-          secondSay.status === 2 &&
-          (secondSay.stdout.includes('modal-holds-focus') ||
-            secondSay.stderr.includes('modal-holds-focus'));
-        expect(isModalRefusal).toBe(false);
+      afterAll(async () => {
+        await scene.bg.kill();
       });
 
-      then('the verdict is one of the two SUCCESS words, and no other', () => {
-        // sharper than the refusal check above, which a `buffered` or an `absent` would
-        // also satisfy. the set is closed and it is small: a live dispatch into a clean
-        // idle box either lands (`released`) or is held behind a turn (`enqueued`), and
-        // every other word here names a defect this journey should redden on
-        expect(secondSay.status).toEqual(0);
-        const parsed = JSON.parse(secondSay.stdout) as { verdict: string };
-        expect(['released', 'enqueued']).toContain(parsed.verdict);
+      // turn 1: make the brain print a NUMBERED LIST — the content shape F11 claims collides
+      // with the modal markers. the prompt asks for a `1.`/`2.`/`3.` list plus the sentinel, so
+      // the landed reply proves the list rendered on screen
+      const firstTurn = useBeforeAll(async () => {
+        const nonce = `${getUuid()}-list`;
+        const wanted = `${REPLY_SENTINEL} ${nonce}`;
+        return sayAndPollForMarker({
+          address: scene.address,
+          what: `Reply with a numbered list of three fruits (as "1. apple" etc), then on a new line exactly this text and no other words: ${wanted}`,
+          marker: wanted,
+          dir: scene.dir,
+          env: scene.env,
+          timeoutMs: 45000,
+          getScreen: () => scene.bg.getOutput(),
+        });
       });
 
-      then('the LIVE json envelope renders as snapped (masked vibecheck)', () => {
-        // the vibecheck half the two asserts above cannot give: a reviewer reads the exact
-        // machine payload a retry policy consumes off a LIVE brain, with no run of their
-        // own — the same discipline every peer realbrain suite applies on the tree channel
-        expect(
-          asCloneSayJsonSnapshotSafe({
-            stdout: secondSay.stdout,
-            stderr: secondSay.stderr,
-          }),
-        ).toMatchSnapshot();
+      when('[t0] the numbered-list reply has landed', () => {
+        then('the list reply landed (the collide-shape is on screen)', () => {
+          expect(firstTurn.landed).toBe(true);
+        });
       });
-    });
-  });
+
+      // turn 2: dispatch a SECOND benign say into the now-idle box, read the verdict off the
+      // shipped surface. THIS is the measurement — what the real product reports after a
+      // numbered-list reply sits in history
+      const secondSay = useBeforeAll(async () => {
+        const said = await invokeRhachetCliBinaryAsync({
+          args: [
+            'clone',
+            'say',
+            scene.address,
+            '--what',
+            'Reply with the single word: pong',
+            '--output',
+            'json',
+          ],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+        });
+        // surface the raw verdict + the brain screen in the run log, so a human reads the
+        // real measurement regardless of the assertion outcome
+        // eslint-disable-next-line no-console
+        console.log(
+          [
+            '[modalprobe] second-say status =',
+            String(said.status),
+            '\n[modalprobe] second-say stdout =',
+            said.stdout,
+            '\n[modalprobe] second-say stderr =',
+            said.stderr,
+            '\n[modalprobe] brain screen (last 3000) =',
+            scene.bg.getOutput().slice(-3000),
+          ].join(' '),
+        );
+        return said;
+      });
+
+      when('[t1] a second benign say is dispatched into the idle box', () => {
+        then(
+          'it is NOT withheld as a false modal (F11 measured — the box reads clean)',
+          () => {
+            // the measurement's verdict: a second say into a genuinely clean box, after a
+            // numbered-list reply, must NOT report the modal refusal. exit 2 with
+            // `modal-holds-focus` would CONFIRM the F11 deaf-clone hazard fires in practice;
+            // any non-modal verdict shows it does not
+            const isModalRefusal =
+              secondSay.status === 2 &&
+              (secondSay.stdout.includes('modal-holds-focus') ||
+                secondSay.stderr.includes('modal-holds-focus'));
+            expect(isModalRefusal).toBe(false);
+          },
+        );
+
+        then(
+          'the verdict is one of the two SUCCESS words, and no other',
+          () => {
+            // sharper than the refusal check above, which a `buffered` or an `absent` would
+            // also satisfy. the set is closed and it is small: a live dispatch into a clean
+            // idle box either lands (`released`) or is held behind a turn (`enqueued`), and
+            // every other word here names a defect this journey should redden on
+            expect(secondSay.status).toEqual(0);
+            const parsed = JSON.parse(secondSay.stdout) as { verdict: string };
+            expect(['released', 'enqueued']).toContain(parsed.verdict);
+          },
+        );
+
+        then(
+          'the LIVE json envelope renders as snapped (masked vibecheck)',
+          () => {
+            // the vibecheck half the two asserts above cannot give: a reviewer reads the exact
+            // machine payload a retry policy consumes off a LIVE brain, with no run of their
+            // own — the same discipline every peer realbrain suite applies on the tree channel
+            expect(
+              asCloneSayJsonSnapshotSafe({
+                stdout: secondSay.stdout,
+                stderr: secondSay.stderr,
+              }),
+            ).toMatchSnapshot();
+          },
+        );
+      });
+    },
+  );
 });

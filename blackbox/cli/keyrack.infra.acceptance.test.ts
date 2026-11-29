@@ -1,7 +1,7 @@
-import { chmodSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { chmodSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -103,9 +103,12 @@ describe('keyrack infra init (acceptance)', () => {
         expect(result.stderr).toContain('--org');
       });
 
-      then('the rejection message (negative-path contract) stays locked', () => {
-        expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the rejection message (negative-path contract) stays locked',
+        () => {
+          expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
+        },
+      );
     });
   });
 
@@ -133,24 +136,30 @@ describe('keyrack infra init (acceptance)', () => {
       });
     });
 
-    when('[t1] `keyrack infra init --org freshorg --json` runs in robot mode', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'infra', 'init', '--org', 'freshorg', '--json'],
-          cwd: repo.path,
-          env: envWithMockGh(repo.path),
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t1] `keyrack infra init --org freshorg --json` runs in robot mode',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'infra', 'init', '--org', 'freshorg', '--json'],
+            cwd: repo.path,
+            env: envWithMockGh(repo.path),
+            logOnError: false,
+          }),
+        );
 
-      then('it exits success', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('it exits success', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('the --json stdout (positive path, robot mode) stays locked', () => {
-        expect(cleanCliOutput(result.stdout)).toMatchSnapshot();
-      });
-    });
+        then(
+          'the --json stdout (positive path, robot mode) stays locked',
+          () => {
+            expect(cleanCliOutput(result.stdout)).toMatchSnapshot();
+          },
+        );
+      },
+    );
   });
 
   given('[case4] an org already fully set up', () => {
@@ -158,24 +167,27 @@ describe('keyrack infra init (acceptance)', () => {
       genTestTempRepo({ fixture: 'minimal' }),
     );
 
-    when('[t0] `keyrack infra init --org setuporg` re-runs (idempotent)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'infra', 'init', '--org', 'setuporg'],
-          cwd: repo.path,
-          env: envWithMockGh(repo.path),
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] `keyrack infra init --org setuporg` re-runs (idempotent)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'infra', 'init', '--org', 'setuporg'],
+            cwd: repo.path,
+            env: envWithMockGh(repo.path),
+            logOnError: false,
+          }),
+        );
 
-      then('it exits success', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('it exits success', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('the idempotent-rerun stdout (all found) stays locked', () => {
-        expect(cleanCliOutput(result.stdout)).toMatchSnapshot();
-      });
-    });
+        then('the idempotent-rerun stdout (all found) stays locked', () => {
+          expect(cleanCliOutput(result.stdout)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case6] the keyrack-infra repo exists but is public', () => {
@@ -201,9 +213,12 @@ describe('keyrack infra init (acceptance)', () => {
         expect(result.stderr).toContain('--visibility private');
       });
 
-      then('the blocked treestruct stderr (public-repo contract) stays locked', () => {
-        expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the blocked treestruct stderr (public-repo contract) stays locked',
+        () => {
+          expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
+        },
+      );
     });
   });
 
@@ -212,23 +227,29 @@ describe('keyrack infra init (acceptance)', () => {
       genTestTempRepo({ fixture: 'minimal' }),
     );
 
-    when('[t0] `keyrack infra init --org erroorg` hits a forbidden repo create', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'infra', 'init', '--org', 'erroorg'],
-          cwd: repo.path,
-          env: envWithMockGh(repo.path),
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t0] `keyrack infra init --org erroorg` hits a forbidden repo create',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'infra', 'init', '--org', 'erroorg'],
+            cwd: repo.path,
+            env: envWithMockGh(repo.path),
+            logOnError: false,
+          }),
+        );
 
-      then('it exits non-zero (fail loud)', () => {
-        expect(result.status).not.toEqual(0);
-      });
+        then('it exits non-zero (fail loud)', () => {
+          expect(result.status).not.toEqual(0);
+        });
 
-      then('the blocked treestruct stderr (failure contract) stays locked', () => {
-        expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
-      });
-    });
+        then(
+          'the blocked treestruct stderr (failure contract) stays locked',
+          () => {
+            expect(cleanCliOutput(result.stderr)).toMatchSnapshot();
+          },
+        );
+      },
+    );
   });
 });

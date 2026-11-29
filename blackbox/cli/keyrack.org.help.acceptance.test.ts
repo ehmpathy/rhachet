@@ -52,25 +52,34 @@ describe('keyrack --org help', () => {
           expect(result.stdout).toContain('@this');
         });
 
-        then('help says which org @this names, since a list org: holds several', () => {
-          // .why = once `org:` may list several orgs, `@this` reads as "this repo's keys" — and a
-          //        member org's keys are this repo's keys too, yet `@this` never selects them.
-          //        the help must name the one org it does select
-          expect(result.stdout).toMatch(/@this\s+\(the\s+first\s+org\s+in\s+keyrack\.yml\)/);
-        });
+        then(
+          'help says which org @this names, since a list org: holds several',
+          () => {
+            // .why = once `org:` may list several orgs, `@this` reads as "this repo's keys" — and a
+            //        member org's keys are this repo's keys too, yet `@this` never selects them.
+            //        the help must name the one org it does select
+            expect(result.stdout).toMatch(
+              /@this\s+\(the\s+first\s+org\s+in\s+keyrack\.yml\)/,
+            );
+          },
+        );
 
-        then('help names the third value a human may pass, and claims only the gate it holds', () => {
-          // .why = a help that names only the two sigils hides the third value a human may
-          //        pass. a REPO sweep (source, unlock) re-slugs the manifest's keys under a
-          //        member and refuses a non-member, so its help names the allowlist. a HOST
-          //        sweep (status, list) filters the slugs this host holds with no gate, so its
-          //        help names any org — a claim of an allowlist there would be a gate it lacks.
-          //        `\s+` because commander wraps the description at the term width
-          const isRepoSweep = command === 'source' || command === 'unlock';
-          if (isRepoSweep) return expect(result.stdout).toMatch(/allowlisted\s+org/);
-          expect(result.stdout).toMatch(/any\s+org/);
-          expect(result.stdout).not.toMatch(/allowlisted\s+org/);
-        });
+        then(
+          'help names the third value a human may pass, and claims only the gate it holds',
+          () => {
+            // .why = a help that names only the two sigils hides the third value a human may
+            //        pass. a REPO sweep (source, unlock) re-slugs the manifest's keys under a
+            //        member and refuses a non-member, so its help names the allowlist. a HOST
+            //        sweep (status, list) filters the slugs this host holds with no gate, so its
+            //        help names any org — a claim of an allowlist there would be a gate it lacks.
+            //        `\s+` because commander wraps the description at the term width
+            const isRepoSweep = command === 'source' || command === 'unlock';
+            if (isRepoSweep)
+              return expect(result.stdout).toMatch(/allowlisted\s+org/);
+            expect(result.stdout).toMatch(/any\s+org/);
+            expect(result.stdout).not.toMatch(/allowlisted\s+org/);
+          },
+        );
 
         // ⚠️ .why = THE ROW THAT MATTERS. the union default is this wish's backwards-compat
         //         guarantee: a caller who passes no `--org` must observe exactly the scope
@@ -131,16 +140,21 @@ describe('keyrack --org help', () => {
           expect(result.stdout).not.toMatch(/default:\s+no\s+filter/);
         });
 
-        then('help names the org allowlist, so a member is a known door', () => {
-          // .why = `--org <member>` selects any org the manifest lists. a help that names only
-          //        `@this` and `@all` hides the member door the allowlist opens
-          expect(result.stdout).toMatch(/allowlisted\s+org/);
-        });
+        then(
+          'help names the org allowlist, so a member is a known door',
+          () => {
+            // .why = `--org <member>` selects any org the manifest lists. a help that names only
+            //        `@this` and `@all` hides the member door the allowlist opens
+            expect(result.stdout).toMatch(/allowlisted\s+org/);
+          },
+        );
 
         then('help says which org the @this default names', () => {
           // .why = the default is `@this`, and with a list `org:` a human must know which member
           //        a bare ask reads — the first, never a union
-          expect(result.stdout).toMatch(/@this\s+\(the\s+first\s+org\s+in\s+keyrack\.yml\)/);
+          expect(result.stdout).toMatch(
+            /@this\s+\(the\s+first\s+org\s+in\s+keyrack\.yml\)/,
+          );
         });
 
         // ⚠️ .why = `--help` is a published, human-read contract, and [case1] snaps it for all

@@ -1,8 +1,7 @@
-import { existsSync, mkdirSync, symlinkSync } from 'node:fs';
-import { resolve } from 'node:path';
-
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
+import { existsSync, mkdirSync, symlinkSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { asSummaryBlock } from '@/blackbox/.test/infra/asSummaryBlock';
 import { getOneFixturePrepareRhachet } from '@/blackbox/.test/infra/getOneFixturePrepareRhachet';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
@@ -48,10 +47,7 @@ import { setFixturePrepareRhachet } from '@/blackbox/.test/infra/setFixturePrepa
  *   own masker here. that surface is gone — a brain dir reports as one `🧠 brain dir`
  *   treestruct now — so the char count and absolute path it masked no longer render
  */
-const asAbsoluteInitScreen = (input: {
-  stdout: string;
-  dir: string;
-}): string =>
+const asAbsoluteInitScreen = (input: { stdout: string; dir: string }): string =>
   input.stdout
     .split(input.dir)
     .join('$TESTDIR')
@@ -86,8 +82,12 @@ describe('rhx init --roles incremental (acceptance)', () => {
       );
       then('both roles are linked', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'behaver' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'behaver' })).toEqual(
+          true,
+        );
       });
 
       then(
@@ -144,12 +144,18 @@ describe('rhx init --roles incremental (acceptance)', () => {
       );
       then('architect is added and mechanic is untouched', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
       });
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -176,7 +182,9 @@ describe('rhx init --roles incremental (acceptance)', () => {
         expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
           false,
         );
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
       });
 
       then('the incremental summary tree matches snapshot', () => {
@@ -197,50 +205,60 @@ describe('rhx init --roles incremental (acceptance)', () => {
     });
   });
 
-  given('[case3.1] a repo whose prepare:rhachet replays architect (🔴 inventory case=1)', () => {
-    const testDir = genTempDir({ slug: 'init-remove-prepare' });
-    beforeAll(() => {
-      setupRoleFixtureRepo({ dir: testDir });
-      invokeRhachetCliBinary({
-        args: ['init', '--roles', 'mechanic', 'architect'],
-        cwd: testDir,
-      });
-      setFixturePrepareRhachet({
-        dir: testDir,
-        command: 'rhachet init --hooks --roles mechanic architect',
-      });
-    });
-
-    when('[t0] `init --roles -architect`', () => {
-      const run = useThen('exits 0', () =>
+  given(
+    '[case3.1] a repo whose prepare:rhachet replays architect (🔴 inventory case=1)',
+    () => {
+      const testDir = genTempDir({ slug: 'init-remove-prepare' });
+      beforeAll(() => {
+        setupRoleFixtureRepo({ dir: testDir });
         invokeRhachetCliBinary({
-          args: ['init', '--roles', '-architect'],
+          args: ['init', '--roles', 'mechanic', 'architect'],
           cwd: testDir,
-        }),
-      );
+        });
+        setFixturePrepareRhachet({
+          dir: testDir,
+          command: 'rhachet init --hooks --roles mechanic architect',
+        });
+      });
 
-      then('architect leaves the replay; mechanic and --hooks stay', () => {
-        // the critical clamp: without it, the next install re-links architect
-        expect(run.status).toEqual(0);
-        expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual(
-          'rhachet init --hooks --roles mechanic',
+      when('[t0] `init --roles -architect`', () => {
+        const run = useThen('exits 0', () =>
+          invokeRhachetCliBinary({
+            args: ['init', '--roles', '-architect'],
+            cwd: testDir,
+          }),
+        );
+
+        then('architect leaves the replay; mechanic and --hooks stay', () => {
+          // the critical clamp: without it, the next install re-links architect
+          expect(run.status).toEqual(0);
+          expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual(
+            'rhachet init --hooks --roles mechanic',
+          );
+        });
+
+        then('the report names the updated replay', () => {
+          expect(run.stdout).toContain(
+            '↻ [updated] scripts["prepare:rhachet"]',
+          );
+          expect(run.stdout).toContain(
+            '└─ rhachet init --hooks --roles mechanic',
+          );
+        });
+
+        then(
+          'the remove-path summary, with its replay row, matches snapshot',
+          () => {
+            // the `↻ [updated] scripts["prepare:rhachet"]` row is a new output variant;
+            //   the snapshot locks its glyph, indent and order beside the summary tree
+            expect(
+              asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+            ).toMatchSnapshot();
+          },
         );
       });
-
-      then('the report names the updated replay', () => {
-        expect(run.stdout).toContain('↻ [updated] scripts["prepare:rhachet"]');
-        expect(run.stdout).toContain('└─ rhachet init --hooks --roles mechanic');
-      });
-
-      then('the remove-path summary, with its replay row, matches snapshot', () => {
-        // the `↻ [updated] scripts["prepare:rhachet"]` row is a new output variant;
-        //   the snapshot locks its glyph, indent and order beside the summary tree
-        expect(
-          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
-        ).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 
   given('[case4] add and remove in one call', () => {
     const testDir = genTempDir({ slug: 'init-addremove' });
@@ -261,13 +279,21 @@ describe('rhx init --roles incremental (acceptance)', () => {
       );
       then('architect added, reviewer removed, mechanic kept', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(false);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(
+          false,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
       });
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -355,7 +381,10 @@ describe('rhx init --roles incremental (acceptance)', () => {
           //   inventory through the hint — a new role package would then redden an
           //   error-SHAPE clamp that has no stake in the roster, which is precisely the
           //   version-fragility the line above exists to remove
-          .replace(/("hint":\s*"available roles: )[^"]*"/, '$1$AVAILABLE_ROLES"');
+          .replace(
+            /("hint":\s*"available roles: )[^"]*"/,
+            '$1$AVAILABLE_ROLES"',
+          );
         expect(masked).toMatchSnapshot();
       });
     });
@@ -382,7 +411,9 @@ describe('rhx init --roles incremental (acceptance)', () => {
       });
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -426,11 +457,15 @@ describe('rhx init --roles incremental (acceptance)', () => {
       );
       then('is a no-op, mechanic still linked', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
       });
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -463,7 +498,9 @@ describe('rhx init --roles incremental (acceptance)', () => {
       });
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -507,11 +544,15 @@ describe('rhx init --roles incremental (acceptance)', () => {
       );
       then('architect is linked once, no duplicate-add error', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
+        );
       });
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -575,7 +616,9 @@ describe('rhx init --roles incremental (acceptance)', () => {
       });
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -602,14 +645,16 @@ describe('rhx init --roles incremental (acceptance)', () => {
         'the second add is an idempotent no-op, architect still linked',
         () => {
           expect(run.status).toEqual(0);
-          expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
-            true,
-          );
+          expect(
+            getOneIsRoleLinked({ dir: testDir, role: 'architect' }),
+          ).toEqual(true);
         },
       );
 
       then('the incremental summary tree matches snapshot', () => {
-        expect(asSummaryBlock({ stdout: run.stdout, dir: testDir })).toMatchSnapshot();
+        expect(
+          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -666,19 +711,19 @@ describe('rhx init --roles incremental (acceptance)', () => {
         'both produce the identical target set (architect, not mechanic)',
         () => {
           // findsert result
-          expect(getOneIsRoleLinked({ dir: dirFindsert, role: 'architect' })).toEqual(
-            true,
-          );
-          expect(getOneIsRoleLinked({ dir: dirFindsert, role: 'mechanic' })).toEqual(
-            false,
-          );
+          expect(
+            getOneIsRoleLinked({ dir: dirFindsert, role: 'architect' }),
+          ).toEqual(true);
+          expect(
+            getOneIsRoleLinked({ dir: dirFindsert, role: 'mechanic' }),
+          ).toEqual(false);
           // upsert result — must match findsert exactly (mode does not sway set-math)
-          expect(getOneIsRoleLinked({ dir: dirUpsert, role: 'architect' })).toEqual(
-            true,
-          );
-          expect(getOneIsRoleLinked({ dir: dirUpsert, role: 'mechanic' })).toEqual(
-            false,
-          );
+          expect(
+            getOneIsRoleLinked({ dir: dirUpsert, role: 'architect' }),
+          ).toEqual(true);
+          expect(
+            getOneIsRoleLinked({ dir: dirUpsert, role: 'mechanic' }),
+          ).toEqual(false);
         },
       );
     });
@@ -741,61 +786,80 @@ describe('rhx init --roles incremental (acceptance)', () => {
       });
     });
 
-    when('[t0] `init --roles +architect +reviewer` (add two, keep rest)', () => {
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinary({
-          args: ['init', '--roles', '+architect', '+reviewer'],
-          cwd: testDir,
-        }),
-      );
-      then('both roles are added and mechanic is untouched', () => {
-        expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
-      });
-
-      then('the multi-add summary tree matches snapshot', () => {
-        expect(
-          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
-        ).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case21] a repo with mechanic + architect + reviewer linked, multi-remove', () => {
-    const testDir = genTempDir({ slug: 'init-multiremove' });
-    beforeAll(() => {
-      setupRoleFixtureRepo({ dir: testDir });
-      invokeRhachetCliBinary({
-        args: ['init', '--roles', 'mechanic', 'architect', 'reviewer'],
-        cwd: testDir,
-      });
-    });
-
-    when('[t0] `init --roles -architect -reviewer` (remove two, keep rest)', () => {
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinary({
-          args: ['init', '--roles', '-architect', '-reviewer'],
-          cwd: testDir,
-        }),
-      );
-      then('both roles are removed and mechanic is untouched', () => {
-        expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
-          false,
+    when(
+      '[t0] `init --roles +architect +reviewer` (add two, keep rest)',
+      () => {
+        const run = useThen('exits 0', () =>
+          invokeRhachetCliBinary({
+            args: ['init', '--roles', '+architect', '+reviewer'],
+            cwd: testDir,
+          }),
         );
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(false);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        then('both roles are added and mechanic is untouched', () => {
+          expect(run.status).toEqual(0);
+          expect(
+            getOneIsRoleLinked({ dir: testDir, role: 'architect' }),
+          ).toEqual(true);
+          expect(
+            getOneIsRoleLinked({ dir: testDir, role: 'reviewer' }),
+          ).toEqual(true);
+          expect(
+            getOneIsRoleLinked({ dir: testDir, role: 'mechanic' }),
+          ).toEqual(true);
+        });
+
+        then('the multi-add summary tree matches snapshot', () => {
+          expect(
+            asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+          ).toMatchSnapshot();
+        });
+      },
+    );
+  });
+
+  given(
+    '[case21] a repo with mechanic + architect + reviewer linked, multi-remove',
+    () => {
+      const testDir = genTempDir({ slug: 'init-multiremove' });
+      beforeAll(() => {
+        setupRoleFixtureRepo({ dir: testDir });
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', 'mechanic', 'architect', 'reviewer'],
+          cwd: testDir,
+        });
       });
 
-      then('the multi-remove summary tree matches snapshot', () => {
-        expect(
-          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
-        ).toMatchSnapshot();
-      });
-    });
-  });
+      when(
+        '[t0] `init --roles -architect -reviewer` (remove two, keep rest)',
+        () => {
+          const run = useThen('exits 0', () =>
+            invokeRhachetCliBinary({
+              args: ['init', '--roles', '-architect', '-reviewer'],
+              cwd: testDir,
+            }),
+          );
+          then('both roles are removed and mechanic is untouched', () => {
+            expect(run.status).toEqual(0);
+            expect(
+              getOneIsRoleLinked({ dir: testDir, role: 'architect' }),
+            ).toEqual(false);
+            expect(
+              getOneIsRoleLinked({ dir: testDir, role: 'reviewer' }),
+            ).toEqual(false);
+            expect(
+              getOneIsRoleLinked({ dir: testDir, role: 'mechanic' }),
+            ).toEqual(true);
+          });
+
+          then('the multi-remove summary tree matches snapshot', () => {
+            expect(
+              asSummaryBlock({ stdout: run.stdout, dir: testDir }),
+            ).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
 
   // ── comma form: `--roles +a,-b` must behave identically to the space form ──
   // the shared getRoleDeltaTokens splits on commas too, so every space-form
@@ -823,9 +887,15 @@ describe('rhx init --roles incremental (acceptance)', () => {
       );
       then('both are added and mechanic is untouched', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(
+          true,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
       });
 
       then('the comma-form add summary tree matches snapshot', () => {
@@ -858,8 +928,12 @@ describe('rhx init --roles incremental (acceptance)', () => {
         expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
           false,
         );
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(false);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(
+          false,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
       });
 
       then('the comma-form remove summary tree matches snapshot', () => {
@@ -889,9 +963,15 @@ describe('rhx init --roles incremental (acceptance)', () => {
       );
       then('architect added, reviewer removed, mechanic kept', () => {
         expect(run.status).toEqual(0);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(true);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(false);
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'architect' })).toEqual(
+          true,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'reviewer' })).toEqual(
+          false,
+        );
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(
+          true,
+        );
       });
 
       then('the comma-form mixed summary tree matches snapshot', () => {
@@ -920,11 +1000,14 @@ describe('rhx init --roles incremental (acceptance)', () => {
           logOnError: false,
         }),
       );
-      then('the shared grammar rejects add+remove of one role, no null byte', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('add and remove');
-      });
+      then(
+        'the shared grammar rejects add+remove of one role, no null byte',
+        () => {
+          expect(run.status).not.toEqual(0);
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr.toLowerCase()).toContain('add and remove');
+        },
+      );
 
       then('the conflict error output matches snapshot', () => {
         expect(run.stderr.split(testDir).join('$TESTDIR')).toMatchSnapshot();
@@ -945,40 +1028,46 @@ describe('rhx init --roles incremental (acceptance)', () => {
     // .note = an unknown ADD errors (there is no such role to link); an unknown
     //   REMOVE is a correct no-op (no linked role to unlink), so the unknown-role
     //   rejection is proven via an ADD, mirroring the space-form case7.
-    when('[t0] `init --roles +architect,+ghostrole` (unknown add via comma)', () => {
-      const run = useThen('exits non-zero', () =>
-        invokeRhachetCliBinary({
-          args: ['init', '--roles', '+architect,+ghostrole'],
-          cwd: testDir,
-          logOnError: false,
-        }),
-      );
-      then('the decoded unknown role surfaces cleanly, no null byte', () => {
-        expect(run.status).not.toEqual(0);
-        expect(run.stderr).not.toContain('\u0000');
-        expect(run.stderr.toLowerCase()).toContain('ghostrole');
-        expect(run.stderr.toLowerCase()).toContain('not found');
-      });
+    when(
+      '[t0] `init --roles +architect,+ghostrole` (unknown add via comma)',
+      () => {
+        const run = useThen('exits non-zero', () =>
+          invokeRhachetCliBinary({
+            args: ['init', '--roles', '+architect,+ghostrole'],
+            cwd: testDir,
+            logOnError: false,
+          }),
+        );
+        then('the decoded unknown role surfaces cleanly, no null byte', () => {
+          expect(run.status).not.toEqual(0);
+          expect(run.stderr).not.toContain('\u0000');
+          expect(run.stderr.toLowerCase()).toContain('ghostrole');
+          expect(run.stderr.toLowerCase()).toContain('not found');
+        });
 
-      then('the not-found error output matches snapshot', () => {
-        // redact the version-fragile availableRoles list, as the space-form
-        // case7 does, so the rest of the block stays deterministic
-        const masked = run.stderr
-          .split(testDir)
-          .join('$TESTDIR')
-          .replace(
-            /("availableRoles":\s*)\[[\s\S]*?\]/,
-            '$1[ "$AVAILABLE_ROLES" ]',
-          )
-          // 🚨 the `hint` REPEATS that same roster in prose, so it is redacted too.
-          //   redact only the array and the snapshot re-couples to the full linked-role
-          //   inventory through the hint — a new role package would then redden an
-          //   error-SHAPE clamp that has no stake in the roster, which is precisely the
-          //   version-fragility the line above exists to remove
-          .replace(/("hint":\s*"available roles: )[^"]*"/, '$1$AVAILABLE_ROLES"');
-        expect(masked).toMatchSnapshot();
-      });
-    });
+        then('the not-found error output matches snapshot', () => {
+          // redact the version-fragile availableRoles list, as the space-form
+          // case7 does, so the rest of the block stays deterministic
+          const masked = run.stderr
+            .split(testDir)
+            .join('$TESTDIR')
+            .replace(
+              /("availableRoles":\s*)\[[\s\S]*?\]/,
+              '$1[ "$AVAILABLE_ROLES" ]',
+            )
+            // 🚨 the `hint` REPEATS that same roster in prose, so it is redacted too.
+            //   redact only the array and the snapshot re-couples to the full linked-role
+            //   inventory through the hint — a new role package would then redden an
+            //   error-SHAPE clamp that has no stake in the roster, which is precisely the
+            //   version-fragility the line above exists to remove
+            .replace(
+              /("hint":\s*"available roles: )[^"]*"/,
+              '$1$AVAILABLE_ROLES"',
+            );
+          expect(masked).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   given('[case27] comma-form empty sigil (+,) is rejected', () => {

@@ -1,11 +1,12 @@
 import { MalfunctionError } from 'helpful-errors';
 
+import { genCloneLoopLagWatch } from '@src/domain.operations/clone/genCloneLoopLagWatch';
+import { getCloneTraceSink } from '@src/domain.operations/clone/getCloneTraceSink';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+import { writeCloneTraceLine } from '@src/domain.operations/clone/writeCloneTraceLine';
+
 import { chmodSync, unlinkSync } from 'node:fs';
 import { createServer, type Server, type Socket } from 'node:net';
-import { genCloneLoopLagWatch } from '../genCloneLoopLagWatch';
-import { getCloneTraceSink } from '../getCloneTraceSink';
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
-import { writeCloneTraceLine } from '../writeCloneTraceLine';
 import { asCloneDispatchAckFrame } from './asCloneDispatchAckFrame';
 import { asCloneDispatchFrame } from './asCloneDispatchFrame';
 import { asCloneDispatchFrameSplit } from './asCloneDispatchFrameSplit';

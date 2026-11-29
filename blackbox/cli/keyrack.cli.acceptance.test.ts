@@ -71,7 +71,11 @@ describe('keyrack cli', () => {
         const snapped = Object.fromEntries(
           Object.entries(parsed).map(([k, v]: [string, any]) => [
             k,
-            { ...(v as Record<string, unknown>), createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' },
+            {
+              ...(v as Record<string, unknown>),
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            },
           ]),
         );
         expect(snapped).toMatchSnapshot();

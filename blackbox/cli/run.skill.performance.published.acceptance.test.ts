@@ -1,8 +1,7 @@
-import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
-
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { measureAverageMs } from '@/blackbox/.test/infra/measureAverageMs';
@@ -18,40 +17,40 @@ describe('rhachet run --skill performance (published)', () => {
   given.runIf(RUN_PERF_TEST)(
     '[case1] repo with published perf-role (requires link)',
     () => {
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'with-perf-test' });
+      const repo = useBeforeAll(async () => {
+        const r = await genTestTempRepo({ fixture: 'with-perf-test' });
 
-      // link the perf-role to make skills available
-      invokeRhachetCliBinary({
-        args: ['roles', 'link', '--repo', 'perf-repo', '--role', 'perf-role'],
-        cwd: r.path,
+        // link the perf-role to make skills available
+        invokeRhachetCliBinary({
+          args: ['roles', 'link', '--repo', 'perf-repo', '--role', 'perf-role'],
+          cwd: r.path,
+        });
+
+        return r;
       });
 
-      return r;
-    });
+      when('[t0] run --skill perf.test', () => {
+        let avgMs: number;
 
-    when('[t0] run --skill perf.test', () => {
-      let avgMs: number;
+        beforeAll(() => {
+          avgMs = measureAverageMs({
+            runs: 30,
+            fn: () => {
+              spawnSync(RHACHET_BIN, ['run', '--skill', 'perf.test'], {
+                cwd: repo.path,
+                stdio: 'pipe',
+              });
+            },
+          });
+        });
 
-      beforeAll(() => {
-        avgMs = measureAverageMs({
-          runs: 30,
-          fn: () => {
-            spawnSync(RHACHET_BIN, ['run', '--skill', 'perf.test'], {
-              cwd: repo.path,
-              stdio: 'pipe',
-            });
-          },
+        then('total execution time averages under 250ms across 30 runs', () => {
+          // 250ms accounts for: warm bun binary (~40ms) + CLI (~50ms) + skill (~30ms) + variance
+          // actual warm-cache: ~36ms; threshold allows for cold cache + CI variance
+          // see: .agent/repo=.this/role=any/briefs/perf.run.skill.md
+          expect(avgMs).toBeLessThan(250);
         });
       });
-
-      then('total execution time averages under 250ms across 30 runs', () => {
-        // 250ms accounts for: warm bun binary (~40ms) + CLI (~50ms) + skill (~30ms) + variance
-        // actual warm-cache: ~36ms; threshold allows for cold cache + CI variance
-        // see: .agent/repo=.this/role=any/briefs/perf.run.skill.md
-        expect(avgMs).toBeLessThan(250);
-      });
-    });
     },
   );
 });

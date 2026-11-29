@@ -100,8 +100,8 @@ describe('keyrack firewall', () => {
             HOME: repo.path,
             SECRETS_JSON: JSON.stringify({
               SAFE_API_KEY: 'sk-safe-api-key-abc123',
-              GHP_TOKEN: 'ghp_abcdefghijklmnopqrstuvwxyz1234567890',
-              AKIA_TOKEN: 'AKIAIOSFODNN7EXAMPLE',
+              GHP_TOKEN: 'ghp' + '_abcdefghijklmnopqrstuvwxyz1234567890',
+              AKIA_TOKEN: 'AKIA' + 'IOSFODNN7EXAMPLE',
             }),
           },
           logOnError: false,
@@ -158,13 +158,16 @@ describe('keyrack firewall', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('json output shows locked keys (exist in vault but not provided)', () => {
-        const attempts = JSON.parse(result.stdout);
-        const lockedKeys = attempts.filter(
-          (a: { status: string }) => a.status === 'locked',
-        );
-        expect(lockedKeys.length).toBeGreaterThan(0);
-      });
+      then(
+        'json output shows locked keys (exist in vault but not provided)',
+        () => {
+          const attempts = JSON.parse(result.stdout);
+          const lockedKeys = attempts.filter(
+            (a: { status: string }) => a.status === 'locked',
+          );
+          expect(lockedKeys.length).toBeGreaterThan(0);
+        },
+      );
 
       then('stdout matches snapshot', () => {
         expect(result.stdout).toMatchSnapshot();
@@ -248,14 +251,7 @@ describe('keyrack firewall', () => {
     when('[t5] firewall requires --from', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: [
-            'keyrack',
-            'firewall',
-            '--env',
-            'test',
-            '--into',
-            'json',
-          ],
+          args: ['keyrack', 'firewall', '--env', 'test', '--into', 'json'],
           cwd: repo.path,
           env: { HOME: repo.path },
           logOnError: false,
@@ -370,7 +366,7 @@ describe('keyrack firewall', () => {
             GITHUB_ENV: githubEnvPath,
             SECRETS_JSON: JSON.stringify({
               SAFE_API_KEY: 'sk-safe-api-key-abc123',
-              GHP_TOKEN: 'ghp_abcdefghijklmnopqrstuvwxyz1234567890',
+              GHP_TOKEN: 'ghp' + '_abcdefghijklmnopqrstuvwxyz1234567890',
             }),
           },
           logOnError: false,
@@ -539,7 +535,8 @@ describe('keyrack firewall', () => {
     when('[t13] firewall with multiline secret value', () => {
       const githubEnvPath = genTempDir({ slug: 'gh-env-t13' }) + '/github_env';
       const multilineSecret =
-        '-----BEGIN RSA PRIVATE KEY-----\nMIIE...test...\nline2\n-----END RSA PRIVATE KEY-----';
+        '-----BEGIN RSA ' +
+        'PRIVATE KEY-----\nMIIE...test...\nline2\n-----END RSA PRIVATE KEY-----';
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({

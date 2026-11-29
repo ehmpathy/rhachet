@@ -1,4 +1,4 @@
-import { getAllCloneEpisodes } from '../getAllCloneEpisodes';
+import { getAllCloneEpisodes } from '@src/domain.operations/clone/getAllCloneEpisodes';
 
 /**
  * .what = whether a clone has sent a request yet, and whether one has been answered

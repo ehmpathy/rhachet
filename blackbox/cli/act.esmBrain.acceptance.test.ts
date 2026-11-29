@@ -29,59 +29,75 @@ import {
  *         esm brain-load proof.
  */
 describe('rhachet act — esm-only brain load (#429)', () => {
-  given('[case1] repo with a genuinely esm-only user-config wired via --config', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-esm-config' }),
-    );
-
-    when('[t0] act --config esm-config.mjs --role any --skill say-hello', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: [
-            'act',
-            '--config',
-            'esm-config.mjs',
-            '--role',
-            'any',
-            '--skill',
-            'say-hello',
-          ],
-          cwd: repo.path,
-          logOnError: false,
-        }),
+  given(
+    '[case1] repo with a genuinely esm-only user-config wired via --config',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-esm-config' }),
       );
 
-      then('exits with non-zero status (halts at role resolution)', () => {
-        expect(result.status).not.toEqual(0);
-      });
+      when(
+        '[t0] act --config esm-config.mjs --role any --skill say-hello',
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                'act',
+                '--config',
+                'esm-config.mjs',
+                '--role',
+                'any',
+                '--skill',
+                'say-hello',
+              ],
+              cwd: repo.path,
+              logOnError: false,
+            }),
+          );
 
-      then('the esm brain LOADED — no "no brains available" error', () => {
-        // this gate clears only if getBrainRepls was read from the esm-only config through
-        // the built dist. a require() shim (the #429-broken path) could not have loaded the
-        // top-level-await config — it would have thrown fail-loud out of the load site, so
-        // the run would never arrive at the brains gate at all.
-        expect(result.stderr).not.toContain('no brains available');
-      });
+          then('exits with non-zero status (halts at role resolution)', () => {
+            expect(result.status).not.toEqual(0);
+          });
 
-      then('the esm config fully loaded — halts fail-loud at role resolution', () => {
-        // a halt at role resolution proves BOTH esm-only load sites ran through the binary:
-        // getRoleRegistriesByConfigExplicit (returned []) AND getBrainsByConfigExplicit
-        // (returned a non-empty brain list). the empty registry makes --role "any" absent.
-        expect(result.stderr).toContain('no role named "any" found in any registry');
-      });
+          then('the esm brain LOADED — no "no brains available" error', () => {
+            // this gate clears only if getBrainRepls was read from the esm-only config through
+            // the built dist. a require() shim (the #429-broken path) could not have loaded the
+            // top-level-await config — it would have thrown fail-loud out of the load site, so
+            // the run would never arrive at the brains gate at all.
+            expect(result.stderr).not.toContain('no brains available');
+          });
 
-      then('no require/esm module-load error leaked (the #429 fail mode is absent)', () => {
-        // on the broken require-shim path, a top-level-await esm file throws one of these;
-        // their absence confirms the built dist ran a genuine import(), not require().
-        expect(result.stderr).not.toContain('require() of ES Module');
-        expect(result.stderr).not.toContain('Cannot use import statement outside a module');
-      });
+          then(
+            'the esm config fully loaded — halts fail-loud at role resolution',
+            () => {
+              // a halt at role resolution proves BOTH esm-only load sites ran through the binary:
+              // getRoleRegistriesByConfigExplicit (returned []) AND getBrainsByConfigExplicit
+              // (returned a non-empty brain list). the empty registry makes --role "any" absent.
+              expect(result.stderr).toContain(
+                'no role named "any" found in any registry',
+              );
+            },
+          );
 
-      then('the caller-faced stderr is locked to a snapshot', () => {
-        // snapshot so a reviewer sees the exact esm-brain-load CLI outcome in the pr diff
-        // and any future drift surfaces
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
-      });
-    });
-  });
+          then(
+            'no require/esm module-load error leaked (the #429 fail mode is absent)',
+            () => {
+              // on the broken require-shim path, a top-level-await esm file throws one of these;
+              // their absence confirms the built dist ran a genuine import(), not require().
+              expect(result.stderr).not.toContain('require() of ES Module');
+              expect(result.stderr).not.toContain(
+                'Cannot use import statement outside a module',
+              );
+            },
+          );
+
+          then('the caller-faced stderr is locked to a snapshot', () => {
+            // snapshot so a reviewer sees the exact esm-brain-load CLI outcome in the pr diff
+            // and any future drift surfaces
+            expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+          });
+        },
+      );
+    },
+  );
 });

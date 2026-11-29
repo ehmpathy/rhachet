@@ -1,7 +1,6 @@
 import type { KeyrackGrantAttempt } from '@src/domain.objects/keyrack/KeyrackGrantAttempt';
-
-import { asKeyrackAttemptSlug } from '../asKeyrackAttemptSlug';
-import { getAllKeyrackSlugsForOrg } from '../getAllKeyrackSlugsForOrg';
+import { asKeyrackAttemptSlug } from '@src/domain.operations/keyrack/asKeyrackAttemptSlug';
+import { getAllKeyrackSlugsForOrg } from '@src/domain.operations/keyrack/getAllKeyrackSlugsForOrg';
 
 /**
  * .what = narrow a set of grant attempts to those whose slug carries one org

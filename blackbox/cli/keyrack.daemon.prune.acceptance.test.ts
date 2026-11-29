@@ -1,12 +1,11 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
-
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 
 /**
  * .what = count the keyrack daemon sockets in a runtime dir
@@ -234,11 +233,14 @@ describe('keyrack daemon prune', () => {
         }),
       );
 
-      then('exits with status 0 — an empty reap is a fact, not a failure', () => {
-        // .why = a caller runs `prune` ahead of a suite to start clean. were an empty
-        // reap an error exit, every such caller would fail on the common case
-        expect(result.status).toEqual(0);
-      });
+      then(
+        'exits with status 0 — an empty reap is a fact, not a failure',
+        () => {
+          // .why = a caller runs `prune` ahead of a suite to start clean. were an empty
+          // reap an error exit, every such caller would fail on the common case
+          expect(result.status).toEqual(0);
+        },
+      );
 
       then('the report names the scope it searched', () => {
         // the distinction this behavior exists to make honest: `owner=nosuchowner`

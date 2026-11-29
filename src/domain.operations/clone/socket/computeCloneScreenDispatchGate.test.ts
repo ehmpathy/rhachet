@@ -1,7 +1,8 @@
 import type {
   CloneScreenLive,
   CloneScreenUnfed,
-} from '../screen/genCloneScreenFeed';
+} from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import { computeCloneScreenDispatchGate } from './computeCloneScreenDispatchGate';
 
 /**

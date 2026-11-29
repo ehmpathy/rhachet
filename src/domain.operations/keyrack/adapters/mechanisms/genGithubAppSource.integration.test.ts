@@ -3,8 +3,8 @@ import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genMockGhRun } from '@src/.test/assets/genMockGhRun';
 import { genTempPemFile } from '@src/.test/assets/genTempPemFile';
+import { getAllKeyrackInfraRegistryGithubApps } from '@src/domain.operations/keyrack/infra/getAllKeyrackInfraRegistryGithubApps';
 
-import { getAllKeyrackInfraRegistryGithubApps } from '../../infra/getAllKeyrackInfraRegistryGithubApps';
 import { genGithubAppSource } from './genGithubAppSource';
 
 // the prompt must never be reached on the error paths; fail loud if it is

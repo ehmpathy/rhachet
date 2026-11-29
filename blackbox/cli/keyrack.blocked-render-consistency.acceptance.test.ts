@@ -169,86 +169,104 @@ const REFUSALS: { row: string; args: string[]; stdin?: string }[] = [
 ];
 
 describe('keyrack blocked-render consistency', () => {
-  given('[case1] a repo, and every flag-validation refusal in the verb family', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
-    );
-
-    when('[t0] each refusal is triggered', () => {
-      // .note = keyed by row, never an array — `useThen` hands back a proxy that defers
-      //         PROPERTY access, so an array method on it is not a function. `REFUSALS` is a
-      //         plain module const, so it stays the iteration source and the proxy is only
-      //         ever indexed
-      const results = useThen('each run completes', async () =>
-        Object.fromEntries(
-          REFUSALS.map((refusal) => [
-            refusal.row,
-            invokeRhachetCliBinary({
-              args: refusal.args,
-              cwd: repo.path,
-              env: { HOME: repo.path },
-              stdin: refusal.stdin,
-              logOnError: false,
-            }),
-          ]),
-        ),
+  given(
+    '[case1] a repo, and every flag-validation refusal in the verb family',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
       );
 
-      /** .what = the two streams a human reads, joined, for one row */
-      const asOutput = (row: string): string =>
-        results[row]!.stdout + results[row]!.stderr;
-
-      then('each refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)', () => {
-        expect(
-          REFUSALS.map((refusal) => `${refusal.row} = ${results[refusal.row]!.status}`),
-        ).toEqual(REFUSALS.map((refusal) => `${refusal.row} = 2`));
-      });
-
-      then('each renders the blocked tree, names its class, and dumps none', () => {
-        // ⚠️ .why = the assert with teeth. exit 2 above passes with OR without the boundary,
-        //        because the generic top-level handler already exits 2 for a `ConstraintError`.
-        //        only the render distinguishes the two, so only this row can go red on the defect
-        const offenders = REFUSALS.map((refusal) => {
-          const output = asOutput(refusal.row);
-          return {
-            row: refusal.row,
-            // ⚠️ the node must carry the CLASS, never the term `blocked`
-            //    (`rule.require.unabridged-error-prefix`). a `✋ blocked:` node reads as
-            //    strictly less informative than `✋ ConstraintError:` for zero saved width
-            rendersTree:
-              output.includes('🔐 keyrack') &&
-              /└─ ✋ ConstraintError: /.test(output),
-            // ⚠️ the regex is ANCHORED FLUSH-LEFT (`^` under `/m`) on purpose. the class name
-            //    is REQUIRED at the tree node (indented, matched above); what is forbidden is
-            //    the raw exception DUMP, which lands at column 0 outside the tree it
-            //    interrupted, beside an `[args]` trailer
-            //    (`rule.forbid.helpful-error-parents`)
-            dumpsClass:
-              /^✋ ConstraintError:/m.test(output) || output.includes('[args]'),
-          };
-        }).filter((read) => !read.rendersTree || read.dumpsClass);
-        expect(offenders).toEqual([]);
-      });
-
-      then('each names the verb a human typed, never a bare subcommand', () => {
-        // .why = the path is read off commander's own parent chain rather than hand-written per
-        //        site, so a renamed verb cannot drift from the label on its own refusal
-        expect(
-          REFUSALS.filter(
-            (refusal) => !asOutput(refusal.row).includes(`🔐 keyrack ${refusal.args[1]}`),
-          ).map((refusal) => refusal.row),
-        ).toEqual([]);
-      });
-
-      then('the render each human sees is snapped', () => {
-        expect(
+      when('[t0] each refusal is triggered', () => {
+        // .note = keyed by row, never an array — `useThen` hands back a proxy that defers
+        //         PROPERTY access, so an array method on it is not a function. `REFUSALS` is a
+        //         plain module const, so it stays the iteration source and the proxy is only
+        //         ever indexed
+        const results = useThen('each run completes', async () =>
           Object.fromEntries(
-            REFUSALS.map((refusal) => [refusal.row, asOutput(refusal.row)]),
+            REFUSALS.map((refusal) => [
+              refusal.row,
+              invokeRhachetCliBinary({
+                args: refusal.args,
+                cwd: repo.path,
+                env: { HOME: repo.path },
+                stdin: refusal.stdin,
+                logOnError: false,
+              }),
+            ]),
           ),
-        ).toMatchSnapshot();
+        );
+
+        /** .what = the two streams a human reads, joined, for one row */
+        const asOutput = (row: string): string =>
+          results[row]!.stdout + results[row]!.stderr;
+
+        then(
+          'each refuses as a CONSTRAINT (exit 2), never as a crash (exit 1)',
+          () => {
+            expect(
+              REFUSALS.map(
+                (refusal) => `${refusal.row} = ${results[refusal.row]!.status}`,
+              ),
+            ).toEqual(REFUSALS.map((refusal) => `${refusal.row} = 2`));
+          },
+        );
+
+        then(
+          'each renders the blocked tree, names its class, and dumps none',
+          () => {
+            // ⚠️ .why = the assert with teeth. exit 2 above passes with OR without the boundary,
+            //        because the generic top-level handler already exits 2 for a `ConstraintError`.
+            //        only the render distinguishes the two, so only this row can go red on the defect
+            const offenders = REFUSALS.map((refusal) => {
+              const output = asOutput(refusal.row);
+              return {
+                row: refusal.row,
+                // ⚠️ the node must carry the CLASS, never the term `blocked`
+                //    (`rule.require.unabridged-error-prefix`). a `✋ blocked:` node reads as
+                //    strictly less informative than `✋ ConstraintError:` for zero saved width
+                rendersTree:
+                  output.includes('🔐 keyrack') &&
+                  /└─ ✋ ConstraintError: /.test(output),
+                // ⚠️ the regex is ANCHORED FLUSH-LEFT (`^` under `/m`) on purpose. the class name
+                //    is REQUIRED at the tree node (indented, matched above); what is forbidden is
+                //    the raw exception DUMP, which lands at column 0 outside the tree it
+                //    interrupted, beside an `[args]` trailer
+                //    (`rule.forbid.helpful-error-parents`)
+                dumpsClass:
+                  /^✋ ConstraintError:/m.test(output) ||
+                  output.includes('[args]'),
+              };
+            }).filter((read) => !read.rendersTree || read.dumpsClass);
+            expect(offenders).toEqual([]);
+          },
+        );
+
+        then(
+          'each names the verb a human typed, never a bare subcommand',
+          () => {
+            // .why = the path is read off commander's own parent chain rather than hand-written per
+            //        site, so a renamed verb cannot drift from the label on its own refusal
+            expect(
+              REFUSALS.filter(
+                (refusal) =>
+                  !asOutput(refusal.row).includes(
+                    `🔐 keyrack ${refusal.args[1]}`,
+                  ),
+              ).map((refusal) => refusal.row),
+            ).toEqual([]);
+          },
+        );
+
+        then('the render each human sees is snapped', () => {
+          expect(
+            Object.fromEntries(
+              REFUSALS.map((refusal) => [refusal.row, asOutput(refusal.row)]),
+            ),
+          ).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * ⚠️ .what = the clamp on the LIMIT of the rule above — a flag the family never teaches keeps
@@ -262,44 +280,52 @@ describe('keyrack blocked-render consistency', () => {
    *        retired the typo guard on every other flag of those verbs. this case is the one
    *        assert that goes red on it
    */
-  given('[case2] a flag the family never teaches, on a verb that declines --org', () => {
-    const repo = useBeforeAll(async () =>
-      genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
-    );
-
-    when('[t0] an undeclared flag is handed to relock', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'relock', '--bogus', 'x'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-          logOnError: false,
-        }),
+  given(
+    '[case2] a flag the family never teaches, on a verb that declines --org',
+    () => {
+      const repo = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-keyrack-manifest' }),
       );
 
-      then('commander still refuses it, and still names the flag', () => {
-        expect(result.status).not.toEqual(0);
-        expect(`${result.stdout}${result.stderr}`).toContain('--bogus');
-      });
+      when('[t0] an undeclared flag is handed to relock', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'relock', '--bogus', 'x'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+            logOnError: false,
+          }),
+        );
 
-      then('it is NOT dressed as a keyrack refusal — the parse gate is intact', () => {
-        // ⚠️ this is the assert that goes red under `allowUnknownOption()`. were the parse gate
-        //    retired, `--bogus` would sail past commander and land in the action, where the
-        //    `--org` check does not know it — so a typo would run the verb rather than halt it
-        expect(`${result.stdout}${result.stderr}`).not.toContain('🔐 keyrack');
-      });
+        then('commander still refuses it, and still names the flag', () => {
+          expect(result.status).not.toEqual(0);
+          expect(`${result.stdout}${result.stderr}`).toContain('--bogus');
+        });
 
-      // ⚠️ .why = this case is the LIMIT of the rule, so the render it preserves is as much a
-      //    contract as the three it excludes. the two asserts above bracket the render from
-      //    either side (it names the flag; it is not the keyrack tree) and leave the whole
-      //    middle unheld: how commander words it, its usage line, its exit path
-      // .note = both streams are joined, then trimmed — no mask. commander's refusal names
-      //    the flag and no path, so the render is byte-stable across hosts as it stands
-      then('the render commander keeps is snapped', () => {
-        expect(`${result.stdout}${result.stderr}`.trim()).toMatchSnapshot();
+        then(
+          'it is NOT dressed as a keyrack refusal — the parse gate is intact',
+          () => {
+            // ⚠️ this is the assert that goes red under `allowUnknownOption()`. were the parse gate
+            //    retired, `--bogus` would sail past commander and land in the action, where the
+            //    `--org` check does not know it — so a typo would run the verb rather than halt it
+            expect(`${result.stdout}${result.stderr}`).not.toContain(
+              '🔐 keyrack',
+            );
+          },
+        );
+
+        // ⚠️ .why = this case is the LIMIT of the rule, so the render it preserves is as much a
+        //    contract as the three it excludes. the two asserts above bracket the render from
+        //    either side (it names the flag; it is not the keyrack tree) and leave the whole
+        //    middle unheld: how commander words it, its usage line, its exit path
+        // .note = both streams are joined, then trimmed — no mask. commander's refusal names
+        //    the flag and no path, so the render is byte-stable across hosts as it stands
+        then('the render commander keeps is snapped', () => {
+          expect(`${result.stdout}${result.stderr}`.trim()).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * ⚠️ .what = the two renders NO row above can reach — each refuses on the STATE of the world
@@ -363,13 +389,16 @@ describe('keyrack blocked-render consistency', () => {
         );
       });
 
-      then('it renders the blocked tree, names its class, and dumps none', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('🔐 keyrack set');
-        // the class at the NODE is required; the class FLUSH-LEFT is the dump, and forbidden
-        expect(output).toContain('└─ ✋ ConstraintError: ');
-        expect(/^✋ ConstraintError:/m.test(output)).toEqual(false);
-      });
+      then(
+        'it renders the blocked tree, names its class, and dumps none',
+        () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('🔐 keyrack set');
+          // the class at the NODE is required; the class FLUSH-LEFT is the dump, and forbidden
+          expect(output).toContain('└─ ✋ ConstraintError: ');
+          expect(/^✋ ConstraintError:/m.test(output)).toEqual(false);
+        },
+      );
 
       then('it refuses as a CONSTRAINT (exit 2), never as a crash', () => {
         expect(result.status).toEqual(2);
@@ -414,13 +443,16 @@ describe('keyrack blocked-render consistency', () => {
         expect(output).toContain('keyrack init');
       });
 
-      then('it renders the blocked tree, names its class, and dumps none', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('🔐 keyrack firewall');
-        // the class at the NODE is required; the class FLUSH-LEFT is the dump, and forbidden
-        expect(output).toContain('└─ ✋ ConstraintError: ');
-        expect(/^✋ ConstraintError:/m.test(output)).toEqual(false);
-      });
+      then(
+        'it renders the blocked tree, names its class, and dumps none',
+        () => {
+          const output = result.stdout + result.stderr;
+          expect(output).toContain('🔐 keyrack firewall');
+          // the class at the NODE is required; the class FLUSH-LEFT is the dump, and forbidden
+          expect(output).toContain('└─ ✋ ConstraintError: ');
+          expect(/^✋ ConstraintError:/m.test(output)).toEqual(false);
+        },
+      );
 
       then('it refuses as a CONSTRAINT (exit 2), never as a crash', () => {
         expect(result.status).toEqual(2);

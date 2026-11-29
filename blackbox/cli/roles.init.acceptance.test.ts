@@ -83,45 +83,50 @@ describe('rhachet roles init', () => {
     });
   });
 
-  given('[case3] repo without rhachet.use.ts but with rhachet-roles packages', () => {
-    const repo = useBeforeAll(async () => {
-      const tempRepo = await genTestTempRepo({ fixture: 'with-roles-packages' });
+  given(
+    '[case3] repo without rhachet.use.ts but with rhachet-roles packages',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const tempRepo = await genTestTempRepo({
+          fixture: 'with-roles-packages',
+        });
 
-      // link role first to create .agent/ directory
-      const linkResult = invokeRhachetCliBinary({
-        args: ['roles', 'link', '--role', 'tester'],
-        cwd: tempRepo.path,
+        // link role first to create .agent/ directory
+        const linkResult = invokeRhachetCliBinary({
+          args: ['roles', 'link', '--role', 'tester'],
+          cwd: tempRepo.path,
+        });
+
+        if (linkResult.status !== 0) {
+          throw new Error(
+            `roles link failed: ${linkResult.stderr}\n${linkResult.stdout}`,
+          );
+        }
+
+        return tempRepo;
       });
 
-      if (linkResult.status !== 0) {
-        throw new Error(
-          `roles link failed: ${linkResult.stderr}\n${linkResult.stdout}`,
+      when('[t0] roles init --role tester', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'init', '--role', 'tester'],
+            cwd: repo.path,
+          }),
         );
-      }
 
-      return tempRepo;
-    });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-    when('[t0] roles init --role tester', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'init', '--role', 'tester'],
-          cwd: repo.path,
-        }),
-      );
+        then('stdout contains discovery message', () => {
+          expect(result.stdout).toContain('discover roles from packages');
+        });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
+        then('stdout contains no init commands message', () => {
+          // the test role has inits dirs but no exec commands
+          expect(result.stdout).toContain('no initialization commands');
+        });
       });
-
-      then('stdout contains discovery message', () => {
-        expect(result.stdout).toContain('discover roles from packages');
-      });
-
-      then('stdout contains no init commands message', () => {
-        // the test role has inits dirs but no exec commands
-        expect(result.stdout).toContain('no initialization commands');
-      });
-    });
-  });
+    },
+  );
 });

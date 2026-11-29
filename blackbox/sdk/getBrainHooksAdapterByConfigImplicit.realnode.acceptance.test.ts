@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
 
 /**
@@ -65,25 +64,28 @@ describe('getBrainHooksAdapterByConfigImplicit.realnode.acceptance', () => {
         });
       });
 
-      when('[t0] the fixture is esm-only (a require shim cannot load it)', () => {
-        then('a require() of the fixture throws (the RED)', () => {
-          expect(report.requireShimThrew).toBe(true);
-        });
+      when(
+        '[t0] the fixture is esm-only (a require shim cannot load it)',
+        () => {
+          then('a require() of the fixture throws (the RED)', () => {
+            expect(report.requireShimThrew).toBe(true);
+          });
 
-        then(
-          'the peer site loads it and returns the adapter (the GREEN)',
-          () => {
-            expect(report.adapterLoaded).toBe(true);
-          },
-        );
+          then(
+            'the peer site loads it and returns the adapter (the GREEN)',
+            () => {
+              expect(report.adapterLoaded).toBe(true);
+            },
+          );
 
-        // the fixture report is fully deterministic (a scaffolded esm fixture, not the
-        // real installed registry), so lock its shape with a snapshot too — matches the
-        // standard set by importEsmSafe's case1/t5.
-        then('the report matches the locked snapshot', () => {
-          expect(report).toMatchSnapshot();
-        });
-      });
+          // the fixture report is fully deterministic (a scaffolded esm fixture, not the
+          // real installed registry), so lock its shape with a snapshot too — matches the
+          // standard set by importEsmSafe's case1/t5.
+          then('the report matches the locked snapshot', () => {
+            expect(report).toMatchSnapshot();
+          });
+        },
+      );
     },
   );
 });

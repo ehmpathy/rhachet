@@ -2,9 +2,9 @@ import { asIsoTimeStamp } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
 import { KeyrackKeyGrant } from '@src/domain.objects/keyrack/KeyrackKeyGrant';
+import { genDaemonActivityClock } from '@src/domain.operations/keyrack/daemon/svc/src/domain.objects/daemonActivityClock';
+import { createDaemonKeyStore } from '@src/domain.operations/keyrack/daemon/svc/src/domain.objects/daemonKeyStore';
 
-import { genDaemonActivityClock } from '../domain.objects/daemonActivityClock';
-import { createDaemonKeyStore } from '../domain.objects/daemonKeyStore';
 import { scheduleAutoTermination } from './scheduleAutoTermination';
 
 /**

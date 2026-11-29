@@ -1,5 +1,7 @@
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   enrollCloneAndWaitReady,
   setupEnrollFixture,
@@ -10,9 +12,6 @@ import {
   invokeRhachetCliBinary,
   invokeRhachetCliBinaryAsync,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
-
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 /**
  * .what = blackbox acceptance for `rhx actor list` — the identity read (WHO is
@@ -67,11 +66,14 @@ describe('rhx actor list (acceptance)', () => {
         expect(parsed.actors).toEqual([]);
       });
 
-      then('the empty-actors json shape is locked (catches a drifted shape)', () => {
-        // pair the field assert with a snapshot per rule.require.snapshots — the
-        // empty-repo json has no volatile token, so it locks the exact machine shape
-        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the empty-actors json shape is locked (catches a drifted shape)',
+        () => {
+          // pair the field assert with a snapshot per rule.require.snapshots — the
+          // empty-repo json has no volatile token, so it locks the exact machine shape
+          expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+        },
+      );
     });
   });
 
@@ -144,17 +146,20 @@ describe('rhx actor list (acceptance)', () => {
         );
       });
 
-      then('the one-actor json shape is locked (catches a drifted shape)', () => {
-        // pair the field asserts with a snapshot per rule.require.snapshots — the
-        // actor hash is deterministic (content-addressed, unmasked); the repoPath is
-        // the run's temp dir (machine-specific), so it is masked, and the rest of the
-        // machine shape (hash + brain + roles + key-set) locks against drift
-        const masked = asSnapshotSafe(run.stdout).replace(
-          /("repoPath":\s*")[^"]*"/g,
-          '$1__REPO__"',
-        );
-        expect(masked).toMatchSnapshot();
-      });
+      then(
+        'the one-actor json shape is locked (catches a drifted shape)',
+        () => {
+          // pair the field asserts with a snapshot per rule.require.snapshots — the
+          // actor hash is deterministic (content-addressed, unmasked); the repoPath is
+          // the run's temp dir (machine-specific), so it is masked, and the rest of the
+          // machine shape (hash + brain + roles + key-set) locks against drift
+          const masked = asSnapshotSafe(run.stdout).replace(
+            /("repoPath":\s*")[^"]*"/g,
+            '$1__REPO__"',
+          );
+          expect(masked).toMatchSnapshot();
+        },
+      );
     });
   });
 
@@ -219,52 +224,69 @@ describe('rhx actor list (acceptance)', () => {
         }),
       );
 
-      then('it does NOT crash — it shows the DISTINCT not-linked state + link fix', () => {
-        // an absent .agent/ is not a fault for a read: it degrades to a labelled
-        // empty state, never a stack trace. the label is "(repo not linked)" and the
-        // fix is `rhx init --roles`, NOT the enroll hint — to send an unlinked repo to
-        // `rhx enroll` would lead the human into a wall
-        expect(run.status).toEqual(0);
-        expect(run.stdout.toLowerCase()).toContain('repo not linked');
-        expect(run.stdout).toContain('rhx init --roles');
-      });
-
-      then('it does NOT show the linked-but-empty enroll state (a distinct label)', () => {
-        // the whole point: the unlinked repo must read DIFFERENTLY from a linked repo
-        // with no actors enrolled (which says "no actors enrolled yet")
-        expect(run.stdout.toLowerCase()).not.toContain('no actors enrolled yet');
-      });
-
-      then('the unlinked-repo not-linked format is locked (visual spot-check)', () => {
-        // the unlinked outcome is token-free; it locks the exact experience a
-        // first-time caller reads before any `rhachet roles link`
-        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] `actor list --output json` in an unlinked repo (no .agent/)', () => {
-      const run = useThen('exits 0 (a read degrades gracefully)', () =>
-        invokeRhachetCliBinary({
-          args: ['actor', 'list', '--output', 'json'],
-          cwd: scene.dir,
-          logOnError: false,
-        }),
+      then(
+        'it does NOT crash — it shows the DISTINCT not-linked state + link fix',
+        () => {
+          // an absent .agent/ is not a fault for a read: it degrades to a labelled
+          // empty state, never a stack trace. the label is "(repo not linked)" and the
+          // fix is `rhx init --roles`, NOT the enroll hint — to send an unlinked repo to
+          // `rhx enroll` would lead the human into a wall
+          expect(run.status).toEqual(0);
+          expect(run.stdout.toLowerCase()).toContain('repo not linked');
+          expect(run.stdout).toContain('rhx init --roles');
+        },
       );
 
-      then('the machine shape degrades to an empty actors array', () => {
-        // the machine view does NOT distinguish unlinked from linked-but-empty —
-        // the "(repo not linked)" label is a HUMAN-tree affordance only; both read
-        // `{ "actors": [] }` to a machine. the lock states that contract: a cron
-        // that scopes on `actors.length === 0` behaves the same on either repo
-        expect(run.status).toEqual(0);
-        const parsed = JSON.parse(run.stdout) as { actors: unknown[] };
-        expect(parsed.actors).toEqual([]);
-      });
+      then(
+        'it does NOT show the linked-but-empty enroll state (a distinct label)',
+        () => {
+          // the whole point: the unlinked repo must read DIFFERENTLY from a linked repo
+          // with no actors enrolled (which says "no actors enrolled yet")
+          expect(run.stdout.toLowerCase()).not.toContain(
+            'no actors enrolled yet',
+          );
+        },
+      );
 
-      then('the unlinked-repo json shape is locked (machine contract)', () => {
-        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the unlinked-repo not-linked format is locked (visual spot-check)',
+        () => {
+          // the unlinked outcome is token-free; it locks the exact experience a
+          // first-time caller reads before any `rhachet roles link`
+          expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+        },
+      );
     });
+
+    when(
+      '[t1] `actor list --output json` in an unlinked repo (no .agent/)',
+      () => {
+        const run = useThen('exits 0 (a read degrades gracefully)', () =>
+          invokeRhachetCliBinary({
+            args: ['actor', 'list', '--output', 'json'],
+            cwd: scene.dir,
+            logOnError: false,
+          }),
+        );
+
+        then('the machine shape degrades to an empty actors array', () => {
+          // the machine view does NOT distinguish unlinked from linked-but-empty —
+          // the "(repo not linked)" label is a HUMAN-tree affordance only; both read
+          // `{ "actors": [] }` to a machine. the lock states that contract: a cron
+          // that scopes on `actors.length === 0` behaves the same on either repo
+          expect(run.status).toEqual(0);
+          const parsed = JSON.parse(run.stdout) as { actors: unknown[] };
+          expect(parsed.actors).toEqual([]);
+        });
+
+        then(
+          'the unlinked-repo json shape is locked (machine contract)',
+          () => {
+            expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+          },
+        );
+      },
+    );
   });
 
   // the SERVER-FAULT path — a corrupt actor.json on disk is the ONE `actor list`
@@ -281,7 +303,12 @@ describe('rhx actor list (acceptance)', () => {
       setupEnrollFixture({ dir });
       // plant an anonymous-actor dir whose actor.json is NOT valid json — the
       // fail-loud path getAllActorsOndisk takes on a real corruption
-      const actorDir = join(dir, '.agent', '.actors', 'actor.via.hash=deadbeefdeadbeef');
+      const actorDir = join(
+        dir,
+        '.agent',
+        '.actors',
+        'actor.via.hash=deadbeefdeadbeef',
+      );
       mkdirSync(actorDir, { recursive: true });
       writeFileSync(join(actorDir, 'actor.json'), '{ not valid json', 'utf8');
       return { dir };
@@ -307,107 +334,128 @@ describe('rhx actor list (acceptance)', () => {
       });
     });
 
-    when('[t1] `actor list --output json` on the corrupt repo (machine)', () => {
-      const run = useThen('exits non-zero (a corruption fails loud)', () =>
-        invokeRhachetCliBinary({
-          args: ['actor', 'list', '--output', 'json'],
-          cwd: scene.dir,
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t1] `actor list --output json` on the corrupt repo (machine)',
+      () => {
+        const run = useThen('exits non-zero (a corruption fails loud)', () =>
+          invokeRhachetCliBinary({
+            args: ['actor', 'list', '--output', 'json'],
+            cwd: scene.dir,
+            logOnError: false,
+          }),
+        );
 
-      then('the machine error is a structured MalfunctionError (exit 1)', () => {
-        expect(run.status).toEqual(1);
-        const parsed = JSON.parse(run.stderr) as {
-          class: string;
-          message: string;
-        };
-        // a server fault (not a caller fault) → MalfunctionError, so a supervisor
-        // branches on the class field, never on stderr prose
-        expect(parsed.class).toEqual('MalfunctionError');
-        expect(parsed.message).toContain('corrupt');
-      });
+        then(
+          'the machine error is a structured MalfunctionError (exit 1)',
+          () => {
+            expect(run.status).toEqual(1);
+            const parsed = JSON.parse(run.stderr) as {
+              class: string;
+              message: string;
+            };
+            // a server fault (not a caller fault) → MalfunctionError, so a supervisor
+            // branches on the class field, never on stderr prose
+            expect(parsed.class).toEqual('MalfunctionError');
+            expect(parsed.message).toContain('corrupt');
+          },
+        );
 
-      then('the corrupt-manifest json error shape is locked (machine contract)', () => {
-        // the rendered json carries {class, message} only (no machine-specific path),
-        // so it is deterministic — the json twin of the tree error above, the last
-        // `actor list` output variant per rule.require.contract-snapshot-exhaustiveness
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
-      });
-    });
+        then(
+          'the corrupt-manifest json error shape is locked (machine contract)',
+          () => {
+            // the rendered json carries {class, message} only (no machine-specific path),
+            // so it is deterministic — the json twin of the tree error above, the last
+            // `actor list` output variant per rule.require.contract-snapshot-exhaustiveness
+            expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+          },
+        );
+      },
+    );
   });
 
   // the HASH-actor path — an enroll with a specific roleset lands in a hash actor, never
   // the repo actor, and its json must carry the whole content-addressed exid
-  given('[case6] a linked repo with ONE hash actor enrolled (--roles -driver)', () => {
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'actor-list-hash' });
-      const configDir = genTempDir({ slug: 'actor-list-hash-cfg' });
-      setupEnrollFixture({ dir });
-      const stubPath = setupRichStubBrainPath({ dir });
-      const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
-      const { bg } = await enrollCloneAndWaitReady({
-        dir,
-        env,
-        as: '@:reviewer',
-        extraArgs: ['--roles', '-driver'],
+  given(
+    '[case6] a linked repo with ONE hash actor enrolled (--roles -driver)',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'actor-list-hash' });
+        const configDir = genTempDir({ slug: 'actor-list-hash-cfg' });
+        setupEnrollFixture({ dir });
+        const stubPath = setupRichStubBrainPath({ dir });
+        const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
+        const { bg } = await enrollCloneAndWaitReady({
+          dir,
+          env,
+          as: '@:reviewer',
+          extraArgs: ['--roles', '-driver'],
+        });
+        return { dir, env, bg };
       });
-      return { dir, env, bg };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
+      afterAll(async () => {
+        await scene.bg.kill();
+      });
 
-    when('[t0] `actor list --output json` after the enroll', () => {
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinaryAsync({
-          args: ['actor', 'list', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
+      when('[t0] `actor list --output json` after the enroll', () => {
+        const run = useThen('exits 0', () =>
+          invokeRhachetCliBinaryAsync({
+            args: ['actor', 'list', '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          }),
+        );
+
+        then(
+          'the machine shape carries the whole hash exid, and no driver',
+          () => {
+            expect(run.status).toEqual(0);
+            const parsed = JSON.parse(run.stdout) as {
+              actors: { exid: string; brain: string; roles: string[] }[];
+            };
+            expect(parsed.actors).toHaveLength(1);
+            const actor = parsed.actors[0]!;
+            // the whole 8-hex hash, namespaced — never an elided or bare form
+            expect(actor.exid).toMatch(/^hash=[0-9a-f]{8}$/);
+            expect(actor.brain).toEqual('claude');
+            expect(actor.roles).not.toContain('driver');
+          },
+        );
+
+        then('the machine shape is locked, beside its repo-actor peer', () => {
+          // a `--roles -driver` enroll is a delta actor, so the hash is a content address of
+          //   `{ brain, base: 'ambient', delta }`; it holds still per delta and needs no mask
+          expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+        });
+      });
+
+      when(
+        '[t1] `actor list` (the tree a human reads) after the enroll',
+        () => {
+          const run = useThen('exits 0', () =>
+            invokeRhachetCliBinaryAsync({
+              args: ['actor', 'list'],
+              cwd: scene.dir,
+              env: scene.env,
+              logOnError: false,
+            }),
+          );
+
+          then('the tree names the hash actor by its `@hash=` address', () => {
+            expect(run.status).toEqual(0);
+            expect(run.stdout).toMatch(/@hash=[0-9a-f]{8}/);
+          });
+
+          then(
+            'the hash-actor tree is locked, beside its repo-actor peer',
+            () => {
+              // the human twin of [t0]: a hash actor renders `@hash=<8hex>`, a different address
+              //   shape than the repo actor's `@repo=ambient` ([case2])
+              expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+            },
+          );
+        },
       );
-
-      then('the machine shape carries the whole hash exid, and no driver', () => {
-        expect(run.status).toEqual(0);
-        const parsed = JSON.parse(run.stdout) as {
-          actors: { exid: string; brain: string; roles: string[] }[];
-        };
-        expect(parsed.actors).toHaveLength(1);
-        const actor = parsed.actors[0]!;
-        // the whole 8-hex hash, namespaced — never an elided or bare form
-        expect(actor.exid).toMatch(/^hash=[0-9a-f]{8}$/);
-        expect(actor.brain).toEqual('claude');
-        expect(actor.roles).not.toContain('driver');
-      });
-
-      then('the machine shape is locked, beside its repo-actor peer', () => {
-        // a `--roles -driver` enroll is a delta actor, so the hash is a content address of
-        //   `{ brain, base: 'ambient', delta }`; it holds still per delta and needs no mask
-        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] `actor list` (the tree a human reads) after the enroll', () => {
-      const run = useThen('exits 0', () =>
-        invokeRhachetCliBinaryAsync({
-          args: ['actor', 'list'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
-      );
-
-      then('the tree names the hash actor by its `@hash=` address', () => {
-        expect(run.status).toEqual(0);
-        expect(run.stdout).toMatch(/@hash=[0-9a-f]{8}/);
-      });
-
-      then('the hash-actor tree is locked, beside its repo-actor peer', () => {
-        // the human twin of [t0]: a hash actor renders `@hash=<8hex>`, a different address
-        //   shape than the repo actor's `@repo=ambient` ([case2])
-        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 });

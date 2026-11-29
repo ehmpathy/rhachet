@@ -2,9 +2,8 @@ import type {
   KeyrackHostManifest,
   KeyrackHostVault,
 } from '@src/domain.objects/keyrack';
-
-import { asKeyrackKeyEnv } from '../../../asKeyrackKeyEnv';
-import { asKeyrackKeyOrg } from '../../../asKeyrackKeyOrg';
+import { asKeyrackKeyEnv } from '@src/domain.operations/keyrack/asKeyrackKeyEnv';
+import { asKeyrackKeyOrg } from '@src/domain.operations/keyrack/asKeyrackKeyOrg';
 
 /**
  * .what = for a tree-scoped (specific-org) aws.params key, look up the org's keyrack-declared

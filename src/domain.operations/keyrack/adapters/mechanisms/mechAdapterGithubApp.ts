@@ -2,10 +2,10 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { addDuration, asIsoTimeStamp } from 'iso-time';
 
 import type { KeyrackGrantMechanismAdapter } from '@src/domain.objects/keyrack';
+import { runGh } from '@src/domain.operations/keyrack/infra/gh/runGh';
 import { getOneLazyEsmModuleLoader } from '@src/infra/importEsmSafe/getOneLazyEsmModuleLoader';
 
 import { createInterface } from 'node:readline';
-import { runGh } from '../../infra/gh/runGh';
 import { genGithubAppSource } from './genGithubAppSource';
 
 /**

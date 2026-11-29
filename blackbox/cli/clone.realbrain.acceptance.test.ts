@@ -1,5 +1,4 @@
-import { given, then, useBeforeAll, when } from 'test-fns';
-import { genTempDir } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import {
   asCloneSayHeadSnapshotSafe,
@@ -7,8 +6,8 @@ import {
   expectCloneSaySuccessTree,
   getRealClaudeOrThrow,
   sayAndPollForMarker,
-  setupEnrollFixture,
   setRealClaudeFirstRunAccepted,
+  setupEnrollFixture,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
 
 /**
@@ -97,17 +96,20 @@ describe('rhx clone reach vs a REAL claude (real acceptance)', () => {
         expect(roundtrip.landed).toBe(true);
       });
 
-      then('the say tree names a SUCCESS verdict, addressed to this clone', () => {
-        // ⚠️ a FULL-stdout snapshot was tried here and is wrong: the verdict READS brain
-        // state, so a dispatch that races the brain's own turn renders `enqueued for` where
-        // an idle one renders `said to` — both exit 0, both correct, and the two differ in
-        // LINE COUNT. ⇒ the shapes are locked deterministically at the unit grain
-        // (computeCloneSayReport.test.ts); this asserts the live branch-invariant properties
-        expectCloneSaySuccessTree({
-          stdout: roundtrip.said.stdout,
-          serial: scene.serial,
-        });
-      });
+      then(
+        'the say tree names a SUCCESS verdict, addressed to this clone',
+        () => {
+          // ⚠️ a FULL-stdout snapshot was tried here and is wrong: the verdict READS brain
+          // state, so a dispatch that races the brain's own turn renders `enqueued for` where
+          // an idle one renders `said to` — both exit 0, both correct, and the two differ in
+          // LINE COUNT. ⇒ the shapes are locked deterministically at the unit grain
+          // (computeCloneSayReport.test.ts); this asserts the live branch-invariant properties
+          expectCloneSaySuccessTree({
+            stdout: roundtrip.said.stdout,
+            serial: scene.serial,
+          });
+        },
+      );
 
       then('the LIVE say head renders as snapped (masked vibecheck)', () => {
         // the complement to the assertion above: a human who reviews this PR sees the shape

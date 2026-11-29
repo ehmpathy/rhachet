@@ -1,6 +1,6 @@
 import type { ConstraintError } from 'helpful-errors';
 
-import { getKeyrackBlockedReport } from '../getKeyrackBlockedReport';
+import { getKeyrackBlockedReport } from '@src/domain.operations/keyrack/getKeyrackBlockedReport';
 
 /**
  * .what = the metadata bound `ConstraintError` accepts, read off the class itself

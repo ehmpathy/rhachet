@@ -1,7 +1,8 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { getError, given, then, when } from 'test-fns';
 
-import { isKeyrackFillProbeMiss } from '../fill/isKeyrackFillProbeMiss';
+import { isKeyrackFillProbeMiss } from '@src/domain.operations/keyrack/fill/isKeyrackFillProbeMiss';
+
 import { assertKeyrackReachAddressable } from './assertKeyrackReachAddressable';
 
 /**

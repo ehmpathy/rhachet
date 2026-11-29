@@ -1,4 +1,5 @@
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import { asCloneGetReplyFromScreen } from './asCloneGetReplyFromScreen';
 
 const RULE = '─'.repeat(80);

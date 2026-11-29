@@ -12,7 +12,8 @@
     "outDir": "dist",
     "target": "es2020",
     "lib": [
-      "DOM"
+      "DOM",
+      "ES2023"
     ],
     "incremental": true,
     "module": "commonjs",
@@ -38,6 +39,7 @@
     "**/*.ts"
   ],
   "exclude": [
+    ".agent/.cache",
     "dist",
     "coverage",
     "node_modules",

@@ -9,6 +9,7 @@ import { Thread } from '@src/domain.objects/Thread';
 import type { Threads } from '@src/domain.objects/Threads';
 import { genContextStitchTrail } from '@src/domain.operations/context/genContextStitchTrail';
 import { enweaveOneFanout } from '@src/domain.operations/weave/enweaveOneFanout';
+import { enweaveOneStitcher } from '@src/domain.operations/weave/enweaveOneStitcher';
 
 import { genStitchFanout } from './genStitchFanout';
 
@@ -74,6 +75,7 @@ describe('genStitchFanout type preservation', () => {
             {
               stitcher: stitcherFanout,
               threads: { main: threadMain },
+              enweave: enweaveOneStitcher,
             },
             context,
           );
@@ -96,6 +98,7 @@ describe('genStitchFanout type preservation', () => {
             {
               stitcher: stitcherFanout,
               threads: { main: threadMain },
+              enweave: enweaveOneStitcher,
             },
             context,
           );

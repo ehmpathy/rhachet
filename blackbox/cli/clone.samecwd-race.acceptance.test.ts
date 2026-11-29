@@ -2,20 +2,19 @@ import { asIsoTimeStamp } from 'iso-time';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
+import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
+import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
+import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
+import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
+import { asClaudeProjectSlug } from '@src/domain.operations/clone/asClaudeProjectSlug';
+
+import { mkdirSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { setupEnrollFixture } from '@/blackbox/.test/infra/enrollCloneHarness';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
-
-import { mkdirSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
-import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
-import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
-import { asClaudeProjectSlug } from '@src/domain.operations/clone/asClaudeProjectSlug';
-import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 
 /**
  * .what = the blackbox acceptance snapshot for `clone get`'s same-cwd-race
@@ -61,14 +60,17 @@ describe('rhx clone get same-cwd-race degradation (acceptance)', () => {
         // (render the brain dir, THEN spawn the clone). this is idempotent and
         // converges on the SAME actor genSampleCloneOndisk findserts below (same
         // { brain, roles } → same hash), so it provisions no second actor
-        const actor = await findsertActorOndisk({
-          repoPath: dir,
-          brain: 'claude',
-          roles: ['mechanic'],
-          delta: null,
-          reason: null,
-          logEnrollment: false,
-        }, { repo: { ambient: { roles: [] } } });
+        const actor = await findsertActorOndisk(
+          {
+            repoPath: dir,
+            brain: 'claude',
+            roles: ['mechanic'],
+            delta: null,
+            reason: null,
+            logEnrollment: false,
+          },
+          { repo: { ambient: { roles: [] } } },
+        );
         const brainDir = getBrainOndiskDir({
           actorDir: getActorOndiskDir({
             repoPath: actor.repoPath,
@@ -155,45 +157,51 @@ describe('rhx clone get same-cwd-race degradation (acceptance)', () => {
             expect(run.stderr).not.toContain('shared a cwd');
           });
 
-          then('the quarantined-empty json body shape is locked (machine contract)', () => {
-            // pair the field asserts with a snapshot per rule.require.snapshots — the
-            // exid inside exidsAmbiguous is a uuid asSnapshotSafe masks, so the body
-            // (empty messages + the STRUCTURED exidsAmbiguous cause + total/truncated)
-            // stays a stable machine shape a widened/renamed field surfaces against
-            expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
-          });
+          then(
+            'the quarantined-empty json body shape is locked (machine contract)',
+            () => {
+              // pair the field asserts with a snapshot per rule.require.snapshots — the
+              // exid inside exidsAmbiguous is a uuid asSnapshotSafe masks, so the body
+              // (empty messages + the STRUCTURED exidsAmbiguous cause + total/truncated)
+              // stays a stable machine shape a widened/renamed field surfaces against
+              expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+            },
+          );
         },
       );
 
-      when('[t1] `clone get` (tree, the default) reads the same history', () => {
-        const run = useThen('exits 0', () =>
-          invokeRhachetCliBinary({
-            args: ['clone', 'get', `@:${scene.serial}`],
-            cwd: scene.dir,
-            env: { CLAUDE_CONFIG_DIR: scene.decoyConfigDir },
-            logOnError: false,
-          }),
-        );
+      when(
+        '[t1] `clone get` (tree, the default) reads the same history',
+        () => {
+          const run = useThen('exits 0', () =>
+            invokeRhachetCliBinary({
+              args: ['clone', 'get', `@:${scene.serial}`],
+              cwd: scene.dir,
+              env: { CLAUDE_CONFIG_DIR: scene.decoyConfigDir },
+              logOnError: false,
+            }),
+          );
 
-        then('a human DOES get the shared-cwd advisory on stderr', () => {
-          // the empty history is EXPLAINED, never a silent empty — the fix half of
-          // the better-get promise. the tree keeps the advisory (a SPLIT, not a
-          // removal — the json arm above proves the machine gets a field instead)
-          expect(run.status).toEqual(0);
-          expect(run.stderr).toContain('🟡');
-          expect(run.stderr).toContain('shared a cwd');
-        });
+          then('a human DOES get the shared-cwd advisory on stderr', () => {
+            // the empty history is EXPLAINED, never a silent empty — the fix half of
+            // the better-get promise. the tree keeps the advisory (a SPLIT, not a
+            // removal — the json arm above proves the machine gets a field instead)
+            expect(run.status).toEqual(0);
+            expect(run.stderr).toContain('🟡');
+            expect(run.stderr).toContain('shared a cwd');
+          });
 
-        then('the exact advisory text matches the snapshot', () => {
-          // the .toContain asserts prove the advisory FIRES; this pins the FULL
-          // human-faced line (the cause + the per-worktree fix) so a drift in the
-          // text surfaces in review (rule.require.snapshots)
-          const advisoryLine = run.stderr
-            .split('\n')
-            .find((line) => line.includes('🟡'));
-          expect(advisoryLine).toMatchSnapshot();
-        });
-      });
+          then('the exact advisory text matches the snapshot', () => {
+            // the .toContain asserts prove the advisory FIRES; this pins the FULL
+            // human-faced line (the cause + the per-worktree fix) so a drift in the
+            // text surfaces in review (rule.require.snapshots)
+            const advisoryLine = run.stderr
+              .split('\n')
+              .find((line) => line.includes('🟡'));
+            expect(advisoryLine).toMatchSnapshot();
+          });
+        },
+      );
     },
   );
 });

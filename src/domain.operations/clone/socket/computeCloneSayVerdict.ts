@@ -1,7 +1,8 @@
 import type {
   CloneFocus,
   CloneInputRegion,
-} from '../screen/computeCloneInputState';
+} from '@src/domain.operations/clone/screen/computeCloneInputState';
+
 import type { CloneProbeBlindReason } from './asCloneGetReply';
 import type { CloneWithheldReason } from './computeCloneDispatchPrecheck';
 

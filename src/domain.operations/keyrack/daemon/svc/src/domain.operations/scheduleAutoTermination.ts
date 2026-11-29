@@ -1,7 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
-import type { DaemonActivityClock } from '../domain.objects/daemonActivityClock';
-import type { DaemonKeyStore } from '../domain.objects/daemonKeyStore';
+import type { DaemonActivityClock } from '@src/domain.operations/keyrack/daemon/svc/src/domain.objects/daemonActivityClock';
+import type { DaemonKeyStore } from '@src/domain.operations/keyrack/daemon/svc/src/domain.objects/daemonKeyStore';
 
 /**
  * .what = read a millisecond duration from an env var, or fall back to a default

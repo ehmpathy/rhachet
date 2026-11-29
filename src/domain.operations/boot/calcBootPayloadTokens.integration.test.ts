@@ -1,7 +1,8 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { getError, given, then, useThen, when } from 'test-fns';
 
-import { calcBrainTokens } from '../brainCost/calcBrainTokens';
+import { calcBrainTokens } from '@src/domain.operations/brainCost/calcBrainTokens';
+
 import { asBootEmittedPayload } from './asBootEmittedPayload';
 import { calcBootPayloadTokens } from './calcBootPayloadTokens';
 

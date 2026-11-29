@@ -2,9 +2,10 @@ import { ConstraintError } from 'helpful-errors';
 import { getError, given, then, useBeforeAll, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
+import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
+
 import { rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server, type Socket } from 'node:net';
-import { getCloneSocketPath } from '../getCloneSocketPath';
 import { connectToClone } from './connectToClone';
 
 /**

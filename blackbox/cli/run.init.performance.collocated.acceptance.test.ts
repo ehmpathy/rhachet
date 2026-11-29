@@ -1,8 +1,7 @@
-import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
-
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { measureAverageMs } from '@/blackbox/.test/infra/measureAverageMs';
 import { RUN_PERF_TEST } from '@/blackbox/.test/infra/RUN_PERF_TEST';

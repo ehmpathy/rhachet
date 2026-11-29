@@ -1,6 +1,6 @@
 import type { KeyrackHostManifest } from '@src/domain.objects/keyrack';
+import { asSortedHostSlugs } from '@src/domain.operations/keyrack/asSortedHostSlugs';
 
-import { asSortedHostSlugs } from '../asSortedHostSlugs';
 import { asKeyrackKeyReachLeaves } from './asKeyrackKeyReachLeaves';
 
 export const asKeyrackListTreestruct = (input: {

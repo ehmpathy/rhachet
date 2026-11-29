@@ -1,12 +1,13 @@
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
+import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
+
 import { setupEnrollFixture } from '@/blackbox/.test/infra/enrollCloneHarness';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
-import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
-import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 
 /**
  * .what = `rhx clone list` against repos with no clone, no actor dir, or no `.agent/`
@@ -47,22 +48,25 @@ describe('rhx clone reach (acceptance)', () => {
         expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
       });
 
-      then('the empty clone-list json machine shape is locked (catches a drifted shape)', () => {
-        // the MACHINE counterpart of the empty tree — a consumer reads an empty
-        // `actors` array, never a box-glyph, so the empty state has BOTH variants
-        // snapped, a mirror of the actor-list empty json (uc.11)
-        const listedJson = invokeRhachetCliBinary({
-          args: ['clone', 'list', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(listedJson.status).toEqual(0);
-        expect(listedJson.stdout).not.toContain('├─');
-        const parsed = JSON.parse(listedJson.stdout) as { actors: unknown[] };
-        expect(parsed.actors).toEqual([]);
-        expect(asSnapshotSafe(listedJson.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the empty clone-list json machine shape is locked (catches a drifted shape)',
+        () => {
+          // the MACHINE counterpart of the empty tree — a consumer reads an empty
+          // `actors` array, never a box-glyph, so the empty state has BOTH variants
+          // snapped, a mirror of the actor-list empty json (uc.11)
+          const listedJson = invokeRhachetCliBinary({
+            args: ['clone', 'list', '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(listedJson.status).toEqual(0);
+          expect(listedJson.stdout).not.toContain('├─');
+          const parsed = JSON.parse(listedJson.stdout) as { actors: unknown[] };
+          expect(parsed.actors).toEqual([]);
+          expect(asSnapshotSafe(listedJson.stdout)).toMatchSnapshot();
+        },
+      );
     });
 
     when('[t1] `clone list @<unknown-actor>` (an invalid actor scope)', () => {
@@ -77,82 +81,104 @@ describe('rhx clone reach (acceptance)', () => {
 
       then('it exits non-zero and names the fix (no actor matches)', () => {
         expect(listed.status).not.toEqual(0);
-        expect(listed.stderr.toLowerCase()).toMatch(/no.*actor|no match|deadbeef/);
+        expect(listed.stderr.toLowerCase()).toMatch(
+          /no.*actor|no match|deadbeef/,
+        );
       });
 
-      then('the unknown-actor error format is locked (visual spot-check)', () => {
-        // @deadbeef is a fixed literal prefix that matches no enrolled actor — the
-        // error is token-free, so it locks the exact text a caller reads against drift
-        expect(asSnapshotSafe(listed.stderr)).toMatchSnapshot();
-      });
-
-      then('the unknown-actor json error shape is locked (machine contract)', () => {
-        // the MACHINE twin — a cron that scopes `clone list @<actor>` on an unknown
-        // prefix must read the failure as a structured field, not scrape the tree
-        const listedJson = invokeRhachetCliBinary({
-          args: ['clone', 'list', '@deadbeef', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(listedJson.status).toEqual(2);
-        const parsed = JSON.parse(listedJson.stderr) as {
-          class: string;
-          message: string;
-        };
-        expect(parsed.class).toEqual('ConstraintError');
-        expect(parsed.message.toLowerCase()).toMatch(/no.*actor|deadbeef/);
-        expect(asSnapshotSafe(listedJson.stderr)).toMatchSnapshot();
-      });
-    });
-
-    when('[t2] `clone whoami` with a STALE clone-serial env (names no on-disk clone)', () => {
-      // the infra-fault branch of whoami: a process carries a clone serial in its env
-      // (RHACHET_CLONE_SERIAL) — so it IS a clone — but that serial resolves to no clone
-      // on disk (e.g. its record was reaped by `clone prune` while the process lived on).
-      // this is a SERVER fault (a MalfunctionError, exit 1), distinct from t5b's caller
-      // fault (no serial at all → a ConstraintError, exit 2) — so a self-managed clone is
-      // never handed a fabricated identity for a serial that no longer exists
-      const staleSerial = '00000000-0000-4000-8000-000000000000';
-      const bad = useThen('whoami fails loud for a serial with no on-disk clone', () =>
-        invokeRhachetCliBinary({
-          args: ['clone', 'whoami'],
-          cwd: scene.dir,
-          env: { ...scene.env, RHACHET_CLONE_SERIAL: staleSerial },
-          logOnError: false,
-        }),
+      then(
+        'the unknown-actor error format is locked (visual spot-check)',
+        () => {
+          // @deadbeef is a fixed literal prefix that matches no enrolled actor — the
+          // error is token-free, so it locks the exact text a caller reads against drift
+          expect(asSnapshotSafe(listed.stderr)).toMatchSnapshot();
+        },
       );
 
-      then('it exits 1 (a server fault) and names the stale-serial cause', () => {
-        expect(bad.status).toEqual(1);
-        expect(bad.stderr.toLowerCase()).toContain('no on-disk clone');
-      });
-
-      then('the stale-serial whoami error format is locked (visual spot-check)', () => {
-        // the message headline is token-free (the serial lives in metadata, masked by
-        // asSnapshotSafe), so this locks the exact MalfunctionError text against drift
-        expect(asSnapshotSafe(bad.stderr)).toMatchSnapshot();
-      });
-
-      then('the stale-serial whoami json error shape is locked (machine contract)', () => {
-        // the MACHINE twin — a self-managed clone that reads whoami --output json must
-        // read the infra fault as a parseable MalfunctionError, never scrape tree prose
-        const badJson = invokeRhachetCliBinary({
-          args: ['clone', 'whoami', '--output', 'json'],
-          cwd: scene.dir,
-          env: { ...scene.env, RHACHET_CLONE_SERIAL: staleSerial },
-          logOnError: false,
-        });
-        expect(badJson.status).toEqual(1);
-        const parsed = JSON.parse(badJson.stderr) as {
-          class: string;
-          message: string;
-        };
-        expect(parsed.class).toEqual('MalfunctionError');
-        expect(parsed.message.toLowerCase()).toContain('no on-disk clone');
-        expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the unknown-actor json error shape is locked (machine contract)',
+        () => {
+          // the MACHINE twin — a cron that scopes `clone list @<actor>` on an unknown
+          // prefix must read the failure as a structured field, not scrape the tree
+          const listedJson = invokeRhachetCliBinary({
+            args: ['clone', 'list', '@deadbeef', '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(listedJson.status).toEqual(2);
+          const parsed = JSON.parse(listedJson.stderr) as {
+            class: string;
+            message: string;
+          };
+          expect(parsed.class).toEqual('ConstraintError');
+          expect(parsed.message.toLowerCase()).toMatch(/no.*actor|deadbeef/);
+          expect(asSnapshotSafe(listedJson.stderr)).toMatchSnapshot();
+        },
+      );
     });
+
+    when(
+      '[t2] `clone whoami` with a STALE clone-serial env (names no on-disk clone)',
+      () => {
+        // the infra-fault branch of whoami: a process carries a clone serial in its env
+        // (RHACHET_CLONE_SERIAL) — so it IS a clone — but that serial resolves to no clone
+        // on disk (e.g. its record was reaped by `clone prune` while the process lived on).
+        // this is a SERVER fault (a MalfunctionError, exit 1), distinct from t5b's caller
+        // fault (no serial at all → a ConstraintError, exit 2) — so a self-managed clone is
+        // never handed a fabricated identity for a serial that no longer exists
+        const staleSerial = '00000000-0000-4000-8000-000000000000';
+        const bad = useThen(
+          'whoami fails loud for a serial with no on-disk clone',
+          () =>
+            invokeRhachetCliBinary({
+              args: ['clone', 'whoami'],
+              cwd: scene.dir,
+              env: { ...scene.env, RHACHET_CLONE_SERIAL: staleSerial },
+              logOnError: false,
+            }),
+        );
+
+        then(
+          'it exits 1 (a server fault) and names the stale-serial cause',
+          () => {
+            expect(bad.status).toEqual(1);
+            expect(bad.stderr.toLowerCase()).toContain('no on-disk clone');
+          },
+        );
+
+        then(
+          'the stale-serial whoami error format is locked (visual spot-check)',
+          () => {
+            // the message headline is token-free (the serial lives in metadata, masked by
+            // asSnapshotSafe), so this locks the exact MalfunctionError text against drift
+            expect(asSnapshotSafe(bad.stderr)).toMatchSnapshot();
+          },
+        );
+
+        then(
+          'the stale-serial whoami json error shape is locked (machine contract)',
+          () => {
+            // the MACHINE twin — a self-managed clone that reads whoami --output json must
+            // read the infra fault as a parseable MalfunctionError, never scrape tree prose
+            const badJson = invokeRhachetCliBinary({
+              args: ['clone', 'whoami', '--output', 'json'],
+              cwd: scene.dir,
+              env: { ...scene.env, RHACHET_CLONE_SERIAL: staleSerial },
+              logOnError: false,
+            });
+            expect(badJson.status).toEqual(1);
+            const parsed = JSON.parse(badJson.stderr) as {
+              class: string;
+              message: string;
+            };
+            expect(parsed.class).toEqual('MalfunctionError');
+            expect(parsed.message.toLowerCase()).toContain('no on-disk clone');
+            expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
+          },
+        );
+      },
+    );
 
     when('[t3] `say --await <bad>` (the await-target guard)', () => {
       // the say-verb twin of t8c's --format guard: `--await` names the caller's target state
@@ -164,7 +190,15 @@ describe('rhx clone reach (acceptance)', () => {
       // to at all) AND lets the case snapshot locally, off the credentialed-enroll pty wall
       const bad = useThen('a malformed --await fails loud', () =>
         invokeRhachetCliBinary({
-          args: ['clone', 'say', '@:driver', '--what', 'hello', '--await', 'bogus'],
+          args: [
+            'clone',
+            'say',
+            '@:driver',
+            '--what',
+            'hello',
+            '--await',
+            'bogus',
+          ],
           cwd: scene.dir,
           env: scene.env,
           logOnError: false,
@@ -187,23 +221,25 @@ describe('rhx clone reach (acceptance)', () => {
     when('[t4] `say --await <bad> --output json` (the machine twin)', () => {
       // the json twin of t3 — a machine that selects a target state must read a malformed
       // value as a structured error field, never scrape the human tree
-      const badJson = useThen('a malformed --await fails loud with a shape', () =>
-        invokeRhachetCliBinary({
-          args: [
-            'clone',
-            'say',
-            '@:driver',
-            '--what',
-            'hello',
-            '--await',
-            'bogus',
-            '--output',
-            'json',
-          ],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
+      const badJson = useThen(
+        'a malformed --await fails loud with a shape',
+        () =>
+          invokeRhachetCliBinary({
+            args: [
+              'clone',
+              'say',
+              '@:driver',
+              '--what',
+              'hello',
+              '--await',
+              'bogus',
+              '--output',
+              'json',
+            ],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          }),
       );
 
       then('it exits 2 (a caller fault) and the error is parseable', () => {
@@ -216,9 +252,12 @@ describe('rhx clone reach (acceptance)', () => {
         expect(parsed.message.toLowerCase()).toContain('--await');
       });
 
-      then('the bad-await json error shape is locked (machine contract)', () => {
-        expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the bad-await json error shape is locked (machine contract)',
+        () => {
+          expect(asSnapshotSafe(badJson.stderr)).toMatchSnapshot();
+        },
+      );
     });
   });
 
@@ -229,83 +268,97 @@ describe('rhx clone reach (acceptance)', () => {
   // rows. a caller hits this after a prune reaps an actor's last clone (the actor dir
   // survives the reap), so the variant owes a locked snapshot per
   // rule.require.contract-snapshot-exhaustiveness
-  given('[case6] a linked repo with an actor enrolled but NO clones under it', () => {
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'clone-actor-empty' });
-      setupEnrollFixture({ dir });
-      // plant a valid actor with NO clone via the REAL op enroll uses — findsert the
-      // actor dir (brain config + roles log), never a clone. the exid is deterministic
-      // (genEnrollmentHash of {brain, roles}), so the scoped render locks stably
-      const actor = await findsertActorOndisk({
-        repoPath: dir,
-        brain: 'claude',
-        roles: ['mechanic'],
-        delta: null,
-        reason: null,
-        logEnrollment: true,
-      }, { repo: { ambient: { roles: [] } } });
-      return {
-        dir,
-        exid: actor.exid,
-        env: { PATH: process.env.PATH ?? '' },
-      };
-    });
-
-    when('[t0] `clone list @<exid>` for an actor with no clones', () => {
-      const listed = useThen('the actor-scoped empty list renders', () =>
-        invokeRhachetCliBinary({
-          args: ['clone', 'list', `@${scene.exid}`],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 0 and shows the actor header with NO clone rows', () => {
-        expect(listed.status).toEqual(0);
-        // the actor IS resolved (unlike case4 t1's fail-loud), so no error — but it has
-        // no clones, so never a LIVE/DEAD/DEAF row under it
-        expect(listed.stdout).not.toContain('state=LIVE');
-        expect(listed.stdout).not.toContain('state=DEAD');
-        expect(listed.stdout).not.toContain('state=DEAF');
-      });
-
-      then('the scoped (no clones) leaf names its fix, like every empty state', () => {
-        // consistency with every other empty state (rule.require.errors-name-the-fix):
-        // the scoped leaf names the SINGLE enroll move (the caller already named this
-        // identity, so the unscoped `…or see identities` clause is redundant here)
-        expect(listed.stdout).toContain('(no clones)');
-        expect(listed.stdout).toContain('enroll one with `rhx enroll <brain>`');
-        expect(listed.stdout).not.toContain('rhx actor list');
-      });
-
-      then('the actor-scoped empty format is locked (visual spot-check)', () => {
-        // the actor exid is deterministic, so the one-header-no-rows layout is a fixed,
-        // token-free shape — locks the exact variant a caller reads after a prune reaps
-        // an actor's last clone, per rule.require.contract-snapshot-exhaustiveness
-        expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
-      });
-
-      then('the actor-scoped empty json machine shape is locked', () => {
-        // the MACHINE twin — a cron that scopes `clone list @<actor>` on a reaped actor
-        // reads ONE actor with an empty `clones` array, never a box-glyph
-        const listedJson = invokeRhachetCliBinary({
-          args: ['clone', 'list', `@${scene.exid}`, '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        });
-        expect(listedJson.status).toEqual(0);
-        expect(listedJson.stdout).not.toContain('├─');
-        const parsed = JSON.parse(listedJson.stdout) as {
-          actors: { clones: unknown[] }[];
+  given(
+    '[case6] a linked repo with an actor enrolled but NO clones under it',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'clone-actor-empty' });
+        setupEnrollFixture({ dir });
+        // plant a valid actor with NO clone via the REAL op enroll uses — findsert the
+        // actor dir (brain config + roles log), never a clone. the exid is deterministic
+        // (genEnrollmentHash of {brain, roles}), so the scoped render locks stably
+        const actor = await findsertActorOndisk(
+          {
+            repoPath: dir,
+            brain: 'claude',
+            roles: ['mechanic'],
+            delta: null,
+            reason: null,
+            logEnrollment: true,
+          },
+          { repo: { ambient: { roles: [] } } },
+        );
+        return {
+          dir,
+          exid: actor.exid,
+          env: { PATH: process.env.PATH ?? '' },
         };
-        expect(parsed.actors).toHaveLength(1);
-        expect(parsed.actors[0]!.clones).toEqual([]);
-        expect(asSnapshotSafe(listedJson.stdout)).toMatchSnapshot();
       });
-    });
-  });
+
+      when('[t0] `clone list @<exid>` for an actor with no clones', () => {
+        const listed = useThen('the actor-scoped empty list renders', () =>
+          invokeRhachetCliBinary({
+            args: ['clone', 'list', `@${scene.exid}`],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          }),
+        );
+
+        then('it exits 0 and shows the actor header with NO clone rows', () => {
+          expect(listed.status).toEqual(0);
+          // the actor IS resolved (unlike case4 t1's fail-loud), so no error — but it has
+          // no clones, so never a LIVE/DEAD/DEAF row under it
+          expect(listed.stdout).not.toContain('state=LIVE');
+          expect(listed.stdout).not.toContain('state=DEAD');
+          expect(listed.stdout).not.toContain('state=DEAF');
+        });
+
+        then(
+          'the scoped (no clones) leaf names its fix, like every empty state',
+          () => {
+            // consistency with every other empty state (rule.require.errors-name-the-fix):
+            // the scoped leaf names the SINGLE enroll move (the caller already named this
+            // identity, so the unscoped `…or see identities` clause is redundant here)
+            expect(listed.stdout).toContain('(no clones)');
+            expect(listed.stdout).toContain(
+              'enroll one with `rhx enroll <brain>`',
+            );
+            expect(listed.stdout).not.toContain('rhx actor list');
+          },
+        );
+
+        then(
+          'the actor-scoped empty format is locked (visual spot-check)',
+          () => {
+            // the actor exid is deterministic, so the one-header-no-rows layout is a fixed,
+            // token-free shape — locks the exact variant a caller reads after a prune reaps
+            // an actor's last clone, per rule.require.contract-snapshot-exhaustiveness
+            expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
+          },
+        );
+
+        then('the actor-scoped empty json machine shape is locked', () => {
+          // the MACHINE twin — a cron that scopes `clone list @<actor>` on a reaped actor
+          // reads ONE actor with an empty `clones` array, never a box-glyph
+          const listedJson = invokeRhachetCliBinary({
+            args: ['clone', 'list', `@${scene.exid}`, '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(listedJson.status).toEqual(0);
+          expect(listedJson.stdout).not.toContain('├─');
+          const parsed = JSON.parse(listedJson.stdout) as {
+            actors: { clones: unknown[] }[];
+          };
+          expect(parsed.actors).toHaveLength(1);
+          expect(parsed.actors[0]!.clones).toEqual([]);
+          expect(asSnapshotSafe(listedJson.stdout)).toMatchSnapshot();
+        });
+      });
+    },
+  );
 
   // the UNSCOPED clone-less-actor-HIDE — the dogfood fix (a human hit a bare `clone list`
   // cluttered with actors whose clones were all reaped). an unscoped `clone list` shows
@@ -331,14 +384,17 @@ describe('rhx clone reach (acceptance)', () => {
         });
         // actor B (roles=[architect]) is CLONE-LESS → findsert the actor dir, never a clone.
         // a DIFFERENT roleset → a DIFFERENT deterministic exid, so the two never collide
-        const empty = await findsertActorOndisk({
-          repoPath: dir,
-          brain: 'claude',
-          roles: ['architect'],
-          delta: null,
-          reason: null,
-          logEnrollment: true,
-        }, { repo: { ambient: { roles: [] } } });
+        const empty = await findsertActorOndisk(
+          {
+            repoPath: dir,
+            brain: 'claude',
+            roles: ['architect'],
+            delta: null,
+            reason: null,
+            logEnrollment: true,
+          },
+          { repo: { ambient: { roles: [] } } },
+        );
         return {
           dir,
           ownerExid: owner.actorExid,
@@ -375,12 +431,15 @@ describe('rhx clone reach (acceptance)', () => {
           },
         );
 
-        then('the unscoped-mixed tree format is locked (visual regression)', () => {
-          // the actor exids are deterministic (genEnrollmentHash of {brain, roles}); the
-          // clone serial + since-time are masked by asSnapshotSafe — so the WHOLE layout
-          // (which actor shows, which is hidden, the `└─` seat) is a stable, token-free lock
-          expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
-        });
+        then(
+          'the unscoped-mixed tree format is locked (visual regression)',
+          () => {
+            // the actor exids are deterministic (genEnrollmentHash of {brain, roles}); the
+            // clone serial + since-time are masked by asSnapshotSafe — so the WHOLE layout
+            // (which actor shows, which is hidden, the `└─` seat) is a stable, token-free lock
+            expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
+          },
+        );
 
         then('json hides the clone-less actor too (tree ≡ json)', () => {
           // the MACHINE twin — a cron reads ONE actor (the owner), never the clone-less one
@@ -414,22 +473,28 @@ describe('rhx clone reach (acceptance)', () => {
         const dir = genTempDir({ slug: 'clone-list-all-empty' });
         setupEnrollFixture({ dir });
         // two clone-less actors, distinct rolesets → distinct hashes, zero clones between them
-        await findsertActorOndisk({
-          repoPath: dir,
-          brain: 'claude',
-          roles: ['mechanic'],
-          delta: null,
-          reason: null,
-          logEnrollment: true,
-        }, { repo: { ambient: { roles: [] } } });
-        await findsertActorOndisk({
-          repoPath: dir,
-          brain: 'claude',
-          roles: ['architect'],
-          delta: null,
-          reason: null,
-          logEnrollment: true,
-        }, { repo: { ambient: { roles: [] } } });
+        await findsertActorOndisk(
+          {
+            repoPath: dir,
+            brain: 'claude',
+            roles: ['mechanic'],
+            delta: null,
+            reason: null,
+            logEnrollment: true,
+          },
+          { repo: { ambient: { roles: [] } } },
+        );
+        await findsertActorOndisk(
+          {
+            repoPath: dir,
+            brain: 'claude',
+            roles: ['architect'],
+            delta: null,
+            reason: null,
+            logEnrollment: true,
+          },
+          { repo: { ambient: { roles: [] } } },
+        );
         return { dir, env: { PATH: process.env.PATH ?? '' } };
       });
 
@@ -501,54 +566,68 @@ describe('rhx clone reach (acceptance)', () => {
         }),
       );
 
-      then('it does NOT crash — it shows the DISTINCT not-linked state + link fix', () => {
-        // an absent .agent/ is not a fault for a read: it degrades to a labelled empty
-        // state, never a stack trace. the label names the link fix (`rhx init --roles`),
-        // NOT the enroll hint — an unlinked repo cannot enroll
-        expect(listed.status).toEqual(0);
-        expect(listed.stdout.toLowerCase()).toContain('repo not linked');
-        expect(listed.stdout).toContain('rhx init --roles');
-      });
-
-      then('it does NOT show the linked-but-empty enroll state (a distinct label)', () => {
-        // the unlinked repo must read DIFFERENTLY from a linked repo with no clones
-        // (which says "no actors enrolled yet")
-        expect(listed.stdout.toLowerCase()).not.toContain(
-          'no actors enrolled yet',
-        );
-      });
-
-      then('the unlinked-repo not-linked format is locked (visual spot-check)', () => {
-        // the unlinked outcome is token-free; locks the exact experience a first-time
-        // caller reads before any `rhachet roles link`
-        expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] `clone list --output json` in an unlinked repo (no .agent/)', () => {
-      const listedJson = useThen('exits 0 (a read degrades gracefully)', () =>
-        invokeRhachetCliBinary({
-          args: ['clone', 'list', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
+      then(
+        'it does NOT crash — it shows the DISTINCT not-linked state + link fix',
+        () => {
+          // an absent .agent/ is not a fault for a read: it degrades to a labelled empty
+          // state, never a stack trace. the label names the link fix (`rhx init --roles`),
+          // NOT the enroll hint — an unlinked repo cannot enroll
+          expect(listed.status).toEqual(0);
+          expect(listed.stdout.toLowerCase()).toContain('repo not linked');
+          expect(listed.stdout).toContain('rhx init --roles');
+        },
       );
 
-      then('the machine shape degrades to an empty actors array', () => {
-        // the machine view does NOT distinguish unlinked from linked-but-empty — the
-        // "(repo not linked)" label is a HUMAN-tree affordance only; both read
-        // `{ "actors": [] }` to a machine. the parity of `actor list` (its case4 t1)
-        expect(listedJson.status).toEqual(0);
-        expect(listedJson.stdout).not.toContain('├─');
-        const parsed = JSON.parse(listedJson.stdout) as { actors: unknown[] };
-        expect(parsed.actors).toEqual([]);
-      });
+      then(
+        'it does NOT show the linked-but-empty enroll state (a distinct label)',
+        () => {
+          // the unlinked repo must read DIFFERENTLY from a linked repo with no clones
+          // (which says "no actors enrolled yet")
+          expect(listed.stdout.toLowerCase()).not.toContain(
+            'no actors enrolled yet',
+          );
+        },
+      );
 
-      then('the unlinked-repo clone-list json shape is locked (machine contract)', () => {
-        expect(asSnapshotSafe(listedJson.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the unlinked-repo not-linked format is locked (visual spot-check)',
+        () => {
+          // the unlinked outcome is token-free; locks the exact experience a first-time
+          // caller reads before any `rhachet roles link`
+          expect(asSnapshotSafe(listed.stdout)).toMatchSnapshot();
+        },
+      );
     });
-  });
 
+    when(
+      '[t1] `clone list --output json` in an unlinked repo (no .agent/)',
+      () => {
+        const listedJson = useThen('exits 0 (a read degrades gracefully)', () =>
+          invokeRhachetCliBinary({
+            args: ['clone', 'list', '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          }),
+        );
+
+        then('the machine shape degrades to an empty actors array', () => {
+          // the machine view does NOT distinguish unlinked from linked-but-empty — the
+          // "(repo not linked)" label is a HUMAN-tree affordance only; both read
+          // `{ "actors": [] }` to a machine. the parity of `actor list` (its case4 t1)
+          expect(listedJson.status).toEqual(0);
+          expect(listedJson.stdout).not.toContain('├─');
+          const parsed = JSON.parse(listedJson.stdout) as { actors: unknown[] };
+          expect(parsed.actors).toEqual([]);
+        });
+
+        then(
+          'the unlinked-repo clone-list json shape is locked (machine contract)',
+          () => {
+            expect(asSnapshotSafe(listedJson.stdout)).toMatchSnapshot();
+          },
+        );
+      },
+    );
+  });
 });

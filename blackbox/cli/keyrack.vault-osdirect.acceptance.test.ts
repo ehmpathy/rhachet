@@ -45,20 +45,23 @@ describe('keyrack vault-osdirect', () => {
         expect(result.status).toEqual(2);
       });
 
-      then('returns locked status for prep keys (vault keys require unlock)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(Array.isArray(parsed)).toBe(true);
-        const locked = parsed.filter(
-          (a: { status: string }) => a.status === 'locked',
-        );
-        // .note = 2 locked = 2 prep-specific (env=all key has no vault entry, so it's absent)
-        expect(locked.length).toEqual(2);
-      });
+      then(
+        'returns locked status for prep keys (vault keys require unlock)',
+        () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(Array.isArray(parsed)).toBe(true);
+          const locked = parsed.filter(
+            (a: { status: string }) => a.status === 'locked',
+          );
+          // .note = 2 locked = 2 prep-specific (env=all key has no vault entry, so it's absent)
+          expect(locked.length).toEqual(2);
+        },
+      );
 
       then('does NOT contain prod keys', () => {
         const parsed = JSON.parse(result.stdout);
-        const prodAttempts = parsed.filter(
-          (a: { slug?: string }) => a.slug?.includes('.prod.'),
+        const prodAttempts = parsed.filter((a: { slug?: string }) =>
+          a.slug?.includes('.prod.'),
         );
         expect(prodAttempts.length).toEqual(0);
       });
@@ -136,19 +139,22 @@ describe('keyrack vault-osdirect', () => {
         expect(result.status).toEqual(2);
       });
 
-      then('returns locked status for prod keys (vault keys require unlock)', () => {
-        const parsed = JSON.parse(result.stdout);
-        const locked = parsed.filter(
-          (a: { status: string }) => a.status === 'locked',
-        );
-        // .note = 2 locked = 2 prod-specific (env=all key has no vault entry, so it's absent)
-        expect(locked.length).toEqual(2);
-      });
+      then(
+        'returns locked status for prod keys (vault keys require unlock)',
+        () => {
+          const parsed = JSON.parse(result.stdout);
+          const locked = parsed.filter(
+            (a: { status: string }) => a.status === 'locked',
+          );
+          // .note = 2 locked = 2 prod-specific (env=all key has no vault entry, so it's absent)
+          expect(locked.length).toEqual(2);
+        },
+      );
 
       then('does NOT contain prep keys', () => {
         const parsed = JSON.parse(result.stdout);
-        const prepAttempts = parsed.filter(
-          (a: { slug?: string }) => a.slug?.includes('.prep.'),
+        const prepAttempts = parsed.filter((a: { slug?: string }) =>
+          a.slug?.includes('.prep.'),
         );
         expect(prepAttempts.length).toEqual(0);
       });
@@ -229,9 +235,12 @@ describe('keyrack vault-osdirect', () => {
         }),
       );
 
-      then('exits with status 2 (contains locked key testorg.all.SHARED_API_KEY)', () => {
-        expect(result.status).toEqual(2);
-      });
+      then(
+        'exits with status 2 (contains locked key testorg.all.SHARED_API_KEY)',
+        () => {
+          expect(result.status).toEqual(2);
+        },
+      );
 
       then('returns 4 granted keys (2 per env)', () => {
         const parsed = JSON.parse(result.stdout);
@@ -247,36 +256,39 @@ describe('keyrack vault-osdirect', () => {
       });
     });
 
-    when('[t3] get --for repo --env prep (human readable, without unlock)', () => {
-      // relock to clear daemon keys from t2 unlock
-      useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'relock'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-          logOnError: false,
-        }),
-      );
+    when(
+      '[t3] get --for repo --env prep (human readable, without unlock)',
+      () => {
+        // relock to clear daemon keys from t2 unlock
+        useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'relock'],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+            logOnError: false,
+          }),
+        );
 
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--for', 'repo', '--env', 'prep'],
-          cwd: repo.path,
-          env: envIsolated(repo.path),
-        }),
-      );
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'get', '--for', 'repo', '--env', 'prep'],
+            cwd: repo.path,
+            env: envIsolated(repo.path),
+          }),
+        );
 
-      then('exits with status 2 (locked keys exit non-zero)', () => {
-        expect(result.status).toEqual(2);
-      });
+        then('exits with status 2 (locked keys exit non-zero)', () => {
+          expect(result.status).toEqual(2);
+        });
 
-      then('output contains locked indicator', () => {
-        expect(result.stdout).toContain('locked');
-      });
+        then('output contains locked indicator', () => {
+          expect(result.stdout).toContain('locked');
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+      },
+    );
   });
 });

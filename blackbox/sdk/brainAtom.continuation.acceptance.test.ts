@@ -1,11 +1,11 @@
 import { given, then, when } from 'test-fns';
 import { z } from 'zod';
 
-// import from dist to verify export works for consumers
-import type { BrainAtom } from '../../dist';
-
 // import test fixtures from shared infra
 import { genMockedBrainAtom } from '@src/.test.assets/genMockedBrainAtom';
+
+// import from dist to verify export works for consumers
+import type { BrainAtom } from '../../dist';
 
 /**
  * acceptance tests for BrainAtom continuation via episode references

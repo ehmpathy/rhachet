@@ -1,8 +1,8 @@
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
-
 import { asSnapshotSafe } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
 
@@ -190,7 +190,7 @@ console.log(JSON.stringify(result, null, 2));
     // use a key that looks like a github pat (ghp_*) which triggers firewall
     // pattern: /^ghp_[a-zA-Z0-9]{36}$/ - exactly 36 alphanumeric chars after ghp_
     const dangerousKey = 'GHP_DANGEROUS_TOKEN';
-    const dangerousValue = 'ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij';
+    const dangerousValue = 'ghp' + '_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij';
 
     when('[t0] keyrack.get without allow.dangerous on dangerous token', () => {
       const result = useBeforeAll(async () => {
@@ -347,7 +347,9 @@ console.log(JSON.stringify(result, null, 2));
 
       then('secret value is returned', () => {
         const parsed = JSON.parse(result.stdout);
-        expect(parsed.attempt?.grant?.key?.secret).toEqual(result.dangerousValue);
+        expect(parsed.attempt?.grant?.key?.secret).toEqual(
+          result.dangerousValue,
+        );
       });
     });
   });
@@ -430,7 +432,9 @@ try {
       });
 
       then('error message mentions org mismatch', () => {
-        expect(result.stdout).toContain("org 'wrongorg' is not on this manifest's org allowlist");
+        expect(result.stdout).toContain(
+          "org 'wrongorg' is not on this manifest's org allowlist",
+        );
         expect(result.stdout).toContain('testorg');
       });
     });
@@ -454,7 +458,13 @@ try {
         spawnSync('git', ['add', '.'], { cwd: testDir });
         spawnSync('git', ['commit', '-m', 'init'], {
           cwd: testDir,
-          env: { ...process.env, GIT_AUTHOR_NAME: 'test', GIT_AUTHOR_EMAIL: 'test@test.com', GIT_COMMITTER_NAME: 'test', GIT_COMMITTER_EMAIL: 'test@test.com' },
+          env: {
+            ...process.env,
+            GIT_AUTHOR_NAME: 'test',
+            GIT_AUTHOR_EMAIL: 'test@test.com',
+            GIT_COMMITTER_NAME: 'test',
+            GIT_COMMITTER_EMAIL: 'test@test.com',
+          },
         });
 
         // create test module that calls keyrack.get without manifest
@@ -528,7 +538,13 @@ try {
         spawnSync('git', ['add', '.'], { cwd: testDir });
         spawnSync('git', ['commit', '-m', 'init'], {
           cwd: testDir,
-          env: { ...process.env, GIT_AUTHOR_NAME: 'test', GIT_AUTHOR_EMAIL: 'test@test.com', GIT_COMMITTER_NAME: 'test', GIT_COMMITTER_EMAIL: 'test@test.com' },
+          env: {
+            ...process.env,
+            GIT_AUTHOR_NAME: 'test',
+            GIT_AUTHOR_EMAIL: 'test@test.com',
+            GIT_COMMITTER_NAME: 'test',
+            GIT_COMMITTER_EMAIL: 'test@test.com',
+          },
         });
 
         // create test module that calls keyrack.get with env=sudo

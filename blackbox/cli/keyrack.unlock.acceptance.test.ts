@@ -68,7 +68,13 @@ describe('keyrack unlock', () => {
 
       const result = useThen('get completes', () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DIRECT_TEST_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.DIRECT_TEST_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -131,42 +137,45 @@ describe('keyrack unlock', () => {
       return { setup: 'complete' };
     });
 
-    when('[t0] rhx keyrack unlock --owner ehmpath --env sudo --key CUSTOM_OWNER_KEY', () => {
-      const result = useThen('it completes', () =>
-        invokeRhachetCliBinary({
-          binary: 'rhx',
-          args: [
-            'keyrack',
-            'unlock',
-            '--owner',
-            'ehmpath',
-            '--env',
-            'sudo',
-            '--key',
-            'CUSTOM_OWNER_KEY',
-          ],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t0] rhx keyrack unlock --owner ehmpath --env sudo --key CUSTOM_OWNER_KEY',
+      () => {
+        const result = useThen('it completes', () =>
+          invokeRhachetCliBinary({
+            binary: 'rhx',
+            args: [
+              'keyrack',
+              'unlock',
+              '--owner',
+              'ehmpath',
+              '--env',
+              'sudo',
+              '--key',
+              'CUSTOM_OWNER_KEY',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
 
-      then('output does NOT show "source required"', () => {
-        expect(result.stdout).not.toContain('source required');
-        expect(result.stderr).not.toContain('source required');
-      });
+        then('output does NOT show "source required"', () => {
+          expect(result.stdout).not.toContain('source required');
+          expect(result.stderr).not.toContain('source required');
+        });
 
-      then('output shows unlock success', () => {
-        expect(result.stdout).toContain('keyrack unlock');
-      });
+        then('output shows unlock success', () => {
+          expect(result.stdout).toContain('keyrack unlock');
+        });
 
-      then('output shows the unlocked key', () => {
-        expect(result.stdout).toContain('CUSTOM_OWNER_KEY');
-      });
-    });
+        then('output shows the unlocked key', () => {
+          expect(result.stdout).toContain('CUSTOM_OWNER_KEY');
+        });
+      },
+    );
 
     when('[t1] keyrack get --owner ehmpath after unlock', () => {
       // unlock first
@@ -272,7 +281,13 @@ describe('keyrack unlock', () => {
 
       const result = useThen('get completes', () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -393,7 +408,13 @@ describe('keyrack unlock', () => {
 
       const result = useThen('get completes', () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.SECURE_API_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.SECURE_API_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),

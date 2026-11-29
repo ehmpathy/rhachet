@@ -1,3 +1,5 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { execSync } from 'node:child_process';
 import {
   existsSync,
@@ -10,9 +12,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
-
 import { asBrainDirReportBlock } from '@/blackbox/.test/infra/asBrainDirReportBlock';
 import { asBrainDirReportSnapshot } from '@/blackbox/.test/infra/asBrainDirReportSnapshot';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
@@ -61,7 +60,8 @@ const DEFAULT_BRAIN_DIR = join(
 const HUMAN_HOOK = 'echo upgrade-journey-human-hook';
 
 /** .what = the body of the tracked boot file the migration must DROP, never move */
-const STALE_CLAUDE_MD = '# a stale hand-authored CLAUDE.md the migration must drop\n';
+const STALE_CLAUDE_MD =
+  '# a stale hand-authored CLAUDE.md the migration must drop\n';
 
 /** .what = the body of the non-boot file the migration must MOVE, never drop */
 const KEPT_FILE_BODY = '{"keep":"upgrade-journey"}\n';
@@ -96,12 +96,19 @@ describe('upgrade — the default actor brain dir migration, under a BARE rhx up
     // an untracked one would make the migration exit 2 rather than migrate
     writeFileSync(join(repoClaudeDir, 'CLAUDE.md'), STALE_CLAUDE_MD);
     execSync('git add -A', { cwd: repo.path, stdio: 'ignore' });
-    execSync('git -c commit.gpgsign=false commit -m "seed the pre-upgrade tree"', {
-      cwd: repo.path,
-      stdio: 'ignore',
-    });
+    execSync(
+      'git -c commit.gpgsign=false commit -m "seed the pre-upgrade tree"',
+      {
+        cwd: repo.path,
+        stdio: 'ignore',
+      },
+    );
 
-    return { repo, repoClaudeDir, defaultBrainDir: join(repo.path, DEFAULT_BRAIN_DIR) };
+    return {
+      repo,
+      repoClaudeDir,
+      defaultBrainDir: join(repo.path, DEFAULT_BRAIN_DIR),
+    };
   });
 
   given('[case1] a repo whose <repo>/.claude is still a real dir', () => {
@@ -123,18 +130,21 @@ describe('upgrade — the default actor brain dir migration, under a BARE rhx up
           expect(existsSync(join(scene.repoClaudeDir, name))).toBe(true);
       });
 
-      then('the seeded boot file is tracked, so the migration may drop it', () => {
-        // an UNTRACKED boot file makes `setRepoBrainDirSymlink` refuse with exit 2
-        // rather than migrate, so this premise is asserted rather than assumed — the
-        // case proves its own precondition
-        // (`rule.require.clamp-the-premise-a-guard-rests-on`)
-        const tracked = execSync('git ls-files -- .claude/CLAUDE.md', {
-          cwd: scene.repo.path,
-        })
-          .toString()
-          .trim();
-        expect(tracked).toEqual('.claude/CLAUDE.md');
-      });
+      then(
+        'the seeded boot file is tracked, so the migration may drop it',
+        () => {
+          // an UNTRACKED boot file makes `setRepoBrainDirSymlink` refuse with exit 2
+          // rather than migrate, so this premise is asserted rather than assumed — the
+          // case proves its own precondition
+          // (`rule.require.clamp-the-premise-a-guard-rests-on`)
+          const tracked = execSync('git ls-files -- .claude/CLAUDE.md', {
+            cwd: scene.repo.path,
+          })
+            .toString()
+            .trim();
+          expect(tracked).toEqual('.claude/CLAUDE.md');
+        },
+      );
     });
 
     when('[t1] rhx upgrade — bare, with NO flags at all', () => {
@@ -182,18 +192,21 @@ describe('upgrade — the default actor brain dir migration, under a BARE rhx up
       // the moved settings.json is a real file in claude's arrow slot, so the layout
       // replaces it with the grove arrow: one answer, rhachet's. settings.of.repo.json holds
       // only what the roles derive, so the hand hook does not ride into it
-      then('the non-boot settings.json MOVED, then the grove arrow replaced it', () => {
-        expect(
-          lstatSync(join(scene.defaultBrainDir, 'settings.json'), {
-            throwIfNoEntry: false,
-          })?.isFile() ?? false,
-        ).toBe(false);
-        const settings = readFileSync(
-          join(scene.defaultBrainDir, 'settings.of.repo.json'),
-          'utf-8',
-        );
-        expect(settings).not.toContain(HUMAN_HOOK);
-      });
+      then(
+        'the non-boot settings.json MOVED, then the grove arrow replaced it',
+        () => {
+          expect(
+            lstatSync(join(scene.defaultBrainDir, 'settings.json'), {
+              throwIfNoEntry: false,
+            })?.isFile() ?? false,
+          ).toBe(false);
+          const settings = readFileSync(
+            join(scene.defaultBrainDir, 'settings.of.repo.json'),
+            'utf-8',
+          );
+          expect(settings).not.toContain(HUMAN_HOOK);
+        },
+      );
 
       then('no copy of the replaced file is kept aside', () => {
         expect(
@@ -234,15 +247,24 @@ describe('upgrade — the default actor brain dir migration, under a BARE rhx up
       then('boot.md rendered a real corpus, not an empty file', () => {
         // the pair is deliberate: a `.length > 0` alone would hold for a file of one
         // newline, so the tag assert proves a brief actually landed
-        const boot = readFileSync(join(scene.defaultBrainDir, 'boot.md'), 'utf-8');
+        const boot = readFileSync(
+          join(scene.defaultBrainDir, 'boot.md'),
+          'utf-8',
+        );
         expect(boot.length).toBeGreaterThan(0);
         expect(boot).toContain('<brief.say');
       });
 
-      then('boot.md carries no <stats> census — the transport is a filter', () => {
-        const boot = readFileSync(join(scene.defaultBrainDir, 'boot.md'), 'utf-8');
-        expect(boot).not.toContain('<stats>');
-      });
+      then(
+        'boot.md carries no <stats> census — the transport is a filter',
+        () => {
+          const boot = readFileSync(
+            join(scene.defaultBrainDir, 'boot.md'),
+            'utf-8',
+          );
+          expect(boot).not.toContain('<stats>');
+        },
+      );
 
       // ── the two gitignore edits ─────────────────────────────────────────────
 
@@ -270,9 +292,9 @@ describe('upgrade — the default actor brain dir migration, under a BARE rhx up
       );
 
       then('the root .gitignore negates the default actor dir', () => {
-        expect(readFileSync(join(scene.repo.path, '.gitignore'), 'utf-8')).toContain(
-          '!.agent/.actors/actor.via.repo=ambient/',
-        );
+        expect(
+          readFileSync(join(scene.repo.path, '.gitignore'), 'utf-8'),
+        ).toContain('!.agent/.actors/actor.via.repo=ambient/');
       });
 
       then('git ignores the rendered corpus but sees the door', () => {
@@ -289,18 +311,21 @@ describe('upgrade — the default actor brain dir migration, under a BARE rhx up
         expect(status).not.toContain(`${DEFAULT_BRAIN_DIR}/boot.md`);
       });
 
-      then('stdout reports the migration as one tree, never a census line', () => {
-        // the `boot.md (default): <path> — N roles, M chars` census is gone: what a human
-        //   reads is one `🧠 brain dir` treestruct that says what the sync DID — what it
-        //   moved, what it dropped, where it linked, and whether the corpus was created or
-        //   upgraded (`rule.require.treestruct-output`)
-        expect(upgrade.stdout).not.toContain('boot.md (default):');
+      then(
+        'stdout reports the migration as one tree, never a census line',
+        () => {
+          // the `boot.md (default): <path> — N roles, M chars` census is gone: what a human
+          //   reads is one `🧠 brain dir` treestruct that says what the sync DID — what it
+          //   moved, what it dropped, where it linked, and whether the corpus was created or
+          //   upgraded (`rule.require.treestruct-output`)
+          expect(upgrade.stdout).not.toContain('boot.md (default):');
 
-        const block = asBrainDirReportBlock({ stdout: upgrade.stdout });
-        expect(block).toContain('🧠 brain://repo=ambient');
-        expect(block).toContain(`→ ${DEFAULT_BRAIN_DIR}/`);
-        expect(block).toContain(`linked`);
-      });
+          const block = asBrainDirReportBlock({ stdout: upgrade.stdout });
+          expect(block).toContain('🧠 brain://repo=ambient');
+          expect(block).toContain(`→ ${DEFAULT_BRAIN_DIR}/`);
+          expect(block).toContain(`linked`);
+        },
+      );
 
       then('the migration tree is locked to a snapshot', () => {
         // the asserts above fix the substance; only a snapshot shows a reader the tree's
@@ -363,20 +388,26 @@ describe('upgrade — the default actor brain dir migration, under a BARE rhx up
         ).toContain('<brief.say');
       });
 
-      then('stdout reports no brain dir change — a no-op sync is silent', () => {
-        // the FOUND branch: the real dir is gone, so the re-run moves, drops and links
-        //   naught. the role init rewrote claude's name again, and the layout replaced it
-        //   with the arrow, which is no news. a sync with no news emits no block
-        //   (`asBrainDirSyncReportLines`: success is not news)
-        expect(again.stdout).not.toContain('boot.md (default):');
-        expect(again.stdout).not.toContain('kept aside');
-        expect(again.stdout).not.toContain(`→ ${DEFAULT_BRAIN_DIR}/`);
-        expect(asBrainDirReportBlock({ stdout: again.stdout })).toEqual('');
-      });
+      then(
+        'stdout reports no brain dir change — a no-op sync is silent',
+        () => {
+          // the FOUND branch: the real dir is gone, so the re-run moves, drops and links
+          //   naught. the role init rewrote claude's name again, and the layout replaced it
+          //   with the arrow, which is no news. a sync with no news emits no block
+          //   (`asBrainDirSyncReportLines`: success is not news)
+          expect(again.stdout).not.toContain('boot.md (default):');
+          expect(again.stdout).not.toContain('kept aside');
+          expect(again.stdout).not.toContain(`→ ${DEFAULT_BRAIN_DIR}/`);
+          expect(asBrainDirReportBlock({ stdout: again.stdout })).toEqual('');
+        },
+      );
 
-      then('no forked copy accrues — the re-run keeps none in the brain dir', () => {
-        expect(again.forkedAfter).toEqual([]);
-      });
+      then(
+        'no forked copy accrues — the re-run keeps none in the brain dir',
+        () => {
+          expect(again.forkedAfter).toEqual([]);
+        },
+      );
 
       then('the re-run tree is locked to a snapshot', () => {
         // the idempotent run's own report: a reader sees in a pr diff that the second
