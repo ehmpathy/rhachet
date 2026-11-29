@@ -48,6 +48,8 @@ Commands:
                             latest versions
   update                    see "upgrade"
   keyrack [options]         manage credentials via keyrack
+  intake                    one intake of the human's words per clone: captured
+                            at Stop, read by each consumer from its own cursor
   help [command]            display help for command
 "
 `;

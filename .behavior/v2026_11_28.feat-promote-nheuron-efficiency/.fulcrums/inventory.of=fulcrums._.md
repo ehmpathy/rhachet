@@ -12,7 +12,7 @@
 | F8 | the hot path stays bash; one ts parser compiles its input | dirty | open | 75% |
 | F9 | no refusal shims for verbs main never had | clean | open | 80% |
 | F10 | one pr as wished, despite the deadline | clean | open | 65% |
-| F11 | `settings.json` stays an arrow; probe the reload first | dirty | open — commander's call | 55% |
+| F11 | `settings.json` stays an arrow; the probe shows a call inside the shield's swap misses its hooks | dirty | open — commander's call | 80% |
 | F12 | the human intake is built from the #857 spec alone; a node verb at ~150 ms per Stop | clean | open | 45% |
 | F13 | the boot cap write hook amends `rule.forbid.framework-owned-hooks` | clean | open | 75% |
 | F14 | stdout takes rhachet's shape; the pinned stderr stays byte-equal | clean | open | 70% |

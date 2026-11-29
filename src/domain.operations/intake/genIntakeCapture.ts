@@ -28,6 +28,14 @@ import type { IntakeEntry } from './getAllIntakeEntries';
 const LOCK_STALE_MS = 60_000;
 
 /**
+ * .what = whether a thrown value is an fs error of one errno code
+ */
+const isErrnoOf = (input: { error: unknown; code: string }): boolean =>
+  typeof input.error === 'object' &&
+  input.error !== null &&
+  Reflect.get(input.error, 'code') === input.code;
+
+/**
  * .what = take the lock of one transcript, or false where a live capture already owns it
  * .note = `wx` creates the file or fails: one atomic step, so two Stops never both read
  */
@@ -37,8 +45,9 @@ const genIntakeLock = (input: { lockPath: string; nowMs: number }): boolean => {
       closeSync(openSync(input.lockPath, 'wx'));
       return true;
     } catch (error) {
-      if (!(error instanceof Error) || !('code' in error)) throw error;
-      if (error.code === 'EEXIST') return false;
+      // an fs error may come from another realm (jest), so its code is read by shape, never by
+      //   `instanceof Error`
+      if (isErrnoOf({ error, code: 'EEXIST' })) return false;
       throw error;
     }
   };
