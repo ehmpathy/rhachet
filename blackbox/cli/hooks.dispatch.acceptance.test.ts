@@ -93,7 +93,7 @@ const runAsClaude = (input: {
   env?: Record<string, string | undefined>;
 }): { code: number; stdout: string; stderr: string } => {
   const env = Object.fromEntries(
-    Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+    Object.entries({ ...process.env, HOME: input.cwd, CLAUDE_CONFIG_DIR: undefined, CLAUDE_PROJECT_DIR: undefined, ...input.env }).filter(
       (entry): entry is [string, string] => entry[1] !== undefined,
     ),
   );
@@ -122,7 +122,7 @@ const runAsClaudeAsync = (input: {
 }): Promise<{ code: number; stdout: string; stderr: string }> =>
   new Promise((done, fail) => {
     const env = Object.fromEntries(
-      Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+      Object.entries({ ...process.env, HOME: input.cwd, CLAUDE_CONFIG_DIR: undefined, CLAUDE_PROJECT_DIR: undefined, ...input.env }).filter(
         (entry): entry is [string, string] => entry[1] !== undefined,
       ),
     );
