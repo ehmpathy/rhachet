@@ -1,8 +1,8 @@
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 import type { MechLine } from '@src/domain.objects/MechLine';
 
-import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { asMechLinesOfRole } from './asMechLinesOfRole';
+import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { isMechLineOfHookCommand } from './isMechLineOfHookCommand';
 
 /**

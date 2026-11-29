@@ -26,7 +26,9 @@ describe('asRoleWithMechLines', () => {
     const shaped = asRoleWithMechLines({
       role,
       lines: linesOf(
-        ['hook:', '  x:', '    cost:', '      pute:', '        cpu: 4'].join('\n'),
+        ['hook:', '  x:', '    cost:', '      pute:', '        cpu: 4'].join(
+          '\n',
+        ),
       ),
     });
     expect(shaped.hooks?.onBrain?.onTool).toEqual(role.hooks?.onBrain?.onTool);
@@ -43,9 +45,12 @@ describe('asRoleWithMechLines', () => {
     const shaped = asRoleWithMechLines({
       role,
       lines: linesOf(
-        ['hook:', '  learner-walk:', '    drop: true', '    why: superseded'].join(
-          '\n',
-        ),
+        [
+          'hook:',
+          '  learner-walk:',
+          '    drop: true',
+          '    why: superseded',
+        ].join('\n'),
       ),
     });
     expect(shaped.hooks?.onBrain?.onTool).toEqual([
@@ -85,9 +90,12 @@ describe('asRoleWithMechLines', () => {
     const shaped = asRoleWithMechLines({
       role,
       lines: linesOf(
-        ['hook:', '  boot:', '    on: onBoot', `    run: bash ${DIR}/boot.sh`].join(
-          '\n',
-        ),
+        [
+          'hook:',
+          '  boot:',
+          '    on: onBoot',
+          `    run: bash ${DIR}/boot.sh`,
+        ].join('\n'),
       ),
     });
     expect(shaped.hooks?.onBrain?.onBoot).toEqual(role.hooks?.onBrain?.onBoot);
@@ -96,7 +104,10 @@ describe('asRoleWithMechLines', () => {
   test('a fast own hook stands in place of the stock hook it is the fast form of', () => {
     const role = genRole({
       onTool: [
-        { command: `bash ${DIR}/pretooluse.forbid-planmode.sh`, timeout: 'PT5S' },
+        {
+          command: `bash ${DIR}/pretooluse.forbid-planmode.sh`,
+          timeout: 'PT5S',
+        },
       ],
     });
     const shaped = asRoleWithMechLines({
@@ -110,16 +121,16 @@ describe('asRoleWithMechLines', () => {
         ].join('\n'),
       ),
     });
-    expect(
-      shaped.hooks?.onBrain?.onTool?.map((hook) => hook.command),
-    ).toEqual([
+    expect(shaped.hooks?.onBrain?.onTool?.map((hook) => hook.command)).toEqual([
       'bash .agent/repo=.mods/role=mechanic/inits/pretooluse.forbid-planmode.fast.sh',
     ]);
   });
 
   test('an own hook stands in place of each stock hook its replaces names', () => {
     const role = genRole({
-      onStop: [{ command: `bash ${DIR}/onstop.route-drive.sh`, timeout: 'PT5S' }],
+      onStop: [
+        { command: `bash ${DIR}/onstop.route-drive.sh`, timeout: 'PT5S' },
+      ],
     });
     const shaped = asRoleWithMechLines({
       role,
@@ -133,9 +144,9 @@ describe('asRoleWithMechLines', () => {
         ].join('\n'),
       ),
     });
-    expect(
-      shaped.hooks?.onBrain?.onStop?.map((hook) => hook.command),
-    ).toEqual(['bash x/route.drive.nudge.sh']);
+    expect(shaped.hooks?.onBrain?.onStop?.map((hook) => hook.command)).toEqual([
+      'bash x/route.drive.nudge.sh',
+    ]);
   });
 
   test('a part, a retired line, and a line with no run add no hook', () => {
@@ -159,8 +170,8 @@ describe('asRoleWithMechLines', () => {
         ].join('\n'),
       ),
     });
-    expect(
-      shaped.hooks?.onBrain?.onBoot?.map((hook) => hook.command),
-    ).toEqual(['bash p.sh']);
+    expect(shaped.hooks?.onBrain?.onBoot?.map((hook) => hook.command)).toEqual([
+      'bash p.sh',
+    ]);
   });
 });

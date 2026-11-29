@@ -8,9 +8,7 @@ export const asRunPathOfCommand = (input: {
   command: string | null;
 }): string | null => {
   if (!input.command) return null;
-  const word = input.command
-    .split(/\s+/)
-    .find((one) => one.includes('/'));
+  const word = input.command.split(/\s+/).find((one) => one.includes('/'));
   if (!word) return null;
   return word.startsWith('./') ? word.slice(2) : word;
 };

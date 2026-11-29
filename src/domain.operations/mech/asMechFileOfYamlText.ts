@@ -60,10 +60,7 @@ const refuse = (input: {
 /**
  * .what = the 1-based line a yaml node starts on
  */
-const lineOf = (input: {
-  source: MechParseSource;
-  node: unknown;
-}): number => {
+const lineOf = (input: { source: MechParseSource; node: unknown }): number => {
   const range = (input.node as Node | null)?.range;
   if (!range) return 1;
   return input.source.counter.linePos(range[0]).line;
@@ -221,8 +218,7 @@ const asMoment = (input: {
   });
   if (rhachetForm) {
     const matcherPart = matcher === '*' ? '' : ` ${matcher}`;
-    const whenPart =
-      rhachetForm.when === 'after' ? ', with `when: after`' : '';
+    const whenPart = rhachetForm.when === 'after' ? ', with `when: after`' : '';
     return refuse({
       source: input.source,
       line: input.line,
@@ -781,7 +777,7 @@ export const asMechFileOfYamlText = (input: {
       fix:
         fault.code === 'DUPLICATE_KEY'
           ? 'name each line once, each key once per line'
-          : fault.message.split('\n')[0] ?? 'fix the yaml',
+          : (fault.message.split('\n')[0] ?? 'fix the yaml'),
     });
   if (doc.contents === null)
     return new MechFile({ path: input.path, maxHooks: null, lines: [] });

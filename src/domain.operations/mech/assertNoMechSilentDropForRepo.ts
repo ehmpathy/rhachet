@@ -5,9 +5,9 @@ import type { Role } from '@src/domain.objects/Role';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { MechFileOfRole } from './getAllMechFilesOfRepo';
-import { asMechSilentDropsOfRecord } from './asMechSilentDropsOfRecord';
 import { asMechRecordPathOfManifest } from './asMechRecordPathOfManifest';
+import { asMechSilentDropsOfRecord } from './asMechSilentDropsOfRecord';
+import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 
 /**
  * .what = refuses an init whose render would turn off a live rule with no account of why

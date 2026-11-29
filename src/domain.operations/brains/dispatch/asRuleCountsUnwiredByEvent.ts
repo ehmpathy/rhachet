@@ -16,9 +16,9 @@ export const asRuleCountsUnwiredByEvent = (input: {
   const rules = input.rules;
 
   // each event named by a rule, in first-seen order, that no wire reaches
-  const eventsStranded = [...new Set(rules.flatMap((rule) => rule.event))].filter(
-    (event) => !input.events.includes(event),
-  );
+  const eventsStranded = [
+    ...new Set(rules.flatMap((rule) => rule.event)),
+  ].filter((event) => !input.events.includes(event));
   return eventsStranded.flatMap((event) => [
     { event, rules: rules.filter((rule) => rule.event === event).length },
   ]);

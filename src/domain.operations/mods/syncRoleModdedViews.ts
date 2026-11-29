@@ -2,10 +2,7 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import {
-  ROLE_VIEW_KINDS,
-  type RoleModdedViewSources,
-} from '@src/domain.objects/RoleModdedViewRecord';
+import type { RoleModdedViewSources } from '@src/domain.objects/RoleModdedViewRecord';
 import { asRepoSlugKind } from '@src/domain.operations/role/asRepoSlugKind';
 import { asRoleDir } from '@src/domain.operations/role/asRoleDir';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';

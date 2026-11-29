@@ -9,10 +9,10 @@ import { getActorsManifest } from '@src/domain.operations/actor/manifest/getActo
 import { getBrainsDetectedAndSupplied } from '@src/domain.operations/brains/getBrainsDetectedAndSupplied';
 import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
 import { isBrainClaudeCode } from '@src/domain.operations/brains/isBrainClaudeCode';
+import { setActorSettingsDerived } from '@src/domain.operations/enroll/setActorSettingsDerived';
 import { asMechLinesReportLines } from '@src/domain.operations/mech/asMechLinesReportLines';
 import { assertNoMechSilentDropForRepo } from '@src/domain.operations/mech/assertNoMechSilentDropForRepo';
 import { getAllMechFilesOfRepo } from '@src/domain.operations/mech/getAllMechFilesOfRepo';
-import { setActorSettingsDerived } from '@src/domain.operations/enroll/setActorSettingsDerived';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
@@ -171,7 +171,11 @@ export const syncHooksForLinkedRoles = async (
 
   // refuse, before any write, a render that would turn off a live rule with no account of why
   const mechFiles = getAllMechFilesOfRepo({ repoPath: context.gitroot });
-  assertNoMechSilentDropForRepo({ repoPath: context.gitroot, roles, mechFiles });
+  assertNoMechSilentDropForRepo({
+    repoPath: context.gitroot,
+    roles,
+    mechFiles,
+  });
 
   console.log('');
   console.log('🪝 apply hooks to brains...');

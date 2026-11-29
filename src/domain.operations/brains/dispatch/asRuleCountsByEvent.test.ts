@@ -52,9 +52,7 @@ describe('asRuleCountsByEvent', () => {
         ] as const;
 
         then('only those four are counted as wired', () => {
-          expect(
-            asRuleCountsByEvent({ rules, events: [...events] }),
-          ).toEqual([
+          expect(asRuleCountsByEvent({ rules, events: [...events] })).toEqual([
             { event: 'SessionStart', rules: 2 },
             { event: 'PreToolUse', rules: 3 },
             { event: 'UserPromptSubmit', rules: 0 },
@@ -76,7 +74,9 @@ describe('asRuleCountsByEvent', () => {
       then('every wired event reads 0', () => {
         expect(
           asRuleCountsByEvent({ rules: [], events: HOOK_DISPATCH_EVENTS }),
-        ).toEqual(HOOK_DISPATCH_EVENTS.flatMap((event) => [{ event, rules: 0 }]));
+        ).toEqual(
+          HOOK_DISPATCH_EVENTS.flatMap((event) => [{ event, rules: 0 }]),
+        );
       });
     });
   });

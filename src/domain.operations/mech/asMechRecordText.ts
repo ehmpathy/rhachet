@@ -1,7 +1,7 @@
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
-import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { asMechLineOfHookDispatchRule } from './asMechLineOfHookDispatchRule';
+import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 
 const SEP = '\x1f';
 

@@ -191,25 +191,22 @@ describe('setHookDispatchersViaAdapter', () => {
           expect(result.calls).toEqual([]);
         });
 
-        then(
-          'the Stop dispatcher stays in place, beside the others',
-          () => {
-            expect(
-              result.after
-                .filter((hook) => hook.author === HOOK_DISPATCH.author)
-                .flatMap((hook) => [hook.event])
-                .sort(),
-            ).toEqual([
-              'onBoot',
-              'onPermission',
-              'onStop',
-              'onStop',
-              'onTalk',
-              'onTool',
-              'onTool',
-            ]);
-          },
-        );
+        then('the Stop dispatcher stays in place, beside the others', () => {
+          expect(
+            result.after
+              .filter((hook) => hook.author === HOOK_DISPATCH.author)
+              .flatMap((hook) => [hook.event])
+              .sort(),
+          ).toEqual([
+            'onBoot',
+            'onPermission',
+            'onStop',
+            'onStop',
+            'onTalk',
+            'onTool',
+            'onTool',
+          ]);
+        });
       });
     },
   );
@@ -367,7 +364,9 @@ describe('setHookDispatchersViaAdapter', () => {
       const scene = useBeforeAll(async () => {
         const base = await genSceneWired({ slug: 'dispatch-swap-moment' });
         const found = await base.adapter.dao.get.all();
-        const wire = found.find((hook) => hook.command.endsWith(' PostToolUse'))!;
+        const wire = found.find((hook) =>
+          hook.command.endsWith(' PostToolUse'),
+        )!;
 
         // the same dispatcher, written as a before-hook: it lands under PreToolUse
         await base.adapter.dao.set.upsert({
@@ -425,29 +424,32 @@ describe('setHookDispatchersViaAdapter', () => {
         return { adapter, repoPath };
       });
 
-      when('[t0] the dispatchers are set for rules that include an after hook', () => {
-        const result = useBeforeAll(async () => {
-          const swap = await setHookDispatchersViaAdapter({
-            adapter: scene.adapter,
-            rules: [...RULES, asRule({ event: 'PostToolUse', matcher: '*' })],
-            manifestPathRel: '.claude/hooks.dispatch.manifest',
+      when(
+        '[t0] the dispatchers are set for rules that include an after hook',
+        () => {
+          const result = useBeforeAll(async () => {
+            const swap = await setHookDispatchersViaAdapter({
+              adapter: scene.adapter,
+              rules: [...RULES, asRule({ event: 'PostToolUse', matcher: '*' })],
+              manifestPathRel: '.claude/hooks.dispatch.manifest',
+            });
+            const settings = await readClaudeCodeSettings({
+              from: scene.repoPath,
+            });
+            return { swap, settings };
           });
-          const settings = await readClaudeCodeSettings({
-            from: scene.repoPath,
-          });
-          return { swap, settings };
-        });
 
-        then('only the four base events are wired', () => {
-          expect(result.swap.dispatchers).toEqual(4);
-          expect(Object.keys(result.settings.hooks ?? {}).sort()).toEqual([
-            'PreToolUse',
-            'SessionStart',
-            'Stop',
-            'UserPromptSubmit',
-          ]);
-        });
-      });
+          then('only the four base events are wired', () => {
+            expect(result.swap.dispatchers).toEqual(4);
+            expect(Object.keys(result.settings.hooks ?? {}).sort()).toEqual([
+              'PreToolUse',
+              'SessionStart',
+              'Stop',
+              'UserPromptSubmit',
+            ]);
+          });
+        },
+      );
     },
   );
 

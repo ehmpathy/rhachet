@@ -5,8 +5,8 @@ import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 import { isHookAuthorOfRole } from '@src/domain.operations/brains/isHookAuthorOfRole';
 
 import { asBrainHookEventOfClaudeEvent } from './asBrainHookEventOfClaudeEvent';
-import { asHookDispatchersOfRules } from './asHookDispatchersOfRules';
 import { asHookDispatchEventsOfAdapter } from './asHookDispatchEventsOfAdapter';
+import { asHookDispatchersOfRules } from './asHookDispatchersOfRules';
 import { asTimeoutSecondsOfBrainHook } from './asTimeoutSecondsOfBrainHook';
 import { HOOK_DISPATCH } from './constants';
 import { isHookDispatchEventAfter } from './isHookDispatchEventAfter';

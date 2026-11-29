@@ -78,7 +78,8 @@ describe('asHookDispatchersOfRules', () => {
     test(thisCase.description, () => {
       const dispatchers = asHookDispatchersOfRules({
         rules: thisCase.rules === null ? null : [...thisCase.rules],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(
         dispatchers.map(({ event, matcher }) => ({ event, matcher })),
@@ -90,7 +91,8 @@ describe('asHookDispatchersOfRules', () => {
     test('a row added for a tool no row named before leaves every dispatcher as it was', () => {
       const before = asHookDispatchersOfRules({
         rules: [genRule({ matcher: 'Bash', timeoutSeconds: 15 })],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       const after = asHookDispatchersOfRules({
         rules: [
@@ -101,7 +103,8 @@ describe('asHookDispatchersOfRules', () => {
             command: 'echo agent',
           }),
         ],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(after).toEqual(before);
     });
@@ -109,14 +112,16 @@ describe('asHookDispatchersOfRules', () => {
     test('a row added on an event no row held before leaves every dispatcher as it was', () => {
       const before = asHookDispatchersOfRules({
         rules: [genRule({ event: 'PreToolUse' })],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       const after = asHookDispatchersOfRules({
         rules: [
           genRule({ event: 'PreToolUse' }),
           genRule({ event: 'UserPromptSubmit', command: 'echo remind' }),
         ],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(after).toEqual(before);
     });
@@ -126,7 +131,8 @@ describe('asHookDispatchersOfRules', () => {
     test('sits at the floor by the margin, when every rule is faster', () => {
       const [dispatcher] = asHookDispatchersOfRules({
         rules: [genRule({ event: 'SessionStart', timeoutSeconds: 10 })],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatcher!.timeoutSeconds).toEqual(
         HOOK_DISPATCH.timeoutFloorSeconds + HOOK_DISPATCH.timeoutMarginSeconds,
@@ -136,7 +142,8 @@ describe('asHookDispatchersOfRules', () => {
     test('sits at the floor by the margin, on an event with no rows', () => {
       const dispatchers = asHookDispatchersOfRules({
         rules: [],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatchers.map((d) => d.timeoutSeconds)).toEqual(
         dispatchers.map(
@@ -154,7 +161,8 @@ describe('asHookDispatchersOfRules', () => {
           genRule({ event: 'SessionStart', timeoutSeconds: 90 }),
           genRule({ event: 'SessionStart', timeoutSeconds: 30 }),
         ],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatcher!.timeoutSeconds).toEqual(
         90 + HOOK_DISPATCH.timeoutMarginSeconds,
@@ -167,7 +175,8 @@ describe('asHookDispatchersOfRules', () => {
           genRule({ event: 'Stop', timeoutSeconds: 10 }),
           genRule({ event: 'SessionStart', timeoutSeconds: 120 }),
         ],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(
         dispatchers.map(({ event, timeoutSeconds }) => ({
@@ -191,7 +200,8 @@ describe('asHookDispatchersOfRules', () => {
     test('runs the dispatcher bin on the manifest and the event', () => {
       const dispatchers = asHookDispatchersOfRules({
         rules: [],
-        events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+        events: HOOK_DISPATCH_EVENTS,
+        manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatchers.map((d) => d.command)).toEqual([
         `bash ${HOOK_DISPATCH.bin} ${MANIFEST_PATH} SessionStart`,
@@ -212,11 +222,13 @@ describe('asHookDispatchersOfRules', () => {
     ];
     const once = asHookDispatchersOfRules({
       rules,
-      events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+      events: HOOK_DISPATCH_EVENTS,
+      manifestPathRel: MANIFEST_PATH,
     });
     const twice = asHookDispatchersOfRules({
       rules,
-      events: HOOK_DISPATCH_EVENTS, manifestPathRel: MANIFEST_PATH,
+      events: HOOK_DISPATCH_EVENTS,
+      manifestPathRel: MANIFEST_PATH,
     });
     expect(twice).toEqual(once);
   });

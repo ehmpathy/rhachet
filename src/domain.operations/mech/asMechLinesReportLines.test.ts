@@ -2,9 +2,9 @@ import { genSampleRoleWithHooks } from '@src/.test/assets/genSampleRoleWithHooks
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 
-import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { asMechFileOfYamlText } from './asMechFileOfYamlText';
 import { asMechLinesReportLines } from './asMechLinesReportLines';
+import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 
 const DIR = '.agent/repo=ehmpathy/role=mechanic/inits/claude.hooks';
 
@@ -44,7 +44,11 @@ describe('asMechLinesReportLines', () => {
       asMechLinesReportLines({
         mechFiles: [],
         roles: [
-          genRole({ repo: 'ehmpathy', slug: 'mechanic', commands: ['bash a/x.sh'] }),
+          genRole({
+            repo: 'ehmpathy',
+            slug: 'mechanic',
+            commands: ['bash a/x.sh'],
+          }),
         ],
       }),
     ).toEqual([]);
@@ -80,13 +84,19 @@ describe('asMechLinesReportLines', () => {
         genRole({
           repo: 'bhrain',
           slug: 'driver',
-          commands: ['bash .agent/repo=bhrain/role=driver/route-drive-onstop.sh'],
+          commands: [
+            'bash .agent/repo=bhrain/role=driver/route-drive-onstop.sh',
+          ],
         }),
       ],
     });
-    expect(lines.join('\n')).toContain('ehmpathy.mechanic.forbid-shouted-readme');
+    expect(lines.join('\n')).toContain(
+      'ehmpathy.mechanic.forbid-shouted-readme',
+    );
     expect(lines.join('\n')).toContain('bhrain.driver.route-drive-onstop');
-    expect(lines.join('\n')).not.toContain('ehmpathy.mechanic.forbid-planmode\n');
+    expect(lines.join('\n')).not.toContain(
+      'ehmpathy.mechanic.forbid-planmode\n',
+    );
     expect(lines.join('\n')).toMatchSnapshot();
   });
 
@@ -96,13 +106,21 @@ describe('asMechLinesReportLines', () => {
         genMechFile({
           repoSlug: 'ehmpathy',
           roleSlug: 'mechanic',
-          text: ['hook:', '  x:', '    cost:', '      time:', '        wall: 9'].join(
-            '\n',
-          ),
+          text: [
+            'hook:',
+            '  x:',
+            '    cost:',
+            '      time:',
+            '        wall: 9',
+          ].join('\n'),
         }),
       ],
       roles: [
-        genRole({ repo: 'ehmpathy', slug: 'mechanic', commands: ['bash a/x.sh'] }),
+        genRole({
+          repo: 'ehmpathy',
+          slug: 'mechanic',
+          commands: ['bash a/x.sh'],
+        }),
       ],
     });
     expect(lines).toEqual(['🧮 hook lines', '   └─ 1 line in 1 mech.yml']);

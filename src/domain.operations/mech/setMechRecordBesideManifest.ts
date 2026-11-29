@@ -5,7 +5,6 @@ import { asMechRecordPathOfManifest } from './asMechRecordPathOfManifest';
 import { asMechRecordText } from './asMechRecordText';
 import { getAllMechFilesOfRepo } from './getAllMechFilesOfRepo';
 
-
 /**
  * .what = writes the compiled per-hook record beside a manifest, or removes it where no rule's
  *   role has a mech.yml

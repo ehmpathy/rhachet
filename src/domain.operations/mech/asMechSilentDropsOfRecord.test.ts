@@ -1,9 +1,9 @@
 import { genSampleRoleWithHooks } from '@src/.test/assets/genSampleRoleWithHooks';
 
-import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { asMechFileOfYamlText } from './asMechFileOfYamlText';
 import { MECH_RECORD_HEAD } from './asMechRecordText';
 import { asMechSilentDropsOfRecord } from './asMechSilentDropsOfRecord';
+import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 
 const MECHANIC = 'repo=ehmpathy/role=mechanic';
 const FAST = 'bash .agent/repo=.mods/role=mechanic/inits/x.fast.sh';
@@ -71,9 +71,13 @@ describe('asMechSilentDropsOfRecord', () => {
         recordText: record,
         roles: [roleWith([])],
         mechFiles: genMods(
-          ['hook:', '  x.fast-gone:', '    drop: true', '    why: retired', '    front: ' + FAST].join(
-            '\n',
-          ),
+          [
+            'hook:',
+            '  x.fast-gone:',
+            '    drop: true',
+            '    why: retired',
+            '    front: ' + FAST,
+          ].join('\n'),
         ),
       }),
     ).toEqual([]);
@@ -88,7 +92,11 @@ describe('asMechSilentDropsOfRecord', () => {
       }),
     ).toEqual([]);
     expect(
-      asMechSilentDropsOfRecord({ recordText: record, roles: [], mechFiles: [] }),
+      asMechSilentDropsOfRecord({
+        recordText: record,
+        roles: [],
+        mechFiles: [],
+      }),
     ).toEqual([]);
   });
 });

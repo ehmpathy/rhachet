@@ -28,7 +28,10 @@ export type RoleViewKind = (typeof ROLE_VIEW_KINDS)[number];
  * .what = the published sources of each kind dir of a role
  * .note = a record written before `inits` joined the view has no `inits`; it reads as none
  */
-export type RoleModdedViewSources = Record<RoleViewKind, RoleModdedViewSource[]>;
+export type RoleModdedViewSources = Record<
+  RoleViewKind,
+  RoleModdedViewSource[]
+>;
 
 /**
  * .what = what a view's hook check was made against: the installed version of the role's package

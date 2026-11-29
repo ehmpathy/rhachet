@@ -307,9 +307,7 @@ describe('asMechFileOfYamlText', () => {
       },
       {
         description: 'an after moment on an event that has none',
-        text: ['hook:', '  x:', '    on: onTalk', '    when: after'].join(
-          '\n',
-        ),
+        text: ['hook:', '  x:', '    on: onTalk', '    when: after'].join('\n'),
         expect: {
           line: 4,
           what: 'a onTalk line has no after moment',
@@ -345,9 +343,14 @@ describe('asMechFileOfYamlText', () => {
       },
       {
         description: 'a line named twice across sections',
-        text: ['hook:', '  x:', '    on: onBoot', 'cron:', '  x:', '    timer: t'].join(
-          '\n',
-        ),
+        text: [
+          'hook:',
+          '  x:',
+          '    on: onBoot',
+          'cron:',
+          '  x:',
+          '    timer: t',
+        ].join('\n'),
         expect: {
           line: 5,
           what: 'line `x` is named twice (also at line 2)',

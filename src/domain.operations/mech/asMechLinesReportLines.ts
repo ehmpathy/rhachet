@@ -2,9 +2,9 @@ import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import { BRAIN_HOOK_EVENTS } from '@src/domain.operations/brains/dispatch/constants';
 
-import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { asMechLinesOfRole } from './asMechLinesOfRole';
 import { asRunPathOfCommand } from './asRunPathOfCommand';
+import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { isMechLineOfHookCommand } from './isMechLineOfHookCommand';
 
 /**

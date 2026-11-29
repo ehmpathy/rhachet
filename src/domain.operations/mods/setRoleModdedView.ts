@@ -1,7 +1,7 @@
 import {
+  ROLE_VIEW_KINDS,
   type RoleModdedViewHookBasis,
   RoleModdedViewRecord,
-  ROLE_VIEW_KINDS,
   type RoleModdedViewSources,
 } from '@src/domain.objects/RoleModdedViewRecord';
 import { setRoleViewLinks } from '@src/domain.operations/invoke/link/setRoleViewLinks';

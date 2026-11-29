@@ -1,8 +1,8 @@
 import { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
-import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { asMechFileOfYamlText } from './asMechFileOfYamlText';
 import { asMechRecordText, MECH_RECORD_HEAD } from './asMechRecordText';
+import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 
 const DIR = '.agent/repo=ehmpathy/role=mechanic/inits/claude.hooks';
 
