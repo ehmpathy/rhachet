@@ -276,6 +276,45 @@ describe('getAllRepoThisRolesWithHooks', () => {
     });
   });
 
+  given('[case8.3] a priced role, and no budget or mod', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genTempDir({ slug: 'repo-this-hooks-mech-only' });
+      genSampleFileTree({
+        dir: join(repo, '.agent', 'repo=ehmpathy', 'role=mechanic'),
+        files: {
+          'mech.yml': [
+            'hook:',
+            '  guard:',
+            '    on: onTool Bash',
+            '    run: bash guard.sh',
+            '    cost:',
+            '      pute:',
+            '        cpu: 40',
+            '',
+          ].join('\n'),
+        },
+      });
+      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+    });
+
+    when('[t0] the roles are read', () => {
+      then(
+        'the mech.yml alone arms the one stop sweep, carried by role=any',
+        () => {
+          expect(scene.result.errors).toEqual([]);
+          expect(
+            scene.result.roles.map((role) => [role.repo, role.slug]),
+          ).toEqual([['.this', 'any']]);
+          expect(scene.result.roles[0]?.hooks?.onBrain).toEqual({
+            onStop: [
+              { command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' },
+            ],
+          });
+        },
+      );
+    });
+  });
+
   given('[case9] a role mod beside a budgeted .this role', () => {
     const scene = useBeforeAll(async () => {
       const repo = genRepoWithRoleBoots({
