@@ -97,6 +97,8 @@ describe('asMechRecordText', () => {
       '32',
       '36',
       mechanic.path,
+      '3',
+      '3600',
     ]);
     expect(lines[3]!.split('\x1f').slice(2, 6)).toEqual([
       'forbid-shouted-readme',

@@ -288,6 +288,7 @@ const invokeRolesMechQuarantineDel = async (input: {
     delMechQuarantineMarker({
       quarantineDir: scene.quarantineDir,
       key,
+      nowS: Math.floor(Date.now() / 1000),
       releasedBy: { kind: 'plain' },
     });
     [header, '   └─ lifted', `      └─ ${key} (strikes cleared)`].forEach(
@@ -353,9 +354,9 @@ const invokeRolesMechQuarantineDel = async (input: {
   delMechQuarantineMarker({
     quarantineDir: scene.quarantineDir,
     key,
+    nowS: Math.floor(Date.now() / 1000),
     releasedBy: {
       kind: 'trial',
-      at: Math.floor(Date.now() / 1000),
       windowS: marker.breachWindowS ?? 3600,
     },
   });

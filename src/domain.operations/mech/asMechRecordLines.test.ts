@@ -20,6 +20,8 @@ describe('asMechRecordLines', () => {
         '44',
         '85',
         'mech.yml',
+        '5',
+        '1800',
       ].join(SEP),
       [
         'repo=ehmpathy/role=mechanic',
@@ -36,7 +38,7 @@ describe('asMechRecordLines', () => {
     ].join('\n');
 
     then(
-      'each rule reads as a line with its ledger key, its safety flag, and its bounds',
+      'each rule reads as a line with its ledger key, its safety flag, its bounds, and its breach (null where an older record has none)',
       () => {
         expect(asMechRecordLines({ recordText })).toEqual([
           {
@@ -47,6 +49,7 @@ describe('asMechRecordLines', () => {
             safety: true,
             cpu: 44,
             wall: 85,
+            breach: { runs: 5, windowS: 1800 },
           },
           {
             key: 'ehmpathy.mechanic.notice',
@@ -56,6 +59,7 @@ describe('asMechRecordLines', () => {
             safety: false,
             cpu: null,
             wall: null,
+            breach: null,
           },
         ]);
       },

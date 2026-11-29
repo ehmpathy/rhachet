@@ -324,7 +324,7 @@ describe('rhachet roles mech quarantine', () => {
         expect(scene.apply.stdout).toContain('   └─ lifted');
         expect(scene.apply.stdout).toContain('      └─ ehmpathy.mechanic.onstop (strikes cleared)');
         expect(scene.isMarkerAfterApply).toEqual(false);
-        expect(scene.strikesAfterApply).toEqual('');
+        expect(scene.strikesAfterApply).toMatch(/^#since \d+\n$/);
       });
 
       then('the plan and the lift render as snapshotted — on STDOUT', () => {
@@ -402,6 +402,92 @@ describe('rhachet roles mech quarantine', () => {
         expect(scene.burner.stderr).toContain('   ├─ the marker stays');
         expect(scene.burner.stderr).toContain('   └─ fix: cure the cost, then retry the trial');
         expect(scene.isBurnerMarker).toEqual(true);
+      });
+    });
+  });
+});
+
+describe('rhachet roles cost --all --when hook.onStop, the mech trip', () => {
+  given('[case1] two lines over their line in a share of the last hour, one of them a safety hook (vision case=7 [t1])', () => {
+    const scene = useBeforeAll(async () => {
+      // ten runs of each line, three of each over its cpu line; load1 0, so no strike is excused
+      const at = Math.floor(Date.now() / 1000) - 120;
+      const asRuns = (input: { mech: string; cpuOver: number; cpuUnder: number }) => [
+        ...Array.from({ length: 7 }, () =>
+          asEntryLine({ mech: input.mech, at, cpu: input.cpuUnder, wall: 5, extra: ',"load1":0' }),
+        ),
+        ...Array.from({ length: 3 }, () =>
+          asEntryLine({ mech: input.mech, at, cpu: input.cpuOver, wall: 5, extra: ',"load1":0' }),
+        ),
+      ];
+      const repo = await genMechRepo({
+        entries: [
+          ...asRuns({ mech: 'ehmpathy.mechanic.onstop', cpuOver: 50, cpuUnder: 2 }),
+          ...asRuns({ mech: 'ehmpathy.mechanic.guard.fast', cpuOver: 90, cpuUnder: 2 }),
+        ],
+      });
+      const dir = genQuarantineDir({ keys: [] });
+      // the sweep reads its seat from the cwd, never from the session that runs the suite
+      const env = {
+        ...ENV,
+        RHACHET_QUARANTINE_DIR: dir,
+        CLAUDE_PROJECT_DIR: undefined,
+        CLAUDE_CONFIG_DIR: undefined,
+      };
+      const run = (args: string[]) =>
+        invokeRhachetCliBinary({ args, cwd: repo.path, env, logOnError: false });
+      const sweep = ['roles', 'cost', '--all', '--when', 'hook.onStop'];
+
+      // the first stop trips both; the second finds both marked; a lift then a stop stays quiet
+      const first = run(sweep);
+      const isMarkerOnstop = existsSync(join(dir, 'tools', 'ehmpathy.mechanic.onstop.json'));
+      const isMarkerGuard = existsSync(join(dir, 'tools', 'ehmpathy.mechanic.guard.fast.json'));
+      const second = run(sweep);
+      const lift = run(['roles', 'mech', 'quarantine', 'del', '--mech', 'onstop', '--mode', 'apply']);
+      const afterLift = run(sweep);
+      const isMarkerOnstopAfterLift = existsSync(join(dir, 'tools', 'ehmpathy.mechanic.onstop.json'));
+      return { first, isMarkerOnstop, isMarkerGuard, second, lift, afterLift, isMarkerOnstopAfterLift };
+    });
+
+    when('[t0] the first stop', () => {
+      then('exit 2, and both lines are marked', () => {
+        expect(scene.first.status).toEqual(2);
+        expect(scene.isMarkerOnstop).toEqual(true);
+        expect(scene.isMarkerGuard).toEqual(true);
+      });
+
+      then('stderr names the benched hook, the safety hook kept live, and the lift by trial', () => {
+        expect(scene.first.stderr).toContain(
+          '✋ ConstraintError: 2 hooks over their lines in a share of their runs',
+        );
+        expect(scene.first.stderr).toContain('ehmpathy.mechanic.onstop (quarantined)');
+        expect(scene.first.stderr).toContain(
+          'ehmpathy.mechanic.guard.fast (✋ over its line, a safety hook kept live)',
+        );
+        expect(scene.first.stderr).toContain('3 of 10 runs in the last 1h over cpu 10 · wall 20');
+        expect(scene.first.stderr).toContain(
+          'lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop --trial 3 --mode apply',
+        );
+      });
+
+      then('the notice renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(scene.first.stderr)).toMatchSnapshot('stderr-stop-trip');
+      });
+    });
+
+    when('[t1] the next stop, with both lines already marked', () => {
+      then('exit 0 and silent: each trip blocks one stop, never every stop after', () => {
+        expect(scene.second.status).toEqual(0);
+        expect(scene.second.stderr).toEqual('');
+      });
+    });
+
+    when('[t2] a lift of onstop, then a stop over the same ledger', () => {
+      then('the lift clears its strikes for good: no re-trip on the runs before it', () => {
+        expect(scene.lift.status).toEqual(0);
+        expect(scene.afterLift.status).toEqual(0);
+        expect(scene.afterLift.stderr).toEqual('');
+        expect(scene.isMarkerOnstopAfterLift).toEqual(false);
       });
     });
   });

@@ -104,23 +104,40 @@ const invokeRolesCostForHook = async (): Promise<void> => {
     {},
     new ContextCli({ cwd, gitroot: cwd }),
   );
-  if (over.length === 0 && drifts.length === 0) return;
+  // the third: each priced hook whose last hour of runs trips the gate, benched as it is named
+  const tripsNew = await genMechTripsOfStop({ cwd });
+  if (over.length === 0 && drifts.length === 0 && tripsNew.length === 0) return;
 
-  // each readout is the human surface; both print, so one stop names every drift at once
+  // each readout is the human surface; all print, so one stop names every drift at once
   if (over.length > 0)
     console.error(
       asBootSweepOverBudgetReadout({ invocation, over, cwd }).join('\n'),
     );
   if (drifts.length > 0)
     console.error(asRoleModDriftHookReadout({ invocation, drifts }).join('\n'));
+  if (tripsNew.length > 0) {
+    const { asMechTripHookReadout } = await import(
+      '@src/domain.operations/mech/asMechTripHookReadout'
+    );
+    console.error(
+      asMechTripHookReadout({ invocation, trips: tripsNew }).join('\n'),
+    );
+  }
 
-  // the error carries the same facts for a caller to branch on; a mod drift alone has its own
+  // the error carries the same facts for a caller to branch on; each drift alone has its own
+  const mechsOver = tripsNew.map((trip) => trip.line.key);
+  if (over.length === 0 && drifts.length === 0)
+    throw new ConstraintError('priced hooks ran over their lines', {
+      hint: 'cure each cost, then lift it with `rhx roles mech quarantine del --mech <key> --trial 3 --mode apply`',
+      mechsOver,
+    });
   if (over.length === 0)
     throw new ConstraintError(
       'modded roles moved off the version their mods pin',
       {
         hint: 'review each mod against the installed release, then set its `of:` to the installed version',
         modsDrifted: drifts.map((one) => one.pathToSpec),
+        ...(mechsOver.length > 0 && { mechsOver }),
       },
     );
   throw new ConstraintError('boot specs exceed their declared budget', {
@@ -132,7 +149,32 @@ const invokeRolesCostForHook = async (): Promise<void> => {
     ...(drifts.length > 0 && {
       modsDrifted: drifts.map((one) => one.pathToSpec),
     }),
+    ...(mechsOver.length > 0 && { mechsOver }),
   });
+};
+
+/**
+ * .what = the priced hooks this stop just benched, each over its line in a share of its runs
+ * .why = the sweep is the one framework hook, so the trip rides it rather than a hook of its own
+ *   (`rule.forbid.framework-owned-hooks`)
+ * .note = its operations load only here, so no other `roles cost` arm pays for them
+ */
+const genMechTripsOfStop = async (input: {
+  cwd: string;
+}): Promise<
+  import('@src/domain.operations/mech/asMechTripsOfLedger').MechTrip[]
+> => {
+  const { genMechQuarantineMarkersOfLedger } = await import(
+    '@src/domain.operations/mech/genMechQuarantineMarkersOfLedger'
+  );
+  const { tripsNew } = genMechQuarantineMarkersOfLedger({
+    repoPath: process.env.CLAUDE_PROJECT_DIR ?? input.cwd,
+    configDir: process.env.CLAUDE_CONFIG_DIR ?? null,
+    ledgerDirOverride: process.env.RHACHET_MECH_LEDGER_DIR ?? null,
+    quarantineDirOverride: process.env.RHACHET_QUARANTINE_DIR ?? null,
+    nowS: Math.floor(Date.now() / 1000),
+  });
+  return tripsNew;
 };
 
 /**

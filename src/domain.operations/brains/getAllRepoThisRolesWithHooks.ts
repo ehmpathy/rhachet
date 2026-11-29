@@ -4,6 +4,7 @@ import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
+import { getAllMechFilesOfRepo } from '@src/domain.operations/mech/getAllMechFilesOfRepo';
 import { getAllRoleModEntries } from '@src/domain.operations/role/getAllRoleModEntries';
 
 import { readdirSync, statSync } from 'node:fs';
@@ -25,11 +26,12 @@ export const REPO_THIS_BUDGET_HOOK_COMMAND = `./node_modules/.bin/rhachet ${REPO
 
 /**
  * .what = the one framework-owned hook rhachet supports: the repo-wide onStop sweep
- * .why = two repo-owned facts drift with no upkeep, and a drift no stop names is a drift no clone
- *        learns of: a `.this` boot past its `budget.tokens`, and a mod whose `of:` pin no longer
- *        names the installed role. a repo opts in by a budget in a `.this` role's `boot.yml`, or
- *        by a mod dir under `.agent/repo=.mods`; rhachet adds the sweep, so no human has to wire
- *        it (`rule.forbid.framework-owned-hooks` names these as its two exceptions)
+ * .why = three declared facts drift with no upkeep, and a drift no stop names is a drift no clone
+ *        learns of: a `.this` boot past its `budget.tokens`, a mod whose `of:` pin no longer
+ *        names the installed role, and a priced hook whose runs go over its `mech.yml` line. a
+ *        repo opts in by a budget in a `.this` role's `boot.yml`, by a mod dir under
+ *        `.agent/repo=.mods`, or by a role's `mech.yml`; rhachet adds the sweep, so no human has
+ *        to wire it (`rule.forbid.framework-owned-hooks` names these as its three arms)
  */
 const REPO_THIS_BUDGET_HOOKS: RoleHooksOnBrain = {
   onStop: [{ command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' }],
@@ -129,7 +131,10 @@ export const getAllRepoThisRolesWithHooks = (input: {
   // a mod pin drifts like a budget, so a mod dir arms the same one sweep where no budget did
   const isModded =
     getAllRoleModEntries({ cwd: input.gitroot }).slugs.length > 0;
-  if (roles.length === 0 && isModded)
+  // a priced hook trips like a budget, so a mech.yml arms the same one sweep where naught else did
+  const isPriced =
+    getAllMechFilesOfRepo({ repoPath: input.gitroot }).length > 0;
+  if (roles.length === 0 && (isModded || isPriced))
     roles.push(
       asRepoThisRole({
         roleSlug: REPO_THIS_CARRIER_SLUG_FOR_MODS,

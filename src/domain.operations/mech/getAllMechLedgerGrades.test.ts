@@ -25,6 +25,7 @@ const genLine = (input: {
   safety: false,
   cpu: input.cpu,
   wall: input.wall,
+  breach: null,
 });
 
 /**

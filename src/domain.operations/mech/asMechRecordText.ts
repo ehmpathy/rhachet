@@ -31,7 +31,10 @@ const isSourceOfAuthor = (input: {
  * .note = one `#@source` line per mech.yml whose role has a rule in this manifest: a source
  *   newer than this file is stale, and the dispatcher runs that role's rules at the stock price
  * .note = one entry line per rule that binds a line, fields split by \x1f:
- *   author · command · line name · fits · deny · safety (1|0) · cpu · wall · source
+ *   author · command · line name · fits · deny · safety (1|0) · cpu · wall · source ·
+ *   breach runs · breach window seconds
+ * .note = the breach fields close the line, so a dispatcher that reads nine fields and one rest
+ *   keeps its source path whole; only the stop sweep reads them
  * .note = an absent value is an empty field
  * .note = null where no rule's role has a mech.yml: no record is written, and a prior one goes
  */
@@ -65,6 +68,8 @@ export const asMechRecordText = (input: {
         line.cost.pute.cpu ?? '',
         line.cost.time.wall ?? '',
         found.path,
+        line.breach.runs,
+        line.breach.window.seconds,
       ].join(SEP),
     ];
   });

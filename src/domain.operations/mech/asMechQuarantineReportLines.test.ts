@@ -15,6 +15,7 @@ const LINES: MechRecordLine[] = [
     safety: false,
     cpu: 44,
     wall: 85,
+    breach: null,
   },
   {
     key: 'ehmpathy.mechanic.check-permissions',
@@ -24,6 +25,7 @@ const LINES: MechRecordLine[] = [
     safety: true,
     cpu: null,
     wall: 30,
+    breach: null,
   },
 ];
 const MARKER = asMechQuarantineMarkerOfJson({

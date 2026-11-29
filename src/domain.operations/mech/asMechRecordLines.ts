@@ -5,6 +5,8 @@ import { MECH_RECORD_HEAD } from './asMechRecordText';
  * .what = one priced rule, as the compiled record names it
  *
  * .note = `cpu` and `wall` are the line's ms bounds, null where the line declares none
+ * .note = `breach` is the line's resolved trip gate (its own, else its file's, else 3 in 1h);
+ *   null where the record predates it, and the trip then reads the stock gate
  */
 export interface MechRecordLine {
   key: string;
@@ -14,7 +16,20 @@ export interface MechRecordLine {
   safety: boolean;
   cpu: number | null;
   wall: number | null;
+  breach: { runs: number; windowS: number } | null;
 }
+
+/**
+ * .what = the breach of a record entry, or null where either field is absent
+ */
+const asBreachOfFields = (input: {
+  runs: string | undefined;
+  windowS: string | undefined;
+}): MechRecordLine['breach'] => {
+  const runs = asBoundOfField(input.runs);
+  const windowS = asBoundOfField(input.windowS);
+  return runs !== null && windowS !== null ? { runs, windowS } : null;
+};
 
 /**
  * .what = a whole-number field of the record, or null where empty
@@ -27,7 +42,8 @@ const asBoundOfField = (field: string | undefined): number | null =>
  * .why = the `roles mech` verbs grade the lines the dispatcher actually reads, never a yaml
  *   the last init has not compiled yet
  *
- * .note = fields per entry: author · command · line name · fits · deny · safety · cpu · wall · source
+ * .note = fields per entry: author · command · line name · fits · deny · safety · cpu · wall ·
+ *   source · breach runs · breach window seconds
  * .note = a record of another head, or none, reads as no lines
  */
 export const asMechRecordLines = (input: {
@@ -39,8 +55,19 @@ export const asMechRecordLines = (input: {
     .split('\n')
     .filter((line) => line.length && !line.startsWith('#'))
     .flatMap((line) => {
-      const [author, command, lineName, , , safety, cpu, wall] =
-        line.split('\x1f');
+      const [
+        author,
+        command,
+        lineName,
+        ,
+        ,
+        safety,
+        cpu,
+        wall,
+        ,
+        breachRuns,
+        breachWindowS,
+      ] = line.split('\x1f');
       if (!author || !lineName) return [];
       return [
         {
@@ -51,6 +78,10 @@ export const asMechRecordLines = (input: {
           safety: safety === '1',
           cpu: asBoundOfField(cpu),
           wall: asBoundOfField(wall),
+          breach: asBreachOfFields({
+            runs: breachRuns,
+            windowS: breachWindowS,
+          }),
         },
       ];
     });

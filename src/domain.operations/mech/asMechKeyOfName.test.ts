@@ -11,6 +11,7 @@ const LINES: MechRecordLine[] = [
     command: 'bash guard.sh',
     lineName: 'guard.fast',
     safety: false,
+    breach: null,
     cpu: 44,
     wall: 85,
   },

@@ -1,5 +1,34 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet roles cost --all --when hook.onStop, the mech trip given: [case1] two lines over their line in a share of the last hour, one of them a safety hook (vision case=7 [t1]) when: [t0] the first stop then: the notice renders as snapshotted — on STDERR: stderr-stop-trip 1`] = `
+"🪝 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 2 hooks over their lines in a share of their runs
+   │  ├─ ehmpathy.mechanic.guard.fast (✋ over its line, a safety hook kept live)
+   │  │  ├─ 3 of 10 runs in the last 1h over cpu 44 · wall 85
+   │  │  └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.guard.fast --trial 3 --mode apply
+   │  │
+   │  └─ ehmpathy.mechanic.onstop (quarantined)
+   │     ├─ 3 of 10 runs in the last 1h over cpu 10 · wall 20
+   │     └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop --trial 3 --mode apply
+   │
+   └─ a benched hook skips each run until it is lifted; see them all with rhx roles mech quarantine get
+
+
+✋ ConstraintError: priced hooks ran over their lines
+
+{
+  "hint": "cure each cost, then lift it with \`rhx roles mech quarantine del --mech <key> --trial 3 --mode apply\`",
+  "mechsOver": [
+    "ehmpathy.mechanic.guard.fast",
+    "ehmpathy.mechanic.onstop"
+  ]
+}
+
+[args] roles,cost,--all,--when,hook.onStop
+
+"
+`;
+
 exports[`rhachet roles mech ledger given: [case1] a seat whose ledger has runs for two of its three lines when: [t0] roles mech ledger then: the readout renders as snapshotted — on STDOUT: stdout-ledger 1`] = `
 "🧮 roles mech ledger --days 1
    ├─ hook                                 runs  clean cpu p50/p95  wall p50  line   struck  load1  verdict

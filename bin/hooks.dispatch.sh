@@ -191,7 +191,7 @@ __rhx_dispatch_stale_note=''
 if [[ -f "$__rhx_dispatch_mech" ]]; then
   IFS= read -r __rhx_dispatch_mhead < "$__rhx_dispatch_mech"
   if [[ "$__rhx_dispatch_mhead" == '# rhachet hooks.dispatch.mech '* ]]; then
-    while IFS=$'\x1f' read -r __rhx_dispatch_m_author __rhx_dispatch_m_command __rhx_dispatch_m_name __rhx_dispatch_m_fits __rhx_dispatch_m_deny __rhx_dispatch_m_safety __rhx_dispatch_m_cpu __rhx_dispatch_m_wall __rhx_dispatch_m_source || [[ -n "$__rhx_dispatch_m_author" ]]; do
+    while IFS=$'\x1f' read -r __rhx_dispatch_m_author __rhx_dispatch_m_command __rhx_dispatch_m_name __rhx_dispatch_m_fits __rhx_dispatch_m_deny __rhx_dispatch_m_safety __rhx_dispatch_m_cpu __rhx_dispatch_m_wall __rhx_dispatch_m_source __rhx_dispatch_m_breach || [[ -n "$__rhx_dispatch_m_author" ]]; do
       case "$__rhx_dispatch_m_author" in
         '#@source')
           [[ "$__rhx_dispatch_m_command" -nt "$__rhx_dispatch_mech" ]] && __rhx_dispatch_stale="${__rhx_dispatch_stale}${__rhx_dispatch_m_command}"$'\x1e'
