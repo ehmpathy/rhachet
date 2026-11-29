@@ -15,13 +15,15 @@ hooks.dispatch.manifest                               # REAL: this actor's roles
 settings.json        -> settings.of.grove.json        # claude's fixed name → our clear name
 settings.of.grove.json  -> .home/.claude/settings.json            # the grove (the box); relative
 .home/.claude/settings.json -> <home>/.claude/settings.json      # the ONE name that holds a home path
+keybindings.json     -> .home/.claude/keybindings.json # while the home file reads
+.home/.claude/keybindings.json -> <home>/.claude/keybindings.json
 ```
 
 three real files carry content; every other name is an arrow. one `bin/hooks.dispatch.sh` per event
 runs every manifest rule of that event. `settings.of.repo.json` is passed to claude by its clear name.
 
-🔴 **only `.home/` names a box** (#779). the arrows before it are relative and tracked; `.home/` is
-ignored and findserted per box. a groveless box drops only `.home/`.
+🔴 **only `.home/` names a box** (#779). the grove arrows are relative and tracked; `.home/` and
+`keybindings.json` are ignored, findserted per box.
 
 🔴 **the repo outranks the grove.** every reader is an enrolled clone (`claude` is aliased to
 `rhx enroll claude`), and a clone has two slots:
@@ -32,7 +34,7 @@ ignored and findserted per box. a groveless box drops only `.home/`.
 | user (`CLAUDE_CONFIG_DIR`) | `settings.json` → `settings.of.grove.json` → `.home/.claude/settings.json` → `~/.claude/settings.json` | low — the grove fills every key the repo leaves unset |
 
 why the grove must be the file claude calls `settings.json` (docs + probe, 2026-09-27): no layer ranks below
-user, and a second `--settings` replaces the first whole — it does not stack.
+user, and a second `--settings` replaces the first whole.
 
 ## .what differs between actors — and only this
 
