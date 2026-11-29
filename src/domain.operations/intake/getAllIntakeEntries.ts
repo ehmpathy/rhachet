@@ -7,7 +7,8 @@ import { asOrderOfIntakeIds } from './asOrderOfIntakeIds';
 /**
  * .what = one kept turn of the human, as the intake day file has it
  *
- * .note = `id` sorts by time: the turn's own instant, then a hash of its transcript and byte
+ * .note = `id` sorts by arrival into the intake, then a hash of its transcript and byte; `at` is
+ *   the turn's own instant
  * .note = `transcript` and `byte` name where the turn sits, so a consumer can read its context
  * .note = `origin` is present only where the turn looks mechanized yet carries no mark
  */

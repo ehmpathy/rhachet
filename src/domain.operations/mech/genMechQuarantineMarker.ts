@@ -61,7 +61,14 @@ export const genMechQuarantineMarker = (input: {
     kind: input.kind,
     key: line.key,
     safety: line.safety,
-    line: { 'cost.pute': line.cpu, 'cost.time': line.wall },
+    line: {
+      'cost.pute': line.cpu,
+      'cost.time': line.wall,
+      ...('cpuPerMinute' in line &&
+        line.cpuPerMinute !== null && {
+          'cost.pute.per.min': line.cpuPerMinute,
+        }),
+    },
     breach: {
       runs: gate.runs,
       window_s: gate.windowS,

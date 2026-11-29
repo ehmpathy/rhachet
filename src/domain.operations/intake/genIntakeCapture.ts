@@ -17,6 +17,7 @@ import {
 import { join } from 'node:path';
 import { asIntakeArrivalMsOfId } from './asIntakeArrivalMsOfId';
 import { asIntakeIdOfTurn } from './asIntakeIdOfTurn';
+import { asIntakePlaceKey } from './asIntakePlaceKey';
 import {
   asIntakeTurnOfTranscriptRecord,
   type IntakeMarks,
@@ -110,8 +111,10 @@ const setFileTailHealed = (input: { path: string }): void => {
  *
  * .note = only whole lines are read: a line still in flight (no `\n` yet) waits for the next Stop
  * .note = the offset sits at `<intake>/offset.<hash of transcript path>`; a transcript shorter than
- *   its offset (rotated or cut) is read again from byte 0, and the dedupe on `<transcript>:<byte>`
- *   absorbs the overlap
+ *   its offset (rotated or cut) is read again from byte 0, and the dedupe on the turn's place and
+ *   text (`asIntakePlaceKey`) absorbs the overlap; a file replaced in place keeps its new turns
+ * .note = the dedupe reads every day file: a replay from byte 0 can span days, so a read of the
+ *   newest day alone would double the turns of the days before it
  * .note = one lock per intake, never per transcript: every clone of an actor shares the intake,
  *   so ids are cast and appended by one capture at a time
  * .note = an id encodes arrival, never the turn's own instant: a cursor then never skips a turn
@@ -176,14 +179,23 @@ export const genIntakeCapture = (input: {
       ? getAllIntakeEntries({ intakeDir: input.intakeDir })
       : { entries: [] };
     const placesKnown = new Set(
-      entriesKnown.flatMap((entry) => [`${entry.transcript}:${entry.byte}`]),
+      entriesKnown.flatMap((entry) => [asIntakePlaceKey(entry)]),
     );
     const arrivalMs = asIntakeArrivalMsNext({
       idLast: entriesKnown[entriesKnown.length - 1]?.id ?? null,
       nowMs: input.nowMs,
     });
     const entriesNew = turnsKept
-      .filter(({ byte }) => !placesKnown.has(`${input.transcriptPath}:${byte}`))
+      .filter(
+        ({ turn, byte }) =>
+          !placesKnown.has(
+            asIntakePlaceKey({
+              transcript: input.transcriptPath,
+              byte,
+              text: turn.text,
+            }),
+          ),
+      )
       .flatMap(({ turn, byte }, index): IntakeEntry[] => [
         {
           id: asIntakeIdOfTurn({

@@ -19,6 +19,12 @@ export type BootBudgetRefusal =
       entries: BootSpecEntryDropped[];
     }
   | {
+      reason: 'breaks-boot';
+      specRel: string;
+      fileRel: string;
+      bootRefusal: string;
+    }
+  | {
       reason: 'budget';
       role: string;
       specRel: string;
@@ -59,6 +65,14 @@ export const asBootBudgetRefusalLines = (input: {
       ),
       '   ├─ why = the boot serves the .md.min of each .md an entry names, so an entry that names the .min selects naught; a say entry the not list names is dropped. either way the brief leaves the boot with no error',
       '   └─ fix: name the .md source in the entry (the boot then serves its .md.min), and strike it from the not list',
+    ];
+  if (refusal.reason === 'breaks-boot')
+    return [
+      `✋ ConstraintError: this edit breaks the boot of ${refusal.specRel}, which renders today`,
+      `   ├─ file = ${refusal.fileRel}`,
+      `   ├─ boot = ${refusal.bootRefusal}`,
+      '   ├─ why = a boot that cannot render fails every seat’s boot and stop check, and no budget can be read for it',
+      '   └─ fix: cure what the boot names above in this same edit, then repeat it',
     ];
   return [
     `✋ ConstraintError: boot budget at write: this edit lifts the ${refusal.role} boot to ${formatTokens({ tokens: refusal.tokensAfter })} tokens, over its budget of ${formatTokens({ tokens: refusal.budget })}`,

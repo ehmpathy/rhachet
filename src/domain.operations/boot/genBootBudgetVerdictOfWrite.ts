@@ -35,6 +35,7 @@ export type BootBudgetVerdict =
  * the refusals:
  *   - `orphan`  a .md.min under briefs/ with no .md beside it
  *   - `dropped` a boot.yml write that adds an entry the boot drops with no error
+ *   - `breaks-boot` a write that leaves a boot the render refuses, where the disk boot renders
  *   - `budget`  a write that lifts the boot past `budget.tokens`, unless the boot was already over
  *               and the write does not raise it (the cure is never the breach)
  *
@@ -106,15 +107,28 @@ export const genBootBudgetVerdictOfWrite = async (
       });
   }
 
-  // the boot the write would leave, against the budget it would leave; a spec the boot itself
-  //   refuses cannot be measured here, and the stop check names that refusal
+  // the boot the write would leave, against the budget it would leave; a boot the write would
+  //   break is refused, and only a boot already broken on disk is left to the stop check
   const measured = await getOneBootPayloadOrRefusal({
     pathToSpec,
     treeTop: target.treeTop,
     overlay: new Map([[path, proposed]]),
   });
-  if (measured.kind === 'refused')
-    return { decision: 'unmeasured', reason: measured.reason };
+  if (measured.kind === 'refused') {
+    const measuredDisk = await getOneBootPayloadOrRefusal({
+      pathToSpec,
+      treeTop: target.treeTop,
+      overlay: new Map(),
+    });
+    if (measuredDisk.kind === 'refused')
+      return { decision: 'unmeasured', reason: measured.reason };
+    return asRefused({
+      reason: 'breaks-boot',
+      specRel: target.specRel,
+      fileRel,
+      bootRefusal: measured.reason,
+    });
+  }
   const payloadAfter = measured.payload;
   const budget = payloadAfter?.budget?.tokens ?? null;
   if (!payloadAfter || budget === null)

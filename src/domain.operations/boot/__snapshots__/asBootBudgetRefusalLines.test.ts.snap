@@ -31,3 +31,11 @@ exports[`asBootBudgetRefusalLines given: [case4] a spec write that adds two entr
    ├─ why = the boot serves the .md.min of each .md an entry names, so an entry that names the .min selects naught; a say entry the not list names is dropped. either way the brief leaves the boot with no error
    └─ fix: name the .md source in the entry (the boot then serves its .md.min), and strike it from the not list"
 `;
+
+exports[`asBootBudgetRefusalLines given: [case5] a write that would break a boot which renders today then: the refusal renders as snapshotted 1`] = `
+"✋ ConstraintError: this edit breaks the boot of .agent/repo=.this/role=any/boot.yml, which renders today
+   ├─ file = .agent/repo=.this/role=any/boot.yml
+   ├─ boot = boot.yml is no valid yaml
+   ├─ why = a boot that cannot render fails every seat’s boot and stop check, and no budget can be read for it
+   └─ fix: cure what the boot names above in this same edit, then repeat it"
+`;

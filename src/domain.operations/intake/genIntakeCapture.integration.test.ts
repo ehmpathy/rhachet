@@ -121,12 +121,36 @@ describe('genIntakeCapture', () => {
         });
 
         then(
-          'it reads again from byte 0, and the id dedupe appends no duplicate',
+          'it reads again from byte 0, and the dedupe appends no duplicate',
           () => {
             expect(outcome.kept).toEqual(0);
             expect(
               getAllEntryLines({ intakeDir: scene.intakeDir }),
             ).toHaveLength(2);
+          },
+        );
+      },
+    );
+
+    when(
+      '[t1] the transcript is replaced in place by a new turn at byte 0, then the Stop captures',
+      () => {
+        const outcome = useBeforeAll(async () => {
+          writeFileSync(
+            scene.transcriptPath,
+            asTypedLine({ text: 'new', at: '2026-11-29T06:30:00.000Z' }),
+          );
+          return genIntakeCapture({ ...scene, marks: MARKS, nowMs: NOW_MS });
+        });
+
+        then(
+          'the new turn is kept, never dropped as the old one at its byte',
+          () => {
+            expect(outcome.kept).toEqual(1);
+            const texts = getAllEntryLines({ intakeDir: scene.intakeDir }).map(
+              (line) => JSON.parse(line).text,
+            );
+            expect(texts).toEqual(['kept once', 'cut later', 'new']);
           },
         );
       },

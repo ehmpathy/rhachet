@@ -106,4 +106,26 @@ describe('asBootBudgetRefusalLines', () => {
       expect(lines.join('\n')).toMatchSnapshot();
     });
   });
+
+  given('[case5] a write that would break a boot which renders today', () => {
+    const lines = asBootBudgetRefusalLines({
+      refusal: {
+        reason: 'breaks-boot',
+        specRel: SPEC,
+        fileRel: SPEC,
+        bootRefusal: 'boot.yml is no valid yaml',
+      },
+    });
+
+    then('the first line is pinned, and the boot own refusal is named', () => {
+      expect(lines[0]).toEqual(
+        `✋ ConstraintError: this edit breaks the boot of ${SPEC}, which renders today`,
+      );
+      expect(lines).toContain('   ├─ boot = boot.yml is no valid yaml');
+    });
+
+    then('the refusal renders as snapshotted', () => {
+      expect(lines.join('\n')).toMatchSnapshot();
+    });
+  });
 });

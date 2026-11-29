@@ -9,7 +9,10 @@ import { getOneFileTextOrNull } from './getOneFileTextOrNull';
 import type { MechSystemctl } from './getOneMechSystemctl';
 import { isMechLineBenched } from './isMechLineBenched';
 import { setMechUnitBenched } from './setMechUnitBenched';
-import { setMechUnitRunJudged } from './setMechUnitRunJudged';
+import {
+  type getOneMechHostLoad,
+  setMechUnitRunJudged,
+} from './setMechUnitRunJudged';
 
 /**
  * .what = the outcome of one poll of one daemon
@@ -57,7 +60,10 @@ export const genMechUnitPoll = (
     pollIntervalS: number;
     nowS: number;
   },
-  context: { systemctl: MechSystemctl },
+  context: {
+    systemctl: MechSystemctl;
+    getHostLoad?: typeof getOneMechHostLoad;
+  },
 ): Array<{ key: string; outcome: MechUnitPollOutcome }> =>
   input.lines
     .filter((line) => line.kind === 'daemon')
@@ -103,7 +109,7 @@ export const genMechUnitPoll = (
       });
       const verdict = setMechUnitRunJudged(
         {
-          line: { ...line, cpu: line.cpuPerMinute ?? line.cpu, wall: null },
+          line,
           run: { cpu: rate, wall: -1, exit: 0, isTimeout: false },
           event: 'unit.poll',
           ledgerDir: input.ledgerDir,

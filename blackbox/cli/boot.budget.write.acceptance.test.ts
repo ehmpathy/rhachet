@@ -295,7 +295,7 @@ describe('boot.budget.check.sh --when hook.onTool', () => {
       });
     });
 
-    when('[t8] a boot.yml write that the boot itself refuses to read', () => {
+    when('[t8] a boot.yml write that would break a boot which renders today', () => {
       const result = useThen('it runs', () =>
         runBootBudgetFront({
           cwd: repo.path,
@@ -309,17 +309,16 @@ describe('boot.budget.check.sh --when hook.onTool', () => {
         }),
       );
 
-      then('the write is allowed unchecked, exit 0, and the 🟡 line names why', () => {
-        expect(result.status).toEqual(0);
-        expect(result.stdout).toEqual('');
-        expect(result.stderr).toContain('🟡 boot budget at write: the measure could not run (');
+      then('the write is refused, exit 2, with the boot own refusal named', () => {
+        expect(result.status).toEqual(2);
         expect(result.stderr).toContain(
-          'this write is allowed unchecked, and the stop sweep still measures the boot',
+          '✋ ConstraintError: this edit breaks the boot of .agent/repo=.this/role=any/boot.yml, which renders today',
         );
+        expect(result.stderr).toContain('   ├─ boot = ');
       });
 
-      then('the notice renders as snapshotted — on STDERR', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-spec-refused');
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-spec-breaks-boot');
       });
     });
 
@@ -343,6 +342,38 @@ describe('boot.budget.check.sh --when hook.onTool', () => {
         expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
           'stderr-hand-run-no-caller',
         );
+      });
+    });
+
+    when('[t9] a boot.yml already broken on disk, then a write of a brief', () => {
+      const result = useThen('it runs', async () => {
+        await fs.writeFile(
+          path.join(roleDir(), 'boot.yml'),
+          'budget:\n  tokens: 5_000\nalways:\n  briefs:\n    say: [\n',
+        );
+        return runBootBudgetFront({
+          cwd: repo.path,
+          call: {
+            tool_name: 'Write',
+            tool_input: {
+              file_path: path.join(roleDir(), 'briefs', 'core.md'),
+              content: '# core\n\na rule this role always carries.\n',
+            },
+          },
+        });
+      });
+
+      then('the write is allowed unchecked, exit 0, and the 🟡 line names why', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toEqual('');
+        expect(result.stderr).toContain('🟡 boot budget at write: the measure could not run (');
+        expect(result.stderr).toContain(
+          'this write is allowed unchecked, and the stop sweep still measures the boot',
+        );
+      });
+
+      then('the notice renders as snapshotted — on STDERR', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-spec-refused');
       });
     });
   });

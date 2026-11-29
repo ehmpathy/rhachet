@@ -5,6 +5,7 @@ import type { MechLedgerEntry } from '@src/domain.objects/MechLedgerEntry';
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { asEpochSecondsOfIsoTimeStamp } from './asEpochSecondsOfIsoTimeStamp';
+import { MECH_LEDGER_KEY_MAX } from './assertMechLedgerKeyFits';
 
 /**
  * .what = append one run to the run ledger, as the dispatcher appends a hook's run
@@ -40,7 +41,7 @@ export const setMechLedgerEntry = (input: {
   appendFileSync(
     join(input.ledgerDir, `${day}.jsonl`),
     `${JSON.stringify({
-      mech: entry.mech.slice(0, 160),
+      mech: entry.mech.slice(0, MECH_LEDGER_KEY_MAX),
       at: asEpochSecondsOfIsoTimeStamp({ at: entry.at }),
       event: entry.event,
       exit: entry.exit,

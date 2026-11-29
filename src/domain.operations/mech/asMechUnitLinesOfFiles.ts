@@ -2,6 +2,7 @@ import type { MechLine } from '@src/domain.objects/MechLine';
 
 import { asMechLedgerKey } from './asMechLedgerKey';
 import type { MechRecordLine } from './asMechRecordLines';
+import { assertMechLedgerKeyFits } from './assertMechLedgerKeyFits';
 import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 
 /**
@@ -53,8 +54,10 @@ export const asMechUnitLinesOfFiles = (input: {
   input.files.flatMap((found) =>
     found.file.lines.filter(isUnitLine).map((line): MechUnitLine => {
       const author = `repo=${found.repoSlug}/role=${found.roleSlug}`;
+      const key = asMechLedgerKey({ author, lineName: line.name });
+      assertMechLedgerKeyFits({ key, path: found.path, lineName: line.name });
       return {
-        key: asMechLedgerKey({ author, lineName: line.name }),
+        key,
         author,
         command: line.run ?? '',
         lineName: line.name,

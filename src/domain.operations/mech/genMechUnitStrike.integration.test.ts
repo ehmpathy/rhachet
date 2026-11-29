@@ -441,6 +441,85 @@ describe('genMechUnitPoll', () => {
     },
   );
 
+  /**
+   * .what = two polls of the watcher a minute apart, on a host of a given load
+   */
+  const genPollOverBound = (input: {
+    slug: string;
+    host: { load1: number; cores: number };
+  }) => {
+    const dir = genTempDir({ slug: input.slug });
+    const poll = (step: { nsec: number; nowS: number }) =>
+      genMechUnitPoll(
+        {
+          lines: LINES,
+          ledgerDir: join(dir, 'ledger'),
+          quarantineDir: join(dir, 'quarantine'),
+          pollIntervalS: 300,
+          nowS: step.nowS,
+        },
+        {
+          systemctl: genFakeSystemctl({
+            answers: {
+              [SHOW_POLL]: `ActiveState=active\nCPUUsageNSec=${step.nsec}`,
+            },
+          }).systemctl,
+          getHostLoad: () => input.host,
+        },
+      );
+    poll({ nsec: 1_000_000_000, nowS: 1_800_000_000 });
+    const second = poll({ nsec: 2_000_000_000, nowS: 1_800_000_060 });
+    return { dir, second };
+  };
+
+  given(
+    '[case6] a daemon over its per-minute bound on a host past its cores',
+    () => {
+      then(
+        'the strike is excused by the host load, on any box the test runs on',
+        () => {
+          const { dir, second } = genPollOverBound({
+            slug: 'mech-unit-poll-loaded',
+            host: { load1: 8, cores: 4 },
+          });
+          expect(second).toEqual([
+            { key: '.this.ops.watcher', outcome: 'measured' },
+          ]);
+          expect(
+            existsSync(
+              join(dir, 'quarantine', 'tools', '.this.ops.watcher.json'),
+            ),
+          ).toBe(false);
+        },
+      );
+    },
+  );
+
+  given('[case5] a daemon whose rate passes its per-minute bound', () => {
+    then('it trips, and the receipt records the line as declared', () => {
+      const { dir, second } = genPollOverBound({
+        slug: 'mech-unit-poll-receipt',
+        host: { load1: 0, cores: 4 },
+      });
+      expect(second).toEqual([
+        { key: '.this.ops.watcher', outcome: 'tripped' },
+      ]);
+      const receipt = JSON.parse(
+        readFileSync(
+          join(dir, 'quarantine', 'tools', '.this.ops.watcher.json'),
+          'utf-8',
+        ),
+      );
+      expect(receipt.line).toEqual({
+        'cost.pute': LINES.find((line) => line.key === '.this.ops.watcher')
+          ?.cpu,
+        'cost.time': null,
+        'cost.pute.per.min': 600,
+      });
+      expect(receipt.breach.over[0].cpu).toEqual(1000);
+    });
+  });
+
   given('[case3] a safety daemon whose marker stands', () => {
     then('it is read, never stopped or masked', () => {
       const dir = genTempDir({ slug: 'mech-unit-poll-safety' });

@@ -45,7 +45,17 @@ exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own
 "
 `;
 
-exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t8] a boot.yml write that the boot itself refuses to read then: the notice renders as snapshotted — on STDERR: stderr-spec-refused 1`] = `
+exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t8] a boot.yml write that would break a boot which renders today then: the refusal renders as snapshotted — on STDERR: stderr-spec-breaks-boot 1`] = `
+"✋ ConstraintError: this edit breaks the boot of .agent/repo=.this/role=any/boot.yml, which renders today
+   ├─ file = .agent/repo=.this/role=any/boot.yml
+   ├─ boot = ✋ ConstraintError: boot.yml has invalid yaml
+   ├─ why = a boot that cannot render fails every seat’s boot and stop check, and no budget can be read for it
+   └─ fix: cure what the boot names above in this same edit, then repeat it
+[args] --when,hook.onTool
+"
+`;
+
+exports[`boot.budget.check.sh --when hook.onTool given: [case1] a repo whose own role declares a budget via init --hooks when: [t9] a boot.yml already broken on disk, then a write of a brief then: the notice renders as snapshotted — on STDERR: stderr-spec-refused 1`] = `
 "🟡 boot budget at write: the measure could not run (✋ ConstraintError: boot.yml has invalid yaml); this write is allowed unchecked, and the stop sweep still measures the boot
 "
 `;

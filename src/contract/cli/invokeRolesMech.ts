@@ -551,8 +551,19 @@ const getOneMechQuarantineScene = async (input: {
   // the key the name names; an unknown name is refused, never read as free
   if (input.mech === null)
     return { lines, markers, quarantineDir, repoPath, key: null };
-  const key = asMechKeyOfName({ name: input.mech, lines, markers });
-  if (key !== null) return { lines, markers, quarantineDir, repoPath, key };
+  const named = asMechKeyOfName({ name: input.mech, lines, markers });
+  if (named.kind === 'found')
+    return { lines, markers, quarantineDir, repoPath, key: named.key };
+  if (named.kind === 'ambiguous') {
+    emitCliRefusal({
+      lines: [
+        `✋ ConstraintError: \`${input.mech}\` names ${named.keys.length} mechs, one per role that shares the line name`,
+        ...named.keys.map((one) => `   ├─ ${one}`),
+        '   └─ fix: name the full key of the one you mean',
+      ],
+    });
+    return null;
+  }
   const nearest = asMechNearestKeys({
     name: input.mech,
     candidates: [

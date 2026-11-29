@@ -1,6 +1,8 @@
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
+import { asMechLedgerKey } from './asMechLedgerKey';
 import { asMechLineOfHookDispatchRule } from './asMechLineOfHookDispatchRule';
+import { assertMechLedgerKeyFits } from './assertMechLedgerKeyFits';
 import type { MechFileOfRole } from './getAllMechFilesOfRepo';
 import { isMechFileSourceOfAuthor } from './isMechFileSourceOfAuthor';
 
@@ -46,6 +48,11 @@ export const asMechRecordText = (input: {
     });
     if (!found) return [];
     const { line } = found;
+    assertMechLedgerKeyFits({
+      key: asMechLedgerKey({ author: rule.author, lineName: line.name }),
+      path: found.path,
+      lineName: line.name,
+    });
     return [
       [
         rule.author,

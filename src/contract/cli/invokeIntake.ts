@@ -240,8 +240,12 @@ const invokeIntakeAck = async (input: {
   ]);
   const intakeDir = await getOneIntakeDirOfEnv();
   const header = `💬 intake ack --consumer ${input.consumer} --through ${input.through}`;
-  const { entries } = getAllIntakeEntries({ intakeDir });
-  if (!entries.some((entry) => entry.id === input.through)) {
+  const outcome = setIntakeCursor({
+    intakeDir,
+    consumer: input.consumer,
+    through: input.through,
+  });
+  if (outcome.kind === 'refused') {
     emitCliRefusal({
       lines: [
         `✋ ConstraintError: the intake has no entry \`${input.through}\`, so no cursor moves`,
@@ -250,33 +254,26 @@ const invokeIntakeAck = async (input: {
     });
     return;
   }
-  const cursors = getAllIntakeCursors({ intakeDir });
-  const from =
-    cursors.find((one) => one.consumer === input.consumer)?.through ?? null;
-  const others = cursors
+  const others = getAllIntakeCursors({ intakeDir })
     .filter((one) => one.consumer !== input.consumer)
     .map((one) => one.consumer);
   const othersLines = [
     '   └─ cursors untouched',
     `      └─ ${others.length ? others.join(', ') : '(none)'}`,
   ];
-  if (from !== null && input.through <= from) {
+  if (outcome.kind === 'unmoved') {
     [
       header,
       '   ├─ cursor unmoved',
-      `   │  └─ ${input.consumer} = ${from} (already through ${input.through}; a cursor never goes back)`,
+      `   │  └─ ${input.consumer} = ${outcome.from} (already through ${input.through}; a cursor never goes back)`,
       ...othersLines,
     ].forEach((line) => console.log(line));
     return;
   }
+  const from = outcome.from;
   const count = asIntakeAckCountOfSpan({
-    entries,
+    entries: getAllIntakeEntries({ intakeDir }).entries,
     from,
-    through: input.through,
-  });
-  setIntakeCursor({
-    intakeDir,
-    consumer: input.consumer,
     through: input.through,
   });
   [

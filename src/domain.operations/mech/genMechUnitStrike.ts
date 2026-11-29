@@ -4,7 +4,10 @@ import { asMechUnitRunOfShow } from './asMechUnitRunOfShow';
 import type { MechSystemctl } from './getOneMechSystemctl';
 import { isMechLineBenched } from './isMechLineBenched';
 import { setMechUnitBenched } from './setMechUnitBenched';
-import { setMechUnitRunJudged } from './setMechUnitRunJudged';
+import {
+  type getOneMechHostLoad,
+  setMechUnitRunJudged,
+} from './setMechUnitRunJudged';
 
 /**
  * .what = the keys systemd reports for the run of a unit that just ended
@@ -38,7 +41,10 @@ export const genMechUnitStrike = (
     quarantineDir: string;
     nowS: number;
   },
-  context: { systemctl: MechSystemctl },
+  context: {
+    systemctl: MechSystemctl;
+    getHostLoad?: typeof getOneMechHostLoad;
+  },
 ): {
   outcome: 'unpriced' | 'benched' | 'measured' | 'tripped';
   key: string | null;
