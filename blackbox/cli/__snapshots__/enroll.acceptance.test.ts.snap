@@ -447,6 +447,19 @@ exports[`rhx enroll --roles (acceptance) given: [case2e] 🔴 core invariant —
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .agent/.actors/actor.via.hash=__HEX__/brain/.claude/hooks.dispatch.manifest PostToolUse",
+            "timeout": 65,
+            "author": "rhachet/hooks.dispatch"
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "matcher": "*",
@@ -467,6 +480,19 @@ exports[`rhx enroll --roles (acceptance) given: [case2e] 🔴 core invariant —
           {
             "type": "command",
             "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .agent/.actors/actor.via.hash=__HEX__/brain/.claude/hooks.dispatch.manifest Stop",
+            "timeout": 65,
+            "author": "rhachet/hooks.dispatch"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .agent/.actors/actor.via.hash=__HEX__/brain/.claude/hooks.dispatch.manifest StopFailure",
             "timeout": 65,
             "author": "rhachet/hooks.dispatch"
           }

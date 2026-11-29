@@ -9,10 +9,9 @@ import {
   HOOK_DISPATCH_MANIFEST_VERSION,
 } from './asHookDispatchManifestText';
 import {
-  BRAIN_HOOK_EVENTS,
-  CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
   HOOK_DISPATCH,
-  HOOK_DISPATCH_MATCHER_KEY_OF_BRAIN_HOOK_EVENT,
+  HOOK_DISPATCH_EVENTS,
+  HOOK_DISPATCH_MATCHER_KEY_OF_EVENT,
   HOOK_DISPATCH_MATCHER_LIST,
 } from './constants';
 
@@ -79,7 +78,11 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
               /__rhx_dispatch_f_matcher" =~ (\S+) \]\]/g,
             ),
           ].map((match) => match[1]!);
-          expect(patterns).toEqual([HOOK_DISPATCH_MATCHER_LIST.source]);
+          // two reads: the rule match, and the malformed-rule gate check; each must equal it
+          expect(patterns.length).toBeGreaterThan(0);
+          expect([...new Set(patterns)]).toEqual([
+            HOOK_DISPATCH_MATCHER_LIST.source,
+          ]);
         });
       });
 
@@ -113,13 +116,13 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
               arms().find((arm) => arm.events.includes(claudeEvent)) ??
               arms().find((arm) => arm.events.includes('*'))
             )?.key ?? '';
-          const keysRead = BRAIN_HOOK_EVENTS.map((event) => ({
+          const keysRead = HOOK_DISPATCH_EVENTS.map((event) => ({
             event,
-            key: keyOfEvent(CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event]),
+            key: keyOfEvent(event),
           }));
-          const keysDeclared = BRAIN_HOOK_EVENTS.map((event) => ({
+          const keysDeclared = HOOK_DISPATCH_EVENTS.map((event) => ({
             event,
-            key: HOOK_DISPATCH_MATCHER_KEY_OF_BRAIN_HOOK_EVENT[event] ?? '',
+            key: HOOK_DISPATCH_MATCHER_KEY_OF_EVENT[event] ?? '',
           }));
           expect(keysRead).toEqual(keysDeclared);
         });
