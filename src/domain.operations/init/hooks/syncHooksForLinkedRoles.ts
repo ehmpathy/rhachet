@@ -10,6 +10,10 @@ import { getBrainsDetectedAndSupplied } from '@src/domain.operations/brains/getB
 import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
 import { isBrainClaudeCode } from '@src/domain.operations/brains/isBrainClaudeCode';
 import { setActorSettingsDerived } from '@src/domain.operations/enroll/setActorSettingsDerived';
+import { asMechLinesReportLines } from '@src/domain.operations/mech/asMechLinesReportLines';
+import { assertNoMechSilentDropForRepo } from '@src/domain.operations/mech/assertNoMechSilentDropForRepo';
+import { getAllMechFilesOfRepo } from '@src/domain.operations/mech/getAllMechFilesOfRepo';
+import { getOneMechInitReportScene } from '@src/domain.operations/mech/getOneMechInitReportScene';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
@@ -166,6 +170,14 @@ export const syncHooksForLinkedRoles = async (
     roles.map((role) => `repo=${role.repo}/role=${role.slug}`),
   );
 
+  // refuse, before any write, a render that would turn off a live rule with no account of why
+  const mechFiles = getAllMechFilesOfRepo({ repoPath: context.gitroot });
+  assertNoMechSilentDropForRepo({
+    repoPath: context.gitroot,
+    roles,
+    mechFiles,
+  });
+
   console.log('');
   console.log('🪝 apply hooks to brains...');
 
@@ -251,6 +263,19 @@ export const syncHooksForLinkedRoles = async (
   asHookSyncRowLines({ rows: outputLines, indent: '   ' }).forEach((line) =>
     console.log(line),
   );
+
+  // the hook lines report: each hook the role mech.yml files price, or not (none where the repo
+  //   has no mech.yml)
+  const mechScene = getOneMechInitReportScene({
+    repoPath: context.gitroot,
+    mechFiles,
+    env: process.env,
+  });
+  const mechLines = asMechLinesReportLines({ mechFiles, roles, ...mechScene });
+  if (mechLines.length > 0) {
+    console.log('');
+    mechLines.forEach((line) => console.log(line));
+  }
 
   // the dispatcher shape the swap wrote, where it wrote one: `N rules → M dispatchers`, and the
   //   role hooks that left the settings, so a first sync never reads as `no changes needed`

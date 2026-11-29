@@ -219,6 +219,19 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 }"
 `;
 
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t22b] PermissionRequest fails toward the human then: [t1] the deny decision matches the snapshot 1`] = `
+"{
+  "hookSpecificOutput": {
+    "hookEventName": "PermissionRequest",
+    "decision": {
+      "behavior": "deny",
+      "message": "✋ ConstraintError: rm -rf outside the repo is not allowed\\n🪝 hooks.dispatch PermissionRequest blocked by echo '✋ ConstraintError: rm -rf outside the repo is not allowed' >&2; exit 2",
+      "interrupt": false
+    }
+  }
+}"
+`;
+
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t24] a SessionStart where one rule emits json context and another plain context then: the context claude reads matches the snapshot 1`] = `
 "{
   "hookSpecificOutput": {
@@ -661,4 +674,160 @@ exports[`hook dispatcher (one process per claude event) given: [case8] a seat sy
       ├─ 0 rules → 0 dispatchers
       ├─ 4 dispatchers taken back from the settings
       └─ manifest = .claude/hooks.dispatch.manifest"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case9] a role whose hooks sit where the installed adapter cannot place them then: the outputs a human reads match the snapshot 1`] = `
+"=== an after hook on onBoot (stdout) ===
+🔧 init 1 role(s)...
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=tester/readme.md
+   │  ├─ + .agent/repo=test/role=tester/briefs
+   │  ├─ + .agent/repo=test/role=tester/skills
+   │  └─ + .agent/repo=test/role=tester/inits
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 2 skill(s)
+      └─ 5 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🧠 brain://repo=ambient
+   ├─ moved
+   │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+   └─ ✗ test/tester → anthropic/claude/code: ✋ ConstraintError: a onBoot hook has no after moment
+      ├─ event = onBoot
+      ├─ when = after
+      └─ hint = drop \`when: 'after'\` from the onBoot hook; only onTool and onStop have an after moment
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 0 rules → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+=== an after hook on onBoot (stderr) ===
+
+=== an onPermission hook, stranded (stdout) ===
+🔧 init 1 role(s)...
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ ✓ .agent/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
+   │  ├─ ↻ .agent/repo=test/role=tester/readme.md (updated)
+   │  ├─ ↻ .agent/repo=test/role=tester/briefs (updated)
+   │  ├─ ↻ .agent/repo=test/role=tester/skills (updated)
+   │  └─ ↻ .agent/repo=test/role=tester/inits (updated)
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 2 skill(s)
+      └─ 5 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+   └─ test/tester → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
+      ├─ 🟡 1 rule unsupported, on events this brain cannot place
+      │  ├─ PermissionRequest = 1 rule
+      │  └─ fix = upgrade the brain supplier package, or move the rules to an event it places
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case10] a mech.yml in the old form, met by init then: the refusals a human reads match the snapshot — on STDERR 1`] = `
+"=== three lines to move ===
+✋ MechParseRefusals: mech.yml: 3 lines to change
+
+{
+  "lines": [
+    {
+      "at": ".agent/repo=test/role=tester/mech.yml:3: \`on:\` names claude's event PreToolUse",
+      "found": "on: PreToolUse Write",
+      "fix": "on: onTool Write"
+    },
+    {
+      "at": ".agent/repo=test/role=tester/mech.yml:6: \`onTool:\` is no line key",
+      "found": "onTool: '[A-Z]+\\\\.md'",
+      "fix": "fits: '[A-Z]+\\\\.md'"
+    },
+    {
+      "at": ".agent/repo=test/role=tester/mech.yml:8: \`on:\` names claude's event Stop",
+      "found": "on: Stop",
+      "fix": "on: onStop"
+    }
+  ],
+  "fix": "change each line listed, then run init again"
+}
+
+[args] init,--hooks
+=== one line to move ===
+✋ MechParseRefusal: .agent/repo=test/role=tester/mech.yml:3: \`on:\` names claude's event Stop
+
+{
+  "found": "on: Stop",
+  "why": "a role file names rhachet's brain events; the adapter turns them into claude's",
+  "fix": "on: onStop"
+}
+
+[args] init,--hooks"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case11] a manifest beside its compiled mech record when: [t3] a rule whose fits regex does not compile then: stderr names the regex, the rule, and the fix 1`] = `
+"🟡 hook line fits is no valid regex: \`([\` (\`touch badfits.ran\`); the rule ran at the stock price
+   └─ fix = fix the fits: regex of its mech.yml line
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case11] a manifest beside its compiled mech record when: [t4] the mech.yml moved after the record was written, with no init then: stderr names the stale mech.yml and the fix, on the first call 1`] = `
+"🟡 test/tester mech.yml changed after the last init; its hooks run at the stock price
+   └─ fix = run \`npx rhx init --hooks\` to rewrite the record
+✋ ConstraintError: EnterPlanMode is forbidden
+🪝 hooks.dispatch PreToolUse blocked by touch planmode.ran; echo '✋ ConstraintError: EnterPlanMode is forbidden' 1>&2; exit 2
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case11] a manifest beside its compiled mech record when: [t5] a malformed rule that cannot gate the call, beside a sound rule then: stderr names the malformed line and the fix 1`] = `
+"🟡 hook dispatch manifest line 2 is malformed (it has no command (a truncated row)); that rule alone is skipped
+   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+"
 `;

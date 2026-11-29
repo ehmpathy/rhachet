@@ -2,7 +2,7 @@ import type { HelpfulError } from 'helpful-errors';
 
 import {
   RoleModdedViewRecord,
-  type RoleModdedViewSource,
+  type RoleModdedViewSources,
 } from '@src/domain.objects/RoleModdedViewRecord';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
@@ -19,7 +19,7 @@ import { asRoleModdedViewRecordPath } from './asRoleModdedViewRecordPath';
  */
 export const setRoleModdedViewRefusal = (input: {
   roleDir: string;
-  sources: { briefs: RoleModdedViewSource[]; skills: RoleModdedViewSource[] };
+  sources: RoleModdedViewSources;
   error: HelpfulError;
   paths: string[];
 }): void => {

@@ -13,9 +13,16 @@ import { getOneHookDispatchRuleOfBrainHook } from './getOneHookDispatchRuleOfBra
  * .why = core builds each manifest rule's event and matcher itself, where the installed claude
  *   supplier once placed each hook. the two must agree, or a role hook fires under another event
  *   than it did before the dispatcher. this suite goes red the day the supplier places a shape
- *   differently (e.g. `when: 'after'` under PostToolUse), so core follows it in the same change
+ *   differently, so core follows it in the same change
+ * .note = `eventByCore` names a shape whose event core places on its own, ahead of the supplier:
+ *   an after-moment (`when: 'after'`) fires after the tool, under PostToolUse, where
+ *   rhachet-brains-anthropic@0.4.3 still writes PreToolUse. matcher and timeout must still agree
  */
-const HOOK_SHAPES: Array<{ description: string; hook: BrainHook }> = [
+const HOOK_SHAPES: Array<{
+  description: string;
+  hook: BrainHook;
+  eventByCore?: string;
+}> = [
   {
     description: 'an onBoot hook',
     hook: new BrainHook({
@@ -55,6 +62,7 @@ const HOOK_SHAPES: Array<{ description: string; hook: BrainHook }> = [
       timeout: 'PT5S',
       filter: { what: 'Write', when: 'after' },
     }),
+    eventByCore: 'PostToolUse',
   },
   {
     description: 'an onTalk hook',
@@ -151,7 +159,10 @@ describe('getOneHookDispatchRuleOfBrainHook, against the installed claude suppli
               event: placed.rule.event,
               matcher: placed.rule.matcher,
               timeout: placed.rule.timeoutSeconds,
-            }).toEqual(placed.supplier);
+            }).toEqual({
+              ...placed.supplier,
+              event: thisCase.eventByCore ?? placed.supplier.event,
+            });
           },
         );
       });

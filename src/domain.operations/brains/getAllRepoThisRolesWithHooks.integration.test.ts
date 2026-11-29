@@ -14,8 +14,21 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   getAllRepoThisRolesWithHooks,
+  REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
   REPO_THIS_BUDGET_HOOK_COMMAND,
 } from './getAllRepoThisRolesWithHooks';
+
+// a budget arms the stop sweep and its write-time twin; a mod or a mech line arms the sweep alone
+const HOOKS_OF_BUDGET = {
+  onStop: [{ command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' }],
+  onTool: [
+    {
+      command: REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
+      timeout: 'PT30S',
+      filter: { what: 'Edit|Write|MultiEdit', when: 'before' },
+    },
+  ],
+};
 
 /**
  * .what = a temp repo with one boot.yml per `.agent/repo=.this/role=$slug` given
@@ -95,16 +108,20 @@ describe('getAllRepoThisRolesWithHooks', () => {
         ).toEqual([['.this', 'tuner']]);
       });
 
-      then('the gate is the repo-wide onStop budget sweep', () => {
-        expect(scene.result.roles[0]?.hooks?.onBrain).toEqual({
-          onStop: [
-            { command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' },
-          ],
-        });
-        expect(REPO_THIS_BUDGET_HOOK_COMMAND).toEqual(
-          './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
-        );
-      });
+      then(
+        'the gate is the repo-wide onStop budget sweep, plus its write-time twin',
+        () => {
+          expect(scene.result.roles[0]?.hooks?.onBrain).toEqual(
+            HOOKS_OF_BUDGET,
+          );
+          expect(REPO_THIS_BUDGET_HOOK_COMMAND).toEqual(
+            './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
+          );
+          expect(REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND).toEqual(
+            'bash ./node_modules/rhachet/bin/boot.budget.check.sh --when hook.onTool',
+          );
+        },
+      );
     });
   });
 
@@ -276,6 +293,45 @@ describe('getAllRepoThisRolesWithHooks', () => {
     });
   });
 
+  given('[case8.3] a priced role, and no budget or mod', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genTempDir({ slug: 'repo-this-hooks-mech-only' });
+      genSampleFileTree({
+        dir: join(repo, '.agent', 'repo=ehmpathy', 'role=mechanic'),
+        files: {
+          'mech.yml': [
+            'hook:',
+            '  guard:',
+            '    on: onTool Bash',
+            '    run: bash guard.sh',
+            '    cost:',
+            '      pute:',
+            '        cpu: 40',
+            '',
+          ].join('\n'),
+        },
+      });
+      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+    });
+
+    when('[t0] the roles are read', () => {
+      then(
+        'the mech.yml alone arms the one stop sweep, carried by role=any',
+        () => {
+          expect(scene.result.errors).toEqual([]);
+          expect(
+            scene.result.roles.map((role) => [role.repo, role.slug]),
+          ).toEqual([['.this', 'any']]);
+          expect(scene.result.roles[0]?.hooks?.onBrain).toEqual({
+            onStop: [
+              { command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' },
+            ],
+          });
+        },
+      );
+    });
+  });
+
   given('[case9] a role mod beside a budgeted .this role', () => {
     const scene = useBeforeAll(async () => {
       const repo = genRepoWithRoleBoots({
@@ -296,11 +352,9 @@ describe('getAllRepoThisRolesWithHooks', () => {
           expect(
             scene.result.roles.map((role) => [role.repo, role.slug]),
           ).toEqual([['.this', 'tuner']]);
-          expect(scene.result.roles[0]?.hooks?.onBrain).toEqual({
-            onStop: [
-              { command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' },
-            ],
-          });
+          expect(scene.result.roles[0]?.hooks?.onBrain).toEqual(
+            HOOKS_OF_BUDGET,
+          );
         },
       );
     });

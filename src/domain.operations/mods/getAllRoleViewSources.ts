@@ -3,6 +3,7 @@ import { ConstraintError } from 'helpful-errors';
 import type {
   RoleModdedViewRecord,
   RoleModdedViewSource,
+  RoleViewKind,
 } from '@src/domain.objects/RoleModdedViewRecord';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
 
@@ -10,8 +11,6 @@ import { lstatSync, readlinkSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { asRoleModdedViewRecordPath } from './asRoleModdedViewRecordPath';
 import { isDirLink } from './isDirLink';
-
-type ResourceKind = 'briefs' | 'skills';
 
 /**
  * .what = the source a dir symlink names, relative to the role dir
@@ -40,7 +39,7 @@ const asSourceOfLink = (input: {
  */
 export const getAllRoleViewSources = (input: {
   roleDir: string;
-  kind: ResourceKind;
+  kind: RoleViewKind;
   record: RoleModdedViewRecord | null;
 }): RoleModdedViewSource[] => {
   const kindDir = resolve(input.roleDir, input.kind);

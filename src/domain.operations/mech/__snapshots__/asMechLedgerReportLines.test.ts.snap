@@ -1,0 +1,24 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechLedgerReportLines given: [case1] a mix of graded hooks then: the lines match the snapshot 1`] = `
+[
+  "🧮 roles mech ledger --days 7",
+  "   ├─ hook                     runs  clean cpu p50/p95  wall p50  line    struck  load1  verdict",
+  "   ├─ ehmpathy.mechanic.guard     5  10 ms / 20 ms      50 ms     40/100  0       0.5    within",
+  "   ├─ ehmpathy.mechanic.idle      0  —                  —         —       —       —      no data",
+  "   ├─ ehmpathy.mechanic.slow     12  10 ms / 90 ms      50 ms     30/—    2       0.5    over (clean cpu) (clean; deleg thin = 3)",
+  "   └─ summary",
+  "      ├─ hooks = 3 · within = 1 · over = 1 · no data = 1 · thin deleg = 1",
+  "      └─ run ledger, 1 day file, 7d",
+]
+`;
+
+exports[`asMechLedgerReportLines given: [case2] no grades then: the lines match the snapshot 1`] = `
+[
+  "🧮 roles mech ledger --days 1",
+  "   ├─ hook  runs  clean cpu p50/p95  wall p50  line  struck  load1  verdict",
+  "   └─ summary",
+  "      ├─ hooks = 0 · within = 0 · over = 0 · no data = 0 · thin deleg = 0",
+  "      └─ run ledger, 0 day files, 1d",
+]
+`;

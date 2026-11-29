@@ -147,6 +147,19 @@ const extractDeclaredHooks = (input: {
     );
   }
 
+  // extract onPermission hooks
+  for (const h of onBrain.onPermission ?? []) {
+    hooks.push(
+      new BrainHook({
+        author,
+        event: 'onPermission',
+        command: h.command,
+        timeout: h.timeout,
+        filter: h.filter,
+      }),
+    );
+  }
+
   return hooks;
 };
 

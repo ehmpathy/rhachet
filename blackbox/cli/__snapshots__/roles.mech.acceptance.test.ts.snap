@@ -1,0 +1,655 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet roles cost --all --when hook.onStop, the mech trip given: [case1] two lines over their line in a share of the last hour, one of them a safety hook (vision case=7 [t1]) when: [t0] the first stop then: the notice renders as snapshotted — on STDERR: stderr-stop-trip 1`] = `
+"🪝 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 2 hooks over their lines in a share of their runs
+   │  ├─ ehmpathy.mechanic.guard.fast (✋ over its line, a safety hook kept live)
+   │  │  ├─ 3 of 10 runs in the last 1h over cpu 44 · wall 85
+   │  │  └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.guard.fast --trial 3 --mode apply
+   │  │
+   │  └─ ehmpathy.mechanic.onstop (quarantined)
+   │     ├─ 3 of 10 runs in the last 1h over cpu 10 · wall 20
+   │     └─ cure the cost, then lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop --trial 3 --mode apply
+   │
+   └─ a benched hook skips each run until it is lifted; see them all with rhx roles mech quarantine get
+
+
+✋ ConstraintError: priced hooks ran over their lines
+
+{
+  "hint": "cure each cost, then lift it with \`rhx roles mech quarantine del --mech <key> --trial 3 --mode apply\`",
+  "mechsOver": [
+    "ehmpathy.mechanic.guard.fast",
+    "ehmpathy.mechanic.onstop"
+  ]
+}
+
+[args] roles,cost,--all,--when,hook.onStop
+
+"
+`;
+
+exports[`rhachet roles mech cost given: [case1] a seat with two wired hooks, one over its line, and one idle hook (vision case=5 [t0]) when: [t0] roles mech cost then: the readout renders as snapshotted — on STDOUT: stdout-cost 1`] = `
+"🧮 roles mech cost --kind hook --hours 72
+   ├─ ehmpathy/mechanic
+   │  ├─ run = 2 · idle = 1
+   │  └─ over = 1 · measured = 2
+   ├─ events
+   │  ├─ PreToolUse * = 1 rule (live 1, quarantined 0) · starts 1
+   │  ├─ PreToolUse Bash = 2 rules (live 2, quarantined 0) · starts 2
+   │  ├─ PreToolUse Edit = 2 rules (live 2, quarantined 0) · starts 2
+   │  └─ PreToolUse Write = 2 rules (live 2, quarantined 0) · starts 2
+   └─ summary
+      └─ run=2 · in=0 · quarantined=0 · retired=0 · external=0 · planned=0 · idle=1 · unwired=0 · over=1 · measured=2 (run ledger, 1 day file, 72h)
+"
+`;
+
+exports[`rhachet roles mech cost given: [case1] a seat with two wired hooks, one over its line, and one idle hook (vision case=5 [t0]) when: [t1] roles mech cost --output json then: the json renders as snapshotted — on STDOUT: stdout-cost-json 1`] = `
+"{
+  "kind": "hook",
+  "hours": 72,
+  "dayFiles": 1,
+  "roles": [
+    {
+      "label": "ehmpathy/mechanic",
+      "counts": {
+        "run": 2,
+        "in": 0,
+        "quarantined": 0,
+        "retired": 0,
+        "external": 0,
+        "planned": 0,
+        "idle": 1,
+        "unwired": 0
+      },
+      "over": 1,
+      "measured": 2
+    }
+  ],
+  "events": [
+    {
+      "event": "PreToolUse",
+      "matcher": "*",
+      "rules": 1,
+      "live": 1,
+      "quarantined": 0,
+      "starts": 1
+    },
+    {
+      "event": "PreToolUse",
+      "matcher": "Bash",
+      "rules": 2,
+      "live": 2,
+      "quarantined": 0,
+      "starts": 2
+    },
+    {
+      "event": "PreToolUse",
+      "matcher": "Edit",
+      "rules": 2,
+      "live": 2,
+      "quarantined": 0,
+      "starts": 2
+    },
+    {
+      "event": "PreToolUse",
+      "matcher": "Write",
+      "rules": 2,
+      "live": 2,
+      "quarantined": 0,
+      "starts": 2
+    }
+  ]
+}
+"
+`;
+
+exports[`rhachet roles mech cost given: [case1] a seat with two wired hooks, one over its line, and one idle hook (vision case=5 [t0]) when: [t2] roles mech cost --kind crons (a plural reads alike) then: the readout renders as snapshotted — on STDOUT: stdout-cost-crons 1`] = `
+"🧮 roles mech cost --kind cron --hours 72
+   ├─ no role prices a cron line
+   └─ summary
+      └─ run=0 · in=0 · quarantined=0 · retired=0 · external=0 · planned=0 · idle=0 · unwired=0 · over=0 · measured=0 (run ledger, 1 day file, 72h)
+"
+`;
+
+exports[`rhachet roles mech cost given: [case1] a seat with two wired hooks, one over its line, and one idle hook (vision case=5 [t0]) when: [t3] roles mech cost --min-runs 30 (a floor above the runs seen) then: the readout renders as snapshotted — on STDOUT: stdout-cost-min-runs 1`] = `
+"🧮 roles mech cost --kind hook --hours 72
+   ├─ ehmpathy/mechanic
+   │  ├─ run = 2 · idle = 1
+   │  └─ over = 0 · measured = 2
+   ├─ events
+   │  ├─ PreToolUse * = 1 rule (live 1, quarantined 0) · starts 1
+   │  ├─ PreToolUse Bash = 2 rules (live 2, quarantined 0) · starts 2
+   │  ├─ PreToolUse Edit = 2 rules (live 2, quarantined 0) · starts 2
+   │  └─ PreToolUse Write = 2 rules (live 2, quarantined 0) · starts 2
+   └─ summary
+      └─ run=2 · in=0 · quarantined=0 · retired=0 · external=0 · planned=0 · idle=1 · unwired=0 · over=0 · measured=2 (run ledger, 1 day file, 72h)
+"
+`;
+
+exports[`rhachet roles mech cost given: [case1] a seat with two wired hooks, one over its line, and one idle hook (vision case=5 [t0]) when: [t4] roles mech cost --kind tool (no section of mech.yml) then: the refusal renders as snapshotted — on STDERR: stderr-cost-kind-tool 1`] = `
+"
+✋ ConstraintError: --kind must be one of hook, cron, daemon, skill
+
+{
+  "hint": "pass a section of mech.yml, e.g. \`--kind hook\`, or drop it",
+  "kind": "tool"
+}
+
+[args] roles,mech,cost,--kind,tool
+
+"
+`;
+
+exports[`rhachet roles mech ledger given: [case1] a seat whose ledger has runs for two of its three lines when: [t0] roles mech ledger then: the readout renders as snapshotted — on STDOUT: stdout-ledger 1`] = `
+"🧮 roles mech ledger --days 1
+   ├─ hook                                 runs  clean cpu p50/p95  wall p50  line   struck  load1  verdict
+   ├─ ehmpathy.mechanic.guard.fast            2  6 ms / 14 ms       9 ms      44/85  0       1.5    within
+   ├─ ehmpathy.mechanic.check-permissions     2  607 ms / 880 ms    1043 ms   20/30  0       1.5    over (clean cpu)
+   ├─ ehmpathy.mechanic.onstop                0  —                  —         10/20  —       —      no data
+   └─ summary
+      ├─ hooks = 3 · within = 1 · over = 1 · no data = 1 · thin deleg = 0
+      └─ run ledger, 1 day file, 1d, 1 lines unread
+"
+`;
+
+exports[`rhachet roles mech ledger given: [case1] a seat whose ledger has runs for two of its three lines when: [t1] roles mech ledger --output json then: the json renders as snapshotted — on STDOUT: stdout-ledger-json 1`] = `
+"{
+  "range": {
+    "since": "__TIMESTAMP__",
+    "until": "__TIMESTAMP__"
+  },
+  "ledgerDir": "/TMP_REPO/.agent/.mech/ledger",
+  "files": [
+    "<day>.jsonl"
+  ],
+  "linesUnread": 1,
+  "grades": [
+    {
+      "line": {
+        "key": "ehmpathy.mechanic.guard.fast",
+        "author": "repo=ehmpathy/role=mechanic",
+        "command": "bash fast.sh",
+        "lineName": "guard.fast",
+        "safety": true,
+        "cpu": 44,
+        "wall": 85,
+        "breach": null
+      },
+      "runs": 2,
+      "skips": 1,
+      "denies": 0,
+      "timeouts": 0,
+      "delegated": 0,
+      "struck": 0,
+      "cleanCpuP50": 6,
+      "cleanCpuP95": 14,
+      "cleanWallP50": 9,
+      "load1P50": 1.5,
+      "verdict": "within"
+    },
+    {
+      "line": {
+        "key": "ehmpathy.mechanic.check-permissions",
+        "author": "repo=ehmpathy/role=mechanic",
+        "command": "bash slow.sh",
+        "lineName": "check-permissions",
+        "safety": true,
+        "cpu": 20,
+        "wall": 30,
+        "breach": null
+      },
+      "runs": 2,
+      "skips": 0,
+      "denies": 0,
+      "timeouts": 0,
+      "delegated": 0,
+      "struck": 0,
+      "cleanCpuP50": 607,
+      "cleanCpuP95": 880,
+      "cleanWallP50": 1043,
+      "load1P50": 1.5,
+      "verdict": "over (clean cpu)"
+    },
+    {
+      "line": {
+        "key": "ehmpathy.mechanic.onstop",
+        "author": "repo=ehmpathy/role=mechanic",
+        "command": "bash stop.sh",
+        "lineName": "onstop",
+        "safety": false,
+        "cpu": 10,
+        "wall": 20,
+        "breach": null
+      },
+      "runs": 0,
+      "skips": 0,
+      "denies": 0,
+      "timeouts": 0,
+      "delegated": 0,
+      "struck": 0,
+      "cleanCpuP50": null,
+      "cleanCpuP95": null,
+      "cleanWallP50": null,
+      "load1P50": null,
+      "verdict": "no data"
+    }
+  ]
+}
+"
+`;
+
+exports[`rhachet roles mech ledger given: [case2] a fresh seat with no ledger yet when: [t0] roles mech ledger then: the fresh readout renders as snapshotted — on STDOUT: stdout-ledger-fresh 1`] = `
+"🧮 roles mech ledger --days 1
+   ├─ hook                                 runs  clean cpu p50/p95  wall p50  line   struck  load1  verdict
+   ├─ ehmpathy.mechanic.guard.fast            0  —                  —         44/85  —       —      no data
+   ├─ ehmpathy.mechanic.check-permissions     0  —                  —         20/30  —       —      no data
+   ├─ ehmpathy.mechanic.onstop                0  —                  —         10/20  —       —      no data
+   └─ summary
+      ├─ hooks = 3 · within = 0 · over = 0 · no data = 3 · thin deleg = 0
+      └─ run ledger, 0 day files, 1d
+"
+`;
+
+exports[`rhachet roles mech ledger given: [case3] a --days value that is no whole number when: [t0] roles mech ledger --days two then: the refusal renders as snapshotted — on STDERR: stderr-ledger-days-two 1`] = `
+"
+✋ ConstraintError: --days must be a positive whole number
+
+{
+  "hint": "pass a count of days, e.g. \`--days 3\`",
+  "days": "two"
+}
+
+[args] roles,mech,ledger,--days,two
+
+"
+`;
+
+exports[`rhachet roles mech measure given: [case1] a seat with a deny line, a fits line, and a fits too narrow for its hook when: [t0] measure --hook forbid-planmode (a deny line, by its short name) then: the measure renders as snapshotted — on STDOUT: stdout-measure-hook 1`] = `
+"🧮 roles mech measure --hook forbid-planmode --runs 2
+   ├─ hook = ehmpathy.mechanic.forbid-planmode
+   ├─ corpus = corpus
+   ├─ payloads = 4 (1 fit, 3 misfit)
+   ├─ parity
+   │  └─ 4 of 4 verdicts match the stock twin (1 blocked, 1 of them with the same text; 3 allowed)
+   └─ cost, median of 2, through the dispatcher
+      ├─ fit = cpu <n> ms · wall <n> ms (stock <n> · <n>) · deny text, no process
+      └─ misfit = cpu <n> ms · wall <n> ms (stock <n> · <n>) · the matcher skips it
+"
+`;
+
+exports[`rhachet roles mech measure given: [case1] a seat with a deny line, a fits line, and a fits too narrow for its hook when: [t1] measure --hook forbid-readme (a fits that covers every stock refusal) then: the measure renders as snapshotted — on STDOUT: stdout-measure-readme 1`] = `
+"🧮 roles mech measure --hook forbid-readme --runs 1
+   ├─ hook = ehmpathy.mechanic.forbid-readme
+   ├─ corpus = corpus
+   ├─ payloads = 4 (1 fit, 3 misfit)
+   ├─ parity
+   │  └─ 4 of 4 verdicts match the stock twin (1 blocked, 1 of them with the same text; 3 allowed)
+   └─ cost, median of 1, through the dispatcher
+      ├─ fit = cpu <n> ms · wall <n> ms (stock <n> · <n>) · the hook ran
+      └─ misfit = cpu <n> ms · wall <n> ms (stock <n> · <n>) · the matcher skips it, its fits skip it
+"
+`;
+
+exports[`rhachet roles mech measure given: [case1] a seat with a deny line, a fits line, and a fits too narrow for its hook when: [t1b] measure --hook forbid-planmode --output json then: the contract renders as snapshotted — on STDOUT: stdout-measure-json 1`] = `
+"{
+  "key": "ehmpathy.mechanic.forbid-planmode",
+  "corpus": "<corpus>",
+  "runs": 2,
+  "isParity": true,
+  "cases": [
+    {
+      "name": "Bash/pwd.json",
+      "stock": [
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ],
+      "fast": [
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ]
+    },
+    {
+      "name": "EnterPlanMode/enter.json",
+      "stock": [
+        {
+          "verdict": "blocked",
+          "exit": 2,
+          "text": "plan mode is forbidden here",
+          "path": "ran",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "blocked",
+          "exit": 2,
+          "text": "plan mode is forbidden here",
+          "path": "ran",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ],
+      "fast": [
+        {
+          "verdict": "blocked",
+          "exit": 2,
+          "text": "plan mode is forbidden here",
+          "path": "deny",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "blocked",
+          "exit": 2,
+          "text": "plan mode is forbidden here",
+          "path": "deny",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ]
+    },
+    {
+      "name": "Write/notes.json",
+      "stock": [
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ],
+      "fast": [
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ]
+    },
+    {
+      "name": "Write/readme.json",
+      "stock": [
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ],
+      "fast": [
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        },
+        {
+          "verdict": "allowed",
+          "exit": 0,
+          "text": "",
+          "path": "matcher",
+          "cpu": {
+            "milliseconds": <n>
+          },
+          "wall": {
+            "milliseconds": <n>
+          }
+        }
+      ]
+    }
+  ]
+}
+"
+`;
+
+exports[`rhachet roles mech measure given: [case1] a seat with a deny line, a fits line, and a fits too narrow for its hook when: [t2] measure --hook forbid-shout (a fits too narrow: a root README skips) then: the refusal renders as snapshotted — on STDERR: stderr-measure-mismatch 1`] = `
+"✋ ConstraintError: the prefiltered hook disagrees with its stock twin on 1 of 4 payloads
+   ├─ hook = ehmpathy.mechanic.forbid-shout
+   └─ Write/readme.json
+      ├─ payload = Write {"file_path":"README.md"}
+      ├─ stock = blocked · prefiltered = skipped (its fits skip it)
+      └─ fix: widen the fits: regex of its mech.yml line so every stock refusal fits it
+[args] roles,mech,measure,--hook,forbid-shout,--corpus,corpus,--runs,1
+"
+`;
+
+exports[`rhachet roles mech measure given: [case1] a seat with a deny line, a fits line, and a fits too narrow for its hook when: [t3] measure --hook forbid-planmode with no corpus beside its mech.yml then: the refusal renders as snapshotted — on STDERR: stderr-measure-no-corpus 1`] = `
+"
+✋ ConstraintError: no payload to measure \`ehmpathy.mechanic.forbid-planmode\` against
+
+{
+  "hint": "add one claude hook payload per file, as .agent/repo=ehmpathy/role=mechanic/.corpus/forbid-planmode/<tool>/<name>.json (the stdin the hook reads), or pass --corpus <dir>",
+  "corpus": ".agent/repo=ehmpathy/role=mechanic/.corpus/forbid-planmode"
+}
+
+[args] roles,mech,measure,--hook,forbid-planmode
+
+"
+`;
+
+exports[`rhachet roles mech measure given: [case1] a seat with a deny line, a fits line, and a fits too narrow for its hook when: [t4] measure --hook forbid-plnmode (a typo) then: the refusal renders as snapshotted — on STDERR: stderr-measure-typo 1`] = `
+"
+✋ ConstraintError: no wired hook is named \`forbid-plnmode\`: no manifest rule of this seat runs a mech.yml line by that name
+
+{
+  "hint": "name a line from \`rhx roles mech cost\`, or its full key; \`rhx init --hooks\` wires a new line",
+  "nearest": [
+    "ehmpathy.mechanic.forbid-planmode",
+    "ehmpathy.mechanic.forbid-readme",
+    "ehmpathy.mechanic.forbid-shout"
+  ]
+}
+
+[args] roles,mech,measure,--hook,forbid-plnmode,--corpus,corpus
+
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case1] a seat with no marker when: [t0] roles mech quarantine get then: the readout renders as snapshotted — on STDOUT: stdout-get-empty 1`] = `
+"🪝 roles mech quarantine get
+   ├─ no mech quarantined
+   └─ lines
+      ├─ ehmpathy.mechanic.guard.fast · cpu 44 · wall 85
+      ├─ ehmpathy.mechanic.check-permissions · cpu 20 · wall 30
+      └─ ehmpathy.mechanic.onstop · cpu 10 · wall 20
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case1] a seat with no marker when: [t1] roles mech quarantine get --mech guard.fst (a name no line and no marker knows) then: the refusal renders as snapshotted — on STDERR: stderr-get-unknown 1`] = `
+"✋ ConstraintError: no mech is named \`guard.fst\`: no mech.yml line and no marker holds it, so its quarantine state is unknown, not free
+   ├─ nearest: ehmpathy.mechanic.guard.fast
+   └─ fix: name a line from \`rhx roles mech quarantine get\`, or its full key
+[args] roles,mech,quarantine,get,--mech,guard.fst
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case2] a seat whose onstop line is benched when: [t2] del --mech onstop --mode apply then: the plan and the lift render as snapshotted — on STDOUT: stdout-get-plan-apply 1`] = `
+"🪝 roles mech quarantine get --mech onstop
+   └─ quarantined
+      └─ ehmpathy.mechanic.onstop
+         ├─ kind hook · 3 of 60 runs over its line (5%) · since __TIMESTAMP__
+         └─ lift with rhx roles mech quarantine del --mech ehmpathy.mechanic.onstop
+
+🪝 roles mech quarantine del --mech onstop --mode plan
+   └─ plan
+      ├─ lift ehmpathy.mechanic.onstop (clear its strikes and its marker)
+      └─ --mode apply removes the marker
+
+🪝 roles mech quarantine del --mech onstop --mode apply
+   └─ lifted
+      └─ ehmpathy.mechanic.onstop (strikes cleared)
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case2] a seat whose onstop line is benched when: [t3] del --mode apply again, with no marker left then: the no-op renders as snapshotted — on STDOUT: stdout-del-absent 1`] = `
+"🪝 roles mech quarantine del --mech onstop --mode apply
+   └─ naught to lift
+      └─ ehmpathy.mechanic.onstop has no marker
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case3] a seat whose onstop line is benched, read as json when: [t0] roles mech quarantine get --output json then: the contract renders as snapshotted — on STDOUT: stdout-get-json 1`] = `
+"{
+  "quarantineDir": "<dir>",
+  "markers": [
+    {
+      "key": "ehmpathy.mechanic.onstop",
+      "lineName": "onstop",
+      "kind": "hook",
+      "safety": false,
+      "strikes": 3,
+      "breachRuns": 3,
+      "breachWindow": {
+        "seconds": 3600
+      },
+      "windowRuns": 60,
+      "sharePct": 5,
+      "trips": 1,
+      "trialRefused": false,
+      "at": "__TIMESTAMP__"
+    }
+  ]
+}
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case4] two benched lines, one cured and one that still burns (vision case=7 [t2] [t3]) when: [t0] the cured line, by a trial of 3 then: the release renders as snapshotted — on STDOUT: stdout-trial-released 1`] = `
+"🪝 roles mech quarantine del --mech cured --trial 3 --mode apply
+   ├─ baseline = 5 empty runs · cpu <n> ms · wall <n> ms
+   ├─ run 1 = cpu <n> · wall <n> (net of baseline)
+   ├─ run 2 = cpu <n> · wall <n> (net of baseline)
+   ├─ run 3 = cpu <n> · wall <n> (net of baseline)
+   └─ lifted
+      └─ ehmpathy.mechanic.cured (released by trial, 3 runs under every bound)
+"
+`;
+
+exports[`rhachet roles mech quarantine given: [case4] two benched lines, one cured and one that still burns (vision case=7 [t2] [t3]) when: [t1] the burner, by a trial of 3 then: the refusal renders as snapshotted — on STDERR: stderr-trial-refused 1`] = `
+"✋ ConstraintError: trial refused: run 1 spent cpu <n> ms against a line of 1
+   ├─ mech = ehmpathy.mechanic.burner
+   ├─ the marker stays
+   └─ fix: cure the cost, then retry the trial
+[args] roles,mech,quarantine,del,--mech,burner,--trial,3,--mode,apply
+"
+`;

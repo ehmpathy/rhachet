@@ -1,0 +1,175 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech [options] [command]
+
+read what each priced mech costs and spent, measure a hook against its stock
+twin, and lift a hook from quarantine
+
+Options:
+  -h, --help         display help for command
+
+Commands:
+  ledger [options]   grade each priced hook of this seat against its mech.yml
+                     line
+  cost [options]     per role, what each line of one mech.yml kind comes to,
+                     then per event
+  measure [options]  one priced hook against its stock twin: parity of verdicts,
+                     and cost, over a payload corpus
+  quarantine         read and lift the quarantine of a priced hook
+  units              measure and bench the priced crons and daemons that run as
+                     user systemd units
+  help [command]     display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech cost --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech cost [options]
+
+per role, what each line of one mech.yml kind comes to, then per event
+
+Options:
+  --kind <section>    hook, cron, daemon, or skill (default: hook)
+  --role <slug>       one role alone (default: every priced role)
+  --hours <count>     the ledger window, in hours (default: 72)
+  --min-runs <count>  the runs a line needs before it is judged over (default:
+                      20)
+  --output <form>     tree or json (default: tree)
+  -h, --help          display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech ledger --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech ledger [options]
+
+grade each priced hook of this seat against its mech.yml line
+
+Options:
+  --days <count>   the window, in days back from now (default: 1)
+  --output <form>  tree or json (default: tree)
+  -h, --help       display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech measure --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech measure [options]
+
+one priced hook against its stock twin: parity of verdicts, and cost, over a
+payload corpus
+
+Options:
+  --hook <name>    a mech.yml line name, or its full key (repo.role.line)
+  --corpus <dir>   a dir of hook payloads, <tool>/*.json or *.json (default:
+                   .corpus/<line> beside its mech.yml)
+  --runs <count>   the runs of each payload, each side (default: 5)
+  --output <form>  tree or json (default: tree)
+  -h, --help       display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech quarantine --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech quarantine [options] [command]
+
+read and lift the quarantine of a priced hook
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  get [options]   name each benched hook, and every priced line
+  del [options]   lift the quarantine of one hook (plan by default)
+  help [command]  display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech quarantine del --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech quarantine del [options]
+
+lift the quarantine of one hook (plan by default)
+
+Options:
+  --mech <name>     the line, by its name or its full key
+  --mode <mode>     plan or apply (default: plan)
+  --trial <runs>    lift only if this many runs each fall under every bound
+  --payload <file>  the stdin of each trial run (default: none)
+  -h, --help        display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech quarantine get --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech quarantine get [options]
+
+name each benched hook, and every priced line
+
+Options:
+  --mech <name>    one line, by its name or its full key
+  --output <form>  tree or json (default: tree)
+  -h, --help       display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech units --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech units [options] [command]
+
+measure and bench the priced crons and daemons that run as user systemd units
+
+Options:
+  -h, --help         display help for command
+
+Commands:
+  install [options]  write a strike drop-in per priced unit, and one poll timer
+                     (plan by default)
+  strike [options]   measure the run of a unit that just stopped (its
+                     ExecStopPost calls this)
+  poll               read the cpu rate of each live priced daemon (its poll
+                     timer calls this)
+  census [options]   name every user unit by the line that prices it, every
+                     orphan mask, and unpriced processes
+  help [command]     display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech units census --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech units census [options]
+
+name every user unit by the line that prices it, every orphan mask, and unpriced
+processes
+
+Options:
+  --unit <name>  one unit alone
+  -h, --help     display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech units install --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech units install [options]
+
+write a strike drop-in per priced unit, and one poll timer (plan by default)
+
+Options:
+  --mode <mode>  plan or apply (default: plan)
+  --enable       enable and start the poll timer
+  -h, --help     display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech units poll --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech units poll [options]
+
+read the cpu rate of each live priced daemon (its poll timer calls this)
+
+Options:
+  -h, --help  display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech units strike --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech units strike [options]
+
+measure the run of a unit that just stopped (its ExecStopPost calls this)
+
+Options:
+  --unit <name>  the unit that stopped (systemd %n)
+  -h, --help     display help for command
+"
+`;

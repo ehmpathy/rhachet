@@ -61,6 +61,80 @@ describe('getOneHookDispatchRuleOfBrainHook', () => {
     });
   });
 
+  describe('event, by moment', () => {
+    const CASES = [
+      {
+        description: 'an onTool hook with no when lands under PreToolUse',
+        event: 'onTool',
+        when: null,
+        expected: 'PreToolUse',
+      },
+      {
+        description:
+          'an onTool hook with when after lands under PostToolUse, so it runs after the tool',
+        event: 'onTool',
+        when: 'after',
+        expected: 'PostToolUse',
+      },
+      {
+        description:
+          'an onStop hook with when after lands under StopFailure, never Stop',
+        event: 'onStop',
+        when: 'after',
+        expected: 'StopFailure',
+      },
+      {
+        description: 'an onPermission hook lands under PermissionRequest',
+        event: 'onPermission',
+        when: null,
+        expected: 'PermissionRequest',
+      },
+    ] as const;
+    CASES.map((thisCase) =>
+      test(thisCase.description, () => {
+        const rule = getOneHookDispatchRuleOfBrainHook({
+          hook: genHook({
+            event: thisCase.event,
+            ...(thisCase.when && {
+              filter: new BrainHookFilter({ what: '*', when: thisCase.when }),
+            }),
+          }),
+          repoPath: REPO_PATH,
+        });
+        expect(rule.event).toEqual(thisCase.expected);
+        expect(rule.when).toEqual(thisCase.when);
+      }),
+    );
+
+    test('an after hook reads back as the hook it was written from', () => {
+      const hook = genHook({
+        event: 'onTool',
+        filter: new BrainHookFilter({ what: 'Write', when: 'after' }),
+      });
+      const rule = getOneHookDispatchRuleOfBrainHook({
+        hook,
+        repoPath: REPO_PATH,
+      });
+      const hookRead = asBrainHookOfHookDispatchRule({ rule });
+      expect(hookRead.event).toEqual('onTool');
+      expect({ ...hookRead.filter }).toEqual({ what: 'Write', when: 'after' });
+    });
+
+    test('an after onTalk hook is refused, with the fix named', async () => {
+      const error = await getError(async () =>
+        getOneHookDispatchRuleOfBrainHook({
+          hook: genHook({
+            event: 'onTalk',
+            filter: new BrainHookFilter({ what: '*', when: 'after' }),
+          }),
+          repoPath: REPO_PATH,
+        }),
+      );
+      expect(error).toBeInstanceOf(ConstraintError);
+      expect(error.message).toContain('no after moment');
+    });
+  });
+
   describe('kind', () => {
     const CASES = [
       {

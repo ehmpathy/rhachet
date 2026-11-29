@@ -2,8 +2,8 @@
 
 > **rhachet declares no hooks of its own. every hook reaches a brain through a ROLE.**
 >
-> **one exception, and only one: the `.this` budget gate**, armed by a role's own declared budget
-> (see `.the sole exception` below).
+> **one exception, and only one: the `.this` budget gate**, armed by a role's own declared budget.
+> it fires at two moments, the stop sweep and its write-time twin (see `.the sole exception` below).
 
 rhachet **relays** a role's declared hook into a brain's config — that is its whole job. what it may
 never do is **author** one.
@@ -108,34 +108,61 @@ inside it.
 name the trigger you actually need, then find the extant one — a boot, a link, a build, a role's
 own declared hook — before you author a new one at a layer that owns no roles.
 
-## 🟡 .the sole exception — the repo-wide stop sweep, and its two arms
+## 🟡 .the sole exception — the repo-wide stop sweep, and its three arms
 
 rhachet arms one hook itself — `roles cost --all --when hook.onStop` — and supports no other
-framework-owned hook. two repo-owned declarations arm it, and each drifts with no upkeep:
+framework-owned hook. three declarations arm it, and each drifts with no upkeep:
 
-| the arm | the declaration | the drift the stop holds for |
+| the arm | the declaration | the drift the stop blocks for |
 |---|---|---|
 | the budget gate | a `.agent/repo=.this` boot that declares `budget.tokens` | the boot grows past its cap |
 | the mod pin | a mod under `.agent/repo=.mods/role=<role>/` whose `of:` names an `@version` | the installed role moves off the pin |
+| the mech line | a role's `mech.yml` that prices its hooks (`cost.pute`, `cost.time`) | a hook's runs go over its line in a share of the last hour; the sweep benches it and names the lift |
 
 the mod pin is an arm because a clone that never boots the modded role still stops in the repo, so
 the stop is the one moment every clone learns its repo's mod now reads against a release the mod was
 not written for.
 
+the mech line is an arm for the same reason: a benched hook goes silent in every session, so the
+stop is the one moment the clone learns which hook stopped and how to lift it. the price is a human's
+declaration — the role's author wrote it, and a consumer unlinks the role, or mods its `mech.yml`
+away, to switch it off.
+
 the sweep keeps every property the rule protects except the declaration site:
 
 | the property | how the sweep keeps it |
 |---|---|
-| a human asked | 🔴 only a budget in a `.this` `boot.yml`, or a mod dir, arms it. neither, no hook |
+| a human asked | 🔴 only a budget in a `.this` `boot.yml`, a mod dir, or a `mech.yml` arms it. none, no hook |
 | a coordinate | relayed under the first budgeted role, else `role=any`: `author: repo=.this/role=$slug` |
-| a consumer can switch it off | delete the budget and the mods. the next `init --hooks` removes the entry |
+| a consumer can switch it off | delete the budget, the mods, and the priced roles. the next `init --hooks` removes the entry |
 | one sweep, never N | armed once per repo, never once per arm, role, or mod, since the sweep is repo-wide |
-| silent unless a human must act | within budget and on a matched pin, the stop prints naught and exits 0 |
+| silent unless a human must act | within budget, on a matched pin, and under every line, the stop prints naught and exits 0 |
 
-⇒ the usecase is the human's — the budget or the pin they wrote. the hook is the mechanism that
-declaration means, so rhachet couriers a declaration that lives in a `boot.yml` rather than in a hook
-file. no peer may copy this path: a new framework hook, or a third arm no human set, is still a
-blocker, and *"it is like the budget gate"* is the trap to refuse.
+### .the write-time twin — the budget gate, one moment earlier
+
+the budget arm fires at a second moment: `boot.budget.check.sh --when hook.onTool`, a `PreToolUse`
+rule on `Edit|Write|MultiEdit`. it refuses the write that would lift a `.this` boot past its budget,
+leave an orphan `.md.min`, or add a `boot.yml` entry the boot drops. the stop sweep learns of the
+breach a stop later, in every seat; the writer is the one seat that can cure it in one edit.
+
+it is the same arm, never a fourth:
+
+| the trait | how the twin keeps it |
+|---|---|
+| a human asked | armed by the same `budget.tokens` that arms the sweep, and by naught else. no budget, no rule |
+| a coordinate | relayed under the same author as the sweep: `repo=.this/role=$slug` |
+| a consumer can switch it off | delete the budget; the next `init --hooks` removes both rules |
+| silent unless a human must act | a write with no `.this` role path exits 0 in bash, with no fork; a write within budget prints naught |
+| never the cause of a breach it cannot see | a measure that cannot run allows the write with a 🟡 line; the stop sweep still measures |
+
+⇒ a twin of the budget arm at another moment is in scope; a twin of the mod pin or the mech line,
+or a write-time check of aught no human declared, is a new framework hook and a blocker.
+
+⇒ the usecase is the human's — the budget, the pin, or the price they wrote. the hook is the
+mechanism that declaration means, so rhachet couriers a declaration that lives in a `boot.yml`, a
+mod, or a `mech.yml` rather than in a hook file. no peer may copy this path: a new framework hook,
+or a fourth arm no human set, is still a blocker, and *"it is like the budget gate"* is the trap to
+refuse.
 
 ## 🟡 .the peer question — a framework-grain BRIEF or SKILL
 
@@ -159,7 +186,8 @@ the framework's own briefs today.
 | *"every repo needs this, so the framework declares it"* | *"every repo needs this, so every repo links the role"* |
 | framework knowledge shipped as resident agent payload by rhachet | the same knowledge in the **readme**, or lifted into **`rhachet-roles-rhachet`** |
 
-blocker: a hook declared by rhachet's own source, other than the repo-wide stop sweep · a sync path that writes a config entry
+blocker: a hook declared by rhachet's own source, other than the repo-wide stop sweep and the budget
+arm's write-time twin · a sync path that writes a config entry
 attributed to no role · a new framework hook authored where an extant trigger would serve.
 
 ⇒ see also: `rule.require.when-names-the-caller` (a hook-invoked command declares its CALLER, never

@@ -1,12 +1,15 @@
 import { BrainHook } from '@src/domain.objects/BrainHook';
+import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 import { isHookAuthorOfRole } from '@src/domain.operations/brains/isHookAuthorOfRole';
 
 import { asBrainHookEventOfClaudeEvent } from './asBrainHookEventOfClaudeEvent';
+import { asHookDispatchEventsOfAdapter } from './asHookDispatchEventsOfAdapter';
 import { asHookDispatchersOfRules } from './asHookDispatchersOfRules';
 import { asTimeoutSecondsOfBrainHook } from './asTimeoutSecondsOfBrainHook';
 import { HOOK_DISPATCH } from './constants';
+import { isHookDispatchEventAfter } from './isHookDispatchEventAfter';
 import { isHookOfUnique } from './isHookOfUnique';
 import { isHookReplacedByDispatch } from './isHookReplacedByDispatch';
 
@@ -36,9 +39,10 @@ export const setHookDispatchersViaAdapter = async (input: {
 }> => {
   const { adapter } = input;
 
-  // the dispatcher hooks these rules need
+  // the dispatcher hooks these rules need, on each event this brain's adapter can place
   const desired = asHookDispatchersOfRules({
     rules: input.rules,
+    events: asHookDispatchEventsOfAdapter({ adapter }),
     manifestPathRel: input.manifestPathRel,
   }).map((dispatcher) => asBrainHookOfHookDispatcher({ dispatcher }));
 
@@ -82,7 +86,9 @@ export const setHookDispatchersViaAdapter = async (input: {
 
 /**
  * .what = one dispatcher, as the brain hook the brain's adapter writes
- * .why = the adapter speaks BrainHook; every dispatcher is `*`, a hook with no filter
+ * .why = the adapter speaks BrainHook; every dispatcher is `*`, a hook with no filter, save a
+ *   dispatcher on an after event, which carries `{ what: '*', when: 'after' }` so the adapter
+ *   writes it under that after event
  */
 const asBrainHookOfHookDispatcher = (input: {
   dispatcher: ReturnType<typeof asHookDispatchersOfRules>[number];
@@ -92,6 +98,9 @@ const asBrainHookOfHookDispatcher = (input: {
     event: asBrainHookEventOfClaudeEvent({ event: input.dispatcher.event }),
     command: input.dispatcher.command,
     timeout: { seconds: input.dispatcher.timeoutSeconds },
+    ...(isHookDispatchEventAfter({ event: input.dispatcher.event }) && {
+      filter: new BrainHookFilter({ what: '*', when: 'after' }),
+    }),
   });
 
 /**
@@ -114,12 +123,16 @@ const isSameHook = (left: BrainHook, right: BrainHook): boolean =>
   isHookOfUnique({ hook: left, unique: right });
 
 /**
- * .what = whether two hooks match in key, timeout and matcher, so a rewrite would change naught
+ * .what = whether two hooks match in key, timeout, matcher and moment, so a rewrite would change
+ *   naught
  * .note = the matcher counts: a found dispatcher with a filter (a union wire a prior sync wrote)
  *   differs from the desired `*`, so the sync rewrites it in place
+ * .note = the moment counts: a dispatcher a prior sync wrote with no `when` sits under the
+ *   before event; the desired one carries `when: 'after'`, so the sync moves it to its after event
  */
 const isSameBody = (left: BrainHook, right: BrainHook): boolean =>
   isSameHook(left, right) &&
   asTimeoutSecondsOfBrainHook({ timeout: left.timeout }) ===
     asTimeoutSecondsOfBrainHook({ timeout: right.timeout }) &&
-  (left.filter?.what ?? '*') === (right.filter?.what ?? '*');
+  (left.filter?.what ?? '*') === (right.filter?.what ?? '*') &&
+  (left.filter?.when ?? 'before') === (right.filter?.when ?? 'before');

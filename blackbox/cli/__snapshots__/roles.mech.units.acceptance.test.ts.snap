@@ -1,0 +1,48 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet roles mech units given: [case1] a host with no user systemd when: [t0] roles mech units census then: the refusal renders as snapshotted — on STDERR: stderr-no-systemd 1`] = `
+"✋ ConstraintError: unit quarantine needs systemd user units, and this host has none
+   ├─ checked = <systemctl> --user show-environment (not found)
+   └─ fix: run unit verbs on a linux host with a user systemd; hook quarantine works here as-is
+[args] roles,mech,units,census
+"
+`;
+
+exports[`rhachet roles mech units given: [case1] a host with no user systemd when: [t1] roles mech units install --mode apply then: the refusal renders as snapshotted — on STDERR: stderr-install-no-systemd 1`] = `
+"✋ ConstraintError: unit quarantine needs systemd user units, and this host has none
+   ├─ checked = <systemctl> --user show-environment (not found)
+   └─ fix: run unit verbs on a linux host with a user systemd; hook quarantine works here as-is
+[args] roles,mech,units,install,--mode,apply
+"
+`;
+
+exports[`rhachet roles mech units given: [case2] init --hooks on a host with no user systemd, with one benched line and one safety line over its line when: [t0] init --hooks then: the report renders as snapshotted — on STDOUT: stdout-init-hooks-groups 1`] = `
+"🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 0 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+🧮 hook lines
+   ├─ 2 lines in 1 mech.yml
+   ├─ unpriced
+   │  └─ this.any.rhachet
+   ├─ quarantined
+   │  └─ ehmpathy.mechanic.onstop
+   ├─ unsupported
+   │  ├─ this.ops.nightly (cron, no systemd user on this host)
+   │  └─ this.ops.watcher (daemon, no systemd user on this host)
+   └─ ✋ over its line, a safety hook kept live
+      ├─ ehmpathy.mechanic.guard.fast
+      └─ cure its cost, then rhx roles mech quarantine del --mech ehmpathy.mechanic.guard.fast
+
+✨ hooks
+   └─ no changes needed
+
+"
+`;

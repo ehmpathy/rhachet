@@ -4,6 +4,7 @@ import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
+import { getAllMechFilesOfRepo } from '@src/domain.operations/mech/getAllMechFilesOfRepo';
 import { getAllRoleModEntries } from '@src/domain.operations/role/getAllRoleModEntries';
 
 import { readdirSync, statSync } from 'node:fs';
@@ -25,14 +26,41 @@ export const REPO_THIS_BUDGET_HOOK_COMMAND = `./node_modules/.bin/rhachet ${REPO
 
 /**
  * .what = the one framework-owned hook rhachet supports: the repo-wide onStop sweep
- * .why = two repo-owned facts drift with no upkeep, and a drift no stop names is a drift no clone
- *        learns of: a `.this` boot past its `budget.tokens`, and a mod whose `of:` pin no longer
- *        names the installed role. a repo opts in by a budget in a `.this` role's `boot.yml`, or
- *        by a mod dir under `.agent/repo=.mods`; rhachet adds the sweep, so no human has to wire
- *        it (`rule.forbid.framework-owned-hooks` names these as its two exceptions)
+ * .why = three declared facts drift with no upkeep, and a drift no stop names is a drift no clone
+ *        learns of: a `.this` boot past its `budget.tokens`, a mod whose `of:` pin no longer
+ *        names the installed role, and a priced hook whose runs go over its `mech.yml` line. a
+ *        repo opts in by a budget in a `.this` role's `boot.yml`, by a mod dir under
+ *        `.agent/repo=.mods`, or by a role's `mech.yml`; rhachet adds the sweep, so no human has
+ *        to wire it (`rule.forbid.framework-owned-hooks` names these as its three arms)
  */
-const REPO_THIS_BUDGET_HOOKS: RoleHooksOnBrain = {
+/**
+ * .what = the full command of the write-time boot budget: a PreToolUse check of each Edit, Write, and
+ *         MultiEdit against the budget of the `.this` boot it lands in
+ * .why = the stop sweep learns of a breach a stop after the write, in every seat. the writer is the
+ *        one seat that can cure it in one edit, so the same budget is checked at the write too: the
+ *        stop sweep's budget arm, at the moment of the write (`rule.forbid.framework-owned-hooks`)
+ *
+ * .note = a node process of its own, never the bun binary, behind a bash front that passes a call
+ *   which names no `.this` role path with no fork (`bin/boot.budget.check.sh`)
+ */
+export const REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND =
+  'bash ./node_modules/rhachet/bin/boot.budget.check.sh --when hook.onTool';
+
+// the stop sweep alone: what a mod pin or a mech line arms, since neither is a budget to cap at the write
+const REPO_THIS_SWEEP_HOOKS: RoleHooksOnBrain = {
   onStop: [{ command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' }],
+};
+
+// the sweep plus its write-time twin: what a declared budget arms
+const REPO_THIS_BUDGET_HOOKS: RoleHooksOnBrain = {
+  ...REPO_THIS_SWEEP_HOOKS,
+  onTool: [
+    {
+      command: REPO_THIS_BOOT_BUDGET_WRITE_HOOK_COMMAND,
+      timeout: 'PT30S',
+      filter: { what: 'Edit|Write|MultiEdit', when: 'before' },
+    },
+  ],
 };
 
 /**
@@ -43,6 +71,7 @@ const REPO_THIS_BUDGET_HOOKS: RoleHooksOnBrain = {
 const asRepoThisRole = (input: {
   roleSlug: string;
   roleDir: string;
+  hooks: RoleHooksOnBrain;
 }): HasRepo<Role> => ({
   slug: input.roleSlug,
   name: input.roleSlug,
@@ -51,7 +80,7 @@ const asRepoThisRole = (input: {
   traits: [],
   skills: { dirs: [], refs: [] },
   briefs: { dirs: [] },
-  hooks: { onBrain: REPO_THIS_BUDGET_HOOKS },
+  hooks: { onBrain: input.hooks },
   repo: '.this',
 });
 
@@ -123,17 +152,24 @@ export const getAllRepoThisRolesWithHooks = (input: {
     if (budget === null) continue;
 
     // one carrier is enough; later budgeted roles are swept by the same `--all` check
-    if (roles.length === 0) roles.push(asRepoThisRole({ roleSlug, roleDir }));
+    if (roles.length === 0)
+      roles.push(
+        asRepoThisRole({ roleSlug, roleDir, hooks: REPO_THIS_BUDGET_HOOKS }),
+      );
   }
 
   // a mod pin drifts like a budget, so a mod dir arms the same one sweep where no budget did
   const isModded =
     getAllRoleModEntries({ cwd: input.gitroot }).slugs.length > 0;
-  if (roles.length === 0 && isModded)
+  // a priced hook trips like a budget, so a mech.yml arms the same one sweep where naught else did
+  const isPriced =
+    getAllMechFilesOfRepo({ repoPath: input.gitroot }).length > 0;
+  if (roles.length === 0 && (isModded || isPriced))
     roles.push(
       asRepoThisRole({
         roleSlug: REPO_THIS_CARRIER_SLUG_FOR_MODS,
         roleDir: join(repoThisDir, `role=${REPO_THIS_CARRIER_SLUG_FOR_MODS}`),
+        hooks: REPO_THIS_SWEEP_HOOKS,
       }),
     );
 

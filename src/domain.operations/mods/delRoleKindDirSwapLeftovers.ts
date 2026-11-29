@@ -8,7 +8,7 @@ import { delRoleKindDir } from './delRoleKindDir';
  *        `setRoleKindDirSwapped` mints: `<kind>.next.<pid>.<hex>` or `<kind>.prior.<pid>.<hex>`
  */
 const isRoleKindDirSwapLeftover = (input: { name: string }): boolean =>
-  /^(briefs|skills)\.(next|prior)\.\d+\.[0-9a-f]{8}$/.test(input.name);
+  /^(briefs|skills|inits)\.(next|prior)\.\d+\.[0-9a-f]{8}$/.test(input.name);
 
 /**
  * .what = remove every kind dir a cut-short view swap left in a role dir
