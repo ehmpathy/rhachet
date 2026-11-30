@@ -199,11 +199,18 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
+      - name: set pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
       - name: get node-modules from cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ./node_modules
           key: ${{ needs.install.outputs.node-modules-cache-key }}
+
+      # .why = the keyrack vault tests encrypt and decrypt via the age cli
+      - name: install age cli
+        run: sudo apt-get install -y age
 
       # .why = keyrack.yml can extend other manifests via symlinks (e.g., .agent/repo=ehmpathy/role=mechanic/keyrack.yml)
       #        prepare:rhachet creates these symlinks so keyrack.source() can hydrate extended keys
@@ -216,7 +223,7 @@ jobs:
       #        - blocks dangerous patterns (ghp_*, AKIA*, etc.)
       #        - exports to $GITHUB_ENV with mask applied
       - name: keyrack firewall
-        run: npx rhachet keyrack firewall --env test --from 'json(env://SECRETS_JSON)' --into github.actions
+        run: ./node_modules/.bin/rhx keyrack firewall --env test --owner ehmpath --from 'json(env://SECRETS_JSON)' --into github.actions
         env:
           SECRETS_JSON: ${{ toJSON(secrets) }}
 
@@ -277,11 +284,18 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
+      - name: set pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
       - name: get node-modules from cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ./node_modules
           key: ${{ needs.install.outputs.node-modules-cache-key }}
+
+      # .why = the keyrack vault tests encrypt and decrypt via the age cli
+      - name: install age cli
+        run: sudo apt-get install -y age
 
       # .why = keyrack.yml can extend other manifests via symlinks (e.g., .agent/repo=ehmpathy/role=mechanic/keyrack.yml)
       #        prepare:rhachet creates these symlinks so keyrack.source() can hydrate extended keys
@@ -294,7 +308,7 @@ jobs:
       #        - blocks dangerous patterns (ghp_*, AKIA*, etc.)
       #        - exports to $GITHUB_ENV with mask applied
       - name: keyrack firewall
-        run: npx rhachet keyrack firewall --env test --from 'json(env://SECRETS_JSON)' --into github.actions
+        run: ./node_modules/.bin/rhx keyrack firewall --env test --owner ehmpath --from 'json(env://SECRETS_JSON)' --into github.actions
         env:
           SECRETS_JSON: ${{ toJSON(secrets) }}
 
@@ -313,6 +327,12 @@ jobs:
 
       - name: build
         run: npm run build
+
+      # .why = the real-brain acceptance tier spawns a genuine `claude` under a managed pty, in the
+      #        default gate, so the runner needs the binary on PATH. pinned, never latest; keep in
+      #        step with CLAUDE_CLI_VERSION_PINNED in blackbox/.test/infra/genIsolatedClaudeHome.ts
+      - name: install claude-code
+        run: npm install -g @anthropic-ai/claude-code@2.1.292
 
       # .why = the PR acceptance gate runs IN-PROCESS (LOCALLY=true), not against a deployed fleet.
       #        a PR has no deployed lambda to invoke, and a service that publishes only dev/prep (no
@@ -378,7 +398,7 @@ jobs:
 
       - name: keyrack firewall
         if: steps.presence.outputs.declared == 'true'
-        run: npx rhachet keyrack firewall --env test --from 'json(env://SECRETS_JSON)' --into github.actions
+        run: ./node_modules/.bin/rhx keyrack firewall --env test --owner ehmpath --from 'json(env://SECRETS_JSON)' --into github.actions
         env:
           SECRETS_JSON: ${{ toJSON(secrets) }}
 
