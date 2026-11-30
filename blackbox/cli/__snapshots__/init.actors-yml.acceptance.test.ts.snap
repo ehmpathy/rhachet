@@ -32,9 +32,9 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ + .agent/repo=ehmpathy/role=mechanic/skills
    │  └─ + .agent/repo=ehmpathy/role=mechanic/inits
    └─ stats
-      ├─ 299 brief(s)
-      ├─ 123 skill(s)
-      └─ 53 init(s)
+      ├─ 344 brief(s)
+      ├─ 135 skill(s)
+      └─ 54 init(s)
 
 💪 init role repo=ehmpathy/role=mechanic
    └─ ../../../../../PATH_STRIPPED
@@ -67,7 +67,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ + .agent/repo=bhuild/role=behaver/skills
    │  └─ + .agent/repo=bhuild/role=behaver/inits
    └─ stats
-      ├─ 47 brief(s)
+      ├─ 49 brief(s)
       ├─ 9 skill(s)
       └─ 4 init(s)
 
@@ -119,9 +119,9 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/skills (updated)
    │  └─ ↻ .agent/repo=ehmpathy/role=mechanic/inits (updated)
    └─ stats
-      ├─ 299 brief(s)
-      ├─ 123 skill(s)
-      └─ 53 init(s)
+      ├─ 344 brief(s)
+      ├─ 135 skill(s)
+      └─ 54 init(s)
 
 💪 init role repo=ehmpathy/role=mechanic
    └─ ../../../../../PATH_STRIPPED
@@ -148,7 +148,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ ↻ .agent/repo=bhuild/role=behaver/skills (updated)
    │  └─ ↻ .agent/repo=bhuild/role=behaver/inits (updated)
    └─ stats
-      ├─ 47 brief(s)
+      ├─ 49 brief(s)
       ├─ 9 skill(s)
       └─ 4 init(s)
 
