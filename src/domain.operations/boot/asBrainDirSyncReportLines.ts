@@ -36,7 +36,7 @@ type ReportGroup = { label: string; rows: string[] };
  *
  * .note = a no-op emits NAUGHT, with one exception. a sync that moved naught, linked naught
  *   and re-rendered an identical corpus has no news, and success is not news. the exception
- *   is an actor whose clones hold spawn boots: its `drift` branch always answers, `no change`
+ *   is an actor whose clones hold clone boots: its `drift` branch always answers, `no change`
  *   included, since an editor's question after an edit is whether its live clones got it.
  *   the failure path is loud elsewhere — `asBrainDirBootFailureLines` plus a nonzero exit.
  *
@@ -118,7 +118,7 @@ export const asBrainDirSyncReportLines = (input: {
     });
 
   // the drift: whether the live clones of this actor get the change, at their next compaction.
-  //   an actor with no clone that holds a spawn boot has no clone to tell; one with some always
+  //   an actor with no clone that holds a clone boot has no clone to tell; one with some always
   //   answers, "no change" included, and a fault always shows
   //   .note = deliberate mutation: `groups` is this render's local accumulator, as for each group above
   const drift = render.drift;
@@ -133,8 +133,8 @@ export const asBrainDirSyncReportLines = (input: {
           ? [
               asCountPhrase({
                 count: drift.rewritten.length,
-                one: 'clone drift re-written; a live clone takes it at its next compaction',
-                many: 'clone drifts re-written; a live clone takes its own at its next compaction',
+                one: 'clone had its drift file updated to this boot; it loads that file at its next compaction',
+                many: 'clones had their drift file updated to this boot; each loads its file at its next compaction',
               }),
             ]
           : []),

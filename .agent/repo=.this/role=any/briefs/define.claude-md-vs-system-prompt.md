@@ -105,23 +105,23 @@ measured 2026-11-02, haiku, a 121k-token boot, two `-p` sessions with different 
 | `CLAUDE.md` memory | 125,844 | 11,237 |
 | `--system-prompt-file <boot.md>` | 4,811 | 132,111 |
 
-⇒ rhachet spawns every clone with its spawn boot's `boot.md` as the system prompt
+⇒ rhachet spawns every clone with its clone boot's `boot.md` as the system prompt
 (`asBrainCliSpawnArgs`, `asBrainCliSpawnArgsWithBootSpawned`), and shuts every brain dir `CLAUDE.md`
 door via `claudeMdExcludes`, so the boot loads once. the price: the system prompt is fixed at the
 session's first request — a `/compact` keeps it (measured 2026-11-02, `rhx boot.compact.probe`: the
-request after a compaction held the spawn boot), and a `--resume` sends the prompt its session first
+request after a compaction held the clone boot), and a `--resume` sends the prompt its session first
 recorded (measured 2026-11-03, `rhx boot.resume.probe`: the resumed request lacked an edit that the
 boot.md of that spawn held).
 
-⇒ so a boot edit reaches a live clone through the one memory door left open: each clone's spawn boot
-dir (`<actor>/boots/serial=<serial>/`) holds a `CLAUDE.md` with only the delta from its spawn boot to
+⇒ so a boot edit reaches a live clone through the one memory door left open: each clone's clone boot
+dir (`<actor>/clones/serial=<serial>/boot/`) holds a `CLAUDE.md` with only the delta from its clone boot to
 the current boot (the boot drift), loaded via `--add-dir <dir>` and `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`, and re-read at `/compact`
 (measured 2026-11-17, `rhx boot.compact.probe --door add-dir`). the cached system prompt stays whole;
-only the delta rides in memory. a respawn takes the edit whole (`inventory.of=requirements.case=11`).
+only the delta rides in memory. a reboot takes the edit whole (`inventory.of=requirements.case=11`).
 the gain is ~26× less cache write per session start, on every start of a role set within its TTL.
 
 🟡 the drift door is a vendor env key (`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`). should a claude
-release rename or drop it, a clone loads no drift and takes a boot edit only at respawn: no error. ⇒
+release rename or drop it, a clone loads no drift and takes a boot edit only at reboot: no error. ⇒
 after a brain-cli upgrade, run `rhx boot.compact.probe --door add-dir`; a ✗ verdict means the door
 moved. and run `rhx boot.cache.probe`: a second-session cache write near the boot size means a brain
 dir `CLAUDE.md` loads again, past the excludes.

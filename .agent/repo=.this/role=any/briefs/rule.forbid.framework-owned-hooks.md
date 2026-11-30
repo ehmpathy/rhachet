@@ -119,7 +119,7 @@ framework-owned hook. three repo-owned declarations arm it, and each drifts with
 | the mod pin | a mod under `.agent/repo=.mods/role=<role>/` whose `of:` names an `@version` | the installed role moves off the pin |
 | the boot drift | a clone dir, `.agent/.actors/<actor>/clones/serial=<s>/`, which a human's `rhx enroll` makes | a live clone's boot moves on since it spawned |
 
-the boot drift is an arm because a clone that spawned before a render keeps its spawn boot as its
+the boot drift is an arm because a clone that spawned before a render keeps its clone boot as its
 system prompt; the stop is the one moment its human learns of it. it never blocks: drift alone is a
 `systemMessage` notice, exit 0, told once per drift. the commander ruled it rides this sweep, never a
 `.this` hook declaration (ehmpathy/rhachet#770).

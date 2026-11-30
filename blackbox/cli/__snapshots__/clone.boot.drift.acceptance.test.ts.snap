@@ -46,7 +46,7 @@ exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone e
 💥 MalfunctionError: the clone env serial names no on-disk clone
 
 {
-  "hint": "the clone record is gone; respawn the clone with \`rhx enroll\`, or list clones with \`rhx clone list\`",
+  "hint": "the clone record is gone; enroll a fresh clone with \`rhx enroll\`, or list clones with \`rhx clone list\`",
   "serial": "__SERIAL__"
 }
 
@@ -85,12 +85,12 @@ exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone e
 
 exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot drifted past the threshold when: [t0] \`clone boot drift --of @:reviewer\` runs then: the tree matches snapshot 1`] = `
 "😶 boot drift of @:reviewer
-   ├─ spawn boot = 2daaf0558332428b
+   ├─ booted on = 2daaf0558332428b
    ├─ drift = 713459dc785f201a
-   ├─ 1 block drifted since this clone spawned (1 added)
-   ├─ 252 lines of drift, over the 200 line threshold
-   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on
-   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 252 lines, over the 200 line threshold
+   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
 
@@ -102,7 +102,7 @@ exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot dri
     "kind": "drifted",
     "drift": "713459dc785f201a",
     "capped": false,
-    "spawned": "2daaf0558332428b",
+    "booted": "2daaf0558332428b",
     "lines": 252,
     "counts": {
       "changed": 0,
@@ -117,19 +117,20 @@ exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot dri
 
 exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot drifted past the threshold when: [t1] the stop sweep runs inside the clone, twice then: the notice matches snapshot 1`] = `
 "😶 boot drift of @:reviewer
-   ├─ 1 block drifted since this clone spawned (1 added)
-   ├─ 252 lines of drift, over the 200 line threshold
-   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on
-   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)"
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 252 lines, over the 200 line threshold
+   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again"
 `;
 
 exports[`rhx clone boot drift (acceptance) given: [case3] a clone whose boot drifted past the 2000 line carry cap when: [t0] \`clone boot drift --of @:capped\` runs then: the tree matches snapshot 1`] = `
 "😶 boot drift of @:capped
-   ├─ spawn boot = 2daaf0558332428b
+   ├─ booted on = 2daaf0558332428b
    ├─ drift = e34cf10635b25858
-   ├─ 1 block drifted since this clone spawned (1 added)
-   ├─ 2512 lines of drift, over the 200 line threshold
-   └─ past the 2000 line cap, the drift carries no block, so a compaction takes naught; only a respawn takes the current boot
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 2512 lines, over the 200 line threshold
+   ├─ the drift is over the 2000 line cap, so the drift file has no brief and a compaction loads none of it
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
 
@@ -141,7 +142,7 @@ exports[`rhx clone boot drift (acceptance) given: [case3] a clone whose boot dri
     "kind": "drifted",
     "drift": "e34cf10635b25858",
     "capped": true,
-    "spawned": "2daaf0558332428b",
+    "booted": "2daaf0558332428b",
     "lines": 2512,
     "counts": {
       "changed": 0,
@@ -156,31 +157,31 @@ exports[`rhx clone boot drift (acceptance) given: [case3] a clone whose boot dri
 
 exports[`rhx clone boot drift (acceptance) given: [case3] a clone whose boot drifted past the 2000 line carry cap when: [t1] the onStop hook runs inside the clone then: the notice matches snapshot 1`] = `
 "😶 boot drift of @:capped
-   ├─ 1 block drifted since this clone spawned (1 added)
-   ├─ 2512 lines of drift, over the 200 line threshold
-   ├─ past the 2000 line cap, the drift carries no block, so a compaction takes naught
-   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)"
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 2512 lines, over the 200 line threshold
+   ├─ the drift is over the 2000 line cap, so the drift file has no brief and a compaction loads none of it
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again"
 `;
 
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t0] \`clone boot drift --of @:<serial>\` reads the slugless clone then: the tree matches snapshot 1`] = `
+exports[`rhx clone boot drift (acceptance) given: [case4] three clones of one actor the onStop hook must leave silent when: [t0] \`clone boot drift --of @:<serial>\` reads the slugless clone then: the tree matches snapshot 1`] = `
 "😶 boot drift of @:__SERIAL8__
-   ├─ spawn boot = 2daaf0558332428b
+   ├─ booted on = 2daaf0558332428b
    ├─ drift = 47ecf0e142ec8df3
-   ├─ 1 block drifted since this clone spawned (1 added)
-   ├─ 17 lines of drift, under the 200 line threshold
-   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on
-   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (\`rhx enroll\`)
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 17 lines, under the 200 line threshold
+   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
 
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the current tree and json match snapshot 1`] = `
+exports[`rhx clone boot drift (acceptance) given: [case4] three clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the current tree and json match snapshot 1`] = `
 "😶 boot drift of @:fresh
-   ├─ spawn boot = 02c3c7f1730dd0e5
-   └─ no drift; the clone holds the current boot
+   ├─ booted on = 02c3c7f1730dd0e5
+   └─ it booted on the current boot, so it has no drift
 "
 `;
 
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the current tree and json match snapshot 2`] = `
+exports[`rhx clone boot drift (acceptance) given: [case4] three clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the current tree and json match snapshot 2`] = `
 "{
   "address": "@:fresh",
   "serial": "__SERIAL__",
@@ -188,7 +189,7 @@ exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one act
     "kind": "current",
     "drift": null,
     "capped": false,
-    "spawned": "02c3c7f1730dd0e5",
+    "booted": "02c3c7f1730dd0e5",
     "lines": 0,
     "counts": {
       "changed": 0,
@@ -201,42 +202,7 @@ exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one act
 "
 `;
 
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the legacy tree and json match snapshot 1`] = `
-"😶 boot drift of @:old
-   └─ spawned before boot drift, so it holds its spawn boot until a respawn
-"
-`;
-
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the legacy tree and json match snapshot 2`] = `
-"{
-  "address": "@:old",
-  "serial": "__SERIAL__",
-  "drift": {
-    "kind": "legacy"
-  }
-}
-"
-`;
-
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the resumed tree and json match snapshot 1`] = `
-"😶 boot drift of @:back
-   ├─ a resume holds the boot its session first recorded, which no record here names
-   └─ it takes no drift at any compaction; respawn it to take the current boot
-"
-`;
-
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the resumed tree and json match snapshot 2`] = `
-"{
-  "address": "@:back",
-  "serial": "__SERIAL__",
-  "drift": {
-    "kind": "resumed"
-  }
-}
-"
-`;
-
-exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the slugless json matches snapshot 1`] = `
+exports[`rhx clone boot drift (acceptance) given: [case4] three clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the slugless json matches snapshot 1`] = `
 "{
   "address": "@:7f3a4b5c",
   "serial": "__SERIAL__",
@@ -244,7 +210,7 @@ exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one act
     "kind": "drifted",
     "drift": "47ecf0e142ec8df3",
     "capped": false,
-    "spawned": "2daaf0558332428b",
+    "booted": "2daaf0558332428b",
     "lines": 17,
     "counts": {
       "changed": 0,
@@ -257,12 +223,31 @@ exports[`rhx clone boot drift (acceptance) given: [case4] four clones of one act
 "
 `;
 
+exports[`rhx clone boot drift (acceptance) given: [case4] three clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the unrecorded tree and json match snapshot 1`] = `
+"😶 boot drift of @:back
+   ├─ rhachet has no copy of the boot this clone booted on: it was resumed, or enrolled before rhachet kept one
+   ├─ so rhachet cannot compute its drift, and no boot change reaches it, not even at a compaction
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
+"
+`;
+
+exports[`rhx clone boot drift (acceptance) given: [case4] three clones of one actor the onStop hook must leave silent when: [t2] \`clone boot drift --of\` reads each drift kind, as tree and json then: the unrecorded tree and json match snapshot 2`] = `
+"{
+  "address": "@:back",
+  "serial": "__SERIAL__",
+  "drift": {
+    "kind": "unrecorded"
+  }
+}
+"
+`;
+
 exports[`rhx clone boot drift (acceptance) given: [case5] three clones whose drift cannot be read cleanly when: [t0] \`clone boot drift --of @:lost\` runs then: the error matches snapshot 1`] = `
 "
 💥 MalfunctionError: a boot drift file could not be read
 
 {
-  "hint": "respawn the clone (\`rhx enroll\`): it boots on the current boot and reads no file of the old one",
+  "hint": "reboot the clone (exit its session, then \`rhx enroll\` again): it boots on the current boot and reads no file of the old one",
   "path": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/boot/boot.md",
   "cause": {
     "class": "Error",
@@ -280,7 +265,7 @@ exports[`rhx clone boot drift (acceptance) given: [case5] three clones whose dri
 💥 MalfunctionError: a boot drift file could not be read
 
 {
-  "hint": "respawn the clone (\`rhx enroll\`): it boots on the current boot and reads no file of the old one",
+  "hint": "reboot the clone (exit its session, then \`rhx enroll\` again): it boots on the current boot and reads no file of the old one",
   "path": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/boot.drift.told",
   "cause": {
     "class": "Error",

@@ -2,7 +2,7 @@
 
 an ACTOR owns its config; a CLONE references it. never copy an actor's config into a clone, and never place an artifact under `clones/` that derives from `{ brain, roles }`
 why: the sync invariant — every clone of an actor shares its config by reference, so an actor change reaches new clones at spawn and live clones on their next settings read. a copy stops that: N clones become N truths, and the drift is silent (a stale copy renders, boots, passes every test)
-test: does this artifact derive from `{ brain, roles }` (→ the actor dir, one shared file) or from this run — a session, a transcript, a socket, a spawn boot (→ the clone dir, `rule.require.clone-scoped-artifacts-in-the-clone-dir`)? cannot name which → read `define.actor-clone-hierarchy`
+test: does this artifact derive from `{ brain, roles }` (→ the actor dir, one shared file) or from this run — a session, a transcript, a socket, a clone boot (→ the clone dir, `rule.require.clone-scoped-artifacts-in-the-clone-dir`)? cannot name which → read `define.actor-clone-hierarchy`
 a role change: a hash actor (`rhx enroll`) becomes a new actor; a slug or derived actor is the same actor, its config rewritten in place. a design checked only against the hash form breaks the other two
 the worked case: the rendered `boot.md` derives from the roleset, so one per actor, rewritten as it evolves; two clones of one actor need the identical corpus, so one path serves both
 blocker: a per-clone copy of aught an actor owns · an artifact under `clones/` that derives from `{ brain, roles }` · a frozen actor snapshot inside a clone · liveness kept in a clone file (the socket is the liveness)

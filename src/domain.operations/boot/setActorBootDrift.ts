@@ -4,14 +4,14 @@ import { setFileAtomic } from '@src/infra/setFileAtomic';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { asBootDelta } from './asBootDelta';
-import { getActorBootSpawnedPaths } from './getActorBootSpawnedPaths';
-import { getOneActorBootSpawnedMeta } from './getOneActorBootSpawnedMeta';
+import { getCloneBootPaths } from './getCloneBootPaths';
+import { getOneCloneBootMeta } from './getOneCloneBootMeta';
 
 /**
- * .what = write one clone's drift: the delta from the boot it spawned on to the actor's current
- *         boot, into the `CLAUDE.md` of its spawn boot dir
- * .why = the clone reads that `CLAUDE.md` at compaction, so it holds the actor's current boot
- *        without a respawn and without a change to its cached system prompt
+ * .what = write one clone's drift: the delta from the boot it booted on to the actor's current
+ *         boot, into the `CLAUDE.md` of its clone boot dir
+ * .why = the clone reads that `CLAUDE.md` at compaction, so it learns the actor's current briefs
+ *        without a reboot and without a change to its cached system prompt
  *
  * .note = the drift is cached per current boot hash: where the meta says the drift was already
  *         written against this hash, naught is read or computed, so a re-render with no change
@@ -28,17 +28,17 @@ export const setActorBootDrift = (input: {
   bootCurrent: string;
   bootCurrentHash: string;
 }): { outcome: 'rewritten' | 'unchanged' } => {
-  const paths = getActorBootSpawnedPaths({
+  const paths = getCloneBootPaths({
     actorDir: input.actorDir,
     serial: input.serial,
   });
 
-  // the meta names the spawn boot; a dir with none is no spawn boot to drift from
-  const meta = getOneActorBootSpawnedMeta({ path: paths.metaJson });
+  // the meta names the clone boot; a dir with none has no boot to drift from
+  const meta = getOneCloneBootMeta({ path: paths.metaJson });
   if (meta === null)
-    throw new MalfunctionError('the spawn boot dir holds no meta', {
+    throw new MalfunctionError('the clone boot dir has no meta', {
       path: paths.dir,
-      hint: 'the clone cannot be read for drift; respawn it to take the current boot',
+      hint: 'the clone cannot be read for drift; reboot it to load the current boot',
     });
 
   // the drift was already written against this boot: naught to do
@@ -46,9 +46,9 @@ export const setActorBootDrift = (input: {
     meta.drift?.against === input.bootCurrentHash && existsSync(paths.driftMd);
   if (isCached) return { outcome: 'unchanged' };
 
-  // the delta from the spawn boot to the current one
+  // the delta from the clone boot to the current one
   const delta = asBootDelta({
-    bootSpawned: readFileSync(paths.bootMd, 'utf8'),
+    bootOfClone: readFileSync(paths.bootMd, 'utf8'),
     bootCurrent: input.bootCurrent,
   });
   const content = delta.markdown ?? '';

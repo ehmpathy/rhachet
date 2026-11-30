@@ -1,6 +1,7 @@
 import { BOOT_DRIFT_CARRY_LINES_MAX } from '@src/domain.operations/boot/BOOT_DRIFT_CARRY_LINES_MAX';
 
 import { BOOT_DRIFT_NUDGE_LINES } from './BOOT_DRIFT_NUDGE_LINES';
+import { CLONE_BOOT_REBOOT_LINE } from './CLONE_BOOT_REBOOT_LINE';
 import type { CloneBootDrift } from './CloneBootDrift';
 import { isBootDriftOverThreshold } from './isBootDriftOverThreshold';
 
@@ -10,8 +11,10 @@ import { isBootDriftOverThreshold } from './isBootDriftOverThreshold';
  *
  * .note = `for = nudge` is the onStop notice: it reaches the human who watches the clone's
  *         session (a hook `systemMessage`), never the clone itself, which cannot reliably compact
- *         itself. `for = inspect` speaks to an editor or an enroller. both name one cure: a respawn
- *         (`RESPAWN_LINE`)
+ *         itself. `for = inspect` speaks to an editor or an enroller. both name one cure: a reboot
+ *         (`REBOOT_LINE`)
+ * .note = each line says a fact and its consequence in plain words; no line asks the reader to
+ *         decode a term the readout never defined
  * .note = the copy never says the drift loaded: it reads disk, and cannot see the clone's memory
  */
 export const asCloneBootDriftLines = (input: {
@@ -21,124 +24,109 @@ export const asCloneBootDriftLines = (input: {
 }): string[] => {
   const header = `😶 boot drift of ${input.address}`;
 
-  // a clone from before boot drift: say so, plainly
-  if (input.drift.kind === 'legacy')
+  // no copy of its boot: say why, and what that means for it
+  if (input.drift.kind === 'unrecorded')
     return [
       header,
-      '   └─ spawned before boot drift, so it holds its spawn boot until a respawn',
+      '   ├─ rhachet has no copy of the boot this clone booted on: it was resumed, or enrolled before rhachet kept one',
+      '   ├─ so rhachet cannot compute its drift, and no boot change reaches it, not even at a compaction',
+      REBOOT_LINE,
     ];
 
-  // a resume: its boot is its session's, which no record names; never read as current
-  if (input.drift.kind === 'resumed')
-    return [
-      header,
-      '   ├─ a resume holds the boot its session first recorded, which no record here names',
-      '   └─ it takes no drift at any compaction; respawn it to take the current boot',
-    ];
-
-  // no drift: the clone holds the current boot
-  const spawnLine = `   ├─ spawn boot = ${input.drift.spawned}`;
+  // no drift: the clone booted on the current boot
+  const bootedLine = `   ├─ booted on = ${input.drift.booted}`;
   if (input.drift.kind === 'current')
     return [
       header,
-      spawnLine,
-      '   └─ no drift; the clone holds the current boot',
+      bootedLine,
+      '   └─ it booted on the current boot, so it has no drift',
     ];
 
   // the drift, in its counts and size
   const { counts } = input.drift;
-  const blocks = counts.changed + counts.added + counts.removed;
+  const briefs = counts.changed + counts.added + counts.removed;
   const parts = [
     counts.changed ? `${counts.changed} changed` : null,
     counts.added ? `${counts.added} added` : null,
     counts.removed ? `${counts.removed} removed` : null,
   ].filter((part): part is string => part !== null);
-  // .note = with no block drift, the outside change is the whole change, so the blocks row says it
-  //   and the `also` row stays silent; `also` speaks only beside a block drift
-  const blocksLine = (() => {
-    if (blocks > 0)
-      return `${blocks} block${blocks === 1 ? '' : 's'} drifted since this clone spawned (${parts.join(', ')})`;
+  // .note = with no brief changed, the outside change is the whole change, so the briefs line says
+  //   it and the `also` line stays silent; `also` speaks only beside a brief change
+  const briefsLine = (() => {
+    if (briefs > 0)
+      return `${briefs} brief${briefs === 1 ? ' differs' : 's differ'} from the boot it booted on (${parts.join(', ')})`;
     if (input.drift.outside)
-      return 'no block drifted; the boot changed outside the briefs, which only a respawn takes';
-    return 'no block drifted; the change sits in whitespace and order alone';
+      return 'no brief differs; the boot changed outside the briefs, and the drift file cannot carry that part';
+    return 'no brief differs; only whitespace or order changed';
   })();
   const isOver = isBootDriftOverThreshold({ lines: input.drift.lines });
-  const sizeLine = `${input.drift.lines} lines of drift, ${isOver ? 'over' : 'under'} the ${BOOT_DRIFT_NUDGE_LINES} line threshold`;
+  const sizeLine = `the drift file is ${input.drift.lines} lines, ${isOver ? 'over' : 'under'} the ${BOOT_DRIFT_NUDGE_LINES} line threshold`;
   const outsideLines =
-    input.drift.outside && blocks > 0
+    input.drift.outside && briefs > 0
       ? [
-          '   ├─ the boot also changed outside the briefs, which only a respawn takes',
+          '   ├─ the boot also changed outside the briefs; the drift file cannot carry that part',
         ]
       : [];
-  const respawnOnlyLine = RESPAWN_LINE;
+  const compactLine =
+    '   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs';
 
-  // past the cap, the drift file carries no block: a compaction takes naught, so respawn is the one cure
-  const capLine = `past the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap, the drift carries no block, so a compaction takes naught`;
+  // past the cap, the drift file carries no brief: a compaction loads none of it
+  const capLine = `the drift is over the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap, so the drift file has no brief and a compaction loads none of it`;
   if (input.drift.capped && input.for === 'nudge')
     return [
       header,
-      `   ├─ ${blocksLine}`,
+      `   ├─ ${briefsLine}`,
       `   ├─ ${sizeLine}`,
       `   ├─ ${capLine}`,
-      respawnOnlyLine,
+      REBOOT_LINE,
     ];
   if (input.drift.capped)
     return [
       header,
-      spawnLine,
+      bootedLine,
       `   ├─ drift = ${input.drift.drift}`,
-      `   ├─ ${blocksLine}`,
+      `   ├─ ${briefsLine}`,
       `   ├─ ${sizeLine}`,
-      `   └─ ${capLine}; only a respawn takes the current boot`,
+      `   ├─ ${capLine}`,
+      REBOOT_LINE,
     ];
 
-  // a change outside the briefs alone: the drift carries no block to take, so respawn is the one cure
-  const isOutsideOnly = input.drift.outside && blocks === 0;
+  // a change outside the briefs alone: the drift file carries no brief, so a compaction loads none
+  const isOutsideOnly = input.drift.outside && briefs === 0;
   if (isOutsideOnly && input.for === 'nudge')
-    return [
-      header,
-      `   ├─ ${blocksLine}`,
-      `   ├─ ${sizeLine}`,
-      respawnOnlyLine,
-    ];
+    return [header, `   ├─ ${briefsLine}`, `   ├─ ${sizeLine}`, REBOOT_LINE];
   if (isOutsideOnly)
     return [
       header,
-      spawnLine,
+      bootedLine,
       `   ├─ drift = ${input.drift.drift}`,
-      `   ├─ ${blocksLine}`,
-      `   └─ ${sizeLine}; a compaction takes naught of it, so respawn the clone`,
+      `   ├─ ${briefsLine}`,
+      `   ├─ ${sizeLine}`,
+      REBOOT_LINE,
     ];
 
   // the notice: to the human who watches the clone, with its one cure
   if (input.for === 'nudge')
     return [
       header,
-      `   ├─ ${blocksLine}`,
+      `   ├─ ${briefsLine}`,
       `   ├─ ${sizeLine}`,
       ...outsideLines,
-      '   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on',
-      RESPAWN_LINE,
+      compactLine,
+      REBOOT_LINE,
     ];
 
   // the inspector: to an editor or an enroller, with its one cure
   return [
     header,
-    spawnLine,
+    bootedLine,
     `   ├─ drift = ${input.drift.drift}`,
-    `   ├─ ${blocksLine}`,
+    `   ├─ ${briefsLine}`,
     `   ├─ ${sizeLine}`,
     ...outsideLines,
-    '   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on',
-    RESPAWN_LINE,
+    compactLine,
+    REBOOT_LINE,
   ];
 };
 
-/**
- * .what = the one cure for a boot drift: a respawn onto the current boot
- * .why = only a fresh spawn changes the system prompt; a compaction re-reads the drift `CLAUDE.md`
- *        and leaves the system prompt as it booted. no `rhx clone reboot` verb exists, so the line
- *        names the two acts a respawn is today
- */
-const RESPAWN_LINE =
-  '   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (`rhx enroll`)';
+const REBOOT_LINE: string = CLONE_BOOT_REBOOT_LINE;

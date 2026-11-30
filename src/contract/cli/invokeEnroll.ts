@@ -25,6 +25,7 @@ import { getOneActorExpandedOfRepo } from '@src/domain.operations/actor/manifest
 import { asBootDriftFaultLines } from '@src/domain.operations/boot/asBootDriftFaultLines';
 import { assertRoleFociDeclared } from '@src/domain.operations/boot/assertRoleFociDeclared';
 import { getAllRolesAtFocusAlwaysShed } from '@src/domain.operations/boot/getAllRolesAtFocusAlwaysShed';
+import { getOneCloneBootHash } from '@src/domain.operations/boot/getOneCloneBootHash';
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
 import { asBrainAuthAbsentLine } from '@src/domain.operations/brain/auth/asBrainAuthAbsentLine';
 import { asBrainAuthState } from '@src/domain.operations/brain/auth/asBrainAuthState';
@@ -33,6 +34,7 @@ import { getBrainAuthPath } from '@src/domain.operations/brain/auth/getBrainAuth
 import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
 import { asCloneAccrualWarnLine } from '@src/domain.operations/clone/asCloneAccrualWarnLine';
 import { asCloneAddressFromHandoff } from '@src/domain.operations/clone/asCloneAddressFromHandoff';
+import { asCloneBootEnrolledLine } from '@src/domain.operations/clone/asCloneBootEnrolledLine';
 import { asCloneBootResumedLine } from '@src/domain.operations/clone/asCloneBootResumedLine';
 import { asCloneDetachHostArgv } from '@src/domain.operations/clone/asCloneDetachHostArgv';
 import { asCloneReachBreadcrumb } from '@src/domain.operations/clone/asCloneReachBreadcrumb';
@@ -737,7 +739,7 @@ const performEnroll = async (input: {
   });
 
   // a drift the render could not write is said aloud: that live clone keeps a stale drift. the
-  //   spawn still proceeds, since this clone boots its own fresh spawn boot
+  //   spawn still proceeds, since this clone boots its own fresh clone boot
   for (const line of asBootDriftFaultLines({ faults: drift?.faults ?? [] }))
     console.error(line);
 
@@ -970,14 +972,18 @@ const performEnroll = async (input: {
     );
     console.error('');
   }
-  // a resume holds its session's boot, so its drift is unknown: say so once, at enroll
-  if (
-    mode === 'tree' &&
-    !isDetachedHost &&
-    args.includes(BRAIN_CLI_BOOT_FLAG) &&
-    isBrainCliSpawnArgsResume({ args })
-  )
-    console.error(asCloneBootResumedLine());
+  // every boot says which boot it loaded: a fresh boot names its hash; a resume keeps the boot
+  //   of its first session, which rhachet has no copy of, so it says that instead
+  const isBootReported =
+    mode === 'tree' && !isDetachedHost && args.includes(BRAIN_CLI_BOOT_FLAG);
+  const isResume = isBrainCliSpawnArgsResume({ args });
+  if (isBootReported && isResume) console.error(asCloneBootResumedLine());
+  const bootedHash =
+    isBootReported && !isResume
+      ? getOneCloneBootHash({ actorDir, serial })
+      : null;
+  if (bootedHash !== null)
+    console.error(asCloneBootEnrolledLine({ booted: bootedHash }));
   if (mode === 'tree' && !isDetachedHost && accrual.warn)
     console.error(
       asCloneAccrualWarnLine({ liveCount: accrual.liveCount, actorExid: exid }),

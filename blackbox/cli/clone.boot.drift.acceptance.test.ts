@@ -11,10 +11,9 @@ import { join } from 'node:path';
 
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
-import { genActorBootSpawned } from '@src/domain.operations/boot/genActorBootSpawned';
-import { getActorBootSpawnedPaths } from '@src/domain.operations/boot/getActorBootSpawnedPaths';
+import { genCloneBoot } from '@src/domain.operations/boot/genCloneBoot';
+import { getCloneBootPaths } from '@src/domain.operations/boot/getCloneBootPaths';
 import { setActorBootDrifts } from '@src/domain.operations/boot/setActorBootDrifts';
-import { setCloneBootSpawnedResumed } from '@src/domain.operations/clone/setCloneBootSpawnedResumed';
 
 /**
  * .what = acceptance for `rhx clone boot drift` and the stop-time drift notice, through the built
@@ -22,7 +21,7 @@ import { setCloneBootSpawnedResumed } from '@src/domain.operations/clone/setClon
  * .why = the drift readout is a contract a human calls by name, and the drift notice rides the
  *        framework stop sweep (`roles cost --all --when hook.onStop`) that rhachet arms itself;
  *        the wire-up from argv to exit code is proven here, at the level each is invoked
- * .note = a drifted clone is plain disk state (a spawn boot, its meta, its drift), so case2 seeds
+ * .note = a drifted clone is plain disk state (a clone boot, its meta, its drift), so case2 seeds
  *         it through the fixture ops, as `clone.get-advisory` does, and drives only the binary
  */
 describe('rhx clone boot drift (acceptance)', () => {
@@ -197,7 +196,7 @@ describe('rhx clone boot drift (acceptance)', () => {
   });
 
   given('[case2] a clone whose boot drifted past the threshold', () => {
-    // a clone `@:reviewer` spawned on boot v1; the actor boot then moved to v2 and the sweep
+    // a clone `@:reviewer` booted on boot v1; the actor boot then moved to v2 and the sweep
     // wrote the drift. every file is plain disk state, so no live brain is needed
     const scene = useBeforeAll(async () => {
       const seeded = await genSampleCloneOndisk({
@@ -209,7 +208,7 @@ describe('rhx clone boot drift (acceptance)', () => {
       const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
       mkdirSync(brainDir, { recursive: true });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-      genActorBootSpawned({ actorDir: seeded.actorDir, serial: seeded.serial });
+      genCloneBoot({ actorDir: seeded.actorDir, serial: seeded.serial });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V2);
       setActorBootDrifts({
         actorDir: seeded.actorDir,
@@ -226,12 +225,12 @@ describe('rhx clone boot drift (acceptance)', () => {
         }),
       );
 
-      then('it exits 0, names the drift, and names a respawn as the one cure', () => {
+      then('it exits 0, names the drift, and names a reboot as the one cure', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toMatch(/drift = [0-9a-f]{16}/);
-        expect(result.stdout).toContain('1 block drifted since this clone spawned');
+        expect(result.stdout).toContain('1 brief differs from the boot it booted on');
         expect(result.stdout).toContain('over the 200 line threshold');
-        expect(result.stdout).toContain('respawn: exit this session, then spawn a fresh clone');
+        expect(result.stdout).toContain('reboot the clone: exit its session, then `rhx enroll` again');
         expect(result.stdout).not.toContain('/compact');
       });
 
@@ -290,7 +289,7 @@ describe('rhx clone boot drift (acceptance)', () => {
             systemMessage: string;
           };
           expect(systemMessage).toContain(
-            'respawn: exit this session, then spawn a fresh clone',
+            'reboot the clone: exit its session, then `rhx enroll` again',
           );
           expect(systemMessage).not.toContain('/compact');
         },
@@ -325,7 +324,7 @@ describe('rhx clone boot drift (acceptance)', () => {
       const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
       mkdirSync(brainDir, { recursive: true });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-      genActorBootSpawned({ actorDir: seeded.actorDir, serial: seeded.serial });
+      genCloneBoot({ actorDir: seeded.actorDir, serial: seeded.serial });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V2_OVER_CAP);
       setActorBootDrifts({
         actorDir: seeded.actorDir,
@@ -342,10 +341,10 @@ describe('rhx clone boot drift (acceptance)', () => {
         }),
       );
 
-      then('it exits 0 and names respawn as the one cure', () => {
+      then('it exits 0 and names a reboot as the one cure', () => {
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('past the 2000 line cap');
-        expect(result.stdout).toContain('only a respawn takes the current boot');
+        expect(result.stdout).toContain('over the 2000 line cap');
+        expect(result.stdout).toContain('reboot the clone');
       });
 
       then('the tree matches snapshot', () => {
@@ -386,10 +385,10 @@ describe('rhx clone boot drift (acceptance)', () => {
         }),
       );
 
-      then('the notice names respawn and offers no /compact', () => {
+      then('the notice names a reboot and offers no /compact', () => {
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('past the 2000 line cap');
-        expect(result.stdout).toContain('to take the current boot, respawn');
+        expect(result.stdout).toContain('over the 2000 line cap');
+        expect(result.stdout).toContain('to load the current boot, reboot the clone');
         expect(result.stdout).not.toContain('/compact');
       });
 
@@ -404,9 +403,10 @@ describe('rhx clone boot drift (acceptance)', () => {
     });
   });
 
-  given('[case4] four clones of one actor the onStop hook must leave silent', () => {
-    // one actor, four clones: a slugless one on v1 under a small drift, a resumed one on v1, a
-    // legacy one with no ref, and one on the current boot. none of the four warrants a nudge
+  given('[case4] three clones of one actor the onStop hook must leave silent', () => {
+    // one actor, three clones: a slugless one on v1 under a small drift, one with no recorded boot
+    // (resumed, or enrolled before rhachet kept one), and one on the current boot. none warrants a
+    // nudge
     const scene = useBeforeAll(async () => {
       const repoPath = genTempDir({ slug: 'clone-boot-drift-silent', git: true });
       const genClone = (input: { serial: string; slug: string | null }) =>
@@ -420,34 +420,29 @@ describe('rhx clone boot drift (acceptance)', () => {
         serial: '7f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c',
         slug: null,
       });
-      const resumed = await genClone({
+      const unrecorded = await genClone({
         serial: '8a4b5c6d-7e8f-4a9b-8c1d-2e3f4a5b6c7d',
         slug: 'back',
-      });
-      const legacy = await genClone({
-        serial: '9b5c6d7e-8f9a-4b0c-9d2e-3f4a5b6c7d8e',
-        slug: 'old',
       });
       const fresh = await genClone({
         serial: 'ac6d7e8f-9a0b-4c1d-8e3f-4a5b6c7d8e9f',
         slug: 'fresh',
       });
 
-      // v1, the boot the bare and the resumed clones spawned on
+      // v1, the boot the bare clone booted on; the unrecorded clone has no clone boot dir
       const brainDir = getBrainOndiskDir({ actorDir: bare.actorDir });
       mkdirSync(brainDir, { recursive: true });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-      genActorBootSpawned({ actorDir: bare.actorDir, serial: bare.serial });
-      setCloneBootSpawnedResumed({ cloneDir: resumed.cloneDir });
+      genCloneBoot({ actorDir: bare.actorDir, serial: bare.serial });
 
-      // the current boot, a small edit under the threshold; the fresh clone spawned on it
+      // the current boot, a small edit under the threshold; the fresh clone booted on it
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V2_SMALL);
-      genActorBootSpawned({ actorDir: fresh.actorDir, serial: fresh.serial });
+      genCloneBoot({ actorDir: fresh.actorDir, serial: fresh.serial });
       setActorBootDrifts({
         actorDir: bare.actorDir,
         bootMdPathCurrent: join(brainDir, 'boot.md'),
       });
-      return { repoPath, bare, resumed, legacy, fresh };
+      return { repoPath, bare, unrecorded, fresh };
     });
 
     when('[t0] `clone boot drift --of @:<serial>` reads the slugless clone', () => {
@@ -470,7 +465,7 @@ describe('rhx clone boot drift (acceptance)', () => {
       });
     });
 
-    when('[t1] the onStop hook runs inside each of the four clones', () => {
+    when('[t1] the onStop hook runs inside each of the three clones', () => {
       const results = useBeforeAll(async () => {
         const args = ['roles', 'cost', '--all', '--when', 'hook.onStop'];
         const runIn = (serial: string) =>
@@ -481,8 +476,7 @@ describe('rhx clone boot drift (acceptance)', () => {
           });
         return {
           bare: runIn(scene.bare.serial),
-          resumed: runIn(scene.resumed.serial),
-          legacy: runIn(scene.legacy.serial),
+          unrecorded: runIn(scene.unrecorded.serial),
           fresh: runIn(scene.fresh.serial),
         };
       });
@@ -493,16 +487,10 @@ describe('rhx clone boot drift (acceptance)', () => {
         expect(results.bare.stderr).toEqual('');
       });
 
-      then('a resumed clone: exit 0, silent, since it takes no drift', () => {
-        expect(results.resumed.status).toEqual(0);
-        expect(results.resumed.stdout).toEqual('');
-        expect(results.resumed.stderr).toEqual('');
-      });
-
-      then('a legacy clone: exit 0, silent', () => {
-        expect(results.legacy.status).toEqual(0);
-        expect(results.legacy.stdout).toEqual('');
-        expect(results.legacy.stderr).toEqual('');
+      then('a clone with no recorded boot: exit 0, silent, since it takes no drift', () => {
+        expect(results.unrecorded.status).toEqual(0);
+        expect(results.unrecorded.stdout).toEqual('');
+        expect(results.unrecorded.stderr).toEqual('');
       });
 
       then('a clone on the current boot: exit 0, silent', () => {
@@ -528,13 +516,9 @@ describe('rhx clone boot drift (acceptance)', () => {
             cwd: scene.repoPath,
           });
         return {
-          resumed: {
+          unrecorded: {
             tree: readOf({ address: '@:back', output: 'tree' }),
             json: readOf({ address: '@:back', output: 'json' }),
-          },
-          legacy: {
-            tree: readOf({ address: '@:old', output: 'tree' }),
-            json: readOf({ address: '@:old', output: 'json' }),
           },
           current: {
             tree: readOf({ address: '@:fresh', output: 'tree' }),
@@ -547,10 +531,8 @@ describe('rhx clone boot drift (acceptance)', () => {
       });
 
       then('each read exits 0', () => {
-        expect(results.resumed.tree.status).toEqual(0);
-        expect(results.resumed.json.status).toEqual(0);
-        expect(results.legacy.tree.status).toEqual(0);
-        expect(results.legacy.json.status).toEqual(0);
+        expect(results.unrecorded.tree.status).toEqual(0);
+        expect(results.unrecorded.json.status).toEqual(0);
         expect(results.current.tree.status).toEqual(0);
         expect(results.current.json.status).toEqual(0);
         expect(results.slugless.json.status).toEqual(0);
@@ -559,8 +541,7 @@ describe('rhx clone boot drift (acceptance)', () => {
       then('a machine reads each kind by field', () => {
         const kindOf = (stdout: string) =>
           (JSON.parse(stdout) as { drift: { kind: string } }).drift.kind;
-        expect(kindOf(results.resumed.json.stdout)).toEqual('resumed');
-        expect(kindOf(results.legacy.json.stdout)).toEqual('legacy');
+        expect(kindOf(results.unrecorded.json.stdout)).toEqual('unrecorded');
         expect(kindOf(results.current.json.stdout)).toEqual('current');
         const slugless = JSON.parse(results.slugless.json.stdout) as {
           address: string;
@@ -572,14 +553,9 @@ describe('rhx clone boot drift (acceptance)', () => {
         expect(slugless.drift.kind).toEqual('drifted');
       });
 
-      then('the resumed tree and json match snapshot', () => {
-        expect(asSnapshotSafe(results.resumed.tree.stdout)).toMatchSnapshot();
-        expect(asSnapshotSafe(results.resumed.json.stdout)).toMatchSnapshot();
-      });
-
-      then('the legacy tree and json match snapshot', () => {
-        expect(asSnapshotSafe(results.legacy.tree.stdout)).toMatchSnapshot();
-        expect(asSnapshotSafe(results.legacy.json.stdout)).toMatchSnapshot();
+      then('the unrecorded tree and json match snapshot', () => {
+        expect(asSnapshotSafe(results.unrecorded.tree.stdout)).toMatchSnapshot();
+        expect(asSnapshotSafe(results.unrecorded.json.stdout)).toMatchSnapshot();
       });
 
       then('the current tree and json match snapshot', () => {
@@ -594,7 +570,7 @@ describe('rhx clone boot drift (acceptance)', () => {
   });
 
   given('[case5] three clones whose drift cannot be read cleanly', () => {
-    // `@:lost` holds a spawn boot whose boot.md is gone; `@:latched` has a dir where its told
+    // `@:lost` holds a clone boot whose boot.md is gone; `@:latched` has a dir where its told
     // latch belongs; `@:stale` holds a drift the actor boot moved past with no sweep since
     const scene = useBeforeAll(async () => {
       const repoPath = genTempDir({ slug: 'clone-boot-drift-faults', git: true });
@@ -610,12 +586,12 @@ describe('rhx clone boot drift (acceptance)', () => {
         slug: 'latched',
         socketEligible: false,
       });
-      // a clone spawned on v1; the boot moves to v2 and the sweep writes the drift
+      // a clone booted on v1; the boot moves to v2 and the sweep writes the drift
       const genDrifted = (input: { actorDir: string; serial: string }) => {
         const brainDir = getBrainOndiskDir({ actorDir: input.actorDir });
         mkdirSync(brainDir, { recursive: true });
         writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-        genActorBootSpawned({ actorDir: input.actorDir, serial: input.serial });
+        genCloneBoot({ actorDir: input.actorDir, serial: input.serial });
         writeFileSync(join(brainDir, 'boot.md'), BOOT_V2);
         setActorBootDrifts({
           actorDir: input.actorDir,
@@ -626,10 +602,10 @@ describe('rhx clone boot drift (acceptance)', () => {
       genDrifted(latched);
       mkdirSync(join(latched.cloneDir, 'boot.drift.told'));
 
-      // a spawn boot whose boot.md is gone
-      genActorBootSpawned({ actorDir: lost.actorDir, serial: lost.serial });
+      // a clone boot whose boot.md is gone
+      genCloneBoot({ actorDir: lost.actorDir, serial: lost.serial });
       rmSync(
-        getActorBootSpawnedPaths({ actorDir: lost.actorDir, serial: lost.serial })
+        getCloneBootPaths({ actorDir: lost.actorDir, serial: lost.serial })
           .bootMd,
       );
 
@@ -661,7 +637,7 @@ describe('rhx clone boot drift (acceptance)', () => {
         expect(result.stderr).toContain(
           'clones/serial=6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/boot/boot.md',
         );
-        expect(result.stderr).toContain('respawn the clone');
+        expect(result.stderr).toContain('reboot the clone');
       });
 
       then('the error matches snapshot', () => {

@@ -6,7 +6,7 @@ import { genSampleRepoWithSubjects } from '@src/.test/assets/genSampleRepoWithSu
 
 import { mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { genActorBootSpawned } from './genActorBootSpawned';
+import { genCloneBoot } from './genCloneBoot';
 import { BOOT_CACHE_BOUNDARY_LINE } from './getOneBootCacheBoundary';
 import { getOneRhachetBootIntro } from './getOneRhachetBootIntro';
 import { setBrainDirBoot } from './setBrainDirBoot';
@@ -453,7 +453,7 @@ describe('setBrainDirBoot', () => {
     );
   });
 
-  given('[case6] an actor whose clone holds a spawn boot', () => {
+  given('[case6] an actor whose clone holds a clone boot', () => {
     when('[t0] a role changes and the brain dir re-renders', () => {
       then(
         'the clone drift carries the change, and the render reports it',
@@ -480,8 +480,8 @@ describe('setBrainDirBoot', () => {
             faults: [],
           });
 
-          // a clone spawns on that boot, and holds it as its spawn boot
-          const spawned = genActorBootSpawned({ actorDir, serial: 'abc' })!;
+          // a clone spawns on that boot, and holds it as its clone boot
+          const spawned = genCloneBoot({ actorDir, serial: 'abc' })!;
 
           // the role brief changes; the brain dir re-renders
           const briefPath = join(

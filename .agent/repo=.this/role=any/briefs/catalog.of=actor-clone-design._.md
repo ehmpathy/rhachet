@@ -54,7 +54,7 @@ their content. so a role change is a new actor in one form and the same actor in
     serial=$uuid/
       identity.json             # { serial, slug } — durable identity ONLY, never liveness
       history/                  # symlinks to the brain-cli's own <exid>.jsonl transcripts
-      boot/                     # the boot this clone spawned on + its drift CLAUDE.md
+      boot/                     # the boot this clone booted on + its drift CLAUDE.md
 ```
 
 each artifact under `clones/` differs only by SESSION — identity, history, socket. no artifact that

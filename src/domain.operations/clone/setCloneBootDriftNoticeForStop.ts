@@ -39,7 +39,7 @@ export const setCloneBootDriftNoticeForStop = (input: {
         'the clone env serial names no on-disk clone',
         {
           serial,
-          hint: 'the clone record is gone; respawn the clone with `rhx enroll`, or list clones with `rhx clone list`',
+          hint: 'the clone record is gone; enroll a fresh clone with `rhx enroll`, or list clones with `rhx clone list`',
         },
       );
 

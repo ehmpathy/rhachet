@@ -1,7 +1,7 @@
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
-import { genActorBootSpawned } from '@src/domain.operations/boot/genActorBootSpawned';
+import { genCloneBoot } from '@src/domain.operations/boot/genCloneBoot';
 import { setActorBootDrifts } from '@src/domain.operations/boot/setActorBootDrifts';
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -40,7 +40,7 @@ const genActorWithCloneDrifted = (input: { bootNext: string }) => {
   const bootMdPath = join(brainDir, 'boot.md');
   writeFileSync(bootMdPath, BOOT_V1);
   const serial = '0000aaaa-1111-2222-3333-444455556666';
-  genActorBootSpawned({ actorDir, serial });
+  genCloneBoot({ actorDir, serial });
   const cloneDir = join(actorDir, 'clones', `serial=${serial}`);
   mkdirSync(cloneDir, { recursive: true });
   writeFileSync(bootMdPath, input.bootNext);
@@ -66,7 +66,7 @@ describe('setCloneBootDriftNudgeTold', () => {
         expect(result.first).not.toBeNull();
         expect(result.first!.lines[0]).toEqual('😶 boot drift of @:driver');
         expect(result.first!.lines.join('\n')).toContain(
-          'to take the current boot, respawn',
+          'to load the current boot, reboot the clone',
         );
         expect(result.first!.lines.join('\n')).not.toContain('/compact');
       });

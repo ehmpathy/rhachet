@@ -3,7 +3,7 @@ import { given, then, when } from 'test-fns';
 import { asBootDelta } from './asBootDelta';
 import { BOOT_DRIFT_CARRY_LINES_MAX } from './BOOT_DRIFT_CARRY_LINES_MAX';
 
-const BOOT_SPAWNED = [
+const BOOT_OF_CLONE = [
   '<brief.say path="rhachet/intro">',
   '# rhachet',
   '</brief.say>',
@@ -27,9 +27,9 @@ const BOOT_SPAWNED = [
  */
 const asDeltaOfOneAddedBrief = (input: { bodyLines: number }) =>
   asBootDelta({
-    bootSpawned: BOOT_SPAWNED,
+    bootOfClone: BOOT_OF_CLONE,
     bootCurrent: [
-      BOOT_SPAWNED,
+      BOOT_OF_CLONE,
       '<brief.say path=".agent/repo=.this/role=any/briefs/swell.md">',
       ...Array.from({ length: input.bodyLines }, (_, l) => `swell line ${l}`),
       '</brief.say>',
@@ -70,8 +70,8 @@ describe('asBootDelta', () => {
     when('[t0] the delta is computed', () => {
       then('there is no drift to carry', () => {
         const delta = asBootDelta({
-          bootSpawned: BOOT_SPAWNED,
-          bootCurrent: BOOT_SPAWNED,
+          bootOfClone: BOOT_OF_CLONE,
+          bootCurrent: BOOT_OF_CLONE,
         });
         expect(delta.markdown).toBeNull();
         expect(delta.drift).toBeNull();
@@ -83,7 +83,7 @@ describe('asBootDelta', () => {
   });
 
   given('[case2] one brief changed, one added, one removed', () => {
-    const bootCurrent = BOOT_SPAWNED.replace(
+    const bootCurrent = BOOT_OF_CLONE.replace(
       'paddle out at dawn',
       'paddle out at dusk',
     ).replace(
@@ -92,7 +92,7 @@ describe('asBootDelta', () => {
     );
 
     when('[t0] the delta is computed', () => {
-      const delta = asBootDelta({ bootSpawned: BOOT_SPAWNED, bootCurrent });
+      const delta = asBootDelta({ bootOfClone: BOOT_OF_CLONE, bootCurrent });
 
       then('it names each block that drifted, by kind', () => {
         expect(delta.counts).toEqual({ changed: 1, added: 1, removed: 1 });
@@ -118,7 +118,7 @@ describe('asBootDelta', () => {
 
       then('the same two boots render the same bytes', () => {
         // .note = a second call on purpose: determinism is a claim about two calls
-        const second = asBootDelta({ bootSpawned: BOOT_SPAWNED, bootCurrent });
+        const second = asBootDelta({ bootOfClone: BOOT_OF_CLONE, bootCurrent });
         expect(second.markdown).toEqual(delta.markdown);
       });
 
@@ -129,7 +129,7 @@ describe('asBootDelta', () => {
   });
 
   given('[case3] a brief quotes a block tag mid-line', () => {
-    const bootCurrent = BOOT_SPAWNED.replace(
+    const bootCurrent = BOOT_OF_CLONE.replace(
       'paddle out at dawn',
       'paddle out at dawn; never write `<brief.say path="x">` inline',
     );
@@ -138,7 +138,10 @@ describe('asBootDelta', () => {
       then(
         'the quoted tag is body text of the changed brief, never a block',
         () => {
-          const delta = asBootDelta({ bootSpawned: BOOT_SPAWNED, bootCurrent });
+          const delta = asBootDelta({
+            bootOfClone: BOOT_OF_CLONE,
+            bootCurrent,
+          });
           expect(delta.counts).toEqual({ changed: 1, added: 0, removed: 0 });
         },
       );
@@ -151,21 +154,21 @@ describe('asBootDelta', () => {
       // the quoted close cuts the block short; the rest of the brief, and the real close, fall to
       // the residual, so the carried block cannot stand for the whole brief
       const asBoot = (input: { word: string }) =>
-        BOOT_SPAWNED.replace(
+        BOOT_OF_CLONE.replace(
           'paddle out at dawn',
           `paddle out at ${input.word}\n</brief.say>\nthe rest of the brief`,
         );
 
       when('[t0] the delta is computed', () => {
-        then('it marks the drift outside, with respawn as the cure', () => {
+        then('it marks the drift outside, with a reboot as the cure', () => {
           const delta = asBootDelta({
-            bootSpawned: asBoot({ word: 'dawn' }),
+            bootOfClone: asBoot({ word: 'dawn' }),
             bootCurrent: asBoot({ word: 'dusk' }),
           });
           expect(delta.counts).toEqual({ changed: 1, added: 0, removed: 0 });
           expect(delta.outside).toEqual(true);
           expect(delta.markdown).toContain(
-            'a brief quotes a close tag at a line start, so a block above may be cut short. respawn to take the whole boot.',
+            'a brief quotes a close tag at a line start, so a brief above may be cut short. only a reboot loads the whole boot.',
           );
         });
       });
@@ -173,10 +176,10 @@ describe('asBootDelta', () => {
   );
 
   given('[case4] the boot changed only outside every brief block', () => {
-    const bootCurrent = `<!-- cache boundary -->\n${BOOT_SPAWNED}`;
+    const bootCurrent = `<!-- cache boundary -->\n${BOOT_OF_CLONE}`;
 
     when('[t0] the delta is computed', () => {
-      const delta = asBootDelta({ bootSpawned: BOOT_SPAWNED, bootCurrent });
+      const delta = asBootDelta({ bootOfClone: BOOT_OF_CLONE, bootCurrent });
 
       then(
         'it is never empty: the residual section names the change and the cure',
@@ -185,7 +188,7 @@ describe('asBootDelta', () => {
           expect(delta.outside).toEqual(true);
           expect(delta.markdown).toContain('## outside the briefs');
           expect(delta.markdown).toContain('<!-- cache boundary -->');
-          expect(delta.markdown).toContain('respawn to take it');
+          expect(delta.markdown).toContain('only a reboot loads it');
         },
       );
 
@@ -197,17 +200,17 @@ describe('asBootDelta', () => {
 
   given('[case6] the boot changed in whitespace or block order only', () => {
     const casesShapeOnly = [
-      { slug: 'a blank line added', bootCurrent: `${BOOT_SPAWNED}\n\n` },
+      { slug: 'a blank line added', bootCurrent: `${BOOT_OF_CLONE}\n\n` },
       {
         slug: 'an indent changed outside the blocks',
-        bootCurrent: BOOT_SPAWNED.replace(
+        bootCurrent: BOOT_OF_CLONE.replace(
           '  <skill.ref path=".agent/repo=.this/role=any/skills/tide.sh"/>',
           '    <skill.ref path=".agent/repo=.this/role=any/skills/tide.sh"/>',
         ),
       },
       {
         slug: 'two blocks swapped',
-        bootCurrent: BOOT_SPAWNED.replace(
+        bootCurrent: BOOT_OF_CLONE.replace(
           '<brief.say path="rhachet/intro">\n# rhachet\n</brief.say>\n\n<brief.say path=".agent/repo=.this/role=any/briefs/surf.md">\npaddle out at dawn\n</brief.say>',
           '<brief.say path=".agent/repo=.this/role=any/briefs/surf.md">\npaddle out at dawn\n</brief.say>\n\n<brief.say path="rhachet/intro">\n# rhachet\n</brief.say>',
         ),
@@ -216,25 +219,25 @@ describe('asBootDelta', () => {
 
     when('[t0] the delta is computed', () => {
       casesShapeOnly.map((thisCase) =>
-        then(`${thisCase.slug}: it is never empty, and names respawn`, () => {
-          expect(thisCase.bootCurrent).not.toEqual(BOOT_SPAWNED);
+        then(`${thisCase.slug}: it is never empty, and names a reboot`, () => {
+          expect(thisCase.bootCurrent).not.toEqual(BOOT_OF_CLONE);
           const delta = asBootDelta({
-            bootSpawned: BOOT_SPAWNED,
+            bootOfClone: BOOT_OF_CLONE,
             bootCurrent: thisCase.bootCurrent,
           });
           expect(delta.markdown).not.toBeNull();
           expect(delta.outside).toEqual(true);
           expect(delta.markdown).toContain(
-            'the boot changed in whitespace or order only',
+            'the boot changed only in whitespace or order',
           );
-          expect(delta.markdown).toContain('respawn to take it');
+          expect(delta.markdown).toContain('only a reboot loads it');
         }),
       );
     });
   });
 
   given('[case5] a brief moved from say to ref', () => {
-    const bootCurrent = BOOT_SPAWNED.replace(
+    const bootCurrent = BOOT_OF_CLONE.replace(
       [
         '<brief.say path=".agent/repo=.this/role=any/briefs/surf.md">',
         'paddle out at dawn',
@@ -245,7 +248,7 @@ describe('asBootDelta', () => {
 
     when('[t0] the delta is computed', () => {
       then('it reads as one removed and one added, keyed by tag', () => {
-        const delta = asBootDelta({ bootSpawned: BOOT_SPAWNED, bootCurrent });
+        const delta = asBootDelta({ bootOfClone: BOOT_OF_CLONE, bootCurrent });
         expect(delta.counts).toEqual({ changed: 0, added: 1, removed: 1 });
         expect(delta.markdown).toContain(
           '- brief.say .agent/repo=.this/role=any/briefs/surf.md',
@@ -267,7 +270,7 @@ describe('asBootDelta', () => {
         '</brief.say>',
         '',
       ].join('\n');
-    const bootSpawned = Array.from({ length: 1000 }, (_, i) =>
+    const bootOfClone = Array.from({ length: 1000 }, (_, i) =>
       asBlock(i, 'ride'),
     ).join('\n');
     const bootCurrent = Array.from({ length: 1000 }, (_, i) =>
@@ -276,9 +279,9 @@ describe('asBootDelta', () => {
 
     when('[t0] the delta is computed', () => {
       then('it names the ten changed blocks, well inside a second', () => {
-        expect(bootSpawned.length).toBeGreaterThan(450_000);
+        expect(bootOfClone.length).toBeGreaterThan(450_000);
         const begin = Date.now();
-        const delta = asBootDelta({ bootSpawned, bootCurrent });
+        const delta = asBootDelta({ bootOfClone, bootCurrent });
         const elapsed = Date.now() - begin;
         expect(delta.counts).toEqual({ changed: 10, added: 0, removed: 0 });
         expect(elapsed).toBeLessThan(1000);
@@ -289,13 +292,13 @@ describe('asBootDelta', () => {
       const bootRewritten = Array.from({ length: 1000 }, (_, i) =>
         asBlock(i, 'surf'),
       ).join('\n');
-      const delta = asBootDelta({ bootSpawned, bootCurrent: bootRewritten });
+      const delta = asBootDelta({ bootOfClone, bootCurrent: bootRewritten });
 
       then('it carries a stub past the cap, never the body', () => {
         expect(delta.lines).toBeGreaterThan(BOOT_DRIFT_CARRY_LINES_MAX);
         expect((delta.markdown ?? '').split('\n').length).toBeLessThan(20);
         expect(delta.markdown).toContain(
-          `past the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap a compaction carries`,
+          `over the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap a compaction carries`,
         );
         expect(delta.markdown).not.toContain('<brief.say');
       });

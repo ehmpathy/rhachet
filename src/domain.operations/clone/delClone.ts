@@ -10,7 +10,7 @@ import { getCloneHistoryDir } from './getCloneHistoryDir';
 import { getCloneSocketPath } from './getCloneSocketPath';
 
 /**
- * .what = reap one DEAD clone's whole on-disk footprint — its dir (spawn boot
+ * .what = reap one DEAD clone's whole on-disk footprint — its dir (clone boot
  *   included), its socket file, and its global index entries
  *   (`.serials/`, `.slugs/`, `.exids/`)
  * .why =
@@ -73,7 +73,7 @@ export const delClone = (input: {
     delFileSync({ path: join(exidsDir, `${exid}.ambiguous`) });
   }
 
-  // remove the clone dir last (identity, history links, and its spawn boot)
+  // remove the clone dir last (identity, history links, and its clone boot)
   rmSync(cloneDir, { recursive: true, force: true });
 };
 

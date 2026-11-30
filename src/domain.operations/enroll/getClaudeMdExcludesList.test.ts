@@ -34,7 +34,7 @@ describe('getClaudeMdExcludesList', () => {
       );
 
       then(
-        'no entry, matched as a glob, hides a spawn boot drift — while each brain dir door is hidden',
+        'no entry, matched as a glob, hides a clone boot drift — while each brain dir door is hidden',
         () => {
           const isExcluded = picomatch(getClaudeMdExcludesList(), {
             dot: true,

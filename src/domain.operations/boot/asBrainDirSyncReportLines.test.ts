@@ -87,7 +87,7 @@ describe('asBrainDirSyncReportLines', () => {
 
   given('[case3c] a corpus re-rendered under live clones of the actor', () => {
     when(
-      '[t0] three clones hold a spawn boot, two drifts were re-written, and one faulted',
+      '[t0] three clones hold a clone boot, two drifts were re-written, and one faulted',
       () => {
         const lines = asBrainDirSyncReportLines({
           render: genRender({
@@ -114,7 +114,7 @@ describe('asBrainDirSyncReportLines', () => {
           'the drift is news: it counts the clones that take it, and names the one it missed',
           () => {
             expect(lines.join('\n')).toContain(
-              '2 clone drifts re-written; a live clone takes its own at its next compaction',
+              '2 clones had their drift file updated to this boot; each loads its file at its next compaction',
             );
             expect(lines.join('\n')).toContain(
               '✗ in serial=aaaa/, drift not written (EACCES)',
@@ -150,7 +150,7 @@ describe('asBrainDirSyncReportLines', () => {
       );
     });
 
-    when('[t2] the actor holds no clone with a spawn boot yet', () => {
+    when('[t2] the actor holds no clone with a clone boot yet', () => {
       const lines = asBrainDirSyncReportLines({
         render: genRender({
           drift: {

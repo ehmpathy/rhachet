@@ -1234,16 +1234,16 @@ exports[`rhx enroll owns the system prompt (acceptance) given: [case1] a linked 
 "
 `;
 
-exports[`rhx enroll owns the system prompt (acceptance) given: [case1] a linked repo whose \`claude\` records the argv it is spawned with when: [t5b] \`enroll claude --resume <session>\` from a human at a terminal (a pty) then: the human reads the resume line, once 1`] = `"🟡 a resume holds the boot its session first recorded, so it takes no drift at any compaction; respawn to take the current boot"`;
+exports[`rhx enroll owns the system prompt (acceptance) given: [case1] a linked repo whose \`claude\` records the argv it is spawned with when: [t5b] \`enroll claude --resume <session>\` from a human at a terminal (a pty) then: the human reads the resume line, once 1`] = `"🟡 a resumed clone keeps the boot of its first session, and rhachet has no copy of that boot, so no boot change reaches it; reboot to load the current boot"`;
 
 exports[`rhx enroll owns the system prompt (acceptance) given: [case2] a repo brief that boots whole, edited between two spawns when: [t0] a clone spawns, then the brief is edited and \`rhx init --hooks\` runs then: init tells the editor the live clone gets the edit, at its next compaction 1`] = `
 [
   "   └─ drift",
-  "      └─ 1 clone drift re-written; a live clone takes it at its next compaction",
+  "      └─ 1 clone had its drift file updated to this boot; it loads that file at its next compaction",
 ]
 `;
 
-exports[`rhx enroll owns the system prompt (acceptance) given: [case2] a repo brief that boots whole, edited between two spawns when: [t1] the live spawn boots cannot take their drift, then the brief is edited and a clone spawns then: the fault block matches snapshot 1`] = `
+exports[`rhx enroll owns the system prompt (acceptance) given: [case2] a repo brief that boots whole, edited between two spawns when: [t1] the live clone boots cannot take their drift, then the brief is edited and a clone spawns then: the fault block matches snapshot 1`] = `
 "🟡 a boot drift was not written; this clone still spawns, but live clones keep a stale drift
    ├─ ✗ in serial=$SERIAL1/, drift not written (EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/clones/serial=$SERIAL1/boot/.CLAUDE.md.__PID__.__HEX__.tmp') — the clone keeps its prior drift
    ├─ ✗ in serial=$SERIAL2/, drift not written (EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/clones/serial=$SERIAL2/boot/.CLAUDE.md.__PID__.__HEX__.tmp') — the clone keeps its prior drift

@@ -93,7 +93,7 @@ const isHookWhenValue = (input: { value: string }): boolean =>
  *
  * 🔴 .note = it caps `.agent/repo=.this/role=*` ALONE. a linked role is its supplier's to
  *   cap (`rule.forbid.framework-owned-hooks`); a mod pin is this repo's own declaration
- * 🔴 .note = a boot drift never blocks a stop: a clone cannot respawn itself, so a block would
+ * 🔴 .note = a boot drift never blocks a stop: a clone cannot reboot itself, so a block would
  *   only stall it. drift alone is a notice (a hook `systemMessage` on stdout, exit 0); beside a
  *   budget or mod block, its lines ride the same stderr. a drift fault is a malfunction (exit 1)
  *

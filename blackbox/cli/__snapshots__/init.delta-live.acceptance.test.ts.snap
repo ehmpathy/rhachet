@@ -10,7 +10,7 @@ exports[`init role delta → a delta actor with a live clone (acceptance) given:
    ├─ boot.md
    │  └─ upgraded — 1 role
    └─ drift
-      └─ 1 clone drift re-written; a live clone takes it at its next compaction
+      └─ 1 clone had its drift file updated to this boot; it loads that file at its next compaction
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

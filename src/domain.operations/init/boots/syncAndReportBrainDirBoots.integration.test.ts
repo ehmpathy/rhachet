@@ -3,7 +3,7 @@ import { getError, given, then, when } from 'test-fns';
 
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { ContextCli } from '@src/domain.objects/ContextCli';
-import { genActorBootSpawned } from '@src/domain.operations/boot/genActorBootSpawned';
+import { genCloneBoot } from '@src/domain.operations/boot/genCloneBoot';
 
 import {
   chmodSync,
@@ -135,7 +135,7 @@ describe('syncAndReportBrainDirBoots', () => {
   });
 
   given(
-    '[case4] two clones with spawn boots, one of which cannot be written',
+    '[case4] two clones with clone boots, one of which cannot be written',
     () => {
       when('[t0] a brief changes and the sweep runs', () => {
         then(
@@ -157,18 +157,18 @@ describe('syncAndReportBrainDirBoots', () => {
               '.agent/repo=.this/role=any/briefs/core.md',
             );
             await syncAndReportBrainDirBoots({ repoPath, env }, context);
-            const spawnedFaulted = genActorBootSpawned({
+            const spawnedFaulted = genCloneBoot({
               actorDir,
               serial: 'aaaa',
             })!;
             writeFileSync(briefPath, 'any brief body, second\n');
             await syncAndReportBrainDirBoots({ repoPath, env }, context);
-            const spawnedOk = genActorBootSpawned({
+            const spawnedOk = genCloneBoot({
               actorDir,
               serial: 'bbbb',
             })!;
 
-            // the first spawn boot cannot take a write; the brief changes again
+            // the first clone boot cannot take a write; the brief changes again
             chmodSync(spawnedFaulted.dir, 0o500);
             writeFileSync(briefPath, 'any brief body, third\n');
             try {

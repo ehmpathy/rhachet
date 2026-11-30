@@ -5,10 +5,10 @@ import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrai
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { asBootContentHash } from './asBootContentHash';
-import { genActorBootSpawned } from './genActorBootSpawned';
-import { getActorBootSpawnedPaths } from './getActorBootSpawnedPaths';
-import { getAllActorBootSpawnedSerials } from './getAllActorBootSpawnedSerials';
-import { getOneActorBootSpawnedMeta } from './getOneActorBootSpawnedMeta';
+import { genCloneBoot } from './genCloneBoot';
+import { getAllCloneSerialsWithBoot } from './getAllCloneSerialsWithBoot';
+import { getCloneBootPaths } from './getCloneBootPaths';
+import { getOneCloneBootMeta } from './getOneCloneBootMeta';
 import { setActorBootDrift } from './setActorBootDrift';
 import { setActorBootDrifts } from './setActorBootDrifts';
 
@@ -41,16 +41,16 @@ const genActorWithBoot = (input: { boot: string }) => {
   return { actorDir, bootMdPath };
 };
 
-describe('genActorBootSpawned', () => {
+describe('genCloneBoot', () => {
   given('[case1] an actor with no rendered boot', () => {
-    when('[t0] a spawn boot is asked for', () => {
+    when('[t0] a clone boot is asked for', () => {
       const result = useBeforeAll(async () => {
         const actorDir = join(genTempDir({ slug: 'boot-spawned-none' }), 'a');
         mkdirSync(actorDir, { recursive: true });
-        return { spawned: genActorBootSpawned({ actorDir, serial: SERIAL }) };
+        return { spawned: genCloneBoot({ actorDir, serial: SERIAL }) };
       });
 
-      then('it returns null: no boot, no spawn boot', () => {
+      then('it returns null: no boot, no clone boot', () => {
         expect(result.spawned).toBeNull();
       });
     });
@@ -60,11 +60,11 @@ describe('genActorBootSpawned', () => {
     when('[t0] a clone spawns on it', () => {
       const result = useBeforeAll(async () => {
         const scene = genActorWithBoot({ boot: BOOT_V1 });
-        const spawned = genActorBootSpawned({
+        const spawned = genCloneBoot({
           actorDir: scene.actorDir,
           serial: SERIAL,
         })!;
-        const paths = getActorBootSpawnedPaths({
+        const paths = getCloneBootPaths({
           actorDir: scene.actorDir,
           serial: SERIAL,
         });
@@ -72,7 +72,7 @@ describe('genActorBootSpawned', () => {
       });
 
       then(
-        'the spawn boot lives in the clone dir, at clones/serial=<serial>/boot/',
+        'the clone boot lives in the clone dir, at clones/serial=<serial>/boot/',
         () => {
           expect(result.spawned.dir).toEqual(
             join(result.actorDir, 'clones', `serial=${SERIAL}`, 'boot'),
@@ -82,11 +82,11 @@ describe('genActorBootSpawned', () => {
       );
 
       then('the meta names the spawn hash, and the drift keyed to it', () => {
-        const meta = getOneActorBootSpawnedMeta({
+        const meta = getOneCloneBootMeta({
           path: result.paths.metaJson,
         });
         expect(meta).toEqual({
-          spawned: { hash: asBootContentHash({ bytes: BOOT_V1 }) },
+          booted: { hash: asBootContentHash({ bytes: BOOT_V1 }) },
           drift: { against: asBootContentHash({ bytes: BOOT_V1 }) },
         });
       });
@@ -97,7 +97,7 @@ describe('genActorBootSpawned', () => {
 
       then('the sweep lists the clone by its serial', () => {
         expect(
-          getAllActorBootSpawnedSerials({ actorDir: result.actorDir }),
+          getAllCloneSerialsWithBoot({ actorDir: result.actorDir }),
         ).toEqual([SERIAL]);
       });
     });
@@ -107,13 +107,13 @@ describe('genActorBootSpawned', () => {
     when('[t0] the sweep runs, then a clone drift is asked for again', () => {
       const result = useBeforeAll(async () => {
         const scene = genActorWithBoot({ boot: BOOT_V1 });
-        genActorBootSpawned({ actorDir: scene.actorDir, serial: SERIAL });
+        genCloneBoot({ actorDir: scene.actorDir, serial: SERIAL });
         writeFileSync(scene.bootMdPath, BOOT_V2);
         const sweep = setActorBootDrifts({
           actorDir: scene.actorDir,
           bootMdPathCurrent: scene.bootMdPath,
         });
-        const paths = getActorBootSpawnedPaths({
+        const paths = getCloneBootPaths({
           actorDir: scene.actorDir,
           serial: SERIAL,
         });
@@ -124,7 +124,7 @@ describe('genActorBootSpawned', () => {
           bootCurrent: BOOT_V2,
           bootCurrentHash: asBootContentHash({ bytes: BOOT_V2 }),
         });
-        const meta = getOneActorBootSpawnedMeta({ path: paths.metaJson });
+        const meta = getOneCloneBootMeta({ path: paths.metaJson });
         return { sweep, driftAfterSweep, again, meta };
       });
 
@@ -134,7 +134,7 @@ describe('genActorBootSpawned', () => {
       });
 
       then('the meta keys the drift to the current boot hash', () => {
-        expect(result.meta!.spawned.hash).toEqual(
+        expect(result.meta!.booted.hash).toEqual(
           asBootContentHash({ bytes: BOOT_V1 }),
         );
         expect(result.meta!.drift).toEqual({
@@ -152,25 +152,25 @@ describe('genActorBootSpawned', () => {
   });
 
   given(
-    '[case4] a clones dir with one spawn boot, a clone with none, and a stray entry',
+    '[case4] a clones dir with one clone boot, a clone with none, and a stray entry',
     () => {
       when('[t0] the sweep lists its clones', () => {
         const result = useBeforeAll(async () => {
           const scene = genActorWithBoot({ boot: BOOT_V1 });
-          genActorBootSpawned({ actorDir: scene.actorDir, serial: SERIAL });
+          genCloneBoot({ actorDir: scene.actorDir, serial: SERIAL });
           const clonesDir = join(scene.actorDir, 'clones');
           mkdirSync(join(clonesDir, `serial=${SERIAL_RESUMED}`), {
             recursive: true,
           });
           mkdirSync(join(clonesDir, '.slugs'), { recursive: true });
           return {
-            serials: getAllActorBootSpawnedSerials({
+            serials: getAllCloneSerialsWithBoot({
               actorDir: scene.actorDir,
             }),
           };
         });
 
-        then('only the clone that holds a spawn boot is listed', () => {
+        then('only the clone that holds a clone boot is listed', () => {
           expect(result.serials).toEqual([SERIAL]);
         });
       });
@@ -183,7 +183,7 @@ describe('genActorBootSpawned', () => {
         const scene = genActorWithBoot({ boot: BOOT_V1 });
         return {
           clonesDirFound: existsSync(join(scene.actorDir, 'clones')),
-          serials: getAllActorBootSpawnedSerials({ actorDir: scene.actorDir }),
+          serials: getAllCloneSerialsWithBoot({ actorDir: scene.actorDir }),
         };
       });
 

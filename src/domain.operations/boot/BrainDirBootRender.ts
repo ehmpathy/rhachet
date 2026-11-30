@@ -44,7 +44,7 @@ export type BrainDirBootRender = {
 };
 
 /**
- * .what = what one drift sweep over an actor's clones did: every clone that holds a spawn boot,
+ * .what = what one drift sweep over an actor's clones did: every clone that holds a clone boot,
  *         the ones whose drift was re-written, and each write that faulted; all by serial
  * .why = the sweep, its summary, and the render each carry this one shape
  */
@@ -58,7 +58,7 @@ export type BootDriftSweep = {
  * .what = one drift the fan-out could not deliver: the path at fault, why, and the cause
  * .why = a fault names where and why a clone misses the drift; each one raises the exit code of
  *        the sync that met it
- * .note = `path` is the spawn boot dir whose drift write failed
+ * .note = `path` is the clone boot dir whose drift write failed
  */
 export type BootDriftFault = {
   path: string;

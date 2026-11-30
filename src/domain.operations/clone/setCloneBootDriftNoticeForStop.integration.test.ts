@@ -11,15 +11,14 @@ import { getUuid } from 'uuid-fns';
 
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
-import { genActorBootSpawned } from '@src/domain.operations/boot/genActorBootSpawned';
+import { genCloneBoot } from '@src/domain.operations/boot/genCloneBoot';
 import { setActorBootDrifts } from '@src/domain.operations/boot/setActorBootDrifts';
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setCloneBootDriftNoticeForStop } from './setCloneBootDriftNoticeForStop';
-import { setCloneBootSpawnedResumed } from './setCloneBootSpawnedResumed';
 
-/** a boot of one brief, as a clone spawned on it */
+/** a boot of one brief, as a clone booted on it */
 const BOOT_V1 =
   '<brief.say path="surf.md">\npaddle out at dawn\n</brief.say>\n';
 
@@ -42,8 +41,8 @@ const BOOT_V3 = [
 ].join('\n');
 
 /**
- * .what = a clone spawned on v1, with its boot moved to `boot` and the drift swept
- * .note = `boot` null leaves the clone on the boot it spawned on
+ * .what = a clone booted on v1, with its boot moved to `boot` and the drift swept
+ * .note = `boot` null leaves the clone on the boot it booted on
  */
 const genCloneDrifted = async (input: {
   slug: string;
@@ -57,7 +56,7 @@ const genCloneDrifted = async (input: {
   const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
   mkdirSync(brainDir, { recursive: true });
   writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-  genActorBootSpawned({ actorDir: seeded.actorDir, serial: seeded.serial });
+  genCloneBoot({ actorDir: seeded.actorDir, serial: seeded.serial });
   const sweep = (boot: string) => {
     writeFileSync(join(brainDir, 'boot.md'), boot);
     setActorBootDrifts({
@@ -92,11 +91,11 @@ describe('setCloneBootDriftNoticeForStop', () => {
           return { toldFirst, silentFirst, toldSecond, silentSecond };
         });
 
-        then('the first stop is told, with a respawn as its one cure', () => {
+        then('the first stop is told, with a reboot as its one cure', () => {
           const text = result.toldFirst!.lines.join('\n');
-          expect(text).toContain('1 block drifted since this clone spawned');
+          expect(text).toContain('1 brief differs from the boot it booted on');
           expect(text).toContain(
-            'respawn: exit this session, then spawn a fresh clone',
+            'reboot the clone: exit its session, then `rhx enroll` again',
           );
           expect(text).not.toContain('/compact');
           expect(text).not.toContain('loaded');
@@ -108,7 +107,7 @@ describe('setCloneBootDriftNoticeForStop', () => {
 
         then('a new drift is told again, then silent', () => {
           expect(result.toldSecond!.lines.join('\n')).toContain(
-            '2 blocks drifted since this clone spawned (2 added)',
+            '2 briefs differ from the boot it booted on (2 added)',
           );
           expect(result.silentSecond).toBeNull();
         });
@@ -130,17 +129,12 @@ describe('setCloneBootDriftNoticeForStop', () => {
           slug: 'small',
           boot: BOOT_V1.replace('dawn', 'dusk'),
         });
-        const legacy = await genSampleCloneOndisk({
-          repoPath: genTempDir({ slug: 'drift-stop-legacy', git: true }),
-          serial: getUuid(),
-          slug: 'old',
-        });
-        const resumed = await genSampleCloneOndisk({
-          repoPath: genTempDir({ slug: 'drift-stop-resumed', git: true }),
+        // no clone boot dir: resumed, or enrolled before rhachet kept a copy
+        const unrecorded = await genSampleCloneOndisk({
+          repoPath: genTempDir({ slug: 'drift-stop-unrecorded', git: true }),
           serial: getUuid(),
           slug: 'back',
         });
-        setCloneBootSpawnedResumed({ cloneDir: resumed.cloneDir });
         const check = (clone: { repoPath: string; serial: string }) =>
           setCloneBootDriftNoticeForStop({
             cwd: clone.repoPath,
@@ -149,8 +143,7 @@ describe('setCloneBootDriftNoticeForStop', () => {
         return {
           fresh: check(fresh),
           small: check(small),
-          legacy: check(legacy),
-          resumed: check(resumed),
+          unrecorded: check(unrecorded),
           noClone: setCloneBootDriftNoticeForStop({
             cwd: fresh.repoPath,
             serial: null,
@@ -166,12 +159,8 @@ describe('setCloneBootDriftNoticeForStop', () => {
         expect(result.small).toBeNull();
       });
 
-      then('a clone from before boot drift owes none', () => {
-        expect(result.legacy).toBeNull();
-      });
-
-      then('a resumed clone owes none: it takes no drift', () => {
-        expect(result.resumed).toBeNull();
+      then('a clone with no recorded boot owes none: it takes no drift', () => {
+        expect(result.unrecorded).toBeNull();
       });
 
       then('a process that is no clone owes none', () => {

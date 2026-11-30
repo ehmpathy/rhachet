@@ -45,7 +45,7 @@ describe('asBootDriftFaultCause', () => {
 
   given('[case2b] a malfunction thrown for a broken invariant', () => {
     then('it is null, so the caller rethrows: no errno cause', () => {
-      const error = new MalfunctionError('a spawn boot meta was malformed', {
+      const error = new MalfunctionError('a clone boot meta was malformed', {
         path: '/a/clones/serial=abc/boot/boot.meta.json',
       });
       expect(asBootDriftFaultCause({ error })).toBeNull();

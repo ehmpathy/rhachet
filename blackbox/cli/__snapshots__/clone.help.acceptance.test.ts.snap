@@ -46,7 +46,7 @@ Commands:
                            clone)
   prune [options] [actor]  reap dead clones (all, or scoped to one actor by
                            @<exid-prefix>, e.g. @repo=ambient or @hash=9c1e)
-  boot                     inspect a clone's boot — its drift
+  boot                     inspect a clone's boot — its version and its drift
   help [command]           display help for command
 
 actor form:
@@ -144,14 +144,17 @@ Options:
 exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t8] clone boot --help then: the help text is locked (visual spot-check) 1`] = `
 "Usage: rhachet clone boot [options] [command]
 
-inspect a clone's boot — its drift
+inspect a clone's boot — its version and its drift
 
 Options:
-  -h, --help       display help for command
+  -h, --help         display help for command
 
 Commands:
-  drift [options]  show the boot drift a clone carries since it spawned
-  help [command]   display help for command
+  drift [options]    show how far the current boot has moved from the boot a
+                     clone booted on
+  version [options]  show the boot a clone booted on, and its actor's current
+                     boot
+  help [command]     display help for command
 "
 `;
 
@@ -196,11 +199,11 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
 exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t9] clone boot drift --help then: the help text is locked (visual spot-check) 1`] = `
 "Usage: rhachet clone boot drift [options]
 
-show the boot drift a clone carries since it spawned
+show how far the current boot has moved from the boot a clone booted on
 
 Options:
-  --of <address>   the clone to inspect, as @:<slug|serial>; when absent, the
-                   clone it runs in
+  --of <address>   the clone to inspect, as @:<slug|serial> or @self; when
+                   absent, the clone it runs in
   --output <mode>  output mode: tree (default) or json
   -h, --help       display help for command
 "

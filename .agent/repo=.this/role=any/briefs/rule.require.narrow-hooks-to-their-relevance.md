@@ -55,4 +55,4 @@ no → the read is outside the hook's relevance. cut it, or gate it on its own d
 
 - `rule.forbid.framework-owned-hooks` — the one framework hook, and the incident behind this rule
 - `rule.require.thinnest-import-path` — the same pressure on module load, which every hook pays too
-- `rule.require.clone-scoped-artifacts-in-the-clone-dir` — why @this clone's spawn boot and drift sit in its own clone dir, one read away
+- `rule.require.clone-scoped-artifacts-in-the-clone-dir` — why @this clone's clone boot and drift sit in its own clone dir, one read away

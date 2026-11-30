@@ -1,0 +1,29 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneBootVersionLines given: [case1] each version of a clone boot when: [t0] it is rendered then: a clone on the current boot 1`] = `
+[
+  "😶 boot version of @:reviewer",
+  "   ├─ booted on = aaaa",
+  "   ├─ current   = aaaa",
+  "   └─ it booted on the current boot",
+]
+`;
+
+exports[`asCloneBootVersionLines given: [case1] each version of a clone boot when: [t0] it is rendered then: a clone whose boot moved on 1`] = `
+[
+  "😶 boot version of @:reviewer",
+  "   ├─ booted on = aaaa",
+  "   ├─ current   = bbbb",
+  "   └─ the boot has changed since it booted; see what changed with \`rhx clone boot drift --of @:reviewer\`",
+]
+`;
+
+exports[`asCloneBootVersionLines given: [case1] each version of a clone boot when: [t0] it is rendered then: a clone with no recorded boot 1`] = `
+[
+  "😶 boot version of @:back",
+  "   ├─ booted on = unrecorded",
+  "   ├─ current   = bbbb",
+  "   ├─ rhachet has no copy of the boot this clone booted on: it was resumed, or enrolled before rhachet kept one",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;

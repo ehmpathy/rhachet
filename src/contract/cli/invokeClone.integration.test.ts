@@ -9,11 +9,10 @@ import { withCapturedStreams } from '@src/.test/assets/withCapturedStreams';
 import { asSnapshotSafe } from '@src/.test/infra/asSnapshotSafe';
 import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
-import { genActorBootSpawned } from '@src/domain.operations/boot/genActorBootSpawned';
-import { getActorBootSpawnedPaths } from '@src/domain.operations/boot/getActorBootSpawnedPaths';
+import { genCloneBoot } from '@src/domain.operations/boot/genCloneBoot';
+import { getCloneBootPaths } from '@src/domain.operations/boot/getCloneBootPaths';
 import { setActorBootDrifts } from '@src/domain.operations/boot/setActorBootDrifts';
 import { asClaudeProjectSlug } from '@src/domain.operations/clone/asClaudeProjectSlug';
-import { setCloneBootSpawnedResumed } from '@src/domain.operations/clone/setCloneBootSpawnedResumed';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
@@ -578,7 +577,7 @@ describe('invokeClone (integration)', () => {
   );
 
   given(
-    '[case12] a clone whose boot drifted past the threshold since it spawned',
+    '[case12] a clone whose boot drifted past the threshold since it booted',
     () => {
       // a clone `@:reviewer` on boot v1; the actor boot then moved to v2, 240 lines of new brief
       const scene = useBeforeAll(async () => {
@@ -590,7 +589,7 @@ describe('invokeClone (integration)', () => {
         const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
         mkdirSync(brainDir, { recursive: true });
         writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-        genActorBootSpawned({
+        genCloneBoot({
           actorDir: seeded.actorDir,
           serial: seeded.serial,
         });
@@ -612,16 +611,16 @@ describe('invokeClone (integration)', () => {
         );
 
         then(
-          'it exits 0, names the drift, and names a respawn as the one cure',
+          'it exits 0, names the drift, and names a reboot as the one cure',
           () => {
             expect(result.exitCode).toEqual(0);
             expect(result.out).toMatch(/drift = [0-9a-f]{16}/);
             expect(result.out).toContain(
-              '1 block drifted since this clone spawned (1 added)',
+              '1 brief differs from the boot it booted on (1 added)',
             );
             expect(result.out).toContain('over the 200 line threshold');
             expect(result.out).toContain(
-              'respawn: exit this session, then spawn a fresh clone',
+              'reboot the clone: exit its session, then `rhx enroll` again',
             );
             expect(result.out).not.toContain('/compact');
           },
@@ -717,76 +716,47 @@ describe('invokeClone (integration)', () => {
     },
   );
 
-  given('[case13] a clone spawned before boot drift (no spawn boot)', () => {
-    const scene = useBeforeAll(async () => {
-      const seeded = await genSampleCloneOndisk({
-        repoPath: genTempDir({ slug: 'invokeClone-drift-legacy', git: true }),
-        serial: getUuid(),
-        slug: 'old',
+  given(
+    '[case13] a clone with no recorded boot (resumed, or enrolled before rhachet kept one)',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const seeded = await genSampleCloneOndisk({
+          repoPath: genTempDir({
+            slug: 'invokeClone-drift-unrecorded',
+            git: true,
+          }),
+          serial: getUuid(),
+          slug: 'back',
+        });
+        return { ...seeded, cwd: getOneRepoPath({ from: seeded.repoPath }) };
       });
-      return { ...seeded, cwd: getOneRepoPath({ from: seeded.repoPath }) };
-    });
 
-    when('[t0] `clone boot drift --of @:old` runs', () => {
-      const result = useBeforeAll(async () =>
-        driveClone({
-          cwd: scene.cwd,
-          argv: ['clone', 'boot', 'drift', '--of', '@:old'],
-          env: CLONE_ENV_UNSET,
-        }),
-      );
+      when('[t0] `clone boot drift --of @:back` runs', () => {
+        const result = useBeforeAll(async () =>
+          driveClone({
+            cwd: scene.cwd,
+            argv: ['clone', 'boot', 'drift', '--of', '@:back'],
+            env: CLONE_ENV_UNSET,
+          }),
+        );
 
-      then(
-        'it exits 0 and says the clone holds its spawn boot until a respawn',
-        () => {
+        then('it exits 0 and says the drift is unknown, never current', () => {
           expect(result.exitCode).toEqual(0);
           expect(result.out).toContain(
-            'spawned before boot drift, so it holds its spawn boot until a respawn',
+            'rhachet has no copy of the boot this clone booted on',
           );
-        },
-      );
+          expect(result.out).toContain('reboot the clone');
+          expect(result.out).not.toContain('it booted on the current boot');
+        });
 
-      then('the tree matches snapshot', () => {
-        expect(result.out).toMatchSnapshot();
+        then('the tree matches snapshot', () => {
+          expect(result.out).toMatchSnapshot();
+        });
       });
-    });
-  });
+    },
+  );
 
-  given('[case13b] a clone spawned by a resume (boot.spawned.resumed)', () => {
-    const scene = useBeforeAll(async () => {
-      const seeded = await genSampleCloneOndisk({
-        repoPath: genTempDir({ slug: 'invokeClone-drift-resumed', git: true }),
-        serial: getUuid(),
-        slug: 'back',
-      });
-      setCloneBootSpawnedResumed({ cloneDir: seeded.cloneDir });
-      return { ...seeded, cwd: getOneRepoPath({ from: seeded.repoPath }) };
-    });
-
-    when('[t0] `clone boot drift --of @:back` runs', () => {
-      const result = useBeforeAll(async () =>
-        driveClone({
-          cwd: scene.cwd,
-          argv: ['clone', 'boot', 'drift', '--of', '@:back'],
-          env: CLONE_ENV_UNSET,
-        }),
-      );
-
-      then('it exits 0 and says the drift is unknown, never current', () => {
-        expect(result.exitCode).toEqual(0);
-        expect(result.out).toContain(
-          'it takes no drift at any compaction; respawn it to take the current boot',
-        );
-        expect(result.out).not.toContain('holds the current boot');
-      });
-
-      then('the tree matches snapshot', () => {
-        expect(result.out).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case14] a clone whose spawn boot lost its boot.md', () => {
+  given('[case14] a clone whose clone boot lost its boot.md', () => {
     const scene = useBeforeAll(async () => {
       const seeded = await genSampleCloneOndisk({
         repoPath: genTempDir({ slug: 'invokeClone-drift-gone', git: true }),
@@ -796,9 +766,9 @@ describe('invokeClone (integration)', () => {
       const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
       mkdirSync(brainDir, { recursive: true });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-      genActorBootSpawned({ actorDir: seeded.actorDir, serial: seeded.serial });
+      genCloneBoot({ actorDir: seeded.actorDir, serial: seeded.serial });
       rmSync(
-        getActorBootSpawnedPaths({
+        getCloneBootPaths({
           actorDir: seeded.actorDir,
           serial: seeded.serial,
         }).bootMd,
@@ -842,7 +812,7 @@ describe('invokeClone (integration)', () => {
         const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
         mkdirSync(brainDir, { recursive: true });
         writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-        genActorBootSpawned({
+        genCloneBoot({
           actorDir: seeded.actorDir,
           serial: seeded.serial,
         });
@@ -886,7 +856,7 @@ describe('invokeClone (integration)', () => {
     },
   );
 
-  given('[case16] a clone whose boot has not moved since it spawned', () => {
+  given('[case16] a clone whose boot has not moved since it booted', () => {
     const scene = useBeforeAll(async () => {
       const seeded = await genSampleCloneOndisk({
         repoPath: genTempDir({ slug: 'invokeClone-drift-current', git: true }),
@@ -896,7 +866,7 @@ describe('invokeClone (integration)', () => {
       const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
       mkdirSync(brainDir, { recursive: true });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-      genActorBootSpawned({ actorDir: seeded.actorDir, serial: seeded.serial });
+      genCloneBoot({ actorDir: seeded.actorDir, serial: seeded.serial });
       setActorBootDrifts({
         actorDir: seeded.actorDir,
         bootMdPathCurrent: join(brainDir, 'boot.md'),
@@ -935,7 +905,7 @@ describe('invokeClone (integration)', () => {
       const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
       mkdirSync(brainDir, { recursive: true });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
-      genActorBootSpawned({ actorDir: seeded.actorDir, serial: seeded.serial });
+      genCloneBoot({ actorDir: seeded.actorDir, serial: seeded.serial });
       writeFileSync(join(brainDir, 'boot.md'), BOOT_V1.replace('dawn', 'dusk'));
       setActorBootDrifts({
         actorDir: seeded.actorDir,
@@ -967,9 +937,196 @@ describe('invokeClone (integration)', () => {
       });
     });
   });
+
+  given('[case18] `clone boot version` of each kind of clone', () => {
+    // @:moved booted on v1, then the boot moved to v2; @:same booted on v2; @:none has no clone boot
+    const scene = useBeforeAll(async () => {
+      const repoPath = genTempDir({ slug: 'invokeClone-version', git: true });
+      const moved = await genSampleCloneOndisk({
+        repoPath,
+        serial: getUuid(),
+        slug: 'moved',
+      });
+      const brainDir = getBrainOndiskDir({ actorDir: moved.actorDir });
+      mkdirSync(brainDir, { recursive: true });
+      writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
+      genCloneBoot({ actorDir: moved.actorDir, serial: moved.serial });
+      writeFileSync(join(brainDir, 'boot.md'), BOOT_V2);
+      const same = await genSampleCloneOndisk({
+        repoPath,
+        serial: getUuid(),
+        slug: 'same',
+      });
+      genCloneBoot({ actorDir: same.actorDir, serial: same.serial });
+      await genSampleCloneOndisk({ repoPath, serial: getUuid(), slug: 'none' });
+      setActorBootDrifts({
+        actorDir: moved.actorDir,
+        bootMdPathCurrent: join(brainDir, 'boot.md'),
+      });
+      return { cwd: getOneRepoPath({ from: repoPath }) };
+    });
+
+    when('[t0] `clone boot version --of @:moved` runs', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'version', '--of', '@:moved'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it names both hashes, and points at the drift command', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.out).toMatch(/booted on = [0-9a-f]{16}/);
+        expect(result.out).toMatch(/current {3}= [0-9a-f]{16}/);
+        expect(result.out).toContain('rhx clone boot drift --of @:moved');
+      });
+
+      then('the tree matches snapshot', () => {
+        expect(result.out).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] `clone boot version --of @:same` runs', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'version', '--of', '@:same'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it says the clone booted on the current boot', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.out).toContain('it booted on the current boot');
+      });
+    });
+
+    when('[t2] `clone boot version --of @:none` runs', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'version', '--of', '@:none'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it says the boot is unrecorded, and names the reboot', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.out).toContain('booted on = unrecorded');
+        expect(result.out).toContain('reboot the clone');
+        expect(result.out).not.toContain('it booted on the current boot');
+      });
+    });
+
+    when('[t3] `clone boot version --of @:moved --output json` runs', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: [
+            'clone',
+            'boot',
+            'version',
+            '--of',
+            '@:moved',
+            '--output',
+            'json',
+          ],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it emits both hashes, and isCurrent false', () => {
+        expect(result.exitCode).toEqual(0);
+        const parsed = JSON.parse(result.out);
+        expect(parsed.address).toEqual('@:moved');
+        expect(parsed.booted).toMatch(/^[0-9a-f]{16}$/);
+        expect(parsed.current).toMatch(/^[0-9a-f]{16}$/);
+        expect(parsed.booted).not.toEqual(parsed.current);
+        expect(parsed.isCurrent).toEqual(false);
+      });
+    });
+  });
+
+  given('[case19] `--of @self` on the clone boot verbs', () => {
+    const scene = useBeforeAll(async () => {
+      const seeded = await genSampleCloneOndisk({
+        repoPath: genTempDir({ slug: 'invokeClone-self', git: true }),
+        serial: getUuid(),
+        slug: 'me',
+      });
+      const brainDir = getBrainOndiskDir({ actorDir: seeded.actorDir });
+      mkdirSync(brainDir, { recursive: true });
+      writeFileSync(join(brainDir, 'boot.md'), BOOT_V1);
+      genCloneBoot({ actorDir: seeded.actorDir, serial: seeded.serial });
+      return { ...seeded, cwd: getOneRepoPath({ from: seeded.repoPath }) };
+    });
+
+    when('[t0] `clone boot version --of @self` runs inside the clone', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'version', '--of', '@self'],
+          env: { ...CLONE_ENV_UNSET, [CLONE_ENV_KEYS.serial]: scene.serial },
+        }),
+      );
+      const resultOf = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'version', '--of', '@:me'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it reads this clone by its serial: the same tree as --of', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.out).toContain('@:me');
+        expect(result.out).toEqual(resultOf.out);
+      });
+    });
+
+    when('[t1] `clone boot drift --of @self` runs inside the clone', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'drift', '--of', '@self'],
+          env: { ...CLONE_ENV_UNSET, [CLONE_ENV_KEYS.serial]: scene.serial },
+        }),
+      );
+
+      then('it reads this clone, which booted on the current boot', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.out).toContain('@:me');
+        expect(result.out).toContain('it booted on the current boot');
+      });
+    });
+
+    when('[t2] `clone boot drift --of @self` runs outside any clone', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'drift', '--of', '@self'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it exits 2, and says this process runs in no clone', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.out).toEqual('');
+        expect(result.err).toContain(
+          '@self names the clone this process runs in, and this process runs in none',
+        );
+        expect(result.err).toContain('--of @:<slug|serial>');
+      });
+
+      then('the error matches snapshot', () => {
+        expect(result.err).toMatchSnapshot();
+      });
+    });
+  });
 });
 
-/** a boot of one brief, as a clone spawned on it */
+/** a boot of one brief, as a clone booted on it */
 const BOOT_V1 =
   '<brief.say path="surf.md">\npaddle out at dawn\n</brief.say>\n';
 

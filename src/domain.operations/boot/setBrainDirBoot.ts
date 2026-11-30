@@ -19,7 +19,7 @@ import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';
 
 /**
  * .what = render roles into one brain dir's `boot.md`, then its pointer files, then re-write the
- *         drift of every clone of its actor that holds a spawn boot
+ *         drift of every clone of its actor that holds a clone boot
  * .why = a clone boots from its brain dir; the corpus is written at render time, never
  *        per session, so every clone of one brain dir reads the same bytes
  *
@@ -92,7 +92,7 @@ export const setBrainDirBoot = async (input: {
     brainDir: input.brainDir,
   });
 
-  // carry the new boot to every live clone of the actor, as the drift beside its spawn boot.
+  // carry the new boot to every live clone of the actor, as the drift beside its clone boot.
   //   the sweep and its delta load here, on demand: a `--help` or a render-free call never
   //   reaches them (`rule.require.thinnest-import-path`)
   const actorDir = getActorOndiskDirOfBrainDir({ brainDir: input.brainDir });

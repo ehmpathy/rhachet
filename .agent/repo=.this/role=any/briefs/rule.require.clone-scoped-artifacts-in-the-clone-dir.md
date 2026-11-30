@@ -6,7 +6,7 @@
 
 the clone dir is where a clone already persists — its `identity.json`, its `history/`, its socket
 name. one more artifact of that run goes beside them, under a subdir named for what it is
-(`boot/` for the spawn boot).
+(`boot/` for the clone boot).
 
 ## .the test
 

@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
-import { genActorBootSpawned } from '@src/domain.operations/boot/genActorBootSpawned';
+import { genCloneBoot } from '@src/domain.operations/boot/genCloneBoot';
 import { getCloneHistoryDir } from '@src/domain.operations/clone/getCloneHistoryDir';
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 
@@ -426,9 +426,9 @@ describe('rhx clone prune (acceptance)', () => {
     });
   });
 
-  given('[case2c] each clone holds its own spawn boot', () => {
-    // a DEAD clone and a DEAF clone, each with a spawn boot at `<actor>/clones/serial=<s>/boot/`.
-    // the spawn boot lives in its clone dir, so the reap of that dir takes it too
+  given('[case2c] each clone holds its own clone boot', () => {
+    // a DEAD clone and a DEAF clone, each with a clone boot at `<actor>/clones/serial=<s>/boot/`.
+    // the clone boot lives in its clone dir, so the reap of that dir takes it too
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'clone-prune-spawn-boot' });
       setupEnrollFixture({ dir });
@@ -449,11 +449,11 @@ describe('rhx clone prune (acceptance)', () => {
       const brainDir = getBrainOndiskDir({ actorDir: doomed.actorDir });
       mkdirSync(brainDir, { recursive: true });
       writeFileSync(join(brainDir, 'boot.md'), 'paddle out at dawn\n');
-      const spawnedDoomed = genActorBootSpawned({
+      const spawnedDoomed = genCloneBoot({
         actorDir: doomed.actorDir,
         serial: doomed.serial,
       })!;
-      const spawnedWatcher = genActorBootSpawned({
+      const spawnedWatcher = genCloneBoot({
         actorDir: watcher.actorDir,
         serial: watcher.serial,
       })!;
@@ -475,13 +475,13 @@ describe('rhx clone prune (acceptance)', () => {
         }),
       );
 
-      then('the dead clone spawn boot leaves disk with it', () => {
+      then('the dead clone clone boot leaves disk with it', () => {
         expect(pruned.status).toEqual(0);
         expect(pruned.stdout).toContain('pruned: 1 dead clone(s)');
         expect(existsSync(scene.spawnedDoomed.dir)).toBe(false);
       });
 
-      then('the DEAF clone keeps its spawn boot', () => {
+      then('the DEAF clone keeps its clone boot', () => {
         expect(existsSync(scene.spawnedWatcher.dir)).toBe(true);
       });
     });

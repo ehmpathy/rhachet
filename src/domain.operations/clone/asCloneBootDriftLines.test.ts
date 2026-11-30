@@ -5,18 +5,18 @@ import { asCloneBootDriftLines } from './asCloneBootDriftLines';
 const COUNTS_NONE = { changed: 0, added: 0, removed: 0 };
 
 /** the one cure every drift tree ends on */
-const RESPAWN_LINE_EXPECTED =
-  '   └─ to take the current boot, respawn: exit this session, then spawn a fresh clone (`rhx enroll`)';
+const REBOOT_LINE_EXPECTED =
+  '   └─ to load the current boot, reboot the clone: exit its session, then `rhx enroll` again';
 
 describe('asCloneBootDriftLines', () => {
-  given('[case1] a clone that spawned on the current boot', () => {
+  given('[case1] a clone that booted on the current boot', () => {
     when('[t0] it is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
         address: '@:reviewer',
         drift: {
           kind: 'current',
-          spawned: '0123456789abcdef',
+          booted: '0123456789abcdef',
           drift: null,
           lines: 0,
           counts: COUNTS_NONE,
@@ -25,11 +25,11 @@ describe('asCloneBootDriftLines', () => {
         },
       });
 
-      then('it says there is no drift, and names its spawn boot', () => {
+      then('it says there is no drift, and names the boot it booted on', () => {
         expect(lines).toEqual([
           '😶 boot drift of @:reviewer',
-          '   ├─ spawn boot = 0123456789abcdef',
-          '   └─ no drift; the clone holds the current boot',
+          '   ├─ booted on = 0123456789abcdef',
+          '   └─ it booted on the current boot, so it has no drift',
         ]);
       });
 
@@ -39,126 +39,99 @@ describe('asCloneBootDriftLines', () => {
     });
   });
 
-  given('[case1b] a clone spawned before boot drift', () => {
-    when('[t0] it is inspected', () => {
-      const lines = asCloneBootDriftLines({
-        for: 'inspect',
-        address: '@:old',
-        drift: { kind: 'legacy' },
-      });
+  given(
+    '[case1b] a clone with no recorded boot (resumed, or enrolled before rhachet kept one)',
+    () => {
+      when('[t0] it is inspected', () => {
+        const lines = asCloneBootDriftLines({
+          for: 'inspect',
+          address: '@:back',
+          drift: { kind: 'unrecorded' },
+        });
 
-      then('it says the clone holds its spawn boot until a respawn', () => {
-        expect(lines).toContain(
-          '   └─ spawned before boot drift, so it holds its spawn boot until a respawn',
+        then(
+          'it says why the drift is unknown, never current, and names the reboot',
+          () => {
+            expect(lines).toContain(
+              '   ├─ rhachet has no copy of the boot this clone booted on: it was resumed, or enrolled before rhachet kept one',
+            );
+            expect(lines.join('\n')).not.toContain('current boot, so');
+            expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
+            expect(lines).toMatchSnapshot();
+          },
         );
-        expect(lines).toMatchSnapshot();
       });
-    });
-  });
-
-  given('[case1c] a clone spawned by a resume', () => {
-    when('[t0] it is inspected', () => {
-      const lines = asCloneBootDriftLines({
-        for: 'inspect',
-        address: '@:back',
-        drift: { kind: 'resumed' },
-      });
-
-      then(
-        'it says the drift is unknown and names respawn, never current',
-        () => {
-          expect(lines).toContain(
-            '   └─ it takes no drift at any compaction; respawn it to take the current boot',
-          );
-          expect(lines.join('\n')).not.toContain('holds the current boot');
-          expect(lines).toMatchSnapshot();
-        },
-      );
-    });
-  });
+    },
+  );
 
   given('[case2] a boot that changed only outside the briefs', () => {
+    const drift = {
+      kind: 'drifted' as const,
+      booted: '0123456789abcdef',
+      drift: 'fedcba9876543210',
+      lines: 212,
+      counts: COUNTS_NONE,
+      outside: true,
+      capped: false,
+    };
+
     when('[t0] the clone is nudged', () => {
       const lines = asCloneBootDriftLines({
         for: 'nudge',
         address: '@:reviewer',
-        drift: {
-          kind: 'drifted',
-          spawned: '0123456789abcdef',
-          drift: 'fedcba9876543210',
-          lines: 212,
-          counts: COUNTS_NONE,
-          outside: true,
-          capped: false,
-        },
+        drift,
       });
 
       then(
-        'it never reads as no drift, and names respawn as the only cure for the outside part',
+        'it never reads as no drift, and says the drift file cannot carry the change',
         () => {
           expect(lines).toContain(
-            '   ├─ no block drifted; the boot changed outside the briefs, which only a respawn takes',
+            '   ├─ no brief differs; the boot changed outside the briefs, and the drift file cannot carry that part',
           );
           expect(lines).toMatchSnapshot();
         },
       );
 
       then(
-        'no `also` row: the outside change is the only change, said once',
+        'no `also` line: the outside change is the only change, said once',
         () => {
           expect(lines.join('\n')).not.toContain('also changed');
         },
       );
 
-      then(
-        'the nudge offers no /compact: it names respawn as the one way out',
-        () => {
-          expect(lines.join('\n')).not.toContain('/compact');
-          expect(lines.at(-1)).toEqual(RESPAWN_LINE_EXPECTED);
-        },
-      );
+      then('the nudge offers no /compact: it names the reboot', () => {
+        expect(lines.join('\n')).not.toContain('/compact');
+        expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
+      });
     });
 
     when('[t1] the clone is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
         address: '@:reviewer',
-        drift: {
-          kind: 'drifted',
-          spawned: '0123456789abcdef',
-          drift: 'fedcba9876543210',
-          lines: 212,
-          counts: COUNTS_NONE,
-          outside: true,
-          capped: false,
-        },
+        drift,
       });
 
-      then(
-        'it names the outside change, and respawn as its one cure: a compaction takes naught of it',
-        () => {
-          expect(lines).toContain(
-            '   ├─ no block drifted; the boot changed outside the briefs, which only a respawn takes',
-          );
-          expect(lines.join('\n')).not.toContain('also changed');
-          expect(lines.join('\n')).not.toContain('/compact');
-          expect(lines.at(-1)).toEqual(
-            '   └─ 212 lines of drift, over the 200 line threshold; a compaction takes naught of it, so respawn the clone',
-          );
-          expect(lines).toMatchSnapshot();
-        },
-      );
+      then('it names the outside change, its size, and the reboot', () => {
+        expect(lines).toContain(
+          '   ├─ the drift file is 212 lines, over the 200 line threshold',
+        );
+        expect(lines.join('\n')).not.toContain('also changed');
+        expect(lines.join('\n')).not.toContain('/compact');
+        expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
+        expect(lines).toMatchSnapshot();
+      });
     });
   });
 
-  given('[case2b] a drift with no block and no outside change', () => {
+  given('[case2b] a drift with no brief and no outside change', () => {
     when('[t0] the clone is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
         address: '@:reviewer',
         drift: {
           kind: 'drifted',
-          spawned: '0123456789abcdef',
+          booted: '0123456789abcdef',
           drift: 'fedcba9876543210',
           lines: 4,
           counts: COUNTS_NONE,
@@ -167,9 +140,9 @@ describe('asCloneBootDriftLines', () => {
         },
       });
 
-      then('it names whitespace and order as the whole change', () => {
+      then('it names whitespace or order as the whole change', () => {
         expect(lines).toContain(
-          '   ├─ no block drifted; the change sits in whitespace and order alone',
+          '   ├─ no brief differs; only whitespace or order changed',
         );
         expect(lines.join('\n')).not.toContain('outside the briefs');
       });
@@ -181,7 +154,7 @@ describe('asCloneBootDriftLines', () => {
     () => {
       const drift = {
         kind: 'drifted' as const,
-        spawned: '0123456789abcdef',
+        booted: '0123456789abcdef',
         drift: 'fedcba9876543210',
         lines: 230,
         counts: { changed: 1, added: 1, removed: 0 },
@@ -196,12 +169,12 @@ describe('asCloneBootDriftLines', () => {
           drift,
         });
 
-        then('it names both the blocks and the outside change', () => {
+        then('it names both the briefs and the outside change', () => {
           expect(lines).toContain(
-            '   ├─ 2 blocks drifted since this clone spawned (1 changed, 1 added)',
+            '   ├─ 2 briefs differ from the boot it booted on (1 changed, 1 added)',
           );
           expect(lines).toContain(
-            '   ├─ the boot also changed outside the briefs, which only a respawn takes',
+            '   ├─ the boot also changed outside the briefs; the drift file cannot carry that part',
           );
           expect(lines).toMatchSnapshot();
         });
@@ -214,23 +187,23 @@ describe('asCloneBootDriftLines', () => {
           drift,
         });
 
-        then('it names both, then a respawn as its one cure', () => {
+        then('it names both, then the reboot as its one cure', () => {
           expect(lines).toContain(
-            '   ├─ 2 blocks drifted since this clone spawned (1 changed, 1 added)',
+            '   ├─ 2 briefs differ from the boot it booted on (1 changed, 1 added)',
           );
           expect(lines).toContain(
-            '   ├─ the boot also changed outside the briefs, which only a respawn takes',
+            '   ├─ the boot also changed outside the briefs; the drift file cannot carry that part',
           );
-          expect(lines.at(-1)).toEqual(RESPAWN_LINE_EXPECTED);
+          expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
           expect(lines).toMatchSnapshot();
         });
 
         then(
-          'it never offers a compaction as a cure: a compaction never changes the system prompt',
+          'it says what a compaction loads, and that the system prompt stays old',
           () => {
             expect(lines.join('\n')).not.toContain('/compact');
             expect(lines).toContain(
-              '   ├─ a compaction re-reads the drift, but never the system prompt the clone booted on',
+              '   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs',
             );
             expect(lines.join('\n')).not.toContain('you ');
           },
@@ -242,7 +215,7 @@ describe('asCloneBootDriftLines', () => {
   given('[case3b] a drift past the carry cap', () => {
     const drift = {
       kind: 'drifted' as const,
-      spawned: '0123456789abcdef',
+      booted: '0123456789abcdef',
       drift: 'fedcba9876543210',
       lines: 12034,
       counts: { changed: 1000, added: 0, removed: 0 },
@@ -257,13 +230,12 @@ describe('asCloneBootDriftLines', () => {
         drift,
       });
 
-      then('it never offers /compact; respawn is the one cure', () => {
+      then('it never offers /compact; the reboot is the one cure', () => {
         expect(lines.join('\n')).not.toContain('/compact');
-        expect(lines.join('\n')).not.toContain('you should hold drift');
         expect(lines).toContain(
-          '   ├─ past the 2000 line cap, the drift carries no block, so a compaction takes naught',
+          '   ├─ the drift is over the 2000 line cap, so the drift file has no brief and a compaction loads none of it',
         );
-        expect(lines.at(-1)).toContain('respawn');
+        expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
         expect(lines).toMatchSnapshot();
       });
     });
@@ -275,11 +247,9 @@ describe('asCloneBootDriftLines', () => {
         drift,
       });
 
-      then('it never reads a held drift hash as a pass', () => {
-        expect(lines.join('\n')).not.toContain(
-          'a compacted clone that does not hold',
-        );
-        expect(lines.at(-1)).toContain('only a respawn takes the current boot');
+      then('it names the drift hash, the cap, and the reboot', () => {
+        expect(lines).toContain('   ├─ drift = fedcba9876543210');
+        expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
         expect(lines).toMatchSnapshot();
       });
     });
@@ -292,7 +262,7 @@ describe('asCloneBootDriftLines', () => {
         address: '@:reviewer',
         drift: {
           kind: 'drifted',
-          spawned: '0123456789abcdef',
+          booted: '0123456789abcdef',
           drift: 'fedcba9876543210',
           lines: 200,
           counts: { changed: 1, added: 0, removed: 0 },
@@ -303,7 +273,7 @@ describe('asCloneBootDriftLines', () => {
 
       then('it reads under the threshold, as the nudge decides it', () => {
         expect(lines).toContain(
-          '   ├─ 200 lines of drift, under the 200 line threshold',
+          '   ├─ the drift file is 200 lines, under the 200 line threshold',
         );
       });
     });

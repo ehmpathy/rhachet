@@ -4,21 +4,21 @@ import { asBootContentHash } from './asBootContentHash';
 import { asBootDriftFaultCause } from './asBootDriftFaultCause';
 import { asBootDriftSweepSummary } from './asBootDriftSweepSummary';
 import type { BootDriftFault, BootDriftSweep } from './BrainDirBootRender';
-import { getAllActorBootSpawnedSerials } from './getAllActorBootSpawnedSerials';
+import { getAllCloneSerialsWithBoot } from './getAllCloneSerialsWithBoot';
 import { setActorBootDrift } from './setActorBootDrift';
 
 /**
- * .what = re-write the drift of every clone of an actor that holds a spawn boot, against its
+ * .what = re-write the drift of every clone of an actor that holds a clone boot, against its
  *         current boot
  * .why = a boot render changes what every live clone of the actor should hold; each clone holds
- *        its own spawn boot and drift, so one write per clone reaches it
+ *        its own clone boot and drift, so one write per clone reaches it
  *
  * .note = the current boot is hashed once per sweep; a clone whose drift is already keyed to that
  *         hash costs one meta read (`setActorBootDrift`)
  * .note = a filesystem fault on one clone is collected, so the rest still write, and the caller
  *         names each with its cause; any other error rethrows (`asBootDriftFaultCause`)
- * .note = an actor with no clone that holds a spawn boot has none to reach; the sweep is a no-op
- * .note = each spawn boot lives in its clone dir, at `clones/serial=<serial>/boot/`; a fault names
+ * .note = an actor with no clone that holds a clone boot has none to reach; the sweep is a no-op
+ * .note = each clone boot lives in its clone dir, at `clones/serial=<serial>/boot/`; a fault names
  *         the clone dir, so its line reads `in serial=<serial>/` and says which clone missed
  */
 export const setActorBootDrifts = (input: {
@@ -26,7 +26,7 @@ export const setActorBootDrifts = (input: {
   bootMdPathCurrent: string;
 }): BootDriftSweep => {
   // the clones by serial; none means no clone has spawned on a boot yet
-  const clones = getAllActorBootSpawnedSerials({ actorDir: input.actorDir });
+  const clones = getAllCloneSerialsWithBoot({ actorDir: input.actorDir });
   if (clones.length === 0)
     return asBootDriftSweepSummary({ clones, results: [] });
 

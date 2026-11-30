@@ -1240,7 +1240,7 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
         //   (rule.require.short-serial-for-unslugged-clones)
         expect(drift.stdout).toContain(`boot drift of @:${t3.serial.slice(0, 8)}`);
         expect(drift.stdout).toMatch(/drift = [0-9a-f]{16}/);
-        expect(drift.stdout).toContain('1 block drifted since this clone spawned');
+        expect(drift.stdout).toContain('1 brief differs from the boot it booted on');
       });
 
       // the [t3] actor enrolled shaper alone, so the waxer hook the repo root carries is
@@ -1349,12 +1349,12 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
       );
 
       // the boot reaches a clone as --system-prompt-file, read once at spawn, so its system
-      //   prompt stays the cached spawn boot. the edit rides the drift CLAUDE.md beside the
-      //   clone's own spawn boot (--add-dir), which a compaction re-reads: measured by
+      //   prompt stays the cached clone boot. the edit rides the drift CLAUDE.md beside the
+      //   clone's own clone boot (--add-dir), which a compaction re-reads: measured by
       //   `rhx boot.compact.probe --door add-dir`, 2026-11-17 — the request after /compact holds
       //   the drift in its messages, the system block unchanged (inventory.of=requirements.case=11)
-      then.runIf(IS_BRAIN_LIVE)('after /compact the live clone is sent its spawn boot, and the edit as drift', () => {
-        // the system block stays the spawn boot; the edit rides the messages, as the drift
+      then.runIf(IS_BRAIN_LIVE)('after /compact the live clone is sent its clone boot, and the edit as drift', () => {
+        // the system block stays the clone boot; the edit rides the messages, as the drift
         expect(both.compacted.system).toContain(sentinelOf('shaperhead'));
         expect(both.compacted.system).not.toContain(sentinelOf('shapernew'));
         expect(both.compacted.messages).toContain(sentinelOf('shapernew'));

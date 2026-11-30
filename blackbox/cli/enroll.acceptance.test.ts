@@ -633,7 +633,7 @@ describe('rhx enroll --roles (acceptance)', () => {
         //
         // .note = its `claudeMdExcludes` are the same four globs every actor holds: they close
         //   every brain dir door, own door included, so the boot loads once, from the system
-        //   prompt; the drift reaches the clone through its `--add-dir` spawn boot dir (F8)
+        //   prompt; the drift reaches the clone through its `--add-dir` clone boot dir (F8)
         expect(
           asSnapshotSafe(readEnrollmentConfig({ dir })),
         ).toMatchSnapshot();
@@ -3382,7 +3382,7 @@ describe('rhx enroll --as slug collision (acceptance)', () => {
 /**
  * .what = the argv a real enroll hands the brain cli, read at the far end of the spawn
  * .why = rhachet owns the boot context: every clone spawns with `--system-prompt-file
- *   <its spawn boot's boot.md>` (the actor's boot bytes at spawn, kept per clone under
+ *   <its clone boot's boot.md>` (the actor's boot bytes at spawn, kept per clone under
  *   `clones/serial=<serial>/boot/`), so the vendor default prompt is gone and the corpus is the system
  *   prompt, where the prompt cache shares it across sessions. this clamps that the pair
  *   survives every layer between the argv builder and the cli, that no other prompt flag
@@ -3412,7 +3412,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         return { list: await readRecordedBrainArgv({ recordPath: scene.recordPath }) };
       });
 
-      then('`--system-prompt-file` is followed by the spawn boot the clone spawns on', () => {
+      then('`--system-prompt-file` is followed by the clone boot the clone spawns on', () => {
         const index = argv.list.indexOf('--system-prompt-file');
         expect(index).toBeGreaterThan(-1);
         expect(argv.list[index + 1]).toMatch(
@@ -3435,7 +3435,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         );
       });
 
-      then('`--add-dir` names that spawn boot dir, where the drift rides', () => {
+      then('`--add-dir` names that clone boot dir, where the drift rides', () => {
         const index = argv.list.indexOf('--add-dir');
         const bootMdPath = argv.list[argv.list.indexOf('--system-prompt-file') + 1]!;
         expect(argv.list[index + 1]).toEqual(dirname(bootMdPath));
@@ -3467,7 +3467,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         expect(argv.list).toHaveLength(8);
       });
 
-      then('the spawn boot dir is named by the clone serial', () => {
+      then('the clone boot dir is named by the clone serial', () => {
         expect(argv.list[5]).toMatch(/\/clones\/serial=[0-9a-f-]{36}\/boot$/);
       });
 
@@ -3619,7 +3619,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
     });
 
     /**
-     * .why = a resume replays the system prompt its session first recorded, so no spawn boot names
+     * .why = a resume replays the system prompt its session first recorded, so no clone boot names
      *   the boot it holds: the clone must never be told it holds the current boot
      */
     when('[t5] `enroll claude --resume <session>` (a resume)', () => {
@@ -3638,13 +3638,13 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         };
       });
 
-      then('stderr says the drift is unknown and names respawn', () => {
+      then('stderr says rhachet has no copy of the boot, and names the reboot', () => {
         expect(result.run.stderr).toContain(
-          'a resume holds the boot its session first recorded, so it takes no drift at any compaction; respawn to take the current boot',
+          '🟡 a resumed clone keeps the boot of its first session, and rhachet has no copy of that boot, so no boot change reaches it; reboot to load the current boot',
         );
       });
 
-      then('no spawn boot is named: no `--add-dir`, the boot file is the actor boot', () => {
+      then('no clone boot is named: no `--add-dir`, the boot file is the actor boot', () => {
         expect(result.list).not.toContain('--add-dir');
         expect(result.list).toContain('--resume');
         expect(result.list[result.list.indexOf('--system-prompt-file') + 1]).toMatch(
@@ -3652,7 +3652,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         );
       });
 
-      then('exactly one clone carries the resumed marker, and it holds no spawn boot', () => {
+      then('the resumed clone has no clone boot dir, so it reads as unrecorded', () => {
         const actorsDir = join(dir, '.agent', '.actors');
         const cloneDirs = readdirSync(actorsDir)
           .filter((name) => name.startsWith('actor.via.'))
@@ -3663,11 +3663,10 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
               .filter((name) => name.startsWith('serial='))
               .map((name) => join(clonesDir, name));
           });
-        const resumed = cloneDirs.filter((cloneDir) =>
-          existsSync(join(cloneDir, 'boot.spawned.resumed')),
+        const unrecorded = cloneDirs.filter(
+          (cloneDir) => !existsSync(join(cloneDir, 'boot')),
         );
-        expect(resumed).toHaveLength(1);
-        expect(existsSync(join(resumed[0]!, 'boot'))).toBe(false);
+        expect(unrecorded.length).toBeGreaterThanOrEqual(1);
       });
 
       then('a later `rhx init` exits 0: a resume holds no drift to fault', () => {
@@ -3703,9 +3702,42 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
       then('the human reads the resume line, once', () => {
         const resumeLines = attended.output
           .split(/\r?\n/)
-          .filter((line) => line.includes('a resume holds the boot'));
+          .filter((line) => line.includes('a resumed clone keeps the boot'));
         expect(resumeLines).toHaveLength(1);
         expect(resumeLines[0]!.trim()).toMatchSnapshot();
+      });
+
+      then('the human reads no booted line: a resume has no recorded boot', () => {
+        expect(attended.output).not.toContain('booted on the current boot');
+      });
+    });
+
+    when('[t5c] `enroll claude` from a human at a terminal (a pty), no resume', () => {
+      const attended = useThen('the attended enroll exits 0 once the brain exits', async () => {
+        const handle = spawnRhachetCliBackground({
+          args: ['enroll', 'claude'],
+          cwd: dir,
+          env: { PATH: scene.path },
+        });
+        try {
+          const code = await handle.waitForExit({ timeoutMs: 60_000 });
+          return { code, output: handle.getOutput() };
+        } finally {
+          await handle.kill();
+        }
+      });
+
+      then('exits 0', () => {
+        expect(attended.code).toEqual(0);
+      });
+
+      then('the human reads the hash the clone booted on, once', () => {
+        const bootedLines = attended.output
+          .split(/\r?\n/)
+          .filter((line) => line.includes('booted on the current boot'));
+        expect(bootedLines).toHaveLength(1);
+        expect(bootedLines[0]).toMatch(/booted on the current boot \([0-9a-f]{16}\)/);
+        expect(bootedLines[0]).toContain('rhx clone boot version');
       });
     });
   });
@@ -3770,7 +3802,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
       });
 
       const readers = useThen('the drift readers name the first spawn, by its own serial', () => {
-        // the chain from a real spawn: its spawn boot, its meta, and the serial its hook inherits
+        // the chain from a real spawn: its clone boot, its meta, and the serial its hook inherits
         const actorDir = dirname(dirname(dirname(dirname(before.bootMdPath))));
         const serials = readdirSync(join(actorDir, 'clones'))
           .map(String)
@@ -3791,13 +3823,13 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         });
         const meta = JSON.parse(
           readFileSync(join(dirname(before.bootMdPath), 'boot.meta.json'), 'utf8'),
-        ) as { spawned: { hash: string } };
+        ) as { booted: { hash: string } };
         return {
           inspect,
           hook,
           serial,
-          spawnDir: basename(dirname(dirname(before.bootMdPath))),
-          spawnedHash: meta.spawned.hash,
+          cloneDirName: basename(dirname(dirname(before.bootMdPath))),
+          bootedHash: meta.booted.hash,
         };
       });
 
@@ -3814,7 +3846,7 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         return { bootMdPath: asBootMdPathOf(list), actorDirs: asActorDirs() };
       });
 
-      then('the first spawn booted the brief as it stood', () => {
+      then('the first clone booted the brief as it stood', () => {
         expect(before.bootMdContent).toContain('sentinel=SWELL_BEFORE_EDIT');
       });
 
@@ -3826,20 +3858,20 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         // case=6: the editor asks "do my live clones get this?", and init answers in its drift branch
         const driftLines = edited.stdout
           .split('\n')
-          .filter((line) => /─ drift$|clone drifts? re-written/.test(line));
+          .filter((line) => /─ drift$|drift file updated/.test(line));
         expect(driftLines.join('\n')).toContain(
-          '1 clone drift re-written; a live clone takes it at its next compaction',
+          '1 clone had its drift file updated to this boot; it loads that file at its next compaction',
         );
         expect(driftLines).toMatchSnapshot();
       });
 
-      then('the first spawn boot is the clone own, keyed by its serial', () => {
-        expect(readers.spawnDir).toEqual(`serial=${readers.serial}`);
+      then('the first clone boot is the clone own, keyed by its serial', () => {
+        expect(readers.cloneDirName).toEqual(`serial=${readers.serial}`);
       });
 
-      then('--of reads the first spawn on the boot its meta names, under the threshold', () => {
+      then('--of reads the first clone on the boot its meta names, under the threshold', () => {
         expect(readers.inspect.status).toEqual(0);
-        expect(readers.inspect.stdout).toContain(`spawn boot = ${readers.spawnedHash}`);
+        expect(readers.inspect.stdout).toContain(`booted on = ${readers.bootedHash}`);
         expect(readers.inspect.stdout).toMatch(/drift = [0-9a-f]{16}/);
         expect(readers.inspect.stdout).toContain('under the 200 line threshold');
       });
@@ -3855,13 +3887,13 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
         expect(content).toEqual(before.bootMdContent);
       });
 
-      then('the drift beside the first spawn boot now carries the edit, for its next compaction', () => {
+      then('the drift beside the first clone boot now carries the edit, for its next compaction', () => {
         const drift = readFileSync(join(dirname(before.bootMdPath), 'CLAUDE.md'), 'utf8');
         expect(drift).toContain('sentinel=SWELL_AFTER_EDIT');
         expect(drift).toMatch(/\ndrift = [0-9a-f]{16}\n/);
       });
 
-      then('the next spawn reads its own spawn boot, which holds the edit whole', () => {
+      then('the next spawn reads its own clone boot, which holds the edit whole', () => {
         expect(after.bootMdPath).not.toEqual(before.bootMdPath);
         const content = readFileSync(after.bootMdPath, 'utf8');
         expect(content).toContain('sentinel=SWELL_AFTER_EDIT');
@@ -3874,8 +3906,8 @@ describe('rhx enroll owns the system prompt (acceptance)', () => {
       });
     });
 
-    when('[t1] the live spawn boots cannot take their drift, then the brief is edited and a clone spawns', () => {
-      // every spawn boot so far is locked: its dir and its drift file are read-only, so the
+    when('[t1] the live clone boots cannot take their drift, then the brief is edited and a clone spawns', () => {
+      // every clone boot so far is locked: its dir and its drift file are read-only, so the
       //   enroll's drift sweep meets a filesystem fault on each
       const locked = useBeforeAll(async () => {
         if (process.getuid?.() === 0)

@@ -541,7 +541,7 @@ describe('genCloneOndisk.integration', () => {
     });
 
     when('[t0] genCloneOndisk runs', () => {
-      then('the clone holds its own spawn boot, inside its clone dir', () => {
+      then('the clone holds its own clone boot, inside its clone dir', () => {
         const spawnDir = join(
           scene.actorDir,
           'clones',
@@ -553,7 +553,7 @@ describe('genCloneOndisk.integration', () => {
         expect(
           JSON.parse(readFileSync(join(spawnDir, 'boot.meta.json'), 'utf8')),
         ).toEqual({
-          spawned: { hash: asBootContentHash({ bytes: BOOT }) },
+          booted: { hash: asBootContentHash({ bytes: BOOT }) },
           drift: { against: asBootContentHash({ bytes: BOOT }) },
         });
       });
@@ -598,7 +598,7 @@ describe('genCloneOndisk.integration', () => {
 
       when('[t0] genCloneOndisk runs', () => {
         then(
-          'no spawn boot is made: the clone spawned on no boot to drift from',
+          'no clone boot is made: the clone spawned on no boot to drift from',
           () => {
             const bootDir = join(
               scene.actorDir,

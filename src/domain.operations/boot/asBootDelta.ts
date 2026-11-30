@@ -4,10 +4,10 @@ import { BOOT_DRIFT_CARRY_LINES_MAX } from './BOOT_DRIFT_CARRY_LINES_MAX';
 import type { BootDeltaCounts } from './BootDeltaCounts';
 
 /**
- * .what = the drift of a boot since a clone spawned: each block changed, added, or left, plus any
+ * .what = the drift of a boot since a clone booted: each block changed, added, or left, plus any
  *         change outside the blocks, rendered as the markdown a clone reads beside the boot it
- *         spawned with
- * .why = a clone's system prompt holds the boot it spawned with, recorded once, so a later boot
+ *         booted with
+ * .why = a clone's system prompt has the boot it booted with, recorded once, so a later boot
  *        edit cannot reach it there. the delta rides the clone's own `CLAUDE.md`, which claude
  *        re-reads at compaction: a live clone takes the edit with its conversation kept, while the
  *        boot itself stays the cached prefix every clone of the role set shares
@@ -16,14 +16,14 @@ import type { BootDeltaCounts } from './BootDeltaCounts';
  *         its enroller, or an inspector can check whether a compacted clone holds it
  * .note = `lines` is the delta's size, the figure the drift nudge compares to its threshold
  * .note = past `BOOT_DRIFT_CARRY_LINES_MAX`, `markdown` is a stub that names the drift and says to
- *         respawn; `drift` and `lines` still describe the whole delta, so the nudge still fires,
- *         and `capped` says so, so the readout names respawn as the one cure
+ *         reboot; `drift` and `lines` still describe the whole delta, so the nudge still fires,
+ *         and `capped` says so, so the readout names a reboot as the one cure
  * .note = a byte change never yields `markdown: null`: a change outside every block, or in
  *         whitespace or order alone, renders the `## outside the briefs` section, whose cure is a
- *         respawn
+ *         reboot
  */
 export const asBootDelta = (input: {
-  bootSpawned: string;
+  bootOfClone: string;
   bootCurrent: string;
 }): {
   markdown: string | null;
@@ -34,7 +34,7 @@ export const asBootDelta = (input: {
   capped: boolean;
 } => {
   // identical bytes: no drift, known before any parse (the stop hook of every current clone)
-  if (input.bootSpawned === input.bootCurrent)
+  if (input.bootOfClone === input.bootCurrent)
     return {
       markdown: null,
       drift: null,
@@ -45,24 +45,24 @@ export const asBootDelta = (input: {
     };
 
   // parse each boot once, into its blocks and its residual
-  const partSpawned = asBootPartition({ corpus: input.bootSpawned });
+  const partOfClone = asBootPartition({ corpus: input.bootOfClone });
   const partCurrent = asBootPartition({ corpus: input.bootCurrent });
 
   // index both boots by block key
-  const blocksSpawned = new Map(
-    partSpawned.blocks.map((block) => [block.key, block.text]),
+  const blocksOfClone = new Map(
+    partOfClone.blocks.map((block) => [block.key, block.text]),
   );
   const blocksCurrent = partCurrent.blocks;
   const keysCurrent = new Set(blocksCurrent.map((block) => block.key));
 
-  // sort each current block: changed or added; then the spawned blocks now absent
+  // sort each current block: changed or added; then the clone's blocks now absent
   const changed = blocksCurrent.filter(
     (block) =>
-      blocksSpawned.has(block.key) &&
-      blocksSpawned.get(block.key) !== block.text,
+      blocksOfClone.has(block.key) &&
+      blocksOfClone.get(block.key) !== block.text,
   );
-  const added = blocksCurrent.filter((block) => !blocksSpawned.has(block.key));
-  const removed = [...blocksSpawned.keys()].filter(
+  const added = blocksCurrent.filter((block) => !blocksOfClone.has(block.key));
+  const removed = [...blocksOfClone.keys()].filter(
     (key) => !keysCurrent.has(key),
   );
   const counts = {
@@ -72,12 +72,12 @@ export const asBootDelta = (input: {
   };
 
   // the text outside every block: lines the current boot gained there, and how many it lost
-  const residualSpawned = new Set(partSpawned.residual);
+  const residualOfClone = new Set(partOfClone.residual);
   const residualCurrent = new Set(partCurrent.residual);
   const residualGained = partCurrent.residual.filter(
-    (line) => !residualSpawned.has(line),
+    (line) => !residualOfClone.has(line),
   );
-  const residualLost = partSpawned.residual.filter(
+  const residualLost = partOfClone.residual.filter(
     (line) => !residualCurrent.has(line),
   );
   const residualMoved = residualGained.length + residualLost.length > 0;
@@ -88,7 +88,7 @@ export const asBootDelta = (input: {
   const isShapeOnly =
     isBlockDriftAbsent &&
     !residualMoved &&
-    input.bootSpawned !== input.bootCurrent;
+    input.bootOfClone !== input.bootCurrent;
   // a block's close tag left in the residual means a brief quoted one at a line start: a block
   // above may be cut short, so its carried text cannot be trusted to stand for the whole brief
   // (a wrapper's close, such as `</also>`, names no block tag and is plain residual)
@@ -101,10 +101,10 @@ export const asBootDelta = (input: {
   const outside = residualMoved || isShapeOnly || isBlockCutShort;
   const outsideReason = (() => {
     if (isShapeOnly)
-      return 'the boot changed in whitespace or order only, where no block above can carry it. respawn to take it.';
+      return 'the boot changed only in whitespace or order, which no brief above can carry. only a reboot loads it.';
     if (residualMoved)
-      return 'the boot changed outside any brief, where no block above can carry it. respawn to take it.';
-    return 'a brief quotes a close tag at a line start, so a block above may be cut short. respawn to take the whole boot.';
+      return 'the boot changed outside the briefs, which no brief above can carry. only a reboot loads it.';
+    return 'a brief quotes a close tag at a line start, so a brief above may be cut short. only a reboot loads the whole boot.';
   })();
 
   // no drift: naught to carry
@@ -153,16 +153,16 @@ export const asBootDelta = (input: {
   // the lead names the drift, so a clone can say which drift it holds
   const drift = asBootContentHash({ bytes: body });
   const lead = [
-    '# boot drift since this clone spawned',
+    '# boot drift since this clone booted',
     '',
     `drift = ${drift}`,
     '',
   ];
   const markdown = [
     ...lead,
-    'your system prompt holds the boot as it was when you spawned. the boot has changed since.',
-    'each block below supersedes the block of the same path in your system prompt; a block',
-    'listed as removed no longer boots. asked which boot drift you hold, name the drift above.',
+    'your system prompt has the boot as it was when you booted. the boot has changed since.',
+    'each brief below replaces the brief of the same path in your system prompt; a brief',
+    'listed as removed no longer boots. asked which boot drift you have, name the drift above.',
     '',
     body,
     '',
@@ -174,8 +174,8 @@ export const asBootDelta = (input: {
     return {
       markdown: [
         ...lead,
-        `the boot has changed since you spawned, by ${lines} lines, past the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap a compaction carries.`,
-        'so no block is carried here: respawn to take the current boot, which loads whole from the shared cache.',
+        `the boot has changed since you booted, by ${lines} lines, over the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap a compaction carries.`,
+        'so this file carries no brief: only a reboot loads the current boot, whole, from the shared cache.',
         '',
       ].join('\n'),
       drift,

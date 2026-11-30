@@ -22,7 +22,7 @@ import {
 import { computeCloneSocketOmissionReason } from './computeCloneSocketOmissionReason';
 import { delCloneSpawn } from './delCloneSpawn';
 import { delCloneStagedDir } from './delCloneStagedDir';
-import { genCloneBootSpawnedForSpawn } from './genCloneBootSpawnedForSpawn';
+import { genCloneBootForEnroll } from './genCloneBootForEnroll';
 import { genCloneHistoryLink } from './genCloneHistoryLink';
 import { genCloneSerial } from './genCloneSerial';
 import { type CloneSpawnHandle, genCloneSpawn } from './genCloneSpawn';
@@ -231,7 +231,7 @@ export const genCloneOndisk = async (
     });
 
   // make the clone dir at its final path, before the spawn: the brain cli holds the paths of
-  // its spawn boot, which lives inside this dir, for its whole life. the dir is no clone to any
+  // its clone boot, which lives inside this dir, for its whole life. the dir is no clone to any
   // reader until its identity.json lands, below (getAllClonesForActor, getOneCloneHydrated), so a
   // half-built dir is never a ghost row. a serial is fresh, so no other bake can race for it
   mkdirSync(cloneDir, { recursive: true });
@@ -241,7 +241,7 @@ export const genCloneOndisk = async (
   mkdirSync(brainDir, { recursive: true });
 
   // spawn on the clone's own copy of the actor's boot, in its own dir
-  const { args } = genCloneBootSpawnedForSpawn({
+  const { args } = genCloneBootForEnroll({
     actorDir,
     serial,
     cloneDir,
@@ -317,7 +317,7 @@ export const genCloneOndisk = async (
         serial,
       });
     } catch (error) {
-      // a concurrent racer won the slug — reap this loser's whole spawn + dir, spawn boot included
+      // a concurrent racer won the slug — reap this loser's whole spawn + dir, clone boot included
       await delCloneSpawn({
         spawn,
         socketPath,
