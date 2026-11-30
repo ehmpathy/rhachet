@@ -71,3 +71,16 @@ the wisher may want routine bumps kept out of a fix pr, so the fix reads alone i
 
 - `package.json`, `pnpm-lock.yaml` (`e743cd2e`)
 - `blackbox/cli/__snapshots__/init.incremental.acceptance.test.ts.snap`, `rhx.acceptance.test.ts.snap` (`e645f592`)
+
+## .amended 2026-11-30 — the commander's order supersedes the drop
+
+the commander ordered #735 rebased onto main, upgraded via `rhx upgrade`, and pushed. so the
+branch is now level with main, and the bump rides #735 again, by order rather than by guess.
+
+- every infra file the branch once carried (`package.json` extras, the `.husky` hooks, `boot.yml`,
+  `settings.of.repo.json`) now matches origin/main byte for byte; main had moved past each one
+- `rhx upgrade` then bumped `rhachet-roles-bhrain` 0.44.1 → 0.45.0, `rhachet-roles-bhuild`
+  0.24.0 → 0.26.0, and `rhachet-roles-ehmpathy` 1.43.0 → 1.45.0
+- the init snapshots moved on one field only: the architect brief count, 53 → 249, on 9 entries.
+  the hooks lines are unchanged, so the F7 hazard (architect gains hooks) did not recur and no
+  test needed a role swap
