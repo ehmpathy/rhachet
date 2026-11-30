@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest SessionStart",
-            "timeout": 50,
+            "timeout": 65,
             "author": "rhachet/hooks.dispatch"
           }
         ]
@@ -15,7 +15,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|Read|Bash|NotebookEdit|Grep|Glob|EnterPlanMode|WebFetch",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
@@ -46,7 +46,7 @@
           {
             "type": "command",
             "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest UserPromptSubmit",
-            "timeout": 20,
+            "timeout": 65,
             "author": "rhachet/hooks.dispatch"
           }
         ]
@@ -134,6 +134,8 @@
       "Bash(npx rhachet run --skill symlink:*)",
       "Bash(npx rhachet run --skill git.commit.uses:*)",
       "Bash(npx rhachet run --skill git.commit.uses get)",
+      "Bash(npx rhachet run --skill git.release.uses:*)",
+      "Bash(npx rhachet run --skill git.release.uses get)",
       "Bash(npx rhachet run --skill git.commit.bind:*)",
       "Bash(npx rhachet run --skill git.commit.bind get)",
       "Bash(npx rhachet run --skill git.commit.sponsor:*)",
@@ -216,6 +218,10 @@
       "Bash(rhx set.package.upgrade:*)",
       "Bash(npx rhachet run --skill set.package.upgrade --package zod --to 3.23.0)",
       "Bash(npx rhachet run --skill set.package.upgrade --package zod --to @latest)",
+      "Bash(npx rhachet run --skill git.package.patch:*)",
+      "Bash(rhx git.package.patch:*)",
+      "Bash(rhx git.package.patch set --package rhachet --mode apply)",
+      "Bash(rhx git.package.patch set --package rhachet --why '<why>' --upstream https://github.com/ehmpathy/rhachet/issues/1 --mode apply)",
       "Bash(npx rhachet run:*)",
       "Bash(npx rhachet:*)",
       "Bash(rhx:*)",
@@ -262,8 +268,7 @@
       "Bash(gh search prs:*)",
       "Bash(gh search commits:*)",
       "Bash(gh api -X GET:*)",
-      "Bash(gh api --method GET:*)",
-      "Write(.route/**)"
+      "Bash(gh api --method GET:*)"
     ],
     "deny": [
       "Bash(bash:*)",
@@ -355,6 +360,13 @@
       "Bash(npx rhachet run --skill git.commit.uses --org * del:*)",
       "Bash(npx rhachet run --skill git.commit.uses allow:*)",
       "Bash(npx rhachet run --skill git.commit.uses set:*)",
+      "Bash(npx rhachet run --skill git.release.uses -- allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses -- set:*)",
+      "Bash(npx rhachet run --skill git.release.uses --global allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses --org * allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses --org * del:*)",
+      "Bash(npx rhachet run --skill git.release.uses allow:*)",
+      "Bash(npx rhachet run --skill git.release.uses set:*)",
       "Bash(rhx git.branch.uses -- allow:*)",
       "Bash(rhx git.branch.uses -- set:*)",
       "Bash(rhx git.branch.uses --global allow:*)",
@@ -377,6 +389,13 @@
       "Bash(rhx git.commit.uses --org * del:*)",
       "Bash(rhx git.commit.uses allow:*)",
       "Bash(rhx git.commit.uses set:*)",
+      "Bash(rhx git.release.uses -- allow:*)",
+      "Bash(rhx git.release.uses -- set:*)",
+      "Bash(rhx git.release.uses --global allow:*)",
+      "Bash(rhx git.release.uses --org * allow:*)",
+      "Bash(rhx git.release.uses --org * del:*)",
+      "Bash(rhx git.release.uses allow:*)",
+      "Bash(rhx git.release.uses set:*)",
       "Bash(sed:*)",
       "Bash(tee:*)",
       "Edit(*/**/.route/**)",

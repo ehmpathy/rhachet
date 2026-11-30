@@ -88,7 +88,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case2] a repo with me
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -146,7 +146,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case4] add and remove
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -231,7 +231,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case8] qualified incr
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 🧠 brain://repo=ambient
    ├─ linked
@@ -315,7 +315,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case13] duplicate add
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 🧠 brain://repo=ambient
    ├─ linked
@@ -381,7 +381,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case16] re-add an alr
    │  ├─ ↻ .agent/repo=ehmpathy/role=architect/boot.yml (updated)
    │  └─ ↻ .agent/repo=ehmpathy/role=architect/briefs (updated)
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -432,7 +432,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 📚 link role repo=bhrain/role=reviewer
    ├─ links
@@ -487,7 +487,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 📚 link role repo=bhrain/role=reviewer
    ├─ links
@@ -543,7 +543,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case24] comma-form mi
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
-      └─ 53 brief(s)
+      └─ 249 brief(s)
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

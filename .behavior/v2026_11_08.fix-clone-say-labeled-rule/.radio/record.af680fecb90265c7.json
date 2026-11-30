@@ -1,0 +1,19 @@
+{
+  "key": "af680fecb90265c7",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "feat(mechanic): enrule rule.forbid.term=rule, the term rule names only a rule.* brief",
+  "description": "## .what\n\nenrule `rule.forbid.term=rule` in `mechanic/briefs/practices/lang.terms/`, beside its peers `term=row`, `term=hold`, `term=state`:\n\n> the term `rule` names exactly one concept, a `rule.*` brief. any other sense is forbidden.\n\n## .why\n\na `rule.*` brief is a first-class artifact in every rhachet role. its directive prefix (`forbid`, `require`, `always`, `prefer`, `avoid`) carries its severity, and reviewers grade against it. so a reader who meets \"rule\" expects that artifact.\n\na second sense makes the reader stop and guess. measured on ehmpathy/rhachet#735 (review thread r4734452727): a vision wrote \"the input box's top rule\" for the `─────` line that edges claude code's input box. that is the typographic sense (\"horizontal rule\", html's `<hr>`), and the reviewer could not tell which concept was meant.\n\n## .senses conflated by \"rule\"\n\n| sense | 👍 sharper word |\n| --- | --- |\n| a `rule.*` brief: a directive with a severity | `rule` (the one kept sense) |\n| a horizontal line that edges a box or splits a screen (`─────`, `<hr>`) | `divider` |\n| a straight edge or a measure | `ruler`, `edge` |\n| a guard condition in code (`if (x) reject`) | `guard`, `check`, `constraint` |\n| a regex or a lint pattern | `pattern`, `check` |\n| the verb (to rule on, to rule out) | `decide`, `exclude` |\n| a hook dispatch entry (`27 rules → 4 dispatchers`) | `hook`, `entry` |\n\n## .scope\n\n- code: names, types, comments (the bare word and inside identifiers: `isRuleRow`, `ruleCount`)\n- docs: markdown, briefs, prompts\n- comms: commit messages, pr descriptions\n\n## .exempt\n\n- a `rule.*` brief, a citation of one, and a directive talk about one\n- the briefs and the blocklist entry that name the term itself\n- a name an external api dictates. cast it at the boundary\n\n## .enforcement\n\n- `rule` in any sense other than a `rule.*` brief = **BLOCKER**\n- add `rule` to the `pretooluse.forbid-terms.blocklist`, bound to the segment, so a write of `isRuleRow` or `topRule` is blocked once and a deliberate retry passes for the exempt cases\n- extant uses are swept on touch, never in a mass rewrite\n\n## .see also\n\n- `rule.forbid.term=row`, the closest peer (one word, several senses)\n- `rule.require.ubiqlang`, one word per concept\n- origin: ehmpathy/rhachet#735, thread r4734452727",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 7,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1594"
+}
