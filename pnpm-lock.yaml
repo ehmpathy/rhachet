@@ -42,8 +42,8 @@ importers:
         specifier: 14.0.0
         version: 14.0.0
       domain-objects:
-        specifier: 0.34.0
-        version: 0.34.0
+        specifier: 0.35.0
+        version: 0.35.0
       emoji-space-shim:
         specifier: 0.1.3
         version: 0.1.3
@@ -60,11 +60,11 @@ importers:
         specifier: 1.1.0
         version: 1.1.0
       helpful-errors:
-        specifier: 1.7.5
-        version: 1.7.5
+        specifier: 1.7.7
+        version: 1.7.7
       iso-price:
         specifier: 1.1.1
-        version: 1.1.1(domain-objects@0.34.0)
+        version: 1.1.1(domain-objects@0.35.0)
       iso-time:
         specifier: 1.11.7
         version: 1.11.7
@@ -96,8 +96,8 @@ importers:
         specifier: 1.8.1
         version: 1.8.1(with-simple-cache@0.17.3)
       type-fns:
-        specifier: 1.21.4
-        version: 1.21.4
+        specifier: 1.22.0
+        version: 1.22.0
       uuid-fns:
         specifier: 1.1.3
         version: 1.1.3
@@ -161,7 +161,7 @@ importers:
         version: 0.50.0(declapract@0.13.27)(typescript@5.4.5)
       declastruct:
         specifier: 1.9.2
-        version: 1.9.2(domain-objects@0.34.0)
+        version: 1.9.2(domain-objects@0.35.0)
       declastruct-aws:
         specifier: 1.10.1
         version: 1.10.1(@huggingface/transformers@3.8.1)(@tensorflow/tfjs@4.22.0(seedrandom@3.0.5))
@@ -3349,8 +3349,8 @@ packages:
     resolution: {integrity: sha512-RTE1DLhKYsr9A+RUaePztL7yyBqbEaiB8gzWM0+JuZBkPYA0OMeKYRqBCuFwScXEB6Z6g4YJLshQ705MRplBfw==}
     engines: {node: '>=8.0.0'}
 
-  domain-objects@0.34.0:
-    resolution: {integrity: sha512-2/57t27EkwPPOI9LyCif/K4JpPxoiQ5nk4jbIfmkYJ5QAGFEy8iUGxBYvoQnw6ZEgGH5T7avimIQoJyGLMGXBg==}
+  domain-objects@0.35.0:
+    resolution: {integrity: sha512-WRBxmQUczW0ZReIqRD45+07ypMlMFJoqOgkqHope+EBk6uxvMAVON6L6Rkqtxg5GPKtsnSwxeLDxVG7pxWa6hQ==}
     engines: {node: '>=8.0.0'}
 
   dot-case@3.0.4:
@@ -3767,6 +3767,10 @@ packages:
 
   helpful-errors@1.7.5:
     resolution: {integrity: sha512-zffDwO3y0+wMcj3pM9Ro3QmFlvHScc1Q0VlZsl0HJiLjuMTiv4XVjOGRw2YQD55/yGI3Bf3RTh0nW1azu/id/A==}
+    engines: {node: '>=8.0.0'}
+
+  helpful-errors@1.7.7:
+    resolution: {integrity: sha512-5WRUTMYO2P3F8j/mhijR8d9UWBEcn0aoCk+BSDGNVIBuZC6SAlQMRQS+uaoc8AQ+areyQeWU1YYqGZuEXHZSGA==}
     engines: {node: '>=8.0.0'}
 
   homedir-polyfill@1.0.3:
@@ -5373,8 +5377,8 @@ packages:
     resolution: {integrity: sha512-aB66HI+uWPsU/XuCHUY2ShCdnNVyDQT2F3OSc2AyezMqQSIC9ww8UsnGFxvfAh54ku5PL4gHtBMueGWanbkSAA==}
     engines: {node: '>=8.0.0'}
 
-  type-fns@1.21.4:
-    resolution: {integrity: sha512-3ti8HickhdL1f633E95jlnBhdT/rXjQdFwHiaF3Yw88+3lRsiM3b36FZY5lNgMH8JIS9W5j1yLn8+h1m0sYd/Q==}
+  type-fns@1.22.0:
+    resolution: {integrity: sha512-PFOcXQOkV/VyXqtZxAhf8l6wUMw4qgNjLh+G1ZTwNFSDufbiboKD7b4cNSyoBxz2juDhxUDFNn2Nu+8jBgFBHQ==}
     engines: {node: '>=8.0.0'}
 
   typescript@5.4.5:
@@ -10349,11 +10353,11 @@ snapshots:
       - '@huggingface/transformers'
       - '@tensorflow/tfjs'
 
-  declastruct@1.9.2(domain-objects@0.34.0):
+  declastruct@1.9.2(domain-objects@0.35.0):
     dependencies:
       chalk: 5.4.1
       commander: 14.0.2
-      domain-objects: 0.34.0
+      domain-objects: 0.35.0
       helpful-errors: 1.7.3
       jest-diff: 30.0.2
       rhachet-artifact-git: 1.1.6
@@ -10452,8 +10456,8 @@ snapshots:
       '@types/yup': 0.29.14
       change-case: 4.1.2
       cross-sha256: 1.2.0
-      helpful-errors: 1.7.5
-      type-fns: 1.21.4
+      helpful-errors: 1.7.7
+      type-fns: 1.22.0
 
   domain-objects@0.31.10:
     dependencies:
@@ -10529,11 +10533,11 @@ snapshots:
       type-fns: 1.21.2
       uuid-fns: 1.1.3
 
-  domain-objects@0.34.0:
+  domain-objects@0.35.0:
     dependencies:
       change-case: 4.1.2
-      helpful-errors: 1.7.3
-      type-fns: 1.21.2
+      helpful-errors: 1.7.7
+      type-fns: 1.22.0
       uuid-fns: 1.1.3
 
   dot-case@3.0.4:
@@ -11027,6 +11031,8 @@ snapshots:
     dependencies:
       type-fns: 1.21.2
 
+  helpful-errors@1.7.7: {}
+
   homedir-polyfill@1.0.3:
     dependencies:
       parse-passwd: 1.0.0
@@ -11172,10 +11178,10 @@ snapshots:
       domain-objects: 0.31.9
       helpful-errors: 1.5.3
 
-  iso-price@1.1.1(domain-objects@0.34.0):
+  iso-price@1.1.1(domain-objects@0.35.0):
     dependencies:
       domain-glossaries: 1.0.0
-      domain-objects: 0.34.0
+      domain-objects: 0.35.0
       helpful-errors: 1.5.3
 
   iso-price@1.2.0(domain-objects@0.31.9):
@@ -12716,7 +12722,7 @@ snapshots:
       '@ehmpathy/error-fns': 1.3.7
       '@ehmpathy/uni-time': 1.9.4(@huggingface/transformers@3.8.1)(@tensorflow/tfjs@4.22.0(seedrandom@3.0.5))(zod@4.3.4)
       domain-glossary-procedure: 1.0.0
-      type-fns: 1.21.4
+      type-fns: 1.22.0
     transitivePeerDependencies:
       - '@huggingface/transformers'
       - '@tensorflow/tfjs'
@@ -13089,25 +13095,24 @@ snapshots:
 
   type-fns@1.20.2:
     dependencies:
-      helpful-errors: 1.7.5
+      helpful-errors: 1.7.7
 
   type-fns@1.21.0:
     dependencies:
-      helpful-errors: 1.7.5
+      helpful-errors: 1.7.7
 
   type-fns@1.21.2:
     dependencies:
       domain-objects: 0.31.10
-      helpful-errors: 1.7.5
+      helpful-errors: 1.7.7
 
   type-fns@1.21.3:
     dependencies:
       domain-objects: 0.31.10
-      helpful-errors: 1.7.5
+      helpful-errors: 1.7.7
 
-  type-fns@1.21.4:
+  type-fns@1.22.0:
     dependencies:
-      domain-objects: 0.31.10
       helpful-errors: 1.7.5
 
   typescript@5.4.5: {}
@@ -13251,7 +13256,7 @@ snapshots:
       serde-fns: 1.3.1
       simple-in-memory-cache: 0.4.2
       simple-on-disk-cache: 1.8.1(with-simple-cache@0.15.1(@huggingface/transformers@3.8.1)(@tensorflow/tfjs@4.22.0(seedrandom@3.0.5))(zod@4.3.4))
-      type-fns: 1.21.4
+      type-fns: 1.22.0
     transitivePeerDependencies:
       - '@huggingface/transformers'
       - '@tensorflow/tfjs'
@@ -13327,7 +13332,7 @@ snapshots:
       serde-fns: 1.3.1
       simple-in-memory-cache: 0.4.2
       simple-on-disk-cache: 1.8.1(with-simple-cache@0.17.3)
-      type-fns: 1.21.4
+      type-fns: 1.22.0
       visualogic: 1.3.3
     transitivePeerDependencies:
       - '@huggingface/transformers'
