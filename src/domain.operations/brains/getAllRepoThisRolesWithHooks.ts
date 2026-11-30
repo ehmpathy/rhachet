@@ -4,10 +4,10 @@ import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
-import { getAllRoleModEntries } from '@src/domain.operations/role/getAllRoleModEntries';
 
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { getOneStopSweepRelevance } from './getOneStopSweepRelevance';
 
 /**
  * .what = the rhachet args of the onStop hook that holds a stop once a `.this` boot exceeds
@@ -25,11 +25,12 @@ export const REPO_THIS_BUDGET_HOOK_COMMAND = `./node_modules/.bin/rhachet ${REPO
 
 /**
  * .what = the one framework-owned hook rhachet supports: the repo-wide onStop sweep
- * .why = two repo-owned facts drift with no upkeep, and a drift no stop names is a drift no clone
- *        learns of: a `.this` boot past its `budget.tokens`, and a mod whose `of:` pin no longer
- *        names the installed role. a repo opts in by a budget in a `.this` role's `boot.yml`, or
- *        by a mod dir under `.agent/repo=.mods`; rhachet adds the sweep, so no human has to wire
- *        it (`rule.forbid.framework-owned-hooks` names these as its two exceptions)
+ * .why = three facts drift with no upkeep, and a drift no stop names is a drift no clone learns
+ *        of: a `.this` boot past its `budget.tokens`, a mod whose `of:` pin no longer names the
+ *        installed role, and a live clone whose boot moved on since it spawned. a budget in a
+ *        `.this` role's `boot.yml`, a mod dir under `.agent/repo=.mods`, or a clone dir arms
+ *        it; rhachet adds the sweep, so no human has to wire it
+ *        (`rule.forbid.framework-owned-hooks` names these as its three exceptions)
  */
 const REPO_THIS_BUDGET_HOOKS: RoleHooksOnBrain = {
   onStop: [{ command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' }],
@@ -78,6 +79,7 @@ export const getAllRepoThisRolesWithHooks = (input: {
 }): {
   roles: HasRepo<Role>[];
   errors: Array<{ repoSlug: string; roleSlug: string; error: Error }>;
+  isCloned: boolean;
 } => {
   const repoThisDir = join(input.gitroot, '.agent', 'repo=.this');
 
@@ -126,10 +128,13 @@ export const getAllRepoThisRolesWithHooks = (input: {
     if (roles.length === 0) roles.push(asRepoThisRole({ roleSlug, roleDir }));
   }
 
-  // a mod pin drifts like a budget, so a mod dir arms the same one sweep where no budget did
-  const isModded =
-    getAllRoleModEntries({ cwd: input.gitroot }).slugs.length > 0;
-  if (roles.length === 0 && isModded)
+  // a mod pin drifts like a budget, and a clone's boot drifts once it outlives a render, so a mod
+  //   dir or a clone dir arms the same one sweep where no budget did. the stop reads the same
+  //   relevance, so it runs only the checks that armed it
+  const { isModded, isCloned } = getOneStopSweepRelevance({
+    gitroot: input.gitroot,
+  });
+  if (roles.length === 0 && (isModded || isCloned))
     roles.push(
       asRepoThisRole({
         roleSlug: REPO_THIS_CARRIER_SLUG_FOR_MODS,
@@ -137,5 +142,5 @@ export const getAllRepoThisRolesWithHooks = (input: {
       }),
     );
 
-  return { roles, errors };
+  return { roles, errors, isCloned };
 };

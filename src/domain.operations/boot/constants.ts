@@ -10,6 +10,27 @@ export const BRAIN_DIR_BOOT_FILENAMES = {
 } as const;
 
 /**
+ * .what = the name of a clone's clone boot dir, inside its clone dir: `clones/serial=<s>/boot/`
+ * .why = one owner for the name, so the writer, the sweep, and the reader never disagree
+ */
+export const CLONE_BOOT_DIR_NAME = 'boot';
+
+/**
+ * .what = the three file names a clone's clone boot dir holds
+ * .why = the clone boot layout has one owner, apart from the brain dir's door files
+ * .note = `driftMd` is a vendor fact: the name the brain cli reads as memory from an
+ *         `--add-dir`. it matches the brain dir's `CLAUDE.md` by coincidence of vendor, never
+ *         by reference, so a rename of the door cannot rename the drift
+ * .note = `metaJson` holds the clone boot's hash and the current boot hash the drift was last
+ *         written against, so a check is a hash compare, never a re-hash or a re-delta
+ */
+export const CLONE_BOOT_FILENAMES = {
+  bootMd: 'boot.md',
+  metaJson: 'boot.meta.json',
+  driftMd: 'CLAUDE.md',
+} as const;
+
+/**
  * .what = the constant content of a brain dir's `AGENTS.md` — an import of `boot.md`
  */
 export const BRAIN_DIR_AGENTS_MD_CONTENT = `@${BRAIN_DIR_BOOT_FILENAMES.bootMd}\n`;

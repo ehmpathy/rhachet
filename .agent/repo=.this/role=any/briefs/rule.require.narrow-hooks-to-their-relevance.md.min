@@ -1,0 +1,11 @@
+# rule.require.narrow-hooks-to-their-relevance
+
+a hook does only the work relevant to the event that fired it, and reads only the subject that work is about. it fires on every stop, tool call, or boot, so a read the event does not need is a cost paid that often, forever
+- per check: run a check only where its own declaration is present (budget verdict only where a `.this` boot declares `budget.tokens`; mod pins only where a mod dir exists)
+- per subject: read the one subject the event concerns (the drift check reads @this clone, keyed by its env serial; never every clone, never the fleet)
+- the arm and the stop read one relevance op (`getOneStopSweepRelevance`), so they never disagree
+test: for each read, would the answer to this event change if that subject changed? no → cut it, or gate it on its declaration
+cues: a hook loops over every clone/actor/role/file → read the one · a multi-arm hook runs all checks because one armed it → gate each · the event names an identity → key on it, never enumerate · you widen an arm → narrow the checks first
+measured 2026-09-22: a repo-wide `**/boot.yml` stop sweep cost 2,223ms per stop vs a 388ms control
+blocker: a read of a subject the event does not concern · a check run where its declaration is absent · an enumeration to find a subject the event already names
+

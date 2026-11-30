@@ -1,0 +1,84 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneBootDriftLines given: [case1] a clone that booted on the current boot when: [t0] it is inspected then: the tree matches snapshot 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ booted on = 0123456789abcdef",
+  "   └─ it booted on the current boot, so it has no drift",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case1b] a clone with no recorded boot (resumed, or enrolled before rhachet kept one) when: [t0] it is inspected then: it says why the drift is unknown, never current, and names the reboot 1`] = `
+[
+  "😶 boot drift of @:back",
+  "   ├─ rhachet has no copy of the boot this clone booted on: it was resumed, or enrolled before rhachet kept one",
+  "   ├─ so rhachet cannot compute its drift, and no boot change reaches it, not even at a compaction",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case2] a boot that changed only outside the briefs when: [t0] the clone is nudged then: it never reads as no drift, and says the drift file cannot carry the change 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ no brief differs; the boot changed outside the briefs, and the drift file cannot carry that part",
+  "   ├─ the drift file is 212 lines, over the 200 line threshold",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case2] a boot that changed only outside the briefs when: [t1] the clone is inspected then: it names the outside change, its size, and the reboot 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ booted on = 0123456789abcdef",
+  "   ├─ drift = fedcba9876543210",
+  "   ├─ no brief differs; the boot changed outside the briefs, and the drift file cannot carry that part",
+  "   ├─ the drift file is 212 lines, over the 200 line threshold",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief and outside the briefs when: [t0] the clone is inspected then: it names both the briefs and the outside change 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ booted on = 0123456789abcdef",
+  "   ├─ drift = fedcba9876543210",
+  "   ├─ 2 briefs differ from the boot it booted on (1 changed, 1 added)",
+  "   ├─ the drift file is 230 lines, over the 200 line threshold",
+  "   ├─ the boot also changed outside the briefs; the drift file cannot carry that part",
+  "   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief and outside the briefs when: [t1] the clone is nudged then: it names both, then the reboot as its one cure 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ 2 briefs differ from the boot it booted on (1 changed, 1 added)",
+  "   ├─ the drift file is 230 lines, over the 200 line threshold",
+  "   ├─ the boot also changed outside the briefs; the drift file cannot carry that part",
+  "   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case3b] a drift past the carry cap when: [t0] the clone is nudged then: it never offers /compact; the reboot is the one cure 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ 1000 briefs differ from the boot it booted on (1000 changed)",
+  "   ├─ the drift file is 12034 lines, over the 200 line threshold",
+  "   ├─ the drift is over the 2000 line cap, so the drift file has no brief and a compaction loads none of it",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case3b] a drift past the carry cap when: [t1] the clone is inspected then: it names the drift hash, the cap, and the reboot 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ booted on = 0123456789abcdef",
+  "   ├─ drift = fedcba9876543210",
+  "   ├─ 1000 briefs differ from the boot it booted on (1000 changed)",
+  "   ├─ the drift file is 12034 lines, over the 200 line threshold",
+  "   ├─ the drift is over the 2000 line cap, so the drift file has no brief and a compaction loads none of it",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;

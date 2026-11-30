@@ -34,6 +34,9 @@ const REPO_ACTOR_RUNTIME_FILES = [
   'actor.json',
   'roles/enrollment.jsonl',
   'clones/serial=abc/identity.json',
+  'clones/serial=abc/boot/boot.md',
+  'clones/serial=abc/boot/boot.meta.json',
+  'clones/serial=abc/boot/CLAUDE.md',
 ];
 
 describe('findsertAgentEphemeralGitignore', () => {

@@ -1,0 +1,120 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeClone (integration) given: [case12] a clone whose boot drifted past the threshold since it booted when: [t0] \`clone boot drift --of @:reviewer\` runs then: the tree matches snapshot 1`] = `
+"😶 boot drift of @:reviewer
+   ├─ booted on = 37d6bf88434c7048
+   ├─ drift = f28e9d479982932e
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 252 lines, over the 200 line threshold
+   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
+"
+`;
+
+exports[`invokeClone (integration) given: [case12] a clone whose boot drifted past the threshold since it booted when: [t3] \`clone boot drift --of @:nobody\` runs then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: no clone answers to that address
+
+{
+  "hint": "list clones with \`rhx clone list\`",
+  "address": "@:nobody"
+}
+
+[args] clone,boot,drift,--of,@:nobody
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case12] a clone whose boot drifted past the threshold since it booted when: [t3b] \`clone boot drift\` runs outside a clone, with no --of then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: no clone is named, and this process runs in none
+
+{
+  "hint": "name one with \`--of @:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,boot,drift
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case13] a clone with no recorded boot (resumed, or enrolled before rhachet kept one) when: [t0] \`clone boot drift --of @:back\` runs then: the tree matches snapshot 1`] = `
+"😶 boot drift of @:back
+   ├─ rhachet has no copy of the boot this clone booted on: it was resumed, or enrolled before rhachet kept one
+   ├─ so rhachet cannot compute its drift, and no boot change reaches it, not even at a compaction
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
+"
+`;
+
+exports[`invokeClone (integration) given: [case14] a clone whose clone boot lost its boot.md when: [t1] \`clone boot drift --of @:lost\` runs then: the error matches snapshot, its repo path masked 1`] = `
+"
+💥 MalfunctionError: a boot drift file could not be read
+
+{
+  "hint": "reboot the clone (exit its session, then \`rhx enroll\` again): it boots on the current boot and reads no file of the old one",
+  "path": "<repo>/.agent/.actors/actor.via.hash=8967acd9/clones/serial=<serial>/boot/boot.md",
+  "cause": {
+    "errno": -2,
+    "code": "ENOENT",
+    "syscall": "open",
+    "path": "<repo>/.agent/.actors/actor.via.hash=8967acd9/clones/serial=<serial>/boot/boot.md"
+  }
+}
+
+[args] clone,boot,drift,--of,@:lost
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case16] a clone whose boot has not moved since it booted when: [t0] \`clone boot drift --of @:fresh\` runs then: the tree matches snapshot 1`] = `
+"😶 boot drift of @:fresh
+   ├─ booted on = 37d6bf88434c7048
+   └─ it booted on the current boot, so it has no drift
+"
+`;
+
+exports[`invokeClone (integration) given: [case17] a clone whose boot drifted, but under the threshold when: [t0] \`clone boot drift --of @:small\` runs then: the tree matches snapshot 1`] = `
+"😶 boot drift of @:small
+   ├─ booted on = 37d6bf88434c7048
+   ├─ drift = 2911d22140e082ad
+   ├─ 1 brief differs from the boot it booted on (1 changed)
+   ├─ the drift file is 13 lines, under the 200 line threshold
+   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
+"
+`;
+
+exports[`invokeClone (integration) given: [case18] \`clone boot version\` of each kind of clone when: [t0] \`clone boot version --of @:moved\` runs then: the tree matches snapshot 1`] = `
+"😶 boot version of @:moved
+   ├─ booted on = 37d6bf88434c7048
+   ├─ current   = 39fd96aac8c0b454
+   └─ the boot has changed since it booted; see what changed with \`rhx clone boot drift --of @:moved\`
+"
+`;
+
+exports[`invokeClone (integration) given: [case18] a drifted clone whose drift on disk lags the current boot when: [t0] \`clone boot drift --of @:stale\` runs then: the error matches snapshot, its repo path masked 1`] = `
+"
+💥 MalfunctionError: the boot drift on disk is stale: the last render did not reach it
+
+{
+  "hint": "run \`rhx init\` to re-write every drift; if a render is in flight, re-run this once it ends",
+  "path": "<repo>/.agent/.actors/actor.via.hash=8967acd9/clones/serial=<serial>/boot/CLAUDE.md"
+}
+
+[args] clone,boot,drift,--of,@:stale
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case19] \`--of @self\` on the clone boot verbs when: [t2] \`clone boot drift --of @self\` runs outside any clone then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`--of @:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,boot,drift,--of,@self
+
+"
+`;

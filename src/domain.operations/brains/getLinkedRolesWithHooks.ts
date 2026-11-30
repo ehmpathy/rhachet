@@ -41,7 +41,8 @@ const asRoleWithoutRolesBootHooks = (input: { role: Role }): Role => {
  *
  * .note = scans .agent/repo=* directories to find linked roles; repo=.this has no package and
  *   declares no hooks of its own. it gets only the framework-owned stop sweep, armed when a
- *   `.this` boot.yml declares a budget or a role is modded (getAllRepoThisRolesWithHooks)
+ *   `.this` boot.yml declares a budget, a role is modded, or the repo holds clones
+ *   (getAllRepoThisRolesWithHooks)
  * .note = imports packages dynamically to get full Role objects with hooks.onBrain
  * .note = returns HasRepo<Role> so caller knows which repo each role came from
  * .note = `rolesHeld` narrows by role slug BEFORE the import: a repo with no held role is never
@@ -180,9 +181,13 @@ export const getLinkedRolesWithHooks = async (
     }
   }
 
-  // a budgeted `.this` boot or a mod arms the built-in sweep, which joins the same sync as a supplier's
+  // a budgeted `.this` boot, a mod, or an actors dir arms the built-in sweep, which joins the same
+  //   sync as a supplier's. where the repo has clones, the sweep rides every seat, whatever roles
+  //   the seat's actor has: each clone owes its own drift check at its stop
   const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
-  roles.push(...repoThis.roles.filter((role) => isHeld(role.slug)));
+  roles.push(
+    ...repoThis.roles.filter((role) => repoThis.isCloned || isHeld(role.slug)),
+  );
   errors.push(
     ...repoThis.errors
       .filter((one) => isHeld(one.roleSlug))

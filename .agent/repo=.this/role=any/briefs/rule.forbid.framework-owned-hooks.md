@@ -2,8 +2,8 @@
 
 > **rhachet declares no hooks of its own. every hook reaches a brain through a ROLE.**
 >
-> **one exception, and only one: the `.this` budget gate**, armed by a role's own declared budget
-> (see `.the sole exception` below).
+> **one exception, and only one: the repo-wide stop sweep**, armed by a `.this` budget, a mod pin,
+> or a repo's clones (see `.the sole exception` below).
 
 rhachet **relays** a role's declared hook into a brain's config — that is its whole job. what it may
 never do is **author** one.
@@ -111,12 +111,24 @@ own declared hook — before you author a new one at a layer that owns no roles.
 ## 🟡 .the sole exception — the repo-wide stop sweep, and its two arms
 
 rhachet arms one hook itself — `roles cost --all --when hook.onStop` — and supports no other
-framework-owned hook. two repo-owned declarations arm it, and each drifts with no upkeep:
+framework-owned hook. three repo-owned declarations arm it, and each drifts with no upkeep:
 
 | the arm | the declaration | the drift the stop holds for |
 |---|---|---|
 | the budget gate | a `.agent/repo=.this` boot that declares `budget.tokens` | the boot grows past its cap |
 | the mod pin | a mod under `.agent/repo=.mods/role=<role>/` whose `of:` names an `@version` | the installed role moves off the pin |
+| the boot drift | a clone dir, `.agent/.actors/<actor>/clones/serial=<s>/`, which a human's `rhx enroll` makes | a live clone's boot moves on since it spawned |
+
+the boot drift is an arm because a clone that spawned before a render keeps its clone boot as its
+system prompt; the stop is the one moment its human learns of it. it never blocks: drift alone is a
+`systemMessage` notice, exit 0, told once per drift. the commander ruled it rides this sweep, never a
+`.this` hook declaration (ehmpathy/rhachet#770).
+
+🔴 **each arm's check runs only where its own declaration is present**
+(`rule.require.narrow-hooks-to-their-relevance`). the arm and the stop read one op,
+`getOneStopSweepRelevance`: the budget verdict runs only where a `.this` boot declares a budget, the
+mod pins only where a mod dir exists, and the drift check reads @this clone alone, keyed by its env
+serial. so an arm that installs the sweep costs a stop naught for the checks it did not arm.
 
 the mod pin is an arm because a clone that never boots the modded role still stops in the repo, so
 the stop is the one moment every clone learns its repo's mod now reads against a release the mod was
@@ -126,9 +138,9 @@ the sweep keeps every property the rule protects except the declaration site:
 
 | the property | how the sweep keeps it |
 |---|---|
-| a human asked | 🔴 only a budget in a `.this` `boot.yml`, or a mod dir, arms it. neither, no hook |
+| a human asked | 🔴 only a budget in a `.this` `boot.yml`, a mod dir, or a clone a human's `rhx enroll` spawned, arms it. none, no hook. an actors dir alone is no arm: `rhx init` makes one in every repo |
 | a coordinate | relayed under the first budgeted role, else `role=any`: `author: repo=.this/role=$slug` |
-| a consumer can switch it off | delete the budget and the mods. the next `init --hooks` removes the entry |
+| a consumer can switch it off | delete the budget and the mods, and prune the clones. the next `init --hooks` removes the entry |
 | one sweep, never N | armed once per repo, never once per arm, role, or mod, since the sweep is repo-wide |
 | silent unless a human must act | within budget and on a matched pin, the stop prints naught and exits 0 |
 

@@ -55,7 +55,11 @@ describe('getAllRepoThisRolesWithHooks', () => {
 
     when('[t0] the roles are read', () => {
       then('it returns no roles and no errors', () => {
-        expect(scene.result).toEqual({ roles: [], errors: [] });
+        expect(scene.result).toEqual({
+          roles: [],
+          errors: [],
+          isCloned: false,
+        });
       });
     });
   });
@@ -72,7 +76,11 @@ describe('getAllRepoThisRolesWithHooks', () => {
 
     when('[t0] the roles are read', () => {
       then('no gate is armed, since no role opted in', () => {
-        expect(scene.result).toEqual({ roles: [], errors: [] });
+        expect(scene.result).toEqual({
+          roles: [],
+          errors: [],
+          isCloned: false,
+        });
       });
     });
   });
@@ -271,7 +279,11 @@ describe('getAllRepoThisRolesWithHooks', () => {
 
     when('[t0] the roles are read', () => {
       then('no sweep is armed, since no role is modded', () => {
-        expect(scene.result).toEqual({ roles: [], errors: [] });
+        expect(scene.result).toEqual({
+          roles: [],
+          errors: [],
+          isCloned: false,
+        });
       });
     });
   });
@@ -301,6 +313,74 @@ describe('getAllRepoThisRolesWithHooks', () => {
               { command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' },
             ],
           });
+        },
+      );
+    });
+  });
+
+  given('[case10] a repo with clones, and no budget and no mod', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genTempDir({ slug: 'repo-this-hooks-cloned' });
+      mkdirSync(
+        join(
+          repo,
+          '.agent',
+          '.actors',
+          'actor.via.hash=abc',
+          'clones',
+          'serial=abc',
+        ),
+        { recursive: true },
+      );
+      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+    });
+
+    when('[t0] the roles are read', () => {
+      then(
+        'the clones arm the one stop sweep, carried by role=any, so the drift notice rides it',
+        () => {
+          expect(scene.result.errors).toEqual([]);
+          expect(scene.result.isCloned).toEqual(true);
+          expect(scene.result.roles).toHaveLength(1);
+          expect(scene.result.roles.at(0)?.repo).toEqual('.this');
+          expect(scene.result.roles.at(0)?.slug).toEqual('any');
+          expect(scene.result.roles.at(0)?.hooks?.onBrain).toEqual({
+            onStop: [
+              { command: REPO_THIS_BUDGET_HOOK_COMMAND, timeout: 'PT60S' },
+            ],
+          });
+        },
+      );
+    });
+  });
+
+  given('[case10.1] a repo with clones beside a budgeted role', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genRepoWithRoleBoots({
+        slug: 'repo-this-hooks-cloned-budgeted',
+        roles: { tuner: BOOT_YML_BUDGETED },
+      });
+      mkdirSync(
+        join(
+          repo,
+          '.agent',
+          '.actors',
+          'actor.via.hash=abc',
+          'clones',
+          'serial=abc',
+        ),
+        { recursive: true },
+      );
+      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+    });
+
+    when('[t0] the roles are read', () => {
+      then(
+        'the budget carrier carries the one sweep; the clones add no second',
+        () => {
+          expect(scene.result.isCloned).toEqual(true);
+          expect(scene.result.roles).toHaveLength(1);
+          expect(scene.result.roles.at(0)?.slug).toEqual('tuner');
         },
       );
     });

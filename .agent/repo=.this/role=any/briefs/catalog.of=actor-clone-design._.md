@@ -40,6 +40,8 @@ their content. so a role change is a new actor in one form and the same actor in
 | 11 | `choice.clone-glyph` | the clone domain-root glyph is **😶**, a mouthless face — and why |
 | 12 | `rule.forbid.per-clone-config` | the anti-pattern forbidden: no per-clone copy of what an actor owns |
 | 13 | `rule.forbid.clone-config-misnomer` | the same anti-pattern at the term grain: a clone has no `config dir`, it reads a **brain dir** |
+| 14 | `rule.require.clone-scoped-artifacts-in-the-clone-dir` | the other answer to entry 12's test: what derives from one run lives in `clones/serial=<s>/`, never a peer root; a code constraint never moves it |
+| 15 | `rule.require.narrow-hooks-to-their-relevance` | a hook reads only what its event concerns — the drift check reads **@this clone** alone |
 
 ## .what lives where on disk
 
@@ -52,6 +54,7 @@ their content. so a role change is a new actor in one form and the same actor in
     serial=$uuid/
       identity.json             # { serial, slug } — durable identity ONLY, never liveness
       history/                  # symlinks to the brain-cli's own <exid>.jsonl transcripts
+      boot/                     # the boot this clone booted on + its drift CLAUDE.md
 ```
 
 each artifact under `clones/` differs only by SESSION — identity, history, socket. no artifact that
