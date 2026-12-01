@@ -18,6 +18,7 @@ import {
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { setRoleModBootYml } from '@/blackbox/.test/infra/setRoleModBootYml';
 import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
+import { CLONE_ENV_KEYS_IDENTITY } from '@src/utils/cloneEnvKeys';
 
 /**
  * .what = the root of the rhachet this repo builds
@@ -1182,7 +1183,13 @@ describe('rhx enroll — a role modded via .agent/repo=.mods', () => {
             input: JSON.stringify({ hook_event_name: 'Stop', stop_hook_active: stop.isHeld }),
             encoding: 'utf-8',
             timeout: 60_000,
-            env: { ...process.env, HOME: genTempDir({ slug: 'enroll-mods-stop-home' }) },
+            // the runner's own clone identity is dropped: the seat under test is no clone, so
+            //   a caller's serial must never reach its stop (the boot drift reads it)
+            env: {
+              ...process.env,
+              ...Object.fromEntries(CLONE_ENV_KEYS_IDENTITY.map((key) => [key, undefined])),
+              HOME: genTempDir({ slug: 'enroll-mods-stop-home' }),
+            },
           },
         );
       return {

@@ -935,6 +935,7 @@ exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case11] a C4
    ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
    └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
 
+🟡 a resumed clone keeps the boot of its first session, and rhachet has no copy of that boot, so no boot change reaches it; reboot to load the current boot
 "
 `;
 
