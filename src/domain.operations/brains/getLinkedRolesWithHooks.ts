@@ -181,12 +181,18 @@ export const getLinkedRolesWithHooks = async (
     }
   }
 
-  // a budgeted `.this` boot, a mod, or an actors dir arms the built-in sweep, which joins the same
-  //   sync as a supplier's. where the repo has clones, the sweep rides every seat, whatever roles
-  //   the seat's actor has: each clone owes its own drift check at its stop
+  // a budgeted `.this` boot, a mod, or a clone dir arms the built-in sweep, which joins the same
+  //   sync as a supplier's
+  // .note = where a clone or a mod arms the sweep, every seat carries it, whatever roles its actor
+  //   holds: each clone owes its own drift check at its stop, and a mod fault is the repo's, so a
+  //   seat that holds no carrier role must still be pestered at its stop. a sweep a `.this` budget
+  //   alone arms rides the actors that hold its carrier, as the budget is that role's own
   const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
   roles.push(
-    ...repoThis.roles.filter((role) => repoThis.isCloned || isHeld(role.slug)),
+    ...repoThis.roles.filter(
+      (role) =>
+        repoThis.isCloned || repoThis.isArmedByMods || isHeld(role.slug),
+    ),
   );
   errors.push(
     ...repoThis.errors

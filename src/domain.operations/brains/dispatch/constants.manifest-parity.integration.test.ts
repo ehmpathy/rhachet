@@ -124,6 +124,15 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
           expect(keysRead).toEqual(keysDeclared);
         });
       });
+
+      when('[t5] the bash export of a held stop is read', () => {
+        then('it exports the var a stop rule reads', () => {
+          const names = [
+            ...scene.dispatcher.matchAll(/export (RHACHET_[A-Z_]+)=1/g),
+          ].map((match) => match[1]!);
+          expect(names).toEqual([HOOK_DISPATCH.envStopHeld]);
+        });
+      });
     },
   );
 });

@@ -63,6 +63,10 @@ export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
  * .note = `timeoutFloorSeconds` is the least rule timeout a wire covers; a wire's timeout is
  *   `max(floor, slowest rule) + margin`, so a later row within the floor moves no wire, and an
  *   event with no rows still holds a timeout. a rule slower than the floor moves its wire
+ * .note = `envStopHeld` is the var the dispatcher exports as `1` on a Stop claude already held
+ *   (`stop_hook_active`); a stop rule reads it to hold the first stop of a turn alone, so a fault
+ *   the brain cannot cure never loops the seat. `bin/hooks.dispatch.sh` exports the same name, and
+ *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
 export const HOOK_DISPATCH = {
   manifest: 'hooks.dispatch.manifest',
@@ -71,6 +75,7 @@ export const HOOK_DISPATCH = {
   timeoutMarginSeconds: 5,
   timeoutGraceSeconds: 2,
   timeoutFloorSeconds: 60,
+  envStopHeld: 'RHACHET_HOOKS_STOP_HELD',
 } as const;
 
 /**
