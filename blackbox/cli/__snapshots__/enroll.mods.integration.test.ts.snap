@@ -539,6 +539,33 @@ exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case8.c5] C5
 }
 `;
 
+exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case8.c6.init] C6: a mod file of a kind a mod cannot change (an init, under a dot dir) when: [t0] a clone is enrolled, then a session stops then: the enroll and stop stderr match their snapshot 1`] = `
+{
+  "enroll": "🧢 .agent/repo=.mods
+   └─ skipped, booted as published until cured
+      └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds inits/claude.hooks/.corpus/Bash/000.route-marker.json, a kind a mod cannot change
+         └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+
+ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
+ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
+
+😶 clone enrolled
+   ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
+   └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
+
+",
+  "stop": "🧢 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
+   │  └─ role=surfer
+   │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds inits/claude.hooks/.corpus/Bash/000.route-marker.json, a kind a mod cannot change
+   │     └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+   │
+   └─ ask your human before you delete a mod
+
+",
+}
+`;
+
 exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case8.c6] C6: a mod file of a kind a mod cannot change (a readme) when: [t0] a clone is enrolled, then a session stops then: the enroll and stop stderr match their snapshot 1`] = `
 {
   "enroll": "🧢 .agent/repo=.mods

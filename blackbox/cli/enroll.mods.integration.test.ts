@@ -722,6 +722,26 @@ describe('rhx enroll — a role modded via .agent/repo=.mods', () => {
       absent: [MOD_SURFER_SHADOW, MOD_SURFER_ADD, '# modded readme'],
     },
     {
+      // the shape seen live in a director tree: an init file, under a dot dir, in a hook init dir
+      slug: 'case8.c6.init',
+      title: 'C6: a mod file of a kind a mod cannot change (an init, under a dot dir)',
+      stage: 'render',
+      plant: async ({ repo }) => {
+        const rel = 'role=surfer/inits/claude.hooks/.corpus/Bash/000.route-marker.json';
+        await fs.mkdir(path.dirname(asModsPath({ repo, rel })), { recursive: true });
+        await fs.writeFile(asModsPath({ repo, rel }), '{ "marker": "a modded route marker" }\n');
+      },
+      cure: async ({ repo }) => {
+        await fs.rm(asModsPath({ repo, rel: 'role=surfer/inits' }), { recursive: true });
+        await setSoundMods({ repo });
+      },
+      named: 'inits/claude.hooks/.corpus/Bash/000.route-marker.json, a kind a mod cannot change',
+      booted: '<mod.skipped of="surfer">',
+      fix: 'for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr',
+      present: [MOD_LIFEGUARD_SHADOW, 'a wipeout is forbidden'],
+      absent: [MOD_SURFER_SHADOW, MOD_SURFER_ADD, 'a modded route marker'],
+    },
+    {
       slug: 'case8.c7',
       title: 'C7: a not that removes a path the mod also shadows',
       stage: 'render',
