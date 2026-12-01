@@ -1,51 +1,43 @@
-import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
-
-/**
- * .what = the claude hook event each rhachet hook event lands under, as the claude adapter maps it
- * .note = `filter.when: 'after'` lands under PreToolUse, where the adapter places it
- */
-export const CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT: Record<BrainHookEvent, string> =
-  {
-    onBoot: 'SessionStart',
-    onTool: 'PreToolUse',
-    onTalk: 'UserPromptSubmit',
-    onStop: 'Stop',
-  };
+import { BRAIN_HOOK_EVENTS } from '@src/domain.objects/BrainHookEvent';
+import {
+  CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
+  CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
+  HOOK_DISPATCH_MANIFEST_NAME,
+  type HookDispatchEvent,
+} from '@src/domain.objects/HookDispatchEvent';
 
 /**
  * .what = the payload key each wired event's matcher reads, or null where claude applies no matcher
- * .why = `bin/hooks.dispatch.sh` runs every row of a keyless event, whatever its matcher; a record
- *   over every `BrainHookEvent` makes a new event declare its key before it can be wired, and
+ * .why = `bin/hooks.dispatch.sh` runs every rule of a keyless event, whatever its matcher; a record
+ *   over every `HookDispatchEvent` makes a new event declare its key before it can be wired, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the bash key table differs
  */
-export const HOOK_DISPATCH_MATCHER_KEY_OF_BRAIN_HOOK_EVENT: Record<
-  BrainHookEvent,
+export const HOOK_DISPATCH_MATCHER_KEY_OF_EVENT: Record<
+  HookDispatchEvent,
   string | null
 > = {
-  onBoot: 'source',
-  onTool: 'tool_name',
-  onTalk: null,
-  onStop: null,
+  SessionStart: 'source',
+  PreToolUse: 'tool_name',
+  PostToolUse: 'tool_name',
+  PermissionRequest: 'tool_name',
+  UserPromptSubmit: null,
+  Stop: null,
+  StopFailure: null,
 };
 
 /**
- * .what = every rhachet hook event, as a list typed without a cast
- */
-export const BRAIN_HOOK_EVENTS: BrainHookEvent[] = [
-  'onBoot',
-  'onTool',
-  'onTalk',
-  'onStop',
-];
-
-/**
- * .what = every claude event a manifest row can name, in one fixed order
- * .why = each gets one dispatcher wire, rows or not, so a row added after a seat starts rides a
+ * .what = every claude event a manifest rule can name, in one fixed order
+ * .why = each gets one dispatcher wire, rules or not, so a rule added after a seat starts rides a
  *   wire already in place
+ * .note = each rhachet event's own event, then its after event where it has one
  */
-export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
-  (event) => CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event],
-);
+export const HOOK_DISPATCH_EVENTS: HookDispatchEvent[] =
+  BRAIN_HOOK_EVENTS.flatMap((event) => {
+    const eventAfter = CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT[event];
+    return eventAfter
+      ? [CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event], eventAfter]
+      : [CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event]];
+  });
 
 /**
  * .what = the names the hook dispatcher is known by
@@ -69,7 +61,7 @@ export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
  *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
 export const HOOK_DISPATCH = {
-  manifest: 'hooks.dispatch.manifest',
+  manifest: HOOK_DISPATCH_MANIFEST_NAME,
   author: 'rhachet/hooks.dispatch',
   bin: './node_modules/rhachet/bin/hooks.dispatch.sh',
   timeoutMarginSeconds: 5,

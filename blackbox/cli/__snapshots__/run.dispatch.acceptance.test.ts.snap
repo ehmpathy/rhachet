@@ -16,7 +16,8 @@ Options:
   --all                      cost every boot spec in this repo, as a roster
   --if-present               exit silently where the role dir is absent
   --when <caller>            who invoked this, with --all — one of hook.onBoot,
-                             hook.onTool, hook.onStop, hook.onTalk
+                             hook.onTool, hook.onStop, hook.onTalk,
+                             hook.onPermission
   -h, --help                 display help for command
 "
 `;
