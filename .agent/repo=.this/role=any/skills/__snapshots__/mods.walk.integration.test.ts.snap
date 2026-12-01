@@ -226,6 +226,12 @@ $ rhx init --roles +test/surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+🧠 brain://repo=ambient
+   ├─ boot.md
+   │  └─ upgraded — 2 roles
+   └─ drift
+      └─ no change
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md

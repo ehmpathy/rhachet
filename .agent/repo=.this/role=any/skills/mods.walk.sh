@@ -50,10 +50,12 @@ mkdir -p "$WALK"
 cp -R "$REPO_ROOT/blackbox/.test/assets/with-mods/." "$WALK/"
 git -C "$WALK" init -q
 mkdir -p "$WALK/.stub-bin"
-printf '#!/usr/bin/env bash\nif [ "$1" = "--version" ]; then echo "2.1.277 (Claude Code)"; fi\nexit 0\n' > "$WALK/.stub-bin/claude"
+printf '#!/usr/bin/env bash\nif [ "$1" = "--version" ]; then echo "2.1.280 (Claude Code)"; fi\nexit 0\n' > "$WALK/.stub-bin/claude"
 chmod 755 "$WALK/.stub-bin/claude"
 export PATH="$WALK/.stub-bin:$PATH"
 unset CLAUDE_CONFIG_DIR
+# the walk's seat is no clone: a caller that is one must not hand it a serial the scratch repo lacks
+unset RHACHET_CLONE_SERIAL RHACHET_CLONE_SOCKET RHACHET_CLONE_DEPTH RHACHET_CLONE_LEAF
 # the walk is evidence, so its bytes must not hang on the caller's home: enroll notes an absent
 #   claude login and an absent grove, so a box with either would print fewer lines than a box without
 mkdir -p "$WALK/.home"
