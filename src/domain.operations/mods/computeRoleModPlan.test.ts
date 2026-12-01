@@ -224,7 +224,7 @@ describe('computeRoleModPlan', () => {
       });
     });
 
-    when('[t2] a file outside briefs and skills', () => {
+    when('[t2] a file outside briefs, skills, inits and mech.yml', () => {
       then('it is refused as out of scope', async () => {
         const error = await getError(async () =>
           computeRoleModPlan({
@@ -239,6 +239,32 @@ describe('computeRoleModPlan', () => {
         expect(error.message).toMatchSnapshot();
       });
     });
+  });
+
+  given('[case3b] a mod that ships a hook and prices it (F15)', () => {
+    when(
+      '[t0] it has an init the role ships, a new init, and a mech.yml',
+      () => {
+        then(
+          'the shipped init is a shadow, the new init an add, and the mech.yml joins no view',
+          () => {
+            const plan = computeRoleModPlan({
+              spec: asSpec([]),
+              specRole: null,
+              filesPublished: [...FILES_PUBLISHED, 'inits/claude.hooks/x.sh'],
+              filesMod: [
+                'inits/claude.hooks/x.sh',
+                'inits/claude.hooks/x.fast.sh',
+                'mech.yml',
+              ],
+            });
+            expect(plan.shadows).toEqual(['inits/claude.hooks/x.sh']);
+            expect(plan.adds).toEqual(['inits/claude.hooks/x.fast.sh']);
+            expect([...plan.shadows, ...plan.adds]).not.toContain('mech.yml');
+          },
+        );
+      },
+    );
   });
 
   given('[case4] a not that removes naught', () => {

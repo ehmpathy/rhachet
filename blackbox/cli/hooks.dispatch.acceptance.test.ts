@@ -8,11 +8,13 @@ import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
   symlinkSync,
   unlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
@@ -91,7 +93,7 @@ const runAsClaude = (input: {
   env?: Record<string, string | undefined>;
 }): { code: number; stdout: string; stderr: string } => {
   const env = Object.fromEntries(
-    Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+    Object.entries({ ...process.env, HOME: input.cwd, CLAUDE_CONFIG_DIR: undefined, CLAUDE_PROJECT_DIR: undefined, ...input.env }).filter(
       (entry): entry is [string, string] => entry[1] !== undefined,
     ),
   );
@@ -120,7 +122,7 @@ const runAsClaudeAsync = (input: {
 }): Promise<{ code: number; stdout: string; stderr: string }> =>
   new Promise((done, fail) => {
     const env = Object.fromEntries(
-      Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+      Object.entries({ ...process.env, HOME: input.cwd, CLAUDE_CONFIG_DIR: undefined, CLAUDE_PROJECT_DIR: undefined, ...input.env }).filter(
         (entry): entry is [string, string] => entry[1] !== undefined,
       ),
     );
@@ -1110,6 +1112,38 @@ describe('hook dispatcher (one process per claude event)', () => {
       });
     });
 
+    when('[t39] a PostToolUse rule scoped to Write, after a Write and after a Bash call', () => {
+      // an after hook lands on PostToolUse under a `*` wire; its own matcher must bound it to its
+      //   tools, so PostToolUse keys on tool_name as PreToolUse does
+      const manifest = asManifestOfCommands({
+        rows: [{ event: 'PostToolUse', matcher: 'Write', timeout: 5, command: 'echo after write ran' }],
+      });
+      const asPayloadOfToolAfter = (tool: string): string =>
+        JSON.stringify({ session_id: 'abc', hook_event_name: 'PostToolUse', tool_name: tool, tool_input: {} });
+      const result = useBeforeAll(async () => ({
+        write: scene.dispatchManifest({
+          name: 'after-write',
+          manifest,
+          event: 'PostToolUse',
+          payload: asPayloadOfToolAfter('Write'),
+        }),
+        bash: scene.dispatchManifest({
+          name: 'after-bash',
+          manifest,
+          event: 'PostToolUse',
+          payload: asPayloadOfToolAfter('Bash'),
+        }),
+      }));
+
+      then('the Write call runs the rule', () => {
+        expect(result.write).toEqual({ code: 0, stdout: 'after write ran\n', stderr: '' });
+      });
+
+      then('the Bash call skips the rule', () => {
+        expect(result.bash).toEqual({ code: 0, stdout: '', stderr: '' });
+      });
+    });
+
     when('[t33] one Stop through the repo actor manifest and through a `-driver` clone manifest (vision case=10)', () => {
       // a peer clone's dispatcher names its own manifest, which holds no driver rule; so its Stop
       //   runs no driver rule, while the repo actor's Stop still holds on the driver's rule
@@ -1425,6 +1459,98 @@ describe('hook dispatcher (one process per claude event)', () => {
 
       then('the decision claude reads matches the snapshot', () => {
         expect(JSON.stringify(JSON.parse(result.stdout), null, 2)).toMatchSnapshot();
+      });
+    });
+
+    when('[t22b] PermissionRequest fails toward the human', () => {
+      const asBehaviorJson = (behavior: 'allow' | 'deny'): string =>
+        JSON.stringify({
+          hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior } },
+        });
+      const allow = `printf '%s' '${asBehaviorJson('allow')}'`;
+      const payload = JSON.stringify({ hook_event_name: 'PermissionRequest', tool_name: 'Bash' });
+      const dispatch = (input: { name: string; lines: Array<{ timeout: number; command: string }> }) =>
+        scene.dispatchManifest({
+          name: input.name,
+          manifest: asManifestOfCommands({
+            rows: input.lines.map((line) => ({ event: 'PermissionRequest', matcher: 'Bash', ...line })),
+          }),
+          event: 'PermissionRequest',
+          payload,
+        });
+      const result = useBeforeAll(async () => ({
+        allowAlone: dispatch({ name: 'permission-allow', lines: [{ timeout: 5, command: allow }] }),
+        blocked: dispatch({
+          name: 'permission-blocked',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 5, command: "echo '✋ ConstraintError: rm -rf outside the repo is not allowed' >&2; exit 2" },
+          ],
+        }),
+        crashed: dispatch({
+          name: 'permission-crashed',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 5, command: "echo 'the guard broke' >&2; exit 3" },
+          ],
+        }),
+        hung: dispatch({
+          name: 'permission-hung',
+          lines: [
+            { timeout: 5, command: allow },
+            { timeout: 1, command: 'sleep 30' },
+          ],
+        }),
+        absent: runAsClaude({
+          cwd: scene.cwd,
+          command: 'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/absent.manifest PermissionRequest',
+          payload,
+        }),
+      }));
+
+      then('[t0] an allow alone stands', () => {
+        expect(result.allowAlone.code).toEqual(0);
+        expect(result.allowAlone.stdout).toEqual(asBehaviorJson('allow'));
+      });
+
+      then('[t1] a block is written as a deny decision, exit 0, with the blocker named', () => {
+        expect(result.blocked.code).toEqual(0);
+        const decision = JSON.parse(result.blocked.stdout).hookSpecificOutput;
+        expect(decision.hookEventName).toEqual('PermissionRequest');
+        expect(decision.decision.behavior).toEqual('deny');
+        expect(decision.decision.interrupt).toEqual(false);
+        expect(decision.decision.message).toContain(
+          '✋ ConstraintError: rm -rf outside the repo is not allowed',
+        );
+        expect(decision.decision.message).toContain('🪝 hooks.dispatch PermissionRequest blocked by');
+      });
+
+      then('[t1] the deny decision matches the snapshot', () => {
+        expect(JSON.stringify(JSON.parse(result.blocked.stdout), null, 2)).toMatchSnapshot();
+      });
+
+      then('[t2] a crash beside an allow drops the allow: stdout empty, its own code, the cause named', () => {
+        expect(result.crashed.code).toEqual(3);
+        expect(result.crashed.stdout).toEqual('');
+        expect(result.crashed.stderr).toContain('the guard broke');
+        expect(result.crashed.stderr).toContain(
+          '💥 MalfunctionError: a PermissionRequest rule failed, so no allow beside it stands; the prompt goes to the human',
+        );
+      });
+
+      then('[t2] a hang beside an allow drops the allow too, exit 124', () => {
+        expect(result.hung.code).toEqual(124);
+        expect(result.hung.stdout).toEqual('');
+        expect(result.hung.stderr).toContain('timed out after 1s');
+        expect(result.hung.stderr).toContain(
+          '💥 MalfunctionError: a PermissionRequest rule failed, so no allow beside it stands; the prompt goes to the human',
+        );
+      });
+
+      then('[t3] an absent manifest exits 1, stdout empty: the prompt shows', () => {
+        expect(result.absent.code).toEqual(1);
+        expect(result.absent.stdout).toEqual('');
+        expect(result.absent.stderr).toContain('✋ ConstraintError: hook dispatch manifest not found');
       });
     });
 
@@ -2294,7 +2420,18 @@ module.exports = { getRoleRegistry };
       });
 
       then('the clone actor holds one `*` wire per mapped event, named at its own manifest', () => {
-        const events = ['PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit'];
+        // the enroll writes the clone settings itself, in claude's own event names, so each after
+        //   event is placeable too; the repo actor's four are the installed adapter's, which
+        //   declares no hookMoments yet
+        const events = [
+          'PermissionRequest',
+          'PostToolUse',
+          'PreToolUse',
+          'SessionStart',
+          'Stop',
+          'StopFailure',
+          'UserPromptSubmit',
+        ];
         expect(Object.keys(scene.settings.hooks).sort()).toEqual(events);
         for (const event of events) {
           const hooks = asHooksOfEvent({ settings: scene.settings, event });
@@ -2798,6 +2935,484 @@ module.exports = { getRoleRegistry };
             scene.initAbsent.stdout.trim(),
           ].join('\n'),
         ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case9] a role whose hooks sit where the installed adapter cannot place them', () => {
+    // an after hook on an event with no after moment is refused at sync; an onPermission rule on an
+    //   adapter that declares no hookMoments is named as stranded, never dropped in silence
+    const asRoleRegistry = (input: { hooks: string }): string => `
+const getRoleRegistry = () => ({
+  slug: 'test',
+  readme: { uri: 'readme.md' },
+  roles: [
+    {
+      slug: 'tester',
+      name: 'Tester',
+      purpose: 'test role whose hooks the adapter cannot place',
+      readme: { uri: 'roles/tester/readme.md' },
+      traits: [],
+      skills: { dirs: { uri: 'roles/tester/skills' }, refs: [] },
+      briefs: { dirs: { uri: 'roles/tester/briefs' } },
+      inits: { dirs: { uri: 'roles/tester/inits' } },
+      ${input.hooks}
+    },
+  ],
+});
+module.exports = { getRoleRegistry };
+`;
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      const registryPath = join(cwd, 'node_modules/rhachet-roles-test/dist/index.js');
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-placement-home' }) };
+      const syncHooks = (input: { hooks: string }) => {
+        writeFileSync(registryPath, asRoleRegistry({ hooks: input.hooks }));
+        return invokeRhachetCliBinary({ args: ['init', '--roles', 'tester', '--hooks'], cwd, env, logOnError: false });
+      };
+      const afterless = syncHooks({
+        hooks: `hooks: { onBrain: { onBoot: [{ command: 'echo boot', timeout: 'PT10S', filter: { when: 'after' } }] } },`,
+      });
+      const permission = syncHooks({
+        hooks: `hooks: { onBrain: { onPermission: [{ command: 'echo permit', timeout: 'PT10S' }] } },`,
+      });
+      return { cwd, afterless, permission };
+    });
+
+    when('[t0] an onBoot hook asks for an after moment', () => {
+      then('the sync refuses the rule with its fix, wires no rule for it, and exits nonzero', () => {
+        // a hook-sync fault set exits 1, at its harsher owner (asHookSyncFailureHeader); the rule
+        //   still names its own class and fix
+        expect(scene.afterless.status).toEqual(1);
+        expect(scene.afterless.stdout).toContain('✋ ConstraintError: a onBoot hook has no after moment');
+        expect(scene.afterless.stdout).toContain("hint = drop `when: 'after'` from the onBoot hook");
+        expect(scene.afterless.stdout).toContain('0 rules → 4 dispatchers, one per event');
+        expect(scene.afterless.stdout).toContain('💥 MalfunctionError: 1 hook sync error');
+      });
+    });
+
+    when('[t1] an onPermission hook, on an adapter that declares no hookMoments', () => {
+      then('the sync succeeds, and names the stranded rule', () => {
+        expect(scene.permission.status).toEqual(0);
+        expect(scene.permission.stdout).toContain('🟡 1 rule unsupported, on events this brain cannot place');
+        expect(scene.permission.stdout).toContain('PermissionRequest = 1 rule');
+      });
+    });
+
+    then('the outputs a human reads match the snapshot', () => {
+      expect(
+        [
+          '=== an after hook on onBoot (stdout) ===',
+          scene.afterless.stdout.split(scene.cwd).join('$CWD').trim(),
+          '=== an after hook on onBoot (stderr) ===',
+          scene.afterless.stderr.split(scene.cwd).join('$CWD').trim(),
+          '=== an onPermission hook, stranded (stdout) ===',
+          scene.permission.stdout.split(scene.cwd).join('$CWD').replace(/hash=[0-9a-f]+/g, 'hash=__HEX__').trim(),
+        ].join('\n'),
+      ).toMatchSnapshot();
+    });
+  });
+
+  given('[case11] a manifest beside its compiled mech record', () => {
+    // the record is what `rhx init --hooks` compiles from each mech.yml; here it is written by hand,
+    //   so each dispatcher path is reached with no role churn. one entry per rule:
+    //   author · command · line · fits · deny · safety · cpu · wall · source
+    // the claim each case proves: a record cuts cost and never changes what the call returns
+    const AUTHOR = 'repo=test/role=tester';
+    const SOURCE = '.agent/repo=test/role=tester/mech.yml';
+    const HEAD = '# rhachet hooks.dispatch.mech · compiled from mech.yml at init --hooks; the dispatcher reads this file, never the yaml';
+    const COMMAND = {
+      // a guard that refuses only a README, as its fits declares
+      readme: `grep -qE '"file_path":"[^"]*/[A-Z]+[.]md"' && { echo "readme guard ran" 1>&2; exit 2; }; exit 0`,
+      planmode: "touch planmode.ran; echo '✋ ConstraintError: EnterPlanMode is forbidden' 1>&2; exit 2",
+      badfits: 'touch badfits.ran',
+    } as const;
+    const asRecordEntry = (input: { command: string; name: string; fits?: string; deny?: string }): string =>
+      [AUTHOR, input.command, input.name, input.fits ?? '', input.deny ?? '', '1', '', '', SOURCE].join('\x1f');
+    const manifestText = asManifestOfCommands({
+      rows: [
+        { event: 'PreToolUse', matcher: 'Write', timeout: 5, command: COMMAND.readme },
+        { event: 'PreToolUse', matcher: 'EnterPlanMode', timeout: 5, command: COMMAND.planmode },
+        { event: 'PreToolUse', matcher: 'Edit', timeout: 5, command: COMMAND.badfits },
+      ],
+    });
+
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      mkdirSync(join(cwd, '.claude'), { recursive: true });
+      mkdirSync(join(cwd, '.agent/repo=test/role=tester'), { recursive: true });
+
+      // the source first, then the record, so the record is the newer of the two
+      writeFileSync(join(cwd, SOURCE), 'hook:\n  readme:\n    fits: x\n');
+      const past = new Date(Date.now() - 60_000);
+      utimesSync(join(cwd, SOURCE), past, past);
+
+      // one manifest with a record (priced), and the same manifest with none (stock)
+      writeFileSync(join(cwd, '.claude/priced.manifest'), manifestText);
+      writeFileSync(join(cwd, '.claude/stock.manifest'), manifestText);
+      writeFileSync(
+        join(cwd, '.claude/priced.mech'),
+        [
+          HEAD,
+          `#@source\x1f${SOURCE}`,
+          asRecordEntry({ command: COMMAND.readme, name: 'forbid-shouted-readme', fits: '"file_path":"[^"]*/[A-Z]+\\.md"' }),
+          asRecordEntry({ command: COMMAND.planmode, name: 'forbid-planmode', deny: '✋ ConstraintError: EnterPlanMode is forbidden' }),
+          asRecordEntry({ command: COMMAND.badfits, name: 'bad-fits', fits: '([' }),
+          '',
+        ].join('\n'),
+      );
+      const asPayloadOfWrite = (filePath: string): string =>
+        JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: filePath } });
+      const dispatch = (input: { manifest: string; payload: string }) =>
+        runAsClaude({
+          cwd,
+          command: `bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/${input.manifest}.manifest PreToolUse`,
+          payload: input.payload,
+        });
+      const priced = (payload: string) => dispatch({ manifest: 'priced', payload });
+      const stock = (payload: string) => dispatch({ manifest: 'stock', payload });
+
+      const fresh = {
+        misfit: priced(asPayloadOfWrite('src/readme.notes.md')),
+        fit: priced(asPayloadOfWrite('docs/README.md')),
+        deny: priced(asPayloadOfTool('EnterPlanMode')),
+        planmodeRan: existsSync(join(cwd, 'planmode.ran')),
+        badfits: priced(asPayloadOfTool('Edit')),
+        badfitsRan: existsSync(join(cwd, 'badfits.ran')),
+      };
+      const stockOf = {
+        misfit: stock(asPayloadOfWrite('src/readme.notes.md')),
+        fit: stock(asPayloadOfWrite('docs/README.md')),
+        deny: stock(asPayloadOfTool('EnterPlanMode')),
+        badfits: stock(asPayloadOfTool('Edit')),
+      };
+
+      // the source moves past the record: every rule of its role runs at the stock price
+      const future = new Date(Date.now() + 60_000);
+      utimesSync(join(cwd, SOURCE), future, future);
+      unlinkSync(join(cwd, 'planmode.ran'));
+      const staleDeny = priced(asPayloadOfTool('EnterPlanMode'));
+      const stale = {
+        deny: staleDeny,
+        planmodeRan: existsSync(join(cwd, 'planmode.ran')),
+        again: priced(asPayloadOfTool('EnterPlanMode')),
+      };
+
+      // a malformed rule on Write, beside the sound Edit rule: an Edit call it cannot gate
+      const [manifestHead, ...manifestRest] = manifestText.split('\n');
+      writeFileSync(
+        join(cwd, '.claude/malformed.manifest'),
+        [manifestHead, ['PreToolUse', 'Write', '5', AUTHOR].join('\x1f'), ...manifestRest].join('\n'),
+      );
+      unlinkSync(join(cwd, 'badfits.ran'));
+      const malformed = {
+        edit: dispatch({ manifest: 'malformed', payload: asPayloadOfTool('Edit') }),
+        badfitsRan: existsSync(join(cwd, 'badfits.ran')),
+        write: dispatch({ manifest: 'malformed', payload: asPayloadOfWrite('docs/README.md') }),
+      };
+
+      return { fresh, stockOf, stale, malformed };
+    });
+
+    when('[t0] a Write the fits regex rules out', () => {
+      then('the rule is skipped in-process, and the call returns what its stock run returns', () => {
+        expect(scene.fresh.misfit).toEqual({ code: 0, stdout: '', stderr: '' });
+        expect(scene.fresh.misfit).toEqual(scene.stockOf.misfit);
+      });
+    });
+
+    when('[t1] a Write the fits regex matches', () => {
+      then('the rule runs, and returns what its stock run returns', () => {
+        expect(scene.fresh.fit.code).toEqual(2);
+        expect(scene.fresh.fit).toEqual(scene.stockOf.fit);
+      });
+    });
+
+    when('[t2] a call a deny line names', () => {
+      then('no process starts', () => {
+        expect(scene.fresh.planmodeRan).toEqual(false);
+      });
+
+      then('the call returns the stock verdict, its tail line marked `(deny)`', () => {
+        expect(scene.fresh.deny.code).toEqual(2);
+        expect(scene.fresh.deny.stderr).toContain('✋ ConstraintError: EnterPlanMode is forbidden');
+        expect(scene.fresh.deny.stderr).toContain(`🪝 hooks.dispatch PreToolUse blocked by ${COMMAND.planmode} (deny)`);
+        expect(scene.fresh.deny).toEqual({
+          ...scene.stockOf.deny,
+          stderr: scene.stockOf.deny.stderr.replace(
+            `blocked by ${COMMAND.planmode}`,
+            `blocked by ${COMMAND.planmode} (deny)`,
+          ),
+        });
+      });
+    });
+
+    when('[t3] a rule whose fits regex does not compile', () => {
+      then('the rule runs, and the verdict is its stock verdict', () => {
+        expect(scene.fresh.badfitsRan).toEqual(true);
+        expect(scene.fresh.badfits.code).toEqual(scene.stockOf.badfits.code);
+        expect(scene.fresh.badfits.stdout).toEqual(scene.stockOf.badfits.stdout);
+      });
+
+      then('stderr names the regex, the rule, and the fix', () => {
+        expect(scene.fresh.badfits.stderr).toContain('🟡 hook line fits is no valid regex: `([`');
+        expect(scene.fresh.badfits.stderr).toContain('fix = fix the fits: regex of its mech.yml line');
+        expect(scene.fresh.badfits.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t4] the mech.yml moved after the record was written, with no init', () => {
+      then('the deny no longer applies: its rule runs, with the stock verdict', () => {
+        expect(scene.stale.planmodeRan).toEqual(true);
+        expect(scene.stale.deny.code).toEqual(scene.stockOf.deny.code);
+        expect(scene.stale.deny.stdout).toEqual(scene.stockOf.deny.stdout);
+        expect(scene.stale.deny.stderr).toContain(scene.stockOf.deny.stderr);
+      });
+
+      then('stderr names the stale mech.yml and the fix, on the first call', () => {
+        expect(scene.stale.deny.stderr).toContain(
+          '🟡 test/tester mech.yml changed after the last init; its hooks run at the stock price',
+        );
+        expect(scene.stale.deny.stderr).toContain('fix = run `npx rhx init --hooks` to rewrite the record');
+        expect(scene.stale.deny.stderr).toMatchSnapshot();
+      });
+
+      then('a second call names it no more, and returns what its stock run returns', () => {
+        expect(scene.stale.again).toEqual(scene.stockOf.deny);
+      });
+    });
+
+    when('[t5] a malformed rule that cannot gate the call, beside a sound rule', () => {
+      then('the sound rule runs, and the call passes', () => {
+        expect(scene.malformed.badfitsRan).toEqual(true);
+        expect(scene.malformed.edit.code).toEqual(0);
+        expect(scene.malformed.edit.stdout).toEqual('');
+      });
+
+      then('stderr names the malformed line and the fix', () => {
+        expect(scene.malformed.edit.stderr).toContain(
+          '🟡 hook dispatch manifest line 2 is malformed',
+        );
+        expect(scene.malformed.edit.stderr).toContain('rhx init --hooks');
+        expect(scene.malformed.edit.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t6] the same malformed rule, on a call it could gate', () => {
+      then('the dispatcher fails closed and names the fix, as before', () => {
+        expect(scene.malformed.write.code).toEqual(2);
+        expect(scene.malformed.write.stderr).toContain(
+          '✋ ConstraintError: hook dispatch manifest row is malformed',
+        );
+      });
+    });
+  });
+
+  given('[case10] a mech.yml in the old form, met by init', () => {
+    // an upgrade meets each old-form line at once: one refusal lists every line at its file:line,
+    //   with its fix, and init writes no record and no manifest until the file is moved
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setAllExecutable({ dir: join(cwd, 'node_modules/rhachet-roles-test/roles') });
+      setRhachetLinkedInto({ cwd });
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-mech-old-home' }) };
+      const initFirst = invokeRhachetCliBinary({ args: ['init', '--roles', 'tester', '--hooks'], cwd, env });
+      const mechPath = join(cwd, '.agent/repo=test/role=tester/mech.yml');
+      const recordPath = join(cwd, '.claude/hooks.dispatch.mech');
+      const manifestPath = join(cwd, '.claude/hooks.dispatch.manifest');
+      const readOrNull = (path: string): string | null => (existsSync(path) ? readFileSync(path, 'utf-8') : null);
+      const before = { record: readOrNull(recordPath), manifest: readOrNull(manifestPath) };
+
+      // three lines to move: a claude event name, the onTool: key, and a bare Stop
+      writeFileSync(
+        mechPath,
+        [
+          'hook:',
+          '  a:',
+          '    on: PreToolUse Write',
+          '  b:',
+          '    on: onTool Write',
+          "    onTool: '[A-Z]+\\.md'",
+          '  c:',
+          '    on: Stop',
+          '',
+        ].join('\n'),
+      );
+      const initMany = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env, logOnError: false });
+      const afterMany = { record: readOrNull(recordPath), manifest: readOrNull(manifestPath) };
+
+      // one line to move: refused as that line alone
+      writeFileSync(mechPath, ['hook:', '  c:', '    on: Stop', ''].join('\n'));
+      const initOne = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env, logOnError: false });
+      return { cwd, initFirst, before, initMany, afterMany, initOne };
+    });
+
+    when('[t0] init --hooks meets three old-form lines', () => {
+      then('it refuses with exit 2, and lists each line at its file:line', () => {
+        expect(scene.initFirst.status).toEqual(0);
+        expect(scene.initMany.status).toEqual(2);
+        expect(scene.initMany.stderr).toContain('mech.yml: 3 lines to change');
+        ['mech.yml:3', 'mech.yml:6', 'mech.yml:8'].forEach((at) =>
+          expect(scene.initMany.stderr).toContain(at),
+        );
+        expect(scene.initMany.stderr).toContain('`onTool:` is no line key');
+      });
+
+      then('it writes naught: the record and the manifest are as they were', () => {
+        expect(scene.afterMany).toEqual(scene.before);
+      });
+    });
+
+    when('[t1] init --hooks meets one old-form line', () => {
+      then('it refuses with exit 2, and names that line alone', () => {
+        expect(scene.initOne.status).toEqual(2);
+        expect(scene.initOne.stderr).toContain('mech.yml:3: ');
+        expect(scene.initOne.stderr).not.toContain('lines to change');
+      });
+    });
+
+    then('the refusals a human reads match the snapshot — on STDERR', () => {
+      expect(
+        [
+          '=== three lines to move ===',
+          scene.initMany.stderr.split(scene.cwd).join('$CWD').trim(),
+          '=== one line to move ===',
+          scene.initOne.stderr.split(scene.cwd).join('$CWD').trim(),
+        ].join('\n'),
+      ).toMatchSnapshot();
+    });
+  });
+
+  given('[case12] a priced rule beside an unpriced one, and the run ledger', () => {
+    // a priced rule (one with a record entry) runs under a measure subshell and appends one ledger
+    //   entry per event; an unpriced rule forks as before, and writes none
+    const AUTHOR = 'repo=test/role=tester';
+    const SOURCE = '.agent/repo=test/role=tester/mech.yml';
+    const HEAD = '# rhachet hooks.dispatch.mech · compiled from mech.yml at init --hooks; the dispatcher reads this file, never the yaml';
+    const COMMAND = {
+      // a pass writes no stderr a test can read, so each run leaves a marker file instead
+      priced: 'touch priced.ran; [ -n "${RHACHET_HOOK_DELEGATE:-}" ] && touch priced.dlg; exit 0',
+      unpriced: 'touch unpriced.ran; [ -n "${RHACHET_HOOK_DELEGATE:-}" ] && touch unpriced.dlg; exit 0',
+      denied: "echo 'the denied rule ran' 1>&2; exit 2",
+      skipped: "echo 'the skipped rule ran' 1>&2; exit 2",
+    } as const;
+    const asRecordEntry = (input: { command: string; name: string; fits?: string; deny?: string }): string =>
+      [AUTHOR, input.command, input.name, input.fits ?? '', input.deny ?? '', '1', '', '', SOURCE].join('\x1f');
+
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      mkdirSync(join(cwd, '.claude'), { recursive: true });
+      mkdirSync(join(cwd, '.agent/repo=test/role=tester'), { recursive: true });
+      writeFileSync(join(cwd, SOURCE), 'hook:\n  priced:\n    fits: x\n');
+      const past = new Date(Date.now() - 60_000);
+      utimesSync(join(cwd, SOURCE), past, past);
+      writeFileSync(
+        join(cwd, '.claude/priced.manifest'),
+        asManifestOfCommands({
+          rows: [
+            { event: 'PreToolUse', matcher: 'Bash', timeout: 5, command: COMMAND.priced },
+            { event: 'PreToolUse', matcher: 'Bash', timeout: 5, command: COMMAND.unpriced },
+            { event: 'PreToolUse', matcher: 'EnterPlanMode', timeout: 5, command: COMMAND.denied },
+            { event: 'PreToolUse', matcher: 'Write', timeout: 5, command: COMMAND.skipped },
+          ],
+        }),
+      );
+      writeFileSync(
+        join(cwd, '.claude/priced.mech'),
+        [
+          HEAD,
+          `#@source\x1f${SOURCE}`,
+          asRecordEntry({ command: COMMAND.priced, name: 'priced-run' }),
+          asRecordEntry({ command: COMMAND.denied, name: 'denied-run', deny: '✋ ConstraintError: denied' }),
+          asRecordEntry({ command: COMMAND.skipped, name: 'skipped-run', fits: 'never-in-a-payload' }),
+          '',
+        ].join('\n'),
+      );
+      const ledgerDir = genTempDir({ slug: 'hooks-dispatch-ledger' });
+      const offDir = genTempDir({ slug: 'hooks-dispatch-ledger-off' });
+      const dispatch = (input: { payload: string; env: Record<string, string> }) =>
+        runAsClaude({
+          cwd,
+          command: 'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/priced.manifest PreToolUse',
+          payload: input.payload,
+          env: input.env,
+        });
+      const bash = dispatch({ payload: asPayloadBash('pwd'), env: { RHACHET_MECH_LEDGER_DIR: ledgerDir } });
+      const deny = dispatch({ payload: asPayloadOfTool('EnterPlanMode'), env: { RHACHET_MECH_LEDGER_DIR: ledgerDir } });
+      const write = dispatch({
+        payload: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: 'a.md' } }),
+        env: { RHACHET_MECH_LEDGER_DIR: ledgerDir },
+      });
+      const off = dispatch({ payload: asPayloadBash('pwd'), env: { RHACHET_MECH_LEDGER_DIR: offDir, RHACHET_MECH_LEDGER: '0' } });
+      const entries = readdirSync(ledgerDir)
+        .filter((name) => name.endsWith('.jsonl'))
+        .flatMap((name) => readFileSync(join(ledgerDir, name), 'utf-8').split('\n'))
+        .filter((line) => line.length > 0)
+        .map((line) => JSON.parse(line) as Record<string, unknown>);
+      const dispatcherText = readFileSync(join(cwd, 'node_modules/rhachet/bin/hooks.dispatch.sh'), 'utf-8');
+      const ran = {
+        priced: existsSync(join(cwd, 'priced.ran')),
+        unpriced: existsSync(join(cwd, 'unpriced.ran')),
+        pricedDlg: existsSync(join(cwd, 'priced.dlg')),
+        unpricedDlg: existsSync(join(cwd, 'unpriced.dlg')),
+      };
+      return { bash, deny, write, off, entries, ran, offFiles: readdirSync(offDir), dispatcherText };
+    });
+
+    when('[t0] the dispatcher text is read', () => {
+      then('its two copies of the rule text match line for line', () => {
+        const copies = [...scene.dispatcherText.matchAll(/# rule text: begin\n([\s\S]*?)# rule text: end/g)].map((match) =>
+          match[1]!
+            .split('\n')
+            .map((line) => line.trim())
+            .join('\n'),
+        );
+        expect(copies).toHaveLength(2);
+        expect(copies[0]).toEqual(copies[1]);
+      });
+    });
+
+    when('[t1] a Bash call meets a priced rule and an unpriced rule', () => {
+      then('both run, and the call passes', () => {
+        expect(scene.bash).toEqual({ code: 0, stdout: '', stderr: '' });
+        expect(scene.ran.priced).toEqual(true);
+        expect(scene.ran.unpriced).toEqual(true);
+      });
+
+      then('only the priced rule sees the delegate signal', () => {
+        expect(scene.ran.pricedDlg).toEqual(true);
+        expect(scene.ran.unpricedDlg).toEqual(false);
+      });
+
+      then('the ledger has one run entry, for the priced rule alone', () => {
+        // the Bash call and the ledger-off call both run the priced rule; only the first writes here
+        const runs = scene.entries.filter((entry) => entry.mech === 'test.tester.priced-run');
+        expect(runs).toHaveLength(1);
+        expect(runs[0]).toMatchObject({ event: 'PreToolUse', exit: 0, delegated: 0, struck: 0 });
+        expect(runs[0]!.cpu).toBeGreaterThanOrEqual(0);
+        expect(runs[0]!.wall).toBeGreaterThanOrEqual(0);
+        expect(scene.entries.filter((entry) => String(entry.mech).includes('unpriced'))).toHaveLength(0);
+      });
+    });
+
+    when('[t2] a deny and a fits skip', () => {
+      then('each verdict is its own, and each writes one entry named so', () => {
+        expect(scene.deny.code).toEqual(2);
+        // the tail line quotes the rule's command; the rule's own output line never appears
+        expect(scene.deny.stderr.split('\n')).not.toContain('the denied rule ran');
+        expect(scene.write).toEqual({ code: 0, stdout: '', stderr: '' });
+        expect(scene.entries.find((entry) => entry.mech === 'test.tester.denied-run')).toMatchObject({ exit: 2, cut: 'deny' });
+        expect(scene.entries.find((entry) => entry.mech === 'test.tester.skipped-run')).toMatchObject({ exit: 0, skipped: 1 });
+      });
+    });
+
+    when('[t3] RHACHET_MECH_LEDGER=0', () => {
+      then('the call passes, and no ledger file is written', () => {
+        expect(scene.off.code).toEqual(0);
+        expect(scene.offFiles).toEqual([]);
       });
     });
   });

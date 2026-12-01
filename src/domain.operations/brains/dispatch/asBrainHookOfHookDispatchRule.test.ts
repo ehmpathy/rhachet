@@ -20,6 +20,9 @@ describe('asBrainHookOfHookDispatchRule', () => {
     { claude: 'PreToolUse', hook: 'onTool' },
     { claude: 'UserPromptSubmit', hook: 'onTalk' },
     { claude: 'Stop', hook: 'onStop' },
+    { claude: 'PostToolUse', hook: 'onTool' },
+    { claude: 'PermissionRequest', hook: 'onPermission' },
+    { claude: 'StopFailure', hook: 'onStop' },
   ] as const;
   EVENT_CASES.map((thisCase) =>
     test(`reads claude event ${thisCase.claude} back as ${thisCase.hook}`, () => {

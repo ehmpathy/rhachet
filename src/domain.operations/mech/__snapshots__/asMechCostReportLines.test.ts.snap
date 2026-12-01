@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechCostReportLines given: [case1] one role and two events then: the readout reads as before 1`] = `
+"🧮 roles mech cost --kind hook --hours 72
+   ├─ ehmpathy/mechanic
+   │  ├─ run = 17 · in = 2 · quarantined = 1 · idle = 1
+   │  └─ over = 1 · measured = 15
+   ├─ events
+   │  ├─ PreToolUse * = 3 rules (live 3, quarantined 0) · starts 2
+   │  └─ PreToolUse Bash = 9 rules (live 8, quarantined 1) · starts 7
+   └─ summary
+      └─ run=17 · in=2 · quarantined=1 · retired=0 · external=0 · planned=0 · idle=1 · unwired=0 · over=1 · measured=15 (run ledger, 3 day files, 72h)"
+`;

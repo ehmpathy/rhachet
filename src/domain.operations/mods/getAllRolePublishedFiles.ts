@@ -1,4 +1,9 @@
-import type { RoleModdedViewSource } from '@src/domain.objects/RoleModdedViewRecord';
+import {
+  ROLE_VIEW_KINDS,
+  type RoleModdedViewSource,
+  type RoleModdedViewSources,
+  type RoleViewKind,
+} from '@src/domain.objects/RoleModdedViewRecord';
 import { asPathRelPosix } from '@src/infra/filesystem/asPathRelPosix';
 import { getAllFilesFromDir } from '@src/infra/filesystem/getAllFilesFromDir';
 
@@ -11,7 +16,7 @@ import { posix, resolve } from 'node:path';
  */
 const getAllSourceFilesOfKind = (input: {
   roleDir: string;
-  kind: 'briefs' | 'skills';
+  kind: RoleViewKind;
   sources: RoleModdedViewSource[];
 }): (readonly [string, string])[] =>
   input.sources.flatMap((source) => {
@@ -39,20 +44,14 @@ const getAllSourceFilesOfKind = (input: {
  */
 export const getAllRolePublishedFiles = (input: {
   roleDir: string;
-  sources: {
-    briefs: RoleModdedViewSource[];
-    skills: RoleModdedViewSource[];
-  };
+  sources: RoleModdedViewSources;
 }): Map<string, string> =>
-  new Map([
-    ...getAllSourceFilesOfKind({
-      roleDir: input.roleDir,
-      kind: 'briefs',
-      sources: input.sources.briefs,
-    }),
-    ...getAllSourceFilesOfKind({
-      roleDir: input.roleDir,
-      kind: 'skills',
-      sources: input.sources.skills,
-    }),
-  ]);
+  new Map(
+    ROLE_VIEW_KINDS.flatMap((kind) =>
+      getAllSourceFilesOfKind({
+        roleDir: input.roleDir,
+        kind,
+        sources: input.sources[kind],
+      }),
+    ),
+  );

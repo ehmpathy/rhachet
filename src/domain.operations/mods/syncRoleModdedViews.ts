@@ -2,7 +2,7 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import type { RoleModdedViewSource } from '@src/domain.objects/RoleModdedViewRecord';
+import type { RoleModdedViewSources } from '@src/domain.objects/RoleModdedViewRecord';
 import { asRepoSlugKind } from '@src/domain.operations/role/asRepoSlugKind';
 import { asRoleDir } from '@src/domain.operations/role/asRoleDir';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
@@ -13,7 +13,7 @@ import { asRoleModRefusalError } from './asRoleModRefusalError';
 import { asRoleModStrayEntryError } from './asRoleModStrayEntryError';
 import { assertRoleModNotsSpareHookSkills } from './assertRoleModNotsSpareHookSkills';
 import { delRoleKindDirSwapLeftovers } from './delRoleKindDirSwapLeftovers';
-import { getAllRoleViewSources } from './getAllRoleViewSources';
+import { getAllRoleViewSourcesByKind } from './getAllRoleViewSourcesByKind';
 import { getOneRoleModdedViewRecord } from './getOneRoleModdedViewRecord';
 import { getOneRoleModHookBasis } from './getOneRoleModHookBasis';
 import { getOneRoleModStateOrRefusal } from './getOneRoleModStateOrRefusal';
@@ -70,7 +70,7 @@ const setRoleUnmoddedViewOrRefusal = (
   input: {
     role: string;
     roleDir: string;
-    sources: { briefs: RoleModdedViewSource[]; skills: RoleModdedViewSource[] };
+    sources: RoleModdedViewSources;
   },
   context: ContextCli,
 ): Array<{ role: string; error: ConstraintError }> => {
@@ -364,10 +364,7 @@ const setRoleOrphanViewReverted = (
   try {
     const record = getOneRoleModdedViewRecord({ roleDir });
     if (!record) return { refusals: [], isReverted: false };
-    const sources = {
-      briefs: getAllRoleViewSources({ roleDir, kind: 'briefs', record }),
-      skills: getAllRoleViewSources({ roleDir, kind: 'skills', record }),
-    };
+    const sources = getAllRoleViewSourcesByKind({ roleDir, record });
     const refusals = setRoleUnmoddedViewOrRefusal(
       { role: input.ref.role, roleDir, sources },
       context,

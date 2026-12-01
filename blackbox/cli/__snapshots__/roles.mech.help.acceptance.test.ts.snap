@@ -1,0 +1,65 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech [options] [command]
+
+read what each priced mech costs and spent, and measure a hook against its stock
+twin
+
+Options:
+  -h, --help         display help for command
+
+Commands:
+  ledger [options]   grade each priced hook of this seat against its mech.yml
+                     line
+  cost [options]     per role, what each line of one mech.yml kind comes to,
+                     then per event
+  measure [options]  one priced hook against its stock twin: parity of verdicts,
+                     and cost, over a payload corpus
+  help [command]     display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech cost --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech cost [options]
+
+per role, what each line of one mech.yml kind comes to, then per event
+
+Options:
+  --kind <section>    hook, cron, daemon, or skill (default: hook)
+  --role <slug>       one role alone (default: every priced role)
+  --hours <count>     the ledger window, in hours (default: 72)
+  --min-runs <count>  the runs a line needs before it is judged over (default:
+                      20)
+  --output <form>     tree or json (default: tree)
+  -h, --help          display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech ledger --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech ledger [options]
+
+grade each priced hook of this seat against its mech.yml line
+
+Options:
+  --days <count>   the window, in days back from now (default: 1)
+  --output <form>  tree or json (default: tree)
+  -h, --help       display help for command
+"
+`;
+
+exports[`rhachet roles mech --help given: [case1] each new subcommand when: [t0] roles mech measure --help then: the help renders as snapshotted — on STDOUT: stdout-help 1`] = `
+"Usage: rhachet roles mech measure [options]
+
+one priced hook against its stock twin: parity of verdicts, and cost, over a
+payload corpus
+
+Options:
+  --hook <name>    a mech.yml line name, or its full key (repo.role.line)
+  --corpus <dir>   a dir of hook payloads, <tool>/*.json or *.json (default:
+                   .corpus/<line> beside its mech.yml)
+  --runs <count>   the runs of each payload, each side (default: 5)
+  --output <form>  tree or json (default: tree)
+  -h, --help       display help for command
+"
+`;

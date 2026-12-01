@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
+import { getIsPathPresent } from '@/blackbox/.test/infra/getIsPathPresent';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -996,14 +997,58 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
   );
 
   /**
-   * .what = a mod file of a kind a mod may not change, one per row (usecase 11): a readme, an
-   *   init, and a keyrack manifest
+   * .what = a mod file of a kind a mod may not change, one per entry (usecase 11): a readme and
+   *   a keyrack manifest
+   * .note = an init is no longer refused: a mod may ship a hook file (F15, case11.5 below)
    */
   const CASES_KIND_REFUSED = [
-    { slug: 'case11.4', title: 'a mod that holds a readme', rel: 'readme.md', content: '# modded readme\n' },
-    { slug: 'case11.5', title: 'a mod that holds an init', rel: 'inits/claude.hooks.sh', content: '#!/usr/bin/env bash\necho modded\n' },
-    { slug: 'case11.6', title: 'a mod that holds a keyrack manifest', rel: 'keyrack.yml', content: 'org: test\n' },
+    { slug: 'case11.4', title: 'a mod that has a readme', rel: 'readme.md', content: '# modded readme\n' },
+    { slug: 'case11.6', title: 'a mod that has a keyrack manifest', rel: 'keyrack.yml', content: 'org: test\n' },
   ];
+
+  given('[case11.5] a mod that ships an init and a mech.yml (F15)', () => {
+    const repo = useBeforeAll(async () => {
+      const one = await genTestTempRepo({ fixture: 'with-mods' });
+      const pathInit = asModPath({ repo: one.path, rel: 'inits/claude.hooks.sh' });
+      await fs.mkdir(path.dirname(pathInit), { recursive: true });
+      await fs.writeFile(pathInit, '#!/usr/bin/env bash\necho modded\n');
+      await fs.writeFile(
+        asModPath({ repo: one.path, rel: 'mech.yml' }),
+        ['hook:', '  claude.hooks:', '    cost:', '      pute:', '        cpu: 4', ''].join('\n'),
+      );
+      return one;
+    });
+
+    when('[t0] init renders the view', () => {
+      const result = useBeforeAll(async () =>
+        invoke({ args: ['init', '--roles', 'surfer'], cwd: repo.path, logOnError: false }),
+      );
+
+      then('init accepts the mod: exit 0, no refusal', () => {
+        const output = `${result.stdout}\n${result.stderr}`;
+        expect(result.status).toEqual(0);
+        expect(output).not.toContain('the mod of role=surfer is refused');
+      });
+
+      then("the role's view runs the mod's init, and leaves its mech.yml out", async () => {
+        const roleDir = path.join(repo.path, '.agent', 'repo=test', 'role=surfer');
+        const init = await fs.readFile(path.join(roleDir, 'inits', 'claude.hooks.sh'), 'utf8');
+        expect(init).toContain('echo modded');
+        const isMechViewed = await getIsPathPresent({
+          path: path.join(roleDir, 'mech.yml'),
+          isLink: true,
+        });
+        expect(isMechViewed).toEqual(false);
+      });
+
+      then('init stdout and stderr match their snapshot', () => {
+        expect({
+          stdout: asSnapshotSafe(result.stdout),
+          stderr: asSnapshotSafe(result.stderr),
+        }).toMatchSnapshot();
+      });
+    });
+  });
   CASES_KIND_REFUSED.map((thisCase) =>
     given(`[${thisCase.slug}] ${thisCase.title}`, () => {
       const repo = useBeforeAll(async () => {
@@ -1206,12 +1251,6 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
   given('[case13.1] `rhx list` over a role whose mod shadows one skill and nots another', () => {
     const repo = useBeforeAll(async () => {
       const one = await genTestTempRepo({ fixture: 'with-mods' });
-
-      // `rhx list` reads the repo's rhachet config; the fixture ships none
-      await fs.writeFile(
-        path.join(one.path, 'rhachet.use.ts'),
-        'export const getRoleRegistries = () => [];\nexport const getBrainRepls = () => [];\n',
-      );
 
       // the mod shadows wax.board.sh and nots wax.lib.sh
       const pathShadow = asModPath({ repo: one.path, rel: 'skills/wax.board.sh' });

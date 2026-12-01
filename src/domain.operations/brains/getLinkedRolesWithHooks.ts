@@ -6,6 +6,9 @@ import type { Role } from '@src/domain.objects/Role';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import { toRolePackageFromRepo } from '@src/domain.objects/RoleSupplierSlug';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
+import { asMechLinesOfRole } from '@src/domain.operations/mech/asMechLinesOfRole';
+import { asRoleWithMechLines } from '@src/domain.operations/mech/asRoleWithMechLines';
+import { getAllMechFilesOfRepo } from '@src/domain.operations/mech/getAllMechFilesOfRepo';
 import { getAllRepoDirsOfKind } from '@src/domain.operations/role/getAllRepoDirsOfKind';
 import { importPackageExports } from '@src/infra/importEsmSafe/importPackageExports';
 
@@ -70,6 +73,10 @@ export const getLinkedRolesWithHooks = async (
   if (!existsSync(agentDir)) {
     return { roles: [], errors: [] };
   }
+
+  // read every mech.yml once, before any package: a file the parser refuses stops the whole
+  //   sync (its refusal names file:line and the fix), and never reads as one repo's fault
+  const mechFiles = getAllMechFilesOfRepo({ repoPath: context.gitroot });
 
   // scan for repo=* directories of role packages (skip repo=.this and repo=.mods)
   // sorted: the roster is a function of the SET of dirs, never of readdir order
@@ -166,13 +173,22 @@ export const getLinkedRolesWithHooks = async (
           continue;
         }
 
+        // shape its hooks by its mech lines: a drop line takes a stock hook out, an own
+        //   hook line adds its hook (a role may declare a hook only in mech.yml)
+        const roleShaped = asRoleWithMechLines({
+          role,
+          lines: asMechLinesOfRole({ mechFiles, repoSlug, roleSlug }).map(
+            ({ line }) => line,
+          ),
+        });
+
         // only include roles that have hooks.onBrain declared
-        if (!role.hooks?.onBrain) continue;
+        if (!roleShaped.hooks?.onBrain) continue;
 
         // drop each role boot hook; the brain dir boot.md supersedes it. the role stays in
         // the list, so the per-author reconcile deletes its extant role boot hooks
         roles.push({
-          ...asRoleWithoutRolesBootHooks({ role }),
+          ...asRoleWithoutRolesBootHooks({ role: roleShaped }),
           repo: registry.slug,
         });
       }
