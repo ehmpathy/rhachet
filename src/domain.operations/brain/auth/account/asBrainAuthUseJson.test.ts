@@ -1,92 +1,77 @@
 import { given, then, when } from 'test-fns';
 
-import { genSampleBrainAuthUsageWindow } from '@src/.test/assets/genSampleBrainAuthUsageWindow';
-import { BrainAuthAccount } from '@src/domain.objects/BrainAuthAccount';
+import { BrainAuthScope } from '@src/domain.objects/BrainAuthScope';
 
 import { asBrainAuthUseJson } from './asBrainAuthUseJson';
 
-const accountA = new BrainAuthAccount({
-  brain: 'claude',
-  accountUuid: 'uuid-a',
-  email: 'a@example.com',
-  orgId: 'org-a',
-});
-const accountB = new BrainAuthAccount({
-  brain: 'claude',
-  accountUuid: 'uuid-b',
-  email: 'b@example.com',
-  orgId: 'org-b',
-});
+const grove = new BrainAuthScope({ kind: 'grove', ref: null });
 
 describe('asBrainAuthUseJson', () => {
-  given(
-    '[case1] a swap from a to b, b capped on its week, one live clone',
-    () => {
-      when('[t0] the envelope is built', () => {
-        const json = asBrainAuthUseJson({
-          outcome: 'swapped',
-          before: accountA,
-          after: accountB,
-          stowed: 'a@example.com',
-          windowsCapped: [
-            genSampleBrainAuthUsageWindow({
-              slug: 'week',
-              usedShare: 1,
-              resetsAt: '2026-11-18T00:00:00.000Z',
-            }),
-          ],
-          owner: 'ehmpath',
-          clonesLive: ['@:driver'],
-        });
-
-        then('it is landed at grove scope, and names the live clone', () => {
-          expect(json.scope).toEqual('grove');
-          expect(json.owner).toEqual('ehmpath');
-          expect(json.landed).toEqual(true);
-          expect(json.clonesLive).toEqual(['@:driver']);
-        });
-
-        then('the capped window carries its reset instant', () => {
-          expect(json.windowsCapped?.map((window) => window.resetsAt)).toEqual([
-            '2026-11-18T00:00:00Z',
-          ]);
-        });
-
-        // the instant is asserted above; the snapshot holds a placeholder, since a tracked file may not hold a clock
-        then('the envelope matches its snapshot', () => {
-          expect({
-            ...json,
-            windowsCapped: json.windowsCapped?.map((window) => ({
-              ...window,
-              resetsAt: '<instant>',
-            })),
-          }).toMatchSnapshot();
-        });
+  given('[case1] a move at grove (case=10 [t1])', () => {
+    when('[t0] the envelope is built', () => {
+      const json = asBrainAuthUseJson({
+        outcome: 'landed',
+        scope: grove,
+        before: { email: 'a@example.com', orgId: 'org-a', via: grove },
+        after: { email: 'b@example.com', orgId: 'org-b', via: grove },
+        owner: null,
+        clonesLive: ['@:driver1'],
+        warns: [],
       });
-    },
-  );
+      then('it holds before, after, landed, and the scope', () => {
+        expect(json.before?.email).toEqual('a@example.com');
+        expect(json.after.email).toEqual('b@example.com');
+        expect(json.landed).toEqual(true);
+        expect(json.scope).toEqual(grove);
+        expect(json.clonesLive).toEqual(['@:driver1']);
+      });
+      then('the envelope matches its snapshot', () => {
+        expect(json.scope).toEqual(grove);
+        expect(json).toMatchSnapshot();
+      });
+    });
+  });
 
-  given('[case2] an unchanged use, with a live clone in the repo', () => {
+  given('[case2] an unchanged use (case=10 [t3])', () => {
     when('[t0] the envelope is built', () => {
       const json = asBrainAuthUseJson({
         outcome: 'unchanged',
-        before: accountB,
-        after: accountB,
-        stowed: null,
-        windowsCapped: null,
-        owner: 'ehmpath',
-        clonesLive: ['@:driver'],
+        scope: grove,
+        before: { email: 'b@example.com', orgId: 'org-b', via: grove },
+        after: { email: 'b@example.com', orgId: 'org-b', via: grove },
+        owner: null,
+        clonesLive: ['@:driver1'],
+        warns: [],
       });
-
-      then('no clone is named, since no login moved', () => {
+      then('it names no live clones, since naught moved', () => {
+        expect(json.outcome).toEqual('unchanged');
         expect(json.clonesLive).toEqual([]);
       });
-
-      then('the usage reads as unread', () => {
-        expect(json.windowsCapped).toEqual(null);
-      });
-
       then('the envelope matches its snapshot', () => {
+        expect(json.landed).toEqual(true); // the target is in place, though naught moved
+        expect(json).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case3] the first use at a scope that held none', () => {
+    when('[t0] the envelope is built', () => {
+      const json = asBrainAuthUseJson({
+        outcome: 'landed',
+        scope: grove,
+        before: null,
+        after: { email: 'a@example.com', orgId: 'org-a', via: grove },
+        owner: null,
+        clonesLive: [],
+        warns: [],
+      });
+      then('before is null, and the move landed', () => {
+        expect(json.before).toEqual(null);
+        expect(json.after.email).toEqual('a@example.com');
+        expect(json.landed).toEqual(true);
+      });
+      then('the envelope matches its snapshot', () => {
+        expect(json.before).toEqual(null);
         expect(json).toMatchSnapshot();
       });
     });

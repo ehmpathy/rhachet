@@ -10,10 +10,16 @@ the repo.
 
 ## .clamp
 
-built 2026-11-14, under `.behavior/v2026_11_14.feat-brains-auth-use-get-set/`:
+built under `.behavior/v2026_11_14.feat-brains-auth-use-get-set/`, on the year-long token model:
 
-- `src/domain.operations/brain/auth/account/setBrainAuthAccount.ts` — login in a temp
-  `CLAUDE_CONFIG_DIR`, removed after; the token goes to the keyrack only
+- `src/domain.operations/brain/auth/account/claude/getOneClaudeTokenMinted.ts` — rhachet's own pkce
+  mint: one browser approval, a listener on 127.0.0.1, and the token only in the exchange body and
+  reply, never a url, argv, or log
+- `src/domain.operations/brain/auth/account/setBrainAuthAccount.ts` — the minted token names its
+  account by a profile read, then goes to the keyrack only; the record it writes holds who the
+  account is and its lapse date, never the token
+- `src/domain.operations/brain/auth/account/holder/setBrainAuthHolder.ts` — a scope's copy lives
+  under `~/.rhachet/storage/brains.auth/`, mode 0600, outside every repo
 - `src/domain.operations/brain/auth/account/slot/setBrainAuthSlotToken.ts` — the token reaches the
   vault through the mech's `question` seam, never stdin, argv or a log
 - `src/domain.operations/keyrack/adapters/mechanisms/mechAdapterReplica.ts` — honors that seam;
@@ -36,6 +42,21 @@ partial, held today:
 - `src/domain.operations/brain/auth/account/setBrainAuthAccount.integration.test.ts` and
   `getAllBrainAuthUsage.integration.test.ts` — the ops over a fake provider; the token lands in the
   keyrack, and the snapped trees and json carry no token label
+- `src/domain.operations/brain/auth/account/claude/getOneClaudeTokenMinted.integration.test.ts` —
+  the mint's listener and exchange: a decline, a forged state, no approval, a code the provider
+  does not know, and the url handed to the caller
+- `blackbox/cli/brains.auth.acceptance.test.ts` [case12] — the built cli over two tokens parked by a
+  real `keyrack set` in a temp home: `use` (tree and json), `get`, and `del` each assert neither
+  token appears in their output; `clone.prune.acceptance.test.ts` [case5] asserts the same of a
+  prune whose copy sweep faults
+- still owed: the real `set` itself (it needs a browser approval on a real seat), and a sweep of
+  the repo's files for a token after it
+
+## .merge gate
+
+the pr that ships `brains auth set` (#760) does not merge to main while the real mint above is
+owed. the gate is held by the 5.3 handoff to the foreman (wall 1, F6), which names this entry; only
+the wisher may lift it, by name, in this entry.
 
 ## .source
 

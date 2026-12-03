@@ -1,3 +1,6 @@
+import { asBrainAuthTokenFingerprint } from '@src/domain.operations/brain/auth/account/holder/asBrainAuthTokenFingerprint';
+import { BRAIN_AUTH_PLACED_ENV_KEY } from '@src/domain.operations/brain/auth/brainAuthEnvKeys';
+import { getAllBrainAuthEnvOutrankers } from '@src/domain.operations/brain/auth/getAllBrainAuthEnvOutrankers';
 import { CLONE_ENV_KEYS_HANDOFF } from '@src/utils/cloneEnvKeys';
 
 import { BRAIN_CLI_BOOT_FLAG } from './asBrainCliSpawnArgs';
@@ -78,9 +81,19 @@ export const asBrainCliSpawnEnv = (input: {
   env: NodeJS.ProcessEnv;
   brainDir: string;
   args: string[];
+  /** the token this spawn found (`getOneBrainAuthTokenForSpawn`), or null for none */
+  authToken: string | null;
 }): NodeJS.ProcessEnv => {
   // close the CLAUDE.md door only where the argv opens the system-prompt door
   const isBootViaSystemPrompt = input.args.includes(BRAIN_CLI_BOOT_FLAG);
+
+  // a token rhachet placed in a parent spawn is the parent's, never this spawn's: drop it, so
+  //   this spawn carries only the token it found itself
+  const isInheritedPlaced =
+    !!input.env.CLAUDE_CODE_OAUTH_TOKEN &&
+    !getAllBrainAuthEnvOutrankers({ env: input.env }).includes(
+      'CLAUDE_CODE_OAUTH_TOKEN',
+    );
 
   // drop the parent-session markers and the host handoff keys from the caller env; with no
   //   boot in the argv, drop an inherited door switch too, so the CLAUDE.md door stays open
@@ -89,6 +102,8 @@ export const asBrainCliSpawnEnv = (input: {
       ([key]) =>
         !PARENT_SESSION_MARKERS.includes(key) &&
         !HANDOFF_KEYS.includes(key) &&
+        key !== BRAIN_AUTH_PLACED_ENV_KEY &&
+        !(isInheritedPlaced && key === 'CLAUDE_CODE_OAUTH_TOKEN') &&
         (isBootViaSystemPrompt || key !== DOOR_SWITCH_KEY),
     ),
   );
@@ -96,8 +111,31 @@ export const asBrainCliSpawnEnv = (input: {
   return {
     ...BRAIN_CLI_SPINUP_ENV_DEFAULTS,
     ...envInherited,
+    ...asAuthPlacedEnv({ env: envInherited, authToken: input.authToken }),
     CLAUDE_CONFIG_DIR: input.brainDir,
     CLAUDE_SECURESTORAGE_CONFIG_DIR: '',
     ...(isBootViaSystemPrompt ? { [DOOR_SWITCH_KEY]: '1' } : {}),
+  };
+};
+
+/**
+ * .what = the token this spawn found, with its fingerprint marker, unless the caller set a
+ *   credential of its own
+ * .why = case=4 — a clone runs on the nearest holder's token; case=8 — a credential the caller set
+ *   outranks every holder, so the spawn leaves it in place and places naught
+ * .note = the marker lets a `use` run from inside this clone, and a clone spawned from it, read the
+ *   token as placed rather than as an outranker
+ */
+const asAuthPlacedEnv = (input: {
+  env: NodeJS.ProcessEnv;
+  authToken: string | null;
+}): NodeJS.ProcessEnv => {
+  if (!input.authToken) return {};
+  if (getAllBrainAuthEnvOutrankers({ env: input.env }).length) return {};
+  return {
+    CLAUDE_CODE_OAUTH_TOKEN: input.authToken,
+    [BRAIN_AUTH_PLACED_ENV_KEY]: asBrainAuthTokenFingerprint({
+      token: input.authToken,
+    }),
   };
 };

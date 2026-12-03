@@ -12,6 +12,7 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { setupRichStubBrainPath } from '@/blackbox/.test/infra/enrollCloneHarness';
 import { endClonesBakedIn } from '@/blackbox/.test/infra/endClonesBakedIn';
+import { ENV_WITHOUT_BRAIN_CREDS } from '@/blackbox/.test/infra/envWithoutBrainCreds';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -106,6 +107,31 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         ).toEqual([]);
       });
     });
+
+    when(
+      '[t0b] `clone make @solo --auth b@example.com`, b not parked (brains auth case=14 [t1])',
+      () => {
+        // HOME is the temp repo: the lookup reads that home's keyrack, never the box's own
+        const run = useThen('exits 2', () =>
+          invokeRhachetCliBinary({
+            args: ['clone', 'make', '@solo', '--auth', 'b@example.com'],
+            cwd: dir,
+            env: { PATH: scene.path, HOME: dir, ...ENV_WITHOUT_BRAIN_CREDS },
+            logOnError: false,
+          }),
+        );
+
+        then('the flag rides the enroll spawn: refused before any spawn, as enroll is', () => {
+          expect(run.status).toEqual(2);
+          expect(run.stderr).toContain(
+            'b@example.com cannot be spawned on (not parked)',
+          );
+          expect(run.stderr).toContain(
+            'rhx brains auth set --account b@example.com',
+          );
+        });
+      },
+    );
 
     when('[t1] `clone @solo +architect` (a role override)', () => {
       const run = useThen('exits 0', () =>

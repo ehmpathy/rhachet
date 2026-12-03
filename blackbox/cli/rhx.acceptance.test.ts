@@ -337,9 +337,9 @@ describe('rhx', () => {
         // search the alias adds) so the proxy's routed output is locked for drift
         // detection. architect declares no hooks, so the hook sync finds none here;
         // [t0.1] proves the alias applies hooks for a role that declares them
-        expect(
-          asSummaryBlock({ stdout: run.stdout, dir: testDir }),
-        ).toMatchSnapshot();
+        const summary = asSummaryBlock({ stdout: run.stdout, dir: testDir });
+        expect(summary).toContain('🔧 init roles (incremental)');
+        expect(summary).toMatchSnapshot();
       });
     });
 
@@ -383,9 +383,9 @@ describe('rhx', () => {
       });
 
       then('the hooks-applied summary matches snapshot', () => {
-        expect(
-          asSummaryBlock({ stdout: run.stdout, dir: repo.path }),
-        ).toMatchSnapshot();
+        const summary = asSummaryBlock({ stdout: run.stdout, dir: repo.path });
+        expect(summary).toContain('test/tester → anthropic/claude/code: +3');
+        expect(summary).toMatchSnapshot();
       });
     });
 

@@ -80,6 +80,7 @@ imported — and imported vocab is out of this glossary's bounds by `rule.requir
 |---|---|---|
 | `scope` (this cluster) | ours | what an ask reaches of a repo — `{ gitroot, repoManifest }` |
 | `scope` (review) | bhrain's | the file set a reviewer is handed |
+| `scope` (brain auth) | ours, `term=brain.auth.scope` | where a brain account is put to use — grove, repo, tree, clone |
 
 ⇒ the boundary that keeps them apart: **ours is what an ask REACHES; theirs is what a tool is
 GIVEN.** in a keyrack contract — a dobj, a dop, an interface — only this cluster's sense is legal.

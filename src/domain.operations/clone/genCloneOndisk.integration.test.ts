@@ -89,6 +89,7 @@ const genCloneVia = (
       noSocket: false,
       depth: 0,
       leaf: false,
+      authToken: null,
     },
     {
       ...contextNoAmbient,

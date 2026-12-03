@@ -1,21 +1,41 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asBrainAuthSetTree given: [case1] a new account filed when: [t0] the provider named its org then: the tree matches its snapshot 1`] = `
+exports[`asBrainAuthSetTree given: [case1] a new account parked when: [t0] the provider named its org and plan then: the tree matches its snapshot 1`] = `
 "🧠 brains auth set
-   ├─ owner = ehmpath
+   ├─ owner = default
    ├─ one@example.com
    │  ├─ org = org-one
-   │  └─ key = @all.prep.BRAINS_AUTH__OF__CLAUDE_CODE_OAUTH_TOKEN
+   │  ├─ plan = claude_max
+   │  ├─ key = @all.all.BRAINS_AUTH__OF__CLAUDE_CODE_OAUTH_TOKEN
+   │  └─ token lapses 2027-11-23
    ├─ stored
    └─ next = rhx brains auth use --account one@example.com --scope grove"
 `;
 
-exports[`asBrainAuthSetTree given: [case2] an account set again, with no org named when: [t0] the outcome is renewed then: the tree matches its snapshot 1`] = `
+exports[`asBrainAuthSetTree given: [case2] an account renewed, held at the grove and one clone when: [t0] the outcome is renewed then: the tree matches its snapshot 1`] = `
 "🧠 brains auth set
    ├─ owner = ehmpath
    ├─ two@example.com
    │  ├─ org = unknown
-   │  └─ key = @all.prep.BRAINS_AUTH__OF__CLAUDE_CODE_OAUTH_TOKEN
-   ├─ renewed — already held; the new login replaces the held one
+   │  ├─ plan = unknown
+   │  ├─ key = @all.all.BRAINS_AUTH__OF__CLAUDE_CODE_OAUTH_TOKEN
+   │  └─ token lapses 2027-11-23
+   ├─ renewed · lapses 2027-11-23
+   ├─ scopes rewritten with the new token (live clones take it at their next spawn)
+   │  ├─ grove
+   │  └─ clone @:reviewer
    └─ next = rhx brains auth use --account two@example.com --scope grove"
+`;
+
+exports[`asBrainAuthSetTree given: [case3] an account parked on a box with no brain cli (D10) when: [t0] the tree is rendered then: it notes no clone can spend the token until the cli is installed 1`] = `
+"🧠 brains auth set
+   ├─ owner = default
+   ├─ one@example.com
+   │  ├─ org = unknown
+   │  ├─ plan = claude_max
+   │  ├─ key = @all.all.BRAINS_AUTH__OF__CLAUDE_CODE_OAUTH_TOKEN
+   │  └─ token lapses 2027-11-23
+   ├─ stored
+   ├─ 🟡 no claude cli on PATH; no clone can spend this token until it is installed (pnpm add -g @anthropic-ai/claude-code)
+   └─ next = rhx brains auth use --account one@example.com --scope grove"
 `;

@@ -5,8 +5,8 @@ import { asKeyrackKeyReach } from '@src/domain.operations/keyrack/reach/asKeyrac
 import { setKeyrackKeyHost } from '@src/domain.operations/keyrack/setKeyrackKeyHost';
 
 /**
- * .what = write one account's refresh token into the keyrack, at reach = its email
- * .why = `set` files a new account (case=1); `get` and `use` write back each rotated token (case=9)
+ * .what = park one account's year-long token in the keyrack, at reach = its email
+ * .why = `set` parks a new account, or the renewal of one (case=1); no other verb writes a token
  * .note = the token reaches the vault through the mech's `question` seam, never stdin, argv or a log
  * .note = the keyrack files the manifest entry under its own host mutex, over a fresh read, so a
  *   peer write in any repo on the box is never lost

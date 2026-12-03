@@ -6,7 +6,7 @@ import { BrainAuthAccount } from '@src/domain.objects/BrainAuthAccount';
  * .note = a reply that lacks its uuid or email is drift. null lets the wire reader report it as
  *   `unreadable`, so one account's drift never hides the other rows of `get`
  * .note = the org id is read when the reply carries one, else null; the profile reply is unprobed
- *   for it (r4), and dev-env-setup never reads one
+ *   for it (r4), so no compare may require it
  */
 export const asClaudeAccountFromProfileReply = (input: {
   json: unknown;

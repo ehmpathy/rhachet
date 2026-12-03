@@ -8,7 +8,7 @@ import { ConstraintError } from 'helpful-errors';
  */
 export const assertBrainsAuthBrainSupported = (input: {
   brain: string | undefined;
-  verb: 'set' | 'get' | 'use';
+  verb: 'set' | 'get' | 'use' | 'del';
 }): void => {
   if (input.brain === 'claude') return;
   throw new ConstraintError('no auth adapter for this brain', {

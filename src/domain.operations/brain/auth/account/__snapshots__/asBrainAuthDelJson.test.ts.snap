@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asBrainAuthDelJson given: [case1] an account forgotten, with one stale holder swept when: [t0] the envelope is built and serialized then: the serialized envelope matches its snapshot 1`] = `
+"{
+  "owner": "ehmpath",
+  "mode": "apply",
+  "email": "d@example.com",
+  "outcome": "forgotten",
+  "forgets": [
+    "keyrack",
+    "record"
+  ],
+  "sweeps": [
+    {
+      "kind": "tree",
+      "ref": "/gone/checkout"
+    }
+  ]
+}"
+`;

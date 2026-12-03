@@ -3,8 +3,8 @@ import { getKeyrackKeyGrants } from '@src/domain.operations/keyrack/getKeyrackKe
 import { asKeyrackKeyReach } from '@src/domain.operations/keyrack/reach/asKeyrackKeyReach';
 
 /**
- * .what = the refresh token the keyrack holds for one account, or null when none is cut
- * .why = every read and swap begins with the stored token
+ * .what = the year-long token the keyrack holds for one account, or the status that keeps it shut
+ * .why = `get`, `use` and a spawn with `--auth` each begin with the parked token
  * .note = a locked or blocked slot is not "absent": it returns its status, so the caller names the
  *   unlock a human must run rather than claim the account was never set (case=5)
  */

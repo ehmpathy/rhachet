@@ -270,7 +270,7 @@ export const vaultAdapterOsSecure: KeyrackHostVaultAdapter<'readwrite'> = {
     });
 
     // write encrypted credential whole: a kill mid-write must never leave a truncated ciphertext
-    // where the only live copy of a single-use token should be
+    // where the only parked copy of a credential should be
     setFileAtomic({ path, content: ciphertext });
 
     // roundtrip verification

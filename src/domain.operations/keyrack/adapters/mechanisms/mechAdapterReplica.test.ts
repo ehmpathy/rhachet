@@ -4,6 +4,15 @@ import { mechAdapterReplica } from './mechAdapterReplica';
 
 // key-shaped fixtures are split at a `+` seam, so the staged-secret hook (.husky/check.secrets.sh) sees no key shape
 
+/**
+ * .what = the reasons of a validation, joined; null when the validation passed
+ * .why = a reason assertion runs on every path, and fails on a pass, never skips it
+ */
+const asReasonsOf = (input: {
+  result: ReturnType<typeof mechAdapterReplica.validate>;
+}): string | null =>
+  input.result.valid ? null : (input.result.reasons?.join(' ') ?? null);
+
 describe('mechAdapterReplica', () => {
   given('[case1] valid replica credentials', () => {
     when('[t0] validate called with api key', () => {
@@ -39,9 +48,7 @@ describe('mechAdapterReplica', () => {
       });
 
       then('reason mentions github classic pat', () => {
-        if (!result.valid) {
-          expect(result.reasons?.join(' ')).toContain('github classic pat');
-        }
+        expect(asReasonsOf({ result })).toContain('github classic pat');
       });
     });
 
@@ -67,9 +74,7 @@ describe('mechAdapterReplica', () => {
       });
 
       then('reason mentions github classic pat', () => {
-        if (!result.valid) {
-          expect(result.reasons?.join(' ')).toContain('github classic pat');
-        }
+        expect(asReasonsOf({ result })).toContain('github classic pat');
       });
     });
 
@@ -83,9 +88,7 @@ describe('mechAdapterReplica', () => {
       });
 
       then('reason mentions github oauth token', () => {
-        if (!result.valid) {
-          expect(result.reasons?.join(' ')).toContain('github oauth token');
-        }
+        expect(asReasonsOf({ result })).toContain('github oauth token');
       });
     });
 
@@ -99,11 +102,9 @@ describe('mechAdapterReplica', () => {
       });
 
       then('reason mentions github user-to-server token', () => {
-        if (!result.valid) {
-          expect(result.reasons?.join(' ')).toContain(
-            'github user-to-server token',
-          );
-        }
+        expect(asReasonsOf({ result })).toContain(
+          'github user-to-server token',
+        );
       });
     });
 
@@ -133,9 +134,7 @@ describe('mechAdapterReplica', () => {
       });
 
       then('reason mentions github refresh token', () => {
-        if (!result.valid) {
-          expect(result.reasons?.join(' ')).toContain('github refresh token');
-        }
+        expect(asReasonsOf({ result })).toContain('github refresh token');
       });
     });
 
@@ -149,11 +148,7 @@ describe('mechAdapterReplica', () => {
       });
 
       then('reason mentions aws long-lived access key', () => {
-        if (!result.valid) {
-          expect(result.reasons?.join(' ')).toContain(
-            'aws long-lived access key',
-          );
-        }
+        expect(asReasonsOf({ result })).toContain('aws long-lived access key');
       });
     });
   });

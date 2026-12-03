@@ -70,7 +70,7 @@ const setFileMutexCacheDir = (input: { dir: string }): void => {
   try {
     writeFileSync(join(input.dir, '.gitignore'), '*\n', { flag: 'wx' });
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; // node fs errors carry an errno code the Error type omits
   }
 };
 
@@ -101,7 +101,7 @@ const getOnePathCanonical = (input: { path: string }): string => {
   try {
     return join(realpathSync(dirname(pathAbsolute)), basename(pathAbsolute));
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return pathAbsolute;
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return pathAbsolute; // node fs errors carry an errno code the Error type omits
     throw error;
   }
 };
@@ -121,12 +121,12 @@ export const withFileMutex = async <T>(
   input: {
     root: string;
     path: string;
-    /** the wait bound; default two minutes */
-    waitMs?: number;
-    /** the lease; default five minutes. a test shortens it to prove a lapsed hold is retaken */
-    leaseMs?: number;
-    /** where the mutex keys live; default `<root>/.locks/` */
-    locksDir?: string;
+    /** the wait bound; null = two minutes */
+    waitMs: number | null;
+    /** the lease; null = five minutes. a test shortens it to prove a lapsed hold is retaken */
+    leaseMs: number | null;
+    /** where the mutex keys live; null = `<root>/.locks/` */
+    locksDir: string | null;
   },
   logic: () => Promise<T>,
 ): Promise<T> => {
@@ -136,7 +136,7 @@ export const withFileMutex = async <T>(
   const { isSimpleCacheConditionError } = await import('simple-on-disk-cache');
   const cache = await getOneFileMutexCache({
     root: input.root,
-    locksDir: input.locksDir ?? null,
+    locksDir: input.locksDir,
   });
   const waitMs = input.waitMs ?? ACQUIRE_TIMEOUT_MS;
 
@@ -174,7 +174,7 @@ export const withFileMutex = async <T>(
       cache: cacheAnnounced,
       lease: {
         duration:
-          input.leaseMs === undefined
+          input.leaseMs === null
             ? LEASE_DURATION
             : { milliseconds: input.leaseMs },
       },

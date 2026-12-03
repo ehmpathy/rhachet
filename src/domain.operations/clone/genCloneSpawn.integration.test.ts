@@ -88,6 +88,7 @@ describe('genCloneSpawn', () => {
       emulator: null,
       depth: 0,
       leaf: false,
+      authToken: null,
     };
   };
 

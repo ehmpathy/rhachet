@@ -6,8 +6,13 @@ import type { setKeyrackHostManifestHosts as setKeyrackHostManifestHostsReal } f
  * .what = an in-memory stand-in for `setKeyrackHostManifestHosts`, for unit tests
  * .why = the real op takes a host lock and re-reads the manifest from disk; a unit test holds its
  *   manifest on `context.hostManifest` alone, so the fake applies `mutate` there, with no fs touched
- * .note = it leaves `context.hostManifest` as given, so a context shared across `then` blocks reads
- *   the same manifest in each
+ * .note = it leaves `context.hostManifest` as given, where the real op refreshes it. its callers
+ *   (`setKeyrackKey`, `setKeyrackKeyHost`, `delKeyrackKeyHost` unit suites) share one context across
+ *   `then` blocks and each `then` makes ONE write, so each must start from the same manifest; none
+ *   writes twice on one context. a refresh here turns their second `then` into a write on a key the
+ *   first already removed (measured: 4 of 34 fail)
+ * .note = the refresh, and the peer write it protects, are proven on the real op:
+ *   `setKeyrackKeyHost.integration.test.ts` "both keys survive: neither write drops the other"
  * .note = inject it via `context.boundaries`; `genMockKeyrackHostBoundaries` wires it with the other fakes
  */
 export const setKeyrackHostManifestHosts: typeof setKeyrackHostManifestHostsReal =

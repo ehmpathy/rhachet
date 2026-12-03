@@ -25,14 +25,22 @@
 
 set -euo pipefail
 
+# a value flag with no value is the caller's to fix, so it exits 2, never as bash's unbound var
+require_value() {
+  [[ $# -ge 2 && -n "$2" && "$2" != --* ]] && return 0
+  echo "✋ ConstraintError: $1 names no value" >&2
+  echo "   └─ rhx mask.clock.stamps --path <dir> [--mode plan|apply]" >&2
+  exit 2
+}
+
 # parse args
 SCAN_PATH=""
 MODE="plan"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skill|--repo|--role) shift 2 ;;
-    --path) SCAN_PATH="$2"; shift 2 ;;
-    --mode) MODE="$2"; shift 2 ;;
+    --path) require_value "$@"; SCAN_PATH="$2"; shift 2 ;;
+    --mode) require_value "$@"; MODE="$2"; shift 2 ;;
     --help|-h)
       sed -n '2,24p' "$0"
       exit 0
@@ -67,9 +75,24 @@ DURATION_PATTERN='P([0-9]+[YMWD])*T([0-9]+[HMS])*[0-9][0-9]:[0-9][0-9](:[0-9][0-
 MASK_DASH='([0-9]{4}-[0-9]{2}-[0-9]{2})?T([01][0-9]|2[0-3])-[0-5][0-9](-[0-5][0-9])?(-[0-9]{3})?Z?'
 MASK_COLON='([0-9]{4}-[0-9]{2}-[0-9]{2})?T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?(\.[0-9]+)?Z?'
 
+# fail loud on a file the scan could not read, so a read fault never reads as clean
+fail_read() {
+  echo "💥 MalfunctionError: could not read $1" >&2
+  echo "   └─ check the file's permissions, then rerun rhx mask.clock.stamps" >&2
+  exit 1
+}
+
 # count the lines that hold a clock once durations are stripped, as the hook reads them
+# .note = the read and the count are checked apart: grep's "no match" (exit 1) is a count of 0,
+#   while a read fault (sed nonzero, or grep exit 2) is a malfunction, never a 0
 count_clock_lines() {
-  sed -E "s/$DURATION_PATTERN//g" "$1" | grep -cIE "$TIMESTAMP_PATTERN" || true
+  local stripped count status=0
+  stripped=$(mktemp)
+  sed -E "s/$DURATION_PATTERN//g" "$1" > "$stripped" || { rm -f "$stripped"; fail_read "$1"; }
+  count=$(grep -cIE "$TIMESTAMP_PATTERN" "$stripped") || status=$?
+  rm -f "$stripped"
+  [[ "$status" -le 1 ]] || fail_read "$1"
+  echo "$count"
 }
 
 # mask each stamp as <ts>; a duration matched first at its own position is kept whole, so a

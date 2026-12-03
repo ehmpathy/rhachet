@@ -11,6 +11,7 @@ const now = asIsoTimeStamp('2026-11-14T12:00:00Z');
 const usageA = genSampleBrainAuthUsage({
   email: 'a@example.com',
   status: 'read',
+  scopes: ['grove', '@:reviewer'],
   windows: [
     genSampleBrainAuthUsageWindow({
       slug: 'session',
@@ -23,8 +24,16 @@ const usageA = genSampleBrainAuthUsage({
       resetsAt: '2026-11-18T12:00:00Z',
     }),
   ],
-  savedResets: 2,
-  signedIn: true,
+  gifts: [
+    { kind: 'full', count: 1, usable: 'now', endsAt: '2026-12-10T00:00:00Z' },
+    {
+      kind: 'partial',
+      count: 2,
+      usable: 'at-limit',
+      endsAt: '2026-12-01T00:00:00Z',
+    },
+  ],
+  sessionResetNow: true,
 });
 
 const usageC = genSampleBrainAuthUsage({
@@ -32,50 +41,46 @@ const usageC = genSampleBrainAuthUsage({
   status: 'read',
   windows: [
     genSampleBrainAuthUsageWindow({
-      slug: 'session',
-      usedShare: 0.1,
-      resetsAt: '2026-11-14T12:25:00Z',
-    }),
-    genSampleBrainAuthUsageWindow({
       slug: 'week',
       usedShare: 1,
       resetsAt: '2026-11-15T12:00:00Z',
     }),
   ],
-  renewed: true,
+  tokenLapsesAt: '2026-12-01T00:00:00Z',
 });
 
 const usageD = genSampleBrainAuthUsage({
   email: 'd@example.com',
-  status: 'dead',
+  status: 'revoked',
+  weekStale: {
+    window: genSampleBrainAuthUsageWindow({
+      slug: 'week',
+      usedShare: 0.6,
+      resetsAt: '2026-11-16T12:00:00Z',
+    }),
+    readAt: '2026-11-13T09:00:00Z',
+  },
 });
 
 describe('asBrainAuthUsageTree', () => {
   given(
-    '[case1] three accounts: signed in, one renewed and capped, one dead',
+    '[case1] three accounts: in use with gifts, capped near lapse, revoked',
     () => {
       when('[t0] the tree is rendered', () => {
         const tree = asBrainAuthUsageTree({
+          keyrack: 'found',
           usages: [usageA, usageC, usageD],
           owner: 'ehmpath',
           now,
         });
 
-        then('one branch per account, the signed-in one marked', () => {
-          expect(tree).toContain('├─ a@example.com (signed in)');
-          expect(tree).toContain('├─ d@example.com');
+        then('each account names every scope that holds it, or parked', () => {
+          expect(tree).toContain('in use (grove, clone @:reviewer)');
+          expect(tree).toContain('parked');
         });
 
-        then('only the login this read rotated is marked renewed', () => {
-          expect(tree).toContain('├─ c@example.com (renewed)');
-          expect(tree).not.toContain('d@example.com (renewed)');
-          expect(tree).not.toContain('a@example.com (renewed)');
-        });
-
-        then('it closes on one note of what a renewal wrote', () => {
-          expect(tree).toContain(
-            '└─ note = each (renewed) login was rotated by this read; its new token is parked back in the keyrack',
-          );
+        then('each window shows a bar, its used share, and its reset', () => {
+          expect(tree).toContain('session = █████████░ 92% used, resets in 6h');
         });
 
         then(
@@ -85,20 +90,35 @@ describe('asBrainAuthUsageTree', () => {
           },
         );
 
-        then('each window shows a bar, its used share, and its reset', () => {
-          expect(tree).toContain('session = █████████░ 92% used, resets in 6h');
+        then(
+          'a full gift and a partial gift read apart; the session reset joins the 🎁 row',
+          () => {
+            expect(tree).toContain(
+              '🎁 1 saved · usable now · expires 2026-12-10 · session reset available now',
+            );
+            expect(tree).toContain(
+              '🎀 2 saved · usable at your limit · expires 2026-12-01',
+            );
+          },
+        );
+
+        then('a near lapse names the renew; a far one is a plain date', () => {
           expect(tree).toContain(
-            'session = █░░░░░░░░░ 10% used, resets in 25m',
+            'token lapses 2026-12-01 (16d) · renew with rhx brains auth set --account c@example.com',
           );
+          expect(tree).toMatch(/token lapses 2027-11-01 \([^)]+\)\n/);
         });
 
-        then('a dead account names the next move, for that account', () => {
-          expect(tree).toContain(
-            'run `rhx brains auth set --brain claude --account d@example.com`',
-          );
-        });
+        then(
+          'a revoked account names the re-mint and keeps its stale week',
+          () => {
+            expect(tree).toContain('revoked · re-mint with');
+            expect(tree).toContain('(stale 2026-11-13)');
+          },
+        );
 
         then('the owner leads the tree', () => {
+          expect(tree.split('\n')[0]).toEqual('🧠 brains auth get');
           expect(tree.split('\n')[1]).toEqual('   ├─ owner = ehmpath');
         });
 
@@ -110,13 +130,58 @@ describe('asBrainAuthUsageTree', () => {
     },
   );
 
-  given('[case2] no accounts held', () => {
+  given('[case2] no accounts parked', () => {
     when('[t0] the tree is rendered', () => {
-      const tree = asBrainAuthUsageTree({ usages: [], owner: 'ehmpath', now });
+      const tree = asBrainAuthUsageTree({
+        keyrack: 'found',
+        usages: [],
+        owner: 'ehmpath',
+        now,
+      });
 
-      then('it names the owner it read, and the set that adds one', () => {
+      then('it names the owner it read, and the set that parks one', () => {
         expect(tree).toContain('├─ owner = ehmpath');
-        expect(tree).toContain('rhx brains auth set');
+        expect(tree).toContain('no accounts parked');
+        expect(tree).toContain('rhx brains auth set --account <email>');
+        expect(tree).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case1b] a read account whose reset fields were unreadable', () => {
+    when('[t0] the tree is rendered', () => {
+      const tree = asBrainAuthUsageTree({
+        keyrack: 'found',
+        usages: [
+          genSampleBrainAuthUsage({
+            email: 'a@example.com',
+            status: 'read',
+            gifts: null,
+          }),
+        ],
+        owner: 'ehmpath',
+        now,
+      });
+
+      then('the saved resets read unknown, never none', () => {
+        expect(tree).toContain('saved resets = unknown');
+        expect(tree).not.toContain('🎁');
+        expect(tree).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case2b] no keyrack for the owner', () => {
+    when('[t0] the tree is rendered', () => {
+      const tree = asBrainAuthUsageTree({
+        keyrack: 'absent',
+        usages: [],
+        owner: 'ehmpath',
+        now,
+      });
+
+      then('it names the absent keyrack, and the init that makes one', () => {
+        expect(tree).toContain('no keyrack for this owner');
         expect(tree).toContain('rhx keyrack init --owner ehmpath');
         expect(tree).toMatchSnapshot();
       });
@@ -124,16 +189,35 @@ describe('asBrainAuthUsageTree', () => {
   });
 
   given(
-    '[case3] no stored login rotated: one read, one dead, one rate-limited',
+    '[case2c] full resets of mixed usability, and a session reset with no full one',
     () => {
       when('[t0] the tree is rendered', () => {
         const tree = asBrainAuthUsageTree({
+          keyrack: 'found',
           usages: [
-            usageA,
-            usageD,
             genSampleBrainAuthUsage({
-              email: 'e@example.com',
-              status: 'rate-limited',
+              email: 'a@example.com',
+              status: 'read',
+              gifts: [
+                {
+                  kind: 'full',
+                  count: 1,
+                  usable: 'now',
+                  endsAt: '2026-12-10T00:00:00Z',
+                },
+                {
+                  kind: 'full',
+                  count: 2,
+                  usable: 'later',
+                  endsAt: '2026-12-05T00:00:00Z',
+                },
+              ],
+            }),
+            genSampleBrainAuthUsage({
+              email: 'b@example.com',
+              status: 'read',
+              gifts: [],
+              sessionResetNow: true,
             }),
           ],
           owner: 'ehmpath',
@@ -141,10 +225,20 @@ describe('asBrainAuthUsageTree', () => {
         });
 
         then(
-          'no row is marked renewed, and no renewal note closes the tree',
+          'one row per kind: N saved, K usable now, the soonest expiry',
           () => {
-            expect(tree).not.toContain('(renewed)');
-            expect(tree).toContain('└─ e@example.com');
+            expect(tree).toContain(
+              '🎁 3 saved · 1 usable now · expires 2026-12-05',
+            );
+            expect(tree.match(/🎁 \d+ saved/g)).toHaveLength(1);
+            expect(tree).not.toContain('not usable yet');
+          },
+        );
+
+        then(
+          'a session reset with no full reset stands as its own 🎁 row',
+          () => {
+            expect(tree).toContain('🎁 session reset available now');
           },
         );
 
@@ -156,43 +250,111 @@ describe('asBrainAuthUsageTree', () => {
     },
   );
 
+  given('[case3] each unread status, one per account', () => {
+    when('[t0] the tree is rendered', () => {
+      const tree = asBrainAuthUsageTree({
+        keyrack: 'found',
+        usages: [
+          genSampleBrainAuthUsage({
+            email: 'a@example.com',
+            status: 'lapsed',
+            tokenLapsesAt: '2026-11-01T00:00:00.000Z',
+          }),
+          genSampleBrainAuthUsage({
+            email: 'b@example.com',
+            status: 'lacks-scope',
+          }),
+          genSampleBrainAuthUsage({
+            email: 'c@example.com',
+            status: 'rate-limited',
+          }),
+          genSampleBrainAuthUsage({ email: 'd@example.com', status: 'locked' }),
+          genSampleBrainAuthUsage({
+            email: 'e@example.com',
+            status: 'unreadable',
+          }),
+          genSampleBrainAuthUsage({ email: 'f@example.com', status: 'absent' }),
+        ],
+        owner: 'ehmpath',
+        now,
+      });
+
+      then('each names its own cause and fix', () => {
+        expect(tree).toContain(
+          'absent · the keyrack no longer holds this token · re-mint with rhx brains auth set --account f@example.com',
+        );
+        expect(tree).toContain('lapsed 2026-11-01 · re-mint with'); // case=5 [t3]
+        expect(tree).toContain(
+          'unreadable · token lacks user:profile · re-mint with',
+        );
+        expect(tree).toContain('rate-limited · the provider asked to wait');
+        expect(tree).toContain('locked · the keyrack holds this token');
+        expect(tree).toContain(
+          'unreadable · server or network; a retry may help',
+        );
+      });
+
+      then('a lapsed row names no second lapse line', () => {
+        const branchLapsed = tree.split('├─ b@example.com')[0] ?? '';
+        expect(branchLapsed).toContain('lapsed 2026-11-01 · re-mint with');
+        expect(branchLapsed).not.toContain('token lapses');
+      });
+
+      then('the tree matches its snapshot', () => {
+        expect(tree.split('\n')[0]).toEqual('🧠 brains auth get');
+        expect(tree).toMatchSnapshot();
+      });
+    });
+  });
+
   given(
-    '[case4] a signed-in login whose token lapsed, and a stored one the provider could not reach',
+    '[case3b] two unreadable rows, one a drift and one a network fault (r2)',
     () => {
       when('[t0] the tree is rendered', () => {
         const tree = asBrainAuthUsageTree({
+          keyrack: 'found',
           usages: [
             genSampleBrainAuthUsage({
               email: 'a@example.com',
-              status: 'unverified',
-              signedIn: true,
+              status: 'unreadable',
+              readHttpStatus: 200,
+              readFault: {
+                kind: 'drift',
+                detail:
+                  'claude usage reply lacks a window key (seven_day); keys = five_hour',
+              },
             }),
             genSampleBrainAuthUsage({
-              email: 'f@example.com',
+              email: 'b@example.com',
               status: 'unreadable',
+              readFault: {
+                kind: 'network',
+                detail:
+                  'TimeoutError: The operation was aborted due to timeout',
+              },
             }),
           ],
           owner: 'ehmpath',
           now,
         });
 
-        then('the lapsed login reads unverified, with how it renews', () => {
-          expect(tree).toContain('├─ a@example.com (signed in)');
-          expect(tree).toContain(
-            'unverified — the signed-in token lapsed, and a read never refreshes it; any claude session renews it',
-          );
-        });
+        then(
+          'the drift names what drifted, and a defect report as its cure',
+          () => {
+            expect(tree).toContain(
+              'unreadable · the reply drifted from the shape rhachet reads (claude usage reply lacks a window key (seven_day); keys = five_hour); file a defect at ehmpathy/rhachet',
+            );
+          },
+        );
 
-        then('the unreached login reads unreadable, with a retry', () => {
-          expect(tree).toContain('└─ f@example.com');
-          expect(tree).toContain(
-            'unreadable — server, network, or a reply shape rhachet cannot read; a retry may help',
-          );
-        });
-
-        then('neither row is marked renewed', () => {
-          expect(tree).not.toContain('(renewed)');
-        });
+        then(
+          'the network fault names what the network said, and a retry',
+          () => {
+            expect(tree).toContain(
+              'unreadable · server or network (TimeoutError: The operation was aborted due to timeout); a retry may help',
+            );
+          },
+        );
 
         then('the tree matches its snapshot', () => {
           expect(tree.split('\n')[0]).toEqual('🧠 brains auth get');
@@ -202,71 +364,80 @@ describe('asBrainAuthUsageTree', () => {
     },
   );
 
-  given('[case5] a signed-in login the provider refused', () => {
+  given('[case4] the grove account is outranked by an env credential', () => {
     when('[t0] the tree is rendered', () => {
       const tree = asBrainAuthUsageTree({
+        keyrack: 'found',
         usages: [
           genSampleBrainAuthUsage({
             email: 'a@example.com',
-            status: 'dead',
-            signedIn: true,
+            status: 'read',
+            scopes: ['grove'],
+            outrankedBy: 'ANTHROPIC_API_KEY',
           }),
         ],
         owner: 'ehmpath',
         now,
       });
 
-      then('the fix is a claude login, never a stored-login set', () => {
-        expect(tree).toContain('└─ a@example.com (signed in)');
-        expect(tree).toContain('run `/login` in any claude session');
-        expect(tree).not.toContain('rhx brains auth set');
+      then('the grove is marked, and the row names the key to unset', () => {
+        expect(tree).toContain(
+          'in use (grove outranked by env ANTHROPIC_API_KEY)',
+        );
+        expect(tree).toContain(
+          'a clone of this env spends ANTHROPIC_API_KEY, not a@example.com; unset ANTHROPIC_API_KEY to spend it',
+        );
         expect(tree).toMatchSnapshot();
       });
     });
   });
 
-  given('[case7] a stored login the keyrack will not open', () => {
-    when('[t0] the tree is rendered beside a read row', () => {
-      const tree = asBrainAuthUsageTree({
-        usages: [
-          usageA,
-          genSampleBrainAuthUsage({ email: 'h@example.com', status: 'locked' }),
-        ],
-        owner: 'ehmpath',
-        now,
+  given(
+    '[case5] an account held by a dead clone and a gone checkout (case=13)',
+    () => {
+      when('[t0] the tree is rendered', () => {
+        const tree = asBrainAuthUsageTree({
+          keyrack: 'found',
+          usages: [
+            genSampleBrainAuthUsage({
+              email: 'c@example.com',
+              status: 'read',
+              scopes: ['@:driver3', '@:driver4', 'tree /gone/checkout'],
+              orphans: { '@:driver3': 'dead', 'tree /gone/checkout': 'absent' },
+            }),
+          ],
+          owner: 'ehmpath',
+          now,
+        });
+
+        then(
+          'each stale copy is marked, and each row names what sweeps it',
+          () => {
+            expect(tree).toContain(
+              'in use (clone @:driver3 (dead), clone @:driver4, tree /gone/checkout (absent))',
+            );
+            expect(tree).toContain('rhx clone prune --mode apply sweeps it');
+            expect(tree).toContain('a del of the account sweeps it');
+            expect(tree).toMatchSnapshot();
+          },
+        );
       });
+    },
+  );
 
-      then(
-        'the locked row names the unlock, and the read row still renders',
-        () => {
-          expect(tree).toContain('├─ a@example.com (signed in)');
-          expect(tree).toContain('└─ h@example.com');
-          expect(tree).toContain(
-            'locked — the keyrack holds this login but will not open it; run `rhx keyrack unlock --owner ehmpath --env prep`',
-          );
-          expect(tree).toMatchSnapshot();
-        },
-      );
-    });
-  });
-
-  given('[case6] windows the provider reports with no reset time', () => {
-    when('[t0] one window holds use, one holds none', () => {
+  given('[case6] a plan with a session limit and no weekly limit', () => {
+    when('[t0] the tree is rendered', () => {
       const tree = asBrainAuthUsageTree({
+        keyrack: 'found',
         usages: [
           genSampleBrainAuthUsage({
-            email: 'g@example.com',
+            email: 'a@example.com',
             status: 'read',
             windows: [
               genSampleBrainAuthUsageWindow({
                 slug: 'session',
-                usedShare: 0.2,
-                resetsAt: null,
-              }),
-              genSampleBrainAuthUsageWindow({
-                slug: 'week',
-                usedShare: 0,
-                resetsAt: null,
+                usedShare: 0.3,
+                resetsAt: '2026-11-14T16:00:00Z',
               }),
             ],
           }),
@@ -275,19 +446,24 @@ describe('asBrainAuthUsageTree', () => {
         now,
       });
 
-      then(
-        'a window with use reads reset unknown, never not yet opened',
-        () => {
-          expect(tree).toContain(
-            'session = ██░░░░░░░░ 20% used, reset unknown',
-          );
-          expect(tree).not.toContain('20% used, not yet opened');
-        },
-      );
-
-      then('a window with no use reads not yet opened', () => {
-        expect(tree).toContain('week = ░░░░░░░░░░ 0% used, not yet opened');
+      then('the week row says the plan sets no weekly limit', () => {
+        expect(tree).toContain('week = no weekly limit on this plan');
         expect(tree).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case7] a plan with a weekly limit', () => {
+    when('[t0] the tree is rendered', () => {
+      const tree = asBrainAuthUsageTree({
+        keyrack: 'found',
+        usages: [usageC],
+        owner: null,
+        now,
+      });
+
+      then('no absent-limit row is drawn', () => {
+        expect(tree).not.toContain('no weekly limit');
       });
     });
   });

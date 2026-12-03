@@ -1,125 +1,94 @@
-import type { IsoTimeStamp } from 'iso-time';
+import type { BrainAuthScope } from '@src/domain.objects/BrainAuthScope';
+import type { BrainAuthScopeRead } from '@src/domain.operations/brain/auth/account/setBrainAuthAccountInUse';
 
-import type { BrainAuthAccount } from '@src/domain.objects/BrainAuthAccount';
-import type { BrainAuthUsageWindow } from '@src/domain.objects/BrainAuthUsageWindow';
-import { asBrainAuthSetHint } from '@src/domain.operations/brain/auth/account/asBrainAuthSetHint';
-import { asTimeUntilHuman } from '@src/domain.operations/brain/auth/account/asTimeUntilHuman';
+import { asBrainAuthScopeLabel } from './asBrainAuthScopeLabel';
 
 /**
- * .what = the human tree for `rhx brains auth use --scope grove`
- * .why = case=3 — the proof is the before and after compare, so the tree shows both as
- *   `email (org …)`, then what was stowed and what to watch: a capped target, live clones (case=7)
- * .note = an `unchanged` use shows only `after`: naught was minted, written, or stowed (case=10 [t2])
+ * .what = the human tree for `rhx brains auth use`
+ * .why = case=3, case=4 — the proof is the account the scope reads before and after, each with the
+ *   scope it came from, then the live clones that keep their prior account until their next spawn
+ *   (case=7)
+ * .note = an `unchanged` use shows only `after`: naught was written
+ * .note = live clones are named, never warned of risk: a token never rotates, so none exists
+ * .note = a landed use names, in one line, that it cannot see a revoke (case=5 [t2])
  */
 export const asBrainAuthUseTree = (input: {
-  outcome: 'swapped' | 'unchanged';
-  before: BrainAuthAccount | null;
-  after: BrainAuthAccount;
-  stowed: string | null;
-  windowsCapped: BrainAuthUsageWindow[] | null;
-  owner: string;
+  outcome: 'landed' | 'unchanged';
+  scope: BrainAuthScope;
+  before: BrainAuthScopeRead | null;
+  after: BrainAuthScopeRead;
+  owner: string | null;
   clonesLive: string[];
-  now: IsoTimeStamp;
+  warns: string[];
 }): string => {
-  // already on the target: say so, and naught else
+  const header = `🧠 brains auth use --scope ${asScopeFlag({ scope: input.scope })}`;
+
+  // already on the target: say so, and naught else but its warns
   if (input.outcome === 'unchanged')
     return [
-      '🧠 brains auth use --scope grove',
-      `   ├─ owner = ${input.owner}`,
-      `   ├─ after = ${asAccountLabel({ account: input.after })}`,
-      '   └─ unchanged, the grove already uses this account',
+      header,
+      `   ├─ owner = ${input.owner ?? 'default'}`,
+      `   ├─ after = ${asReadLabel({ read: input.after })}`,
+      ...asWarnRows({ warns: input.warns }),
+      `   └─ unchanged, ${asBrainAuthScopeLabel({ scope: input.scope })} already uses this account`,
     ].join('\n');
 
-  // the compare, then the stow, then the warns, then the verdict
+  // the compare, then the live clones, then the verdict
   return [
-    '🧠 brains auth use --scope grove',
-    `   ├─ owner = ${input.owner}`,
-    `   ├─ before = ${input.before ? asAccountLabel({ account: input.before }) : 'none'}`,
-    `   ├─ after = ${asAccountLabel({ account: input.after })}`,
-    ...(input.stowed ? [`   ├─ stowed in keyrack = ${input.stowed}`] : []),
-    ...asWindowsCappedBranch({
-      windowsCapped: input.windowsCapped,
-      email: input.after.email,
-      now: input.now,
-    }),
+    header,
+    `   ├─ owner = ${input.owner ?? 'default'}`,
+    `   ├─ before = ${input.before ? asReadLabel({ read: input.before }) : 'none'}`,
+    `   ├─ after = ${asReadLabel({ read: input.after })}`,
     ...asClonesLiveBranch({
       clonesLive: input.clonesLive,
       before: input.before,
     }),
-    '   └─ landed, read back from the grove',
+    ...asWarnRows({ warns: input.warns }),
+    '   ├─ use makes no provider call, so a revoked token lands too; rhx brains auth get reads it live',
+    `   └─ landed, read back from ${asBrainAuthScopeLabel({ scope: input.scope })}`,
   ].join('\n');
 };
 
 /**
- * .what = an account as `email (org …)`
- * .why = case=3 shows the before and after compare on the pair, never the email alone
+ * .what = one row per warn on the target: a near lapse, a capped week
+ * .why = the use is allowed, so the warn sits above the verdict and never replaces it
  */
-const asAccountLabel = (input: { account: BrainAuthAccount }): string =>
-  `${input.account.email} (org ${input.account.orgId ?? 'unknown'})`;
+const asWarnRows = (input: { warns: string[] }): string[] =>
+  input.warns.map((warn) => `   ├─ 🟡 ${warn}`);
 
 /**
- * .what = a warn branch when the target's windows are full until their reset
- * .why = a capped target is allowed, but a caller must see it is spent until then
- * .note = each reset reads as a span from now, the same as `get` shows it
- * .note = null means the usage was unread, so a full window cannot be ruled out; that is said
+ * .what = a read as `email (org …) via <scope>`
+ * .why = case=3 shows the compare on email and org; case=4 names the scope each came from
  */
-const asWindowsCappedBranch = (input: {
-  windowsCapped: BrainAuthUsageWindow[] | null;
-  email: string;
-  now: IsoTimeStamp;
-}): string[] => {
-  if (input.windowsCapped === null)
-    return [
-      `   ├─ 🟡 ${input.email} usage unread, so a full window cannot be named`,
-      '   │  └─ see `rhx brains auth get` once the use lands',
-    ];
-  if (input.windowsCapped.length === 0) return [];
-  const last = input.windowsCapped.length - 1;
-  return [
-    `   ├─ 🟡 ${input.email} is capped until its reset`,
-    ...input.windowsCapped.map(
-      (window, index) =>
-        `   │  ${index === last ? '└─' : '├─'} ${window.slug} ${asResetHuman({ resetsAt: window.resetsAt, now: input.now })}`,
-    ),
-  ];
-};
+const asReadLabel = (input: { read: BrainAuthScopeRead }): string =>
+  `${input.read.email} (org ${input.read.orgId ?? 'unknown'}) via ${asBrainAuthScopeLabel({ scope: input.read.via })}`;
 
 /**
- * .what = a window's reset as `resets in 4d`, or `reset unknown`
- * .why = a capped window the provider gave no reset for still renders, and says so
+ * .what = the `--scope` value a scope was named by
+ * .why = a hint the tree prints must be runnable as typed, so it echoes the flag value, not a label
  */
-const asResetHuman = (input: {
-  resetsAt: IsoTimeStamp | null;
-  now: IsoTimeStamp;
-}): string =>
-  input.resetsAt
-    ? `resets in ${asTimeUntilHuman({ at: input.resetsAt, now: input.now })}`
-    : 'reset unknown';
+const asScopeFlag = (input: { scope: BrainAuthScope }): string =>
+  input.scope.kind === 'clone' ? `@:${input.scope.ref}` : input.scope.kind;
 
 /**
- * .what = the live clones that still hold the prior account, and the risk to it
- * .why = case=7 — `use` cannot reach a live session's memory, so it names who may strand the
- *   prior account, and the fix if one does
- * .note = the scan covers this repo's clones alone, while grove scope is the whole box; a scan that
- *   found none says so and names its bound, so silence never reads as "safe"
+ * .what = the live clones that keep the prior account until their next spawn
+ * .why = case=7 — a live clone read its token at spawn; it moves at its next one, and naught is at
+ *   risk meanwhile
+ * .note = the scan covers this repo's clones alone; a scan that found none says so and names its
+ *   bound, so silence never reads as "none anywhere"
  */
 const asClonesLiveBranch = (input: {
   clonesLive: string[];
-  before: BrainAuthAccount | null;
+  before: BrainAuthScopeRead | null;
 }): string[] => {
   if (!input.before) return [];
   if (input.clonesLive.length === 0)
-    return [
-      '   ├─ live clones in this repo = none seen; claude terminals started outside rhx, and clones of other repos, are not scanned',
-    ];
-  const email = input.before.email;
+    return ['   ├─ live clones in this repo = none seen'];
   const last = input.clonesLive.length - 1;
   return [
-    `   ├─ live clones in this repo, on ${email} until their next login read`,
+    `   ├─ live clones in this repo, on ${input.before.email} until their next spawn`,
     ...input.clonesLive.map(
       (address, index) => `   │  ${index === last ? '└─' : '├─'} ${address}`,
     ),
-    `   ├─ 🟡 ${email} is at risk while they live; a refresh from memory rotates its parked copy`,
-    `   │  └─ if \`rhx brains auth get\` reads it dead, run \`${asBrainAuthSetHint({ email })}\``,
   ];
 };

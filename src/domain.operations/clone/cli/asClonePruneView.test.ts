@@ -8,11 +8,13 @@ const rowNamed: ClonePruneRow = {
   serial: '7f3a0000-0000-0000-0000-000000000000',
   slug: 'driver',
   spawnedAt: '__SPAWNED_AT_1__',
+  holdsAccountCopy: false,
 };
 const rowBare: ClonePruneRow = {
   serial: '11110000-0000-0000-0000-000000000000',
   slug: null,
   spawnedAt: '__SPAWNED_AT_2__',
+  holdsAccountCopy: false,
 };
 
 describe('asClonePruneView', () => {
@@ -101,4 +103,33 @@ describe('asClonePruneView', () => {
       });
     });
   });
+
+  given(
+    '[case3] a prunable clone that holds a brain account copy (case=13)',
+    () => {
+      const rowWithCopy: ClonePruneRow = {
+        ...rowNamed,
+        holdsAccountCopy: true,
+      };
+
+      when('[t0] a PLAN view is built', () => {
+        const view = asClonePruneView({ rows: [rowWithCopy], mode: 'plan' });
+
+        then('the row names the copy it would sweep', () => {
+          expect(view.tree).toContain('account copy to sweep');
+          expect(view.data.clones[0]?.holdsAccountCopy).toEqual(true);
+          expect(view.tree).toMatchSnapshot();
+        });
+      });
+
+      when('[t1] an APPLY view is built', () => {
+        const view = asClonePruneView({ rows: [rowWithCopy], mode: 'apply' });
+
+        then('the row names the copy it swept', () => {
+          expect(view.tree).toContain('account copy swept');
+          expect(view.tree).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });

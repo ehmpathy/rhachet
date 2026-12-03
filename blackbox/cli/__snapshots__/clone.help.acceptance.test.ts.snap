@@ -35,8 +35,9 @@ Options:
 
 Commands:
   make [actor]             spawn a clone of an actor declared in
-                           .agent/actors.yml: rhx clone make @<slug>
+                           .agent/actors.yml — rhx clone make @<slug>
                            [+role|-role] [--brain <brain>] [--as @:<slug>]
+                           [--auth <email>]
   list [options] [actor]   list clones (all, or scoped to one actor by
                            @<exid-prefix>, e.g. @repo=ambient or @hash=9c1e)
   say [options] <address>  dispatch a message into a live clone (by

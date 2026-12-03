@@ -368,6 +368,8 @@ const performEnroll = async (input: {
   as: string | undefined;
   reason: string | undefined;
   noSocket: boolean;
+  /** the account `--auth` names for this one spawn, or null to read the nearest holder */
+  authEmail: string | null;
   /** hold the clone in the foreground, mirrored into this terminal */
   watch: boolean;
   /** hand back the clone's address and exit; the clone stays reachable */
@@ -776,10 +778,27 @@ const performEnroll = async (input: {
   //   .note = this sits on the path a detached host re-enters, so an `--async` caller
   //   wears the same refusal and exit code the host reports
   //   .note = the login is read once, so the refusal and the absent line judge one state
+  //   .note = a clone that spawns on a placed token (`--auth`, or the nearest holder) never
+  //   reads the box's login, so it is neither refused for it nor told of it (case=4, case=14);
+  //   the token is looked up here, before any spawn, so a refused `--auth` spawns naught
+  const { getOneBrainCliSpawnAuthToken } = await import(
+    '@src/domain.operations/enroll/getOneBrainCliSpawnAuthToken'
+  );
+  const authToken = await getOneBrainCliSpawnAuthToken({
+    brain: enrollment.brain,
+    cwd: repoPath,
+    slug,
+    authEmail: input.authEmail,
+  });
   const brainAuthContent = getFileContentOrNull({ path: brainAuthPath });
-  assertBrainAuthNotDead({ brainAuthPath, brainAuthContent, env: process.env });
+  if (!authToken)
+    assertBrainAuthNotDead({
+      brainAuthPath,
+      brainAuthContent,
+      env: process.env,
+    });
   const isBrainAuthAbsent =
-    asBrainAuthState({ content: brainAuthContent }) === 'absent';
+    !authToken && asBrainAuthState({ content: brainAuthContent }) === 'absent';
 
   // settle first-run state before any spawn, so no clone meets a prompt (D11)
   await findsertBrainFirstRunState({ brainDir, repoPath, home: getHomeDir() });
@@ -830,6 +849,7 @@ const performEnroll = async (input: {
       noSocket: input.noSocket,
       depth,
       leaf,
+      authToken,
     },
     context,
   );
@@ -997,6 +1017,10 @@ export const invokeEnroll = ({ program }: { program: Command }): void => {
     )
     .option('--as <address>', 'name the clone with a stable handle (@:<slug>)')
     .option('--no-socket', 'enroll without a managed reach socket')
+    .option(
+      '--auth <email>',
+      'spawn this clone on one parked account (rhx brains auth get lists them); no holder is written',
+    )
     .option('--reason <text>', 'why this enrollment happened (or @stdin)')
     // how the clone is WATCHED, never whether it can be REACHED — both modes take a
     // pty, a socket, and answer a `say`
@@ -1034,6 +1058,7 @@ export const invokeEnroll = ({ program }: { program: Command }): void => {
           roles?: string;
           as?: string;
           socket?: boolean;
+          auth?: string;
           reason?: string;
           watch?: boolean;
           async?: boolean;
@@ -1076,6 +1101,7 @@ export const invokeEnroll = ({ program }: { program: Command }): void => {
               reason: opts.reason,
               // commander maps --no-socket to opts.socket === false
               noSocket: opts.socket === false,
+              authEmail: opts.auth ?? null,
               watch: opts.watch === true,
               async: opts.async === true,
               await: opts.await === true,

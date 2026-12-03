@@ -1,5 +1,8 @@
 import { given, then, when } from 'test-fns';
 
+import { asBrainAuthTokenFingerprint } from '@src/domain.operations/brain/auth/account/holder/asBrainAuthTokenFingerprint';
+import { BRAIN_AUTH_PLACED_ENV_KEY } from '@src/domain.operations/brain/auth/brainAuthEnvKeys';
+
 import { asBrainCliSpawnArgs } from './asBrainCliSpawnArgs';
 import {
   asBrainCliSpawnEnv,
@@ -22,6 +25,7 @@ describe('asBrainCliSpawnEnv', () => {
         env: { PATH: '/usr/bin', CLAUDE_CONFIG_DIR: '/home/h/.claude' },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ARGS_WITH_BOOT,
+        authToken: null,
       });
 
       then('CLAUDE_CONFIG_DIR is the brain dir', () => {
@@ -50,6 +54,7 @@ describe('asBrainCliSpawnEnv', () => {
         },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ARGS_WITH_BOOT,
+        authToken: null,
       });
 
       then('rhachet overrides it, so no clone splits the store', () => {
@@ -67,6 +72,7 @@ describe('asBrainCliSpawnEnv', () => {
         env: { PATH: '/usr/bin', CLAUDE_CODE_DISABLE_CLAUDE_MDS: '' },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ARGS_WITH_BOOT,
+        authToken: null,
       });
 
       then('the CLAUDE.md door is off, whatever the caller set', () => {
@@ -83,6 +89,7 @@ describe('asBrainCliSpawnEnv', () => {
         env: { PATH: '/usr/bin' },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ['-p', 'hi'],
+        authToken: null,
       });
 
       then('the CLAUDE.md door stays open', () => {
@@ -95,6 +102,7 @@ describe('asBrainCliSpawnEnv', () => {
         env: { PATH: '/usr/bin', CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1' },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ['-p', 'hi'],
+        authToken: null,
       });
 
       then('the inherited switch is dropped, so the door stays open', () => {
@@ -121,6 +129,7 @@ describe('asBrainCliSpawnEnv', () => {
         },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ARGS_WITH_BOOT,
+        authToken: null,
       });
 
       then('the CLAUDE_CODE_CHILD_SESSION marker is dropped', () => {
@@ -154,6 +163,7 @@ describe('asBrainCliSpawnEnv', () => {
         env: { PATH: '/usr/bin' },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ARGS_WITH_BOOT,
+        authToken: null,
       });
 
       then('the clone skips connectors and non-essential startup work', () => {
@@ -174,6 +184,7 @@ describe('asBrainCliSpawnEnv', () => {
         env: { PATH: '/usr/bin', ENABLE_CLAUDEAI_MCP_SERVERS: 'true' },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ARGS_WITH_BOOT,
+        authToken: null,
       });
 
       then("the caller's value wins over the default", () => {
@@ -200,6 +211,7 @@ describe('asBrainCliSpawnEnv', () => {
         },
         brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
         args: ARGS_WITH_BOOT,
+        authToken: null,
       });
 
       then('neither handoff key reaches the clone', () => {
@@ -213,6 +225,101 @@ describe('asBrainCliSpawnEnv', () => {
           expect(env['RHACHET_CLONE_DEPTH']).toEqual('1');
         },
       );
+    });
+  });
+
+  given('[case9] a spawn that found a token (case=4)', () => {
+    const brainDir =
+      '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude';
+    const fingerprint = asBrainAuthTokenFingerprint({
+      token: 'token.c@example.com.1',
+    });
+
+    when('[t0] the caller env holds no credential', () => {
+      const env = asBrainCliSpawnEnv({
+        env: { PATH: '/usr/bin' },
+        brainDir,
+        args: ARGS_WITH_BOOT,
+        authToken: 'token.c@example.com.1',
+      });
+      then('the clone carries the token and its fingerprint marker', () => {
+        expect(env['CLAUDE_CODE_OAUTH_TOKEN']).toEqual('token.c@example.com.1');
+        expect(env[BRAIN_AUTH_PLACED_ENV_KEY]).toEqual(fingerprint);
+      });
+    });
+
+    when('[t1] the caller env sets its own credential (case=8)', () => {
+      const env = asBrainCliSpawnEnv({
+        env: { PATH: '/usr/bin', ANTHROPIC_API_KEY: 'sk-test' },
+        brainDir,
+        args: ARGS_WITH_BOOT,
+        authToken: 'token.c@example.com.1',
+      });
+      then("the caller's credential wins, and naught is placed", () => {
+        expect(env['ANTHROPIC_API_KEY']).toEqual('sk-test');
+        expect(env).not.toHaveProperty('CLAUDE_CODE_OAUTH_TOKEN');
+        expect(env).not.toHaveProperty(BRAIN_AUTH_PLACED_ENV_KEY);
+      });
+    });
+
+    when(
+      '[t2] the caller is a clone that runs on a placed token of its own',
+      () => {
+        const env = asBrainCliSpawnEnv({
+          env: {
+            PATH: '/usr/bin',
+            CLAUDE_CODE_OAUTH_TOKEN: 'token.a@example.com.1',
+            [BRAIN_AUTH_PLACED_ENV_KEY]: asBrainAuthTokenFingerprint({
+              token: 'token.a@example.com.1',
+            }),
+          },
+          brainDir,
+          args: ARGS_WITH_BOOT,
+          authToken: 'token.c@example.com.1',
+        });
+        then(
+          "the child carries its own found token, never the parent's",
+          () => {
+            expect(env['CLAUDE_CODE_OAUTH_TOKEN']).toEqual(
+              'token.c@example.com.1',
+            );
+            expect(env[BRAIN_AUTH_PLACED_ENV_KEY]).toEqual(fingerprint);
+          },
+        );
+      },
+    );
+  });
+
+  given('[case10] a spawn that found no token', () => {
+    when('[t0] the caller is a clone that runs on a placed token', () => {
+      const env = asBrainCliSpawnEnv({
+        env: {
+          PATH: '/usr/bin',
+          CLAUDE_CODE_OAUTH_TOKEN: 'token.a@example.com.1',
+          [BRAIN_AUTH_PLACED_ENV_KEY]: asBrainAuthTokenFingerprint({
+            token: 'token.a@example.com.1',
+          }),
+        },
+        brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
+        args: ARGS_WITH_BOOT,
+        authToken: null,
+      });
+      then("the parent's placed token and marker are dropped", () => {
+        expect(env).not.toHaveProperty('CLAUDE_CODE_OAUTH_TOKEN');
+        expect(env).not.toHaveProperty(BRAIN_AUTH_PLACED_ENV_KEY);
+      });
+    });
+
+    when('[t1] the caller set its own oauth token, with no marker', () => {
+      const env = asBrainCliSpawnEnv({
+        env: { PATH: '/usr/bin', CLAUDE_CODE_OAUTH_TOKEN: 'sample-not-a-key' },
+        brainDir: '/repo/.agent/.actors/actor.via.hash=abc12345/brain/.claude',
+        args: ARGS_WITH_BOOT,
+        authToken: null,
+      });
+      then("the caller's token is kept", () => {
+        expect(env['CLAUDE_CODE_OAUTH_TOKEN']).toEqual('sample-not-a-key');
+      });
     });
   });
 });

@@ -92,6 +92,8 @@ export const genCloneSpawn = async (
      *   own enroll must be refused the same way (#577)
      */
     leaf: boolean;
+    /** the token this spawn found (`getOneBrainAuthTokenForSpawn`), or null for none */
+    authToken: string | null;
   },
   context: { host: PtyCloneHost },
 ): Promise<CloneSpawnHandle> => {
@@ -108,6 +110,7 @@ export const genCloneSpawn = async (
       depth: input.depth,
       leaf: input.leaf,
       brainDir: input.brainDir,
+      authToken: input.authToken,
     });
     return {
       ...plain,
@@ -126,6 +129,7 @@ export const genCloneSpawn = async (
         depth: input.depth,
         leaf: input.leaf,
         brainDir: input.brainDir,
+        authToken: input.authToken,
       },
       { pty: input.pty, host: context.host, emulator: input.emulator },
     );

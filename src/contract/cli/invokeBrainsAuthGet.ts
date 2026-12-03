@@ -8,11 +8,10 @@ import { withBrainsAuthVerb } from './withBrainsAuthVerb';
 
 /**
  * .what = register `rhx brains auth get`
- * .why = case=2 — per account, each usage window, its used share, its reset, and saved resets;
- *   `--output json` feeds the pool rotation (#575)
- * .note = a read rotates each parked account's refresh token, and writes the new one back first;
- *   the help and the tree both say so (rule.forbid.surprises)
- * .note = `--account <email>` reads one account and rotates only its token (default `@all`)
+ * .why = case=2 — per account, where it is in use, each usage window, its used share, its reset,
+ *   saved resets, and its token's lapse; `--output json` feeds the pool rotation (#575)
+ * .note = a read writes no token and no holder (case=9); poll as often as the pool needs
+ * .note = `--account <email>` reads one account (default `@all`)
  * .note = no token reaches stdout in either mode
  */
 export const invokeBrainsAuthGet = ({ auth }: { auth: Command }): void =>
@@ -20,13 +19,13 @@ export const invokeBrainsAuthGet = ({ auth }: { auth: Command }): void =>
     auth,
     verb: 'get',
     description:
-      'show each brain account and its usage windows; the read renews each stored login, since a refresh token is single use',
+      'show each parked brain account — where it is in use, its usage windows, saved resets, and token lapse',
     does: 'read',
     options: (command) =>
       command
         .option(
           '--account <email>',
-          'one stored account to read, or @all for every one',
+          'one parked account to read, or @all for every one',
           '@all',
         )
         .addHelpText(
@@ -35,11 +34,10 @@ export const invokeBrainsAuthGet = ({ auth }: { auth: Command }): void =>
             '',
             'examples',
             '  rhx brains auth get                             # every account, as a table',
-            '  rhx brains auth get --account a@example.com     # one account; rotates its stored login',
+            '  rhx brains auth get --account a@example.com     # one account',
             '  rhx brains auth get --output json               # for a machine to parse',
             '',
-            'each read rotates the stored login of each account it reads, and parks the new one back.',
-            'poll no faster than once per 5 minutes, since each read writes the keyrack',
+            'a read writes no token — each year-long token is read as it is, one usage call per account',
           ].join('\n'),
         ),
     run: async ({ mode, owner, opts }) => {
@@ -53,19 +51,36 @@ export const invokeBrainsAuthGet = ({ auth }: { auth: Command }): void =>
       const { asBrainAuthUsageJson } = await import(
         '@src/domain.operations/brain/auth/account/asBrainAuthUsageJson'
       );
-      const usages = await getAllBrainAuthUsage({
+      const moment = now();
+      const { usages, keyrack } = await getAllBrainAuthUsage({
         owner,
         home: getHomeDir(),
+        brain: 'claude',
         account: opts.account ?? '@all',
+        cwd: process.cwd(),
+        env: process.env,
+        now: moment,
       });
 
       console.log(
         renderCliOutput({
           mode,
-          tree: asBrainAuthUsageTree({ usages, owner, now: now() }),
-          data: asBrainAuthUsageJson({ usages, owner }),
+          tree: asBrainAuthUsageTree({ usages, keyrack, owner, now: moment }),
+          data: asBrainAuthUsageJson({ usages, keyrack, owner }),
         }),
       );
+
+      // the table is out; now keep each answered week, so a later read that fails still shows it
+      //   (case=11 [t0]). a fault here fails loud, but never hides the table (r7)
+      const { setBrainAuthAccountsWeekLast } = await import(
+        '@src/domain.operations/brain/auth/account/record/setBrainAuthAccountsWeekLast'
+      );
+      await setBrainAuthAccountsWeekLast({
+        home: getHomeDir(),
+        brain: 'claude',
+        usages,
+        now: moment,
+      });
 
       // the table is out; the exit names who must fix a read that reached no account (case=11)
       const { assertBrainAuthUsageReadable } = await import(

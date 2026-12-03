@@ -1,36 +1,24 @@
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
-import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
-import { getAllClonesGroupedByActor } from '@src/domain.operations/clone/getAllClonesGroupedByActor';
+import { getAllClonesOfRepo } from '@src/domain.operations/clone/getAllClonesOfRepo';
 import { getCloneReachState } from '@src/domain.operations/clone/getCloneReachState';
 
 /**
- * .what = the human address of each LIVE clone of this repo
- * .why = case=7 — `use` names the live sessions that still hold the prior account in memory
+ * .what = each LIVE clone of this repo
+ * .why = case=7 — `use` names the live sessions its move reaches, which hold the prior account in
+ *   memory until their next spawn
  * .note = per repo only: clones of other repos on the box are not enumerable from here, so the warn
  *   names what it can see and says "in this repo"
+ * .note = the caller keeps the clones it needs (those a scope reaches) and addresses each for a human
  */
 export const getAllClonesLiveInRepo = async (input: {
   repoPath: string;
-}): Promise<string[]> => {
+}): Promise<CloneOndisk[]> => {
   // every clone of every actor in this repo
-  const clones = asClonesOfAllActors({
-    groups: getAllClonesGroupedByActor({ repoPath: input.repoPath }),
-  });
+  const clones = getAllClonesOfRepo({ repoPath: input.repoPath });
 
   // keep the clones whose socket answers
-  const clonesLive = await getAllClonesLive({ clones });
-
-  // address each for a human
-  return clonesLive.map((clone) => asCloneAddressHuman(clone));
+  return getAllClonesLive({ clones });
 };
-
-/**
- * .what = the clones of every actor group, as one list
- * .why = the reach check is per clone; the actor that owns it does not matter to the warn
- */
-const asClonesOfAllActors = (input: {
-  groups: ReturnType<typeof getAllClonesGroupedByActor>;
-}): CloneOndisk[] => input.groups.flatMap((group) => group.clones);
 
 /**
  * .what = the clones whose reach state reads LIVE

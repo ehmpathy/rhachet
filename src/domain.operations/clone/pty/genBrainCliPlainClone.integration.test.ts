@@ -29,6 +29,7 @@ describe('genBrainCliPlainClone.integration', () => {
         depth: 0,
         leaf: false,
         brainDir,
+        authToken: null,
       });
       const exitCode = await clone.waitForExit;
       const env = JSON.parse(readFileSync(envOut, 'utf8')) as {
@@ -82,6 +83,7 @@ describe('genBrainCliPlainClone.integration', () => {
         depth: input.depth,
         leaf: input.leaf,
         brainDir,
+        authToken: null,
       });
       await clone.waitForExit;
       return JSON.parse(readFileSync(envOut, 'utf8')) as {

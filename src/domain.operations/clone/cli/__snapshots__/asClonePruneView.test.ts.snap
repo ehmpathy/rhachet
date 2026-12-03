@@ -18,3 +18,15 @@ exports[`asClonePruneView given: [case2] two prunable clones (a named + a bare) 
    └─ @:11110000  serial=11110000  since=__SPAWNED_AT_2__
    pruned: 2 dead clone(s)"
 `;
+
+exports[`asClonePruneView given: [case3] a prunable clone that holds a brain account copy (case=13) when: [t0] a PLAN view is built then: the row names the copy it would sweep 1`] = `
+"🧹 clone prune (plan)
+   └─ @:driver  serial=7f3a0000  since=__SPAWNED_AT_1__  account copy to sweep
+   plan: 1 dead clone(s) would be pruned — re-run with --mode apply to remove"
+`;
+
+exports[`asClonePruneView given: [case3] a prunable clone that holds a brain account copy (case=13) when: [t1] an APPLY view is built then: the row names the copy it swept 1`] = `
+"🧹 clone prune (apply)
+   └─ @:driver  serial=7f3a0000  since=__SPAWNED_AT_1__  account copy swept
+   pruned: 1 dead clone(s)"
+`;

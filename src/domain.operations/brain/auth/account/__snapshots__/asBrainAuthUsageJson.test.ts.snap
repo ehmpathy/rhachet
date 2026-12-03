@@ -1,8 +1,9 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asBrainAuthUsageJson given: [case1] three accounts: read with windows, rate-limited, dead when: [t0] the envelope is built and serialized then: the serialized envelope matches its snapshot 1`] = `
+exports[`asBrainAuthUsageJson given: [case1] three accounts: read with windows, rate-limited, revoked when: [t0] the envelope is built and serialized then: the serialized envelope matches its snapshot 1`] = `
 "{
   "owner": "ehmpath",
+  "keyrack": "found",
   "accounts": [
     {
       "email": "a@example.com",
@@ -12,12 +13,15 @@ exports[`asBrainAuthUsageJson given: [case1] three accounts: read with windows, 
         "email": "a@example.com",
         "orgId": null
       },
+      "plan": "claude_max",
       "status": "read",
+      "readHttpStatus": null,
+      "readFault": null,
       "windows": [
         {
           "slug": "session",
           "usedShare": 0.92,
-          "resetsAt": "<resetsAtKnown>",
+          "resetsAt": "2026-11-14T<clock>",
           "capped": false
         },
         {
@@ -27,27 +31,73 @@ exports[`asBrainAuthUsageJson given: [case1] three accounts: read with windows, 
           "capped": false
         }
       ],
-      "savedResets": 2,
-      "signedIn": true,
-      "renewed": false
+      "gifts": [
+        {
+          "kind": "full",
+          "count": 1,
+          "usable": "now",
+          "endsAt": null
+        }
+      ],
+      "sessionResetNow": false,
+      "scopes": [
+        {
+          "scope": {
+            "kind": "grove",
+            "ref": null
+          },
+          "outrankedBy": "ANTHROPIC_API_KEY",
+          "orphan": null
+        },
+        {
+          "scope": {
+            "kind": "clone",
+            "ref": "reviewer"
+          },
+          "outrankedBy": null,
+          "orphan": null
+        }
+      ],
+      "tokenLapsesAt": "2027-11-01T<clock>",
+      "weekStale": null
     },
     {
       "email": "b@example.com",
-      "account": null,
+      "account": {
+        "brain": "claude",
+        "accountUuid": "uuid-b@example.com",
+        "email": "b@example.com",
+        "orgId": null
+      },
+      "plan": "claude_max",
       "status": "rate-limited",
+      "readHttpStatus": null,
+      "readFault": null,
       "windows": [],
-      "savedResets": null,
-      "signedIn": false,
-      "renewed": false
+      "gifts": [],
+      "sessionResetNow": false,
+      "scopes": [],
+      "tokenLapsesAt": "2027-11-01T<clock>",
+      "weekStale": null
     },
     {
       "email": "d@example.com",
-      "account": null,
-      "status": "dead",
+      "account": {
+        "brain": "claude",
+        "accountUuid": "uuid-d@example.com",
+        "email": "d@example.com",
+        "orgId": null
+      },
+      "plan": "claude_max",
+      "status": "revoked",
+      "readHttpStatus": null,
+      "readFault": null,
       "windows": [],
-      "savedResets": null,
-      "signedIn": false,
-      "renewed": false
+      "gifts": [],
+      "sessionResetNow": false,
+      "scopes": [],
+      "tokenLapsesAt": null,
+      "weekStale": null
     }
   ]
 }"

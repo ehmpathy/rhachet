@@ -1,29 +1,29 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`brains auth given: [case1] a home with no login and no keyrack when: [t0] \`brains auth get\` then: the output matches its snapshot 1`] = `
+exports[`brains auth given: [case1] a home with no parked account and no keyrack when: [t0] \`brains auth get\` then: the output matches its snapshot 1`] = `
 "🧠 brains auth get
-   ├─ owner = ehmpath
-   └─ no accounts held
-      └─ add one via \`rhx brains auth set\` (it files into the keyrack; \`rhx keyrack init --owner ehmpath\` first, if none)
+   ├─ owner = default
+   └─ no keyrack for this owner, so no accounts parked
+      └─ make one via \`rhx keyrack init\`, then park an account via \`rhx brains auth set --account <email>\`
 "
 `;
 
-exports[`brains auth given: [case1] a home with no login and no keyrack when: [t1] \`brains auth get --output json\` then: the raw json matches its snapshot 1`] = `
+exports[`brains auth given: [case1] a home with no parked account and no keyrack when: [t1] \`brains auth get --output json\` then: the raw json matches its snapshot 1`] = `
 "{
-  "owner": "ehmpath",
+  "owner": null,
+  "keyrack": "absent",
   "accounts": []
 }
 "
 `;
 
-exports[`brains auth given: [case1] a home with no login and no keyrack when: [t2] \`brains auth get --account\` names an account not held then: the refusal matches its snapshot 1`] = `
+exports[`brains auth given: [case1] a home with no parked account and no keyrack when: [t2] \`brains auth get --account\` names an account not parked then: the refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: no stored credential for b@example.com
+✋ ConstraintError: no keyrack for this owner, so no account is parked
 
 {
-  "hint": "rhx brains auth set --brain claude --account b@example.com",
-  "held": [],
-  "signedIn": "none"
+  "hint": "rhx keyrack init, then rhx brains auth set --account b@example.com",
+  "owner": "default"
 }
 
 [args] brains,auth,get,--account,b@example.com
@@ -33,14 +33,14 @@ exports[`brains auth given: [case1] a home with no login and no keyrack when: [t
 
 exports[`brains auth given: [case2] \`brains auth set\` with no human at a terminal when: [t0] it runs with piped stdin then: the refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: a first login needs a human at a browser
+✋ ConstraintError: a mint needs a human to approve it in a browser
 
 {
-  "hint": "ask your human to run, at a real terminal: rhx brains auth set --brain claude",
+  "hint": "ask your human to run, at a real terminal: rhx brains auth set --account b@example.com",
   "why": "stdin is not a terminal"
 }
 
-[args] brains,auth,set,--brain,claude
+[args] brains,auth,set,--account,b@example.com
 
 "
 `;
@@ -55,7 +55,20 @@ exports[`brains auth given: [case2] \`brains auth set\` with no human at a termi
   "brainsSupported": "claude"
 }
 
-[args] brains,auth,set,--brain,nobrain
+[args] brains,auth,set,--brain,nobrain,--account,b@example.com
+
+"
+`;
+
+exports[`brains auth given: [case2] \`brains auth set\` with no human at a terminal when: [t2] no --account is supplied then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: no --account supplied
+
+{
+  "hint": "rhx brains auth set --account <email>"
+}
+
+[args] brains,auth,set
 
 "
 `;
@@ -66,7 +79,7 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
 
 {
   "hint": "rhx brains auth use --account b@example.com --scope grove",
-  "scopes": "grove (every clone on this box) · tree (clones of one worktree, to come) · clone (one clone, to come)"
+  "scopes": "grove (every clone on this box) · repo (every checkout of this repo) · tree (this checkout) · @:<slug> (one clone)"
 }
 
 [args] brains,auth,use,--account,b@example.com
@@ -74,13 +87,14 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
 "
 `;
 
-exports[`brains auth given: [case3] \`brains auth use\` without a full ask when: [t1] a scope not yet supported is asked for then: the refusal matches its snapshot 1`] = `
+exports[`brains auth given: [case3] \`brains auth use\` without a full ask when: [t1] a bare \`clone\` scope, with no clone named then: the refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: this scope is not yet supported
+✋ ConstraintError: a clone scope names its clone
 
 {
-  "hint": "rhx brains auth use --account b@example.com --scope grove   # clone and tree scope are not yet built",
-  "scope": "clone"
+  "hint": "name the clone: --scope @:<slug>",
+  "scope": "clone",
+  "scopes": "grove (every clone on this box) · repo (every checkout of this repo) · tree (this checkout) · @:<slug> (one clone)"
 }
 
 [args] brains,auth,use,--account,b@example.com,--scope,clone
@@ -93,7 +107,7 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
 ✋ ConstraintError: no --account supplied
 
 {
-  "hint": "rhx brains auth use --account <email> --scope grove   # accounts held: rhx brains auth get"
+  "hint": "rhx brains auth use --account <email> --scope grove   # accounts parked: rhx brains auth get"
 }
 
 [args] brains,auth,use,--scope,grove
@@ -106,9 +120,9 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
 ✋ ConstraintError: unknown scope
 
 {
-  "hint": "rhx brains auth use --account b@example.com --scope grove",
+  "hint": "rhx brains auth use --account <email> --scope grove   # or repo, tree, @:<slug>",
   "scope": "foo",
-  "scopes": "grove (every clone on this box) · tree (clones of one worktree, to come) · clone (one clone, to come)"
+  "scopes": "grove (every clone on this box) · repo (every checkout of this repo) · tree (this checkout) · @:<slug> (one clone)"
 }
 
 [args] brains,auth,use,--account,b@example.com,--scope,foo
@@ -124,7 +138,7 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
   "reachState": null,
   "reachCause": null,
   "metadata": {
-    "scopes": "grove (every clone on this box) · tree (clones of one worktree, to come) · clone (one clone, to come)",
+    "scopes": "grove (every clone on this box) · repo (every checkout of this repo) · tree (this checkout) · @:<slug> (one clone)",
     "hint": "rhx brains auth use --account b@example.com --scope grove"
   }
 }
@@ -136,7 +150,7 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
 ✋ ConstraintError: no --account supplied
 
 {
-  "hint": "rhx brains auth use --account <email> --scope grove   # accounts held: rhx brains auth get"
+  "hint": "rhx brains auth use --account <email> --scope grove   # accounts parked: rhx brains auth get"
 }
 
 [args] brains,auth,use
@@ -144,13 +158,13 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
 "
 `;
 
-exports[`brains auth given: [case3] \`brains auth use\` without a full ask when: [t6] the tree scope, which is not yet supported then: the refusal matches its snapshot 1`] = `
+exports[`brains auth given: [case3] \`brains auth use\` without a full ask when: [t6] the tree scope, for an account not parked then: the refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: this scope is not yet supported
+✋ ConstraintError: no keyrack for this owner, so no account is parked
 
 {
-  "hint": "rhx brains auth use --account b@example.com --scope grove   # clone and tree scope are not yet built",
-  "scope": "tree"
+  "hint": "rhx keyrack init, then rhx brains auth set --account b@example.com",
+  "owner": "default"
 }
 
 [args] brains,auth,use,--account,b@example.com,--scope,tree
@@ -161,13 +175,13 @@ exports[`brains auth given: [case3] \`brains auth use\` without a full ask when:
 exports[`brains auth given: [case4] the help a caller reads to find each verb and its flags when: [t0] \`brains --help\` then: the help matches its snapshot 1`] = `
 "Usage: rhachet brains [options] [command]
 
-manage brain credentials — auth set, get, use
+manage brain credentials — auth set, get, use, del
 
 Options:
   -h, --help      display help for command
 
 Commands:
-  auth            brain account logins — set, get, use
+  auth            brain account logins — set, get, use, del
   help [command]  display help for command
 "
 `;
@@ -175,16 +189,19 @@ Commands:
 exports[`brains auth given: [case4] the help a caller reads to find each verb and its flags when: [t1] \`brains auth --help\` then: the help matches its snapshot 1`] = `
 "Usage: rhachet brains auth [options] [command]
 
-brain account logins — set, get, use
+brain account logins — set, get, use, del
 
 Options:
   -h, --help      display help for command
 
 Commands:
-  set [options]   log into a brain account and store it in the keyrack
-  get [options]   show each brain account and its usage windows; the read renews
-                  each stored login, since a refresh token is single use
-  use [options]   put a stored brain account to use at a scope
+  set [options]   mint a year-long token for a brain account, and park it in the
+                  keyrack
+  get [options]   show each parked brain account — where it is in use, its usage
+                  windows, saved resets, and token lapse
+  use [options]   put a parked brain account to use at a scope
+  del [options]   forget a parked brain account — its keyrack token and its
+                  record
   help [command]  display help for command
 "
 `;
@@ -192,73 +209,101 @@ Commands:
 exports[`brains auth given: [case4] the help a caller reads to find each verb and its flags when: [t2] \`brains auth set --help\` then: the help matches its snapshot 1`] = `
 "Usage: rhachet brains auth set [options]
 
-log into a brain account and store it in the keyrack
+mint a year-long token for a brain account, and park it in the keyrack
 
 Options:
-  --brain <slug>     the brain whose account to log into (default: "claude")
-  --owner <owner>    keyrack owner that holds the accounts (default: "ehmpath")
+  --brain <slug>     the brain whose account to mint a token for (default:
+                     "claude")
+  --owner <owner>    keyrack owner that holds the accounts (default: your own
+                     keyrack)
   --output <mode>    output mode — tree or json (default: "tree")
-  --account <email>  the account to log in as; a login of any other is refused
+  --account <email>  the account to mint for, required; a token for any other is
+                     refused
   -h, --help         display help for command
 
 examples
-  rhx brains auth set                              # log in at a browser; the login files into the keyrack
-  rhx brains auth set --account b@example.com      # refuse a login of any other account
+  rhx brains auth set --account b@example.com                  # approve once in the browser; the token parks in the keyrack
+  rhx brains auth set --account b@example.com --output json    # for a machine to parse
 "
 `;
 
 exports[`brains auth given: [case4] the help a caller reads to find each verb and its flags when: [t3] \`brains auth get --help\` then: the help matches its snapshot 1`] = `
 "Usage: rhachet brains auth get [options]
 
-show each brain account and its usage windows; the read renews each stored
-login, since a refresh token is single use
+show each parked brain account — where it is in use, its usage windows, saved
+resets, and token lapse
 
 Options:
   --brain <slug>     the brain whose account to read (default: "claude")
-  --owner <owner>    keyrack owner that holds the accounts (default: "ehmpath")
+  --owner <owner>    keyrack owner that holds the accounts (default: your own
+                     keyrack)
   --output <mode>    output mode — tree or json (default: "tree")
-  --account <email>  one stored account to read, or @all for every one (default:
+  --account <email>  one parked account to read, or @all for every one (default:
                      "@all")
   -h, --help         display help for command
 
 examples
   rhx brains auth get                             # every account, as a table
-  rhx brains auth get --account a@example.com     # one account; rotates its stored login
+  rhx brains auth get --account a@example.com     # one account
   rhx brains auth get --output json               # for a machine to parse
 
-each read rotates the stored login of each account it reads, and parks the new one back.
-poll no faster than once per 5 minutes, since each read writes the keyrack
+a read writes no token — each year-long token is read as it is, one usage call per account
 "
 `;
 
 exports[`brains auth given: [case4] the help a caller reads to find each verb and its flags when: [t4] \`brains auth use --help\` then: the help matches its snapshot 1`] = `
 "Usage: rhachet brains auth use [options]
 
-put a stored brain account to use at a scope
+put a parked brain account to use at a scope
 
 Options:
   --brain <slug>     the brain whose account to use (default: "claude")
-  --owner <owner>    keyrack owner that holds the accounts (default: "ehmpath")
+  --owner <owner>    keyrack owner that holds the accounts (default: your own
+                     keyrack)
   --output <mode>    output mode — tree or json (default: "tree")
-  --account <email>  the stored account to use (required)
-  --scope <scope>    where to use it, required — grove, the login every clone on
-                     this box reads (clone and tree to come)
+  --account <email>  the parked account to use (required)
+  --scope <scope>    where to use it, required — grove (the box) · repo (every
+                     checkout of this repo) · tree (this checkout) · @:<slug>
+                     (one clone)
   -h, --help         display help for command
 
 examples
-  rhx brains auth use --account b@example.com --scope grove                  # swap the box login to b
-  rhx brains auth use --account b@example.com --scope grove --output json    # for a machine to parse
+  rhx brains auth use --account b@example.com --scope grove        # every clone with no nearer holder
+  rhx brains auth use --account c@example.com --scope @:driver2    # one clone, at its next spawn
+  rhx brains auth use --account d@example.com --scope repo         # every worktree of this repo
+  rhx brains auth use --account b@example.com --scope tree --output json
 "
 `;
 
-exports[`brains auth given: [case5] \`brains auth use\` from a dir outside any repo when: [t0] a grove use names an account the keyrack does not hold then: the refusal matches its snapshot 1`] = `
+exports[`brains auth given: [case4] the help a caller reads to find each verb and its flags when: [t5] \`brains auth del --help\` then: the help matches its snapshot 1`] = `
+"Usage: rhachet brains auth del [options]
+
+forget a parked brain account — its keyrack token and its record
+
+Options:
+  --brain <slug>     the brain whose account to forget (default: "claude")
+  --owner <owner>    keyrack owner that holds the accounts (default: your own
+                     keyrack)
+  --output <mode>    output mode — tree or json (default: "tree")
+  --account <email>  the parked account to forget (required)
+  --mode <mode>      plan (default) or apply (default: "plan")
+  -h, --help         display help for command
+
+examples
+  rhx brains auth del --account d@example.com                 # plan, what would be forgotten
+  rhx brains auth del --account d@example.com --mode apply    # forget it
+
+an account in use at a scope is refused; move each scope to another account first
 "
-✋ ConstraintError: no stored credential for b@example.com
+`;
+
+exports[`brains auth given: [case5] \`brains auth use\` from a dir outside any repo when: [t0] a grove use names an account not parked then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: no keyrack for this owner, so no account is parked
 
 {
-  "hint": "rhx brains auth set --brain claude --account b@example.com",
-  "held": [],
-  "signedIn": "none"
+  "hint": "rhx keyrack init, then rhx brains auth set --account b@example.com",
+  "owner": "default"
 }
 
 [args] brains,auth,use,--account,b@example.com,--scope,grove
@@ -266,40 +311,49 @@ exports[`brains auth given: [case5] \`brains auth use\` from a dir outside any r
 "
 `;
 
-exports[`brains auth given: [case6] a home signed in on a login whose access token lapsed when: [t0] \`brains auth get\` then: the tree matches its snapshot 1`] = `
+exports[`brains auth given: [case5] \`brains auth use\` from a dir outside any repo when: [t1] a tree use, with no checkout to key it by then: the refusal matches its snapshot, its per-run dir masked 1`] = `
+"
+✋ ConstraintError: --scope tree needs a git checkout
+
+{
+  "hint": "run from inside the checkout, or use --scope grove",
+  "cwd": "<dir-outside-any-repo>"
+}
+
+[args] brains,auth,use,--account,b@example.com,--scope,tree
+
+"
+`;
+
+exports[`brains auth given: [case5] \`brains auth use\` from a dir outside any repo when: [t2] a repo use, with no checkout to key it by then: the refusal matches its snapshot, its per-run dir masked 1`] = `
+"
+✋ ConstraintError: --scope repo needs a git checkout
+
+{
+  "hint": "run from inside the checkout, or use --scope grove",
+  "cwd": "<dir-outside-any-repo>"
+}
+
+[args] brains,auth,use,--account,b@example.com,--scope,repo
+
+"
+`;
+
+exports[`brains auth given: [case6] a home whose box login sits in ~/.claude, with no account parked when: [t0] \`brains auth get\` then: the output matches its snapshot 1`] = `
 "🧠 brains auth get
-   ├─ owner = ehmpath
-   └─ a@example.com (signed in)
-      └─ unverified — the signed-in token lapsed, and a read never refreshes it; any claude session renews it
+   ├─ owner = default
+   └─ no keyrack for this owner, so no accounts parked
+      └─ make one via \`rhx keyrack init\`, then park an account via \`rhx brains auth set --account <email>\`
 "
 `;
 
-exports[`brains auth given: [case6] a home signed in on a login whose access token lapsed when: [t1] \`brains auth get --output json\` then: the raw json matches its snapshot 1`] = `
-"{
-  "owner": "ehmpath",
-  "accounts": [
-    {
-      "email": "a@example.com",
-      "account": null,
-      "status": "unverified",
-      "windows": [],
-      "savedResets": null,
-      "signedIn": true,
-      "renewed": false
-    }
-  ]
-}
+exports[`brains auth given: [case6] a home whose box login sits in ~/.claude, with no account parked when: [t1] \`brains auth use --scope grove\` for an account not parked then: the refusal matches its snapshot 1`] = `
 "
-`;
-
-exports[`brains auth given: [case6] a home signed in on a login whose access token lapsed when: [t2] \`brains auth use --scope grove\` over the lapsed login then: the refusal matches its snapshot 1`] = `
-"
-✋ ConstraintError: the grove's signed-in account is unverified
+✋ ConstraintError: no keyrack for this owner, so no account is parked
 
 {
-  "hint": "run any claude session on this box once; it renews the login. then retry",
-  "signedIn": "a@example.com",
-  "why": "its live access token has lapsed, and a refresh would end the session it serves"
+  "hint": "rhx keyrack init, then rhx brains auth set --account b@example.com",
+  "owner": "default"
 }
 
 [args] brains,auth,use,--account,b@example.com,--scope,grove
@@ -307,12 +361,12 @@ exports[`brains auth given: [case6] a home signed in on a login whose access tok
 "
 `;
 
-exports[`brains auth given: [case7] \`brains auth use\` where an env credential outranks the grove login when: [t0] a grove use runs with CLAUDE_CODE_OAUTH_TOKEN set then: the refusal matches its snapshot 1`] = `
+exports[`brains auth given: [case7] \`brains auth use\` where an env credential outranks every holder when: [t0] a grove use runs with CLAUDE_CODE_OAUTH_TOKEN set then: the refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: an env credential outranks the grove login
+✋ ConstraintError: use would not land
 
 {
-  "hint": "unset CLAUDE_CODE_OAUTH_TOKEN   # in the env where clones spawn",
+  "hint": "unset CLAUDE_CODE_OAUTH_TOKEN where clones spawn; it outranks every holder",
   "target": "b@example.com",
   "outrankers": [
     "CLAUDE_CODE_OAUTH_TOKEN"
@@ -341,60 +395,178 @@ exports[`brains auth given: [case8] \`brains auth get\` names a brain with no au
 
 exports[`brains auth given: [case9] \`brains auth set\` at a real terminal (case=1, case=6) when: [t0] the owner has no keyrack then: the refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: no keyrack for this owner, so a login cannot be filed
+✋ ConstraintError: no keyrack for this owner, so a token cannot be parked
 
 {
-  "hint": "rhx keyrack init --owner ehmpath   # then retry",
-  "owner": "ehmpath"
+  "hint": "rhx keyrack init   # then retry",
+  "owner": "default"
 }
 
-[args] brains,auth,set,--brain,claude
+[args] brains,auth,set,--account,b@example.com
 
 "
 `;
 
 exports[`brains auth given: [case9] \`brains auth set\` at a real terminal (case=1, case=6) when: [t1] it runs inside a clone, though a pty is attached then: the refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: a first login needs a human at a browser
+✋ ConstraintError: a mint needs a human to approve it in a browser
 
 {
-  "hint": "ask your human to run, at a real terminal: rhx brains auth set --brain claude",
+  "hint": "ask your human to run, at a real terminal: rhx brains auth set --account b@example.com",
   "why": "this runs inside a clone"
 }
 
-[args] brains,auth,set,--brain,claude
+[args] brains,auth,set,--account,b@example.com
 
 "
 `;
 
-exports[`brains auth given: [case9] \`brains auth set\` at a real terminal (case=1, case=6) when: [t2] a keyrack is ready, and claude is not on the PATH then: the output matches its snapshot 1`] = `
-"ℹ a claude session opens in an isolated dir — type /login, finish the browser login, then /exit
+exports[`brains auth given: [case10] \`brains auth del\` in a home with no parked account (case=12) when: [t0] an account never parked is deleted with apply then: the output matches its snapshot 1`] = `
+"🧠 brains auth del --account z@example.com --mode apply
+   ├─ owner = default
+   └─ absent, naught to forget
+"
+`;
 
-💥 MalfunctionError: the claude cli could not be started
+exports[`brains auth given: [case10] \`brains auth del\` in a home with no parked account (case=12) when: [t1] no --account is supplied then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: no --account supplied
 
 {
-  "hint": "install claude code, then retry: rhx brains auth set --brain claude",
-  "cause": {
-    "class": "Error",
-    "message": "spawnSync claude ENOENT"
-  }
+  "hint": "rhx brains auth del --account <email>   # accounts parked: rhx brains auth get"
 }
 
-[args] brains,auth,set,--brain,claude
+[args] brains,auth,del
 
 "
 `;
 
-exports[`brains auth given: [case9] \`brains auth set\` at a real terminal (case=1, case=6) when: [t3] a keyrack is ready, and claude exits with no login then: the output matches its snapshot 1`] = `
-"ℹ a claude session opens in an isolated dir — type /login, finish the browser login, then /exit
-
-✋ ConstraintError: the login did not complete
+exports[`brains auth given: [case10] \`brains auth del\` in a home with no parked account (case=12) when: [t2] a mode that is neither plan nor apply then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: --mode must be plan or apply
 
 {
-  "hint": "run the command again, type /login in claude, finish the browser login, then /exit"
+  "hint": "rhx brains auth del --account z@example.com --mode plan",
+  "mode": "now"
 }
 
-[args] brains,auth,set,--brain,claude
+[args] brains,auth,del,--account,z@example.com,--mode,now
+
+"
+`;
+
+exports[`brains auth given: [case11] \`rhx enroll --auth\` for an account that cannot be spawned on (case=14) when: [t0] claude is enrolled on an account not parked then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: b@example.com cannot be spawned on (not parked)
+
+{
+  "hint": "rhx brains auth set --account b@example.com"
+}
+
+[args] enroll,claude,--auth,b@example.com,--async
+
+"
+`;
+
+exports[`brains auth given: [case12] two accounts parked in a hermetic keyrack (case=2, case=3, case=12) when: [t1] a is put to use at the grove, the first use there then: the output matches its snapshot 1`] = `
+"🧠 brains auth use --scope grove
+   ├─ owner = default
+   ├─ before = none
+   ├─ after = a@example.com (org unknown) via grove
+   ├─ use makes no provider call, so a revoked token lands too; rhx brains auth get reads it live
+   └─ landed, read back from grove
+"
+`;
+
+exports[`brains auth given: [case12] two accounts parked in a hermetic keyrack (case=2, case=3, case=12) when: [t2] b is put to use at the grove, over a then: the output matches its snapshot 1`] = `
+"🧠 brains auth use --scope grove
+   ├─ owner = default
+   ├─ before = a@example.com (org unknown) via grove
+   ├─ after = b@example.com (org unknown) via grove
+   ├─ live clones in this repo = none seen
+   ├─ use makes no provider call, so a revoked token lands too; rhx brains auth get reads it live
+   └─ landed, read back from grove
+"
+`;
+
+exports[`brains auth given: [case12] two accounts parked in a hermetic keyrack (case=2, case=3, case=12) when: [t3] a is put back at the grove, with --output json then: the envelope matches its snapshot 1`] = `
+{
+  "after": {
+    "email": "a@example.com",
+    "orgId": null,
+    "via": {
+      "kind": "grove",
+      "ref": null,
+    },
+  },
+  "before": {
+    "email": "b@example.com",
+    "orgId": null,
+    "via": {
+      "kind": "grove",
+      "ref": null,
+    },
+  },
+  "clonesLive": [],
+  "landed": true,
+  "outcome": "landed",
+  "owner": null,
+  "scope": {
+    "kind": "grove",
+    "ref": null,
+  },
+  "warns": [],
+}
+`;
+
+exports[`brains auth given: [case12] two accounts parked in a hermetic keyrack (case=2, case=3, case=12) when: [t4] every parked account is read, each token past its lapse then: the table matches its snapshot, its clock stamps masked 1`] = `
+"🧠 brains auth get
+   ├─ owner = default
+   ├─ a@example.com
+   │  ├─ in use (grove)
+   │  ├─ plan = claude_max
+   │  └─ lapsed 2026-01-01 · re-mint with rhx brains auth set --account a@example.com
+   └─ b@example.com
+      ├─ parked
+      ├─ plan = claude_max
+      └─ lapsed 2026-01-01 · re-mint with rhx brains auth set --account b@example.com
+"
+`;
+
+exports[`brains auth given: [case12] two accounts parked in a hermetic keyrack (case=2, case=3, case=12) when: [t5] b, which no scope holds, is planned for del then: the output matches its snapshot 1`] = `
+"🧠 brains auth del --account b@example.com --mode plan
+   ├─ owner = default
+   ├─ would forget
+   │  ├─ keyrack
+   │  └─ record
+   └─ plan, naught written
+      └─ to forget it, rerun with --mode apply
+"
+`;
+
+exports[`brains auth given: [case12] two accounts parked in a hermetic keyrack (case=2, case=3, case=12) when: [t6] b is deleted with apply then: the output matches its snapshot 1`] = `
+"🧠 brains auth del --account b@example.com --mode apply
+   ├─ owner = default
+   ├─ forgot
+   │  ├─ keyrack
+   │  └─ record
+   └─ forgotten, read back from the keyrack; the token was not revoked at the provider
+"
+`;
+
+exports[`brains auth given: [case12] two accounts parked in a hermetic keyrack (case=2, case=3, case=12) when: [t8] a, which the grove holds, is deleted with apply (case=12 [t1]) then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: account in use
+
+{
+  "hint": "rhx brains auth use --account <another> --scope <each scope above>, then retry the del; a dead clone's copy is swept by rhx clone prune --mode apply",
+  "email": "a@example.com",
+  "scopes": [
+    "grove"
+  ]
+}
+
+[args] brains,auth,del,--account,a@example.com,--mode,apply
 
 "
 `;

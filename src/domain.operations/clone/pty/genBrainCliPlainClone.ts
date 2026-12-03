@@ -33,6 +33,8 @@ export const genBrainCliPlainClone = (input: {
   /** whether this clone is a leaf, which may spawn no one (`isCloneSpawnChildLeaf`) */
   leaf: boolean;
   brainDir: string;
+  /** the token this spawn found (`getOneBrainAuthTokenForSpawn`), or null for none */
+  authToken: string | null;
 }): {
   socketPath: null;
   pid: number;
@@ -55,6 +57,7 @@ export const genBrainCliPlainClone = (input: {
     },
     brainDir: input.brainDir,
     args: input.args,
+    authToken: input.authToken,
   });
 
   const child = spawn(input.command, input.args, {

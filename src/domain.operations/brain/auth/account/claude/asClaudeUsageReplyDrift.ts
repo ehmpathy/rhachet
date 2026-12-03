@@ -1,3 +1,5 @@
+import { isClaudeTimeStampUnparseable } from './isClaudeTimeStampUnparseable';
+
 /**
  * .what = the claude usage windows we read, keyed by the reply's own field name
  * .why = one table names which reply field feeds which window slug, for the drift check and the cast
@@ -47,6 +49,20 @@ export const asClaudeUsageReplyDrift = (input: {
   if (fieldNotNumeric)
     return {
       reason: `claude usage window lacks a numeric utilization (${fieldNotNumeric.field})`,
+      keys,
+    };
+
+  // a window whose reset is present but not a time
+  const fieldResetUnparseable = CLAUDE_USAGE_WINDOW_FIELDS.find(({ field }) => {
+    const window = record[field] as Record<string, unknown> | null; // external json, narrowed above
+    return (
+      window !== null &&
+      isClaudeTimeStampUnparseable({ value: window.resets_at })
+    );
+  });
+  if (fieldResetUnparseable)
+    return {
+      reason: `claude usage window holds a resets_at that is not a time (${fieldResetUnparseable.field})`,
       keys,
     };
 

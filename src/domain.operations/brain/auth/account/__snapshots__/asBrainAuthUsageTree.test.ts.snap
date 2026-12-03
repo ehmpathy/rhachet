@@ -1,73 +1,150 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asBrainAuthUsageTree given: [case1] three accounts: signed in, one renewed and capped, one dead when: [t0] the tree is rendered then: the tree matches its snapshot 1`] = `
+exports[`asBrainAuthUsageTree given: [case1] three accounts: in use with gifts, capped near lapse, revoked when: [t0] the tree is rendered then: the tree matches its snapshot 1`] = `
 "🧠 brains auth get
    ├─ owner = ehmpath
-   ├─ a@example.com (signed in)
+   ├─ a@example.com
+   │  ├─ in use (grove, clone @:reviewer)
+   │  ├─ plan = claude_max
    │  ├─ session = █████████░ 92% used, resets in 6h
    │  ├─ week = ████░░░░░░ 40% used, resets in 4d
-   │  └─ saved resets = 2
-   ├─ c@example.com (renewed)
-   │  ├─ session = █░░░░░░░░░ 10% used, resets in 25m
+   │  ├─ 🎁 1 saved · usable now · expires 2026-12-10 · session reset available now
+   │  ├─ 🎀 2 saved · usable at your limit · expires 2026-12-01
+   │  └─ token lapses 2027-11-01 (351d)
+   ├─ c@example.com
+   │  ├─ parked
+   │  ├─ plan = claude_max
    │  ├─ week = ██████████ capped, resets in 1d
-   │  └─ saved resets = unknown
+   │  └─ token lapses 2026-12-01 (16d) · renew with rhx brains auth set --account c@example.com
+   └─ d@example.com
+      ├─ parked
+      ├─ plan = claude_max
+      ├─ revoked · re-mint with rhx brains auth set --account d@example.com
+      ├─ week = ██████░░░░ 60% used, resets in 2d (stale 2026-11-13)
+      └─ token lapses 2027-11-01 (351d)"
+`;
+
+exports[`asBrainAuthUsageTree given: [case1b] a read account whose reset fields were unreadable when: [t0] the tree is rendered then: the saved resets read unknown, never none 1`] = `
+"🧠 brains auth get
+   ├─ owner = ehmpath
+   └─ a@example.com
+      ├─ parked
+      ├─ plan = claude_max
+      ├─ week = no weekly limit on this plan
+      ├─ saved resets = unknown (the reply held no readable reset data)
+      └─ token lapses 2027-11-01 (351d)"
+`;
+
+exports[`asBrainAuthUsageTree given: [case2] no accounts parked when: [t0] the tree is rendered then: it names the owner it read, and the set that parks one 1`] = `
+"🧠 brains auth get
+   ├─ owner = ehmpath
+   └─ no accounts parked
+      └─ park one via \`rhx brains auth set --account <email>\`"
+`;
+
+exports[`asBrainAuthUsageTree given: [case2b] no keyrack for the owner when: [t0] the tree is rendered then: it names the absent keyrack, and the init that makes one 1`] = `
+"🧠 brains auth get
+   ├─ owner = ehmpath
+   └─ no keyrack for this owner, so no accounts parked
+      └─ make one via \`rhx keyrack init --owner ehmpath\`, then park an account via \`rhx brains auth set --account <email>\`"
+`;
+
+exports[`asBrainAuthUsageTree given: [case2c] full resets of mixed usability, and a session reset with no full one when: [t0] the tree is rendered then: the tree matches its snapshot 1`] = `
+"🧠 brains auth get
+   ├─ owner = ehmpath
+   ├─ a@example.com
+   │  ├─ parked
+   │  ├─ plan = claude_max
+   │  ├─ week = no weekly limit on this plan
+   │  ├─ 🎁 3 saved · 1 usable now · expires 2026-12-05
+   │  └─ token lapses 2027-11-01 (351d)
+   └─ b@example.com
+      ├─ parked
+      ├─ plan = claude_max
+      ├─ week = no weekly limit on this plan
+      ├─ 🎁 session reset available now
+      └─ token lapses 2027-11-01 (351d)"
+`;
+
+exports[`asBrainAuthUsageTree given: [case3] each unread status, one per account when: [t0] the tree is rendered then: the tree matches its snapshot 1`] = `
+"🧠 brains auth get
+   ├─ owner = ehmpath
+   ├─ a@example.com
+   │  ├─ parked
+   │  ├─ plan = claude_max
+   │  └─ lapsed 2026-11-01 · re-mint with rhx brains auth set --account a@example.com
+   ├─ b@example.com
+   │  ├─ parked
+   │  ├─ plan = claude_max
+   │  ├─ unreadable · token lacks user:profile · re-mint with rhx brains auth set --account b@example.com
+   │  └─ token lapses 2027-11-01 (351d)
+   ├─ c@example.com
+   │  ├─ parked
+   │  ├─ plan = claude_max
+   │  ├─ rate-limited · the provider asked to wait; not revoked, retry later
+   │  └─ token lapses 2027-11-01 (351d)
    ├─ d@example.com
-   │  └─ dead — the stored login no longer opens it; run \`rhx brains auth set --brain claude --account d@example.com\`
-   └─ note = each (renewed) login was rotated by this read; its new token is parked back in the keyrack"
-`;
-
-exports[`asBrainAuthUsageTree given: [case2] no accounts held when: [t0] the tree is rendered then: it names the owner it read, and the set that adds one 1`] = `
-"🧠 brains auth get
-   ├─ owner = ehmpath
-   └─ no accounts held
-      └─ add one via \`rhx brains auth set\` (it files into the keyrack; \`rhx keyrack init --owner ehmpath\` first, if none)"
-`;
-
-exports[`asBrainAuthUsageTree given: [case3] no stored login rotated: one read, one dead, one rate-limited when: [t0] the tree is rendered then: the tree matches its snapshot 1`] = `
-"🧠 brains auth get
-   ├─ owner = ehmpath
-   ├─ a@example.com (signed in)
-   │  ├─ session = █████████░ 92% used, resets in 6h
-   │  ├─ week = ████░░░░░░ 40% used, resets in 4d
-   │  └─ saved resets = 2
-   ├─ d@example.com
-   │  └─ dead — the stored login no longer opens it; run \`rhx brains auth set --brain claude --account d@example.com\`
-   └─ e@example.com
-      └─ rate-limited — the provider asked to wait; not dead, retry later"
-`;
-
-exports[`asBrainAuthUsageTree given: [case4] a signed-in login whose token lapsed, and a stored one the provider could not reach when: [t0] the tree is rendered then: the tree matches its snapshot 1`] = `
-"🧠 brains auth get
-   ├─ owner = ehmpath
-   ├─ a@example.com (signed in)
-   │  └─ unverified — the signed-in token lapsed, and a read never refreshes it; any claude session renews it
+   │  ├─ parked
+   │  ├─ plan = claude_max
+   │  ├─ locked · the keyrack holds this token but will not open it; run rhx keyrack unlock --owner ehmpath --env all
+   │  └─ token lapses 2027-11-01 (351d)
+   ├─ e@example.com
+   │  ├─ parked
+   │  ├─ plan = claude_max
+   │  ├─ unreadable · server or network; a retry may help
+   │  └─ token lapses 2027-11-01 (351d)
    └─ f@example.com
-      └─ unreadable — server, network, or a reply shape rhachet cannot read; a retry may help, or may find the stored login spent"
+      ├─ parked
+      ├─ plan = claude_max
+      ├─ absent · the keyrack no longer holds this token · re-mint with rhx brains auth set --account f@example.com
+      └─ token lapses 2027-11-01 (351d)"
 `;
 
-exports[`asBrainAuthUsageTree given: [case5] a signed-in login the provider refused when: [t0] the tree is rendered then: the fix is a claude login, never a stored-login set 1`] = `
+exports[`asBrainAuthUsageTree given: [case3b] two unreadable rows, one a drift and one a network fault (r2) when: [t0] the tree is rendered then: the tree matches its snapshot 1`] = `
 "🧠 brains auth get
    ├─ owner = ehmpath
-   └─ a@example.com (signed in)
-      └─ dead — the provider refused the signed-in login; run \`/login\` in any claude session"
+   ├─ a@example.com
+   │  ├─ parked
+   │  ├─ plan = claude_max
+   │  ├─ unreadable · the reply drifted from the shape rhachet reads (claude usage reply lacks a window key (seven_day); keys = five_hour); file a defect at ehmpathy/rhachet
+   │  └─ token lapses 2027-11-01 (351d)
+   └─ b@example.com
+      ├─ parked
+      ├─ plan = claude_max
+      ├─ unreadable · server or network (TimeoutError: The operation was aborted due to timeout); a retry may help
+      └─ token lapses 2027-11-01 (351d)"
 `;
 
-exports[`asBrainAuthUsageTree given: [case6] windows the provider reports with no reset time when: [t0] one window holds use, one holds none then: a window with no use reads not yet opened 1`] = `
+exports[`asBrainAuthUsageTree given: [case4] the grove account is outranked by an env credential when: [t0] the tree is rendered then: the grove is marked, and the row names the key to unset 1`] = `
 "🧠 brains auth get
    ├─ owner = ehmpath
-   └─ g@example.com
-      ├─ session = ██░░░░░░░░ 20% used, reset unknown
-      ├─ week = ░░░░░░░░░░ 0% used, not yet opened
-      └─ saved resets = unknown"
+   └─ a@example.com
+      ├─ in use (grove outranked by env ANTHROPIC_API_KEY)
+      ├─ a clone of this env spends ANTHROPIC_API_KEY, not a@example.com; unset ANTHROPIC_API_KEY to spend it
+      ├─ plan = claude_max
+      ├─ week = no weekly limit on this plan
+      └─ token lapses 2027-11-01 (351d)"
 `;
 
-exports[`asBrainAuthUsageTree given: [case7] a stored login the keyrack will not open when: [t0] the tree is rendered beside a read row then: the locked row names the unlock, and the read row still renders 1`] = `
+exports[`asBrainAuthUsageTree given: [case5] an account held by a dead clone and a gone checkout (case=13) when: [t0] the tree is rendered then: each stale copy is marked, and each row names what sweeps it 1`] = `
 "🧠 brains auth get
    ├─ owner = ehmpath
-   ├─ a@example.com (signed in)
-   │  ├─ session = █████████░ 92% used, resets in 6h
-   │  ├─ week = ████░░░░░░ 40% used, resets in 4d
-   │  └─ saved resets = 2
-   └─ h@example.com
-      └─ locked — the keyrack holds this login but will not open it; run \`rhx keyrack unlock --owner ehmpath --env prep\`"
+   └─ c@example.com
+      ├─ in use (clone @:driver3 (dead), clone @:driver4, tree /gone/checkout (absent))
+      ├─ a dead clone keeps a stale copy; rhx clone prune --mode apply sweeps it
+      ├─ a gone checkout keeps a stale copy; no spawn reads it, and a del of the account sweeps it
+      ├─ plan = claude_max
+      ├─ week = no weekly limit on this plan
+      └─ token lapses 2027-11-01 (351d)"
+`;
+
+exports[`asBrainAuthUsageTree given: [case6] a plan with a session limit and no weekly limit when: [t0] the tree is rendered then: the week row says the plan sets no weekly limit 1`] = `
+"🧠 brains auth get
+   ├─ owner = ehmpath
+   └─ a@example.com
+      ├─ parked
+      ├─ plan = claude_max
+      ├─ session = ███░░░░░░░ 30% used, resets in 4h
+      ├─ week = no weekly limit on this plan
+      └─ token lapses 2027-11-01 (351d)"
 `;

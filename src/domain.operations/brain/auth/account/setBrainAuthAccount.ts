@@ -1,228 +1,209 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
+import type { IsoTimeStamp } from 'iso-time';
 
 import type { BrainAuthAccount } from '@src/domain.objects/BrainAuthAccount';
-import { getOneClaudeGroveOauth } from '@src/domain.operations/brain/auth/account/claude/getOneClaudeGroveOauth';
+import { BrainAuthAccountRecord } from '@src/domain.objects/BrainAuthAccountRecord';
+import type { BrainAuthScope } from '@src/domain.objects/BrainAuthScope';
+import type { ClaudeTokenMinted } from '@src/domain.operations/brain/auth/account/claude/getOneClaudeTokenMinted';
 import {
   type ContextBrainAuthAccount,
   genContextBrainAuthAccount,
 } from '@src/domain.operations/brain/auth/account/genContextBrainAuthAccount';
-import { asBrainAuthSlotUnlockHint } from '@src/domain.operations/brain/auth/account/slot/asBrainAuthSlotUnlockHint';
-import { BRAIN_AUTH_SLOT_MINT_PACE } from '@src/domain.operations/brain/auth/account/slot/brainAuthSlotMintPace';
-import { setBrainAuthSlotTokenRotated } from '@src/domain.operations/brain/auth/account/slot/setBrainAuthSlotTokenRotated';
-import { asBrainAuthEnvBlanked } from '@src/domain.operations/brain/auth/asBrainAuthEnvBlanked';
-import { asBrainCliSpawnEnv } from '@src/domain.operations/enroll/asBrainCliSpawnEnv';
-import { withTempDirRemovedAfter } from '@src/infra/filesystem/withTempDirRemovedAfter';
+import { setBrainAuthHoldersRenewed } from '@src/domain.operations/brain/auth/account/holder/setBrainAuthHoldersRenewed';
+import { getOneBrainAuthAccountRecord } from '@src/domain.operations/brain/auth/account/record/getOneBrainAuthAccountRecord';
+import { setBrainAuthAccountRecordMutated } from '@src/domain.operations/brain/auth/account/record/setBrainAuthAccountRecordMutated';
 
-import { join } from 'node:path';
+import { types } from 'node:util';
 
 /**
- * .what = log a human into a claude account in an isolated config dir, and park that login in the
- *   keyrack at reach = its email
- * .why = case=1 — `brains auth set` adds an account to the pool with no touch on the grove's own
- *   login, and no token ever printed
- * .note = the login runs in a temp `CLAUDE_CONFIG_DIR` (and secure storage dir), so the grove's
- *   `~/.claude` is never read or written; the temp dir is removed after, so the keyrack becomes the
- *   one holder of the new refresh token
- * .note = the spawn env is a clone's (`asBrainCliSpawnEnv`: no parent session markers), with the
- *   login store kept in the temp dir and each env credential blanked: one would outrank the login
- *   and leave no login file behind (claude-code skips an empty value)
+ * .what = mint a year-long token for an account, prove whose it is, and park it in the keyrack
+ * .why = case=1 — `brains auth set` adds or renews an account with one browser approval, no
+ *   `/login`, and no token ever printed
+ * .note = identity comes from a profile read with the new token, never a record on disk: the stock
+ *   mint's record named another account (spike). a token for any account but `--account` is refused
+ *   before aught is parked
+ * .note = a renewal rewrites every holder of the account with the new token, so each scope takes it
+ *   at its next spawn (case=1 [t1])
  * .note = the caller must first assert a human is present (`assertBrainAuthLoginHasHuman`)
- * .note = `email`, when given, is the account the human means to log in as: a login that opens
- *   another account is refused before aught is filed
- * .note = `env` is the caller's env, the base of the spawn env; the op never reads `process.env`
- * .note = a second set of a held account files the new login and reports `renewed` (fulcrum F8);
- *   unless the held login names another org, which refuses (a7: one email may sit in two orgs)
- * .note = 🟡 the login file is read at `<dir>/.credentials.json`; dev-env-setup found the token by
- *   its shape instead, so a cli that stores it elsewhere fails here loud ("did not complete"). the
- *   real login is proven only against a seat set aside for tests (fulcrum F6)
  */
 export const setBrainAuthAccount = async (
-  input: {
-    owner: string | null;
-    email: string | null;
-    env: Record<string, string | undefined>;
-  },
+  input: { owner: string | null; email: string; home: string },
   context: ContextBrainAuthAccount = genContextBrainAuthAccount(),
-): Promise<{ account: BrainAuthAccount; outcome: 'stored' | 'renewed' }> =>
-  // the temp login must not outlive the call: the keyrack is its one holder after
-  withTempDirRemovedAfter(
-    { prefix: 'rhachet-brains-auth-set-' },
-    async ({ dir }) => {
-      // a login with nowhere to be filed is lost; refuse before the human spends one
-      await context.assertSlotWritable({ owner: input.owner });
+): Promise<{
+  account: BrainAuthAccount;
+  plan: string | null;
+  lapsesAt: IsoTimeStamp;
+  outcome: 'stored' | 'renewed';
+  scopesRenewed: BrainAuthScope[];
+}> => {
+  // a token with nowhere to be parked is lost; refuse before the human spends an approval
+  await context.assertSlotWritable({ owner: input.owner });
 
-      // run the claude cli in the isolated dir, as its cwd too; the human logs in, then exits
-      const ran = context.spawnLogin({
-        cwd: dir,
-        env: {
-          ...asBrainCliSpawnEnv({ env: input.env, brainDir: dir, args: [] }),
-          CLAUDE_SECURESTORAGE_CONFIG_DIR: dir,
-          ...asBrainAuthEnvBlanked(),
-        },
-      });
-      if (ran.error)
-        throw new MalfunctionError('the claude cli could not be started', {
-          cause: ran.error,
-          hint: 'install claude code, then retry: rhx brains auth set --brain claude',
-        });
+  // mint the year-long token: one browser approval
+  const minted = asTokenMintedOrThrow({
+    minted: await context.mintToken(),
+    email: input.email,
+  });
 
-      // read the login the cli left behind
-      const oauth = getOneClaudeGroveOauth({
-        path: join(dir, '.credentials.json'),
-      });
-      if (!oauth)
-        throw new ConstraintError('the login did not complete', {
-          hint: 'run the command again, type /login in claude, finish the browser login, then /exit',
-        });
+  // name the account the token opens
+  const profile = await context.getProfile({ accessToken: minted.token });
+  if (profile.status !== 'ok')
+    throw new MalfunctionError('the new token could not name its account', {
+      status: profile.status,
+      hint: `naught was parked; wait a few minutes, then run \`rhx brains auth set --account ${input.email}\` again`,
+    });
 
-      // name the account the new login opens
-      const profile = await context.getProfile({
-        accessToken: oauth.accessToken,
-      });
-      if (profile.status !== 'ok')
-        throw new MalfunctionError('the new login could not name its account', {
-          status: profile.status,
-          hint: 'the keyrack is untouched; wait a few minutes, then run the set again',
-        });
+  // a token for another account than the one asked for is never parked
+  if (profile.account.email !== input.email)
+    throw new ConstraintError(
+      `the token is for ${profile.account.email}, not ${input.email}`,
+      {
+        asked: input.email,
+        opened: profile.account.email,
+        hint: `naught was parked; run the set again and approve as ${input.email}`,
+      },
+    );
 
-      // a login of an account other than the one asked for is never filed
-      if (input.email !== null && input.email !== profile.account.email)
-        throw new ConstraintError(
-          'the login opened a different account than the one asked for',
-          {
-            asked: input.email,
-            opened: profile.account.email,
-            hint: `naught was filed; run the set again and log in as ${input.email}`,
-          },
-        );
+  // a held account of this email in another org is never overwritten (a7)
+  const recordPrior = getOneBrainAuthAccountRecord({
+    home: input.home,
+    brain: profile.account.brain,
+    email: input.email,
+  });
+  assertNoOrgClash({ recordPrior, account: profile.account });
 
-      // a held login of this email in another org is never overwritten (a7)
-      const held = await context.getSlotEmails({ owner: input.owner });
-      const isHeld = held.includes(profile.account.email);
-      if (isHeld)
-        await assertNoOrgClash(
-          { owner: input.owner, account: profile.account },
-          context,
-        );
-
-      // park it at reach = its email; a keyrack hiccup is retried, so one fault never loses it
-      await setLoginFiled(
+  // park the token at reach = its email; a fault names that naught was parked
+  const held = await context.getSlotEmails({ owner: input.owner });
+  await context
+    .setSlotToken({
+      owner: input.owner,
+      email: input.email,
+      token: minted.token,
+    })
+    .catch((fault: unknown) => {
+      // a keyrack state the caller must fix stays theirs (exit 2); any other fault is ours (exit 1)
+      const ErrorOfOwner =
+        fault instanceof ConstraintError ? ConstraintError : MalfunctionError;
+      throw new ErrorOfOwner(
+        'the new token could not be parked in the keyrack',
         {
-          owner: input.owner,
-          email: profile.account.email,
-          token: oauth.refreshToken,
-          triesLeft: BRAIN_AUTH_SLOT_MINT_PACE.parkTries,
+          email: input.email,
+          hint: `the park did not complete, and a retry overwrites any part written. check \`rhx keyrack status\`, then run \`rhx brains auth set --account ${input.email}\` again`,
+          cause: fault instanceof Error ? fault : undefined,
         },
-        context,
       );
-      return {
-        account: profile.account,
-        outcome: isHeld ? 'renewed' : 'stored',
-      };
+    });
+
+  // the token is parked now; a fault past here names that it landed, so the human never retries
+  //   blind (r7)
+  const scopesRenewed = await asPostParkFaultNamed(
+    { email: input.email },
+    async () => {
+      // record who the account is and when its token lapses; keep its last known week, re-read
+      //   under the record's lock so a `get` that keeps a week meanwhile is not lost (r7)
+      await setBrainAuthAccountRecordMutated({
+        home: input.home,
+        brain: profile.account.brain,
+        email: input.email,
+        mutate: ({ prior }) =>
+          new BrainAuthAccountRecord({
+            account: profile.account,
+            plan: profile.plan,
+            lapsesAt: minted.lapsesAt,
+            weekLast: prior?.weekLast ?? null,
+          }),
+      });
+
+      // a renewal: every scope that held the account takes the new token
+      return setBrainAuthHoldersRenewed({
+        home: input.home,
+        brain: profile.account.brain,
+        email: input.email,
+        token: minted.token,
+      });
     },
   );
 
-/**
- * .what = file the new login in its keyrack slot; retry a fault, then fail loud with the fix
- * .why = the keyrack is the new login's one holder, so a single hiccup must not lose the browser
- *   login the human just spent; a write that never lands names that naught was filed
- * .note = the login is never kept on disk past the call, even on a fault: a refresh token in a temp
- *   dir would outlive the call that made it. a fresh `set` is the cure
- */
-const setLoginFiled = async (
-  input: {
-    owner: string | null;
-    email: string;
-    token: string;
-    triesLeft: number;
-  },
-  context: ContextBrainAuthAccount,
-): Promise<void> => {
-  const slot = { owner: input.owner, email: input.email, token: input.token };
-  await context.setSlotToken(slot).catch(async (fault: unknown) => {
-    // retry while tries are left; the write is idempotent
-    if (input.triesLeft > 1) {
-      await context.sleep({ ms: BRAIN_AUTH_SLOT_MINT_PACE.parkGapMs });
-      return setLoginFiled(
-        { ...input, triesLeft: input.triesLeft - 1 },
-        context,
-      );
-    }
+  return {
+    account: profile.account,
+    plan: profile.plan,
+    lapsesAt: minted.lapsesAt,
+    outcome: held?.includes(input.email) ? 'renewed' : 'stored',
+    scopesRenewed,
+  };
+};
 
-    // every try faulted: the login is lost, and the human must log in again
-    throw new MalfunctionError(
-      'the new login could not be filed in the keyrack',
-      {
-        email: input.email,
-        tries: BRAIN_AUTH_SLOT_MINT_PACE.parkTries,
-        hint: `naught was filed. check \`rhx keyrack status --owner ${input.owner ?? 'default'}\`, then run \`rhx brains auth set --brain claude\` again`,
-        cause: fault instanceof Error ? fault : undefined,
-      },
-    );
+/**
+ * .what = the minted token, or the error each other mint outcome names
+ * .why = a declined or abandoned approval is the human's to retry (exit 2); a provider fault is not
+ */
+const asTokenMintedOrThrow = (input: {
+  minted: ClaudeTokenMinted;
+  email: string;
+}): Extract<ClaudeTokenMinted, { status: 'ok' }> => {
+  const retry = `rhx brains auth set --account ${input.email}`;
+  if (input.minted.status === 'ok') return input.minted;
+  if (input.minted.status === 'refused')
+    throw new ConstraintError('the approval was declined', {
+      reason: input.minted.reason,
+      hint: `naught was parked; run \`${retry}\` and approve in the browser`,
+    });
+  if (input.minted.status === 'closed')
+    throw new ConstraintError('the mint did not complete', {
+      hint: `no approval arrived; naught was parked. run \`${retry}\` again`,
+    });
+  throw new MalfunctionError('the provider did not mint a token', {
+    status: input.minted.status,
+    hint: `naught was parked; wait a few minutes, then run \`${retry}\` again`,
   });
 };
 
 /**
- * .what = refuse when the login the keyrack holds for this email names a different org
- * .why = a7 — one email can sit in a personal plan and a team org at once; the slot is keyed by
- *   email alone (fulcrum F2), so an overwrite would silently trade one account for the other
- * .note = the held login is read through a mint whose rotated token is parked back first, so the
- *   check itself strands naught; a held login that is spent or absent has no org to compare, and
- *   the renewal proceeds (the common reason to set again)
- * .note = an org either side leaves unnamed cannot clash; the provider does not always name one
+ * .what = run the steps after the park, and name on a fault that the token already landed
+ * .why = r7 — the keyrack holds the new token by then; a bare lower-layer error would read as a set
+ *   that failed whole, while the record and the holders are what lag
+ * .note = every fault is rethrown, wrapped, with its cause; none is swallowed
  */
-const assertNoOrgClash = async (
-  input: { owner: string | null; account: BrainAuthAccount },
-  context: ContextBrainAuthAccount,
-): Promise<void> => {
-  // open the held login; a spent or absent one has no org to compare
-  const minted = await setBrainAuthSlotTokenRotated(
-    { owner: input.owner, email: input.account.email },
-    context,
-  );
-  if (minted.status === 'absent' || minted.status === 'dead') return;
-  if (minted.status === 'locked' || minted.status === 'blocked')
-    throw new ConstraintError(
-      'the keyrack holds this account, but will not open it',
-      {
-        email: input.account.email,
-        status: minted.status,
-        hint: minted.fix ?? asBrainAuthSlotUnlockHint({ owner: input.owner }),
-      },
-    );
-  if (minted.status !== 'ok')
+const asPostParkFaultNamed = async <T>(
+  input: { email: string },
+  logic: () => Promise<T>,
+): Promise<T> => {
+  try {
+    return await logic();
+  } catch (fault) {
+    // every fault is wrapped, never filtered; isNativeError holds across realms, where `instanceof` fails
     throw new MalfunctionError(
-      'the held login could not be read, so its org is unknown',
+      'the new token is parked, but its record or holders were not refreshed',
       {
-        email: input.account.email,
-        status: minted.status,
-        hint: 'the held login stays in the keyrack; wait a few minutes, then retry the set',
+        email: input.email,
+        hint: `the keyrack holds the new token; \`rhx brains auth get\` may show the old lapse until \`rhx brains auth set --account ${input.email}\` runs again (one more approval)`,
+        cause: types.isNativeError(fault) ? fault : undefined,
+        fault: types.isNativeError(fault) ? undefined : String(fault),
       },
     );
+  }
+};
 
-  // name the held account; an org either side leaves unnamed cannot clash
-  const heldProfile = await context.getProfile({
-    accessToken: minted.accessToken,
-  });
-  if (heldProfile.status !== 'ok')
-    throw new MalfunctionError(
-      'the held login could not name its account, so its org is unknown',
-      {
-        email: input.account.email,
-        status: heldProfile.status,
-        hint: 'the held login was renewed and parked back, and the new one was not filed; wait a few minutes, then retry the set',
-      },
-    );
-  const orgHeld = heldProfile.account.orgId;
+/**
+ * .what = refuse when the record held for this email names a different org
+ * .why = a7 — one email can sit in a personal plan and a team org at once; the keyrack slot is keyed
+ *   by email alone, so an overwrite would silently trade one account for the other
+ * .note = an org either side leaves unnamed cannot clash
+ */
+const assertNoOrgClash = (input: {
+  recordPrior: BrainAuthAccountRecord | null;
+  account: BrainAuthAccount;
+}): void => {
+  const orgHeld = input.recordPrior?.account.orgId ?? null;
   const orgNew = input.account.orgId;
   if (orgHeld === null || orgNew === null || orgHeld === orgNew) return;
   throw new ConstraintError(
-    'this email already holds a login for an account in another org',
+    'this email already holds an account in another org',
     {
       email: input.account.email,
       orgHeld,
       orgNew,
-      hint: 'the held login was renewed and parked back, and the new one was not filed; log in to the org already held. one email holds one login today, whatever its org',
+      hint: `naught was parked; approve as the org already held, or \`rhx brains auth del --account ${input.account.email} --mode apply\` first`,
     },
   );
 };

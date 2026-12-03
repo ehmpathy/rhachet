@@ -25,8 +25,6 @@ export const withRepoMutex = async <T>(
     waitMs?: number;
     /** the lease; default five minutes. a test shortens it to prove a lapsed hold is retaken */
     leaseMs?: number;
-    /** where the mutex keys live; default `<repo>/.agent/.actors/.locks/` */
-    locksDir?: string;
   },
   logic: () => Promise<T>,
 ): Promise<T> =>
@@ -34,11 +32,14 @@ export const withRepoMutex = async <T>(
     {
       root: input.repoPath,
       path: input.path,
-      waitMs: input.waitMs,
-      leaseMs: input.leaseMs,
-      locksDir:
-        input.locksDir ??
-        join(realpathSync(input.repoPath), '.agent', '.actors', '.locks'),
+      waitMs: input.waitMs ?? null,
+      leaseMs: input.leaseMs ?? null,
+      locksDir: join(
+        realpathSync(input.repoPath),
+        '.agent',
+        '.actors',
+        '.locks',
+      ),
     },
     logic,
   );

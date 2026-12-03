@@ -102,6 +102,8 @@ export const genCloneOndisk = async (
     depth: number;
     /** whether this clone is a leaf, which may spawn no one (`isCloneSpawnChildLeaf`) */
     leaf: boolean;
+    /** the token this clone spawns on (`getOneBrainCliSpawnAuthToken`), or null for none */
+    authToken: string | null;
   },
   context: ContextOfRepoRoles & {
     pty?: PtyModule | null;
@@ -273,6 +275,7 @@ export const genCloneOndisk = async (
       emulator: emulatorModule,
       depth: input.depth,
       leaf: input.leaf,
+      authToken: input.authToken,
     },
     {
       // the mode's ONE consequence — which host wires the child to the world. a

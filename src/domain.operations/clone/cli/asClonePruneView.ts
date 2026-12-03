@@ -9,6 +9,11 @@ export interface ClonePruneRow {
   serial: string;
   slug: string | null;
   spawnedAt: string;
+
+  /**
+   * .what = whether the clone holds a copy of a brain account's token, swept with it (case=13)
+   */
+  holdsAccountCopy: boolean;
 }
 
 /**
@@ -55,10 +60,13 @@ export const asClonePruneView = (input: {
     const prefix = last ? '   └─' : '   ├─';
     // the `serial=` field is the human short form, like the address and like
     // `clone list`'s own row. the FULL serial stays in `data.clones` below
+    const copyNote = row.holdsAccountCopy
+      ? `  account copy ${mode === 'plan' ? 'to sweep' : 'swept'}`
+      : '';
     lines.push(
       `${prefix} ${asRowAddress(row)}  serial=${asCloneSerialHuman({
         serial: row.serial,
-      })}  since=${row.spawnedAt}`,
+      })}  since=${row.spawnedAt}${copyNote}`,
     );
   });
 

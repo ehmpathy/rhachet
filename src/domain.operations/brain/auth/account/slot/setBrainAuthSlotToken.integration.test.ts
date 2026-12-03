@@ -47,7 +47,7 @@ describe('brains auth slot ops, over the real keyrack', () => {
             assertBrainAuthSlotWritable({ owner: ownerNone }),
           );
           expect(error).toBeInstanceOf(ConstraintError);
-          expect(error.message).toContain('a login cannot be filed');
+          expect(error.message).toContain('a token cannot be parked');
           expect(error.message).toContain(
             `rhx keyrack init --owner ${ownerNone}`,
           );
@@ -69,9 +69,10 @@ describe('brains auth slot ops, over the real keyrack', () => {
         expect(error.message).toContain(
           `rhx keyrack init --owner ${ownerNone}`,
         );
-        expect(await getAllBrainAuthSlotEmails({ owner: ownerNone })).toEqual(
-          [],
-        );
+        // null, not []: no keyrack holds aught, which `get` names apart from an empty one
+        expect(
+          await getAllBrainAuthSlotEmails({ owner: ownerNone }),
+        ).toBeNull();
         expect(error).toMatchSnapshot();
       });
     });

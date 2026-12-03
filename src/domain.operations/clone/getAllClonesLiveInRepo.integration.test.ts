@@ -54,12 +54,14 @@ describe('getAllClonesLiveInRepo', () => {
         clonesLive: await getAllClonesLiveInRepo({ repoPath: scene.repoPath }),
       }));
 
-      then('only the clone whose socket answers is named', () => {
-        expect(read.clonesLive).toEqual(['@:driver']);
+      then('only the clone whose socket answers is returned', () => {
+        expect(read.clonesLive.map((clone) => clone.slug)).toEqual(['driver']);
       });
 
-      then('the dead clone is never named', () => {
-        expect(read.clonesLive.join(' ')).not.toContain('foreman');
+      then('the dead clone is never returned', () => {
+        expect(read.clonesLive.map((clone) => clone.slug)).not.toContain(
+          'foreman',
+        );
       });
     });
   });

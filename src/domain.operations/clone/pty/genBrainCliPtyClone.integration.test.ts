@@ -277,6 +277,7 @@ const spawnStubClone = async (): Promise<{
       depth: 0,
       leaf: false,
       brainDir: genTempDir({ slug: `ptyclone-brain-${serial}` }),
+      authToken: null,
     },
     {
       pty: pty!,
@@ -416,6 +417,7 @@ describe('genBrainCliPtyClone.integration', () => {
             depth: 0,
             leaf: false,
             brainDir: cwd,
+            authToken: null,
           },
           { pty: fakePty, host, emulator: null },
         );
@@ -512,6 +514,7 @@ describe('genBrainCliPtyClone.integration', () => {
               depth: 0,
               leaf: false,
               brainDir: cwd,
+              authToken: null,
             },
             { pty: fakePty, host, emulator: null },
           ),
@@ -638,6 +641,7 @@ describe('genBrainCliPtyClone.integration', () => {
                 serial,
                 socketPath,
                 brainDir: cwd,
+                authToken: null,
                 // the gate ALREADY cleared a socket for this enroll — which is exactly why
                 // the bind fault that follows is ours rather than the caller's
                 socketEligible: true,

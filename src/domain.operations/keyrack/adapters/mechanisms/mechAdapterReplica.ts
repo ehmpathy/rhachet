@@ -85,7 +85,7 @@ export const mechAdapterReplica: KeyrackGrantMechanismAdapter = {
    * .note = keySlug is fully qualified (org.env.name) for display in prompts
    * .note = uses promptHiddenInput for secure password entry when no question is supplied
    * .note = a supplied `options.question` lets code set a secret it already holds (e.g., a
-   *         rotated brain auth token) without stdin
+   *         minted brain auth token) without stdin
    */
   acquireForSet: async (input, options) => {
     // .note = a replica honors a DECLARED reach: a human pastes a secret and asserts which

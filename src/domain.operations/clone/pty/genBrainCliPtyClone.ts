@@ -116,6 +116,8 @@ export const genBrainCliPtyClone = async (
     /** whether this clone is a leaf, which may spawn no one (`isCloneSpawnChildLeaf`) */
     leaf: boolean;
     brainDir: string;
+    /** the token this spawn found (`getOneBrainAuthTokenForSpawn`), or null for none */
+    authToken: string | null;
   },
   context: {
     pty: PtyModule;
@@ -150,6 +152,7 @@ export const genBrainCliPtyClone = async (
     },
     brainDir: input.brainDir,
     args: input.args,
+    authToken: input.authToken,
   });
 
   // a stale socket from a prior crash must go before the server binds this path

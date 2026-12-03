@@ -9,8 +9,8 @@ import { withCliOutputErrors } from './withCliOutputErrors';
 
 /**
  * .what = register one `rhx brains auth <verb>`, with the flags and the prelude every verb shares
- * .why = `set`, `get` and `use` each take `--brain`, `--owner` and `--output`, and each begins with
- *   the same mode parse and brain check; one registrar keeps the three in step
+ * .why = `set`, `get`, `use` and `del` each take `--brain`, `--owner` and `--output`, and each
+ *   begins with the same mode parse and brain check; one registrar keeps the four in step
  * .note = the verb's own flags and help are added through `options`; its action receives the parsed
  *   mode, the owner (the default owner filled in), and its raw opts
  */
@@ -18,13 +18,13 @@ export const withBrainsAuthVerb = <
   TOpts extends Record<string, unknown>,
 >(input: {
   auth: Command;
-  verb: 'set' | 'get' | 'use';
+  verb: 'set' | 'get' | 'use' | 'del';
   description: string;
   does: string;
   options: (command: Command) => Command;
   run: (input: {
     mode: CliOutputMode;
-    owner: string;
+    owner: string | null;
     opts: TOpts;
   }) => Promise<void>;
 }): void => {
@@ -38,8 +38,7 @@ export const withBrainsAuthVerb = <
     )
     .option(
       '--owner <owner>',
-      'keyrack owner that holds the accounts',
-      CLAUDE_AUTH_SLOT.owner,
+      'keyrack owner that holds the accounts (default: your own keyrack)',
     )
     .option('--output <mode>', 'output mode — tree or json', 'tree');
   input
@@ -59,7 +58,7 @@ export const withBrainsAuthVerb = <
             });
             await input.run({
               mode,
-              owner: opts.owner ?? CLAUDE_AUTH_SLOT.owner,
+              owner: opts.owner ?? CLAUDE_AUTH_SLOT.owner, // null = the caller's own keyrack (F26)
               opts,
             });
           },

@@ -6,11 +6,12 @@ import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActo
 import { getActorsRootDir } from '@src/domain.operations/actor/enrolled/getActorsRootDir';
 import { asActorRef } from '@src/domain.operations/clone/asActorRef';
 import { asClonePruneView } from '@src/domain.operations/clone/cli/asClonePruneView';
-import { delClone } from '@src/domain.operations/clone/delClone';
+import { getAllCloneSlugsKept } from '@src/domain.operations/clone/getAllCloneSlugsKept';
 import { getAllClonesForActor } from '@src/domain.operations/clone/getAllClonesForActor';
 import { getAllClonesGroupedByActor } from '@src/domain.operations/clone/getAllClonesGroupedByActor';
 import { getAllClonesPrunable } from '@src/domain.operations/clone/getAllClonesPrunable';
 import { getOneActorOndiskByRef } from '@src/domain.operations/clone/getOneActorOndiskByRef';
+import { getHomeDir } from '@src/infra/getHomeDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
 import { asCliOutputMode } from './asCliOutputMode';
@@ -53,6 +54,46 @@ const asPruneMode = (input: { raw: string }): 'plan' | 'apply' => {
     hint: 'use --mode plan (default, preview) or --mode apply (remove)',
   });
 };
+
+/**
+ * .what = the faults of one stage, reap or sweep, each with the serial it hit
+ * .why = the prune names the reaps that failed and the copies left, each in its own error
+ */
+const asFaultsOfStage = (input: {
+  outcomes: {
+    serial: string;
+    fault: { stage: 'reap' | 'sweep'; message: string } | null;
+  }[];
+  stage: 'reap' | 'sweep';
+}): { serial: string; message: string }[] =>
+  input.outcomes.flatMap((o) =>
+    o.fault?.stage === input.stage
+      ? [{ serial: o.serial, message: o.fault.message }]
+      : [],
+  );
+
+/**
+ * .what = the clones whose reap landed, in the order the prune walked them
+ * .why = an apply renders only the clones it removed, never one still on disk
+ */
+const getAllClonesReaped = (input: {
+  prunable: CloneOndisk[];
+  outcomes: { serial: string; isReaped: boolean }[];
+}): CloneOndisk[] => {
+  const serialsReaped = new Set(
+    input.outcomes.filter((o) => o.isReaped).map((o) => o.serial),
+  );
+  return input.prunable.filter((dead) => serialsReaped.has(dead.serial));
+};
+
+/**
+ * .what = the serials whose account copy the sweep removed
+ * .why = a copy row reads `swept` only where the sweep landed
+ */
+const getAllSerialsCopySwept = (input: {
+  outcomes: { serial: string; isCopySwept: boolean }[];
+}): string[] =>
+  input.outcomes.filter((o) => o.isCopySwept).map((o) => o.serial);
 
 /**
  * .what = the clones in scope — one actor's when a `@<exid-prefix>` is given, else
@@ -143,36 +184,55 @@ export const invokeClonePrune = ({ clone }: { clone: Command }): void => {
             // abort the batch — reap the rest, then fail loud with the serials it could
             // not reap, so a batch cleanup never leaves the other dead clones behind on
             // one bad dir, and never silently swallows the failure (rule.forbid.failhide)
-            // .note = deliberate mutation — two accumulators local to this action: the
-            //   reaped set (what actually left disk) and the failures; neither escapes
-            const reaped: CloneOndisk[] = [];
-            const failed: { serial: string; message: string }[] = [];
-            if (mode === 'apply')
-              for (const dead of prunable) {
-                try {
-                  delClone({
-                    clone: dead,
-                    actorsRoot: getActorsRootDir({
-                      repoPath: dead.actor.repoPath,
+            // .note = each reaped clone's brain auth holder is swept with it (case=13), so a
+            //   year-long token never lingers where no spawn reads it. a plan names the copies
+            //   it would sweep; an apply names only the copies it did sweep
+            const { getAllSerialsOfClonesWithAccountCopy } = await import(
+              '@src/domain.operations/brain/auth/account/holder/getAllSerialsOfClonesWithAccountCopy'
+            );
+            const { delOneCloneWithAccountCopy } = await import(
+              '@src/domain.operations/clone/delOneCloneWithAccountCopy'
+            );
+            const slugsOfClonesKept = getAllCloneSlugsKept({
+              repoPath,
+              serialsReaped: prunable.map((dead) => dead.serial),
+            });
+            const serialsWithCopyPlanned = getAllSerialsOfClonesWithAccountCopy(
+              {
+                home: getHomeDir(),
+                clones: prunable,
+                slugsOfClonesKept,
+              },
+            );
+            // the reap runs in order, one clone at a time, and each outcome is named
+            const outcomes =
+              mode === 'apply'
+                ? prunable.map((dead) =>
+                    delOneCloneWithAccountCopy({
+                      home: getHomeDir(),
+                      clone: dead,
+                      slugsOfClonesKept,
                     }),
-                  });
-                  reaped.push(dead);
-                } catch (error) {
-                  failed.push({
-                    serial: dead.serial,
-                    message: error instanceof Error ? error.message : 'unknown',
-                  });
-                }
-              }
+                  )
+                : [];
+            const reaped = getAllClonesReaped({ prunable, outcomes });
+            const failed = asFaultsOfStage({ outcomes, stage: 'reap' });
+            const unswept = asFaultsOfStage({ outcomes, stage: 'sweep' });
+            const serialsWithCopySwept = getAllSerialsCopySwept({ outcomes });
 
             // the view shows what a plan WOULD reap, or in apply what actually WAS
             // reaped (never a clone still on disk — no false "pruned" render)
+            // a copy row reads `swept` only where the sweep landed, and `to sweep` only where the
+            //   plan found one (r7: the tree and a fail-loud error never disagree about one clone)
             const rowsShown = mode === 'apply' ? reaped : prunable;
+            const serialsWithCopy =
+              mode === 'apply' ? serialsWithCopySwept : serialsWithCopyPlanned;
             const view = asClonePruneView({
               rows: rowsShown.map((c) => ({
                 serial: c.serial,
                 slug: c.slug,
                 spawnedAt: c.spawnedAt,
+                holdsAccountCopy: serialsWithCopy.includes(c.serial),
               })),
               mode,
             });
@@ -193,6 +253,17 @@ export const invokeClonePrune = ({ clone }: { clone: Command }): void => {
                   hint: 'check filesystem permissions on the clone dirs, then re-run `rhx clone prune`',
                   failed,
                   reapedSerials: reaped.map((c) => c.serial),
+                },
+              );
+
+            // fail loud on a clone kept because its account copy could not be swept; it stays on
+            //   disk, so a re-run sweeps and reaps it once the fault is cured
+            if (unswept.length > 0)
+              throw new MalfunctionError(
+                `pruned ${reaped.length} clone(s), but kept ${unswept.length} whose account copy could not be swept`,
+                {
+                  hint: 'check filesystem permissions on ~/.rhachet/storage/brains.auth, then run `rhx clone prune --mode apply` again',
+                  unswept,
                 },
               );
           },

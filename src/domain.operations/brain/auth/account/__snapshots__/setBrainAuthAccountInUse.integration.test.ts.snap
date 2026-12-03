@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setBrainAuthAccountInUse given: [case1] a at the grove, b parked (case=3 [t0]) when: [t0] b is put to use at the grove then: the result carries no token, and matches its snapshot 1`] = `
+{
+  "after": {
+    "email": "b@example.com",
+    "orgId": "org-b",
+    "via": BrainAuthScope {
+      "kind": "grove",
+      "ref": null,
+    },
+  },
+  "before": {
+    "email": "a@example.com",
+    "orgId": "org-a",
+    "via": BrainAuthScope {
+      "kind": "grove",
+      "ref": null,
+    },
+  },
+  "outcome": "landed",
+  "scope": BrainAuthScope {
+    "kind": "grove",
+    "ref": null,
+  },
+  "warns": [],
+}
+`;

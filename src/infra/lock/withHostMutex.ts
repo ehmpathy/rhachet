@@ -20,6 +20,8 @@ export const withHostMutex = async <T>(
     {
       root: input.home,
       path: input.path,
+      waitMs: null,
+      leaseMs: null,
       locksDir: join(input.home, '.rhachet', '.locks'),
     },
     logic,

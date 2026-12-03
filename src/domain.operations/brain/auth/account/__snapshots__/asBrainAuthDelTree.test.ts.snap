@@ -1,0 +1,37 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asBrainAuthDelTree given: [case1] a plan to forget a parked account when: [t0] the tree is rendered then: it names what would be forgotten, and the apply that forgets it 1`] = `
+"🧠 brains auth del --account d@example.com --mode plan
+   ├─ owner = default
+   ├─ would forget
+   │  ├─ keyrack
+   │  └─ record
+   └─ plan, naught written
+      └─ to forget it, rerun with --mode apply"
+`;
+
+exports[`asBrainAuthDelTree given: [case2] an apply that forgot the account when: [t0] the tree is rendered then: it names what was forgotten, and that the token was not revoked 1`] = `
+"🧠 brains auth del --account d@example.com --mode apply
+   ├─ owner = ehmpath
+   ├─ forgot
+   │  ├─ keyrack
+   │  └─ record
+   └─ forgotten, read back from the keyrack; the token was not revoked at the provider"
+`;
+
+exports[`asBrainAuthDelTree given: [case3] an account never parked when: [t0] the tree is rendered then: it reads absent 1`] = `
+"🧠 brains auth del --account z@example.com --mode apply
+   ├─ owner = default
+   └─ absent, naught to forget"
+`;
+
+exports[`asBrainAuthDelTree given: [case4] a plan whose account sits at a gone checkout (case=13) when: [t0] the tree is rendered then: it names the stale copy beside the keyrack and the record 1`] = `
+"🧠 brains auth del --account c@example.com --mode plan
+   ├─ owner = default
+   ├─ would forget
+   │  ├─ keyrack
+   │  ├─ record
+   │  └─ stale copy at tree /gone/checkout (absent)
+   └─ plan, naught written
+      └─ to forget it, rerun with --mode apply"
+`;

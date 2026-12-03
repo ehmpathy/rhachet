@@ -13,10 +13,21 @@ import {
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
-import { existsSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  chmodSync,
+  existsSync,
+  readdirSync,
+  realpathSync,
+  writeFileSync,
+} from 'node:fs';
 
 import { getCloneHistoryDir } from '@src/domain.operations/clone/getCloneHistoryDir';
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
+import { BrainAuthHolder } from '@src/domain.objects/BrainAuthHolder';
+import { BrainAuthScope } from '@src/domain.objects/BrainAuthScope';
+import { getOneBrainAuthHoldersDir } from '@src/domain.operations/brain/auth/account/holder/getOneBrainAuthHoldersDir';
+import { setBrainAuthHolder } from '@src/domain.operations/brain/auth/account/holder/setBrainAuthHolder';
 
 /**
  * .what = THE mandated prune + reach-state-lifecycle clamp — a LIVE clone (keeper)
@@ -664,7 +675,7 @@ describe('rhx clone prune (acceptance)', () => {
       then('the RESILIENT loop still reaped the healthy peer', () => {
         // the reapable clone was attempted AFTER the stubborn one threw, so its
         // absence proves the batch did NOT abort on the first failure — DOGFOOD:
-        // drop the per-clone try/catch in invokeClonePrune and the loop aborts on
+        // let delOneCloneWithAccountCopy rethrow its disk fault and the loop aborts on
         // stubborn, reapable survives, and this assertion goes red
         expect(applied.listed.stdout).not.toContain('@:reapable');
       });
@@ -748,6 +759,108 @@ describe('rhx clone prune (acceptance)', () => {
         // the message is count-based + token-free, so a widened/renamed structured-
         // error field surfaces as a snapshot diff for a supervisor consumer
         expect(asSnapshotSafe(pruned.stderr)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case5] a dead clone whose brain auth copy cannot be swept (case=13)', () => {
+    // a FIXED serial, so the holder's file name (a hash of the ref) reads the same each run
+    const serial = '0c1a2b3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'clone-prune-unswept' });
+      const home = realpathSync(genTempDir({ slug: 'clone-prune-unswept-home' }));
+      setupEnrollFixture({ dir });
+      await genSampleCloneOndisk({
+        repoPath: dir,
+        serial,
+        slug: 'copyholder',
+        socketEligible: true, // socket-eligible, no server → DEAD → prunable
+        spawnedAt: asIsoTimeStamp('2026-08-11T00:00:00Z'),
+        // the prune reads THIS host as the hash of its HOME; stamp the clone with the temp home's
+        //   hash, so the clone reads same-host under the HOME the cli is spawned with
+        hostHash: createHash('sha256').update(home).digest('hex').slice(0, 8),
+      });
+
+      // a copy at the clone's serial, then a holders dir that refuses the unlink (EACCES)
+      // .note = chmod is portable here: the ci runner is a non-root user, and a read still works,
+      //   so the plan finds the copy and only the apply's delete is refused
+      setBrainAuthHolder({
+        home,
+        brain: 'claude',
+        holder: new BrainAuthHolder({
+          scope: new BrainAuthScope({ kind: 'clone', ref: serial }),
+          email: 'a@example.com',
+          token: 'sk-ant-' + 'oat01-fake-never-issued',
+        }),
+      });
+      const holdersDir = getOneBrainAuthHoldersDir({ home, brain: 'claude' });
+      chmodSync(holdersDir, 0o555);
+
+      return {
+        dir,
+        home,
+        holdersDir,
+        env: { PATH: process.env.PATH ?? '', HOME: home },
+      };
+    });
+    afterAll(() => chmodSync(scene.holdersDir, 0o700)); // so the temp dir can be cleaned
+
+    when('[t0] `clone prune --mode apply` runs, and the sweep of its copy faults', () => {
+      const applied = useThen('the sweep faults, so the clone is kept', () =>
+        invokeRhachetCliBinary({
+          args: ['clone', 'prune', '--mode', 'apply'],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+        }),
+      );
+
+      then('it fails loud as a malfunction that names the unswept copy', () => {
+        expect(applied.status).toEqual(1);
+        expect(applied.stderr).toContain(
+          'pruned 0 clone(s), but kept 1 whose account copy could not be swept',
+        );
+        expect(applied.stderr).toContain('EACCES');
+        expect(applied.stderr).not.toContain('sk-ant-' + 'oat01-fake-never-issued');
+      });
+
+      then('the tree names no clone reaped, and never the copy as swept', () => {
+        expect(applied.stdout).not.toContain('@:copyholder');
+        expect(applied.stdout).not.toContain('swept');
+      });
+
+      then('the copy is still on disk, never read as gone', () => {
+        expect(readdirSync(scene.holdersDir)).toHaveLength(1);
+      });
+
+      then('the fail-loud message matches the snapshot, its temp home masked', () => {
+        expect(applied.stderr).toContain(scene.home);
+        expect(
+          asSnapshotSafe(applied.stderr.split(scene.home).join('<home>')),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the permission is cured, and the prune runs again (r7 i003)', () => {
+      const rerun = useThen('the kept clone is swept and reaped', () => {
+        chmodSync(scene.holdersDir, 0o700);
+        return invokeRhachetCliBinary({
+          args: ['clone', 'prune', '--mode', 'apply'],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+        });
+      });
+
+      then('it exits 0, names the clone reaped and its copy swept', () => {
+        expect(rerun.status).toEqual(0);
+        expect(rerun.stdout).toContain('@:copyholder');
+        expect(rerun.stdout).toContain('swept');
+      });
+
+      then('the copy is gone from disk', () => {
+        expect(readdirSync(scene.holdersDir)).toHaveLength(0);
       });
     });
   });

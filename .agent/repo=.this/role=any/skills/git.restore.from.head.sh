@@ -19,12 +19,20 @@
 ######################################################################
 set -euo pipefail
 
+# a value flag with no value is the caller's to fix, so it exits 2, never as bash's unbound var
+require_value() {
+  [[ $# -ge 2 && -n "$2" && "$2" != --* ]] && return 0
+  echo "✋ ConstraintError: $1 names no value" >&2
+  echo "   └─ rhx git.restore.from.head --path <file> [--path <file>…] [--mode plan|apply]" >&2
+  exit 2
+}
+
 MODE="plan"
 PATHS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --path) PATHS+=("$2"); shift 2 ;;
-    --mode) MODE="$2"; shift 2 ;;
+    --path) require_value "$@"; PATHS+=("$2"); shift 2 ;;
+    --mode) require_value "$@"; MODE="$2"; shift 2 ;;
     --help|-h) sed -n '2,19p' "$0"; exit 0 ;;
     --skill|--repo|--role) shift 2 ;;
     *) echo "✋ ConstraintError: unknown arg '$1'" >&2; exit 2 ;;

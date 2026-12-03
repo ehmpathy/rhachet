@@ -38,7 +38,7 @@ export const invokeClone = ({ program }: { program: Command }): void => {
   clone
     .command('make')
     .description(
-      'spawn a clone of an actor declared in .agent/actors.yml: rhx clone make @<slug> [+role|-role] [--brain <brain>] [--as @:<slug>]',
+      'spawn a clone of an actor declared in .agent/actors.yml — rhx clone make @<slug> [+role|-role] [--brain <brain>] [--as @:<slug>] [--auth <email>]',
     )
     .argument('[actor]', 'the actor address, @<slug>')
     .allowUnknownOption()

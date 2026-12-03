@@ -21,27 +21,40 @@ export const getOneClaudeOauthReply = async (input: {
   status: ClaudeReplyStatus;
   httpStatus: number | null;
   json: unknown;
+  fault: { kind: 'drift' | 'network'; detail: string } | null;
 }> => {
   // compose the headers the endpoint expects
   const headers: Record<string, string> = {
     'anthropic-beta': CLAUDE_OAUTH.betaHeader,
     'User-Agent': CLAUDE_OAUTH.userAgent,
+    ...(input.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(input.accessToken
+      ? { Authorization: `Bearer ${input.accessToken}` }
+      : {}),
   };
-  if (input.body) headers['Content-Type'] = 'application/json';
-  if (input.accessToken) headers.Authorization = `Bearer ${input.accessToken}`;
 
-  // send the call; a network fault reads as unreadable
-  const response = await fetch(input.url, {
+  // send the call; a network fault reads as unreadable, and names what the network said
+  const sent = await fetch(input.url, {
     method: input.body ? 'POST' : 'GET',
     headers,
     body: input.body ? JSON.stringify(input.body) : undefined,
     redirect: 'manual',
     signal: AbortSignal.timeout(CLAUDE_OAUTH.timeoutMs),
-  }).catch((error: unknown) => {
-    if (isFetchFault(error)) return null;
-    throw error;
-  });
-  if (!response) return { status: 'unreadable', httpStatus: null, json: null };
+  }).then(
+    (response) => ({ response, fault: null }),
+    (error: unknown) => {
+      if (!isFetchFault(error)) throw error;
+      return { response: null, fault: asFaultOfReply({ error }) };
+    },
+  );
+  if (!sent.response)
+    return {
+      status: 'unreadable',
+      httpStatus: null,
+      json: null,
+      fault: sent.fault,
+    };
+  const response = sent.response;
 
   // classify the status; read the body only on success
   const status = asClaudeReplyStatus({
@@ -49,14 +62,43 @@ export const getOneClaudeOauthReply = async (input: {
     httpStatus: response.status,
   });
   if (status !== 'ok')
-    return { status, httpStatus: response.status, json: null };
-  const json: unknown = await response.json().catch((error: unknown) => {
-    if (isReplyBodyFault(error)) return undefined;
-    throw error;
-  });
-  if (json === undefined)
-    return { status: 'unreadable', httpStatus: response.status, json: null };
-  return { status, httpStatus: response.status, json };
+    return { status, httpStatus: response.status, json: null, fault: null };
+  const body = await response.json().then(
+    (json: unknown) => ({ json, fault: null }),
+    (error: unknown) => {
+      if (!isReplyBodyFault(error)) throw error;
+      return { json: null, fault: asFaultOfReply({ error }) };
+    },
+  );
+  if (body.fault !== null)
+    return {
+      status: 'unreadable',
+      httpStatus: response.status,
+      json: null,
+      fault: body.fault,
+    };
+  return { status, httpStatus: response.status, json: body.json, fault: null };
+};
+
+/**
+ * .what = a caught reply fault, named: a body that is not json is a `drift`, every other caught
+ *   fault a `network` one; the detail is `<name>: <message>`, with its cause's message where it has one
+ * .why = a timeout, a dns failure, a reset, and a drifted body each read apart to whoever reads the
+ *   unreadable row, and each names its own cure
+ * .note = the fault never carries the token: the token rides only in a header or a body
+ */
+const asFaultOfReply = (input: {
+  error: unknown;
+}): { kind: 'drift' | 'network'; detail: string } => {
+  const kind = input.error instanceof SyntaxError ? 'drift' : 'network';
+  if (!(input.error instanceof Error))
+    return { kind, detail: String(input.error) };
+  const cause: unknown = (input.error as { cause?: unknown }).cause; // the lib lacks Error.cause; read it as unknown
+  const causeLabel = cause instanceof Error ? ` (${cause.message})` : '';
+  return {
+    kind,
+    detail: `${input.error.name}: ${input.error.message}${causeLabel}`,
+  };
 };
 
 /**

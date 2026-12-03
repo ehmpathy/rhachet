@@ -24,11 +24,14 @@ describe('withFileMutex', () => {
           // .note = the yield between read and write is what loses an update without the mutex
           await Promise.all(
             Array.from({ length: 20 }, () =>
-              withFileMutex({ root, path }, async () => {
-                const count = Number(readFileSync(path, 'utf8'));
-                await delay(5);
-                writeFileSync(path, String(count + 1));
-              }),
+              withFileMutex(
+                { root, path, waitMs: null, leaseMs: null, locksDir: null },
+                async () => {
+                  const count = Number(readFileSync(path, 'utf8'));
+                  await delay(5);
+                  writeFileSync(path, String(count + 1));
+                },
+              ),
             ),
           );
           expect(readFileSync(path, 'utf8')).toEqual('20');
@@ -53,7 +56,7 @@ describe('withFileMutex', () => {
     when('[t0] one section runs', () => {
       then('it returns the section result', async () => {
         const result = await withFileMutex(
-          { root, path, locksDir },
+          { root, path, waitMs: null, leaseMs: null, locksDir },
           async () => 7,
         );
         expect(result).toEqual(7);
@@ -74,12 +77,18 @@ describe('withFileMutex', () => {
       then(
         'it fails loud as a ConstraintError that names the file',
         async () => {
-          const holder = withFileMutex({ root, path }, async () => {
-            await delay(1_500);
-          });
+          const holder = withFileMutex(
+            { root, path, waitMs: null, leaseMs: null, locksDir: null },
+            async () => {
+              await delay(1_500);
+            },
+          );
           await delay(100);
           const error = await getError(
-            withFileMutex({ root, path, waitMs: 300 }, async () => 'never'),
+            withFileMutex(
+              { root, path, waitMs: 300, leaseMs: null, locksDir: null },
+              async () => 'never',
+            ),
           );
           expect(error).toBeInstanceOf(ConstraintError);
           expect(error.message).toContain(

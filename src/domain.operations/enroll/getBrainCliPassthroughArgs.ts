@@ -1,7 +1,13 @@
 import { isRolesFlag } from '../roles/deltas/isRolesFlag';
 
 // the enroll-consumed flags that TAKE A VALUE (the flag + its next token drop)
-const VALUE_FLAGS = new Set(['--brain', '--as', '--output', '--reason']);
+const VALUE_FLAGS = new Set([
+  '--brain',
+  '--as',
+  '--output',
+  '--reason',
+  '--auth',
+]);
 
 // the enroll-consumed flags that are BOOLEAN (just the flag drops)
 //
@@ -27,13 +33,23 @@ const VALUE_FLAGS = new Set(['--brain', '--as', '--output', '--reason']);
 const BOOLEAN_FLAGS = new Set(['--no-socket', '--watch', '--async', '--await']);
 
 /**
+ * .what = whether a token is an enroll value flag in its inline `--flag=value` form
+ * .why = derived from `VALUE_FLAGS`, so a value flag is listed once and its inline form can never
+ *   be forgotten (`--auth=` was, until this read the one list)
+ */
+const isValueFlagInline = (input: { token: string }): boolean =>
+  [...VALUE_FLAGS, '--roles'].some((flag) =>
+    input.token.startsWith(`${flag}=`),
+  );
+
+/**
  * .what = strip every token `rhx enroll` consumes from the raw args, so ONLY the
  *   brain's own passthrough survives to reach the child cli
  * .why =
  *   - enroll reads its args off the raw argv (the passthrough goes verbatim to the
  *     brain), so it must remove each flag it owns — the brain (positional), and the
  *     `--brain` / `-r`|`--roles` / `--as` / `--no-socket` / `--watch` / `--async` /
- *     `--await` / `--output` / `--reason` flags — or they leak into the child argv, and a
+ *     `--await` / `--output` / `--reason` / `--auth` flags — or they leak into the child argv, and a
  *     brain-cli
  *     does not merely get confused by an unknown option: it REFUSES and exits
  *   - both flag forms are handled: the spaced form (`--as @:x`, drop the value too)
@@ -71,14 +87,7 @@ export const getBrainCliPassthroughArgs = (input: {
     }
 
     // a value flag in the inline `--flag=value` form: drop the whole token
-    if (
-      arg.startsWith('--brain=') ||
-      arg.startsWith('--as=') ||
-      arg.startsWith('--output=') ||
-      arg.startsWith('--reason=') ||
-      arg.startsWith('--roles=')
-    )
-      continue;
+    if (isValueFlagInline({ token: arg })) continue;
 
     // a boolean flag: drop it, keep no value
     if (BOOLEAN_FLAGS.has(arg)) continue;

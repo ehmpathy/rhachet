@@ -1,5 +1,6 @@
 import { given, then, when } from 'test-fns';
 
+import { asBrainAuthTokenFingerprint } from './account/holder/asBrainAuthTokenFingerprint';
 import { getAllBrainAuthEnvOutrankers } from './getAllBrainAuthEnvOutrankers';
 
 const TEST_CASES = [
@@ -22,6 +23,23 @@ const TEST_CASES = [
     description: 'a credential key set to the empty string',
     env: { ANTHROPIC_API_KEY: '' },
     expected: [],
+  },
+  {
+    description:
+      'an oauth token rhachet placed, its fingerprint marker beside it',
+    env: {
+      CLAUDE_CODE_OAUTH_TOKEN: 'x',
+      RHACHET_BRAINS_AUTH_PLACED: asBrainAuthTokenFingerprint({ token: 'x' }),
+    },
+    expected: [],
+  },
+  {
+    description: 'an oauth token whose marker names another token',
+    env: {
+      CLAUDE_CODE_OAUTH_TOKEN: 'x',
+      RHACHET_BRAINS_AUTH_PLACED: asBrainAuthTokenFingerprint({ token: 'y' }),
+    },
+    expected: ['CLAUDE_CODE_OAUTH_TOKEN'],
   },
 ];
 

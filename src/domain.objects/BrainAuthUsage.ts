@@ -1,47 +1,73 @@
 import { DomainLiteral } from 'domain-objects';
+import type { IsoTimeStamp } from 'iso-time';
 
 import { BrainAuthAccount } from './BrainAuthAccount';
+import { BrainAuthUsageGift } from './BrainAuthUsageGift';
+import { BrainAuthUsageScope } from './BrainAuthUsageScope';
 import { BrainAuthUsageWindow } from './BrainAuthUsageWindow';
 
 /**
- * .what = the usage read of one brain account: its windows, saved resets, and read status
- * .why = `brains auth get` renders one of these per account, and the pool rotation (#575)
- *        picks the soonest reset with headroom from them
+ * .what = the usage read of one parked brain account: its windows, gifts, scopes, and read status
+ * .why = `brains auth get` renders one of these per account, and the pool rotation (#575) picks
+ *   the soonest reset with headroom from them
  */
 export interface BrainAuthUsage {
   /**
-   * .what = the email the account is held under (the keyrack reach, or the grove's sign-in)
+   * .what = the email the account is parked under (the keyrack reach)
    * .why = always known, even when the token opens naught, so every row of `get` names its account
    */
   email: string;
 
   /**
-   * .what = the account as the provider named it on this read
-   * .note = null when the token opened no account (status dead, rate-limited or unreadable):
-   *   the provider was not reached, or refused, so it named none
+   * .what = the account as its record names it (the profile read at `set`)
+   * .note = null where the record is absent: an account parked by an older rhachet
    */
   account: BrainAuthAccount | null;
+
+  /**
+   * .what = the plan the provider named at `set`, e.g. `claude_max`
+   */
+  plan: string | null;
 
   /**
    * .what = how the read went
    * .note
    *   - read         = the windows below are current
-   *   - dead         = the stored refresh token was refused; the account needs a fresh `set`
-   *   - rate-limited = the provider asked to wait; the account is not dead
+   *   - lapsed       = the token's lapse date has passed, per its record; no call was made
+   *   - revoked      = the provider refused the token (401); a fresh `set` is owed
+   *   - absent       = the keyrack no longer holds the token; no call was made, the provider is
+   *                    not judged, and a fresh `set` parks one again
+   *   - lacks-scope  = the token opens the account but cannot read usage (403, no `user:profile`)
+   *   - rate-limited = the provider asked to wait; the account is not revoked
    *   - unreadable   = server or network fault; a retry may help
-   *   - unverified   = the grove's access token lapsed; it is never refreshed by a read (a refresh
-   *                    of the live token kills the session), so the account is named from
-   *                    `~/.claude.json` and its usage is not read
-   *   - locked       = the keyrack holds this login but will not open it (locked, or blocked by
-   *                    its firewall); the login is unspent, and an unlock reads it
+   *   - locked       = the keyrack holds the token but will not open it (locked, or its firewall)
    */
   status:
     | 'read'
-    | 'dead'
+    | 'lapsed'
+    | 'revoked'
+    | 'absent'
+    | 'lacks-scope'
     | 'rate-limited'
     | 'unreadable'
-    | 'unverified'
     | 'locked';
+
+  /**
+   * .what = the http status the provider returned to the usage read
+   * .why = case=9 [t4] — when no account reads, the failure names what the provider answered, so a
+   *   human can tell an outage (5xx) from a throttle (429) from a refusal
+   * .note = null where no call was made (lapsed, locked, no token parked) or the call never got a reply
+   *   (timeout, dns, reset)
+   */
+  readHttpStatus: number | null;
+
+  /**
+   * .what = why the read was unreadable: a `drift` of the reply's shape (its reason and the keys it
+   *   held), or a `network` fault (what the network said, e.g. `TimeoutError: …`)
+   * .why = a shape drift needs a defect report and an outage needs a retry; the two must read apart
+   * .note = null unless the status is `unreadable` and the cause was caught
+   */
+  readFault: { kind: 'drift' | 'network'; detail: string } | null;
 
   /**
    * .what = the windows the plan has, e.g. session and week
@@ -50,25 +76,37 @@ export interface BrainAuthUsage {
   windows: BrainAuthUsageWindow[];
 
   /**
-   * .what = the reset grants the plan has banked and left to use
-   * .note = null where the provider gave no grant data
+   * .what = the resets the provider holds for this account, grouped
+   * .note = empty unless status is `read`, or where the provider holds none
+   * .note = null where the account was read but its reset fields were not readable: unknown,
+   *   which must never render as none
    */
-  savedResets: number | null;
+  gifts: BrainAuthUsageGift[] | null;
 
   /**
-   * .what = whether this is the account the grove is signed in on
-   * .note = that account's token lives in the grove file, not the keyrack, and is never refreshed
+   * .what = whether the provider offers a session reset now
    */
-  signedIn: boolean;
+  sessionResetNow: boolean;
 
   /**
-   * .what = whether this read rotated the account's stored login and parked the new one
-   * .why = a refresh token is single use, so a read that mints writes the keyrack; `get` must say
-   *   where it wrote, and only there (case=9)
-   * .note = true only for a stored account whose mint landed; false for the signed-in account (its
-   *   token is never refreshed) and for a stored login the provider refused or never answered
+   * .what = every scope whose holder holds this account
+   * .note = empty for an account at no scope: it is parked only
    */
-  renewed: boolean;
+  scopes: BrainAuthUsageScope[];
+
+  /**
+   * .what = when the account's token lapses, from its record
+   * .note = null where the record is absent
+   */
+  tokenLapsesAt: IsoTimeStamp | null;
+
+  /**
+   * .what = the week window from the last read that answered, when this read did not
+   * .why = case=11 [t0] — a token that cannot be read must not hide its week, the fact a human needs
+   *   to decide whether to re-`set` it
+   * .note = null when this read answered, or no read ever did
+   */
+  weekStale: { window: BrainAuthUsageWindow; readAt: IsoTimeStamp } | null;
 }
 
 export class BrainAuthUsage
@@ -78,5 +116,7 @@ export class BrainAuthUsage
   public static nested = {
     account: BrainAuthAccount,
     windows: BrainAuthUsageWindow,
+    gifts: BrainAuthUsageGift,
+    scopes: BrainAuthUsageScope,
   };
 }

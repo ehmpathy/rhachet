@@ -75,6 +75,7 @@ describe('invokeEnroll ⇄ getBrainCliPassthroughArgs (the registered-flag contr
     '--roles',
     '--as',
     '--no-socket',
+    '--auth',
     '--reason',
     '--watch',
     '--async',

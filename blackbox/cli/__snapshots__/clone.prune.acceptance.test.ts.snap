@@ -16,12 +16,14 @@ exports[`rhx clone prune (acceptance) given: [case1] two DEAD clones (a named + 
     {
       "serial": "__SERIAL__",
       "slug": "doomed",
-      "spawnedAt": "__TIMESTAMP__"
+      "spawnedAt": "__TIMESTAMP__",
+      "holdsAccountCopy": false
     },
     {
       "serial": "__SERIAL__",
       "slug": null,
-      "spawnedAt": "__TIMESTAMP__"
+      "spawnedAt": "__TIMESTAMP__",
+      "holdsAccountCopy": false
     }
   ]
 }
@@ -44,12 +46,14 @@ exports[`rhx clone prune (acceptance) given: [case2b] apply --output json emits 
     {
       "serial": "__SERIAL__",
       "slug": "doomed",
-      "spawnedAt": "__TIMESTAMP__"
+      "spawnedAt": "__TIMESTAMP__",
+      "holdsAccountCopy": false
     },
     {
       "serial": "__SERIAL__",
       "slug": null,
-      "spawnedAt": "__TIMESTAMP__"
+      "spawnedAt": "__TIMESTAMP__",
+      "holdsAccountCopy": false
     }
   ]
 }
@@ -170,6 +174,25 @@ exports[`rhx clone prune (acceptance) given: [case4b] the mid-batch reap failure
 "
 `;
 
+exports[`rhx clone prune (acceptance) given: [case5] a dead clone whose brain auth copy cannot be swept (case=13) when: [t0] \`clone prune --mode apply\` runs, and the sweep of its copy faults then: the fail-loud message matches the snapshot, its temp home masked 1`] = `
+"
+💥 MalfunctionError: pruned 0 clone(s), but kept 1 whose account copy could not be swept
+
+{
+  "hint": "check filesystem permissions on ~/.rhachet/storage/brains.auth, then run \`rhx clone prune --mode apply\` again",
+  "unswept": [
+    {
+      "serial": "__SERIAL__",
+      "message": "EACCES: permission denied, unlink '<home>/.rhachet/storage/brains.auth/claude/holders/clone=c6515996bf1e202f.json'"
+    }
+  ]
+}
+
+[args] clone,prune,--mode,apply
+
+"
+`;
+
 exports[`rhx clone prune + reach-state lifecycle (acceptance) given: [case1] a live keeper + a socketless goner under one actor when: [t0] both clones are alive then: the alive-state list format is locked (DEAF + LIVE) 1`] = `
 "😶 clones
    └─ actor @repo=ambient (brain=claude roles=architect,driver,mechanic)
@@ -204,7 +227,8 @@ exports[`rhx clone prune + reach-state lifecycle (acceptance) given: [case1] a l
     {
       "serial": "__SERIAL__",
       "slug": "goner",
-      "spawnedAt": "__TIMESTAMP__"
+      "spawnedAt": "__TIMESTAMP__",
+      "holdsAccountCopy": false
     }
   ]
 }

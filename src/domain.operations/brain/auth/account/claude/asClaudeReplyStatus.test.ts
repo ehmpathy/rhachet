@@ -49,14 +49,15 @@ const TEST_CASES = [
     expect: 'dead',
   },
   {
-    description: 'a read refused with 401 is dead (lapsed access token)',
+    description: 'a read refused with 401 is dead (revoked or lapsed token)',
     given: { call: 'read', httpStatus: 401 },
     expect: 'dead',
   },
   {
-    description: 'a read refused with 403 is dead',
+    description:
+      'a read refused with 403 lacks scope (a token with no user:profile)',
     given: { call: 'read', httpStatus: 403 },
-    expect: 'dead',
+    expect: 'lacks-scope',
   },
   {
     description: 'a read with an odd 404 is unreadable, not dead',
