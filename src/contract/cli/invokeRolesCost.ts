@@ -23,6 +23,7 @@ import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
+import { getCloneSerialOfCaller } from '@src/domain.operations/clone/getCloneSerialOfCaller';
 import { setCloneBootDriftNoticeForStop } from '@src/domain.operations/clone/setCloneBootDriftNoticeForStop';
 import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
 import { asRoleModFaultsHookReadout } from '@src/domain.operations/mods/asRoleModFaultsHookReadout';
@@ -31,7 +32,6 @@ import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRol
 import { getAllRoleModFaultsOfRepo } from '@src/domain.operations/mods/getAllRoleModFaultsOfRepo';
 import { getOneRoleModMarkForRoleDir } from '@src/domain.operations/mods/getOneRoleModMarkForRoleDir';
 import { asTreesUnderOneRoot } from '@src/utils/asTreesUnderOneRoot';
-import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 import { getOneTokensColumnWidth } from '@src/utils/getOneTokensColumnWidth';
 
 import { dirname } from 'node:path';
@@ -194,7 +194,7 @@ const getOneDriftNoticeOrFault = (input: {
   try {
     const notice = setCloneBootDriftNoticeForStop({
       cwd: input.cwd,
-      serial: process.env[CLONE_ENV_KEYS.serial] ?? null,
+      serial: getCloneSerialOfCaller(),
     });
     return { notice, fault: null };
   } catch (error) {

@@ -2176,7 +2176,10 @@ describe('rhx enroll --roles (acceptance)', () => {
         expect(runUnsafe.stderr).not.toContain('\u0000');
         expect(runUnsafe.stderr.toLowerCase()).toContain('not a safe handle');
         expect(runUnsafe.stderr.toLowerCase()).toContain('lowercase letters');
-        expect(runUnsafe.stderr).toContain('--as @:driver');
+        // the hint names the flag, the charset, and a handle that parses
+        expect(runUnsafe.stderr).toContain(
+          "use lowercase letters, digits, and - . _ after the @: sigil, e.g. '--as @:driver'",
+        );
       });
       then('the error output is locked to a snapshot', () => {
         expect(asSnapshotSafe(runUnsafe.stderr)).toMatchSnapshot();
@@ -2203,6 +2206,34 @@ describe('rhx enroll --roles (acceptance)', () => {
         expect(asSnapshotSafe(runNoMarker.stderr)).toMatchSnapshot();
       });
     });
+
+    // the words that name the clone a command runs in are reserved: no clone may take one as its
+    // slug. acceptance parity with the uuid, unsafe, and dropped-sigil refusals above
+    ['@:self', '@self', '@me', 'self'].forEach((word, index) =>
+      when(
+        `[t4${['d', 'e', 'f', 'g'][index]}] \`enroll claude --as ${word}\` (a reserved self word)`,
+        () => {
+          const runSelfWord = useThen('exits non-zero', () =>
+            invokeRhachetCliBinary({
+              args: ['enroll', 'claude', '--as', word],
+              cwd: dir,
+              logOnError: false,
+            }),
+          );
+          then('the self word is rejected pre-spawn, a slug that works named', () => {
+            expect(runSelfWord.status).toEqual(2);
+            expect(runSelfWord.stderr).not.toContain('\u0000');
+            expect(runSelfWord.stderr).toContain(`'${word}' cannot name a clone`);
+            expect(runSelfWord.stderr).toContain("'--as @:reviewer'");
+            // a hint to `@self` would be refused by enroll next
+            expect(runSelfWord.stderr).not.toContain('did you mean');
+          });
+          then('the error output is locked to a snapshot', () => {
+            expect(asSnapshotSafe(runSelfWord.stderr)).toMatchSnapshot();
+          });
+        },
+      ),
+    );
 
     when('[t5] `enroll claude --brain codex --output json` (failing enroll, machine channel)', () => {
       // criteria usecase.11 addendum4, second scenario: a supervisor/cron that

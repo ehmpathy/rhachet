@@ -46,22 +46,73 @@ exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief
   "   ├─ the drift file is 230 lines, over the 200 line threshold",
   "   ├─ the boot also changed outside the briefs; the drift file cannot carry that part",
   "   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs",
+  "   ├─ to take it now, compact it",
+  "   │  ├─ \`rhx clone say @:reviewer --what /compact\`, from any shell",
+  "   │  ├─ \`/compact\`, in its session",
+  "   │  └─ \`rhx clone say @self --what /compact\`, from inside it",
   "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
 ]
 `;
 
-exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief and outside the briefs when: [t1] the clone is nudged then: it names both, then the reboot as its one cure 1`] = `
+exports[`asCloneBootDriftLines given: [case3] a boot that changed inside a brief and outside the briefs when: [t1] the clone is nudged then: it names both, then the reboot last 1`] = `
 [
   "😶 boot drift of @:reviewer",
   "   ├─ 2 briefs differ from the boot it booted on (1 changed, 1 added)",
   "   ├─ the drift file is 230 lines, over the 200 line threshold",
   "   ├─ the boot also changed outside the briefs; the drift file cannot carry that part",
   "   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs",
+  "   ├─ to take it now, compact it",
+  "   │  ├─ \`rhx clone say @:reviewer --what /compact\`, from any shell",
+  "   │  ├─ \`/compact\`, in its session",
+  "   │  └─ \`rhx clone say @self --what /compact\`, from inside it",
   "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
 ]
 `;
 
-exports[`asCloneBootDriftLines given: [case3b] a drift past the carry cap when: [t0] the clone is nudged then: it never offers /compact; the reboot is the one cure 1`] = `
+exports[`asCloneBootDriftLines given: [case3b] a drift whose briefs a compaction carries, under the cap when: [t0] the clone inspects itself then: the tree matches snapshot 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ booted on = 0123456789abcdef",
+  "   ├─ drift = fedcba9876543210",
+  "   ├─ 1 brief differs from the boot it booted on (1 added)",
+  "   ├─ the drift file is 252 lines, over the 200 line threshold",
+  "   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs",
+  "   ├─ to take it now, this clone runs \`rhx clone say @self --what /compact\`",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case3b] a drift whose briefs a compaction carries, under the cap when: [t1] another reader inspects it then: the tree matches snapshot 1`] = `
+[
+  "😶 boot drift of @:worker",
+  "   ├─ booted on = 0123456789abcdef",
+  "   ├─ drift = fedcba9876543210",
+  "   ├─ 1 brief differs from the boot it booted on (1 added)",
+  "   ├─ the drift file is 252 lines, over the 200 line threshold",
+  "   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs",
+  "   ├─ to take it now, compact it",
+  "   │  ├─ \`rhx clone say @:worker --what /compact\`, from any shell",
+  "   │  ├─ \`/compact\`, in its session",
+  "   │  └─ \`rhx clone say @self --what /compact\`, from inside it",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case3b] a drift whose briefs a compaction carries, under the cap when: [t2] the clone is nudged then: the tree matches snapshot 1`] = `
+[
+  "😶 boot drift of @:reviewer",
+  "   ├─ 1 brief differs from the boot it booted on (1 added)",
+  "   ├─ the drift file is 252 lines, over the 200 line threshold",
+  "   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs",
+  "   ├─ to take it now, compact it",
+  "   │  ├─ \`rhx clone say @:reviewer --what /compact\`, from any shell",
+  "   │  ├─ \`/compact\`, in its session",
+  "   │  └─ \`rhx clone say @self --what /compact\`, from inside it",
+  "   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again",
+]
+`;
+
+exports[`asCloneBootDriftLines given: [case3c] a drift past the carry cap when: [t0] the clone is nudged then: it never offers /compact; the reboot is the one cure 1`] = `
 [
   "😶 boot drift of @:reviewer",
   "   ├─ 1000 briefs differ from the boot it booted on (1000 changed)",
@@ -71,7 +122,7 @@ exports[`asCloneBootDriftLines given: [case3b] a drift past the carry cap when: 
 ]
 `;
 
-exports[`asCloneBootDriftLines given: [case3b] a drift past the carry cap when: [t1] the clone is inspected then: it names the drift hash, the cap, and the reboot 1`] = `
+exports[`asCloneBootDriftLines given: [case3c] a drift past the carry cap when: [t1] the clone is inspected then: it names the drift hash, the cap, and the reboot 1`] = `
 [
   "😶 boot drift of @:reviewer",
   "   ├─ booted on = 0123456789abcdef",

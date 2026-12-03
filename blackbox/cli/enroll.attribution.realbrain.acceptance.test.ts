@@ -18,7 +18,7 @@ import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
 import { getCloneDir } from '@src/domain.operations/clone/getCloneDir';
 import { getCloneTranscriptText } from '@src/domain.operations/clone/getCloneTranscriptText';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -87,15 +87,16 @@ const genEnrolledRealClone = async (input: {
   bg: RhachetBackgroundHandle;
   address: string;
   repoPath: string;
-  clone: NonNullable<ReturnType<typeof getOneCloneByRef>>;
+  clone: NonNullable<ReturnType<typeof getOneCloneByAddress>>;
 }> => {
   const enrolled = await enrollRealClaudeAndWaitReach(input);
 
   // look up the clone on disk, to read its own transcript
   const repoPath = getOneRepoPath({ from: input.dir });
-  const clone = getOneCloneByRef({
+  const clone = getOneCloneByAddress({
     repoPath,
     ref: asCloneRef({ raw: enrolled.address }),
+    self: { serial: null, hintOutside: 'this test names its clone by address' },
   });
   if (clone === null)
     throw new MalfunctionError('the enrolled clone was not found on disk', {
@@ -112,7 +113,7 @@ const genEnrolledRealClone = async (input: {
  */
 const getCloneWitness = (input: {
   repoPath: string;
-  clone: NonNullable<ReturnType<typeof getOneCloneByRef>>;
+  clone: NonNullable<ReturnType<typeof getOneCloneByAddress>>;
 }): { text: string; attribution: unknown; actorDirName: string } => {
   // the transcript link is lazy; relink it before the read
   genCloneHistoryRelink({ repoPath: input.repoPath, clone: input.clone });

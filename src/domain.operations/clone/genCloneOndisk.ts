@@ -33,6 +33,7 @@ import { getCloneSocketPath } from './getCloneSocketPath';
 import { getOneCloneByRef } from './getOneCloneByRef';
 import { getOneCloneHydrated } from './getOneCloneHydrated';
 import { getRhachetRealpathFromProcess } from './getRhachetRealpathFromProcess';
+import { isCloneSlugAddressable } from './isCloneSlugAddressable';
 import type { PtyCloneHost } from './pty/genBrainCliPtyClone';
 import { genPtyCloneHostDetached } from './pty/genPtyCloneHostDetached';
 import { genPtyCloneHostFromProcess } from './pty/genPtyCloneHostFromProcess';
@@ -111,6 +112,17 @@ export const genCloneOndisk = async (
   clone: CloneOndisk;
   spawn: CloneSpawnHandle | null;
 }> => {
+  // refuse a slug no address reads back — the producer is the one path that mints a slug, and
+  // the parse owns the whole rule (reserved, uuid-shaped, safe handle)
+  if (input.slug !== null && !isCloneSlugAddressable({ slug: input.slug }))
+    return ConstraintError.throw(
+      `slug '${input.slug}' cannot name a clone: no address reads it back as that slug`,
+      {
+        slug: input.slug,
+        hint: `name the clone with a plain slug of lowercase letters, digits, and - . _ e.g. --as @:reviewer`,
+      },
+    );
+
   const repoPath = getOneRepoPath({ from: input.repoPath });
   const exid =
     input.exidDeclared ??

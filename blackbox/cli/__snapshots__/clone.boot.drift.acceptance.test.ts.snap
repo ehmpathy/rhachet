@@ -41,16 +41,43 @@ exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone e
 "
 `;
 
+exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone enrolled when: [t1c] the readout is asked for \`--of @self\` from a process that is no clone then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`--of @:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,boot,drift,--of,@self
+
+"
+`;
+
 exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone enrolled when: [t3] the onStop hook runs with a serial no clone on disk holds then: the error matches snapshot 1`] = `
 "
 💥 MalfunctionError: the clone env serial names no on-disk clone
 
 {
-  "hint": "the clone record is gone; enroll a fresh clone with \`rhx enroll\`, or list clones with \`rhx clone list\`",
+  "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`",
   "serial": "__SERIAL__"
 }
 
 [args] roles,cost,--all,--when,hook.onStop
+
+"
+`;
+
+exports[`rhx clone boot drift (acceptance) given: [case1] a repo with no clone enrolled when: [t3b] \`clone whoami\` runs with a serial that names no on-disk clone then: the error matches snapshot 1`] = `
+"
+💥 MalfunctionError: the clone env serial names no on-disk clone
+
+{
+  "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`",
+  "serial": "__SERIAL__"
+}
+
+[args] clone,whoami
 
 "
 `;
@@ -90,6 +117,10 @@ exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot dri
    ├─ 1 brief differs from the boot it booted on (1 added)
    ├─ the drift file is 252 lines, over the 200 line threshold
    ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, compact it
+   │  ├─ \`rhx clone say @:reviewer --what /compact\`, from any shell
+   │  ├─ \`/compact\`, in its session
+   │  └─ \`rhx clone say @self --what /compact\`, from inside it
    └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
@@ -115,11 +146,27 @@ exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot dri
 "
 `;
 
+exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot drifted past the threshold when: [t0c] the clone inspects itself: \`clone boot drift\`, inside it then: the tree matches snapshot 1`] = `
+"😶 boot drift of @:reviewer
+   ├─ booted on = 2daaf0558332428b
+   ├─ drift = 713459dc785f201a
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 252 lines, over the 200 line threshold
+   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, this clone runs \`rhx clone say @self --what /compact\`
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
+"
+`;
+
 exports[`rhx clone boot drift (acceptance) given: [case2] a clone whose boot drifted past the threshold when: [t1] the stop sweep runs inside the clone, twice then: the notice matches snapshot 1`] = `
 "😶 boot drift of @:reviewer
    ├─ 1 brief differs from the boot it booted on (1 added)
    ├─ the drift file is 252 lines, over the 200 line threshold
    ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, compact it
+   │  ├─ \`rhx clone say @:reviewer --what /compact\`, from any shell
+   │  ├─ \`/compact\`, in its session
+   │  └─ \`rhx clone say @self --what /compact\`, from inside it
    └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again"
 `;
 
@@ -170,6 +217,10 @@ exports[`rhx clone boot drift (acceptance) given: [case4] three clones of one ac
    ├─ 1 brief differs from the boot it booted on (1 added)
    ├─ the drift file is 17 lines, under the 200 line threshold
    ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, compact it
+   │  ├─ \`rhx clone say @:__SERIAL8__ --what /compact\`, from any shell
+   │  ├─ \`/compact\`, in its session
+   │  └─ \`rhx clone say @self --what /compact\`, from inside it
    └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
