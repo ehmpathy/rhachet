@@ -46,6 +46,8 @@ Options:
                       via npx rhachet roles cost --all
   --as <address>      name the clone with a stable handle (@:<slug>)
   --no-socket         enroll without a managed reach socket
+  --auth <email>      spawn this clone on one parked account (rhx brains auth
+                      get lists them); no holder is written
   --reason <text>     why this enrollment happened (or @stdin)
   --watch             hold the clone in the foreground (default at a terminal)
   --async             report the clone address and exit (default with no
