@@ -68,7 +68,10 @@ describe('setCloneBootDriftNudgeTold', () => {
         expect(result.first!.lines.join('\n')).toContain(
           'to load the current boot, reboot the clone',
         );
-        expect(result.first!.lines.join('\n')).not.toContain('/compact');
+        // a nudge's reader is the human, never the clone: the concrete address leads
+        expect(result.first!.lines.join('\n')).toContain(
+          '`rhx clone say @:driver --what /compact`, from any shell',
+        );
       });
 
       then('the drift is latched as told before the lines return', () => {

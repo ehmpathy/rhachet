@@ -34,7 +34,7 @@ import { isCloneSerialMatchedByPrefix } from './isCloneSerialMatchedByPrefix';
  */
 export const getOneCloneByRef = (input: {
   repoPath: string;
-  ref: CloneRef;
+  ref: Exclude<CloneRef, { by: 'self' }>;
 }): CloneOndisk | null => {
   const repoPath = getOneRepoPath({ from: input.repoPath });
   const actorsRoot = getActorsRootDir({ repoPath });

@@ -91,15 +91,20 @@ describe('setCloneBootDriftNoticeForStop', () => {
           return { toldFirst, silentFirst, toldSecond, silentSecond };
         });
 
-        then('the first stop is told, with a reboot as its one cure', () => {
-          const text = result.toldFirst!.lines.join('\n');
-          expect(text).toContain('1 brief differs from the boot it booted on');
-          expect(text).toContain(
-            'reboot the clone: exit its session, then `rhx enroll` again',
-          );
-          expect(text).not.toContain('/compact');
-          expect(text).not.toContain('loaded');
-        });
+        then(
+          'the first stop is told, with a compaction to take it now and the reboot last',
+          () => {
+            const text = result.toldFirst!.lines.join('\n');
+            expect(text).toContain(
+              '1 brief differs from the boot it booted on',
+            );
+            expect(text).toContain('to take it now, compact it');
+            expect(result.toldFirst!.lines.at(-1)).toContain(
+              'reboot the clone: exit its session, then `rhx enroll` again',
+            );
+            expect(text).not.toContain('loaded');
+          },
+        );
 
         then('the second stop is silent: the drift is told once', () => {
           expect(result.silentFirst).toBeNull();

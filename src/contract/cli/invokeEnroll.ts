@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { ConstraintError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import { BrainCliEnrollmentManifest } from '@src/domain.objects/BrainCliEnrollmentManifest';
 import type { BrainCliEnrollmentSpec } from '@src/domain.objects/BrainCliEnrollmentSpec';
@@ -46,6 +46,8 @@ import {
 } from '@src/domain.operations/clone/genCloneEnrollDetached';
 import { genCloneOndisk } from '@src/domain.operations/clone/genCloneOndisk';
 import { getOneCloneLiveCountForActor } from '@src/domain.operations/clone/getOneCloneLiveCountForActor';
+import { isCloneSelfGuess } from '@src/domain.operations/clone/isCloneSelfGuess';
+import { isCloneSelfWord } from '@src/domain.operations/clone/isCloneSelfWord';
 import { isSafeCloneSlug } from '@src/domain.operations/clone/isSafeCloneSlug';
 import { asCloneEnrollModeAsked } from '@src/domain.operations/clone/pty/asCloneEnrollModeAsked';
 import { computeCloneEnrollMode } from '@src/domain.operations/clone/pty/computeCloneEnrollMode';
@@ -210,7 +212,40 @@ const asPositionalBrainOrNull = (input: {
  *   reach it (asCloneRef is the ONE predicate that tells the two shapes apart)
  */
 const asValidatedSlug = (input: { as: string }): string => {
+  // every self word is reserved for the clone a command runs in, so no clone may take one
+  //   as its slug; a guess like `@me` meets this refusal, not a hint to `@self` that
+  //   enroll would refuse next
+  if (isCloneSelfGuess({ raw: input.as }))
+    throw new ConstraintError(
+      `'${input.as}' cannot name a clone; it is no address, and the clone a command runs in is '@self'`,
+      { as: input.as, hint: "pick another slug, e.g. '--as @:reviewer'" },
+    );
+  if (isCloneSelfWord({ raw: input.as }))
+    throw new ConstraintError(
+      `'${input.as}' cannot name a clone; it addresses the clone a command runs in`,
+      { as: input.as, hint: "pick another slug, e.g. '--as @:reviewer'" },
+    );
+
+  // an unsafe `@:` body is refused here, so the fix names the flag the human typed; the
+  //   shared parse serves say, get, and boot, where `--as` would be a wrong flag
+  const slugTyped = input.as.startsWith('@:') ? input.as.slice(2) : '';
+  if (slugTyped !== '' && !isSafeCloneSlug({ slug: slugTyped }))
+    throw new ConstraintError(
+      `--as '${input.as}' is not a safe handle; a slug is lowercase letters, digits, and - . _`,
+      {
+        as: input.as,
+        slug: slugTyped,
+        hint: "use lowercase letters, digits, and - . _ after the @: sigil, e.g. '--as @:driver'",
+      },
+    );
+
   const ref = asCloneRef({ raw: input.as });
+
+  // `@self`, `@:self`, and every other self word met the guards above, so no ref here is `self`
+  if (ref.by === 'self')
+    throw new MalfunctionError('a self word passed the reserved guards', {
+      as: input.as,
+    });
 
   // a uuid-shaped `--as` body parses as a SERIAL, and say/get/list all read a uuid
   // as a serial — so a slug of that shape would never match this clone by its own
@@ -224,14 +259,8 @@ const asValidatedSlug = (input: { as: string }): string => {
       },
     );
 
-  const { slug } = ref;
-  if (!isSafeCloneSlug({ slug }))
-    throw new ConstraintError(`--as slug '${slug}' is not a safe handle`, {
-      as: input.as,
-      slug,
-      hint: 'use lowercase letters, digits, and - . _ (e.g. --as @:driver)',
-    });
-  return slug;
+  // the parse refused every unsafe body, so a slug that reaches here is a safe handle
+  return ref.slug;
 };
 
 /**

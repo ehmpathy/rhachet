@@ -4,14 +4,16 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asCloneReachError } from '@src/domain.operations/clone/asCloneReachError';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
+import { CLONE_SELF_HINT_OUTSIDE } from '@src/domain.operations/clone/CLONE_SELF_HINT_OUTSIDE';
 import { CLONE_SUBMIT_VERIFY_TIMEOUT_MS } from '@src/domain.operations/clone/constants';
 import { BOOT_CACHE_LEAD_UNANSWERED_MS } from '@src/domain.operations/clone/fleet/asBootCacheLeadDecision';
 import { holdFirstSayForBootCacheOrUnheld } from '@src/domain.operations/clone/fleet/holdFirstSayForBootCacheOrUnheld';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
 import { getCloneReachState } from '@src/domain.operations/clone/getCloneReachState';
+import { getCloneSerialOfCaller } from '@src/domain.operations/clone/getCloneSerialOfCaller';
 import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
 import { getCloneSubmittedCount } from '@src/domain.operations/clone/getCloneSubmittedCount';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getOneCloneTraceSinkToLog } from '@src/domain.operations/clone/getOneCloneTraceSinkToLog';
 import { isBrainCliClientCommand } from '@src/domain.operations/clone/isBrainCliClientCommand';
 import { isCloneSayToSelf } from '@src/domain.operations/clone/isCloneSayToSelf';
@@ -28,7 +30,6 @@ import { throwCloneSayFailure } from '@src/domain.operations/clone/socket/throwC
 import { writeCloneSayDebugLog } from '@src/domain.operations/clone/socket/writeCloneSayDebugLog';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
-import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { asCliOutputMode } from './asCliOutputMode';
 import { asCloneSayReachFault } from './asCloneSayReachFault';
@@ -69,7 +70,9 @@ const readStdin = async (): Promise<string> => {
 export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
   clone
     .command('say <address>')
-    .description('dispatch a message into a live clone (by @:<slug|serial>)')
+    .description(
+      'dispatch a message into a live clone (by @:<slug|serial>, or @self for the clone it runs in)',
+    )
     .requiredOption('--what <message>', 'the message to dispatch (or @stdin)')
     .option('--output <mode>', 'output mode: tree (default) or json', 'tree')
     .option(
@@ -138,9 +141,13 @@ export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
             // fails LOUD, never a silent truncation
 
             // find the clone this address names — unknown = fail loud, never a no-op
-            const cloneFound = getOneCloneByRef({
+            const cloneFound = getOneCloneByAddress({
               repoPath,
               ref: asCloneRef({ raw: address }),
+              self: {
+                serial: getCloneSerialOfCaller(),
+                hintOutside: CLONE_SELF_HINT_OUTSIDE,
+              },
             });
             if (cloneFound === null)
               throw new ConstraintError(`no clone answers to '${address}'`, {
@@ -160,7 +167,7 @@ export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
             //   the refusal closed a key capability with no wisher call
             const toSelf = isCloneSayToSelf({
               targetSerial: cloneFound.serial,
-              callerSerial: process.env[CLONE_ENV_KEYS.serial] ?? null,
+              callerSerial: getCloneSerialOfCaller(),
             });
             const target = toSelf ? 'enqueue' : targetAsked;
             if (toSelf && targetAsked === 'release')

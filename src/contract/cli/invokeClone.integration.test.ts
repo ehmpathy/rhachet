@@ -484,6 +484,21 @@ describe('invokeClone (integration)', () => {
           expect(result.exitCode).toEqual(0);
         });
       });
+
+      when('[t1] `clone get @self` runs inside that clone', () => {
+        const result = useBeforeAll(async () =>
+          driveClone({
+            cwd: scene.brainCwd,
+            argv: ['clone', 'get', '@self'],
+            env: { ...CLONE_ENV_UNSET, [CLONE_ENV_KEYS.serial]: scene.serial },
+          }),
+        );
+
+        then('it reads its own transcript, the same as by its serial', () => {
+          expect(result.exitCode).toEqual(0);
+          expect(result.out).toContain('sentinel-from-brain-dir');
+        });
+      });
     },
   );
 
@@ -611,7 +626,7 @@ describe('invokeClone (integration)', () => {
         );
 
         then(
-          'it exits 0, names the drift, and names a reboot as the one cure',
+          'it exits 0, names the drift, a compaction to take it now, and the reboot last',
           () => {
             expect(result.exitCode).toEqual(0);
             expect(result.out).toMatch(/drift = [0-9a-f]{16}/);
@@ -622,7 +637,16 @@ describe('invokeClone (integration)', () => {
             expect(result.out).toContain(
               'reboot the clone: exit its session, then `rhx enroll` again',
             );
-            expect(result.out).not.toContain('/compact');
+          },
+        );
+
+        then(
+          'its reader is no clone, so the paste-able leaf names @:reviewer, never a bare @self',
+          () => {
+            expect(result.out).toContain(
+              '`rhx clone say @:reviewer --what /compact`, from any shell',
+            );
+            expect(result.out).not.toContain('this clone runs');
           },
         );
 
@@ -702,17 +726,73 @@ describe('invokeClone (integration)', () => {
           );
 
           then(
-            'it reads this clone by its serial: the same tree as --of',
+            'it reads this clone by its serial: the same facts as --of',
             () => {
               expect(result.exitCode).toEqual(0);
               expect(result.out).toContain('@:reviewer');
               expect(result.out).toContain('over the 200 line threshold');
               expect(resultOf.exitCode).toEqual(0);
-              expect(result.out).toEqual(resultOf.out);
+              // the two readers differ only by the cure block, so they agree on every line
+              // above the block's first leaf, and on the leaf that ends the tree
+              const linesSelf = result.out.split('\n');
+              const linesOther = resultOf.out.split('\n');
+              // the cure block runs from its first leaf to the line before the last, so
+              // cut it and every other line of the tree is left for one full equality
+              const asLinesWithoutCure = (lines: string[]): string[] => [
+                ...lines.slice(
+                  0,
+                  lines.findIndex((line) => line.includes('to take it now')),
+                ),
+                ...lines.slice(-1),
+              ];
+              expect(asLinesWithoutCure(linesSelf)).not.toHaveLength(1);
+              expect(asLinesWithoutCure(linesSelf)).toEqual(
+                asLinesWithoutCure(linesOther),
+              );
+            },
+          );
+
+          then(
+            'its reader is the inspected clone, so it names @self bare, as its own route',
+            () => {
+              expect(result.out).toContain(
+                '   ├─ to take it now, this clone runs `rhx clone say @self --what /compact`',
+              );
+              expect(result.out).not.toContain('from any shell');
             },
           );
         },
       );
+
+      when('[t3d] a peer clone runs `clone boot drift --of @:reviewer`', () => {
+        // a supervisor clone: its own serial is in the env, and it is not the clone it inspects
+        const result = useBeforeAll(async () =>
+          driveClone({
+            cwd: scene.cwd,
+            argv: ['clone', 'boot', 'drift', '--of', '@:reviewer'],
+            env: { ...CLONE_ENV_UNSET, [CLONE_ENV_KEYS.serial]: getUuid() },
+          }),
+        );
+
+        then(
+          'its reader is another clone, so the paste-able leaf names @:reviewer, never a bare @self',
+          () => {
+            // a bare `rhx clone say @self --what /compact` here would compact the supervisor
+            expect(result.exitCode).toEqual(0);
+            expect(result.out).toContain(
+              '`rhx clone say @:reviewer --what /compact`, from any shell',
+            );
+            expect(result.out).toContain(
+              '`rhx clone say @self --what /compact`, from inside it',
+            );
+            expect(result.out).not.toContain('this clone runs');
+          },
+        );
+
+        then('the supervisor tree matches snapshot', () => {
+          expect(result.out).toMatchSnapshot();
+        });
+      });
     },
   );
 
@@ -1123,7 +1203,333 @@ describe('invokeClone (integration)', () => {
         expect(result.err).toMatchSnapshot();
       });
     });
+
+    when('[t3] `clone boot version --of @:self` runs inside the clone', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'version', '--of', '@:self'],
+          env: { ...CLONE_ENV_UNSET, [CLONE_ENV_KEYS.serial]: scene.serial },
+        }),
+      );
+      const resultOf = useBeforeAll(async () =>
+        driveClone({
+          cwd: scene.cwd,
+          argv: ['clone', 'boot', 'version', '--of', '@:me'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it reads this clone, the same tree as `--of @:me`', () => {
+        expect(result.exitCode).toEqual(0);
+        expect(result.out).toEqual(resultOf.out);
+      });
+    });
   });
+
+  given('[case20] `@self` on the talk verbs', () => {
+    when('[t0] `clone say @self --what hi` runs outside any clone', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd,
+          argv: ['clone', 'say', '@self', '--what', 'hi'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it exits 2 with the words `clone boot` uses', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.err).toContain(
+          '@self names the clone this process runs in, and this process runs in none',
+        );
+      });
+
+      then('its hint names the clone form and the list, never `@:self`', () => {
+        expect(result.err).toContain('@:<slug|serial>');
+        expect(result.err).toContain('rhx clone list');
+        expect(result.err).not.toContain("'@:self'");
+      });
+
+      then('the error matches snapshot', () => {
+        expect(result.err).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] `clone say @:self --what hi` runs outside any clone', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd,
+          argv: ['clone', 'say', '@:self', '--what', 'hi'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('the same refusal as `@self`', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.err).toContain(
+          '@self names the clone this process runs in, and this process runs in none',
+        );
+      });
+
+      then('the error matches snapshot', () => {
+        expect(result.err).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] `clone get @self` runs outside any clone', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd,
+          argv: ['clone', 'get', '@self'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('the same refusal as `say`', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.err).toContain(
+          '@self names the clone this process runs in, and this process runs in none',
+        );
+      });
+
+      then('the error matches snapshot', () => {
+        expect(result.err).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] `clone say @me --what hi` runs', () => {
+      const result = useBeforeAll(async () =>
+        driveClone({
+          cwd,
+          argv: ['clone', 'say', '@me', '--what', 'hi'],
+          env: CLONE_ENV_UNSET,
+        }),
+      );
+
+      then('it exits 2 and names `@self`, never `@:me`', () => {
+        expect(result.exitCode).toEqual(2);
+        expect(result.err).toContain(
+          "'@me' is not an address; the clone this process runs in is '@self'",
+        );
+        expect(result.err).not.toContain('@:me');
+      });
+
+      then('the error matches snapshot', () => {
+        expect(result.err).toMatchSnapshot();
+      });
+    });
+
+    when(
+      '[t4] `clone say @self` runs under an env serial that names no clone on disk',
+      () => {
+        const result = useBeforeAll(async () =>
+          driveClone({
+            cwd,
+            argv: ['clone', 'say', '@self', '--what', 'hi'],
+            env: {
+              ...CLONE_ENV_UNSET,
+              [CLONE_ENV_KEYS.serial]: '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e',
+            },
+          }),
+        );
+
+        then('it fails as a malfunction, never a say to another clone', () => {
+          expect(result.exitCode).toEqual(1);
+          expect(result.err).toContain(
+            'the clone env serial names no on-disk clone',
+          );
+          expect(result.err).toContain('rhx clone list');
+        });
+
+        then('the error matches snapshot', () => {
+          expect(result.err).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t4b] `clone say @self` runs from a subdirectory, under an env serial that names no clone there',
+      () => {
+        const subdir = join(cwd, 'src');
+        mkdirSync(subdir, { recursive: true });
+        const result = useBeforeAll(async () =>
+          driveClone({
+            cwd: subdir,
+            argv: ['clone', 'say', '@self', '--what', 'hi'],
+            env: {
+              ...CLONE_ENV_UNSET,
+              [CLONE_ENV_KEYS.serial]: '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e',
+            },
+          }),
+        );
+
+        // the frame is the one [t4] snapshots; this case proves the same refusal from a subdirectory
+        then(
+          'the fix names the directory as a cause beside a pruned clone',
+          () => {
+            expect(result.exitCode).toEqual(1);
+            expect(result.err).toContain('run from the clone repo root');
+            expect(result.err).toContain('enroll a fresh one');
+          },
+        );
+      },
+    );
+
+    when(
+      '[t5] `clone boot drift`, with no --of, runs under an env serial that names no clone on disk',
+      () => {
+        const result = useBeforeAll(async () =>
+          driveClone({
+            cwd,
+            argv: ['clone', 'boot', 'drift'],
+            env: {
+              ...CLONE_ENV_UNSET,
+              [CLONE_ENV_KEYS.serial]: '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e',
+            },
+          }),
+        );
+
+        then('it fails as the same malfunction as `say @self`', () => {
+          expect(result.exitCode).toEqual(1);
+          expect(result.out).toEqual('');
+          expect(result.err).toContain(
+            'the clone env serial names no on-disk clone',
+          );
+          expect(result.err).toContain('rhx clone list');
+        });
+
+        then('the error matches snapshot', () => {
+          expect(result.err).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t6] `clone whoami` runs under an env serial that names no clone on disk',
+      () => {
+        const result = useBeforeAll(async () =>
+          driveClone({
+            cwd,
+            argv: ['clone', 'whoami'],
+            env: {
+              ...CLONE_ENV_UNSET,
+              [CLONE_ENV_KEYS.serial]: '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e',
+            },
+          }),
+        );
+        const resultJson = useBeforeAll(async () =>
+          driveClone({
+            cwd,
+            argv: ['clone', 'whoami', '--output', 'json'],
+            env: {
+              ...CLONE_ENV_UNSET,
+              [CLONE_ENV_KEYS.serial]: '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e',
+            },
+          }),
+        );
+
+        then('it fails as the same malfunction, and names the fix', () => {
+          expect(result.exitCode).toEqual(1);
+          expect(result.err).toContain(
+            'the clone env serial names no on-disk clone',
+          );
+          expect(result.err).toContain('rhx clone list');
+        });
+
+        then('the error matches snapshot', () => {
+          expect(result.err).toMatchSnapshot();
+        });
+
+        then('--output json carries the same hint and serial', () => {
+          expect(resultJson.exitCode).toEqual(1);
+          expect(resultJson.out + resultJson.err).toContain(
+            '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e',
+          );
+          expect(resultJson.out + resultJson.err).toContain('rhx clone list');
+          expect(resultJson.out + resultJson.err).toMatchSnapshot();
+        });
+      },
+    );
+  });
+
+  given(
+    '[case21] each refusal the one parser and self lookup raise, per verb',
+    () => {
+      // every clone verb reads its address through one parser and one self lookup, so each
+      //   refusal is driven through a verb that reaches it and its frame is snapshotted
+      const SERIAL_PRUNED = '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e';
+      const REFUSALS = [
+        {
+          slug: 'say @',
+          argv: ['clone', 'say', '@', '--what', 'hi'],
+          serial: null,
+          exitCode: 2,
+          message:
+            "'@' names no clone — a clone is addressed with '@:' and a body.",
+        },
+        {
+          slug: 'get actor://',
+          argv: ['clone', 'get', 'actor://'],
+          serial: null,
+          exitCode: 2,
+          message:
+            "'actor://' names no clone — a clone is addressed with '@:' and a body.",
+        },
+        {
+          slug: 'get @me',
+          argv: ['clone', 'get', '@me'],
+          serial: null,
+          exitCode: 2,
+          message:
+            "'@me' is not an address; the clone this process runs in is '@self'",
+        },
+        {
+          slug: 'boot drift --of self',
+          argv: ['clone', 'boot', 'drift', '--of', 'self'],
+          serial: null,
+          exitCode: 2,
+          message:
+            "'self' is not an address; the clone this process runs in is '@self'",
+        },
+        {
+          slug: 'boot version, no --of, under a pruned serial',
+          argv: ['clone', 'boot', 'version'],
+          serial: SERIAL_PRUNED,
+          exitCode: 1,
+          message: 'the clone env serial names no on-disk clone',
+        },
+      ];
+
+      REFUSALS.forEach((refusal, index) =>
+        when(`[t${index}] \`${refusal.slug}\` runs`, () => {
+          const result = useBeforeAll(async () =>
+            driveClone({
+              cwd,
+              argv: refusal.argv,
+              env:
+                refusal.serial === null
+                  ? CLONE_ENV_UNSET
+                  : {
+                      ...CLONE_ENV_UNSET,
+                      [CLONE_ENV_KEYS.serial]: refusal.serial,
+                    },
+            }),
+          );
+
+          then('it fails loud with its message, and no stdout', () => {
+            expect(result.exitCode).toEqual(refusal.exitCode);
+            expect(result.out).toEqual('');
+            expect(result.err).toContain(refusal.message);
+            expect(result.err).not.toContain("'@:'?");
+          });
+
+          then('the error matches snapshot', () => {
+            expect(result.err).toMatchSnapshot();
+          });
+        }),
+      );
+    },
+  );
 });
 
 /** a boot of one brief, as a clone booted on it */

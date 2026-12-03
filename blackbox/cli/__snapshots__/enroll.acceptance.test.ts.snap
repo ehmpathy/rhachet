@@ -1076,10 +1076,10 @@ exports[`rhx enroll --roles (acceptance) given: [case10] pre-spawn validation er
 
 exports[`rhx enroll --roles (acceptance) given: [case10] pre-spawn validation errors on a linked repo when: [t4b] \`enroll claude --as @:<unsafe>\` (an unsafe-charset handle) then: the error output is locked to a snapshot 1`] = `
 "
-✋ ConstraintError: --as slug 'Bad Slug!' is not a safe handle
+✋ ConstraintError: --as '@:Bad Slug!' is not a safe handle; a slug is lowercase letters, digits, and - . _
 
 {
-  "hint": "use lowercase letters, digits, and - . _ (e.g. --as @:driver)",
+  "hint": "use lowercase letters, digits, and - . _ after the @: sigil, e.g. '--as @:driver'",
   "as": "@:Bad Slug!",
   "slug": "Bad Slug!"
 }
@@ -1099,6 +1099,62 @@ exports[`rhx enroll --roles (acceptance) given: [case10] pre-spawn validation er
 }
 
 [args] enroll,claude,--as,driver
+
+"
+`;
+
+exports[`rhx enroll --roles (acceptance) given: [case10] pre-spawn validation errors on a linked repo when: [t4d] \`enroll claude --as @:self\` (a reserved self word) then: the error output is locked to a snapshot 1`] = `
+"
+✋ ConstraintError: '@:self' cannot name a clone; it addresses the clone a command runs in
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "@:self"
+}
+
+[args] enroll,claude,--as,@:self
+
+"
+`;
+
+exports[`rhx enroll --roles (acceptance) given: [case10] pre-spawn validation errors on a linked repo when: [t4e] \`enroll claude --as @self\` (a reserved self word) then: the error output is locked to a snapshot 1`] = `
+"
+✋ ConstraintError: '@self' cannot name a clone; it addresses the clone a command runs in
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "@self"
+}
+
+[args] enroll,claude,--as,@self
+
+"
+`;
+
+exports[`rhx enroll --roles (acceptance) given: [case10] pre-spawn validation errors on a linked repo when: [t4f] \`enroll claude --as @me\` (a reserved self word) then: the error output is locked to a snapshot 1`] = `
+"
+✋ ConstraintError: '@me' cannot name a clone; it is no address, and the clone a command runs in is '@self'
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "@me"
+}
+
+[args] enroll,claude,--as,@me
+
+"
+`;
+
+exports[`rhx enroll --roles (acceptance) given: [case10] pre-spawn validation errors on a linked repo when: [t4g] \`enroll claude --as self\` (a reserved self word) then: the error output is locked to a snapshot 1`] = `
+"
+✋ ConstraintError: 'self' cannot name a clone; it is no address, and the clone a command runs in is '@self'
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "self"
+}
+
+[args] enroll,claude,--as,self
 
 "
 `;

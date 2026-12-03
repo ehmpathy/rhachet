@@ -1,17 +1,23 @@
 import type { Command } from 'commander';
-import { ConstraintError, MalfunctionError } from 'helpful-errors';
+import { ConstraintError } from 'helpful-errors';
 
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asCloneSerialHuman } from '@src/domain.operations/clone/asCloneSerialHuman';
 import { getCloneReachState } from '@src/domain.operations/clone/getCloneReachState';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getCloneSerialOfCaller } from '@src/domain.operations/clone/getCloneSerialOfCaller';
+import { getOneCloneSelf } from '@src/domain.operations/clone/getOneCloneSelf';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
-import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { asCliOutputMode } from './asCliOutputMode';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
 import { renderCliOutput } from './renderCliOutput';
 import { withCliOutputErrors } from './withCliOutputErrors';
+
+/**
+ * .what = the fix whoami names when run outside a clone
+ * .why = whoami takes no address, so its fix names the spawn path, not an address form
+ */
+const HINT_OUTSIDE = 'whoami works from within a clone spawned by `rhx enroll`';
 
 /**
  * .what = register `rhx clone whoami` on the clone group
@@ -39,22 +45,18 @@ export const invokeCloneWhoami = ({ clone }: { clone: Command }): void => {
           const mode = asCliOutputMode({ raw: opts.output });
 
           // the spawn injects this clone's serial into its env; absent = not a clone
-          const serial = process.env[CLONE_ENV_KEYS.serial];
+          const serial = getCloneSerialOfCaller();
           if (!serial)
             throw new ConstraintError('not run inside an enrolled clone', {
-              hint: 'whoami works from within a clone spawned by `rhx enroll`',
+              hint: HINT_OUTSIDE,
             });
 
           const repoPath = getOneRepoPath({ from: process.cwd() });
-          const self = getOneCloneByRef({
+          const self = getOneCloneSelf({
             repoPath,
-            ref: { by: 'serial', serial },
+            serial,
+            hintOutside: HINT_OUTSIDE,
           });
-          if (self === null)
-            throw new MalfunctionError(
-              'the clone env serial names no on-disk clone',
-              { serial },
-            );
 
           const reachState = await getCloneReachState({ clone: self });
           const address = asCloneAddressHuman(self);

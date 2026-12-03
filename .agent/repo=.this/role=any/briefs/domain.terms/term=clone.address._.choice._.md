@@ -25,6 +25,22 @@ the sigil is **part of the value**, not decoration around it. `@:` marks the CLO
 bare `@` marks an ACTOR (`define.address-sigils`), so a string with the sigil stripped is not a
 shorter address — it is a value whose grain is unstated.
 
+## ⚠️ the one relative address — `@self`
+
+```
+@self           ← the clone the caller runs in; `@:self` and `clone://self` are its peers
+```
+
+every other address names a clone **absolutely**: the string alone fixes which clone. `@self` is
+**relative**: it names the caller's own clone, so two callers who type it reach two clones. it is
+the one bare-`@` word at the clone grain, and the parser reads it before the actor-grain branch.
+
+- it is **typed, never rendered.** a render that a reader may paste names the absolute address
+  (`asCloneAddressHuman`). `@self` appears bare only where the reader is the clone it names
+- it **casts at lookup**, not at parse: `asCloneRef` yields `{ by: 'self' }`, and
+  `getOneCloneByAddress` reads the caller's serial to find the clone
+- it **reserves a slug**: `--as @:self` is refused at enroll, so `@:self` has one sense
+
 ## ⚠️ address vs slug vs serial — one noun over two bodies
 
 | | `slug` | `serial` | `address` |
