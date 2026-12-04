@@ -6,9 +6,9 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
-  getAllHookDispatchManifestRows,
-  HOOK_DISPATCH_AUTHOR,
-} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
+  getAllBrainHookDispatchManifestRows,
+  BRAIN_HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllBrainHookDispatchManifestRows';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -154,7 +154,7 @@ describe('rhachet init --hooks', () => {
       });
 
       then('role rules have correct author namespace', async () => {
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: path.join(repo.path, '.claude'),
         });
         const firstRule = rows.find((row) => row.event === 'SessionStart')!;
@@ -173,7 +173,7 @@ describe('rhachet init --hooks', () => {
           expect(entry).toHaveProperty('hooks');
           expect(entry).not.toHaveProperty('command');
           expect(entry.hooks[0]).toHaveProperty('command');
-          expect(entry.hooks[0].author).toEqual(HOOK_DISPATCH_AUTHOR);
+          expect(entry.hooks[0].author).toEqual(BRAIN_HOOK_DISPATCH_AUTHOR);
         }
       });
     });
@@ -288,7 +288,7 @@ describe('rhachet init --hooks', () => {
 
     when('[t0] hooks are initially applied', () => {
       then('the manifest has 2 SessionStart rules', async () => {
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: path.join(repo.path, '.claude'),
         });
         expect(rows.filter((row) => row.event === 'SessionStart')).toHaveLength(2);
@@ -300,7 +300,7 @@ describe('rhachet init --hooks', () => {
         const config = JSON.parse(content);
         const hooks = asFlatHooks(config.hooks.SessionStart);
         expect(hooks).toHaveLength(1);
-        expect(hooks[0]!.author).toEqual(HOOK_DISPATCH_AUTHOR);
+        expect(hooks[0]!.author).toEqual(BRAIN_HOOK_DISPATCH_AUTHOR);
       });
     });
 
@@ -358,7 +358,7 @@ module.exports = { getRoleRegistry };
       });
 
       then('the manifest now has only 1 SessionStart rule', async () => {
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: path.join(repo.path, '.claude'),
         });
         const rules = rows.filter((row) => row.event === 'SessionStart');
@@ -388,7 +388,7 @@ module.exports = { getRoleRegistry };
       await fs.writeFile(configPath, `${JSON.stringify(configWithHand, null, 2)}\n`, 'utf-8');
       const result = invokeWithoutGrove({ args: ['init', '--hooks'], cwd: repo.path });
       const configAfter = JSON.parse(await fs.readFile(configPath, 'utf-8'));
-      const rows = await getAllHookDispatchManifestRows({
+      const rows = await getAllBrainHookDispatchManifestRows({
         claudeDir: path.join(repo.path, '.claude'),
       });
       return { result, configAfter, rows };
@@ -408,7 +408,7 @@ module.exports = { getRoleRegistry };
 
       then('the PreToolUse dispatcher stays beside it', () => {
         const authors = asFlatHooks(scene.configAfter.hooks.PreToolUse).map((hook) => hook.author);
-        expect(authors.filter((author) => author === HOOK_DISPATCH_AUTHOR)).toHaveLength(1);
+        expect(authors.filter((author) => author === BRAIN_HOOK_DISPATCH_AUTHOR)).toHaveLength(1);
       });
 
       then('the hand-added hook never enters the manifest', () => {
@@ -515,9 +515,9 @@ module.exports = { getRoleRegistry };
           const content = await fs.readFile(actorConfigPath, 'utf-8');
           const config = JSON.parse(content);
           expect(asFlatHooks(config.hooks.SessionStart)).toEqual([
-            expect.objectContaining({ author: HOOK_DISPATCH_AUTHOR }),
+            expect.objectContaining({ author: BRAIN_HOOK_DISPATCH_AUTHOR }),
           ]);
-          const rows = await getAllHookDispatchManifestRows({
+          const rows = await getAllBrainHookDispatchManifestRows({
             claudeDir: repo.actorBrainClaudeDir,
           });
           const authors = rows
@@ -539,7 +539,7 @@ module.exports = { getRoleRegistry };
       });
 
       then('the repo root config ALSO still carries the role hooks', async () => {
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: path.join(repo.path, '.claude'),
         });
         expect(
@@ -635,7 +635,7 @@ module.exports = { getRoleRegistry };
             'utf-8',
           ),
         );
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: path.join(repo.path, '.claude'),
         });
         return {
@@ -730,7 +730,7 @@ module.exports = { getRoleRegistry };
       );
       const manifest = useBeforeAll(async () => ({
         commands: (
-          await getAllHookDispatchManifestRows({
+          await getAllBrainHookDispatchManifestRows({
             claudeDir: path.join(repo.path, '.claude'),
           })
         ).map((row) => row.command),
@@ -791,7 +791,7 @@ module.exports = { getRoleRegistry };
           args: ['init', '--hooks'],
           cwd: repo.path,
         });
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: path.join(repo.path, '.claude'),
         });
         return { result, rows };
@@ -847,7 +847,7 @@ module.exports = { getRoleRegistry };
         });
         const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');
         const config = JSON.parse(await fs.readFile(configPath, 'utf-8'));
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: path.join(repo.path, '.claude'),
         });
         return { result, config, rows };

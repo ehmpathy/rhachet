@@ -1,19 +1,19 @@
 import type { BrainHook } from '@src/domain.objects/BrainHook';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
-import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
+import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 
-import { asBrainHookOfHookDispatchRule } from './asBrainHookOfHookDispatchRule';
-import { getOneHookDispatchManifest } from './getOneHookDispatchManifest';
-import { getOneHookDispatchRuleOfBrainHook } from './getOneHookDispatchRuleOfBrainHook';
+import { asBrainHookOfBrainHookDispatchRule } from './asBrainHookOfBrainHookDispatchRule';
+import { getOneBrainHookDispatchManifest } from './getOneBrainHookDispatchManifest';
+import { getOneBrainHookDispatchRuleOfBrainHook } from './getOneBrainHookDispatchRuleOfBrainHook';
 import { type HookUnique, isHookOfUnique } from './isHookOfUnique';
-import { setHookDispatchManifest } from './setHookDispatchManifest';
+import { setBrainHookDispatchManifest } from './setBrainHookDispatchManifest';
 
 /**
  * .what = a hooks adapter whose store is the dispatch manifest, not the brain's settings
  * .why = the role hooks live as manifest rules; the sync and the orphan prune diff against
  *   the manifest through the same adapter contract they always used, so their reports and their
  *   declarative semantics hold. the brain's own adapter then receives one dispatcher hook per
- *   event (`setHookDispatchersViaAdapter`)
+ *   event (`setBrainHookDispatchersViaAdapter`)
  *
  * .note = `slug` is the wrapped adapter's, so a caller that keys on it reads the same brain
  * .note = `repoPath` is where `rhx` looks up each rule's file — the repo root, never the
@@ -29,16 +29,16 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
   /**
    * .what = the manifest's rules; an absent manifest holds none
    * .note = a read never writes: the one-time seed from the settings is its own step
-   *   (`setHookDispatchManifestMigratedFromSettings`), run before this adapter is handed out
+   *   (`setBrainHookDispatchManifestMigratedFromSettings`), run before this adapter is handed out
    */
-  const getRules = async (): Promise<HookDispatchRule[]> =>
-    (await getOneHookDispatchManifest({ path: manifestPath }))?.rules ?? [];
+  const getRules = async (): Promise<BrainHookDispatchRule[]> =>
+    (await getOneBrainHookDispatchManifest({ path: manifestPath }))?.rules ?? [];
 
   /**
    * .what = every rule, as a declared hook
    */
   const getAllHooks = async (): Promise<BrainHook[]> =>
-    (await getRules()).map((rule) => asBrainHookOfHookDispatchRule({ rule }));
+    (await getRules()).map((rule) => asBrainHookOfBrainHookDispatchRule({ rule }));
 
   /**
    * .what = upsert one rule: replace the rule of the same key in place, or append it
@@ -47,10 +47,10 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
   const upsert = async ({ hook }: { hook: BrainHook }): Promise<BrainHook> => {
     const rulesNext = asRulesWithRuleUpserted({
       rules: await getRules(),
-      rule: getOneHookDispatchRuleOfBrainHook({ hook, repoPath }),
+      rule: getOneBrainHookDispatchRuleOfBrainHook({ hook, repoPath }),
       key: hook,
     });
-    await setHookDispatchManifest({ path: manifestPath, rules: rulesNext });
+    await setBrainHookDispatchManifest({ path: manifestPath, rules: rulesNext });
     return hook;
   };
 
@@ -88,7 +88,7 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
           (rule) => !isRuleOfKey({ rule, key: query.by.unique }),
         );
         if (rulesNext.length === rules.length) return;
-        await setHookDispatchManifest({ path: manifestPath, rules: rulesNext });
+        await setBrainHookDispatchManifest({ path: manifestPath, rules: rulesNext });
       },
     },
   };
@@ -109,11 +109,11 @@ const isHookOfKey = (input: { hook: BrainHook; key: HookKey }): boolean =>
  * .what = whether a rule is the hook of a unique key
  */
 const isRuleOfKey = (input: {
-  rule: HookDispatchRule;
+  rule: BrainHookDispatchRule;
   key: HookKey;
 }): boolean =>
   isHookOfKey({
-    hook: asBrainHookOfHookDispatchRule({ rule: input.rule }),
+    hook: asBrainHookOfBrainHookDispatchRule({ rule: input.rule }),
     key: input.key,
   });
 
@@ -136,10 +136,10 @@ const isHookOfQuery = (input: {
  *   appended
  */
 const asRulesWithRuleUpserted = (input: {
-  rules: HookDispatchRule[];
-  rule: HookDispatchRule;
+  rules: BrainHookDispatchRule[];
+  rule: BrainHookDispatchRule;
   key: HookKey;
-}): HookDispatchRule[] => {
+}): BrainHookDispatchRule[] => {
   const isPresent = input.rules.some((rule) =>
     isRuleOfKey({ rule, key: input.key }),
   );

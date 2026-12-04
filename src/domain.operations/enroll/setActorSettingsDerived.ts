@@ -5,9 +5,9 @@ import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrai
 import { setBrainDirSettingsLayout } from '@src/domain.operations/actor/enrolled/setBrainDirSettingsLayout';
 import { readClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
 import { asHookUniqueKey } from '@src/domain.operations/brains/dispatch/asHookUniqueKey';
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
-import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
-import { getOneHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneHookDispatchManifest';
+import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { getBrainHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getBrainHookDispatchManifestPathOfBrainDir';
+import { getOneBrainHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneBrainHookDispatchManifest';
 import { getHomeDir } from '@src/infra/getHomeDir';
 
 import { dirname } from 'node:path';
@@ -95,8 +95,8 @@ const getAllHooksByKeyOfBrainDir = async (input: {
   const settings = await readClaudeCodeSettings({
     from: dirname(input.brainDir),
   });
-  const manifest = await getOneHookDispatchManifest({
-    path: getHookDispatchManifestPathOfBrainDir({ brainDir: input.brainDir }),
+  const manifest = await getOneBrainHookDispatchManifest({
+    path: getBrainHookDispatchManifestPathOfBrainDir({ brainDir: input.brainDir }),
   });
   const asBody = (body: { matcher: string | undefined; timeout: unknown }) =>
     JSON.stringify({ matcher: body.matcher || '*', timeout: body.timeout });
@@ -104,7 +104,7 @@ const getAllHooksByKeyOfBrainDir = async (input: {
     ...Object.entries(settings.hooks ?? {}).flatMap(([event, entries]) =>
       (entries ?? []).flatMap((entry) =>
         entry.hooks
-          .filter((hook) => hook.author !== HOOK_DISPATCH.author)
+          .filter((hook) => hook.author !== BRAIN_HOOK_DISPATCH.author)
           .map(
             (hook) =>
               [

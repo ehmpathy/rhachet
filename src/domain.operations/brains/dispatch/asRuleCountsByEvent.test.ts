@@ -2,7 +2,7 @@ import { given, then, when } from 'test-fns';
 
 import { asRuleCountsByEvent } from './asRuleCountsByEvent';
 import { asRuleCountsUnwiredByEvent } from './asRuleCountsUnwiredByEvent';
-import { HOOK_DISPATCH_EVENTS } from './constants';
+import { BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
 
 describe('asRuleCountsByEvent', () => {
   given('[case1] rules of four events, interleaved', () => {
@@ -21,7 +21,7 @@ describe('asRuleCountsByEvent', () => {
         'each wired event has its count, in the fixed event order, 0 where none',
         () => {
           expect(
-            asRuleCountsByEvent({ rules, events: HOOK_DISPATCH_EVENTS }),
+            asRuleCountsByEvent({ rules, events: BRAIN_HOOK_DISPATCH_EVENTS }),
           ).toEqual([
             { event: 'SessionStart', rules: 2 },
             { event: 'PreToolUse', rules: 3 },
@@ -35,7 +35,7 @@ describe('asRuleCountsByEvent', () => {
 
       then('no rule is unwired', () => {
         expect(
-          asRuleCountsUnwiredByEvent({ rules, events: HOOK_DISPATCH_EVENTS }),
+          asRuleCountsUnwiredByEvent({ rules, events: BRAIN_HOOK_DISPATCH_EVENTS }),
         ).toEqual([]);
       });
     });
@@ -72,9 +72,9 @@ describe('asRuleCountsByEvent', () => {
     when('[t0] the counts are taken', () => {
       then('every wired event reads 0', () => {
         expect(
-          asRuleCountsByEvent({ rules: [], events: HOOK_DISPATCH_EVENTS }),
+          asRuleCountsByEvent({ rules: [], events: BRAIN_HOOK_DISPATCH_EVENTS }),
         ).toEqual(
-          HOOK_DISPATCH_EVENTS.flatMap((event) => [{ event, rules: 0 }]),
+          BRAIN_HOOK_DISPATCH_EVENTS.flatMap((event) => [{ event, rules: 0 }]),
         );
       });
     });
@@ -84,12 +84,12 @@ describe('asRuleCountsByEvent', () => {
     when('[t0] the counts are taken', () => {
       then('there are none, as there is no wire', () => {
         expect(
-          asRuleCountsByEvent({ rules: null, events: HOOK_DISPATCH_EVENTS }),
+          asRuleCountsByEvent({ rules: null, events: BRAIN_HOOK_DISPATCH_EVENTS }),
         ).toEqual([]);
         expect(
           asRuleCountsUnwiredByEvent({
             rules: null,
-            events: HOOK_DISPATCH_EVENTS,
+            events: BRAIN_HOOK_DISPATCH_EVENTS,
           }),
         ).toEqual([]);
       });

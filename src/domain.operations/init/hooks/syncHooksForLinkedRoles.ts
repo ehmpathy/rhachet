@@ -20,8 +20,8 @@ import { join } from 'node:path';
 import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
 import { asHookChangeSummary } from './asHookChangeSummary';
 import { asHookChangeTally } from './asHookChangeTally';
-import { asHookDispatchRepairLines } from './asHookDispatchRepairLines';
-import { asHookDispatchSwapLines } from './asHookDispatchSwapLines';
+import { asBrainHookDispatchRepairLines } from './asBrainHookDispatchRepairLines';
+import { asBrainHookDispatchSwapLines } from './asBrainHookDispatchSwapLines';
 import { asHookFaultFieldLines } from './asHookFaultFieldLines';
 import { asHookFaultRows } from './asHookFaultRows';
 import { asHookSyncRowLines } from './asHookSyncRowLines';
@@ -29,7 +29,7 @@ import { asHookSyncTotalRows } from './asHookSyncTotalRows';
 import { getBrainsOfRootHookPass } from './getBrainsOfRootHookPass';
 import { getOneHookChangeTally } from './getOneHookChangeTally';
 import { getOneHookOrphanCount } from './getOneHookOrphanCount';
-import { syncHookDispatchersIntoTarget } from './syncHookDispatchersIntoTarget';
+import { syncBrainHookDispatchersIntoTarget } from './syncBrainHookDispatchersIntoTarget';
 import { syncRoleHooksIntoTarget } from './syncRoleHooksIntoTarget';
 
 /**
@@ -123,7 +123,7 @@ export const syncHooksForLinkedRoles = async (
     console.log('');
     console.log('🫧 no roles with hooks found');
     const settleRoot = () =>
-      syncHookDispatchersIntoTarget(
+      syncBrainHookDispatchersIntoTarget(
         { brains: brainsTarget, configTargetDir: null },
         context,
       );
@@ -131,8 +131,8 @@ export const syncHooksForLinkedRoles = async (
       ? await withRepoBrainDirShield({ repoPath: context.cwd }, settleRoot)
       : await settleRoot();
     const lines = [
-      ...asHookDispatchRepairLines({ repairs: settled.repairs }),
-      ...asHookDispatchSwapLines({ swaps: settled.swaps }),
+      ...asBrainHookDispatchRepairLines({ repairs: settled.repairs }),
+      ...asBrainHookDispatchSwapLines({ swaps: settled.swaps }),
       ...asTreeBranchLines({
         rows: asHookFaultRows({
           faults: settled.faults.map(({ error }) => ({
@@ -257,8 +257,8 @@ export const syncHooksForLinkedRoles = async (
   //   a manifest rewritten past corrupt rows prints first, so the rows it cost are named above
   //   the shape the sync then wrote
   const swapLines = [
-    ...asHookDispatchRepairLines({ repairs }),
-    ...asHookDispatchSwapLines({ swaps }),
+    ...asBrainHookDispatchRepairLines({ repairs }),
+    ...asBrainHookDispatchSwapLines({ swaps }),
   ];
   if (swapLines.length > 0) {
     console.log('');

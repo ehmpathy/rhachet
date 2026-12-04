@@ -5,9 +5,9 @@ import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
-  getAllHookDispatchManifestRows,
-  HOOK_DISPATCH_AUTHOR,
-} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
+  getAllBrainHookDispatchManifestRows,
+  BRAIN_HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllBrainHookDispatchManifestRows';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -58,7 +58,7 @@ const getManifestRulesStop = async (input: {
   repoPath: string;
 }): Promise<Array<{ matcher: string; command: string }>> =>
   (
-    await getAllHookDispatchManifestRows({
+    await getAllBrainHookDispatchManifestRows({
       claudeDir: path.join(input.repoPath, '.claude'),
     })
   )
@@ -120,7 +120,7 @@ describe('rhachet init --hooks, boot guard for .agent/repo=.this/role=any', () =
       then('settings.of.repo.json starts the one Stop dispatcher', async () => {
         const stops = await getSettingsHooksStop({ repoPath: repo.path });
         expect(stops).toEqual([
-          expect.objectContaining({ matcher: HOOK_DISPATCH_AUTHOR }),
+          expect.objectContaining({ matcher: BRAIN_HOOK_DISPATCH_AUTHOR }),
         ]);
       });
     });

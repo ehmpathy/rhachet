@@ -2,18 +2,18 @@ import { BRAIN_HOOK_EVENTS } from '@src/domain.objects/BrainHookEvent';
 import {
   CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
   CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
-  HOOK_DISPATCH_MANIFEST_NAME,
-  type HookDispatchEvent,
-} from '@src/domain.objects/HookDispatchEvent';
+  BRAIN_HOOK_DISPATCH_MANIFEST_NAME,
+  type BrainHookDispatchEvent,
+} from '@src/domain.objects/BrainHookDispatchEvent';
 
 /**
  * .what = the payload key each wired event's matcher reads, or null where claude applies no matcher
  * .why = `bin/hooks.dispatch.sh` runs every rule of a keyless event, whatever its matcher; a record
- *   over every `HookDispatchEvent` makes a new event declare its key before it can be wired, and
+ *   over every `BrainHookDispatchEvent` makes a new event declare its key before it can be wired, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the bash key table differs
  */
-export const HOOK_DISPATCH_MATCHER_KEY_OF_EVENT: Record<
-  HookDispatchEvent,
+export const BRAIN_HOOK_DISPATCH_MATCHER_KEY_OF_EVENT: Record<
+  BrainHookDispatchEvent,
   string | null
 > = {
   SessionStart: 'source',
@@ -31,7 +31,7 @@ export const HOOK_DISPATCH_MATCHER_KEY_OF_EVENT: Record<
  *   wire already in place
  * .note = each rhachet event's own event, then its after event where it has one
  */
-export const HOOK_DISPATCH_EVENTS: HookDispatchEvent[] =
+export const BRAIN_HOOK_DISPATCH_EVENTS: BrainHookDispatchEvent[] =
   BRAIN_HOOK_EVENTS.flatMap((event) => {
     const eventAfter = CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT[event];
     return eventAfter
@@ -60,8 +60,8 @@ export const HOOK_DISPATCH_EVENTS: HookDispatchEvent[] =
  *   the brain cannot cure never loops the seat. `bin/hooks.dispatch.sh` exports the same name, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
-export const HOOK_DISPATCH = {
-  manifest: HOOK_DISPATCH_MANIFEST_NAME,
+export const BRAIN_HOOK_DISPATCH = {
+  manifest: BRAIN_HOOK_DISPATCH_MANIFEST_NAME,
   author: 'rhachet/hooks.dispatch',
   bin: './node_modules/rhachet/bin/hooks.dispatch.sh',
   timeoutMarginSeconds: 5,
@@ -77,7 +77,7 @@ export const HOOK_DISPATCH = {
  *   on which matchers are lists; `bin/hooks.dispatch.sh` holds the same pattern, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
-export const HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
+export const BRAIN_HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
 
 /**
  * .what = the flags `rhachet run` parses for itself (`src/contract/cli/invokeRun.ts`)
@@ -86,7 +86,7 @@ export const HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
  * .note = a copy of a table another file owns; `constants.route-parity.integration.test.ts`
  *   goes red the day the two differ
  */
-export const HOOK_DISPATCH_RUN_FLAGS: string[] = [
+export const BRAIN_HOOK_DISPATCH_RUN_FLAGS: string[] = [
   '--skill',
   '-s',
   '--init',
@@ -104,7 +104,7 @@ export const HOOK_DISPATCH_RUN_FLAGS: string[] = [
  * .note = a copy of a table another file owns; `constants.route-parity.integration.test.ts`
  *   goes red the day the two differ
  */
-export const HOOK_DISPATCH_RHX_SHORT_CIRCUITS: string[] = [
+export const BRAIN_HOOK_DISPATCH_RHX_SHORT_CIRCUITS: string[] = [
   'help',
   'list',
   'boot',

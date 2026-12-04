@@ -21,7 +21,7 @@ import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoB
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
 import { setCloneBootDriftNoticeForStop } from '@src/domain.operations/clone/setCloneBootDriftNoticeForStop';
 import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
@@ -110,7 +110,7 @@ const isHookWhenValue = (input: { value: string }): boolean =>
 const invokeRolesCostForHook = async (input: {
   /**
    * whether claude already held this stop once, read at the cli edge from the var the hook
-   *   dispatcher exports (`HOOK_DISPATCH.envStopHeld`)
+   *   dispatcher exports (`BRAIN_HOOK_DISPATCH.envStopHeld`)
    */
   isStopHeld: boolean;
 }): Promise<void> => {
@@ -224,7 +224,7 @@ const getOneDriftNoticeOrFault = (input: {
  * .why = a second hold of the same stop would loop the seat on a fault the brain cannot cure
  */
 const isStopHeldOnce = (input: { env: NodeJS.ProcessEnv }): boolean =>
-  input.env[HOOK_DISPATCH.envStopHeld] === '1';
+  input.env[BRAIN_HOOK_DISPATCH.envStopHeld] === '1';
 
 /**
  * .what = the token count of each spec in a sweep roster, in roster order

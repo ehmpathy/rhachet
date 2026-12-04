@@ -1,5 +1,5 @@
-import type { HookDispatchEvent } from '@src/domain.objects/HookDispatchEvent';
-import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
+import type { BrainHookDispatchEvent } from '@src/domain.objects/BrainHookDispatchEvent';
+import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 
 /**
  * .what = each wired claude event's rule count, `0` where the event has none
@@ -7,12 +7,12 @@ import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
  *   human sees where the rules went; a leaf per wire keeps the count of leaves equal to the count
  *   of dispatchers
  *
- * .note = the events match `asHookDispatchersOfRules`: none for `rules: null` (no manifest), else
+ * .note = the events match `asBrainHookDispatchersOfRules`: none for `rules: null` (no manifest), else
  *   every event in `events`
  */
 export const asRuleCountsByEvent = (input: {
-  rules: Pick<HookDispatchRule, 'event'>[] | null;
-  events: HookDispatchEvent[];
+  rules: Pick<BrainHookDispatchRule, 'event'>[] | null;
+  events: BrainHookDispatchEvent[];
 }): Array<{ event: string; rules: number }> => {
   // no manifest, no wire to count
   if (!input.rules) return [];

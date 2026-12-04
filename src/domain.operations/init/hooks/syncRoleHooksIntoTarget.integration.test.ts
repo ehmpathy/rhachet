@@ -3,15 +3,15 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import { Role } from '@src/domain.objects/Role';
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
-import { setHookDispatchersViaAdapter } from '@src/domain.operations/brains/dispatch/setHookDispatchersViaAdapter';
+import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { setBrainHookDispatchersViaAdapter } from '@src/domain.operations/brains/dispatch/setBrainHookDispatchersViaAdapter';
 
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { syncRoleHooksIntoTarget } from './syncRoleHooksIntoTarget';
 
 /**
- * .mock = `setHookDispatchersViaAdapter`, wrapped; every call delegates to the real swap
+ * .mock = `setBrainHookDispatchersViaAdapter`, wrapped; every call delegates to the real swap
  * .why = the order this proves (manifest whole on disk, then the settings swap) lives between two
  *        awaits of one process; no outside observer can stop the sync at that point on demand. the
  *        wrap reads the real disk as the swap begins, then runs the real swap against it. (a spy on
@@ -20,15 +20,15 @@ import { syncRoleHooksIntoTarget } from './syncRoleHooksIntoTarget';
  *         with no wrap at all
  */
 jest.mock(
-  '@src/domain.operations/brains/dispatch/setHookDispatchersViaAdapter',
+  '@src/domain.operations/brains/dispatch/setBrainHookDispatchersViaAdapter',
   () => {
     const actual = jest.requireActual(
-      '@src/domain.operations/brains/dispatch/setHookDispatchersViaAdapter',
+      '@src/domain.operations/brains/dispatch/setBrainHookDispatchersViaAdapter',
     );
     return {
       ...actual,
-      setHookDispatchersViaAdapter: jest.fn(
-        actual.setHookDispatchersViaAdapter,
+      setBrainHookDispatchersViaAdapter: jest.fn(
+        actual.setBrainHookDispatchersViaAdapter,
       ),
     };
   },
@@ -55,10 +55,10 @@ jest.mock(
 );
 
 const swapActual = jest.requireActual<
-  typeof import('@src/domain.operations/brains/dispatch/setHookDispatchersViaAdapter')
+  typeof import('@src/domain.operations/brains/dispatch/setBrainHookDispatchersViaAdapter')
 >(
-  '@src/domain.operations/brains/dispatch/setHookDispatchersViaAdapter',
-).setHookDispatchersViaAdapter;
+  '@src/domain.operations/brains/dispatch/setBrainHookDispatchersViaAdapter',
+).setBrainHookDispatchersViaAdapter;
 
 /**
  * .what = the repo root, whose package.json names the installed `rhachet-brains-anthropic`
@@ -108,7 +108,7 @@ describe('syncRoleHooksIntoTarget', () => {
         genTempDir({ slug: 'sync-role-hooks-order' }),
       );
       const paths = {
-        manifest: join(configTargetDir, '.claude', HOOK_DISPATCH.manifest),
+        manifest: join(configTargetDir, '.claude', BRAIN_HOOK_DISPATCH.manifest),
         settings: join(configTargetDir, '.claude', 'settings.json'),
       };
       return { configTargetDir, paths };
@@ -119,7 +119,7 @@ describe('syncRoleHooksIntoTarget', () => {
         // the wrap reads the disk as the swap begins, then runs the real swap
         const disksAtSwap: DiskAtSwap[] = [];
         jest
-          .mocked(setHookDispatchersViaAdapter)
+          .mocked(setBrainHookDispatchersViaAdapter)
           .mockImplementation(async (input) => {
             disksAtSwap.push({
               manifest: readOrNull(scene.paths.manifest),
@@ -157,7 +157,7 @@ describe('syncRoleHooksIntoTarget', () => {
 
       then('the settings name no dispatcher before the swap begins', () => {
         expect(result.disksAtSwap[0]!.settings ?? '').not.toContain(
-          HOOK_DISPATCH.author,
+          BRAIN_HOOK_DISPATCH.author,
         );
       });
 
@@ -165,8 +165,8 @@ describe('syncRoleHooksIntoTarget', () => {
         'after the swap, the settings name the dispatcher and hold no role hook',
         () => {
           const settings = readFileSync(scene.paths.settings, 'utf-8');
-          expect(settings).toContain(HOOK_DISPATCH.author);
-          expect(settings).toContain(HOOK_DISPATCH.manifest);
+          expect(settings).toContain(BRAIN_HOOK_DISPATCH.author);
+          expect(settings).toContain(BRAIN_HOOK_DISPATCH.manifest);
           expect(settings).not.toContain('repo=demo/role=tester');
           expect(settings).not.toContain('echo tool');
         },
