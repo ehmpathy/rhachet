@@ -44,6 +44,7 @@ export const setBrainHookDispatchManifestsRepairedForTarget = async (
  * .why = the sync names the rewrite, so a human sees which rows a corrupt file cost
  */
 export interface BrainHookDispatchManifestRepair {
+  /** the brain cli slug the sync ran for (`anthropic/claude/code`), never its hooks adapter's slug */
   brain: BrainSpecifier;
   manifestPathRel: string;
   linesDropped: number;

@@ -2,7 +2,7 @@
 
 exports[`asBrainHookDispatchSwapLines a brain whose adapter cannot place an event names its rules as unsupported, on every sync 1`] = `
 "🪝 hook dispatchers set
-   └─ claude-code
+   └─ anthropic/claude/code
       ├─ 12 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 3 rules
       │  ├─ PreToolUse = 7 rules
@@ -17,7 +17,7 @@ exports[`asBrainHookDispatchSwapLines a brain whose adapter cannot place an even
 
 exports[`asBrainHookDispatchSwapLines a brain whose manifest is gone names the dispatchers it took back 1`] = `
 "🪝 hook dispatchers set
-   └─ claude-code
+   └─ anthropic/claude/code
       ├─ 0 rules → 0 dispatchers
       ├─ 4 dispatchers taken back from the settings
       └─ manifest = .claude/hooks.dispatch.manifest"
@@ -25,7 +25,7 @@ exports[`asBrainHookDispatchSwapLines a brain whose manifest is gone names the d
 
 exports[`asBrainHookDispatchSwapLines a first sync on a fresh repo names the shape it wrote 1`] = `
 "🪝 hook dispatchers set
-   └─ claude-code
+   └─ anthropic/claude/code
       ├─ 12 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 3 rules
       │  ├─ PreToolUse = 7 rules
@@ -36,7 +36,7 @@ exports[`asBrainHookDispatchSwapLines a first sync on a fresh repo names the sha
 
 exports[`asBrainHookDispatchSwapLines a migration names the role hooks that left the settings 1`] = `
 "🪝 hook dispatchers set
-   └─ claude-code
+   └─ anthropic/claude/code
       ├─ 12 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 3 rules
       │  ├─ PreToolUse = 7 rules
@@ -48,7 +48,7 @@ exports[`asBrainHookDispatchSwapLines a migration names the role hooks that left
 
 exports[`asBrainHookDispatchSwapLines an empty manifest still names a dispatcher per event 1`] = `
 "🪝 hook dispatchers set
-   └─ claude-code
+   └─ anthropic/claude/code
       ├─ 0 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 0 rules
       │  ├─ PreToolUse = 0 rules
@@ -59,14 +59,14 @@ exports[`asBrainHookDispatchSwapLines an empty manifest still names a dispatcher
 
 exports[`asBrainHookDispatchSwapLines two brains each get a branch 1`] = `
 "🪝 hook dispatchers set
-   ├─ claude-code
+   ├─ anthropic/claude/code
    │  ├─ 1 rule → 4 dispatchers, one per event
    │  │  ├─ SessionStart = 0 rules
    │  │  ├─ PreToolUse = 1 rule
    │  │  ├─ UserPromptSubmit = 0 rules
    │  │  └─ Stop = 0 rules
    │  └─ manifest = .claude/hooks.dispatch.manifest
-   └─ claude-code@actor
+   └─ anomaly/opencode
       ├─ 12 rules → 4 dispatchers, one per event
       │  ├─ SessionStart = 3 rules
       │  ├─ PreToolUse = 7 rules

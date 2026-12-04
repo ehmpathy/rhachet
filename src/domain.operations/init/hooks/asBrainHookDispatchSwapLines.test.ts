@@ -5,7 +5,7 @@ const genSwap = (
     Parameters<typeof asBrainHookDispatchSwapLines>[0]['swaps'][number]
   >,
 ) => ({
-  brain: 'claude-code',
+  brain: 'anthropic/claude/code',
   rules: 12,
   rulesByEvent: [
     { event: 'SessionStart', rules: 3 },
@@ -36,7 +36,7 @@ const TEST_CASES = [
     given: {
       swaps: [
         genSwap({
-          brain: 'claude-code',
+          brain: 'anthropic/claude/code',
           rules: 1,
           rulesByEvent: [
             { event: 'SessionStart', rules: 0 },
@@ -45,7 +45,7 @@ const TEST_CASES = [
             { event: 'Stop', rules: 0 },
           ],
         }),
-        genSwap({ brain: 'claude-code@actor', roleHooksTakenBack: 1 }),
+        genSwap({ brain: 'anomaly/opencode', roleHooksTakenBack: 1 }),
       ],
     },
   },

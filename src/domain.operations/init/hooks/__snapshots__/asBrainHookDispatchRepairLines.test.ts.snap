@@ -2,17 +2,17 @@
 
 exports[`asBrainHookDispatchRepairLines one brain whose manifest held one corrupt row 1`] = `
 "🪝 hook dispatch manifest rewritten past corrupt rows
-   └─ claude-code
+   └─ anthropic/claude/code
       ├─ 1 corrupt row dropped
       └─ manifest = .claude/hooks.dispatch.manifest"
 `;
 
 exports[`asBrainHookDispatchRepairLines two brains, each rewritten past corrupt rows 1`] = `
 "🪝 hook dispatch manifest rewritten past corrupt rows
-   ├─ claude-code
+   ├─ anthropic/claude/code
    │  ├─ 3 corrupt rows dropped
    │  └─ manifest = .claude/hooks.dispatch.manifest
-   └─ claude-code@actor
+   └─ anthropic/claude/code
       ├─ 1 corrupt row dropped
       └─ manifest = .agent/.actors/actor.via.slug=x/brain/.claude/hooks.dispatch.manifest"
 `;

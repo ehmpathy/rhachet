@@ -90,6 +90,7 @@ export const setBrainHookDispatchersForTarget = async (
  *   role hooks that left the settings, never a silent `no changes needed`
  */
 export interface BrainHookDispatchSwap {
+  /** the brain cli slug the sync ran for (`anthropic/claude/code`), never its hooks adapter's slug */
   brain: BrainSpecifier;
   rules: number;
   /** each wired brain event's rule count, `0` where none; one leaf per dispatcher */
