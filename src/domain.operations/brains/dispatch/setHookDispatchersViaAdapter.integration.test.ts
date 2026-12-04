@@ -413,12 +413,12 @@ describe('setHookDispatchersViaAdapter', () => {
   );
 
   given(
-    '[case9] an adapter that names no hook moments, as a supplier published before them',
+    '[case9] an adapter that names no brain hook moments, as a supplier published before them',
     () => {
       const scene = useBeforeAll(async () => {
         const repoPath = genTempDir({ slug: 'dispatch-swap-baseline' });
         mkdirSync(join(repoPath, '.claude'), { recursive: true });
-        const { hookMoments: _omitted, ...adapter } =
+        const { moments: _omitted, ...adapter } =
           genBrainHooksAdapterForClaudeCode({ repoPath });
         return { adapter, repoPath };
       });

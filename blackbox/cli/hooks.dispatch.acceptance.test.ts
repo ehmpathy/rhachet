@@ -2328,7 +2328,7 @@ module.exports = { getRoleRegistry };
       then('the clone actor holds one `*` wire per mapped event, named at its own manifest', () => {
         // the enroll writes the clone settings itself, in claude's own event names, so each after
         //   event is placeable too; the repo actor's four are the installed adapter's, which
-        //   declares no hookMoments yet
+        //   declares no moments yet
         const events = ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop', 'StopFailure', 'UserPromptSubmit'];
         expect(Object.keys(scene.settings.hooks).sort()).toEqual(events);
         for (const event of events) {

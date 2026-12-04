@@ -1,3 +1,4 @@
+import { BrainHookMoment } from '@src/domain.objects/BrainHookMoment';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 import {
   CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
@@ -7,23 +8,21 @@ import {
 
 import { HOOK_DISPATCH_EVENTS } from './constants';
 
-type HookMoment = NonNullable<BrainHooksAdapter['hookMoments']>[number];
-
 /**
  * .what = the four moments every adapter has always placed, for an adapter that names none
  */
-const HOOK_MOMENTS_BASELINE: HookMoment[] = [
-  { event: 'onBoot', when: 'before' },
-  { event: 'onTool', when: 'before' },
-  { event: 'onTalk', when: 'before' },
-  { event: 'onStop', when: 'before' },
+const BRAIN_HOOK_MOMENTS_BASELINE: BrainHookMoment[] = [
+  new BrainHookMoment({ event: 'onBoot', when: 'before' }),
+  new BrainHookMoment({ event: 'onTool', when: 'before' }),
+  new BrainHookMoment({ event: 'onTalk', when: 'before' }),
+  new BrainHookMoment({ event: 'onStop', when: 'before' }),
 ];
 
 /**
  * .what = the dispatch event one moment lands on, or null where its event has no such moment
  */
 const asHookDispatchEventOfMoment = (input: {
-  moment: HookMoment;
+  moment: BrainHookMoment;
 }): HookDispatchEvent | null =>
   input.moment.when === 'after'
     ? CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT[input.moment.event]
@@ -36,9 +35,9 @@ const asHookDispatchEventOfMoment = (input: {
  *   wired only where its adapter says it can land
  */
 export const asHookDispatchEventsOfAdapter = (input: {
-  adapter: Pick<BrainHooksAdapter, 'hookMoments'>;
+  adapter: Pick<BrainHooksAdapter, 'moments'>;
 }): HookDispatchEvent[] => {
-  const moments = input.adapter.hookMoments ?? HOOK_MOMENTS_BASELINE;
+  const moments = input.adapter.moments ?? BRAIN_HOOK_MOMENTS_BASELINE;
   const placeable = new Set(
     moments.flatMap((moment) => asHookDispatchEventOfMoment({ moment }) ?? []),
   );

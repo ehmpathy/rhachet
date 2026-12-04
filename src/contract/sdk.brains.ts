@@ -16,6 +16,7 @@ export type { BrainGrain } from '@src/domain.objects/BrainGrain';
 export { BrainHook } from '@src/domain.objects/BrainHook';
 export type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 export type { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
+export { BrainHookMoment } from '@src/domain.objects/BrainHookMoment';
 export type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 export type { BrainHooksAdapterDao } from '@src/domain.objects/BrainHooksAdapterDao';
 export {
