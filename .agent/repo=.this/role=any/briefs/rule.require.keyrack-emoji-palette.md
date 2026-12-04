@@ -62,11 +62,11 @@ a node that reads `✋ blocked:` has dropped the one token that names the owner
 | glyph | slot | denotes |
 |-------|------|---------|
 | `🔐` | **root** (keyrack's own, in place of `🐚` / a `🐢` mascot header) | a keyrack credential operation OR a keyrack failure (`keyrack set`, `keyrack firewall`, a blocked report, …) |
-| `✋` | blocked leaf | the blocked node under the `🔐` root on a CALLER-fixable failure (`✋ ConstraintError: {message}`) — the shared `ConstraintError` glyph, exit 2 |
+| `✋` | blocked leaf **and** status leaf | (a) the blocked node under the `🔐` root on a CALLER-fixable failure (`✋ ConstraintError: {message}`) — the shared `ConstraintError` glyph, exit 2; (b) a per-key **errored** row in a batch unlock whose cause the caller must fix (`errored ✋`) — an sso login that awaits approval, a grant to fix. one glyph, one sense: *the caller acts next* |
 | `🔑` | status leaf | a granted key / access confirmed |
 | `🔗` | value leaf | an auth url the human must visit |
 | `🚫` | status leaf | access blocked |
-| `💥` | blocked leaf **and** status leaf | (a) the blocked node under the `🔐` root on a SERVER-fixable failure (`💥 MalfunctionError: {message}`) — the shared `MalfunctionError` glyph, exit 1; (b) a per-key **malfunction** in a batch unlock — a live fault (throttle, network, decrypt-denied, no-identity) that was isolated so the batch continued. one glyph, one sense: *the server broke*. distinct from `🚫` access-blocked and `🫧` absent |
+| `💥` | blocked leaf **and** status leaf | (a) the blocked node under the `🔐` root on a SERVER-fixable failure (`💥 MalfunctionError: {message}`) — the shared `MalfunctionError` glyph, exit 1; (b) a per-key **malfunction** in a batch unlock (`errored 💥`) — a live fault (throttle, network, decrypt-denied, no-identity) that was isolated so the batch continued. one glyph, one sense: *the server broke*. distinct from `🚫` access-blocked and `🫧` absent |
 | `🫧` | status leaf | credential absent / not yet filled — the rack does not hold it at the shape asked for (omission reason `absent`) |
 | `👻` | status leaf | credential **lost** — the rack holds a record, but the vault no longer serves the value (omission reason `lost`). distinct from `🫧`: the record is present, the value is gone, so the remedy is to re-cut rather than to first register |
 | `🌐` | status leaf | credential **remote** — a write-only vault, whose `get` is null by construction (omission reason `remote`). not a fault at all: the value lives somewhere this host cannot read, so no local remedy applies |
@@ -88,6 +88,12 @@ the four are deliberately distinguishable **because the remedy inverts between t
 local action at all, and a `💥 errored` key names a live fault to diagnose
 (`rule.require.errors-name-the-fix`). one glyph for all four would name the wrong move for
 three of them.
+
+🟡 the `errored` reason alone splits by **who fixes it**, since its exit code already does
+(`asKeyrackUnlockExitCode`: all-constraint → exit 2, else 1). one classifier,
+`asKeyrackErroredFault`, feeds both the exit code and the row: a `ConstraintError` cause renders
+`errored ✋`, any other `errored 💥` — so a row never wears 💥 while the process exits 2 for
+the same cause.
 
 ⚠️ to add a fifth `reason` is therefore a **two-part** contract change: the union AND this
 table. a fifth reason that renders with a reused glyph is a defect.

@@ -12,19 +12,55 @@ case "$1 $2" in
     echo "aws-cli/2.0.0-mock Python/3.9.0 Linux/5.0.0"
     ;;
   "sso login")
-    # MOCK_AWS_LOGIN_LOG → each browser login appends a line, so a test can prove none ran
+    # MOCK_AWS_LOGIN_LOG → each login appends a line, so a test can prove none ran
     if [[ -n "${MOCK_AWS_LOGIN_LOG:-}" ]]; then
       echo "sso login $*" >> "$MOCK_AWS_LOGIN_LOG"
     fi
-    echo "Attempting to automatically open the SSO authorization page in your default browser."
-    echo "If the browser does not open or you wish to use a different device to authorize this request, open the following URL:"
-    echo ""
-    echo "https://device.sso.us-east-1.amazonaws.com/"
-    echo ""
-    echo "Then enter the code:"
-    echo ""
-    echo "MOCK-CODE"
-    echo ""
+    # MOCK_AWS_SSO_LOGIN_OLD_CLI → an aws cli older than the device-code flag rejects it at once
+    if [[ -n "${MOCK_AWS_SSO_LOGIN_OLD_CLI:-}" && " $* " == *" --use-device-code "* ]]; then
+      printf '\naws: error: Unknown options: --use-device-code, --no-browser\n' 1>&2
+      exit 252
+    fi
+    # MOCK_AWS_SSO_LOGIN_FAIL_PROFILE → the login for this one profile fails, as an unapproved or
+    # refused login does; a login for any other profile succeeds
+    if [[ -n "${MOCK_AWS_SSO_LOGIN_FAIL_PROFILE:-}" && " $* " == *" --profile ${MOCK_AWS_SSO_LOGIN_FAIL_PROFILE} "* ]]; then
+      printf '\nError when retrieving token from sso: Token has expired and refresh failed\n' 1>&2
+      exit 1
+    fi
+    # MOCK_AWS_ARGS_FILE → record each argv, so a test can tell which flow keyrack chose
+    if [[ -n "${MOCK_AWS_ARGS_FILE:-}" ]]; then
+      echo "$*" >> "$MOCK_AWS_ARGS_FILE"
+    fi
+    if [[ " $* " == *" --use-device-code "* ]]; then
+      # the device-code flow: a url and a code another device can enter
+      echo "Browser will not be automatically opened."
+      echo "Please visit the following URL:"
+      echo ""
+      echo "https://device.sso.us-east-1.amazonaws.com/"
+      echo ""
+      echo "Then enter the code:"
+      echo ""
+      echo "MOCK-CODE"
+      echo ""
+    else
+      # the default browser flow (pkce): an authorize url this box's own browser opens, no code
+      echo "Attempting to automatically open the SSO authorization page in your default browser."
+      echo "If the browser does not open or you wish to use a different device to authorize this request, open the following URL:"
+      echo ""
+      echo "https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256"
+      echo ""
+    fi
+    # MOCK_AWS_SSO_LOGIN_EXPIRE → no one approves, and the device code expires, as the oidc
+    # CreateToken poll reports it
+    if [[ -n "${MOCK_AWS_SSO_LOGIN_EXPIRE:-}" ]]; then
+      sleep 1
+      printf '\nAn error occurred (ExpiredTokenException) when calling the CreateToken operation: Device code has expired\n' 1>&2
+      exit 255
+    fi
+    # MOCK_AWS_SSO_LOGIN_HOLD_SECONDS → hold the approval open, as a human who has not yet approved
+    if [[ -n "${MOCK_AWS_SSO_LOGIN_HOLD_SECONDS:-}" ]]; then
+      sleep "$MOCK_AWS_SSO_LOGIN_HOLD_SECONDS"
+    fi
     echo "Successfully logged into Start URL: https://mock-portal.awsapps.com/start"
     # MOCK_AWS_PORTAL_STATE_FILE → a login starts a fresh portal session, so it clears the state
     if [[ -n "${MOCK_AWS_PORTAL_STATE_FILE:-}" ]]; then

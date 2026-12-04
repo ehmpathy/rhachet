@@ -1,0 +1,50 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeAwsSsoLogin given: [case3] a cli whose prompt the scrape does not know when: [t0] the login runs then: the raw passthrough tree is snapped 1`] = `
+"   │  ├─ 🟡 could not read the aws cli prompt; its raw words follow
+   │  │  Go to your portal and type the words QUIET-OWL there."
+`;
+
+exports[`invokeAwsSsoLogin given: [case4] a headless box with no live reader (a robot) when: [t2] the poller ends unapproved, then the login re-runs then: the expired-then-fresh tree is snapped 1`] = `
+"   │  ├─ ✗ the prior code expired unapproved; a fresh one follows
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: <box> (this box), just now
+   │  │  ├─ approve only if you expected this code from <box>
+   │  │  ├─ 🔗 https://d-1.awsapps.com/start/#/device?user_code=LONG-WAIT
+   │  │  └─ 🔑 LONG-WAIT
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block"
+`;
+
+exports[`invokeAwsSsoLogin given: [case7] a box with no aws cli when: [t0] the login runs then: the refusal a caller reads is snapped 1`] = `
+"✋ ConstraintError: aws cli not found
+
+{
+  "profileName": "acme.prod",
+  "hint": "install the aws cli v2 (>= 2.22): https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+}"
+`;
+
+exports[`invokeAwsSsoLogin given: [case14] an aws cli whose interpreter is absent when: [t0] the login runs then: the refusal a caller reads is snapped 1`] = `
+"✋ ConstraintError: aws cli could not be started
+
+{
+  "profileName": "acme.prod",
+  "errno": "ENOENT",
+  "reason": "spawn aws ENOENT",
+  "hint": "install the aws cli v2 (>= 2.22): https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+}"
+`;
+
+exports[`invokeAwsSsoLogin given: [case15] a cli that runs and prints no code, with no live reader when: [t0] the login runs past the silence window then: the silent-cli detach tree is snapped 1`] = `"   │  └─ ✋ the aws cli printed no code yet — it runs on; a re-run renders its code"`;
+
+exports[`invokeAwsSsoLogin given: [case16] a peer that holds a fresh claim and never writes its pid when: [t0] the login runs while the claim stays fresh then: the refusal a caller reads is snapped 1`] = `
+"✋ ConstraintError: another sso login holds the slot for this sso session
+
+{
+  "profileName": "acme.prod",
+  "target": "profile:acme.prod",
+  "recordPath": "$FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json",
+  "hint": "wait for it to finish, or, if no keyrack process runs, remove its record: rm $FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json"
+}"
+`;

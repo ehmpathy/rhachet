@@ -5,6 +5,7 @@ import { asOrgLabelFromSsoStartUrl } from '@src/domain.operations/keyrack/adapte
 import { previewAwsSsoCacheForDomain } from '@src/domain.operations/keyrack/adapters/vaults/aws.config/previewAwsSsoCacheForDomain';
 import { getStdoutPrefix } from '@src/infra/withStdoutPrefix';
 
+import { loginAwsSsoOrThrow } from './loginAwsSsoOrThrow';
 import {
   doesAwsProfileExist,
   getAwsSsoProfileConfig,
@@ -52,6 +53,17 @@ const promptUser = (question: string): Promise<string> => {
 export const setupAwsSsoWithGuide = async (input: {
   org: string;
 }): Promise<{ profileName: string }> => {
+  // refuse fast where no human can answer the wizard's prompts
+  // .note = the wizard reads its choices from stdin; with no tty there, a robot's tool would
+  //         start it and never answer, and it would hang on the first prompt
+  if (!process.stdin.isTTY)
+    throw new ConstraintError(
+      'the guided aws.config setup needs a human at a terminal',
+      {
+        hint: 'a human runs this in their own terminal; or adopt a profile that already exists via --exid <profile>',
+      },
+    );
+
   console.log('');
   console.log('🔐 keyrack set AWS_PROFILE');
 
@@ -167,8 +179,11 @@ export const setupAwsSsoWithGuide = async (input: {
   console.log('   │');
   console.log('   ├─ which sso login?');
 
-  // aws cli outputs directly to terminal (stdio: 'inherit')
-  // initiateAwsSsoAuth prints 🔗 and 🔑 lines
+  // the shared login op renders the prompt under this branch
+  // .note = a second login follows once the profile is chosen (F7); say so now
+  console.log(
+    '   │  ├─ note: a second login follows, for the profile you choose',
+  );
   await initiateAwsSsoAuth({
     ssoStartUrl,
     ssoRegion,
@@ -386,13 +401,12 @@ export const setupAwsSsoWithGuide = async (input: {
     // equivalent profile found - still need to login with ACTUAL profile
     // so the token is cached under the correct sso-session name
     // (initiateAwsSsoAuth uses a temp sso-session, which has different cache key)
-    const { execSync } = await import('child_process');
-    try {
-      execSync(`aws sso login --profile "${profileName}"`, { stdio: 'pipe' });
-    } catch {
-      // login failed - browser auth probably needed
-      // fall through to let validateSsoSession handle the error
-    }
+    console.log('   │  ├─ which sso login? a second one, for this profile');
+    await loginAwsSsoOrThrow({
+      profileName,
+      configFile: null,
+      indent: '   │  │  ',
+    });
     console.log('   │  └─ ✓ profile already in ~/.aws/config');
   }
 

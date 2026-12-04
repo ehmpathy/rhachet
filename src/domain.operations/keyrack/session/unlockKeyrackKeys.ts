@@ -84,6 +84,12 @@ export const unlockKeyrackKeys = async (
     reach?: KeyrackKeyReach;
 
     duration?: string;
+
+    /**
+     * .what = the command the caller ran, when it is not a plain unlock
+     * .why = a vault that halts for a human names it as the step to repeat
+     */
+    rerun?: string | null;
   },
   context: ContextKeyrack,
 ): Promise<{
@@ -380,6 +386,7 @@ export const unlockKeyrackKeys = async (
           meta: hostConfig.meta,
           slug: effectiveSlug,
           owner: input.owner ?? null,
+          rerun: input.rerun ?? null,
         });
       }
 
