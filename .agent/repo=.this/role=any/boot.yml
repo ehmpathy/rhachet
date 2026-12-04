@@ -45,6 +45,11 @@ briefs:
     # the requirement cases boot as their index: `inventory.of=requirements._.md` rides at ref
     # and links every case by path, so a per-case path line adds naught a reader can act on
     - briefs/behavior/inventory.of=requirements.case=*.md
+    # the postlabor summary is the ecologist role's (`role=ecologist/briefs/postlabor/`), which
+    # boots it as a ref; a second path line here adds no reach
+    - briefs/postlabor.soph000.summary.[article].md
+    # a symlink into the architect role, whose `catalog.of=architecture-terms` indexes each brief
+    - briefs/infra.composition/**
 
   say:
     # core identity - always boot these
