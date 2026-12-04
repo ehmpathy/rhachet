@@ -1,15 +1,16 @@
 import { BrainHook } from '@src/domain.objects/BrainHook';
+import type { BrainHookDispatchEvent } from '@src/domain.objects/BrainHookDispatchEvent';
+import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
-import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 import { isHookAuthorOfRole } from '@src/domain.operations/brains/isHookAuthorOfRole';
 
-import { asBrainHookEventOfClaudeEvent } from './asBrainHookEventOfClaudeEvent';
 import { asBrainHookDispatchEventsOfAdapter } from './asBrainHookDispatchEventsOfAdapter';
 import { asBrainHookDispatchersOfRules } from './asBrainHookDispatchersOfRules';
+import { asBrainHookMomentOfBrainHookDispatchEvent } from './asBrainHookMomentOfBrainHookDispatchEvent';
 import { asTimeoutSecondsOfBrainHook } from './asTimeoutSecondsOfBrainHook';
 import { BRAIN_HOOK_DISPATCH } from './constants';
-import { isBrainHookDispatchEventAfter } from './isBrainHookDispatchEventAfter';
+import { getAllBrainHookDispatchEventsOfAdapter } from './getAllBrainHookDispatchEventsOfAdapter';
 import { isHookOfUnique } from './isHookOfUnique';
 import { isHookReplacedByDispatch } from './isHookReplacedByDispatch';
 
@@ -40,11 +41,14 @@ export const setBrainHookDispatchersViaAdapter = async (input: {
   const { adapter } = input;
 
   // the dispatcher hooks these rules need, on each event this brain's adapter can place
+  const events = getAllBrainHookDispatchEventsOfAdapter({ adapter });
   const desired = asBrainHookDispatchersOfRules({
     rules: input.rules,
     events: asBrainHookDispatchEventsOfAdapter({ adapter }),
     manifestPathRel: input.manifestPathRel,
-  }).map((dispatcher) => asBrainHookOfBrainHookDispatcher({ dispatcher }));
+  }).flatMap((dispatcher) => [
+    asBrainHookOfBrainHookDispatcher({ dispatcher, events }),
+  ]);
 
   // what the brain's settings hold now
   const found = await adapter.dao.get.all();
@@ -92,16 +96,23 @@ export const setBrainHookDispatchersViaAdapter = async (input: {
  */
 const asBrainHookOfBrainHookDispatcher = (input: {
   dispatcher: ReturnType<typeof asBrainHookDispatchersOfRules>[number];
-}): BrainHook =>
-  new BrainHook({
+  events: BrainHookDispatchEvent[];
+}): BrainHook => {
+  // the moment this dispatcher's brain event stands for
+  const moment = asBrainHookMomentOfBrainHookDispatchEvent({
+    slug: input.dispatcher.event,
+    events: input.events,
+  });
+  return new BrainHook({
     author: BRAIN_HOOK_DISPATCH.author,
-    event: asBrainHookEventOfClaudeEvent({ event: input.dispatcher.event }),
+    event: moment.event,
     command: input.dispatcher.command,
     timeout: { seconds: input.dispatcher.timeoutSeconds },
-    ...(isBrainHookDispatchEventAfter({ event: input.dispatcher.event }) && {
+    ...(moment.when === 'after' && {
       filter: new BrainHookFilter({ what: '*', when: 'after' }),
     }),
   });
+};
 
 /**
  * .what = whether a settings hook leaves: a role hook, or a dispatcher no longer desired

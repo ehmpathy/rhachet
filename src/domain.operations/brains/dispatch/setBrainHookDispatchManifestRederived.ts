@@ -1,7 +1,8 @@
+import type { BrainHookDispatchEvent } from '@src/domain.objects/BrainHookDispatchEvent';
 import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 
-import { asBrainHookOfBrainHookDispatchRule } from './asBrainHookOfBrainHookDispatchRule';
 import { asBrainHookDispatchManifestText } from './asBrainHookDispatchManifestText';
+import { asBrainHookOfBrainHookDispatchRule } from './asBrainHookOfBrainHookDispatchRule';
 import { getOneBrainHookDispatchManifest } from './getOneBrainHookDispatchManifest';
 import { getOneBrainHookDispatchRuleOfBrainHook } from './getOneBrainHookDispatchRuleOfBrainHook';
 import { setBrainHookDispatchManifest } from './setBrainHookDispatchManifest';
@@ -20,6 +21,7 @@ import { setBrainHookDispatchManifest } from './setBrainHookDispatchManifest';
 export const setBrainHookDispatchManifestRederived = async (input: {
   manifestPath: string;
   repoPath: string;
+  events: BrainHookDispatchEvent[];
 }): Promise<{ rules: BrainHookDispatchRule[] | null }> => {
   // read the rules as last written
   const manifest = await getOneBrainHookDispatchManifest({
@@ -28,16 +30,18 @@ export const setBrainHookDispatchManifestRederived = async (input: {
   if (!manifest) return { rules: null };
 
   // derive each one again, from the hook it was declared as
-  const rules = manifest.rules.map((rule) =>
+  const rules = manifest.rules.flatMap((rule) => [
     getOneBrainHookDispatchRuleOfBrainHook({
-      hook: asBrainHookOfBrainHookDispatchRule({ rule }),
+      hook: asBrainHookOfBrainHookDispatchRule({ rule, events: input.events }),
       repoPath: input.repoPath,
+      events: input.events,
     }),
-  );
+  ]);
 
   // rewrite where a row changed, or where the file is of an older text shape (no label lines, an
   //   older head): the bytes on disk are compared, so a manifest always converges to what a sync writes
-  const isChanged = asBrainHookDispatchManifestText({ rules }) !== manifest.text;
+  const isChanged =
+    asBrainHookDispatchManifestText({ rules }) !== manifest.text;
   if (isChanged)
     await setBrainHookDispatchManifest({ path: input.manifestPath, rules });
   return { rules };

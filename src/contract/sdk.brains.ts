@@ -14,6 +14,7 @@ export { BrainEpisode } from '@src/domain.objects/BrainEpisode';
 export { BrainExchange } from '@src/domain.objects/BrainExchange';
 export type { BrainGrain } from '@src/domain.objects/BrainGrain';
 export { BrainHook } from '@src/domain.objects/BrainHook';
+export { BrainHookDispatchEvent } from '@src/domain.objects/BrainHookDispatchEvent';
 export type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 export type { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 export { BrainHookMoment } from '@src/domain.objects/BrainHookMoment';

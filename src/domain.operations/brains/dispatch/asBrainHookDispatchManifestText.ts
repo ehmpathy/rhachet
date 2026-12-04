@@ -69,9 +69,9 @@ export const asBrainHookDispatchManifestText = (input: {
       };
       return [
         asManifestRowLabel({ rule }),
-        BRAIN_HOOK_DISPATCH_MANIFEST_FIELDS.map((field) => fieldsOfRule[field]).join(
-          BRAIN_HOOK_DISPATCH_MANIFEST_SEP.field,
-        ),
+        BRAIN_HOOK_DISPATCH_MANIFEST_FIELDS.map(
+          (field) => fieldsOfRule[field],
+        ).join(BRAIN_HOOK_DISPATCH_MANIFEST_SEP.field),
       ];
     }),
     '',

@@ -1,5 +1,6 @@
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { DISPATCH_EVENTS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { BrainHook } from '@src/domain.objects/BrainHook';
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,7 +26,13 @@ const genScene = async (input: { slug: string }) => {
   });
   await setBrainHookDispatchManifest({
     path: manifestPath,
-    rules: [getOneBrainHookDispatchRuleOfBrainHook({ hook, repoPath })],
+    rules: [
+      getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
+        hook,
+        repoPath,
+      }),
+    ],
   });
   return { repoPath, manifestPath };
 };

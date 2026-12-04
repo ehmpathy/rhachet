@@ -1,4 +1,6 @@
-import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
+import { DomainLiteral } from 'domain-objects';
+
+import { BrainHookMoment } from './BrainHookMoment';
 
 /**
  * .what = the file name of the hook dispatch manifest, in each actor's brain dir
@@ -8,46 +10,25 @@ import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 export const BRAIN_HOOK_DISPATCH_MANIFEST_NAME = 'hooks.dispatch.manifest';
 
 /**
- * .what = every claude event a dispatcher is wired on, as a closed set
- * .why = the matcher key table is a record over this set, so an event cannot be wired until it
- *   declares the key its matcher reads
+ * .what = one event a brain fires that a hook dispatcher can wire on, in the brain's own word
+ * .why = the dispatcher runs once per brain event; the brain supplier names its events, the
+ *   moment each one carries, and the payload key its matcher reads, so rhachet names none
+ *
+ * .note = `slug` is the brain's own event name (`PreToolUse` for claude code), as its settings
+ *   and its hook payload spell it
+ * .note = `moment` is the rhachet hook event and when it fires; one moment lands on one slug
+ * .note = `matcherKey` is the payload key a rule's matcher reads (`tool_name`), or null where
+ *   the brain applies no matcher, so every rule of the event runs
  */
-export type BrainHookDispatchEvent =
-  | 'SessionStart'
-  | 'PreToolUse'
-  | 'PostToolUse'
-  | 'PermissionRequest'
-  | 'UserPromptSubmit'
-  | 'Stop'
-  | 'StopFailure';
+export interface BrainHookDispatchEvent {
+  slug: string;
+  moment: BrainHookMoment;
+  matcherKey: string | null;
+}
 
-/**
- * .what = the claude hook event each rhachet hook event lands under, as the claude adapter places it
- * .note = this is the event of a hook with no `filter.when`, or `when: 'before'`; an `after` hook
- *   lands under `CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT`
- */
-export const CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT: Record<
-  BrainHookEvent,
-  BrainHookDispatchEvent
-> = {
-  onBoot: 'SessionStart',
-  onTool: 'PreToolUse',
-  onTalk: 'UserPromptSubmit',
-  onStop: 'Stop',
-};
-
-/**
- * .what = the claude hook event a `filter.when: 'after'` hook lands under, or null where its event
- *   has no after moment
- * .why = an after-hook on PreToolUse would run before the tool; on PostToolUse it runs after it.
- *   an `onStop` after-hook fires when the turn ends on an api error (StopFailure), never on Stop
- */
-export const CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT: Record<
-  BrainHookEvent,
-  BrainHookDispatchEvent | null
-> = {
-  onBoot: null,
-  onTool: 'PostToolUse',
-  onTalk: null,
-  onStop: 'StopFailure',
-};
+export class BrainHookDispatchEvent
+  extends DomainLiteral<BrainHookDispatchEvent>
+  implements BrainHookDispatchEvent
+{
+  public static nested = { moment: BrainHookMoment };
+}

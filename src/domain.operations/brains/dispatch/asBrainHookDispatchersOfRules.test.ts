@@ -1,7 +1,8 @@
+import { DISPATCH_SLUGS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { genSampleBrainHookDispatchRule } from '@src/.test/assets/genSampleBrainHookDispatchRule';
 
 import { asBrainHookDispatchersOfRules } from './asBrainHookDispatchersOfRules';
-import { BRAIN_HOOK_DISPATCH, BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
+import { BRAIN_HOOK_DISPATCH } from './constants';
 
 const MANIFEST_PATH =
   '.agent/.actors/actor.via.slug=demo/brain/.claude/hooks.dispatch.manifest';
@@ -77,7 +78,7 @@ describe('asBrainHookDispatchersOfRules', () => {
     test(thisCase.description, () => {
       const dispatchers = asBrainHookDispatchersOfRules({
         rules: thisCase.rules === null ? null : [...thisCase.rules],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(
@@ -90,7 +91,7 @@ describe('asBrainHookDispatchersOfRules', () => {
     test('a row added for a tool no row named before leaves every dispatcher as it was', () => {
       const before = asBrainHookDispatchersOfRules({
         rules: [genRule({ matcher: 'Bash', timeoutSeconds: 15 })],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       const after = asBrainHookDispatchersOfRules({
@@ -102,7 +103,7 @@ describe('asBrainHookDispatchersOfRules', () => {
             command: 'echo agent',
           }),
         ],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(after).toEqual(before);
@@ -111,7 +112,7 @@ describe('asBrainHookDispatchersOfRules', () => {
     test('a row added on an event no row held before leaves every dispatcher as it was', () => {
       const before = asBrainHookDispatchersOfRules({
         rules: [genRule({ event: 'PreToolUse' })],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       const after = asBrainHookDispatchersOfRules({
@@ -119,7 +120,7 @@ describe('asBrainHookDispatchersOfRules', () => {
           genRule({ event: 'PreToolUse' }),
           genRule({ event: 'UserPromptSubmit', command: 'echo remind' }),
         ],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(after).toEqual(before);
@@ -130,18 +131,19 @@ describe('asBrainHookDispatchersOfRules', () => {
     test('sits at the floor by the margin, when every rule is faster', () => {
       const [dispatcher] = asBrainHookDispatchersOfRules({
         rules: [genRule({ event: 'SessionStart', timeoutSeconds: 10 })],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatcher!.timeoutSeconds).toEqual(
-        BRAIN_HOOK_DISPATCH.timeoutFloorSeconds + BRAIN_HOOK_DISPATCH.timeoutMarginSeconds,
+        BRAIN_HOOK_DISPATCH.timeoutFloorSeconds +
+          BRAIN_HOOK_DISPATCH.timeoutMarginSeconds,
       );
     });
 
     test('sits at the floor by the margin, on an event with no rows', () => {
       const dispatchers = asBrainHookDispatchersOfRules({
         rules: [],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatchers.map((d) => d.timeoutSeconds)).toEqual(
@@ -160,7 +162,7 @@ describe('asBrainHookDispatchersOfRules', () => {
           genRule({ event: 'SessionStart', timeoutSeconds: 90 }),
           genRule({ event: 'SessionStart', timeoutSeconds: 30 }),
         ],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatcher!.timeoutSeconds).toEqual(
@@ -174,7 +176,7 @@ describe('asBrainHookDispatchersOfRules', () => {
           genRule({ event: 'Stop', timeoutSeconds: 10 }),
           genRule({ event: 'SessionStart', timeoutSeconds: 120 }),
         ],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(
@@ -199,7 +201,7 @@ describe('asBrainHookDispatchersOfRules', () => {
     test('runs the dispatcher bin on the manifest and the event', () => {
       const dispatchers = asBrainHookDispatchersOfRules({
         rules: [],
-        events: BRAIN_HOOK_DISPATCH_EVENTS,
+        events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
         manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatchers.map((d) => d.command)).toEqual([
@@ -220,12 +222,12 @@ describe('asBrainHookDispatchersOfRules', () => {
     ];
     const once = asBrainHookDispatchersOfRules({
       rules,
-      events: BRAIN_HOOK_DISPATCH_EVENTS,
+      events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
       manifestPathRel: MANIFEST_PATH,
     });
     const twice = asBrainHookDispatchersOfRules({
       rules,
-      events: BRAIN_HOOK_DISPATCH_EVENTS,
+      events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
       manifestPathRel: MANIFEST_PATH,
     });
     expect(twice).toEqual(once);

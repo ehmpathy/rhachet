@@ -1,6 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { BrainHook } from '@src/domain.objects/BrainHook';
+import type { BrainHookDispatchEvent } from '@src/domain.objects/BrainHookDispatchEvent';
 import {
   BrainHookDispatchRule,
   type BrainHookDispatchRuleKind,
@@ -9,7 +10,7 @@ import { asRoleFileRunFrame } from '@src/domain.operations/invoke/asRoleFileRunF
 
 import { closeSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
-import { asClaudeEventOfBrainHookEvent } from './asClaudeEventOfBrainHookEvent';
+import { asBrainHookDispatchEventOfBrainHookMoment } from './asBrainHookDispatchEventOfBrainHookMoment';
 import { asTimeoutSecondsOfBrainHook } from './asTimeoutSecondsOfBrainHook';
 import {
   BRAIN_HOOK_DISPATCH_RHX_SHORT_CIRCUITS,
@@ -62,6 +63,7 @@ const isRunFlagWord = (input: { word: string }): boolean => {
 export const getOneBrainHookDispatchRuleOfBrainHook = (input: {
   hook: BrainHook;
   repoPath: string;
+  events: BrainHookDispatchEvent[];
 }): BrainHookDispatchRule => {
   const { hook } = input;
 
@@ -78,12 +80,13 @@ export const getOneBrainHookDispatchRuleOfBrainHook = (input: {
       },
     );
 
-  // the fields every kind shares, as the claude adapter would write them
+  // the fields every kind shares, as the brain's adapter would write them
   const shared = {
-    event: asClaudeEventOfBrainHookEvent({
+    event: asBrainHookDispatchEventOfBrainHookMoment({
       event: hook.event,
       when: hook.filter?.when ?? null,
-    }),
+      events: input.events,
+    }).slug,
     matcher,
     timeoutSeconds: asTimeoutSecondsOfBrainHook({ timeout: hook.timeout }),
     author: hook.author,

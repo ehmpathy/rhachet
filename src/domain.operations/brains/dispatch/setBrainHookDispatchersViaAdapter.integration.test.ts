@@ -1,19 +1,20 @@
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { DISPATCH_SLUGS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import {
   genBrainHooksAdapterForClaudeCode,
   readClaudeCodeSettings,
   writeClaudeCodeSettings,
 } from '@src/_topublish/rhachet-brains-anthropic/src';
 import { BrainHook } from '@src/domain.objects/BrainHook';
+import { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
-import { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { asBrainHookDispatchEventsOfAdapter } from './asBrainHookDispatchEventsOfAdapter';
-import { BRAIN_HOOK_DISPATCH, BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
+import { BRAIN_HOOK_DISPATCH } from './constants';
 import { setBrainHookDispatchersViaAdapter } from './setBrainHookDispatchersViaAdapter';
 
 /**
@@ -88,7 +89,7 @@ describe('setBrainHookDispatchersViaAdapter', () => {
           'the dispatcher is upserted before the role hook is taken back, so no seat meets a gap',
           () => {
             expect(result.calls).toEqual([
-              ...BRAIN_HOOK_DISPATCH_EVENTS.flatMap(() => [
+              ...DISPATCH_SLUGS_OF_CLAUDE_CODE.flatMap(() => [
                 `upsert ${BRAIN_HOOK_DISPATCH.author}`,
               ]),
               'del repo=test/role=tester',
@@ -98,7 +99,9 @@ describe('setBrainHookDispatchersViaAdapter', () => {
 
         then('the settings then have one dispatcher per event alone', () => {
           expect(result.after.flatMap((hook) => [hook.author])).toEqual(
-            BRAIN_HOOK_DISPATCH_EVENTS.flatMap(() => [BRAIN_HOOK_DISPATCH.author]),
+            DISPATCH_SLUGS_OF_CLAUDE_CODE.flatMap(() => [
+              BRAIN_HOOK_DISPATCH.author,
+            ]),
           );
         });
       });
@@ -292,7 +295,9 @@ describe('setBrainHookDispatchersViaAdapter', () => {
         then(
           'the union wire is rewritten once, and naught is taken back',
           () => {
-            expect(result.calls).toEqual([`upsert ${BRAIN_HOOK_DISPATCH.author}`]);
+            expect(result.calls).toEqual([
+              `upsert ${BRAIN_HOOK_DISPATCH.author}`,
+            ]);
           },
         );
 
@@ -301,7 +306,7 @@ describe('setBrainHookDispatchersViaAdapter', () => {
             result.after
               .filter((hook) => hook.author === BRAIN_HOOK_DISPATCH.author)
               .flatMap((hook) => [hook.filter?.what ?? '*']),
-          ).toEqual(BRAIN_HOOK_DISPATCH_EVENTS.flatMap(() => ['*']));
+          ).toEqual(DISPATCH_SLUGS_OF_CLAUDE_CODE.flatMap(() => ['*']));
         });
 
         then('the hand-added hook stays under its own matcher', async () => {
@@ -337,7 +342,9 @@ describe('setBrainHookDispatchersViaAdapter', () => {
         'every dispatcher is taken back: a wire at an absent manifest would refuse every call',
         () => {
           expect(result.calls).toEqual(
-            BRAIN_HOOK_DISPATCH_EVENTS.flatMap(() => [`del ${BRAIN_HOOK_DISPATCH.author}`]),
+            DISPATCH_SLUGS_OF_CLAUDE_CODE.flatMap(() => [
+              `del ${BRAIN_HOOK_DISPATCH.author}`,
+            ]),
           );
           expect(result.after).toEqual([]);
         },
@@ -349,7 +356,7 @@ describe('setBrainHookDispatchersViaAdapter', () => {
           expect(result.swap).toEqual({
             dispatchers: 0,
             dispatchersSet: 0,
-            dispatchersTakenBack: BRAIN_HOOK_DISPATCH_EVENTS.length,
+            dispatchersTakenBack: DISPATCH_SLUGS_OF_CLAUDE_CODE.length,
             roleHooksTakenBack: 0,
           });
         },
@@ -396,7 +403,9 @@ describe('setBrainHookDispatchersViaAdapter', () => {
         then(
           'the moment counts as a difference: the wire is rewritten once',
           () => {
-            expect(result.calls).toEqual([`upsert ${BRAIN_HOOK_DISPATCH.author}`]);
+            expect(result.calls).toEqual([
+              `upsert ${BRAIN_HOOK_DISPATCH.author}`,
+            ]);
           },
         );
 

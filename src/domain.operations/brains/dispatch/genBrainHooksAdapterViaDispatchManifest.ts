@@ -1,8 +1,10 @@
 import type { BrainHook } from '@src/domain.objects/BrainHook';
-import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
+import type { BrainHookDispatchEvent } from '@src/domain.objects/BrainHookDispatchEvent';
 import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
+import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 
 import { asBrainHookOfBrainHookDispatchRule } from './asBrainHookOfBrainHookDispatchRule';
+import { getAllBrainHookDispatchEventsOfAdapter } from './getAllBrainHookDispatchEventsOfAdapter';
 import { getOneBrainHookDispatchManifest } from './getOneBrainHookDispatchManifest';
 import { getOneBrainHookDispatchRuleOfBrainHook } from './getOneBrainHookDispatchRuleOfBrainHook';
 import { type HookUnique, isHookOfUnique } from './isHookOfUnique';
@@ -26,19 +28,27 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
 }): BrainHooksAdapter => {
   const { manifestPath, repoPath } = input;
 
+  // the brain's own event words, which each rule names and reads back by
+  const events = getAllBrainHookDispatchEventsOfAdapter({
+    adapter: input.adapter,
+  });
+
   /**
    * .what = the manifest's rules; an absent manifest holds none
    * .note = a read never writes: the one-time seed from the settings is its own step
    *   (`setBrainHookDispatchManifestMigratedFromSettings`), run before this adapter is handed out
    */
   const getRules = async (): Promise<BrainHookDispatchRule[]> =>
-    (await getOneBrainHookDispatchManifest({ path: manifestPath }))?.rules ?? [];
+    (await getOneBrainHookDispatchManifest({ path: manifestPath }))?.rules ??
+    [];
 
   /**
    * .what = every rule, as a declared hook
    */
   const getAllHooks = async (): Promise<BrainHook[]> =>
-    (await getRules()).map((rule) => asBrainHookOfBrainHookDispatchRule({ rule }));
+    (await getRules()).flatMap((rule) => [
+      asBrainHookOfBrainHookDispatchRule({ rule, events }),
+    ]);
 
   /**
    * .what = upsert one rule: replace the rule of the same key in place, or append it
@@ -47,10 +57,14 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
   const upsert = async ({ hook }: { hook: BrainHook }): Promise<BrainHook> => {
     const rulesNext = asRulesWithRuleUpserted({
       rules: await getRules(),
-      rule: getOneBrainHookDispatchRuleOfBrainHook({ hook, repoPath }),
+      rule: getOneBrainHookDispatchRuleOfBrainHook({ hook, repoPath, events }),
       key: hook,
+      events,
     });
-    await setBrainHookDispatchManifest({ path: manifestPath, rules: rulesNext });
+    await setBrainHookDispatchManifest({
+      path: manifestPath,
+      rules: rulesNext,
+    });
     return hook;
   };
 
@@ -75,7 +89,7 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
       set: {
         async findsert({ hook }) {
           const found = (await getRules()).some((rule) =>
-            isRuleOfKey({ rule, key: hook }),
+            isRuleOfKey({ rule, key: hook, events }),
           );
           if (found) return hook;
           return upsert({ hook });
@@ -85,10 +99,13 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
       async del(query) {
         const rules = await getRules();
         const rulesNext = rules.filter(
-          (rule) => !isRuleOfKey({ rule, key: query.by.unique }),
+          (rule) => !isRuleOfKey({ rule, key: query.by.unique, events }),
         );
         if (rulesNext.length === rules.length) return;
-        await setBrainHookDispatchManifest({ path: manifestPath, rules: rulesNext });
+        await setBrainHookDispatchManifest({
+          path: manifestPath,
+          rules: rulesNext,
+        });
       },
     },
   };
@@ -111,9 +128,13 @@ const isHookOfKey = (input: { hook: BrainHook; key: HookKey }): boolean =>
 const isRuleOfKey = (input: {
   rule: BrainHookDispatchRule;
   key: HookKey;
+  events: BrainHookDispatchEvent[];
 }): boolean =>
   isHookOfKey({
-    hook: asBrainHookOfBrainHookDispatchRule({ rule: input.rule }),
+    hook: asBrainHookOfBrainHookDispatchRule({
+      rule: input.rule,
+      events: input.events,
+    }),
     key: input.key,
   });
 
@@ -139,12 +160,15 @@ const asRulesWithRuleUpserted = (input: {
   rules: BrainHookDispatchRule[];
   rule: BrainHookDispatchRule;
   key: HookKey;
+  events: BrainHookDispatchEvent[];
 }): BrainHookDispatchRule[] => {
   const isPresent = input.rules.some((rule) =>
-    isRuleOfKey({ rule, key: input.key }),
+    isRuleOfKey({ rule, key: input.key, events: input.events }),
   );
   if (!isPresent) return [...input.rules, input.rule];
-  return input.rules.map((rule) =>
-    isRuleOfKey({ rule, key: input.key }) ? input.rule : rule,
-  );
+  return input.rules.flatMap((rule) => [
+    isRuleOfKey({ rule, key: input.key, events: input.events })
+      ? input.rule
+      : rule,
+  ]);
 };

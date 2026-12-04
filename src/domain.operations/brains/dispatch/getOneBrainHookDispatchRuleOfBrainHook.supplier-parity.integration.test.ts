@@ -2,6 +2,7 @@ import { MalfunctionError } from 'helpful-errors';
 import { genBrainHooksAdapterForClaudeCode } from 'rhachet-brains-anthropic';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { DISPATCH_EVENTS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { BrainHook } from '@src/domain.objects/BrainHook';
 
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
@@ -145,6 +146,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook, against the installed claude s
             slug: `dispatch-supplier-parity-${index}`,
           }),
           rule: getOneBrainHookDispatchRuleOfBrainHook({
+            events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
             hook: thisCase.hook,
             repoPath: genTempDir({
               slug: `dispatch-supplier-parity-repo-${index}`,

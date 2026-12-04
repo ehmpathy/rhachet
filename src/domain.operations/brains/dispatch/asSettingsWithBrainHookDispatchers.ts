@@ -1,8 +1,9 @@
+import { CLAUDE_CODE_BRAIN_HOOK_DISPATCH_EVENTS } from '@src/_topublish/rhachet-brains-anthropic/src/hooks/dispatchEvents';
 import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
 
 import { asBrainHookDispatchersOfRules } from './asBrainHookDispatchersOfRules';
-import { BRAIN_HOOK_DISPATCH, BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
+import { BRAIN_HOOK_DISPATCH } from './constants';
 import { isHookReplacedByDispatch } from './isHookReplacedByDispatch';
 
 /**
@@ -41,7 +42,9 @@ export const asSettingsWithBrainHookDispatchers = (input: {
   //   these settings itself, in claude's own event names, so every dispatch event is placeable
   const dispatchers = asBrainHookDispatchersOfRules({
     rules: input.rules,
-    events: BRAIN_HOOK_DISPATCH_EVENTS,
+    events: CLAUDE_CODE_BRAIN_HOOK_DISPATCH_EVENTS.flatMap((event) => [
+      event.slug,
+    ]),
     manifestPathRel: input.manifestPathRel,
   });
   const hooksNext = dispatchers.reduce<Record<string, Entry[]>>(

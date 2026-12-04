@@ -1,11 +1,12 @@
 import { given, then, when } from 'test-fns';
 
+import { DISPATCH_SLUGS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { genSampleBrainHookDispatchRule } from '@src/.test/assets/genSampleBrainHookDispatchRule';
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
 
 import { asBrainHookDispatchersOfRules } from './asBrainHookDispatchersOfRules';
 import { asSettingsWithBrainHookDispatchers } from './asSettingsWithBrainHookDispatchers';
-import { BRAIN_HOOK_DISPATCH, BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
+import { BRAIN_HOOK_DISPATCH } from './constants';
 
 const MANIFEST_PATH =
   '.agent/.actors/actor.via.slug=demo/brain/.claude/hooks.dispatch.manifest';
@@ -74,7 +75,7 @@ describe('asSettingsWithBrainHookDispatchers', () => {
         () => {
           const dispatchers = asBrainHookDispatchersOfRules({
             rules,
-            events: BRAIN_HOOK_DISPATCH_EVENTS,
+            events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
             manifestPathRel: MANIFEST_PATH,
           });
           dispatchers.map((dispatcher) => {
@@ -123,7 +124,10 @@ describe('asSettingsWithBrainHookDispatchers', () => {
             matchers: (entries ?? []).map((entry) => entry.matcher),
           })),
         ).toEqual(
-          BRAIN_HOOK_DISPATCH_EVENTS.map((event) => ({ event, matchers: ['*'] })),
+          DISPATCH_SLUGS_OF_CLAUDE_CODE.map((event) => ({
+            event,
+            matchers: ['*'],
+          })),
         );
         expect(commandsOf({ settings: result, event: 'PreToolUse' })).toEqual([
           commandOf('PreToolUse'),

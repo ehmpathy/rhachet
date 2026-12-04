@@ -1,9 +1,10 @@
 import { ConstraintError } from 'helpful-errors';
 import { getError } from 'test-fns';
 
+import { DISPATCH_EVENTS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { BrainHook } from '@src/domain.objects/BrainHook';
-import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 import { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
+import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 
 import { asBrainHookOfBrainHookDispatchRule } from './asBrainHookOfBrainHookDispatchRule';
 import { getOneBrainHookDispatchRuleOfBrainHook } from './getOneBrainHookDispatchRuleOfBrainHook';
@@ -25,6 +26,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
   describe('shared fields', () => {
     test('reads event, author, command, and timeout from the hook', () => {
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         hook: genHook({
           author: 'repo=demo/role=builder',
           event: 'onStop',
@@ -42,6 +44,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
 
     test('a hook with no filter reads as a star matcher and no when', () => {
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         hook: genHook({}),
         repoPath: REPO_PATH,
       });
@@ -51,6 +54,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
 
     test('a hook filter reads as its matcher and when', () => {
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         hook: genHook({
           filter: new BrainHookFilter({ what: 'Write|Edit', when: 'after' }),
         }),
@@ -87,6 +91,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     CASES.map((thisCase) =>
       test(thisCase.description, () => {
         const rule = getOneBrainHookDispatchRuleOfBrainHook({
+          events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
           hook: genHook({
             event: thisCase.event,
             ...(thisCase.when && {
@@ -106,10 +111,14 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
         filter: new BrainHookFilter({ what: 'Write', when: 'after' }),
       });
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         hook,
         repoPath: REPO_PATH,
       });
-      const hookRead = asBrainHookOfBrainHookDispatchRule({ rule });
+      const hookRead = asBrainHookOfBrainHookDispatchRule({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
+        rule,
+      });
       expect(hookRead.event).toEqual('onTool');
       expect({ ...hookRead.filter }).toEqual({ what: 'Write', when: 'after' });
     });
@@ -117,6 +126,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     test('an after onTalk hook is refused, with the fix named', async () => {
       const error = await getError(async () =>
         getOneBrainHookDispatchRuleOfBrainHook({
+          events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
           hook: genHook({
             event: 'onTalk',
             filter: new BrainHookFilter({ what: '*', when: 'after' }),
@@ -216,6 +226,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     CASES.map((thisCase) =>
       test(thisCase.description, () => {
         const rule = getOneBrainHookDispatchRuleOfBrainHook({
+          events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
           hook: genHook({ command: thisCase.command }),
           repoPath: REPO_PATH,
         });
@@ -236,10 +247,14 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
         filter: new BrainHookFilter({ what: 'Bash', when: 'after' }),
       });
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         hook,
         repoPath: REPO_PATH,
       });
-      const back = asBrainHookOfBrainHookDispatchRule({ rule });
+      const back = asBrainHookOfBrainHookDispatchRule({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
+        rule,
+      });
       expect(back.author).toEqual(hook.author);
       expect(back.event).toEqual(hook.event);
       expect(back.command).toEqual(hook.command);
@@ -259,6 +274,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
       test(`refuses ${thisCase.description}, with a hint`, async () => {
         const error = await getError(async () =>
           getOneBrainHookDispatchRuleOfBrainHook({
+            events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
             hook: genHook({ command: `echo a${thisCase.char}echo b` }),
             repoPath: REPO_PATH,
           }),
@@ -287,6 +303,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
       test(`refuses ${thisCase.description}, with the fix named`, async () => {
         const error = await getError(async () =>
           getOneBrainHookDispatchRuleOfBrainHook({
+            events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
             hook: thisCase.hook,
             repoPath: REPO_PATH,
           }),
@@ -326,6 +343,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
       test(`refuses ${thisCase.description} with a line break, and names the field`, async () => {
         const error = await getError(async () =>
           getOneBrainHookDispatchRuleOfBrainHook({
+            events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
             hook: thisCase.hook,
             repoPath: REPO_PATH,
           }),

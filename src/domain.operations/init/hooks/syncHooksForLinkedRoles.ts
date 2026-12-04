@@ -17,11 +17,11 @@ import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 
 import { lstatSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
+import { asBrainHookDispatchRepairLines } from './asBrainHookDispatchRepairLines';
+import { asBrainHookDispatchSwapLines } from './asBrainHookDispatchSwapLines';
 import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
 import { asHookChangeSummary } from './asHookChangeSummary';
 import { asHookChangeTally } from './asHookChangeTally';
-import { asBrainHookDispatchRepairLines } from './asBrainHookDispatchRepairLines';
-import { asBrainHookDispatchSwapLines } from './asBrainHookDispatchSwapLines';
 import { asHookFaultFieldLines } from './asHookFaultFieldLines';
 import { asHookFaultRows } from './asHookFaultRows';
 import { asHookSyncRowLines } from './asHookSyncRowLines';

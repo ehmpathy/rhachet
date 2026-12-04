@@ -1,7 +1,7 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
-import { genSampleHomeWithBrainDir } from '@src/.test/assets/genSampleHomeWithBrainDir';
 import { genSampleBrainHookDispatchRule } from '@src/.test/assets/genSampleBrainHookDispatchRule';
+import { genSampleHomeWithBrainDir } from '@src/.test/assets/genSampleHomeWithBrainDir';
 import { genSampleSettingsOfRoles } from '@src/.test/assets/genSampleHookOfRole';
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { BrainHook } from '@src/domain.objects/BrainHook';
@@ -253,7 +253,10 @@ describe('setActorSettingsDerived', () => {
         const repoBrainDir = getBrainOndiskDir({
           actorDir: getOneRepoActorOndiskDir({ repoPath }),
         });
-        const repoManifestPath = join(repoBrainDir, BRAIN_HOOK_DISPATCH.manifest);
+        const repoManifestPath = join(
+          repoBrainDir,
+          BRAIN_HOOK_DISPATCH.manifest,
+        );
         await setBrainHookDispatchManifest({
           path: repoManifestPath,
           rules: rulesAll,
@@ -391,7 +394,10 @@ describe('setActorSettingsDerived', () => {
         const repoBrainDir = getBrainOndiskDir({
           actorDir: getOneRepoActorOndiskDir({ repoPath }),
         });
-        const repoManifestPath = join(repoBrainDir, BRAIN_HOOK_DISPATCH.manifest);
+        const repoManifestPath = join(
+          repoBrainDir,
+          BRAIN_HOOK_DISPATCH.manifest,
+        );
         await setBrainHookDispatchManifest({
           path: repoManifestPath,
           rules: [rule],

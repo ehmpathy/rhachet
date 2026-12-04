@@ -66,11 +66,12 @@ describe('genBrainHooksAdapterViaDispatchManifest', () => {
       '[t1] the migration runs, then the hooks are read through the adapter',
       () => {
         const result = useBeforeAll(async () => {
-          const migration = await setBrainHookDispatchManifestMigratedFromSettings({
-            adapterOfBrain: scene.inner,
-            manifestPath: scene.manifestPath,
-            repoPath: scene.repoPath,
-          });
+          const migration =
+            await setBrainHookDispatchManifestMigratedFromSettings({
+              adapterOfBrain: scene.inner,
+              manifestPath: scene.manifestPath,
+              repoPath: scene.repoPath,
+            });
           const migrationAgain =
             await setBrainHookDispatchManifestMigratedFromSettings({
               adapterOfBrain: scene.inner,
