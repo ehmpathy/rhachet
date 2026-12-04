@@ -1,4 +1,5 @@
 import { genBrainHooksAdapterForClaudeCode } from '@src/_topublish/rhachet-brains-anthropic/src';
+import { BrainHookMoment } from '@src/domain.objects/BrainHookMoment';
 
 import { asHookDispatchEventsOfAdapter } from './asHookDispatchEventsOfAdapter';
 import { HOOK_DISPATCH_EVENTS } from './constants';
@@ -25,10 +26,10 @@ describe('asHookDispatchEventsOfAdapter', () => {
     expect(
       asHookDispatchEventsOfAdapter({
         adapter: {
-          hookMoments: [
-            { event: 'onStop', when: 'after' },
-            { event: 'onTool', when: 'after' },
-            { event: 'onBoot', when: 'before' },
+          moments: [
+            new BrainHookMoment({ event: 'onStop', when: 'after' }),
+            new BrainHookMoment({ event: 'onTool', when: 'after' }),
+            new BrainHookMoment({ event: 'onBoot', when: 'before' }),
           ],
         },
       }),
@@ -38,7 +39,9 @@ describe('asHookDispatchEventsOfAdapter', () => {
   test('an after moment on an event that has none places naught', () => {
     expect(
       asHookDispatchEventsOfAdapter({
-        adapter: { hookMoments: [{ event: 'onTalk', when: 'after' }] },
+        adapter: {
+          moments: [new BrainHookMoment({ event: 'onTalk', when: 'after' })],
+        },
       }),
     ).toEqual([]);
   });
