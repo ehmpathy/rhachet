@@ -44,12 +44,15 @@ jest.mock(
  *   `errors` rather than a throw, so a suite that cannot drive that channel cannot
  *   clamp whether `execUpgrade` reads it
  */
-jest.mock('@src/domain.operations/init/hooks/syncHooksForLinkedRoles', () => ({
-  ...jest.requireActual(
-    '@src/domain.operations/init/hooks/syncHooksForLinkedRoles',
-  ),
-  syncHooksForLinkedRoles: jest.fn(),
-}));
+jest.mock(
+  '@src/domain.operations/init/hooks/syncRoleHooksForLinkedRoles',
+  () => ({
+    ...jest.requireActual(
+      '@src/domain.operations/init/hooks/syncRoleHooksForLinkedRoles',
+    ),
+    syncRoleHooksForLinkedRoles: jest.fn(),
+  }),
+);
 
 /**
  * .what = the boot sync, replaced as narrowly as the hook sync above — the default is the REAL one
@@ -68,7 +71,7 @@ jest.mock(
 );
 
 import { syncAndReportBrainDirBoots } from '@src/domain.operations/init/boots/syncAndReportBrainDirBoots';
-import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
+import { syncRoleHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncRoleHooksForLinkedRoles';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
 
 import { asNpmInstallFailureError } from './asNpmInstallFailureError';
@@ -137,11 +140,11 @@ const mockDetectInvocationMethod =
 const mockInitRolesFromPackages = initRolesFromPackages as jest.MockedFunction<
   typeof initRolesFromPackages
 >;
-// the TYPE stays real, so a shape change on `syncHooksForLinkedRoles`' return reddens
+// the TYPE stays real, so a shape change on `syncRoleHooksForLinkedRoles`' return reddens
 // this suite at typecheck rather than passing against a fiction
-const spySyncHooksForLinkedRoles =
-  syncHooksForLinkedRoles as jest.MockedFunction<
-    typeof syncHooksForLinkedRoles
+const spySyncRoleHooksForLinkedRoles =
+  syncRoleHooksForLinkedRoles as jest.MockedFunction<
+    typeof syncRoleHooksForLinkedRoles
   >;
 const spySyncAndReportBrainDirBoots =
   syncAndReportBrainDirBoots as jest.MockedFunction<
@@ -194,7 +197,7 @@ describe('execUpgrade', () => {
       errors: [],
     });
     // default: hooks sync clean, so every extant case reads exactly as before
-    spySyncHooksForLinkedRoles.mockResolvedValue({ errors: [] });
+    spySyncRoleHooksForLinkedRoles.mockResolvedValue({ errors: [] });
     // default: the real boot sync, so every extant case reads exactly as before
     spySyncAndReportBrainDirBoots.mockImplementation(
       syncAndReportBrainDirBootsActual,
@@ -429,7 +432,7 @@ describe('execUpgrade', () => {
         // the empty array means "not run", never "ran clean" — hookErrors is present
         // on every path, even the one that skipped the sync
         const result = await execUpgrade({ roleSpecs: ['*'] }, context);
-        expect(spySyncHooksForLinkedRoles).not.toHaveBeenCalled();
+        expect(spySyncRoleHooksForLinkedRoles).not.toHaveBeenCalled();
         expect(result.hookErrors).toEqual([]);
       });
     });
@@ -449,7 +452,7 @@ describe('execUpgrade', () => {
         exitCode: 0,
         repoActorRendered: true,
       });
-      spySyncHooksForLinkedRoles.mockResolvedValue({
+      spySyncRoleHooksForLinkedRoles.mockResolvedValue({
         errors: [
           {
             source: 'sync:ehmpathy/mechanic→claude-code',

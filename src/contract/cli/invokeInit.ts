@@ -6,7 +6,7 @@ import type { RoleDelta } from '@src/domain.objects/RoleDelta';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
 import { generateRhachetUseTs } from '@src/domain.operations/init/config/generateRhachetUseTs';
-import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
+import { syncRoleHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncRoleHooksForLinkedRoles';
 import { persistPrepareEntries } from '@src/domain.operations/init/prep/persistPrepareEntries';
 import { setPrepareRhachetRolesDelta } from '@src/domain.operations/init/prep/setPrepareRhachetRolesDelta';
 import { assertInitRoleFociDeclared } from '@src/domain.operations/init/roles/assertInitRoleFociDeclared';
@@ -354,7 +354,10 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             Array.isArray(options.hooks) && options.hooks.length > 0
               ? options.hooks
               : undefined;
-          const hookResult = await syncHooksForLinkedRoles({ brains }, context);
+          const hookResult = await syncRoleHooksForLinkedRoles(
+            { brains },
+            context,
+          );
           return hookResult.errors.length > 0;
         })();
 

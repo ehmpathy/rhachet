@@ -1,6 +1,6 @@
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
 
-import { isHookAuthorOfEnrolledRoles } from './isHookAuthorOfEnrolledRoles';
+import { isBrainHookAuthorOfEnrolledRoles } from './isBrainHookAuthorOfEnrolledRoles';
 
 /**
  * .what = returns a settings object whose hooks are narrowed to only those
@@ -21,7 +21,7 @@ export const getSettingsForRoles = (input: {
 
   if (!settings.hooks) return settings;
 
-  // author format is `repo=X/role=Y`; `isHookAuthorOfEnrolledRoles` matches whole segments
+  // author format is `repo=X/role=Y`; `isBrainHookAuthorOfEnrolledRoles` matches whole segments
   //   (`architect` never takes `architect-ops`'s hooks), strips a focus (`mechanic::flow`
   //   keeps every mechanic hook), and honors a pinned `repo/role` token (`ehmpathy/mechanic`
   //   keeps ehmpathy's mechanic hooks, and never acme's)
@@ -40,7 +40,7 @@ export const getSettingsForRoles = (input: {
           // read it directly — no cast; the guard narrows it to string below
           const author = hook.author;
           if (!author) return false;
-          return isHookAuthorOfEnrolledRoles({ author, roles }) === true;
+          return isBrainHookAuthorOfEnrolledRoles({ author, roles }) === true;
         });
 
         // drop the entry entirely when no inner hook survived

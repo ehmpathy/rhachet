@@ -62,7 +62,7 @@ const isRoleModdedViewRecordShape = (
     Array.isArray(record.sources?.briefs) &&
     Array.isArray(record.sources?.skills) &&
     Array.isArray(record.paths) &&
-    isRoleModdedViewHookBasisShape({ value: record.hookBasis }) &&
+    isRoleModdedViewRoleHookBasisShape({ value: record.hookBasis }) &&
     isRoleModdedViewRefusalShape({ value: record.refusal })
   );
 };
@@ -71,7 +71,9 @@ const isRoleModdedViewRecordShape = (
  * .what = whether a parsed record's hookBasis is absent, null, or `{ version: string | null }`
  * .why = the sync and the boot compare `hookBasis.version`; any other shape is a corruption
  */
-const isRoleModdedViewHookBasisShape = (input: { value: unknown }): boolean => {
+const isRoleModdedViewRoleHookBasisShape = (input: {
+  value: unknown;
+}): boolean => {
   if (input.value === undefined || input.value === null) return true;
   const basis = input.value as { version?: unknown };
   return (

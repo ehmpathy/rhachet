@@ -8,7 +8,7 @@ import { getOneTreeSpine } from '@src/utils/getOneTreeSpine';
  * .why = a release is the one moment to re-read every mod, so the readout lists each, then
  *        names the one-line fix (vision `### the version pester`)
  *
- * .note = indented to sit under one header — `asRoleModDriftHookReadout` nests it under the
+ * .note = indented to sit under one header — `asRoleModDriftRoleHookReadout` nests it under the
  *   stop hook's `✋` branch, by an `indent` that carries the branch's spine; `rhx upgrade`
  *   prints it under its own notice line, at the default indent
  */

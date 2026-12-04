@@ -43,7 +43,7 @@ exports may not share a name). different act, different word, and `.assure` does
 - `src/domain.operations/keyrack/getKeyrackKeyGrants/assertKeyrackUnlockIdentityAvailable.ts`
 - `src/domain.operations/keyrack/grades/assertKeyGradeProtected.ts`
 - `src/domain.operations/manifest/assertRegistryHasNoOrphanBriefs.ts`
-- `src/domain.operations/manifest/assertRegistryHooksNoNpx.ts`
+- `src/domain.operations/manifest/assertRegistryRoleHooksNoNpx.ts`
 - `src/domain.operations/manifest/assertRegistrySkillsExecutable.ts`
 - `src/domain.operations/role/briefs/assertZeroOrphanMinifiedBriefs.ts`
 

@@ -422,7 +422,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         expect(run.status).toEqual(0);
       });
       then("the repo actor's settings hold its own roles' hooks, and no peer's", () => {
-        const authors = getAllHookAuthors({
+        const authors = getAllBrainHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=crew',
         });
@@ -443,7 +443,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
 
       then("the peer's settings hold its role's hooks, derived from the linked roles", () => {
         expect(run.status).toEqual(0);
-        const authors = getAllHookAuthors({
+        const authors = getAllBrainHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=peer',
         });
@@ -505,7 +505,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         expect(
           getActorRecord({ dir: scene.dir, actorDirName: 'actor.via.slug=peer' }).roles,
         ).toEqual(['tester']);
-        const authors = getAllHookAuthors({
+        const authors = getAllBrainHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=peer',
         });
@@ -522,7 +522,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         expect(boot).not.toContain('role=reviewer');
       });
       then("the repo actor's settings move to its new roles", () => {
-        const authors = getAllHookAuthors({
+        const authors = getAllBrainHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=crew',
         });
@@ -959,7 +959,7 @@ const getBootPath = (input: { dir: string; actorDirName: string }): string =>
 /**
  * .what = every hook author an actor's `settings.of.repo.json` names
  */
-const getAllHookAuthors = (input: {
+const getAllBrainHookAuthors = (input: {
   dir: string;
   actorDirName: string;
 }): string[] => {

@@ -21,7 +21,7 @@ import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoB
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
-import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
+import { asRoleModDriftRoleHookReadout } from '@src/domain.operations/mods/asRoleModDriftRoleHookReadout';
 import { genRoleModsUncostedReadout } from '@src/domain.operations/mods/genRoleModsUncostedReadout';
 import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRoleModDriftsOfRepo';
 import { getOneRoleModMarkForRoleDir } from '@src/domain.operations/mods/getOneRoleModMarkForRoleDir';
@@ -76,7 +76,7 @@ const WHEN_HOOK_VALUES: readonly string[] = Object.values(WHEN_HOOK_BY_EVENT);
  * .what = whether a `--when` value names a declared hook caller
  * .why = names the membership check, so the guard reads as intent rather than a cast
  */
-const isHookWhenValue = (input: { value: string }): boolean =>
+const isRoleHookWhenValue = (input: { value: string }): boolean =>
   WHEN_HOOK_VALUES.includes(input.value);
 
 /**
@@ -93,7 +93,7 @@ const isHookWhenValue = (input: { value: string }): boolean =>
  * .note = silent within budget and on a matched pin, so the hook prints only when a human must act
  * .note = a refused mod is the boot's and the render's to refuse, never the stop's
  */
-const invokeRolesCostForHook = async (): Promise<void> => {
+const invokeRolesCostForRoleHook = async (): Promise<void> => {
   const cwd = process.cwd();
   const invocation = 'roles cost --all --when hook.onStop';
 
@@ -111,7 +111,9 @@ const invokeRolesCostForHook = async (): Promise<void> => {
       asBootSweepOverBudgetReadout({ invocation, over, cwd }).join('\n'),
     );
   if (drifts.length > 0)
-    console.error(asRoleModDriftHookReadout({ invocation, drifts }).join('\n'));
+    console.error(
+      asRoleModDriftRoleHookReadout({ invocation, drifts }).join('\n'),
+    );
 
   // the error carries the same facts for a caller to branch on; a mod drift alone has its own
   if (over.length === 0)
@@ -283,7 +285,7 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
         // a caller that names itself must name a declared hook event, and only the sweep
         // has a hook arm — refuse loud rather than fall back to the hand-run voice
         if (opts.when !== undefined) {
-          if (!isHookWhenValue({ value: opts.when }))
+          if (!isRoleHookWhenValue({ value: opts.when }))
             ConstraintError.throw(
               `--when must be one of ${WHEN_HOOK_VALUES.join(', ')}`,
               {
@@ -312,7 +314,7 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
               },
             );
           // a hook caller gets the quiet `.this` check
-          if (opts.when) return await invokeRolesCostForHook();
+          if (opts.when) return await invokeRolesCostForRoleHook();
 
           // a human gets the full roster
           return await invokeRolesCostForAll();

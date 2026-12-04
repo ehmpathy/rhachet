@@ -12,7 +12,7 @@ import {
   type BrainCliSettingsLayer,
   getAllBrainCliSettingsLayers,
 } from './getAllBrainCliSettingsLayers';
-import { getAllHooksOfUnenrolledRoles } from './getAllHooksOfUnenrolledRoles';
+import { getAllBrainHooksOfUnenrolledRoles } from './getAllBrainHooksOfUnenrolledRoles';
 
 /**
  * .what = refuse a spawn whose clone would load a hook from a role it is not enrolled in
@@ -103,7 +103,7 @@ const getAllLeaksOfLayer = (input: {
     ),
   ];
   return sources.flatMap((each) =>
-    getAllHooksOfUnenrolledRoles({
+    getAllBrainHooksOfUnenrolledRoles({
       settings: each.settings,
       roles: input.roles,
     }).map((hook) => ({

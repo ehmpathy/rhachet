@@ -11,11 +11,11 @@ import { withRoleViewLock } from '@src/domain.operations/role/withRoleViewLock';
 
 import { asRoleModRefusalError } from './asRoleModRefusalError';
 import { asRoleModStrayEntryError } from './asRoleModStrayEntryError';
-import { assertRoleModNotsSpareHookSkills } from './assertRoleModNotsSpareHookSkills';
+import { assertRoleModNotsSpareRoleHookSkills } from './assertRoleModNotsSpareRoleHookSkills';
 import { delRoleKindDirSwapLeftovers } from './delRoleKindDirSwapLeftovers';
 import { getAllRoleViewSources } from './getAllRoleViewSources';
 import { getOneRoleModdedViewRecord } from './getOneRoleModdedViewRecord';
-import { getOneRoleModHookBasis } from './getOneRoleModHookBasis';
+import { getOneRoleModRoleHookBasis } from './getOneRoleModRoleHookBasis';
 import { getOneRoleModStateOrRefusal } from './getOneRoleModStateOrRefusal';
 import { isRoleModdedViewFresh } from './isRoleModdedViewFresh';
 import { isRoleModdedViewPlanSame } from './isRoleModdedViewPlanSame';
@@ -40,10 +40,10 @@ const getAllRoleHookCommands = async (
   input: { ref: RoleLinkRef },
   context: ContextCli,
 ): Promise<string[]> => {
-  const { getAllHookCommandsForRole } = await import(
-    '@src/domain.operations/brains/getAllHookCommandsForRole'
+  const { getAllRoleHookCommandsForRole } = await import(
+    '@src/domain.operations/brains/getAllRoleHookCommandsForRole'
   );
-  const { commands, error } = await getAllHookCommandsForRole({
+  const { commands, error } = await getAllRoleHookCommandsForRole({
     ref: input.ref,
     gitroot: context.gitroot,
   });
@@ -305,7 +305,7 @@ const setRoleModAppliedOrRefusal = async (
     // a fresh view is left as it is; it passed the hook check against the package installed now
     const record = getOneRoleModdedViewRecord({ roleDir: state.roleDir });
     const { roleDir, links } = state;
-    const hookBasis = getOneRoleModHookBasis({
+    const hookBasis = getOneRoleModRoleHookBasis({
       cwd: context.cwd,
       ref: state.target,
       plan: state.plan,
@@ -315,7 +315,7 @@ const setRoleModAppliedOrRefusal = async (
 
     // a not of a skill a hook invokes is refused
     if (hookBasis)
-      assertRoleModNotsSpareHookSkills({
+      assertRoleModNotsSpareRoleHookSkills({
         ref: state.target,
         nots: state.plan.nots,
         hookCommands: await getAllRoleHookCommands(

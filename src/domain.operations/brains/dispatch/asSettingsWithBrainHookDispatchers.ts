@@ -4,14 +4,14 @@ import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCod
 
 import { asBrainHookDispatchersOfRules } from './asBrainHookDispatchersOfRules';
 import { BRAIN_HOOK_DISPATCH } from './constants';
-import { isHookReplacedByDispatch } from './isHookReplacedByDispatch';
+import { isBrainHookReplacedByDispatch } from './isBrainHookReplacedByDispatch';
 
 /**
  * .what = claude settings whose dispatcher hooks match a set of rules and a manifest path
  * .why = an actor's settings carry dispatchers for its own rules alone, named at its own
  *   manifest; the repo actor's dispatchers name the repo actor's
  *
- * .note = every prior dispatcher hook and every role hook leaves (`isHookReplacedByDispatch`),
+ * .note = every prior dispatcher hook and every role hook leaves (`isBrainHookReplacedByDispatch`),
  *   since a role hook kept beside a dispatcher would run twice; a hand-added hook stays as it is
  * .note = an event whose matcher entry already holds hooks takes the dispatcher at its end
  */
@@ -31,7 +31,7 @@ export const asSettingsWithBrainHookDispatchers = (input: {
         .map((entry: Entry) => ({
           ...entry,
           hooks: entry.hooks.filter(
-            (hook) => !isHookReplacedByDispatch({ hook }),
+            (hook) => !isBrainHookReplacedByDispatch({ hook }),
           ),
         }))
         .filter((entry: Entry) => entry.hooks.length > 0),

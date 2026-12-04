@@ -1,7 +1,7 @@
 // .what = real-node probe: an esm-only brain package loads through the peer site
 //         getBrainHooksAdapterByConfigImplicit (ehmpathy/rhachet#429)
 // .why  = spawned by importEsmSafe.realnode.acceptance.test.ts. the peer load-sites
-//         (getBrainHooksAdapterByConfigImplicit, getLinkedRolesWithHooks) both load a
+//         (getBrainHooksAdapterByConfigImplicit, getLinkedRolesWithRoleHooks) both load a
 //         third-party package via node's require lookup -> importEsmSafe. this drives that
 //         exact mechanism, in a real node child, against an ESM-ONLY fixture package
 //         (type:module, reached via an `exports` default condition) to prove the fix

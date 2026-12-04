@@ -137,7 +137,7 @@ export const genContextConfigOfUsage = async (input: {
     return getBrainsByConfigExplicit({ opts: { config: explicitConfigPath } });
   });
 
-  const getHooksExplicit = memoize(
+  const getRoleHooksOnDispatchExplicit = memoize(
     async (): Promise<RoleHooksOnDispatch | null> => {
       if (!explicitConfigPath) {
         throw new ConstraintError(
@@ -174,7 +174,7 @@ export const genContextConfigOfUsage = async (input: {
             explicit: getBrainsExplicit,
           },
           hooks: {
-            explicit: getHooksExplicit,
+            explicit: getRoleHooksOnDispatchExplicit,
           },
         },
       },

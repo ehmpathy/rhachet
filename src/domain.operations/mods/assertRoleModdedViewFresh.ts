@@ -8,14 +8,14 @@ import { asRoleDir } from '@src/domain.operations/role/asRoleDir';
 
 import { getAllRoleModdedViewDriftPaths } from './getAllRoleModdedViewDriftPaths';
 import { getOneRoleModdedViewRecord } from './getOneRoleModdedViewRecord';
-import { getOneRoleModHookBasis } from './getOneRoleModHookBasis';
+import { getOneRoleModRoleHookBasis } from './getOneRoleModRoleHookBasis';
 import { getOneRoleModSpec } from './getOneRoleModSpec';
 import { getOneRoleModState } from './getOneRoleModState';
 import { getOneRoleModTargetLinked } from './getOneRoleModTargetLinked';
 import { getOneRolePackageVersion } from './getOneRolePackageVersion';
 import { isRoleModDirPresent } from './isRoleModDirPresent';
-import { isRoleModHookBasisSame } from './isRoleModHookBasisSame';
 import { isRoleModOfAnotherLinkedRole } from './isRoleModOfAnotherLinkedRole';
+import { isRoleModRoleHookBasisSame } from './isRoleModRoleHookBasisSame';
 import { isRoleRefSame } from './isRoleRefSame';
 
 /**
@@ -153,13 +153,16 @@ export const assertRoleModdedViewFresh = (input: {
 
   // the hook check must have been made against the package installed now; a bump can add a
   //   hook over a `not`ed skill and leave the file set as it was (usecase 9)
-  const hookBasis = getOneRoleModHookBasis({
+  const hookBasis = getOneRoleModRoleHookBasis({
     cwd: input.cwd,
     ref: state.target,
     plan: state.plan,
   });
   if (
-    !isRoleModHookBasisSame({ recorded: record.hookBasis, needed: hookBasis })
+    !isRoleModRoleHookBasisSame({
+      recorded: record.hookBasis,
+      needed: hookBasis,
+    })
   )
     throw asStaleViewError({
       ref: input.ref,

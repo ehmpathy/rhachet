@@ -89,7 +89,7 @@ export const getBrainHooksAdapterByConfigImplicit = async (
   // so the operator is pointed at the true layer — load (import) vs use (getBrainHooks throw)
   // .note-channel = this site emits via console.error; its two package-load siblings differ by
   //   consumer BY DESIGN — getAvailableBrains/getBrainsFromPackageExports warn (console.warn, a
-  //   discovery-orchestrator advisory), getLinkedRolesWithHooks returns structured errors[] (its
+  //   discovery-orchestrator advisory), getLinkedRolesWithRoleHooks returns structured errors[] (its
   //   caller owns presentation). the divergence is a deliberate per-consumer contract, not drift.
   if (resolutionFailures.length > 0) {
     for (const failure of resolutionFailures) {

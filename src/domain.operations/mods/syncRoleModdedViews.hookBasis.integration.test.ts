@@ -10,7 +10,7 @@ import { RoleModViewStaleError } from '@src/domain.objects/RoleModViewStaleError
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertRoleModdedViewFresh } from './assertRoleModdedViewFresh';
-import { getOneRoleModHookBasis } from './getOneRoleModHookBasis';
+import { getOneRoleModRoleHookBasis } from './getOneRoleModRoleHookBasis';
 import { getOneRoleModState } from './getOneRoleModState';
 import { setRoleModdedView } from './setRoleModdedView';
 import { syncRoleModdedViews } from './syncRoleModdedViews';
@@ -25,7 +25,7 @@ const REF = { repo: 'ehmpathy', role: 'mechanic' };
  *        the hook basis the sync would record. the sample package does not load, so any
  *        hook check the sync runs surfaces as a refusal
  */
-const genRepoWithHookCheckedView = (input: {
+const genRepoWithRoleHookCheckedView = (input: {
   slug: string;
 }): ReturnType<typeof genSampleRepoWithLinkedRole> => {
   const repo = genSampleRepoWithLinkedRole({
@@ -55,7 +55,7 @@ const genRepoWithHookCheckedView = (input: {
     roleDir: state.roleDir,
     sources: state.sources,
     links: state.links,
-    hookBasis: getOneRoleModHookBasis({
+    hookBasis: getOneRoleModRoleHookBasis({
       cwd: repo.repo,
       ref: state.target,
       plan: state.plan,
@@ -81,7 +81,7 @@ describe('syncRoleModdedViews, hook basis', () => {
     '[case1] a view whose hook check passed at 1.40.0, then a bump with no file set change',
     () => {
       const scene = useBeforeAll(async () =>
-        genRepoWithHookCheckedView({ slug: 'mods-sync-hook-basis' }),
+        genRepoWithRoleHookCheckedView({ slug: 'mods-sync-hook-basis' }),
       );
 
       when('[t0] the package is still at 1.40.0', () => {
@@ -167,7 +167,7 @@ describe('syncRoleModdedViews, hook basis', () => {
     '[case2] a view record from before the hook basis, under a not of a skill',
     () => {
       const scene = useBeforeAll(async () => {
-        const repo = genRepoWithHookCheckedView({
+        const repo = genRepoWithRoleHookCheckedView({
           slug: 'mods-sync-hook-basis-absent',
         });
         const path = join(repo.roleDir, '.modded.json');

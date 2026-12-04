@@ -13,7 +13,7 @@ import { getOneBrainHookDispatchRuleOfBrainHook } from './getOneBrainHookDispatc
 //   that would look for a role file (`rhx <skill>`, `rhachet run --skill X`) is not run here
 const REPO_PATH = '/absent/repo';
 
-const genHook = (input: Partial<BrainHook>): BrainHook =>
+const genBrainHook = (input: Partial<BrainHook>): BrainHook =>
   new BrainHook({
     author: 'repo=demo/role=tester',
     event: 'onTool',
@@ -27,7 +27,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     test('reads event, author, command, and timeout from the hook', () => {
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
         events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
-        hook: genHook({
+        hook: genBrainHook({
           author: 'repo=demo/role=builder',
           event: 'onStop',
           command: 'echo go',
@@ -45,7 +45,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     test('a hook with no filter reads as a star matcher and no when', () => {
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
         events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
-        hook: genHook({}),
+        hook: genBrainHook({}),
         repoPath: REPO_PATH,
       });
       expect(rule.matcher).toEqual('*');
@@ -55,7 +55,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     test('a hook filter reads as its matcher and when', () => {
       const rule = getOneBrainHookDispatchRuleOfBrainHook({
         events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
-        hook: genHook({
+        hook: genBrainHook({
           filter: new BrainHookFilter({ what: 'Write|Edit', when: 'after' }),
         }),
         repoPath: REPO_PATH,
@@ -92,7 +92,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
       test(thisCase.description, () => {
         const rule = getOneBrainHookDispatchRuleOfBrainHook({
           events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
-          hook: genHook({
+          hook: genBrainHook({
             event: thisCase.event,
             ...(thisCase.when && {
               filter: new BrainHookFilter({ what: '*', when: thisCase.when }),
@@ -106,7 +106,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     );
 
     test('an after hook reads back as the hook it was written from', () => {
-      const hook = genHook({
+      const hook = genBrainHook({
         event: 'onTool',
         filter: new BrainHookFilter({ what: 'Write', when: 'after' }),
       });
@@ -127,7 +127,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
       const error = await getError(async () =>
         getOneBrainHookDispatchRuleOfBrainHook({
           events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
-          hook: genHook({
+          hook: genBrainHook({
             event: 'onTalk',
             filter: new BrainHookFilter({ what: '*', when: 'after' }),
           }),
@@ -227,7 +227,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
       test(thisCase.description, () => {
         const rule = getOneBrainHookDispatchRuleOfBrainHook({
           events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
-          hook: genHook({ command: thisCase.command }),
+          hook: genBrainHook({ command: thisCase.command }),
           repoPath: REPO_PATH,
         });
         expect({
@@ -242,7 +242,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
 
   describe('read back', () => {
     test('a rule reads back as a hook that diffs equal to the declared one', () => {
-      const hook = genHook({
+      const hook = genBrainHook({
         command: 'bash hook.sh a b',
         filter: new BrainHookFilter({ what: 'Bash', when: 'after' }),
       });
@@ -275,7 +275,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
         const error = await getError(async () =>
           getOneBrainHookDispatchRuleOfBrainHook({
             events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
-            hook: genHook({ command: `echo a${thisCase.char}echo b` }),
+            hook: genBrainHook({ command: `echo a${thisCase.char}echo b` }),
             repoPath: REPO_PATH,
           }),
         );
@@ -292,11 +292,13 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     const REFUSALS = [
       {
         description: 'a matcher in a regex syntax only js reads',
-        hook: genHook({ filter: new BrainHookFilter({ what: 'Bash\\d' }) }),
+        hook: genBrainHook({
+          filter: new BrainHookFilter({ what: 'Bash\\d' }),
+        }),
       },
       {
         description: 'a command with a line break',
-        hook: genHook({ command: 'echo a\necho b' }),
+        hook: genBrainHook({ command: 'echo a\necho b' }),
       },
     ];
     REFUSALS.map((thisCase) =>
@@ -328,12 +330,12 @@ describe('getOneBrainHookDispatchRuleOfBrainHook', () => {
     const FIELDS = [
       {
         description: 'an author',
-        hook: genHook({ author: 'repo=test/role=a\nb' }),
+        hook: genBrainHook({ author: 'repo=test/role=a\nb' }),
         field: 'author',
       },
       {
         description: 'a when',
-        hook: genHook({
+        hook: genBrainHook({
           filter: { what: 'Bash', when: 'after\x1f' as 'after' },
         }),
         field: 'when',

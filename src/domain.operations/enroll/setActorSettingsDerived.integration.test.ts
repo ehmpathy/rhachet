@@ -1,15 +1,15 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleBrainHookDispatchRule } from '@src/.test/assets/genSampleBrainHookDispatchRule';
+import { genSampleSettingsOfRoles } from '@src/.test/assets/genSampleClaudeCodeHookOfRole';
 import { genSampleHomeWithBrainDir } from '@src/.test/assets/genSampleHomeWithBrainDir';
-import { genSampleSettingsOfRoles } from '@src/.test/assets/genSampleHookOfRole';
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { BrainHook } from '@src/domain.objects/BrainHook';
 import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
-import { asHookUniqueKey } from '@src/domain.operations/brains/dispatch/asHookUniqueKey';
+import { asBrainHookUniqueKey } from '@src/domain.operations/brains/dispatch/asBrainHookUniqueKey';
 import { asSettingsWithBrainHookDispatchers } from '@src/domain.operations/brains/dispatch/asSettingsWithBrainHookDispatchers';
 import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneBrainHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneBrainHookDispatchManifest';
@@ -209,7 +209,7 @@ describe('setActorSettingsDerived', () => {
   given(
     '[case3] an absolute [zeta] actor on the hook dispatcher, whose manifest still holds every role',
     () => {
-      // the re-derive `rhx init --hooks` runs per actor (syncHooksForLinkedRoles): the rules live
+      // the re-derive `rhx init --hooks` runs per actor (syncRoleHooksForLinkedRoles): the rules live
       //   in the repo actor's manifest, so the narrow must land in the actor's own manifest, and a
       //   role the actor dropped must leave it (rhachet#764, r010 blocker.3)
       const scene = useBeforeAll(async () => {
@@ -446,7 +446,7 @@ describe('setActorSettingsDerived', () => {
 
       when('[t0] its settings are derived', () => {
         then('the moved hook keeps its body, so it reads as unchanged', () => {
-          const key = asHookUniqueKey({
+          const key = asBrainHookUniqueKey({
             hook: {
               author: 'repo=fixture/role=zeta',
               event: 'SessionStart',

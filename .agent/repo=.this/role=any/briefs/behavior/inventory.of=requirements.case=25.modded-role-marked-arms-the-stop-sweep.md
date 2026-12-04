@@ -20,7 +20,7 @@ names the mod pin as the sweep's second arm.
 ## .clamp
 
 - `src/domain.operations/mods/asRoleModCostTag.ts`, `asRoleModsUncostedReadout.ts`
-- `src/domain.operations/brains/getAllRepoThisRolesWithHooks.ts` — carries the one sweep, for a
+- `src/domain.operations/brains/getAllRepoThisRolesWithRoleHooks.ts` — carries the one sweep, for a
   budget or a mod
 
 ## .proof
@@ -28,7 +28,7 @@ names the mod pin as the sweep's second arm.
 | tier | test | status |
 |---|---|---|
 | unit | `src/domain.operations/mods/asRoleModCostTag.test.ts`, `asRoleModsUncostedReadout.test.ts` | ✅ green 2026-11-09 |
-| integration | `src/domain.operations/brains/getAllRepoThisRolesWithHooks.integration.test.ts` `[case8]` (mods arm one sweep, under `role=any`), `[case8.1]` (no `.this` dir), `[case8.2]` (a stray arms naught), `[case9]` (one sweep beside a budget) | ✅ green 2026-11-17 |
+| integration | `src/domain.operations/brains/getAllRepoThisRolesWithRoleHooks.integration.test.ts` `[case8]` (mods arm one sweep, under `role=any`), `[case8.1]` (no `.this` dir), `[case8.2]` (a stray arms naught), `[case9]` (one sweep beside a budget) | ✅ green 2026-11-17 |
 | acceptance | `blackbox/cli/roles.mods.acceptance.test.ts` `[case1]` `[t2]`, `[case10]` (one mark among two roles), `[case3]` `[t0.0]` (a deleted mod disarms the sweep) | ✅ green 2026-11-17 |
 | acceptance | `blackbox/cli/init.mods.acceptance.test.ts` `[case1]` `[t1]` (`settings.of.repo.json` holds one sweep, authored by `repo=.this/role=any`, and no `repo=.mods` entry) | ✅ green 2026-11-17 |
 

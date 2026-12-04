@@ -17,7 +17,7 @@ import {
   BRAIN_HOOK_DISPATCH_RUN_FLAGS,
 } from './constants';
 import { getAllRoleExecutablesBySlug } from './getAllRoleExecutablesBySlug';
-import { isHookMatcherPortable } from './isHookMatcherPortable';
+import { isBrainHookMatcherPortable } from './isBrainHookMatcherPortable';
 
 /**
  * .what = the words a shell reads as plain words: no quote, no expansion, no redirect
@@ -69,7 +69,7 @@ export const getOneBrainHookDispatchRuleOfBrainHook = (input: {
 
   // a matcher the dispatcher's bash would read otherwise than claude did is refused here, at sync
   const matcher = hook.filter?.what ?? '*';
-  if (!isHookMatcherPortable({ matcher }))
+  if (!isBrainHookMatcherPortable({ matcher }))
     throw new ConstraintError(
       'a role hook matcher uses regex syntax that bash and claude would match differently',
       {

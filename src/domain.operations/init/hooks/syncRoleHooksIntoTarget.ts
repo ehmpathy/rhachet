@@ -13,13 +13,13 @@ import {
 import { pruneOrphanedRoleHooksFromAllBrains } from '@src/domain.operations/brains/pruneOrphanedRoleHooksFromAllBrains';
 import { syncAllRoleHooksIntoEachBrainRepl } from '@src/domain.operations/brains/syncAllRoleHooksIntoEachBrainRepl';
 
-import { isActorHookSyncFault } from './isActorHookSyncFault';
+import { isActorRoleHookSyncFault } from './isActorRoleHookSyncFault';
 
 /**
  * .what = repairs each corrupt manifest, prunes orphan role hooks, then syncs every role's hooks,
  *   into one brain config target
  * .why = the root brain dir and each actor's brain dir take the identical prune + sync + catch,
- *   so the allowlist of faults a sweep survives is declared once (`isActorHookSyncFault`)
+ *   so the allowlist of faults a sweep survives is declared once (`isActorRoleHookSyncFault`)
  * .note = `configTargetDir: null` targets the repo root; a path targets an actor's brain dir
  * .note = each step is caught on its own, so a sync fault keeps the removals the prune already
  *   wrote — the report states what landed beside what failed
@@ -44,7 +44,7 @@ export const syncRoleHooksIntoTarget = async (
 
   // first, repair each manifest that holds a corrupt row: the prune, the sync and the swap each
   //   read it, and a dispatcher that met it names this very sync as the fix
-  const repairResult = await withActorHookSyncFaultCaught(() =>
+  const repairResult = await withActorRoleHookSyncFaultCaught(() =>
     setBrainHookDispatchManifestsRepairedForTarget(
       { brains: input.brains, configTargetDir: input.configTargetDir },
       context,
@@ -61,7 +61,7 @@ export const syncRoleHooksIntoTarget = async (
   const { repairs } = repairResult;
 
   // prune; a classified or fs fault is the target's, reported by the caller; all else rethrows
-  const pruneResult = await withActorHookSyncFaultCaught(() =>
+  const pruneResult = await withActorRoleHookSyncFaultCaught(() =>
     pruneOrphanedRoleHooksFromAllBrains(
       { authorsDesired: input.authorsDesired, brains, configTargetDir },
       context,
@@ -77,7 +77,7 @@ export const syncRoleHooksIntoTarget = async (
     };
 
   // sync; a fault here keeps the prune's real removals in the report
-  const syncResult = await withActorHookSyncFaultCaught(() =>
+  const syncResult = await withActorRoleHookSyncFaultCaught(() =>
     syncAllRoleHooksIntoEachBrainRepl(
       { roles: input.roles, brains, configTargetDir },
       context,
@@ -94,7 +94,7 @@ export const syncRoleHooksIntoTarget = async (
 
   // then, with every manifest whole, swap each brain's per-rule hooks for its dispatchers;
   //   a fault here keeps the rules the sync already wrote in the report
-  const swapResult = await withActorHookSyncFaultCaught(() =>
+  const swapResult = await withActorRoleHookSyncFaultCaught(() =>
     setBrainHookDispatchersForTarget(
       { brains: input.brains, configTargetDir: input.configTargetDir },
       context,
@@ -129,15 +129,15 @@ export const syncRoleHooksIntoTarget = async (
 /**
  * .what = run one step; an allowlisted fault comes back as `{ error }`, all else rethrows
  * .why = prune, sync and swap each catch the same faults, by the one allowlist
- *   (`isActorHookSyncFault`)
+ *   (`isActorRoleHookSyncFault`)
  */
-const withActorHookSyncFaultCaught = async <T>(
+const withActorRoleHookSyncFaultCaught = async <T>(
   step: () => Promise<T>,
 ): Promise<T | { error: Error }> => {
   try {
     return await step();
   } catch (error) {
-    if (!isActorHookSyncFault(error)) throw error;
+    if (!isActorRoleHookSyncFault(error)) throw error;
     return { error };
   }
 };

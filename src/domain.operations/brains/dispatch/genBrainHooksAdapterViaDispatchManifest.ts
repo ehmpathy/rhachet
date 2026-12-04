@@ -7,7 +7,10 @@ import { asBrainHookOfBrainHookDispatchRule } from './asBrainHookOfBrainHookDisp
 import { getAllBrainHookDispatchEventsOfAdapter } from './getAllBrainHookDispatchEventsOfAdapter';
 import { getOneBrainHookDispatchManifest } from './getOneBrainHookDispatchManifest';
 import { getOneBrainHookDispatchRuleOfBrainHook } from './getOneBrainHookDispatchRuleOfBrainHook';
-import { type HookUnique, isHookOfUnique } from './isHookOfUnique';
+import {
+  type BrainHookUnique,
+  isBrainHookOfUnique,
+} from './isBrainHookOfUnique';
 import { setBrainHookDispatchManifest } from './setBrainHookDispatchManifest';
 
 /**
@@ -45,7 +48,7 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
   /**
    * .what = every rule, as a declared hook
    */
-  const getAllHooks = async (): Promise<BrainHook[]> =>
+  const getAllBrainHooks = async (): Promise<BrainHook[]> =>
     (await getRules()).flatMap((rule) => [
       asBrainHookOfBrainHookDispatchRule({ rule, events }),
     ]);
@@ -73,16 +76,17 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
     dao: {
       get: {
         async one(query) {
-          const hooks = await getAllHooks();
+          const hooks = await getAllBrainHooks();
           return (
-            hooks.find((hook) => isHookOfKey({ hook, key: query.by.unique })) ??
-            null
+            hooks.find((hook) =>
+              isBrainHookOfKey({ hook, key: query.by.unique }),
+            ) ?? null
           );
         },
         async all(query) {
-          const hooks = await getAllHooks();
+          const hooks = await getAllBrainHooks();
           return hooks.filter((hook) =>
-            isHookOfQuery({ hook, by: query?.by ?? null }),
+            isBrainHookOfQuery({ hook, by: query?.by ?? null }),
           );
         },
       },
@@ -114,23 +118,25 @@ export const genBrainHooksAdapterViaDispatchManifest = (input: {
 /**
  * .what = the unique key of a hook
  */
-type HookKey = HookUnique;
+type BrainHookKey = BrainHookUnique;
 
 /**
  * .what = whether a hook carries a unique key
  */
-const isHookOfKey = (input: { hook: BrainHook; key: HookKey }): boolean =>
-  isHookOfUnique({ hook: input.hook, unique: input.key });
+const isBrainHookOfKey = (input: {
+  hook: BrainHook;
+  key: BrainHookKey;
+}): boolean => isBrainHookOfUnique({ hook: input.hook, unique: input.key });
 
 /**
  * .what = whether a rule is the hook of a unique key
  */
 const isRuleOfKey = (input: {
   rule: BrainHookDispatchRule;
-  key: HookKey;
+  key: BrainHookKey;
   events: BrainHookDispatchEvent[];
 }): boolean =>
-  isHookOfKey({
+  isBrainHookOfKey({
     hook: asBrainHookOfBrainHookDispatchRule({
       rule: input.rule,
       events: input.events,
@@ -141,9 +147,9 @@ const isRuleOfKey = (input: {
 /**
  * .what = whether a hook fits a dao `all` query: each field the query names must match
  */
-const isHookOfQuery = (input: {
+const isBrainHookOfQuery = (input: {
   hook: BrainHook;
-  by: Partial<HookKey> | null;
+  by: Partial<BrainHookKey> | null;
 }): boolean => {
   const by = input.by ?? {};
   if (by.author && input.hook.author !== by.author) return false;
@@ -159,7 +165,7 @@ const isHookOfQuery = (input: {
 const asRulesWithRuleUpserted = (input: {
   rules: BrainHookDispatchRule[];
   rule: BrainHookDispatchRule;
-  key: HookKey;
+  key: BrainHookKey;
   events: BrainHookDispatchEvent[];
 }): BrainHookDispatchRule[] => {
   const isPresent = input.rules.some((rule) =>

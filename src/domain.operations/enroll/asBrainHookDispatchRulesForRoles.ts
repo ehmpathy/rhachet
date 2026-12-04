@@ -1,6 +1,6 @@
 import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 
-import { isHookAuthorOfEnrolledRoles } from './isHookAuthorOfEnrolledRoles';
+import { isBrainHookAuthorOfEnrolledRoles } from './isBrainHookAuthorOfEnrolledRoles';
 
 /**
  * .what = the rules authored by the given enrolled roles
@@ -13,7 +13,7 @@ export const asBrainHookDispatchRulesForRoles = (input: {
 }): BrainHookDispatchRule[] =>
   input.rules.filter(
     (rule) =>
-      isHookAuthorOfEnrolledRoles({
+      isBrainHookAuthorOfEnrolledRoles({
         author: rule.author,
         roles: input.roles,
       }) === true,

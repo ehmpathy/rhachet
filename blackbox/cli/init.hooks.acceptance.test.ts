@@ -429,7 +429,7 @@ module.exports = { getRoleRegistry };
   });
 
   given('[case7] a repo with an enrolled actor on disk (usecase.9)', () => {
-    // the per-actor pass of syncHooksForLinkedRoles: one `init --hooks` must apply
+    // the per-actor pass of syncRoleHooksForLinkedRoles: one `init --hooks` must apply
     // the SAME role hooks to the repo root AND to every enrolled actor's own brain
     // config dir, so an actor's brain/.claude/settings.json never drifts from root.
     // this proves it end-to-end with a REAL role-with-hooks package + a REAL actor

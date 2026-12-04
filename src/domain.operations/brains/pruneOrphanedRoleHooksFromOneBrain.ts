@@ -1,7 +1,7 @@
 import type { BrainHook } from '@src/domain.objects/BrainHook';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 
-import { isHookAuthorOfRole } from './isHookAuthorOfRole';
+import { isBrainHookAuthorOfRole } from './isBrainHookAuthorOfRole';
 
 /**
  * .what = removes hooks from roles that are no longer linked
@@ -21,7 +21,7 @@ export const pruneOrphanedRoleHooksFromOneBrain = async (input: {
 
   // identify rhachet-managed hooks by author pattern
   const rhachetHooks = allHooks.filter((h) =>
-    isHookAuthorOfRole({ author: h.author }),
+    isBrainHookAuthorOfRole({ author: h.author }),
   );
 
   // find orphaned hooks (author not in linked roles)

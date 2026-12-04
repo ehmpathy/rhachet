@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 /**
  * .what = looks up a package's entry file as a file: URL, from a caller repo's package.json
  * .why  = all three brain/role load-sites (getAvailableBrains,
- *         getBrainHooksAdapterByConfigImplicit, getLinkedRolesWithHooks) load a third-party
+ *         getBrainHooksAdapterByConfigImplicit, getLinkedRolesWithRoleHooks) load a third-party
  *         package FROM THE CALLER'S repo (context.cwd/gitroot), honor the package's exports
  *         map, then hand the entry to importEsmSafe as a file: URL so an esm entry loads too.
  *         all three route that load through the shared importPackageExports leaf, which calls

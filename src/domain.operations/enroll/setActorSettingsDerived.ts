@@ -4,7 +4,7 @@ import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActo
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { setBrainDirSettingsLayout } from '@src/domain.operations/actor/enrolled/setBrainDirSettingsLayout';
 import { readClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
-import { asHookUniqueKey } from '@src/domain.operations/brains/dispatch/asHookUniqueKey';
+import { asBrainHookUniqueKey } from '@src/domain.operations/brains/dispatch/asBrainHookUniqueKey';
 import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getBrainHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getBrainHookDispatchManifestPathOfBrainDir';
 import { getOneBrainHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneBrainHookDispatchManifest';
@@ -21,7 +21,7 @@ import { genBrainCliConfigArtifact } from './genBrainCliConfigArtifact';
  *        over actors (init's hook sync) calls ONE operation here rather than compose the layout,
  *        the brain dir paths and the derivation itself. enroll reads actor, never the reverse
  *
- * .note = the hooks come back as two maps, keyed by identity (`asHookUniqueKey`) and valued by the
+ * .note = the hooks come back as two maps, keyed by identity (`asBrainHookUniqueKey`) and valued by the
  *   whole hook body (matcher included); the caller tallies them in its own report vocabulary
  * .note = the `claudeMdExcludes` come back before and after too, so a report can name each
  *   entry the derivation dropped — a per-machine home path above all
@@ -39,7 +39,7 @@ export const setActorSettingsDerived = async (input: {
       exid: input.actor.exid,
     }),
   });
-  const before = await getAllHooksByKeyOfBrainDir({ brainDir });
+  const before = await getAllBrainHooksByKeyOfBrainDir({ brainDir });
   const excludesBefore = await getAllClaudeMdExcludesOfBrainDir({ brainDir });
   await setBrainDirSettingsLayout({
     repoPath: input.repoPath,
@@ -54,7 +54,7 @@ export const setActorSettingsDerived = async (input: {
     exid: input.actor.exid,
     repoPath: input.repoPath,
   });
-  const after = await getAllHooksByKeyOfBrainDir({ brainDir });
+  const after = await getAllBrainHooksByKeyOfBrainDir({ brainDir });
   const excludesAfter = await getAllClaudeMdExcludesOfBrainDir({ brainDir });
   return {
     hooks: { before, after },
@@ -79,7 +79,7 @@ const getAllClaudeMdExcludesOfBrainDir = async (input: {
 };
 
 /**
- * .what = every hook that runs for a brain dir, keyed by identity (`asHookUniqueKey`), valued by its
+ * .what = every hook that runs for a brain dir, keyed by identity (`asBrainHookUniqueKey`), valued by its
  *         body (matcher and timeout): each settings hook but the dispatcher, plus each rule of
  *         the dispatch manifest beside it
  * .why = a before/after pair of these tallies what one derivation added, changed, and
@@ -89,7 +89,7 @@ const getAllClaudeMdExcludesOfBrainDir = async (input: {
  * .note = a settings hook's timeout is in claude's unit, seconds, as the published claude
  *   adapter writes it; the manifest holds seconds too, so both read as written
  */
-const getAllHooksByKeyOfBrainDir = async (input: {
+const getAllBrainHooksByKeyOfBrainDir = async (input: {
   brainDir: string;
 }): Promise<Map<string, string>> => {
   const settings = await readClaudeCodeSettings({
@@ -110,7 +110,7 @@ const getAllHooksByKeyOfBrainDir = async (input: {
           .map(
             (hook) =>
               [
-                asHookUniqueKey({
+                asBrainHookUniqueKey({
                   hook: {
                     author: hook.author ?? '',
                     event,
@@ -125,7 +125,7 @@ const getAllHooksByKeyOfBrainDir = async (input: {
     ...(manifest?.rules ?? []).map(
       (rule) =>
         [
-          asHookUniqueKey({ hook: rule }),
+          asBrainHookUniqueKey({ hook: rule }),
           asBody({ matcher: rule.matcher, timeout: rule.timeoutSeconds }),
         ] as const,
     ),

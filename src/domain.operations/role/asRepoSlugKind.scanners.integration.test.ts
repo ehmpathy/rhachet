@@ -10,7 +10,7 @@ import {
 
 import { putSampleFile } from '@src/.test/assets/genSampleRepoWithLinkedRole';
 import { ContextCli } from '@src/domain.objects/ContextCli';
-import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
+import { getLinkedRolesWithRoleHooks } from '@src/domain.operations/brains/getLinkedRolesWithRoleHooks';
 import { discoverInitExecutables } from '@src/domain.operations/invoke/discoverInitExecutables';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
 import { findUniqueRoleDir } from '@src/domain.operations/invoke/findUniqueRoleDir';
@@ -208,7 +208,7 @@ describe('asRepoSlugKind, across every scanner of `.agent/`', () => {
 
       when('[t6] the linked roles with hooks are loaded', () => {
         const result = useBeforeAll(async () =>
-          getLinkedRolesWithHooks(
+          getLinkedRolesWithRoleHooks(
             { rolesHeld: null },
             new ContextCli({ cwd: scene.repo, gitroot: scene.repo }),
           ),
