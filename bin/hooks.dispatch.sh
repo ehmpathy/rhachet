@@ -149,12 +149,12 @@ if [[ "$__rhx_dispatch_made" != 1 ]]; then
 fi
 
 # the key the event's matcher reads, per claude's hooks reference
-# .note = only the events a dispatcher is written for (CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT), plus
-#   PermissionRequest, whose decision merge `[t22]` pins; any other event reads no key, so only a
-#   `*` rule fits it, as on Stop and UserPromptSubmit
+# .note = only the tool events a dispatcher is written for (CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT and
+#   its after twin), plus PermissionRequest, whose decision merge `[t22]` pins; any other event
+#   reads no key, so only a `*` rule fits it, as on Stop and UserPromptSubmit
 __rhx_dispatch_key=''
 case "$__rhx_dispatch_event" in
-  PreToolUse | PermissionRequest) __rhx_dispatch_keyname='tool_name' ;;
+  PreToolUse | PostToolUse | PermissionRequest) __rhx_dispatch_keyname='tool_name' ;;
   SessionStart) __rhx_dispatch_keyname='source' ;;
   *) __rhx_dispatch_keyname='' ;;
 esac

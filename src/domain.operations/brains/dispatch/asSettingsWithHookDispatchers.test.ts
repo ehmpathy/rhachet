@@ -5,7 +5,7 @@ import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCod
 
 import { asHookDispatchersOfRules } from './asHookDispatchersOfRules';
 import { asSettingsWithHookDispatchers } from './asSettingsWithHookDispatchers';
-import { HOOK_DISPATCH } from './constants';
+import { HOOK_DISPATCH, HOOK_DISPATCH_EVENTS } from './constants';
 
 const MANIFEST_PATH =
   '.agent/.actors/actor.via.slug=demo/brain/.claude/hooks.dispatch.manifest';
@@ -74,6 +74,7 @@ describe('asSettingsWithHookDispatchers', () => {
         () => {
           const dispatchers = asHookDispatchersOfRules({
             rules,
+            events: HOOK_DISPATCH_EVENTS,
             manifestPathRel: MANIFEST_PATH,
           });
           dispatchers.map((dispatcher) => {
@@ -122,9 +123,7 @@ describe('asSettingsWithHookDispatchers', () => {
             matchers: (entries ?? []).map((entry) => entry.matcher),
           })),
         ).toEqual(
-          ['SessionStart', 'PreToolUse', 'UserPromptSubmit', 'Stop'].map(
-            (event) => ({ event, matchers: ['*'] }),
-          ),
+          HOOK_DISPATCH_EVENTS.map((event) => ({ event, matchers: ['*'] })),
         );
         expect(commandsOf({ settings: result, event: 'PreToolUse' })).toEqual([
           commandOf('PreToolUse'),
@@ -165,7 +164,9 @@ describe('asSettingsWithHookDispatchers', () => {
             commandOf('Stop'),
             commandOf('SessionStart'),
             commandOf('PreToolUse'),
+            commandOf('PostToolUse'),
             commandOf('UserPromptSubmit'),
+            commandOf('StopFailure'),
           ]);
         });
 
@@ -228,8 +229,14 @@ describe('asSettingsWithHookDispatchers', () => {
               { matcher: 'Bash', hooks: [handHook] },
               { matcher: '*', hooks: [dispatcherOf('PreToolUse')] },
             ],
+            PostToolUse: [
+              { matcher: '*', hooks: [dispatcherOf('PostToolUse')] },
+            ],
             UserPromptSubmit: [
               { matcher: '*', hooks: [dispatcherOf('UserPromptSubmit')] },
+            ],
+            StopFailure: [
+              { matcher: '*', hooks: [dispatcherOf('StopFailure')] },
             ],
           });
         });

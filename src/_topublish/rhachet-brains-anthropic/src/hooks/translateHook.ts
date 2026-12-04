@@ -77,6 +77,10 @@ export const translateHookToClaudeCode = (input: {
   if (hook.event === 'onTool' && hook.filter?.when === 'after')
     return { event: 'PostToolUse', entry: buildEntry(matcher) };
 
+  // for onStop, filter.when 'after' fires on StopFailure: the turn ended on an api error
+  if (hook.event === 'onStop' && hook.filter?.when === 'after')
+    return { event: 'StopFailure', entry: buildEntry(matcher) };
+
   // for onStop and onTalk, and onTool before, use the event map
   return { event: EVENT_MAP[hook.event], entry: buildEntry(matcher) };
 };
@@ -103,11 +107,13 @@ export const translateHookFromClaudeCode = (input: {
     }));
   }
 
-  // PostToolUse maps to onTool with filter.when='after' (PreToolUse is the default, 'before')
-  if (event === 'PostToolUse') {
+  // PostToolUse reads back as onTool, StopFailure as onStop, each with filter.when='after'
+  if (event === 'PostToolUse' || event === 'StopFailure') {
+    const eventOfAfter: BrainHookEvent =
+      event === 'PostToolUse' ? 'onTool' : 'onStop';
     return entry.hooks.map((h) => ({
       author,
-      event: 'onTool' as BrainHookEvent,
+      event: eventOfAfter,
       command: h.command,
       timeout: h.timeout ? { milliseconds: h.timeout } : { seconds: 30 },
       // a filter names its `what` always; a declared after-hook carries one

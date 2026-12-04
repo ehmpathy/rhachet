@@ -1,5 +1,20 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`asHookDispatchSwapLines a brain whose adapter cannot place an event names its rules as unsupported, on every sync 1`] = `
+"🪝 hook dispatchers set
+   └─ claude-code
+      ├─ 12 rules → 4 dispatchers, one per event
+      │  ├─ SessionStart = 3 rules
+      │  ├─ PreToolUse = 7 rules
+      │  ├─ UserPromptSubmit = 1 rule
+      │  └─ Stop = 1 rule
+      ├─ 🟡 3 rules unsupported, on events this brain cannot place
+      │  ├─ PostToolUse = 2 rules
+      │  ├─ StopFailure = 1 rule
+      │  └─ fix = upgrade the brain supplier package, or move the rules to an event it places
+      └─ manifest = .claude/hooks.dispatch.manifest"
+`;
+
 exports[`asHookDispatchSwapLines a brain whose manifest is gone names the dispatchers it took back 1`] = `
 "🪝 hook dispatchers set
    └─ claude-code

@@ -1,5 +1,6 @@
 import type { BrainHook } from '@src/domain.objects/BrainHook';
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
+import { BrainHookMoment } from '@src/domain.objects/BrainHookMoment';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 
 import {
@@ -15,13 +16,14 @@ import {
 /**
  * .what = every claude event bucket a rhachet hook event may be written to
  * .why = one rhachet event spans several claude buckets (onBoot: SessionStart and the
- *   compact events; onTool: PreToolUse and PostToolUse), so a delete or a move must search all
+ *   compact events; onTool: PreToolUse and PostToolUse; onStop: Stop and StopFailure), so a
+ *   delete or a move must search all
  */
 const getClaudeEventsForHookEvent = (event: BrainHookEvent): string[] => {
   if (event === 'onBoot') return ['SessionStart', 'PreCompact', 'PostCompact'];
   if (event === 'onTool') return ['PreToolUse', 'PostToolUse'];
   if (event === 'onTalk') return ['UserPromptSubmit'];
-  return ['Stop'];
+  return ['Stop', 'StopFailure'];
 };
 
 /**
@@ -35,6 +37,15 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
 
   return {
     slug: 'claude-code',
+    // every moment translateHookToClaudeCode places
+    moments: [
+      new BrainHookMoment({ event: 'onBoot', when: 'before' }),
+      new BrainHookMoment({ event: 'onTool', when: 'before' }),
+      new BrainHookMoment({ event: 'onTool', when: 'after' }),
+      new BrainHookMoment({ event: 'onTalk', when: 'before' }),
+      new BrainHookMoment({ event: 'onStop', when: 'before' }),
+      new BrainHookMoment({ event: 'onStop', when: 'after' }),
+    ],
     dao: {
       get: {
         /**
