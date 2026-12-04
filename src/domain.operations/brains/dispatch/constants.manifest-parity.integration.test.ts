@@ -4,15 +4,15 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  HOOK_DISPATCH_MANIFEST_FIELDS,
-  HOOK_DISPATCH_MANIFEST_HEAD,
-  HOOK_DISPATCH_MANIFEST_VERSION,
-} from './asHookDispatchManifestText';
+  BRAIN_HOOK_DISPATCH_MANIFEST_FIELDS,
+  BRAIN_HOOK_DISPATCH_MANIFEST_HEAD,
+  BRAIN_HOOK_DISPATCH_MANIFEST_VERSION,
+} from './asBrainHookDispatchManifestText';
 import {
-  HOOK_DISPATCH,
-  HOOK_DISPATCH_EVENTS,
-  HOOK_DISPATCH_MATCHER_KEY_OF_EVENT,
-  HOOK_DISPATCH_MATCHER_LIST,
+  BRAIN_HOOK_DISPATCH,
+  BRAIN_HOOK_DISPATCH_EVENTS,
+  BRAIN_HOOK_DISPATCH_MATCHER_KEY_OF_EVENT,
+  BRAIN_HOOK_DISPATCH_MATCHER_LIST,
 } from './constants';
 
 describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch.sh', () => {
@@ -47,7 +47,7 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
             ].map((match) => match[1]!);
             const namesRead = names.slice(0, names.indexOf('extra') + 1);
             expect(namesRead).toEqual([
-              ...HOOK_DISPATCH_MANIFEST_FIELDS,
+              ...BRAIN_HOOK_DISPATCH_MANIFEST_FIELDS,
               'extra',
             ]);
           },
@@ -63,10 +63,10 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
           ].map((match) => match[1]!);
           expect(versions.length).toBeGreaterThan(0);
           expect([...new Set(versions)]).toEqual([
-            HOOK_DISPATCH_MANIFEST_VERSION,
+            BRAIN_HOOK_DISPATCH_MANIFEST_VERSION,
           ]);
-          expect(HOOK_DISPATCH_MANIFEST_HEAD).toContain(
-            `# rhachet hooks.dispatch manifest ${HOOK_DISPATCH_MANIFEST_VERSION} `,
+          expect(BRAIN_HOOK_DISPATCH_MANIFEST_HEAD).toContain(
+            `# rhachet hooks.dispatch manifest ${BRAIN_HOOK_DISPATCH_MANIFEST_VERSION} `,
           );
         });
       });
@@ -81,7 +81,7 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
           // two reads: the rule match, and the malformed-rule gate check; each must equal it
           expect(patterns.length).toBeGreaterThan(0);
           expect([...new Set(patterns)]).toEqual([
-            HOOK_DISPATCH_MATCHER_LIST.source,
+            BRAIN_HOOK_DISPATCH_MATCHER_LIST.source,
           ]);
         });
       });
@@ -89,7 +89,7 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
       when('[t3] the bash TERM-to-KILL grace is read', () => {
         then('it equals the declared grace', () => {
           const grace = scene.dispatcher.match(/__rhx_dispatch_grace=(\d+)/);
-          expect(Number(grace?.[1])).toEqual(HOOK_DISPATCH.timeoutGraceSeconds);
+          expect(Number(grace?.[1])).toEqual(BRAIN_HOOK_DISPATCH.timeoutGraceSeconds);
         });
       });
 
@@ -116,13 +116,13 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
               arms().find((arm) => arm.events.includes(claudeEvent)) ??
               arms().find((arm) => arm.events.includes('*'))
             )?.key ?? '';
-          const keysRead = HOOK_DISPATCH_EVENTS.map((event) => ({
+          const keysRead = BRAIN_HOOK_DISPATCH_EVENTS.map((event) => ({
             event,
             key: keyOfEvent(event),
           }));
-          const keysDeclared = HOOK_DISPATCH_EVENTS.map((event) => ({
+          const keysDeclared = BRAIN_HOOK_DISPATCH_EVENTS.map((event) => ({
             event,
-            key: HOOK_DISPATCH_MATCHER_KEY_OF_EVENT[event] ?? '',
+            key: BRAIN_HOOK_DISPATCH_MATCHER_KEY_OF_EVENT[event] ?? '',
           }));
           expect(keysRead).toEqual(keysDeclared);
         });

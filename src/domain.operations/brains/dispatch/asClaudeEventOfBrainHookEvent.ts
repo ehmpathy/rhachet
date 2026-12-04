@@ -4,8 +4,8 @@ import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 import {
   CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
   CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
-  type HookDispatchEvent,
-} from '@src/domain.objects/HookDispatchEvent';
+  type BrainHookDispatchEvent,
+} from '@src/domain.objects/BrainHookDispatchEvent';
 
 /**
  * .what = the claude hook event a rhachet hook event lands under, as the claude adapter places it
@@ -17,7 +17,7 @@ import {
 export const asClaudeEventOfBrainHookEvent = (input: {
   event: BrainHookEvent;
   when: 'before' | 'after' | null;
-}): HookDispatchEvent => {
+}): BrainHookDispatchEvent => {
   // an after-hook lands on its event's after moment, where one exists
   if (input.when === 'after') {
     const foundAfter = CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT[input.event];

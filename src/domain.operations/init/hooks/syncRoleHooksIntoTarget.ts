@@ -3,13 +3,13 @@ import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import {
-  type HookDispatchSwap,
-  setHookDispatchersForTarget,
-} from '@src/domain.operations/brains/dispatch/setHookDispatchersForTarget';
+  type BrainHookDispatchSwap,
+  setBrainHookDispatchersForTarget,
+} from '@src/domain.operations/brains/dispatch/setBrainHookDispatchersForTarget';
 import {
-  type HookDispatchManifestRepair,
-  setHookDispatchManifestsRepairedForTarget,
-} from '@src/domain.operations/brains/dispatch/setHookDispatchManifestsRepairedForTarget';
+  type BrainHookDispatchManifestRepair,
+  setBrainHookDispatchManifestsRepairedForTarget,
+} from '@src/domain.operations/brains/dispatch/setBrainHookDispatchManifestsRepairedForTarget';
 import { pruneOrphanedRoleHooksFromAllBrains } from '@src/domain.operations/brains/pruneOrphanedRoleHooksFromAllBrains';
 import { syncAllRoleHooksIntoEachBrainRepl } from '@src/domain.operations/brains/syncAllRoleHooksIntoEachBrainRepl';
 
@@ -33,10 +33,10 @@ export const syncRoleHooksIntoTarget = async (
   },
   context: ContextCli,
 ): Promise<{
-  repairs: HookDispatchManifestRepair[];
+  repairs: BrainHookDispatchManifestRepair[];
   pruneResult: Awaited<ReturnType<typeof pruneOrphanedRoleHooksFromAllBrains>>;
   syncResult: Awaited<ReturnType<typeof syncAllRoleHooksIntoEachBrainRepl>>;
-  swaps: HookDispatchSwap[];
+  swaps: BrainHookDispatchSwap[];
   faults: Array<{ error: Error }>;
 }> => {
   const brains = input.brains ?? undefined;
@@ -45,7 +45,7 @@ export const syncRoleHooksIntoTarget = async (
   // first, repair each manifest that holds a corrupt row: the prune, the sync and the swap each
   //   read it, and a dispatcher that met it names this very sync as the fix
   const repairResult = await withActorHookSyncFaultCaught(() =>
-    setHookDispatchManifestsRepairedForTarget(
+    setBrainHookDispatchManifestsRepairedForTarget(
       { brains: input.brains, configTargetDir: input.configTargetDir },
       context,
     ),
@@ -95,7 +95,7 @@ export const syncRoleHooksIntoTarget = async (
   // then, with every manifest whole, swap each brain's per-rule hooks for its dispatchers;
   //   a fault here keeps the rules the sync already wrote in the report
   const swapResult = await withActorHookSyncFaultCaught(() =>
-    setHookDispatchersForTarget(
+    setBrainHookDispatchersForTarget(
       { brains: input.brains, configTargetDir: input.configTargetDir },
       context,
     ),

@@ -6,9 +6,9 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { setupBrainHooksAdapterPackage } from '@/blackbox/.test/infra/brainDirBootJourney';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
-  getAllHookDispatchManifestRows,
-  HOOK_DISPATCH_AUTHOR,
-} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
+  getAllBrainHookDispatchManifestRows,
+  BRAIN_HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllBrainHookDispatchManifestRows';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -142,7 +142,7 @@ describe('rhx init — a repo with .agent/repo=.mods', () => {
 
       then('the repo actor dispatch manifest holds the one stop sweep, carried by repo=.this/role=any', async () => {
         // role hooks are rules of the dispatch manifest; the settings hold one dispatcher per event
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: asAmbientBrainPath({ repo: repo.path, file: '' }),
         });
         const sweeps = rows.filter((row) =>
@@ -158,12 +158,12 @@ describe('rhx init — a repo with .agent/repo=.mods', () => {
           asAmbientBrainPath({ repo: repo.path, file: 'settings.of.repo.json' }),
           'utf-8',
         );
-        expect(settings).toContain(HOOK_DISPATCH_AUTHOR);
+        expect(settings).toContain(BRAIN_HOOK_DISPATCH_AUTHOR);
         expect(settings).not.toContain('roles cost --all --when hook.onStop');
       });
 
       then('the mod is no hook author of its own', async () => {
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: asAmbientBrainPath({ repo: repo.path, file: '' }),
         });
         const settings = await fs.readFile(

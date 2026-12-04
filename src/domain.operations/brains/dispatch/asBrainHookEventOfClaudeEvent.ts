@@ -7,7 +7,7 @@ import {
 import {
   CLAUDE_EVENT_AFTER_OF_BRAIN_HOOK_EVENT,
   CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT,
-} from '@src/domain.objects/HookDispatchEvent';
+} from '@src/domain.objects/BrainHookDispatchEvent';
 
 /**
  * .what = the rhachet hook event a claude hook event reads back as

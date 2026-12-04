@@ -11,9 +11,9 @@ import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import {
-  getAllHookDispatchManifestRows,
-  HOOK_DISPATCH_AUTHOR,
-} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
+  getAllBrainHookDispatchManifestRows,
+  BRAIN_HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllBrainHookDispatchManifestRows';
 import { getOneFocusReceiptBlock } from '@/blackbox/.test/infra/getOneFocusReceiptBlock';
 import {
   asSnapshotSafe,
@@ -186,7 +186,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
       });
 
       then('the role keeps its hooks — hooks follow the role, never the focus', async () => {
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: asRepoClaudeDir({ dir: testDir }),
         });
         expect(rows.some((row) => row.author.endsWith('/role=mechanic'))).toEqual(true);
@@ -545,7 +545,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
       });
 
       then("mechanic's hooks land in the repo actor's dispatch manifest", async () => {
-        const rows = await getAllHookDispatchManifestRows({
+        const rows = await getAllBrainHookDispatchManifestRows({
           claudeDir: asRepoClaudeDir({ dir: testDir }),
         });
         expect(rows.some((row) => row.author.endsWith('/role=mechanic'))).toEqual(true);
@@ -553,7 +553,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
 
       then("the repo actor's settings start mechanic's hooks via the dispatcher", () => {
         expect(readFileSync(asRepoSettingsPath({ dir: testDir }), 'utf8')).toContain(
-          HOOK_DISPATCH_AUTHOR,
+          BRAIN_HOOK_DISPATCH_AUTHOR,
         );
       });
     });

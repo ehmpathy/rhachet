@@ -1,7 +1,7 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleHomeWithBrainDir } from '@src/.test/assets/genSampleHomeWithBrainDir';
-import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
+import { genSampleBrainHookDispatchRule } from '@src/.test/assets/genSampleBrainHookDispatchRule';
 import { genSampleSettingsOfRoles } from '@src/.test/assets/genSampleHookOfRole';
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { BrainHook } from '@src/domain.objects/BrainHook';
@@ -10,10 +10,10 @@ import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActo
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { asHookUniqueKey } from '@src/domain.operations/brains/dispatch/asHookUniqueKey';
-import { asSettingsWithHookDispatchers } from '@src/domain.operations/brains/dispatch/asSettingsWithHookDispatchers';
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
-import { getOneHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneHookDispatchManifest';
-import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setHookDispatchManifest';
+import { asSettingsWithBrainHookDispatchers } from '@src/domain.operations/brains/dispatch/asSettingsWithBrainHookDispatchers';
+import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { getOneBrainHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneBrainHookDispatchManifest';
+import { setBrainHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setBrainHookDispatchManifest';
 
 import {
   mkdirSync,
@@ -226,7 +226,7 @@ describe('setActorSettingsDerived', () => {
           grove: '{}\n',
         });
         const rulesAll = ['any', 'zeta', 'omega'].map((role) =>
-          genSampleHookDispatchRule({
+          genSampleBrainHookDispatchRule({
             author: `repo=fixture/role=${role}`,
             command: `echo ${role}`,
           }),
@@ -236,12 +236,12 @@ describe('setActorSettingsDerived', () => {
         const repoBrainDir = getBrainOndiskDir({
           actorDir: getOneRepoActorOndiskDir({ repoPath }),
         });
-        const repoManifestPath = join(repoBrainDir, HOOK_DISPATCH.manifest);
-        await setHookDispatchManifest({
+        const repoManifestPath = join(repoBrainDir, BRAIN_HOOK_DISPATCH.manifest);
+        await setBrainHookDispatchManifest({
           path: repoManifestPath,
           rules: rulesAll,
         });
-        const settingsOfRepoActor = asSettingsWithHookDispatchers({
+        const settingsOfRepoActor = asSettingsWithBrainHookDispatchers({
           settings: {},
           rules: rulesAll,
           manifestPathRel: relative(repoPath, repoManifestPath),
@@ -275,8 +275,8 @@ describe('setActorSettingsDerived', () => {
           actorDir: getActorOndiskDir({ repoPath, exid: actor.exid }),
         });
         mkdirSync(brainDir, { recursive: true });
-        await setHookDispatchManifest({
-          path: join(brainDir, HOOK_DISPATCH.manifest),
+        await setBrainHookDispatchManifest({
+          path: join(brainDir, BRAIN_HOOK_DISPATCH.manifest),
           rules: rulesAll,
         });
         writeFileSync(
@@ -312,8 +312,8 @@ describe('setActorSettingsDerived', () => {
         });
 
         then("the actor's manifest drops the roles it lacks", async () => {
-          const manifest = await getOneHookDispatchManifest({
-            path: join(scene.brainDir, HOOK_DISPATCH.manifest),
+          const manifest = await getOneBrainHookDispatchManifest({
+            path: join(scene.brainDir, BRAIN_HOOK_DISPATCH.manifest),
           });
           expect(manifest?.rules.map((rule) => rule.author)).toEqual([
             'repo=fixture/role=zeta',
@@ -325,11 +325,11 @@ describe('setActorSettingsDerived', () => {
             join(scene.brainDir, 'settings.of.repo.json'),
             'utf8',
           );
-          expect(settings).toContain(HOOK_DISPATCH.author);
+          expect(settings).toContain(BRAIN_HOOK_DISPATCH.author);
           expect(settings).toContain(
             relative(
               scene.repoPath,
-              join(scene.brainDir, HOOK_DISPATCH.manifest),
+              join(scene.brainDir, BRAIN_HOOK_DISPATCH.manifest),
             ),
           );
           expect(settings).not.toContain(
@@ -338,7 +338,7 @@ describe('setActorSettingsDerived', () => {
         });
 
         then("the repo actor's manifest stays as it was", async () => {
-          const manifest = await getOneHookDispatchManifest({
+          const manifest = await getOneBrainHookDispatchManifest({
             path: scene.repoManifestPath,
           });
           expect(manifest?.rules).toHaveLength(3);
@@ -361,7 +361,7 @@ describe('setActorSettingsDerived', () => {
           slug: 'actor-settings-derived-moved-home',
           grove: '{}\n',
         });
-        const rule = genSampleHookDispatchRule({
+        const rule = genSampleBrainHookDispatchRule({
           event: 'SessionStart',
           matcher: '*',
           timeoutSeconds: 25,
@@ -373,15 +373,15 @@ describe('setActorSettingsDerived', () => {
         const repoBrainDir = getBrainOndiskDir({
           actorDir: getOneRepoActorOndiskDir({ repoPath }),
         });
-        const repoManifestPath = join(repoBrainDir, HOOK_DISPATCH.manifest);
-        await setHookDispatchManifest({
+        const repoManifestPath = join(repoBrainDir, BRAIN_HOOK_DISPATCH.manifest);
+        await setBrainHookDispatchManifest({
           path: repoManifestPath,
           rules: [rule],
         });
         writeFileSync(
           join(repoBrainDir, 'settings.of.repo.json'),
           JSON.stringify(
-            asSettingsWithHookDispatchers({
+            asSettingsWithBrainHookDispatchers({
               settings: {},
               rules: [rule],
               manifestPathRel: relative(repoPath, repoManifestPath),
@@ -406,7 +406,7 @@ describe('setActorSettingsDerived', () => {
           actorDir: getActorOndiskDir({ repoPath, exid: actor.exid }),
         });
         mkdirSync(brainDir, { recursive: true });
-        rmSync(join(brainDir, HOOK_DISPATCH.manifest), { force: true }); // a per-rule actor holds no manifest
+        rmSync(join(brainDir, BRAIN_HOOK_DISPATCH.manifest), { force: true }); // a per-rule actor holds no manifest
         writeFileSync(
           join(brainDir, 'settings.of.repo.json'),
           JSON.stringify({

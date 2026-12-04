@@ -21,7 +21,7 @@ import { asSettingsWithAttributionOff } from './asSettingsWithAttributionOff';
 import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';
 import { getSettingsForRoles } from './getSettingsForRoles';
-import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManifestDerived';
+import { setActorBrainHookDispatchManifestDerived } from './setActorBrainHookDispatchManifestDerived';
 
 /**
  * .what = writes an actor's `settings.of.repo.json`: the repo actor's settings, narrowed to
@@ -151,7 +151,7 @@ const setActorSettingsRepoWithinLock = async (input: {
   //     main: the root sync writes no repo actor manifest there, so a manifest on disk is stale
   const settingsNarrowed =
     hooksOfLinkedRoles === null
-      ? await setActorHookDispatchManifestDerived({
+      ? await setActorBrainHookDispatchManifestDerived({
           settings: settingsNarrowedByAuthor,
           settingsSource,
           roles: enrollment.roles,

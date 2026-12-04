@@ -3,8 +3,8 @@ import { given, then, when } from 'test-fns';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  HOOK_DISPATCH_RHX_SHORT_CIRCUITS,
-  HOOK_DISPATCH_RUN_FLAGS,
+  BRAIN_HOOK_DISPATCH_RHX_SHORT_CIRCUITS,
+  BRAIN_HOOK_DISPATCH_RUN_FLAGS,
 } from './constants';
 
 /**
@@ -23,7 +23,7 @@ describe('hook dispatch route tables, against the files that own them', () => {
             (match) => match[1]!,
           );
           expect([...new Set(sent)].sort()).toEqual(
-            [...HOOK_DISPATCH_RHX_SHORT_CIRCUITS].sort(),
+            [...BRAIN_HOOK_DISPATCH_RHX_SHORT_CIRCUITS].sort(),
           );
         },
       );
@@ -42,7 +42,7 @@ describe('hook dispatch route tables, against the files that own them', () => {
             match[1]!.split(/[ ,]+/).filter((word) => word.startsWith('-')),
         );
         expect([...new Set(declared)].sort()).toEqual(
-          [...HOOK_DISPATCH_RUN_FLAGS].sort(),
+          [...BRAIN_HOOK_DISPATCH_RUN_FLAGS].sort(),
         );
       });
     });

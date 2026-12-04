@@ -1,4 +1,4 @@
-import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
+import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 
 /**
  * .what = each event whose rules no dispatcher reaches, with its rule count
@@ -8,7 +8,7 @@ import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
  * .note = only events that have rules; an event with no rules and no wire is no gap
  */
 export const asRuleCountsUnwiredByEvent = (input: {
-  rules: Pick<HookDispatchRule, 'event'>[] | null;
+  rules: Pick<BrainHookDispatchRule, 'event'>[] | null;
   events: string[];
 }): Array<{ event: string; rules: number }> => {
   // no manifest, no rule to strand

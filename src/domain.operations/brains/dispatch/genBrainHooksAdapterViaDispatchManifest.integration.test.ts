@@ -5,10 +5,10 @@ import { BrainHook } from '@src/domain.objects/BrainHook';
 
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOOK_DISPATCH } from './constants';
+import { BRAIN_HOOK_DISPATCH } from './constants';
 import { genBrainHooksAdapterViaDispatchManifest } from './genBrainHooksAdapterViaDispatchManifest';
-import { getOneHookDispatchManifest } from './getOneHookDispatchManifest';
-import { setHookDispatchManifestMigratedFromSettings } from './setHookDispatchManifestMigratedFromSettings';
+import { getOneBrainHookDispatchManifest } from './getOneBrainHookDispatchManifest';
+import { setBrainHookDispatchManifestMigratedFromSettings } from './setBrainHookDispatchManifestMigratedFromSettings';
 
 /**
  * .what = a temp repo whose claude settings hold one role hook and one hand-added hook, and the
@@ -32,7 +32,7 @@ const genScene = async (input: { slug: string }) => {
   });
   await inner.dao.set.upsert({ hook: hookRole });
   await inner.dao.set.upsert({ hook: hookHand });
-  const manifestPath = join(repoPath, '.claude', HOOK_DISPATCH.manifest);
+  const manifestPath = join(repoPath, '.claude', BRAIN_HOOK_DISPATCH.manifest);
   const adapter = genBrainHooksAdapterViaDispatchManifest({
     adapter: inner,
     manifestPath,
@@ -66,13 +66,13 @@ describe('genBrainHooksAdapterViaDispatchManifest', () => {
       '[t1] the migration runs, then the hooks are read through the adapter',
       () => {
         const result = useBeforeAll(async () => {
-          const migration = await setHookDispatchManifestMigratedFromSettings({
+          const migration = await setBrainHookDispatchManifestMigratedFromSettings({
             adapterOfBrain: scene.inner,
             manifestPath: scene.manifestPath,
             repoPath: scene.repoPath,
           });
           const migrationAgain =
-            await setHookDispatchManifestMigratedFromSettings({
+            await setBrainHookDispatchManifestMigratedFromSettings({
               adapterOfBrain: scene.inner,
               manifestPath: scene.manifestPath,
               repoPath: scene.repoPath,
@@ -81,7 +81,7 @@ describe('genBrainHooksAdapterViaDispatchManifest', () => {
             migration,
             migrationAgain,
             hooks: await scene.adapter.dao.get.all(),
-            manifest: await getOneHookDispatchManifest({
+            manifest: await getOneBrainHookDispatchManifest({
               path: scene.manifestPath,
             }),
           };
@@ -113,7 +113,7 @@ describe('genBrainHooksAdapterViaDispatchManifest', () => {
   given('[case2] a manifest the adapter already seeded', () => {
     const scene = useBeforeAll(async () => {
       const base = await genScene({ slug: 'dispatch-adapter-write' });
-      await setHookDispatchManifestMigratedFromSettings({
+      await setBrainHookDispatchManifestMigratedFromSettings({
         adapterOfBrain: base.inner,
         manifestPath: base.manifestPath,
         repoPath: base.repoPath,
@@ -133,7 +133,7 @@ describe('genBrainHooksAdapterViaDispatchManifest', () => {
         await scene.adapter.dao.set.upsert({ hook: hookNew });
         await scene.adapter.dao.set.findsert({ hook: hookNew });
         return {
-          manifest: await getOneHookDispatchManifest({
+          manifest: await getOneBrainHookDispatchManifest({
             path: scene.manifestPath,
           }),
         };
@@ -168,7 +168,7 @@ describe('genBrainHooksAdapterViaDispatchManifest', () => {
           },
         });
         return {
-          manifest: await getOneHookDispatchManifest({
+          manifest: await getOneBrainHookDispatchManifest({
             path: scene.manifestPath,
           }),
         };

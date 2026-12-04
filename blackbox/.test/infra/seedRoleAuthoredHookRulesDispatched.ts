@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOOK_DISPATCH_AUTHOR } from './getAllHookDispatchManifestRows';
+import { BRAIN_HOOK_DISPATCH_AUTHOR } from './getAllBrainHookDispatchManifestRows';
 
 /**
  * .what = seeds the repo actor in the shape `rhx init --hooks` leaves it: SessionStart rules
@@ -43,7 +43,7 @@ export const seedRoleAuthoredHookRulesDispatched = (input: { dir: string }): voi
               command:
                 'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest SessionStart',
               timeout: 10,
-              author: HOOK_DISPATCH_AUTHOR,
+              author: BRAIN_HOOK_DISPATCH_AUTHOR,
             },
           ],
         },

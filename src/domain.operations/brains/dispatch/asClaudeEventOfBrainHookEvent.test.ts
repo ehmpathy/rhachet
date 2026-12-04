@@ -5,7 +5,7 @@ import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
 
 import { asBrainHookEventOfClaudeEvent } from './asBrainHookEventOfClaudeEvent';
 import { asClaudeEventOfBrainHookEvent } from './asClaudeEventOfBrainHookEvent';
-import { HOOK_DISPATCH_EVENTS } from './constants';
+import { BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
 
 const TEST_CASES: Array<{
   hook: BrainHookEvent;
@@ -55,7 +55,7 @@ describe('asClaudeEventOfBrainHookEvent', () => {
 
   test('every event it places is one the dispatcher wires', () => {
     TEST_CASES.map(({ hook, when }) =>
-      expect(HOOK_DISPATCH_EVENTS).toContain(
+      expect(BRAIN_HOOK_DISPATCH_EVENTS).toContain(
         asClaudeEventOfBrainHookEvent({ event: hook, when }),
       ),
     );

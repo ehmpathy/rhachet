@@ -1,10 +1,10 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
-import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
+import type { BrainHookDispatchRule } from '@src/domain.objects/BrainHookDispatchRule';
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
-import { asHookDispatchRulesFromManifestText } from '@src/domain.operations/brains/dispatch/asHookDispatchRulesFromManifestText';
-import { asManifestPathOfHookDispatcherCommand } from '@src/domain.operations/brains/dispatch/asManifestPathOfHookDispatcherCommand';
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { asBrainHookDispatchRulesFromManifestText } from '@src/domain.operations/brains/dispatch/asBrainHookDispatchRulesFromManifestText';
+import { asManifestPathOfBrainHookDispatcherCommand } from '@src/domain.operations/brains/dispatch/asManifestPathOfBrainHookDispatcherCommand';
+import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, sep } from 'node:path';
@@ -130,9 +130,9 @@ const getAllManifestPathsOfDispatchers = (input: {
   const paths = Object.values(input.settings.hooks ?? {})
     .flatMap((entries) => entries ?? [])
     .flatMap((entry) => entry.hooks ?? [])
-    .filter((hook) => hook.author === HOOK_DISPATCH.author)
+    .filter((hook) => hook.author === BRAIN_HOOK_DISPATCH.author)
     .map((hook) => {
-      const pathNamed = asManifestPathOfHookDispatcherCommand({
+      const pathNamed = asManifestPathOfBrainHookDispatcherCommand({
         command: hook.command,
       });
       return isAbsolute(pathNamed) ? pathNamed : join(input.cwd, pathNamed);
@@ -143,10 +143,10 @@ const getAllManifestPathsOfDispatchers = (input: {
 /**
  * .what = the rules of one dispatch manifest, read from disk
  * .note = a sync read, as this guard runs sync before the spawn; the async
- *   `getOneHookDispatchManifest` reads the same bytes with the same parse
+ *   `getOneBrainHookDispatchManifest` reads the same bytes with the same parse
  */
-const getAllManifestRules = (input: { path: string }): HookDispatchRule[] =>
-  asHookDispatchRulesFromManifestText({
+const getAllManifestRules = (input: { path: string }): BrainHookDispatchRule[] =>
+  asBrainHookDispatchRulesFromManifestText({
     text: readFileSync(input.path, 'utf-8'),
     path: input.path,
   });
@@ -156,7 +156,7 @@ const getAllManifestRules = (input: { path: string }): HookDispatchRule[] =>
  * .why = so the one author check reads a manifest rule exactly as it reads a settings hook
  */
 const asSettingsOfManifestRules = (input: {
-  rules: HookDispatchRule[];
+  rules: BrainHookDispatchRule[];
 }): ClaudeCodeSettings => {
   const { rules } = input;
   return {

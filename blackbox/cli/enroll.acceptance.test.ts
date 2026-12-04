@@ -5,9 +5,9 @@ import { execSync, spawnSync } from 'node:child_process';
 
 import { getAllActorHashDirNames } from '@/blackbox/.test/infra/brainDirBootJourney';
 import {
-  getAllHookDispatchManifestRows,
-  HOOK_DISPATCH_AUTHOR,
-} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
+  getAllBrainHookDispatchManifestRows,
+  BRAIN_HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllBrainHookDispatchManifestRows';
 import { seedRoleAuthoredHookRulesDispatched } from '@/blackbox/.test/infra/seedRoleAuthoredHookRulesDispatched';
 import {
   asCloneSayHeadSnapshotSafe,
@@ -1063,7 +1063,7 @@ describe('rhx enroll --roles (acceptance)', () => {
           'brain',
           '.claude',
         );
-        const rows = await getAllHookDispatchManifestRows({ claudeDir: brainDir });
+        const rows = await getAllBrainHookDispatchManifestRows({ claudeDir: brainDir });
         return { dir, run, argv, brainDir, rows };
       });
 
@@ -1080,7 +1080,7 @@ describe('rhx enroll --roles (acceptance)', () => {
       then("the actor's dispatcher names the actor's own manifest", () => {
         const flagIndex = scene.argv.indexOf('--settings');
         const content = readFileSync(scene.argv[flagIndex + 1]!, 'utf-8');
-        expect(content).toContain(HOOK_DISPATCH_AUTHOR);
+        expect(content).toContain(BRAIN_HOOK_DISPATCH_AUTHOR);
         expect(content).toContain(`${getOneEnrolledActorDirName({ dir: scene.dir })}/brain/.claude/hooks.dispatch.manifest`);
         expect(content).not.toContain('actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest');
       });
@@ -1179,7 +1179,7 @@ describe('rhx enroll --roles (acceptance)', () => {
                       {
                         type: 'command',
                         command: `bash ./node_modules/rhachet/bin/hooks.dispatch.sh ${manifestPath} SessionStart`,
-                        author: HOOK_DISPATCH_AUTHOR,
+                        author: BRAIN_HOOK_DISPATCH_AUTHOR,
                       },
                     ],
                   },

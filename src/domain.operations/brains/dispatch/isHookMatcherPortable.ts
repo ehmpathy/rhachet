@@ -1,4 +1,4 @@
-import { HOOK_DISPATCH_MATCHER_LIST } from './constants';
+import { BRAIN_HOOK_DISPATCH_MATCHER_LIST } from './constants';
 
 /**
  * .what = whether a hook matcher reads the same as a js regex (claude) and a posix ere (bash)
@@ -11,7 +11,7 @@ import { HOOK_DISPATCH_MATCHER_LIST } from './constants';
 export const isHookMatcherPortable = (input: { matcher: string }): boolean => {
   // an exact list or a wildcard is matched by name, never as a regex
   if (input.matcher === '' || input.matcher === '*') return true;
-  if (HOOK_DISPATCH_MATCHER_LIST.test(input.matcher)) return true;
+  if (BRAIN_HOOK_DISPATCH_MATCHER_LIST.test(input.matcher)) return true;
 
   // a regex: refuse each construct only js reads
   return !/\\[dDwWsSbB]|\(\?|[*+?}]\?/.test(input.matcher);

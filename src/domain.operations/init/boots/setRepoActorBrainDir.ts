@@ -6,7 +6,7 @@ import type { BrainDirBootRender } from '@src/domain.operations/boot/BrainDirBoo
 import { BRAIN_DIR_BOOT_FILENAMES } from '@src/domain.operations/boot/constants';
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
 import { CLAUDE_SETTINGS_FILENAMES } from '@src/domain.operations/brains/claudeCodeSettings';
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getRepoAmbientRoleFoci } from '@src/domain.operations/roles/focus/ambient/getRepoAmbientRoleFoci';
 import { asRoleRefsAtFocus } from '@src/domain.operations/roles/focus/asRoleRefsAtFocus';
 import { asTextWithLinesConverged } from '@src/infra/asTextWithLinesConverged';
@@ -45,7 +45,7 @@ const BRAIN_DIR_GITIGNORE_LINES = [
   `!/${CLAUDE_SETTINGS_FILENAMES.repo}`,
   `!/${CLAUDE_SETTINGS_FILENAMES.grove}`,
   '!/settings.local.json',
-  `!/${HOOK_DISPATCH.manifest}`,
+  `!/${BRAIN_HOOK_DISPATCH.manifest}`,
 ];
 
 /**

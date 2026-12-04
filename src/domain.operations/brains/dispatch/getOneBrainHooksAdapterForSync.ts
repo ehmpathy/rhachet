@@ -4,7 +4,7 @@ import type { ContextCli } from '@src/domain.objects/ContextCli';
 
 import { genBrainHooksAdapterViaDispatchManifest } from './genBrainHooksAdapterViaDispatchManifest';
 import { getOneBrainHookDispatchOfTarget } from './getOneBrainHookDispatchOfTarget';
-import { setHookDispatchManifestMigratedFromSettings } from './setHookDispatchManifestMigratedFromSettings';
+import { setBrainHookDispatchManifestMigratedFromSettings } from './setBrainHookDispatchManifestMigratedFromSettings';
 
 /**
  * .what = the hooks adapter the role hook sync writes through, for one brain
@@ -27,7 +27,7 @@ export const getOneBrainHooksAdapterForSync = async (
   if (!manifestPath) return { adapter: adapterOfBrain, dispatch: null };
 
   // the one-time migration: a brain dir with no manifest yet gets one from its settings' role hooks
-  await setHookDispatchManifestMigratedFromSettings({
+  await setBrainHookDispatchManifestMigratedFromSettings({
     adapterOfBrain,
     manifestPath,
     repoPath: context.cwd,

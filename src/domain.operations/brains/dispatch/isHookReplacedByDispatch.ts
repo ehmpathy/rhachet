@@ -1,6 +1,6 @@
 import { isHookAuthorOfRole } from '@src/domain.operations/brains/isHookAuthorOfRole';
 
-import { HOOK_DISPATCH } from './constants';
+import { BRAIN_HOOK_DISPATCH } from './constants';
 
 /**
  * .what = whether a settings hook is one the dispatch shape replaces: a role hook (it runs as a
@@ -11,5 +11,5 @@ import { HOOK_DISPATCH } from './constants';
 export const isHookReplacedByDispatch = (input: {
   hook: { author?: string | null };
 }): boolean =>
-  input.hook.author === HOOK_DISPATCH.author ||
+  input.hook.author === BRAIN_HOOK_DISPATCH.author ||
   isHookAuthorOfRole({ author: input.hook.author ?? '' });
