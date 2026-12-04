@@ -6,7 +6,7 @@ const TEST_CASES = [
     given: {
       repairs: [
         {
-          brain: 'claude-code',
+          brain: 'anthropic/claude/code',
           manifestPathRel: '.claude/hooks.dispatch.manifest',
           linesDropped: 1,
         },
@@ -18,12 +18,12 @@ const TEST_CASES = [
     given: {
       repairs: [
         {
-          brain: 'claude-code',
+          brain: 'anthropic/claude/code',
           manifestPathRel: '.claude/hooks.dispatch.manifest',
           linesDropped: 3,
         },
         {
-          brain: 'claude-code@actor',
+          brain: 'anthropic/claude/code',
           manifestPathRel:
             '.agent/.actors/actor.via.slug=x/brain/.claude/hooks.dispatch.manifest',
           linesDropped: 1,
