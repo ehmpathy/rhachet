@@ -96,7 +96,9 @@ const getAllHooksByKeyOfBrainDir = async (input: {
     from: dirname(input.brainDir),
   });
   const manifest = await getOneBrainHookDispatchManifest({
-    path: getBrainHookDispatchManifestPathOfBrainDir({ brainDir: input.brainDir }),
+    path: getBrainHookDispatchManifestPathOfBrainDir({
+      brainDir: input.brainDir,
+    }),
   });
   const asBody = (body: { matcher: string | undefined; timeout: unknown }) =>
     JSON.stringify({ matcher: body.matcher || '*', timeout: body.timeout });

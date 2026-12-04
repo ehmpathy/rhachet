@@ -1,6 +1,7 @@
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 import { isHookAuthorOfRole } from '@src/domain.operations/brains/isHookAuthorOfRole';
 
+import { getAllBrainHookDispatchEventsOfAdapter } from './getAllBrainHookDispatchEventsOfAdapter';
 import { getOneBrainHookDispatchManifest } from './getOneBrainHookDispatchManifest';
 import { getOneBrainHookDispatchRuleOfBrainHook } from './getOneBrainHookDispatchRuleOfBrainHook';
 import { setBrainHookDispatchManifest } from './setBrainHookDispatchManifest';
@@ -23,16 +24,26 @@ export const setBrainHookDispatchManifestMigratedFromSettings = async (input: {
   repoPath: string;
 }): Promise<{ migrated: boolean }> => {
   // a manifest in place means the migration already ran
-  const found = await getOneBrainHookDispatchManifest({ path: input.manifestPath });
+  const found = await getOneBrainHookDispatchManifest({
+    path: input.manifestPath,
+  });
   if (found) return { migrated: false };
 
-  // each role-authored settings hook becomes a rule; a hand-added hook stays out
+  // each role-authored settings hook becomes a rule, under the brain's own event word; a
+  //   hand-added hook stays out
+  const events = getAllBrainHookDispatchEventsOfAdapter({
+    adapter: input.adapterOfBrain,
+  });
   const hooks = await input.adapterOfBrain.dao.get.all();
   const rules = hooks
     .filter((hook) => isHookAuthorOfRole({ author: hook.author }))
-    .map((hook) =>
-      getOneBrainHookDispatchRuleOfBrainHook({ hook, repoPath: input.repoPath }),
-    );
+    .flatMap((hook) => [
+      getOneBrainHookDispatchRuleOfBrainHook({
+        hook,
+        repoPath: input.repoPath,
+        events,
+      }),
+    ]);
   await setBrainHookDispatchManifest({ path: input.manifestPath, rules });
   return { migrated: true };
 };

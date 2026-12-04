@@ -1,5 +1,6 @@
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { DISPATCH_EVENTS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { BrainHook } from '@src/domain.objects/BrainHook';
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -29,6 +30,7 @@ describe('getOneBrainHookDispatchRuleOfBrainHook (with a real skill file)', () =
 
     const kindOf = (command: string) =>
       getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         hook: new BrainHook({
           author: 'repo=test/role=tester',
           event: 'onTool',

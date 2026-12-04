@@ -89,7 +89,10 @@ describe('asBrainHookDispatchRulesForRoles', () => {
 
   test('refuses a role token with one colon, with a hint', async () => {
     const error = await getError(async () =>
-      asBrainHookDispatchRulesForRoles({ rules: RULES, roles: ['tester:flow'] }),
+      asBrainHookDispatchRulesForRoles({
+        rules: RULES,
+        roles: ['tester:flow'],
+      }),
     );
     expect(error).toBeInstanceOf(ConstraintError);
     expect(error.message).toContain('one colon');

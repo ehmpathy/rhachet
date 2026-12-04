@@ -1,8 +1,8 @@
+import { DISPATCH_SLUGS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { genBrainHooksAdapterForClaudeCode } from '@src/_topublish/rhachet-brains-anthropic/src';
 import { BrainHookMoment } from '@src/domain.objects/BrainHookMoment';
 
 import { asBrainHookDispatchEventsOfAdapter } from './asBrainHookDispatchEventsOfAdapter';
-import { BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
 
 describe('asBrainHookDispatchEventsOfAdapter', () => {
   test('an adapter that names no moments places the four base events, as every adapter always has', () => {
@@ -19,7 +19,7 @@ describe('asBrainHookDispatchEventsOfAdapter', () => {
       asBrainHookDispatchEventsOfAdapter({
         adapter: genBrainHooksAdapterForClaudeCode({ repoPath: '/absent' }),
       }),
-    ).toEqual(BRAIN_HOOK_DISPATCH_EVENTS);
+    ).toEqual(DISPATCH_SLUGS_OF_CLAUDE_CODE);
   });
 
   test('declared moments come back in the fixed dispatch order, whatever order they are named', () => {

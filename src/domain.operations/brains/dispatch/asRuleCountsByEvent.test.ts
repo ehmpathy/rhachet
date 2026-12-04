@@ -1,8 +1,9 @@
 import { given, then, when } from 'test-fns';
 
+import { DISPATCH_SLUGS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
+
 import { asRuleCountsByEvent } from './asRuleCountsByEvent';
 import { asRuleCountsUnwiredByEvent } from './asRuleCountsUnwiredByEvent';
-import { BRAIN_HOOK_DISPATCH_EVENTS } from './constants';
 
 describe('asRuleCountsByEvent', () => {
   given('[case1] rules of four events, interleaved', () => {
@@ -21,7 +22,10 @@ describe('asRuleCountsByEvent', () => {
         'each wired event has its count, in the fixed event order, 0 where none',
         () => {
           expect(
-            asRuleCountsByEvent({ rules, events: BRAIN_HOOK_DISPATCH_EVENTS }),
+            asRuleCountsByEvent({
+              rules,
+              events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
+            }),
           ).toEqual([
             { event: 'SessionStart', rules: 2 },
             { event: 'PreToolUse', rules: 3 },
@@ -35,7 +39,10 @@ describe('asRuleCountsByEvent', () => {
 
       then('no rule is unwired', () => {
         expect(
-          asRuleCountsUnwiredByEvent({ rules, events: BRAIN_HOOK_DISPATCH_EVENTS }),
+          asRuleCountsUnwiredByEvent({
+            rules,
+            events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
+          }),
         ).toEqual([]);
       });
     });
@@ -72,9 +79,14 @@ describe('asRuleCountsByEvent', () => {
     when('[t0] the counts are taken', () => {
       then('every wired event reads 0', () => {
         expect(
-          asRuleCountsByEvent({ rules: [], events: BRAIN_HOOK_DISPATCH_EVENTS }),
+          asRuleCountsByEvent({
+            rules: [],
+            events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
+          }),
         ).toEqual(
-          BRAIN_HOOK_DISPATCH_EVENTS.flatMap((event) => [{ event, rules: 0 }]),
+          DISPATCH_SLUGS_OF_CLAUDE_CODE.flatMap((event) => [
+            { event, rules: 0 },
+          ]),
         );
       });
     });
@@ -84,12 +96,15 @@ describe('asRuleCountsByEvent', () => {
     when('[t0] the counts are taken', () => {
       then('there are none, as there is no wire', () => {
         expect(
-          asRuleCountsByEvent({ rules: null, events: BRAIN_HOOK_DISPATCH_EVENTS }),
+          asRuleCountsByEvent({
+            rules: null,
+            events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
+          }),
         ).toEqual([]);
         expect(
           asRuleCountsUnwiredByEvent({
             rules: null,
-            events: BRAIN_HOOK_DISPATCH_EVENTS,
+            events: DISPATCH_SLUGS_OF_CLAUDE_CODE,
           }),
         ).toEqual([]);
       });

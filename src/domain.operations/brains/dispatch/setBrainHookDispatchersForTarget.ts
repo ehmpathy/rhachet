@@ -6,6 +6,7 @@ import { relative } from 'node:path';
 import { asBrainHookDispatchEventsOfAdapter } from './asBrainHookDispatchEventsOfAdapter';
 import { asRuleCountsByEvent } from './asRuleCountsByEvent';
 import { asRuleCountsUnwiredByEvent } from './asRuleCountsUnwiredByEvent';
+import { getAllBrainHookDispatchEventsOfAdapter } from './getAllBrainHookDispatchEventsOfAdapter';
 import { getOneBrainHookDispatchOfTarget } from './getOneBrainHookDispatchOfTarget';
 import { setBrainHookDispatchersViaAdapter } from './setBrainHookDispatchersViaAdapter';
 import { setBrainHookDispatchManifestRederived } from './setBrainHookDispatchManifestRederived';
@@ -54,6 +55,9 @@ export const setBrainHookDispatchersForTarget = async (
       const { rules } = await setBrainHookDispatchManifestRederived({
         manifestPath: dispatch.manifestPath,
         repoPath: context.cwd,
+        events: getAllBrainHookDispatchEventsOfAdapter({
+          adapter: dispatch.adapterOfBrain,
+        }),
       });
       const manifestPathRel = relative(context.cwd, dispatch.manifestPath);
       const swap = await setBrainHookDispatchersViaAdapter({
@@ -88,7 +92,7 @@ export const setBrainHookDispatchersForTarget = async (
 export interface BrainHookDispatchSwap {
   brain: BrainSpecifier;
   rules: number;
-  /** each wired claude event's rule count, `0` where none; one leaf per dispatcher */
+  /** each wired brain event's rule count, `0` where none; one leaf per dispatcher */
   rulesByEvent: Array<{ event: string; rules: number }>;
   /** each event whose rules no dispatcher reaches, since the brain's adapter cannot place it */
   rulesUnwired: Array<{ event: string; rules: number }>;

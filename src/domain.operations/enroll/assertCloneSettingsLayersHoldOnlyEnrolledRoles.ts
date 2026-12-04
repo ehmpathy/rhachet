@@ -145,7 +145,9 @@ const getAllManifestPathsOfDispatchers = (input: {
  * .note = a sync read, as this guard runs sync before the spawn; the async
  *   `getOneBrainHookDispatchManifest` reads the same bytes with the same parse
  */
-const getAllManifestRules = (input: { path: string }): BrainHookDispatchRule[] =>
+const getAllManifestRules = (input: {
+  path: string;
+}): BrainHookDispatchRule[] =>
   asBrainHookDispatchRulesFromManifestText({
     text: readFileSync(input.path, 'utf-8'),
     path: input.path,

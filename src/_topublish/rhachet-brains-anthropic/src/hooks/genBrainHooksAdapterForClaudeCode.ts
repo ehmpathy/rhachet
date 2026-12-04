@@ -1,6 +1,5 @@
 import type { BrainHook } from '@src/domain.objects/BrainHook';
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
-import { BrainHookMoment } from '@src/domain.objects/BrainHookMoment';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 
 import {
@@ -8,6 +7,7 @@ import {
   readClaudeCodeSettings,
   writeClaudeCodeSettings,
 } from './config.dao';
+import { CLAUDE_CODE_BRAIN_HOOK_DISPATCH_EVENTS } from './dispatchEvents';
 import {
   translateHookFromClaudeCode,
   translateHookToClaudeCode,
@@ -37,15 +37,11 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
 
   return {
     slug: 'claude-code',
-    // every moment translateHookToClaudeCode places
-    moments: [
-      new BrainHookMoment({ event: 'onBoot', when: 'before' }),
-      new BrainHookMoment({ event: 'onTool', when: 'before' }),
-      new BrainHookMoment({ event: 'onTool', when: 'after' }),
-      new BrainHookMoment({ event: 'onTalk', when: 'before' }),
-      new BrainHookMoment({ event: 'onStop', when: 'before' }),
-      new BrainHookMoment({ event: 'onStop', when: 'after' }),
-    ],
+    // every moment translateHookToClaudeCode places, and the claude event each lands on
+    moments: CLAUDE_CODE_BRAIN_HOOK_DISPATCH_EVENTS.flatMap((event) => [
+      event.moment,
+    ]),
+    dispatchEvents: CLAUDE_CODE_BRAIN_HOOK_DISPATCH_EVENTS,
     dao: {
       get: {
         /**

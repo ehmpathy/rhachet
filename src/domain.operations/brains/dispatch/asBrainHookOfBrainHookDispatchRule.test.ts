@@ -1,3 +1,4 @@
+import { DISPATCH_EVENTS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { genSampleBrainHookDispatchRule } from '@src/.test/assets/genSampleBrainHookDispatchRule';
 import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 
@@ -9,6 +10,7 @@ const genRule = genSampleBrainHookDispatchRule;
 describe('asBrainHookOfBrainHookDispatchRule', () => {
   test('reads author and command back as declared', () => {
     const hook = asBrainHookOfBrainHookDispatchRule({
+      events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
       rule: genRule({ author: 'repo=demo/role=builder', command: 'echo go' }),
     });
     expect(hook.author).toEqual('repo=demo/role=builder');
@@ -26,6 +28,7 @@ describe('asBrainHookOfBrainHookDispatchRule', () => {
   EVENT_CASES.map((thisCase) =>
     test(`reads claude event ${thisCase.claude} back as ${thisCase.hook}`, () => {
       const hook = asBrainHookOfBrainHookDispatchRule({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         rule: genRule({ event: thisCase.claude }),
       });
       expect(hook.event).toEqual(thisCase.hook);
@@ -47,6 +50,7 @@ describe('asBrainHookOfBrainHookDispatchRule', () => {
   TIMEOUT_CASES.map((thisCase) =>
     test(thisCase.description, () => {
       const hook = asBrainHookOfBrainHookDispatchRule({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         rule: genRule({ timeoutSeconds: thisCase.timeoutSeconds }),
       });
       expect(hook.timeout).toEqual({ seconds: thisCase.seconds });
@@ -82,6 +86,7 @@ describe('asBrainHookOfBrainHookDispatchRule', () => {
   FILTER_CASES.map((thisCase) =>
     test(thisCase.description, () => {
       const hook = asBrainHookOfBrainHookDispatchRule({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
         rule: genRule({ matcher: thisCase.matcher, when: thisCase.when }),
       });
       if (!thisCase.filter) {

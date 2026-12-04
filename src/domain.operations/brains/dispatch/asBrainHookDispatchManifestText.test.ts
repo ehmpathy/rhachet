@@ -78,11 +78,14 @@ describe('asBrainHookDispatchManifestText', () => {
         const text = asBrainHookDispatchManifestText({
           rules: [...thisCase.rules],
         });
-        const rules = asBrainHookDispatchRulesFromManifestText({ text, path: PATH });
+        const rules = asBrainHookDispatchRulesFromManifestText({
+          text,
+          path: PATH,
+        });
         expect(rules).toEqual(thisCase.rules);
-        expect(rules.every((rule) => rule instanceof BrainHookDispatchRule)).toBe(
-          true,
-        );
+        expect(
+          rules.every((rule) => rule instanceof BrainHookDispatchRule),
+        ).toBe(true);
       }),
     );
   });
@@ -186,9 +189,9 @@ describe('asBrainHookDispatchRulesFromManifestText', () => {
       '\n',
     )[2]!;
     const text = ['# header', '', '# note', row, '', ''].join('\n');
-    expect(asBrainHookDispatchRulesFromManifestText({ text, path: PATH })).toEqual([
-      genRule({}),
-    ]);
+    expect(
+      asBrainHookDispatchRulesFromManifestText({ text, path: PATH }),
+    ).toEqual([genRule({})]);
   });
 
   test('empty text holds no rules', () => {

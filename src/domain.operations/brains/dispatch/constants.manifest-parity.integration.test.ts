@@ -1,6 +1,8 @@
 import { MalfunctionError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { DISPATCH_EVENTS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -10,8 +12,6 @@ import {
 } from './asBrainHookDispatchManifestText';
 import {
   BRAIN_HOOK_DISPATCH,
-  BRAIN_HOOK_DISPATCH_EVENTS,
-  BRAIN_HOOK_DISPATCH_MATCHER_KEY_OF_EVENT,
   BRAIN_HOOK_DISPATCH_MATCHER_LIST,
 } from './constants';
 
@@ -89,7 +89,9 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
       when('[t3] the bash TERM-to-KILL grace is read', () => {
         then('it equals the declared grace', () => {
           const grace = scene.dispatcher.match(/__rhx_dispatch_grace=(\d+)/);
-          expect(Number(grace?.[1])).toEqual(BRAIN_HOOK_DISPATCH.timeoutGraceSeconds);
+          expect(Number(grace?.[1])).toEqual(
+            BRAIN_HOOK_DISPATCH.timeoutGraceSeconds,
+          );
         });
       });
 
@@ -110,22 +112,23 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
           expect(catchAll).toEqual([{ events: ['*'], key: '' }]);
         });
 
-        then('each wired event reads the key the typescript declares', () => {
-          const keyOfEvent = (claudeEvent: string): string =>
-            (
-              arms().find((arm) => arm.events.includes(claudeEvent)) ??
-              arms().find((arm) => arm.events.includes('*'))
-            )?.key ?? '';
-          const keysRead = BRAIN_HOOK_DISPATCH_EVENTS.map((event) => ({
-            event,
-            key: keyOfEvent(event),
-          }));
-          const keysDeclared = BRAIN_HOOK_DISPATCH_EVENTS.map((event) => ({
-            event,
-            key: BRAIN_HOOK_DISPATCH_MATCHER_KEY_OF_EVENT[event] ?? '',
-          }));
-          expect(keysRead).toEqual(keysDeclared);
-        });
+        then(
+          'each wired event reads the key the brain supplier declares',
+          () => {
+            const keyOfEvent = (claudeEvent: string): string =>
+              (
+                arms().find((arm) => arm.events.includes(claudeEvent)) ??
+                arms().find((arm) => arm.events.includes('*'))
+              )?.key ?? '';
+            const keysRead = DISPATCH_EVENTS_OF_CLAUDE_CODE.flatMap((event) => [
+              { event: event.slug, key: keyOfEvent(event.slug) },
+            ]);
+            const keysDeclared = DISPATCH_EVENTS_OF_CLAUDE_CODE.flatMap(
+              (event) => [{ event: event.slug, key: event.matcherKey ?? '' }],
+            );
+            expect(keysRead).toEqual(keysDeclared);
+          },
+        );
       });
     },
   );

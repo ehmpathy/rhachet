@@ -1,5 +1,6 @@
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { DISPATCH_EVENTS_OF_CLAUDE_CODE } from '@src/.test/assets/dispatchEventsOfClaudeCode';
 import { BrainHook } from '@src/domain.objects/BrainHook';
 
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -31,7 +32,13 @@ const genScene = async (input: { slug: string }) => {
   mkdirSync(join(repoPath, '.claude'), { recursive: true });
   await setBrainHookDispatchManifest({
     path: manifestPath,
-    rules: [getOneBrainHookDispatchRuleOfBrainHook({ hook, repoPath })],
+    rules: [
+      getOneBrainHookDispatchRuleOfBrainHook({
+        events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
+        hook,
+        repoPath,
+      }),
+    ],
   });
   return { repoPath, manifestPath };
 };
@@ -47,6 +54,7 @@ describe('setBrainHookDispatchManifestRederived', () => {
         const textBefore = readFileSync(scene.manifestPath, 'utf-8');
         const mtimeBefore = statSync(scene.manifestPath).mtimeMs;
         const { rules } = await setBrainHookDispatchManifestRederived({
+          events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
           manifestPath: scene.manifestPath,
           repoPath: scene.repoPath,
         });
@@ -85,6 +93,7 @@ describe('setBrainHookDispatchManifestRederived', () => {
       when('[t0] the rules are derived again', () => {
         const result = useBeforeAll(async () => {
           const { rules } = await setBrainHookDispatchManifestRederived({
+            events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
             manifestPath: scene.manifestPath,
             repoPath: scene.repoPath,
           });
@@ -135,6 +144,7 @@ describe('setBrainHookDispatchManifestRederived', () => {
       when('[t0] the rules are derived again', () => {
         const result = useBeforeAll(async () => {
           await setBrainHookDispatchManifestRederived({
+            events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
             manifestPath: scene.manifestPath,
             repoPath: scene.repoPath,
           });
@@ -156,6 +166,7 @@ describe('setBrainHookDispatchManifestRederived', () => {
     when('[t0] the rules are derived again', () => {
       const result = useBeforeAll(async () =>
         setBrainHookDispatchManifestRederived({
+          events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
           manifestPath: join(
             genTempDir({ slug: 'dispatch-rederive-absent' }),
             'hooks.dispatch.manifest',
@@ -186,6 +197,7 @@ describe('setBrainHookDispatchManifestRederived', () => {
       const result = useBeforeAll(async () => {
         const textBefore = readFileSync(scene.manifestPath, 'utf-8');
         const { rules } = await setBrainHookDispatchManifestRederived({
+          events: DISPATCH_EVENTS_OF_CLAUDE_CODE,
           manifestPath: scene.manifestPath,
           repoPath: scene.repoPath,
         });

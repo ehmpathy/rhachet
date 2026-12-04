@@ -108,7 +108,11 @@ describe('syncRoleHooksIntoTarget', () => {
         genTempDir({ slug: 'sync-role-hooks-order' }),
       );
       const paths = {
-        manifest: join(configTargetDir, '.claude', BRAIN_HOOK_DISPATCH.manifest),
+        manifest: join(
+          configTargetDir,
+          '.claude',
+          BRAIN_HOOK_DISPATCH.manifest,
+        ),
         settings: join(configTargetDir, '.claude', 'settings.json'),
       };
       return { configTargetDir, paths };
