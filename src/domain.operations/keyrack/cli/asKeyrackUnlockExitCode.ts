@@ -1,6 +1,5 @@
-import { ConstraintError } from 'helpful-errors';
-
 import type { KeyrackKeyOmission } from '@src/domain.objects/keyrack/KeyrackKeyOmission';
+import { asKeyrackErroredFault } from '@src/domain.operations/keyrack/cli/asKeyrackErroredFault';
 
 /**
  * .what = cast the unlock batch's omitted keys into the process exit code the CLI should set
@@ -25,7 +24,9 @@ export const asKeyrackUnlockExitCode = (input: {
 
   // every errored cause caller-fixable (a ConstraintError) → exit 2 (fix config, then retry);
   // any server/transient fault → exit 1
-  return erroredCauses.every((cause) => cause instanceof ConstraintError)
+  return erroredCauses.every(
+    (cause) => asKeyrackErroredFault({ cause }) === 'constraint',
+  )
     ? 2
     : 1;
 };

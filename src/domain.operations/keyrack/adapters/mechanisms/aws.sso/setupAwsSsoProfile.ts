@@ -1,4 +1,4 @@
-import { execSync, spawn } from 'child_process';
+import { execSync } from 'child_process';
 import fs from 'fs/promises';
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import os from 'os';
@@ -6,8 +6,7 @@ import path from 'path';
 
 import { getTempDir } from '@src/infra/getTempDir';
 
-import { createSsoLoginFailureError } from './createSsoLoginFailureError';
-import { createSsoTimeoutError, isSsoTimeout } from './withSsoTimeout';
+import { loginAwsSsoOrThrow } from './loginAwsSsoOrThrow';
 
 // re-export extracted operations
 export {
@@ -97,24 +96,16 @@ sso_registration_scopes = sso:account:access
   const configNew = configCurrent.trimEnd() + '\n' + profileConfig;
   await fs.writeFile(configPath, configNew, 'utf-8');
 
-  // trigger sso login to validate (suppress output — guide already showed auth info)
-  try {
-    execSync(`aws sso login --profile "${input.profileName}"`, {
-      stdio: 'pipe',
-    });
-  } catch (error) {
-    // extract stderr for timeout detection
-    const stderr =
-      error instanceof Error && 'stderr' in error
-        ? String((error as { stderr: unknown }).stderr)
-        : '';
-
-    if (isSsoTimeout(stderr)) {
-      throw createSsoTimeoutError({ profileName: input.profileName });
-    }
-
-    throw createSsoLoginFailureError({ profileName: input.profileName });
-  }
+  // log in as the profile itself, so its token caches under its own sso-session name
+  // .note = the guided wizard's first login used a temp sso-session, whose cache this profile
+  //         misses; so a second prompt may show here (F7). the wizard waits for it, since its
+  //         own stdin prompts prove a human is present
+  console.log('   │  ├─ which sso login? a second one, for this profile');
+  await loginAwsSsoOrThrow({
+    profileName: input.profileName,
+    configFile: null,
+    indent: '   │  │  ',
+  });
 
   // validate the profile works
   try {
@@ -377,80 +368,11 @@ sso_registration_scopes = sso:account:access
   await fs.writeFile(tempConfigPath, tempConfig, 'utf-8');
 
   try {
-    // trigger sso login with temp config, stream output for real-time feedback
-    await new Promise<void>((resolve, reject) => {
-      const child = spawn(
-        'aws',
-        ['sso', 'login', '--profile', tempProfileName],
-        {
-          env: { ...process.env, AWS_CONFIG_FILE: tempConfigPath },
-          stdio: ['inherit', 'pipe', 'pipe'],
-        },
-      );
-
-      let outputBuffer = '';
-      let urlShown = false;
-      let timedOut = false;
-
-      // kill process after 2 minutes if no response
-      const timeout = setTimeout(() => {
-        timedOut = true;
-        child.kill('SIGTERM');
-      }, 180_000); // 3 minutes
-
-      const processOutput = (data: Buffer) => {
-        outputBuffer += data.toString();
-
-        // show url and code immediately when detected (before auth completes)
-        if (!urlShown) {
-          const urlMatch = outputBuffer.match(
-            /open the following URL:\s*(https:\/\/[^\s]+)/,
-          );
-          const codeMatch = outputBuffer.match(
-            /enter the code:\s*([A-Z0-9-]+)/i,
-          );
-
-          if (urlMatch && codeMatch) {
-            console.log('   │  ├─ authorize in browser');
-            console.log(`   │  │  ├─ 🔗 ${urlMatch[1]}`);
-            console.log(`   │  │  └─ 🔑 ${codeMatch[1]}`);
-            urlShown = true;
-          }
-        }
-      };
-
-      child.stdout?.on('data', processOutput);
-      child.stderr?.on('data', processOutput);
-
-      child.on('close', (code) => {
-        clearTimeout(timeout);
-
-        // show success after auth completes
-        const successMatch = outputBuffer.match(/Successfully logged into/);
-        if (successMatch) {
-          console.log('   │  └─ ✓ authenticated');
-        }
-
-        if (code === 0) {
-          resolve();
-        } else if (timedOut || isSsoTimeout(outputBuffer)) {
-          // .note = the key is `exitCode`, never `code` — `helpful-errors` reserves `code` and
-          //   strips it from BOTH the rendered message and the `.metadata` getter, so an exit code
-          //   written under that name reaches no reader on either channel
-          reject(
-            createSsoTimeoutError({ exitCode: code, output: outputBuffer }),
-          );
-        } else {
-          reject(
-            createSsoLoginFailureError({
-              exitCode: code,
-              output: outputBuffer,
-            }),
-          );
-        }
-      });
-
-      child.on('error', reject);
+    // log in under the temp config, through the one shared login op
+    await loginAwsSsoOrThrow({
+      profileName: tempProfileName,
+      configFile: tempConfigPath,
+      indent: '   │  ',
     });
   } finally {
     // cleanup temp config

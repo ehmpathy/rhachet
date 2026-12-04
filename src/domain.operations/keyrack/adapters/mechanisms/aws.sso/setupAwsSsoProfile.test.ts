@@ -1,11 +1,13 @@
-import { execSync, spawn } from 'child_process';
-import { EventEmitter } from 'events';
+import { execSync } from 'child_process';
 import fsSync from 'fs';
 import fs from 'fs/promises';
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import path from 'path';
 import { given, then, when } from 'test-fns';
 
+import { genSampleAwsSsoLoginResult } from '@src/.test/assets/genSampleAwsSsoLoginResult';
+
+import { invokeAwsSsoLogin } from './invokeAwsSsoLogin';
 import {
   doesAwsProfileExist,
   getAwsSsoProfileConfig,
@@ -21,29 +23,16 @@ import {
 // mock child_process
 jest.mock('child_process', () => ({
   execSync: jest.fn(),
-  spawn: jest.fn(),
 }));
 
-/**
- * .what = creates a mock child process for spawn tests
- * .why = spawn returns an event emitter with stdout/stderr streams
- */
-const createMockChildProcess = (input: {
-  exitCode: number;
-  stdout?: string;
-}) => {
-  const child = new EventEmitter() as any;
-  child.stdout = new EventEmitter();
-  child.stderr = new EventEmitter();
-
-  // emit close event on next tick so event handlers can be attached first
-  process.nextTick(() => {
-    if (input.stdout) child.stdout.emit('data', Buffer.from(input.stdout));
-    child.emit('close', input.exitCode);
-  });
-
-  return child;
-};
+// mock the one sso login op; default: approved
+jest.mock('./invokeAwsSsoLogin', () => ({
+  invokeAwsSsoLogin: jest.fn(async () => ({
+    status: 'approved',
+    exitCode: 0,
+    output: '',
+  })),
+}));
 
 // mock fs/promises
 jest.mock('fs/promises', () => ({
@@ -83,7 +72,9 @@ jest.mock(
 );
 
 const mockExecSync = execSync as jest.MockedFunction<typeof execSync>;
-const mockSpawn = spawn as jest.MockedFunction<typeof spawn>;
+const loginMock = invokeAwsSsoLogin as jest.MockedFunction<
+  typeof invokeAwsSsoLogin
+>;
 const mockMkdir = fs.mkdir as jest.MockedFunction<typeof fs.mkdir>;
 const mockReadFile = fs.readFile as jest.MockedFunction<typeof fs.readFile>;
 const mockWriteFile = fs.writeFile as jest.MockedFunction<typeof fs.writeFile>;
@@ -103,6 +94,10 @@ describe('setupAwsSsoProfile', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // default: the sso login is approved (clearAllMocks keeps a prior case's impl)
+    loginMock.mockResolvedValue(
+      genSampleAwsSsoLoginResult({ status: 'approved' }),
+    );
   });
 
   /**
@@ -441,9 +436,9 @@ sso_registration_scopes = sso:account:access`);
           // writeFile succeeds
           mockWriteFile.mockResolvedValueOnce(undefined);
           // sso login fails
-          mockExecSync.mockImplementationOnce(() => {
-            throw new Error('sso login failed');
-          });
+          loginMock.mockResolvedValueOnce(
+            genSampleAwsSsoLoginResult({ status: 'failed' }),
+          );
 
           await expect(
             setupAwsSsoProfile({
@@ -461,9 +456,9 @@ sso_registration_scopes = sso:account:access`);
           mockMkdir.mockResolvedValueOnce(undefined);
           mockReadFile.mockRejectedValueOnce(new Error('ENOENT'));
           mockWriteFile.mockResolvedValueOnce(undefined);
-          mockExecSync.mockImplementationOnce(() => {
-            throw new Error('sso login failed');
-          });
+          loginMock.mockResolvedValueOnce(
+            genSampleAwsSsoLoginResult({ status: 'failed' }),
+          );
 
           await expect(
             setupAwsSsoProfile({
@@ -489,8 +484,6 @@ sso_registration_scopes = sso:account:access`);
           mockReadFile.mockRejectedValueOnce(new Error('ENOENT'));
           // writeFile succeeds
           mockWriteFile.mockResolvedValueOnce(undefined);
-          // sso login succeeds
-          mockExecSync.mockReturnValueOnce(Buffer.from(''));
           // sts get-caller-identity fails
           mockExecSync.mockImplementationOnce(() => {
             throw new Error('sts failed');
@@ -512,7 +505,6 @@ sso_registration_scopes = sso:account:access`);
           mockMkdir.mockResolvedValueOnce(undefined);
           mockReadFile.mockRejectedValueOnce(new Error('ENOENT'));
           mockWriteFile.mockResolvedValueOnce(undefined);
-          mockExecSync.mockReturnValueOnce(Buffer.from(''));
           mockExecSync.mockImplementationOnce(() => {
             throw new Error('sts failed');
           });
@@ -537,7 +529,6 @@ sso_registration_scopes = sso:account:access`);
           mockMkdir.mockResolvedValueOnce(undefined);
           mockReadFile.mockRejectedValueOnce(new Error('ENOENT'));
           mockWriteFile.mockResolvedValueOnce(undefined);
-          mockExecSync.mockReturnValueOnce(Buffer.from('')); // sso login
           mockExecSync.mockReturnValueOnce(Buffer.from('')); // sts
 
           const result = await setupAwsSsoProfile({
@@ -574,7 +565,6 @@ sso_registration_scopes = sso:account:access`);
             '[profile other-profile]\nregion = us-west-2',
           );
           mockWriteFile.mockResolvedValueOnce(undefined);
-          mockExecSync.mockReturnValueOnce(Buffer.from('')); // sso login
           mockExecSync.mockReturnValueOnce(Buffer.from('')); // sts
 
           await setupAwsSsoProfile({
@@ -601,7 +591,6 @@ sso_registration_scopes = sso:account:access`);
           mockMkdir.mockResolvedValueOnce(undefined);
           mockReadFile.mockRejectedValueOnce(new Error('ENOENT'));
           mockWriteFile.mockResolvedValueOnce(undefined);
-          mockExecSync.mockReturnValueOnce(Buffer.from('')); // sso login
           mockExecSync.mockReturnValueOnce(Buffer.from('')); // sts
 
           await setupAwsSsoProfile({
@@ -640,9 +629,9 @@ sso_registration_scopes = sso:account:access`);
           async () => {
             mockMkdir.mockResolvedValueOnce(undefined);
             mockWriteFile.mockResolvedValue(undefined);
-            // spawn for sso login succeeds (exit code 0)
-            mockSpawn.mockReturnValueOnce(
-              createMockChildProcess({ exitCode: 0 }) as any,
+            // sso login succeeds
+            loginMock.mockResolvedValueOnce(
+              genSampleAwsSsoLoginResult({ status: 'approved' }),
             );
 
             await initiateAwsSsoAuth({
@@ -665,21 +654,14 @@ sso_registration_scopes = sso:account:access`);
             );
             expect(writtenContent).toContain('sso_region = us-east-1');
 
-            // verify spawn was called with --profile flag and AWS_CONFIG_FILE env var
-            const spawnCall = mockSpawn.mock.calls[0];
-            expect(spawnCall?.[0]).toEqual('aws');
-            expect(spawnCall?.[1]).toEqual([
-              'sso',
-              'login',
-              '--profile',
-              'keyrack-auth',
-            ]);
-            expect(spawnCall?.[2]).toMatchObject({
-              env: expect.objectContaining({
-                AWS_CONFIG_FILE: expect.stringMatching(tempConfigPattern),
-              }),
-              stdio: ['inherit', 'pipe', 'pipe'],
-            });
+            // verify the login targets the temp profile, and waits for approval
+            expect(loginMock).toHaveBeenCalledWith(
+              {
+                profileName: 'keyrack-auth',
+                configFile: expect.stringMatching(tempConfigPattern),
+              },
+              expect.objectContaining({ wait: 'always' }),
+            );
           },
         );
       });
@@ -690,9 +672,9 @@ sso_registration_scopes = sso:account:access`);
         then('completes without error', async () => {
           mockMkdir.mockResolvedValueOnce(undefined);
           mockWriteFile.mockResolvedValue(undefined);
-          // spawn for sso login succeeds (exit code 0)
-          mockSpawn.mockReturnValueOnce(
-            createMockChildProcess({ exitCode: 0 }) as any,
+          // sso login succeeds
+          loginMock.mockResolvedValueOnce(
+            genSampleAwsSsoLoginResult({ status: 'approved' }),
           );
 
           // should complete without error
@@ -711,9 +693,9 @@ sso_registration_scopes = sso:account:access`);
         then('rejects with error', async () => {
           mockMkdir.mockResolvedValueOnce(undefined);
           mockWriteFile.mockResolvedValue(undefined);
-          // spawn for sso login fails (exit code 1)
-          mockSpawn.mockReturnValueOnce(
-            createMockChildProcess({ exitCode: 1 }) as any,
+          // sso login fails
+          loginMock.mockResolvedValueOnce(
+            genSampleAwsSsoLoginResult({ status: 'failed' }),
           );
 
           await expect(

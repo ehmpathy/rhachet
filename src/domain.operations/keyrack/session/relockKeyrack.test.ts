@@ -16,7 +16,7 @@ jest.mock('../daemon/sdk', () => ({
  * .mock = delAwsProfileExport, as a spy
  * .why = the drop is disk; a unit case asserts only which profiles the relock drops
  * .real = genAwsProfileExport.integration.test.ts [case14] proves the drop on disk, and the
- *   acceptance keyrack.vault.awsIamSso [case20] proves `rhx keyrack relock` drops the cache
+ *   keyrack.vault.awsIamSso.integration [case36] proves `rhx keyrack relock` drops the cache
  */
 const mockDelAwsProfileExport = jest.fn();
 jest.mock('../adapters/mechanisms/aws.sso/delAwsProfileExport', () => ({

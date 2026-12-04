@@ -70,6 +70,8 @@ export interface KeyrackHostVaultAdapter<
    * .note = silent mode for aws.config vault (suppress cli output)
    * .note = meta is for aws.config vault (awsSsoUsername for session mismatch check)
    * .note = slug and owner are for error messages (enables actionable hints)
+   * .note = rerun is the command the caller ran, when it is not a plain unlock; a vault that
+   *         halts for a human (an sso approval) names it as the step to repeat
    */
   unlock: (input: {
     identity: string | null;
@@ -78,6 +80,7 @@ export interface KeyrackHostVaultAdapter<
     meta?: KeyrackKeyHostMetaOf<TVault> | null;
     slug?: string | null;
     owner?: string | null;
+    rerun?: string | null;
   }) => Promise<void>;
 
   /**

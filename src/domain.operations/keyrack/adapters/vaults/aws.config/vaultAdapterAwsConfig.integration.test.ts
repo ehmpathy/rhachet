@@ -10,7 +10,7 @@ import { vaultAdapterAwsConfig } from './vaultAdapterAwsConfig';
  *
  * .scope = internal vault adapter (NOT user-faced contract)
  *   - vaultAdapterAwsConfig is infrastructure in domain.operations/keyrack/adapters/
- *   - user-faced contracts are CLI commands tested in blackbox/cli/keyrack.vault.awsIamSso.acceptance.test.ts
+ *   - user-faced contracts are CLI commands tested in blackbox/cli/keyrack.vault.awsIamSso.integration.test.ts (a fake aws cli; a real aws cli is checked byhand, per the route's real-aws-cli playtest)
  *   - therefore: no snapshot coverage required per rule.require.contract-snapshot-exhaustiveness
  *
  * .rule-compliance:
@@ -20,7 +20,7 @@ import { vaultAdapterAwsConfig } from './vaultAdapterAwsConfig';
  *     - "lack of creds failure case" proves real network call to external contract
  *   - rule.require.contract-snapshot-exhaustiveness: NOT APPLICABLE
  *     - this is an internal adapter, not a user-faced contract
- *     - user-faced contracts (CLI) have snapshot coverage in acceptance tests
+ *     - user-faced contracts (CLI) have snapshot coverage in blackbox/cli/keyrack.vault.awsIamSso.integration.test.ts
  *
  * .note = aws sso auth flow requires browser interaction:
  *   - `aws sso login` opens browser for human approval

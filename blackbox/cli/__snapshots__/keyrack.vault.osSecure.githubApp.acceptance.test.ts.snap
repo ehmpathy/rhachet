@@ -127,7 +127,7 @@ exports[`keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP given: [case7] in
 exports[`keyrack vault os.secure with EPHEMERAL_VIA_GITHUB_APP given: [case8] malformed pem content causes unlock error when: [t1] unlock with malformed pem then: error output matches snapshot 1`] = `
 "🔓 keyrack unlock
    └─ testorg.test.GITHUB_TOKEN
-      ├─ status: errored 💥
+      ├─ status: errored ✋
       └─ tip: failed to mint github app token — the stored private key (.pem) is not a valid rsa key — fix: re-set the key with a valid github app private key (.pem) file"
 `;
 
