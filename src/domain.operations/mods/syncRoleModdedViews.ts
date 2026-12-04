@@ -15,7 +15,7 @@ import { delRoleKindDirSwapLeftovers } from './delRoleKindDirSwapLeftovers';
 import { getAllRoleModFaultsOfModsDir } from './getAllRoleModFaultsOfModsDir';
 import { getAllRoleViewSources } from './getAllRoleViewSources';
 import { getOneRoleModdedViewRecord } from './getOneRoleModdedViewRecord';
-import { getOneRoleModHookBasis } from './getOneRoleModHookBasis';
+import { getOneRoleModRoleHookBasis } from './getOneRoleModRoleHookBasis';
 import { getOneRoleModStateOrRefusal } from './getOneRoleModStateOrRefusal';
 import { isRoleModdedViewFresh } from './isRoleModdedViewFresh';
 import { isRoleModdedViewPlanSame } from './isRoleModdedViewPlanSame';
@@ -310,7 +310,7 @@ const setRoleModAppliedOrRefusal = async (
     // a fresh view is left as it is; it passed the hook check against the package installed now
     const record = getOneRoleModdedViewRecord({ roleDir: state.roleDir });
     const { roleDir, links } = state;
-    const hookBasis = getOneRoleModHookBasis({
+    const hookBasis = getOneRoleModRoleHookBasis({
       cwd: context.cwd,
       ref: state.target,
       plan: state.plan,

@@ -101,7 +101,7 @@ sites then rendered a **doubled glyph**:
 ✋ BadRequestError: ✋ roles with bootable content but no valid boot hook
 ```
 
-because `assertRegistryBootHooksDeclared` and `assertRegistryHooksNoNpx` had each baked `'✋ '`
+because `assertRegistryBootHooksDeclared` and `assertRegistryRoleHooksNoNpx` had each baked `'✋ '`
 into the head of their own message string. both are "we". both print a glyph. **so the outbound
 axis alone declared them correct.**
 

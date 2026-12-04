@@ -33,7 +33,7 @@ export const syncOneRoleHooksIntoOneBrainRepl = async (input: {
   const author = `repo=${role.repo}/role=${role.slug}`;
 
   // get declared hooks from role
-  const declared = extractDeclaredHooks({
+  const declared = extractDeclaredBrainHooks({
     role,
     author,
   });
@@ -42,7 +42,7 @@ export const syncOneRoleHooksIntoOneBrainRepl = async (input: {
   const hooksFound = await adapter.dao.get.all({ by: { author } });
 
   // compute diff
-  const { toAdd, toUpdate, toRemove, unchanged } = computeHookDiff({
+  const { toAdd, toUpdate, toRemove, unchanged } = computeBrainHookDiff({
     declared,
     hooksFound,
   });
@@ -85,7 +85,7 @@ export const syncOneRoleHooksIntoOneBrainRepl = async (input: {
  * .what = extracts BrainHook instances from role declarations
  * .why = converts RoleHookOnBrain to BrainHook with author
  */
-const extractDeclaredHooks = (input: {
+const extractDeclaredBrainHooks = (input: {
   role: Role;
   author: string;
 }): BrainHook[] => {
@@ -156,10 +156,11 @@ const extractDeclaredHooks = (input: {
  *   so (`{ milliseconds: 30000 }`), while a role declares it as an iso duration (`PT30S`).
  *   the same duration in two shapes must compare equal, or every re-sync rewrites the hook
  */
-const isHookBodyEqual = (input: {
+const isBrainHookBodyEqual = (input: {
   left: BrainHook;
   right: BrainHook;
-}): boolean => asHookComparable(input.left) === asHookComparable(input.right);
+}): boolean =>
+  asBrainHookComparable(input.left) === asBrainHookComparable(input.right);
 
 /**
  * .what = a hook serialized with its timeout as milliseconds, and its default filter.when
@@ -168,7 +169,7 @@ const isHookBodyEqual = (input: {
  *   `when` (claude: PreToolUse) reads the hook back without it. a declared default and an
  *   absent one are the same hook
  */
-const asHookComparable = (hook: BrainHook): string => {
+const asBrainHookComparable = (hook: BrainHook): string => {
   const { when, ...filterRest } = hook.filter ?? {};
   const filter =
     when === 'before' ? filterRest : { ...filterRest, ...(when && { when }) };
@@ -202,7 +203,7 @@ const asTimeoutComparable = (input: {
  * .what = computes diff between declared and found hooks
  * .why = enables declarative sync semantics
  */
-const computeHookDiff = (input: {
+const computeBrainHookDiff = (input: {
   declared: BrainHook[];
   hooksFound: BrainHook[];
 }): {
@@ -230,7 +231,9 @@ const computeHookDiff = (input: {
     if (!hookFound) {
       // not found → add
       toAdd.push(declaredHook);
-    } else if (!isHookBodyEqual({ left: hookFound, right: declaredHook })) {
+    } else if (
+      !isBrainHookBodyEqual({ left: hookFound, right: declaredHook })
+    ) {
       // found but different → update
       toUpdate.push(declaredHook);
     } else {

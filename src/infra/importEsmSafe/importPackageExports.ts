@@ -7,7 +7,7 @@ import { importEsmSafe } from './importEsmSafe';
  *         failure. never throws.
  * .why  = three sites load a third-party brain/role package and must isolate one bad package
  *         so it never sinks discovery of the rest (acc#3): getAvailableBrains,
- *         getBrainHooksAdapterByConfigImplicit, getLinkedRolesWithHooks. this centralizes the
+ *         getBrainHooksAdapterByConfigImplicit, getLinkedRolesWithRoleHooks. this centralizes the
  *         ONE resolution strategy they share (caller-rooted getOnePackageEntryUrl +
  *         importEsmSafe) and the ONE load-isolation boundary, so every load site resolves a
  *         package identically and a bad package is data (a { ok: false }) in the caller's flow
@@ -33,7 +33,7 @@ import { importEsmSafe } from './importEsmSafe';
  *         fails loud rather than hidden under a "bad package" warn (rule.forbid.failhide).
  * .note-root = "uniform resolution strategy" means one lookup ALGORITHM, not an identical root:
  *         the caller passes fromPackageJson — cwd/package.json for the two package.json-driven
- *         sites, gitroot/package.json for getLinkedRolesWithHooks (whose .agent/ always lives at
+ *         sites, gitroot/package.json for getLinkedRolesWithRoleHooks (whose .agent/ always lives at
  *         gitroot). that root difference is by design; a future reader should not "fix" it.
  */
 export const importPackageExports = async <TModule>(input: {

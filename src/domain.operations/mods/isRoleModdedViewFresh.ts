@@ -1,10 +1,10 @@
 import type {
-  RoleModdedViewHookBasis,
   RoleModdedViewRecord,
+  RoleModdedViewRoleHookBasis,
 } from '@src/domain.objects/RoleModdedViewRecord';
 
 import { getAllRoleModdedViewDriftPaths } from './getAllRoleModdedViewDriftPaths';
-import { isRoleModHookBasisSame } from './isRoleModHookBasisSame';
+import { isRoleModRoleHookBasisSame } from './isRoleModRoleHookBasisSame';
 
 /**
  * .what = whether a role's modded view on disk already holds the plan's links, and passed the
@@ -21,11 +21,11 @@ export const isRoleModdedViewFresh = (input: {
   record: RoleModdedViewRecord | null;
   roleDir: string;
   links: Map<string, string>;
-  hookBasis: RoleModdedViewHookBasis | null;
+  hookBasis: RoleModdedViewRoleHookBasis | null;
 }): boolean => {
   if (!input.record || input.record.refusal) return false;
   if (
-    !isRoleModHookBasisSame({
+    !isRoleModRoleHookBasisSame({
       recorded: input.record.hookBasis,
       needed: input.hookBasis,
     })

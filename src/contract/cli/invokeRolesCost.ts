@@ -24,7 +24,7 @@ import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOne
 import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
 import { setCloneBootDriftNoticeForStop } from '@src/domain.operations/clone/setCloneBootDriftNoticeForStop';
-import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
+import { asRoleModDriftRoleHookReadout } from '@src/domain.operations/mods/asRoleModDriftRoleHookReadout';
 import { asRoleModFaultsHookReadout } from '@src/domain.operations/mods/asRoleModFaultsHookReadout';
 import { genRoleModsUncostedReadout } from '@src/domain.operations/mods/genRoleModsUncostedReadout';
 import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRoleModDriftsOfRepo';
@@ -83,7 +83,7 @@ const WHEN_HOOK_VALUES: readonly string[] = Object.values(WHEN_HOOK_BY_EVENT);
  * .what = whether a `--when` value names a declared hook caller
  * .why = names the membership check, so the guard reads as intent rather than a cast
  */
-const isHookWhenValue = (input: { value: string }): boolean =>
+const isRoleHookWhenValue = (input: { value: string }): boolean =>
   WHEN_HOOK_VALUES.includes(input.value);
 
 /**
@@ -107,7 +107,7 @@ const isHookWhenValue = (input: { value: string }): boolean =>
  *   surface that cannot be missed; it holds the first stop of each turn until each fault is cured,
  *   and reads each mod as it stands, so a cure clears the next stop with no re-render
  */
-const invokeRolesCostForHook = async (input: {
+const invokeRolesCostForRoleHook = async (input: {
   /**
    * whether claude already held this stop once, read at the cli edge from the var the hook
    *   dispatcher exports (`BRAIN_HOOK_DISPATCH.envStopHeld`)
@@ -142,7 +142,9 @@ const invokeRolesCostForHook = async (input: {
     ...(isOver
       ? [asBootSweepOverBudgetReadout({ invocation, over, cwd })]
       : []),
-    ...(isDrifted ? [asRoleModDriftHookReadout({ invocation, drifts })] : []),
+    ...(isDrifted
+      ? [asRoleModDriftRoleHookReadout({ invocation, drifts })]
+      : []),
   ];
   const faults = relevance.isModded
     ? await getAllRoleModFaultsOfRepo({}, context).catch((error: unknown) => {
@@ -199,7 +201,7 @@ const getOneDriftNoticeOrFault = (input: {
     return { notice, fault: null };
   } catch (error) {
     // every drift fault is kept and thrown after the budget check; the op recasts a constraint
-    //   to a malfunction (`asBootDriftHookFault`), so a drift fault alone never exits 2
+    //   to a malfunction (`asBootDriftBrainHookFault`), so a drift fault alone never exits 2
     if (!(error instanceof Error))
       return {
         notice: null,
@@ -386,7 +388,7 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
         // a caller that names itself must name a declared hook event, and only the sweep
         // has a hook arm — refuse loud rather than fall back to the hand-run voice
         if (opts.when !== undefined) {
-          if (!isHookWhenValue({ value: opts.when }))
+          if (!isRoleHookWhenValue({ value: opts.when }))
             ConstraintError.throw(
               `--when must be one of ${WHEN_HOOK_VALUES.join(', ')}`,
               {
@@ -416,7 +418,7 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
             );
           // a hook caller gets the quiet `.this` check
           if (opts.when)
-            return await invokeRolesCostForHook({
+            return await invokeRolesCostForRoleHook({
               isStopHeld: isStopHeldOnce({ env: process.env }),
             });
 

@@ -21,7 +21,7 @@ pester again — it holds like a boot budget breach, so a clone that never boots
 
 - `src/domain.operations/mods/getAllRoleModDriftsOfRepo.ts` — the drifts
 - `src/domain.operations/mods/asRoleModDriftReadout.ts` — the upgrade readout
-- `src/domain.operations/mods/asRoleModDriftHookReadout.ts` — the stop hold readout
+- `src/domain.operations/mods/asRoleModDriftRoleHookReadout.ts` — the stop hold readout
 - `src/contract/cli/invokeRolesCost.ts` — the stop arm holds on a drift
 - `src/domain.operations/mods/assertRoleModdedViewFresh.ts` — the boot notice label
 
@@ -29,7 +29,7 @@ pester again — it holds like a boot budget breach, so a clone that never boots
 
 | tier | test | status |
 |---|---|---|
-| unit | `src/domain.operations/mods/asRoleModDriftReadout.test.ts`, `asRoleModDriftHookReadout.test.ts` | ✅ green 2026-11-17 |
+| unit | `src/domain.operations/mods/asRoleModDriftReadout.test.ts`, `asRoleModDriftRoleHookReadout.test.ts` | ✅ green 2026-11-17 |
 | integration | `src/domain.operations/mods/syncRoleModdedViews.integration.test.ts` `[case2]` (the drift) | ✅ green 2026-11-09 |
 | acceptance | `blackbox/cli/roles.mods.acceptance.test.ts` `[case1]` `[t3]` (the stop holds on the drift), `[t4]` (the pin moved, the notice drops the drift), `[t5]` (the stop is clear and silent) | ✅ green 2026-11-17 |
 | acceptance | `blackbox/cli/init.mods.acceptance.test.ts` `[case1]` `[t0]` (the stop sweep holds on the fixture's drift) | ✅ green 2026-11-17 |

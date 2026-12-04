@@ -13,11 +13,11 @@ import { asBrainsFromPackageExports } from './asBrainsFromPackageExports';
  *         from") to stay distinct from the load-phase isolation (the shared
  *         importPackageExports leaf) that getAvailableBrains applies before this
  *         (rule.forbid.failhide). the shared load half across the three sites
- *         (getAvailableBrains, getLinkedRolesWithHooks, getBrainHooksAdapterByConfigImplicit)
+ *         (getAvailableBrains, getLinkedRolesWithRoleHooks, getBrainHooksAdapterByConfigImplicit)
  *         is now the one importPackageExports leaf; the presentation of a fault stays
  *         per-caller. the emoji is unified (💥 malfunction) across the console-emitting sites
  *         (this one + getAvailableBrains use console.warn, getBrainHooksAdapterByConfigImplicit
- *         uses console.error); getLinkedRolesWithHooks returns a structured errors[] as its
+ *         uses console.error); getLinkedRolesWithRoleHooks returns a structured errors[] as its
  *         contract. the channel differs by each site's contract, the vocabulary does not.
  *         asBrainsFromPackageExports itself stays pure and is unit-tested on its own.
  */

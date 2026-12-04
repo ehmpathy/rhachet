@@ -10,7 +10,7 @@ import {
   readClaudeCodeSettings,
   writeClaudeCodeSettings,
 } from '@src/domain.operations/brains/claudeCodeSettings';
-import { getAllHooksOfLinkedRolesForClaudeCode } from '@src/domain.operations/init/hooks/getAllHooksOfLinkedRolesForClaudeCode';
+import { getAllBrainHooksOfLinkedRolesForClaudeCode } from '@src/domain.operations/init/hooks/getAllBrainHooksOfLinkedRolesForClaudeCode';
 import { isRepoSweepArmedByMods } from '@src/domain.operations/mods/isRepoSweepArmedByMods';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
@@ -76,7 +76,7 @@ export const genBrainCliConfigArtifact = async (input: {
   //   (inventory.of=requirements.case=9). with no manifest the repo actor's file holds the
   //   whole union, as on main
   const hooksOfLinkedRoles = getActorsManifest({ repoPath })
-    ? await getAllHooksOfLinkedRolesForClaudeCode({
+    ? await getAllBrainHooksOfLinkedRolesForClaudeCode({
         repoPath,
         roles: enrollment.roles,
       })
@@ -231,9 +231,11 @@ const asSettingsNarrowedForActor = (input: {
   // the repo actor keeps the hooks a human added by hand to its own file
   return {
     ...narrowed,
-    hooks: asHooksMerged({
+    hooks: asClaudeCodeHooksMerged({
       base: narrowed.hooks ?? {},
-      extra: asHooksAuthorless({ hooks: input.settingsSource.hooks ?? {} }),
+      extra: asClaudeCodeHooksAuthorless({
+        hooks: input.settingsSource.hooks ?? {},
+      }),
     }),
   };
 };
@@ -241,7 +243,7 @@ const asSettingsNarrowedForActor = (input: {
 /**
  * .what = only the hook entries whose inner hooks carry no author
  */
-const asHooksAuthorless = (input: {
+const asClaudeCodeHooksAuthorless = (input: {
   hooks: NonNullable<ClaudeCodeSettings['hooks']>;
 }): NonNullable<ClaudeCodeSettings['hooks']> =>
   Object.fromEntries(
@@ -264,7 +266,7 @@ const asHooksAuthorless = (input: {
 /**
  * .what = two hook maps joined, event by event, base entries first
  */
-const asHooksMerged = (input: {
+const asClaudeCodeHooksMerged = (input: {
   base: NonNullable<ClaudeCodeSettings['hooks']>;
   extra: NonNullable<ClaudeCodeSettings['hooks']>;
 }): NonNullable<ClaudeCodeSettings['hooks']> => {

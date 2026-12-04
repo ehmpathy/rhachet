@@ -13,7 +13,7 @@ import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
  *         third-party package via node's require lookup -> importEsmSafe. this drives that
  *         exact mechanism against an ESM-ONLY fixture (type:module, reached via an `exports`
  *         default condition, no main) to prove the fix loads an esm entry through THIS site,
- *         not only getAvailableBrains. the second peer site (getLinkedRolesWithHooks) is
+ *         not only getAvailableBrains. the second peer site (getLinkedRolesWithRoleHooks) is
  *         proven the same way by its own peer file, so both peers carry a per-site esm proof.
  * .scope = this realnode proof is deliberately narrow: it witnesses ONLY the esm-LOAD half
  *         (RED: a require() shim throws; GREEN: the site loads the esm entry through

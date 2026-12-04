@@ -6,7 +6,7 @@ import { getAllRoleModEntries } from './getAllRoleModEntries';
  *        repeats it, so each arms the sweep as a mod does
  *
  * .note = a mod fault is the repo's, never one actor's, so an armed sweep rides every actor: the
- *   hook sync attaches it, and each actor narrow keeps it (`isHookOfRepoModSweep`)
+ *   hook sync attaches it, and each actor narrow keeps it (`isBrainHookOfRepoModSweep`)
  */
 export const isRepoSweepArmedByMods = (input: { gitroot: string }): boolean => {
   const entries = getAllRoleModEntries({ cwd: input.gitroot });

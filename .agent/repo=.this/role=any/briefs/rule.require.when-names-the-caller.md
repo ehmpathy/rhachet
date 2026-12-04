@@ -70,7 +70,7 @@ belongs inside the command.
 | a `--when` value is not a declared `hook.$event` | **refuse, loud.** a typo'd caller that silently falls back is a gate that quietly reverts to its old voice |
 | you invoke the command **by hand** | pass no `--when`. an absent caller means a human asked, and a human gets the full output |
 | a non-hook automated caller appears — ci, a cron | it is a caller, so it earns a `--when` value. it does not earn a policy flag |
-| the hook calls a rhachet CLI **command** rather than a skill | 🔴 write `./node_modules/.bin/rhachet roles cost …`. never `rhx roles cost …` — `rhx X` is `rhachet run --skill X`, so it looks up a skill named `roles` and fails. never `npx rhachet` — `assertRegistryHooksNoNpx` refuses npx in a role hook |
+| the hook calls a rhachet CLI **command** rather than a skill | 🔴 write `./node_modules/.bin/rhachet roles cost …`. never `rhx roles cost …` — `rhx X` is `rhachet run --skill X`, so it looks up a skill named `roles` and fails. never `npx rhachet` — `assertRegistryRoleHooksNoNpx` refuses npx in a role hook |
 
 ## 🟡 .the bound — this governs a HOOK-invoked command
 

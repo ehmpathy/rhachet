@@ -12,13 +12,13 @@ part of the [requirements inventory](./inventory.of=requirements._.md).
 
 ## .clamp
 
-- `src/domain.operations/mods/assertRoleModNotsSpareHookSkills.ts`
+- `src/domain.operations/mods/assertRoleModNotsSpareRoleHookSkills.ts`
 
 ## .proof
 
 | tier | test | status |
 |---|---|---|
-| unit | `src/domain.operations/mods/assertRoleModNotsSpareHookSkills.test.ts` `[case1]`–`[case3]` | ✅ green |
+| unit | `src/domain.operations/mods/assertRoleModNotsSpareRoleHookSkills.test.ts` `[case1]`–`[case3]` | ✅ green |
 | integration | `src/domain.operations/mods/syncRoleModdedViews.integration.test.ts` `[case7]` | ✅ green |
 | integration | `blackbox/cli/roles.mods.subject.integration.test.ts` `[case1]` `[t1]` (a not-ed skill no hook reaches is gone) | ✅ green 2026-11-07 |
 | acceptance | `blackbox/cli/roles.mods.acceptance.test.ts` `[case14]` (a hooked role's real package load: init and boot refuse, the skill still runs) | ✅ green 2026-11-07 |

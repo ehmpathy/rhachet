@@ -1,9 +1,9 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
-import type { RoleModdedViewHookBasis } from '@src/domain.objects/RoleModdedViewRecord';
+import type { RoleModdedViewRoleHookBasis } from '@src/domain.objects/RoleModdedViewRecord';
 
 import { assertRoleKindDirsLinksOnly } from './assertRoleKindDirsLinksOnly';
-import { assertRoleModNotsSpareHookSkills } from './assertRoleModNotsSpareHookSkills';
-import { getAllRoleModHookCommands } from './getAllRoleModHookCommands';
+import { assertRoleModNotsSpareRoleHookSkills } from './assertRoleModNotsSpareRoleHookSkills';
+import { getAllRoleModRoleHookCommands } from './getAllRoleModRoleHookCommands';
 import type { getOneRoleModStateOrRefusal } from './getOneRoleModStateOrRefusal';
 
 /**
@@ -19,16 +19,16 @@ import type { getOneRoleModStateOrRefusal } from './getOneRoleModStateOrRefusal'
 export const assertRoleModAppliable = async (
   input: {
     state: NonNullable<ReturnType<typeof getOneRoleModStateOrRefusal>['state']>;
-    hookBasis: RoleModdedViewHookBasis | null;
+    hookBasis: RoleModdedViewRoleHookBasis | null;
   },
   context: ContextCli,
 ): Promise<void> => {
   // a not of a skill a hook invokes is refused
   if (input.hookBasis)
-    assertRoleModNotsSpareHookSkills({
+    assertRoleModNotsSpareRoleHookSkills({
       ref: input.state.target,
       nots: input.state.plan.nots,
-      hookCommands: await getAllRoleModHookCommands(
+      hookCommands: await getAllRoleModRoleHookCommands(
         { ref: input.state.target },
         context,
       ),

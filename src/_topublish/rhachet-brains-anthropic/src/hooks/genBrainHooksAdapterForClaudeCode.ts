@@ -9,9 +9,9 @@ import {
 } from './config.dao';
 import { CLAUDE_CODE_BRAIN_HOOK_DISPATCH_EVENTS } from './dispatchEvents';
 import {
-  translateHookFromClaudeCode,
-  translateHookToClaudeCode,
-} from './translateHook';
+  translateBrainHookFromClaudeCode,
+  translateBrainHookToClaudeCode,
+} from './translateBrainHook';
 
 /**
  * .what = every claude event bucket a rhachet hook event may be written to
@@ -19,7 +19,7 @@ import {
  *   compact events; onTool: PreToolUse and PostToolUse; onStop: Stop and StopFailure), so a
  *   delete or a move must search all
  */
-const getClaudeEventsForHookEvent = (event: BrainHookEvent): string[] => {
+const getClaudeEventsForBrainHookEvent = (event: BrainHookEvent): string[] => {
   if (event === 'onBoot') return ['SessionStart', 'PreCompact', 'PostCompact'];
   if (event === 'onTool') return ['PreToolUse', 'PostToolUse'];
   if (event === 'onTalk') return ['UserPromptSubmit'];
@@ -37,7 +37,7 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
 
   return {
     slug: 'claude-code',
-    // every moment translateHookToClaudeCode places, and the claude event each lands on
+    // every moment translateBrainHookToClaudeCode places, and the claude event each lands on
     moments: CLAUDE_CODE_BRAIN_HOOK_DISPATCH_EVENTS.flatMap((event) => [
       event.moment,
     ]),
@@ -84,7 +84,7 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
               //   it as its filter would differ from its declaration on every sync
               const matcherUntagged =
                 entry.matcher.replace(/^#\s*author=\S+\s*/, '') || '*';
-              const translated = translateHookFromClaudeCode({
+              const translated = translateBrainHookFromClaudeCode({
                 event: eventName,
                 entry: { ...entry, matcher: matcherUntagged },
                 author: entryAuthor,
@@ -129,14 +129,16 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
           const settings = await readClaudeCodeSettings({ from: repoPath });
 
           // translate to claude code format
-          const { event, entry } = translateHookToClaudeCode({ hook });
+          const { event, entry } = translateBrainHookToClaudeCode({ hook });
 
           // ensure hooks section exists
           let hooksSection = { ...settings.hooks } ?? {};
 
           // drop this hook from every sibling bucket of its event: a hook whose `when` moved
           //   (PreToolUse → PostToolUse) would otherwise stay behind in its old bucket, and fire twice
-          for (const bucketSibling of getClaudeEventsForHookEvent(hook.event)) {
+          for (const bucketSibling of getClaudeEventsForBrainHookEvent(
+            hook.event,
+          )) {
             if (bucketSibling === event) continue;
             const entriesSibling =
               hooksSection[bucketSibling as keyof typeof hooksSection] ?? [];
@@ -204,7 +206,7 @@ export const genBrainHooksAdapterForClaudeCode = (input: {
 
         // determine which claude code event buckets to search
         // for onBoot, search all boot event buckets (hook may be in any)
-        const claudeEvents = getClaudeEventsForHookEvent(event);
+        const claudeEvents = getClaudeEventsForBrainHookEvent(event);
 
         // find and remove from all relevant buckets
         let hooksSection = { ...settings.hooks } ?? {};

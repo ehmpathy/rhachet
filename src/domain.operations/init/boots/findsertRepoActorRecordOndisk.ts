@@ -13,7 +13,7 @@ import { join } from 'node:path';
  *         `ambient:` actor, its roles the ambient roles
  * .why = `init --hooks` derives each actor's claude hooks in the per-actor pass, which reads only
  *        an actor dir that holds an `actor.json`. the root pass leaves claude out under a manifest
- *        (`getBrainsOfRootHookPass`), so with no record the repo actor got no role hook at all,
+ *        (`getBrainsOfRootRoleHookPass`), so with no record the repo actor got no role hook at all,
  *        until a first enroll wrote one — the `prepare:rhachet` journey of a fresh clone (F31)
  *
  * .note = no manifest → naught to do: the repo actor of main takes its hooks in the root pass

@@ -1,5 +1,5 @@
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
-import { isHookAuthorOfRole } from '@src/domain.operations/brains/isHookAuthorOfRole';
+import { isBrainHookAuthorOfRole } from '@src/domain.operations/brains/isBrainHookAuthorOfRole';
 
 import { getAllBrainHookDispatchEventsOfAdapter } from './getAllBrainHookDispatchEventsOfAdapter';
 import { getOneBrainHookDispatchManifest } from './getOneBrainHookDispatchManifest';
@@ -36,7 +36,7 @@ export const setBrainHookDispatchManifestMigratedFromSettings = async (input: {
   });
   const hooks = await input.adapterOfBrain.dao.get.all();
   const rules = hooks
-    .filter((hook) => isHookAuthorOfRole({ author: hook.author }))
+    .filter((hook) => isBrainHookAuthorOfRole({ author: hook.author }))
     .flatMap((hook) => [
       getOneBrainHookDispatchRuleOfBrainHook({
         hook,
