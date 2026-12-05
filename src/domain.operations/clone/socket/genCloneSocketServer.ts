@@ -118,6 +118,17 @@ export const genCloneSocketServer = (
      *   which `rule.forbid.integration.mocks` forbids outright — hence the injected seam
      */
     trace?: (line: string) => void;
+
+    /**
+     * .what = told each text the server delivered into the brain's input, before the sender hears
+     *   `delivered`
+     * .why = a said turn lands in the transcript as a user turn that no human typed. the clone's own pty
+     *   wrapper is the one party that knows the exact text it typed, so it records the text, and the
+     *   intake capture drops the next human turn that matches it (F5)
+     * .note = a fault in the callback is traced and never fails the say: a say delivered with no ledger
+     *   entry is at worst one said turn kept as a human's, never a lost message
+     */
+    onSaid?: (text: string) => void;
   },
 ): {
   server: Server;
@@ -318,7 +329,17 @@ export const genCloneSocketServer = (
           message: routed.message,
           force: routed.force,
           onQueued: () => reply(socket, 'queued', null),
-          onDelivered: () => reply(socket, 'delivered', null),
+          onDelivered: () => {
+            // the ledger first, so a sender that hears `delivered` finds the text already recorded
+            try {
+              options?.onSaid?.(routed.message);
+            } catch (error) {
+              trace(
+                `clone socket say ledger write failed — ${error instanceof Error ? error.message : String(error)}\n`,
+              );
+            }
+            reply(socket, 'delivered', null);
+          },
           onRejected: (reason) => reply(socket, 'rejected', reason),
         });
       }

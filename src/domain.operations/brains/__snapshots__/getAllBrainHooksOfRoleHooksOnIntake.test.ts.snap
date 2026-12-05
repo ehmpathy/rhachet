@@ -1,0 +1,88 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a consumer slug that is no plain slug when: the slug is '' then: it is refused 1`] = `
+"✋ ConstraintError: a consumer slug is lowercase words joined by dashes, not ''
+
+{
+  "hint": "rename it in Role.build hooks.onIntake; the slug names the cursor file",
+  "role": "repo=demo/role=fixture",
+  "slug": ""
+}"
+`;
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a consumer slug that is no plain slug when: the slug is '-a' then: it is refused 1`] = `
+"✋ ConstraintError: a consumer slug is lowercase words joined by dashes, not '-a'
+
+{
+  "hint": "rename it in Role.build hooks.onIntake; the slug names the cursor file",
+  "role": "repo=demo/role=fixture",
+  "slug": "-a"
+}"
+`;
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a consumer slug that is no plain slug when: the slug is 'Asks' then: it is refused 1`] = `
+"✋ ConstraintError: a consumer slug is lowercase words joined by dashes, not 'Asks'
+
+{
+  "hint": "rename it in Role.build hooks.onIntake; the slug names the cursor file",
+  "role": "repo=demo/role=fixture",
+  "slug": "Asks"
+}"
+`;
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a consumer slug that is no plain slug when: the slug is 'a b' then: it is refused 1`] = `
+"✋ ConstraintError: a consumer slug is lowercase words joined by dashes, not 'a b'
+
+{
+  "hint": "rename it in Role.build hooks.onIntake; the slug names the cursor file",
+  "role": "repo=demo/role=fixture",
+  "slug": "a b"
+}"
+`;
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a consumer slug that is no plain slug when: the slug is 'a.b' then: it is refused 1`] = `
+"✋ ConstraintError: a consumer slug is lowercase words joined by dashes, not 'a.b'
+
+{
+  "hint": "rename it in Role.build hooks.onIntake; the slug names the cursor file",
+  "role": "repo=demo/role=fixture",
+  "slug": "a.b"
+}"
+`;
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a consumer slug that is no plain slug when: the slug is 'a/b' then: it is refused 1`] = `
+"✋ ConstraintError: a consumer slug is lowercase words joined by dashes, not 'a/b'
+
+{
+  "hint": "rename it in Role.build hooks.onIntake; the slug names the cursor file",
+  "role": "repo=demo/role=fixture",
+  "slug": "a/b"
+}"
+`;
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a role that declares two consumers under one command then: it is refused, since one would shadow the other 1`] = `
+"✋ ConstraintError: two consumers share one command, so one would shadow the other
+
+{
+  "hint": "give each consumer its own command, or declare one consumer",
+  "role": "repo=demo/role=fixture",
+  "command": "./node_modules/.bin/rhx fixture.asks.sweep --when hook.onStop",
+  "slugs": [
+    "asks",
+    "seeds"
+  ]
+}"
+`;
+
+exports[`getAllBrainHooksOfRoleHooksOnIntake given: a role that declares two consumers under one slug then: it is refused 1`] = `
+"✋ ConstraintError: two consumers share the slug 'asks'
+
+{
+  "hint": "a slug is the cursor key, so each must be unique per role; rename one in Role.build hooks.onIntake",
+  "role": "repo=demo/role=fixture",
+  "commands": [
+    "./node_modules/.bin/rhx fixture.asks.sweep --when hook.onStop",
+    "rhx fixture.asks.tally --when hook.onStop"
+  ]
+}"
+`;

@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneExchangeIntakeFaultReport given: a ConstraintError when: reported then: it opens with ✋, names the class once, and exits 2 1`] = `
+"✋ ConstraintError: the intake keeps no record yet
+"
+`;
+
+exports[`asCloneExchangeIntakeFaultReport given: a MalfunctionError when: reported then: it opens with 💥, names the class once, and exits 1 1`] = `
+"💥 MalfunctionError: the disk is full
+"
+`;

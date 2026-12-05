@@ -148,6 +148,56 @@ if [[ "$__rhx_dispatch_made" != 1 ]]; then
   exit "$__rhx_dispatch_refuse"
 fi
 
+# the human intake: on Stop, capture this clone's new human turns, then hand them to each consumer
+#   behind its cursor, before any Stop rule starts, so a stop gate reads what a consumer just wrote
+# .note = the fast path forks no process: with no clone serial, or no history transcript newer than
+#   the stamp and no consumer left behind, there are no new human words and no retry owed
+# .note = a consumer never blocks a stop: the step's notices join the crash text, a non-block
+# .note = a Stop claude already held captures naught; the next stop reads the same bytes
+# .note = a session with no clone serial has no intake: each of its stops says so, and runs on
+# .note = the glob below restates the clone domain's on-disk layout (`getCloneDir`:
+#   `.agent/.actors/<actor>/clones/serial=<serial>`), since the fast path forks no process; a layout
+#   change in `getCloneDir` moves this glob with it
+# .note = a notice speaks only where the manifest declares an intake consumer: a seat or a role that
+#   declares none owes no intake notice, so its stop stays as quiet as it was before the intake
+__rhx_dispatch_intake_err=''
+__rhx_dispatch_intake_declared=0
+if [[ "$__rhx_dispatch_event" == Stop && "$__rhx_dispatch_refuse" != 1 ]]; then
+  __rhx_dispatch_intake_text=''
+  IFS= read -r -d '' __rhx_dispatch_intake_text 2>/dev/null < "$__rhx_dispatch_manifest"
+  [[ $'\n'"$__rhx_dispatch_intake_text" == *$'\nStop\x1fintake:'* ]] && __rhx_dispatch_intake_declared=1
+fi
+if [[ "$__rhx_dispatch_event" == Stop && "$__rhx_dispatch_intake_declared" == 1 && -z "${RHACHET_CLONE_SERIAL:-}" && "$__rhx_dispatch_refuse" != 1 ]]; then
+  __rhx_dispatch_intake_err="🪝 hooks.dispatch · Stop · intake capture skipped"$'\n'"   ├─ cause = RHACHET_CLONE_SERIAL is unset, so this seat has no intake"$'\n'"   └─ fix = start the brain via \`rhx enroll claude\`; the stop ran on as usual"$'\n'
+fi
+if [[ "$__rhx_dispatch_event" == Stop && -n "${RHACHET_CLONE_SERIAL:-}" && "$__rhx_dispatch_refuse" != 1 ]]; then
+  __rhx_dispatch_intake_dir=''
+  __rhx_dispatch_cd_found=0
+  for __rhx_dispatch_cd in .agent/.actors/*/clones/serial="${RHACHET_CLONE_SERIAL}"; do
+    [[ -d "$__rhx_dispatch_cd" ]] || continue
+    __rhx_dispatch_cd_found=1
+    __rhx_dispatch_go=0
+    [[ -e "$__rhx_dispatch_cd/.intake/.behind" ]] && __rhx_dispatch_go=1
+    for __rhx_dispatch_hf in "$__rhx_dispatch_cd"/history/*; do
+      [[ "$__rhx_dispatch_go" == 1 ]] && break
+      [[ "$__rhx_dispatch_hf" -nt "$__rhx_dispatch_cd/.intake/.stamp" ]] && __rhx_dispatch_go=1
+    done
+    [[ "$__rhx_dispatch_go" == 1 ]] && __rhx_dispatch_intake_dir="$__rhx_dispatch_cd"
+    break
+  done
+  if [[ "$__rhx_dispatch_cd_found" == 0 && "$__rhx_dispatch_intake_declared" == 1 ]]; then
+    __rhx_dispatch_intake_err="🪝 hooks.dispatch · Stop · intake capture skipped"$'\n'"   ├─ cause = no clone dir of serial ${RHACHET_CLONE_SERIAL} under .agent/.actors, from ${PWD}"$'\n'"   └─ fix = run the brain from the repo root, or check that the clone was not reaped (\`npx rhx clone list\`)"$'\n'
+  fi
+  if [[ -n "$__rhx_dispatch_intake_dir" ]]; then
+    node "${BASH_SOURCE[0]%/*}/../dist/contract/hooks/intake.stop.js" "$__rhx_dispatch_manifest" "$__rhx_dispatch_intake_dir" < /dev/null > /dev/null 2> "${__rhx_dispatch_base}intake.err"
+    __rhx_dispatch_intake_code=$?
+    [[ -f "${__rhx_dispatch_base}intake.err" ]] && IFS= read -r -d '' __rhx_dispatch_intake_err < "${__rhx_dispatch_base}intake.err"
+    if (( __rhx_dispatch_intake_code != 0 )) && [[ -z "${__rhx_dispatch_intake_err//[[:space:]]/}" ]]; then
+      __rhx_dispatch_intake_err="💥 MalfunctionError: the intake step exited ${__rhx_dispatch_intake_code} with no stderr"$'\n'"   └─ fix = run \`npx rhx clone intake get\` in this clone to see where it stands"$'\n'
+    fi
+  fi
+fi
+
 # the key the event's matcher reads, per claude's hooks reference
 # .note = only the events a dispatcher is written for (CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT), plus
 #   PermissionRequest, whose decision merge `[t22]` pins; any other event reads no key, so only a
@@ -220,6 +270,11 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
     printf '%s\n' "   └─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
     exit "$__rhx_dispatch_refuse"
   fi
+
+  # an intake consumer is no Stop rule: the intake step above ran it, with the new human turns on
+  #   its stdin, so the rule loop never runs it a second time with the Stop payload. the line is
+  #   checked whole first, so a malformed consumer line is refused here, never skipped quietly
+  [[ "$__rhx_dispatch_f_matcher" == intake:* ]] && continue
 
   # match by claude's matcher grammar: `*` or empty = all; letters, digits, `_`, `|`, `,` = an exact list; else an unanchored regex
   __rhx_dispatch_mk=regex
@@ -497,6 +552,13 @@ while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
   fi
   __rhx_dispatch_i=$((__rhx_dispatch_i + 1))
 done
+
+# an intake notice (a consumer that failed, a capture skipped) reports as a crash: a non-block,
+#   shown to the human, so a deaf consumer is never silent and never stops the seat
+if [[ -n "${__rhx_dispatch_intake_err//[[:space:]]/}" ]]; then
+  __rhx_dispatch_err_crash="${__rhx_dispatch_intake_err}${__rhx_dispatch_err_crash}"
+  (( __rhx_dispatch_crashed == 0 )) && __rhx_dispatch_crashed=1
+fi
 
 # a matcher that is no valid regex ran no rule; it reports as a crash, so the gap is never silent
 if [[ -n "$__rhx_dispatch_err_matcher" ]]; then

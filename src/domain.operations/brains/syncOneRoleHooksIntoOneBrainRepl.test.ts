@@ -402,4 +402,47 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
       });
     });
   });
+
+  given('[case9] role with one intake consumer, empty config', () => {
+    const role: HasRepo<Role> = {
+      ...new Role({
+        slug: 'spotter',
+        name: 'Spotter',
+        purpose: 'test role',
+        readme: { uri: 'readme.md' },
+        traits: [],
+        skills: { dirs: { uri: 'skills' }, refs: [] },
+        briefs: { dirs: { uri: 'briefs' } },
+        hooks: {
+          onIntake: [
+            {
+              slug: 'swell-cue',
+              command: 'rhx swell.cue --when hook.onStop',
+              timeout: 'PT5S',
+            },
+          ],
+        },
+      }),
+      repo: 'test-registry',
+    };
+
+    const adapter = createMockAdapter([]);
+
+    const result = useBeforeAll(async () =>
+      syncOneRoleHooksIntoOneBrainRepl({ role, adapter }),
+    );
+
+    when('[t0] sync is executed', () => {
+      then('one Stop hook lands, with the matcher intake:<slug>', () => {
+        expect(result.hooks.created).toHaveLength(1);
+        expect(result.hooks.created[0]?.event).toEqual('onStop');
+        expect(result.hooks.created[0]?.filter?.what).toEqual(
+          'intake:swell-cue',
+        );
+        expect(result.hooks.created[0]?.author).toEqual(
+          'repo=test-registry/role=spotter',
+        );
+      });
+    });
+  });
 });
