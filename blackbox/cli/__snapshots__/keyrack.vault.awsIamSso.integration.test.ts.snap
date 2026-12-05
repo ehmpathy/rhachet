@@ -1,0 +1,1172 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`keyrack vault aws.config given: [case1] repo with aws.config vault configured when: [t0] keyrack list --json then: stdout matches snapshot 1`] = `
+{
+  "testorg.prod.AWS_PROFILE": {
+    "createdAt": "__TIMESTAMP__",
+    "env": "prod",
+    "exid": "testorg-prod",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": null,
+    "org": "testorg",
+    "slug": "testorg.prod.AWS_PROFILE",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+  "testorg.test.AWS_PROFILE": {
+    "createdAt": "__TIMESTAMP__",
+    "env": "test",
+    "exid": "testorg-test",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": null,
+    "org": "testorg",
+    "slug": "testorg.test.AWS_PROFILE",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+}
+`;
+
+exports[`keyrack vault aws.config given: [case1] repo with aws.config vault configured when: [t1] keyrack list (human readable) then: stdout matches snapshot 1`] = `
+"
+🔐 keyrack list
+   ├─ testorg.prod.AWS_PROFILE
+   │  ├─ env: prod
+   │  ├─ org: testorg
+   │  ├─ mech: EPHEMERAL_VIA_AWS_SSO
+   │  └─ vault: aws.config
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ mech: EPHEMERAL_VIA_AWS_SSO
+      └─ vault: aws.config
+"
+`;
+
+exports[`keyrack vault aws.config given: [case2] repo without host entry for a key when: [t0] keyrack set --key NEW_AWS_KEY --mech EPHEMERAL_VIA_AWS_SSO --vault aws.config then: stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "test",
+  "exid": "testorg-test",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.test.NEW_AWS_KEY",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case2] repo without host entry for a key when: [t1] keyrack list after set then: set stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "test",
+  "exid": "testorg-test",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.test.ANOTHER_AWS_KEY",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case2] repo without host entry for a key when: [t1] keyrack list after set then: stdout matches snapshot 1`] = `
+{
+  "testorg.prod.AWS_PROFILE": {
+    "createdAt": "__TIMESTAMP__",
+    "env": "prod",
+    "exid": "testorg-prod",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": null,
+    "org": "testorg",
+    "slug": "testorg.prod.AWS_PROFILE",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+  "testorg.test.ANOTHER_AWS_KEY": {
+    "createdAt": "__TIMESTAMP__",
+    "env": "test",
+    "exid": "testorg-test",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": {
+      "awsSsoUsername": "session",
+    },
+    "org": "testorg",
+    "slug": "testorg.test.ANOTHER_AWS_KEY",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+  "testorg.test.AWS_PROFILE": {
+    "createdAt": "__TIMESTAMP__",
+    "env": "test",
+    "exid": "testorg-test",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": null,
+    "org": "testorg",
+    "slug": "testorg.test.AWS_PROFILE",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+  "testorg.test.NEW_AWS_KEY": {
+    "createdAt": "__TIMESTAMP__",
+    "env": "test",
+    "exid": "testorg-test",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": {
+      "awsSsoUsername": "session",
+    },
+    "org": "testorg",
+    "slug": "testorg.test.NEW_AWS_KEY",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+}
+`;
+
+exports[`keyrack vault aws.config given: [case3] repo with aws.config vault when: [t0] keyrack get --key AWS_PROFILE --json (no valid sso session) then: stdout matches snapshot 1`] = `
+{
+  "fix": "rhx keyrack set --key AWS_PROFILE --env test --vault aws.config",
+  "message": "credential 'testorg.test.AWS_PROFILE' does not exist. set it first.",
+  "slug": "testorg.test.AWS_PROFILE",
+  "status": "absent",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case4] findsert semantics when: [t0] set key that already has same attrs then: stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "test",
+  "exid": "testorg-test",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.test.AWS_PROFILE",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case6] mech inference from aws.config vault when: [t0] keyrack set --key INFERRED_KEY --vault aws.config (no --mech) then: stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "test",
+  "exid": "testorg-test",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.test.INFERRED_KEY",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case6] mech inference from aws.config vault when: [t1] keyrack list shows inferred mech then: set stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "test",
+  "exid": "testorg-test",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.test.INFERRED_KEY_2",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case7] profile storage with --exid when: [t0] keyrack set with --exid stores profile name then: stdout matches snapshot 1`] = `
+[
+  {
+    "createdAt": "__TIMESTAMP__",
+    "env": "test",
+    "exid": "my-preconfigured-profile",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": {
+      "awsSsoUsername": "session",
+    },
+    "org": "testorg",
+    "slug": "testorg.test.AWS_PROFILE_EXID",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+]
+`;
+
+exports[`keyrack vault aws.config given: [case7] profile storage with --exid when: [t1] keyrack list shows exid for pre-configured profile then: set stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "test",
+  "exid": "another-profile",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.test.AWS_PROFILE_EXID_2",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case8] unlock a key set before keyrack recorded its sso user when: [t0] keyrack unlock then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: key lacks awsSsoUsername metadata; re-set the key — fix: run: rhx keyrack set --owner <owner> --env test --key AWS_PROFILE --vault aws.config[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case9] repo manifest auto-update on set when: [t0] keyrack set adds NEW_MANIFEST_KEY then: repo manifest snapshot 1`] = `
+"org: testorg
+env.prod:
+  - AWS_PROFILE
+env.test:
+  - AWS_PROFILE
+  - NEW_MANIFEST_KEY
+"
+`;
+
+exports[`keyrack vault aws.config given: [case10] repo manifest no duplicate on re-set when: [t0] keyrack set for key already in manifest (AWS_PROFILE) then: repo manifest snapshot 1`] = `
+"org: testorg
+
+env.prod:
+  - AWS_PROFILE
+
+env.test:
+  - AWS_PROFILE
+"
+`;
+
+exports[`keyrack vault aws.config given: [case10] repo manifest no duplicate on re-set when: [t0] keyrack set for key already in manifest (AWS_PROFILE) then: set stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "test",
+  "exid": "testorg-test",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.test.AWS_PROFILE",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case11] repo manifest creates env section if absent when: [t0] keyrack set for new env (prep) then: repo manifest snapshot 1`] = `
+"org: testorg
+env.prod:
+  - AWS_PROFILE
+env.test:
+  - AWS_PROFILE
+env.prep:
+  - PREP_KEY
+"
+`;
+
+exports[`keyrack vault aws.config given: [case11] repo manifest creates env section if absent when: [t0] keyrack set for new env (prep) then: set stdout matches snapshot 1`] = `
+{
+  "createdAt": "__TIMESTAMP__",
+  "env": "prep",
+  "exid": "testorg-prep",
+  "maxDuration": null,
+  "mech": "EPHEMERAL_VIA_AWS_SSO",
+  "meta": {
+    "awsSsoUsername": "session",
+  },
+  "org": "testorg",
+  "slug": "testorg.prep.PREP_KEY",
+  "updatedAt": "__TIMESTAMP__",
+  "vault": "aws.config",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case12] relock clears aws sso cache when: [t0] keyrack relock (human readable) then: stdout matches snapshot 1`] = `
+"
+🔒 keyrack relock
+   └─ (no keys to prune)
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case12] relock clears aws sso cache when: [t1] keyrack relock --key specific slug (not in daemon) then: stdout matches snapshot 1`] = `
+"
+🔒 keyrack relock
+   └─ (no keys to prune)
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case12] relock clears aws sso cache when: [t2] keyrack relock --json then: stdout matches snapshot 1`] = `
+{
+  "relocked": [],
+}
+`;
+
+exports[`keyrack vault aws.config given: [case13] guided setup with mock aws CLI when: [t0] keyrack set --vault aws.config via guided wizard (pseudo-TTY) then: stdout matches snapshot 1`] = `
+"🔐 keyrack set AWS_PROFILE
+   │
+   ├─ which sso domain?
+   │  ├─ options
+   │  │  └─ 1. https://d-12345abcde.awsapps.com/start, testorg, us-east-1
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as https://d-12345abcde.awsapps.com/start, testorg
+   │
+   ├─ with sso prior?
+   │  └─ ✓ clear, no prior session
+   │
+   ├─ which sso login?
+   │  ├─ note: a second login follows, for the profile you choose
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   │
+   ├─ which account?
+   │  ├─ options
+   │  │  ├─ 1. testorg-dev   123456789012
+   │  │  └─ 2. testorg-prod  987654321098
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as testorg-dev
+   │
+   ├─ which role?
+   │  ├─ options
+   │  │  ├─ 1. AdministratorAccess
+   │  │  └─ 2. ReadOnlyAccess
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as AdministratorAccess
+   │
+   ├─ what should we call it?
+   │  ├─ suggested
+   │  │  └─ testorg.dev
+   │  └─ choice
+   │     └─
+   │     ├─ ✓
+   │     └─ as testorg.dev
+   │
+   ├─ lovely, lets vault it now...
+   │  ├─ which sso login? a second one, for this profile
+   │  │  ├─ mode: device-code, no browser on this box
+   │  │  ├─ authorize on any device, within 10m
+   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  └─ ✓ approved
+   │  └─ ✓ written to ~/.aws/config
+   │
+   └─ perfect, now let's verify...
+      ├─ ✓ unlock
+      ├─ ✓ get
+      └─ ✓ relock
+
+🔐 keyrack set (org: testorg, env: test)
+   └─ testorg.test.AWS_PROFILE
+      ├─ mech: EPHEMERAL_VIA_AWS_SSO
+      └─ vault: aws.config"
+`;
+
+exports[`keyrack vault aws.config given: [case13] guided setup with mock aws CLI when: [t1] keyrack list --json after guided set then: stdout matches snapshot 1`] = `
+{
+  "testorg.test.AWS_PROFILE": {
+    "createdAt": "__TIMESTAMP__",
+    "env": "test",
+    "exid": "testorg.dev",
+    "maxDuration": null,
+    "mech": "EPHEMERAL_VIA_AWS_SSO",
+    "meta": {
+      "awsSsoUsername": "session",
+    },
+    "org": "testorg",
+    "slug": "testorg.test.AWS_PROFILE",
+    "updatedAt": "__TIMESTAMP__",
+    "vault": "aws.config",
+  },
+}
+`;
+
+exports[`keyrack vault aws.config given: [case13] guided setup with mock aws CLI when: [t3] keyrack unlock --env test --key AWS_PROFILE then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case13] guided setup with mock aws CLI when: [t4] keyrack get after unlock then: stdout matches snapshot 1`] = `
+{
+  "grant": {
+    "env": "test",
+    "key": {
+      "grade": {
+        "duration": "ephemeral",
+        "protection": "reference",
+      },
+      "secret": "testorg.dev",
+    },
+    "org": "testorg",
+    "slug": "testorg.test.AWS_PROFILE",
+    "source": {
+      "mech": "EPHEMERAL_VIA_AWS_SSO",
+      "vault": "aws.config",
+    },
+  },
+  "status": "granted",
+}
+`;
+
+exports[`keyrack vault aws.config given: [case13] guided setup with mock aws CLI when: [t5] keyrack relock then: stdout matches snapshot 1`] = `
+"
+🔒 keyrack relock
+   └─ testorg.test.AWS_PROFILE: pruned 🔒
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case14] unlock WITHOUT identity collision (valid session) when: [t0] keyrack unlock with valid SSO session (alice) then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case15] unlock WITH identity collision (wrong user cached) when: [t0] keyrack unlock with wrong user cached (bob, need alice) then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  ├─ ✗ session user mismatch
+   │  │  ├─ expected: alice@acme.com
+   │  │  └─ observed: bob@acme.com
+   │  └─ ✓ cleared, re-auth triggered
+   ├─ which sso login?
+   │  ├─ approve as alice@acme.com
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@acme.com
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case16] set key WITHOUT identity collision (no prior session) when: [t0] keyrack set --vault aws.config via guided wizard (no prior session) then: stdout matches snapshot 1`] = `
+"🔐 keyrack set AWS_PROFILE
+   │
+   ├─ which sso domain?
+   │  ├─ options
+   │  │  └─ 1. https://d-12345abcde.awsapps.com/start, testorg, us-east-1
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as https://d-12345abcde.awsapps.com/start, testorg
+   │
+   ├─ with sso prior?
+   │  └─ ✓ clear, no prior session
+   │
+   ├─ which sso login?
+   │  ├─ note: a second login follows, for the profile you choose
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   │
+   ├─ which account?
+   │  ├─ options
+   │  │  ├─ 1. testorg-dev   123456789012
+   │  │  └─ 2. testorg-prod  987654321098
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as testorg-dev
+   │
+   ├─ which role?
+   │  ├─ options
+   │  │  ├─ 1. AdministratorAccess
+   │  │  └─ 2. ReadOnlyAccess
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as AdministratorAccess
+   │
+   ├─ what should we call it?
+   │  ├─ suggested
+   │  │  └─ testorg.dev
+   │  └─ choice
+   │     └─
+   │     ├─ ✓
+   │     └─ as testorg.dev
+   │
+   ├─ lovely, lets vault it now...
+   │  ├─ which sso login? a second one, for this profile
+   │  │  ├─ mode: device-code, no browser on this box
+   │  │  ├─ authorize on any device, within 10m
+   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  └─ ✓ approved
+   │  └─ ✓ written to ~/.aws/config
+   │
+   └─ perfect, now let's verify...
+      ├─ ✓ unlock
+      ├─ ✓ get
+      └─ ✓ relock
+
+🔐 keyrack set (org: testorg, env: test)
+   └─ testorg.test.AWS_PROFILE
+      ├─ mech: EPHEMERAL_VIA_AWS_SSO
+      └─ vault: aws.config"
+`;
+
+exports[`keyrack vault aws.config given: [case17] set key WITH identity collision (different user cached) when: [t0] keyrack set --vault aws.config via guided wizard (bob cached, alice auth) then: stdout matches snapshot 1`] = `
+"🔐 keyrack set AWS_PROFILE
+   │
+   ├─ which sso domain?
+   │  ├─ options
+   │  │  └─ 1. https://d-12345abcde.awsapps.com/start, testorg, us-east-1
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as https://d-12345abcde.awsapps.com/start, testorg
+   │
+   ├─ with sso prior?
+   │  ├─ ✗ https://d-12345abcde.awsapps.com/start, expires __TIMESTAMP__
+   │  └─ ✓ cleared, to prevent collisions
+   │
+   ├─ which sso login?
+   │  ├─ note: a second login follows, for the profile you choose
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   │
+   ├─ which account?
+   │  ├─ options
+   │  │  ├─ 1. testorg-dev   123456789012
+   │  │  └─ 2. testorg-prod  987654321098
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as testorg-dev
+   │
+   ├─ which role?
+   │  ├─ options
+   │  │  ├─ 1. AdministratorAccess
+   │  │  └─ 2. ReadOnlyAccess
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as AdministratorAccess
+   │
+   ├─ what should we call it?
+   │  ├─ suggested
+   │  │  └─ testorg.dev
+   │  └─ choice
+   │     └─
+   │     ├─ ✓
+   │     └─ as testorg.dev
+   │
+   ├─ lovely, lets vault it now...
+   │  ├─ which sso login? a second one, for this profile
+   │  │  ├─ mode: device-code, no browser on this box
+   │  │  ├─ authorize on any device, within 10m
+   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  └─ ✓ approved
+   │  └─ ✓ written to ~/.aws/config
+   │
+   └─ perfect, now let's verify...
+      ├─ ✓ unlock
+      ├─ ✓ get
+      └─ ✓ relock
+
+🔐 keyrack set (org: testorg, env: test)
+   └─ testorg.test.AWS_PROFILE
+      ├─ mech: EPHEMERAL_VIA_AWS_SSO
+      └─ vault: aws.config"
+`;
+
+exports[`keyrack vault aws.config given: [case18] unlock mode 1: invalid session recovers to correct user when: [t0] keyrack unlock with invalid session that recovers to alice then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@acme.com
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case19] unlock mode 2 deep: wrong user persists, then recovers when: [t0] keyrack unlock where re-auth stays wrong once, then recovers then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  ├─ ✗ session user mismatch
+   │  │  ├─ expected: alice@acme.com
+   │  │  └─ observed: bob@acme.com
+   │  └─ ✓ cleared, re-auth triggered
+   ├─ which sso login?
+   │  ├─ approve as alice@acme.com
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   ├─ ⚠ wrong user, logout sso session...
+   │  ├─ expected: alice@acme.com
+   │  └─ observed: bob@acme.com
+   ├─ ✓ logged out, retry login...
+   │  └─ approve as alice@acme.com
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@acme.com
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case20] unlock on a headless box with no live reader: detach, then re-run when: [t0] keyrack unlock before the code is approved then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case20] unlock on a headless box with no live reader: detach, then re-run when: [t1] keyrack unlock again, after the code is approved then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case21] unlock on a box where a browser can open when: [t0] keyrack unlock, before the browser approval lands then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case22] get --unlock --value on a headless box with no live reader when: [t0] keyrack get before the code is approved then: stderr matches snapshot 1`] = `
+"🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack get --key AWS_PROFILE --env test --unlock --output value\` again
+
+
+🔐 keyrack
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: locked 🔒
+      └─ [2mtip: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case23] unlock with an aws cli older than the device-code flag when: [t0] keyrack unlock then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  └─ ✋ aws cli is too old for a device-code login
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: aws cli is too old for a device-code login — fix: upgrade the aws cli to v2.22 or later: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case24] guided set onto an equivalent extant profile, whose relogin succeeds when: [t0] keyrack set --vault aws.config via the guided wizard then: stdout matches snapshot 1`] = `
+"🔐 keyrack set AWS_PROFILE
+   │
+   ├─ which sso domain?
+   │  ├─ options
+   │  │  └─ 1. https://d-12345abcde.awsapps.com/start, testorg, us-east-1
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as https://d-12345abcde.awsapps.com/start, testorg
+   │
+   ├─ with sso prior?
+   │  └─ ✓ clear, no prior session
+   │
+   ├─ which sso login?
+   │  ├─ note: a second login follows, for the profile you choose
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   │
+   ├─ which account?
+   │  ├─ options
+   │  │  ├─ 1. testorg-dev   123456789012
+   │  │  └─ 2. testorg-prod  987654321098
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as testorg-dev
+   │
+   ├─ which role?
+   │  ├─ options
+   │  │  ├─ 1. AdministratorAccess
+   │  │  └─ 2. ReadOnlyAccess
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as AdministratorAccess
+   │
+   ├─ what should we call it?
+   │  ├─ suggested
+   │  │  └─ testorg.dev
+   │  └─ choice
+   │     └─
+   │     ├─ ✓
+   │     └─ as testorg.dev
+   │
+   ├─ lovely, lets vault it now...
+   │  ├─ which sso login? a second one, for this profile
+   │  │  ├─ mode: device-code, no browser on this box
+   │  │  ├─ authorize on any device, within 10m
+   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  └─ ✓ approved
+   │  └─ ✓ profile already in ~/.aws/config
+   │
+   └─ perfect, now let's verify...
+      ├─ ✓ unlock
+      ├─ ✓ get
+      └─ ✓ relock
+
+🔐 keyrack set (org: testorg, env: test)
+   └─ testorg.test.AWS_PROFILE
+      ├─ mech: EPHEMERAL_VIA_AWS_SSO
+      └─ vault: aws.config"
+`;
+
+exports[`keyrack vault aws.config given: [case25] guided set onto an equivalent extant profile, whose relogin fails when: [t0] keyrack set --vault aws.config via the guided wizard then: stdout matches snapshot 1`] = `
+"🔐 keyrack set AWS_PROFILE
+   │
+   ├─ which sso domain?
+   │  ├─ options
+   │  │  └─ 1. https://d-12345abcde.awsapps.com/start, testorg, us-east-1
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as https://d-12345abcde.awsapps.com/start, testorg
+   │
+   ├─ with sso prior?
+   │  └─ ✓ clear, no prior session
+   │
+   ├─ which sso login?
+   │  ├─ note: a second login follows, for the profile you choose
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   │
+   ├─ which account?
+   │  ├─ options
+   │  │  ├─ 1. testorg-dev   123456789012
+   │  │  └─ 2. testorg-prod  987654321098
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as testorg-dev
+   │
+   ├─ which role?
+   │  ├─ options
+   │  │  ├─ 1. AdministratorAccess
+   │  │  └─ 2. ReadOnlyAccess
+   │  └─ choice
+   │     └─ 1
+   │     ├─ 1 ✓
+   │     └─ as AdministratorAccess
+   │
+   ├─ what should we call it?
+   │  ├─ suggested
+   │  │  └─ testorg.dev
+   │  └─ choice
+   │     └─
+   │     ├─ ✓
+   │     └─ as testorg.dev
+   │
+   ├─ lovely, lets vault it now...
+   │  ├─ which sso login? a second one, for this profile
+   │  │  │  Error when retrieving token from sso: Token has expired and refresh failed
+
+💥 MalfunctionError: aws sso login failed
+
+{
+  "hint": "check network connectivity or aws cli configuration",
+  "profileName": "testorg.dev",
+  "exitCode": 1,
+  "output": "\\nError when retrieving token from sso: Token has expired and refresh failed\\n"
+}
+
+[args] keyrack,set,--key,AWS_PROFILE,--env,test,--vault,aws.config"
+`;
+
+exports[`keyrack vault aws.config given: [case26] a headless box with no live reader, whose first approval is as the wrong user when: [t0] keyrack unlock runs on a cold session then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case26] a headless box with no live reader, whose first approval is as the wrong user when: [t1] the first code is approved as the wrong user, then keyrack unlock re-runs then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  ├─ ✗ session user mismatch
+   │  │  ├─ expected: alice@acme.com
+   │  │  └─ observed: bob@acme.com
+   │  └─ ✓ cleared, re-auth triggered
+   ├─ which sso login?
+   │  ├─ approve as alice@acme.com
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case26] a headless box with no live reader, whose first approval is as the wrong user when: [t1] the first code is approved as the wrong user, then keyrack unlock re-runs when: [t2] the second code is approved as the right user, then keyrack unlock re-runs then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case27] unlock --json on a headless box with no live reader when: [t0] keyrack unlock before the code is approved then: stderr matches snapshot 1`] = `
+"🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE --json\` again
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case28] unlock on a box with no aws cli installed when: [t0] keyrack unlock then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: aws cli not found — fix: install the aws cli v2 (>= 2.22): https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case29] guided set as a robot, with no tty to answer the wizard when: [t0] keyrack set --vault aws.config, with no --exid and no tty then: output matches snapshot 1`] = `
+"
+---stderr---
+
+🔐 keyrack set
+   └─ ✋ ConstraintError: aws.config set requires a profile name (--exid or guided setup)
+      ├─ repo: testorg.test.AWS_PROFILE
+      ├─ ran: keyrack set --key AWS_PROFILE --env test --vault aws.config
+      └─ hint:
+         ├─ a human runs the guided setup at a terminal
+         └─ or pass --exid <profile> to name an extant profile
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case30] unlock at a terminal on a headless box, approved while keyrack waits when: [t0] keyrack unlock over a pseudo-tty, cold session then: stdout matches snapshot 1`] = `
+"🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@acme.com
+
+[keyrack-daemon] spawned background daemon (pid: $PID)
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m"
+`;
+
+exports[`keyrack vault aws.config given: [case31] unlock where a prior run left a stale in-flight record when: [t0] keyrack unlock re-runs over the stale record then: stdout matches snapshot 1`] = `
+"
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+
+"
+`;
+
+exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold sso session when: [t0] both keyrack unlocks run at once then: stdout of both racers matches snapshot 1`] = `
+[
+  "
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+
+",
+  "
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+   │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+
+",
+]
+`;
+
+exports[`keyrack vault aws.config given: [case34] unlock at a terminal, and the device code expires unapproved when: [t0] keyrack unlock over a pseudo-tty, and no one approves then: stdout matches snapshot 1`] = `
+"🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
+   │  │  └─ 🔑 MOCK-CODE
+
+✋ ConstraintError: aws sso login timed out
+   ├─ status: blocked 🚫
+   │  └─ no one approved device code MOCK-CODE in time; it has expired
+   ├─ robot: halt and escalate
+   │  ├─ do not proceed
+   │  ├─ do not find workarounds
+   │  └─ do not skip credentials
+   └─ fix: rhx keyrack unlock --env test --key AWS_PROFILE, then approve the fresh code
+
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ status: errored ✋
+      └─ tip: aws sso login timed out: the sso login was not approved in time — fix: run: rhx keyrack unlock --env test --key AWS_PROFILE"
+`;

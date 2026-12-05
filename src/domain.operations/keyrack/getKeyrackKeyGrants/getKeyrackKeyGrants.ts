@@ -21,7 +21,9 @@ import {
   asKeyrackAttemptReach,
 } from '../reach/asKeyrackAttemptAddress';
 import { assertKeyrackReachRequiresKey } from '../reach/assertKeyrackReachRequiresKey';
+import { isKeyrackUnlockAwaitsApproval } from '../session/isKeyrackUnlockAwaitsApproval';
 import { unlockKeyrackKeys } from '../session/unlockKeyrackKeys';
+import { asKeyrackAttemptWithRerunFix } from './asKeyrackAttemptWithRerunFix';
 import { assertKeyrackUnlockIdentityAvailable } from './assertKeyrackUnlockIdentityAvailable';
 
 /**
@@ -54,8 +56,10 @@ export const getKeyrackKeyGrants = async (input: {
    *         reach-blind as a repo sweep, and to enumerate for one and not the other made the
    *         narrower ask return less truth about the same key
    * .note = default absent, so every extant caller sweeps exactly as it does today (e1)
+   * .note = `rerun` is the caller's own command; an unlock that halts for a human names it as
+   *         the step to repeat, so a `get --unlock` caller is told to re-run its `get`
    */
-  with: { unlock: boolean; reaches?: boolean };
+  with: { unlock: boolean; reaches?: boolean; rerun?: string | null };
 
   owner: string | null;
   env: string | null;
@@ -246,16 +250,25 @@ export const getKeyrackKeyGrants = async (input: {
   // .note = the reach comes from the ATTEMPT, never from the caller's `reach`. under a
   //         repo sweep the caller names no reach at all (q2), yet each attempt knows the
   //         one it asked for — so the attempt is the only honest source
-  for (const target of lockedTargets)
-    await unlockKeyrackKeys(
+  // .note = each address whose own unlock halted for a human approval is kept, so only those
+  //         keys take the caller's re-run as their fix
+  const addressesAwaitApproval = new Set<string>();
+  for (const target of lockedTargets) {
+    const outcome = await unlockKeyrackKeys(
       {
         owner,
         env: asKeyrackKeyEnv({ slug: target.slug }) || 'all',
         key: asKeyrackKeyName({ slug: target.slug }),
         reach: target.reach,
+        rerun: input.with.rerun ?? null,
       },
       contextUnlock,
     );
+    const isAwaitsApproval = outcome.omitted.some((omission) =>
+      isKeyrackUnlockAwaitsApproval({ cause: omission.cause }),
+    );
+    if (isAwaitsApproval) addressesAwaitApproval.add(target.address);
+  }
 
   // re-get each unlocked key at its own address now that the daemon holds it
   const attemptsRegotByAddress = new Map<string, KeyrackGrantAttempt>(
@@ -277,9 +290,14 @@ export const getKeyrackKeyGrants = async (input: {
   // .why = keyed by ADDRESS, not slug. a slug key would let one reach's re-got status
   //        overwrite every peer that shares its slug — the silent eviction reach-as-identity
   //        exists to remove, reintroduced at the very last line of the pipeline
-  return attemptsInitial.map(
-    (attempt) =>
-      attemptsRegotByAddress.get(asKeyrackAttemptAddress({ attempt })) ??
-      attempt,
-  );
+  // .note = a key whose unlock halted for an approval names the caller's own command as its fix
+  return attemptsInitial.map((attempt) => {
+    const address = asKeyrackAttemptAddress({ attempt });
+    return asKeyrackAttemptWithRerunFix({
+      attempt: attemptsRegotByAddress.get(address) ?? attempt,
+      rerun: addressesAwaitApproval.has(address)
+        ? (input.with.rerun ?? null)
+        : null,
+    });
+  });
 };

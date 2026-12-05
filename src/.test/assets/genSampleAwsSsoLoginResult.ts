@@ -1,0 +1,24 @@
+import type { invokeAwsSsoLogin } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin';
+
+type AwsSsoLoginResult = Awaited<ReturnType<typeof invokeAwsSsoLogin>>;
+
+/**
+ * .what = a sample result of the one aws sso login op, keyed on its status
+ * .why = every unit that mocks the op fakes one of its four ends; one shape keeps the fakes in
+ *        step with the op, so a field added to the result breaks here once, not in each suite
+ *
+ * .note = the exit code defaults to what the op reports for that end: 0 on approval, 1 on a
+ *         failure, null where the cli never exited (detached, timedout)
+ */
+export const genSampleAwsSsoLoginResult = (input: {
+  status: AwsSsoLoginResult['status'];
+  exitCode?: number | null;
+  output?: string;
+}): AwsSsoLoginResult => ({
+  status: input.status,
+  exitCode:
+    input.exitCode !== undefined
+      ? input.exitCode
+      : { approved: 0, failed: 1, detached: null, timedout: null }[input.status],
+  output: input.output ?? '',
+});

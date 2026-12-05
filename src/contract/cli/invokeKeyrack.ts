@@ -8,6 +8,7 @@ import {
 
 import { daoKeyrackHostManifest } from '@src/access/daos/daoKeyrackHostManifest';
 import { loadManifestHydrated } from '@src/access/daos/daoKeyrackRepoManifest/hydrate/loadManifestHydrated';
+import { withConsoleLogOnStderr } from '@src/contract/cli/withConsoleLogOnStderr';
 import type {
   KeyrackGrantMechanism,
   KeyrackHostVault,
@@ -39,12 +40,15 @@ import { assertKeyrackFilterOrgOnAllowlist } from '@src/domain.operations/keyrac
 import { assertKeyrackOrgMatchesManifest } from '@src/domain.operations/keyrack/assertKeyrackOrgMatchesManifest';
 import { asKeyrackAskSlugParts } from '@src/domain.operations/keyrack/cli/asKeyrackAskSlugParts';
 import { asKeyrackDelReport } from '@src/domain.operations/keyrack/cli/asKeyrackDelReport';
+import { asKeyrackErroredFault } from '@src/domain.operations/keyrack/cli/asKeyrackErroredFault';
 import { asKeyrackErroredKeyTip } from '@src/domain.operations/keyrack/cli/asKeyrackErroredKeyTip';
 import { asKeyrackGetOutputMode } from '@src/domain.operations/keyrack/cli/asKeyrackGetOutputMode';
+import { asKeyrackGetUnlockRerun } from '@src/domain.operations/keyrack/cli/asKeyrackGetUnlockRerun';
 import { asKeyrackKeyReachOrEmitBlocked } from '@src/domain.operations/keyrack/cli/asKeyrackKeyReachOrEmitBlocked';
 import { asKeyrackListTreestruct } from '@src/domain.operations/keyrack/cli/asKeyrackListTreestruct';
 import { asKeyrackStatusEmptyNotice } from '@src/domain.operations/keyrack/cli/asKeyrackStatusEmptyNotice';
 import { asKeyrackStatusKeyBranch } from '@src/domain.operations/keyrack/cli/asKeyrackStatusKeyBranch';
+import { asKeyrackUnlockAskRerun } from '@src/domain.operations/keyrack/cli/asKeyrackUnlockAskRerun';
 import { asKeyrackUnlockExitCode } from '@src/domain.operations/keyrack/cli/asKeyrackUnlockExitCode';
 import { asKeyrackUnlockRenderEntries } from '@src/domain.operations/keyrack/cli/asKeyrackUnlockRenderEntries';
 import { asShellEscapedSecret } from '@src/domain.operations/keyrack/cli/asShellEscapedSecret';
@@ -651,17 +655,33 @@ export const invokeKeyrack = ({
                 orgOfRepo: context.repoManifest.org,
               })
             : null;
-          const attemptsForAsk = await getAllKeyrackGrantsOrEmitBlocked(
-            {
-              for: { repo: true },
-              with: { unlock: !!opts.unlock, reaches: true },
-              owner: opts.owner ?? null,
-              env: opts.env ?? null,
-              orgFilter: orgFilterForSweep,
-              allow: { dangerous: opts.allowDangerous },
-            },
-            { command: 'keyrack get' },
-          );
+          const attemptsForAsk = await withConsoleLogOnStderr({
+            // a payload stdout (value|json) carries the grant alone; an unlock's tree goes to stderr
+            isStdoutPayload: !!opts.unlock && outputMode !== 'vibes',
+            body: () =>
+              getAllKeyrackGrantsOrEmitBlocked(
+                {
+                  for: { repo: true },
+                  with: {
+                    unlock: !!opts.unlock,
+                    reaches: true,
+                    rerun: asKeyrackGetUnlockRerun({
+                      key: null,
+                      env: opts.env ?? null,
+                      // the owner this read resolved, so `keyrack --owner X get` re-runs against X
+                      owner: context.owner ?? null,
+                      reach: null,
+                      output: outputMode,
+                    }),
+                  },
+                  owner: opts.owner ?? null,
+                  env: opts.env ?? null,
+                  orgFilter: orgFilterForSweep,
+                  allow: { dangerous: opts.allowDangerous },
+                },
+                { command: 'keyrack get' },
+              ),
+          });
 
           // null means the refusal is already rendered — no more to say
           if (!attemptsForAsk) return;
@@ -744,25 +764,43 @@ export const invokeKeyrack = ({
           // .note = routed to the same blocked render as the repo branch above, and for the
           //         same reason: a refusal from the grant core must read the same as a
           //         refusal from this command's own guards
-          const attemptsForKey = await getAllKeyrackGrantsOrEmitBlocked(
-            {
-              for: { keys: [opts.key] },
-              // .note = `reaches: true` for the SAME reason the `--for repo` branch above
-              //         carries it — this is one structured surface, and its tree and json
-              //         both hold one branch per attempt. an ask that names a key but no
-              //         reach used to return the reachless credential alone, so a key cut
-              //         at two reaches rendered as `absent` with a tip to `keyrack set` —
-              //         a falsehood that invites a human to overwrite a key they hold
-              // .note = an explicit `--reach` names ONE reach and does not expand
-              with: { unlock: !!opts.unlock, reaches: true },
-              owner: opts.owner ?? null,
-              env: opts.env ?? null,
-              org: orgForDomainOp,
-              reach,
-              allow: { dangerous: opts.allowDangerous },
-            },
-            { command: 'keyrack get' },
-          );
+          // the key the ask names, captured narrowed so the grant call below may close over it
+          const keyAsked = opts.key;
+          const attemptsForKey = await withConsoleLogOnStderr({
+            // a payload stdout (value|json) carries the grant alone; an unlock's tree goes to stderr
+            isStdoutPayload: !!opts.unlock && outputMode !== 'vibes',
+            body: () =>
+              getAllKeyrackGrantsOrEmitBlocked(
+                {
+                  for: { keys: [keyAsked] },
+                  // .note = `reaches: true` for the SAME reason the `--for repo` branch above
+                  //         carries it — this is one structured surface, and its tree and json
+                  //         both hold one branch per attempt. an ask that names a key but no
+                  //         reach used to return the reachless credential alone, so a key cut
+                  //         at two reaches rendered as `absent` with a tip to `keyrack set` —
+                  //         a falsehood that invites a human to overwrite a key they hold
+                  // .note = an explicit `--reach` names ONE reach and does not expand
+                  with: {
+                    unlock: !!opts.unlock,
+                    reaches: true,
+                    rerun: asKeyrackGetUnlockRerun({
+                      key: keyAsked,
+                      env: opts.env ?? null,
+                      // the owner this read resolved, so `keyrack --owner X get` re-runs against X
+                      owner: context.owner ?? null,
+                      reach: opts.reach ?? null,
+                      output: outputMode,
+                    }),
+                  },
+                  owner: opts.owner ?? null,
+                  env: opts.env ?? null,
+                  org: orgForDomainOp,
+                  reach,
+                  allow: { dangerous: opts.allowDangerous },
+                },
+                { command: 'keyrack get' },
+              ),
+          });
 
           // null means the refusal is already rendered — no more to say
           if (!attemptsForKey) return;
@@ -2108,17 +2146,33 @@ export const invokeKeyrack = ({
         //         class-name dump or an uncaught crash
         const unlockOutcome = await (async () => {
           try {
-            return await unlockKeyrackKeys(
-              {
-                owner,
-                env: opts.env,
-                key: opts.key,
-                org: opts.org,
-                reach,
-                duration: opts.duration,
-              },
-              context,
-            );
+            // a --json stdout is a payload: a vault's login tree goes to stderr, as on `get`
+            return await withConsoleLogOnStderr({
+              isStdoutPayload: !!opts.json,
+              body: () =>
+                unlockKeyrackKeys(
+                  {
+                    owner,
+                    env: opts.env,
+                    key: opts.key,
+                    org: opts.org,
+                    reach,
+                    duration: opts.duration,
+                    // the re-run repeats the caller's own ask, every flag that shapes it included
+                    rerun: asKeyrackUnlockAskRerun({
+                      // the owner this unlock resolved, top-level `keyrack --owner X` included
+                      owner,
+                      env: opts.env ?? null,
+                      key: opts.key ?? null,
+                      org: opts.org ?? null,
+                      reach: opts.reach ?? null,
+                      duration: opts.duration ?? null,
+                      json: !!opts.json,
+                    }),
+                  },
+                  context,
+                ),
+            });
           } catch (error) {
             if (!(error instanceof ConstraintError)) throw error;
             // renders the blocked tree AND sets exit 2 in one operation (term=blocked)
@@ -2180,6 +2234,7 @@ export const invokeKeyrack = ({
               entry: {
                 type: 'errored',
                 slug: omission.slug,
+                fault: asKeyrackErroredFault({ cause: omission.cause }),
                 tip: asKeyrackErroredKeyTip({
                   cause: omission.cause,
                   slug: omission.slug,

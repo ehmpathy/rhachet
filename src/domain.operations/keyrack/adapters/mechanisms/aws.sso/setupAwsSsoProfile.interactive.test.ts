@@ -1,9 +1,11 @@
-import { execSync, spawn } from 'child_process';
-import { EventEmitter } from 'events';
+import { execSync } from 'child_process';
 import fs from 'fs';
 import fsp from 'fs/promises';
 import { given, then, when } from 'test-fns';
 
+import { genSampleAwsSsoLoginResult } from '@src/.test/assets/genSampleAwsSsoLoginResult';
+
+import { invokeAwsSsoLogin } from './invokeAwsSsoLogin';
 import {
   initiateAwsSsoAuth,
   isAwsCliInstalled,
@@ -15,29 +17,16 @@ import {
 // mock child_process, fs, and os for controlled tests
 jest.mock('child_process', () => ({
   execSync: jest.fn(),
-  spawn: jest.fn(),
 }));
 
-/**
- * .what = creates a mock child process for spawn tests
- * .why = spawn returns an event emitter with stdout/stderr streams
- */
-const createMockChildProcess = (input: {
-  exitCode: number;
-  stdout?: string;
-}) => {
-  const child = new EventEmitter() as any;
-  child.stdout = new EventEmitter();
-  child.stderr = new EventEmitter();
-
-  // emit close event on next tick so event handlers can be attached first
-  process.nextTick(() => {
-    if (input.stdout) child.stdout.emit('data', Buffer.from(input.stdout));
-    child.emit('close', input.exitCode);
-  });
-
-  return child;
-};
+// mock the one sso login op; default: approved
+jest.mock('./invokeAwsSsoLogin', () => ({
+  invokeAwsSsoLogin: jest.fn(async () => ({
+    status: 'approved',
+    exitCode: 0,
+    output: '',
+  })),
+}));
 
 jest.mock('fs/promises', () => ({
   mkdir: jest.fn(),
@@ -62,7 +51,9 @@ jest.mock('@src/infra/getTempDir', () => ({
 }));
 
 const mockExecSync = execSync as jest.MockedFunction<typeof execSync>;
-const mockSpawn = spawn as jest.MockedFunction<typeof spawn>;
+const loginMock = invokeAwsSsoLogin as jest.MockedFunction<
+  typeof invokeAwsSsoLogin
+>;
 const mockFspMkdir = fsp.mkdir as jest.MockedFunction<typeof fsp.mkdir>;
 const mockFspReadFile = fsp.readFile as jest.MockedFunction<
   typeof fsp.readFile
@@ -81,6 +72,10 @@ const mockFsReadFileSync = fs.readFileSync as jest.MockedFunction<
 describe('setupAwsSsoProfile interactive journey', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // default: the sso login is approved (clearAllMocks keeps a prior case's impl)
+    loginMock.mockResolvedValue(
+      genSampleAwsSsoLoginResult({ status: 'approved' }),
+    );
   });
 
   /**
@@ -135,16 +130,9 @@ describe('setupAwsSsoProfile interactive journey', () => {
 
     when('[t0] initiateAwsSsoAuth called', () => {
       beforeEach(() => {
-        // mock spawn for aws sso login - succeeds with device code output
-        const ssoOutput = [
-          'open the following URL:',
-          'https://device.sso.us-east-1.amazonaws.com/',
-          'enter the code:',
-          'ABCD-EFGH',
-          'Successfully logged into Start URL: https://test.awsapps.com/start',
-        ].join('\n');
-        mockSpawn.mockReturnValue(
-          createMockChildProcess({ exitCode: 0, stdout: ssoOutput }) as any,
+        // sso login succeeds
+        loginMock.mockResolvedValue(
+          genSampleAwsSsoLoginResult({ status: 'approved' }),
         );
       });
 
@@ -174,17 +162,15 @@ describe('setupAwsSsoProfile interactive journey', () => {
         expect(writtenContent).not.toContain('sso_account_id');
         expect(writtenContent).not.toContain('sso_role_name');
 
-        // verify spawn was called with --profile flag and AWS_CONFIG_FILE env var
-        const spawnCall = mockSpawn.mock.calls[0];
-        expect(spawnCall?.[0]).toEqual('aws');
-        expect(spawnCall?.[1]).toEqual([
-          'sso',
-          'login',
-          '--profile',
-          'keyrack-auth',
-        ]);
-        expect(spawnCall?.[2]?.env?.AWS_CONFIG_FILE).toMatch(
-          /^\/mock\/tmp\/keyrack-sso-\d+\/config$/,
+        // verify the login targets the temp profile, and waits for approval
+        expect(loginMock).toHaveBeenCalledWith(
+          {
+            profileName: 'keyrack-auth',
+            configFile: expect.stringMatching(
+              /^\/mock\/tmp\/keyrack-sso-\d+\/config$/,
+            ),
+          },
+          expect.objectContaining({ wait: 'always' }),
         );
 
         // verify temp dir was cleaned up via fs.rm
@@ -196,9 +182,9 @@ describe('setupAwsSsoProfile interactive journey', () => {
 
     when('[t1] sso login fails', () => {
       beforeEach(() => {
-        // mock spawn to exit with non-zero code (simulates user cancel)
-        mockSpawn.mockReturnValue(
-          createMockChildProcess({ exitCode: 1 }) as any,
+        // sso login fails (simulates a human who cancels)
+        loginMock.mockResolvedValue(
+          genSampleAwsSsoLoginResult({ status: 'failed' }),
         );
       });
 
@@ -219,9 +205,9 @@ describe('setupAwsSsoProfile interactive journey', () => {
 
     when('[t2] user home config is not touched', () => {
       beforeEach(() => {
-        // mock spawn for aws sso login - succeeds
-        mockSpawn.mockReturnValue(
-          createMockChildProcess({ exitCode: 0 }) as any,
+        // sso login succeeds
+        loginMock.mockResolvedValue(
+          genSampleAwsSsoLoginResult({ status: 'approved' }),
         );
       });
 
@@ -433,9 +419,6 @@ describe('setupAwsSsoProfile interactive journey', () => {
             if (cmd.includes('aws --version')) {
               return Buffer.from('aws-cli/2.15.0');
             }
-            if (cmd.includes('aws sso login')) {
-              return Buffer.from('login successful');
-            }
             if (cmd.includes('aws sts get-caller-identity')) {
               return Buffer.from(
                 JSON.stringify({
@@ -483,10 +466,10 @@ describe('setupAwsSsoProfile interactive journey', () => {
           'sso_registration_scopes = sso:account:access',
         );
 
-        // verify sso login was triggered with --profile (portal flow)
-        expect(mockExecSync).toHaveBeenCalledWith(
-          'aws sso login --profile "test-profile"',
-          { stdio: 'pipe' },
+        // verify the sso login targets the new profile, and waits for approval
+        expect(loginMock).toHaveBeenCalledWith(
+          { profileName: 'test-profile', configFile: null },
+          expect.objectContaining({ wait: 'always' }),
         );
 
         // verify sts get-caller-identity was called
@@ -525,13 +508,13 @@ describe('setupAwsSsoProfile interactive journey', () => {
 
     when('[t2] sso login fails', () => {
       beforeEach(() => {
+        loginMock.mockResolvedValueOnce(
+          genSampleAwsSsoLoginResult({ status: 'failed' }),
+        );
         mockExecSync.mockImplementation((cmd) => {
           if (typeof cmd === 'string') {
             if (cmd.includes('aws --version')) {
               return Buffer.from('aws-cli/2.15.0');
-            }
-            if (cmd.includes('aws sso login')) {
-              throw new Error('sso login failed - browser auth required');
             }
           }
           throw new Error(`unexpected command: ${cmd}`);
@@ -557,9 +540,6 @@ describe('setupAwsSsoProfile interactive journey', () => {
           if (typeof cmd === 'string') {
             if (cmd.includes('aws --version')) {
               return Buffer.from('aws-cli/2.15.0');
-            }
-            if (cmd.includes('aws sso login')) {
-              return Buffer.from('login successful');
             }
             if (cmd.includes('aws sts get-caller-identity')) {
               throw new Error('ExpiredTokenException');
@@ -625,14 +605,23 @@ describe('setupAwsSsoProfile interactive journey', () => {
         mockFsReaddirSync.mockReturnValue(['cache.json'] as any);
         mockFsReadFileSync.mockReturnValue(JSON.stringify(validToken));
 
-        // spawn mock for initiateAwsSsoAuth (step 2)
-        mockSpawn.mockReturnValue(
-          createMockChildProcess({ exitCode: 0 }) as any,
+        // sso login mock for initiateAwsSsoAuth (step 2)
+        loginMock.mockResolvedValue(
+          genSampleAwsSsoLoginResult({ status: 'approved' }),
         );
 
         // exec mocks - track call order via flags
         let listAccountsCalled = false;
         let listRolesCalled = false;
+
+        // step 5: the sso login for the final profile must follow list-roles
+        loginMock.mockImplementation(async (input) => {
+          if (input.profileName === 'company.prod' && !listRolesCalled)
+            throw new Error(
+              'list-roles should be called before final sso login',
+            );
+          return genSampleAwsSsoLoginResult({ status: 'approved' });
+        });
 
         mockExecSync.mockImplementation((cmd) => {
           if (typeof cmd !== 'string') throw new Error('cmd must be string');
@@ -659,16 +648,6 @@ describe('setupAwsSsoProfile interactive journey', () => {
             return JSON.stringify(rolesResponse);
           }
 
-          // step 5: sso login for final profile (portal flow with --profile)
-          if (cmd.includes('aws sso login --profile "company.prod"')) {
-            if (!listRolesCalled) {
-              throw new Error(
-                'list-roles should be called before final sso login',
-              );
-            }
-            return Buffer.from('final login successful');
-          }
-
           // step 6: validate with sts
           if (
             cmd.includes('aws sts get-caller-identity --profile "company.prod"')
@@ -689,19 +668,15 @@ describe('setupAwsSsoProfile interactive journey', () => {
         const installed = isAwsCliInstalled();
         expect(installed).toBe(true);
 
-        // step 2: browser auth is initiated (uses spawn, temp dir, captures output)
+        // step 2: browser auth is initiated (the one login op, against a temp config)
         await initiateAwsSsoAuth({
           ssoStartUrl: 'https://company.awsapps.com/start',
           ssoRegion: 'us-east-1',
         });
-        const spawnCall = mockSpawn.mock.calls[0];
-        expect(spawnCall?.[0]).toEqual('aws');
-        expect(spawnCall?.[1]).toEqual([
-          'sso',
-          'login',
-          '--profile',
-          'keyrack-auth',
-        ]);
+        expect(loginMock).toHaveBeenCalledWith(
+          expect.objectContaining({ profileName: 'keyrack-auth' }),
+          expect.objectContaining({ wait: 'always' }),
+        );
 
         // step 3: accounts are listed
         const accounts = listAwsSsoAccounts({
@@ -782,9 +757,9 @@ describe('setupAwsSsoProfile interactive journey', () => {
         mockFspMkdir.mockResolvedValue(undefined);
         mockFspWriteFile.mockResolvedValue(undefined);
         mockFspRm.mockResolvedValue(undefined);
-        // mock spawn to exit with non-zero code (simulates user cancel)
-        mockSpawn.mockReturnValue(
-          createMockChildProcess({ exitCode: 1 }) as any,
+        // sso login fails (simulates a human who cancels)
+        loginMock.mockResolvedValue(
+          genSampleAwsSsoLoginResult({ status: 'failed' }),
         );
       });
 
@@ -846,9 +821,6 @@ describe('setupAwsSsoProfile interactive journey', () => {
           if (typeof cmd === 'string') {
             if (cmd.includes('aws --version')) {
               return Buffer.from('aws-cli/2.15.0');
-            }
-            if (cmd.includes('aws sso login')) {
-              return Buffer.from('ok');
             }
             if (cmd.includes('aws sts get-caller-identity')) {
               throw new Error('ExpiredTokenException: token has expired');

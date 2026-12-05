@@ -1,0 +1,220 @@
+import { ConstraintError } from 'helpful-errors';
+import { given, then, useBeforeAll, when } from 'test-fns';
+
+import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
+import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
+import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
+
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { hostname } from 'node:os';
+import { join, resolve } from 'node:path';
+
+/**
+ * .what = the real-contract acceptance case for `keyrack unlock` over a real aws cli
+ * .why = every other aws sso case drives a fake cli, so only this one proves that the words a
+ *        real `aws sso login --use-device-code` prints, after a real StartDeviceAuthorization,
+ *        are words keyrack scrapes into its prompt — the contract a cli upgrade could break
+ *
+ * .note = the setup runs `set` over the mock cli (it records which user the key belongs to);
+ *         the unlock under test runs over the REAL cli, with the sdk mock off, so the sdk finds
+ *         no token, judges the session invalid, and keyrack starts a real device-code login
+ * .note = no human approves the code: the case proves the login STARTS and its code renders,
+ *         then reaps the real poller. a full approval needs a human, by design of the flow
+ * .note = it fails loud — never skips — when the real cli or the start url is absent
+ */
+
+const MOCK_AWS_CLI_DIR = resolve(__dirname, '../.test/assets/mock-aws-cli');
+
+/**
+ * .what = the real identity center the case starts a login against
+ * .why = a bogus start url is refused at StartDeviceAuthorization, so the case needs a real one
+ */
+const getRealSsoPortal = (): { startUrl: string; region: string } => {
+  const startUrl = process.env['EHMPATHY_AWS_SSO_START_URL'];
+  const region = process.env['EHMPATHY_AWS_SSO_REGION'];
+  if (!startUrl || !region)
+    throw new ConstraintError(
+      'a real aws sso start url and its region are required for this test',
+      {
+        absent: [
+          ...(startUrl ? [] : ['EHMPATHY_AWS_SSO_START_URL']),
+          ...(region ? [] : ['EHMPATHY_AWS_SSO_REGION']),
+        ],
+        hint: [
+          'run: rhx keyrack set --owner ehmpath --env test --key EHMPATHY_AWS_SSO_START_URL',
+          'run: rhx keyrack set --owner ehmpath --env test --key EHMPATHY_AWS_SSO_REGION',
+          'then: rhx keyrack unlock --owner ehmpath --env test',
+        ].join('; '),
+      },
+    );
+  return { startUrl, region };
+};
+
+/**
+ * .what = assert a real aws cli v2 is on PATH
+ */
+const assertRealAwsCli = (): void => {
+  const version = spawnSync('aws', ['--version'], { encoding: 'utf-8' });
+  if (version.status !== 0 || !/aws-cli\/2\./.test(version.stdout))
+    throw new ConstraintError('a real aws cli v2 (>= 2.22) is required for this test', {
+      found: version.stdout?.trim() || version.error?.message || null,
+      hint: 'install the aws cli v2: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
+    });
+};
+
+/**
+ * .what = reap the real poller the unlock left alive, via its in-flight record
+ * .why = a detached real poller polls for ten minutes; the suite must not leak it
+ */
+const killRealPollers = (input: { runtimeDir: string }): void => {
+  if (!existsSync(input.runtimeDir)) return;
+  readdirSync(input.runtimeDir)
+    .filter((file) => file.startsWith('keyrack.sso-login.') && file.endsWith('.json'))
+    .map((file) => readFileSync(join(input.runtimeDir, file), 'utf-8').trim())
+    .filter(Boolean)
+    .map((content) => JSON.parse(content) as { pid: number })
+    .forEach((record) => {
+      try {
+        process.kill(record.pid, 'SIGTERM');
+      } catch (error) {
+        // ESRCH = it already ended; any other fault means a poller leaked
+        const isEnded =
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          error.code === 'ESRCH';
+        if (!isEnded) throw error;
+      }
+    });
+};
+
+describe('keyrack vault aws.config, over a real aws cli', () => {
+  beforeAll(() => chmodSync(`${MOCK_AWS_CLI_DIR}/aws`, 0o755));
+
+  given('[case1] a cold sso session on a headless box with no live reader', () => {
+    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
+
+    const scene = useBeforeAll(async () => {
+      // fail loud on any absent precondition, before any spawn
+      const portal = getRealSsoPortal();
+      assertRealAwsCli();
+
+      const repo = await genTestTempRepo({ fixture: 'minimal' });
+      const runtimeDir = join(repo.path, '.run');
+      mkdirSync(runtimeDir, { recursive: true });
+      invokeRhachetCliBinary({
+        args: ['keyrack', 'init'],
+        cwd: repo.path,
+        env: { HOME: repo.path },
+      });
+      writeFileSync(
+        join(repo.path, '.agent', 'keyrack.yml'),
+        'org: testorg\n\nenv.test:\n  - AWS_PROFILE\n',
+        'utf-8',
+      );
+      mkdirSync(join(repo.path, '.aws'), { recursive: true });
+      writeFileSync(
+        join(repo.path, '.aws', 'config'),
+        [
+          '[profile testorg.dev]',
+          'sso_session = testorg-sso',
+          'sso_account_id = 123456789012',
+          'sso_role_name = AdministratorAccess',
+          '',
+          '[sso-session testorg-sso]',
+          `sso_start_url = ${portal.startUrl}`,
+          `sso_region = ${portal.region}`,
+          'sso_registration_scopes = sso:account:access',
+          '',
+        ].join('\n'),
+        'utf-8',
+      );
+
+      // set the key over the mock cli: it records alice as the key's user
+      invokeRhachetCliBinary({
+        args: [
+          'keyrack', 'set', '--key', 'AWS_PROFILE', '--env', 'test',
+          '--vault', 'aws.config', '--exid', 'testorg.dev',
+        ],
+        cwd: repo.path,
+        env: {
+          ...envIsolated(repo.path),
+          PATH: `${MOCK_AWS_CLI_DIR}:${process.env['PATH']}`,
+          AWS_SDK_MOCK: '1',
+          MOCK_AWS_IDENTITY: 'alice',
+        },
+      });
+      return { repo, runtimeDir, portal };
+    });
+    afterAll(() => killRealPollers({ runtimeDir: scene.runtimeDir }));
+
+    when('[t0] keyrack unlock runs over the real aws cli', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
+          cwd: scene.repo.path,
+          env: {
+            ...envIsolated(scene.repo.path),
+            // the real cli, a headless box, and a runtime dir the case owns
+            PATH: process.env['PATH'],
+            AWS_SDK_MOCK: undefined,
+            SSH_CONNECTION: '203.0.113.1 50000 198.51.100.1 22',
+            XDG_RUNTIME_DIR: scene.runtimeDir,
+          },
+        }),
+      );
+
+      then('exits with status 2: the login started, and no reader waits on it', () => {
+        expect(result.status).toEqual(2);
+      });
+
+      then('the real cli was asked for a device code, and a real code renders', () => {
+        // a real device code reads as two groups of four letters
+        expect(result.stdout).toMatch(/🔑 [A-Z]{4}-[A-Z]{4}/);
+      });
+
+      then('the url renders on the real portal host', () => {
+        const host = new URL(scene.portal.startUrl).host;
+        expect(result.stdout).toContain(host);
+      });
+
+      then('the re-run hint names the one key', () => {
+        expect(result.stdout).toContain(
+          'run `rhx keyrack unlock --env test --key AWS_PROFILE` again',
+        );
+      });
+
+      then('the real poller is left alive to receive the token', () => {
+        const [record] = readdirSync(scene.runtimeDir).filter(
+          (file) => file.startsWith('keyrack.sso-login.') && file.endsWith('.json'),
+        );
+        const { pid } = JSON.parse(
+          readFileSync(join(scene.runtimeDir, record!), 'utf-8'),
+        ) as { pid: number };
+        expect(() => process.kill(pid, 0)).not.toThrow();
+      });
+
+      then('stdout matches snapshot, with the live code and host masked', () => {
+        const host = new URL(scene.portal.startUrl).host;
+        expect(
+          result.stdout
+            .split(host)
+            .join('<portal-host>')
+            .split(hostname())
+            .join('<box>')
+            .replace(/[A-Z]{4}-[A-Z]{4}/g, '<code>'),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+});

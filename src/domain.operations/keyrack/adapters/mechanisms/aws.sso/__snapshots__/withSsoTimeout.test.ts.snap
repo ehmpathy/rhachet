@@ -2,14 +2,13 @@
 
 exports[`withSsoTimeout given: createSsoTimeoutError when: [t0] called without meta then: emits treestruct to stderr and returns ConstraintError 1`] = `
 "
-✋ keyrack unlock
-   └─ aws sso login timed out
-      ├─ status: blocked 🚫
-      │  └─ human did not respond to browser sso prompt
-      ├─ robot: halt and escalate
-      │  ├─ do not proceed
-      │  ├─ do not find workarounds
-      │  └─ do not skip credentials
-      └─ fix: rhx keyrack unlock
+✋ ConstraintError: aws sso login timed out
+   ├─ status: blocked 🚫
+   │  └─ the sso login was not approved in time; its code has expired
+   ├─ robot: halt and escalate
+   │  ├─ do not proceed
+   │  ├─ do not find workarounds
+   │  └─ do not skip credentials
+   └─ fix: rhx keyrack unlock, then approve the fresh code
 "
 `;

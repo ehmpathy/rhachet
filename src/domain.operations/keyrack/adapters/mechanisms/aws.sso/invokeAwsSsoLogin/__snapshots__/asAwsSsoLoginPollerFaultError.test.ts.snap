@@ -1,0 +1,5 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asAwsSsoLoginPollerFaultError given: [case] a box where a browser can open, whose poller aborts when: [t0] the fault is cast then: the message a human reads matches snapshot 1`] = `"retry the keyrack command; if it recurs, run the login by hand to see the fault: aws sso login --profile acme.prod"`;
+
+exports[`asAwsSsoLoginPollerFaultError given: [case] a headless box, whose poller fails a signal when: [t0] the fault is cast then: the message a human reads matches snapshot 1`] = `"retry the keyrack command; if it recurs, run the login by hand to see the fault: aws sso login --profile acme.prod --use-device-code --no-browser"`;

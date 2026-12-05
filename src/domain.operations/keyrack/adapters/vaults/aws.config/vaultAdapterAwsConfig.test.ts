@@ -1,15 +1,15 @@
 import { given, then, when } from 'test-fns';
 
+import { genSampleAwsSsoLoginResult } from '@src/.test/assets/genSampleAwsSsoLoginResult';
+
 /**
  * unit tests — mocks child_process for adapter logic
  * real aws calls tested in vaultAdapterAwsConfig.integration.test.ts
  */
 
-// mock child_process.exec and spawn before import
+// mock child_process.exec before import
 jest.mock('node:child_process', () => {
   const originalModule = jest.requireActual('node:child_process');
-  const { EventEmitter } = require('node:events');
-
   const exec = jest.fn((cmd: string, callback: Function) => {
     // default: commands succeed
     callback(null, { stdout: '{}', stderr: '' });
@@ -24,14 +24,28 @@ jest.mock('node:child_process', () => {
       (file: string, args: string[], _options: unknown, callback: Function) =>
         exec([file, ...args].join(' '), callback),
     ),
-    spawn: jest.fn(() => {
-      // default: spawn succeeds
-      const emitter = new EventEmitter();
-      process.nextTick(() => emitter.emit('close', 0));
-      return emitter;
-    }),
   };
 });
+
+// mock the one sso login op; default: approved
+jest.mock(
+  '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin',
+  () => ({
+    invokeAwsSsoLogin: jest.fn(async () => ({
+      status: 'approved',
+      exitCode: 0,
+      output: '',
+    })),
+  }),
+);
+
+// mock the in-flight record drop, so the unit tier never touches the runtime dir
+jest.mock(
+  '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/delAwsSsoLoginInflightIfEnded',
+  () => ({
+    delAwsSsoLoginInflightIfEnded: jest.fn(),
+  }),
+);
 
 // mock fs functions for checkProfileExists and clearAwsSsoCacheForDomain
 jest.mock('node:fs', () => {
@@ -72,6 +86,11 @@ region = us-east-1
       return originalModule.readdirSync(path);
     }),
     unlinkSync: jest.fn(),
+    accessSync: jest.fn((path: string, mode?: number) => {
+      // an aws cli sits on PATH on every host these cases construct, whether or not the host has one
+      if (/[\\/]aws(\.exe)?$/.test(path)) return undefined;
+      return originalModule.accessSync(path, mode);
+    }),
   };
 });
 
@@ -109,12 +128,15 @@ import { fromSSO } from '@aws-sdk/credential-provider-sso';
 import { ConstraintError } from 'helpful-errors';
 import { getError } from 'test-fns';
 
-import { exec, spawn } from 'node:child_process';
+import { delAwsSsoLoginInflightIfEnded } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/delAwsSsoLoginInflightIfEnded';
+import { invokeAwsSsoLogin } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin';
+
+import { exec } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync } from 'node:fs';
 import { getAllAwsSsoCacheEntries } from './getAllAwsSsoCacheEntries';
 import { vaultAdapterAwsConfig } from './vaultAdapterAwsConfig';
 
-// .note = the outer fromSSO factory mock — cast per the extant execMock/spawnMock pattern
+// .note = the outer fromSSO factory mock — cast per the extant execMock pattern
 //         so tests can assert the init args (e.g. ignoreCache) it was called with
 const fromSSOMock = fromSSO as jest.MockedFunction<typeof fromSSO>;
 
@@ -123,9 +145,15 @@ const readFileSyncMock = readFileSync as jest.MockedFunction<
   typeof readFileSync
 >;
 const unlinkSyncMock = unlinkSync as jest.MockedFunction<typeof unlinkSync>;
+const inflightDelMock = delAwsSsoLoginInflightIfEnded as jest.MockedFunction<
+  typeof delAwsSsoLoginInflightIfEnded
+>;
 
 const execMock = exec as jest.MockedFunction<typeof exec>;
-const spawnMock = spawn as jest.MockedFunction<typeof spawn>;
+const loginMock = invokeAwsSsoLogin as jest.MockedFunction<
+  typeof invokeAwsSsoLogin
+>;
+
 const getAllAwsSsoCacheEntriesMock =
   getAllAwsSsoCacheEntries as jest.MockedFunction<
     typeof getAllAwsSsoCacheEntries
@@ -147,7 +175,8 @@ const genExecError = (
 describe('vaultAdapterAwsConfig', () => {
   beforeEach(() => {
     execMock.mockClear();
-    spawnMock.mockClear();
+    loginMock.mockClear();
+    inflightDelMock.mockClear();
     unlinkSyncMock.mockClear();
     getAllAwsSsoCacheEntriesMock.mockClear();
     mockFromSSO.mockClear();
@@ -262,7 +291,7 @@ describe('vaultAdapterAwsConfig', () => {
       then('does not call aws cli', async () => {
         await vaultAdapterAwsConfig.unlock({ identity: null });
         expect(execMock).not.toHaveBeenCalled();
-        expect(spawnMock).not.toHaveBeenCalled();
+        expect(loginMock).not.toHaveBeenCalled();
       });
     });
 
@@ -572,8 +601,23 @@ describe('vaultAdapterAwsConfig', () => {
           exid: 'acme-prod',
           meta: { awsSsoUsername: 'alice@acme.com' },
         });
-        expect(spawnMock).not.toHaveBeenCalled();
+        expect(loginMock).not.toHaveBeenCalled();
       });
+
+      then(
+        'drops any record a prior detached login left, once its poller ended',
+        async () => {
+          await vaultAdapterAwsConfig.unlock({
+            identity: null,
+            exid: 'acme-prod',
+            meta: { awsSsoUsername: 'alice@acme.com' },
+          });
+          expect(inflightDelMock).toHaveBeenCalledWith({
+            profileName: 'acme-prod',
+            configFile: null,
+          });
+        },
+      );
 
       then('outputs valid session reuse message (snapshot)', async () => {
         const consoleLogs: string[] = [];
@@ -658,19 +702,14 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           return {} as any;
         });
 
-        const { EventEmitter } = require('node:events');
-        spawnMock.mockImplementation(() => {
-          const emitter = new EventEmitter();
-          process.nextTick(() => {
-            loginCompleted = true; // mark login complete before emitting close
-            emitter.emit('close', 0);
-          });
-          return emitter;
+        loginMock.mockImplementation(async () => {
+          loginCompleted = true; // mark login complete before it returns
+          return genSampleAwsSsoLoginResult({ status: 'approved' });
         });
       });
 
       then(
-        'triggers aws sso login with --profile flag (portal flow)',
+        'triggers the sso login for the profile, and waits while a reader is live',
         async () => {
           await vaultAdapterAwsConfig.unlock({
             identity: null,
@@ -678,17 +717,11 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             meta: { awsSsoUsername: 'alice@acme.com' },
           });
 
-          expect(spawnMock).toHaveBeenCalledTimes(1);
-          const [cmd, args] = spawnMock.mock.calls[0] as [
-            string,
-            string[],
-            unknown,
-          ];
-          expect(cmd).toEqual('aws');
-          expect(args).toContain('sso');
-          expect(args).toContain('login');
-          expect(args).toContain('--profile');
-          expect(args).toContain('acme-prod');
+          expect(loginMock).toHaveBeenCalledTimes(1);
+          expect(loginMock).toHaveBeenCalledWith(
+            { profileName: 'acme-prod', configFile: null },
+            expect.objectContaining({ wait: 'when-reader' }),
+          );
         },
       );
 
@@ -783,14 +816,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           return {} as any;
         });
 
-        const { EventEmitter } = require('node:events');
-        spawnMock.mockImplementation(() => {
-          const emitter = new EventEmitter();
-          process.nextTick(() => {
-            loginCompleted = true; // mark login complete before emitting close
-            emitter.emit('close', 0);
-          });
-          return emitter;
+        loginMock.mockImplementation(async () => {
+          loginCompleted = true; // mark login complete before it returns
+          return genSampleAwsSsoLoginResult({ status: 'approved' });
         });
       });
 
@@ -827,12 +855,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         credentialsError.name = 'CredentialsProviderError';
         mockFromSSO.mockRejectedValue(credentialsError);
 
-        const { EventEmitter } = require('node:events');
-        spawnMock.mockImplementation(() => {
-          const emitter = new EventEmitter();
-          process.nextTick(() => emitter.emit('close', 1));
-          return emitter;
-        });
+        loginMock.mockImplementation(async () =>
+          genSampleAwsSsoLoginResult({ status: 'failed' }),
+        );
       });
 
       then('throws error', async () => {
@@ -845,6 +870,192 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         ).rejects.toThrow('aws sso login failed');
       });
     });
+
+    when(
+      '[t2.1] unlock called with no live reader (the login detaches)',
+      () => {
+        beforeEach(() => {
+          // mock fromSSO to fail (triggers login)
+          const credentialsError = new Error(
+            'The SSO session associated with this profile has expired',
+          );
+          credentialsError.name = 'CredentialsProviderError';
+          mockFromSSO.mockRejectedValue(credentialsError);
+
+          // the op rendered the code, left the poller alive, and returned
+          loginMock.mockResolvedValue(
+            genSampleAwsSsoLoginResult({ status: 'detached' }),
+          );
+        });
+
+        then('exits 2 with the exact re-run as its hint', async () => {
+          const error = await getError(
+            vaultAdapterAwsConfig.unlock({
+              identity: null,
+              exid: 'acme-prod',
+              meta: { awsSsoUsername: 'alice@acme.com' },
+              slug: 'acme.prod.AWS_PROFILE',
+              owner: 'ehmpath',
+            }),
+          );
+          expect(error).toBeInstanceOf(ConstraintError);
+          expect(error.message).toContain('sso login awaits approval');
+          expect(error.message).toContain(
+            'once approved, run: rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE',
+          );
+        });
+
+        then('asks the login op to wait only for a live reader', async () => {
+          await getError(
+            vaultAdapterAwsConfig.unlock({
+              identity: null,
+              exid: 'acme-prod',
+              meta: { awsSsoUsername: 'alice@acme.com' },
+            }),
+          );
+          expect(loginMock).toHaveBeenCalledWith(
+            { profileName: 'acme-prod', configFile: null },
+            expect.objectContaining({ wait: 'when-reader' }),
+          );
+        });
+
+        then('the tree closes with the next step (snapshot)', async () => {
+          const consoleLogs: string[] = [];
+          const originalLog = console.log;
+          console.log = (...args: unknown[]) =>
+            consoleLogs.push(args.join(' '));
+          try {
+            await getError(
+              vaultAdapterAwsConfig.unlock({
+                identity: null,
+                exid: 'acme-prod',
+                meta: { awsSsoUsername: 'alice@acme.com' },
+                slug: 'acme.prod.AWS_PROFILE',
+                owner: 'ehmpath',
+              }),
+            );
+          } finally {
+            console.log = originalLog;
+          }
+          const output = consoleLogs.join('\n');
+          expect(output).toContain(
+            'next: once approved, run `rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE` again',
+          );
+          expect(output).toMatchSnapshot();
+        });
+      },
+    );
+
+    when('[t2.2] unlock called and the code is never approved', () => {
+      beforeEach(() => {
+        // mock fromSSO to fail (triggers login)
+        const credentialsError = new Error(
+          'The SSO session associated with this profile has expired',
+        );
+        credentialsError.name = 'CredentialsProviderError';
+        mockFromSSO.mockRejectedValue(credentialsError);
+
+        // the live-path bound passed with no approval
+        loginMock.mockResolvedValue(
+          genSampleAwsSsoLoginResult({ status: 'timedout' }),
+        );
+      });
+
+      then('throws the timeout error, which names the re-run', async () => {
+        const stderrOriginal = console.error;
+        console.error = () => undefined;
+        try {
+          const error = await getError(
+            vaultAdapterAwsConfig.unlock({
+              identity: null,
+              exid: 'acme-prod',
+              meta: { awsSsoUsername: 'alice@acme.com' },
+              slug: 'acme.prod.AWS_PROFILE',
+              owner: 'ehmpath',
+            }),
+          );
+          expect(error).toBeInstanceOf(ConstraintError);
+          expect(error.message).toContain('aws sso login timed out');
+          expect(error.message).toContain(
+            'run: rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE',
+          );
+        } finally {
+          console.error = stderrOriginal;
+        }
+      });
+    });
+
+    when(
+      '[t2.3] unlock called with a caller re-run, and the device code it printed is never approved',
+      () => {
+        beforeEach(() => {
+          const credentialsError = new Error(
+            'The SSO session associated with this profile has expired',
+          );
+          credentialsError.name = 'CredentialsProviderError';
+          mockFromSSO.mockRejectedValue(credentialsError);
+
+          // the bound passed after the cli printed its device code
+          loginMock.mockResolvedValue(
+            genSampleAwsSsoLoginResult({
+              status: 'timedout',
+              output: [
+                'Browser will not be automatically opened.',
+                'Please visit the following URL:',
+                '',
+                'https://device.sso.us-east-1.amazonaws.com/',
+                '',
+                'Then enter the code:',
+                '',
+                'WXYZ-ABCD',
+                '',
+              ].join('\n'),
+            }),
+          );
+        });
+
+        then(
+          'the timeout tree names the unapproved code and the caller re-run',
+          async () => {
+            const stderrOriginal = console.error;
+            const logOriginal = console.log;
+            const stderrLines: string[] = [];
+            console.error = (...args: unknown[]) =>
+              stderrLines.push(args.join(' '));
+            console.log = () => undefined;
+            try {
+              const error = await getError(
+                vaultAdapterAwsConfig.unlock({
+                  identity: null,
+                  exid: 'acme-prod',
+                  meta: { awsSsoUsername: 'alice@acme.com' },
+                  slug: 'acme.prod.AWS_PROFILE',
+                  owner: 'ehmpath',
+                  rerun:
+                    'rhx keyrack get --key AWS_PROFILE --env prod --unlock --value',
+                }),
+              );
+              expect(error).toBeInstanceOf(ConstraintError);
+              expect(error.message).toContain('WXYZ-ABCD');
+              expect(error.message).toContain(
+                'rhx keyrack get --key AWS_PROFILE --env prod --unlock --value',
+              );
+              const tree = stderrLines.join('\n');
+              expect(tree).toContain(
+                'no one approved device code WXYZ-ABCD in time; it has expired',
+              );
+              expect(tree).toContain(
+                'fix: rhx keyrack get --key AWS_PROFILE --env prod --unlock --value, then approve the fresh code',
+              );
+              expect(tree).toMatchSnapshot();
+            } finally {
+              console.error = stderrOriginal;
+              console.log = logOriginal;
+            }
+          },
+        );
+      },
+    );
 
     when('[t3] unlock called with absent awsSsoUsername in meta', () => {
       then('throws ConstraintError (needs re-set)', async () => {
@@ -934,14 +1145,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           ]);
 
           // mock sso login to succeed after clear
-          const { EventEmitter } = require('node:events');
-          spawnMock.mockImplementation(() => {
-            const emitter = new EventEmitter();
-            process.nextTick(() => {
-              loginCompleted = true; // mark login complete before emitting close
-              emitter.emit('close', 0);
-            });
-            return emitter;
+          loginMock.mockImplementation(async () => {
+            loginCompleted = true; // mark login complete before it returns
+            return genSampleAwsSsoLoginResult({ status: 'approved' });
           });
         });
 
@@ -956,7 +1162,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           // should clear cache (wrong user)
           expect(unlinkSyncMock).toHaveBeenCalled();
           // should trigger fresh sso login
-          expect(spawnMock).toHaveBeenCalledTimes(1);
+          expect(loginMock).toHaveBeenCalledTimes(1);
         });
 
         then('outputs mismatch message with expected vs observed', async () => {
@@ -1056,12 +1262,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             expiresAt: '2026-04-30T23:59:59Z',
           },
         ]);
-        const { EventEmitter } = require('node:events');
-        spawnMock.mockImplementation(() => {
-          const emitter = new EventEmitter();
-          process.nextTick(() => emitter.emit('close', 0));
-          return emitter;
-        });
+        loginMock.mockImplementation(async () =>
+          genSampleAwsSsoLoginResult({ status: 'approved' }),
+        );
       });
 
       then('completes without error after retry', async () => {
@@ -1083,7 +1286,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           silent: true,
         });
         // login 1 = initial re-auth, login 2 = recovery retry
-        expect(spawnMock).toHaveBeenCalledTimes(2);
+        expect(loginMock).toHaveBeenCalledTimes(2);
       });
 
       then('outputs the wrong-user recovery message (snapshot)', async () => {
@@ -1101,7 +1304,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           console.log = originalLog;
         }
         const output = consoleLogs.join('\n');
-        expect(output).toContain('wrong user, logout browser session');
+        expect(output).toContain('wrong user, logout sso session');
         expect(output).toContain('logged out, retry login');
         expect(output).toMatchSnapshot();
       });
@@ -1139,14 +1342,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             expiresAt: '2026-04-30T23:59:59Z',
           },
         ]);
-        const { EventEmitter } = require('node:events');
-        spawnMock.mockImplementation(() => {
-          const emitter = new EventEmitter();
-          process.nextTick(() => {
-            loginCount += 1;
-            emitter.emit('close', 0);
-          });
-          return emitter;
+        loginMock.mockImplementation(async () => {
+          loginCount += 1;
+          return genSampleAwsSsoLoginResult({ status: 'approved' });
         });
       });
 
@@ -1179,7 +1377,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             console.log = originalLog;
           }
           const output = consoleLogs.join('\n');
-          expect(output).toContain('session invalid, logout browser session');
+          expect(output).toContain('session invalid, logout sso session');
           expect(output).toContain('logged out, retry login');
           expect(output).toMatchSnapshot();
         },
@@ -1207,12 +1405,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             expiresAt: '2026-04-30T23:59:59Z',
           },
         ]);
-        const { EventEmitter } = require('node:events');
-        spawnMock.mockImplementation(() => {
-          const emitter = new EventEmitter();
-          process.nextTick(() => emitter.emit('close', 0));
-          return emitter;
-        });
+        loginMock.mockImplementation(async () =>
+          genSampleAwsSsoLoginResult({ status: 'approved' }),
+        );
       });
 
       then('throws username mismatch persists error', async () => {
@@ -1245,12 +1440,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             expiresAt: '2026-04-30T23:59:59Z',
           },
         ]);
-        const { EventEmitter } = require('node:events');
-        spawnMock.mockImplementation(() => {
-          const emitter = new EventEmitter();
-          process.nextTick(() => emitter.emit('close', 0));
-          return emitter;
-        });
+        loginMock.mockImplementation(async () =>
+          genSampleAwsSsoLoginResult({ status: 'approved' }),
+        );
       });
 
       then('throws session still invalid error', async () => {
@@ -1295,13 +1487,13 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           ]);
           // first login (initial re-auth) succeeds; second login (recovery) fails
           let loginCount = 0;
-          const { EventEmitter } = require('node:events');
-          spawnMock.mockImplementation(() => {
-            const emitter = new EventEmitter();
+          loginMock.mockImplementation(async () => {
             const exitCode = loginCount === 0 ? 0 : 1;
             loginCount += 1;
-            process.nextTick(() => emitter.emit('close', exitCode));
-            return emitter;
+            return genSampleAwsSsoLoginResult({
+              status: exitCode === 0 ? 'approved' : 'failed',
+              exitCode,
+            });
           });
         });
 
@@ -1326,7 +1518,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             })
             .catch(() => undefined);
           // login 1 = initial re-auth (ok), login 2 = recovery (fails) → bounded
-          expect(spawnMock).toHaveBeenCalledTimes(2);
+          expect(loginMock).toHaveBeenCalledTimes(2);
         });
       },
     );
@@ -1419,6 +1611,101 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         );
       });
     });
+
+    when(
+      '[t4] set called with exid whose sso session is not valid, on a headless box',
+      () => {
+        // an ssh session never opens a local browser, so the box can do device code only
+        const sshBefore = process.env['SSH_CONNECTION'];
+        beforeEach(() => {
+          process.env['SSH_CONNECTION'] = '203.0.113.1 50000 198.51.100.1 22';
+        });
+        afterEach(() => {
+          if (sshBefore === undefined) delete process.env['SSH_CONNECTION'];
+          if (sshBefore !== undefined)
+            process.env['SSH_CONNECTION'] = sshBefore;
+        });
+        beforeEach(() => {
+          // the session check fails, so set refuses before it records the key
+          const credentialsError = new Error(
+            'The SSO session associated with this profile has expired',
+          );
+          credentialsError.name = 'CredentialsProviderError';
+          mockFromSSO.mockRejectedValue(credentialsError);
+        });
+
+        then(
+          'the hint names the device-code login, the one flow this box can do',
+          async () => {
+            const error = await getError(
+              vaultAdapterAwsConfig.set({
+                slug: 'acme.prod.AWS_PROFILE',
+                exid: 'acme-prod',
+              }),
+            );
+            expect(error).toBeInstanceOf(ConstraintError);
+            expect(error.message).toContain(
+              'run: aws sso login --profile acme-prod --use-device-code',
+            );
+            expect(error.message).toContain(
+              'then re-run this same keyrack set',
+            );
+            expect(error.message).toMatchSnapshot();
+          },
+        );
+      },
+    );
+
+    when(
+      '[t5] set called with exid whose sso session is not valid, on a box where a browser can open',
+      () => {
+        // a local desktop session: no ssh, a display, and a browser launcher on PATH
+        const envBefore = {
+          SSH_CONNECTION: process.env['SSH_CONNECTION'],
+          SSH_TTY: process.env['SSH_TTY'],
+          DISPLAY: process.env['DISPLAY'],
+          BROWSER: process.env['BROWSER'],
+        };
+        beforeEach(() => {
+          delete process.env['SSH_CONNECTION'];
+          delete process.env['SSH_TTY'];
+          process.env['DISPLAY'] = ':99';
+          process.env['BROWSER'] = 'true';
+        });
+        afterEach(() => {
+          Object.entries(envBefore).map(([name, value]) => {
+            if (value === undefined) delete process.env[name];
+            if (value !== undefined) process.env[name] = value;
+          });
+        });
+        beforeEach(() => {
+          // the session check fails, so set refuses before it records the key
+          const credentialsError = new Error(
+            'The SSO session associated with this profile has expired',
+          );
+          credentialsError.name = 'CredentialsProviderError';
+          mockFromSSO.mockRejectedValue(credentialsError);
+        });
+
+        then(
+          'the hint names the browser login, then the re-run of the set',
+          async () => {
+            const error = await getError(
+              vaultAdapterAwsConfig.set({
+                slug: 'acme.prod.AWS_PROFILE',
+                exid: 'acme-prod',
+              }),
+            );
+            expect(error).toBeInstanceOf(ConstraintError);
+            expect(error.message).toContain(
+              'run: aws sso login --profile acme-prod, then re-run this same keyrack set',
+            );
+            expect(error.message).not.toContain('--use-device-code');
+            expect(error.message).toMatchSnapshot();
+          },
+        );
+      },
+    );
   });
 
   given('[case5] del flow', () => {
