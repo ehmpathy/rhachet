@@ -16,6 +16,9 @@ const SETTLE_MS = 500;
 /** how long after the cli first speaks before its raw words pass through (case=4) */
 const RAW_GRACE_MS = 4_000;
 
+/** how long a no-reader caller keeps watch once the prompt is out, so a cli that ends at once reports in this run */
+const DETACH_GRACE_MS = 1_000;
+
 /** how long a silent cli may run before a no-reader caller detaches anyway */
 const DETACH_SILENCE_MS = 15_000;
 
@@ -49,6 +52,7 @@ export const watchAwsSsoLoginPoller = async (input: {
   let printedLength = 0;
   let firstOutputAtMs: number | null = null;
   let promptSeenAtMs: number | null = null;
+  let promptOutAtMs: number | null = null;
 
   // .note = deliberate loop: a poll over a file another process writes
   for (;;) {
@@ -84,6 +88,7 @@ export const watchAwsSsoLoginPoller = async (input: {
         rendered = 'raw';
       }
     }
+    if (rendered !== null && promptOutAtMs === null) promptOutAtMs = nowMs;
     if (rendered === 'raw')
       printedLength = emitAwsSsoLoginRawLines({
         output,
@@ -98,10 +103,11 @@ export const watchAwsSsoLoginPoller = async (input: {
     // no live reader: hand off what the human needs, then step aside
     const detachCause = asAwsSsoLoginDetachCause({
       isLiveReader: input.isLiveReader,
-      isPromptOut: rendered !== null,
+      promptOutAtMs,
       firstOutputAtMs,
       watchedSinceMs,
       nowMs,
+      graceMs: DETACH_GRACE_MS,
       silenceMs: DETACH_SILENCE_MS,
     });
     if (detachCause) {

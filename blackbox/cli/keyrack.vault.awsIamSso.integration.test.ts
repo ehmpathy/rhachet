@@ -2138,7 +2138,7 @@ describe('keyrack vault aws.config', () => {
           MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
           MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
           MOCK_AWS_ARGS_FILE: `${repo.path}/.mock-aws-args`,
-          MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '1',
+          MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
         },
       }),
     );
