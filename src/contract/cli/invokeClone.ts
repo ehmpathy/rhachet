@@ -6,6 +6,7 @@ import { asCloneVerbAbsentHint } from '@src/domain.operations/clone/cli/asCloneV
 import { asCommandVerbNames } from './asCommandVerbNames';
 import { invokeCloneBoot } from './invokeCloneBoot';
 import { invokeCloneGet } from './invokeCloneGet';
+import { invokeCloneIntake } from './invokeCloneIntake';
 import { invokeCloneList } from './invokeCloneList';
 import { invokeClonePrune } from './invokeClonePrune';
 import { invokeCloneSay } from './invokeCloneSay';
@@ -56,6 +57,7 @@ export const invokeClone = ({ program }: { program: Command }): void => {
   invokeCloneWhoami({ clone });
   invokeClonePrune({ clone });
   invokeCloneBoot({ clone });
+  invokeCloneIntake({ clone });
 
   // refuse an operand that names no verb — the inline form typed on clone, or a typo
   // .note = a sync throw here reaches invoke's top-level catch, which frames it
