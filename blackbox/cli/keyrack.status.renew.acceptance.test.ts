@@ -53,6 +53,13 @@ const envForRenew = (input: { home: string; portalStateFile: string }) => ({
   // .why = a login names a person, as a real one does; the mock default reads `session`
   MOCK_AWS_IDENTITY: 'alice',
   KEYRACK_DAEMON_RENEW_TICK_MS: '250',
+  // .why = a cure unlock here runs the browser login, so the box must be one that opens a
+  //        browser: a display and a launcher, and no remote shell (a headless ci runner
+  //        or an ssh session would get the device-code flow instead)
+  DISPLAY: ':99',
+  BROWSER: 'true',
+  SSH_CONNECTION: undefined,
+  SSH_TTY: undefined,
 });
 
 /**
