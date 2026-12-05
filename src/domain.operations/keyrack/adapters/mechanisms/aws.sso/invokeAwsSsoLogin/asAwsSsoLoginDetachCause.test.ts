@@ -4,22 +4,28 @@ import { asAwsSsoLoginDetachCause } from './asAwsSsoLoginDetachCause';
 
 const BASE = {
   isLiveReader: false,
-  isPromptOut: false,
+  promptOutAtMs: null,
   firstOutputAtMs: null,
   watchedSinceMs: 0,
   nowMs: 0,
+  graceMs: 1_000,
   silenceMs: 15_000,
 };
 
 const TEST_CASES = [
   {
     description: 'a live reader never detaches',
-    given: { ...BASE, isLiveReader: true, isPromptOut: true, nowMs: 99_000 },
+    given: { ...BASE, isLiveReader: true, promptOutAtMs: 0, nowMs: 99_000 },
     expected: null,
   },
   {
-    description: 'no reader, the prompt is out',
-    given: { ...BASE, isPromptOut: true },
+    description: 'no reader, the prompt is out, inside the grace',
+    given: { ...BASE, promptOutAtMs: 0, nowMs: 999 },
+    expected: null,
+  },
+  {
+    description: 'no reader, the prompt is out, past the grace',
+    given: { ...BASE, promptOutAtMs: 0, nowMs: 1_000 },
     expected: 'prompt',
   },
   {

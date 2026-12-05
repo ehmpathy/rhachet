@@ -37,5 +37,6 @@ axis: `case` — one entry per call best-guessed mid-drive. sorted by rework, di
 | F31 | the `--json` omission's stack waits for a pr of its own | clean | open — found in 5.3 playtest; dream caught | 75% |
 | F32 | the unit tests that stub the login seam stay unit tests; the integration suites carry the real boundary | clean | open — disputes 5.3 r009 blocker.2–6, nitpick.1–4 | 75% |
 | F33 | the 5.3 i002 asks that name no shipped harm wait; the dropped owner in the re-run is repaired | clean | open — disputes 5.3 i002 r001–r008 save ergo-contract-snapshots b1 | 70% |
+| F34 | a no-reader caller keeps watch a 1s grace after the prompt is out, so a login that ends at once reports its true end | clean | open — found on pr #917 ci | 80% |
 
 entries: `inventory.of=fulcrums.case=F$n-$slug.md`, one per row.
