@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`keyrack @all covers every org given: [case1] the host holds the key ONLY under @all, at the same env when: [t1] the repo sources its demands under --strict then: the export a shell evals is snapped 1`] = `
+"export __TEST_ALL_COVERS_EVERY_ORG__='value-from-all-test'
+"
+`;
+
+exports[`keyrack @all covers every org given: [case4] the host holds the key ONLY under @all, and it is locked when: [t0] the repo reads its own demand then: the render a human reads is snapped 1`] = `
+{
+  "stderr": "",
+  "stdout": "
+🔐 keyrack
+   └─ testorg.test.__TEST_ALL_COVERS_EVERY_ORG__
+      ├─ status: locked 🔒
+      └─ tip: rhx keyrack unlock --env test --key __TEST_ALL_COVERS_EVERY_ORG__
+
+",
+}
+`;

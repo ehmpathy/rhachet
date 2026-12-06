@@ -87,7 +87,77 @@ describe('decideIsKeySlugEqual', () => {
     });
   });
 
-  given('[case4] malformed slugs', () => {
+  given('[case4] an org demand, answered by an @all key', () => {
+    when('[t0] proposed is the org=@all twin at the same env', () => {
+      then('returns true', () => {
+        expect(
+          decideIsKeySlugEqual({
+            desired: 'ahbode.test.OPENROUTER_API_KEY',
+            proposed: '@all.test.OPENROUTER_API_KEY',
+          }),
+        ).toBe(true);
+      });
+    });
+
+    when('[t1] proposed is the org=@all, env=all twin', () => {
+      then('returns true', () => {
+        expect(
+          decideIsKeySlugEqual({
+            desired: 'ahbode.test.OPENROUTER_API_KEY',
+            proposed: '@all.all.OPENROUTER_API_KEY',
+          }),
+        ).toBe(true);
+      });
+    });
+
+    when('[t2] proposed is @all at another env', () => {
+      then('returns false', () => {
+        expect(
+          decideIsKeySlugEqual({
+            desired: 'ahbode.test.OPENROUTER_API_KEY',
+            proposed: '@all.prod.OPENROUTER_API_KEY',
+          }),
+        ).toBe(false);
+      });
+    });
+
+    when('[t3] proposed is @all under another key name', () => {
+      then('returns false', () => {
+        expect(
+          decideIsKeySlugEqual({
+            desired: 'ahbode.test.OPENROUTER_API_KEY',
+            proposed: '@all.test.ANTHROPIC_API_KEY',
+          }),
+        ).toBe(false);
+      });
+    });
+  });
+
+  given('[case5] an @all demand', () => {
+    when('[t0] proposed is a real org key of the same name', () => {
+      then('returns false — @all covers orgs, never the reverse', () => {
+        expect(
+          decideIsKeySlugEqual({
+            desired: '@all.test.OPENROUTER_API_KEY',
+            proposed: 'ahbode.test.OPENROUTER_API_KEY',
+          }),
+        ).toBe(false);
+      });
+    });
+
+    when('[t1] proposed is its env=all twin', () => {
+      then('returns true, unchanged', () => {
+        expect(
+          decideIsKeySlugEqual({
+            desired: '@all.test.OPENROUTER_API_KEY',
+            proposed: '@all.all.OPENROUTER_API_KEY',
+          }),
+        ).toBe(true);
+      });
+    });
+  });
+
+  given('[case6] malformed slugs', () => {
     when('[t0] slug has fewer than 3 parts', () => {
       then('still handles gracefully (no fallback)', () => {
         expect(
@@ -107,6 +177,3 @@ describe('decideIsKeySlugEqual', () => {
     });
   });
 });
-
-// .note = `getEnvAllFallbackSlug`'s cases moved with the operation, to
-//         `domain.objects/keyrack/getEnvAllFallbackSlug.test.ts`

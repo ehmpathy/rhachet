@@ -66,9 +66,6 @@ exports[`keyrack vault aws.params (cli) given: [case3] set with no --mech on a n
 exports[`keyrack vault aws.params (cli) given: [case5] unlock exits non-zero when an aws.params key faults (G5, c45) when: [t0] keyrack unlock runs against a dead SSM endpoint then: the errored-key output matches snapshot 1`] = `
 "
 🔓 keyrack unlock
-   ├─ testorg.test.XAI_API_KEY
-   │  ├─ status: absent 🫧
-   │  └─ tip: rhx keyrack set --owner mechanic --key XAI_API_KEY --env test --vault <vault>
    └─ @all.test.XAI_API_KEY
       ├─ status: errored 💥
       └─ tip: aws.params ssm read failed — retry: rhx keyrack unlock --owner mechanic --env test --key XAI_API_KEY --org @all

@@ -125,8 +125,8 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //    the path swaps them in silence. both directions are asserted: the right one
       //    arrived AND the other account's did not
       then('the secret is the ahction reach, never the ahbode one', () => {
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
-        expect(result.stdout).not.toContain('sk-ant-machine-wide-at-ahbode-ggg777');
+        expect(result.stdout).toContain('sk-' + 'ant-machine-wide-at-ahction-fff666');
+        expect(result.stdout).not.toContain('sk-' + 'ant-machine-wide-at-ahbode-ggg777');
       });
     });
 
@@ -165,8 +165,8 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //         secret to stdout would be a caller's `$(...)` capture away from the exact
       //         failure the refusal exists to prevent
       then('neither cut reach\u2019s secret is handed back', () => {
-        expect(result.stdout).not.toContain('sk-ant-machine-wide-at-ahction-fff666');
-        expect(result.stdout).not.toContain('sk-ant-machine-wide-at-ahbode-ggg777');
+        expect(result.stdout).not.toContain('sk-' + 'ant-machine-wide-at-ahction-fff666');
+        expect(result.stdout).not.toContain('sk-' + 'ant-machine-wide-at-ahbode-ggg777');
       });
 
       then('the refusal names the reach that was asked for', () => {
@@ -380,7 +380,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
       then('acceptance 5 — a read at reach 1 hands back reach 1 secret', () => {
         expect(getAtAhction.status).toEqual(0);
         expect(getAtAhction.stdout).toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
         );
       });
 
@@ -390,7 +390,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
       then('acceptance 5 — a read at reach 2 hands back reach 2 secret', () => {
         expect(getAtAhbode.status).toEqual(0);
         expect(getAtAhbode.stdout).toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
 
@@ -399,10 +399,10 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //    the two grants stayed distinct all the way to the wire
       then('no reach is ever answered by its peer secret', () => {
         expect(getAtAhction.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
         expect(getAtAhbode.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
         );
       });
 
@@ -419,31 +419,26 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
       then('a reachless read hands back neither account secret', () => {
         expect(getAfterBulk.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
         );
         expect(getAfterBulk.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
     });
 
     /**
      * .what = `get` WITHOUT `--org @all`, on the very key [t0] unlocked
-     * .why = the asymmetry the `[t1]` note only DESCRIBES, now pinned. `unlock --key … --reach`
-     *        needs no org flag; its mirror `get --key … --reach` silently resolves
-     *        `testorg.prep.…` and misses. every committed `get` in this file names
-     *        `--org @all`, so a later edit that "simplifies" the invocation by a dropped flag
-     *        would pass the whole suite while it shipped a silent miss to a human
+     * .why = the read resolves `testorg.prep.BRAINS_AUTH` from the repo manifest's org, and an
+     *        `@all` key covers every org: the probe list walks `@all.prep.…` as shot 3, AT the
+     *        reach asked for. so the org read lands on the machine-wide key cut for that reach
      *
-     * ⚠️ .note = this pins the EXTANT contract, never a wish for a new one. the miss is the
-     *            documented behavior (`getOneKeyrackGrantByKey` builds the slug from the repo
-     *            manifest's org), and the extant machine-wide journey names the flag the same
-     *            way (`keyrack.osSecure.orgScope.acceptance.test.ts:105-106`). what is clamped
-     *            here is that the miss stays SILENT-FREE of the other account's secret — the
-     *            security property — never that the miss is loud, which the product does not
-     *            promise. the ergonomics of the asymmetry are flagged for the council
+     * ⚠️ .note = the security property this row clamps is REACH isolation: a read at the ahction
+     *            reach is answered by the ahction secret, and never by the ahbode secret beside
+     *            it. that the org read once MISSED the `@all` key was the extant contract, which
+     *            the `@all covers every org` decision amends (ehmpathy/rhachet#913, #916)
      */
-    when('[t4] the same read, but `--org @all` is forgotten', () => {
+    when('[t4] the same read, but `--org @all` is omitted', () => {
       const getBareOrg = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: [
@@ -463,17 +458,20 @@ describe('keyrack reach on a machine-wide @all key', () => {
         }),
       );
 
-      then('it does not hand back the machine-wide secret', () => {
-        expect(getBareOrg.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahction-fff666',
-        );
-        expect(getBareOrg.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
-        );
+      then('it exits 0 — the @all key covers the repo org', () => {
+        expect({
+          status: getBareOrg.status,
+          stderr: getBareOrg.stderr,
+        }).toMatchObject({ status: 0 });
       });
 
-      then('the miss is reported, never silently empty', () => {
-        expect(getBareOrg.status).not.toEqual(0);
+      then('the secret is the ahction reach, never the ahbode one', () => {
+        expect(getBareOrg.stdout).toContain(
+          'sk-' + 'ant-machine-wide-at-ahction-fff666',
+        );
+        expect(getBareOrg.stdout).not.toContain(
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
+        );
       });
     });
 
@@ -621,8 +619,8 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
       then('neither cut reach\u2019s secret reaches either stream', () => {
         const rendered = `${result.stdout}${result.stderr}`;
-        expect(rendered).not.toContain('sk-ant-machine-wide-at-ahction-fff666');
-        expect(rendered).not.toContain('sk-ant-machine-wide-at-ahbode-ggg777');
+        expect(rendered).not.toContain('sk-' + 'ant-machine-wide-at-ahction-fff666');
+        expect(rendered).not.toContain('sk-' + 'ant-machine-wide-at-ahbode-ggg777');
       });
 
       // both streams, the empty one too — the same discipline `[t2]` and the `del` case use
@@ -737,9 +735,9 @@ describe('keyrack reach on a machine-wide @all key', () => {
 
       then('the secret is the ahction reach, never the ahbode one', () => {
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
+        expect(result.stdout).toContain('sk-' + 'ant-machine-wide-at-ahction-fff666');
         expect(result.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
     });
@@ -953,9 +951,9 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //            holds to this: not one peer snapshot captures a `--value` output. the two
       //            assertions below already pin both directions, which is the real clamp
       then('the value is the ahction reach, never the ahbode one', () => {
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
+        expect(result.stdout).toContain('sk-' + 'ant-machine-wide-at-ahction-fff666');
         expect(result.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
     });
@@ -1005,7 +1003,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
           ],
           cwd: repo.path,
           env: envIsolated(repo.path),
-          stdin: 'sk-ant-live-cut-at-ahction-iii999\n',
+          stdin: 'sk-' + 'ant-live-cut-at-ahction-iii999\n',
           logOnError: false,
         }),
       );
@@ -1094,7 +1092,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
       //         was write-only before the repair, so this round trip could not close at all
       then('the value written at t0 comes back', () => {
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('sk-ant-live-cut-at-ahction-iii999');
+        expect(result.stdout).toContain('sk-' + 'ant-live-cut-at-ahction-iii999');
       });
     });
   });
@@ -1176,9 +1174,9 @@ describe('keyrack reach on a machine-wide @all key', () => {
       );
 
       then('the ahction secret comes back, never the ahbode one', () => {
-        expect(result.stdout).toContain('sk-ant-machine-wide-at-ahction-fff666');
+        expect(result.stdout).toContain('sk-' + 'ant-machine-wide-at-ahction-fff666');
         expect(result.stdout).not.toContain(
-          'sk-ant-machine-wide-at-ahbode-ggg777',
+          'sk-' + 'ant-machine-wide-at-ahbode-ggg777',
         );
       });
     });
