@@ -38,10 +38,25 @@ no new flag, no prompt, no pin — the scope carries the whole decision.
 | `@all` | grove (machine / global) | the box's own ambient / global state — NO repo manifest | failfast: name that `@all` needs the box's ambient state |
 | a specific org | tree (repo) | that org's `.agent/keyrack.yml` manifest ONLY | failfast + guide: declare it in the manifest, or re-scope with `--org @all` |
 
+## .the one coverage across grains — an `@all` key answers an org demand
+
+an `@all` key covers every org. a demand for `<org>.<env>.<KEY>` walks the probe list
+(`getAllKeyrackProbeSlugs`), most specific first: `<org>.<env>`, `<org>.all`, `@all.<env>`,
+`@all.all`. the first key the host has set answers.
+
+- this is coverage over keys a human already set, never a resolution fallback. the `@all` key
+  keeps its grove grain: its identity, its param name, and its no-manifest read are unchanged
+- the org's own key always outranks the `@all` key, so a tree that declares its own key is never
+  answered by the grove
+- the walk is one fixed list, the same for every reader — never an inference from ambient data
+- a key at another env or another name never answers
+
 ## .forbidden
 
-- a fallback from a specific-org (tree-grain) credential to the grove/global grain when its
-  manifest entry is absent — this must be a hard failfast, never a rescue.
+- a fallback that RESOLVES a specific-org (tree-grain) credential from a grove/global source when
+  its manifest entry is absent — e.g. an org's aws identity read from IMDS. this must be a hard
+  failfast, never a rescue. the probe list's `@all` shots are not this: they answer with a key
+  the host set under `@all`, resolved at its own grove grain.
 - a fallback from an `@all` (grove-grain) credential into a repo manifest — `@all` never reads a
   manifest.
 - any inference waterfall (a chain of "try grain A, else B, else C") or a runtime prompt/picker

@@ -1,14 +1,17 @@
 /**
- * .what = announce that a repo sweep narrowed to `--org @all` is empty BY CONSTRUCTION, and
- *         name the keyed form that reads the machine-wide rack instead
- * .why = every slug a repo sweep yields comes from `manifest.org`
- *        (`getAllKeyrackSlugsForEnv`), so a repo manifest can never emit an `@all.*` key. the
+ * .what = announce that a repo sweep narrowed to `--org @all` came back empty, and name the
+ *         keyed form that reads the machine-wide rack instead
+ * .why = every demand a repo sweep asks comes from `manifest.org` (`getAllKeyrackSlugsForEnv`),
+ *        so an `@all.*` slug appears among its attempts only as the answer to a demand
+ *        (`getAllKeyrackProbeSlugs`, shots 3 and 4). no such key answers one here, so the
  *        empty set is the TRUE answer — but silence is not: a human who read the help
  *        (`--org @all (machine-wide keys)`) and reached for it here gets an empty export,
  *        exit 0, and no word of why (`rule.require.errors-name-the-fix`)
  *
- * .note = this is the one narrow that is STRUCTURALLY empty. any other empty filter is a real,
- *         contingent answer about this rack, so it earns no notice
+ * .note = this is the one narrow whose emptiness a human cannot read from the rack alone: the
+ *         help names `@all` as the machine-wide keys, yet a sweep reaches one only through a
+ *         demand it answers. any other empty filter is a plain answer about this rack, so it
+ *         earns no notice
  *
  * ⚠️ .why.stderr = the notice rides on stderr, never stdout, and BOTH callers need that, for
  *         reasons that differ. `source`'s stdout is EVAL'd (`eval "$(rhx keyrack source ...)"`),
@@ -49,12 +52,14 @@ export const emitKeyrackEmptyMachineWideSweepNotice = (input: {
 }): void => {
   const ownerFlag = input.owner ? `--owner ${input.owner} ` : '';
   console.error('');
-  console.error('💡 heads up — a repo sweep holds no machine-wide keys');
+  console.error(
+    '💡 heads up — a repo sweep finds no unlocked machine-wide key',
+  );
   console.error(
     '   ├─ why: a repo keyrack.yml declares keys under its OWN org, so a sweep of it',
   );
   console.error(
-    '   │       can never yield an `@all.*` key — the filter is empty by construction',
+    '   │       yields an `@all.*` key only where an unlocked one answers a demand, and none does here',
   );
   console.error(
     '   └─ fix: name the key outright, which needs no repo keyrack at all —',

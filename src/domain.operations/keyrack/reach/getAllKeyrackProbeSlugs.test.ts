@@ -19,8 +19,21 @@ describe('getAllKeyrackProbeSlugs', () => {
         expect(slugs[1]).toEqual('testorg.all.MY_KEY');
       });
 
-      then('there are exactly two shots', () => {
-        expect(slugs.length).toEqual(2);
+      then('its org=@all twin is shot 3', () => {
+        expect(slugs[2]).toEqual('@all.prep.MY_KEY');
+      });
+
+      then('its org=@all, env=all twin is shot 4, the last', () => {
+        expect(slugs[3]).toEqual('@all.all.MY_KEY');
+      });
+
+      then('there are exactly four shots, most specific first', () => {
+        expect(slugs).toEqual([
+          'testorg.prep.MY_KEY',
+          'testorg.all.MY_KEY',
+          '@all.prep.MY_KEY',
+          '@all.all.MY_KEY',
+        ]);
       });
     });
   });
@@ -29,9 +42,12 @@ describe('getAllKeyrackProbeSlugs', () => {
     when('[t0] the shots are listed', () => {
       const slugs = getAllKeyrackProbeSlugs({ slug: 'testorg.all.MY_KEY' });
 
-      then('it yields ONE shot — a twin of itself would be a duplicate', () => {
-        expect(slugs).toEqual(['testorg.all.MY_KEY']);
-      });
+      then(
+        'it yields itself, then its org=@all twin — never a duplicate',
+        () => {
+          expect(slugs).toEqual(['testorg.all.MY_KEY', '@all.all.MY_KEY']);
+        },
+      );
     });
   });
 
@@ -39,8 +55,59 @@ describe('getAllKeyrackProbeSlugs', () => {
     when('[t0] the shots are listed', () => {
       const slugs = getAllKeyrackProbeSlugs({ slug: '@all.prep.MY_KEY' });
 
-      then('the slug as asked is still shot 1', () => {
-        expect(slugs[0]).toEqual('@all.prep.MY_KEY');
+      then('it yields itself and its env=all twin, unchanged', () => {
+        expect(slugs).toEqual(['@all.prep.MY_KEY', '@all.all.MY_KEY']);
+      });
+    });
+  });
+
+  given('[case4] a slug that names no org', () => {
+    when('[t0] the key name is bare', () => {
+      const slugs = getAllKeyrackProbeSlugs({ slug: 'MY_KEY' });
+
+      then('it yields only itself', () => {
+        expect(slugs).toEqual(['MY_KEY']);
+      });
+    });
+
+    when('[t1] the env segment is not a valid env', () => {
+      const slugs = getAllKeyrackProbeSlugs({ slug: 'my.api.KEY' });
+
+      then(
+        'no @all shot is added — the @all shots gate on a repo-bound slug',
+        () => {
+          expect(slugs).toEqual(['my.api.KEY', 'my.all.KEY']);
+        },
+      );
+    });
+  });
+
+  given('[case5] an org whose name starts with @all', () => {
+    when('[t0] the shots are listed', () => {
+      const slugs = getAllKeyrackProbeSlugs({ slug: '@allstar.test.MY_KEY' });
+
+      then('it is a real org, so it walks all four shots', () => {
+        expect(slugs).toEqual([
+          '@allstar.test.MY_KEY',
+          '@allstar.all.MY_KEY',
+          '@all.test.MY_KEY',
+          '@all.all.MY_KEY',
+        ]);
+      });
+    });
+  });
+
+  given('[case6] a sudo slug', () => {
+    when('[t0] the shots are listed', () => {
+      const slugs = getAllKeyrackProbeSlugs({ slug: 'testorg.sudo.MY_KEY' });
+
+      then('it walks the same four shots as any env', () => {
+        expect(slugs).toEqual([
+          'testorg.sudo.MY_KEY',
+          'testorg.all.MY_KEY',
+          '@all.sudo.MY_KEY',
+          '@all.all.MY_KEY',
+        ]);
       });
     });
   });
@@ -51,7 +118,7 @@ describe('getAllKeyrackProbeSlugs', () => {
    * the cases below hold the two against each other directly, so the agreement is clamped by a
    * test rather than promised by a comment
    */
-  given('[case4] one key held at a reach under its env=all twin ONLY', () => {
+  given('[case7] one key held at a reach under its env=all twin ONLY', () => {
     const hostManifest = genMockKeyrackHostManifest({
       hosts: {
         'testorg.all.MY_KEY@casey@ahction.com': {
@@ -99,6 +166,45 @@ describe('getAllKeyrackProbeSlugs', () => {
           expect(addresses.map((probe) => probe.slug)).toEqual(slugsEnumerated);
         },
       );
+    });
+  });
+
+  given('[case8] one key held at a reach under its org=@all twin ONLY', () => {
+    const hostManifest = genMockKeyrackHostManifest({
+      hosts: {
+        '@all.prep.MY_KEY@casey@ahction.com': {
+          slug: '@all.prep.MY_KEY',
+          reach: { exid: 'casey@ahction.com' },
+          vault: 'os.direct',
+        },
+      },
+    });
+
+    when('[t0] the enumeration is asked for a real org', () => {
+      const reaches = getAllKeyrackReachesForSlug({
+        hosts: hostManifest.hosts,
+        slug: 'testorg.prep.MY_KEY',
+      });
+
+      then('it finds the reach held under the @all twin', () => {
+        expect(reaches.map((reach) => reach.exid)).toEqual([
+          'casey@ahction.com',
+        ]);
+      });
+    });
+
+    when('[t1] the lookup is asked for the same org', () => {
+      const addresses = getAllKeyrackProbeAddresses({
+        slug: 'testorg.prep.MY_KEY',
+        reach: { exid: 'casey@ahction.com' },
+      });
+
+      then('it probes the address the manifest holds', () => {
+        const held = addresses.filter(
+          (probe) => hostManifest.hosts[probe.address],
+        );
+        expect(held.map((probe) => probe.slug)).toEqual(['@all.prep.MY_KEY']);
+      });
     });
   });
 });

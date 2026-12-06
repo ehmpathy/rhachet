@@ -1,7 +1,7 @@
 import type { KeyrackGrantAttempt } from '@src/domain.objects/keyrack/KeyrackGrantAttempt';
 
 import { asKeyrackAttemptSlug } from '../asKeyrackAttemptSlug';
-import { getAllKeyrackSlugsForOrg } from '../getAllKeyrackSlugsForOrg';
+import { getAllKeyrackSlugsForOrgFilter } from './getAllKeyrackSlugsForOrgFilter';
 
 /**
  * .what = narrow a set of grant attempts to those whose slug carries one org
@@ -12,8 +12,11 @@ import { getAllKeyrackSlugsForOrg } from '../getAllKeyrackSlugsForOrg';
  * .note = the slug is read through `asKeyrackAttemptSlug`, so a locked or absent attempt is
  *         narrowed on the same axis as a granted one. to filter granted attempts alone would
  *         drop the very rows that TELL a human a key is locked
- * .note = the org-segment rule is DELEGATED to `getAllKeyrackSlugsForOrg`, so `source` cannot
- *         drift from `unlock`, `list`, and `status` on what "the org segment" means
+ * .note = the org-segment rule is DELEGATED to `getAllKeyrackSlugsForOrgFilter`, which builds on
+ *         `getAllKeyrackSlugsForOrg`, so the segment is parsed one way for every verb. this
+ *         filter DIFFERS from the plain org filter on purpose: a real org's repo sweep also keeps
+ *         the `@all` answers to its demands, and `unlock`, `list`, and `status` read their
+ *         own sets with the plain one
  */
 export const getAllKeyrackAttemptsForOrg = (input: {
   attempts: KeyrackGrantAttempt[];
@@ -23,11 +26,11 @@ export const getAllKeyrackAttemptsForOrg = (input: {
 }): KeyrackGrantAttempt[] => {
   if (!input.org) return input.attempts;
 
+  const slugsAsked = input.attempts.map((attempt) =>
+    asKeyrackAttemptSlug({ attempt }),
+  );
   const slugsForOrg = new Set(
-    getAllKeyrackSlugsForOrg({
-      slugs: input.attempts.map((attempt) => asKeyrackAttemptSlug({ attempt })),
-      org: input.org,
-    }),
+    getAllKeyrackSlugsForOrgFilter({ slugs: slugsAsked, org: input.org }),
   );
 
   return input.attempts.filter((attempt) =>

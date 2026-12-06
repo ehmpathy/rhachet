@@ -2,15 +2,15 @@
 
 ## .what
 
-never pass `git.repo.test --scope` a value that is a **keyrack command word** — `unlock`,
-or a bare `keyrack`. the scope silently widens to **every** test file rather than the one
+never pass `git.repo.test --scope` a value that is a **command word** the skill consumes —
+`unlock`, a bare `keyrack`, or `all` (a `--what` value), even inside a hyphenated name. the scope silently widens to **every** test file rather than the one
 you named, and the run still passes, so not one signal tells you it happened.
 
 always read the `matched: N files` line the skill prints before you trust a scoped run.
 
 ## .the evidence
 
-six probes, plan mode, same worktree, same minute:
+ten probes, plan mode, same worktree:
 
 | `--scope` | matched | correct? |
 |-----------|---------|----------|
@@ -21,14 +21,19 @@ six probes, plan mode, same worktree, same minute:
 | `path://keyrack.unlock` | **98** | ❌ every acceptance file |
 | `path://unlock` | **98** | ❌ every acceptance file |
 | `path://keyrack` | **98** | ❌ every acceptance file |
+| `path://keyrack.all` | **160** | ❌ every acceptance file — `all` is a `--what` word (measured 2026-12-04) |
+| `path://all-covers-every-org` | **160** | ❌ the hyphen does not shield the word |
+| `path://all-covers-every-org.acceptance` | 2 | ✅ one more segment, as below; the cli and sdk twins |
 
-`keyrack.del` and `keyrack.fill` are the control: the mechanism is not "a dot widens it" and
-not "keyrack widens it". the trigger is the **last token**, and it is a word the skill itself
-consumes — `git.repo.test` runs `keyrack unlock` to fetch credentials before it hands the
-rest to jest (`keyrack: unlocked ehmpath/test` in its own header).
+`keyrack.del` and `keyrack.fill` are the control: a dot does not widen it, nor does `keyrack.`
+followed by a narrower word. every widened value contains a word the skill itself consumes —
+`unlock` and `keyrack` (it runs `keyrack unlock` before it hands the rest to jest), `all` (a
+`--what` value) — at the end (`keyrack.unlock`) or at the head (`all-covers-every-org`). a
+hyphen does not shield it. the probes do not settle the parse beneath that; read the count.
 
-**one more segment escapes it**: `keyrack.unlock.acceptance` matches 1. so the workaround is
-always available, and always cheap.
+**one more segment escapes it**: `keyrack.unlock.acceptance` and
+`all-covers-every-org.acceptance` match 1 and 2 files. so the workaround is always available, and
+always cheap.
 
 ## .why it costs more than a slow run
 
@@ -96,8 +101,8 @@ invocations instead, or use a single scope that covers them.
 - a scoped run reported as evidence for a claim, where the scope widened to the full suite,
   presented as if it were narrow = **blocker** (the claim is unfounded even though the run
   passed)
-- a `--scope` value whose last token is a keyrack command word = **nitpick** (it works, it is
-  just 50× slower than intended)
+- a `--scope` value that contains a word the skill consumes, with no narrower segment after it =
+  **nitpick** (it works, it is just 50× slower than intended)
 
 ## .see also
 

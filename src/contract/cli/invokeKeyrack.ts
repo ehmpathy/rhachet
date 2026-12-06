@@ -676,8 +676,9 @@ export const invokeKeyrack = ({
           // ⚠️ .note.default = `get`'s `--org` carries a `'@this'` DEFAULT (:450), unlike every
           //         peer sweep, whose filter defaults to "no filter". here that default is a
           //         NO-OP by construction, and one invariant is what makes it so:
-          //         `getAllKeyrackSlugsForEnv` derives every swept slug from `manifest.org`, so
-          //         `@this` expands to the one org the sweep can yield and drops not one row.
+          //         `getAllKeyrackSlugsForEnv` derives every swept demand from `manifest.org`, so
+          //         `@this` expands to the one org the sweep asks, and the filter also keeps
+          //         the `@all` answers to those demands, so it drops no attempt.
           //         the default cannot be removed on this branch alone — commander hands the
           //         same value whether a human typed it or not, so to distinguish them would
           //         change the KEYED arity's contract too. ⇒ if that invariant ever breaks (a
@@ -701,7 +702,7 @@ export const invokeKeyrack = ({
             org: orgFilter,
           });
 
-          // a repo sweep narrowed to `@all` is empty by construction — say so, and name the fix
+          // a repo sweep narrowed to `@all` comes back empty where no unlocked `@all` key answers a demand — say so, and name the fix
           // .why = the filter above is what MAKES this case reachable, so the notice ships with
           //        it. to add the filter alone would mint the exact silent-empty answer the
           //        notice exists to prevent
@@ -1091,7 +1092,7 @@ export const invokeKeyrack = ({
           org: orgFilterForSweep,
         });
 
-        // a repo sweep narrowed to `@all` is empty by construction — say so, and name the fix
+        // a repo sweep narrowed to `@all` comes back empty where no unlocked `@all` key answers a demand — say so, and name the fix
         // .note = the render lives in the named emitter, so this orchestrator reads as narrative
         //         (`rule.require.orchestrators-as-narrative`). the emitter's own doc carries the
         //         why, the stderr rationale, and the glyph choice

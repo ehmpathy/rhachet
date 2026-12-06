@@ -32,8 +32,15 @@ describe('getAllKeyrackProbeAddresses', () => {
         });
       });
 
-      then('there are exactly two shots, in that order', () => {
-        expect(found).toHaveLength(2);
+      then('the org=@all twins follow, also bare', () => {
+        expect(found.slice(2)).toEqual([
+          { address: '@all.test.API_KEY', slug: '@all.test.API_KEY' },
+          { address: '@all.all.API_KEY', slug: '@all.all.API_KEY' },
+        ]);
+      });
+
+      then('there are exactly four shots, in that order', () => {
+        expect(found).toHaveLength(4);
       });
     });
   });
@@ -57,11 +64,21 @@ describe('getAllKeyrackProbeAddresses', () => {
         expect(found[1]!.address).not.toEqual('org.all.API_KEY');
       });
 
+      // the same clamp for the org=@all twins: an @all key at one reach never answers another
+      then('the org=@all twins CARRY THE REACH ACROSS too', () => {
+        expect(found.slice(2).map((probe) => probe.address)).toEqual([
+          '@all.test.API_KEY@beav@ehmpathy.com',
+          '@all.all.API_KEY@beav@ehmpathy.com',
+        ]);
+      });
+
       // the manifest lookup reports which slug answered, so the slug must stay bare
       then('the slug beside each address is reach-free', () => {
         expect(found.map((probe) => probe.slug)).toEqual([
           'org.test.API_KEY',
           'org.all.API_KEY',
+          '@all.test.API_KEY',
+          '@all.all.API_KEY',
         ]);
       });
     });
@@ -75,12 +92,12 @@ describe('getAllKeyrackProbeAddresses', () => {
       });
 
       then(
-        'there is one shot — a fallback to itself would be a wasted read',
+        'its own org has one shot, then its @all twin — never a fallback to itself',
         () => {
-          expect(found).toHaveLength(1);
-          expect(found[0]!.address).toEqual(
+          expect(found.map((probe) => probe.address)).toEqual([
             'org.all.API_KEY@beav@ehmpathy.com',
-          );
+            '@all.all.API_KEY@beav@ehmpathy.com',
+          ]);
         },
       );
     });

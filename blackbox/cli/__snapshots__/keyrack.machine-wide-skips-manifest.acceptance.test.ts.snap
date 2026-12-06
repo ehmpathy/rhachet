@@ -262,9 +262,9 @@ exports[`keyrack machine-wide skips manifest given: [case2] a HEALTHY repo whose
 
 exports[`keyrack machine-wide skips manifest given: [case2] a HEALTHY repo whose rack holds both provenances when: [t5] a repo sweep is filtered to --org @all then: the note a human reads is snapped 1`] = `
 "
-💡 heads up — a repo sweep holds no machine-wide keys
+💡 heads up — a repo sweep finds no unlocked machine-wide key
    ├─ why: a repo keyrack.yml declares keys under its OWN org, so a sweep of it
-   │       can never yield an \`@all.*\` key — the filter is empty by construction
+   │       yields an \`@all.*\` key only where an unlocked one answers a demand, and none does here
    └─ fix: name the key outright, which needs no repo keyrack at all —
            rhx keyrack source --key @all.test.<name>
 
@@ -273,9 +273,9 @@ exports[`keyrack machine-wide skips manifest given: [case2] a HEALTHY repo whose
 
 exports[`keyrack machine-wide skips manifest given: [case2] a HEALTHY repo whose rack holds both provenances when: [t5b] the SAME narrow is asked of get --for repo — the fifth sweep then: the notice a human reads is snapped 1`] = `
 "
-💡 heads up — a repo sweep holds no machine-wide keys
+💡 heads up — a repo sweep finds no unlocked machine-wide key
    ├─ why: a repo keyrack.yml declares keys under its OWN org, so a sweep of it
-   │       can never yield an \`@all.*\` key — the filter is empty by construction
+   │       yields an \`@all.*\` key only where an unlocked one answers a demand, and none does here
    └─ fix: name the key outright, which needs no repo keyrack at all —
            rhx keyrack get --key @all.test.<name>
 

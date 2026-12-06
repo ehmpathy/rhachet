@@ -1,3 +1,5 @@
+import { getAllKeyrackProbeSlugs } from './reach/getAllKeyrackProbeSlugs';
+
 /**
  * .what = decide if a slug satisfies a request for a given env
  * .why = centralizes env match with env=all fallback
@@ -15,30 +17,15 @@ export const decideIsKeySlugForEnv = (input: {
 };
 
 /**
- * .what = decide if a proposed slug satisfies a desired slug, with env=all fallback
- * .why = centralizes the env=all fallback match logic in one place
+ * .what = decide if a proposed slug satisfies a desired slug
+ * .why = the daemon walks the probe list and hands back the entry under the slug that ANSWERED
+ *        (`ahbode.all.KEY`, `@all.test.KEY`, ...), so a grant read must accept each shot of that
+ *        same list — no more, no fewer
  *
- * .note = env=all keys satisfy any specific env request
- * .note = org.all.KEY satisfies org.test.KEY, org.prod.KEY, etc
+ * .note = derived from `getAllKeyrackProbeSlugs`, never a copy of it
  */
 export const decideIsKeySlugEqual = (input: {
   desired: string;
   proposed: string;
-}): boolean => {
-  // exact match
-  if (input.proposed === input.desired) return true;
-
-  // env=all fallback: if desired is org.$env.KEY, check if proposed is org.all.KEY
-  const parts = input.desired.split('.');
-  if (parts.length >= 3 && parts[1] !== 'all') {
-    const allSlug = `${parts[0]}.all.${parts.slice(2).join('.')}`;
-    if (input.proposed === allSlug) return true;
-  }
-
-  return false;
-};
-
-// .note = `getKeySlugWithEnv` and `getEnvAllFallbackSlug` moved to
-//         `domain.objects/keyrack/`. both are pure string logic over a slug's own shape, and
-//         their placement here forced `daemonKeyStore` — which sits under a `domain.objects`
-//         folder — to import upward into `domain.operations`
+}): boolean =>
+  getAllKeyrackProbeSlugs({ slug: input.desired }).includes(input.proposed);
