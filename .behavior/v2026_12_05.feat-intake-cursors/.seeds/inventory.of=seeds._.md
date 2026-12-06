@@ -13,3 +13,4 @@
 | S9 | one cursor per consumer, evaluated only while its consumer is live; constraints itemized | the inventories; F22 |
 | S10 | the vision is rewritten, v1 archived, the route rewound | `.archive/v1.intake-on-stop/`; `1.vision.yield.md` |
 | S11 | the mech quarantine contracts release first; this behavior builds on them, and tests fake them until then | `1.vision.yield.md` § dependencies; F23 |
+| S12 | the exchange cursor terms are bound to `brain`, scoped to the clone; the why is a formal brief | `define.exchange-cursor-boundary-is-brain-scope-is-clone.md`; F33 |

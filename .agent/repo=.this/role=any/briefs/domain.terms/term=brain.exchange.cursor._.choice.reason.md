@@ -30,4 +30,13 @@ rejected:
 
 ## .disputes
 
-none open. F10 (v1, cursor over watermark) carries into v2.
+F10 (v1, cursor over watermark) carries into v2.
+
+### dispute: clone.exchange.cursor  —  raised 2026-12-06  —  status: RESOLVED (brain stays)
+- raised.by  = the wisher, who asked why the cursor terms sit at the brain level, not the clone
+- claim      = a cursor is kept per clone, keyed by the clone, and read by the clone's watch, so its
+               boundary could be `clone`
+- counter    = the boundary answers "a cursor of what?", and the answer is a brain's exchange; the
+               clone is the cursor's scope (who owns it, where it lives), a separate axis
+- resolution = `brain.exchange.cursor` stays; the cursor lives under its clone's dir. the wisher
+               agreed. full argument: `define.exchange-cursor-boundary-is-brain-scope-is-clone.md`

@@ -34,6 +34,7 @@
 | F30 | rhachet core publishes into a sock; read as compatible with mech `[i036]` | dirty if ruled against | best-guessed · ask to mech | 70% |
 | F31 | a clone rereads its cursor declarations at each episode birth | clean | best-guessed | 75% |
 | F32 | a cursor with no `kinds` reads the whole exchange | clean | best-guessed | 85% |
+| F33 | the cursor terms are bound to `brain`, scoped to the clone | clean | ruled · wisher | 100% |
 
 F1, F3, F4, F9, F11, F16, F17, F18, F19 rule v1 seams that v2 retires (the day-file log, `hooks.onIntake`, the
 Stop capture, `rhx clone intake`); each is superseded by F20–F30 and stays as the v1 record.
