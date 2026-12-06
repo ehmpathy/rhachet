@@ -1,7 +1,79 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`keyrack @all covers every org given: [case1] the host holds the key ONLY under @all, at the same env when: [t0] the repo unlocks its own demands then: the unlock render a human reads is snapped 1`] = `
+"
+🔓 keyrack unlock
+   └─ @all.test.__TEST_ALL_COVERS_EVERY_ORG__
+      ├─ env: test
+      ├─ org: @all
+      ├─ vault: os.direct
+      └─ expires in: <minutes>m
+
+"
+`;
+
 exports[`keyrack @all covers every org given: [case1] the host holds the key ONLY under @all, at the same env when: [t1] the repo sources its demands under --strict then: the export a shell evals is snapped 1`] = `
 "export __TEST_ALL_COVERS_EVERY_ORG__='value-from-all-test'
+"
+`;
+
+exports[`keyrack @all covers every org given: [case1] the host holds the key ONLY under @all, at the same env when: [t2] the repo sources the one key by name then: the keyed export is snapped 1`] = `
+"export __TEST_ALL_COVERS_EVERY_ORG__='value-from-all-test'
+"
+`;
+
+exports[`keyrack @all covers every org given: [case1] the host holds the key ONLY under @all, at the same env when: [t3] a human reads the grant with \`get\` then: the render a human reads is snapped, countdown masked 1`] = `
+"
+🔐 keyrack
+   └─ @all.test.__TEST_ALL_COVERS_EVERY_ORG__
+      ├─ vault: os.direct
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ status: granted 🔑
+
+"
+`;
+
+exports[`keyrack @all covers every org given: [case1] the host holds the key ONLY under @all, at the same env when: [t4] the sweep narrows to --org @all then: the narrowed render is snapped, countdown masked 1`] = `
+"
+🔐 keyrack
+   └─ @all.test.__TEST_ALL_COVERS_EVERY_ORG__
+      ├─ vault: os.direct
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ status: granted 🔑
+
+"
+`;
+
+exports[`keyrack @all covers every org given: [case2] the host holds the key ONLY under @all, at env=all when: [t0] the repo sources its demands under --strict then: the export is snapped 1`] = `
+"export __TEST_ALL_COVERS_EVERY_ORG__='value-from-all-all'
+"
+`;
+
+exports[`keyrack @all covers every org given: [case2] the host holds the key ONLY under @all, at env=all when: [t0] the repo sources its demands under --strict then: the unlock render of the fourth shot is snapped, countdown masked 1`] = `
+"
+🔓 keyrack unlock
+   └─ @all.all.__TEST_ALL_COVERS_EVERY_ORG__
+      ├─ env: all
+      ├─ org: @all
+      ├─ vault: os.direct
+      └─ expires in: <minutes>m
+
+"
+`;
+
+exports[`keyrack @all covers every org given: [case3] the host holds the key under BOTH the repo org and @all when: [t0] the repo sources its demands under --strict then: the export is snapped 1`] = `
+"export __TEST_ALL_COVERS_EVERY_ORG__='value-from-testorg-test'
+"
+`;
+
+exports[`keyrack @all covers every org given: [case3] the host holds the key under BOTH the repo org and @all when: [t1] a human reads the grant with \`get\` then: the render a human reads is snapped, countdown masked 1`] = `
+"
+🔐 keyrack
+   └─ testorg.test.__TEST_ALL_COVERS_EVERY_ORG__
+      ├─ vault: os.direct
+      ├─ mech: PERMANENT_VIA_REPLICA
+      └─ status: granted 🔑
+
 "
 `;
 
@@ -15,5 +87,46 @@ exports[`keyrack @all covers every org given: [case4] the host holds the key ONL
       └─ tip: rhx keyrack unlock --env test --key __TEST_ALL_COVERS_EVERY_ORG__
 
 ",
+}
+`;
+
+exports[`keyrack @all covers every org given: [case4] the host holds the key ONLY under @all, and it is locked when: [t0b] the machine-wide sweep reads while the key is locked then: the empty sweep, as a robot and a human read it, is snapped 1`] = `
+{
+  "stderr": "
+💡 heads up — a repo sweep finds no unlocked machine-wide key
+   ├─ why: a repo keyrack.yml declares keys under its OWN org, so a sweep of it
+   │       yields an \`@all.*\` key only where an unlocked one answers a demand, and none does here
+   └─ fix: name the key outright, which needs no repo keyrack at all —
+           rhx keyrack get --key @all.test.<name>
+
+",
+  "stdout": "[]
+",
+}
+`;
+
+exports[`keyrack @all covers every org given: [case4] the host holds the key ONLY under @all, and it is locked when: [t1] the operator runs the tip, then reads again then: the read the robot parses is snapped, projected 1`] = `
+{
+  "env": "test",
+  "slug": "@all.test.__TEST_ALL_COVERS_EVERY_ORG__",
+  "status": "granted",
+}
+`;
+
+exports[`keyrack @all covers every org given: [case5] the host holds @all keys only at another env or another name when: [t0] the repo sources its demands under --strict then: the refusal a human reads is snapped 1`] = `
+{
+  "stderr": "
+🔐 keyrack
+   └─ testorg.test.__TEST_ALL_COVERS_EVERY_ORG__
+      ├─ status: absent 🫧
+      └─ tip: rhx keyrack set --key __TEST_ALL_COVERS_EVERY_ORG__ --env test --vault <vault>
+
+
+✋ some keys were not granted, yet are strictly required
+   └─ ask a human to set the keys, then try again
+
+hint: use --lenient if partial results are acceptable
+",
+  "stdout": "",
 }
 `;

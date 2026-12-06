@@ -1,6 +1,7 @@
 import { given, then, when } from 'test-fns';
 
 import { decideIsKeySlugEqual } from './decideIsKeySlugEqual';
+import { getAllKeyrackProbeSlugs } from './reach/getAllKeyrackProbeSlugs';
 
 describe('decideIsKeySlugEqual', () => {
   given('[case1] exact match', () => {
@@ -176,4 +177,63 @@ describe('decideIsKeySlugEqual', () => {
       });
     });
   });
+
+  /**
+   * .what = clamps that equality derives from the probe list, never from a copy of it
+   * .why = a fourth reader that re-inlines its own set of slugs stays green on a fixed list of
+   *        literals; a loop over the list turns red the moment the list and equality part ways
+   */
+  given('[case7] the probe list is the source of equality', () => {
+    const demands = [
+      'ahbode.test.OPENROUTER_API_KEY',
+      'ahbode.all.OPENROUTER_API_KEY',
+      '@all.test.OPENROUTER_API_KEY',
+      'bare',
+    ];
+
+    demands.forEach((desired) => {
+      when(`[t0] the demand is ${desired}`, () => {
+        then('every slug the probe list yields is accepted', () => {
+          const yielded = getAllKeyrackProbeSlugs({ slug: desired });
+          yielded.forEach((proposed) => {
+            expect({
+              desired,
+              proposed,
+              equal: decideIsKeySlugEqual({ desired, proposed }),
+            }).toEqual({ desired, proposed, equal: true });
+          });
+        });
+      });
+    });
+
+    when('[t1] a slug is near the list but not on it', () => {
+      then(
+        'every near miss is refused (other env, other name, other org)',
+        () => {
+          const desired = 'ahbode.test.OPENROUTER_API_KEY';
+          const nearMisses = [
+            'ahbode.prod.OPENROUTER_API_KEY',
+            'ahbode.test.ANTHROPIC_API_KEY',
+            'sandpine.test.OPENROUTER_API_KEY',
+            'sandpine.all.OPENROUTER_API_KEY',
+            '@all.prod.OPENROUTER_API_KEY',
+            '@all.test.ANTHROPIC_API_KEY',
+          ];
+          nearMisses.forEach((proposed) => {
+            const onList = getAllKeyrackProbeSlugs({ slug: desired }).includes(
+              proposed,
+            );
+            expect({
+              proposed,
+              onList,
+              equal: decideIsKeySlugEqual({ desired, proposed }),
+            }).toEqual({ proposed, onList: false, equal: false });
+          });
+        },
+      );
+    });
+  });
 });
+
+// .note = `getEnvAllFallbackSlug`'s cases moved with the operation, to
+//         `domain.objects/keyrack/getEnvAllFallbackSlug.test.ts`

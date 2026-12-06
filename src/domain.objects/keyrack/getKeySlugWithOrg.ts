@@ -4,8 +4,7 @@
  *        `@all` twin of an org's key
  *
  * .note = returns null if the slug is malformed (fewer than 3 segments)
- * .note = the twin of `getKeySlugWithEnv`: pure string logic on a slug's own shape, so it lives in
- *         `domain.objects/keyrack/`, reachable from `daemonKeyStore` with no upward import
+ * .note = the twin of `getKeySlugWithEnv`, which swaps the env
  */
 export const getKeySlugWithOrg = (input: {
   slug: string;

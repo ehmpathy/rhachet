@@ -22,9 +22,7 @@ export const decideIsKeySlugForEnv = (input: {
  *        (`ahbode.all.KEY`, `@all.test.KEY`, ...), so a grant read must accept each shot of that
  *        same list — no more, no fewer
  *
- * .note = derived from `getAllKeyrackProbeSlugs`, never a copy of it. a copy that lags one shot
- *         behind lets the daemon find a grant that this check then rejects as "not the slug
- *         asked for" — a silent miss with the key unlocked
+ * .note = derived from `getAllKeyrackProbeSlugs`, never a copy of it
  */
 export const decideIsKeySlugEqual = (input: {
   desired: string;

@@ -73,9 +73,12 @@ describe('getAllKeyrackProbeSlugs', () => {
     when('[t1] the env segment is not a valid env', () => {
       const slugs = getAllKeyrackProbeSlugs({ slug: 'my.api.KEY' });
 
-      then('no @all shot is added — a dotted name is not an org', () => {
-        expect(slugs.some((slug) => slug.startsWith('@all.'))).toBe(false);
-      });
+      then(
+        'no @all shot is added — the @all shots gate on a repo-bound slug',
+        () => {
+          expect(slugs).toEqual(['my.api.KEY', 'my.all.KEY']);
+        },
+      );
     });
   });
 

@@ -98,13 +98,10 @@ describe('keyrack reach on a machine-wide @all key', () => {
             'prep',
             '--key',
             'BRAINS_AUTH',
-            // .note = `--org @all` is REQUIRED on `get`, and is not an artifact of this fixture.
-            //         `get` builds its slug from the repo manifest's org unless `@all` is named
-            //         (`getOneKeyrackGrantByKey`), so from a repo whose manifest says `testorg`
-            //         a bare ask resolves `testorg.prep.BRAINS_AUTH` and misses. `unlock` needs
-            //         no such flag — it expands machine-wide slugs itself. the extant
-            //         machine-wide journey (`keyrack.osSecure.orgScope`) names the flag the same
-            //         way, so this follows the established contract rather than works around it
+            // .note = `--org @all` names the machine-wide slug outright. it is not required: a
+            //         bare ask resolves `testorg.prep.BRAINS_AUTH`, whose probe list reaches
+            //         `@all.prep.BRAINS_AUTH` as shot 3 — [t4] proves that path. this case pins
+            //         the explicit form, the one `keyrack.osSecure.orgScope` names too
             '--org',
             '@all',
             '--reach',
@@ -270,7 +267,7 @@ describe('keyrack reach on a machine-wide @all key', () => {
               'prep',
               '--key',
               'BRAINS_AUTH',
-              // .note = same as [t1] — `get` needs `--org @all` to name a machine-wide slug
+              // .note = same as [t1] — `--org @all` names the machine-wide slug outright
               '--org',
               '@all',
               ...(exid ? ['--reach', exid] : []),

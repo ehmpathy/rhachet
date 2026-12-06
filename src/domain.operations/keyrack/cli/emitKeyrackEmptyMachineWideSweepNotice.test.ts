@@ -1,4 +1,4 @@
-import { given, then, when } from 'test-fns';
+import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { emitKeyrackEmptyMachineWideSweepNotice } from './emitKeyrackEmptyMachineWideSweepNotice';
 
@@ -35,37 +35,25 @@ describe('emitKeyrackEmptyMachineWideSweepNotice', () => {
 
   given('[case1] a repo sweep narrowed to @all came back empty', () => {
     when('[t0] the notice is emitted', () => {
-      then('not one byte reaches stdout', () => {
-        const { stdout } = runCaptured({
-          env: 'test',
-          verb: 'source',
-          owner: null,
-        });
-        // the guard row: `source`'s stdout is EVAL'd, so a leak here would be executed as
-        // shell — strictly worse than the silent empty answer this notice repairs
-        expect(stdout).toEqual([]);
-      });
-
-      then(
-        'stderr names the cause — empty by construction, not contingent',
-        () => {
-          const { stderr } = runCaptured({
-            env: 'test',
-            verb: 'source',
-            owner: null,
-          });
-          expect(stderr.join('\n')).toContain('empty by construction');
-        },
+      const captured = useBeforeAll(async () =>
+        runCaptured({ env: 'test', verb: 'source', owner: null }),
       );
 
+      then('not one byte reaches stdout', () => {
+        // the guard: `source`'s stdout is EVAL'd, so a leak here would be executed as
+        // shell — strictly worse than the silent empty answer this notice repairs
+        expect(captured.stdout).toEqual([]);
+      });
+
+      then('stderr names the cause — no @all key answers a demand here', () => {
+        expect(captured.stderr.join('\n')).toContain(
+          'an unlocked one answers a demand',
+        );
+      });
+
       then('the glyph is informational, never a refusal', () => {
-        const { stderr } = runCaptured({
-          env: 'test',
-          verb: 'source',
-          owner: null,
-        });
         // the sweep SUCCEEDED and exits 0, so `✋` would misreport a true answer as a refusal
-        const said = stderr.join('\n');
+        const said = captured.stderr.join('\n');
         expect(said).toContain('💡');
         expect(said).not.toContain('✋');
       });

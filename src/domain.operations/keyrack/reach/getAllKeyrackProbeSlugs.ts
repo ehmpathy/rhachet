@@ -1,7 +1,7 @@
 import { isPresent } from 'type-fns';
 
+import { getAllKeySlugsWithOrg } from '@src/domain.objects/keyrack/getAllKeySlugsWithOrg';
 import { getEnvAllFallbackSlug } from '@src/domain.objects/keyrack/getEnvAllFallbackSlug';
-import { getKeySlugWithOrg } from '@src/domain.objects/keyrack/getKeySlugWithOrg';
 import { isKeyrackSlugRepoBound } from '@src/domain.operations/keyrack/isKeyrackSlugRepoBound';
 
 /**
@@ -31,16 +31,15 @@ import { isKeyrackSlugRepoBound } from '@src/domain.operations/keyrack/isKeyrack
 export const getAllKeyrackProbeSlugs = (input: { slug: string }): string[] => {
   // shots 1 and 2: the slug as asked, then its env=all twin
   const slugForEnvAll = getEnvAllFallbackSlug({ for: { slug: input.slug } });
-  const slugsOfOwnOrg = slugForEnvAll
-    ? [input.slug, slugForEnvAll]
-    : [input.slug];
+  const slugsOfOwnOrg = [input.slug, slugForEnvAll].filter(isPresent);
 
   // only a real org's demand reaches for the machine-wide key
   if (!isKeyrackSlugRepoBound({ slug: input.slug })) return slugsOfOwnOrg;
 
   // shots 3 and 4: the same pair, under the machine-wide org
-  const slugsOfMachineWide = slugsOfOwnOrg
-    .map((slug) => getKeySlugWithOrg({ slug, org: '@all' }))
-    .filter(isPresent);
+  const slugsOfMachineWide = getAllKeySlugsWithOrg({
+    slugs: slugsOfOwnOrg,
+    org: '@all',
+  });
   return [...slugsOfOwnOrg, ...slugsOfMachineWide];
 };

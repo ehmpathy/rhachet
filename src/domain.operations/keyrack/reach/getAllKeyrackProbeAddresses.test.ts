@@ -92,7 +92,7 @@ describe('getAllKeyrackProbeAddresses', () => {
       });
 
       then(
-        'its own org has one shot — a fallback to itself would be a wasted read',
+        'its own org has one shot, then its @all twin — never a fallback to itself',
         () => {
           expect(found.map((probe) => probe.address)).toEqual([
             'org.all.API_KEY@beav@ehmpathy.com',

@@ -2,6 +2,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -46,9 +47,7 @@ env.test:
  *         per-repo `XDG_RUNTIME_DIR` is not owed, and one the test does not create leaves the
  *         daemon no dir to bind its socket in
  */
-const asEnvOfRepo = (input: { path: string }) => ({
-  HOME: input.path,
-});
+const asEnvOfRepo = (input: { path: string }) => envIsolated(input.path);
 
 /**
  * .what = set one key, under the org and env given, into the os.direct vault of a repo's host
@@ -124,7 +123,31 @@ describe('keyrack @all covers every org', () => {
           env: asEnvOfRepo(repo),
           logOnError: false,
         });
-        return { repo, set, ...swept, sourceKeyed };
+        // .why = the human aha of the wish: `get` names the slug that served the demand, so a
+        //        reader sees whose key answers without a search. `--org @all` is the narrow that
+        //        once came back empty by construction, and now returns the `@all` answer
+        const getHuman = invokeRhachetCliBinary({
+          args: ['keyrack', 'get', '--for', 'repo', '--env', 'test'],
+          cwd: repo.path,
+          env: asEnvOfRepo(repo),
+          logOnError: false,
+        });
+        const getOrgAll = invokeRhachetCliBinary({
+          args: [
+            'keyrack',
+            'get',
+            '--for',
+            'repo',
+            '--env',
+            'test',
+            '--org',
+            '@all',
+          ],
+          cwd: repo.path,
+          env: asEnvOfRepo(repo),
+          logOnError: false,
+        });
+        return { repo, set, ...swept, sourceKeyed, getHuman, getOrgAll };
       });
 
       then('the @all key is set — the seed holds before it is read', () => {
@@ -140,6 +163,17 @@ describe('keyrack @all covers every org', () => {
             stderr: scene.unlock.stderr,
           }).toMatchObject({ status: 0 });
           expect(scene.unlock.stdout).toContain(`@all.test.${KEY}`);
+        });
+
+        then('the unlock render a human reads is snapped', () => {
+          // .note = the `expires in` leaf is a countdown from the unlock instant, so the snapshot
+          //         masks it: a render a minute later must not read as drift
+          expect(
+            asSnapshotSafe(scene.unlock.stdout).replace(
+              /expires in: \d+m/g,
+              'expires in: <minutes>m',
+            ),
+          ).toMatchSnapshot();
         });
       });
 
@@ -169,6 +203,44 @@ describe('keyrack @all covers every org', () => {
           }).toEqual({ status: 0, stderr: '' });
           expect(scene.sourceKeyed.stdout).toContain(`export ${KEY}=`);
           expect(scene.sourceKeyed.stdout).toContain('value-from-all-test');
+        });
+
+        then('the keyed export is snapped', () => {
+          expect(asSnapshotSafe(scene.sourceKeyed.stdout)).toMatchSnapshot();
+        });
+      });
+
+      when('[t3] a human reads the grant with `get`', () => {
+        then('the render names the @all slug that served the demand', () => {
+          expect(scene.getHuman.status).toEqual(0);
+          expect(scene.getHuman.stdout).toContain(`@all.test.${KEY}`);
+          expect(scene.getHuman.stderr).toEqual('');
+        });
+
+        then('the render a human reads is snapped, countdown masked', () => {
+          expect(
+            asSnapshotSafe(scene.getHuman.stdout).replace(
+              /expires in: \d+m/g,
+              'expires in: <minutes>m',
+            ),
+          ).toMatchSnapshot();
+        });
+      });
+
+      when('[t4] the sweep narrows to --org @all', () => {
+        then('the @all answer is returned, and no empty-sweep notice appears', () => {
+          expect(scene.getOrgAll.status).toEqual(0);
+          expect(scene.getOrgAll.stdout).toContain(`@all.test.${KEY}`);
+          expect(scene.getOrgAll.stderr).toEqual('');
+        });
+
+        then('the narrowed render is snapped, countdown masked', () => {
+          expect(
+            asSnapshotSafe(scene.getOrgAll.stdout).replace(
+              /expires in: \d+m/g,
+              'expires in: <minutes>m',
+            ),
+          ).toMatchSnapshot();
         });
       });
     },
@@ -203,6 +275,19 @@ describe('keyrack @all covers every org', () => {
       then('the @all.all value is exported — shot 4 answers', () => {
         expect(scene.source.stdout).toContain('value-from-all-all');
       });
+
+      then('the export is snapped', () => {
+        expect(asSnapshotSafe(scene.source.stdout)).toMatchSnapshot();
+      });
+
+      then('the unlock render of the fourth shot is snapped, countdown masked', () => {
+        expect(
+          asSnapshotSafe(scene.unlock.stdout).replace(
+            /expires in: \d+m/g,
+            'expires in: <minutes>m',
+          ),
+        ).toMatchSnapshot();
+      });
     });
   });
 
@@ -227,7 +312,14 @@ describe('keyrack @all covers every org', () => {
             value: 'value-from-testorg-test',
           }),
         ];
-        return { repo, sets, ...unlockThenSourceStrict({ repo }) };
+        const swept = unlockThenSourceStrict({ repo });
+        const getHuman = invokeRhachetCliBinary({
+          args: ['keyrack', 'get', '--for', 'repo', '--env', 'test'],
+          cwd: repo.path,
+          env: asEnvOfRepo(repo),
+          logOnError: false,
+        });
+        return { repo, sets, ...swept, getHuman };
       });
 
       then('both keys are set', () => {
@@ -235,13 +327,38 @@ describe('keyrack @all covers every org', () => {
       });
 
       when('[t0] the repo sources its demands under --strict', () => {
-        then('the strict gate passes', () => {
-          expect(scene.source.status).toEqual(0);
+        then('the strict gate passes, with no stray stderr', () => {
+          expect({
+            status: scene.source.status,
+            stderr: scene.source.stderr,
+          }).toEqual({ status: 0, stderr: '' });
         });
 
         then('the exact org key wins — shot 1 outranks shot 3', () => {
           expect(scene.source.stdout).toContain('value-from-testorg-test');
           expect(scene.source.stdout).not.toContain('value-from-all-test');
+        });
+
+        then('the export is snapped', () => {
+          expect(asSnapshotSafe(scene.source.stdout)).toMatchSnapshot();
+        });
+      });
+
+      when('[t1] a human reads the grant with `get`', () => {
+        then('the render names the exact org slug, never the @all one', () => {
+          expect(scene.getHuman.status).toEqual(0);
+          expect(scene.getHuman.stdout).toContain(`testorg.test.${KEY}`);
+          expect(scene.getHuman.stdout).not.toContain(`@all.test.${KEY}`);
+          expect(scene.getHuman.stderr).toEqual('');
+        });
+
+        then('the render a human reads is snapped, countdown masked', () => {
+          expect(
+            asSnapshotSafe(scene.getHuman.stdout).replace(
+              /expires in: \d+m/g,
+              'expires in: <minutes>m',
+            ),
+          ).toMatchSnapshot();
         });
       });
     },
@@ -266,6 +383,14 @@ describe('keyrack @all covers every org', () => {
           env: asEnvOfRepo(repo),
           logOnError: false,
         });
+        // .why = a locked @all key leaves the attempt on the demanded slug, so the machine-wide
+        //        narrow drops it; the sweep is empty and the notice must say why, truthfully
+        const getOrgAll = invokeRhachetCliBinary({
+          args: ['keyrack', 'get', '--for', 'repo', '--env', 'test', '--org', '@all', '--json'],
+          cwd: repo.path,
+          env: asEnvOfRepo(repo),
+          logOnError: false,
+        });
         // .why = the operator runs the tip exactly as rendered, then reads again
         const tipRun = invokeRhachetCliBinary({
           args: ['keyrack', 'unlock', '--env', 'test', '--key', KEY],
@@ -279,7 +404,7 @@ describe('keyrack @all covers every org', () => {
           env: asEnvOfRepo(repo),
           logOnError: false,
         });
-        return { repo, set, get, tipRun, getAfterTip };
+        return { repo, set, get, getOrgAll, tipRun, getAfterTip };
       });
 
       then('the @all key is set', () => {
@@ -306,10 +431,30 @@ describe('keyrack @all covers every org', () => {
           expect(scene.get.stdout).not.toContain('value-from-all-test');
         });
 
+        // .note = the flat `tip:` leaf is the extant keyrack shape (the aws-params snapshot carries
+        //         it too), snapped here to pin the command it names, never to sanction the shape;
+        //         a repair of the tip node moves this snapshot in the same change
         then('the render a human reads is snapped', () => {
           expect({
             stdout: asSnapshotSafe(scene.get.stdout),
             stderr: asSnapshotSafe(scene.get.stderr),
+          }).toMatchSnapshot();
+        });
+      });
+
+      when('[t0b] the machine-wide sweep reads while the key is locked', () => {
+        then('the sweep is empty, hands back no value, and says why', () => {
+          expect(scene.getOrgAll.status).toEqual(0);
+          expect(scene.getOrgAll.stdout).not.toContain('value-from-all-test');
+          expect(scene.getOrgAll.stderr).toContain(
+            'an unlocked one answers a demand',
+          );
+        });
+
+        then('the empty sweep, as a robot and a human read it, is snapped', () => {
+          expect({
+            stdout: asSnapshotSafe(scene.getOrgAll.stdout),
+            stderr: asSnapshotSafe(scene.getOrgAll.stderr),
           }).toMatchSnapshot();
         });
       });
@@ -326,6 +471,20 @@ describe('keyrack @all covers every org', () => {
           expect(scene.getAfterTip.status).toEqual(0);
           expect(scene.getAfterTip.stdout).toContain(`@all.test.${KEY}`);
           expect(scene.getAfterTip.stdout).toContain('granted');
+        });
+
+        // .note = the payload is projected before it is snapped: a raw grant carries a live
+        //         expiry stamp and the secret, and neither belongs in a committed artifact
+        then('the read the robot parses is snapped, projected', () => {
+          const payload = JSON.parse(scene.getAfterTip.stdout) as {
+            status: string;
+            grant: { slug: string; env: string };
+          };
+          expect({
+            status: payload.status,
+            slug: payload.grant.slug,
+            env: payload.grant.env,
+          }).toMatchSnapshot();
         });
       });
     },
@@ -373,6 +532,16 @@ describe('keyrack @all covers every org', () => {
 
         then('the refusal names the demanded key', () => {
           expect(scene.source.stderr).toContain(KEY);
+        });
+
+        // .note = the flat `tip:` leaf is the extant keyrack shape, snapped to pin the command it
+        //         names and never to sanction the shape; a repair of the tip node moves this
+        //         snapshot in the same change
+        then('the refusal a human reads is snapped', () => {
+          expect({
+            stdout: asSnapshotSafe(scene.source.stdout),
+            stderr: asSnapshotSafe(scene.source.stderr),
+          }).toMatchSnapshot();
         });
       });
     },
