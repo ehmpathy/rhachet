@@ -9,7 +9,7 @@ import { genIsolatedClaudeHome } from '@/blackbox/.test/infra/genIsolatedClaudeH
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -88,7 +88,11 @@ describeBrainLiveOnDemand('rhx enroll — a real clone loads the human keybindin
       const brainDir = await (async (): Promise<string> => {
         try {
           const repoPath = getOneRepoPath({ from: dir });
-          const clone = getOneCloneByRef({ repoPath, ref: asCloneRef({ raw: enrolled.address }) });
+          const clone = getOneCloneByAddress({
+            repoPath,
+            ref: asCloneRef({ raw: enrolled.address }),
+            self: { serial: null, hintOutside: 'this test names its clone by address' },
+          });
           if (clone === null)
             throw new MalfunctionError('the enrolled clone was not found on disk', {
               address: enrolled.address,

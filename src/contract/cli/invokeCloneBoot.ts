@@ -6,6 +6,7 @@ import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActo
 import { getOneCloneBootHash } from '@src/domain.operations/boot/getOneCloneBootHash';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asCloneBootDriftLines } from '@src/domain.operations/clone/asCloneBootDriftLines';
+import { asCloneBootDriftReader } from '@src/domain.operations/clone/asCloneBootDriftReader';
 import { asCloneBootVersionLines } from '@src/domain.operations/clone/asCloneBootVersionLines';
 import {
   asCloneRef,
@@ -13,10 +14,10 @@ import {
 } from '@src/domain.operations/clone/asCloneRef';
 import { getOneBootHashOfActor } from '@src/domain.operations/clone/fleet/getOneBootHashOfActor';
 import { getCloneDir } from '@src/domain.operations/clone/getCloneDir';
+import { getCloneSerialOfCaller } from '@src/domain.operations/clone/getCloneSerialOfCaller';
 import { getOneCloneBootDrift } from '@src/domain.operations/clone/getOneCloneBootDrift';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
-import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { asCliOutputMode, type CliOutputMode } from './asCliOutputMode';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
@@ -100,13 +101,22 @@ const runDrift = (input: {
   const drift = getOneCloneBootDrift(dirs);
   const address = asCloneAddressHuman(clone);
 
+  // the reader: the inspected clone itself, or any other
+  const reader = asCloneBootDriftReader({
+    callerSerial: getCloneSerialOfCaller(),
+    inspectedSerial: clone.serial,
+  });
+
   // as a tree or as the same data in json
   console.log(
     renderCliOutput({
       mode: input.outputMode,
-      tree: asCloneBootDriftLines({ for: 'inspect', address, drift }).join(
-        '\n',
-      ),
+      tree: asCloneBootDriftLines({
+        for: 'inspect',
+        reader,
+        address,
+        drift,
+      }).join('\n'),
       data: { address, serial: clone.serial, drift },
     }),
   );
@@ -155,44 +165,53 @@ const getCloneOfInspect = (input: {
   clone: CloneOndisk;
   dirs: { actorDir: string; cloneDir: string; serial: string };
 } => {
-  // name the clone: --of, else this clone by its serial
-  const serial = process.env[CLONE_ENV_KEYS.serial] ?? null;
+  // name the clone: --of, else this clone
+  const serial = getCloneSerialOfCaller();
   const ref = asCloneRefOfInspect({ of: input.of, serial });
   const repoPath = getOneRepoPath({ from: process.cwd() });
-  const clone = getOneCloneByRef({ repoPath, ref });
+  const clone = getOneCloneByAddress({
+    repoPath,
+    ref,
+    self: { serial, hintOutside: HINT_OUTSIDE },
+  });
+
+  // only an explicit --of can name no clone; the self ref fails loud inside the lookup
   if (clone === null)
     throw new ConstraintError('no clone answers to that address', {
-      address: input.of ?? `@:${serial}`,
+      address: input.of,
       hint: 'list clones with `rhx clone list`',
     });
   return { clone, dirs: asCloneDirs({ clone }) };
 };
 
 /**
+ * .what = the hint when no clone is named and this process runs in none
+ * .why = `boot` names its clone by the `--of` flag, not a positional, so its fix names the flag
+ */
+const HINT_OUTSIDE =
+  'name one with `--of @:<slug|serial>`; list clones with `rhx clone list`';
+
+/**
  * .what = the clone the inspector names: --of, else the clone this process runs in
- * .note = `@self` and an absent --of both name the clone this process runs in; outside a clone,
- *         each fails loud with the flag and the list command
+ * .note = an absent --of names the clone this process runs in, the same as `--of @self`;
+ *         outside a clone, each fails loud with the flag and the list command
  */
 const asCloneRefOfInspect = (input: {
   of: string | null;
   serial: string | null;
 }): CloneRef => {
-  // an explicit address wins
-  if (input.of !== null && input.of !== '@self')
-    return asCloneRef({ raw: input.of });
-
-  // inside a clone, the clone itself
-  if (input.serial) return { by: 'serial', serial: input.serial };
+  // an explicit address wins; `@self` and `@:self` parse to the self ref like any verb's
+  if (input.of !== null) return asCloneRef({ raw: input.of });
 
   // outside a clone, no clone is named
-  throw new ConstraintError(
-    input.of === '@self'
-      ? '@self names the clone this process runs in, and this process runs in none'
-      : 'no clone is named, and this process runs in none',
-    {
-      hint: 'name one with `--of @:<slug|serial>`; list clones with `rhx clone list`',
-    },
-  );
+  if (!input.serial)
+    throw new ConstraintError(
+      'no clone is named, and this process runs in none',
+      { hint: HINT_OUTSIDE },
+    );
+
+  // inside a clone, the clone itself
+  return { by: 'self' };
 };
 
 /**

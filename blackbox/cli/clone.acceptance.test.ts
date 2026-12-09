@@ -413,6 +413,42 @@ describe('rhx clone reach (acceptance)', () => {
         expect(parsed.probe).toEqual('capable');
       });
 
+      then('🔴 `@self` reaches the same clone, with no slug or serial typed', async () => {
+        // the clone needs no knowledge of its own name to talk to itself: `@self` casts to
+        // the clone whose serial the spawn injected, and the readout names that absolute
+        // address, never the relative word
+        const selfWord = await invokeRhachetCliBinaryAsync({
+          args: ['clone', 'say', '@self', '--what', 'self-poke-word', '--output', 'json'],
+          cwd: scene.dir,
+          env: { ...scene.env, RHACHET_CLONE_SERIAL: scene.serial },
+          logOnError: false,
+        });
+        expect(selfWord.status).toEqual(0);
+        const parsed = JSON.parse(selfWord.stdout) as {
+          delivered: boolean;
+          serial: string;
+          slug: string | null;
+        };
+        expect(parsed.delivered).toEqual(true);
+        expect(parsed.serial).toEqual(scene.serial);
+        expect(parsed.slug).toEqual('driver');
+      });
+
+      then('🔴 `@:self` spells the same clone, and the tree names its absolute address', async () => {
+        const selfWordTree = await invokeRhachetCliBinaryAsync({
+          args: ['clone', 'say', '@:self', '--what', 'self-poke-colon'],
+          cwd: scene.dir,
+          env: { ...scene.env, RHACHET_CLONE_SERIAL: scene.serial },
+          logOnError: false,
+        });
+        expect(selfWordTree.status).toEqual(0);
+        expect(selfWordTree.stdout).toContain('@:driver');
+        expect(selfWordTree.stdout).not.toContain('@self');
+
+        // the tree a clone reads for its own `@:self` say, masked and locked
+        expect(asSnapshotSafe(selfWordTree.stdout)).toMatchSnapshot();
+      });
+
       then('🔴 `--await release` clamps to enqueue, and says so', async () => {
         // the ONE surviving constraint, and it is a clamp rather than a refusal:
         // `released` needs an empty queue, and the caller's own queue cannot drain
@@ -700,8 +736,6 @@ describe('rhx clone reach (acceptance)', () => {
         //   `messages` array. `total` is the WHOLE conversation's turn count over a
         //   fixture every peer `when` shares, so each peer row that dispatches a say
         //   moves it, and this row reddens for a reason its own claim never made.
-        //   measured twice on 2026-09-20: 10 → 12 when case15 was drafted here, and
-        //   10 → 16 when [t3b] began to dispatch instead of refuse
         //
         //   ⚠️ the value is asserted NOWHERE, and that is correct rather than a gap: a
         //   count derived over a shared fixture is owned by no single row, so any row
@@ -974,6 +1008,134 @@ describe('rhx clone reach (acceptance)', () => {
         // exact human error a get caller reads, paired with the t10 json twin so BOTH
         // output modes of the unknown-address get are clamped against silent drift
         expect(asSnapshotSafe(got.stderr)).toMatchSnapshot();
+      });
+    });
+
+    // the caller-tier twins of the integration refusals: a shell that runs in no clone
+    // has no self to name, and an unsafe handle reaches no clone. each is a fixed
+    // literal, so each frame locks unmasked
+    when('[t10c] a plain shell says to `@self`', () => {
+      const sayOutside = useThen('say @self outside any clone', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'say', '@self', '--what', 'anyone home?'],
+          cwd: scene.dir,
+          env: { ...scene.env, ...CLONE_ENV_UNSET },
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 2 and names the fix', () => {
+        expect(sayOutside.status).toEqual(2);
+        expect(sayOutside.stderr).toContain('@self');
+        expect(asSnapshotSafe(sayOutside.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t10c2] a plain shell gets `@self`', () => {
+      const getOutside = useThen('get @self outside any clone', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'get', '@self'],
+          cwd: scene.dir,
+          env: { ...scene.env, ...CLONE_ENV_UNSET },
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 2 and names the fix', () => {
+        expect(getOutside.status).toEqual(2);
+        expect(getOutside.stderr).toContain('@self');
+        expect(asSnapshotSafe(getOutside.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t10c3] a plain shell says to `@:self`', () => {
+      const sayColonOutside = useThen('say @:self outside any clone', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'say', '@:self', '--what', 'anyone home?'],
+          cwd: scene.dir,
+          env: { ...scene.env, ...CLONE_ENV_UNSET },
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 2, the same refusal as `@self`', () => {
+        expect(sayColonOutside.status).toEqual(2);
+        expect(sayColonOutside.stderr).toContain('@self');
+        expect(asSnapshotSafe(sayColonOutside.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t10c4] a plain shell says to an unsafe handle', () => {
+      const sayUnsafe = useThen('say to an unsafe handle', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'say', '@:Bad Handle!', '--what', 'anyone home?'],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 2 and names the charset', () => {
+        expect(sayUnsafe.status).toEqual(2);
+        expect(sayUnsafe.stderr).toContain('lowercase letters, digits');
+        expect(asSnapshotSafe(sayUnsafe.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t10e] a plain shell types an actor-grain address or a self guess', () => {
+      // each frame is one distinct parse refusal of the built binary, so a drift of
+      // any message or of its `[args]` line surfaces in review
+      const refusals = [
+        { slug: 'actor-with-unsafe-body', verb: 'say', raw: '@Driver', cue: 'ACTOR address' },
+        { slug: 'actor-sigil-no-body', verb: 'say', raw: '@', cue: 'names no clone' },
+        { slug: 'actor-uri-no-body', verb: 'get', raw: 'actor://', cue: 'names no clone' },
+        { slug: 'self-guess-at-me', verb: 'say', raw: '@me', cue: 'is not an address' },
+        { slug: 'self-guess-bare', verb: 'get', raw: 'self', cue: 'is not an address' },
+      ];
+      refusals.forEach((refusal) => {
+        const result = useThen(`${refusal.verb} ${refusal.raw}`, async () =>
+          invokeRhachetCliBinaryAsync({
+            args: [
+              'clone',
+              refusal.verb,
+              refusal.raw,
+              ...(refusal.verb === 'say' ? ['--what', 'anyone home?'] : []),
+            ],
+            cwd: scene.dir,
+            env: { ...scene.env, ...CLONE_ENV_UNSET },
+            logOnError: false,
+          }),
+        );
+
+        then(`\`${refusal.verb} ${refusal.raw}\` exits 2 with its own refusal`, () => {
+          expect(result.status).toEqual(2);
+          expect(result.stderr).toContain(refusal.cue);
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      });
+    });
+
+    when('[t10d] the clone reads its OWN thread with `get @self`', () => {
+      // the get twin of t3b's self-say: `@self` casts to the clone whose serial the
+      // spawn injected, so the read needs no slug or serial typed
+      const got = useThen('get @self from within the clone', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'get', '@self', '--tail', '1'],
+          cwd: scene.dir,
+          env: { ...scene.env, RHACHET_CLONE_SERIAL: scene.serial },
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 0 and reads the same thread a slug read returns', () => {
+        expect(got.status).toEqual(0);
+        expect(got.stdout).toContain('ack:');
+      });
+
+      then('the self-read tree is locked (visual spot-check)', () => {
+        expect(
+          asSnapshotSafe(got.stdout).replace(/ack:\S+/g, 'ack:__NONCE__'),
+        ).toMatchSnapshot();
       });
     });
 

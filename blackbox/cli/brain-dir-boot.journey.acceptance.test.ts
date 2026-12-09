@@ -24,6 +24,7 @@ import {
 import { getUuid } from 'uuid-fns';
 
 import { describeBrainLiveOnDemand } from '@src/.test/infra/describeBrainLiveOnDemand';
+import { asCloneSerialHuman } from '@src/domain.operations/clone/asCloneSerialHuman';
 
 import {
   asMaskedClaudeEnvelope,
@@ -1238,9 +1239,22 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
         expect(drift.status).toEqual(0);
         // a slugless clone is shown to a human by its 8-char short serial
         //   (rule.require.short-serial-for-unslugged-clones)
-        expect(drift.stdout).toContain(`boot drift of @:${t3.serial.slice(0, 8)}`);
+        expect(drift.stdout).toContain(
+          `boot drift of @:${asCloneSerialHuman({ serial: t3.serial })}`,
+        );
         expect(drift.stdout).toMatch(/drift = [0-9a-f]{16}/);
         expect(drift.stdout).toContain('1 brief differs from the boot it booted on');
+      });
+
+      then('the readout names a compaction to take it now, its address first', () => {
+        // the reader here is no clone, so the paste-able leaf names the clone by its short
+        //   serial (a slugless clone), and `@self` appears only scoped "from inside it"
+        expect(drift.stdout).toContain(
+          `\`rhx clone say @:${asCloneSerialHuman({ serial: t3.serial })} --what /compact\`, from any shell`,
+        );
+        expect(drift.stdout).toContain(
+          '`rhx clone say @self --what /compact`, from inside it',
+        );
       });
 
       // the [t3] actor enrolled shaper alone, so the waxer hook the repo root carries is
@@ -1260,8 +1274,9 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
         // a /compact keeps the boot the clone spawned with; the ask after it proves which boot it holds
         // async, never sync — a spawnSync here starves the pty this test alone drains
         //   (rule.forbid.sync-invoke-while-a-pty-is-live)
+        // the first leaf the drift notice offers: a shell compacts the clone by its address
         const said = await budget.withBudget(
-          { kind: 'cli', detail: `rhx clone say ${t3.address} --what /compact` },
+          { kind: 'cli', detail: `rhx clone say ${t3.address} --what /compact, from a shell` },
           () =>
             invokeRhachetCliBinaryAsync({
               args: ['clone', 'say', t3.address, '--what', '/compact'],
@@ -1305,7 +1320,28 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
           which: 'last',
           systemHolds: BOOT_INTRO,
         });
-        return { system: asSentinelsFound({ text: body.system }), messages: asSentinelsFound({ text: body.messages }) };
+        // the clone compacts ITSELF: the say runs with its own serial, as a tool call inside it
+        //   would, and names no slug or serial — `@self` casts to the clone of the caller. it runs
+        //   after the by-address compaction was read, so the proof above is whole
+        const saidSelf = await budget.withBudget(
+          { kind: 'cli', detail: 'rhx clone say @self --what /compact, as the [t3] clone' },
+          () =>
+            invokeRhachetCliBinaryAsync({
+              args: ['clone', 'say', '@self', '--what', '/compact', '--output', 'json'],
+              cwd: scene.dir,
+              env: { ...scene.env, RHACHET_CLONE_SERIAL: t3.serial },
+              logOnError: false,
+            }),
+        );
+        if (saidSelf.status !== 0)
+          throw new MalfunctionError('the [t3] clone could not say `/compact` to itself', {
+            say: { status: saidSelf.status, stderr: saidSelf.stderr },
+          });
+        return {
+          system: asSentinelsFound({ text: body.system }),
+          messages: asSentinelsFound({ text: body.messages }),
+          selfSaid: (JSON.parse(saidSelf.stdout) as { delivered: boolean }).delivered,
+        };
       };
       const respawnThenAsk = async () => {
         const otelDirRespawn = join(scene.dir, '.log', 'otel', 't4.respawn');
@@ -1358,6 +1394,10 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
         expect(both.compacted.system).toContain(sentinelOf('shaperhead'));
         expect(both.compacted.system).not.toContain(sentinelOf('shapernew'));
         expect(both.compacted.messages).toContain(sentinelOf('shapernew'));
+      });
+
+      then.runIf(IS_BRAIN_LIVE)('the clone then says `/compact` to itself with `@self`, and it is delivered', () => {
+        expect(both.compacted.selfSaid).toEqual(true);
       });
 
       then.runIf(IS_BRAIN_LIVE)('the new clone is sent the new sentinel at spawn, and no new actor', () => {
