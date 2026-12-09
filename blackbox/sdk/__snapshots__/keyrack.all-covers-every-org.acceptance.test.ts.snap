@@ -1,0 +1,100 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`keyrack.source() @all covers every org given: [case1] the host has the key ONLY under @all, at the same env when: [t0] keyrack.source() runs in strict mode then: stdout matches snapshot 1`] = `
+"sourced: value-from-all-test
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case2] the host has the key under BOTH the repo org and @all when: [t0] keyrack.source() runs in strict mode then: stdout matches snapshot 1`] = `
+"sourced: value-from-testorg-test
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case3] the host has an @all key only at another env when: [t0] keyrack.source() runs in strict mode then: the refusal render on stderr matches snapshot 1`] = `
+"
+🔐 keyrack
+   └─ testorg.test.__TEST_SDK_ALL_COVERS_EVERY_ORG__
+      ├─ status: absent 🫧
+      └─ tip: rhx keyrack set --owner allcovers --key __TEST_SDK_ALL_COVERS_EVERY_ORG__ --env test --vault <vault>
+
+✋ some keys were not granted, yet are strictly required
+   └─ ask a human to set the keys, then try again
+
+hint: use mode: 'lenient' if partial results are acceptable
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case3] the host has an @all key only at another env when: [t0] keyrack.source() runs in strict mode then: the stdout stream matches snapshot, so a stray line shows 1`] = `
+"
+🔐 keyrack
+   └─ testorg.test.__TEST_SDK_ALL_COVERS_EVERY_ORG__
+      ├─ status: absent 🫧
+      └─ tip: rhx keyrack set --owner allcovers --key __TEST_SDK_ALL_COVERS_EVERY_ORG__ --env test --vault <vault>
+
+✋ some keys were not granted, yet are strictly required
+   └─ ask a human to set the keys, then try again
+
+hint: use mode: 'lenient' if partial results are acceptable
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case4] the host has the key ONLY under @all, at env=all when: [t0] keyrack.source() runs in strict mode then: stdout matches snapshot 1`] = `
+"sourced: value-from-all-all
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case5] the host has an @all key only under another name when: [t0] keyrack.source() runs in strict mode then: the refusal render on stderr is snapped 1`] = `
+"
+🔐 keyrack
+   └─ testorg.test.__TEST_SDK_ALL_COVERS_EVERY_ORG__
+      ├─ status: absent 🫧
+      └─ tip: rhx keyrack set --owner allcovers --key __TEST_SDK_ALL_COVERS_EVERY_ORG__ --env test --vault <vault>
+
+✋ some keys were not granted, yet are strictly required
+   └─ ask a human to set the keys, then try again
+
+hint: use mode: 'lenient' if partial results are acceptable
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case5] the host has an @all key only under another name when: [t0] keyrack.source() runs in strict mode then: the refusal render on stdout is snapped, so a stray line shows 1`] = `
+"
+🔐 keyrack
+   └─ testorg.test.__TEST_SDK_ALL_COVERS_EVERY_ORG__
+      ├─ status: absent 🫧
+      └─ tip: rhx keyrack set --owner allcovers --key __TEST_SDK_ALL_COVERS_EVERY_ORG__ --env test --vault <vault>
+
+✋ some keys were not granted, yet are strictly required
+   └─ ask a human to set the keys, then try again
+
+hint: use mode: 'lenient' if partial results are acceptable
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case6] the host has the @all key, and it is locked when: [t0] keyrack.source() runs in strict mode with no unlock first then: the refusal render on stderr matches snapshot 1`] = `
+"
+🔐 keyrack
+   └─ testorg.test.__TEST_SDK_ALL_COVERS_EVERY_ORG__
+      ├─ status: locked 🔒
+      └─ tip: rhx keyrack unlock --owner allcovers --env test --key __TEST_SDK_ALL_COVERS_EVERY_ORG__
+
+✋ some keys were not granted, yet are strictly required
+   └─ ask a human to set the keys, then try again
+
+hint: use mode: 'lenient' if partial results are acceptable
+"
+`;
+
+exports[`keyrack.source() @all covers every org given: [case6] the host has the @all key, and it is locked when: [t0] keyrack.source() runs in strict mode with no unlock first then: the refusal render on stdout matches snapshot 1`] = `
+"
+🔐 keyrack
+   └─ testorg.test.__TEST_SDK_ALL_COVERS_EVERY_ORG__
+      ├─ status: locked 🔒
+      └─ tip: rhx keyrack unlock --owner allcovers --env test --key __TEST_SDK_ALL_COVERS_EVERY_ORG__
+
+✋ some keys were not granted, yet are strictly required
+   └─ ask a human to set the keys, then try again
+
+hint: use mode: 'lenient' if partial results are acceptable
+"
+`;
