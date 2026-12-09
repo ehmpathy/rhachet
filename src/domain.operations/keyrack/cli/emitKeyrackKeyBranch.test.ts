@@ -92,6 +92,7 @@ describe('emitKeyrackKeyBranch', () => {
           slug: '@all.prep.BRAINS_AUTH',
           tip: 'sso session expired',
           reach,
+          fault: 'malfunction',
         },
         isLast: true,
       });
@@ -134,6 +135,37 @@ describe('emitKeyrackKeyBranch', () => {
           '      ├─ status: lost 👻',
           '      └─ \x1b[2mtip: rhx keyrack set --key REPO_KEY --env prep\x1b[0m',
         ]);
+      });
+    });
+  });
+
+  given('[case1c] an errored entry, by who fixes the fault', () => {
+    const emitWith = (fault: 'constraint' | 'malfunction'): string[] =>
+      getAllLinesEmitted({
+        entry: {
+          type: 'errored',
+          slug: 'testorg.test.AWS_PROFILE',
+          tip: 'sso login awaits approval',
+          fault,
+        },
+        isLast: true,
+      });
+
+    when('[t0] the caller must fix it (a ConstraintError, exit 2)', () => {
+      then('the row wears the constraint glyph', () => {
+        expect(emitWith('constraint')).toEqual([
+          '   └─ testorg.test.AWS_PROFILE',
+          '      ├─ status: errored ✋',
+          '      └─ \x1b[2mtip: sso login awaits approval\x1b[0m',
+        ]);
+      });
+    });
+
+    when('[t1] the system must fix it (a malfunction, exit 1)', () => {
+      then('the row wears the malfunction glyph', () => {
+        expect(emitWith('malfunction')).toContain(
+          '      ├─ status: errored 💥',
+        );
       });
     });
   });

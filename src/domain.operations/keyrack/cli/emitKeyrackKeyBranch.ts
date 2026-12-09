@@ -33,6 +33,14 @@ export const KEYRACK_OMISSION_STATUS_LABEL: Record<
 };
 
 /**
+ * .what = the status label of an errored key whose cause the caller must fix
+ * .why = `errored 💥` names a malfunction (the system broke, exit 1); a caller-fixable cause — an
+ *        sso login that awaits approval, a grant to fix — exits 2, so its row wears the
+ *        ConstraintError glyph instead (`rule.require.keyrack-emoji-palette`)
+ */
+export const KEYRACK_ERRORED_CONSTRAINT_STATUS_LABEL = 'errored ✋';
+
+/**
  * .what = whether a branch entry is one of the four OMISSION variants
  * .why = the four share one render, so the dispatch needs to name them as a set rather than
  *        test four tags in a row
@@ -106,9 +114,11 @@ export const formatKeyrackKeyBranch = (input: {
   if (isKeyrackKeyBranchEntryOmitted(entry)) {
     lines.push(`${prefix} ${entry.slug}`);
     lines.push(...asKeyrackKeyReachLeaves({ indent, reach: entry.reach }));
-    lines.push(
-      `${indent}${entry.tip ? '├' : '└'}─ status: ${KEYRACK_OMISSION_STATUS_LABEL[entry.type]}`,
-    );
+    const label =
+      entry.type === 'errored' && entry.fault === 'constraint'
+        ? KEYRACK_ERRORED_CONSTRAINT_STATUS_LABEL
+        : KEYRACK_OMISSION_STATUS_LABEL[entry.type];
+    lines.push(`${indent}${entry.tip ? '├' : '└'}─ status: ${label}`);
     if (entry.tip) {
       lines.push(`${indent}└─ \x1b[2mtip: ${entry.tip}\x1b[0m`);
     }
@@ -187,5 +197,10 @@ export type KeyrackKeyBranchEntry =
       slug: string;
       tip: string | null;
       reach?: KeyrackKeyReach;
+      /**
+       * .what = who fixes this fault: the caller (`constraint`) or the system (`malfunction`)
+       * .why = the glyph must match the exit code the same cause drives (✋ exit 2, 💥 exit 1)
+       */
+      fault: 'constraint' | 'malfunction';
     }
   | { type: 'unlocked'; grant: KeyrackKeyGrant };

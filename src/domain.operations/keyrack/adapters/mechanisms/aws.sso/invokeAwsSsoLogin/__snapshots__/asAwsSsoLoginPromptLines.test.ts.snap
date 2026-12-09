@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asAwsSsoLoginPromptLines given: [case1] a device-code prompt when: [t0] rendered then: it matches the snapshot 1`] = `
+"   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: grove-7 (this box), just now
+   │  │  ├─ approve only if you expected this code from grove-7
+   │  │  ├─ 🔗 https://d-90660aa711.awsapps.com/start/#/device?user_code=BPPH-FGHL
+   │  │  └─ 🔑 BPPH-FGHL"
+`;
+
+exports[`asAwsSsoLoginPromptLines given: [case2] a browser-flow prompt when: [t0] rendered then: it matches the snapshot 1`] = `
+"   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code"
+`;

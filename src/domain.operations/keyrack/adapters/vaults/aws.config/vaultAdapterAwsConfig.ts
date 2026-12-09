@@ -7,8 +7,14 @@ import type {
   KeyrackKeyHostMetaAwsConfig,
 } from '@src/domain.objects/keyrack';
 import { KeyrackKeyGrant } from '@src/domain.objects/keyrack';
+import { createSsoLoginFailureError } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/createSsoLoginFailureError';
+import { delAwsSsoLoginInflightIfEnded } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/delAwsSsoLoginInflightIfEnded';
 import { emitSsoGateInvalid } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/emitSsoGateInvalid';
 import { getOneAwsSsoSessionProof } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/getOneAwsSsoSessionProof';
+import { invokeAwsSsoLogin } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin';
+import { asAwsSsoLoginArgv } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/asAwsSsoLoginArgv';
+import { assertAwsCliOnPath } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/assertAwsCliOnPath';
+import { isBrowserOpenable } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/isBrowserOpenable';
 import { mechAdapterAwsSso } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/mechAdapterAwsSso';
 import {
   getAwsSsoProfileConfig,
@@ -18,12 +24,14 @@ import {
   createSsoTimeoutError,
   isSsoTimeout,
 } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/withSsoTimeout';
+import { asSsoLoginRefusalLine } from '@src/domain.operations/keyrack/adapters/vaults/aws.config/asSsoLoginRefusalLine';
 import { asKeyrackSlugParts } from '@src/domain.operations/keyrack/asKeyrackSlugParts';
 import { inferKeyGrade } from '@src/domain.operations/keyrack/grades/inferKeyGrade';
 import { inferKeyrackMechForSet } from '@src/domain.operations/keyrack/inferKeyrackMechForSet';
 import { assertKeyrackReachAbsent } from '@src/domain.operations/keyrack/reach/assertKeyrackReachAbsent';
+import { KEYRACK_UNLOCK_AWAITS_APPROVAL } from '@src/domain.operations/keyrack/session/isKeyrackUnlockAwaitsApproval';
 
-import { exec, spawn } from 'node:child_process';
+import { exec } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -100,6 +108,9 @@ const validateSsoSession = async (
   // normal re-login trigger), info when the caller treats invalid as a failure
   const level = options?.onInvalidLevel ?? 'debug';
 
+  // every gate below shells out to the aws cli; its absence is the caller's to fix by an install
+  assertAwsCliOnPath({ profileName });
+
   // prove the portal session live: the sdk gate, then the cli's role-cred refresh
   // .note = the same proof the daemon's renew runs, held in one operation so the two
   //         can never disagree on what "lapsed" means
@@ -136,71 +147,104 @@ const validateSsoSession = async (
 };
 
 /**
- * .what = trigger sso login for a profile via portal flow
- * .why = refreshes the sso session via browser auth
+ * .what = the command a caller re-runs to finish an unlock once the human approves
+ * .why = a detached login exits 2 (F9); its hint must be a command the caller can paste
  *
- * .note = uses --profile flag for portal flow (standard "Sign in" / "Allow")
- * .note = portal flow is the same experience as direct visit to aws sso portal
- * .note = captures output to detect timeout vs other failures
+ * .note = it names the one key, so the re-run finishes that key alone; an unlock of the
+ *         whole env would re-walk every other key the human never asked about
  */
-const triggerSsoLogin = async (profileName: string): Promise<void> => {
-  return new Promise((accept, reject) => {
-    const child = spawn('aws', ['sso', 'login', '--profile', profileName], {
-      stdio: 'pipe',
+const asKeyrackUnlockRerun = (input: {
+  slug: string | null;
+  owner: string | null;
+}): string => {
+  const parts = input.slug ? asKeyrackSlugParts({ slug: input.slug }) : null;
+  const ownerFlag =
+    input.owner && input.owner !== 'default' ? ` --owner ${input.owner}` : '';
+  const envFlag = parts ? ` --env ${parts.env}` : '';
+  const keyFlag = parts ? ` --key ${parts.keyName}` : '';
+  return `rhx keyrack unlock${ownerFlag}${envFlag}${keyFlag}`;
+};
+
+/**
+ * .what = trigger sso login for a profile, through the one shared login op
+ * .why = refreshes the sso session; the shared op picks the flow by what the box can do,
+ *        renders the prompt, and waits or detaches by whether a live reader exists
+ *
+ * .note = each status maps to this caller's own failure policy:
+ *   - detached → a ConstraintError (exit 2) whose hint is the re-run (F9)
+ *   - timedout → the shared timeout error
+ *   - failed → the shared login failure error
+ */
+const triggerSsoLogin = async (input: {
+  profileName: string;
+  rerun: string;
+  approveAs: string | null;
+}): Promise<void> => {
+  console.log('   ├─ which sso login?');
+
+  // a login that does not land ends the unlock tree: space it from the results summary, as the
+  // success path does
+  try {
+    await awaitSsoLoginApproval(input);
+  } catch (error) {
+    console.log('');
+    throw error;
+  }
+};
+
+/**
+ * .what = run the shared login op under the `which sso login?` branch, and map its status
+ * .why = the body of triggerSsoLogin, apart from the head and the close of the tree
+ */
+const awaitSsoLoginApproval = async (input: {
+  profileName: string;
+  rerun: string;
+  approveAs: string | null;
+}): Promise<void> => {
+  const { profileName } = input;
+
+  // a login that follows a wrong-user approval names the user to approve as, so it does not repeat
+  if (input.approveAs) console.log(`   │  ├─ approve as ${input.approveAs}`);
+
+  // a refusal before any prompt (an old cli, a held slot, a spawn fault) closes the open branch
+  const login = await invokeAwsSsoLogin(
+    { profileName, configFile: null },
+    { wait: 'when-reader', indent: '   │  ' },
+  ).catch((error: unknown) => {
+    console.log(`   │  └─ ${asSsoLoginRefusalLine({ error })}`);
+    throw error;
+  });
+  if (login.status === 'approved') return;
+
+  // no live reader: the poller waits for the human; the caller re-runs once approved
+  // .note = the next step closes the tree under the op's `✋ not yet approved` line, so a reader
+  //         of the tree alone (a robot relays it) holds the re-run without the error's hint
+  if (login.status === 'detached') {
+    console.log(
+      `   │     └─ next: once approved, run \`${input.rerun}\` again`,
+    );
+    // the code marks this halt, so a caller re-runs only a key that waits on an approval
+    throw new ConstraintError('sso login awaits approval', {
+      profileName,
+      hint: `once approved, run: ${input.rerun}`,
+      code: { slug: KEYRACK_UNLOCK_AWAITS_APPROVAL },
+    });
+  }
+
+  // the human never approved within the bound, or the code expired
+  if (login.status === 'timedout' || isSsoTimeout(login.output))
+    throw createSsoTimeoutError({
+      profileName,
+      exitCode: login.exitCode,
+      output: login.output,
+      rerun: input.rerun,
     });
 
-    // .note = deliberate mutation: these accumulate across async child events
-    //         (stdout/stderr chunks + timeout fire), which const cannot express
-    let outputBuffer = '';
-    let timedOut = false;
-
-    // kill process after 3 minutes if no response
-    const timeout = setTimeout(() => {
-      timedOut = true;
-      child.kill('SIGTERM');
-    }, 180_000); // 3 minutes
-
-    child.stdout?.on('data', (data: Buffer) => {
-      outputBuffer += data.toString();
-    });
-    child.stderr?.on('data', (data: Buffer) => {
-      outputBuffer += data.toString();
-    });
-
-    child.on('close', (code) => {
-      clearTimeout(timeout);
-
-      if (code === 0) {
-        accept();
-      } else if (timedOut || isSsoTimeout(outputBuffer)) {
-        reject(
-          createSsoTimeoutError({
-            profileName,
-            exitCode: code,
-            output: outputBuffer,
-          }),
-        );
-      } else {
-        reject(
-          new MalfunctionError('aws sso login failed', {
-            profileName,
-            exitCode: code,
-            output: outputBuffer,
-            hint: 'check network connectivity or aws cli configuration',
-          }),
-        );
-      }
-    });
-
-    child.on('error', (error) => {
-      reject(
-        new ConstraintError('aws sso login failed', {
-          profileName,
-          error,
-          hint: 'ensure aws cli is installed',
-        }),
-      );
-    });
+  // any other failure
+  throw createSsoLoginFailureError({
+    profileName,
+    exitCode: login.exitCode,
+    output: login.output,
   });
 };
 
@@ -218,6 +262,7 @@ const confirmSsoSessionForUser = async (input: {
   profileName: string;
   expectedUsername: string;
   ssoStartUrl: string | null;
+  rerun: string;
 }): Promise<{ valid: true; username: string } | { valid: false }> => {
   const { profileName, expectedUsername, ssoStartUrl } = input;
 
@@ -231,19 +276,24 @@ const confirmSsoSessionForUser = async (input: {
 
   // announce the wrong-user case (mode 2) before recovery
   if (firstResult.valid) {
-    console.log('   ├─ ⚠ wrong user, logout browser session...');
+    console.log('   ├─ ⚠ wrong user, logout sso session...');
     console.log(`   │  ├─ expected: ${expectedUsername}`);
     console.log(`   │  └─ observed: ${firstResult.username}`);
   }
 
   // announce the invalid-session case (mode 1) before recovery
   if (!firstResult.valid)
-    console.log('   ├─ ⚠ session invalid, logout browser session...');
+    console.log('   ├─ ⚠ session invalid, logout sso session...');
 
   // logout server-side session, then retry login and validate once more
   await logoutAwsSsoSession({ ssoStartUrl });
   console.log('   ├─ ✓ logged out, retry login...');
-  await triggerSsoLogin(profileName);
+  console.log(`   │  └─ approve as ${expectedUsername}`);
+  await triggerSsoLogin({
+    profileName,
+    rerun: input.rerun,
+    approveAs: null,
+  });
   return validateSsoSession(profileName);
 };
 
@@ -309,6 +359,7 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
     meta?: KeyrackKeyHostMetaAwsConfig | null;
     slug?: string | null;
     owner?: string | null;
+    rerun?: string | null;
   }) => {
     const profileName = input.exid;
     if (!profileName) return;
@@ -347,6 +398,9 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
     const initialResult = await validateSsoSession(profileName);
 
     if (initialResult.valid && initialResult.username === expectedUsername) {
+      // a login a prior run detached has done its job; drop its record
+      delAwsSsoLoginInflightIfEnded({ profileName, configFile: null });
+
       // session valid + correct user → reuse without login
       // .note = the CLI unlocks silent (it prints its own results summary after),
       //         so this reuse tree only surfaces when a caller asks for verbose.
@@ -390,7 +444,18 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
     }
 
     // step 4: trigger login
-    await triggerSsoLogin(profileName);
+    // the re-run is the caller's own command when it named one, else a plain unlock of this key
+    const rerun =
+      input.rerun ??
+      asKeyrackUnlockRerun({
+        slug: input.slug ?? null,
+        owner: input.owner ?? null,
+      });
+    await triggerSsoLogin({
+      profileName,
+      rerun,
+      approveAs: initialResult.valid ? expectedUsername : null,
+    });
 
     // step 5: validate after login, with one cross-username recovery retry
     // .note = covers mode 1 (session invalid after wrong-user auth) and
@@ -399,6 +464,7 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
       profileName,
       expectedUsername,
       ssoStartUrl: profileConfig?.ssoStartUrl ?? null,
+      rerun,
     });
 
     if (!sessionResult.valid) {
@@ -563,7 +629,7 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
         'aws.config set requires a profile name (--exid or guided setup)',
         {
           slug: input.slug,
-          hint: 'provide --exid or run in tty for guided setup',
+          hint: 'a human runs the guided setup at a terminal; or pass --exid <profile> to name an extant profile',
         },
       );
     }
@@ -588,9 +654,15 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
       onInvalidLevel: 'info',
     });
     if (!stsResult.valid) {
+      // the hint runs on this box, so it asks for the flow this box can do (F1)
+      const argv = asAwsSsoLoginArgv({
+        profileName,
+        flow: isBrowserOpenable() ? 'browser' : 'device-code',
+      });
       throw new ConstraintError('sso session not valid; run aws sso login', {
         profileName,
-        hint: `run: aws sso login --profile ${profileName}`,
+        // the login alone records no key, so the hint names the re-run of this same set too
+        hint: `run: aws ${argv.join(' ')}, then re-run this same keyrack set`,
       });
     }
     const meta = { awsSsoUsername: stsResult.username };
