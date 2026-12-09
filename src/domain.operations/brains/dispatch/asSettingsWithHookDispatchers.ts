@@ -2,7 +2,7 @@ import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
 
 import { asHookDispatchersOfRules } from './asHookDispatchersOfRules';
-import { HOOK_DISPATCH } from './constants';
+import { HOOK_DISPATCH, HOOK_DISPATCH_EVENTS } from './constants';
 import { isHookReplacedByDispatch } from './isHookReplacedByDispatch';
 
 /**
@@ -37,9 +37,11 @@ export const asSettingsWithHookDispatchers = (input: {
     ]),
   );
 
-  // add one `*` dispatcher per wired event, whether or not a rule holds it
+  // add one `*` dispatcher per wired event, whether or not a rule names it; rhachet writes
+  //   these settings itself, in claude's own event names, so every dispatch event is placeable
   const dispatchers = asHookDispatchersOfRules({
     rules: input.rules,
+    events: HOOK_DISPATCH_EVENTS,
     manifestPathRel: input.manifestPathRel,
   });
   const hooksNext = dispatchers.reduce<Record<string, Entry[]>>(

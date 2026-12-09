@@ -138,7 +138,7 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
 
 exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: [case3] a caller that names no declared hook event when: [t0] roles cost --all --when hook.bogus then: is refused with status 2, and names the valid callers 1`] = `
 "
-✋ ConstraintError: --when must be one of hook.onBoot, hook.onTool, hook.onStop, hook.onTalk
+✋ ConstraintError: --when must be one of hook.onBoot, hook.onTool, hook.onStop, hook.onTalk, hook.onPermission
 
 {
   "hint": "pass a declared hook caller, or drop --when for a hand run",

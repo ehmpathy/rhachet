@@ -32,6 +32,10 @@
 #   - a rule whose matcher is no valid regex runs not, and counts as a crash
 #   - a PermissionRequest decision (`"decision":{"behavior":…}`) ranks as the
 #     PreToolUse one does
+#   - on PermissionRequest the merge fails toward the human: a block is
+#     written as a deny decision (json on stdout, exit 0, since claude reads
+#     no exit 2 there); a crash drops every allow beside it (stdout empty,
+#     exit with its code), so the prompt goes to the human with the cause
 #
 # guarantee:
 #   - each rule runs in its own subshell, with the event's stdin, $0 set
@@ -79,6 +83,9 @@ if [[ "$__rhx_dispatch_event" == Stop ]]; then
   __rhx_dispatch_re='"stop_hook_active"[[:space:]]*:[[:space:]]*true'
   [[ "$__rhx_dispatch_payload" =~ $__rhx_dispatch_re ]] && __rhx_dispatch_refuse=1
 fi
+# - PermissionRequest: claude reads no exit 2 there, and a refusal must leave the prompt to the
+#   human, so it takes 1: no decision, the prompt shows
+[[ "$__rhx_dispatch_event" == PermissionRequest ]] && __rhx_dispatch_refuse=1
 
 # a rule reads the same fact from RHACHET_HOOKS_STOP_HELD=1, so a hold that cannot clear from the
 #   seat it holds (a fault the brain cannot cure) may hold the first stop and let the next pass
@@ -149,12 +156,12 @@ if [[ "$__rhx_dispatch_made" != 1 ]]; then
 fi
 
 # the key the event's matcher reads, per claude's hooks reference
-# .note = only the events a dispatcher is written for (CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT), plus
-#   PermissionRequest, whose decision merge `[t22]` pins; any other event reads no key, so only a
-#   `*` rule fits it, as on Stop and UserPromptSubmit
+# .note = only the tool events a dispatcher is written for (CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT and
+#   its after twin), plus PermissionRequest, whose decision merge `[t22]` pins; any other event
+#   reads no key, so only a `*` rule fits it, as on Stop and UserPromptSubmit
 __rhx_dispatch_key=''
 case "$__rhx_dispatch_event" in
-  PreToolUse | PermissionRequest) __rhx_dispatch_keyname='tool_name' ;;
+  PreToolUse | PostToolUse | PermissionRequest) __rhx_dispatch_keyname='tool_name' ;;
   SessionStart) __rhx_dispatch_keyname='source' ;;
   *) __rhx_dispatch_keyname='' ;;
 esac
@@ -546,12 +553,30 @@ __rhx_dispatch_trace_flush() {
 # .note = claude's label names the dispatcher, not the rule, so a tail line names each blocker's
 #   file; a refusal whose own text names no rule (e.g. "this command is not paved") stays traceable
 #   on a live seat, with no trace flag and no replay. each rule's own bytes above it are unchanged
+# .note = on PermissionRequest claude reads only a json decision, so the same bytes ride as the
+#   message of a deny decision, exit 0; a crash beside the block cannot turn it into an allow
+if (( __rhx_dispatch_blocked == 1 )) && [[ "$__rhx_dispatch_event" == PermissionRequest ]]; then
+  __rhx_dispatch_t="${__rhx_dispatch_err_block}${__rhx_dispatch_err_crash}${__rhx_dispatch_by_block}"
+  __rhx_dispatch_as_json_string "${__rhx_dispatch_t%$'\n'}"
+  printf '%s' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"deny\",\"message\":${__rhx_dispatch_js},\"interrupt\":false}}}"
+  __rhx_dispatch_trace_flush 0
+  exit 0
+fi
 if (( __rhx_dispatch_blocked == 1 )); then
   printf '%s' "$__rhx_dispatch_err_block" >&2
   [[ -n "$__rhx_dispatch_err_crash" ]] && printf '%s' "$__rhx_dispatch_err_crash" >&2
   printf '%s' "$__rhx_dispatch_by_block" >&2
   __rhx_dispatch_trace_flush 2
   exit 2
+fi
+
+# a crash on PermissionRequest drops every allow beside it: a guard that did not finish must never
+#   leave its neighbour's allow to stand alone, so stdout stays empty and the prompt goes to the human
+if (( __rhx_dispatch_crashed != 0 )) && [[ "$__rhx_dispatch_event" == PermissionRequest ]]; then
+  printf '%s' "$__rhx_dispatch_err_crash" >&2
+  printf '%s\n' '💥 MalfunctionError: a PermissionRequest rule failed, so no allow beside it stands; the prompt goes to the human' >&2
+  __rhx_dispatch_trace_flush "$__rhx_dispatch_crashed"
+  exit "$__rhx_dispatch_crashed"
 fi
 
 # stdout that claude reads (a json decision; plain text on a context event) survives a crash beside it

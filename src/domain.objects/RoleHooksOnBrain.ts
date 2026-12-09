@@ -11,6 +11,7 @@ export interface RoleHooksOnBrain {
   onTool?: RoleHookOnBrain[];
   onStop?: RoleHookOnBrain[];
   onTalk?: RoleHookOnBrain[];
+  onPermission?: RoleHookOnBrain[];
 }
 
 export class RoleHooksOnBrain
@@ -22,5 +23,6 @@ export class RoleHooksOnBrain
     onTool: RoleHookOnBrain,
     onStop: RoleHookOnBrain,
     onTalk: RoleHookOnBrain,
+    onPermission: RoleHookOnBrain,
   };
 }
