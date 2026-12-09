@@ -1,8 +1,11 @@
 import type { IPty } from 'node-pty';
 
+import { getOneCloneExchangeIntakeScope } from '@src/domain.operations/clone/exchange/intake/getOneCloneExchangeIntakeScope';
+import { setCloneExchangeIntakeSayText } from '@src/domain.operations/clone/exchange/intake/setCloneExchangeIntakeSayText';
 import { asBrainCliSpawnEnv } from '@src/domain.operations/enroll/asBrainCliSpawnEnv';
 import { asCloneSpawnPlaceEnv } from '@src/domain.operations/spawn/asCloneSpawnPlaceEnv';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
+import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { asCloneAddressHuman } from '../asCloneAddressHuman';
@@ -217,6 +220,11 @@ export const genBrainCliPtyClone = async (
   //   once (alive→dead) in the exit handler and never escapes this closure
   let brainCliAlive = true;
 
+  // the intake dir the say ledger lives in, looked up at the first delivered say, so a say is a
+  // constant-time append and never a registry scan
+  // .note = deliberate mutation — set once, at the first say, and never reset
+  let intakeDirOfSays: string | null = null;
+
   // stand up the dispatch socket — a `say` writes framed bytes to the child, but
   // ONLY while the brain-cli is the live peer (the liveness gate below)
   const socketServer = genCloneSocketServer(
@@ -227,7 +235,19 @@ export const genBrainCliPtyClone = async (
       read,
       settle,
     },
-    { trace },
+    {
+      trace,
+      // record each delivered say, so the intake capture drops it as no human's turn
+      onSaid: (text) => {
+        // the intake dir of this clone is fixed for its life: look it up at the first say, keep it after
+        intakeDirOfSays ??= getOneCloneExchangeIntakeScope({
+          repoPath: getOneRepoPath({ from: input.cwd }),
+          address: null,
+          serial: input.serial,
+        }).intakeDir;
+        setCloneExchangeIntakeSayText({ intakeDir: intakeDirOfSays, text });
+      },
+    },
   );
   // 🚨 `ready` settles on the bind's success OR its fault — the race lives inside
   //   `genCloneSocketServer`, never here. `net.Server` reports a bind fault (EADDRINUSE,

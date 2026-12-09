@@ -1,0 +1,61 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setCloneExchangeIntakeStop given: [case2] a consumer that fails, then recovers when: [t0] it exits 1 after a human turn then: the stop is told, and the cursor stays 1`] = `
+"🪝 hooks.dispatch · Stop · intake:inbox exited 1
+   ├─ consumer = repo=demo/role=fixture · inbox
+   ├─ records = 1 handed, 0 absorbed
+   ├─ stderr
+   │  └─ ✋ ConstraintError: the inbox is closed
+   ├─ next = the same records come back at the next stop
+   ├─ show = rhx clone intake get --for inbox --output json
+   └─ skip = rhx clone intake set --as absorbed --for inbox --through <id>"
+`;
+
+exports[`setCloneExchangeIntakeStop given: [case3] a consumer that outlives its timeout when: [t0] a human turn lands then: the stop is told it timed out, and the cursor stays 1`] = `
+"🪝 hooks.dispatch · Stop · intake:slow timed out after 1s
+   ├─ consumer = repo=demo/role=fixture · slow
+   ├─ records = 1 handed, 0 absorbed
+   ├─ next = sent TERM, then KILL, to the consumer and its children; the same records come back at the next stop
+   ├─ fix = raise \`timeout\` (now 1s) in Role.build hooks.onIntake, or make the consumer finish within it
+   ├─ show = rhx clone intake get --for slow --output json
+   └─ skip = rhx clone intake set --as absorbed --for slow --through <id>"
+`;
+
+exports[`setCloneExchangeIntakeStop given: [case3c] a consumer that exits 2 when: [t0] a human turn lands then: the stop is told a consumer never blocks, and where the block belongs 1`] = `
+"🪝 hooks.dispatch · Stop · intake:strict exited 2
+   ├─ consumer = repo=demo/role=fixture · strict
+   ├─ records = 1 handed, 0 absorbed
+   ├─ blocks = no; a consumer never blocks a stop
+   ├─ fix = move the block into an onStop rule that reads what the consumer wrote
+   ├─ show = rhx clone intake get --for strict --output json
+   └─ skip = rhx clone intake set --as absorbed --for strict --through <id>"
+`;
+
+exports[`setCloneExchangeIntakeStop given: [case3d] a peer stop of the clone owns the intake lock when: [t0] a second stop comes while the first still runs then: it skips with one line, and the next stop reads the turn 1`] = `
+"🪝 hooks.dispatch · Stop · intake capture skipped
+   ├─ cause = a peer stop of this clone is at its intake
+   └─ fix = none needed; the next stop reads what this one skipped"
+`;
+
+exports[`setCloneExchangeIntakeStop given: [case5b] a consumer whose absorb faults when: [t0] the first consumer exits 0 but its cursor cannot be read then: the fault is that consumer outcome, and the second still runs 1`] = `
+"🪝 hooks.dispatch · Stop · intake:first did not run
+   ├─ consumer = repo=demo/role=fixture · first
+   ├─ records = 0 handed, 0 absorbed
+   ├─ cause = EISDIR: illegal operation on a directory, read
+   ├─ next = the same records come back at the next stop
+   ├─ show = rhx clone intake get --for first --output json
+   └─ skip = rhx clone intake set --as absorbed --for first --through <id>"
+`;
+
+exports[`setCloneExchangeIntakeStop given: [case6] a transcript that shrank below its offset when: [t0] the brain-cli rewrote the transcript shorter then: the stop reseeds, and keeps its last human turn 1`] = `
+"🪝 hooks.dispatch · Stop · intake capture reseeded
+   ├─ transcript = t1
+   ├─ offset = 859, size = 280
+   └─ reseeded at its last human turn"
+`;
+
+exports[`setCloneExchangeIntakeStop given: [case7] a stop whose capture faults when: [t0] the capture cannot write its stamp then: the stop says the capture faulted, and the consumers still ran 1`] = `
+"🪝 hooks.dispatch · Stop · intake capture faulted
+   ├─ cause = EISDIR: illegal operation on a directory, open '<repo>/clone/.intake/.stamp'
+   └─ fix = the next stop retries the capture; the consumers ran on the records already kept"
+`;

@@ -1,0 +1,77 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule whose slug would name a path outside the intake dir when: the matcher is intake: then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer slug is lowercase words joined by dashes, not ''
+
+{
+  "consumer": "intake:",
+  "hint": "rename the consumer in Role.build hooks.onIntake, then run \`rhx init --hooks\` to rewrite the manifest"
+}"
+`;
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule whose slug would name a path outside the intake dir when: the matcher is intake:../x then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer slug is lowercase words joined by dashes, not '../x'
+
+{
+  "consumer": "intake:../x",
+  "hint": "rename the consumer in Role.build hooks.onIntake, then run \`rhx init --hooks\` to rewrite the manifest"
+}"
+`;
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule whose slug would name a path outside the intake dir when: the matcher is intake:A then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer slug is lowercase words joined by dashes, not 'A'
+
+{
+  "consumer": "intake:A",
+  "hint": "rename the consumer in Role.build hooks.onIntake, then run \`rhx init --hooks\` to rewrite the manifest"
+}"
+`;
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule whose slug would name a path outside the intake dir when: the matcher is intake:a/b then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer slug is lowercase words joined by dashes, not 'a/b'
+
+{
+  "consumer": "intake:a/b",
+  "hint": "rename the consumer in Role.build hooks.onIntake, then run \`rhx init --hooks\` to rewrite the manifest"
+}"
+`;
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule with no valid timeout when: the timeout is -5 then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer declares no valid timeout
+
+{
+  "consumer": "intake:inbox",
+  "timeoutSeconds": "-5",
+  "hint": "declare \`timeout\` as a positive duration in Role.build hooks.onIntake (e.g. 'PT5S'), then run \`rhx init --hooks\`"
+}"
+`;
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule with no valid timeout when: the timeout is 0 then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer declares no valid timeout
+
+{
+  "consumer": "intake:inbox",
+  "timeoutSeconds": "0",
+  "hint": "declare \`timeout\` as a positive duration in Role.build hooks.onIntake (e.g. 'PT5S'), then run \`rhx init --hooks\`"
+}"
+`;
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule with no valid timeout when: the timeout is Infinity then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer declares no valid timeout
+
+{
+  "consumer": "intake:inbox",
+  "timeoutSeconds": "Infinity",
+  "hint": "declare \`timeout\` as a positive duration in Role.build hooks.onIntake (e.g. 'PT5S'), then run \`rhx init --hooks\`"
+}"
+`;
+
+exports[`asCloneExchangeIntakeConsumerOfRule given: a consumer rule with no valid timeout when: the timeout is NaN then: it is refused, and names the fix 1`] = `
+"✋ ConstraintError: an intake consumer declares no valid timeout
+
+{
+  "consumer": "intake:inbox",
+  "timeoutSeconds": "NaN",
+  "hint": "declare \`timeout\` as a positive duration in Role.build hooks.onIntake (e.g. 'PT5S'), then run \`rhx init --hooks\`"
+}"
+`;

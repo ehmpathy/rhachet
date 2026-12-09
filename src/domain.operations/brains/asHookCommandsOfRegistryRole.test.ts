@@ -37,6 +37,18 @@ const registry = {
       },
     }),
     genRole({ slug: 'lifeguard', hooks: undefined }),
+    genRole({
+      slug: 'spotter',
+      hooks: {
+        onIntake: [
+          {
+            slug: 'swell-cue',
+            command: 'rhx swell.cue --when hook.onStop',
+            timeout: 'PT5S',
+          },
+        ],
+      },
+    }),
   ],
 };
 
@@ -63,6 +75,20 @@ describe('asHookCommandsOfRegistryRole', () => {
         ).toEqual({ commands: [], error: null });
       });
     });
+
+    when(
+      '[t1b] the commands of a role with only an intake consumer are read',
+      () => {
+        then('the consumer command is returned', () => {
+          expect(
+            asHookCommandsOfRegistryRole({ registry, role: 'spotter' }),
+          ).toEqual({
+            commands: ['rhx swell.cue --when hook.onStop'],
+            error: null,
+          });
+        });
+      },
+    );
 
     when('[t2] the commands of a role the registry lacks are read', () => {
       then('an error names the role, never an empty list', () => {
