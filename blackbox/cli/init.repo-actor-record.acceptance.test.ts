@@ -386,4 +386,50 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       });
     });
   });
+
+  given('[case7] a legacy replay whose role list hand-names a lens (F12)', () => {
+    const dir = genTempDir({ slug: 'record-legacy-hand-named' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      // a legacy record that never held the lens: only the old replay's list names it
+      writeFileSync(
+        join(dir, RECORD_PATH),
+        JSON.stringify({
+          schemaVersion: 1,
+          brain: 'claude',
+          roles: ['any', 'mechanic'],
+          rolesDelta: null,
+        }),
+      );
+    });
+
+    when('[t0] the old replay runs, as the first install after the upgrade does', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--hooks', '--roles', 'mechanic', 'persona.carol'],
+          cwd: dir,
+        }),
+      );
+
+      then('the lens drops: the record holds any and mechanic', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('no session boots the lens', () => {
+        expect(getOneRepoActorBoot({ dir })).not.toContain('role=persona.carol/');
+      });
+
+      then('the report names the lens beside the command that restores it', () => {
+        expect(run.stdout).toContain('these .this roles no longer boot by default');
+        expect(run.stdout).toContain('rhx init +persona.carol');
+      });
+
+      then('the report a human reads is locked', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
+    });
+  });
 });

@@ -27,4 +27,14 @@ clean — a keep is one filter change in the seed (package slugs ∪ `any` ∪ l
 
 ## .verdict
 
-drop (director). the commander's ruling is awaited.
+drop, per the wish default, with the lens named in the init report beside `rhx init +<role>` —
+ruled by the director, 2026-11-02.
+
+## .landed
+
+- `src/domain.operations/actor/repo/asRepoActorRecordNext.ts` — a lens an absolute list names on a
+  create or a re-seed joins `dropped`, so the report names it. before, it dropped in silence unless
+  the old record held it too
+- clamps: `asRepoActorRecordNext.test.ts` (an absent record; a legacy record that lacked the lens; a
+  `+x` of the same init restores it), seen red with the fix neutered;
+  `blackbox/cli/init.repo-actor-record.acceptance.test.ts` [case7], the old replay run as an install runs it

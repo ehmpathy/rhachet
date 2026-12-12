@@ -13,11 +13,12 @@
 | [F9](./inventory.of=fulcrums.case=F9-this-roles-stay-out-of-prepare-rhachet.md) | `.this` roles stay out of `prepare:rhachet` | clean | superseded (S7) — no role list there at all | — |
 | [F10](./inventory.of=fulcrums.case=F10-bare-init-always-syncs-hooks-and-keys.md) | a bare `rhx init` always syncs hooks and the keyrack manifest | clean | ruled — agreed | 100% |
 | [F11](./inventory.of=fulcrums.case=F11-the-record-keeps-slugs.md) | the record keeps slugs, not `repo/role` refs | clean | best-guessed | 80% |
-| [F13](./inventory.of=fulcrums.case=F13-upgrade-converges-the-record.md) | `rhx upgrade` converges the record as init does | clean | asked (commander, blueprint Q1) — lean (a) | 75% |
-| [F14](./inventory.of=fulcrums.case=F14-a-linked-package-role-is-ambient.md) | a linked package role is ambient whether or not recorded | clean | asked (commander, blueprint Q2) — lean (b) | 75% |
-| [F12](./inventory.of=fulcrums.case=F12-a-hand-named-this-role-in-a-legacy-list-drops.md) | a `.this` role hand-named in a legacy list drops on seed | clean | ruled (director) — drop; on fleet.asks for the commander | 80% |
+| [F13](./inventory.of=fulcrums.case=F13-upgrade-converges-the-record.md) | `rhx upgrade` converges the record as init does | clean | ruled (director, 2026-11-02) — best guess (a) holds; pr review may flip | 75% |
+| [F14](./inventory.of=fulcrums.case=F14-a-linked-package-role-is-ambient.md) | a linked package role is ambient whether or not recorded | clean | ruled (director, 2026-11-02) — best guess (b) holds; pr review may flip | 75% |
+| [F12](./inventory.of=fulcrums.case=F12-a-hand-named-this-role-in-a-legacy-list-drops.md) | a `.this` role hand-named in a legacy list drops on seed | clean | ruled (director, 2026-11-02) — drop, named in the report | 95% |
 | [F15](./inventory.of=fulcrums.case=F15-a-hook-load-fault-fails-init.md) | a hook load fault fails init, even on a bare init | clean | best-guessed | 80% |
 | [F16](./inventory.of=fulcrums.case=F16-an-unasked-keys-sync-with-no-org-skips-visibly.md) | an unasked keys sync with no detectable org skips visibly | clean | best-guessed | 75% |
 | [F17](./inventory.of=fulcrums.case=F17-extant-shapes-the-change-rides-through-stay.md) | extant shapes this change rides through stay as they are | clean | best-guessed | 80% |
 | [F18](./inventory.of=fulcrums.case=F18-a-newer-schema-manifest-is-a-malfunction.md) | an actor manifest from a newer schema stays a MalfunctionError | clean | best-guessed | 75% |
-| [F19](./inventory.of=fulcrums.case=F19-a-hand-linked-package-role-is-recorded-by-the-next-init.md) | a package role linked outside init is recorded by the next init | clean | best-guessed | 80% |
+| [F19](./inventory.of=fulcrums.case=F19-a-hand-linked-package-role-is-recorded-by-the-next-init.md) | a package role linked outside init is recorded by the next init | clean | ruled (director, 2026-11-02) — best guess holds; pr review may flip | 80% |
+| [F20](./inventory.of=fulcrums.case=F20-review-runs-on-published-rhachet-until-the-rebase.md) | the 5.1 review runs on the published rhachet 1.50.1; `link:.` restored at the done gate | clean | ruled (director, 2026-11-02) — restore owed | 90% |

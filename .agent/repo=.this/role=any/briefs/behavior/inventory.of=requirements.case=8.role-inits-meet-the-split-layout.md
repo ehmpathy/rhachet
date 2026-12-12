@@ -17,7 +17,12 @@ stays.
   `ehmpathy/rhachet-roles-ehmpathy#895` design) finds the file in place, and after one `rhx init` or
   one `rhx upgrade` its allows sit in the repo actor's `settings.of.repo.json`, `settings.json` is the
   grove arrow, and naught it wrote is dropped
-- bare `rhx init` and `rhx init --hooks` run no role init, so they take no early layout step
+- every init form takes the early layout step, a bare `rhx init` and `rhx init --hooks` included: a
+  bare init links each recorded package role not yet linked, so it can run a role init too, and
+  every init syncs hooks (F10, F15)
+  - .amended = 2026-11-02, by the rhachet-ktlo director, to conform to F10/F15
+    (`v2026_10_18.fix-native-roles-not-ambient`). it read: *bare `rhx init` and `rhx init --hooks`
+    run no role init, so they take no early layout step*
 
 ## .clamp — landed 2026-10-09
 

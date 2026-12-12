@@ -154,6 +154,60 @@ const TEST_CASES = [
     },
   },
   {
+    description:
+      'an absolute list on an absent record drops a hand-named lens, and names it (F12)',
+    given: {
+      record: null,
+      deltas: {
+        additions: [],
+        subtractions: [],
+        absolute: ['mechanic', 'persona.carol'],
+      },
+    },
+    expect: {
+      roles: ['any', 'mechanic'],
+      effect: 'CREATED',
+      dropped: [{ slug: 'persona.carol', cause: 'lens' }],
+    },
+  },
+  {
+    description:
+      'an absolute list on a legacy record names a hand-named lens the record lacked (F12)',
+    given: {
+      record: { roles: ['any', 'mechanic'], rolesCurated: false },
+      deltas: {
+        additions: [],
+        subtractions: [],
+        absolute: ['mechanic', 'keyrack', 'persona.carol'],
+      },
+    },
+    expect: {
+      roles: ['any', 'mechanic'],
+      effect: 'RESEEDED',
+      dropped: [
+        { slug: 'keyrack', cause: 'lens' },
+        { slug: 'persona.carol', cause: 'lens' },
+      ],
+    },
+  },
+  {
+    description:
+      'a hand-named lens that a +x of the same init restores is not named as dropped',
+    given: {
+      record: null,
+      deltas: {
+        additions: ['persona.carol'],
+        subtractions: [],
+        absolute: ['mechanic', 'persona.carol'],
+      },
+    },
+    expect: {
+      roles: ['any', 'mechanic', 'persona.carol'],
+      effect: 'CREATED',
+      dropped: [],
+    },
+  },
+  {
     description: '+lens on an absent record creates the seed with the lens',
     given: {
       record: null,

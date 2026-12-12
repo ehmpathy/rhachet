@@ -8,7 +8,8 @@ import { isRepoActorRecordLegacy } from './isRepoActorRecordLegacy';
 
 /**
  * .what = a role the converge took out of the record, and why
- * .note = `lens` — a legacy record's `.this` role, not seeded (it can be restored by
+ * .note = `lens` — a `.this` role a legacy record held, or a legacy replay's list named, that
+ *   the seed omits (it can be restored by
  *   `rhx init +<slug>`); `absent` — a recorded slug no `.this` dir or installed package holds
  */
 type RoleDropped = { slug: RoleSlug; cause: 'lens' | 'absent' };
@@ -110,9 +111,24 @@ export const asRepoActorRecordNext = (input: {
         ? 'FOUND'
         : 'UPDATED';
 
+  // a lens hand-named in a legacy replay's list drops on a create or a re-seed (F12), and is
+  //   named beside the command that restores it, as a lens the old record held is
+  const lensesHandNamed: RoleDropped[] =
+    base.effect === 'FOUND'
+      ? []
+      : (input.deltas.absolute ?? [])
+          .filter((slug) => input.slugsThis.includes(slug))
+          .map((slug) => ({ slug, cause: 'lens' as const }));
+
   // a slug is reported dropped only if the result lacks it — `any`, or a lens a `+x` of this
   //   same init restores, is never named as gone while the record still holds it
-  const dropped = base.dropped.filter((one) => !roles.includes(one.slug));
+  const dropped = [...base.dropped, ...lensesHandNamed]
+    .filter(
+      (one, index, all) =>
+        all.findIndex((other) => other.slug === one.slug) === index,
+    )
+    .filter((one) => !roles.includes(one.slug))
+    .sort((left, right) => left.slug.localeCompare(right.slug));
 
   return { roles, effect, dropped };
 };
