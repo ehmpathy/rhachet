@@ -1,3 +1,5 @@
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
+
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 import { REPO_ACTOR_EXID } from '@src/domain.operations/actor/enrolled/constants';
@@ -7,22 +9,49 @@ import { withAbsentAsNull } from '@src/infra/withAbsentAsNull';
 import { getOneRepoActorRecordPath } from './getOneRepoActorRecordPath';
 
 /**
+ * .what = whether an error is the manifest parse's verdict that the text is corrupt
+ * .why = a corrupt repo actor record is the caller's to fix; every other fault is not
+ */
+const isManifestCorruptError = (error: unknown): error is MalfunctionError =>
+  error instanceof MalfunctionError &&
+  error.message.includes('enrolled actor manifest is corrupt');
+
+/**
  * .what = the repo actor record — `actor.via.repo=ambient/actor.json` — or null when absent
  * .why = the record is the repo's tracked definition of the ambient roles; every reader of
  *        "ambient" starts here
  *
- * .note = a corrupt or too-new record fails loud (`getOneActorOndiskManifest`)
+ * .note = a corrupt record is a ConstraintError that names its fix: the record is tracked, so
+ *   a hand edit or a merge conflict left in it is the human's to repair, then `rhx init`
+ * .note = a too-new record fails loud with its upgrade hint (`getOneActorOndiskManifest`)
  */
 export const getOneRepoActorRecord = (input: {
   repoPath: string;
 }): { brain: BrainSlug; roles: RoleSlug[]; rolesCurated: boolean } | null => {
-  const manifest = withAbsentAsNull({
-    read: () =>
-      getOneActorOndiskManifest({
-        manifestPath: getOneRepoActorRecordPath({ repoPath: input.repoPath }),
-        exid: REPO_ACTOR_EXID,
-      }),
-  });
+  const recordPath = getOneRepoActorRecordPath({ repoPath: input.repoPath });
+
+  // read the record; absent reads as null, corrupt names its fix
+  const manifest = (() => {
+    try {
+      return withAbsentAsNull({
+        read: () =>
+          getOneActorOndiskManifest({
+            manifestPath: recordPath,
+            exid: REPO_ACTOR_EXID,
+          }),
+      });
+    } catch (error) {
+      if (!isManifestCorruptError(error)) throw error;
+      return ConstraintError.throw(
+        'the repo actor record is corrupt — fix actor.json, then run `rhx init`',
+        {
+          recordPath,
+          hint: 'settle the merge conflict in it, or restore it via `git checkout -- <recordPath>`. a delete drops the lenses it records: `rhx init` then re-seeds it from the ambient roles alone',
+          cause: error,
+        },
+      );
+    }
+  })();
   if (manifest === null) return null;
   return {
     brain: manifest.brain,

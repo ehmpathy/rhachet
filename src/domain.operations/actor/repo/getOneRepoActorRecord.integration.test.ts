@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import {
   genTempDir,
   getError,
@@ -8,7 +9,9 @@ import {
 } from 'test-fns';
 
 import { genSampleFileTree } from '@src/.test/assets/genSampleFileTree';
+import { setActorOndiskManifestWithinLock } from '@src/domain.operations/actor/enrolled/setActorOndiskManifest';
 
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { getOneRepoActorRecord } from './getOneRepoActorRecord';
 import { getOneRepoActorRecordPath } from './getOneRepoActorRecordPath';
@@ -101,8 +104,79 @@ describe('getOneRepoActorRecord', () => {
         const error = await getError(async () =>
           getOneRepoActorRecord({ repoPath }),
         );
-        expect(error).toBeInstanceOf(Error);
+        expect(error).toBeInstanceOf(ConstraintError);
         expect(error.message).toContain('actor.json');
+        expect(error.message).toContain('rhx init');
+      });
+    });
+  });
+
+  given('[case5] a record left with merge conflict markers', () => {
+    // two branches each added a role; the merge left both sides in the tracked record
+    when('[t0] the record is read', () => {
+      then(
+        'it is a ConstraintError whose hint names the conflict and the delete cost',
+        async () => {
+          const repoPath = genRepoWithRecordText({
+            slug: 'record-conflict',
+            text: [
+              '{',
+              '  "schemaVersion": 1,',
+              '  "brain": "claude",',
+              '  "roles": [',
+              '    "any",',
+              '<<<<<<< HEAD',
+              '    "mechanic",',
+              '=======',
+              '    "persona.carol",',
+              '>>>>>>> lens',
+              '  ],',
+              '  "rolesDelta": null,',
+              '  "rolesCurated": true',
+              '}',
+            ].join('\n'),
+          });
+          const error = await getError(async () =>
+            getOneRepoActorRecord({ repoPath }),
+          );
+          expect(error).toBeInstanceOf(ConstraintError);
+          expect(JSON.stringify(error)).toContain('merge conflict');
+          expect(JSON.stringify(error)).toContain('a delete drops the lenses');
+        },
+      );
+    });
+  });
+
+  given('[case6] a record that the one writer wrote', () => {
+    const scene = useBeforeAll(async () => {
+      const repoPath = genTempDir({ slug: 'record-written' });
+      const actorDir = dirname(getOneRepoActorRecordPath({ repoPath }));
+      mkdirSync(actorDir, { recursive: true });
+      setActorOndiskManifestWithinLock({
+        actorDir,
+        brain: 'claude',
+        roles: ['any', 'mechanic', 'persona.carol'],
+        rolesDelta: null,
+        rolesCurated: true,
+      });
+      return {
+        repoPath,
+        text: readFileSync(getOneRepoActorRecordPath({ repoPath }), 'utf8'),
+      };
+    });
+
+    when('[t0] the record text is read', () => {
+      then('each role sits on its own line, so a diff names one role', () => {
+        expect(scene.text).toContain('\n    "persona.carol"');
+        expect(scene.text).toMatchSnapshot();
+      });
+
+      then('it reads back to the same record', () => {
+        expect(getOneRepoActorRecord({ repoPath: scene.repoPath })).toEqual({
+          brain: 'claude',
+          roles: ['any', 'mechanic', 'persona.carol'],
+          rolesCurated: true,
+        });
       });
     });
   });

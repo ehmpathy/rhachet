@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getOneRepoActorRecord given: [case6] a record that the one writer wrote when: [t0] the record text is read then: each role sits on its own line, so a diff names one role 1`] = `
+"{
+  "schemaVersion": 1,
+  "brain": "claude",
+  "roles": [
+    "any",
+    "mechanic",
+    "persona.carol"
+  ],
+  "rolesDelta": null,
+  "rolesCurated": true
+}
+"
+`;
