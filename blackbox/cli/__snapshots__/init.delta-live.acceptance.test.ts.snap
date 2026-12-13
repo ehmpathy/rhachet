@@ -12,9 +12,8 @@ exports[`init role delta → a delta actor with a live clone (acceptance) given:
 🔑 keyrack init
    ├─ org = ehmpathy
    ├─ extends
-   │  ├─ .agent/repo=bhrain/role=driver/keyrack.yml
    │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
-   └─ found .agent/keyrack.yml (no changes)
+   └─ updated .agent/keyrack.yml
 
 🧠 brain://hash=692c8604
    ├─ boot.md

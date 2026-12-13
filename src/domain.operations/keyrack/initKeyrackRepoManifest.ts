@@ -3,10 +3,13 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 import { asKeyrackManifestOrgText } from '@src/access/daos/daoKeyrackRepoManifest/hydrate/asKeyrackManifestOrgText';
 import { withKeyrackManifestWriteLock } from '@src/access/daos/daoKeyrackRepoManifest/withKeyrackManifestWriteLock';
+import { getOnePackageJsonOrNull } from '@src/domain.operations/init/prep/getOnePackageJsonOrNull';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { asKeyrackExtendsConverged } from './asKeyrackExtendsConverged';
+import { asRoleReposOfPackageJson } from './asRoleReposOfPackageJson';
 import { discoverRoleKeyracks } from './discoverRoleKeyracks';
 import { getOrgFromPackageJson } from './getOrgFromPackageJson';
 
@@ -15,9 +18,10 @@ import { getOrgFromPackageJson } from './getOrgFromPackageJson';
  * .why = enables `rhachet init --keys` CLI command
  *
  * behavior:
- * - roles: required, which roles to extend (fail-fast if role lacks keyrack)
  * - org: auto-detect from package.json only, error if undetectable
- * - extends: discover keyracks for specified roles, merge with findsert semantics
+ * - roles: the whole role set (the record, or actors.yml), never a subset
+ * - extends: discover keyracks for those roles; add each, drop an owned one no role names
+ *   (an installed package's role keyrack), keep every other entry
  * - env sections: env.prod, env.prep, env.test (present for user to populate)
  *
  * .note = returns 'created' if manifest was absent
@@ -63,24 +67,37 @@ export const initKeyrackRepoManifest = async (
     context,
   );
 
+  // the repos whose role keyracks this sync owns, so it may drop one the roles no longer name
+  const reposInstalled = asRoleReposOfPackageJson({
+    pkg: getOnePackageJsonOrNull({ dir: context.gitroot })?.pkg ?? null,
+  });
+
   // read, merge, and write under one lock, so a parallel keyrack write is never lost
   return withKeyrackManifestWriteLock(
     { gitroot: context.gitroot, path: manifestPath },
     () =>
       existsSync(manifestPath)
-        ? setExtendsIntoManifestFile({ manifestPath, org, roleKeyracks })
+        ? setExtendsIntoManifestFile({
+            manifestPath,
+            org,
+            roleKeyracks,
+            reposInstalled,
+          })
         : genManifestFile({ manifestPath, org, roleKeyracks }),
   );
 };
 
 /**
- * .what = merge role keyracks into the extends of an extant manifest file
- * .why = findsert semantics: add the absent, preserve the extant; the caller holds the lock
+ * .what = converge the extends of an extant manifest file to the roles asked for
+ * .why = add each absent role keyrack; drop one this sync owns for a role no longer asked for;
+ *        keep every entry it does not own (asKeyrackExtendsConverged)
+ * .note = the caller has the lock
  */
 const setExtendsIntoManifestFile = (input: {
   manifestPath: string;
   org: string;
   roleKeyracks: string[];
+  reposInstalled: string[];
 }): {
   effect: 'found' | 'updated';
   manifestPath: string;
@@ -95,13 +112,15 @@ const setExtendsIntoManifestFile = (input: {
     fallback: input.org,
   });
 
-  // merge extends: findsert semantics (add absent, preserve extant)
+  // converge extends: add the asked, drop the owned and unasked, keep the rest
   const extendsCurrent = Array.isArray(parsed.extends)
     ? (parsed.extends as string[])
     : [];
-  const extendsMerged = [
-    ...new Set([...extendsCurrent, ...input.roleKeyracks]),
-  ].sort();
+  const extendsMerged = asKeyrackExtendsConverged({
+    extendsCurrent,
+    roleKeyracks: input.roleKeyracks,
+    reposInstalled: input.reposInstalled,
+  });
 
   // no change needed when the merge equals what is on disk
   const extendsChanged =

@@ -234,9 +234,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case4] add and remove
 🔑 keyrack init
    ├─ org = ehmpathy
    ├─ extends
-   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
    │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
-   └─ found .agent/keyrack.yml (no changes)
+   └─ updated .agent/keyrack.yml
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
@@ -642,9 +641,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case21] a repo with m
 🔑 keyrack init
    ├─ org = ehmpathy
    ├─ extends
-   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
    │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
-   └─ found .agent/keyrack.yml (no changes)
+   └─ updated .agent/keyrack.yml
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
@@ -739,9 +737,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case23] comma-form mu
 🔑 keyrack init
    ├─ org = ehmpathy
    ├─ extends
-   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
    │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
-   └─ found .agent/keyrack.yml (no changes)
+   └─ updated .agent/keyrack.yml
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
@@ -787,9 +784,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case24] comma-form mi
 🔑 keyrack init
    ├─ org = ehmpathy
    ├─ extends
-   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
    │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
-   └─ found .agent/keyrack.yml (no changes)
+   └─ updated .agent/keyrack.yml
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
