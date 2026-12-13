@@ -234,6 +234,12 @@ describe('rhx init — the repo actor record (acceptance)', () => {
         expect(getOneRepoActorBoot({ dir })).not.toContain('role=persona.carol/');
       });
 
+      then('the removal summary a human reads is locked', () => {
+        // a `.this` removal never unlinks, so it carries no subtractions subtree; the record
+        //   block names what it removed
+        expect(asSummaryBlock({ stdout: run.stdout, dir })).toMatchSnapshot();
+      });
+
       then('the lens dir stays, so it is still enrollable by name', () => {
         expect(existsSync(join(dir, '.agent/repo=.this/role=persona.carol'))).toEqual(
           true,

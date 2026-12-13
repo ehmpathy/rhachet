@@ -80,6 +80,41 @@ exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this 
 "
 `;
 
+exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this role made ambient, then dropped, via init (vision case 5) when: [t1] \`rhx init -persona.carol\` then: the removal summary a human reads is locked 1`] = `
+"🔧 init roles (incremental)
+   └─ untouched (1)
+
+🎭 repo actor
+   ├─ updated — 2 roles
+   ├─ removed
+   │  └─ persona.carol
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
 exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo from a prior release upgrades (vision case 3) when: [t0] a bare \`rhx init\`, as the next install runs it then: the upgrade report a human reads is locked 1`] = `
 "🎭 repo actor
    ├─ upgraded — 2 roles
