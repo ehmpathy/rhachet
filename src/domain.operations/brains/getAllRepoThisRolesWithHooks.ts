@@ -3,9 +3,6 @@ import { ConstraintError } from 'helpful-errors';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
-import { asRepoActorRecordCuratedRolesOrNull } from '@src/domain.operations/actor/repo/asRepoActorRecordCuratedRolesOrNull';
-import { asRepoActorRecordSeed } from '@src/domain.operations/actor/repo/asRepoActorRecordSeed';
-import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
 import { PREFIX_ROLE_DIR } from '@src/domain.operations/role/constants';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
@@ -121,6 +118,8 @@ const asBudgetHookCarrierOrNull = (input: {
  */
 export const getAllRepoThisRolesWithHooks = (input: {
   gitroot: string;
+  /** the ambient role slugs, from the one resolver (`getAllRepoActorRoleRefs`) */
+  rolesAmbient: string[];
 }): {
   roles: HasRepo<Role>[];
   errors: Array<{ repoSlug: string; roleSlug: string; error: Error }>;
@@ -141,18 +140,6 @@ export const getAllRepoThisRolesWithHooks = (input: {
 
   // list the role dirs; an absent `.this` dir declares no role
   const roleDirNames = getAllRoleDirNames({ dir: repoThisDir });
-
-  // the `.this` roles that boot by default: those the repo actor record names. an absent or
-  //   legacy record reads as its seed, the same seed every other reader uses (F7)
-  const record = getOneRepoActorRecord({ repoPath: input.gitroot });
-  const rolesAmbient: string[] =
-    asRepoActorRecordCuratedRolesOrNull({ record }) ??
-    asRepoActorRecordSeed({
-      refsLinked: roleDirNames.map((name) => ({
-        repo: '.this',
-        role: asRoleSlugOfDirName({ name }),
-      })),
-    });
 
   // ⚠️ .note = deliberate mutation — three accumulators, scoped to this function
   const budgeted: Array<{ roleSlug: string; roleDir: string }> = [];
@@ -183,7 +170,10 @@ export const getAllRepoThisRolesWithHooks = (input: {
   }
 
   // one carrier is enough; every other budgeted role is swept by the same `--all` check
-  const carrier = asBudgetHookCarrierOrNull({ budgeted, rolesAmbient });
+  const carrier = asBudgetHookCarrierOrNull({
+    budgeted,
+    rolesAmbient: input.rolesAmbient,
+  });
   if (carrier) roles.push(asRepoThisRole(carrier));
 
   // a mod pin drifts like a budget, and a clone's boot drifts once it outlives a render, so a mod

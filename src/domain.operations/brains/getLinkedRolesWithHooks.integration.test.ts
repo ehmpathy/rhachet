@@ -433,4 +433,49 @@ describe('getLinkedRolesWithHooks (integration)', () => {
       });
     });
   });
+
+  given(
+    '[case9] a manifest whose ambient actor declares a budgeted .this lens',
+    () => {
+      when('[t0] the root hook sync reads the roles', () => {
+        // .why = the carrier must be a role every bare enroll boots. under a manifest the
+        //        `ambient:` actor names that set, not the repo actor record, so the carrier
+        //        reads the same resolver the boot render reads
+        const scene = useBeforeAll(async () => {
+          const gitroot = genRepoWithLinkedRoles({
+            slug: 'getLinkedRoles-manifest-lens-carrier',
+            linked: { '.this': ['any', 'tuner'] },
+          });
+          writeFileSync(
+            join(gitroot, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+            'briefs:\n  say: []\n',
+          );
+          writeFileSync(
+            join(gitroot, '.agent', 'repo=.this', 'role=tuner', 'boot.yml'),
+            'budget:\n  tokens: 5_000\nbriefs:\n  say: []\n',
+          );
+          writeFileSync(
+            join(gitroot, '.agent', 'actors.yml'),
+            [
+              "ambient: '@crew'",
+              'actor:',
+              '  - slug: crew',
+              '    brain: claude',
+              '    roles: [.this/any, .this/tuner]',
+              '',
+            ].join('\n'),
+          );
+          const context = new ContextCli({ cwd: gitroot, gitroot });
+          return getLinkedRolesWithHooks({ rolesHeld: null }, context);
+        });
+
+        then('the lens the ambient actor declares carries the sweep', () => {
+          expect(scene.errors).toEqual([]);
+          expect(
+            scene.roles.map((role) => `${role.repo}/${role.slug}`),
+          ).toEqual(['.this/tuner']);
+        });
+      });
+    },
+  );
 });

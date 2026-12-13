@@ -9,10 +9,9 @@ import {
 } from 'test-fns';
 
 import { genSampleFileTree } from '@src/.test/assets/genSampleFileTree';
-import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
 
 import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import {
   getAllRepoThisRolesWithHooks,
   REPO_THIS_BUDGET_HOOK_COMMAND,
@@ -40,6 +39,22 @@ const BOOT_YML_BUDGETED = 'budget:\n  tokens: 5_000\nbriefs:\n  say: []\n';
 const BOOT_YML_UNBUDGETED = 'briefs:\n  say: []\n';
 
 /**
+ * .what = the ambient set of a repo with no lens recorded: `any` alone, among `.this` roles
+ * .note = the caller derives it via `getAllRepoActorRoleRefs`; these scenes name it directly
+ */
+const ROLES_AMBIENT_ANY = ['any'];
+
+/**
+ * .what = the result of a read that arms no sweep
+ */
+const RESULT_UNARMED = {
+  roles: [],
+  errors: [],
+  isCloned: false,
+  isArmedByMods: false,
+};
+
+/**
  * .what = clamps when rhachet arms its one framework-owned hook, the `.this` budget gate
  * .why = the gate is the opt-in a `boot.yml` budget buys; a reader that drops it leaves a cap
  *        no stop enforces, and one that installs it per role runs the repo-wide sweep N times
@@ -51,6 +66,7 @@ describe('getAllRepoThisRolesWithHooks', () => {
     const scene = useBeforeAll(async () => ({
       result: getAllRepoThisRolesWithHooks({
         gitroot: genTempDir({ slug: 'repo-this-hooks-absent' }),
+        rolesAmbient: ROLES_AMBIENT_ANY,
       }),
     }));
 
@@ -73,6 +89,7 @@ describe('getAllRepoThisRolesWithHooks', () => {
           slug: 'repo-this-hooks-unbudgeted',
           roles: { any: BOOT_YML_UNBUDGETED, notes: null },
         }),
+        rolesAmbient: ROLES_AMBIENT_ANY,
       }),
     }));
 
@@ -90,70 +107,32 @@ describe('getAllRepoThisRolesWithHooks', () => {
 
   given('[case3] one budgeted lens beside an unbudgeted any', () => {
     const scene = useBeforeAll(async () => {
-      const gitrootNoRecord = genRepoWithRoleBoots({
-        slug: 'repo-this-hooks-one-norecord',
-        roles: { any: BOOT_YML_UNBUDGETED, tuner: BOOT_YML_BUDGETED },
-      });
-      const gitrootRecorded = genRepoWithRoleBoots({
+      const gitroot = genRepoWithRoleBoots({
         slug: 'repo-this-hooks-one',
         roles: { any: BOOT_YML_UNBUDGETED, tuner: BOOT_YML_BUDGETED },
       });
-      genSampleFileTree({
-        dir: dirname(getOneRepoActorRecordPath({ repoPath: gitrootRecorded })),
-        files: {
-          'actor.json': JSON.stringify({
-            schemaVersion: 1,
-            brain: 'claude',
-            roles: ['any', 'tuner'],
-            rolesDelta: null,
-            rolesCurated: true,
-          }),
-        },
-      });
-      const gitrootLegacy = genRepoWithRoleBoots({
-        slug: 'repo-this-hooks-one-legacy',
-        roles: { any: BOOT_YML_UNBUDGETED, tuner: BOOT_YML_BUDGETED },
-      });
-      // a legacy record: written whole by an enroll before this release, no curated mark
-      genSampleFileTree({
-        dir: dirname(getOneRepoActorRecordPath({ repoPath: gitrootLegacy })),
-        files: {
-          'actor.json': JSON.stringify({
-            schemaVersion: 1,
-            brain: 'claude',
-            roles: ['any', 'tuner'],
-            rolesDelta: null,
-          }),
-        },
-      });
       return {
-        resultNoRecord: getAllRepoThisRolesWithHooks({
-          gitroot: gitrootNoRecord,
+        resultNotAmbient: getAllRepoThisRolesWithHooks({
+          gitroot,
+          rolesAmbient: ROLES_AMBIENT_ANY,
         }),
-        resultLegacy: getAllRepoThisRolesWithHooks({ gitroot: gitrootLegacy }),
-        result: getAllRepoThisRolesWithHooks({ gitroot: gitrootRecorded }),
+        result: getAllRepoThisRolesWithHooks({
+          gitroot,
+          rolesAmbient: ['any', 'tuner'],
+        }),
       };
     });
 
-    when('[t0.1] only a legacy record names the lens', () => {
-      then(
-        'no gate is armed: a legacy record reads as its seed, whose one .this role is any (F7)',
-        () => {
-          expect(scene.resultLegacy).toEqual({ roles: [], errors: [] });
-        },
-      );
-    });
-
-    when('[t0] no record names the lens', () => {
+    when('[t0] the ambient set does not name the lens', () => {
       then(
         'no gate is armed, since a clone would refuse a hook of a role it does not boot (F3)',
         () => {
-          expect(scene.resultNoRecord).toEqual({ roles: [], errors: [] });
+          expect(scene.resultNotAmbient).toEqual(RESULT_UNARMED);
         },
       );
     });
 
-    when('[t1] the record names the lens as ambient', () => {
+    when('[t1] the ambient set names the lens', () => {
       then('the budgeted role carries the gate, under repo=.this', () => {
         expect(scene.result.errors).toEqual([]);
         expect(
@@ -186,6 +165,7 @@ describe('getAllRepoThisRolesWithHooks', () => {
             keyrack: BOOT_YML_BUDGETED,
           },
         }),
+        rolesAmbient: ['alpha', 'any', 'keyrack', 'tuner'],
       }),
     }));
 
@@ -210,6 +190,7 @@ describe('getAllRepoThisRolesWithHooks', () => {
             broken: 'budget:\n  tokens: lots\n',
           },
         }),
+        rolesAmbient: ROLES_AMBIENT_ANY,
       }),
     }));
 
@@ -236,6 +217,7 @@ describe('getAllRepoThisRolesWithHooks', () => {
           slug: 'repo-this-hooks-badyaml',
           roles: { any: 'budget: [unclosed\n' },
         }),
+        rolesAmbient: ROLES_AMBIENT_ANY,
       }),
     }));
 
@@ -264,7 +246,10 @@ describe('getAllRepoThisRolesWithHooks', () => {
         'the read fault throws, never returned as a spec error',
         async () => {
           const error = await getError(() =>
-            getAllRepoThisRolesWithHooks({ gitroot: gitroot.path }),
+            getAllRepoThisRolesWithHooks({
+              gitroot: gitroot.path,
+              rolesAmbient: ROLES_AMBIENT_ANY,
+            }),
           );
           expect((error as NodeJS.ErrnoException).code).toEqual('EISDIR');
         },
@@ -286,7 +271,12 @@ describe('getAllRepoThisRolesWithHooks', () => {
         dir: join(repo, '.agent', 'repo=.mods', 'role=mechanic'),
         files: { 'boot.yml': 'of: ehmpathy/mechanic@1.0.0\n' },
       });
-      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+      return {
+        result: getAllRepoThisRolesWithHooks({
+          gitroot: repo,
+          rolesAmbient: ROLES_AMBIENT_ANY,
+        }),
+      };
     });
 
     when('[t0] the roles are read', () => {
@@ -314,7 +304,12 @@ describe('getAllRepoThisRolesWithHooks', () => {
         dir: join(repo, '.agent', 'repo=.mods', 'role=surfer'),
         files: { 'boot.yml': 'of: test/surfer@1.0.0\n' },
       });
-      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+      return {
+        result: getAllRepoThisRolesWithHooks({
+          gitroot: repo,
+          rolesAmbient: ROLES_AMBIENT_ANY,
+        }),
+      };
     });
 
     when('[t0] the roles are read', () => {
@@ -334,7 +329,12 @@ describe('getAllRepoThisRolesWithHooks', () => {
         dir: join(repo, '.agent', 'repo=.mods'),
         files: { 'notes.md': 'not a role\n' },
       });
-      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+      return {
+        result: getAllRepoThisRolesWithHooks({
+          gitroot: repo,
+          rolesAmbient: ROLES_AMBIENT_ANY,
+        }),
+      };
     });
 
     when('[t0] the roles are read', () => {
@@ -357,7 +357,12 @@ describe('getAllRepoThisRolesWithHooks', () => {
         dir: join(repo, '.agent'),
         files: { 'repo=.mods': 'not a dir\n' },
       });
-      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+      return {
+        result: getAllRepoThisRolesWithHooks({
+          gitroot: repo,
+          rolesAmbient: ROLES_AMBIENT_ANY,
+        }),
+      };
     });
 
     when('[t0] the roles are read', () => {
@@ -383,7 +388,12 @@ describe('getAllRepoThisRolesWithHooks', () => {
         dir: join(repo, '.agent', 'repo=.mods', 'role=surfer'),
         files: { 'boot.yml': 'of: test/surfer@1.0.0\n' },
       });
-      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+      return {
+        result: getAllRepoThisRolesWithHooks({
+          gitroot: repo,
+          rolesAmbient: ['tuner'],
+        }),
+      };
     });
 
     when('[t0] the roles are read', () => {
@@ -417,7 +427,12 @@ describe('getAllRepoThisRolesWithHooks', () => {
         ),
         { recursive: true },
       );
-      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+      return {
+        result: getAllRepoThisRolesWithHooks({
+          gitroot: repo,
+          rolesAmbient: ROLES_AMBIENT_ANY,
+        }),
+      };
     });
 
     when('[t0] the roles are read', () => {
@@ -456,7 +471,12 @@ describe('getAllRepoThisRolesWithHooks', () => {
         ),
         { recursive: true },
       );
-      return { result: getAllRepoThisRolesWithHooks({ gitroot: repo }) };
+      return {
+        result: getAllRepoThisRolesWithHooks({
+          gitroot: repo,
+          rolesAmbient: ['tuner'],
+        }),
+      };
     });
 
     when('[t0] the roles are read', () => {

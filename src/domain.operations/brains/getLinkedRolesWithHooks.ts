@@ -5,7 +5,10 @@ import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import { toRolePackageFromRepo } from '@src/domain.objects/RoleSupplierSlug';
+import { getAllRepoActorRoleRefs } from '@src/domain.operations/actor/manifest/getAllRepoActorRoleRefs';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
+import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
+import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
 import { getAllRepoDirsOfKind } from '@src/domain.operations/role/getAllRepoDirsOfKind';
 import { importPackageExports } from '@src/infra/importEsmSafe/importPackageExports';
 
@@ -187,7 +190,19 @@ export const getLinkedRolesWithHooks = async (
   //   holds: each clone owes its own drift check at its stop, and a mod fault is the repo's, so a
   //   seat that holds no carrier role must still be pestered at its stop. a sweep a `.this` budget
   //   alone arms rides the actors that hold its carrier, as the budget is that role's own
-  const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
+  //   the carrier must be a role every bare enroll boots, so the ambient set comes from the one
+  //   resolver the boot render and enroll read: the `ambient:` actor under a manifest, else the
+  //   repo actor record (or its seed)
+  const rolesAmbient = asRoleSlugsOfRefs({
+    refs: await getAllRepoActorRoleRefs(
+      { refsLinked: getAllLinkedRoleRefs({}, context) },
+      context,
+    ),
+  });
+  const repoThis = getAllRepoThisRolesWithHooks({
+    gitroot: context.gitroot,
+    rolesAmbient,
+  });
   roles.push(
     ...repoThis.roles.filter(
       (role) =>
