@@ -584,4 +584,41 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       });
     });
   });
+
+  given('[case11] a `+.this/<slug>` that names no .this dir', () => {
+    const dir = genTempDir({ slug: 'record-this-typo' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+    });
+
+    when('[t0] `rhx init +.this/persona.nonesuch`', () => {
+      const run = useThen('it is refused', () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', '+.this/persona.nonesuch'],
+          cwd: dir,
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 2, a constraint the human must fix', () => {
+        expect(run.status).toEqual(2);
+      });
+
+      then('it names the slug and where a .this role lives', () => {
+        expect(run.stderr).toContain('role not found');
+        expect(run.stderr).toContain('persona.nonesuch');
+        expect(run.stderr).toContain('.agent/repo=.this/role=<slug>');
+      });
+
+      then('the record is left as it was', () => {
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('the refusal a human reads is locked', () => {
+        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+      });
+    });
+  });
 });

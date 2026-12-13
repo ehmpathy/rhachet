@@ -33,6 +33,9 @@ import { getAllRoleSpecifiersToUnlink } from './getAllRoleSpecifiersToUnlink';
  * .note = the facts are read before the record mutex, and the converge decides under it. a peer
  *   `rhx roles link` or init between the two feeds this converge a stale snapshot; the converge
  *   is idempotent, so the next init reads the fresh facts and the record heals
+ * .note = the record is written before the links move. a link that fails leaves the record to
+ *   name a role with no link; a boot between then and the next init omits it, since the ambient
+ *   read keeps only linked refs (`asAmbientRoleRefs`), and the next init links it
  * .note = every fact is read at the gitroot, whatever the cwd: the link readers look under
  *         `context.cwd`, so from a subdir they would find no link, and the converge would
  *         drop every recorded package role as absent

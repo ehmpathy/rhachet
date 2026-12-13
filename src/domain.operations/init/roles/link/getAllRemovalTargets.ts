@@ -12,8 +12,8 @@ import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecif
  * .note = the linked set is injected (linkedRoles) → pure + unit-testable
  * .note = an unqualified slug present under 2+ linked repos is ambiguous → reject
  * .note = a `.this` role is never an unlink target: its dir is the repo's own source.
- *   `rhx init -<slug>` drops it from the repo actor record instead, so it stops to boot
- *   by default and stays enrollable by name (F8)
+ *   `rhx init -<slug>` drops it from the repo actor record instead, so it is no longer
+ *   ambient and stays enrollable by name (F8)
  * .note = a slug absent from the linked set is a silent no-op (idempotent);
  *   it is simply omitted from the returned targets
  */

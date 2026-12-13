@@ -92,18 +92,22 @@ const asRoleSlugOfDirName = (input: { name: string }): string =>
   input.name.slice(PREFIX_ROLE_DIR.length);
 
 /**
- * .what = the budgeted role that carries the hook: `any` when budgeted, else the first
- *         budgeted role the ambient set names, in slug order; null when none is ambient
+ * .what = the budgeted role that carries the hook: of the budgeted roles the ambient set names,
+ *         `any` first, else the first in slug order; null when none is ambient
  * .why = a clone refuses a hook from a role it is not enrolled in (requirement case 9), so
- *        the carrier must be a role every bare enroll holds. `any` always boots (F3)
+ *        the carrier must be a role every bare enroll boots
+ * .note = `any` is preferred only when the ambient set names it: the record always does (F3),
+ *   but an `actors.yml` ambient actor may omit it
  */
 const asBudgetHookCarrierOrNull = (input: {
   budgeted: Array<{ roleSlug: string; roleDir: string }>;
   rolesAmbient: string[];
-}): { roleSlug: string; roleDir: string } | null =>
-  input.budgeted.find((one) => one.roleSlug === 'any') ??
-  input.budgeted.find((one) => input.rolesAmbient.includes(one.roleSlug)) ??
-  null;
+}): { roleSlug: string; roleDir: string } | null => {
+  const ambient = input.budgeted.filter((one) =>
+    input.rolesAmbient.includes(one.roleSlug),
+  );
+  return ambient.find((one) => one.roleSlug === 'any') ?? ambient[0] ?? null;
+};
 
 /**
  * .what = the `.this` role that carries the framework-owned stop sweep, where any `.this`

@@ -49,8 +49,8 @@ sees `xyz` gone, a teammate's install brings it back.
   roles, in every record state; an absolute `--roles` list sets the package slugs
 - `src/domain.operations/actor/repo/setRepoActorRecordConverged.ts` — writes the record, the one set
   every bare `rhx init` links and boots from
-- `src/domain.operations/init/prep/setPrepareRhachetFromLegacy.ts` — rewrites a legacy
-  `prepare:rhachet` (one that carries a role list) to a bare `rhachet init`, so no install replays a
+- `src/domain.operations/init/prep/setPrepareRhachetBare.ts` — rewrites a `prepare:rhachet` that
+  carries a role list to a bare `rhachet init` (via `asPrepareRhachetBare`), so no install replays a
   removed role
 - `src/contract/cli/invokeInit.ts` — every `rhx init` converges the record before it links
 
@@ -67,7 +67,8 @@ the execution then recorded *"`--keys`/`--prep` narrows to `adds` in incremental
 | tier | test | status |
 |---|---|---|
 | unit | `src/domain.operations/actor/repo/asRepoActorRecordNext.test.ts` — `-lens drops a .this role`, and an absolute list sets the package slugs | ✅ green 2026-10-25 |
-| unit | `src/domain.operations/init/prep/asPrepareRhachetFromLegacy.test.ts` — a role list in `prepare:rhachet` becomes a bare `rhachet init` | ✅ green 2026-10-25 |
+| unit | `src/domain.operations/init/prep/asPrepareRhachetBare.test.ts` — a role list in `prepare:rhachet` becomes a bare `rhachet init` | ✅ green 2026-12-13 |
+| integration | `src/domain.operations/init/prep/setPrepareRhachetBare.integration.test.ts` [case4] — an init from a subdir rewrites the gitroot's `prepare:rhachet` | ✅ green 2026-12-13 |
 | acceptance | `blackbox/cli/init.incremental.acceptance.test.ts` [case3.1] — `init --roles -architect` drops architect from the record | ✅ green 2026-10-25 |
 | acceptance | `blackbox/cli/rhx.acceptance.test.ts` [case5] [t2.1] — the bare `rhx init -ergonomist`: the record drops ergonomist, and the install replay is a bare `rhachet init` | ✅ green 2026-10-25 |
 | acceptance | `blackbox/cli/init.repo-actor-record.acceptance.test.ts` [case2] [t1] — `rhx init -persona.carol` drops a `.this` role; [case3] — a legacy `prepare:rhachet` becomes a bare `rhachet init` | ✅ green 2026-10-25 |

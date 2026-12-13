@@ -217,7 +217,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
     )
     .option(
       '--roles <roles...>',
-      'role specifiers: bare names replace the set (mechanic behaver), or +role to add / -role to remove incrementally; role::<subject> boots one subject of the role, with all its hooks (mechanic::flow); list subjects via npx rhachet roles cost --all. refused beside .agent/actors.yml, which declares the roles instead',
+      'role specifiers: bare names replace the set (mechanic behaver), or +role to add / -role to remove incrementally (shorthand: rhx init +role); +role is how a .this role other than any becomes ambient; role::<subject> boots one subject of the role, with all its hooks (mechanic::flow); list subjects via npx rhachet roles cost --all. refused beside .agent/actors.yml, which declares the roles instead',
     )
     .option(
       '--hooks [brains...]',

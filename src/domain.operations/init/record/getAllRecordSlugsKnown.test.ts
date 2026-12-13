@@ -13,14 +13,14 @@ const TEST_CASES = [
   },
   {
     description:
-      'a broken install also knows each recorded slug, so none drops',
+      'a broken install also knows each recorded slug, so none drops; each slug once',
     given: {
       slugsThis: ['any'],
       slugsInstalled: [],
       slugsRecorded: ['any', 'mechanic'],
       hasPackageErrors: true,
     },
-    expect: { output: ['any', 'any', 'mechanic'] },
+    expect: { output: ['any', 'mechanic'] },
   },
 ];
 

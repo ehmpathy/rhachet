@@ -5,8 +5,8 @@
  *
  * .note = `--roles` and `--hooks` take a value run; `--keys` and `--prep` take none
  */
-const LEGACY_FLAGS_WITH_RUN = new Set(['--roles', '--hooks']);
-const LEGACY_FLAGS_BARE = new Set(['--keys', '--prep']);
+const ROLE_LIST_FLAGS_WITH_RUN = new Set(['--roles', '--hooks']);
+const ROLE_LIST_FLAGS_BARE = new Set(['--keys', '--prep']);
 
 /**
  * .what = rewrite a role-list `prepare:rhachet` command so its init segment is a bare `rhachet init`
@@ -52,8 +52,8 @@ export const asPrepareRhachetBare = (input: { command: string }): string => {
 
       // a flag token: a retired flag is dropped (and may open a run); any other is kept
       const name = token.split('=')[0] ?? token;
-      if (LEGACY_FLAGS_BARE.has(name)) return { ...state, isInRun: false };
-      if (LEGACY_FLAGS_WITH_RUN.has(name))
+      if (ROLE_LIST_FLAGS_BARE.has(name)) return { ...state, isInRun: false };
+      if (ROLE_LIST_FLAGS_WITH_RUN.has(name))
         return { ...state, isInRun: !token.includes('=') };
       return { kept: [...state.kept, token], isInRun: false };
     },

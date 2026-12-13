@@ -33,3 +33,4 @@
 | [F29](./inventory.of=fulcrums.case=F29-a-slug-both-a-this-dir-and-a-package-provide-is-one-record-entry.md) | a slug that both a `.this` dir and a package provide is one record entry; both boot | dirty | best-guessed | 65% |
 | [F30](./inventory.of=fulcrums.case=F30-an-extant-colon-line-in-an-untouched-renderer-stays.md) | an extant colon line in a renderer this branch did not change stays | clean | best-guessed | 85% |
 | [F31](./inventory.of=fulcrums.case=F31-the-record-carries-no-pointer-to-its-writer.md) | the record carries no pointer to its writer; the init report and the error name it | clean | best-guessed | 75% |
+| [F32](./inventory.of=fulcrums.case=F32-this-box-settings-drift-is-not-the-branch.md) | this box's `settings.of.repo.json` drift is not the branch's; the sync follows the lockfile | clean | best-guessed | 75% |

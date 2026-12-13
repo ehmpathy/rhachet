@@ -179,20 +179,41 @@ describe('execRoleUnlink (integration)', () => {
     beforeAll(() => testDir.setup());
     afterAll(() => testDir.teardown());
 
-    when('[t0] execRoleUnlink targets a repo=.this role', () => {
-      then('throws — .this roles cannot be unlinked', async () => {
-        const context = new ContextCli({
-          cwd: testDir.path,
-          gitroot: testDir.path,
-        });
-        const error = await getError(() =>
-          execRoleUnlink({ repo: '.this', role: 'any' }, context),
-        );
-        expect(error).toBeInstanceOf(ConstraintError);
-        expect(error.message).toContain('.this roles');
-        expect(error.message).toContain('run: rhx init -any');
-        expect(error.message).toMatchSnapshot();
-      });
+    when('[t0] execRoleUnlink targets a repo=.this lens', () => {
+      then(
+        'throws — .this roles cannot be unlinked; the hint names the init removal',
+        async () => {
+          const context = new ContextCli({
+            cwd: testDir.path,
+            gitroot: testDir.path,
+          });
+          const error = await getError(() =>
+            execRoleUnlink({ repo: '.this', role: 'persona.carol' }, context),
+          );
+          expect(error).toBeInstanceOf(ConstraintError);
+          expect(error.message).toContain('.this roles');
+          expect(error.message).toContain('run: rhx init -persona.carol');
+          expect(error.message).toMatchSnapshot();
+        },
+      );
+    });
+
+    when('[t1] execRoleUnlink targets repo=.this/role=any', () => {
+      then(
+        'the hint never names `rhx init -any`, which init refuses: any is always ambient (F3)',
+        async () => {
+          const context = new ContextCli({
+            cwd: testDir.path,
+            gitroot: testDir.path,
+          });
+          const error = await getError(() =>
+            execRoleUnlink({ repo: '.this', role: 'any' }, context),
+          );
+          expect(error).toBeInstanceOf(ConstraintError);
+          expect(error.message).toContain('always ambient');
+          expect(error.message).not.toContain('run: rhx init -any');
+        },
+      );
     });
   });
 

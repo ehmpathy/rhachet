@@ -151,6 +151,11 @@ const getAllHooksOfEntry = <THook>(input: {
   if (Array.isArray(hooks)) return hooks;
   return MalfunctionError.throw(
     'settings.of.repo.json is corrupt — a hook entry holds `hooks` that is not a list',
-    { brainDir: input.brainDir, event: input.event, found: hooks },
+    {
+      brainDir: input.brainDir,
+      event: input.event,
+      found: hooks,
+      hint: 'make `hooks` a list of hook commands in that entry, or restore the file via `git checkout HEAD -- <brainDir>/settings.of.repo.json`, then retry',
+    },
   );
 };

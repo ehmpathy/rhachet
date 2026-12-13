@@ -48,7 +48,7 @@ export const getOneRepoActorRecord = (input: {
         'the repo actor record is corrupt — fix actor.json, then run `rhx init`',
         {
           recordPath,
-          hint: 'settle the merge conflict in it, or restore it via `git checkout -- <recordPath>`. a delete drops the lenses it records: `rhx init` then re-seeds it from the ambient roles alone',
+          hint: `a merge conflict: keep the roles of both sides in ${recordPath}, then \`git add\` it; or take one side whole via \`git checkout --ours -- ${recordPath}\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- ${recordPath}\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone`,
           cause: error,
         },
       );

@@ -35,6 +35,23 @@ const TEST_CASES = [
     },
   },
   {
+    description:
+      'a recorded role with no link is omitted, so a failed link after the record write boots no ghost',
+    given: {
+      refsLinked: [
+        { repo: '.this', role: 'any' },
+        { repo: 'ehmpathy', role: 'mechanic' },
+      ],
+      rolesRecorded: ['any', 'mechanic', 'architect'],
+    },
+    expect: {
+      output: [
+        { repo: '.this', role: 'any' },
+        { repo: 'ehmpathy', role: 'mechanic' },
+      ],
+    },
+  },
+  {
     description: 'keeps a .this ref that shadows a recorded package slug',
     given: {
       refsLinked: [{ repo: '.this', role: 'mechanic' }],

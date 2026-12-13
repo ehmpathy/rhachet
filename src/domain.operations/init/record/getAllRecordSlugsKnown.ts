@@ -5,6 +5,7 @@ import type { RoleSlug } from '@src/domain.objects/RoleSlug';
  *         package role, plus every recorded slug while a package fails to load
  * .why = a package that fails to load hides its roles, so a broken install must never shrink
  *        the record: each recorded slug stays known until the install loads whole again
+ * .note = each slug once, in first-seen order: a slug two sources name is one known slug
  */
 export const getAllRecordSlugsKnown = (input: {
   slugsThis: RoleSlug[];
@@ -12,7 +13,9 @@ export const getAllRecordSlugsKnown = (input: {
   slugsRecorded: RoleSlug[];
   hasPackageErrors: boolean;
 }): RoleSlug[] => [
-  ...input.slugsThis,
-  ...input.slugsInstalled,
-  ...(input.hasPackageErrors ? input.slugsRecorded : []),
+  ...new Set([
+    ...input.slugsThis,
+    ...input.slugsInstalled,
+    ...(input.hasPackageErrors ? input.slugsRecorded : []),
+  ]),
 ];

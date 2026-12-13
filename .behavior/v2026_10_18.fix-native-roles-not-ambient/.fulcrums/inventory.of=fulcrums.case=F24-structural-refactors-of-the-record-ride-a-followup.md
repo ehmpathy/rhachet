@@ -23,6 +23,15 @@ the i002 round of the same review added three of the same kind:
 7. the record read returns `{ kind: 'CURATED', roles } | { kind: 'LEGACY' } | null`, so a legacy
    record's raw roles are unreachable and `isRepoActorRecordLegacy` goes away
 
+the i003 round added three more:
+
+8. the hook step scans the budgeted `.this` roles first, and calls the ambient resolver only when one
+   is budgeted, so a mod or clone sweep never reads `actors.yml` or the record
+9. one always-ambient slug and one predicate (`isRoleAlwaysAmbient`), read by the seed, the converge
+   and the ambient read, in place of five bare `'any'` literals
+10. the converge builds `slugsKnown` from the record it reads under the lock, so init reads the
+    record once
+
 items 5 and 6 are one change: once the plan runs first and one step applies it, the second link
 writer and the second `-any` guard have no reason to exist.
 

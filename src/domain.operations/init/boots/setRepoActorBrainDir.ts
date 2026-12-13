@@ -84,7 +84,7 @@ const BRAIN_DIR_GITIGNORE_LINES_RETIRED = [
 export const setRepoActorBrainDir = async (
   input: {
     repoPath: string;
-    /** the roles that boot by default — the record's, or the `ambient:` actor's */
+    /** the ambient roles — the record's, or the `ambient:` actor's */
     refsAmbient: RoleLinkRef[];
   },
   context: ContextCli,

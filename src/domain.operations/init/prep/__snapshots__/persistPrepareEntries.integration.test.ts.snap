@@ -4,9 +4,9 @@ exports[`persistPrepareEntries given: [case4] error boundaries when: [t0] no pac
 "✋ ConstraintError: no package.json found
 
 {
-  "cwd": "$TEMP_DIR",
+  "gitroot": "$TEMP_DIR",
   "pkgPath": "$TEMP_DIR/package.json",
-  "hint": "run \`rhx init --prep\` from the root of a package, or create one first (pnpm init)"
+  "hint": "create a package.json at the gitroot first (pnpm init), then retry"
 }"
 `;
 

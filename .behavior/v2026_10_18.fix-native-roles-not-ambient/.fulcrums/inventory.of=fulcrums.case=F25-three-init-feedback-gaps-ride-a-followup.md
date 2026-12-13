@@ -14,6 +14,11 @@ the i002 round of the same review added a fourth: a root `.gitignore` that ignor
 leaves the record untracked, and init says naught. it also proposed item 1 as a read-time tag on
 `actor list` and `roles list` rather than an install line. both ride the same dream.
 
+the i003 round added two more report gaps: a record init creates or changes is never named as a file
+to commit, so a clone that gets a bare `prepare:rhachet` without the record seeds `['any']`; and the
+`+x` and `-x` reports name no role, only a count. both are new init lines with new snapshots, so
+both ride the same dream.
+
 - (a) land all three in this pr
 - (b) land them in a followup pr, caught as a dream
 

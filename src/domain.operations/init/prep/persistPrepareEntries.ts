@@ -39,9 +39,9 @@ export const persistPrepareEntries = async (
   prepareRhachet: { effect: 'CREATED' | 'UPDATED' };
   prepare: { effect: 'CREATED' | 'APPENDED' | 'FOUND' };
 }> => {
-  const pkgPath = join(context.cwd, 'package.json');
+  const pkgPath = join(context.gitroot, 'package.json');
   const result = await withRepoMutex(
-    { repoPath: context.cwd, path: pkgPath },
+    { repoPath: context.gitroot, path: pkgPath },
     async () => persistPrepareEntriesWithinLock(input, context),
   );
 
@@ -108,12 +108,12 @@ const persistPrepareEntriesWithinLock = (
   prepare: { effect: 'CREATED' | 'APPENDED' | 'FOUND' };
 } => {
   // read package.json; --prep needs one to write into
-  const found = getOnePackageJsonOrNull({ dir: context.cwd });
+  const found = getOnePackageJsonOrNull({ dir: context.gitroot });
   if (!found)
     throw new ConstraintError('no package.json found', {
-      cwd: context.cwd,
-      pkgPath: join(context.cwd, 'package.json'),
-      hint: 'run `rhx init --prep` from the root of a package, or create one first (pnpm init)',
+      gitroot: context.gitroot,
+      pkgPath: join(context.gitroot, 'package.json'),
+      hint: 'create a package.json at the gitroot first (pnpm init), then retry',
     });
   const { pkgPath, pkg } = found;
 

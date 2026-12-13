@@ -88,7 +88,7 @@ exports[`rhx init — the repo actor record (acceptance) given: [case9] a record
 ✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
 
 {
-  "hint": "settle the merge conflict in it, or restore it via \`git checkout -- <recordPath>\`. a delete drops the lenses it records: \`rhx init\` then re-seeds it from the ambient roles alone",
+  "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
   "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
   "cause": {
     "class": "MalfunctionError",
@@ -97,6 +97,22 @@ exports[`rhx init — the repo actor record (acceptance) given: [case9] a record
 }
 
 [args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case11] a \`+.this/<slug>\` that names no .this dir when: [t0] \`rhx init +.this/persona.nonesuch\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: role not found
+
+{
+  "hint": "a .this role lives at .agent/repo=.this/role=<slug>; a package role ships in an installed rhachet-roles-* package",
+  "roles": [
+    "persona.nonesuch"
+  ]
+}
+
+[args] init,--roles,+.this/persona.nonesuch
 
 "
 `;

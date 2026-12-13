@@ -193,6 +193,32 @@ describe('persistPrepareEntries', () => {
     });
   });
 
+  given('[case6] `--prep` from a subdir of the repo', () => {
+    when('[t0] the entries are persisted with cwd = <repo>/src', () => {
+      const tempDir = genTempDir({ slug: 'persistPrepareEntries-c6t0' });
+      beforeEach(() => {
+        writeFileSync(
+          join(tempDir, 'package.json'),
+          JSON.stringify({ name: 'test-pkg', scripts: { test: 'jest' } }),
+        );
+      });
+
+      then(
+        'the gitroot package.json is written, whatever the cwd (requirement case 28)',
+        async () => {
+          const result = await persistPrepareEntries(
+            {},
+            new ContextCli({ cwd: join(tempDir, 'src'), gitroot: tempDir }),
+          );
+          expect(result.prepareRhachet.effect).toEqual('CREATED');
+          expect(getScripts({ dir: tempDir })['prepare:rhachet']).toEqual(
+            'rhachet init',
+          );
+        },
+      );
+    });
+  });
+
   given('[case5] rhachet-roles-* repo', () => {
     when('[t0] the entries are persisted', () => {
       const tempDir = genTempDir({ slug: 'persistPrepareEntries-c5t0' });

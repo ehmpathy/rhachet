@@ -180,6 +180,45 @@ describe('getAllRepoThisRolesWithHooks', () => {
     });
   });
 
+  given(
+    '[case4.1] a budgeted any, under an actors.yml ambient actor that omits it',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const gitroot = genRepoWithRoleBoots({
+          slug: 'repo-this-hooks-any-not-ambient',
+          roles: { any: BOOT_YML_BUDGETED, tuner: BOOT_YML_BUDGETED },
+        });
+        return {
+          resultTuner: getAllRepoThisRolesWithHooks({
+            gitroot,
+            rolesAmbient: ['tuner'],
+          }),
+          resultNone: getAllRepoThisRolesWithHooks({
+            gitroot,
+            rolesAmbient: [],
+          }),
+        };
+      });
+
+      when('[t0] the ambient set names the budgeted lens alone', () => {
+        then(
+          'the lens carries the gate, never the any a clone would refuse (requirement case 9)',
+          () => {
+            expect(scene.resultTuner.roles.map((role) => role.slug)).toEqual([
+              'tuner',
+            ]);
+          },
+        );
+      });
+
+      when('[t1] the ambient set names no budgeted role', () => {
+        then('no gate is armed', () => {
+          expect(scene.resultNone).toEqual(RESULT_UNARMED);
+        });
+      });
+    },
+  );
+
   given('[case5] a malformed boot.yml beside a budgeted one', () => {
     const scene = useBeforeAll(async () => ({
       result: getAllRepoThisRolesWithHooks({

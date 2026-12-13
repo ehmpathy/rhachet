@@ -9,7 +9,7 @@ import { getOneActorExpandedOfRepo } from './getOneActorExpandedOfRepo';
  *         names with no manifest, or the linked roles the `ambient:` actor declares under one
  * .why = the repo actor holds the ambient roles, and only it (`term=ambient`). with no
  *        manifest the ambient roles are those the record names (`getAllAmbientRoleRefs`), so a
- *        `.this` lens never boots by default; under `ambient: '@<x>'` they are `@<x>`'s roles,
+ *        `.this` lens is ambient only once recorded; under `ambient: '@<x>'` they are `@<x>`'s roles,
  *        so a bare `claude` boots `@<x>` and a delta actor (`-driver`) re-derives from `@<x>`
  *        (`inventory.of=requirements.case=2`)
  *

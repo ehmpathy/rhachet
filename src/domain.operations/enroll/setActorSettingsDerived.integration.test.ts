@@ -1,4 +1,5 @@
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { MalfunctionError } from 'helpful-errors';
+import { getError, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleHomeWithBrainDir } from '@src/.test/assets/genSampleHomeWithBrainDir';
 import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
@@ -516,6 +517,86 @@ describe('setActorSettingsDerived', () => {
             ]);
           },
         );
+      });
+    },
+  );
+
+  given(
+    '[case6] an actor whose settings.of.repo.json has an entry where `hooks` is no list',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = genSampleRepoWithRoles({
+          slug: 'actor-settings-derived-corrupt',
+          roles: [
+            { repo: 'fixture', role: 'any' },
+            { repo: 'fixture', role: 'zeta' },
+          ],
+        });
+        const { home } = genSampleHomeWithBrainDir({
+          slug: 'actor-settings-derived-corrupt-home',
+          grove: '{}\n',
+          keybindings: null,
+        });
+        const repoBrainDir = getBrainOndiskDir({
+          actorDir: getOneRepoActorOndiskDir({ repoPath }),
+        });
+        mkdirSync(repoBrainDir, { recursive: true });
+        writeFileSync(
+          join(repoBrainDir, 'settings.of.repo.json'),
+          asSettingsOfRoles({ roles: ['any', 'zeta'] }),
+        );
+        const actor = await findsertActorOndisk(
+          {
+            repoPath,
+            brain: 'claude',
+            roles: ['zeta'],
+            delta: 'zeta',
+            reason: null,
+            exidDeclared: null,
+            logEnrollment: false,
+          },
+          {
+            repo: { ambient: { exid: 'repo=ambient', roles: ['any', 'zeta'] } },
+          },
+        );
+        const brainDir = getBrainOndiskDir({
+          actorDir: getActorOndiskDir({ repoPath, exid: actor.exid }),
+        });
+        mkdirSync(brainDir, { recursive: true });
+
+        // a merge or a hand edit left one entry's `hooks` as an object, not a list
+        const settings = JSON.parse(
+          asSettingsOfRoles({ roles: ['any', 'zeta'] }),
+        );
+        settings.hooks.SessionStart = [
+          { matcher: 'human', hooks: { command: 'echo human-hook' } },
+        ];
+        writeFileSync(
+          join(brainDir, 'settings.of.repo.json'),
+          JSON.stringify(settings, null, 2),
+        );
+
+        // derive, with HOME on the temp home
+        const homeBefore = process.env.HOME;
+        process.env.HOME = home;
+        try {
+          const error = await getError(
+            setActorSettingsDerived({ actor, repoPath }),
+          );
+          return { error };
+        } finally {
+          process.env.HOME = homeBefore;
+        }
+      });
+
+      when('[t0] its settings are derived', () => {
+        then('it fails loud as a malfunction, and names the fix', () => {
+          expect(scene.error).toBeInstanceOf(MalfunctionError);
+          expect(scene.error.message).toContain('that is not a list');
+          expect(scene.error.message).toContain(
+            'make `hooks` a list of hook commands',
+          );
+        });
       });
     },
   );

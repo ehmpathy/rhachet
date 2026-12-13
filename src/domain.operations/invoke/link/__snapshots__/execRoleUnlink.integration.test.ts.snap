@@ -1,12 +1,12 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`execRoleUnlink (integration) given: [case5] a repo=.this role (e11) when: [t0] execRoleUnlink targets a repo=.this role then: throws — .this roles cannot be unlinked 1`] = `
+exports[`execRoleUnlink (integration) given: [case5] a repo=.this role (e11) when: [t0] execRoleUnlink targets a repo=.this lens then: throws — .this roles cannot be unlinked; the hint names the init removal 1`] = `
 "✋ ConstraintError: .this roles (repo=.this) cannot be unlinked
 
 {
   "repo": ".this",
-  "role": "any",
-  "hint": "a .this role is no link; to stop it boot by default, run: rhx init -any"
+  "role": "persona.carol",
+  "hint": "a .this role is no link; to make it no longer ambient, run: rhx init -persona.carol"
 }"
 `;
 

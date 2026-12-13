@@ -103,13 +103,11 @@ export const asRepoActorRecordNext = (input: {
     .sort();
 
   // the effect names the base, or whether the deltas moved a found record
-  const effect =
-    base.effect !== 'FOUND'
-      ? base.effect
-      : isRolesSame({ left: roles, right: input.record?.roles ?? [] }) &&
-          input.record?.rolesCurated === true
-        ? 'FOUND'
-        : 'UPDATED';
+  const effect = asRecordEffect({
+    effectOfBase: base.effect,
+    roles,
+    record: input.record,
+  });
 
   // a lens hand-named in a role-list replay drops on a create or a re-seed (F12), and is
   //   named beside the command that restores it, as a lens the old record held is
@@ -183,7 +181,31 @@ const asRecordBase = (input: {
 };
 
 /**
- * .what = whether two role lists hold the same slugs in the same order
+ * .what = the effect of this converge on the record
+ * .why = a created or re-seeded base names itself; a found record is `FOUND` only when the
+ *        deltas left its roles as they were and it is already curated, else `UPDATED`
+ */
+const asRecordEffect = (input: {
+  effectOfBase: 'CREATED' | 'RESEEDED' | 'FOUND';
+  roles: RoleSlug[];
+  record: { roles: RoleSlug[]; rolesCurated: boolean } | null;
+}): 'CREATED' | 'RESEEDED' | 'UPDATED' | 'FOUND' => {
+  // a created or re-seeded base is the effect
+  if (input.effectOfBase !== 'FOUND') return input.effectOfBase;
+
+  // a found record the deltas moved, or one not yet curated, is updated
+  const isRolesKept = isRolesSame({
+    left: input.roles,
+    right: input.record?.roles ?? [],
+  });
+  if (!isRolesKept || input.record?.rolesCurated !== true) return 'UPDATED';
+
+  // else the record is found as it was
+  return 'FOUND';
+};
+
+/**
+ * .what = whether two role lists list the same slugs in the same order
  */
 const isRolesSame = (input: { left: RoleSlug[]; right: RoleSlug[] }): boolean =>
   input.left.length === input.right.length &&
