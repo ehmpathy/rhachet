@@ -24,7 +24,8 @@ import { join, resolve } from 'node:path';
  *        genuine runtime `import()`. jest's vm sandbox refuses a dynamic import without
  *        `--experimental-vm-modules` (TypeError [ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING_FLAG]),
  *        so in-process the load cannot run at all. the stub yields a registry whose roles
- *        declare no hooks, so these cases grade the layout, the record and the prepare entry
+ *        declare no hooks, so these cases grade the layout and the prepare entry; the repo
+ *        actor record is graded in `blackbox/cli/init.repo-actor-record.acceptance.test.ts`
  * .real = the real hook load runs over the built binary in a real node child, in
  *         `blackbox/cli/init.acceptance.test.ts` and `blackbox/cli/init.hooks*.acceptance.test.ts`
  * .note = the filesystem, the role links and the role inits all run for real
