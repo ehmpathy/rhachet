@@ -9,12 +9,16 @@ import {
 } from 'test-fns';
 
 import { genSampleContextNoAmbient } from '@src/.test/assets/genSampleContextNoAmbient';
+import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
+import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
+import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findsertActorOndisk } from './findsertActorOndisk';
 import { getActorOndiskDir } from './getActorOndiskDir';
 import { getAllActorsOndisk } from './getAllActorsOndisk';
+import { setActorOndiskManifestWithinLock } from './setActorOndiskManifest';
 
 /**
  * .what = read the enrollment.jsonl lines for an actor dir
@@ -218,6 +222,66 @@ describe('findsertActorOndisk.integration', () => {
       );
     });
   });
+
+  given(
+    '[case3c] an init writes the repo actor record while an enroll waits on its mutex',
+    () => {
+      // the enroll is called while the record's mutex is locked; init's converge writes the
+      //   curated record under that lock, then lets go. a findsert that judged "absent" before
+      //   it took the mutex would then overwrite init's record with its seed (F5)
+      const scene = useBeforeAll(async () => {
+        const repoPath = genTempDir({ slug: 'findsertActorOndisk-race' });
+        const actorDir = getActorOndiskDir({ repoPath, exid: 'repo=ambient' });
+        mkdirSync(actorDir, { recursive: true });
+        const { pending } = await withRepoMutex(
+          { repoPath, path: getOneRepoActorRecordPath({ repoPath }) },
+          async () => {
+            const enroll = findsertActorOndisk(
+              {
+                repoPath,
+                brain: 'claude',
+                roles: ['any', 'mechanic'],
+                rolesDelta: null,
+                delta: null,
+                reason: null,
+                exidDeclared: null,
+                logEnrollment: true,
+              },
+              {
+                repo: {
+                  ambient: { exid: 'repo=ambient', roles: ['any', 'mechanic'] },
+                },
+              },
+            );
+            setActorOndiskManifestWithinLock({
+              actorDir,
+              brain: 'claude',
+              roles: ['any', 'mechanic', 'persona.carol'],
+              rolesDelta: null,
+              rolesCurated: true,
+            });
+            // wrapped, so the mutex is let go before the enroll is awaited
+            return { pending: enroll };
+          },
+        );
+        await pending;
+        return { record: getOneRepoActorRecord({ repoPath }) };
+      });
+
+      when('[t0] the enroll completes after the init', () => {
+        then(
+          'the record init wrote is kept, not overwritten by the seed',
+          () => {
+            expect(scene.record?.roles).toEqual([
+              'any',
+              'mechanic',
+              'persona.carol',
+            ]);
+          },
+        );
+      });
+    },
+  );
 
   given('[case4] tolerant read of the actors root', () => {
     when('[t0] the actors root is absent entirely', () => {
