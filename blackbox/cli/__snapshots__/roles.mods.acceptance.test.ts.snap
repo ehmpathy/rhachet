@@ -36,7 +36,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -681,7 +680,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5] a 
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 2 roles
 
@@ -1101,7 +1099,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case8] a 
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -1555,7 +1552,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1]
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -1706,7 +1702,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2]
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -1859,7 +1854,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -2010,7 +2004,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -2166,7 +2159,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -2320,7 +2312,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -2572,7 +2563,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case14] a
 
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 2 roles
@@ -2919,7 +2909,6 @@ quant
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -3052,7 +3041,6 @@ quant
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -3205,7 +3193,6 @@ quant
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -3339,7 +3326,6 @@ quant
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -3489,7 +3475,6 @@ quant
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -3617,7 +3602,6 @@ quant
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role

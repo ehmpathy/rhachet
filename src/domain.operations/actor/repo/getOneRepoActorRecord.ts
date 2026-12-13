@@ -2,6 +2,7 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
+import { ACTOR_MANIFEST_CORRUPT_PREFIX } from '@src/domain.operations/actor/enrolled/asActorOndiskManifestFromJson';
 import { REPO_ACTOR_EXID } from '@src/domain.operations/actor/enrolled/constants';
 import { getOneActorOndiskManifest } from '@src/domain.operations/actor/enrolled/getOneActorOndiskManifest';
 import { withAbsentAsNull } from '@src/infra/withAbsentAsNull';
@@ -11,10 +12,11 @@ import { getOneRepoActorRecordPath } from './getOneRepoActorRecordPath';
 /**
  * .what = whether an error is the manifest parse's verdict that the text is corrupt
  * .why = a corrupt repo actor record is the caller's to fix; every other fault is not
+ * .note = keys on the parse's exported prefix, so a reword of the message cannot flip the class
  */
 const isManifestCorruptError = (error: unknown): error is MalfunctionError =>
   error instanceof MalfunctionError &&
-  error.message.includes('enrolled actor manifest is corrupt');
+  error.message.includes(ACTOR_MANIFEST_CORRUPT_PREFIX);
 
 /**
  * .what = the repo actor record — `actor.via.repo=ambient/actor.json` — or null when absent

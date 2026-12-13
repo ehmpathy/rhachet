@@ -4,7 +4,6 @@ exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this 
 "🔧 init roles (incremental)
    └─ untouched (1)
 
-
 🎭 repo actor
    └─ updated — 3 roles
 
@@ -34,8 +33,7 @@ exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this 
 `;
 
 exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo from a prior release upgrades (vision case 3) when: [t0] a bare \`rhx init\`, as the next install runs it then: the upgrade report a human reads is locked 1`] = `
-"
-🎭 repo actor
+"🎭 repo actor
    ├─ upgraded — 2 roles
    └─ these .this roles are no longer ambient
       ├─ persona.carol
@@ -94,7 +92,7 @@ exports[`rhx init — the repo actor record (acceptance) given: [case9] a record
   "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
   "cause": {
     "class": "MalfunctionError",
-    "message": "💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not valid JSON\\n\\n{\\n  \\"manifestPath\\": \\"/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\\",\\n  \\"exid\\": \\"repo=ambient\\"\\n}"
+    "message": "💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not valid JSON\\n\\n{\\n  \\"manifestPath\\": \\"/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\\",\\n  \\"exid\\": \\"repo=ambient\\",\\n  \\"hint\\": \\"repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it\\"\\n}"
   }
 }
 

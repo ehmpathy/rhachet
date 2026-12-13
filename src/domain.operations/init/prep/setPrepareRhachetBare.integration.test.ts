@@ -3,7 +3,7 @@ import { genTempDir, given, then, when } from 'test-fns';
 import { withCapturedStreams } from '@src/.test/assets/withCapturedStreams';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setPrepareRhachetBare } from './setPrepareRhachetBare';
 
@@ -115,6 +115,35 @@ describe('setPrepareRhachetBare', () => {
           content,
         );
       });
+    });
+  });
+
+  given('[case4] an init run from a subdir of the repo', () => {
+    const dir = genTempDir({ slug: 'setPrepareRhachetBare-c4' });
+
+    when('[t0] the entry is rewritten', () => {
+      then(
+        'the gitroot package.json is rewritten, not the subdir',
+        async () => {
+          writeFileSync(
+            join(dir, 'package.json'),
+            JSON.stringify({
+              name: 'test-pkg',
+              scripts: { 'prepare:rhachet': 'rhachet init --roles mechanic' },
+            }),
+          );
+          mkdirSync(join(dir, 'src'), { recursive: true });
+          const result = await setPrepareRhachetBare(
+            {},
+            new ContextCli({ cwd: join(dir, 'src'), gitroot: dir }),
+          );
+          expect(result.effect).toEqual('UPDATED');
+          expect(
+            JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8'))
+              .scripts,
+          ).toEqual({ 'prepare:rhachet': 'rhachet init' });
+        },
+      );
     });
   });
 

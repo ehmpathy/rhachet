@@ -18,8 +18,11 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t0] \`rhx init +arc
    └─ stats
       └─ 249 brief(s)
 
+🎭 repo actor
+   └─ recorded — 1 role
+
 🔑 keyrack init
-   ├─ org: ehmpathy
+   ├─ org = ehmpathy
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
@@ -45,10 +48,17 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t2.1] \`rhx init -e
    │  └─ - ehmpathy/ergonomist
    └─ untouched (1)
 
+🎭 repo actor
+   └─ updated — 1 role
+
 
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]
-      └─ rhachet init --hooks --roles architect
+      └─ rhachet init
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   └─ created .agent/keyrack.yml
 
 🔭 search for linked roles with hooks...
 
@@ -67,6 +77,13 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t2] \`rhx init -erg
    │  └─ - ehmpathy/ergonomist
    └─ untouched (1)
 
+🎭 repo actor
+   └─ updated — 1 role
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   └─ created .agent/keyrack.yml
+
 🔭 search for linked roles with hooks...
 
 🫧 no roles with hooks found
@@ -81,7 +98,7 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t2] \`rhx init -erg
 exports[`rhx given: [case5] rhx init bare-sigil alias when: [t5] \`rhx init --help\` (x6 help not mistaken for sigil) then: the alias --help output matches snapshot 1`] = `
 "Usage: rhachet init [options]
 
-initialize roles from packages or generate rhachet.use.ts
+converge the repo on its actor record: link, boot, hook and key its roles
 
 Options:
   --roles <roles...>   role specifiers: bare names replace the set (mechanic
@@ -90,12 +107,16 @@ Options:
                        role, with all its hooks (mechanic::flow); list subjects
                        via npx rhachet roles cost --all. refused beside
                        .agent/actors.yml, which declares the roles instead
-  --hooks [brains...]  apply brain hooks (auto-detect brains if no args)
-  --config             generate rhachet.use.ts config (legacy behavior)
-  --prep               persist init command to package.json prepare entries
+  --hooks [brains...]  which brains to sync hooks for (hooks always sync;
+                       auto-detect brains if no args)
+  --config             generate rhachet.use.ts config; the init still converges
+                       the record, links, boots and hooks
+  --prep               write \`rhachet init\` into the package.json prepare
+                       entries
   --mode <mode>        findsert preserves prior, upsert overwrites (default:
                        "findsert")
-  --keys               initialize keyrack manifest (requires --roles)
+  --keys               write the keyrack manifest even when no role declares
+                       keys
   -h, --help           display help for command
 "
 `;

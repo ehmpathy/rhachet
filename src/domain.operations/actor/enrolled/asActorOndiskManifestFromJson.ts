@@ -6,6 +6,14 @@ import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 import { ACTOR_MANIFEST_SCHEMA_VERSION } from './constants';
 
 /**
+ * .what = the phrase every corrupt-manifest message carries
+ * .why = a reader that must part a corrupt manifest from a newer schema (`getOneRepoActorRecord`)
+ *        keys on this one constant, never on a copy of the text; a unit test pins each throw to it
+ */
+export const ACTOR_MANIFEST_CORRUPT_PREFIX =
+  'enrolled actor manifest is corrupt';
+
+/**
  * .what = parse and validate the text of ONE enrolled actor's `actor.json`
  * .why = the tolerant-read policy — corrupt → loud, a future schema → loud with an upgrade
  *        hint, an older or absent schema → accepted — must hold for every caller and every
@@ -26,7 +34,11 @@ export const asActorOndiskManifestFromJson = (input: {
   rolesDelta: string[] | null;
   rolesCurated: boolean;
 } => {
-  const context = { manifestPath: input.manifestPath, exid: input.exid };
+  const context = {
+    manifestPath: input.manifestPath,
+    exid: input.exid,
+    hint: 'repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it',
+  };
 
   // the text must parse; the parse error rides as the cause, so a reader sees where it broke
   const parsed: unknown = (() => {
@@ -64,6 +76,7 @@ export const asActorOndiskManifestFromJson = (input: {
         manifestPath: input.manifestPath,
         found: schemaVersion,
         known: ACTOR_MANIFEST_SCHEMA_VERSION,
+        hint: 'run `rhx upgrade`, then retry',
       },
     );
 

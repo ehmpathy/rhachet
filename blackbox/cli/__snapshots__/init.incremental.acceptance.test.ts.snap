@@ -59,7 +59,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case1] an empty repo,
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 2 roles
 
@@ -112,7 +111,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case2] a repo with me
    └─ stats
       └─ 249 brief(s)
 
-
 🎭 repo actor
    └─ updated — 2 roles
 
@@ -145,7 +143,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case3.1] a repo whose
    ├─ subtractions
    │  └─ - ehmpathy/architect
    └─ untouched (1)
-
 
 🎭 repo actor
    └─ updated — 1 role
@@ -184,7 +181,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case3] a repo with me
    ├─ subtractions
    │  └─ - ehmpathy/architect
    └─ untouched (1)
-
 
 🎭 repo actor
    └─ updated — 1 role
@@ -232,7 +228,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case4] add and remove
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
       └─ 249 brief(s)
-
 
 🎭 repo actor
    └─ updated — 2 roles
@@ -340,7 +335,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case8] qualified incr
    └─ stats
       └─ 249 brief(s)
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -411,7 +405,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case11] remove the la
    │  └─ - ehmpathy/architect
    └─ untouched (0)
 
-
 🎭 repo actor
    └─ updated — 0 roles
 
@@ -457,7 +450,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case13] duplicate add
    └─ stats
       └─ 249 brief(s)
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -501,7 +493,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case15] remove where 
    ├─ subtractions
    │  └─ - ehmpathy/architect
    └─ untouched (0)
-
 
 🎭 repo actor
    └─ recorded — 0 roles
@@ -609,7 +600,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
       ├─ 26 brief(s)
       └─ 4 skill(s)
 
-
 🎭 repo actor
    └─ updated — 3 roles
 
@@ -644,7 +634,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case21] a repo with m
    │  ├─ - ehmpathy/architect
    │  └─ - bhrain/reviewer
    └─ untouched (1)
-
 
 🎭 repo actor
    └─ updated — 1 role
@@ -708,7 +697,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
       ├─ 26 brief(s)
       └─ 4 skill(s)
 
-
 🎭 repo actor
    └─ updated — 3 roles
 
@@ -743,7 +731,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case23] comma-form mu
    │  ├─ - ehmpathy/architect
    │  └─ - bhrain/reviewer
    └─ untouched (1)
-
 
 🎭 repo actor
    └─ updated — 1 role
@@ -792,7 +779,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case24] comma-form mi
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
       └─ 249 brief(s)
-
 
 🎭 repo actor
    └─ updated — 2 roles

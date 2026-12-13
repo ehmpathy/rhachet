@@ -10,6 +10,10 @@ the r010 behavior review named three places where init says too little:
 3. `rhx init +persona.carl` (a typo) gets the generic "role not found" hint, not the did-you-mean
    enroll gives
 
+the i002 round of the same review added a fourth: a root `.gitignore` that ignores `.agent/.actors`
+leaves the record untracked, and init says naught. it also proposed item 1 as a read-time tag on
+`actor list` and `roles list` rather than an install line. both ride the same dream.
+
 - (a) land all three in this pr
 - (b) land them in a followup pr, caught as a dream
 

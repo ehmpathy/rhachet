@@ -15,6 +15,10 @@ and the route does not reveal which point each ordinal names. each ordinal needs
 items 5 and 7 are friction it names beside them. the `.taken` file answers every point by its item
 number, so a reviewer reads the answer whatever the ordinal.
 
+the i002 round tallied 2 blockers and 5 nitpicks over seven items, again untagged. the same rule:
+blocker.1–2 = items 1 and 2, the two divergences from the vision; nitpick.1–5 = items 3–7 (item 7
+calls itself a nitpick).
+
 ## .rework
 
 clean — a re-disposition per ordinal; no code moves.

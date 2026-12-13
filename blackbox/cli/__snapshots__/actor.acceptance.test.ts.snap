@@ -76,6 +76,7 @@ exports[`rhx actor list (acceptance) given: [case5] a corrupt actor manifest on 
 💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not valid JSON
 
 {
+  "hint": "repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it",
   "manifestPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=deadbeefdeadbeef/actor.json",
   "exid": "hash=deadbeefdeadbeef",
   "cause": {
@@ -93,12 +94,13 @@ exports[`rhx actor list (acceptance) given: [case5] a corrupt actor manifest on 
 "{
   "class": "MalfunctionError",
   "message": "enrolled actor manifest is corrupt — actor.json is not valid JSON",
-  "hint": null,
+  "hint": "repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it",
   "reachState": null,
   "reachCause": null,
   "metadata": {
     "manifestPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=deadbeefdeadbeef/actor.json",
     "exid": "hash=deadbeefdeadbeef",
+    "hint": "repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it",
     "cause": {
       "class": "SyntaxError",
       "message": "Expected property name or '}' in JSON at position 2 (line 1 column 3)"

@@ -223,7 +223,10 @@ export const invokeInit = ({ program }: { program: Command }): void => {
       '--hooks [brains...]',
       'which brains to sync hooks for (hooks always sync; auto-detect brains if no args)',
     )
-    .option('--config', 'generate rhachet.use.ts config (legacy behavior)')
+    .option(
+      '--config',
+      'generate rhachet.use.ts config; the init still converges the record, links, boots and hooks',
+    )
     .option(
       '--prep',
       'write `rhachet init` into the package.json prepare entries',

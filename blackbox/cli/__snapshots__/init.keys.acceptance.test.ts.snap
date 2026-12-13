@@ -21,7 +21,6 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -105,7 +104,6 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role

@@ -4,6 +4,7 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { join } from 'node:path';
 import { asPrepareRhachetBare } from './asPrepareRhachetBare';
+import { asPrepareRhachetBareReportLines } from './asPrepareRhachetBareReportLines';
 import { getOnePackageJsonOrNull } from './getOnePackageJsonOrNull';
 import { setOnePackageJson } from './setOnePackageJson';
 
@@ -15,10 +16,15 @@ import { setOnePackageJson } from './setOnePackageJson';
  *
  * .note = runs on every `rhx init`, after the record converged, so the list this install
  *   replayed has already reached the record before it leaves the entry
+ * .note = a converge, never a one-time migration, so it has no removal date: a role list comes
+ *   back whenever a branch cut before the record merges, or a human types one, and each such
+ *   list must leave on the next install
  * .note = a repo with no `package.json`, or no `prepare:rhachet` entry, is `ABSENT`; an entry
  *   already bare is `FOUND`; writes only on a change
- * .note = the read and the write hold the `package.json` mutex, so a peer init's write to the
+ * .note = the read and the write take the `package.json` mutex, so a peer init's write to the
  *   same file is never dropped
+ * .note = reads the `package.json` at the gitroot, as the record does, so an init from a subdir
+ *   rewrites the entry the next install replays
  */
 export const setPrepareRhachetBare = async (
   input: Record<string, never>,
@@ -28,18 +34,13 @@ export const setPrepareRhachetBare = async (
   command: { before: string; after: string } | null;
 }> => {
   const result = await withRepoMutex(
-    { repoPath: context.cwd, path: join(context.cwd, 'package.json') },
+    { repoPath: context.gitroot, path: join(context.gitroot, 'package.json') },
     async () => setPrepareRhachetBareWithinLock(input, context),
   );
 
-  // report feedback, in the shape persistPrepareEntries uses
-  if (result.effect === 'UPDATED' && result.command) {
-    console.log('');
-    console.log('📦 persist prepare entries...');
-    console.log('   ↻ [updated] scripts["prepare:rhachet"]');
-    console.log(`      └─ ${result.command.after}`);
-    console.log('');
-  }
+  // report what changed, in the shape persistPrepareEntries uses
+  const lines = asPrepareRhachetBareReportLines(result);
+  if (lines) console.log(['', ...lines, ''].join('\n'));
 
   return result;
 };
@@ -54,7 +55,7 @@ const setPrepareRhachetBareWithinLock = (
   effect: 'ABSENT' | 'FOUND' | 'UPDATED';
   command: { before: string; after: string } | null;
 } => {
-  const found = getOnePackageJsonOrNull({ dir: context.cwd });
+  const found = getOnePackageJsonOrNull({ dir: context.gitroot });
   if (!found) return { effect: 'ABSENT', command: null };
 
   const scripts = asRecordOrNull({ value: found.pkg.scripts });

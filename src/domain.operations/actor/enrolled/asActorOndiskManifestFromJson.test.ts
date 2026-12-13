@@ -1,7 +1,10 @@
 import { MalfunctionError } from 'helpful-errors';
 import { getError, given, then } from 'test-fns';
 
-import { asActorOndiskManifestFromJson } from './asActorOndiskManifestFromJson';
+import {
+  ACTOR_MANIFEST_CORRUPT_PREFIX,
+  asActorOndiskManifestFromJson,
+} from './asActorOndiskManifestFromJson';
 
 const asManifest = (raw: string) =>
   asActorOndiskManifestFromJson({
@@ -122,6 +125,22 @@ describe('asActorOndiskManifestFromJson', () => {
         const error = await getError(async () => asManifest(thisCase.raw));
         expect(error).toBeInstanceOf(MalfunctionError);
         expect(error.message).toContain(thisCase.expected);
+      });
+
+      then(
+        'a corrupt verdict carries the shared prefix, and a future schema does not',
+        async () => {
+          // the repo actor record read parts corrupt (exit 2) from newer (exit 1) by this prefix
+          const error = await getError(async () => asManifest(thisCase.raw));
+          expect(error.message.includes(ACTOR_MANIFEST_CORRUPT_PREFIX)).toEqual(
+            thisCase.expected !== 'newer schema',
+          );
+        },
+      );
+
+      then('the error names a hint', async () => {
+        const error = await getError(async () => asManifest(thisCase.raw));
+        expect(error.message).toContain('"hint"');
       });
     }),
   );

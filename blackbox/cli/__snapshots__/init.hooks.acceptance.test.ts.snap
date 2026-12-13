@@ -36,7 +36,6 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -141,7 +140,6 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
 
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 2 roles

@@ -29,3 +29,7 @@
 | [F25](./inventory.of=fulcrums.case=F25-three-init-feedback-gaps-ride-a-followup.md) | three init feedback gaps (a new lens not ambient, a no-op delta, a typo with no did-you-mean) ride a followup pr | clean | best-guessed | 70% |
 | [F26](./inventory.of=fulcrums.case=F26-r010-ordinals-follow-the-review-order.md) | the r010 concern ordinals follow the review's own order | clean | best-guessed | 65% |
 | [F27](./inventory.of=fulcrums.case=F27-a-linked-any-is-ambient-before-the-record-names-it.md) | a linked `.this/any` is ambient before the record names it; the next init records it | clean | best-guessed | 85% |
+| [F28](./inventory.of=fulcrums.case=F28-the-record-init-orchestrator-is-proven-by-its-leaves-and-acceptance.md) | the record init orchestrator is proven by its leaves and at acceptance; no dedicated integration suite | clean | best-guessed | 70% |
+| [F29](./inventory.of=fulcrums.case=F29-a-slug-both-a-this-dir-and-a-package-provide-is-one-record-entry.md) | a slug that both a `.this` dir and a package provide is one record entry; both boot | dirty | best-guessed | 65% |
+| [F30](./inventory.of=fulcrums.case=F30-an-extant-colon-line-in-an-untouched-renderer-stays.md) | an extant colon line in a renderer this branch did not change stays | clean | best-guessed | 85% |
+| [F31](./inventory.of=fulcrums.case=F31-the-record-carries-no-pointer-to-its-writer.md) | the record carries no pointer to its writer; the init report and the error name it | clean | best-guessed | 75% |

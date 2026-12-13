@@ -35,7 +35,6 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case1] a sound mod o
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 2 roles
 
@@ -240,7 +239,6 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case2] a refused mod
 
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 2 roles

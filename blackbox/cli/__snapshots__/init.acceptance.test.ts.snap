@@ -47,7 +47,6 @@ exports[`rhachet init given: [case2] repo with broken roles package and valid ro
 ✨ 1 role(s) initialized
 ⚠️  1 error(s) occurred
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -82,7 +81,6 @@ exports[`rhachet init given: [case3] repo with broken import package (has manife
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -176,7 +174,6 @@ exports[`rhachet init given: [case4] repo with rhachet-roles packages installed 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -213,8 +210,7 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t0] --prep with
 {
   "status": 0,
   "stderr": "",
-  "stdout": "
-🎭 repo actor
+  "stdout": "🎭 repo actor
    └─ recorded — 0 roles
 
 
@@ -260,7 +256,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t1] --prep --ro
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role
@@ -313,7 +308,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t2] --prep --ho
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -365,7 +359,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t3] --prep with
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
-
 🎭 repo actor
    └─ recorded — 1 role
 
@@ -416,7 +409,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t4] --prep idem
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
-
 
 🎭 repo actor
    └─ recorded — 1 role

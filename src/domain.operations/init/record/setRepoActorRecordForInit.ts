@@ -30,6 +30,9 @@ import { getAllRoleSpecifiersToUnlink } from './getAllRoleSpecifiersToUnlink';
  * .note = a package that fails to load hides its roles, so while any does, no recorded role
  *         is dropped as absent and no link is removed: a broken install never shrinks the record
  * .note = prints the record report when the record changed or dropped a role
+ * .note = the facts are read before the record mutex, and the converge decides under it. a peer
+ *   `rhx roles link` or init between the two feeds this converge a stale snapshot; the converge
+ *   is idempotent, so the next init reads the fresh facts and the record heals
  * .note = every fact is read at the gitroot, whatever the cwd: the link readers look under
  *         `context.cwd`, so from a subdir they would find no link, and the converge would
  *         drop every recorded package role as absent
@@ -86,7 +89,7 @@ export const setRepoActorRecordForInit = async (
 
   // report what the record became, and each role it dropped
   const lines = asRepoActorRecordReportLines(next);
-  if (lines) console.log(['', ...lines, ''].join('\n'));
+  if (lines) console.log([...lines, ''].join('\n'));
 
   return { roles: next.roles, hasPackageErrors };
 };
