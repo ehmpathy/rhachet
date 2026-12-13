@@ -36,3 +36,5 @@
 | [F32](./inventory.of=fulcrums.case=F32-this-box-settings-drift-is-not-the-branch.md) | this box's `settings.of.repo.json` drift is not the branch's; the sync follows the lockfile | clean | best-guessed | 75% |
 | [F33](./inventory.of=fulcrums.case=F33-transformer-caselists-stay-data-driven.md) | transformer caselists stay data-driven, with bare `test()` | clean | best-guessed | 80% |
 | [F34](./inventory.of=fulcrums.case=F34-r012-flipped-assertions-follow-replaced-contracts.md) | the 22 test edits r012 flags follow contracts this wish replaced | clean | best-guessed | 70% |
+| [F35](./inventory.of=fulcrums.case=F35-a-bare-init-shows-usage-only-where-the-record-names-no-package-role.md) | a bare init shows usage only where the record names no package role | clean | best-guessed | 80% |
+| [F36](./inventory.of=fulcrums.case=F36-a-role-unlinked-by-hand-is-relinked-by-the-next-init.md) | a role unlinked by hand is relinked by the next init | clean | best-guessed | 80% |

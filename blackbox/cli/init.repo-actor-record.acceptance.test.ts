@@ -1,5 +1,5 @@
 import { MalfunctionError } from 'helpful-errors';
-import { genTempDir, given, then, useThen, when } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -934,6 +934,41 @@ describe('rhx init — the repo actor record (acceptance)', () => {
         expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toContain(
           'git ignores this record',
         );
+      });
+    });
+  });
+
+  given('[case15] a recorded package role whose symlink was deleted by hand (F36)', () => {
+    // the record is the truth of which roles are ambient; a hand unlink is not a removal, so
+    //   the next init converges the links back to the record. a removal is `rhx init -<role>`
+    const dir = genTempDir({ slug: 'record-hand-unlink' });
+    const scene = useBeforeAll(async () => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      readdirSync(join(dir, '.agent'))
+        .filter((name) => name.startsWith('repo=') && !['repo=.this', 'repo=.mods'].includes(name))
+        .forEach((name) =>
+          rmSync(join(dir, '.agent', name, 'role=mechanic'), { recursive: true, force: true }),
+        );
+      return { isLinkedBefore: getOneIsRoleLinked({ dir, role: 'mechanic' }) };
+    });
+
+    when('[t0] a bare `rhx init`', () => {
+      const run = useThen('exits 0', () => invokeRhachetCliBinary({ args: ['init'], cwd: dir }));
+
+      then('the scene is real: the record names the role while its link is gone', () => {
+        expect(scene.isLinkedBefore).toEqual(false);
+      });
+
+      then('the record still names the role', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('the role is linked again, and boots', () => {
+        expect(getOneIsRoleLinked({ dir, role: 'mechanic' })).toEqual(true);
+        expect(getOneRepoActorBoot({ dir })).toContain('role=mechanic/');
       });
     });
   });
