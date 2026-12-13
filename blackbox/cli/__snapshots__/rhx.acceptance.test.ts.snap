@@ -19,7 +19,8 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t0] \`rhx init +arc
       └─ 249 brief(s)
 
 🎭 repo actor
-   └─ recorded — 1 role
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -49,7 +50,10 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t2.1] \`rhx init -e
    └─ untouched (1)
 
 🎭 repo actor
-   └─ updated — 1 role
+   ├─ updated — 1 role
+   ├─ removed
+   │  └─ ergonomist
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]
@@ -77,7 +81,10 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t2] \`rhx init -erg
    └─ untouched (1)
 
 🎭 repo actor
-   └─ updated — 1 role
+   ├─ updated — 1 role
+   ├─ removed
+   │  └─ ergonomist
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
