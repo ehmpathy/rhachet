@@ -58,7 +58,9 @@ describe('asEnrolledActorsHookSyncLines', () => {
         'the actor is a ✗, the fault class and the hint hang beneath it',
         () => {
           expect(lines[1]).toEqual('   └─ ✗ hash=deadbeef');
-          expect(lines[2]).toMatch(/^ {6}├─ ✋ ConstraintError: settings unreadable/);
+          expect(lines[2]).toMatch(
+            /^ {6}├─ ✋ ConstraintError: settings unreadable/,
+          );
           expect(lines[3]).toEqual(
             '      └─ hint = fix the json in settings.of.repo.json, then rerun `rhx init --hooks`',
           );

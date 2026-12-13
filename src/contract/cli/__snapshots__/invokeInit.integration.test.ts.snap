@@ -2,7 +2,8 @@
 
 exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t0] <repo>/.claude is a real dir with a COMMITTED hand AGENTS.md then: it migrates the dir: boot files drop, the rest move, and the link lands 1`] = `
 "🎭 repo actor
-   └─ recorded — 1 role
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ skipped, no org detectable from package.json

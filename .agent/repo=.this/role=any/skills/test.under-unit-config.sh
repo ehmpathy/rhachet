@@ -15,6 +15,9 @@
 #   - jest waits on open handles, so a leak reads as a hang, never a pass;
 #     --force-exit opts out, for a suite whose daemons outlive its last test
 #   - --resnap rewrites the snapshots of the files named (jest -u), and of no other
+#   - --config integration-keyless swaps in the integration config with its keyed
+#     globalSetup dropped, so a key-free blackbox integration test (which needs
+#     the integration module aliases, e.g. `@/blackbox`) runs on the same host
 ######################################################################
 set -euo pipefail
 
@@ -41,10 +44,11 @@ INVOCATION="rhx test.under-unit-config${TYPED[*]:+ ${TYPED[*]}}"
 say_help() {
   cat <<'HELP'
 rhx test.under-unit-config — run test files under the unit jest config
-   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--force-exit] [--resnap]
+   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--config unit|integration-keyless] [--force-exit] [--resnap]
    ├─ options
    │  ├─ --file <path>   a test file to run, relative to the repo root (repeatable)
    │  ├─ --name <regex>  run only the tests whose name matches (jest -t)
+   │  ├─ --config <c>    unit (default), or integration-keyless: the integration config, its keyed globalSetup dropped
    │  ├─ --force-exit    exit once the tests report, even if a handle is still open
    │  ├─ --resnap        rewrite the snapshots of the files named (jest -u)
    │  └─ --help, -h      show this help
@@ -62,6 +66,7 @@ refuse() {
 
 FILES=()
 NAME=""
+CONFIG="unit"
 FORCE_EXIT="false"
 RESNAP="false"
 while [[ $# -gt 0 ]]; do
@@ -70,6 +75,12 @@ while [[ $# -gt 0 ]]; do
       # a flag in the value slot is an absent value, never a value
       [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || refuse "$1 needs a value"
       if [[ "$1" == "--file" ]]; then FILES+=("$2"); else NAME="$2"; fi
+      shift 2
+      ;;
+    --config)
+      [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || refuse "$1 needs a value"
+      [[ "$2" == "unit" || "$2" == "integration-keyless" ]] || refuse "--config takes unit or integration-keyless, not: $2"
+      CONFIG="$2"
       shift 2
       ;;
     --force-exit) FORCE_EXIT="true"; shift ;;
@@ -86,7 +97,9 @@ done
 
 [[ ${#FILES[@]} -gt 0 ]] || refuse "at least one --file is required"
 
-ARGS=(-c "$REPO_ROOT/jest.unit.config.ts" --rootDir "$REPO_ROOT" --testMatch)
+CONFIG_PATH="$REPO_ROOT/jest.unit.config.ts"
+[[ "$CONFIG" == "integration-keyless" ]] && CONFIG_PATH="$REPO_ROOT/src/.test/assets/tempdir-clamp/jest.integration.keyless.config.ts"
+ARGS=(-c "$CONFIG_PATH" --rootDir "$REPO_ROOT" --testMatch)
 for FILE in "${FILES[@]}"; do
   FILE="${FILE#./}"
   # each wrong shape names itself: an absolute path, a dir, an absent path

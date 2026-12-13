@@ -4,6 +4,7 @@ import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActo
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
 import { setActorOndiskManifest } from '@src/domain.operations/actor/enrolled/setActorOndiskManifest';
 import { getOneActorExpandedOfRepo } from '@src/domain.operations/actor/manifest/getOneActorExpandedOfRepo';
+import { isBrainSupported } from '@src/domain.operations/brain/isBrainSupported';
 
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,6 +19,7 @@ import { join } from 'node:path';
  *
  * .note = no manifest → naught to do: the repo actor of main takes its hooks in the root pass
  * .note = a record already on disk is left alone; `setDeclaredActorsOndisk` re-derives its roles
+ * .note = an `ambient:` actor on a brain rhachet does not supply gets no record (F37)
  */
 export const findsertRepoActorRecordOndisk = async (
   input: { repoPath: string; rolesAmbient: RoleSlug[] },
@@ -29,6 +31,10 @@ export const findsertRepoActorRecordOndisk = async (
     context,
   );
   if (expanded === null) return { created: false };
+
+  // a brain rhachet does not supply has no hooks to derive, so no record is owed; an enroll of it
+  //   refuses the brain by name, and an absent record still reads as the actor's seed (F37)
+  if (!isBrainSupported({ brain: expanded.brain })) return { created: false };
 
   // a record already on disk is the declared re-derive's to keep current
   const actorDir = getActorOndiskDir({

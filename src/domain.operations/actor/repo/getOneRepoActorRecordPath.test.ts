@@ -16,9 +16,9 @@ const TEST_CASES = [
 describe('getOneRepoActorRecordPath', () => {
   TEST_CASES.map((thisCase) =>
     test(thisCase.description, () => {
-      expect(getOneRepoActorRecordPath({ repoPath: thisCase.repoPath })).toEqual(
-        thisCase.expected,
-      );
+      expect(
+        getOneRepoActorRecordPath({ repoPath: thisCase.repoPath }),
+      ).toEqual(thisCase.expected);
     }),
   );
 });

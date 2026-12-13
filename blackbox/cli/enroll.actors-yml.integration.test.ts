@@ -76,6 +76,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });
@@ -398,6 +399,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });
@@ -551,6 +553,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });
@@ -608,6 +611,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });
@@ -680,6 +684,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });
@@ -757,6 +762,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });
@@ -828,6 +834,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });
@@ -891,6 +898,7 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
       const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
       if (init.status !== 0)
         throw new MalfunctionError('fixture init failed', {
+          stdout: init.stdout,
           stderr: init.stderr,
           hint: 'the fixture setup broke, not the case under test; read the stderr above, then rebuild (`npm run build`) if dist/ is stale',
         });

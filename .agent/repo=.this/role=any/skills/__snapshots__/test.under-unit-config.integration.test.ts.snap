@@ -2,10 +2,11 @@
 
 exports[`test.under-unit-config given: [case1] a caller asks for help when: [t0] --help is passed then: it exits 0 and renders the usage 1`] = `
 "rhx test.under-unit-config — run test files under the unit jest config
-   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--force-exit] [--resnap]
+   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--config unit|integration-keyless] [--force-exit] [--resnap]
    ├─ options
    │  ├─ --file <path>   a test file to run, relative to the repo root (repeatable)
    │  ├─ --name <regex>  run only the tests whose name matches (jest -t)
+   │  ├─ --config <c>    unit (default), or integration-keyless: the integration config, its keyed globalSetup dropped
    │  ├─ --force-exit    exit once the tests report, even if a handle is still open
    │  ├─ --resnap        rewrite the snapshots of the files named (jest -u)
    │  └─ --help, -h      show this help
@@ -73,6 +74,13 @@ exports[`test.under-unit-config given: [case2] a caller makes a fixable mistake 
 "
 `;
 
+exports[`test.under-unit-config given: [case2] a caller makes a fixable mistake when: [t7] --config names a config the skill does not know then: it refuses with exit 2, and names the two configs it takes 1`] = `
+"✋ ConstraintError: --config takes unit or integration-keyless, not: acceptance
+   ├─ ran = rhx test.under-unit-config --config acceptance --file x.test.ts
+   └─ see = rhx test.under-unit-config --help
+"
+`;
+
 exports[`test.under-unit-config given: [case3] the dispatcher passes its own args through when: [t1] a dispatcher arg arrives with no value then: it refuses with exit 2, the class, and a pointer to help 1`] = `
 "✋ ConstraintError: --repo needs a value
    ├─ ran = rhx test.under-unit-config --repo
@@ -109,6 +117,13 @@ exports[`test.under-unit-config given: [case7] the repo has no installed deps wh
 `;
 
 exports[`test.under-unit-config given: [case8] a caller rewrites the snapshots of the files named when: [t0] --resnap is passed then: the flag is accepted, and the tests run 1`] = `
+"Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Ran all test suites."
+`;
+
+exports[`test.under-unit-config given: [case9] a caller swaps in the keyless integration config when: [t0] --config integration-keyless is passed then: the config is accepted, no key is sourced, and the tests run 1`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       3 passed, 3 total
 Snapshots:   0 total

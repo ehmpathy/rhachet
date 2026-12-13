@@ -123,6 +123,16 @@ describe('test.under-unit-config', () => {
       });
     });
 
+    when('[t7] --config names a config the skill does not know', () => {
+      const result = runSkill({ args: ['--config', 'acceptance', '--file', 'x.test.ts'] });
+
+      then('it refuses with exit 2, and names the two configs it takes', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--config takes unit or integration-keyless');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
     when('[t6] a --file is an absolute path', () => {
       const result = runSkill({ args: ['--file', '/abs/x.test.ts'] });
 
@@ -276,6 +286,30 @@ describe('test.under-unit-config', () => {
           isRun: result.stdout.includes('Tests:'),
           stdout: result.stdout,
         }).toMatchObject({ status: 0, isRun: true });
+        expect(asReportEnvelope({ stdout: result.stdout })).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case9] a caller swaps in the keyless integration config', () => {
+    when('[t0] --config integration-keyless is passed', () => {
+      const result = runSkill({
+        args: [
+          '--file',
+          'src/.test/assets/frozen-roster/frozen-roster.test.ts',
+          '--config',
+          'integration-keyless',
+          '--force-exit',
+        ],
+      });
+
+      then('the config is accepted, no key is sourced, and the tests run', () => {
+        expect({
+          status: result.status,
+          isRun: result.stdout.includes('Tests:'),
+          isKeyless: !result.stdout.includes('keyrack'),
+          stdout: result.stdout,
+        }).toMatchObject({ status: 0, isRun: true, isKeyless: true });
         expect(asReportEnvelope({ stdout: result.stdout })).toMatchSnapshot();
       });
     });

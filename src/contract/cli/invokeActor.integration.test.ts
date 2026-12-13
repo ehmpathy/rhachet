@@ -70,7 +70,7 @@ describe('invokeActor (integration)', () => {
       );
 
       then('it emits machine json with an empty actors array', () => {
-        expect(JSON.parse(result.out)).toEqual({ actors: [] });
+        expect(JSON.parse(result.out)).toEqual({ actors: [], lenses: [] });
       });
     });
   });
