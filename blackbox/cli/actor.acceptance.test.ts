@@ -407,7 +407,8 @@ describe('rhx actor list (acceptance)', () => {
         const parsed = JSON.parse(run.stdout) as {
           actors: { exid: string; brain: string; roles: string[] }[];
         };
-        // the hash actor sits beside the repo actor init recorded
+        // exactly two: the hash actor, beside the repo actor init recorded; a stray third fails
+        expect(parsed.actors).toHaveLength(2);
         expect(parsed.actors.map((one) => one.exid)).toContain('repo=ambient');
         const hashActors = parsed.actors.filter((one) =>
           one.exid.startsWith('hash='),

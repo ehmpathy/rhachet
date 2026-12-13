@@ -56,6 +56,28 @@ const getOneRepoActorReportBlock = (input: { stdout: string }): string => {
 };
 
 /**
+ * .what = the report from the record block or the keyrack block (whichever comes first) to its end
+ * .why = the link tree above it names the host's package path and version, which move per box
+ *        and release; the blocks this suite owns follow it, and are deterministic
+ */
+const getOneReportAfterLinks = (input: { stdout: string; dir: string }): string => {
+  const starts = ['🎭 repo actor', '🔑 keyrack init']
+    .map((header) => input.stdout.indexOf(header))
+    .filter((index) => index !== -1);
+  if (starts.length === 0)
+    throw new MalfunctionError('report has no record or keyrack block', {
+      stdout: input.stdout,
+      hint: 'the init report prints these after its links; read the stdout above for why it did not',
+    });
+  return input.stdout
+    .slice(Math.min(...starts))
+    .split(realpathSync(input.dir))
+    .join('$TESTDIR')
+    .split(input.dir)
+    .join('$TESTDIR');
+};
+
+/**
  * .what = the repo actor record is the tracked definition of the ambient roles
  * .why = `inventory.of=requirements.case=10`: among `.this` roles only `any` boots by default;
  *        every package role the record names boots; `rhx init` is the record's one writer
@@ -102,6 +124,10 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       then('the init report names the minted record', () => {
         expect(run.stdout).toContain('🎭 repo actor');
         expect(run.stdout).toContain('└─ recorded — 2 roles');
+      });
+
+      then('the mint report a human reads is locked', () => {
+        expect(getOneReportAfterLinks({ stdout: run.stdout, dir })).toMatchSnapshot();
       });
     });
 
@@ -367,6 +393,10 @@ describe('rhx init — the repo actor record (acceptance)', () => {
         );
         expect(run.stdout).toContain('└─ persona.carol');
       });
+
+      then('the drop report a human reads is locked', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
     });
   });
 
@@ -498,6 +528,10 @@ describe('rhx init — the repo actor record (acceptance)', () => {
         expect(boot).toContain('repo=.this/role=any/briefs/brief.any.md');
         expect(boot).toContain('role=mechanic/');
         expect(boot).toContain('role=persona.carol/');
+      });
+
+      then('the fresh-clone report a human reads is locked', () => {
+        expect(getOneReportAfterLinks({ stdout: run.stdout, dir })).toMatchSnapshot();
       });
     });
   });

@@ -61,31 +61,32 @@ export const invokeUpgrade = ({ program }: { program: Command }): void => {
           context,
         );
 
-        // summary
-        console.log('');
-        if (result.upgradedSelf.local) {
-          console.log('✨ rhachet upgraded locally');
-        }
-        if (result.upgradedRoles.length > 0) {
-          console.log(
-            `✨ ${result.upgradedRoles.length} role(s) upgraded: ${result.upgradedRoles.join(', ')}`,
-          );
-        }
-        if (result.upgradedBrains.length > 0) {
-          console.log(
-            `✨ ${result.upgradedBrains.length} brain(s) upgraded: ${result.upgradedBrains.join(', ')}`,
-          );
-        }
-        if (result.upgradedSelf.global?.upgraded) {
-          console.log('✨ rhachet upgraded globally');
-        }
-        // a hook sync fault set was already rendered, header and rows, by the sync itself;
-        //   this layer only names the next move, on the same stream as those rows
-        if (result.hookErrors.length > 0)
-          console.log(
-            'hint: hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
-          );
-        console.log('');
+        // summary; printed only when it has a line, so an empty one adds no blank lines
+        //   .note = a hook sync fault set was already rendered, header and lines, by the sync
+        //   itself; this layer only names the next move, on the same stream
+        const linesSummary = [
+          ...(result.upgradedSelf.local ? ['✨ rhachet upgraded locally'] : []),
+          ...(result.upgradedRoles.length > 0
+            ? [
+                `✨ ${result.upgradedRoles.length} role(s) upgraded: ${result.upgradedRoles.join(', ')}`,
+              ]
+            : []),
+          ...(result.upgradedBrains.length > 0
+            ? [
+                `✨ ${result.upgradedBrains.length} brain(s) upgraded: ${result.upgradedBrains.join(', ')}`,
+              ]
+            : []),
+          ...(result.upgradedSelf.global?.upgraded
+            ? ['✨ rhachet upgraded globally']
+            : []),
+          ...(result.hookErrors.length > 0
+            ? [
+                'hint: hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
+              ]
+            : []),
+        ];
+        if (linesSummary.length > 0)
+          console.log(['', ...linesSummary, ''].join('\n'));
 
         // a mod pinned to the version this upgrade moved off is named, to re-read (usecase 5)
         const { drifts } = getAllRoleModDriftsOfRepo({}, context);

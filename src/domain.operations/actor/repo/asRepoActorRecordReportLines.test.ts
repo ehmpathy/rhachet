@@ -45,6 +45,9 @@ describe('asRepoActorRecordReportLines', () => {
           '      └─ keyrack',
         ]);
       });
+      then('it matches the snapshot', () => {
+        expect(lines?.join('\n')).toMatchSnapshot();
+      });
     });
   });
 

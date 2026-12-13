@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asActorOndiskManifestText given: [case5] the repo actor record, as it lands in a diff then: the text matches the snapshot 1`] = `
+"{
+  "schemaVersion": 1,
+  "brain": "claude",
+  "roles": [
+    "any",
+    "mechanic",
+    "persona.carol"
+  ],
+  "rolesDelta": null,
+  "rolesCurated": true
+}
+"
+`;

@@ -1,5 +1,5 @@
 import { MalfunctionError } from 'helpful-errors';
-import { getError, given, then } from 'test-fns';
+import { getError, given, then, useThen, when } from 'test-fns';
 
 import {
   ACTOR_MANIFEST_CORRUPT_PREFIX,
@@ -121,26 +121,30 @@ describe('asActorOndiskManifestFromJson', () => {
   ];
   corrupt.forEach((thisCase, index) =>
     given(`[case${valid.length + index + 1}] ${thisCase.description}`, () => {
-      then('it fails loud, and names the fault', async () => {
-        const error = await getError(async () => asManifest(thisCase.raw));
-        expect(error).toBeInstanceOf(MalfunctionError);
-        expect(error.message).toContain(thisCase.expected);
-      });
+      when('[t0] the record is read', () => {
+        // one read, shared by each then; wrapped, since a proxied Error hides its message
+        const result = useThen('it fails', async () => ({
+          error: await getError(async () => asManifest(thisCase.raw)),
+        }));
 
-      then(
-        'a corrupt verdict carries the shared prefix, and a future schema does not',
-        async () => {
-          // the repo actor record read parts corrupt (exit 2) from newer (exit 1) by this prefix
-          const error = await getError(async () => asManifest(thisCase.raw));
-          expect(error.message.includes(ACTOR_MANIFEST_CORRUPT_PREFIX)).toEqual(
-            thisCase.expected !== 'newer schema',
-          );
-        },
-      );
+        then('it fails loud, and names the fault', () => {
+          expect(result.error).toBeInstanceOf(MalfunctionError);
+          expect(result.error.message).toContain(thisCase.expected);
+        });
 
-      then('the error names a hint', async () => {
-        const error = await getError(async () => asManifest(thisCase.raw));
-        expect(error.message).toContain('"hint"');
+        then(
+          'a corrupt verdict carries the shared prefix, and a future schema does not',
+          () => {
+            // the repo actor record read parts corrupt (exit 2) from newer (exit 1) by this prefix
+            expect(
+              result.error.message.includes(ACTOR_MANIFEST_CORRUPT_PREFIX),
+            ).toEqual(thisCase.expected !== 'newer schema');
+          },
+        );
+
+        then('the error names a hint', () => {
+          expect(result.error.message).toContain('"hint"');
+        });
       });
     }),
   );

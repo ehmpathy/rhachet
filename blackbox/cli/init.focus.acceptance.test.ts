@@ -445,6 +445,12 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(false);
       });
 
+      then('mechanic keeps its focus entry, which boots naught while it is unlinked (F22)', () => {
+        expect(
+          JSON.parse(readFileSync(asFociPath({ dir: testDir }), 'utf8')),
+        ).toEqual({ mechanic: ['flow'] });
+      });
+
       then('no receipt claims mechanic widened', () => {
         expect(run.stdout).not.toContain('widened');
       });
@@ -474,6 +480,33 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
           receipt: getOneFocusReceiptBlock({ output: run.stdout }),
           lineFocus: boot.split('\n').find((line) => line.startsWith('<focus given=')),
         }).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] `init --roles +mechanic` brings it back, with no subject named', () => {
+      const run = useThen('it succeeds', () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', '+mechanic'],
+          cwd: testDir,
+        }),
+      );
+
+      then('a bare +mechanic widens it whole, and the stale entry clears (F22)', () => {
+        expect(run.status).toEqual(0);
+        const boot = readFileSync(
+          join(
+            testDir,
+            '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
+          ),
+          'utf8',
+        );
+        expect(boot).toContain('work.flow/rule.require.trust-but-verify.md');
+        expect(boot).toContain('rule.require.hook-wrapper-pattern.md');
+        expect(boot).not.toContain('<focus given=');
+        const foci = existsSync(asFociPath({ dir: testDir }))
+          ? JSON.parse(readFileSync(asFociPath({ dir: testDir }), 'utf8'))
+          : {};
+        expect(foci.mechanic).toBeUndefined();
       });
     });
   });

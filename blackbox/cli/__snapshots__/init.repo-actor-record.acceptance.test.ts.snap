@@ -1,5 +1,40 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhx init — the repo actor record (acceptance) given: [case1] a fresh repo with two .this roles, any and a lens when: [t0] \`rhx init --roles mechanic\` then: the mint report a human reads is locked 1`] = `
+"🎭 repo actor
+   └─ recorded — 2 roles
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ created .agent/keyrack.yml
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
 exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this role made ambient, then dropped, via init (vision case 5) when: [t0] \`rhx init +persona.carol\` then: the summary a human reads is locked 1`] = `
 "🔧 init roles (incremental)
    └─ untouched (1)
@@ -66,6 +101,13 @@ exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo f
 "
 `;
 
+exports[`rhx init — the repo actor record (acceptance) given: [case4] a recorded .this role whose dir was deleted (F6) when: [t0] a bare \`rhx init\` then: the drop report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ updated — 2 roles
+   └─ these roles were dropped — no .this dir or installed package holds them
+      └─ persona.carol"
+`;
+
 exports[`rhx init — the repo actor record (acceptance) given: [case6] a repo from a prior release takes \`rhx upgrade\` (F13, Q1) when: [t0] \`rhx upgrade --roles ehmpathy/mechanic\` then: the upgrade report a human reads is locked 1`] = `
 "🎭 repo actor
    ├─ upgraded — 2 roles
@@ -80,6 +122,32 @@ exports[`rhx init — the repo actor record (acceptance) given: [case7] a role-l
    └─ these .this roles are no longer ambient
       └─ persona.carol
          └─ rhx init +persona.carol"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case8] a teammate clones a repo whose record is tracked (vision case 26) when: [t0] the bare \`rhachet init\` that \`prepare:rhachet\` runs then: the fresh-clone report a human reads is locked 1`] = `
+"🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 3 roles
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+"
 `;
 
 exports[`rhx init — the repo actor record (acceptance) given: [case9] a record left with merge conflict markers when: [t0] the bare \`rhachet init\` that \`prepare:rhachet\` runs then: the refusal a human reads is locked 1`] = `

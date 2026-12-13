@@ -9,3 +9,10 @@ exports[`asRepoActorRecordReportLines given: [case1] a re-seed that drops two le
       └─ persona.dave
          └─ rhx init +persona.dave"
 `;
+
+exports[`asRepoActorRecordReportLines given: [case2] a found record that dropped a vanished role when: [t0] the report is rendered then: it matches the snapshot 1`] = `
+"🎭 repo actor
+   ├─ updated — 2 roles
+   └─ these roles were dropped — no .this dir or installed package holds them
+      └─ keyrack"
+`;
