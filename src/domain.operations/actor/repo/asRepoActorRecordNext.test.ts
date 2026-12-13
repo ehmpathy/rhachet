@@ -325,6 +325,45 @@ describe('asRepoActorRecordNext', () => {
     }),
   );
 
+  /**
+   * .what = the idempotence law: a bare init over the record and links any init left changes
+   *         naught
+   * .why = every install runs a bare init, so a record that moved on its second converge would
+   *        churn in every pr
+   */
+  TEST_CASES.map((thisCase) =>
+    test(`law: idempotent — ${thisCase.description}`, () => {
+      const refs =
+        'refsLinked' in thisCase.given && thisCase.given.refsLinked
+          ? thisCase.given.refsLinked
+          : refsLinked;
+      const first = asRepoActorRecordNext({
+        record: thisCase.given.record,
+        refsLinked: refs,
+        slugsThis,
+        slugsKnown,
+        deltas: thisCase.given.deltas,
+      });
+      // init unlinks each package role the record does not name, so the next converge sees
+      //   only the links the record kept (else F19 adopts the role it just dropped)
+      const refsAfterInit = refs.filter(
+        (ref) => ref.repo === '.this' || first.roles.includes(ref.role),
+      );
+      const second = asRepoActorRecordNext({
+        record: { roles: first.roles, rolesCurated: true },
+        refsLinked: refsAfterInit,
+        slugsThis,
+        slugsKnown,
+        deltas: deltasNone,
+      });
+      expect({
+        roles: second.roles,
+        effect: second.effect,
+        dropped: second.dropped,
+      }).toEqual({ roles: first.roles, effect: 'FOUND', dropped: [] });
+    }),
+  );
+
   given('[case1] a removal of any', () => {
     when('[t0] the next record is computed', () => {
       then(
