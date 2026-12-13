@@ -144,3 +144,10 @@ exports[`rhachet init --keys given: [case6] org not detectable when: [t0] init -
 
 "
 `;
+
+exports[`rhachet init --keys given: [case7] org not detectable, and the keys were not asked for when: [t0] init --roles tester, as the sync every init runs then: the skip names why and the command that declares an org 1`] = `
+"🔑 keyrack init
+   ├─ skipped, no org detectable from package.json
+   └─ to declare one, run
+      └─ npx rhachet keyrack init --for repo --org <org>"
+`;

@@ -77,7 +77,7 @@ exports[`rhx init — the repo actor record (acceptance) given: [case6] a repo f
          └─ rhx init +persona.carol"
 `;
 
-exports[`rhx init — the repo actor record (acceptance) given: [case7] a legacy replay whose role list hand-names a lens (F12) when: [t0] the old replay runs, as the first install after the upgrade does then: the report a human reads is locked 1`] = `
+exports[`rhx init — the repo actor record (acceptance) given: [case7] a role-list replay whose role list hand-names a lens (F12) when: [t0] the old replay runs, as the first install after the upgrade does then: the report a human reads is locked 1`] = `
 "🎭 repo actor
    ├─ upgraded — 2 roles
    └─ these .this roles are no longer ambient

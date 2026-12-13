@@ -1,8 +1,7 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import { getAllAmbientRoleRefs } from '@src/domain.operations/actor/repo/getAllAmbientRoleRefs';
 
-import { asRoleRefsOfActorExpanded } from './asRoleRefsOfActorExpanded';
+import { getAllRepoActorRoleRefsOfExpanded } from './getAllRepoActorRoleRefsOfExpanded';
 import { getOneActorExpandedOfRepo } from './getOneActorExpandedOfRepo';
 
 /**
@@ -28,10 +27,9 @@ export const getAllRepoActorRoleRefs = async (
     { actor: { ambient: true } },
     context,
   );
-  if (expanded === null)
-    return getAllAmbientRoleRefs({
-      repoPath: context.gitroot,
-      refsLinked: input.refsLinked,
-    });
-  return asRoleRefsOfActorExpanded({ refsLinked: input.refsLinked, expanded });
+  return getAllRepoActorRoleRefsOfExpanded({
+    repoPath: context.gitroot,
+    refsLinked: input.refsLinked,
+    expanded,
+  });
 };

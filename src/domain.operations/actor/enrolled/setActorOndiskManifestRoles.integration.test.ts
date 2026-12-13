@@ -89,12 +89,13 @@ describe('setActorOndiskManifestRoles', () => {
 
     when('[t0] the same roles are set, in another order', () => {
       then('naught is written', async () => {
-        const mtimeBefore = statSync(scene.manifestPath).mtimeMs;
+        // a write renames a temp file over the manifest, so the same inode proves none
+        const inoBefore = statSync(scene.manifestPath).ino;
         await setActorOndiskManifestRoles({
           actor: scene.actor,
           roles: ['reviewer', 'mechanic'] as RoleSlug[],
         });
-        expect(statSync(scene.manifestPath).mtimeMs).toEqual(mtimeBefore);
+        expect(statSync(scene.manifestPath).ino).toEqual(inoBefore);
         expect(getRecord({ manifestPath: scene.manifestPath }).roles).toEqual([
           'mechanic',
           'reviewer',

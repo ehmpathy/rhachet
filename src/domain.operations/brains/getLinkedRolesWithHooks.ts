@@ -1,4 +1,4 @@
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
@@ -36,6 +36,28 @@ const asRoleWithoutRolesBootHooks = (input: { role: Role }): Role => {
       },
     },
   };
+};
+
+/**
+ * .what = the ambient role slugs that pick the sweep carrier, or `any` with the fault
+ * .why = a repo actor record or manifest the resolver refuses must not sink the hook sync:
+ *   each actor's derivation reads it, so one bad record would fail every seat. the carrier
+ *   falls back to `any`, which every ambient set keeps (F3), and the fault is surfaced
+ * .note = only a ConstraintError is caught; any other error is a malfunction and is rethrown
+ */
+const getAmbientRoleSlugsOrFault = async (
+  context: ContextCli,
+): Promise<{ slugs: string[]; fault: ConstraintError | null }> => {
+  try {
+    const refs = await getAllRepoActorRoleRefs(
+      { refsLinked: getAllLinkedRoleRefs({}, context) },
+      context,
+    );
+    return { slugs: asRoleSlugsOfRefs({ refs }), fault: null };
+  } catch (error) {
+    if (!(error instanceof ConstraintError)) throw error;
+    return { slugs: ['any'], fault: error };
+  }
 };
 
 /**
@@ -193,15 +215,17 @@ export const getLinkedRolesWithHooks = async (
   //   the carrier must be a role every bare enroll boots, so the ambient set comes from the one
   //   resolver the boot render and enroll read: the `ambient:` actor under a manifest, else the
   //   repo actor record (or its seed)
-  const rolesAmbient = asRoleSlugsOfRefs({
-    refs: await getAllRepoActorRoleRefs(
-      { refsLinked: getAllLinkedRoleRefs({}, context) },
-      context,
-    ),
-  });
+  const ambient = await getAmbientRoleSlugsOrFault(context);
+  if (ambient.fault && isHeld('any'))
+    errors.push({
+      repoSlug: '.this',
+      roleSlug: 'any',
+      phase: 'load',
+      error: ambient.fault,
+    });
   const repoThis = getAllRepoThisRolesWithHooks({
     gitroot: context.gitroot,
-    rolesAmbient,
+    rolesAmbient: ambient.slugs,
   });
   roles.push(
     ...repoThis.roles.filter(

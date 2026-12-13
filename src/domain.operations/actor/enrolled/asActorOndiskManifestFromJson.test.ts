@@ -39,7 +39,7 @@ describe('asActorOndiskManifestFromJson', () => {
       },
     },
     {
-      description: 'the repo actor record keeps its curated mark',
+      description: 'the repo actor record keeps its rolesCurated flag',
       given: { ...base, rolesDelta: null, rolesCurated: true },
       expected: {
         brain: 'claude',
@@ -111,7 +111,7 @@ describe('asActorOndiskManifestFromJson', () => {
       expected: 'rolesDelta is not a list of role tokens',
     },
     {
-      description: 'a curated mark that is not a boolean',
+      description: 'a rolesCurated flag that is not a boolean',
       raw: JSON.stringify({ ...base, rolesCurated: 'true' }),
       expected: 'rolesCurated is not a boolean',
     },

@@ -37,7 +37,7 @@ export const setActorOndiskManifestRoles = async (input: {
       });
       if (isRolesetEqual({ left: input.roles, right: manifest.roles })) return;
 
-      // write the roles; the delta and the curated mark stay as the record holds them, since
+      // write the roles; the delta and the rolesCurated flag stay as the record holds them, since
       //   a rewrite of the roles never changes what kind of record this is
       setActorOndiskManifestWithinLock({
         actorDir,

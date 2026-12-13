@@ -659,16 +659,16 @@ exports[`rhx enroll --roles (acceptance) given: [case2f] a committed repo actor 
     "command": "node -e \\"import('rhachet-roles-bhrain/cli/route.status.line').then(m => m.routeStatusLine())\\"",
     "padding": 0
   },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
     "**/.claude/CLAUDE.md",
     "**/CLAUDE.local.md",
     "**/.claude/rules/**"
-  ],
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  }
+  ]
 }"
 `;
 

@@ -5,7 +5,7 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case1] an empty
 ✋ ConstraintError: role 'mechanic' declares no subject 'nope'
 
 {
-  "hint": "focus one of: mechanic::code.prod, mechanic::code.test, mechanic::arch, mechanic::flow. if \`prepare:rhachet\` ran this init, it is a legacy replay that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\` to record the focus",
+  "hint": "focus one of: mechanic::code.prod, mechanic::code.test, mechanic::arch, mechanic::flow. if \`prepare:rhachet\` ran this init, it replays a role list that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\` to record the focus",
   "role": "mechanic",
   "focus": [
     "nope"
@@ -73,12 +73,12 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case5] the repo
 "
 `;
 
-exports[`rhx init --roles <role>::<subject> (acceptance) given: [case6] a legacy \`prepare:rhachet\` replay names a subject mechanic no longer declares (U6) when: [t0] the legacy replay runs then: the refusal matches its snapshot 1`] = `
+exports[`rhx init --roles <role>::<subject> (acceptance) given: [case6] a role-list \`prepare:rhachet\` replay names a subject mechanic no longer declares (U6) when: [t0] the role-list replay runs then: the refusal matches its snapshot 1`] = `
 "
 ✋ ConstraintError: role 'mechanic' declares no subject 'gone'
 
 {
-  "hint": "focus one of: mechanic::code.prod, mechanic::code.test, mechanic::arch, mechanic::flow. if \`prepare:rhachet\` ran this init, it is a legacy replay that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\` to record the focus",
+  "hint": "focus one of: mechanic::code.prod, mechanic::code.test, mechanic::arch, mechanic::flow. if \`prepare:rhachet\` ran this init, it replays a role list that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\` to record the focus",
   "role": "mechanic",
   "focus": [
     "gone"

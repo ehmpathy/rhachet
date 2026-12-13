@@ -1,5 +1,5 @@
 /**
- * .what = the flags a legacy `prepare:rhachet` init carried, which the repo actor record retires
+ * .what = the flags a role-list `prepare:rhachet` init carried, which the repo actor record retires
  * .why = the record names the roles (S7), and a bare init always syncs hooks and keys (F10), so
  *        each of these is either redundant or a second copy of the record that would drift
  *
@@ -9,7 +9,7 @@ const LEGACY_FLAGS_WITH_RUN = new Set(['--roles', '--hooks']);
 const LEGACY_FLAGS_BARE = new Set(['--keys', '--prep']);
 
 /**
- * .what = rewrite a legacy `prepare:rhachet` command so its init segment is a bare `rhachet init`
+ * .what = rewrite a role-list `prepare:rhachet` command so its init segment is a bare `rhachet init`
  * .why = a role list in `prepare:rhachet` is a second roleset beside the record, and a removal
  *        that touched one and not the other re-linked the role on the next install
  *        (inventory.of=requirements.case=1). with no list left, the record is the one answer
@@ -17,12 +17,10 @@ const LEGACY_FLAGS_BARE = new Set(['--keys', '--prep']);
  * .note = only the init segment is touched: the build prefix, and any chained command after a
  *   shell separator, keep their text verbatim, whitespace and all
  * .note = a flag the record does not retire (e.g. `--mode upsert`) stays, in order
- * .note = a command with no rhachet init, or no legacy flag, returns verbatim
+ * .note = a command with no rhachet init, or no retired flag, returns verbatim
  * .note = pure transformer — no i/o, deterministic
  */
-export const asPrepareRhachetFromLegacy = (input: {
-  command: string;
-}): string => {
+export const asPrepareRhachetBare = (input: { command: string }): string => {
   // each token with its offsets, so the text around the segment can be sliced verbatim
   const spans = [...input.command.matchAll(/\S+/g)].map((match) => ({
     start: match.index ?? 0,
@@ -43,16 +41,16 @@ export const asPrepareRhachetFromLegacy = (input: {
     segmentLength === -1 ? tokens.length : initIndex + 1 + segmentLength;
   const segment = tokens.slice(initIndex + 1, segmentEnd);
 
-  // keep each token that is no legacy flag and no value of one
+  // keep each token that is no retired flag and no value of one
   const { kept } = segment.reduce<{ kept: string[]; isInRun: boolean }>(
     (state, token) => {
-      // a value token: dropped inside a legacy flag's run, else kept
+      // a value token: dropped inside a retired flag's run, else kept
       if (!token.startsWith('--'))
         return state.isInRun
           ? state
           : { ...state, kept: [...state.kept, token] };
 
-      // a flag token: a legacy flag is dropped (and may open a run); any other is kept
+      // a flag token: a retired flag is dropped (and may open a run); any other is kept
       const name = token.split('=')[0] ?? token;
       if (LEGACY_FLAGS_BARE.has(name)) return { ...state, isInRun: false };
       if (LEGACY_FLAGS_WITH_RUN.has(name))

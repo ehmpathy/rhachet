@@ -99,11 +99,11 @@ describe('assertRoleFocusDeclared', () => {
   });
 
   given(
-    '[case1.b] a typed focus on init, which a legacy `prepare:rhachet` may have run (U6)',
+    '[case1.b] a typed focus on init, which a role-list `prepare:rhachet` may have run (U6)',
     () => {
       when('[t0] the focus names an undeclared subject', () => {
         then(
-          'the hint names the typo fix and the bare `rhx init` that rewrites a legacy replay',
+          'the hint names the typo fix and the bare `rhx init` that rewrites a role-list replay',
           async () => {
             const error = await getError(() =>
               assertRoleFocusDeclared({

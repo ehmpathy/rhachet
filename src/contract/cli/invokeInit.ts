@@ -9,7 +9,7 @@ import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/in
 import { generateRhachetUseTs } from '@src/domain.operations/init/config/generateRhachetUseTs';
 import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
 import { persistPrepareEntries } from '@src/domain.operations/init/prep/persistPrepareEntries';
-import { setPrepareRhachetFromLegacy } from '@src/domain.operations/init/prep/setPrepareRhachetFromLegacy';
+import { setPrepareRhachetBare } from '@src/domain.operations/init/prep/setPrepareRhachetBare';
 import { setRepoActorRecordForInit } from '@src/domain.operations/init/record/setRepoActorRecordForInit';
 import { assertInitRoleFociDeclared } from '@src/domain.operations/init/roles/assertInitRoleFociDeclared';
 import { setIncrementalRoles } from '@src/domain.operations/init/roles/incremental/setIncrementalRoles';
@@ -155,9 +155,8 @@ const setKeyrackForRecord = async (
   if (!orgDetected && !input.isAsked) {
     console.log('🔑 keyrack init');
     console.log('   ├─ skipped, no org detectable from package.json');
-    console.log(
-      '   └─ to declare one, run: npx rhachet keyrack init --for repo --org <org>',
-    );
+    console.log('   └─ to declare one, run');
+    console.log('      └─ npx rhachet keyrack init --for repo --org <org>');
     console.log('');
     return;
   }
@@ -382,7 +381,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
 
           // the record is the one list of roles, so `prepare:rhachet` carries none (S7)
           if (options.prep) await persistPrepareEntries({}, context);
-          if (!options.prep) await setPrepareRhachetFromLegacy({}, context);
+          if (!options.prep) await setPrepareRhachetBare({}, context);
 
           // sync keys, always (F10), from the roles the record names
           await setKeyrackForRecord(

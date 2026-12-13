@@ -20,9 +20,8 @@ import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOn
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { setBrainDirAuthMigrated } from '@src/domain.operations/actor/enrolled/setBrainDirAuthMigrated';
 import { setBrainDirSettingsLayout } from '@src/domain.operations/actor/enrolled/setBrainDirSettingsLayout';
-import { asRoleRefsOfActorExpanded } from '@src/domain.operations/actor/manifest/asRoleRefsOfActorExpanded';
+import { getAllRepoActorRoleRefsOfExpanded } from '@src/domain.operations/actor/manifest/getAllRepoActorRoleRefsOfExpanded';
 import { getOneActorExpandedOfRepo } from '@src/domain.operations/actor/manifest/getOneActorExpandedOfRepo';
-import { getAllAmbientRoleRefs } from '@src/domain.operations/actor/repo/getAllAmbientRoleRefs';
 import { asBootDriftFaultLines } from '@src/domain.operations/boot/asBootDriftFaultLines';
 import { assertRoleFociDeclared } from '@src/domain.operations/boot/assertRoleFociDeclared';
 import { getAllRolesAtFocusAlwaysShed } from '@src/domain.operations/boot/getAllRolesAtFocusAlwaysShed';
@@ -350,17 +349,11 @@ const getRepoAmbientForEnroll = async (
   try {
     const rolesAmbient = asRoleSlugsAmbientAtFocus({
       rolesLinked: asRoleSlugsOfRefs({
-        // no manifest → the roles the repo actor record names; else the `ambient:` actor's
-        refs:
-          repoActorExpanded === null
-            ? getAllAmbientRoleRefs({
-                repoPath: input.repoPath,
-                refsLinked: input.refsLinked,
-              })
-            : asRoleRefsOfActorExpanded({
-                refsLinked: input.refsLinked,
-                expanded: repoActorExpanded,
-              }),
+        refs: getAllRepoActorRoleRefsOfExpanded({
+          repoPath: input.repoPath,
+          refsLinked: input.refsLinked,
+          expanded: repoActorExpanded,
+        }),
       }),
       foci: getRepoAmbientRoleFoci({ repoPath: input.repoPath }),
     });

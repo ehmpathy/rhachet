@@ -13,7 +13,7 @@ const TEST_CASES: Array<{
     expected: null,
   },
   {
-    description: 'a legacy record curates none',
+    description: 'an uncurated record curates none',
     given: { record: { roles: ['any', 'lens'], rolesCurated: false } },
     expected: null,
   },

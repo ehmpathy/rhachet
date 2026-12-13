@@ -4,7 +4,7 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
 import { join } from 'node:path';
-import { ACTOR_MANIFEST_SCHEMA_VERSION } from './constants';
+import { asActorOndiskManifestText } from './asActorOndiskManifestText';
 
 /**
  * .what = write one actor's `actor.json` identity manifest, atomically, under its mutex
@@ -12,9 +12,8 @@ import { ACTOR_MANIFEST_SCHEMA_VERSION } from './constants';
  *   re-derive at init (`setDeltaActorsOndisk`) can never write two shapes
  *
  * .note = temp write + rename, so a reader never sees a half-written manifest
- * .note = two-space indent, one role per line: the repo actor record is tracked, so a role
- *   added or dropped reads as one line in a diff, and two branches that each add a role
- *   merge clean or conflict on the line itself
+ * .note = the text is `asActorOndiskManifestText`: one role per line, so a tracked record diffs
+ *   and merges line by line
  * .note = every write holds the `actor.json` mutex, so an enroll's write waits on an init's
  *   read-modify-write rather than land in its middle. the re-derive, which already holds it
  *   around its read, calls `setActorOndiskManifestWithinLock` — the mutex is not reentrant
@@ -45,16 +44,5 @@ export const setActorOndiskManifestWithinLock = (input: {
 }): void =>
   setFileAtomic({
     path: join(input.actorDir, 'actor.json'),
-    content:
-      JSON.stringify(
-        {
-          schemaVersion: ACTOR_MANIFEST_SCHEMA_VERSION,
-          brain: input.brain,
-          roles: input.roles,
-          rolesDelta: input.rolesDelta,
-          ...(input.rolesCurated ? { rolesCurated: true } : {}),
-        },
-        null,
-        2,
-      ) + '\n',
+    content: asActorOndiskManifestText(input),
   });

@@ -45,7 +45,7 @@ export const findsertRepoActorRecordOndisk = async (
     brain: expanded.brain,
     roles: input.rolesAmbient,
     rolesDelta: null,
-    // the `ambient:` actor's roles are declared, so the record is curated, never legacy (F7)
+    // the `ambient:` actor's roles are declared, so the record is curated, never uncurated (F7)
     rolesCurated: true,
   });
   return { created: true };

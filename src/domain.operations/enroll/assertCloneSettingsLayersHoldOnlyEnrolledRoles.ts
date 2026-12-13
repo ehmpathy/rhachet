@@ -54,15 +54,13 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
   );
   if (leaks.length === 0) return;
 
-  // a leak that lives under the human's home is theirs to fix; any other is rhachet's. a
-  //   repo is most often checked out under the home, so a path under the repo is rhachet's
-  //   even where it is also under the home
+  // a leak that lives under the human's home is theirs to fix; any other is rhachet's. the
+  //   nearer root owns a path under both: a repo checked out under the home owns its files,
+  //   and a home that sits inside a repo owns its own
   const homeReal = asPathReal({ path: input.home });
   const repoReal = asPathReal({ path: input.cwd });
-  const isFromHome = leaks.every(
-    (leak) =>
-      isPathUnder({ path: leak.path, dir: homeReal }) &&
-      !isPathUnder({ path: leak.path, dir: repoReal }),
+  const isFromHome = leaks.every((leak) =>
+    isPathOwnedByHome({ path: leak.path, homeReal, repoReal }),
   );
   // a settings leak keeps its hint; a manifest leak also names the manifest row to drop
   const isFromManifest = leaks.some((leak) => leak.isOfManifest);
@@ -95,6 +93,21 @@ const asPathReal = (input: { path: string }): string =>
  */
 const isPathUnder = (input: { path: string; dir: string }): boolean =>
   input.path.startsWith(`${input.dir}${sep}`);
+
+/**
+ * .what = whether the human's home, not the repo, owns a path
+ * .why = a path under the home and outside the repo is the human's; a path under both belongs
+ *   to the nearer root, the longer of the two dirs
+ */
+const isPathOwnedByHome = (input: {
+  path: string;
+  homeReal: string;
+  repoReal: string;
+}): boolean => {
+  if (!isPathUnder({ path: input.path, dir: input.homeReal })) return false;
+  if (!isPathUnder({ path: input.path, dir: input.repoReal })) return true;
+  return input.homeReal.length > input.repoReal.length;
+};
 
 /**
  * .what = every hook of one layer a non-enrolled role authored: the layer's own hooks, plus each

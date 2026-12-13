@@ -10,9 +10,9 @@ import type { RoleBootSpec } from '@src/domain.objects/RoleBootSpec';
  *
  * .note = `focusFrom` names where the focus came from, since the two need different fixes:
  *         - `typed`: a human just typed it on enroll — a typo; pick a declared subject
- *         - `typed.init`: typed on init. the focus may be a typo, or a legacy `prepare:rhachet`
+ *         - `typed.init`: typed on init. the focus may be a typo, or a role-list `prepare:rhachet`
  *           that still carries a role list a role upgrade outdated; the hint names both fixes.
- *           a bare `rhx init` rewrites a legacy replay to `rhachet init` (case=8), which reads
+ *           a bare `rhx init` rewrites a role-list replay to `rhachet init` (case=8), which reads
  *           the focus from the tracked record and never names one again
  *         - `recorded`: an actor or the repo recorded it before a role upgrade dropped the
  *           subject (U1) — a re-enroll mints a new actor and clears naught while the old
@@ -98,7 +98,7 @@ const asHintForUndeclaredFocus = (input: {
     });
   const hintTyped = `focus one of: ${asFocusTokens(input)}`;
   if (input.focusFrom === 'typed') return hintTyped;
-  return `${hintTyped}. if \`prepare:rhachet\` ran this init, it is a legacy replay that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +${input.slugRole}::<one of ${input.declared.join(', ')}>\` to record the focus`;
+  return `${hintTyped}. if \`prepare:rhachet\` ran this init, it replays a role list that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +${input.slugRole}::<one of ${input.declared.join(', ')}>\` to record the focus`;
 };
 
 /**

@@ -161,7 +161,10 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
       then('the delta actor records the ambient set plus the lens', () => {
         const actorDir = getOneHashActorDirOrNull({ dir });
         if (!actorDir)
-          throw new MalfunctionError('no delta actor was minted', { dir });
+          throw new MalfunctionError('no delta actor was minted', {
+            dir,
+            hint: 'read the enroll stderr above; the fixture must link the roles the enroll asks for',
+          });
         expect(getOneActorRecordRoles({ actorDir })).toEqual([
           'any',
           'mechanic',
@@ -172,7 +175,10 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
       then('the delta actor boots the lens, beside any and mechanic', () => {
         const actorDir = getOneHashActorDirOrNull({ dir });
         if (!actorDir)
-          throw new MalfunctionError('no delta actor was minted', { dir });
+          throw new MalfunctionError('no delta actor was minted', {
+            dir,
+            hint: 'read the enroll stderr above; the fixture must link the roles the enroll asks for',
+          });
         const { boot } = getOneActorBrainFiles({ actorDir });
         expect(boot).toContain('role=persona.carol/');
         expect(boot).toContain('repo=.this/role=any/briefs/brief.any.md');
@@ -296,6 +302,7 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
           throw new MalfunctionError('no delta actor was minted', {
             dir,
             stderr: run.stderr,
+            hint: 'read the stderr in this error; the fixture must link the roles the enroll asks for',
           });
         expect(getOneActorRecordRoles({ actorDir })).not.toContain('any');
         const sweeps = (

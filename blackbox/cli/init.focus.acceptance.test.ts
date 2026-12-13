@@ -558,7 +558,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
     });
   });
 
-  given('[case6] a legacy `prepare:rhachet` replay names a subject mechanic no longer declares (U6)', () => {
+  given('[case6] a role-list `prepare:rhachet` replay names a subject mechanic no longer declares (U6)', () => {
     const testDir = genTempDir({ slug: 'init-focus-stale-replay' });
 
     /**
@@ -586,7 +586,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
           hint: 'run `npm run build` so the linked fixture loads a fresh dist',
         });
 
-      // a legacy replay, from before case=8, still carries a role list; the role "dropped" the
+      // a role-list replay, from before case=8, still carries a role list; the role "dropped" the
       //   subject it names
       const packagePath = join(testDir, 'package.json');
       const pkg = JSON.parse(readFileSync(packagePath, 'utf8'));
@@ -606,14 +606,14 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
       );
     });
 
-    when('[t0] the legacy replay runs', () => {
+    when('[t0] the role-list replay runs', () => {
       const run = useThen('it is refused', () => runReplay());
 
       then('it exits 2, a constraint the caller must fix', () => {
         expect(run.status).toEqual(2);
       });
 
-      then('it names the legacy replay and the bare `rhx init` that rewrites it', () => {
+      then('it names the role-list replay and the bare `rhx init` that rewrites it', () => {
         expect(run.stderr).toContain("declares no subject 'gone'");
         expect(run.stderr).toContain('prepare:rhachet');
         expect(run.stderr).toContain('run a bare `rhx init`');

@@ -63,7 +63,7 @@ describe('setRepoActorRecordConverged', () => {
         expect(result.roles).toEqual(['any', 'mechanic']);
       });
 
-      then('the file holds the seed, marked as curated', () => {
+      then('the file holds the seed, with `rolesCurated: true`', () => {
         expect(getRecordOnDisk({ repoPath: scene.repoPath })).toEqual({
           schemaVersion: 1,
           brain: 'claude',
@@ -75,10 +75,11 @@ describe('setRepoActorRecordConverged', () => {
     });
 
     when('[t1] the record converges again with no delta', () => {
+      // a write is a temp file renamed over the record, so a new inode proves a write; the
+      //   same inode proves none, where a coarse mtime could not
       const result = useBeforeAll(async () => {
-        const mtimeBefore = statSync(
-          getOneRepoActorRecordPath({ repoPath: scene.repoPath }),
-        ).mtimeMs;
+        const path = getOneRepoActorRecordPath({ repoPath: scene.repoPath });
+        const inoBefore = statSync(path).ino;
         const next = await setRepoActorRecordConverged({
           repoPath: scene.repoPath,
           refsLinked,
@@ -86,15 +87,12 @@ describe('setRepoActorRecordConverged', () => {
           slugsKnown,
           deltas: deltasNone,
         });
-        const mtimeAfter = statSync(
-          getOneRepoActorRecordPath({ repoPath: scene.repoPath }),
-        ).mtimeMs;
-        return { next, mtimeBefore, mtimeAfter };
+        return { next, inoBefore, inoAfter: statSync(path).ino };
       });
 
       then('it is found, and the tracked file is not rewritten', () => {
         expect(result.next.effect).toEqual('FOUND');
-        expect(result.mtimeAfter).toEqual(result.mtimeBefore);
+        expect(result.inoAfter).toEqual(result.inoBefore);
       });
     });
 
@@ -139,12 +137,12 @@ describe('setRepoActorRecordConverged', () => {
     });
   });
 
-  given('[case2] a legacy record that lists a lens', () => {
+  given('[case2] an uncurated record that lists a lens', () => {
     const scene = useBeforeAll(async () => {
       const repoPath = realpathSync(
-        genTempDir({ slug: 'record-converge-legacy', git: true }),
+        genTempDir({ slug: 'record-converge-uncurated', git: true }),
       );
-      // a legacy record: written by an enroll before this release, no curated mark
+      // an uncurated record: written by an enroll before this release, no `rolesCurated: true`
       mkdirSync(dirname(getOneRepoActorRecordPath({ repoPath })), {
         recursive: true,
       });
@@ -182,4 +180,77 @@ describe('setRepoActorRecordConverged', () => {
       });
     });
   });
+
+  given(
+    '[case3] a curated record written on one line, by a prior release',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = realpathSync(
+          genTempDir({ slug: 'record-converge-one-line', git: true }),
+        );
+        mkdirSync(dirname(getOneRepoActorRecordPath({ repoPath })), {
+          recursive: true,
+        });
+        writeFileSync(
+          getOneRepoActorRecordPath({ repoPath }),
+          JSON.stringify({
+            schemaVersion: 1,
+            brain: 'claude',
+            roles: ['any', 'mechanic'],
+            rolesDelta: null,
+            rolesCurated: true,
+          }),
+        );
+        return { repoPath };
+      });
+
+      when('[t0] the record converges with no delta', () => {
+        const result = useBeforeAll(async () =>
+          setRepoActorRecordConverged({
+            repoPath: scene.repoPath,
+            refsLinked,
+            slugsThis,
+            slugsKnown,
+            deltas: deltasNone,
+          }),
+        );
+
+        then('it is found, with the same roles', () => {
+          expect(result.effect).toEqual('FOUND');
+          expect(result.roles).toEqual(['any', 'mechanic']);
+        });
+
+        then(
+          'the file is rewritten one role per line, so the next change diffs as one line',
+          () => {
+            const text = readFileSync(
+              getOneRepoActorRecordPath({ repoPath: scene.repoPath }),
+              'utf8',
+            );
+            expect(text).toContain('\n    "mechanic"');
+            expect(text).toMatchSnapshot();
+          },
+        );
+      });
+
+      when('[t1] the record converges again', () => {
+        const result = useBeforeAll(async () => {
+          const path = getOneRepoActorRecordPath({ repoPath: scene.repoPath });
+          const inoBefore = statSync(path).ino;
+          await setRepoActorRecordConverged({
+            repoPath: scene.repoPath,
+            refsLinked,
+            slugsThis,
+            slugsKnown,
+            deltas: deltasNone,
+          });
+          return { inoBefore, inoAfter: statSync(path).ino };
+        });
+
+        then('the canonical file is not rewritten', () => {
+          expect(result.inoAfter).toEqual(result.inoBefore);
+        });
+      });
+    },
+  );
 });

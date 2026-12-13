@@ -398,7 +398,7 @@ export const execUpgrade = async (
 
     // no manifest => converge the repo actor record, as a bare init does: upgrade is init
     //   after a package bump, and the path every consumer takes onto a release — so its report
-    //   is where a legacy record's dropped lenses get named (Q1)
+    //   is where an uncurated record's dropped lenses get named (Q1)
     // .note = its `hasPackageErrors` is read, never dropped: a load fault fails the upgrade
     //   (exit 1, or the boot sync's 2 where that is graver), as it fails a bare init. while
     //   it stands, the converge drops no role and removes no link

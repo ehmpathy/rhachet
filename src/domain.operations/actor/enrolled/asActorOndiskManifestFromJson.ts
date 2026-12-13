@@ -12,7 +12,7 @@ import { ACTOR_MANIFEST_SCHEMA_VERSION } from './constants';
  *        field, so a corrupt value never flows downstream typed as a valid one
  *
  * .note = every field is checked by its value, never asserted by a cast: a manifest whose
- *   roles hold a number, whose schema version is a string, or whose curated mark is not a
+ *   roles hold a number, whose schema version is a string, or whose rolesCurated flag is not a
  *   boolean is corrupt, and says which field is at fault
  * .note = pure transformer — no i/o; `getOneActorOndiskManifest` owns the read
  */
@@ -89,7 +89,7 @@ export const asActorOndiskManifestFromJson = (input: {
       { ...context, found: rolesDelta },
     );
 
-  // the curated mark is the repo actor record's alone: absent on every other record, and a
+  // the rolesCurated flag is the repo actor record's alone: absent on every other record, and a
   //   value other than a boolean is corrupt, never read as false
   const rolesCurated = parsed.rolesCurated ?? false;
   if (typeof rolesCurated !== 'boolean')

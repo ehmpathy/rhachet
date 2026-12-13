@@ -2,13 +2,15 @@ import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 
 /**
- * .what = the linked refs that are ambient: every package ref, plus each `.this` ref
- *         whose slug the repo actor record names
+ * .what = the linked refs that are ambient: every package ref, `.this/any`, plus each
+ *         other `.this` ref whose slug the repo actor record names
  * .why = the one rule of "ambient" (`term=ambient`). a `.this` role is a lens a repo keeps
  *        to enroll by name, so it is ambient only once `rhx init +<slug>` records it;
  *        a package role is ambient whenever it is linked
  *
- * .note = `any` is ambient because init seeds it into the record, never by a special case here
+ * .note = `any` is ambient whenever it is linked, as the converge keeps it in every record and
+ *         refuses `-any`. a `role=any` created after the last init boots at once; the next
+ *         init records it (F27)
  * .note = order is kept from `refsLinked`, so a render reads the same on every host
  */
 export const asAmbientRoleRefs = (input: {
@@ -16,5 +18,8 @@ export const asAmbientRoleRefs = (input: {
   rolesRecorded: RoleSlug[];
 }): RoleLinkRef[] =>
   input.refsLinked.filter(
-    (ref) => ref.repo !== '.this' || input.rolesRecorded.includes(ref.role),
+    (ref) =>
+      ref.repo !== '.this' ||
+      ref.role === 'any' ||
+      input.rolesRecorded.includes(ref.role),
   );

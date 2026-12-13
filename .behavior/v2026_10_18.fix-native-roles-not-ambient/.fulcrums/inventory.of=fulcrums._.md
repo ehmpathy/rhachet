@@ -8,14 +8,14 @@
 | [F4](./inventory.of=fulcrums.case=F4-a-shadowed-package-slug-stays-ambient.md) | the record holds slugs, so a shadowed package slug stays ambient | clean | best-guessed, revised | 85% |
 | [F5](./inventory.of=fulcrums.case=F5-init-is-the-one-writer-of-the-record.md) | init is the one writer of the record | clean | ruled (S4) | 100% |
 | [F6](./inventory.of=fulcrums.case=F6-an-unlinked-recorded-role-refuses-init.md) | a recorded role no longer linked drops, named in the report | clean | ruled (S4) | 100% |
-| [F7](./inventory.of=fulcrums.case=F7-legacy-record-keyed-on-the-actors-gitignore.md) | the legacy record is re-seeded once, keyed on a `rolesCurated` mark in the record (revised at execution from the `.actors/.gitignore`) | clean | best-guessed, revised | 85% |
+| [F7](./inventory.of=fulcrums.case=F7-legacy-record-keyed-on-the-actors-gitignore.md) | an uncurated record is re-seeded once, keyed on its `rolesCurated` flag | clean | best-guessed, revised | 85% |
 | [F8](./inventory.of=fulcrums.case=F8-how-a-this-role-becomes-ambient.md) | `rhx init --roles +/-` records a `.this` role | clean | ruled (S5) | 100% |
 | [F9](./inventory.of=fulcrums.case=F9-this-roles-stay-out-of-prepare-rhachet.md) | `.this` roles stay out of `prepare:rhachet` | clean | superseded (S7) — no role list there at all | — |
 | [F10](./inventory.of=fulcrums.case=F10-bare-init-always-syncs-hooks-and-keys.md) | a bare `rhx init` always syncs hooks and the keyrack manifest | clean | ruled — agreed | 100% |
 | [F11](./inventory.of=fulcrums.case=F11-the-record-keeps-slugs.md) | the record keeps slugs, not `repo/role` refs | clean | best-guessed | 80% |
 | [F13](./inventory.of=fulcrums.case=F13-upgrade-converges-the-record.md) | `rhx upgrade` converges the record as init does | clean | ruled (director, 2026-11-02) — best guess (a) holds; pr review may flip | 75% |
 | [F14](./inventory.of=fulcrums.case=F14-a-linked-package-role-is-ambient.md) | a linked package role is ambient whether or not recorded | clean | ruled (director, 2026-11-02) — best guess (b) holds; pr review may flip | 75% |
-| [F12](./inventory.of=fulcrums.case=F12-a-hand-named-this-role-in-a-legacy-list-drops.md) | a `.this` role hand-named in a legacy list drops on seed | clean | ruled (director, 2026-11-02) — drop, named in the report | 95% |
+| [F12](./inventory.of=fulcrums.case=F12-a-hand-named-this-role-in-a-legacy-list-drops.md) | a `.this` role hand-named in a `prepare:rhachet` role list drops on seed | clean | ruled (director, 2026-11-02) — drop, named in the report | 95% |
 | [F15](./inventory.of=fulcrums.case=F15-a-hook-load-fault-fails-init.md) | a hook load fault fails init, even on a bare init | clean | best-guessed | 80% |
 | [F16](./inventory.of=fulcrums.case=F16-an-unasked-keys-sync-with-no-org-skips-visibly.md) | an unasked keys sync with no detectable org skips visibly | clean | best-guessed | 75% |
 | [F17](./inventory.of=fulcrums.case=F17-extant-shapes-the-change-rides-through-stay.md) | extant shapes this change rides through stay as they are | clean | best-guessed | 80% |
@@ -24,7 +24,8 @@
 | [F20](./inventory.of=fulcrums.case=F20-review-runs-on-published-rhachet-until-the-rebase.md) | the 5.1 review runs on the published rhachet 1.50.1; `link:.` restored at the done gate | clean | ruled (director, 2026-11-02) — restore met | 90% |
 | [F21](./inventory.of=fulcrums.case=F21-run-bun-falls-back-to-jit-when-its-binary-is-absent.md) | `run.bun` falls back to jit when its `.bc` is absent, so the self-linked reviews run on a bun-less host | clean | best-guessed | 85% |
 | [F22](./inventory.of=fulcrums.case=F22-a-role-an-exact-list-drops-keeps-its-focus-entry.md) | a role an exact `--roles` list drops keeps its `roles.foci.json` entry | clean | best-guessed | 70% |
-| [F23](./inventory.of=fulcrums.case=F23-the-legacy-discriminator-stays-the-rolescurated-mark.md) | the legacy discriminator stays the `rolesCurated` mark; no schema bump against an older binary | clean | best-guessed | 75% |
+| [F23](./inventory.of=fulcrums.case=F23-the-legacy-discriminator-stays-the-rolescurated-mark.md) | the uncurated-record test stays the `rolesCurated` flag; no schema bump against an older binary | clean | best-guessed | 75% |
 | [F24](./inventory.of=fulcrums.case=F24-structural-refactors-of-the-record-ride-a-followup.md) | four structural refactors of the record path ride a followup pr | clean | best-guessed | 80% |
 | [F25](./inventory.of=fulcrums.case=F25-three-init-feedback-gaps-ride-a-followup.md) | three init feedback gaps (a new lens not ambient, a no-op delta, a typo with no did-you-mean) ride a followup pr | clean | best-guessed | 70% |
 | [F26](./inventory.of=fulcrums.case=F26-r010-ordinals-follow-the-review-order.md) | the r010 concern ordinals follow the review's own order | clean | best-guessed | 65% |
+| [F27](./inventory.of=fulcrums.case=F27-a-linked-any-is-ambient-before-the-record-names-it.md) | a linked `.this/any` is ambient before the record names it; the next init records it | clean | best-guessed | 85% |

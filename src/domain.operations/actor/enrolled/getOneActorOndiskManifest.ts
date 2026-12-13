@@ -6,7 +6,7 @@ import { asActorOndiskManifestFromJson } from './asActorOndiskManifestFromJson';
 
 /**
  * .what = read ONE enrolled actor's `actor.json` manifest: its brain, roles, delta and
- *         curated mark
+ *         rolesCurated flag
  * .why = one owner of the read, so `getAllActorsOndisk` (the enumerate path),
  *        `getOneActorOndiskByExid` (the direct path) and the repo actor record never drift
  *        on how a manifest is validated (`asActorOndiskManifestFromJson`)

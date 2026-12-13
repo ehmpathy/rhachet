@@ -4,11 +4,11 @@ import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 
 import { asRepoActorRecordSeed } from './asRepoActorRecordSeed';
-import { isRepoActorRecordLegacy } from './isRepoActorRecordLegacy';
+import { isRepoActorRecordUncurated } from './isRepoActorRecordUncurated';
 
 /**
  * .what = a role the converge took out of the record, and why
- * .note = `lens` — a `.this` role a legacy record held, or a legacy replay's list named, that
+ * .note = `lens` — a `.this` role an uncurated record held, or a role-list replay named, that
  *   the seed omits (it can be restored by
  *   `rhx init +<slug>`); `absent` — a recorded slug no `.this` dir or installed package holds
  */
@@ -18,13 +18,13 @@ type RoleDropped = { slug: RoleSlug; cause: 'lens' | 'absent' };
  * .what = the roles the repo actor record holds after this init, from the record as found
  *         and the `--roles` deltas this init was asked for
  * .why = the one rule of every record write (`define.invariant.repo-actor-record-is-written-only-by-init`):
- *        absent → created from the seed (F2); legacy → re-seeded once (F7); current → kept,
+ *        absent → created from the seed (F2); uncurated → re-seeded once (F7); current → kept,
  *        less any slug that no longer resolves (F6). then the deltas apply: `+x` records,
  *        `-x` drops, an absolute list sets the package slugs (F8, S5, S6)
  *
  * .note = `-any` is refused: `any` is always ambient
  * .note = a `.this` slug an absolute list names is recorded, except on a create or a re-seed,
- *         where the list is a legacy `prepare:rhachet` replay and a hand-named lens drops (F12)
+ *         where the list is a role-list `prepare:rhachet` replay and a hand-named lens drops (F12)
  * .note = the result is sorted and unique, so the record diffs cleanly in a pr
  */
 export const asRepoActorRecordNext = (input: {
@@ -62,8 +62,8 @@ export const asRepoActorRecordNext = (input: {
     });
 
   // the base: a created or re-seeded record, or the found one less the slugs that vanished
-  const isLegacy = isRepoActorRecordLegacy({ record: input.record });
-  const base = asRecordBase({ ...input, isLegacy });
+  const isUncurated = isRepoActorRecordUncurated({ record: input.record });
+  const base = asRecordBase({ ...input, isUncurated });
 
   // apply the deltas over the base
   const rolesAfterAbsolute =
@@ -111,7 +111,7 @@ export const asRepoActorRecordNext = (input: {
         ? 'FOUND'
         : 'UPDATED';
 
-  // a lens hand-named in a legacy replay's list drops on a create or a re-seed (F12), and is
+  // a lens hand-named in a role-list replay drops on a create or a re-seed (F12), and is
   //   named beside the command that restores it, as a lens the old record held is
   const lensesHandNamed: RoleDropped[] =
     base.effect === 'FOUND'
@@ -141,7 +141,7 @@ const asRecordBase = (input: {
   refsLinked: RoleLinkRef[];
   slugsThis: RoleSlug[];
   slugsKnown: RoleSlug[];
-  isLegacy: boolean;
+  isUncurated: boolean;
 }): {
   roles: RoleSlug[];
   effect: 'CREATED' | 'RESEEDED' | 'FOUND';
@@ -155,8 +155,8 @@ const asRecordBase = (input: {
       dropped: [],
     };
 
-  // legacy → re-seed once; each lens the old record held is named
-  if (input.isLegacy) {
+  // uncurated → re-seed once; each lens the old record held is named
+  if (input.isUncurated) {
     const seed = asRepoActorRecordSeed({ refsLinked: input.refsLinked });
     return {
       roles: seed,

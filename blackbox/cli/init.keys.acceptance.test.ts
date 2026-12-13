@@ -248,4 +248,35 @@ describe('rhachet init --keys', () => {
       });
     });
   });
+
+  given('[case7] org not detectable, and the keys were not asked for', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-role-keyrack-no-org' }),
+    );
+
+    when('[t0] init --roles tester, as the sync every init runs', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', 'tester'],
+          cwd: repo.path,
+        }),
+      );
+
+      then('exits 0: an unasked sync never fails the install', () => {
+        expect(result.status).toEqual(0);
+      });
+
+      then('the keyrack manifest is not written', () => {
+        expect(existsSync(join(repo.path, '.agent', 'keyrack.yml'))).toEqual(false);
+      });
+
+      then('the skip names why and the command that declares an org', () => {
+        const start = result.stdout.indexOf('🔑 keyrack init');
+        const block = result.stdout.slice(start, result.stdout.indexOf('\n\n', start));
+        expect(block).toContain('skipped, no org detectable from package.json');
+        expect(block).toContain('npx rhachet keyrack init --for repo --org <org>');
+        expect(block).toMatchSnapshot();
+      });
+    });
+  });
 });

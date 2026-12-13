@@ -478,4 +478,74 @@ describe('getLinkedRolesWithHooks (integration)', () => {
       });
     },
   );
+
+  given(
+    '[case10] a manifest whose ambient actor names a role that is not linked',
+    () => {
+      // .why = the ambient read is a fact of the repo actor, not of the seat derived: a fault
+      //        there must not fail a peer actor's derivation, and the root sync must name it
+      const genScene = () => {
+        mockImportPackageExports.mockImplementation(async () =>
+          asHealthyRegistryModule({ slug: 'goodpkg', role: 'surfer' }),
+        );
+        const gitroot = genRepoWithLinkedRoles({
+          slug: 'getLinkedRoles-ambient-unlinked',
+          linked: { '.this': ['any'], goodpkg: ['surfer'] },
+        });
+        writeFileSync(
+          join(gitroot, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+          'briefs:\n  say: []\n',
+        );
+        writeFileSync(
+          join(gitroot, '.agent', 'actors.yml'),
+          [
+            "ambient: '@crew'",
+            'actor:',
+            '  - slug: crew',
+            '    brain: claude',
+            '    roles: [.this/any, goodpkg/ghost]',
+            '',
+          ].join('\n'),
+        );
+        return new ContextCli({ cwd: gitroot, gitroot });
+      };
+
+      when('[t0] a peer actor with only a package role derives', () => {
+        const scene = useBeforeAll(async () =>
+          getLinkedRolesWithHooks({ rolesHeld: ['surfer'] }, genScene()),
+        );
+
+        then('the derivation completes with its own role, and no fault', () => {
+          expect(scene.errors).toEqual([]);
+          expect(
+            scene.roles.map((role) => `${role.repo}/${role.slug}`),
+          ).toEqual(['goodpkg/surfer']);
+        });
+      });
+
+      when('[t1] the root hook sync reads every role', () => {
+        const scene = useBeforeAll(async () =>
+          getLinkedRolesWithHooks({ rolesHeld: null }, genScene()),
+        );
+
+        then('the ambient fault is named under .this/any, with its fix', () => {
+          expect(scene.errors).toHaveLength(1);
+          expect(scene.errors[0]).toMatchObject({
+            repoSlug: '.this',
+            roleSlug: 'any',
+            phase: 'load',
+          });
+          expect(scene.errors[0]?.error.message).toContain(
+            "declares role 'goodpkg/ghost', which is not linked",
+          );
+        });
+
+        then('the package role still loads', () => {
+          expect(
+            scene.roles.map((role) => `${role.repo}/${role.slug}`),
+          ).toContain('goodpkg/surfer');
+        });
+      });
+    },
+  );
 });

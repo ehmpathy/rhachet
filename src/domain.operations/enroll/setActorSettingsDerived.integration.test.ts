@@ -39,7 +39,7 @@ const useSceneOfBlendedActor = (input: {
   slug: string;
   claudeSettingsReal: string | null;
   keybindings: string | null;
-  withLegacyFlatEntry?: boolean;
+  withFlatEntry?: boolean;
 }) =>
   useBeforeAll(async () => {
     const repoPath = genSampleRepoWithRoles({
@@ -90,8 +90,8 @@ const useSceneOfBlendedActor = (input: {
     const settingsBlend = JSON.parse(
       asSettingsOfRoles({ roles: ['any', 'zeta', 'omega'] }),
     );
-    // a hand-written hook in the legacy flat shape: no `hooks` array on the entry
-    if (input.withLegacyFlatEntry)
+    // a hand-written hook in the flat shape, from before the hooks array: no `hooks` array on the entry
+    if (input.withFlatEntry)
       settingsBlend.hooks.SessionStart = [
         ...(settingsBlend.hooks.SessionStart ?? []),
         { matcher: 'human', command: 'echo human-hook', timeout: 'PT5S' },
@@ -487,13 +487,13 @@ describe('setActorSettingsDerived', () => {
   );
 
   given(
-    '[case5] the absolute [zeta] actor, whose settings.of.repo.json also holds a legacy flat hook entry',
+    '[case5] the absolute [zeta] actor, whose settings.of.repo.json also has a flat hook entry, from before the hooks array',
     () => {
       const scene = useSceneOfBlendedActor({
         slug: 'actor-settings-derived-flat',
         claudeSettingsReal: null,
         keybindings: null,
-        withLegacyFlatEntry: true,
+        withFlatEntry: true,
       });
 
       when('[t0] its settings are derived', () => {

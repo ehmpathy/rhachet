@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setRepoActorRecordConverged given: [case3] a curated record written on one line, by a prior release when: [t0] the record converges with no delta then: the file is rewritten one role per line, so the next change diffs as one line 1`] = `
+"{
+  "schemaVersion": 1,
+  "brain": "claude",
+  "roles": [
+    "any",
+    "mechanic"
+  ],
+  "rolesDelta": null,
+  "rolesCurated": true
+}
+"
+`;

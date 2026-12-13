@@ -1,11 +1,12 @@
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
+import { asActorOndiskManifestText } from '@src/domain.operations/actor/enrolled/asActorOndiskManifestText';
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { setActorOndiskManifestWithinLock } from '@src/domain.operations/actor/enrolled/setActorOndiskManifest';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { asRepoActorRecordNext } from './asRepoActorRecordNext';
 import { getOneRepoActorRecord } from './getOneRepoActorRecord';
 import { getOneRepoActorRecordPath } from './getOneRepoActorRecordPath';
@@ -18,14 +19,14 @@ const REPO_ACTOR_BRAIN_DEFAULT: BrainSlug = 'claude';
 
 /**
  * .what = converge the repo actor record: create, re-seed, drop or apply the `--roles` deltas,
- *         then write it, marked as curated, when it changed
+ *         then write it, with `rolesCurated: true`, when it changed
  * .why = the one writer of the record (`define.invariant.repo-actor-record-is-written-only-by-init`);
  *        `rhx init` is its caller
  *
  * .note = the read and the write hold the `actor.json` mutex, so a concurrent enroll or init
  *         never lands in the middle of a converge
- * .note = a found record that needs no change is not rewritten, so a bare init leaves the
- *         tracked file untouched
+ * .note = a found record already in canonical text is not rewritten, so a bare init leaves the
+ *         tracked file untouched; one in an older format is rewritten once, same roles
  */
 export const setRepoActorRecordConverged = async (input: {
   repoPath: string;
@@ -56,16 +57,31 @@ export const setRepoActorRecordConverged = async (input: {
         deltas: input.deltas,
       });
 
-      // write only a change; the mark makes every write a curated record (F7)
-      if (next.effect !== 'FOUND')
-        setActorOndiskManifestWithinLock({
-          actorDir,
-          brain: record?.brain ?? REPO_ACTOR_BRAIN_DEFAULT,
-          roles: next.roles,
-          rolesDelta: null,
-          rolesCurated: true,
-        });
+      // write only when the file differs from the canonical text of the next record: a change,
+      //   a create, or a record left in an older format. the rolesCurated flag makes every
+      //   write a curated record (F7)
+      const recordNext = {
+        actorDir,
+        brain: record?.brain ?? REPO_ACTOR_BRAIN_DEFAULT,
+        roles: next.roles,
+        rolesDelta: null,
+        rolesCurated: true,
+      };
+      const textFound = getOneFileTextOrNull({
+        path: getOneRepoActorRecordPath({ repoPath: input.repoPath }),
+      });
+      if (textFound !== asActorOndiskManifestText(recordNext))
+        setActorOndiskManifestWithinLock(recordNext);
       return next;
     },
   );
+};
+
+/**
+ * .what = a file's text, or null when the file is absent
+ * .note = the caller has the record's mutex, so no writer lands between the check and the read
+ */
+const getOneFileTextOrNull = (input: { path: string }): string | null => {
+  if (!existsSync(input.path)) return null;
+  return readFileSync(input.path, 'utf8');
 };

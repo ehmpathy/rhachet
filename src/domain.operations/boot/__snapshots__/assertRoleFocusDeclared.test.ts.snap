@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`assertRoleFocusDeclared given: [case1.b] a typed focus on init, which a legacy \`prepare:rhachet\` may have run (U6) when: [t0] the focus names an undeclared subject then: the hint names the typo fix and the bare \`rhx init\` that rewrites a legacy replay 1`] = `
+exports[`assertRoleFocusDeclared given: [case1.b] a typed focus on init, which a role-list \`prepare:rhachet\` may have run (U6) when: [t0] the focus names an undeclared subject then: the hint names the typo fix and the bare \`rhx init\` that rewrites a role-list replay 1`] = `
 "✋ ConstraintError: role 'mechanic' declares no subject 'gone'
 
 {
@@ -12,7 +12,7 @@ exports[`assertRoleFocusDeclared given: [case1.b] a typed focus on init, which a
     "code.prod",
     "flow"
   ],
-  "hint": "focus one of: mechanic::code.prod, mechanic::flow. if \`prepare:rhachet\` ran this init, it is a legacy replay that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +mechanic::<one of code.prod, flow>\` to record the focus"
+  "hint": "focus one of: mechanic::code.prod, mechanic::flow. if \`prepare:rhachet\` ran this init, it replays a role list that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +mechanic::<one of code.prod, flow>\` to record the focus"
 }"
 `;
 

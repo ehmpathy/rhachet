@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import { spawnSync } from 'node:child_process';
@@ -6,6 +7,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -42,7 +44,12 @@ const getOneIsGitIgnored = (input: { dir: string; path: string }): boolean =>
  */
 const getOneRepoActorReportBlock = (input: { stdout: string }): string => {
   const start = input.stdout.indexOf('🎭 repo actor');
-  if (start === -1) throw new Error('report holds no 🎭 repo actor block');
+  if (start === -1)
+    throw new MalfunctionError('report has no 🎭 repo actor block', {
+      header: '🎭 repo actor',
+      stdout: input.stdout,
+      hint: 'the init report names its record changes under this header; read the stdout above for why init printed none',
+    });
   const rest = input.stdout.slice(start);
   const end = rest.indexOf('\n\n');
   return end === -1 ? rest : rest.slice(0, end);
@@ -191,13 +198,13 @@ describe('rhx init — the repo actor record (acceptance)', () => {
   });
 
   given('[case3] a repo from a prior release upgrades (vision case 3)', () => {
-    const dir = genTempDir({ slug: 'record-legacy' });
+    const dir = genTempDir({ slug: 'record-uncurated' });
     beforeAll(() => {
       setupRoleFixtureRepo({ dir });
       setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol', 'persona.dave'] });
       invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
-      // a legacy record: an enroll of a prior release wrote every linked role, lenses too,
-      //   with no curated mark
+      // an uncurated record: an enroll of a prior release wrote every linked role, lenses too,
+      //   with no rolesCurated flag
       writeFileSync(
         join(dir, RECORD_PATH),
         JSON.stringify({
@@ -207,7 +214,7 @@ describe('rhx init — the repo actor record (acceptance)', () => {
           rolesDelta: null,
         }),
       );
-      // and the legacy replay, with its role list
+      // and the role-list replay, with its role list
       setFixturePrepareRhachet({
         dir,
         command: 'rhachet init --hooks --roles mechanic',
@@ -243,7 +250,10 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       });
 
       then('the upgrade report a human reads is locked', () => {
-        expect(run.stdout.split(dir).join('$TESTDIR')).toMatchSnapshot();
+        // mask both names of the temp dir, the realpath first: the child reports the resolved form
+        expect(
+          run.stdout.split(realpathSync(dir)).join('$TESTDIR').split(dir).join('$TESTDIR'),
+        ).toMatchSnapshot();
       });
     });
 
@@ -261,13 +271,13 @@ describe('rhx init — the repo actor record (acceptance)', () => {
   });
 
   given('[case6] a repo from a prior release takes `rhx upgrade` (F13, Q1)', () => {
-    const dir = genTempDir({ slug: 'record-legacy-upgrade' });
+    const dir = genTempDir({ slug: 'record-uncurated-upgrade' });
     beforeAll(() => {
       setupRoleFixtureRepo({ dir });
       setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
       invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
-      // a legacy record: an enroll of a prior release wrote every linked role, the lens too,
-      //   with no curated mark
+      // an uncurated record: an enroll of a prior release wrote every linked role, the lens too,
+      //   with no rolesCurated flag
       writeFileSync(
         join(dir, RECORD_PATH),
         JSON.stringify({
@@ -379,6 +389,12 @@ describe('rhx init — the repo actor record (acceptance)', () => {
         ]);
         expect(run.stdout).not.toContain('these roles were dropped');
       });
+
+      then('the repo actor boots every recorded .this role; the boot reads the gitroot too', () => {
+        const boot = getOneRepoActorBoot({ dir });
+        expect(boot).toContain('repo=.this/role=any/briefs/brief.any.md');
+        expect(boot).toContain('role=persona.carol/');
+      });
     });
 
     when('[t1] `rhx init -persona.carol` with cwd = <repo>/src', () => {
@@ -397,13 +413,13 @@ describe('rhx init — the repo actor record (acceptance)', () => {
     });
   });
 
-  given('[case7] a legacy replay whose role list hand-names a lens (F12)', () => {
-    const dir = genTempDir({ slug: 'record-legacy-hand-named' });
+  given('[case7] a role-list replay whose role list hand-names a lens (F12)', () => {
+    const dir = genTempDir({ slug: 'record-uncurated-hand-named' });
     beforeAll(() => {
       setupRoleFixtureRepo({ dir });
       setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
       invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
-      // a legacy record that never held the lens: only the old replay's list names it
+      // an uncurated record that never held the lens: only the old replay's list names it
       writeFileSync(
         join(dir, RECORD_PATH),
         JSON.stringify({

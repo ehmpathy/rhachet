@@ -65,7 +65,7 @@ describe('getOneRepoActorRecord', () => {
     });
 
     when('[t0] the record is read', () => {
-      then('it carries the brain, the roles and the curated mark', () => {
+      then('it carries the brain, the roles and `rolesCurated: true`', () => {
         expect(scene.record).toEqual({
           brain: 'claude',
           roles: ['any', 'mechanic'],
@@ -75,24 +75,27 @@ describe('getOneRepoActorRecord', () => {
     });
   });
 
-  given('[case3] a legacy record on disk, with no curated mark', () => {
-    when('[t0] the record is read', () => {
-      then('it reads as not curated', () => {
-        const repoPath = genRepoWithRecordText({
-          slug: 'record-legacy',
-          text: JSON.stringify({
-            schemaVersion: 1,
-            brain: 'claude',
-            roles: ['any', 'mechanic', 'persona.carol'],
-            rolesDelta: null,
-          }),
+  given(
+    '[case3] an uncurated record on disk, with no `rolesCurated: true`',
+    () => {
+      when('[t0] the record is read', () => {
+        then('it reads as not curated', () => {
+          const repoPath = genRepoWithRecordText({
+            slug: 'record-uncurated',
+            text: JSON.stringify({
+              schemaVersion: 1,
+              brain: 'claude',
+              roles: ['any', 'mechanic', 'persona.carol'],
+              rolesDelta: null,
+            }),
+          });
+          expect(getOneRepoActorRecord({ repoPath })?.rolesCurated).toEqual(
+            false,
+          );
         });
-        expect(getOneRepoActorRecord({ repoPath })?.rolesCurated).toEqual(
-          false,
-        );
       });
-    });
-  });
+    },
+  );
 
   given('[case4] a corrupt record on disk', () => {
     when('[t0] the record is read', () => {

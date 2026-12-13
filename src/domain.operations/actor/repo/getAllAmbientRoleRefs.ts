@@ -12,7 +12,7 @@ import { getOneRepoActorRecord } from './getOneRepoActorRecord';
  *
  * .note = a read alone. an absent record reads as its seed, so a repo before its first
  *         `rhx init` still boots `any` and every package role; only init writes the record
- * .note = a legacy record reads as its seed too: it was written whole by an enroll, lenses
+ * .note = an uncurated record reads as its seed too: it was written whole by an enroll, lenses
  *         and all, so it defines no ambient set. the next init re-seeds it (F7)
  */
 export const getAllAmbientRoleRefs = (input: {

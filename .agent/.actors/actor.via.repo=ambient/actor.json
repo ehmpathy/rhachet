@@ -1,1 +1,23 @@
-{"schemaVersion":1,"brain":"claude","roles":["any","architect","behaver","deployer","dispatcher","driver","enroller","ergonomist","learner","librarian","mechanic","observer","operator","playwright","reviewer"],"rolesDelta":null,"rolesCurated":true}
+{
+  "schemaVersion": 1,
+  "brain": "claude",
+  "roles": [
+    "any",
+    "architect",
+    "behaver",
+    "deployer",
+    "dispatcher",
+    "driver",
+    "enroller",
+    "ergonomist",
+    "learner",
+    "librarian",
+    "mechanic",
+    "observer",
+    "operator",
+    "playwright",
+    "reviewer"
+  ],
+  "rolesDelta": null,
+  "rolesCurated": true
+}

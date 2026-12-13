@@ -43,15 +43,39 @@ const TEST_CASES = [
     expect: { output: [{ repo: '.this', role: 'mechanic' }] },
   },
   {
-    description: 'an empty record keeps only the package refs',
+    description:
+      'keeps .this/any though the record lacks it — a role=any created after the last init boots at once (F27)',
     given: {
       refsLinked: [
         { repo: '.this', role: 'any' },
+        { repo: '.this', role: 'persona.carol' },
+        { repo: 'ehmpathy', role: 'mechanic' },
+      ],
+      rolesRecorded: ['mechanic'],
+    },
+    expect: {
+      output: [
+        { repo: '.this', role: 'any' },
+        { repo: 'ehmpathy', role: 'mechanic' },
+      ],
+    },
+  },
+  {
+    description: 'an empty record keeps the package refs and .this/any alone',
+    given: {
+      refsLinked: [
+        { repo: '.this', role: 'any' },
+        { repo: '.this', role: 'persona.carol' },
         { repo: 'ehmpathy', role: 'mechanic' },
       ],
       rolesRecorded: [],
     },
-    expect: { output: [{ repo: 'ehmpathy', role: 'mechanic' }] },
+    expect: {
+      output: [
+        { repo: '.this', role: 'any' },
+        { repo: 'ehmpathy', role: 'mechanic' },
+      ],
+    },
   },
 ];
 

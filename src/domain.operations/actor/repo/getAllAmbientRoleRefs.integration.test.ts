@@ -46,9 +46,9 @@ describe('getAllAmbientRoleRefs', () => {
           repoPath: genRepoWithRecord({ slug: 'ambient-absent', record: null }),
           refsLinked,
         }),
-        legacy: getAllAmbientRoleRefs({
+        uncurated: getAllAmbientRoleRefs({
           repoPath: genRepoWithRecord({
-            slug: 'ambient-legacy',
+            slug: 'ambient-uncurated',
             record: { ...recordBase, roles },
           }),
           refsLinked,
@@ -72,11 +72,11 @@ describe('getAllAmbientRoleRefs', () => {
       });
     });
 
-    when('[t1] the record is legacy, and lists the lens', () => {
+    when('[t1] the record is uncurated, and lists the lens', () => {
       then(
         'it reads as its seed, so the lens does not boot before the next init (F7)',
         () => {
-          expect(scene.legacy.map((ref) => ref.role)).toEqual([
+          expect(scene.uncurated.map((ref) => ref.role)).toEqual([
             'any',
             'mechanic',
           ]);

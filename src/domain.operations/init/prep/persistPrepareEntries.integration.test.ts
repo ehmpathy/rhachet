@@ -69,7 +69,7 @@ describe('persistPrepareEntries', () => {
     });
   });
 
-  given('[case2] a legacy prepare:rhachet that names a role list', () => {
+  given('[case2] a role-list prepare:rhachet that names a role list', () => {
     when('[t0] the entries are persisted', () => {
       const tempDir = genTempDir({ slug: 'persistPrepareEntries-c2t0' });
       beforeEach(() => {
@@ -219,7 +219,7 @@ describe('persistPrepareEntries', () => {
     });
 
     when(
-      '[t1] a legacy prepare:rhachet with a build prefix and a role list',
+      '[t1] a role-list prepare:rhachet with a build prefix and a role list',
       () => {
         const tempDir = genTempDir({ slug: 'persistPrepareEntries-c5t1' });
         beforeEach(() => {

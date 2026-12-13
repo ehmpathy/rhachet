@@ -31,7 +31,7 @@ const ROLES = [
 /**
  * .what = a git repo with two synthetic roles, `.this/any` and `fixture/zeta`
  * .why = one `.this` role and one package role is the least set that proves a render
- *   carries both kinds; the `.agent/.actors/` line is the legacy ignore the sync must
+ *   carries both kinds; the `.agent/.actors/` line is the whole-dir ignore the sync must
  *   rewrite, so every gitignore assertion below rests on it
  */
 const genRepoWithRoles = (input: { slug: string }): string =>

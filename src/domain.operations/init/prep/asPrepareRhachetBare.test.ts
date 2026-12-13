@@ -1,8 +1,8 @@
 import { given, then } from 'test-fns';
 
-import { asPrepareRhachetFromLegacy } from './asPrepareRhachetFromLegacy';
+import { asPrepareRhachetBare } from './asPrepareRhachetBare';
 
-describe('asPrepareRhachetFromLegacy', () => {
+describe('asPrepareRhachetBare', () => {
   const cases: Array<{
     description: string;
     given: { command: string };
@@ -68,9 +68,7 @@ describe('asPrepareRhachetFromLegacy', () => {
   cases.forEach((thisCase, index) =>
     given(`[case${index + 1}] ${thisCase.description}`, () => {
       then('the command matches', () => {
-        expect(asPrepareRhachetFromLegacy(thisCase.given)).toEqual(
-          thisCase.expect,
-        );
+        expect(asPrepareRhachetBare(thisCase.given)).toEqual(thisCase.expect);
       });
     }),
   );

@@ -13,6 +13,11 @@ import { getAllRepoThisRoleSlugs } from '@src/domain.operations/role/getAllRepoT
 import { getRoleDeltasOfKind } from '@src/domain.operations/roles/deltas/getRoleDeltasOfKind';
 import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecifier';
 
+import { asRoleSlugsOfManifests } from './asRoleSlugsOfManifests';
+import { getAllRecordSlugsKnown } from './getAllRecordSlugsKnown';
+import { getAllRoleSlugsToLink } from './getAllRoleSlugsToLink';
+import { getAllRoleSpecifiersToUnlink } from './getAllRoleSpecifiersToUnlink';
+
 /**
  * .what = converge the repo actor record for this init, then make the package links match it
  * .why = the record is the one list of roles (S7): it names every package role to link and
@@ -42,17 +47,15 @@ export const setRepoActorRecordForInit = async (
   const slugsThis = getAllRepoThisRoleSlugs({}, context);
   const { manifests, errors } =
     await getRoleRegistriesByConfigImplicit(context);
-  const slugsInstalled = manifests.flatMap((manifest) =>
-    manifest.roles.map((role) => role.slug),
-  );
+  const slugsInstalled = asRoleSlugsOfManifests({ manifests });
   const hasPackageErrors = errors.length > 0;
-  const slugsKnown = [
-    ...slugsThis,
-    ...slugsInstalled,
-    ...(hasPackageErrors
-      ? (getOneRepoActorRecord({ repoPath: context.gitroot })?.roles ?? [])
-      : []),
-  ];
+  const slugsKnown = getAllRecordSlugsKnown({
+    slugsThis,
+    slugsInstalled,
+    slugsRecorded:
+      getOneRepoActorRecord({ repoPath: context.gitroot })?.roles ?? [],
+    hasPackageErrors,
+  });
 
   // converge the record from the deltas this init was asked for
   const next = await setRepoActorRecordConverged({
@@ -64,22 +67,22 @@ export const setRepoActorRecordForInit = async (
   });
 
   // link each recorded package role not yet linked
-  const linkedBefore = discoverLinkedRoles({}, context);
-  const slugsToLink = next.roles.filter(
-    (slug) =>
-      slugsInstalled.includes(slug) &&
-      !linkedBefore.some((ref) => ref.role === slug),
-  );
+  const refsLinked = discoverLinkedRoles({}, context);
+  const slugsToLink = getAllRoleSlugsToLink({
+    rolesRecorded: next.roles,
+    slugsInstalled,
+    refsLinked,
+  });
   if (slugsToLink.length > 0)
     await initRolesFromPackages({ specifiers: slugsToLink }, context);
 
   // unlink each linked package role the record does not name
-  const slugsToUnlink = hasPackageErrors
-    ? []
-    : linkedBefore
-        .filter((ref) => !next.roles.includes(ref.role))
-        .map((ref) => `${ref.repo}/${ref.role}`);
-  await delRoleLinksFromSlugs({ slugs: slugsToUnlink }, context);
+  const specifiersToUnlink = getAllRoleSpecifiersToUnlink({
+    rolesRecorded: next.roles,
+    refsLinked,
+    hasPackageErrors,
+  });
+  await delRoleLinksFromSlugs({ slugs: specifiersToUnlink }, context);
 
   // report what the record became, and each role it dropped
   const lines = asRepoActorRecordReportLines(next);

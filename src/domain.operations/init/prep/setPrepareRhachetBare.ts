@@ -3,12 +3,12 @@ import { asRecordOrNull } from '@src/infra/asRecordOrNull';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { join } from 'node:path';
-import { asPrepareRhachetFromLegacy } from './asPrepareRhachetFromLegacy';
+import { asPrepareRhachetBare } from './asPrepareRhachetBare';
 import { getOnePackageJsonOrNull } from './getOnePackageJsonOrNull';
 import { setOnePackageJson } from './setOnePackageJson';
 
 /**
- * .what = rewrite a legacy `prepare:rhachet` entry to a bare `rhachet init`
+ * .what = rewrite a role-list `prepare:rhachet` entry to a bare `rhachet init`
  * .why = the repo actor record is the one list of roles (S7). a role list left in
  *        `prepare:rhachet` is a second one, which the next install would replay over the
  *        record — the very drift that re-linked a removed role (inventory.of=requirements.case=1)
@@ -20,7 +20,7 @@ import { setOnePackageJson } from './setOnePackageJson';
  * .note = the read and the write hold the `package.json` mutex, so a peer init's write to the
  *   same file is never dropped
  */
-export const setPrepareRhachetFromLegacy = async (
+export const setPrepareRhachetBare = async (
   input: Record<string, never>,
   context: ContextCli,
 ): Promise<{
@@ -29,7 +29,7 @@ export const setPrepareRhachetFromLegacy = async (
 }> => {
   const result = await withRepoMutex(
     { repoPath: context.cwd, path: join(context.cwd, 'package.json') },
-    async () => setPrepareRhachetFromLegacyWithinLock(input, context),
+    async () => setPrepareRhachetBareWithinLock(input, context),
   );
 
   // report feedback, in the shape persistPrepareEntries uses
@@ -47,7 +47,7 @@ export const setPrepareRhachetFromLegacy = async (
 /**
  * .what = the read, the rewrite and the write, once the `package.json` mutex is held
  */
-const setPrepareRhachetFromLegacyWithinLock = (
+const setPrepareRhachetBareWithinLock = (
   _input: Record<string, never>,
   context: ContextCli,
 ): {
@@ -61,7 +61,7 @@ const setPrepareRhachetFromLegacyWithinLock = (
   const before = scripts?.['prepare:rhachet'];
   if (typeof before !== 'string') return { effect: 'ABSENT', command: null };
 
-  const after = asPrepareRhachetFromLegacy({ command: before });
+  const after = asPrepareRhachetBare({ command: before });
   if (after === before) return { effect: 'FOUND', command: { before, after } };
 
   const pkgNext = {

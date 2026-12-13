@@ -25,7 +25,8 @@ const TEST_CASES = [
     },
   },
   {
-    description: 'a legacy record is re-seeded, and each lens it held is named',
+    description:
+      'an uncurated record is re-seeded, and each lens it held is named',
     given: {
       record: {
         roles: ['any', 'driver', 'keyrack', 'mechanic', 'persona.carol'],
@@ -135,7 +136,7 @@ const TEST_CASES = [
   },
   {
     description:
-      'an absolute list on a legacy record drops a hand-named lens (F12)',
+      'an absolute list on an uncurated record drops a hand-named lens (F12)',
     given: {
       record: {
         roles: ['any', 'mechanic', 'persona.carol'],
@@ -172,7 +173,7 @@ const TEST_CASES = [
   },
   {
     description:
-      'an absolute list on a legacy record names a hand-named lens the record lacked (F12)',
+      'an absolute list on an uncurated record names a hand-named lens the record lacked (F12)',
     given: {
       record: { roles: ['any', 'mechanic'], rolesCurated: false },
       deltas: {
