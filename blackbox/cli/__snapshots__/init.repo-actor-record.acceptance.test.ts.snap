@@ -36,6 +36,26 @@ exports[`rhx init — the repo actor record (acceptance) given: [case1] a fresh 
 "
 `;
 
+exports[`rhx init — the repo actor record (acceptance) given: [case1] a fresh repo with two .this roles, any and a lens when: [t2] \`rhx actor list --output json\` then: the json a machine reads, with its lenses populated, is locked 1`] = `
+"{
+  "actors": [
+    {
+      "repoPath": "/TMP_TEST_DIR",
+      "exid": "repo=ambient",
+      "brain": "claude",
+      "roles": [
+        "any",
+        "mechanic"
+      ]
+    }
+  ],
+  "lenses": [
+    "persona.carol"
+  ]
+}
+"
+`;
+
 exports[`rhx init — the repo actor record (acceptance) given: [case1] a fresh repo with two .this roles, any and a lens when: [t3] \`rhx actor list\` then: the tree a human reads is locked 1`] = `
 "🎭 actors
    └─ @repo=ambient  brain=claude  roles=any,mechanic

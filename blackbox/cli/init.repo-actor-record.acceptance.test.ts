@@ -168,6 +168,10 @@ describe('rhx init — the repo actor record (acceptance)', () => {
         const parsed = JSON.parse(run.stdout) as { lenses: string[] };
         expect(parsed.lenses).toEqual(['persona.carol']);
       });
+
+      then('the json a machine reads, with its lenses populated, is locked', () => {
+        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
+      });
     });
 
     when('[t3] `rhx actor list`', () => {
