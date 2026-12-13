@@ -102,8 +102,6 @@ exports[`rhachet init given: [case3] repo with broken import package (has manife
          Require stack:
          - /TMP_REPO/node_modules/rhachet-roles-broken-import/index.js
 
-🫧 no roles with hooks found
-
 ",
 }
 `;
@@ -135,8 +133,6 @@ exports[`rhachet init given: [case3] repo with broken import package (has manife
          Require stack:
          - /TMP_REPO/node_modules/rhachet-roles-broken-import/index.js
 
-🫧 no roles with hooks found
-
 ",
 }
 `;
@@ -153,8 +149,6 @@ exports[`rhachet init given: [case3] repo with broken import package (has manife
       └─ Error: Cannot find module 'nonexistent-package-that-will-never-exist'
          Require stack:
          - /TMP_REPO/node_modules/rhachet-roles-broken-import/index.js
-
-🫧 no roles with hooks found
 
 ",
 }

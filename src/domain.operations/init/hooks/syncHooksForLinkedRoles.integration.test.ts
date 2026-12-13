@@ -201,6 +201,58 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
     });
   });
 
+  given('[case2.1] no role with hooks, and the only other role faulted at discovery', () => {
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'sync-hooks-discover-err-alone' });
+      mockGetLinkedRolesWithHooks.mockResolvedValue({
+        roles: [],
+        errors: [
+          {
+            repoSlug: 'broken-repo',
+            roleSlug: 'broken-role',
+            phase: 'load' as const,
+            error: new Error('Cannot find module'),
+          },
+        ],
+      });
+      const context = new ContextCli({ cwd: dir, gitroot: dir });
+      const { output, result } = await captureConsoleOutput({
+        logic: () => syncHooksForLinkedRoles({}, context),
+      });
+      return { output, errors: result.errors };
+    });
+
+    when('[t0] sync is executed', () => {
+      then('the fault is collected', () => {
+        expect(scene.errors).toHaveLength(1);
+      });
+
+      then('no calm all-clear follows the fault — the faulted role may carry hooks', () => {
+        expect(scene.output).toContain('💥 MalfunctionError: 1 hook discovery error');
+        expect(scene.output).not.toContain('no roles with hooks found');
+      });
+    });
+  });
+
+  given('[case2.2] no role with hooks, and discovery clean', () => {
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'sync-hooks-none-clean' });
+      mockGetLinkedRolesWithHooks.mockResolvedValue({ roles: [], errors: [] });
+      const context = new ContextCli({ cwd: dir, gitroot: dir });
+      const { output, result } = await captureConsoleOutput({
+        logic: () => syncHooksForLinkedRoles({}, context),
+      });
+      return { output, errors: result.errors };
+    });
+
+    when('[t0] sync is executed', () => {
+      then('the calm line says so, and no fault is collected', () => {
+        expect(scene.errors).toHaveLength(0);
+        expect(scene.output).toContain('🫧 no roles with hooks found');
+      });
+    });
+  });
+
   /**
    * .what = the PER-ACTOR fault sources — each is printed and aggregated, never dropped
    * .why = `invokeInit.ts` sets the exit code from `errors.length` and prints none of them,

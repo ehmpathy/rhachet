@@ -147,6 +147,23 @@ describe('getOneRepoActorRecord', () => {
           expect(JSON.stringify(error)).toContain('a delete drops the lenses');
         },
       );
+
+      then(
+        'the fault carries no second class, and the hint names the record by its repo path',
+        async () => {
+          const repoPath = genRepoWithRecordText({
+            slug: 'record-conflict-verdict',
+            text: 'not json',
+          });
+          const error = await getError(async () =>
+            getOneRepoActorRecord({ repoPath }),
+          );
+          expect(error.message).not.toContain('MalfunctionError');
+          expect(error.message).toContain(
+            'git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json',
+          );
+        },
+      );
     });
   });
 

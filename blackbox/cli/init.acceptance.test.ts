@@ -151,8 +151,8 @@ describe('rhachet init', () => {
         expect(result.stdout).toContain('nonexistent-package');
       });
 
-      then('stdout shows no roles with hooks (error prevented load)', () => {
-        expect(result.stdout).toContain('no roles with hooks found');
+      then('no calm all-clear follows the fault — the faulted role may carry hooks', () => {
+        expect(result.stdout).not.toContain('no roles with hooks found');
       });
 
       then('the output matches its snapshot', () => {

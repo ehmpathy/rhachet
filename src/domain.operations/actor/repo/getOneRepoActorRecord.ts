@@ -7,6 +7,7 @@ import { REPO_ACTOR_EXID } from '@src/domain.operations/actor/enrolled/constants
 import { getOneActorOndiskManifest } from '@src/domain.operations/actor/enrolled/getOneActorOndiskManifest';
 import { withAbsentAsNull } from '@src/infra/withAbsentAsNull';
 
+import { relative } from 'node:path';
 import { getOneRepoActorRecordPath } from './getOneRepoActorRecordPath';
 
 /**
@@ -19,12 +20,16 @@ const isManifestCorruptError = (error: unknown): error is MalfunctionError =>
   error.message.includes(ACTOR_MANIFEST_CORRUPT_PREFIX);
 
 /**
- * .what = the first line of an error's message — its headline, without the metadata block
- * .why = the parse's verdict names what is wrong ("not valid JSON"); its path and hint repeat
- *        what the record's own refusal already says, so the refusal carries the headline alone
+ * .what = the parse's verdict alone — the first line of its message, its class prefix cut
+ * .why = the verdict names what is wrong ("not valid JSON"); its path and hint repeat what the
+ *        record's own refusal already says. the refusal's `✋ ConstraintError` header already
+ *        names who acts, so an inner `💥 MalfunctionError:` would contradict it
  */
-const asErrorHeadline = (input: { error: Error }): string =>
-  input.error.message.split('\n')[0] ?? input.error.message;
+const asParseVerdict = (input: { error: Error }): string =>
+  (input.error.message.split('\n')[0] ?? input.error.message).replace(
+    /^\S+ [A-Za-z]*Error: /,
+    '',
+  );
 
 /**
  * .what = the repo actor record — `actor.via.repo=ambient/actor.json` — or null when absent
@@ -52,12 +57,16 @@ export const getOneRepoActorRecord = (input: {
       });
     } catch (error) {
       if (!isManifestCorruptError(error)) throw error;
+
+      // the hint names the record by its repo path, short and copyable from the root;
+      //   `recordPath` carries the absolute path once
+      const recordPathOfRepo = relative(input.repoPath, recordPath);
       return ConstraintError.throw(
         'the repo actor record is corrupt — fix actor.json, then run `rhx init`',
         {
           recordPath,
-          hint: `a merge conflict: keep the roles of both sides in ${recordPath}, then \`git add\` it; or take one side whole via \`git checkout --ours -- ${recordPath}\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- ${recordPath}\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone`,
-          fault: asErrorHeadline({ error }),
+          hint: `from the repo root. a merge conflict: keep the roles of both sides, then \`git add ${recordPathOfRepo}\`; or take one side whole via \`git checkout --ours -- ${recordPathOfRepo}\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- ${recordPathOfRepo}\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone`,
+          fault: asParseVerdict({ error }),
         },
       );
     }

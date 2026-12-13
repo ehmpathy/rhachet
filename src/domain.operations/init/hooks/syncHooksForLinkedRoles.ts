@@ -118,8 +118,12 @@ export const syncHooksForLinkedRoles = async (
   // no role holds a hook: still repair a corrupt manifest and settle the root's dispatchers, since
   //   a `*` wire left at an absent or corrupt manifest refuses every tool until this sync runs
   if (roles.length === 0) {
-    console.log('');
-    console.log('🫧 no roles with hooks found');
+    // a faulted discovery cannot say no role has hooks: the faulted role may; so the calm line
+    //   is printed only when discovery ran clean, and the fault tree above stands alone
+    if (discoverErrors.length === 0) {
+      console.log('');
+      console.log('🫧 no roles with hooks found');
+    }
     const settleRoot = () =>
       syncHookDispatchersIntoTarget(
         { brains: brainsTarget, configTargetDir: null },
