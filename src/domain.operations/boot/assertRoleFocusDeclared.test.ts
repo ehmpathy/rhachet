@@ -99,11 +99,11 @@ describe('assertRoleFocusDeclared', () => {
   });
 
   given(
-    '[case1.b] a typed focus on init, which `prepare:rhachet` may have run (U6)',
+    '[case1.b] a typed focus on init, which a legacy `prepare:rhachet` may have run (U6)',
     () => {
       when('[t0] the focus names an undeclared subject', () => {
         then(
-          'the hint names the typo fix and the replay fix with --prep',
+          'the hint names the typo fix and the bare `rhx init` that rewrites a legacy replay',
           async () => {
             const error = await getError(() =>
               assertRoleFocusDeclared({
@@ -118,9 +118,11 @@ describe('assertRoleFocusDeclared', () => {
               'focus one of: mechanic::code.prod, mechanic::flow',
             );
             expect(error.message).toContain('prepare:rhachet');
+            expect(error.message).toContain('run a bare `rhx init`');
             expect(error.message).toContain(
-              'rhx init --prep --roles +mechanic::<one of code.prod, flow>',
+              'rhx init --roles +mechanic::<one of code.prod, flow>',
             );
+            expect(error.message).not.toContain('--prep');
             expect(error.message).toMatchSnapshot();
           },
         );

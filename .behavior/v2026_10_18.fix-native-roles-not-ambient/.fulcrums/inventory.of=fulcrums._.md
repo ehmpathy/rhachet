@@ -23,3 +23,4 @@
 | [F19](./inventory.of=fulcrums.case=F19-a-hand-linked-package-role-is-recorded-by-the-next-init.md) | a package role linked outside init is recorded by the next init | clean | ruled (director, 2026-11-02) — best guess holds; pr review may flip | 80% |
 | [F20](./inventory.of=fulcrums.case=F20-review-runs-on-published-rhachet-until-the-rebase.md) | the 5.1 review runs on the published rhachet 1.50.1; `link:.` restored at the done gate | clean | ruled (director, 2026-11-02) — restore met | 90% |
 | [F21](./inventory.of=fulcrums.case=F21-run-bun-falls-back-to-jit-when-its-binary-is-absent.md) | `run.bun` falls back to jit when its `.bc` is absent, so the self-linked reviews run on a bun-less host | clean | best-guessed | 85% |
+| [F22](./inventory.of=fulcrums.case=F22-a-role-an-exact-list-drops-keeps-its-focus-entry.md) | a role an exact `--roles` list drops keeps its `roles.foci.json` entry | clean | best-guessed | 70% |

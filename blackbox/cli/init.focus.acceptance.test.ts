@@ -215,24 +215,27 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         }),
       );
 
-      then('prepare:rhachet replays the focus, so a fresh install keeps it', () => {
+      then('prepare:rhachet is the bare `rhachet init` — the record, not the replay, names the focus (case=8)', () => {
         expect(run.status).toEqual(0);
         const pkg = JSON.parse(
           readFileSync(join(testDir, 'package.json'), 'utf8'),
         );
-        expect(pkg.scripts['prepare:rhachet']).toContain('mechanic::flow');
+        expect(pkg.scripts['prepare:rhachet']).toEqual('rhachet init');
+        expect(
+          JSON.parse(readFileSync(asFociPath({ dir: testDir }), 'utf8')),
+        ).toEqual({ mechanic: ['flow'] });
       });
     });
 
-    when('[t0.c] a fresh worktree replays `prepare:rhachet` with no record (T1)', () => {
-      // .note = the record is gitignored, so a fresh worktree holds none until the replay runs
+    when('[t0.c] a fresh worktree runs the bare `prepare:rhachet` (T1)', () => {
+      // .note = the foci record is tracked, so a fresh worktree checks it out; the bare replay
+      //   reads the focus from it
       const scene = useThen('the replay succeeds', () => {
         const bootPath = join(
           testDir,
           '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
         );
         const bootBefore = readFileSync(bootPath, 'utf8');
-        rmSync(asFociPath({ dir: testDir }));
         const pkg = JSON.parse(
           readFileSync(join(testDir, 'package.json'), 'utf8'),
         );
@@ -248,7 +251,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         expect(scene.run.status).toEqual(0);
       });
 
-      then('the record is restored from the replay', () => {
+      then('the tracked record keeps the focus', () => {
         expect(
           JSON.parse(readFileSync(asFociPath({ dir: testDir }), 'utf8')),
         ).toEqual({ mechanic: ['flow'] });
@@ -424,7 +427,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         });
     });
 
-    when('[t0] an exact `init --roles architect` that never names mechanic', () => {
+    when('[t0] an exact `init --roles architect` that never names mechanic (case=1)', () => {
       const run = useThen('it succeeds', () =>
         invokeRhachetCliBinary({
           args: ['init', '--roles', 'architect'],
@@ -436,21 +439,17 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         expect(run.status).toEqual(0);
       });
 
-      then('mechanic stays linked — an exact init links, never unlinks', () => {
-        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(true);
-      });
-
-      then('mechanic keeps its focus — the record follows the links', () => {
-        expect(
-          JSON.parse(readFileSync(asFociPath({ dir: testDir }), 'utf8')),
-        ).toEqual({ mechanic: ['flow'] });
+      // .note = an exact list sets the record's package roles (case=1, amended), so mechanic
+      //   leaves the record and is unlinked; its focus entry stays (F22)
+      then('mechanic is unlinked — an exact list sets the record', () => {
+        expect(getOneIsRoleLinked({ dir: testDir, role: 'mechanic' })).toEqual(false);
       });
 
       then('no receipt claims mechanic widened', () => {
         expect(run.stdout).not.toContain('widened');
       });
 
-      then('the repo actor boot still holds mechanic at flow alone', () => {
+      then('the repo actor boot no longer renders mechanic', () => {
         const boot = readFileSync(
           join(
             testDir,
@@ -458,11 +457,11 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
           ),
           'utf8',
         );
-        expect(boot).toContain('work.flow/rule.require.trust-but-verify.md');
-        expect(boot).not.toContain('rule.require.hook-wrapper-pattern.md');
+        expect(boot).not.toContain('work.flow/rule.require.trust-but-verify.md');
+        expect(boot).not.toContain('<focus given=');
       });
 
-      then('the receipt and the held focus line render as snapshotted', () => {
+      then('the receipt and the focus line render as snapshotted', () => {
         // .note = an exact init that never names mechanic changes no focus, so its receipt is ''
         const boot = readFileSync(
           join(
@@ -514,11 +513,10 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         expect(run.status).toEqual(2);
       });
 
-      then('it names the recorded focus, the declared subjects, and the fix with --hooks', () => {
+      then('it names the recorded focus, the declared subjects, and the fix', () => {
         expect(run.stderr).toContain("declares no subject 'gone'");
         expect(run.stderr).toContain('recorded before the role dropped it');
         expect(run.stderr).toContain('rhx init --roles +mechanic::<one of');
-        expect(run.stderr).toContain('--hooks');
       });
 
       then('the refusal matches its snapshot', () => {
@@ -526,10 +524,11 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
       });
     });
 
-    when('[t1] the hint is followed, `init --roles +mechanic::flow --hooks claude-code`', () => {
+    when('[t1] the hint is followed, `init --roles +mechanic::flow`', () => {
+      // .note = no --hooks: every init syncs hooks (case=8), so the hint's fix alone lands them
       const run = useThen('it succeeds', () =>
         invokeRhachetCliBinary({
-          args: ['init', '--roles', '+mechanic::flow', '--hooks', 'claude-code'],
+          args: ['init', '--roles', '+mechanic::flow'],
           cwd: testDir,
         }),
       );
@@ -559,7 +558,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
     });
   });
 
-  given('[case6] the `prepare:rhachet` replay names a subject mechanic no longer declares (U6)', () => {
+  given('[case6] a legacy `prepare:rhachet` replay names a subject mechanic no longer declares (U6)', () => {
     const testDir = genTempDir({ slug: 'init-focus-stale-replay' });
 
     /**
@@ -587,7 +586,8 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
           hint: 'run `npm run build` so the linked fixture loads a fresh dist',
         });
 
-      // the role "dropped" the subject: the replay now names one it never declared
+      // a legacy replay, from before case=8, still carries a role list; the role "dropped" the
+      //   subject it names
       const packagePath = join(testDir, 'package.json');
       const pkg = JSON.parse(readFileSync(packagePath, 'utf8'));
       writeFileSync(
@@ -597,10 +597,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
             ...pkg,
             scripts: {
               ...pkg.scripts,
-              'prepare:rhachet': pkg.scripts['prepare:rhachet'].replace(
-                'mechanic::flow',
-                'mechanic::gone',
-              ),
+              'prepare:rhachet': 'rhachet init --hooks --roles mechanic::gone',
             },
           },
           null,
@@ -609,17 +606,17 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
       );
     });
 
-    when('[t0] the replay runs', () => {
+    when('[t0] the legacy replay runs', () => {
       const run = useThen('it is refused', () => runReplay());
 
       then('it exits 2, a constraint the caller must fix', () => {
         expect(run.status).toEqual(2);
       });
 
-      then('it names the replay and the fix that rewrites it, with --prep', () => {
+      then('it names the legacy replay and the bare `rhx init` that rewrites it', () => {
         expect(run.stderr).toContain("declares no subject 'gone'");
         expect(run.stderr).toContain('prepare:rhachet');
-        expect(run.stderr).toContain('rhx init --prep --roles +mechanic::<one of');
+        expect(run.stderr).toContain('run a bare `rhx init`');
       });
 
       then('the refusal matches its snapshot', () => {
@@ -627,12 +624,9 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
       });
     });
 
-    when('[t1] the hint is followed, `init --prep --roles +mechanic::flow`', () => {
+    when('[t1] the hint is followed, a bare `rhx init`', () => {
       const scene = useThen('it succeeds', () => {
-        const fix = invokeRhachetCliBinary({
-          args: ['init', '--prep', '--roles', '+mechanic::flow'],
-          cwd: testDir,
-        });
+        const fix = invokeRhachetCliBinary({ args: ['init'], cwd: testDir });
         const pkg = JSON.parse(readFileSync(join(testDir, 'package.json'), 'utf8'));
         return { fix, replay: pkg.scripts['prepare:rhachet'] as string };
       });
@@ -641,9 +635,14 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         expect(scene.fix.status).toEqual(0);
       });
 
-      then('the replay names the declared focus, and the dropped one no more', () => {
-        expect(scene.replay).toContain('mechanic::flow');
-        expect(scene.replay).not.toContain('mechanic::gone');
+      then('the replay is the bare `rhachet init`, and names no subject', () => {
+        expect(scene.replay).toEqual('rhachet init');
+      });
+
+      then('the tracked record still names the declared focus', () => {
+        expect(
+          JSON.parse(readFileSync(asFociPath({ dir: testDir }), 'utf8')),
+        ).toEqual({ mechanic: ['flow'] });
       });
     });
 

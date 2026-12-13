@@ -135,7 +135,7 @@ exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case5] a repo
 
 exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case6] a native role whose small subject opts out of always when: [t0] \`enroll claude --roles +lean::tiny\` then: the shed receipt renders as snapshotted 1`] = `
 "🧢 focus
-   ├─ lean narrowed to ::tiny
+   ├─ lean focused at ::tiny
    └─ lean sheds its always block, as its focus declares — its always briefs and skills do not boot"
 `;
 
@@ -166,7 +166,7 @@ exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case8] the re
 ✋ ConstraintError: role 'mechanic' declares no subject 'gone'
 
 {
-  "hint": "the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow> --hooks\` — it re-records the focus and lands the hooks a halted upgrade skipped; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>",
+  "hint": "the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\` — it re-records the focus and lands the hooks a halted upgrade skipped; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>",
   "role": "mechanic",
   "focus": [
     "gone"
