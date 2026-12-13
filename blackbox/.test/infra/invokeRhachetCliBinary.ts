@@ -322,8 +322,12 @@ const asEnvForSpawn = (input: {
 /**
  * .what = paths to CLI binaries
  * .why = acceptance tests invoke compiled binaries for black-box test
+ * .note = `RHACHET_BIN_UNDER_TEST` swaps in a published release's bin
+ *   (`rhx rhachet.at.release --version <x> --output bin`), so a clamp's scene proves red on the
+ *   release that shipped the defect. unset, the suite runs this tree's build
  */
-const RHACHET_BIN = resolve(__dirname, '../../../bin/run');
+const RHACHET_BIN =
+  process.env.RHACHET_BIN_UNDER_TEST ?? resolve(__dirname, '../../../bin/run');
 const RHX_BIN = resolve(__dirname, '../../../bin/rhx');
 
 /**

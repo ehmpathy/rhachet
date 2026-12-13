@@ -373,8 +373,10 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
    * .why = the scene of ehmpathy/rhachet#941: a record in 1.53.0's shape lacks two roles the tree
    *   links (achiever, telepath, each with hooks), and a resume must not be refused for them.
    *   here the render and the check read one roster, the record
-   * .note = a guard, not a red-before clamp: the same scene, driven by the published 1.53.0 and
-   *   1.55.2, also resumes (2026-12-13), since those releases read the roster from the links
+   * .note = a guard, not a red-before clamp: this suite, run against the published 1.53.0 and
+   *   1.55.1 (`rhx rhachet.at.release --version <x> --scope 'enroll.ambient-is-the-record'`),
+   *   and a probe against 1.55.2, also resume (2026-12-13). those releases read the roster from
+   *   the links, and with no `actors.yml` a fixture's links and rendered hooks always agree
    */
   given('[case5] a record from 1.53.0 that lacks two linked roles with hooks (#941)', () => {
     const dir = genTempDir({ slug: 'enroll-ambient-stale-record-941' });
@@ -411,6 +413,63 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
       );
 
       then('the resume is not refused for a hook of a linked, unrecorded role', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
+      });
+    });
+  });
+
+  /**
+   * .why = the shape #941 reports: every linked role's hooks are synced into the repo actor's
+   *   settings, the record lacks two of them, and the resume adds only roles already ambient, so
+   *   the enroll lands on the repo actor itself
+   * .note = a guard too: green on 1.53.0 and 1.55.1 as well (2026-12-13), for the reason [case5]
+   *   names
+   */
+  given('[case5.1] hooks synced for every linked role, a stale record, a no-op resume (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-ambient-stale-record-941-noop' });
+    const scene = useBeforeAll(async () => {
+      setupRoleFixtureRepo({ dir });
+      setupFixtureClaudeBrain({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any'] });
+      invokeRhachetCliBinary({
+        args: [
+          'init',
+          '--hooks',
+          '--roles',
+          'mechanic',
+          'driver',
+          'reviewer',
+          'achiever',
+          'telepath',
+        ],
+        cwd: dir,
+      });
+      // the record as 1.53.0 wrote it: no rolesCurated, and no achiever or telepath
+      writeFileSync(
+        join(dir, '.agent', '.actors', 'actor.via.repo=ambient', 'actor.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          brain: 'claude',
+          roles: ['any', 'driver', 'mechanic', 'reviewer'],
+          rolesDelta: null,
+        }),
+      );
+      const stubPath = setupStubBrainPath({ dir });
+      return { stubPath };
+    });
+
+    when('[t0] `enroll claude --roles +driver,+mechanic --resume <session>`', () => {
+      const run = useThen('it runs', () =>
+        invokeRhachetCliBinary({
+          args: ['enroll', 'claude', '--roles', '+driver,+mechanic', '--resume', 'a1b2c3d4'],
+          cwd: dir,
+          env: { PATH: scene.stubPath },
+          logOnError: false,
+        }),
+      );
+
+      then('the resume is not refused for a hook its own render wrote', () => {
         expect(run.stderr).not.toContain('not enrolled in');
         expect(run.status).toEqual(0);
       });
