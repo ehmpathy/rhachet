@@ -38,4 +38,4 @@
 | [F34](./inventory.of=fulcrums.case=F34-r012-flipped-assertions-follow-replaced-contracts.md) | the 22 test edits r012 flags follow contracts this wish replaced | clean | best-guessed | 70% |
 | [F35](./inventory.of=fulcrums.case=F35-a-bare-init-shows-usage-only-where-the-record-names-no-package-role.md) | a bare init shows usage only where the record names no package role | clean | settled (director, 2026-12-13) | 100% |
 | [F36](./inventory.of=fulcrums.case=F36-a-role-unlinked-by-hand-is-relinked-by-the-next-init.md) | a role unlinked by hand is relinked by the next init | clean | settled (director, 2026-12-13) | 100% |
-| [F37](./inventory.of=fulcrums.case=F37-a-repo-actor-on-an-unsupplied-brain-gets-no-record-from-init.md) | a repo actor on an unsupplied brain gets no record from init | clean | best-guessed | 80% |
+| [F37](./inventory.of=fulcrums.case=F37-a-repo-actor-on-an-unsupplied-brain-gets-no-record-from-init.md) | a repo actor on an unsupplied brain gets no record from init | clean | settled (director, 2026-12-13) | 100% |

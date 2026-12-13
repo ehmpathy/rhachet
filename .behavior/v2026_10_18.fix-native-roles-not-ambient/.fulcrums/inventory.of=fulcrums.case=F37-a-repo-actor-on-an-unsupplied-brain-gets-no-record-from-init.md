@@ -37,4 +37,5 @@ clean — one guard in one findsert; (b) is a local change to the hook pass repo
 
 ## .verdict
 
-open — for the end-of-route review.
+settled by the director, 2026-12-13: a brain rhachet does not support gets no record, so init keeps
+its prior exit 0 for those repos; concur.
