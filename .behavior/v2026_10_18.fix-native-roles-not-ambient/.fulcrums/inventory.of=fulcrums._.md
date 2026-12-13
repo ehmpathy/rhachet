@@ -25,7 +25,7 @@
 | [F21](./inventory.of=fulcrums.case=F21-run-bun-falls-back-to-jit-when-its-binary-is-absent.md) | `run.bun` falls back to jit when its `.bc` is absent, so the self-linked reviews run on a bun-less host | clean | best-guessed | 85% |
 | [F22](./inventory.of=fulcrums.case=F22-a-role-an-exact-list-drops-keeps-its-focus-entry.md) | a role an exact `--roles` list drops keeps its `roles.foci.json` entry | clean | best-guessed | 70% |
 | [F23](./inventory.of=fulcrums.case=F23-the-legacy-discriminator-stays-the-rolescurated-mark.md) | the uncurated-record test stays the `rolesCurated` flag; no schema bump against an older binary | clean | best-guessed | 75% |
-| [F24](./inventory.of=fulcrums.case=F24-structural-refactors-of-the-record-ride-a-followup.md) | four structural refactors of the record path ride a followup pr | clean | best-guessed | 80% |
+| [F24](./inventory.of=fulcrums.case=F24-structural-refactors-of-the-record-ride-a-followup.md) | ten structural refactors of the record path: four land here, six ride one dedicated pr | clean | landed in part; rest planned | 85% |
 | [F25](./inventory.of=fulcrums.case=F25-three-init-feedback-gaps-ride-a-followup.md) | six init feedback gaps (a lens not ambient, a no-op delta, a typo, an ignored record, no commit line, no role names) land in this pr | clean | landed | 90% |
 | [F26](./inventory.of=fulcrums.case=F26-r010-ordinals-follow-the-review-order.md) | the r010 concern ordinals follow the review's own order | clean | best-guessed | 65% |
 | [F27](./inventory.of=fulcrums.case=F27-a-linked-any-is-ambient-before-the-record-names-it.md) | a linked `.this/any` is ambient before the record names it; the next init records it | clean | best-guessed | 85% |
