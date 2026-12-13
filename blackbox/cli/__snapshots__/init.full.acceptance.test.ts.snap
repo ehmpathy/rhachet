@@ -44,7 +44,8 @@ exports[`rhachet init (full output) given: [case1] repo with multiple roles, ini
 ✨ 2 role(s) initialized
 
 🎭 repo actor
-   └─ recorded — 2 roles
+   ├─ recorded — 2 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧠 brain://repo=ambient
    ├─ moved

@@ -9,7 +9,8 @@ exports[`rhx actor list (acceptance) given: [case1.1] a linked repo whose repo a
 
 exports[`rhx actor list (acceptance) given: [case1.1] a linked repo whose repo actor record is absent when: [t1] \`actor list --output json\` on the empty repo then: the empty-actors json shape is locked (catches a drifted shape) 1`] = `
 "{
-  "actors": []
+  "actors": [],
+  "lenses": []
 }
 "
 `;
@@ -39,7 +40,8 @@ exports[`rhx actor list (acceptance) given: [case2] a linked repo with ONE actor
         "mechanic"
       ]
     }
-  ]
+  ],
+  "lenses": []
 }
 "
 `;
@@ -66,7 +68,8 @@ exports[`rhx actor list (acceptance) given: [case4] a repo with NO .agent/ direc
 
 exports[`rhx actor list (acceptance) given: [case4] a repo with NO .agent/ directory (never linked) when: [t1] \`actor list --output json\` in an unlinked repo (no .agent/) then: the unlinked-repo json shape is locked (machine contract) 1`] = `
 "{
-  "actors": []
+  "actors": [],
+  "lenses": []
 }
 "
 `;
@@ -132,7 +135,8 @@ exports[`rhx actor list (acceptance) given: [case6] a linked repo with ONE hash 
         "mechanic"
       ]
     }
-  ]
+  ],
+  "lenses": []
 }
 "
 `;

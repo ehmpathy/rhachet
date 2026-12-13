@@ -2,6 +2,7 @@ import type { Command } from 'commander';
 
 import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
 import { isRepoLinked } from '@src/domain.operations/actor/enrolled/isRepoLinked';
+import { getAllRepoActorLenses } from '@src/domain.operations/actor/repo/getAllRepoActorLenses';
 import { asActorListView } from '@src/domain.operations/clone/cli/asActorListView';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
@@ -30,7 +31,8 @@ export const invokeActorList = ({ actor }: { actor: Command }): void => {
           const repoPath = getOneRepoPath({ from: process.cwd() });
           const actors = getAllActorsOndisk({ repoPath });
           const linked = isRepoLinked({ repoPath });
-          const view = asActorListView({ actors, linked });
+          const lenses = getAllRepoActorLenses({ repoPath });
+          const view = asActorListView({ actors, linked, lenses });
           console.log(
             renderCliOutput({ mode, tree: view.tree, data: view.data }),
           );

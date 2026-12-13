@@ -12,6 +12,7 @@ import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncH
 import { persistPrepareEntries } from '@src/domain.operations/init/prep/persistPrepareEntries';
 import { setPrepareRhachetBare } from '@src/domain.operations/init/prep/setPrepareRhachetBare';
 import { setRepoActorRecordForInit } from '@src/domain.operations/init/record/setRepoActorRecordForInit';
+import { assertInitAdditionsNotLensTypos } from '@src/domain.operations/init/roles/assertInitAdditionsNotLensTypos';
 import { assertInitRoleFociDeclared } from '@src/domain.operations/init/roles/assertInitRoleFociDeclared';
 import { setIncrementalRoles } from '@src/domain.operations/init/roles/incremental/setIncrementalRoles';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
@@ -370,6 +371,19 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             }
             return { hasErrors: linked.errors.length > 0, recordRoles: null };
           }
+
+          // record: a lens typo halts with its did-you-mean, before any link moves
+          if (deltasUnfocused !== null)
+            await assertInitAdditionsNotLensTypos(
+              {
+                additions: getRoleDeltasOfKind({
+                  deltas: deltasUnfocused,
+                  kind: 'addition',
+                }),
+                slugsThis,
+              },
+              context,
+            );
 
           // record: link the package roles `--roles` names (validated, with their link trees)
           const linksForDeltas = await setPackageRolesForDeltas(

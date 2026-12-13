@@ -3,6 +3,7 @@ import { ConstraintError } from 'helpful-errors';
 import type { RoleManifest } from '@src/domain.objects/RoleManifest';
 import type { RoleRegistryManifest } from '@src/domain.objects/RoleRegistryManifest';
 import type { RoleSpecifier } from '@src/domain.objects/RoleSpecifier';
+import { getOneRoleSlugNearest } from '@src/domain.operations/roles/getOneRoleSlugNearest';
 import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecifier';
 
 /**
@@ -66,16 +67,24 @@ export const getRoleFromManifests = (input: {
       const availableRoles = input.manifests.flatMap((m) =>
         m.roles.map((r) => `${m.slug}/${r.slug}`),
       );
-      throw new ConstraintError(`role "${parsed.role}" not found`, {
-        specifier: input.specifier,
-        availableRoles,
-        hint: asAvailableHint({
-          label: 'available roles',
-          options: availableRoles,
-          whenEmpty:
-            'no roles are linked yet — run `rhx init --roles <role>` to link one',
-        }),
+      const nearest = getOneRoleSlugNearest({
+        role: parsed.role,
+        candidates: input.manifests.flatMap((m) => m.roles.map((r) => r.slug)),
       });
+      const suggestion = nearest ? `, did you mean "${nearest}"?` : '';
+      throw new ConstraintError(
+        `role "${parsed.role}" not found${suggestion}`,
+        {
+          specifier: input.specifier,
+          availableRoles,
+          hint: asAvailableHint({
+            label: 'available roles',
+            options: availableRoles,
+            whenEmpty:
+              'no roles are linked yet — run `rhx init --roles <role>` to link one',
+          }),
+        },
+      );
     }
 
     // multiple manifests have this role — ambiguous

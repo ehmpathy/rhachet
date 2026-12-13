@@ -307,18 +307,21 @@ const TEST_CASES = [
 describe('asRepoActorRecordNext', () => {
   TEST_CASES.map((thisCase) =>
     test(thisCase.description, () => {
-      expect(
-        asRepoActorRecordNext({
-          record: thisCase.given.record,
-          refsLinked:
-            'refsLinked' in thisCase.given && thisCase.given.refsLinked
-              ? thisCase.given.refsLinked
-              : refsLinked,
-          slugsThis,
-          slugsKnown,
-          deltas: thisCase.given.deltas,
-        }),
-      ).toEqual(thisCase.expect);
+      const next = asRepoActorRecordNext({
+        record: thisCase.given.record,
+        refsLinked:
+          'refsLinked' in thisCase.given && thisCase.given.refsLinked
+            ? thisCase.given.refsLinked
+            : refsLinked,
+        slugsThis,
+        slugsKnown,
+        deltas: thisCase.given.deltas,
+      });
+      expect({
+        roles: next.roles,
+        effect: next.effect,
+        dropped: next.dropped,
+      }).toEqual(thisCase.expect);
     }),
   );
 
@@ -356,8 +359,134 @@ describe('asRepoActorRecordNext', () => {
           }),
         );
         expect(error).toBeInstanceOf(ConstraintError);
-        expect(error.message).toContain('role not found');
+        expect(error.message).toContain('role "ghost" not found');
+        expect(error.message).not.toContain('did you mean');
       });
+    });
+  });
+
+  given('[case3] an addition one letter off a known role', () => {
+    when('[t0] the next record is computed', () => {
+      then('the refusal names the nearest known role', async () => {
+        const error = await getError(() =>
+          asRepoActorRecordNext({
+            record: { roles: ['any'], rolesCurated: true },
+            refsLinked,
+            slugsThis,
+            slugsKnown,
+            deltas: {
+              additions: ['persona.carl'],
+              subtractions: [],
+              absolute: null,
+            },
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain(
+          'role "persona.carl" not found, did you mean "persona.carol"?',
+        );
+      });
+    });
+  });
+
+  given('[case4] a found record that a +x and a -y move', () => {
+    when('[t0] the next record is computed', () => {
+      const next = asRepoActorRecordNext({
+        record: { roles: ['any', 'driver', 'mechanic'], rolesCurated: true },
+        refsLinked,
+        slugsThis,
+        slugsKnown,
+        deltas: {
+          additions: ['persona.carol'],
+          subtractions: ['driver'],
+          absolute: null,
+        },
+      });
+      then('it names the role added and the role removed', () => {
+        expect(next.added).toEqual(['persona.carol']);
+        expect(next.removed).toEqual(['driver']);
+        expect(next.unmoved).toEqual([]);
+      });
+    });
+  });
+
+  given('[case5] a +x already in the record and a -y absent from it', () => {
+    when('[t0] the next record is computed', () => {
+      const next = asRepoActorRecordNext({
+        record: { roles: ['any', 'driver', 'mechanic'], rolesCurated: true },
+        refsLinked,
+        slugsThis,
+        slugsKnown,
+        deltas: {
+          additions: ['mechanic'],
+          subtractions: ['persona.carol'],
+          absolute: null,
+        },
+      });
+      then('the record is found as it was', () => {
+        expect(next.effect).toEqual('FOUND');
+        expect(next.added).toEqual([]);
+        expect(next.removed).toEqual([]);
+      });
+      then('each delta is named as one that changed naught', () => {
+        expect(next.unmoved).toEqual([
+          { slug: 'mechanic', cause: 'ambient' },
+          { slug: 'persona.carol', cause: 'not-ambient' },
+        ]);
+      });
+    });
+  });
+
+  given('[case5b] a +pkg that init linked before the converge', () => {
+    when('[t0] the next record is computed', () => {
+      const next = asRepoActorRecordNext({
+        record: { roles: ['any', 'mechanic'], rolesCurated: true },
+        refsLinked: [...refsLinked, { repo: 'ehmpathy', role: 'reviewer' }],
+        slugsThis,
+        slugsKnown,
+        deltas: { additions: ['reviewer'], subtractions: [], absolute: null },
+      });
+      then('it is named as added, never as already ambient', () => {
+        expect(next.added).toContain('reviewer');
+        expect(next.unmoved).toEqual([]);
+      });
+    });
+  });
+
+  given('[case6] a created record', () => {
+    when('[t0] the next record is computed with a +x', () => {
+      const next = asRepoActorRecordNext({
+        record: null,
+        refsLinked,
+        slugsThis,
+        slugsKnown,
+        deltas: { additions: ['keyrack'], subtractions: [], absolute: null },
+      });
+      then('it names no added role and no no-op: the whole list is new', () => {
+        expect(next.effect).toEqual('CREATED');
+        expect(next.added).toEqual([]);
+        expect(next.removed).toEqual([]);
+        expect(next.unmoved).toEqual([]);
+      });
+    });
+  });
+
+  given('[case7] a found record that drops a vanished role', () => {
+    when('[t0] the next record is computed', () => {
+      const next = asRepoActorRecordNext({
+        record: { roles: ['any', 'ghost', 'mechanic'], rolesCurated: true },
+        refsLinked,
+        slugsThis,
+        slugsKnown,
+        deltas: deltasNone,
+      });
+      then(
+        'the vanished role is named once, as dropped, never as removed',
+        () => {
+          expect(next.dropped).toEqual([{ slug: 'ghost', cause: 'absent' }]);
+          expect(next.removed).toEqual([]);
+        },
+      );
     });
   });
 });

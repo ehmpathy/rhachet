@@ -12,7 +12,8 @@ briefs:
 
 exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: [case1] a repo whose own role has a payload and no budget when: [t0] init --hooks then: stdout reports the budget it findserted 1`] = `
 "🎭 repo actor
-   └─ recorded — 1 role
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧢 .agent/repo=.this/role=any
    └─ + boot.yml  budget.tokens: 5_000
@@ -100,7 +101,8 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
 
 exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: [case2] a repo whose own role already declares a budget when: [t0] init --hooks then: the render matches its snapshot: stdout-owner-budget 1`] = `
 "🎭 repo actor
-   └─ recorded — 1 role
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧠 brain://repo=ambient
    ├─ moved

@@ -2,6 +2,7 @@ import { ConstraintError } from 'helpful-errors';
 
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
+import { getOneRoleSlugNearest } from '@src/domain.operations/roles/getOneRoleSlugNearest';
 
 import { asRepoActorRecordSeed } from './asRepoActorRecordSeed';
 import { isRepoActorRecordUncurated } from './isRepoActorRecordUncurated';
@@ -14,6 +15,12 @@ import { REPO_ACTOR_ANY_KEPT_HINT } from './REPO_ACTOR_ANY_KEPT_HINT';
  *   `rhx init +<slug>`); `absent` — a recorded slug no `.this` dir or installed package holds
  */
 type RoleDropped = { slug: RoleSlug; cause: 'lens' | 'absent' };
+
+/**
+ * .what = a delta that changed naught, and why
+ * .note = `ambient` — a `+x` already in the set; `not-ambient` — a `-x` absent from it
+ */
+type RoleUnmoved = { slug: RoleSlug; cause: 'ambient' | 'not-ambient' };
 
 /**
  * .what = the roles the repo actor record holds after this init, from the record as found
@@ -42,6 +49,9 @@ export const asRepoActorRecordNext = (input: {
   roles: RoleSlug[];
   effect: 'CREATED' | 'RESEEDED' | 'UPDATED' | 'FOUND';
   dropped: RoleDropped[];
+  added: RoleSlug[];
+  removed: RoleSlug[];
+  unmoved: RoleUnmoved[];
 } => {
   // refuse a removal of `any`: it is the one `.this` role that always boots
   if (input.deltas.subtractions.includes('any'))
@@ -57,10 +67,16 @@ export const asRepoActorRecordNext = (input: {
     (slug) => !input.slugsKnown.includes(slug),
   );
   if (additionsUnknown.length > 0)
-    throw new ConstraintError('role not found', {
-      roles: additionsUnknown,
-      hint: 'a .this role lives at .agent/repo=.this/role=<slug>; a package role ships in an installed rhachet-roles-* package',
-    });
+    throw new ConstraintError(
+      asRoleNotFoundMessage({
+        roles: additionsUnknown,
+        slugsKnown: input.slugsKnown,
+      }),
+      {
+        roles: additionsUnknown,
+        hint: 'a .this role lives at .agent/repo=.this/role=<slug>; a package role ships in an installed rhachet-roles-* package',
+      },
+    );
 
   // the base: a created or re-seeded record, or the found one less the slugs that vanished
   const isUncurated = isRepoActorRecordUncurated({ record: input.record });
@@ -92,14 +108,12 @@ export const asRepoActorRecordNext = (input: {
           .map((ref) => ref.role)
           .filter((slug) => input.slugsKnown.includes(slug))
       : [];
-  const roles = [
-    ...new Set([
-      ...slugsAlways,
-      ...rolesAfterAbsolute,
-      ...slugsLinkedAdopted,
-      ...input.deltas.additions,
-    ]),
-  ]
+  const rolesBeforeDeltas = [
+    ...slugsAlways,
+    ...rolesAfterAbsolute,
+    ...slugsLinkedAdopted,
+  ];
+  const roles = [...new Set([...rolesBeforeDeltas, ...input.deltas.additions])]
     .filter((slug) => !input.deltas.subtractions.includes(slug))
     .sort();
 
@@ -129,7 +143,64 @@ export const asRepoActorRecordNext = (input: {
     .filter((one) => !roles.includes(one.slug))
     .sort((left, right) => left.slug.localeCompare(right.slug));
 
-  return { roles, effect, dropped };
+  // on a found record, name each role this init added or removed; a created or re-seeded
+  //   record is a whole new list, so its count alone is reported
+  const recordRolesBefore =
+    base.effect === 'FOUND' ? (input.record?.roles ?? []) : null;
+  const added =
+    recordRolesBefore === null
+      ? []
+      : roles.filter((slug) => !recordRolesBefore.includes(slug));
+  const removed =
+    recordRolesBefore === null
+      ? []
+      : recordRolesBefore.filter(
+          (slug) =>
+            !roles.includes(slug) && !dropped.some((one) => one.slug === slug),
+        );
+
+  // on a found record, a `+x` it already named, or a `-x` it never named, changed naught.
+  //   .note = judged against the record as found, never the links: init links a `+pkg`
+  //     and unlinks a `-pkg` before this converge, so the links already show the delta
+  const unmoved: RoleUnmoved[] =
+    recordRolesBefore === null
+      ? []
+      : [
+          ...input.deltas.additions
+            .filter(
+              (slug) =>
+                recordRolesBefore.includes(slug) || slugsAlways.includes(slug),
+            )
+            .map((slug) => ({ slug, cause: 'ambient' as const })),
+          ...input.deltas.subtractions
+            .filter(
+              (slug) =>
+                !recordRolesBefore.includes(slug) &&
+                !slugsLinkedAdopted.includes(slug) &&
+                !input.deltas.additions.includes(slug),
+            )
+            .map((slug) => ({ slug, cause: 'not-ambient' as const })),
+        ];
+
+  return { roles, effect, dropped, added, removed, unmoved };
+};
+
+/**
+ * .what = the headline of a refused addition: the one slug and its nearest known role, or the
+ *         count when several are unknown
+ */
+const asRoleNotFoundMessage = (input: {
+  roles: RoleSlug[];
+  slugsKnown: RoleSlug[];
+}): string => {
+  const [only, ...others] = input.roles;
+  if (!only || others.length > 0) return 'role not found';
+  const nearest = getOneRoleSlugNearest({
+    role: only,
+    candidates: input.slugsKnown,
+  });
+  const suggestion = nearest ? `, did you mean "${nearest}"?` : '';
+  return `role "${only}" not found${suggestion}`;
 };
 
 /**

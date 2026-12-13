@@ -1,7 +1,7 @@
-import { distance } from 'fastest-levenshtein';
 import { ConstraintError } from 'helpful-errors';
 
 import { getDecodedRoleDeltaToken } from '@src/domain.operations/roles/deltas/getDecodedRoleDeltaToken';
+import { getOneRoleSlugNearest } from '@src/domain.operations/roles/getOneRoleSlugNearest';
 
 /**
  * .what = refuse a bare delta in the brain passthrough that names no linked role — a typo
@@ -55,9 +55,9 @@ const asTypoOfToken = (input: {
   // the role is the body after an optional `repo/`, before an optional `::focus`
   const body = input.token.slice(1).split('/').pop()?.split('::')[0] ?? '';
   if (!/^[a-z][a-z0-9-]*$/.test(body)) return null;
-  const nearest = getNearestRole({
+  const nearest = getOneRoleSlugNearest({
     role: body,
-    rolesLinked: input.rolesLinked,
+    candidates: input.rolesLinked,
   });
 
   // `+` is never a brain flag: any body that is a word is a typo
@@ -66,19 +66,4 @@ const asTypoOfToken = (input: {
   // `-` may be a brain flag: only a multi-letter body near a linked role is a typo
   if (body.length < 3 || nearest === null) return null;
   return { nearest };
-};
-
-/**
- * .what = the linked role nearest a body, within half its length; null when none is near
- */
-const getNearestRole = (input: {
-  role: string;
-  rolesLinked: string[];
-}): string | null => {
-  const ranked = input.rolesLinked
-    .map((candidate) => ({ candidate, dist: distance(input.role, candidate) }))
-    .sort((a, b) => a.dist - b.dist);
-  const best = ranked[0];
-  if (!best) return null;
-  return best.dist <= Math.ceil(input.role.length / 2) ? best.candidate : null;
 };

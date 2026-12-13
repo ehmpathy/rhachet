@@ -3,6 +3,7 @@ import type { RoleDelta } from '@src/domain.objects/RoleDelta';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 import { asRepoActorRecordReportLines } from '@src/domain.operations/actor/repo/asRepoActorRecordReportLines';
 import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
+import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
 import { setRepoActorRecordConverged } from '@src/domain.operations/actor/repo/setRepoActorRecordConverged';
 import { getRoleRegistriesByConfigImplicit } from '@src/domain.operations/config/getRoleRegistriesByConfigImplicit';
 import { delRoleLinksFromSlugs } from '@src/domain.operations/init/roles/link/delRoleLinksFromSlugs';
@@ -12,7 +13,9 @@ import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRo
 import { getAllRepoThisRoleSlugs } from '@src/domain.operations/role/getAllRepoThisRoleSlugs';
 import { getRoleDeltasOfKind } from '@src/domain.operations/roles/deltas/getRoleDeltasOfKind';
 import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecifier';
+import { getOneGitIgnoreRuleOrNull } from '@src/infra/git/getOneGitIgnoreRuleOrNull';
 
+import { relative } from 'node:path';
 import { asRoleSlugsOfManifests } from './asRoleSlugsOfManifests';
 import { getAllRecordSlugsKnown } from './getAllRecordSlugsKnown';
 import { getAllRoleSlugsToLink } from './getAllRoleSlugsToLink';
@@ -90,8 +93,19 @@ export const setRepoActorRecordForInit = async (
   });
   await delRoleLinksFromSlugs({ slugs: specifiersToUnlink }, context);
 
-  // report what the record became, and each role it dropped
-  const lines = asRepoActorRecordReportLines(next);
+  // report what the record became, what moved, and whether git will carry it to a clone
+  const recordPath = relative(
+    context.gitroot,
+    getOneRepoActorRecordPath({ repoPath: context.gitroot }),
+  );
+  const lines = asRepoActorRecordReportLines({
+    ...next,
+    recordPath,
+    ignoredBy: getOneGitIgnoreRuleOrNull({
+      repo: context.gitroot,
+      path: recordPath,
+    }),
+  });
   if (lines) console.log([...lines, ''].join('\n'));
 
   return { roles: next.roles, hasPackageErrors };

@@ -3,6 +3,7 @@ import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import { spawnSync } from 'node:child_process';
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -123,7 +124,8 @@ describe('rhx init — the repo actor record (acceptance)', () => {
 
       then('the init report names the minted record', () => {
         expect(run.stdout).toContain('🎭 repo actor');
-        expect(run.stdout).toContain('└─ recorded — 2 roles');
+        expect(run.stdout).toContain('├─ recorded — 2 roles');
+        expect(run.stdout).toContain(`└─ commit ${RECORD_PATH}`);
       });
 
       then('the mint report a human reads is locked', () => {
@@ -160,6 +162,27 @@ describe('rhx init — the repo actor record (acceptance)', () => {
           (actor) => actor.exid === 'repo=ambient',
         );
         expect(repoActor?.roles).toEqual(['any', 'mechanic']);
+      });
+
+      then('the lens is named as one, so a maintainer sees why it never boots (F25)', () => {
+        const parsed = JSON.parse(run.stdout) as { lenses: string[] };
+        expect(parsed.lenses).toEqual(['persona.carol']);
+      });
+    });
+
+    when('[t3] `rhx actor list`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['actor', 'list'], cwd: dir }),
+      );
+
+      then('the lens sits under the repo actor, beside the enroll that boots it', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('lenses, not ambient — enroll by name');
+        expect(run.stdout).toContain('rhx enroll claude --roles +persona.carol');
+      });
+
+      then('the tree a human reads is locked', () => {
+        expect(asSnapshotSafe(run.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -276,7 +299,7 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       });
 
       then('one blank line parts each block of the report, never two', () => {
-        expect(run.stdout).toContain('rhx init +persona.dave\n\n📦 persist prepare entries');
+        expect(run.stdout).toContain(`commit ${RECORD_PATH}\n\n📦 persist prepare entries`);
         expect(run.stdout).not.toContain('\n\n\n');
       });
 
@@ -646,9 +669,12 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       });
 
       then('it names the slug and where a .this role lives', () => {
-        expect(run.stderr).toContain('role not found');
-        expect(run.stderr).toContain('persona.nonesuch');
+        expect(run.stderr).toContain('role "persona.nonesuch" not found');
         expect(run.stderr).toContain('.agent/repo=.this/role=<slug>');
+      });
+
+      then('it offers no near match: a shared prefix is no typo', () => {
+        expect(run.stderr).not.toContain('did you mean');
       });
 
       then('the record is left as it was', () => {
@@ -657,6 +683,143 @@ describe('rhx init — the repo actor record (acceptance)', () => {
 
       then('the refusal a human reads is locked', () => {
         expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case12] an unqualified `+x` one letter off a .this lens (F25)', () => {
+    const dir = genTempDir({ slug: 'record-lens-typo' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+    });
+
+    when('[t0] `rhx init +persona.carl`', () => {
+      const run = useThen('it is refused', () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', '+persona.carl'],
+          cwd: dir,
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 2, a constraint the human must fix', () => {
+        expect(run.status).toEqual(2);
+      });
+
+      then('it offers the lens it most likely meant', () => {
+        expect(run.stderr).toContain(
+          'role "persona.carl" not found, did you mean "persona.carol"?',
+        );
+        expect(run.stderr).toContain('rhx init +persona.carol');
+      });
+
+      then('the record is left as it was', () => {
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('the refusal a human reads is locked', () => {
+        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case13] a `+x` already ambient and a `-y` never ambient (F25)', () => {
+    const dir = genTempDir({ slug: 'record-noop-deltas' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+    });
+
+    when('[t0] `rhx init +mechanic -persona.carol`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', '+mechanic', '-persona.carol'],
+          cwd: dir,
+        }),
+      );
+
+      then('the record is left as it was', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('each delta that changed naught is named, with no file to commit', () => {
+        const block = getOneRepoActorReportBlock({ stdout: run.stdout });
+        expect(block).toContain('already ambient, so naught changed');
+        expect(block).toContain('not ambient, so naught changed');
+        expect(block).not.toContain('commit ');
+      });
+
+      then('the report a human reads is locked', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] `rhx init +persona.carol`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          args: ['init', '--roles', '+persona.carol'],
+          cwd: dir,
+        }),
+      );
+
+      then('the report names the role it added and the file to commit', () => {
+        expect(run.status).toEqual(0);
+        const block = getOneRepoActorReportBlock({ stdout: run.stdout });
+        expect(block).toContain('├─ added');
+        expect(block).toContain('persona.carol');
+        expect(block).toContain(`└─ commit ${RECORD_PATH}`);
+      });
+
+      then('the report a human reads is locked', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case14] a root .gitignore that ignores all of .agent, a rule init does not rewrite (F25)', () => {
+    const dir = genTempDir({ slug: 'record-ignored' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any'] });
+      appendFileSync(join(dir, '.gitignore'), '\n.agent/\n');
+    });
+
+    when('[t0] `rhx init --roles mechanic`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir }),
+      );
+
+      then('git ignores the record, as the root rule says', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneIsGitIgnored({ dir, path: RECORD_PATH })).toEqual(true);
+      });
+
+      then('the report names the rule that ignores it, in place of the commit line', () => {
+        const block = getOneRepoActorReportBlock({ stdout: run.stdout });
+        expect(block).toContain('git ignores this record, so a fresh clone never gets it');
+        expect(block).toMatch(/rule = \.gitignore:\d+:\.agent\//);
+        expect(block).not.toContain('└─ commit ');
+      });
+
+      then('the report a human reads is locked', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] a bare `rhx init` replays it', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: dir }),
+      );
+
+      then('the report names the ignore again, since the clone gap stands', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toContain(
+          'git ignores this record',
+        );
       });
     });
   });

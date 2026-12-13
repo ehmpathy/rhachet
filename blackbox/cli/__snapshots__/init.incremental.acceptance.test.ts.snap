@@ -60,7 +60,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case1] an empty repo,
 ✨ 2 role(s) initialized
 
 🎭 repo actor
-   └─ recorded — 2 roles
+   ├─ recorded — 2 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -112,7 +113,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case2] a repo with me
       └─ 249 brief(s)
 
 🎭 repo actor
-   └─ updated — 2 roles
+   ├─ updated — 2 roles
+   ├─ added
+   │  └─ architect
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -145,7 +149,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case3.1] a repo whose
    └─ untouched (1)
 
 🎭 repo actor
-   └─ updated — 1 role
+   ├─ updated — 1 role
+   ├─ removed
+   │  └─ architect
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]
@@ -182,7 +189,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case3] a repo with me
    └─ untouched (1)
 
 🎭 repo actor
-   └─ updated — 1 role
+   ├─ updated — 1 role
+   ├─ removed
+   │  └─ architect
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -229,7 +239,12 @@ exports[`rhx init --roles incremental (acceptance) given: [case4] add and remove
       └─ 249 brief(s)
 
 🎭 repo actor
-   └─ updated — 2 roles
+   ├─ updated — 2 roles
+   ├─ added
+   │  └─ architect
+   ├─ removed
+   │  └─ reviewer
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -334,7 +349,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case8] qualified incr
       └─ 249 brief(s)
 
 🎭 repo actor
-   └─ recorded — 1 role
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧠 brain://repo=ambient
    ├─ linked
@@ -373,6 +389,11 @@ exports[`rhx init --roles incremental (acceptance) given: [case10] remove of an 
 "🔧 init roles (incremental)
    └─ untouched (1)
 
+🎭 repo actor
+   ├─ found — 1 role
+   └─ not ambient, so naught changed
+      └─ architect
+
 🔑 keyrack init
    ├─ org = ehmpathy
    ├─ extends
@@ -404,7 +425,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case11] remove the la
    └─ untouched (0)
 
 🎭 repo actor
-   └─ updated — 0 roles
+   ├─ updated — 0 roles
+   ├─ removed
+   │  └─ architect
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔭 search for linked roles with hooks...
 
@@ -449,7 +473,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case13] duplicate add
       └─ 249 brief(s)
 
 🎭 repo actor
-   └─ recorded — 1 role
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧠 brain://repo=ambient
    ├─ linked
@@ -493,7 +518,8 @@ exports[`rhx init --roles incremental (acceptance) given: [case15] remove where 
    └─ untouched (0)
 
 🎭 repo actor
-   └─ recorded — 0 roles
+   ├─ recorded — 0 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧠 brain://repo=ambient
    ├─ linked
@@ -527,6 +553,11 @@ exports[`rhx init --roles incremental (acceptance) given: [case16] re-add an alr
    │  └─ ↻ .agent/repo=ehmpathy/role=architect/briefs (updated)
    └─ stats
       └─ 249 brief(s)
+
+🎭 repo actor
+   ├─ found — 1 role
+   └─ already ambient, so naught changed
+      └─ architect
 
 🔭 search for linked roles with hooks...
 
@@ -601,7 +632,11 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
       └─ 4 skill(s)
 
 🎭 repo actor
-   └─ updated — 3 roles
+   ├─ updated — 3 roles
+   ├─ added
+   │  ├─ architect
+   │  └─ reviewer
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -636,7 +671,11 @@ exports[`rhx init --roles incremental (acceptance) given: [case21] a repo with m
    └─ untouched (1)
 
 🎭 repo actor
-   └─ updated — 1 role
+   ├─ updated — 1 role
+   ├─ removed
+   │  ├─ architect
+   │  └─ reviewer
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -697,7 +736,11 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
       └─ 4 skill(s)
 
 🎭 repo actor
-   └─ updated — 3 roles
+   ├─ updated — 3 roles
+   ├─ added
+   │  ├─ architect
+   │  └─ reviewer
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -732,7 +775,11 @@ exports[`rhx init --roles incremental (acceptance) given: [case23] comma-form mu
    └─ untouched (1)
 
 🎭 repo actor
-   └─ updated — 1 role
+   ├─ updated — 1 role
+   ├─ removed
+   │  ├─ architect
+   │  └─ reviewer
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy
@@ -779,7 +826,12 @@ exports[`rhx init --roles incremental (acceptance) given: [case24] comma-form mi
       └─ 249 brief(s)
 
 🎭 repo actor
-   └─ updated — 2 roles
+   ├─ updated — 2 roles
+   ├─ added
+   │  └─ architect
+   ├─ removed
+   │  └─ reviewer
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🔑 keyrack init
    ├─ org = ehmpathy

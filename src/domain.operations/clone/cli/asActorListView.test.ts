@@ -7,7 +7,7 @@ import { asActorListView } from './asActorListView';
 describe('asActorListView', () => {
   given('[case1] no enrolled actors on a LINKED repo', () => {
     when('[t0] the view is built with linked=true', () => {
-      const view = asActorListView({ actors: [], linked: true });
+      const view = asActorListView({ actors: [], linked: true, lenses: [] });
 
       then('the tree names the enroll get-started move', () => {
         expect(view.tree).toContain('no actors enrolled yet');
@@ -22,7 +22,7 @@ describe('asActorListView', () => {
 
   given('[case1b] no enrolled actors on a NEVER-linked repo', () => {
     when('[t0] the view is built with linked=false', () => {
-      const view = asActorListView({ actors: [], linked: false });
+      const view = asActorListView({ actors: [], linked: false, lenses: [] });
 
       then('the tree names the DISTINCT link fix, not the enroll one', () => {
         expect(view.tree).toContain('repo not linked');
@@ -56,7 +56,7 @@ describe('asActorListView', () => {
     ];
 
     when('[t0] the view is built', () => {
-      const view = asActorListView({ actors, linked: true });
+      const view = asActorListView({ actors, linked: true, lenses: [] });
 
       then('the tree names each actor with brain + roles', () => {
         expect(view.tree).toContain('brain=claude');
@@ -81,6 +81,62 @@ describe('asActorListView', () => {
         // drift a per-field assert would miss surfaces in review
         // (rule.require.snapshots). the inputs are hardcoded, so this is stable
         expect(view.tree).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case3] a repo actor beside a .this lens it does not boot', () => {
+    const actors = [
+      new ActorOndisk({
+        repoPath: '/repo',
+        exid: 'repo=ambient',
+        brain: 'claude',
+        roles: ['any', 'mechanic'],
+      }),
+      new ActorOndisk({
+        repoPath: '/repo',
+        exid: 'hash=aaaa1111',
+        brain: 'claude',
+        roles: ['mechanic'],
+      }),
+    ];
+
+    when('[t0] the view is built with two lenses', () => {
+      const view = asActorListView({
+        actors,
+        linked: true,
+        lenses: ['persona.carol', 'persona.dave'],
+      });
+
+      then('each lens is named under the repo actor, with its enroll', () => {
+        expect(view.tree).toEqual(
+          [
+            '🎭 actors',
+            '   ├─ @repo=ambient  brain=claude  roles=any,mechanic',
+            '   │  └─ lenses, not ambient — enroll by name',
+            '   │     ├─ persona.carol',
+            '   │     │  └─ rhx enroll claude --roles +persona.carol',
+            '   │     └─ persona.dave',
+            '   │        └─ rhx enroll claude --roles +persona.dave',
+            '   └─ @hash=aaaa1111  brain=claude  roles=mechanic',
+          ].join('\n'),
+        );
+      });
+
+      then('the data carries the lenses a machine reads', () => {
+        expect(view.data.lenses).toEqual(['persona.carol', 'persona.dave']);
+      });
+
+      then('the rendered tree matches the snapshot', () => {
+        expect(view.tree).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the view is built with no lenses', () => {
+      const view = asActorListView({ actors, linked: true, lenses: [] });
+
+      then('the repo actor line has no subtree', () => {
+        expect(view.tree).not.toContain('lenses');
       });
     });
   });

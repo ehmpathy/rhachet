@@ -36,7 +36,8 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case1] a sound mod o
 ✨ 2 role(s) initialized
 
 🎭 repo actor
-   └─ recorded — 2 roles
+   ├─ recorded — 2 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧢 .agent/repo=.mods
    ├─ rendered
@@ -241,7 +242,8 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case2] a refused mod
 ✨ 2 role(s) initialized
 
 🎭 repo actor
-   └─ recorded — 2 roles
+   ├─ recorded — 2 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
