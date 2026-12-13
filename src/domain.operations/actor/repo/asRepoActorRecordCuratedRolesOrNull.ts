@@ -9,7 +9,7 @@ import { isRepoActorRecordLegacy } from './isRepoActorRecordLegacy';
  *        a seed in both cases, until the next `rhx init` converges the record. one owner of
  *        "absent or legacy", so the readers never drift on it
  */
-export const getRepoActorRecordCuratedRolesOrNull = (input: {
+export const asRepoActorRecordCuratedRolesOrNull = (input: {
   record: { roles: RoleSlug[]; rolesCurated: boolean } | null;
 }): RoleSlug[] | null => {
   if (input.record === null) return null;

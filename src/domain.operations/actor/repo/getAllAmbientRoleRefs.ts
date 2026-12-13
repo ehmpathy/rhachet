@@ -1,9 +1,9 @@
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 
 import { asAmbientRoleRefs } from './asAmbientRoleRefs';
+import { asRepoActorRecordCuratedRolesOrNull } from './asRepoActorRecordCuratedRolesOrNull';
 import { asRepoActorRecordSeed } from './asRepoActorRecordSeed';
 import { getOneRepoActorRecord } from './getOneRepoActorRecord';
-import { getRepoActorRecordCuratedRolesOrNull } from './getRepoActorRecordCuratedRolesOrNull';
 
 /**
  * .what = the linked refs that boot by default, per the repo actor record
@@ -21,7 +21,7 @@ export const getAllAmbientRoleRefs = (input: {
 }): RoleLinkRef[] => {
   const record = getOneRepoActorRecord({ repoPath: input.repoPath });
   const rolesRecorded =
-    getRepoActorRecordCuratedRolesOrNull({ record }) ??
+    asRepoActorRecordCuratedRolesOrNull({ record }) ??
     asRepoActorRecordSeed({ refsLinked: input.refsLinked });
   return asAmbientRoleRefs({ refsLinked: input.refsLinked, rolesRecorded });
 };

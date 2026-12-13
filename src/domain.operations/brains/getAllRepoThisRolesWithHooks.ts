@@ -3,9 +3,9 @@ import { ConstraintError } from 'helpful-errors';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
+import { asRepoActorRecordCuratedRolesOrNull } from '@src/domain.operations/actor/repo/asRepoActorRecordCuratedRolesOrNull';
 import { asRepoActorRecordSeed } from '@src/domain.operations/actor/repo/asRepoActorRecordSeed';
 import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
-import { getRepoActorRecordCuratedRolesOrNull } from '@src/domain.operations/actor/repo/getRepoActorRecordCuratedRolesOrNull';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
 import { PREFIX_ROLE_DIR } from '@src/domain.operations/role/constants';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
@@ -146,7 +146,7 @@ export const getAllRepoThisRolesWithHooks = (input: {
   //   legacy record reads as its seed, the same seed every other reader uses (F7)
   const record = getOneRepoActorRecord({ repoPath: input.gitroot });
   const rolesAmbient: string[] =
-    getRepoActorRecordCuratedRolesOrNull({ record }) ??
+    asRepoActorRecordCuratedRolesOrNull({ record }) ??
     asRepoActorRecordSeed({
       refsLinked: roleDirNames.map((name) => ({
         repo: '.this',

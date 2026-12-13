@@ -1,10 +1,10 @@
 import { given, then } from 'test-fns';
 
-import { getRepoActorRecordCuratedRolesOrNull } from './getRepoActorRecordCuratedRolesOrNull';
+import { asRepoActorRecordCuratedRolesOrNull } from './asRepoActorRecordCuratedRolesOrNull';
 
 const TEST_CASES: Array<{
   description: string;
-  given: Parameters<typeof getRepoActorRecordCuratedRolesOrNull>[0];
+  given: Parameters<typeof asRepoActorRecordCuratedRolesOrNull>[0];
   expected: string[] | null;
 }> = [
   {
@@ -24,11 +24,11 @@ const TEST_CASES: Array<{
   },
 ];
 
-describe('getRepoActorRecordCuratedRolesOrNull', () => {
+describe('asRepoActorRecordCuratedRolesOrNull', () => {
   TEST_CASES.forEach((thisCase, index) =>
     given(`[case${index + 1}] ${thisCase.description}`, () => {
       then('it returns the curated roles, or null', () => {
-        expect(getRepoActorRecordCuratedRolesOrNull(thisCase.given)).toEqual(
+        expect(asRepoActorRecordCuratedRolesOrNull(thisCase.given)).toEqual(
           thisCase.expected,
         );
       });
