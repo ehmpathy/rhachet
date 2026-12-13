@@ -594,8 +594,12 @@ describe('setActorSettingsDerived', () => {
           expect(scene.error).toBeInstanceOf(MalfunctionError);
           expect(scene.error.message).toContain('that is not a list');
           expect(scene.error.message).toContain(
-            'make `hooks` a list of hook commands',
+            'settings.of.repo.json, make each `hooks` under',
           );
+          // the hint names a real file, never a placeholder, and no git restore an
+          //   ignored brain dir cannot take
+          expect(scene.error.message).not.toContain('<brainDir>');
+          expect(scene.error.message).not.toContain('git checkout');
         });
       });
     },

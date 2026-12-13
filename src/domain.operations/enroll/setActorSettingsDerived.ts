@@ -12,7 +12,7 @@ import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/br
 import { getOneHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneHookDispatchManifest';
 import { getHomeDir } from '@src/infra/getHomeDir';
 
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { genBrainCliConfigArtifact } from './genBrainCliConfigArtifact';
 
 /**
@@ -155,7 +155,9 @@ const getAllHooksOfEntry = <THook>(input: {
       brainDir: input.brainDir,
       event: input.event,
       found: hooks,
-      hint: 'make `hooks` a list of hook commands in that entry, or restore the file via `git checkout HEAD -- <brainDir>/settings.of.repo.json`, then retry',
+      // the hint names the file itself: an enrolled actor's brain dir is gitignored, so no
+      //   git restore reaches it; a hand fix of the one entry is the cure for every actor
+      hint: `in ${join(input.brainDir, 'settings.of.repo.json')}, make each \`hooks\` under \`${input.event}\` a list of hook commands, then retry`,
     },
   );
 };

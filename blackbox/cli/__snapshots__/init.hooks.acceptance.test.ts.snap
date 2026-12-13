@@ -4,7 +4,7 @@ exports[`rhachet init --hooks given: [case7.1] an enrolled actor whose settings.
 "🧢 apply hooks to enrolled actors...
    ├─ ✗ hash=c0ffee00
    │  ├─ 💥 MalfunctionError: settings.of.repo.json is corrupt — a hook entry holds \`hooks\` that is not a list
-   │  └─ hint = make \`hooks\` a list of hook commands in that entry, or restore the file via \`git checkout HEAD -- <brainDir>/settings.of.repo.json\`, then retry
+   │  └─ hint = in /TMP_REPO/.agent/.actors/actor.via.hash=c0ffee00/brain/.claude/settings.of.repo.json, make each \`hooks\` under \`SessionStart\` a list of hook commands, then retry
    └─ repo=ambient
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
