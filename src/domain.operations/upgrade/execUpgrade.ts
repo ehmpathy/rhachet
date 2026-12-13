@@ -403,8 +403,9 @@ export const execUpgrade = async (
     //   (exit 1, or the boot sync's 2 where that is graver), as it fails a bare init. while
     //   it stands, the converge drops no role and removes no link
     const record = actorsManifest
-      ? { hasPackageErrors: false }
+      ? { hasPackageErrors: false, lines: null }
       : await setRepoActorRecordForInit({ deltas: null }, context);
+    if (record.lines) console.log([...record.lines, ''].join('\n'));
 
     // re-render the boots before the hook sync, so the boot hooks never go first
     const synced = await syncAndReportBrainDirBoots(

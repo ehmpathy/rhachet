@@ -6,6 +6,7 @@ import type { Role } from '@src/domain.objects/Role';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import { toRolePackageFromRepo } from '@src/domain.objects/RoleSupplierSlug';
 import { getAllRepoActorRoleRefs } from '@src/domain.operations/actor/manifest/getAllRepoActorRoleRefs';
+import { ROLE_SLUG_ALWAYS_AMBIENT } from '@src/domain.operations/actor/repo/isRoleAlwaysAmbient';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
@@ -56,7 +57,7 @@ const getAmbientRoleSlugsOrFault = async (
     return { slugs: asRoleSlugsOfRefs({ refs }), fault: null };
   } catch (error) {
     if (!(error instanceof ConstraintError)) throw error;
-    return { slugs: ['any'], fault: error };
+    return { slugs: [ROLE_SLUG_ALWAYS_AMBIENT], fault: error };
   }
 };
 

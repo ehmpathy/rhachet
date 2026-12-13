@@ -1,6 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { ContextCli } from '@src/domain.objects/ContextCli';
+import { isRoleAlwaysAmbient } from '@src/domain.operations/actor/repo/isRoleAlwaysAmbient';
 
 import { lstatSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -29,10 +30,9 @@ export const execRoleUnlink = (
     throw new ConstraintError('.this roles (repo=.this) cannot be unlinked', {
       repo: input.repo,
       role: input.role,
-      hint:
-        input.role === 'any'
-          ? 'a .this role is no link; `any` is always ambient, and init refuses `-any`'
-          : `a .this role is no link; to make it no longer ambient, run: rhx init -${input.role}`,
+      hint: isRoleAlwaysAmbient({ slug: input.role })
+        ? 'a .this role is no link; `any` is always ambient, and init refuses `-any`'
+        : `a .this role is no link; to make it no longer ambient, run: rhx init -${input.role}`,
     });
 
   // compute the role dir and its parent repo dir

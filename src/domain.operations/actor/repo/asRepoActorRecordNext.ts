@@ -6,6 +6,10 @@ import { getOneRoleSlugNearest } from '@src/domain.operations/roles/getOneRoleSl
 
 import { asRepoActorRecordSeed } from './asRepoActorRecordSeed';
 import { isRepoActorRecordUncurated } from './isRepoActorRecordUncurated';
+import {
+  isRoleAlwaysAmbient,
+  ROLE_SLUG_ALWAYS_AMBIENT,
+} from './isRoleAlwaysAmbient';
 import { REPO_ACTOR_ANY_KEPT_HINT } from './REPO_ACTOR_ANY_KEPT_HINT';
 
 /**
@@ -54,7 +58,7 @@ export const asRepoActorRecordNext = (input: {
   unmoved: RoleUnmoved[];
 } => {
   // refuse a removal of `any`: it is the one `.this` role that always boots
-  if (input.deltas.subtractions.includes('any'))
+  if (input.deltas.subtractions.some((slug) => isRoleAlwaysAmbient({ slug })))
     throw new ConstraintError(
       'role any cannot be removed from the ambient set',
       {
@@ -95,8 +99,10 @@ export const asRepoActorRecordNext = (input: {
         ];
   // `any` is always ambient while its dir exists, so every record names it, in every state —
   //   a record created before `role=any` was created catches up on the next init
-  const slugsAlways: RoleSlug[] = input.slugsThis.includes('any')
-    ? ['any']
+  const slugsAlways: RoleSlug[] = input.slugsThis.some((slug) =>
+    isRoleAlwaysAmbient({ slug }),
+  )
+    ? [ROLE_SLUG_ALWAYS_AMBIENT]
     : [];
   // a package role linked outside init (`rhx roles link`) is recorded by the next init, as a
   //   seed records it, so the links and the record stay one list (F19). an absolute list is

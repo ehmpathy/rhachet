@@ -4,6 +4,7 @@ import { ConstraintError } from 'helpful-errors';
 import { type ContextCli, genContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleDelta } from '@src/domain.objects/RoleDelta';
 import type { RoleSpecifier } from '@src/domain.objects/RoleSpecifier';
+import { isRoleAlwaysAmbient } from '@src/domain.operations/actor/repo/isRoleAlwaysAmbient';
 import { REPO_ACTOR_ANY_KEPT_HINT } from '@src/domain.operations/actor/repo/REPO_ACTOR_ANY_KEPT_HINT';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
@@ -59,7 +60,9 @@ const assertAnyIsKept = (input: { deltas: RoleDelta[] | null }): void => {
   const isAnyRemoved = getRoleDeltasOfKind({
     deltas: input.deltas,
     kind: 'subtraction',
-  }).some((specifier) => parseRoleSpecifier({ specifier }).role === 'any');
+  }).some((specifier) =>
+    isRoleAlwaysAmbient({ slug: parseRoleSpecifier({ specifier }).role }),
+  );
   if (isAnyRemoved)
     throw new ConstraintError(
       'role any cannot be removed from the ambient set',
@@ -396,6 +399,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             { deltas: deltasUnfocused },
             context,
           );
+          if (record.lines) console.log([...record.lines, ''].join('\n'));
 
           // the record is the one list of roles, so `prepare:rhachet` carries none (S7)
           if (options.prep) await persistPrepareEntries({}, context);

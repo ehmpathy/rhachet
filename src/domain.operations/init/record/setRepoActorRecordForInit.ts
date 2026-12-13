@@ -2,7 +2,6 @@ import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleDelta } from '@src/domain.objects/RoleDelta';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 import { asRepoActorRecordReportLines } from '@src/domain.operations/actor/repo/asRepoActorRecordReportLines';
-import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
 import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
 import { setRepoActorRecordConverged } from '@src/domain.operations/actor/repo/setRepoActorRecordConverged';
 import { getRoleRegistriesByConfigImplicit } from '@src/domain.operations/config/getRoleRegistriesByConfigImplicit';
@@ -17,7 +16,6 @@ import { getOneGitIgnoreRuleOrNull } from '@src/infra/git/getOneGitIgnoreRuleOrN
 
 import { relative } from 'node:path';
 import { asRoleSlugsOfManifests } from './asRoleSlugsOfManifests';
-import { getAllRecordSlugsKnown } from './getAllRecordSlugsKnown';
 import { getAllRoleSlugsToLink } from './getAllRoleSlugsToLink';
 import { getAllRoleSpecifiersToUnlink } from './getAllRoleSpecifiersToUnlink';
 
@@ -32,8 +30,10 @@ import { getAllRoleSpecifiersToUnlink } from './getAllRoleSpecifiersToUnlink';
  *         focus rides in the foci record beside it (`setInitRoleFoci`)
  * .note = a package that fails to load hides its roles, so while any does, no recorded role
  *         is dropped as absent and no link is removed: a broken install never shrinks the record
- * .note = prints the record report when the record changed or dropped a role
- * .note = the facts are read before the record mutex, and the converge decides under it. a peer
+ * .note = returns the record report lines (null when there is naught to say); the contract
+ *         prints them, so this operation writes no stdout of its own
+ * .note = the link and install facts are read before the record mutex; the record itself, and
+ *   the slugs it keeps known, are read under it, where the converge decides. a peer
  *   `rhx roles link` or init between the two feeds this converge a stale snapshot; the converge
  *   is idempotent, so the next init reads the fresh facts and the record heals
  * .note = the record is written before the links move. a link that fails leaves the record to
@@ -46,7 +46,11 @@ import { getAllRoleSpecifiersToUnlink } from './getAllRoleSpecifiersToUnlink';
 export const setRepoActorRecordForInit = async (
   input: { deltas: RoleDelta[] | null },
   contextCaller: ContextCli,
-): Promise<{ roles: RoleSlug[]; hasPackageErrors: boolean }> => {
+): Promise<{
+  roles: RoleSlug[];
+  hasPackageErrors: boolean;
+  lines: string[] | null;
+}> => {
   const context = new ContextCli({
     cwd: contextCaller.gitroot,
     gitroot: contextCaller.gitroot,
@@ -58,20 +62,14 @@ export const setRepoActorRecordForInit = async (
     await getRoleRegistriesByConfigImplicit(context);
   const slugsInstalled = asRoleSlugsOfManifests({ manifests });
   const hasPackageErrors = errors.length > 0;
-  const slugsKnown = getAllRecordSlugsKnown({
-    slugsThis,
-    slugsInstalled,
-    slugsRecorded:
-      getOneRepoActorRecord({ repoPath: context.gitroot })?.roles ?? [],
-    hasPackageErrors,
-  });
 
   // converge the record from the deltas this init was asked for
   const next = await setRepoActorRecordConverged({
     repoPath: context.gitroot,
     refsLinked: getAllLinkedRoleRefs({}, context),
     slugsThis,
-    slugsKnown,
+    slugsInstalled,
+    hasPackageErrors,
     deltas: asRecordDeltas({ deltas: input.deltas }),
   });
 
@@ -106,9 +104,7 @@ export const setRepoActorRecordForInit = async (
       path: recordPath,
     }),
   });
-  if (lines) console.log([...lines, ''].join('\n'));
-
-  return { roles: next.roles, hasPackageErrors };
+  return { roles: next.roles, hasPackageErrors, lines };
 };
 
 /**

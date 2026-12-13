@@ -8,6 +8,7 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { asRepoActorRecordNext } from './asRepoActorRecordNext';
+import { getAllRecordSlugsKnown } from './getAllRecordSlugsKnown';
 import { getOneRepoActorRecord } from './getOneRepoActorRecord';
 import { getOneRepoActorRecordPath } from './getOneRepoActorRecordPath';
 
@@ -23,8 +24,10 @@ const REPO_ACTOR_BRAIN_DEFAULT: BrainSlug = 'claude';
  * .why = the one writer of the record (`define.invariant.repo-actor-record-is-written-only-by-init`);
  *        `rhx init` is its caller
  *
- * .note = the read and the write hold the `actor.json` mutex, so a concurrent enroll or init
+ * .note = the read and the write take the `actor.json` mutex, so a concurrent enroll or init
  *         never lands in the middle of a converge
+ * .note = the known slugs are built from the record read under the mutex, so a slug a peer
+ *         init recorded while a package failed to load is kept, never dropped as absent
  * .note = a found record already in canonical text is not rewritten, so a bare init leaves the
  *         tracked file untouched; one in an older format is rewritten once, same roles
  */
@@ -32,7 +35,8 @@ export const setRepoActorRecordConverged = async (input: {
   repoPath: string;
   refsLinked: RoleLinkRef[];
   slugsThis: RoleSlug[];
-  slugsKnown: RoleSlug[];
+  slugsInstalled: RoleSlug[];
+  hasPackageErrors: boolean;
   deltas: {
     additions: RoleSlug[];
     subtractions: RoleSlug[];
@@ -53,7 +57,12 @@ export const setRepoActorRecordConverged = async (input: {
         record,
         refsLinked: input.refsLinked,
         slugsThis: input.slugsThis,
-        slugsKnown: input.slugsKnown,
+        slugsKnown: getAllRecordSlugsKnown({
+          slugsThis: input.slugsThis,
+          slugsInstalled: input.slugsInstalled,
+          slugsRecorded: record?.roles ?? [],
+          hasPackageErrors: input.hasPackageErrors,
+        }),
         deltas: input.deltas,
       });
 

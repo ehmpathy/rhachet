@@ -26,7 +26,7 @@ const refsLinked = [
   { repo: 'ehmpathy', role: 'mechanic' },
 ];
 const slugsThis = ['any', 'persona.carol'];
-const slugsKnown = [...slugsThis, 'mechanic', 'reviewer'];
+const slugsInstalled = ['mechanic', 'reviewer'];
 const deltasNone = { additions: [], subtractions: [], absolute: null };
 
 /**
@@ -53,7 +53,8 @@ describe('setRepoActorRecordConverged', () => {
           repoPath: scene.repoPath,
           refsLinked,
           slugsThis,
-          slugsKnown,
+          slugsInstalled,
+          hasPackageErrors: false,
           deltas: deltasNone,
         }),
       );
@@ -84,7 +85,8 @@ describe('setRepoActorRecordConverged', () => {
           repoPath: scene.repoPath,
           refsLinked,
           slugsThis,
-          slugsKnown,
+          slugsInstalled,
+          hasPackageErrors: false,
           deltas: deltasNone,
         });
         return { next, inoBefore, inoAfter: statSync(path).ino };
@@ -102,7 +104,8 @@ describe('setRepoActorRecordConverged', () => {
           repoPath: scene.repoPath,
           refsLinked,
           slugsThis,
-          slugsKnown,
+          slugsInstalled,
+          hasPackageErrors: false,
           deltas: { ...deltasNone, additions: ['persona.carol'] },
         }),
       );
@@ -124,7 +127,8 @@ describe('setRepoActorRecordConverged', () => {
               repoPath: scene.repoPath,
               refsLinked,
               slugsThis,
-              slugsKnown,
+              slugsInstalled,
+              hasPackageErrors: false,
               deltas: { ...deltasNone, subtractions: ['any'] },
             }),
           );
@@ -164,7 +168,8 @@ describe('setRepoActorRecordConverged', () => {
           repoPath: scene.repoPath,
           refsLinked,
           slugsThis,
-          slugsKnown,
+          slugsInstalled,
+          hasPackageErrors: false,
           deltas: deltasNone,
         }),
       );
@@ -210,7 +215,8 @@ describe('setRepoActorRecordConverged', () => {
             repoPath: scene.repoPath,
             refsLinked,
             slugsThis,
-            slugsKnown,
+            slugsInstalled,
+            hasPackageErrors: false,
             deltas: deltasNone,
           }),
         );
@@ -241,7 +247,8 @@ describe('setRepoActorRecordConverged', () => {
             repoPath: scene.repoPath,
             refsLinked,
             slugsThis,
-            slugsKnown,
+            slugsInstalled,
+            hasPackageErrors: false,
             deltas: deltasNone,
           });
           return { inoBefore, inoAfter: statSync(path).ino };
@@ -249,6 +256,72 @@ describe('setRepoActorRecordConverged', () => {
 
         then('the canonical file is not rewritten', () => {
           expect(result.inoAfter).toEqual(result.inoBefore);
+        });
+      });
+    },
+  );
+
+  given(
+    '[case4] a curated record that names a role whose package fails to load',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = realpathSync(
+          genTempDir({ slug: 'record-converge-package-errors', git: true }),
+        );
+        mkdirSync(dirname(getOneRepoActorRecordPath({ repoPath })), {
+          recursive: true,
+        });
+        writeFileSync(
+          getOneRepoActorRecordPath({ repoPath }),
+          JSON.stringify({
+            schemaVersion: 1,
+            brain: 'claude',
+            roles: ['any', 'designer', 'mechanic'],
+            rolesDelta: null,
+            rolesCurated: true,
+          }),
+        );
+        return { repoPath };
+      });
+
+      when('[t0] the record converges while a package fails to load', () => {
+        const result = useBeforeAll(async () =>
+          setRepoActorRecordConverged({
+            repoPath: scene.repoPath,
+            refsLinked,
+            slugsThis,
+            slugsInstalled,
+            hasPackageErrors: true,
+            deltas: deltasNone,
+          }),
+        );
+
+        then(
+          'the role the record names stays: the known slugs come from the record read under the lock',
+          () => {
+            expect(result.roles).toEqual(['any', 'designer', 'mechanic']);
+            expect(result.dropped).toEqual([]);
+          },
+        );
+      });
+
+      when('[t1] the record converges once the install loads whole', () => {
+        const result = useBeforeAll(async () =>
+          setRepoActorRecordConverged({
+            repoPath: scene.repoPath,
+            refsLinked,
+            slugsThis,
+            slugsInstalled,
+            hasPackageErrors: false,
+            deltas: deltasNone,
+          }),
+        );
+
+        then('the role no installed package has is dropped as absent', () => {
+          expect(result.roles).toEqual(['any', 'mechanic']);
+          expect(result.dropped).toEqual([
+            { slug: 'designer', cause: 'absent' },
+          ]);
         });
       });
     },

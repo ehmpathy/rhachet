@@ -49,6 +49,7 @@ jest.mock(
     setRepoActorRecordForInit: jest.fn(async () => ({
       roles: ['any'],
       hasPackageErrors: false,
+      lines: null,
     })),
   }),
 );
@@ -532,6 +533,7 @@ describe('execUpgrade', () => {
       spySetRepoActorRecordForInit.mockResolvedValueOnce({
         roles: ['any'],
         hasPackageErrors: true,
+        lines: null,
       });
 
     when('the boot sync is clean', () => {

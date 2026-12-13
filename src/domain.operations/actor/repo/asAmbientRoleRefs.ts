@@ -1,6 +1,8 @@
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 
+import { isRoleAlwaysAmbient } from './isRoleAlwaysAmbient';
+
 /**
  * .what = the linked refs that are ambient: every package ref, `.this/any`, plus each
  *         other `.this` ref whose slug the repo actor record names
@@ -20,6 +22,6 @@ export const asAmbientRoleRefs = (input: {
   input.refsLinked.filter(
     (ref) =>
       ref.repo !== '.this' ||
-      ref.role === 'any' ||
+      isRoleAlwaysAmbient({ slug: ref.role }) ||
       input.rolesRecorded.includes(ref.role),
   );

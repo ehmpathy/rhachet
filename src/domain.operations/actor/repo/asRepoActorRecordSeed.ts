@@ -1,6 +1,11 @@
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 
+import {
+  isRoleAlwaysAmbient,
+  ROLE_SLUG_ALWAYS_AMBIENT,
+} from './isRoleAlwaysAmbient';
+
 /**
  * .what = the roles a fresh or uncurated repo actor record is seeded with: every linked
  *         package slug, plus `any` when `role=any` is linked
@@ -17,9 +22,9 @@ export const asRepoActorRecordSeed = (input: {
     .filter((ref) => ref.repo !== '.this')
     .map((ref) => ref.role);
   const slugsAny = input.refsLinked.some(
-    (ref) => ref.repo === '.this' && ref.role === 'any',
+    (ref) => ref.repo === '.this' && isRoleAlwaysAmbient({ slug: ref.role }),
   )
-    ? ['any']
+    ? [ROLE_SLUG_ALWAYS_AMBIENT]
     : [];
   return [...new Set([...slugsAny, ...slugsPackage])].sort();
 };

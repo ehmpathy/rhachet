@@ -3,6 +3,7 @@ import { ConstraintError } from 'helpful-errors';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
+import { isRoleAlwaysAmbient } from '@src/domain.operations/actor/repo/isRoleAlwaysAmbient';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
 import { PREFIX_ROLE_DIR } from '@src/domain.operations/role/constants';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
@@ -106,7 +107,11 @@ const asBudgetHookCarrierOrNull = (input: {
   const ambient = input.budgeted.filter((one) =>
     input.rolesAmbient.includes(one.roleSlug),
   );
-  return ambient.find((one) => one.roleSlug === 'any') ?? ambient[0] ?? null;
+  return (
+    ambient.find((one) => isRoleAlwaysAmbient({ slug: one.roleSlug })) ??
+    ambient[0] ??
+    null
+  );
 };
 
 /**
