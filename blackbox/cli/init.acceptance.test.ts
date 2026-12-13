@@ -439,4 +439,42 @@ describe('rhachet init', () => {
       });
     });
   });
+
+  given('[case6] a fresh repo with role packages installed, none yet linked', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-roles-packages' }),
+    );
+
+    when('[t0] a bare init, no flag', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['init'],
+          cwd: repo.path,
+        }),
+      );
+
+      then('exits with status 0', () => {
+        expect(result.status).toEqual(0);
+      });
+
+      then('the record names no package role', () => {
+        const record = JSON.parse(
+          readFileSync(
+            join(repo.path, '.agent/.actors/actor.via.repo=ambient/actor.json'),
+            'utf-8',
+          ),
+        );
+        expect(record.roles).not.toContain('tester');
+      });
+
+      then('stdout shows how to add a role (the record has no package role)', () => {
+        expect(result.stdout).toContain('usage: rhachet init --roles');
+        expect(result.stdout).toContain('tester');
+      });
+
+      then('the output matches its snapshot', () => {
+        expect(asRunSnapshot(result)).toMatchSnapshot();
+      });
+    });
+  });
 });

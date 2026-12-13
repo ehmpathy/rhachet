@@ -444,3 +444,34 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t4] --prep idem
 ",
 }
 `;
+
+exports[`rhachet init given: [case6] a fresh repo with role packages installed, none yet linked when: [t0] a bare init, no flag then: the output matches its snapshot 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "🎭 repo actor
+   ├─ recorded — 0 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 0 roles
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+usage: rhachet init --roles <role...>
+
+available roles:
+  tester  (from rhachet-roles-test)
+
+examples:
+  rhachet init --roles tester
+  rhachet init --roles test/tester
+
+",
+}
+`;

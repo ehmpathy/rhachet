@@ -182,6 +182,14 @@ exports[`rhx init — the repo actor record (acceptance) given: [case9] a record
 "
 `;
 
+exports[`rhx init — the repo actor record (acceptance) given: [case10] a record edited by hand when: [t0] a bare \`rhx init\` then: the drop report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ updated — 3 roles
+   ├─ these roles were dropped — no .this dir or installed package holds them
+   │  └─ persona.nobody
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
 exports[`rhx init — the repo actor record (acceptance) given: [case11] a \`+.this/<slug>\` that names no .this dir when: [t0] \`rhx init +.this/persona.nonesuch\` then: the refusal a human reads is locked 1`] = `
 "
 ✋ ConstraintError: role "persona.nonesuch" not found

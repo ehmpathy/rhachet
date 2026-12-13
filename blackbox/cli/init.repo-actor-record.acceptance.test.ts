@@ -644,6 +644,10 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       then('a hand-added slug that resolves to naught is dropped, and named', () => {
         expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toContain('persona.nobody');
       });
+
+      then('the drop report a human reads is locked', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
     });
   });
 
