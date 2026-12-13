@@ -68,6 +68,9 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case1.1] two mods
 ✨ hooks
    └─ no changes needed
 
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 
 
 🧢 the modded role moved
@@ -138,6 +141,9 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case1] a mod pinn
 ✨ hooks
    └─ no changes needed
 
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 
 
 🧢 the modded role moved
@@ -204,6 +210,9 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case2] a release 
 ✨ hooks
    └─ no changes needed
 
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 
 
 🧢 a mod no longer applies
@@ -250,6 +259,9 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case3] a stray fi
 
 ✨ hooks
    └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 
 
@@ -306,6 +318,9 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case4] a modded r
 
 ✨ hooks
    └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 
 

@@ -1,5 +1,142 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet init given: [case1] repo without rhachet.use.ts and without rhachet-roles packages when: [t0] init --roles mechanic then: the output matches its snapshot 1`] = `
+{
+  "status": 2,
+  "stderr": "
+✋ ConstraintError: no rhachet-roles-* packages found. install a package first.
+
+{
+  "suggestion": "npm install rhachet-roles-ehmpathy"
+}
+
+[args] init,--roles,mechanic
+
+",
+  "stdout": "",
+}
+`;
+
+exports[`rhachet init given: [case2] repo with broken roles package and valid roles package when: [t0] init --roles tester (skips broken package) then: the output matches its snapshot 1`] = `
+{
+  "status": 1,
+  "stderr": "",
+  "stdout": "
+🔧 init 1 role(s)...
+
+⚠️  1 package(s) failed to load:
+   ✗ rhachet-roles-broken:
+      > ✋ ConstraintError: rhachet.repo.yml not found
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=tester/readme.md
+   │  ├─ + .agent/repo=test/role=tester/briefs
+   │  ├─ + .agent/repo=test/role=tester/skills
+   │  └─ + .agent/repo=test/role=tester/inits
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 1 skill(s)
+      └─ 1 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+⚠️  1 error(s) occurred
+
+
+🎭 repo actor
+   └─ recorded — 1 role
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+",
+}
+`;
+
+exports[`rhachet init given: [case3] repo with broken import package (has manifest, broken import) when: [t0] init --roles broken (link via manifest, hook sync imports) then: the output matches its snapshot 1`] = `
+{
+  "status": 1,
+  "stderr": "",
+  "stdout": "
+🔧 init 1 role(s)...
+
+📚 link role repo=broken-import/role=broken
+   └─ links
+      ├─ + .agent/readme.md
+      ├─ + .agent/repo=.this/readme.md
+      ├─ + .agent/repo=broken-import/readme.md
+      ├─ + .agent/repo=broken-import/.gitignore
+      └─ + .agent/repo=broken-import/role=broken/readme.md
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+
+🎭 repo actor
+   └─ recorded — 1 role
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error:
+   └─ broken-import/broken [load]: Error: Cannot find module 'nonexistent-package-that-will-never-exist'
+Require stack:
+- /TMP_REPO/node_modules/rhachet-roles-broken-import/index.js
+
+🫧 no roles with hooks found
+
+",
+}
+`;
+
+exports[`rhachet init given: [case3] repo with broken import package (has manifest, broken import) when: [t1] init --roles broken --hooks (hooks flow imports and fails) then: the output matches its snapshot 1`] = `
+{
+  "status": 1,
+  "stderr": "",
+  "stdout": "
+🔧 init 1 role(s)...
+
+📚 link role repo=broken-import/role=broken
+   └─ links
+      ├─ ✓ .agent/readme.md (unchanged)
+      ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+      ├─ ↻ .agent/repo=broken-import/readme.md (updated)
+      ├─ ✓ .agent/repo=broken-import/.gitignore (unchanged)
+      └─ ↻ .agent/repo=broken-import/role=broken/readme.md (updated)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error:
+   └─ broken-import/broken [load]: Error: Cannot find module 'nonexistent-package-that-will-never-exist'
+Require stack:
+- /TMP_REPO/node_modules/rhachet-roles-broken-import/index.js
+
+🫧 no roles with hooks found
+
+",
+}
+`;
+
 exports[`rhachet init given: [case4] repo with rhachet-roles packages installed when: [t0] init --roles tester then: full stdout matches snapshot 1`] = `
 "
 🔧 init 1 role(s)...
@@ -22,15 +159,270 @@ exports[`rhachet init given: [case4] repo with rhachet-roles packages installed 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
+
+🎭 repo actor
+   └─ recorded — 1 role
+
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
 
 "
+`;
+
+exports[`rhachet init given: [case4] repo with rhachet-roles packages installed when: [t1] init without --roles flag, after tester was recorded then: the output matches its snapshot 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+",
+}
+`;
+
+exports[`rhachet init given: [case5] --prep flag behavior when: [t0] --prep without --roles then: the output matches its snapshot 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "
+🎭 repo actor
+   └─ recorded — 0 roles
+
+
+📦 persist prepare entries...
+   + [created] scripts["prepare:rhachet"]
+   + [created] scripts["prepare"]
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 0 roles
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+",
+}
+`;
+
+exports[`rhachet init given: [case5] --prep flag behavior when: [t1] --prep --roles tester (no hooks) then: the output matches its snapshot 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "
+🔧 init 1 role(s)...
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=tester/readme.md
+   │  ├─ + .agent/repo=test/role=tester/briefs
+   │  ├─ + .agent/repo=test/role=tester/skills
+   │  └─ + .agent/repo=test/role=tester/inits
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 1 skill(s)
+      └─ 1 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+
+🎭 repo actor
+   └─ recorded — 1 role
+
+
+📦 persist prepare entries...
+   + [created] scripts["prepare:rhachet"]
+   + [created] scripts["prepare"]
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+",
+}
+`;
+
+exports[`rhachet init given: [case5] --prep flag behavior when: [t2] --prep --hooks --roles tester then: the output matches its snapshot 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "
+🔧 init 1 role(s)...
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=tester/readme.md
+   │  ├─ + .agent/repo=test/role=tester/briefs
+   │  ├─ + .agent/repo=test/role=tester/skills
+   │  └─ + .agent/repo=test/role=tester/inits
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 1 skill(s)
+      └─ 1 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+
+🎭 repo actor
+   └─ recorded — 1 role
+
+
+📦 persist prepare entries...
+   + [created] scripts["prepare:rhachet"]
+   + [created] scripts["prepare"]
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+",
+}
+`;
+
+exports[`rhachet init given: [case5] --prep flag behavior when: [t3] --prep with extant prepare entry then: the output matches its snapshot 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "
+🔧 init 1 role(s)...
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=tester/readme.md
+   │  ├─ + .agent/repo=test/role=tester/briefs
+   │  ├─ + .agent/repo=test/role=tester/skills
+   │  └─ + .agent/repo=test/role=tester/inits
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 1 skill(s)
+      └─ 1 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+
+🎭 repo actor
+   └─ recorded — 1 role
+
+
+📦 persist prepare entries...
+   + [created] scripts["prepare:rhachet"]
+   ↪ [appended] scripts["prepare"]
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+",
+}
+`;
+
+exports[`rhachet init given: [case5] --prep flag behavior when: [t4] --prep idempotent (prepare already has rhachet) then: the output matches its snapshot 1`] = `
+{
+  "status": 0,
+  "stderr": "",
+  "stdout": "
+🔧 init 1 role(s)...
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=tester/readme.md
+   │  ├─ + .agent/repo=test/role=tester/briefs
+   │  ├─ + .agent/repo=test/role=tester/skills
+   │  └─ + .agent/repo=test/role=tester/inits
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 1 skill(s)
+      └─ 1 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+
+🎭 repo actor
+   └─ recorded — 1 role
+
+
+📦 persist prepare entries...
+   ↻ [updated] scripts["prepare:rhachet"]
+   ○ [found] scripts["prepare"]
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+",
+}
 `;

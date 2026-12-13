@@ -99,6 +99,18 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    └─ boot.md
       └─ created — 2 roles
 
+🔭 search for linked roles with hooks...
+   ├─ bhuild/behaver
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ slug=crew
+
 "
 `;
 
@@ -173,6 +185,18 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    ├─ repo actor = @crew
    ├─ 2 actor(s), 3 role(s) declared
    └─ in sync
+
+🔭 search for linked roles with hooks...
+   ├─ bhuild/behaver
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ slug=crew
 
 "
 `;
@@ -266,8 +290,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case5] a native \
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case6] \`--keys\` beside a manifest, with no --roles when: [t0] \`init --keys\` then: the keyrack block holds its shape 1`] = `
 "🔑 keyrack init
-   ├─ org: ehmpathy
-   ├─ extends:
+   ├─ org = ehmpathy
+   ├─ extends
    │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
    └─ created .agent/keyrack.yml"
 `;
@@ -550,7 +574,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case10] a manifes
    └─ no changes needed
 
 🧢 apply hooks to enrolled actors...
-   └─ slug=crew: +<N>"
+   └─ slug=crew"
 `;
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case11] an extension that removes a role its base never held when: [t0] \`init\` then: the report block holds its shape 1`] = `

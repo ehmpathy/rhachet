@@ -10,7 +10,8 @@ exports[`rhachet init --hooks given: [case7] a repo with an enrolled actor on di
    └─ no changes needed
 
 🧢 apply hooks to enrolled actors...
-   └─ hash=deadbeef: +3
+   ├─ hash=deadbeef: +3
+   └─ repo=ambient
 
 "
 `;
@@ -34,6 +35,10 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
+
+
+🎭 repo actor
+   └─ recorded — 1 role
 
 🧠 brain://repo=ambient
    ├─ moved
@@ -63,6 +68,9 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 ✨ hooks
    ├─ 1 created
    └─ 1 deleted
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -134,6 +142,10 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
+
+🎭 repo actor
+   └─ recorded — 2 roles
+
 🧠 brain://repo=ambient
    ├─ moved
    │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
@@ -165,6 +177,9 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
 
 ✨ hooks
    └─ 1 created
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
 "

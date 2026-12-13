@@ -59,11 +59,33 @@ exports[`rhx init --roles incremental (acceptance) given: [case1] an empty repo,
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
+
+🎭 repo actor
+   └─ recorded — 2 roles
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ created .agent/keyrack.yml
+
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   ├─ bhuild/behaver
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -90,6 +112,27 @@ exports[`rhx init --roles incremental (acceptance) given: [case2] a repo with me
    └─ stats
       └─ 249 brief(s)
 
+
+🎭 repo actor
+   └─ updated — 2 roles
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -104,9 +147,30 @@ exports[`rhx init --roles incremental (acceptance) given: [case3.1] a repo whose
    └─ untouched (1)
 
 
+🎭 repo actor
+   └─ updated — 1 role
+
+
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]
-      └─ rhachet init --hooks --roles mechanic
+      └─ rhachet init
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -120,6 +184,27 @@ exports[`rhx init --roles incremental (acceptance) given: [case3] a repo with me
    ├─ subtractions
    │  └─ - ehmpathy/architect
    └─ untouched (1)
+
+
+🎭 repo actor
+   └─ updated — 1 role
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -147,6 +232,28 @@ exports[`rhx init --roles incremental (acceptance) given: [case4] add and remove
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
       └─ 249 brief(s)
+
+
+🎭 repo actor
+   └─ updated — 2 roles
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -233,11 +340,19 @@ exports[`rhx init --roles incremental (acceptance) given: [case8] qualified incr
    └─ stats
       └─ 249 brief(s)
 
+
+🎭 repo actor
+   └─ recorded — 1 role
+
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -266,6 +381,23 @@ exports[`rhx init --roles incremental (acceptance) given: [case10] remove of an 
 "🔧 init roles (incremental)
    └─ untouched (1)
 
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -279,6 +411,14 @@ exports[`rhx init --roles incremental (acceptance) given: [case11] remove the la
    │  └─ - ehmpathy/architect
    └─ untouched (0)
 
+
+🎭 repo actor
+   └─ updated — 0 roles
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -286,15 +426,15 @@ exports[`rhx init --roles incremental (acceptance) given: [case11] remove the la
 "
 `;
 
-exports[`rhx init --roles incremental (acceptance) given: [case12] remove a native repo=.this role (e11) when: [t0] \`init --roles -homegrown\` then: is rejected — native roles cannot be removed 1`] = `
+exports[`rhx init --roles incremental (acceptance) given: [case12] remove a repo=.this role (e11) when: [t1] \`init --roles -any\` then: is refused — role any cannot leave the ambient set 1`] = `
 "
-✋ ConstraintError: native roles (repo=.this) cannot be removed
+✋ ConstraintError: role any cannot be removed from the ambient set
 
 {
-  "specifier": "homegrown"
+  "hint": "role any is the repo-wide role every actor boots; remove a lens role instead"
 }
 
-[args] init,--roles,-homegrown
+[args] init,--roles,-any
 
 "
 `;
@@ -317,11 +457,19 @@ exports[`rhx init --roles incremental (acceptance) given: [case13] duplicate add
    └─ stats
       └─ 249 brief(s)
 
+
+🎭 repo actor
+   └─ recorded — 1 role
+
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -354,11 +502,19 @@ exports[`rhx init --roles incremental (acceptance) given: [case15] remove where 
    │  └─ - ehmpathy/architect
    └─ untouched (0)
 
+
+🎭 repo actor
+   └─ recorded — 0 roles
+
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 0 roles
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -382,6 +538,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case16] re-add an alr
    │  └─ ↻ .agent/repo=ehmpathy/role=architect/briefs (updated)
    └─ stats
       └─ 249 brief(s)
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -449,6 +609,28 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
       ├─ 26 brief(s)
       └─ 4 skill(s)
 
+
+🎭 repo actor
+   └─ updated — 3 roles
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ updated .agent/keyrack.yml
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -462,6 +644,28 @@ exports[`rhx init --roles incremental (acceptance) given: [case21] a repo with m
    │  ├─ - ehmpathy/architect
    │  └─ - bhrain/reviewer
    └─ untouched (1)
+
+
+🎭 repo actor
+   └─ updated — 1 role
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -504,6 +708,28 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
       ├─ 26 brief(s)
       └─ 4 skill(s)
 
+
+🎭 repo actor
+   └─ updated — 3 roles
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ updated .agent/keyrack.yml
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -517,6 +743,28 @@ exports[`rhx init --roles incremental (acceptance) given: [case23] comma-form mu
    │  ├─ - ehmpathy/architect
    │  └─ - bhrain/reviewer
    └─ untouched (1)
+
+
+🎭 repo actor
+   └─ updated — 1 role
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -544,6 +792,28 @@ exports[`rhx init --roles incremental (acceptance) given: [case24] comma-form mi
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
       └─ 249 brief(s)
+
+
+🎭 repo actor
+   └─ updated — 2 roles
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  ├─ .agent/repo=bhrain/role=reviewer/keyrack.yml
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
