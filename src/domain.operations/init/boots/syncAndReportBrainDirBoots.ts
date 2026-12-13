@@ -12,13 +12,13 @@ import {
 import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
 import { assertBrainCliVersionFloor } from '@src/domain.operations/enroll/assertBrainCliVersionFloor';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
+import { asExitCodeWithMalfunction } from '@src/utils/asExitCodeWithMalfunction';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
 
 import { existsSync } from 'node:fs';
 import { relative } from 'node:path';
 import { asBootGuardReportLines } from './asBootGuardReportLines';
 import { asExitCodeForBrainDirSyncFailures } from './asExitCodeForBrainDirSyncFailures';
-import { asExitCodeWithDriftFaults } from './asExitCodeWithDriftFaults';
 import { findsertRepoThisRoleAnyBootGuard } from './findsertRepoThisRoleAnyBootGuard';
 import { syncBootsForBrainDirs } from './syncBootsForBrainDirs';
 
@@ -143,7 +143,10 @@ export const syncAndReportBrainDirBoots = async (
     (render) => asBootDriftFaultsOfSync({ render }).length > 0,
   );
   return {
-    exitCode: asExitCodeWithDriftFaults({ exitCodeOfFailures, isDriftFaulted }),
+    exitCode: asExitCodeWithMalfunction({
+      exitCode: exitCodeOfFailures,
+      isMalfunctioned: isDriftFaulted,
+    }),
     repoActorRendered: !failures.some(
       (failure) => failure.scope.kind === 'repo',
     ),

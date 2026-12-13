@@ -8,9 +8,9 @@ import { syncAndReportBrainDirBoots } from '@src/domain.operations/init/boots/sy
 import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
 import { setRepoActorRecordForInit } from '@src/domain.operations/init/record/setRepoActorRecordForInit';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
+import { asExitCodeWithMalfunction } from '@src/utils/asExitCodeWithMalfunction';
 import { asThrownValueText } from '@src/utils/asThrownValueText';
 
-import { asExitCodeWithPackageFault } from './asExitCodeWithPackageFault';
 import type { NpmInstallFailureKind } from './asNpmInstallFailureKind';
 import { asNpmInstallFailureKindFromError } from './asNpmInstallFailureKindFromError';
 import { detectInvocationMethod } from './detectInvocationMethod';
@@ -415,9 +415,9 @@ export const execUpgrade = async (
       },
       context,
     );
-    const exitCode = asExitCodeWithPackageFault({
+    const exitCode = asExitCodeWithMalfunction({
       exitCode: synced.exitCode,
-      hasPackageErrors: record.hasPackageErrors,
+      isMalfunctioned: record.hasPackageErrors,
     });
     if (!synced.repoActorRendered) return { exitCode, hookErrors: [] };
 

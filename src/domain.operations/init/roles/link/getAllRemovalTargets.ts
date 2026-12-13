@@ -5,9 +5,9 @@ import type { RoleSpecifier } from '@src/domain.objects/RoleSpecifier';
 import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecifier';
 
 /**
- * .what = maps `-role` remove specifiers to concrete { repo, role } unlink targets
+ * .what = the concrete { repo, role } unlink target of each `-role` remove specifier
  * .why = removal reads the linked set (not manifests), so it needs its own
- *        lookup + ambiguity guard, modeled on getRoleFromManifests for adds
+ *        lookup + ambiguity guard, the peer of getRoleFromManifests for adds
  *
  * .note = the linked set is injected (linkedRoles) → pure + unit-testable
  * .note = an unqualified slug present under 2+ linked repos is ambiguous → reject
