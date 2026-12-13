@@ -48,6 +48,19 @@ const getOneActorBrainFiles = (input: {
 };
 
 /**
+ * .what = each role root a boot renders, as `repo=<x>/role=<y>`, once each, in order of first use
+ * .why = the role set a session boots, in the form a human scans; a snapshot of it locks which
+ *   roles boot without the brief bodies, which vary with each role package
+ */
+const asBootRoleRoots = (input: { boot: string }): string[] => [
+  ...new Set(
+    [...input.boot.matchAll(/\.agent\/(repo=[^/]+\/role=[^/"]+)\//g)].flatMap(
+      (match) => (match[1] ? [match[1]] : []),
+    ),
+  ),
+];
+
+/**
  * .what = the roles an actor's actor.json records
  */
 const getOneActorRecordRoles = (input: { actorDir: string }): string[] =>
@@ -131,6 +144,13 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
       then('the record and the boot name the same set', () => {
         expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
       });
+
+      then('the role set the session boots is locked', () => {
+        expect({
+          record: getOneFixtureRecordRoles({ dir }),
+          bootRoleRoots: asBootRoleRoots({ boot: getOneRepoActorBoot({ dir }) }),
+        }).toMatchSnapshot();
+      });
     });
   });
 
@@ -187,6 +207,24 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
 
       then('the repo actor still boots no lens', () => {
         expect(getOneRepoActorBoot({ dir })).not.toContain('role=persona.carol/');
+      });
+
+      then('the role set each actor boots is locked', () => {
+        const actorDir = getOneHashActorDirOrNull({ dir });
+        if (!actorDir)
+          throw new MalfunctionError('no delta actor was minted', {
+            dir,
+            hint: 'read the enroll stderr above; the fixture must link the roles the enroll asks for',
+          });
+        expect({
+          deltaActor: {
+            record: getOneActorRecordRoles({ actorDir }),
+            bootRoleRoots: asBootRoleRoots({ boot: getOneActorBrainFiles({ actorDir }).boot }),
+          },
+          repoActor: {
+            bootRoleRoots: asBootRoleRoots({ boot: getOneRepoActorBoot({ dir }) }),
+          },
+        }).toMatchSnapshot();
       });
     });
   });

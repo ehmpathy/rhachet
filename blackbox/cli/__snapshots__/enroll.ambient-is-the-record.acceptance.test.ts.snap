@@ -1,5 +1,41 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhx enroll — the ambient set is the repo actor record (acceptance) given: [case1] a repo with a lens beside any (vision case 1) when: [t0] a bare \`enroll claude\` then: the role set the session boots is locked 1`] = `
+{
+  "bootRoleRoots": [
+    "repo=.this/role=any",
+    "repo=ehmpathy/role=mechanic",
+  ],
+  "record": [
+    "any",
+    "mechanic",
+  ],
+}
+`;
+
+exports[`rhx enroll — the ambient set is the repo actor record (acceptance) given: [case2] a lens enrolled by name (vision case 2) when: [t0] \`enroll claude --roles +persona.carol\` then: the role set each actor boots is locked 1`] = `
+{
+  "deltaActor": {
+    "bootRoleRoots": [
+      "repo=.this/role=any",
+      "repo=ehmpathy/role=mechanic",
+      "repo=.this/role=persona.carol",
+    ],
+    "record": [
+      "any",
+      "mechanic",
+      "persona.carol",
+    ],
+  },
+  "repoActor": {
+    "bootRoleRoots": [
+      "repo=.this/role=any",
+      "repo=ehmpathy/role=mechanic",
+    ],
+  },
+}
+`;
+
 exports[`rhx enroll — the ambient set is the repo actor record (acceptance) given: [case3] a lens and any both declare a budget (vision case 4) when: [t0] \`rhx init --roles mechanic\` then: the budget hook in the repo actor manifest is credited to any, not alpha 1`] = `
 [
   {
