@@ -20,6 +20,7 @@ import { join } from 'node:path';
 import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
 import { asHookChangeSummary } from './asHookChangeSummary';
 import { asHookChangeTally } from './asHookChangeTally';
+import { asHookDiscoveryErrorLines } from './asHookDiscoveryErrorLines';
 import { asHookDispatchRepairLines } from './asHookDispatchRepairLines';
 import { asHookDispatchSwapLines } from './asHookDispatchSwapLines';
 import { asHookFaultFieldLines } from './asHookFaultFieldLines';
@@ -85,9 +86,7 @@ export const syncHooksForLinkedRoles = async (
     for (const err of discoverErrors) {
       // surface the phase tag (load vs use) so the operator sees the true layer that faulted —
       // getLinkedRolesWithHooks computes it precisely so the caller can point at the right layer
-      console.log(
-        `   └─ ${err.repoSlug}/${err.roleSlug} [${err.phase}]: ${asErrorClassText({ error: err.error })}`,
-      );
+      console.log(asHookDiscoveryErrorLines(err));
       errors.push({
         source: `discover:${err.repoSlug}/${err.roleSlug}`,
         error: err.error,

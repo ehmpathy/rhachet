@@ -1,0 +1,7 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asHookDiscoveryErrorLines given: [case1] a load fault whose message spans lines when: [t0] the branch is rendered then: it matches the snapshot 1`] = `
+"   └─ broken-import/broken [load]: Error: Cannot find module 'absent'
+      Require stack:
+      - /repo/node_modules/x/index.js"
+`;
