@@ -1547,7 +1547,7 @@ describe('rhachet upgrade', () => {
 
       then('the fix hint rides the SAME stream as the faults it names', () => {
         expect(result.stdout).toContain(
-          'hint: hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
+          '🥥 hint\n   └─ hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
         );
         expect(result.stderr).not.toContain('hook');
       });

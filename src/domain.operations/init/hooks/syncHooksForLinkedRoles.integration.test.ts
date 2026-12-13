@@ -182,7 +182,9 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
       then(
         'the discovery-error line surfaces the phase tag to the operator',
         () => {
-          expect(scene.output).toContain('broken-repo/broken-role [use]');
+          expect(scene.output).toContain(
+            '   └─ broken-repo/broken-role\n      ├─ phase = use',
+          );
         },
       );
 
@@ -192,7 +194,7 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
           // the same clamp the sync row carries — a phase tag says WHICH layer faulted, the
           // class token says WHAT was raised there, and only the pair is actionable
           expect(scene.output).toContain(
-            'broken-repo/broken-role [use]: ✋ ConstraintError: failed to parse role config',
+            '      ├─ phase = use\n      └─ ✋ ConstraintError: failed to parse role config',
           );
         },
       );

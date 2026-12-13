@@ -1,7 +1,20 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asHookDiscoveryErrorLines given: [case1] a load fault whose message spans lines when: [t0] the branch is rendered then: it matches the snapshot 1`] = `
-"   └─ broken-import/broken [load]: Error: Cannot find module 'absent'
-      Require stack:
-      - /repo/node_modules/x/index.js"
+exports[`asHookDiscoveryErrorLines given: [case1] one load fault whose message spans lines when: [t0] the tree is rendered then: it matches the snapshot 1`] = `
+"💥 MalfunctionError: 1 hook discovery error
+   └─ broken-import/broken
+      ├─ phase = load
+      └─ Error: Cannot find module 'absent'
+         Require stack:
+         - /repo/node_modules/x/index.js"
+`;
+
+exports[`asHookDiscoveryErrorLines given: [case2] two faults when: [t0] the tree is rendered then: it matches the snapshot 1`] = `
+"💥 MalfunctionError: 2 hook discovery errors
+   ├─ test/alpha
+   │  ├─ phase = use
+   │  └─ Error: boom
+   └─ test/beta
+      ├─ phase = load
+      └─ Error: bust"
 `;

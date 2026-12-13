@@ -78,15 +78,14 @@ export const syncHooksForLinkedRoles = async (
   // 🚨 the TALLY is a qualified header and each ROW carries its own class. a sweep that could
   //   not finish is ours to repair, exit 1, so the tally reads `💥 MalfunctionError:`
   //   (`rule.require.qualified-error-headers`); each row reads its class off its own error
+  //   the phase (load vs use) names the true layer that faulted; getLinkedRolesWithHooks computes
+  //   it precisely so the report can point at the right layer
   if (discoverErrors.length > 0) {
     console.log('');
     console.log(
-      `💥 MalfunctionError: ${discoverErrors.length} hook discovery ${discoverErrors.length === 1 ? 'error' : 'errors'}:`,
+      asHookDiscoveryErrorLines({ errors: discoverErrors }).join('\n'),
     );
     for (const err of discoverErrors) {
-      // surface the phase tag (load vs use) so the operator sees the true layer that faulted —
-      // getLinkedRolesWithHooks computes it precisely so the caller can point at the right layer
-      console.log(asHookDiscoveryErrorLines(err));
       errors.push({
         source: `discover:${err.repoSlug}/${err.roleSlug}`,
         error: err.error,
