@@ -1,0 +1,37 @@
+# F25 — three init feedback gaps ride a followup pr
+
+## .the fork
+
+the r010 behavior review named three places where init says too little:
+
+1. a new `.this` lens (a fresh `role=x/boot.yml`) is not ambient, and a bare init, enroll and `actor list`
+   say naught about it; only the one-time upgrade report names dropped lenses
+2. `rhx init +x` on a recorded role, and `rhx init -x` on an unrecorded one, exit 0 with no line
+3. `rhx init +persona.carl` (a typo) gets the generic "role not found" hint, not the did-you-mean
+   enroll gives
+
+- (a) land all three in this pr
+- (b) land them in a followup pr, caught as a dream
+
+## .taken
+
+(b). none breaks the wish's outcome: the ambient set is right, the record is right, and each error
+still exits with a hint. each one adds a new init output line, a choice of its words, and a
+snapshot across the init suites, in a pr already wide.
+
+## .rework
+
+clean — each adds output; none changes what init writes.
+
+## .confidence
+
+70%. item 1 is the sharpest: a maintainer may add a lens and wonder why it never boots. a reviewer
+may rule it belongs in this pr.
+
+## .where
+
+`.dream/v2026_12_13.feat.init-feedback-for-lenses-noops-and-typos.md`.
+
+## .verdict
+
+open.
