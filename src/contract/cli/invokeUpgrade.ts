@@ -81,7 +81,7 @@ export const invokeUpgrade = ({ program }: { program: Command }): void => {
             : []),
           ...(result.hookErrors.length > 0
             ? [
-                '🥥 hint',
+                '💡 tip',
                 '   └─ hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
               ]
             : []),

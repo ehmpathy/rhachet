@@ -250,9 +250,10 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
         const lines = scene.output.split('\n');
         const actorAt = lines.indexOf('🧢 apply hooks to enrolled actors...');
         expect(actorAt).toBeGreaterThan(-1);
-        expect(lines[actorAt + 1]).toEqual(
-          '   └─ ✗ hash=051970ec: Error: EACCES: permission denied',
-        );
+        expect(lines.slice(actorAt + 1, actorAt + 3)).toEqual([
+          '   └─ ✗ hash=051970ec',
+          '      └─ Error: EACCES: permission denied',
+        ]);
       });
     });
   });
@@ -299,8 +300,9 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
         then('the fix reads beneath the actor row', () => {
           const lines = scene.output.split('\n');
           const actorAt = lines.indexOf('🧢 apply hooks to enrolled actors...');
-          expect(lines[actorAt + 1]).toContain('└─ ✗ hash=051970ec: ');
-          expect(lines[actorAt + 2]).toEqual(
+          expect(lines[actorAt + 1]).toEqual('   └─ ✗ hash=051970ec');
+          expect(lines[actorAt + 2]).toMatch(/^ {6}├─ .*MalfunctionError/);
+          expect(lines.slice(actorAt + 1)).toContain(
             '      └─ hint = rerun `rhx init --hooks`; if it fails again, report this output as a rhachet bug',
           );
         });

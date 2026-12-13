@@ -754,20 +754,20 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
           0,
         );
         const blockInit = asStdoutBlock({ stdout: setup.initRun.stdout, header: '🧢' });
-        const addedMatch = blockInit.match(/slug=crew: \+(\d+)/);
+        const addedMatch = blockInit.match(/slug=crew\n[ │]*[├└]─ \+(\d+)/);
         expect(hooksHeld).toBeGreaterThan(0);
         expect(Number(addedMatch?.[1])).toEqual(hooksHeld);
       });
       then('the `--hooks` replay adds none — the bare init already synced them', () => {
         const block = asStdoutBlock({ stdout: run.stdout, header: '🧢' });
-        expect(block).not.toMatch(/slug=crew: \+\d+/);
+        expect(block).not.toMatch(/slug=crew\n[ │]*[├└]─ \+\d+/);
       });
       then('the hook sync segment holds its shape, `🔭` through `🧢`', () => {
         // .note = the count is asserted against the file in the then above; here it is masked, so a
         //   routine bump of a role package does not turn this snapshot red
         expect(
           asStdoutSegment({ stdout: run.stdout, from: '🔭', through: '🧢' }).replace(
-            /(slug=crew: )\+\d+/g,
+            /(slug=crew\n[ │]*[├└]─ )\+\d+/g,
             '$1+<N>',
           ),
         ).toMatchSnapshot();

@@ -29,10 +29,11 @@ describe('asEnrolledActorsHookSyncLines', () => {
           },
         ],
       });
-      then('the actor row carries the change summary', () => {
+      then('the change summary hangs beneath the actor as a leaf', () => {
         expect(lines).toEqual([
           '🧢 apply hooks to enrolled actors...',
-          '   └─ hash=9c1e0000: +2, ~1, -1',
+          '   └─ hash=9c1e0000',
+          '      └─ +2, ~1, -1',
         ]);
       });
       then('the block matches snapshot', () => {
@@ -54,10 +55,11 @@ describe('asEnrolledActorsHookSyncLines', () => {
         ],
       });
       then(
-        'the row is a ✗ with the fault class, the hint hangs beneath it',
+        'the actor is a ✗, the fault class and the hint hang beneath it',
         () => {
-          expect(lines[1]).toMatch(/^ {3}└─ ✗ hash=deadbeef: /);
-          expect(lines[2]).toEqual(
+          expect(lines[1]).toEqual('   └─ ✗ hash=deadbeef');
+          expect(lines[2]).toMatch(/^ {6}├─ ✋ ConstraintError: settings unreadable/);
+          expect(lines[3]).toEqual(
             '      └─ hint = fix the json in settings.of.repo.json, then rerun `rhx init --hooks`',
           );
         },
@@ -90,7 +92,8 @@ describe('asEnrolledActorsHookSyncLines', () => {
         expect(lines).toEqual([
           '🧢 apply hooks to enrolled actors...',
           '   ├─ repo=ambient',
-          '   └─ hash=deadbeef: +3',
+          '   └─ hash=deadbeef',
+          '      └─ +3',
         ]);
       });
       then('the block matches snapshot', () => {
@@ -118,9 +121,10 @@ describe('asEnrolledActorsHookSyncLines', () => {
         ],
       });
       then('the stem of a non-last actor carries its vertical bar', () => {
-        expect(lines.slice(2)).toEqual([
+        expect(lines.slice(3)).toEqual([
           '   │  └─ hint = rerun `rhx init --hooks`',
-          '   └─ hash=bbbb2222: ~1',
+          '   └─ hash=bbbb2222',
+          '      └─ ~1',
         ]);
       });
       then('the block matches snapshot', () => {
@@ -201,7 +205,8 @@ describe('asEnrolledActorsHookSyncLines', () => {
             '🧢 apply hooks to enrolled actors...',
             '   ├─ repo=ambient',
             `   │  └─ claudeMdExcludes dropped /home/camper/.claude/CLAUDE.md${DROP_TAIL}`,
-            '   └─ hash=9c1e0000: ~1',
+            '   └─ hash=9c1e0000',
+            '      ├─ ~1',
             `      ├─ claudeMdExcludes dropped /home/camper/.claude/CLAUDE.md${DROP_TAIL}`,
             `      └─ claudeMdExcludes dropped /home/camper/git/repo-moved/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md${DROP_TAIL}`,
           ]);

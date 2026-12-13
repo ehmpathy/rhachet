@@ -167,6 +167,112 @@ exports[`rhx init — the repo actor record (acceptance) given: [case8] a teamma
 "
 `;
 
+exports[`rhx init — the repo actor record (acceptance) given: [case9.1] a record written by a newer rhachet when: [t0] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+💥 MalfunctionError: enrolled actor manifest is a newer schema than this rhachet understands — upgrade rhachet to read it
+
+{
+  "hint": "run \`rhx upgrade\`, then retry",
+  "manifestPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "found": 99,
+  "known": 1
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-curated-not-a-boolean] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "💥 MalfunctionError: enrolled actor manifest is corrupt — rolesCurated is not a boolean"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-delta-not-a-list] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "💥 MalfunctionError: enrolled actor manifest is corrupt — rolesDelta is not a list of role tokens"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-not-an-object] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not an object"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-roles-absent] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "💥 MalfunctionError: enrolled actor manifest is corrupt — brain or roles is absent"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-roles-not-slugs] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "💥 MalfunctionError: enrolled actor manifest is corrupt — roles holds a value that is not a slug"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-schema-not-a-number] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "💥 MalfunctionError: enrolled actor manifest is corrupt — schemaVersion is not a number"
+}
+
+[args] init
+
+"
+`;
+
 exports[`rhx init — the repo actor record (acceptance) given: [case9] a record left with merge conflict markers when: [t0] the bare \`rhachet init\` that \`prepare:rhachet\` runs then: the refusal a human reads is locked 1`] = `
 "
 ✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`

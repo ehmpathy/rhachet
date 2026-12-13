@@ -610,6 +610,110 @@ describe('rhx init — the repo actor record (acceptance)', () => {
     });
   });
 
+  given('[case9.1] a record written by a newer rhachet', () => {
+    const dir = genTempDir({ slug: 'record-newer-schema' });
+    const recordNewer = JSON.stringify(
+      { schemaVersion: 99, brain: 'claude', roles: ['any'], rolesDelta: null, rolesCurated: true },
+      null,
+      2,
+    );
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      writeFileSync(join(dir, RECORD_PATH), recordNewer);
+    });
+
+    when('[t0] a bare `rhx init`', () => {
+      const run = useThen('it is refused', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: dir, logOnError: false }),
+      );
+
+      then('it exits 1 — this rhachet is behind, the record is not at fault', () => {
+        expect(run.status).toEqual(1);
+      });
+
+      then('it names the newer schema and the upgrade that reads it', () => {
+        expect(run.stderr).toContain('a newer schema than this rhachet understands');
+        expect(run.stderr).toContain('rhx upgrade');
+      });
+
+      then('the record is left untouched', () => {
+        expect(readFileSync(join(dir, RECORD_PATH), 'utf8')).toEqual(recordNewer);
+      });
+
+      then('the refusal a human reads is locked', () => {
+        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case9.2] a record whose shape is corrupt, one verdict per fault', () => {
+    const recordBase = {
+      schemaVersion: 1,
+      brain: 'claude',
+      roles: ['any'],
+      rolesDelta: null,
+      rolesCurated: true,
+    };
+    const CORRUPT_CASES = [
+      { slug: 'not-an-object', record: ['any'], verdict: 'not an object' },
+      {
+        slug: 'schema-not-a-number',
+        record: { ...recordBase, schemaVersion: 'one' },
+        verdict: 'schemaVersion is not a number',
+      },
+      {
+        slug: 'roles-absent',
+        record: { ...recordBase, roles: undefined },
+        verdict: 'brain or roles is absent',
+      },
+      {
+        slug: 'roles-not-slugs',
+        record: { ...recordBase, roles: ['any', 7] },
+        verdict: 'roles holds a value that is not a slug',
+      },
+      {
+        slug: 'delta-not-a-list',
+        record: { ...recordBase, rolesDelta: 'mechanic' },
+        verdict: 'rolesDelta is not a list of role tokens',
+      },
+      {
+        slug: 'curated-not-a-boolean',
+        record: { ...recordBase, rolesCurated: 'yes' },
+        verdict: 'rolesCurated is not a boolean',
+      },
+    ];
+
+    CORRUPT_CASES.forEach((thisCase) => {
+      when(`[t-${thisCase.slug}] a bare \`rhx init\``, () => {
+        const dir = genTempDir({ slug: `record-corrupt-${thisCase.slug}` });
+        beforeAll(() => {
+          setupRoleFixtureRepo({ dir });
+          setupRepoThisRoles({ dir, slugs: ['any'] });
+          invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+          writeFileSync(join(dir, RECORD_PATH), JSON.stringify(thisCase.record, null, 2));
+        });
+        const run = useThen('it is refused', () =>
+          invokeRhachetCliBinary({ args: ['init'], cwd: dir, logOnError: false }),
+        );
+
+        then('it exits 2, a constraint the human must fix', () => {
+          expect(run.status).toEqual(2);
+        });
+
+        then('it names the record as corrupt, and the fault', () => {
+          expect(run.stderr).toContain('the repo actor record is corrupt');
+          expect(run.stderr).toContain(thisCase.verdict);
+        });
+
+        then('the refusal a human reads is locked', () => {
+          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        });
+      });
+    });
+  });
+
   given('[case10] a record edited by hand', () => {
     const dir = genTempDir({ slug: 'record-hand-edit' });
     beforeAll(() => {

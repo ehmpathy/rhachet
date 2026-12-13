@@ -179,7 +179,7 @@ exports[`rhachet upgrade given: [case17] a linked role whose brain adapter refus
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
 
-🥥 hint
+💡 tip
    └─ hooks did not land — fix the hook sync faults above, then rerun \`rhx upgrade\`"
 `;
 

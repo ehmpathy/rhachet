@@ -560,6 +560,66 @@ module.exports = { getRoleRegistry };
     });
   });
 
+  given('[case7.1] an enrolled actor whose settings.of.repo.json is corrupt', () => {
+    // a hook entry whose `hooks` is no list: the derive refuses it, names the file, and names
+    //   the restore; the actor fault tree is what a human reads, so it is locked here
+    const actorHash = 'c0ffee00';
+    const repo = useBeforeAll(async () => {
+      const r = await genTestTempRepo({ fixture: 'with-role-hooks' });
+      invokeWithoutGrove({
+        args: ['init', '--roles', 'tester', '--hooks'],
+        cwd: r.path,
+      });
+      const actorDir = path.join(
+        r.path,
+        '.agent/.actors',
+        `actor.via.hash=${actorHash}`,
+      );
+      const actorBrainClaudeDir = path.join(actorDir, 'brain', '.claude');
+      await fs.mkdir(actorBrainClaudeDir, { recursive: true });
+      await fs.writeFile(
+        path.join(actorDir, 'actor.json'),
+        JSON.stringify({ schemaVersion: 1, brain: 'claude-code', roles: ['tester'] }) + '\n',
+        'utf-8',
+      );
+      await fs.writeFile(
+        path.join(actorBrainClaudeDir, 'settings.of.repo.json'),
+        JSON.stringify(
+          { hooks: { SessionStart: [{ matcher: '*', hooks: 'not-a-list' }] } },
+          null,
+          2,
+        ),
+        'utf-8',
+      );
+      const result = invokeWithoutGrove({
+        args: ['init', '--hooks'],
+        cwd: r.path,
+        logOnError: false,
+      });
+      return { result };
+    });
+
+    when('[t0] init --hooks re-run', () => {
+      then('exits 1 — a hook sync fault is a malfunction', () => {
+        expect(repo.result.status).toEqual(1);
+      });
+
+      then('the actor reads as a fault, its cause and its restore beneath it', () => {
+        expect(repo.result.stdout).toContain(`✗ hash=${actorHash}`);
+        expect(repo.result.stdout).toContain(
+          'settings.of.repo.json is corrupt — a hook entry holds `hooks` that is not a list',
+        );
+      });
+
+      then('the per-actor fault tree a human reads is locked', () => {
+        const stdout = repo.result.stdout;
+        const blockAt = stdout.indexOf('🧢 apply hooks to enrolled actors...');
+        expect(blockAt).toBeGreaterThan(-1);
+        expect(asSnapshotSafe(stdout.slice(blockAt))).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case8] a role that declares a role boot hook (D3)', () => {
     // the brain dir boot.md supersedes each `rhachet roles boot` onBoot hook, so discovery drops
     // it and the per-author reconcile deletes the extant one. the adhoc route.drive onBoot hook
