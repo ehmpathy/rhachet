@@ -36,4 +36,5 @@ clean — the relink is one pass in the record converge; (b) would need a second
 
 ## .verdict
 
-open — raised by the r012 lane, i005.
+settled by the director, 2026-12-13: init converges to the record, idempotent; concur. (raised by
+the r012 lane, i005.)

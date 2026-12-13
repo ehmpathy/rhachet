@@ -23,3 +23,7 @@ clean — one exit condition in `invokeInit`, and the case3 assertions in `init.
 
 80% — a repo with a stale or half-built role package used to init green and now exits 1 until the
 package is rebuilt. that is the right signal, but it is a new red for a bare `rhx init` in prepare.
+
+## .verdict
+
+settled by the director, 2026-12-13: fail loud over a hidden half-wire; concur.

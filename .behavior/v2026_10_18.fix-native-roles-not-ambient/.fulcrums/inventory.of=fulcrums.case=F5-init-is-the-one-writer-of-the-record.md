@@ -9,4 +9,5 @@
   `claude-code` are supported (`getSupportedBrainCommand`), and both run the `claude` binary
 - **rework** — clean. one branch in `findsertActorOndisk` for the repo actor
 - **confidence** — 85%
-- **verdict** — owed
+- **verdict** — settled by the director, 2026-12-13: an actor the record names is shown in
+  `actor list`; concur

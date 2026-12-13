@@ -30,4 +30,5 @@ the foci entry unasserted.
 
 ## .verdict
 
-open.
+settled by the director, 2026-12-13: an exact `--roles` list unlinks the roles it omits; the
+wisher's amendment to requirements case=1 already rules it; concur.

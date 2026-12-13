@@ -34,4 +34,5 @@ clean — one condition in `invokeInit.ts` and two assertions.
 
 ## .verdict
 
-open — raised by the r012 lane, i005.
+settled by the director, 2026-12-13: a bare init with roles has work to do, so it shows no usage;
+concur. (raised by the r012 lane, i005.)
