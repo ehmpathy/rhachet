@@ -39,8 +39,9 @@ export const setPrepareRhachetBare = async (
   );
 
   // report what changed, in the shape persistPrepareEntries uses
+  //   .note = no lead blank: the block before it (the record) closes with one
   const lines = asPrepareRhachetBareReportLines(result);
-  if (lines) console.log(['', ...lines, ''].join('\n'));
+  if (lines) console.log([...lines, ''].join('\n'));
 
   return result;
 };

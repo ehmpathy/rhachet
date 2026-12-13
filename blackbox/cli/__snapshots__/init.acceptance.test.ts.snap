@@ -213,7 +213,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t0] --prep with
   "stdout": "🎭 repo actor
    └─ recorded — 0 roles
 
-
 📦 persist prepare entries...
    + [created] scripts["prepare:rhachet"]
    + [created] scripts["prepare"]
@@ -259,7 +258,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t1] --prep --ro
 
 🎭 repo actor
    └─ recorded — 1 role
-
 
 📦 persist prepare entries...
    + [created] scripts["prepare:rhachet"]
@@ -311,7 +309,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t2] --prep --ho
 🎭 repo actor
    └─ recorded — 1 role
 
-
 📦 persist prepare entries...
    + [created] scripts["prepare:rhachet"]
    + [created] scripts["prepare"]
@@ -362,7 +359,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t3] --prep with
 🎭 repo actor
    └─ recorded — 1 role
 
-
 📦 persist prepare entries...
    + [created] scripts["prepare:rhachet"]
    ↪ [appended] scripts["prepare"]
@@ -412,7 +408,6 @@ exports[`rhachet init given: [case5] --prep flag behavior when: [t4] --prep idem
 
 🎭 repo actor
    └─ recorded — 1 role
-
 
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]

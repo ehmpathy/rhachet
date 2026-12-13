@@ -147,7 +147,6 @@ exports[`rhx init --roles incremental (acceptance) given: [case3.1] a repo whose
 🎭 repo actor
    └─ updated — 1 role
 
-
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]
       └─ rhachet init

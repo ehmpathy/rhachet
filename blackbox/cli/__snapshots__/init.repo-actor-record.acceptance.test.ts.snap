@@ -41,7 +41,6 @@ exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo f
       └─ persona.dave
          └─ rhx init +persona.dave
 
-
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]
       └─ rhachet init

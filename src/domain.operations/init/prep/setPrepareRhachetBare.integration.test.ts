@@ -61,7 +61,6 @@ describe('setPrepareRhachetBare', () => {
                 ),
             });
             expect(out.split('\n')).toEqual([
-              '',
               '📦 persist prepare entries...',
               '   ↻ [updated] scripts["prepare:rhachet"]',
               '      └─ rhachet init',

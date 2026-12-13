@@ -46,7 +46,7 @@ export const persistPrepareEntries = async (
   );
 
   // report feedback
-  console.log('');
+  //   .note = no lead blank: the block before it (the record) closes with one
   console.log('📦 persist prepare entries...');
   console.log(
     asPrepareEffectLine({

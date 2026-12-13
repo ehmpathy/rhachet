@@ -51,7 +51,6 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t2.1] \`rhx init -e
 🎭 repo actor
    └─ updated — 1 role
 
-
 📦 persist prepare entries...
    ↻ [updated] scripts["prepare:rhachet"]
       └─ rhachet init

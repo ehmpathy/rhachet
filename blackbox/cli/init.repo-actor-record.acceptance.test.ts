@@ -249,6 +249,11 @@ describe('rhx init — the repo actor record (acceptance)', () => {
         expect(getOneFixturePrepareRhachet({ dir })).toEqual('rhachet init');
       });
 
+      then('one blank line parts each block of the report, never two', () => {
+        expect(run.stdout).toContain('rhx init +persona.dave\n\n📦 persist prepare entries');
+        expect(run.stdout).not.toContain('\n\n\n');
+      });
+
       then('the upgrade report a human reads is locked', () => {
         // mask both names of the temp dir, the realpath first: the child reports the resolved form
         expect(
