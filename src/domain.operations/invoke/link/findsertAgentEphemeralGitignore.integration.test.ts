@@ -62,7 +62,8 @@ describe('findsertAgentEphemeralGitignore', () => {
     process.chdir(originalCwd);
     if (originalCeiling === undefined)
       delete process.env.GIT_CEILING_DIRECTORIES;
-    else process.env.GIT_CEILING_DIRECTORIES = originalCeiling;
+    if (originalCeiling !== undefined)
+      process.env.GIT_CEILING_DIRECTORIES = originalCeiling;
     rmSync(testDir, { recursive: true, force: true });
   });
 
