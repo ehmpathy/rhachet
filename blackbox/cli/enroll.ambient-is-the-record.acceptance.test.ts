@@ -1,9 +1,11 @@
 import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { getAllHookDispatchManifestRows } from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
 import { getOneFixtureRecordRoles } from '@/blackbox/.test/infra/getOneFixtureRecordRoles';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import {
+  getOneIsRoleLinked,
   getOneRepoActorBoot,
   setupRepoThisRoles,
   setupRoleFixtureRepo,
@@ -56,28 +58,12 @@ const getOneActorRecordRoles = (input: { actorDir: string }): string[] =>
   ).roles;
 
 /**
- * .what = every Stop hook an actor's settings.of.repo.json holds, as `{ author, command }`
- * .why = the hook sync and the enroll guard both key on `author`; the author of each hook is
+ * .what = the repo actor's brain dir, where its dispatch manifest sits
+ * .why = each role hook is a manifest row there, keyed on `author`; the author of each row is
  *   what decides whether a clone of that actor is refused (requirement case 9)
- * .note = the claude adapter nests each hook: `Stop: [{ matcher, hooks: [{ command, author }] }]`
  */
-const getAllHooksStop = (input: {
-  settings: string;
-}): Array<{ author: string | null; command: string }> =>
-  (
-    (
-      JSON.parse(input.settings) as {
-        hooks?: {
-          Stop?: Array<{ hooks: Array<{ command: string; author?: string }> }>;
-        };
-      }
-    ).hooks?.Stop ?? []
-  ).flatMap((entry) =>
-    entry.hooks.map((hook) => ({
-      author: hook.author ?? null,
-      command: hook.command,
-    })),
-  );
+const getOneRepoActorClaudeDir = (input: { dir: string }): string =>
+  join(input.dir, '.agent', '.actors', 'actor.via.repo=ambient', 'brain', '.claude');
 
 /**
  * .what = declares the claude brain package in the fixture's package.json
@@ -218,12 +204,15 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
         }),
       );
 
-      then('the budget hook in the repo actor settings is credited to any, not alpha', () => {
+      then('the budget hook in the repo actor manifest is credited to any, not alpha', async () => {
         expect(run.status).toEqual(0);
-        const { settings } = getOneActorBrainFiles({
-          actorDir: join(dir, '.agent', '.actors', 'actor.via.repo=ambient'),
-        });
-        const stops = getAllHooksStop({ settings });
+        const stops = (
+          await getAllHookDispatchManifestRows({
+            claudeDir: getOneRepoActorClaudeDir({ dir }),
+          })
+        )
+          .filter((row) => row.event === 'Stop')
+          .map((row) => ({ author: row.author, command: row.command }));
         expect(stops).toContainEqual({
           author: 'repo=.this/role=any',
           command:
@@ -233,7 +222,7 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
           'repo=.this/role=alpha',
         );
         expect(
-          stops.filter((one) => one.author?.startsWith('repo=.this/')),
+          stops.filter((one) => one.author.startsWith('repo=.this/')),
         ).toMatchSnapshot();
       });
     });
@@ -264,6 +253,58 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
             ),
           ),
         ).toBe(true);
+      });
+    });
+  });
+
+  /**
+   * .why = ehmpathy/rhachet#941: a role linked in the tree but absent from the roster had its
+   *   hooks rendered into the repo actor's settings, and then the enroll that resumed a session
+   *   refused those very hooks as a leak. the render and the guard must read one roster
+   */
+  given('[case4] a package role with hooks, linked but not recorded (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-ambient-linked-unrecorded' });
+    const scene = useBeforeAll(async () => {
+      setupRoleFixtureRepo({ dir });
+      setupFixtureClaudeBrain({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      // link driver by hand, as a session start or a role link does, with no record write
+      invokeRhachetCliBinary({
+        args: ['roles', 'link', '--repo', 'bhrain', '--role', 'driver'],
+        cwd: dir,
+      });
+      return { stubPath: setupStubBrainPath({ dir }) };
+    });
+
+    when('[t0] `enroll claude --resume <session>`', () => {
+      const run = useThen('exits 0', () =>
+        invokeRhachetCliBinary({
+          args: ['enroll', 'claude', '--resume', 'a1b2c3d4'],
+          cwd: dir,
+          env: { PATH: scene.stubPath },
+          logOnError: false,
+        }),
+      );
+
+      then('the scene holds: driver is linked, and the record omits it', () => {
+        expect(getOneIsRoleLinked({ dir, role: 'driver' })).toBe(true);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      });
+
+      then('the resume is not refused for a hook of a role the record omits', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
+      });
+
+      then('the repo actor manifest carries no hook of the unrecorded role', async () => {
+        const authors = (
+          await getAllHookDispatchManifestRows({
+            claudeDir: getOneRepoActorClaudeDir({ dir }),
+          })
+        ).map((row) => row.author);
+        expect(authors).toContain('repo=ehmpathy/role=mechanic');
+        expect(authors).not.toContain('repo=bhrain/role=driver');
       });
     });
   });

@@ -24,15 +24,19 @@ const genSettingsOfAuthors = (input: { authors: string[] }) =>
 
 /**
  * .what = a repo with one actor brain dir in the split layout, and a home with a grove
+ * .note = `repoUnderHome` checks the repo out beneath the home, as most humans keep it
  */
 const genScene = (input: {
   slug: string;
   repoAuthors: string[];
   groveAuthors: string[];
+  repoUnderHome?: boolean;
 }) => {
   const root = genTempDir({ slug: input.slug });
   const home = join(root, 'home');
-  const repo = join(root, 'repo');
+  const repo = input.repoUnderHome
+    ? join(home, 'git/repo')
+    : join(root, 'repo');
   const brainDir = join(
     repo,
     '.agent/.actors/actor.via.hash=abc/brain/.claude',
@@ -169,6 +173,39 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
             }),
           ).not.toThrow();
         });
+      });
+    },
+  );
+
+  given(
+    '[case5] a repo checked out under the home, its repo layer with a driver hook',
+    () => {
+      const scene = genScene({
+        slug: 'assert-clone-layers-repo-under-home',
+        repoAuthors: ['repo=ehmpathy/role=mechanic', 'repo=bhrain/role=driver'],
+        groveAuthors: [],
+        repoUnderHome: true,
+      });
+      when('[t0] the guard runs', () => {
+        then(
+          'it fails as a malfunction, never as a fault in the human home settings',
+          async () => {
+            const error = await getError(async () =>
+              assertCloneSettingsLayersHoldOnlyEnrolledRoles({
+                args: scene.args,
+                brainDir: scene.brainDir,
+                cwd: scene.repo,
+                roles: ['mechanic'],
+                home: scene.home,
+              }),
+            );
+            expect(error).toBeInstanceOf(MalfunctionError);
+            expect(error.message).toContain('repo=bhrain/role=driver');
+            expect(error.message).toContain('settings.of.repo.json');
+            expect(error.message).toContain('rhx init --hooks');
+            expect(error.message).not.toContain('your home claude settings');
+          },
+        );
       });
     },
   );
