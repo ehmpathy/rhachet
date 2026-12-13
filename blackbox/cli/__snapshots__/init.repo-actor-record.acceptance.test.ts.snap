@@ -8,6 +8,12 @@ exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this 
 🎭 repo actor
    └─ updated — 3 roles
 
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
 🔭 search for linked roles with hooks...
    ├─ ehmpathy/mechanic
    └─ .this/any
@@ -20,11 +26,9 @@ exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this 
 🧢 apply hooks to enrolled actors...
    └─ repo=ambient
 
-🔑 keyrack init
-   ├─ org = ehmpathy
-   ├─ extends
-   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
-   └─ found .agent/keyrack.yml (no changes)
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
 
 "
 `;
@@ -44,6 +48,12 @@ exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo f
    ↻ [updated] scripts["prepare:rhachet"]
       └─ rhachet init
 
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
 🔭 search for linked roles with hooks...
    ├─ ehmpathy/mechanic
    └─ .this/any
@@ -55,12 +65,6 @@ exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo f
 
 🧢 apply hooks to enrolled actors...
    └─ repo=ambient
-
-🔑 keyrack init
-   ├─ org = ehmpathy
-   ├─ extends
-   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
-   └─ found .agent/keyrack.yml (no changes)
 
 "
 `;

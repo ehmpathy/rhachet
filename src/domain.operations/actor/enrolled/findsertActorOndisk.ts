@@ -2,18 +2,12 @@ import { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
 import type { ContextOfRepoRoles } from '@src/domain.objects/ContextOfRepoRoles';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
-import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
-import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
-import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { mkdirSync } from 'node:fs';
 import { getActorOndiskDir } from './getActorOndiskDir';
 import { getOneActorOndiskExid } from './getOneActorOndiskExid';
-import {
-  setActorOndiskManifest,
-  setActorOndiskManifestWithinLock,
-} from './setActorOndiskManifest';
+import { setActorOndiskManifest } from './setActorOndiskManifest';
 import { setActorOndiskRolesLog } from './setActorOndiskRolesLog';
 
 /**
@@ -82,18 +76,11 @@ export const findsertActorOndisk = async (
   //   when mechanic is already ambient) records none: the repo actor IS the ambient set.
   //   a declared derived actor (`slug=<x>._.delta=<h>`) records its delta over its base, so
   //   `setDeclaredActorsOndisk` re-derives it from the base's declared roles
-  // .note = the repo actor record is `rhx init`'s to write
-  //   (`define.invariant.repo-actor-record-is-written-only-by-init`). an enroll reads it,
-  //   and writes it only where it is absent — a repo before its first init — from the
-  //   ambient roles it just read, which are the seed (F5)
+  // .note = the repo actor record is `rhx init`'s alone to write
+  //   (`define.invariant.repo-actor-record-is-written-only-by-init`). an enroll never writes
+  //   it: an absent record already reads as its seed, so a write here would add naught, and an
+  //   everyday `claude` would dirty a tracked file (F5)
   const isRepoActor = exid === context.repo.ambient.exid;
-  if (isRepoActor)
-    await findsertRepoActorRecordSeed({
-      repoPath,
-      actorDir,
-      brain: input.brain,
-      roles: input.roles,
-    });
   if (!isRepoActor)
     await setActorOndiskManifest({
       repoPath,
@@ -120,33 +107,3 @@ export const findsertActorOndisk = async (
     roles: input.roles,
   });
 };
-
-/**
- * .what = write the repo actor record from an enroll's ambient roles, only where it is absent
- * .why = init is the record's one writer; an enroll seeds it only in a repo before its first
- *        init (F5). the read and the write share the mutex the init converge takes, so an init
- *        that lands first is never overwritten by this seed
- */
-const findsertRepoActorRecordSeed = async (input: {
-  repoPath: string;
-  actorDir: string;
-  brain: BrainSlug;
-  roles: RoleSlug[];
-}): Promise<void> =>
-  withRepoMutex(
-    {
-      repoPath: input.repoPath,
-      path: getOneRepoActorRecordPath({ repoPath: input.repoPath }),
-    },
-    async () => {
-      // found → init's to keep; leave it as it stands
-      if (getOneRepoActorRecord({ repoPath: input.repoPath }) !== null) return;
-      setActorOndiskManifestWithinLock({
-        actorDir: input.actorDir,
-        brain: input.brain,
-        roles: input.roles,
-        rolesDelta: null,
-        rolesCurated: true,
-      });
-    },
-  );

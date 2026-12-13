@@ -9,9 +9,7 @@ import {
 } from 'test-fns';
 
 import { genSampleContextNoAmbient } from '@src/.test/assets/genSampleContextNoAmbient';
-import { getOneRepoActorRecord } from '@src/domain.operations/actor/repo/getOneRepoActorRecord';
 import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
-import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -208,77 +206,63 @@ describe('findsertActorOndisk.integration', () => {
       });
 
       then(
-        'its manifest records no delta — the repo actor IS the ambient set',
+        'it writes no repo actor record — the record is init alone to write (F5)',
         () => {
-          const dir = getActorOndiskDir({
-            repoPath: scene.actor.repoPath,
-            exid: scene.actor.exid,
-          });
-          const manifest = JSON.parse(
-            readFileSync(join(dir, 'actor.json'), 'utf8'),
-          );
-          expect(manifest.rolesDelta).toEqual(null);
+          expect(
+            existsSync(
+              getOneRepoActorRecordPath({ repoPath: scene.actor.repoPath }),
+            ),
+          ).toBe(false);
         },
       );
     });
   });
 
   given(
-    '[case3c] an init writes the repo actor record while an enroll waits on its mutex',
+    '[case3c] a repo actor record that init wrote, then a bare enroll',
     () => {
-      // the enroll is called while the record's mutex is locked; init's converge writes the
-      //   curated record under that lock, then lets go. a findsert that judged "absent" before
-      //   it took the mutex would then overwrite init's record with its seed (F5)
+      // an enroll that wrote the record, at any moment, could overwrite a record init
+      //   curated (`+persona.carol`) with the seed, and would dirty a tracked file (F5)
       const scene = useBeforeAll(async () => {
-        const repoPath = genTempDir({ slug: 'findsertActorOndisk-race' });
+        const repoPath = genTempDir({ slug: 'findsertActorOndisk-record' });
         const actorDir = getActorOndiskDir({ repoPath, exid: 'repo=ambient' });
         mkdirSync(actorDir, { recursive: true });
-        const { pending } = await withRepoMutex(
-          { repoPath, path: getOneRepoActorRecordPath({ repoPath }) },
-          async () => {
-            const enroll = findsertActorOndisk(
-              {
-                repoPath,
-                brain: 'claude',
-                roles: ['any', 'mechanic'],
-                rolesDelta: null,
-                delta: null,
-                reason: null,
-                exidDeclared: null,
-                logEnrollment: true,
-              },
-              {
-                repo: {
-                  ambient: { exid: 'repo=ambient', roles: ['any', 'mechanic'] },
-                },
-              },
-            );
-            setActorOndiskManifestWithinLock({
-              actorDir,
-              brain: 'claude',
-              roles: ['any', 'mechanic', 'persona.carol'],
-              rolesDelta: null,
-              rolesCurated: true,
-            });
-            // wrapped, so the mutex is let go before the enroll is awaited
-            return { pending: enroll };
+        setActorOndiskManifestWithinLock({
+          actorDir,
+          brain: 'claude',
+          roles: ['any', 'mechanic', 'persona.carol'],
+          rolesDelta: null,
+          rolesCurated: true,
+        });
+        const recordPath = getOneRepoActorRecordPath({ repoPath });
+        const contentBefore = readFileSync(recordPath, 'utf8');
+        await findsertActorOndisk(
+          {
+            repoPath,
+            brain: 'claude',
+            roles: ['any', 'mechanic'],
+            rolesDelta: null,
+            delta: null,
+            reason: null,
+            exidDeclared: null,
+            logEnrollment: true,
+          },
+          {
+            repo: {
+              ambient: { exid: 'repo=ambient', roles: ['any', 'mechanic'] },
+            },
           },
         );
-        await pending;
-        return { record: getOneRepoActorRecord({ repoPath }) };
+        return {
+          contentBefore,
+          contentAfter: readFileSync(recordPath, 'utf8'),
+        };
       });
 
-      when('[t0] the enroll completes after the init', () => {
-        then(
-          'the record init wrote is kept, not overwritten by the seed',
-          () => {
-            expect(scene.record?.roles).toEqual([
-              'any',
-              'mechanic',
-              'persona.carol',
-            ]);
-          },
-        );
+      when('[t0] the enroll completes', () => {
+        then('the record is byte-identical to what init wrote', () => {
+          expect(scene.contentAfter).toEqual(scene.contentBefore);
+        });
       });
     },
   );
