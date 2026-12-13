@@ -532,6 +532,11 @@ describe('rhx init --roles incremental (acceptance)', () => {
         expect(run.stderr).toContain('role any cannot be removed from the ambient set');
         expect(run.stderr.split(testDir).join('$TESTDIR')).toMatchSnapshot();
       });
+      then('the hint names each move a human who typed -any may want', () => {
+        expect(run.stderr).toContain('.agent/repo=.this/role=any/boot.yml');
+        expect(run.stderr).toContain('rhx enroll claude --roles -any');
+        expect(run.stderr).toContain('rhx init -<lens>');
+      });
       then('the record still names any', () => {
         expect(getOneFixtureRecordRoles({ dir: testDir })).toContain('any');
       });

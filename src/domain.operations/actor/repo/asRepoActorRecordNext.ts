@@ -5,6 +5,7 @@ import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 
 import { asRepoActorRecordSeed } from './asRepoActorRecordSeed';
 import { isRepoActorRecordUncurated } from './isRepoActorRecordUncurated';
+import { REPO_ACTOR_ANY_KEPT_HINT } from './REPO_ACTOR_ANY_KEPT_HINT';
 
 /**
  * .what = a role the converge took out of the record, and why
@@ -47,7 +48,7 @@ export const asRepoActorRecordNext = (input: {
     throw new ConstraintError(
       'role any cannot be removed from the ambient set',
       {
-        hint: '`any` is always ambient; to keep a role out of every session, do not record it',
+        hint: REPO_ACTOR_ANY_KEPT_HINT,
       },
     );
 

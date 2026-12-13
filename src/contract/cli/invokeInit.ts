@@ -4,6 +4,7 @@ import { ConstraintError } from 'helpful-errors';
 import { type ContextCli, genContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleDelta } from '@src/domain.objects/RoleDelta';
 import type { RoleSpecifier } from '@src/domain.objects/RoleSpecifier';
+import { REPO_ACTOR_ANY_KEPT_HINT } from '@src/domain.operations/actor/repo/REPO_ACTOR_ANY_KEPT_HINT';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
 import { generateRhachetUseTs } from '@src/domain.operations/init/config/generateRhachetUseTs';
@@ -62,7 +63,7 @@ const assertAnyIsKept = (input: { deltas: RoleDelta[] | null }): void => {
     throw new ConstraintError(
       'role any cannot be removed from the ambient set',
       {
-        hint: 'role any is the repo-wide role every actor boots; remove a lens role instead',
+        hint: REPO_ACTOR_ANY_KEPT_HINT,
       },
     );
 };

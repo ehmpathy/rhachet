@@ -423,7 +423,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case12] remove a repo
 ✋ ConstraintError: role any cannot be removed from the ambient set
 
 {
-  "hint": "role any is the repo-wide role every actor boots; remove a lens role instead"
+  "hint": "\`any\` always boots in the repo actor. to boot less of it, trim .agent/repo=.this/role=any/boot.yml; for one session without it, \`rhx enroll claude --roles -any\`; to drop a lens, \`rhx init -<lens>\`"
 }
 
 [args] init,--roles,-any
