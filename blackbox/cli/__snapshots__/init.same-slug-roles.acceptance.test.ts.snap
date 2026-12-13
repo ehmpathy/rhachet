@@ -178,11 +178,7 @@ exports[`rhachet init — two repos that ship one role slug given: [case1] alpha
 
 exports[`rhachet init — two repos that ship one role slug given: [case1] alpha and beta each ship role surfer when: [t4] \`rhx list\` is invoked then: the list stdout and stderr match their snapshot 1`] = `
 {
-  "stderr": "(node:3693348) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///TMP_REPO/rhachet.use.ts is not specified and it doesn't parse as CommonJS.
-Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /TMP_REPO/package.json.
-(Use \`node --trace-warnings ...\` to show where the warning was created)
-",
+  "stderr": "",
   "stdout": "🪨 rhx list
    ├─ 2 skills found
    │
