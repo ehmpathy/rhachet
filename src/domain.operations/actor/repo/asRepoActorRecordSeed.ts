@@ -4,7 +4,7 @@ import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 /**
  * .what = the roles a fresh or legacy repo actor record is seeded with: every linked
  *         package slug, plus `any` when `role=any` is linked
- * .why = a `.this` role other than `any` is a lens, enrolled by name; it boots by default
+ * .why = a `.this` role other than `any` is a lens, enrolled by name; it is ambient
  *        only once `rhx init +<slug>` records it (F2, F7). a lens a legacy list named by hand
  *        drops too, and the init report names it beside the command that restores it (F12)
  *

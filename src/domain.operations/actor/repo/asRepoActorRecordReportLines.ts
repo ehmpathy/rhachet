@@ -33,7 +33,7 @@ export const asRepoActorRecordReportLines = (input: {
     ...(lenses.length > 0
       ? [
           [
-            'these .this roles no longer boot by default',
+            'these .this roles are no longer ambient',
             ...asLeafLines({
               leaves: lenses.map((one) => ({
                 label: one.slug,

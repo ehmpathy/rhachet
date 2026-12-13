@@ -37,7 +37,7 @@ exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo f
 "
 🎭 repo actor
    ├─ upgraded — 2 roles
-   └─ these .this roles no longer boot by default
+   └─ these .this roles are no longer ambient
       ├─ persona.carol
       │  └─ rhx init +persona.carol
       └─ persona.dave
@@ -72,7 +72,7 @@ exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo f
 exports[`rhx init — the repo actor record (acceptance) given: [case6] a repo from a prior release takes \`rhx upgrade\` (F13, Q1) when: [t0] \`rhx upgrade --roles ehmpathy/mechanic\` then: the upgrade report a human reads is locked 1`] = `
 "🎭 repo actor
    ├─ upgraded — 2 roles
-   └─ these .this roles no longer boot by default
+   └─ these .this roles are no longer ambient
       └─ persona.carol
          └─ rhx init +persona.carol"
 `;
@@ -80,7 +80,25 @@ exports[`rhx init — the repo actor record (acceptance) given: [case6] a repo f
 exports[`rhx init — the repo actor record (acceptance) given: [case7] a legacy replay whose role list hand-names a lens (F12) when: [t0] the old replay runs, as the first install after the upgrade does then: the report a human reads is locked 1`] = `
 "🎭 repo actor
    ├─ upgraded — 2 roles
-   └─ these .this roles no longer boot by default
+   └─ these .this roles are no longer ambient
       └─ persona.carol
          └─ rhx init +persona.carol"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9] a record left with merge conflict markers when: [t0] the bare \`rhachet init\` that \`prepare:rhachet\` runs then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "settle the merge conflict in it, or restore it via \`git checkout -- <recordPath>\`. a delete drops the lenses it records: \`rhx init\` then re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "cause": {
+    "class": "MalfunctionError",
+    "message": "💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not valid JSON\\n\\n{\\n  \\"manifestPath\\": \\"/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\\",\\n  \\"exid\\": \\"repo=ambient\\"\\n}"
+  }
+}
+
+[args] init
+
+"
 `;

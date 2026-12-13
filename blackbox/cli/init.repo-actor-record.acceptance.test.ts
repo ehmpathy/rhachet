@@ -1,13 +1,23 @@
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 import { asSummaryBlock } from '@/blackbox/.test/infra/asSummaryBlock';
 import { getOneFixturePrepareRhachet } from '@/blackbox/.test/infra/getOneFixturePrepareRhachet';
 import { getOneFixtureRecordRoles } from '@/blackbox/.test/infra/getOneFixtureRecordRoles';
-import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import {
+  asSnapshotSafe,
+  invokeRhachetCliBinary,
+} from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import {
   getOneIsRoleLinked,
   getOneRepoActorBoot,
@@ -223,7 +233,7 @@ describe('rhx init — the repo actor record (acceptance)', () => {
 
       then('the report names each lens beside the command that restores it', () => {
         expect(run.stdout).toContain('upgraded — 2 roles');
-        expect(run.stdout).toContain('these .this roles no longer boot by default');
+        expect(run.stdout).toContain('these .this roles are no longer ambient');
         expect(run.stdout).toContain('rhx init +persona.carol');
         expect(run.stdout).toContain('rhx init +persona.dave');
       });
@@ -245,7 +255,7 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       then('the re-seed is once: the record is found, and no lens is named again', () => {
         expect(run.status).toEqual(0);
         expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
-        expect(run.stdout).not.toContain('no longer boot by default');
+        expect(run.stdout).not.toContain('no longer ambient');
       });
     });
   });
@@ -306,7 +316,7 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       });
 
       then('the report names the lens beside the command that restores it', () => {
-        expect(run.stdout).toContain('these .this roles no longer boot by default');
+        expect(run.stdout).toContain('these .this roles are no longer ambient');
         expect(run.stdout).toContain('rhx init +persona.carol');
       });
 
@@ -423,12 +433,138 @@ describe('rhx init — the repo actor record (acceptance)', () => {
       });
 
       then('the report names the lens beside the command that restores it', () => {
-        expect(run.stdout).toContain('these .this roles no longer boot by default');
+        expect(run.stdout).toContain('these .this roles are no longer ambient');
         expect(run.stdout).toContain('rhx init +persona.carol');
       });
 
       then('the report a human reads is locked', () => {
         expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case8] a teammate clones a repo whose record is tracked (vision case 26)', () => {
+    // a fresh clone checks out the record and the `.this` dirs; every link and rendered boot is
+    //   absent until `prepare:rhachet` runs its bare `rhachet init`
+    const dir = genTempDir({ slug: 'record-fresh-clone' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      invokeRhachetCliBinary({ args: ['init', '--roles', '+persona.carol'], cwd: dir });
+      readdirSync(join(dir, '.agent'))
+        .filter((name) => name.startsWith('repo=') && !['repo=.this', 'repo=.mods'].includes(name))
+        .forEach((name) => rmSync(join(dir, '.agent', name), { recursive: true, force: true }));
+      rmSync(join(dir, '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md'), {
+        force: true,
+      });
+    });
+
+    when('[t0] the bare `rhachet init` that `prepare:rhachet` runs', () => {
+      const run = useThen('exits 0', () => invokeRhachetCliBinary({ args: ['init'], cwd: dir }));
+
+      then('the record is unchanged', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic', 'persona.carol']);
+      });
+
+      then('the package role is linked again', () => {
+        expect(getOneIsRoleLinked({ dir, role: 'mechanic' })).toEqual(true);
+      });
+
+      then('the repo actor boots the same set the author recorded', () => {
+        const boot = getOneRepoActorBoot({ dir });
+        expect(boot).toContain('repo=.this/role=any/briefs/brief.any.md');
+        expect(boot).toContain('role=mechanic/');
+        expect(boot).toContain('role=persona.carol/');
+      });
+    });
+  });
+
+  given('[case9] a record left with merge conflict markers', () => {
+    const dir = genTempDir({ slug: 'record-conflict' });
+    const recordConflicted = [
+      '{',
+      '  "schemaVersion": 1,',
+      '  "brain": "claude",',
+      '  "roles": [',
+      '    "any",',
+      '<<<<<<< HEAD',
+      '    "mechanic",',
+      '=======',
+      '    "persona.carol",',
+      '>>>>>>> lens',
+      '  ],',
+      '  "rolesDelta": null,',
+      '  "rolesCurated": true',
+      '}',
+      '',
+    ].join('\n');
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      writeFileSync(join(dir, RECORD_PATH), recordConflicted);
+    });
+
+    when('[t0] the bare `rhachet init` that `prepare:rhachet` runs', () => {
+      const run = useThen('it is refused', () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: dir, logOnError: false }),
+      );
+
+      then('it exits 2, a constraint the human must fix', () => {
+        expect(run.status).toEqual(2);
+      });
+
+      then('it names the record, the conflict, and that a delete drops the lenses', () => {
+        expect(run.stderr).toContain('the repo actor record is corrupt');
+        expect(run.stderr).toContain('merge conflict');
+        expect(run.stderr).toContain('a delete drops the lenses');
+      });
+
+      then('the record is left as the human left it', () => {
+        expect(readFileSync(join(dir, RECORD_PATH), 'utf8')).toEqual(recordConflicted);
+      });
+
+      then('the refusal a human reads is locked', () => {
+        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case10] a record edited by hand', () => {
+    const dir = genTempDir({ slug: 'record-hand-edit' });
+    beforeAll(() => {
+      setupRoleFixtureRepo({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any', 'persona.carol'] });
+      invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
+      writeFileSync(
+        join(dir, RECORD_PATH),
+        JSON.stringify(
+          {
+            schemaVersion: 1,
+            brain: 'claude',
+            roles: ['any', 'mechanic', 'persona.carol', 'persona.nobody'],
+            rolesDelta: null,
+            rolesCurated: true,
+          },
+          null,
+          2,
+        ),
+      );
+    });
+
+    when('[t0] a bare `rhx init`', () => {
+      const run = useThen('exits 0', () => invokeRhachetCliBinary({ args: ['init'], cwd: dir }));
+
+      then('a hand-added slug that resolves stays, and boots', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic', 'persona.carol']);
+        expect(getOneRepoActorBoot({ dir })).toContain('role=persona.carol/');
+      });
+
+      then('a hand-added slug that resolves to naught is dropped, and named', () => {
+        expect(getOneRepoActorReportBlock({ stdout: run.stdout })).toContain('persona.nobody');
       });
     });
   });

@@ -137,6 +137,23 @@ Require stack:
 }
 `;
 
+exports[`rhachet init given: [case3] repo with broken import package (has manifest, broken import) when: [t2] the bare \`rhachet init\` that \`prepare:rhachet\` runs (F15) then: the output matches its snapshot 1`] = `
+{
+  "status": 1,
+  "stderr": "",
+  "stdout": "🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error:
+   └─ broken-import/broken [load]: Error: Cannot find module 'nonexistent-package-that-will-never-exist'
+Require stack:
+- /TMP_REPO/node_modules/rhachet-roles-broken-import/index.js
+
+🫧 no roles with hooks found
+
+",
+}
+`;
+
 exports[`rhachet init given: [case4] repo with rhachet-roles packages installed when: [t0] init --roles tester then: full stdout matches snapshot 1`] = `
 "
 🔧 init 1 role(s)...

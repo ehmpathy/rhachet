@@ -17,7 +17,7 @@ describe('asRepoActorRecordReportLines', () => {
         expect(lines).toEqual([
           '🎭 repo actor',
           '   ├─ upgraded — 3 roles',
-          '   └─ these .this roles no longer boot by default',
+          '   └─ these .this roles are no longer ambient',
           '      ├─ persona.carol',
           '      │  └─ rhx init +persona.carol',
           '      └─ persona.dave',

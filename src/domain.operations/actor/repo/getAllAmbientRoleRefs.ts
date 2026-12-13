@@ -6,7 +6,7 @@ import { asRepoActorRecordSeed } from './asRepoActorRecordSeed';
 import { getOneRepoActorRecord } from './getOneRepoActorRecord';
 
 /**
- * .what = the linked refs that boot by default, per the repo actor record
+ * .what = the linked refs that are ambient, per the repo actor record
  * .why = the one read of "ambient" for every reader — the boot render, the delta re-derive,
  *        enroll — so none of them derives it a second way
  *

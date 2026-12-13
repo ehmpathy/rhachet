@@ -1,0 +1,37 @@
+# F24 — four structural refactors of the record path ride a followup pr
+
+## .the fork
+
+the arch review (r011) named four shape changes, none of which moves behavior:
+
+1. a `RepoActorRecord` shape apart from the shared actor manifest, so `rolesCurated` leaves the schema
+   every other writer passes `false` into
+2. `asRepoActorRecordNext` split into base, deltas and dropped transformers, with an idempotence law
+   test and its invariants itemized
+3. `invokeInit`'s action split into `setInitForManifest` and `setInitForRecord`
+4. `setRepoActorRecordForInit` returns its report lines; the contract prints them
+
+- (a) land them in this pr
+- (b) land them in a followup pr, caught as a dream
+
+## .taken
+
+(b). each one is a rename or a move across several files and their tests. this pr already carries the
+ambient fix, the record, the hook carrier and the snapshot debt, and every one of the four would move
+lines a reviewer must re-read with no behavior change to show for it.
+
+## .rework
+
+clean — none is a contract a caller leans on; each lands alone.
+
+## .confidence
+
+80%.
+
+## .where
+
+`.dream/v2026_12_13.refactor.repo-actor-record-shape-and-init-split.md`.
+
+## .verdict
+
+open.

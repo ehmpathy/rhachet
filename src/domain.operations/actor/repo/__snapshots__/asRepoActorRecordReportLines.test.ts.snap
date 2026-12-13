@@ -3,7 +3,7 @@
 exports[`asRepoActorRecordReportLines given: [case1] a re-seed that drops two lenses when: [t0] the report is rendered then: it matches the snapshot 1`] = `
 "🎭 repo actor
    ├─ upgraded — 3 roles
-   └─ these .this roles no longer boot by default
+   └─ these .this roles are no longer ambient
       ├─ persona.carol
       │  └─ rhx init +persona.carol
       └─ persona.dave

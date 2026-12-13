@@ -159,6 +159,27 @@ describe('rhachet init', () => {
         expect(asRunSnapshot(result)).toMatchSnapshot();
       });
     });
+
+    when('[t2] the bare `rhachet init` that `prepare:rhachet` runs (F15)', () => {
+      // .note = a bare init syncs hooks too (case=8), so a broken hook import in one package now
+      //   fails the install that runs it; this locks what that teammate sees
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({ args: ['init'], cwd: repo.path, logOnError: false }),
+      );
+
+      then('exits with status 1, a malfunction in the package', () => {
+        expect(result.status).toEqual(1);
+      });
+
+      then('stdout names the package whose import broke', () => {
+        expect(result.stdout).toContain('hook discovery error');
+        expect(result.stdout).toContain('broken-import');
+      });
+
+      then('the output matches its snapshot', () => {
+        expect(asRunSnapshot(result)).toMatchSnapshot();
+      });
+    });
   });
 
   given('[case4] repo with rhachet-roles packages installed', () => {
