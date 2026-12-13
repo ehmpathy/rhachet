@@ -475,4 +475,80 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
       });
     });
   });
+
+  /**
+   * .why = the clamp of #941: two rosters disagreed. the record lacks two package roles the tree
+   *   links, while the hooks were rendered for every linked role. the cure: a package role is
+   *   ambient whenever it is linked (`asAmbientRoleRefs`), so the roster the check reads and the
+   *   links the render reads agree, before any init. the bare init that `prepare:rhachet` runs
+   *   then records both
+   * .note = the record is curated, the shape init writes, so the narrow is the record's alone: a
+   *   1.53.0 record carries no `rolesCurated` and reads as its seed ([case5.1])
+   * .note = red before the cure: with `asAmbientRoleRefs` gated on the record for package roles
+   *   too, [t0] is refused for the four achiever and telepath hooks (2026-12-13)
+   */
+  given('[case5.2] a record that lacks two linked roles, hooks rendered for all, then the bare init (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-ambient-two-rosters-941' });
+    const scene = useBeforeAll(async () => {
+      setupRoleFixtureRepo({ dir });
+      setupFixtureClaudeBrain({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any'] });
+      invokeRhachetCliBinary({
+        args: ['init', '--hooks', '--roles', 'mechanic', 'driver', 'reviewer', 'achiever', 'telepath'],
+        cwd: dir,
+      });
+      // the stale shape, by hand: a curated record that lacks two roles the tree links and has
+      //   hooks for
+      writeFileSync(
+        join(dir, '.agent', '.actors', 'actor.via.repo=ambient', 'actor.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          brain: 'claude',
+          roles: ['any', 'driver', 'mechanic', 'reviewer'],
+          rolesDelta: null,
+          rolesCurated: true,
+        }),
+      );
+      return { stubPath: setupStubBrainPath({ dir }) };
+    });
+
+    when('[t0] `enroll claude --roles +driver,+mechanic --resume <session>`, before the init', () => {
+      const run = useThen('it runs', () =>
+        invokeRhachetCliBinary({
+          args: ['enroll', 'claude', '--roles', '+driver,+mechanic', '--resume', 'a1b2c3d4'],
+          cwd: dir,
+          env: { PATH: scene.stubPath },
+          logOnError: false,
+        }),
+      );
+
+      then('the resume is not refused for the hooks of the two linked roles the record lacks', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
+      });
+    });
+
+    when('[t1] the bare `init` that `prepare:rhachet` runs, then the same resume', () => {
+      const run = useThen('it runs', () => {
+        const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
+        const resume = invokeRhachetCliBinary({
+          args: ['enroll', 'claude', '--roles', '+driver,+mechanic', '--resume', 'a1b2c3d4'],
+          cwd: dir,
+          env: { PATH: scene.stubPath },
+          logOnError: false,
+        });
+        return { init, resume, recordRoles: getOneFixtureRecordRoles({ dir }) };
+      });
+
+      then('the init exits 0, and the record gains both linked roles', () => {
+        expect(run.init.status).toEqual(0);
+        expect(run.recordRoles).toEqual(expect.arrayContaining(['achiever', 'telepath']));
+      });
+
+      then('the resume is not refused', () => {
+        expect(run.resume.stderr).not.toContain('not enrolled in');
+        expect(run.resume.status).toEqual(0);
+      });
+    });
+  });
 });
