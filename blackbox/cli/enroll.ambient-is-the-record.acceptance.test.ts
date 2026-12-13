@@ -330,4 +330,52 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
       });
     });
   });
+
+  /**
+   * .why = the scene of ehmpathy/rhachet#941: a record in 1.53.0's shape lacks two roles the tree
+   *   links (achiever, telepath, each with hooks), and a resume must not be refused for them.
+   *   here the render and the check read one roster, the record
+   * .note = a guard, not a red-before clamp: the same scene, driven by the published 1.53.0 and
+   *   1.55.2, also resumes (2026-12-13), since those releases read the roster from the links
+   */
+  given('[case5] a record from 1.53.0 that lacks two linked roles with hooks (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-ambient-stale-record-941' });
+    const scene = useBeforeAll(async () => {
+      setupRoleFixtureRepo({ dir });
+      setupFixtureClaudeBrain({ dir });
+      setupRepoThisRoles({ dir, slugs: ['any'] });
+      invokeRhachetCliBinary({
+        args: ['init', '--roles', 'mechanic', 'driver', 'reviewer', 'achiever', 'telepath'],
+        cwd: dir,
+      });
+      // the record as 1.53.0 wrote it: no rolesCurated, and no achiever or telepath
+      writeFileSync(
+        join(dir, '.agent', '.actors', 'actor.via.repo=ambient', 'actor.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          brain: 'claude',
+          roles: ['any', 'driver', 'mechanic', 'reviewer'],
+          rolesDelta: null,
+        }),
+      );
+      const stubPath = setupStubBrainPath({ dir });
+      return { stubPath };
+    });
+
+    when('[t0] `enroll claude --roles -reviewer --resume <session>`', () => {
+      const run = useThen('it runs', () =>
+        invokeRhachetCliBinary({
+          args: ['enroll', 'claude', '--roles', '-reviewer', '--resume', 'a1b2c3d4'],
+          cwd: dir,
+          env: { PATH: scene.stubPath },
+          logOnError: false,
+        }),
+      );
+
+      then('the resume is not refused for a hook of a linked, unrecorded role', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
+      });
+    });
+  });
 });

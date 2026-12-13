@@ -11,6 +11,10 @@ import { join } from 'node:path';
 
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import {
+  getAllHookDispatchManifestRows,
+  HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
@@ -243,13 +247,18 @@ describe('role inits meet the split brain dir layout', () => {
       });
 
       // every init syncs hooks (F15), so the findserted `{}` meets the sync before the run ends;
-      //   the bare `{}` findsert itself is proven in setBrainDirSettingsLayout.integration [case1]
-      then('the hooks the sync wrote sit in it', () => {
+      //   the bare `{}` findsert itself is proven in setBrainDirSettingsLayout.integration [case1].
+      //   the settings carry one dispatcher per event; the role's own rule is a manifest row
+      then('the sync wrote its dispatcher into it, and the reviewer rule beside it', async () => {
         expect(
           JSON.stringify(
             getRepoSettings({ repoPath: scene.repo.path }).hooks?.SessionStart,
           ),
-        ).toContain('repo=test/role=reviewer');
+        ).toContain(HOOK_DISPATCH_AUTHOR);
+        const rows = await getAllHookDispatchManifestRows({
+          claudeDir: join(scene.repo.path, REPO_ACTOR_BRAIN_DIR),
+        });
+        expect(rows.map((row) => row.author)).toContain('repo=test/role=reviewer');
       });
     });
   });
