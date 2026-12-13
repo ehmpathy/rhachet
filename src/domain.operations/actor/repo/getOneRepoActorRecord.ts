@@ -19,6 +19,14 @@ const isManifestCorruptError = (error: unknown): error is MalfunctionError =>
   error.message.includes(ACTOR_MANIFEST_CORRUPT_PREFIX);
 
 /**
+ * .what = the first line of an error's message — its headline, without the metadata block
+ * .why = the parse's verdict names what is wrong ("not valid JSON"); its path and hint repeat
+ *        what the record's own refusal already says, so the refusal carries the headline alone
+ */
+const asErrorHeadline = (input: { error: Error }): string =>
+  input.error.message.split('\n')[0] ?? input.error.message;
+
+/**
  * .what = the repo actor record — `actor.via.repo=ambient/actor.json` — or null when absent
  * .why = the record is the repo's tracked definition of the ambient roles; every reader of
  *        "ambient" starts here
@@ -49,7 +57,7 @@ export const getOneRepoActorRecord = (input: {
         {
           recordPath,
           hint: `a merge conflict: keep the roles of both sides in ${recordPath}, then \`git add\` it; or take one side whole via \`git checkout --ours -- ${recordPath}\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- ${recordPath}\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone`,
-          cause: error,
+          fault: asErrorHeadline({ error }),
         },
       );
     }

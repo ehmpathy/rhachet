@@ -174,10 +174,7 @@ exports[`rhx init — the repo actor record (acceptance) given: [case9] a record
 {
   "hint": "a merge conflict: keep the roles of both sides in /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json, then \`git add\` it; or take one side whole via \`git checkout --ours -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- /TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
   "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
-  "cause": {
-    "class": "MalfunctionError",
-    "message": "💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not valid JSON\\n\\n{\\n  \\"manifestPath\\": \\"/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json\\",\\n  \\"exid\\": \\"repo=ambient\\",\\n  \\"hint\\": \\"repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it\\"\\n}"
-  }
+  "fault": "💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not valid JSON"
 }
 
 [args] init
