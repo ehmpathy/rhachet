@@ -258,55 +258,68 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
   });
 
   /**
-   * .why = the record is a stored roster, so it can trail a link: `roles link` adds a role and
-   *   writes no record. the hook render and the enroll guard must still read one roster, or a
-   *   resume refuses hooks its own tree rendered (the shape of ehmpathy/rhachet#941)
-   * .note = guards the record; main computes its roster from the links at each enroll, so
-   *   this scene cannot split there
+   * .why = the `.this` stop sweep (`roles cost --all --when hook.onStop`) is credited to its
+   *   carrier `any`. a seat that lacks `any` must neither be handed that sweep by its render nor
+   *   be refused it by its guard: the two read one roster (the shape ehmpathy/rhachet#941 names)
+   * .note = a guard, not a #941 clamp: main renders and guards this seat the same way
    */
-  given('[case4] a package role with hooks, linked but not recorded', () => {
-    const dir = genTempDir({ slug: 'enroll-ambient-linked-unrecorded' });
+  given('[case4] a repo with a clone, and a seat that lacks the sweep carrier', () => {
+    const dir = genTempDir({ slug: 'enroll-ambient-clone-armed-sweep' });
     const scene = useBeforeAll(async () => {
       setupRoleFixtureRepo({ dir });
       setupFixtureClaudeBrain({ dir });
       setupRepoThisRoles({ dir, slugs: ['any'] });
       invokeRhachetCliBinary({ args: ['init', '--roles', 'mechanic'], cwd: dir });
-      // link driver by hand, as a session start or a role link does, with no record write
+      const stubPath = setupStubBrainPath({ dir });
+      // a first clone, so the repo has a clone dir and the sweep rides every seat
       invokeRhachetCliBinary({
-        args: ['roles', 'link', '--repo', 'bhrain', '--role', 'driver'],
+        args: ['enroll', 'claude'],
         cwd: dir,
+        env: { PATH: stubPath },
       });
-      return { stubPath: setupStubBrainPath({ dir }) };
+      return { stubPath };
     });
 
-    when('[t0] `enroll claude --resume <session>`', () => {
-      const run = useThen('exits 0', () =>
+    when('[t0] `enroll claude --roles -any --resume <session>`', () => {
+      const run = useThen('it runs', () =>
         invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--resume', 'a1b2c3d4'],
+          args: ['enroll', 'claude', '--roles', '-any', '--resume', 'a1b2c3d4'],
           cwd: dir,
           env: { PATH: scene.stubPath },
           logOnError: false,
         }),
       );
 
-      then('the scene holds: driver is linked, and the record omits it', () => {
-        expect(getOneIsRoleLinked({ dir, role: 'driver' })).toBe(true);
-        expect(getOneFixtureRecordRoles({ dir })).toEqual(['any', 'mechanic']);
+      then('the seat lacks any, and its render hands it no sweep of any', async () => {
+        const actorDir = getOneHashActorDirOrNull({ dir });
+        if (!actorDir)
+          throw new MalfunctionError('no delta actor was minted', {
+            dir,
+            stderr: run.stderr,
+          });
+        expect(getOneActorRecordRoles({ actorDir })).not.toContain('any');
+        const sweeps = (
+          await getAllHookDispatchManifestRows({
+            claudeDir: join(actorDir, 'brain', '.claude'),
+          })
+        )
+          .filter((entry) => entry.author === 'repo=.this/role=any')
+          .map((entry) => ({ event: entry.event, command: entry.command }));
+        expect(sweeps).toEqual([]);
       });
 
-      then('the resume is not refused for a hook of a role the record omits', () => {
-        expect(run.stderr).not.toContain('not enrolled in');
-        expect(run.status).toEqual(0);
-      });
-
-      then('the repo actor manifest carries no hook of the unrecorded role', async () => {
-        const authors = (
+      then('the repo actor, which carries any, has the sweep', async () => {
+        const sweeps = (
           await getAllHookDispatchManifestRows({
             claudeDir: getOneRepoActorClaudeDir({ dir }),
           })
-        ).map((row) => row.author);
-        expect(authors).toContain('repo=ehmpathy/role=mechanic');
-        expect(authors).not.toContain('repo=bhrain/role=driver');
+        ).filter((entry) => entry.author === 'repo=.this/role=any');
+        expect(sweeps.length).toEqual(1);
+      });
+
+      then('the resume is not refused', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
       });
     });
   });
