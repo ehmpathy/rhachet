@@ -34,3 +34,4 @@
 | [F30](./inventory.of=fulcrums.case=F30-an-extant-colon-line-in-an-untouched-renderer-stays.md) | an extant colon line in a renderer this branch did not change stays | clean | best-guessed | 85% |
 | [F31](./inventory.of=fulcrums.case=F31-the-record-carries-no-pointer-to-its-writer.md) | the record carries no pointer to its writer; the init report and the error name it | clean | best-guessed | 75% |
 | [F32](./inventory.of=fulcrums.case=F32-this-box-settings-drift-is-not-the-branch.md) | this box's `settings.of.repo.json` drift is not the branch's; the sync follows the lockfile | clean | best-guessed | 75% |
+| [F33](./inventory.of=fulcrums.case=F33-transformer-caselists-stay-data-driven.md) | transformer caselists stay data-driven, with bare `test()` | clean | best-guessed | 80% |
