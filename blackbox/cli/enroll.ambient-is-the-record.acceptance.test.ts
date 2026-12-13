@@ -258,11 +258,13 @@ describe('rhx enroll — the ambient set is the repo actor record (acceptance)',
   });
 
   /**
-   * .why = ehmpathy/rhachet#941: a role linked in the tree but absent from the roster had its
-   *   hooks rendered into the repo actor's settings, and then the enroll that resumed a session
-   *   refused those very hooks as a leak. the render and the guard must read one roster
+   * .why = the record is a stored roster, so it can trail a link: `roles link` adds a role and
+   *   writes no record. the hook render and the enroll guard must still read one roster, or a
+   *   resume refuses hooks its own tree rendered (the shape of ehmpathy/rhachet#941)
+   * .note = guards the record; main computes its roster from the links at each enroll, so
+   *   this scene cannot split there
    */
-  given('[case4] a package role with hooks, linked but not recorded (#941)', () => {
+  given('[case4] a package role with hooks, linked but not recorded', () => {
     const dir = genTempDir({ slug: 'enroll-ambient-linked-unrecorded' });
     const scene = useBeforeAll(async () => {
       setupRoleFixtureRepo({ dir });
