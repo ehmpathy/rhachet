@@ -20,7 +20,7 @@ import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOn
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { setBrainDirAuthMigrated } from '@src/domain.operations/actor/enrolled/setBrainDirAuthMigrated';
 import { setBrainDirSettingsLayout } from '@src/domain.operations/actor/enrolled/setBrainDirSettingsLayout';
-import { asRoleRefsOfActorExpanded } from '@src/domain.operations/actor/manifest/asRoleRefsOfActorExpanded';
+import { getAllRepoActorRoleRefsOfExpanded } from '@src/domain.operations/actor/manifest/getAllRepoActorRoleRefsOfExpanded';
 import { getOneActorExpandedOfRepo } from '@src/domain.operations/actor/manifest/getOneActorExpandedOfRepo';
 import { asBootDriftFaultLines } from '@src/domain.operations/boot/asBootDriftFaultLines';
 import { assertRoleFociDeclared } from '@src/domain.operations/boot/assertRoleFociDeclared';
@@ -349,7 +349,8 @@ const getRepoAmbientForEnroll = async (
   try {
     const rolesAmbient = asRoleSlugsAmbientAtFocus({
       rolesLinked: asRoleSlugsOfRefs({
-        refs: asRoleRefsOfActorExpanded({
+        refs: getAllRepoActorRoleRefsOfExpanded({
+          repoPath: input.repoPath,
           refsLinked: input.refsLinked,
           expanded: repoActorExpanded,
         }),
@@ -443,7 +444,8 @@ const performEnroll = async (input: {
       hint: 'run `rhachet roles link` first to link roles',
     });
 
-  // the repo actor — every linked role with no manifest, or the `ambient:` actor under one.
+  // the repo actor — the roles its record names with no manifest, or the `ambient:` actor
+  //   under one; every linked role stays enrollable by name.
   //   its roles, each at the focus `rhx init` recorded for it, are the ambient roles a bare
   //   enroll inherits: a memoized prefetch of repo facts each downstream operation would
   //   otherwise look up itself, so it is threaded through as context, never as an input

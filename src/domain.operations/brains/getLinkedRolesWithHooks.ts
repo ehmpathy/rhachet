@@ -1,11 +1,15 @@
-import { MalfunctionError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import { toRolePackageFromRepo } from '@src/domain.objects/RoleSupplierSlug';
+import { getAllRepoActorRoleRefs } from '@src/domain.operations/actor/manifest/getAllRepoActorRoleRefs';
+import { ROLE_SLUG_ALWAYS_AMBIENT } from '@src/domain.operations/actor/repo/isRoleAlwaysAmbient';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
+import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
+import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
 import { getAllRepoDirsOfKind } from '@src/domain.operations/role/getAllRepoDirsOfKind';
 import { importPackageExports } from '@src/infra/importEsmSafe/importPackageExports';
 
@@ -33,6 +37,28 @@ const asRoleWithoutRolesBootHooks = (input: { role: Role }): Role => {
       },
     },
   };
+};
+
+/**
+ * .what = the ambient role slugs that pick the sweep carrier, or `any` with the fault
+ * .why = a repo actor record or manifest the resolver refuses must not sink the hook sync:
+ *   each actor's derivation reads it, so one bad record would fail every seat. the carrier
+ *   falls back to `any`, which every ambient set keeps (F3), and the fault is surfaced
+ * .note = only a ConstraintError is caught; any other error is a malfunction and is rethrown
+ */
+const getAmbientRoleSlugsOrFault = async (
+  context: ContextCli,
+): Promise<{ slugs: string[]; fault: ConstraintError | null }> => {
+  try {
+    const refs = await getAllRepoActorRoleRefs(
+      { refsLinked: getAllLinkedRoleRefs({}, context) },
+      context,
+    );
+    return { slugs: asRoleSlugsOfRefs({ refs }), fault: null };
+  } catch (error) {
+    if (!(error instanceof ConstraintError)) throw error;
+    return { slugs: [ROLE_SLUG_ALWAYS_AMBIENT], fault: error };
+  }
 };
 
 /**
@@ -187,7 +213,21 @@ export const getLinkedRolesWithHooks = async (
   //   holds: each clone owes its own drift check at its stop, and a mod fault is the repo's, so a
   //   seat that holds no carrier role must still be pestered at its stop. a sweep a `.this` budget
   //   alone arms rides the actors that hold its carrier, as the budget is that role's own
-  const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
+  //   the carrier must be a role every bare enroll boots, so the ambient set comes from the one
+  //   resolver the boot render and enroll read: the `ambient:` actor under a manifest, else the
+  //   repo actor record (or its seed)
+  const ambient = await getAmbientRoleSlugsOrFault(context);
+  if (ambient.fault && isHeld('any'))
+    errors.push({
+      repoSlug: '.this',
+      roleSlug: 'any',
+      phase: 'load',
+      error: ambient.fault,
+    });
+  const repoThis = getAllRepoThisRolesWithHooks({
+    gitroot: context.gitroot,
+    rolesAmbient: ambient.slugs,
+  });
   roles.push(
     ...repoThis.roles.filter(
       (role) =>

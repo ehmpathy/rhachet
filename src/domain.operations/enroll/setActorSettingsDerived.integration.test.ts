@@ -1,4 +1,5 @@
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { MalfunctionError } from 'helpful-errors';
+import { getError, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleHomeWithBrainDir } from '@src/.test/assets/genSampleHomeWithBrainDir';
 import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
@@ -39,6 +40,7 @@ const useSceneOfBlendedActor = (input: {
   slug: string;
   claudeSettingsReal: string | null;
   keybindings: string | null;
+  withFlatEntry?: boolean;
 }) =>
   useBeforeAll(async () => {
     const repoPath = genSampleRepoWithRoles({
@@ -86,9 +88,18 @@ const useSceneOfBlendedActor = (input: {
       actorDir: getActorOndiskDir({ repoPath, exid: actor.exid }),
     });
     mkdirSync(brainDir, { recursive: true });
+    const settingsBlend = JSON.parse(
+      asSettingsOfRoles({ roles: ['any', 'zeta', 'omega'] }),
+    );
+    // a hand-written hook in the flat shape, from before the hooks array: no `hooks` array on the entry
+    if (input.withFlatEntry)
+      settingsBlend.hooks.SessionStart = [
+        ...(settingsBlend.hooks.SessionStart ?? []),
+        { matcher: 'human', command: 'echo human-hook', timeout: 'PT5S' },
+      ];
     writeFileSync(
       join(brainDir, 'settings.of.repo.json'),
-      asSettingsOfRoles({ roles: ['any', 'zeta', 'omega'] }),
+      JSON.stringify(settingsBlend, null, 2),
     );
     if (input.claudeSettingsReal !== null)
       writeFileSync(join(brainDir, 'settings.json'), input.claudeSettingsReal);
@@ -471,6 +482,124 @@ describe('setActorSettingsDerived', () => {
           expect(scene.result.hooks.after.get(key)).toEqual(
             scene.result.hooks.before.get(key),
           );
+        });
+      });
+    },
+  );
+
+  given(
+    '[case5] the absolute [zeta] actor, whose settings.of.repo.json also has a flat hook entry, from before the hooks array',
+    () => {
+      const scene = useSceneOfBlendedActor({
+        slug: 'actor-settings-derived-flat',
+        claudeSettingsReal: null,
+        keybindings: null,
+        withFlatEntry: true,
+      });
+
+      when('[t0] its settings are derived', () => {
+        then(
+          'the derivation completes, and the tally counts only role hooks',
+          () => {
+            const authorsOf = (hooks: Map<string, string>) =>
+              [...hooks.keys()]
+                .map(
+                  (key) => key.split('|')[BrainHook.unique.indexOf('author')],
+                )
+                .sort();
+            expect(authorsOf(scene.result.hooks.before)).toEqual([
+              'repo=fixture/role=any',
+              'repo=fixture/role=omega',
+              'repo=fixture/role=zeta',
+            ]);
+            expect(authorsOf(scene.result.hooks.after)).toEqual([
+              'repo=fixture/role=zeta',
+            ]);
+          },
+        );
+      });
+    },
+  );
+
+  given(
+    '[case6] an actor whose settings.of.repo.json has an entry where `hooks` is no list',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = genSampleRepoWithRoles({
+          slug: 'actor-settings-derived-corrupt',
+          roles: [
+            { repo: 'fixture', role: 'any' },
+            { repo: 'fixture', role: 'zeta' },
+          ],
+        });
+        const { home } = genSampleHomeWithBrainDir({
+          slug: 'actor-settings-derived-corrupt-home',
+          grove: '{}\n',
+          keybindings: null,
+        });
+        const repoBrainDir = getBrainOndiskDir({
+          actorDir: getOneRepoActorOndiskDir({ repoPath }),
+        });
+        mkdirSync(repoBrainDir, { recursive: true });
+        writeFileSync(
+          join(repoBrainDir, 'settings.of.repo.json'),
+          asSettingsOfRoles({ roles: ['any', 'zeta'] }),
+        );
+        const actor = await findsertActorOndisk(
+          {
+            repoPath,
+            brain: 'claude',
+            roles: ['zeta'],
+            delta: 'zeta',
+            reason: null,
+            exidDeclared: null,
+            logEnrollment: false,
+          },
+          {
+            repo: { ambient: { exid: 'repo=ambient', roles: ['any', 'zeta'] } },
+          },
+        );
+        const brainDir = getBrainOndiskDir({
+          actorDir: getActorOndiskDir({ repoPath, exid: actor.exid }),
+        });
+        mkdirSync(brainDir, { recursive: true });
+
+        // a merge or a hand edit left one entry's `hooks` as an object, not a list
+        const settings = JSON.parse(
+          asSettingsOfRoles({ roles: ['any', 'zeta'] }),
+        );
+        settings.hooks.SessionStart = [
+          { matcher: 'human', hooks: { command: 'echo human-hook' } },
+        ];
+        writeFileSync(
+          join(brainDir, 'settings.of.repo.json'),
+          JSON.stringify(settings, null, 2),
+        );
+
+        // derive, with HOME on the temp home
+        const homeBefore = process.env.HOME;
+        process.env.HOME = home;
+        try {
+          const error = await getError(
+            setActorSettingsDerived({ actor, repoPath }),
+          );
+          return { error };
+        } finally {
+          process.env.HOME = homeBefore;
+        }
+      });
+
+      when('[t0] its settings are derived', () => {
+        then('it fails loud as a malfunction, and names the fix', () => {
+          expect(scene.error).toBeInstanceOf(MalfunctionError);
+          expect(scene.error.message).toContain('that is not a list');
+          expect(scene.error.message).toContain(
+            'settings.of.repo.json, make each `hooks` under',
+          );
+          // the hint names a real file, never a placeholder, and no git restore an
+          //   ignored brain dir cannot take
+          expect(scene.error.message).not.toContain('<brainDir>');
+          expect(scene.error.message).not.toContain('git checkout');
         });
       });
     },

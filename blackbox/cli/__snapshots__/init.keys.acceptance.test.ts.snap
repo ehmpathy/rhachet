@@ -21,9 +21,13 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
+🎭 repo actor
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
 🔑 keyrack init
-   ├─ org: test-org
-   ├─ extends:
+   ├─ org = test-org
+   ├─ extends
    │  └─ .agent/repo=test-repo/role=tester/keyrack.yml
    └─ created .agent/keyrack.yml
 
@@ -33,22 +37,13 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
-
-"
-`;
-
-exports[`rhachet init --keys given: [case2] --keys without --roles (fail-fast) when: [t0] init --keys without --roles then: stderr matches snapshot 1`] = `
-"
-✋ ConstraintError: --keys requires --roles to specify which role keyracks to extend
-
-{
-  "example": "npx rhachet init --keys --roles mechanic dispatcher"
-}
-
-[args] init,--keys
 
 "
 `;
@@ -75,10 +70,14 @@ exports[`rhachet init --keys given: [case3] idempotent re-run when: [t0] init --
 ✨ 1 role(s) initialized
 
 🔑 keyrack init
-   ├─ org: test-org
-   ├─ extends:
+   ├─ org = test-org
+   ├─ extends
    │  └─ .agent/repo=test-repo/role=tester/keyrack.yml
    └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -107,8 +106,12 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
+🎭 repo actor
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
 🔑 keyrack init
-   ├─ org: test-org
+   ├─ org = test-org
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
@@ -116,6 +119,10 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -136,4 +143,11 @@ exports[`rhachet init --keys given: [case6] org not detectable when: [t0] init -
 [args] init,--keys,--roles,tester
 
 "
+`;
+
+exports[`rhachet init --keys given: [case7] org not detectable, and the keys were not asked for when: [t0] init --roles tester, as the sync every init runs then: the skip names why and the command that declares an org 1`] = `
+"🔑 keyrack init
+   ├─ skipped, no org detectable from package.json
+   └─ to declare one, run
+      └─ npx rhachet keyrack init --for repo --org <org>"
 `;

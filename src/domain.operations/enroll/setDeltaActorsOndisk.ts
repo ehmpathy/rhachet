@@ -4,8 +4,8 @@ import type { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 import { asActorsDelta } from '@src/domain.operations/actor/enrolled/asActorsDelta';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
-import { getActorOndiskManifest } from '@src/domain.operations/actor/enrolled/getActorOndiskManifest';
 import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
+import { getOneActorOndiskManifest } from '@src/domain.operations/actor/enrolled/getOneActorOndiskManifest';
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
 import { isRolesetEqual } from '@src/domain.operations/actor/enrolled/isRolesetEqual';
 import { setActorOndiskManifestRoles } from '@src/domain.operations/actor/enrolled/setActorOndiskManifestRoles';
@@ -189,7 +189,7 @@ const getActorRolesRederivedOrNull = (input: {
   rolesAmbient: RoleSlug[];
   rolesLinked: RoleSlug[];
 }): { rolesBefore: RoleSlug[]; rolesNext: RoleSlug[] } | null => {
-  const manifest = getActorOndiskManifest({
+  const manifest = getOneActorOndiskManifest({
     manifestPath: getActorManifestPath({ actor: input.actor }),
     exid: input.actor.exid,
   });
@@ -200,7 +200,7 @@ const getActorRolesRederivedOrNull = (input: {
     rolesAmbient: input.rolesAmbient,
     rolesLinked: input.rolesLinked,
   });
-  const rolesBefore = manifest.roles as RoleSlug[];
+  const rolesBefore: RoleSlug[] = manifest.roles;
   if (isRolesetEqual({ left: rolesNext, right: rolesBefore })) return null;
   return { rolesBefore, rolesNext };
 };

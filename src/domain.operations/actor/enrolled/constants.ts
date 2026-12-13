@@ -4,12 +4,16 @@ import { asActorOndiskDirName } from './asActorOndiskDirName';
  * .what = the max byte length of ONE enrollment.jsonl line (incl. the newline)
  * .why =
  *   - enrollment.jsonl is append-only and MANY clones of one actor may append
- *     concurrently. a POSIX O_APPEND write of <= PIPE_BUF bytes is atomic, so
- *     no two concurrent appends interleave into a corrupt line — but ONLY if
- *     every line stays within that bound
- *   - PIPE_BUF is 4096 on linux (the smallest common value), so we cap a line
- *     at 4096 bytes and truncate the one unbounded field (the caller's reason)
- *     to keep the guarantee
+ *     concurrently. one O_APPEND write per line keeps two appends from a mix
+ *     into one corrupt line, on a local linux fs, for a write that small — so
+ *     every line stays within one bounded write
+ *   - 4096 is linux's PIPE_BUF and page size; we cap a line there and truncate
+ *     the one unbounded field (the caller's reason) to keep the line small
+ *
+ * .note = the bound is a linux, local-fs guarantee. POSIX promises PIPE_BUF
+ *   atomicity for pipes only, its floor is 512 (macOS reports 512), and a
+ *   network fs (nfs) may not honor O_APPEND at all — do not raise the cap on
+ *   the claim that it is portable
  *
  * .note = the cap INCLUDES the final '\n' — the writer measures line + '\n'
  */

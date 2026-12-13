@@ -72,6 +72,10 @@ $ rhx init --roles surfer lifeguard
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
+🎭 repo actor
+   ├─ recorded — 2 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=lifeguard
@@ -86,6 +90,17 @@ $ rhx init --roles surfer lifeguard
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -220,6 +235,11 @@ $ rhx init --roles +test/surfer
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
+🎭 repo actor
+   ├─ found — 2 roles
+   └─ already ambient, so naught changed
+      └─ surfer
+
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
@@ -231,6 +251,17 @@ $ rhx init --roles +test/surfer
    │  └─ upgraded — 2 roles
    └─ drift
       └─ no change
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

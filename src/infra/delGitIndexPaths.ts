@@ -84,6 +84,7 @@ const runGit = (input: {
     throw new MalfunctionError(input.faultMessage, {
       dir: input.dir,
       pathspecs: input.pathspecs,
+      hint: "read git's message in the cause; if it names an index.lock, another git process holds the index: let it end (or remove the stale .git/index.lock), then rerun",
       cause,
     });
   }

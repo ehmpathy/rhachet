@@ -1,6 +1,6 @@
 import type { ActorsManifest } from '@src/domain.objects/ActorsManifest';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
-import { getRolesUnlinkedFromSlugs } from '@src/domain.operations/init/roles/link/getRolesUnlinkedFromSlugs';
+import { delRoleLinksFromSlugs } from '@src/domain.operations/init/roles/link/delRoleLinksFromSlugs';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
 
 import { asActorsDriftReportLines } from './asActorsDriftReportLines';
@@ -37,10 +37,7 @@ export const setActorsManifestConverged = async (
   });
 
   // unlink each linked package role no actor declares
-  const unlinked = await getRolesUnlinkedFromSlugs(
-    { slugs: drift.extra },
-    context,
-  );
+  const unlinked = await delRoleLinksFromSlugs({ slugs: drift.extra }, context);
 
   // one line per change made
   const reportLines = asActorsDriftReportLines({

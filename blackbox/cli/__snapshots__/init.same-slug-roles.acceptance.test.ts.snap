@@ -35,11 +35,19 @@ exports[`rhachet init — two repos that ship one role slug given: [case1] alpha
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
+🎭 repo actor
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

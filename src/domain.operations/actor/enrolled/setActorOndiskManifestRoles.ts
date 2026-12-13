@@ -4,7 +4,7 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { join } from 'node:path';
 import { getActorOndiskDir } from './getActorOndiskDir';
-import { getActorOndiskManifest } from './getActorOndiskManifest';
+import { getOneActorOndiskManifest } from './getOneActorOndiskManifest';
 import { isRolesetEqual } from './isRolesetEqual';
 import { setActorOndiskManifestWithinLock } from './setActorOndiskManifest';
 
@@ -31,24 +31,20 @@ export const setActorOndiskManifestRoles = async (input: {
     { repoPath: input.actor.repoPath, path: manifestPath },
     async () => {
       // skip where the record already holds these roles
-      const manifest = getActorOndiskManifest({
+      const manifest = getOneActorOndiskManifest({
         manifestPath,
         exid: input.actor.exid,
       });
-      if (
-        isRolesetEqual({
-          left: input.roles,
-          right: manifest.roles as RoleSlug[],
-        })
-      )
-        return;
+      if (isRolesetEqual({ left: input.roles, right: manifest.roles })) return;
 
-      // write the roles; the delta stays as the record holds it
+      // write the roles; the delta and the rolesCurated flag stay as the record holds them, since
+      //   a rewrite of the roles never changes what kind of record this is
       setActorOndiskManifestWithinLock({
         actorDir,
         brain: input.actor.brain,
         roles: input.roles,
         rolesDelta: manifest.rolesDelta,
+        rolesCurated: manifest.rolesCurated,
       });
     },
   );

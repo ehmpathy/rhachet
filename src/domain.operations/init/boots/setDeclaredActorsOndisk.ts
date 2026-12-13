@@ -8,9 +8,9 @@ import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 import { asActorsDeclared } from '@src/domain.operations/actor/enrolled/asActorsDeclared';
 import { asSlugBaseOfActorExid } from '@src/domain.operations/actor/enrolled/asSlugBaseOfActorExid';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
-import { getActorOndiskManifest } from '@src/domain.operations/actor/enrolled/getActorOndiskManifest';
 import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
+import { getOneActorOndiskManifest } from '@src/domain.operations/actor/enrolled/getOneActorOndiskManifest';
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
 import { isRolesetEqual } from '@src/domain.operations/actor/enrolled/isRolesetEqual';
 import { setActorOndiskManifestRoles } from '@src/domain.operations/actor/enrolled/setActorOndiskManifestRoles';
@@ -193,7 +193,7 @@ const getOneDeclaredActorOutcome = async (
   try {
     // the roles the actor stands for today; null where its base is no longer declared
     const manifestPath = getActorManifestPath({ actor });
-    const recorded = getActorOndiskManifest({
+    const recorded = getOneActorOndiskManifest({
       manifestPath,
       exid: actor.exid,
     });

@@ -4,6 +4,7 @@ import { asCliErrorFrameFromOutput } from '@/blackbox/.test/infra/asCliErrorRead
 import { asSummaryBlock } from '@/blackbox/.test/infra/asSummaryBlock';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { getOneFixturePrepareRhachet } from '@/blackbox/.test/infra/getOneFixturePrepareRhachet';
+import { getOneFixtureRecordRoles } from '@/blackbox/.test/infra/getOneFixtureRecordRoles';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import {
   getOneIsRoleLinked,
@@ -361,8 +362,8 @@ describe('rhx', () => {
         expect(run.stdout).not.toContain('🔑 keyrack init');
       });
 
-      then('--hooks was NOT injected (no hook sync)', () => {
-        expect(run.stdout).not.toContain('search for linked roles with hooks');
+      then('hooks still sync, since every init syncs hooks (F10)', () => {
+        expect(run.stdout).toContain('search for linked roles with hooks');
       });
     });
 
@@ -427,12 +428,13 @@ describe('rhx', () => {
         }),
       );
 
-      then('ergonomist leaves the replay; architect and --hooks stay', () => {
-        // the critical clamp, via the bare-sigil alias a human actually types
+      then('the replay becomes a bare init, and the record drops ergonomist (S7)', () => {
+        // the critical clamp, via the bare-sigil alias a human actually types: the replay
+        //   names no role, so the record alone decides what the next install links
         expect(run.status).toEqual(0);
-        expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual(
-          'rhachet init --hooks --roles architect',
-        );
+        expect(getOneFixturePrepareRhachet({ dir: testDir })).toEqual('rhachet init');
+        expect(getOneFixtureRecordRoles({ dir: testDir })).not.toContain('ergonomist');
+        expect(getOneFixtureRecordRoles({ dir: testDir })).toContain('architect');
       });
 
       then('the alias remove-path summary, with its replay row, matches snapshot', () => {

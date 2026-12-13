@@ -1,5 +1,16 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet init --hooks given: [case7.1] an enrolled actor whose settings.of.repo.json is corrupt when: [t0] init --hooks re-run then: the per-actor fault tree a human reads is locked 1`] = `
+"🧢 apply hooks to enrolled actors...
+   ├─ ✗ hash=c0ffee00
+   │  ├─ 💥 MalfunctionError: settings.of.repo.json is corrupt — a hook entry holds \`hooks\` that is not a list
+   │  └─ hint = in /TMP_REPO/.agent/.actors/actor.via.hash=c0ffee00/brain/.claude/settings.of.repo.json, make each \`hooks\` under \`SessionStart\` a list of hook commands, then retry
+   └─ repo=ambient
+
+💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+"
+`;
+
 exports[`rhachet init --hooks given: [case7] a repo with an enrolled actor on disk (usecase.9) when: [t0] init --hooks re-run with an actor on disk then: the per-actor apply tree stdout is locked 1`] = `
 "🔭 search for linked roles with hooks...
    └─ test/tester
@@ -10,7 +21,9 @@ exports[`rhachet init --hooks given: [case7] a repo with an enrolled actor on di
    └─ no changes needed
 
 🧢 apply hooks to enrolled actors...
-   └─ hash=deadbeef: +3
+   ├─ hash=deadbeef
+   │  └─ +3
+   └─ repo=ambient
 
 "
 `;
@@ -34,6 +47,10 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
+
+🎭 repo actor
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧠 brain://repo=ambient
    ├─ moved
@@ -63,6 +80,9 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 ✨ hooks
    ├─ 1 created
    └─ 1 deleted
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -134,6 +154,10 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
+🎭 repo actor
+   ├─ recorded — 2 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
 🧠 brain://repo=ambient
    ├─ moved
    │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
@@ -165,6 +189,9 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
 
 ✨ hooks
    └─ 1 created
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
 "

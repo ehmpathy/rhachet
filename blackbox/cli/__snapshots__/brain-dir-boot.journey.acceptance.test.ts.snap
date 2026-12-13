@@ -41,58 +41,6 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 "
 `;
 
-exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t1] rhx init --roles waxer --hooks then: init stdout is locked 1`] = `
-"
-🔧 init 1 role(s)...
-
-📚 link role repo=surfshop/role=waxer
-   ├─ links
-   │  ├─ + .agent/readme.md
-   │  ├─ + .agent/repo=.this/readme.md
-   │  ├─ + .agent/repo=surfshop/readme.md
-   │  ├─ + .agent/repo=surfshop/.gitignore
-   │  ├─ + .agent/repo=surfshop/role=waxer/readme.md
-   │  ├─ + .agent/repo=surfshop/role=waxer/briefs
-   │  └─ + .agent/repo=surfshop/role=waxer/skills
-   └─ stats
-      ├─ 3 brief(s)
-      └─ 1 skill(s)
-
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
-🧠 brain://repo=ambient
-   ├─ moved
-   │  └─ .claude/settings.of.repo.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
-   └─ boot.md
-      └─ created — 4 roles
-
-🔭 search for linked roles with hooks...
-   └─ surfshop/waxer
-
-🪝 apply hooks to brains...
-   └─ surfshop/waxer → anthropic/claude/code: +1, -1
-
-🪝 hook dispatchers set
-   └─ anthropic/claude/code
-      ├─ 1 rule → 1 dispatcher, one per event
-      │  └─ SessionStart = 1 rule
-      ├─ 1 role hook moved from the settings into the manifest
-      └─ manifest = .claude/hooks.dispatch.manifest
-
-✨ hooks
-   ├─ 1 created
-   └─ 1 deleted
-
-💡 tip
-   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
-   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
-
-"
-`;
-
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t3.0] claude -p under the enrolled actor settings, the human home holds a CLAUDE.md then: the written excludes and the home-sentinel verdicts match snapshot 1`] = `
 "{
   "claudeMdExcludes": [
@@ -180,7 +128,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 🧢 apply hooks to enrolled actors...
    ├─ hash=15cc47ca
    ├─ hash=6fdfcc44
-   └─ ✗ hash=fddbc072: Error: EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.hash=fddbc072/brain/.claude/.hooks.dispatch.manifest.__PID__.__HEX__.tmp'
+   └─ ✗ hash=fddbc072
+      └─ Error: EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.hash=fddbc072/brain/.claude/.hooks.dispatch.manifest.__PID__.__HEX__.tmp'
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
 "

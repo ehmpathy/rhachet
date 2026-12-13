@@ -112,7 +112,7 @@ describe('getOneActorOndiskByExid.integration', () => {
 
     when('[t0] the actor is read by that exid', () => {
       then('it fails loud, same as the enumerate path', async () => {
-        // the by-exid reader composes the SAME getActorOndiskManifest, so a
+        // the by-exid reader composes the SAME getOneActorOndiskManifest, so a
         // corrupt manifest fails loud here exactly as it does in getAllActorsOndisk
         const error = await getError(() =>
           getOneActorOndiskByExid({ repoPath, exid: 'hash=cafef00d' }),

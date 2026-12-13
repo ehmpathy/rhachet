@@ -3,75 +3,248 @@ import { ConstraintError } from 'helpful-errors';
 
 import { type ContextCli, genContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleDelta } from '@src/domain.objects/RoleDelta';
+import type { RoleSpecifier } from '@src/domain.objects/RoleSpecifier';
+import { isRoleAlwaysAmbient } from '@src/domain.operations/actor/repo/isRoleAlwaysAmbient';
+import { REPO_ACTOR_ANY_KEPT_HINT } from '@src/domain.operations/actor/repo/REPO_ACTOR_ANY_KEPT_HINT';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
 import { generateRhachetUseTs } from '@src/domain.operations/init/config/generateRhachetUseTs';
 import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
 import { persistPrepareEntries } from '@src/domain.operations/init/prep/persistPrepareEntries';
-import { setPrepareRhachetRolesDelta } from '@src/domain.operations/init/prep/setPrepareRhachetRolesDelta';
+import { setPrepareRhachetBare } from '@src/domain.operations/init/prep/setPrepareRhachetBare';
+import { setRepoActorRecordForInit } from '@src/domain.operations/init/record/setRepoActorRecordForInit';
+import { assertInitAdditionsNotLensTypos } from '@src/domain.operations/init/roles/assertInitAdditionsNotLensTypos';
 import { assertInitRoleFociDeclared } from '@src/domain.operations/init/roles/assertInitRoleFociDeclared';
-import { getRoleSlugsForFlags } from '@src/domain.operations/init/roles/getRoleSlugsForFlags';
 import { setIncrementalRoles } from '@src/domain.operations/init/roles/incremental/setIncrementalRoles';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
 import { setInitRoleFoci } from '@src/domain.operations/init/roles/setInitRoleFoci';
 import { showInitUsageInstructions } from '@src/domain.operations/init/usage/showInitUsageInstructions';
+import { discoverRoleKeyracks } from '@src/domain.operations/keyrack/discoverRoleKeyracks';
+import { getOrgFromPackageJson } from '@src/domain.operations/keyrack/getOrgFromPackageJson';
 import { initKeyrackRepoManifest } from '@src/domain.operations/keyrack/initKeyrackRepoManifest';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
+import { getAllRepoThisRoleSlugs } from '@src/domain.operations/role/getAllRepoThisRoleSlugs';
 import { getRoleDeltaMode } from '@src/domain.operations/roles/deltas/getRoleDeltaMode';
 import { getRoleDeltas } from '@src/domain.operations/roles/deltas/getRoleDeltas';
 import { getRoleDeltasOfKind } from '@src/domain.operations/roles/deltas/getRoleDeltasOfKind';
 import { getRoleDeltaTokens } from '@src/domain.operations/roles/deltas/getRoleDeltaTokens';
 import { getRepoAmbientRoleFoci } from '@src/domain.operations/roles/focus/ambient/getRepoAmbientRoleFoci';
 import { asRoleDeltasUnfocused } from '@src/domain.operations/roles/focus/asRoleDeltasUnfocused';
+import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecifier';
 
 /**
- * .what = apply an incremental role delta to the `prepare:rhachet` replay; null when the
- *   roles are absent or absolute (an absolute set is persisted by `--prep` itself)
- * .why = removals apply always, so the next install never re-links a removed role
- *   (critical: inventory.of=requirements.case=1); additions only under `--prep`, which
- *   asks to persist them
+ * .what = the specifiers that name a package role, apart from those that name a `.this` role
+ * .why = a `.this` role is no package link: the repo actor record holds it, so a link call
+ *        would fail to find it. a `.this` specifier is `.this/<slug>`, or an unqualified slug
+ *        that a `.this` dir holds
+ * .note = a slug that both a `.this` dir and a package hold goes to the record alone; the
+ *         record then links the package role of that slug, since it names an installed role
  */
-const setPrepareRhachetOfIncrementalOrNull = async (
-  input: { deltas: RoleDelta[] | null; prep: boolean },
-  context: ContextCli,
-): Promise<Awaited<ReturnType<typeof setPrepareRhachetRolesDelta>> | null> => {
-  if (input.deltas === null) return null;
-  const mode = getRoleDeltaMode({ deltas: input.deltas });
-  if (mode !== 'incremental') return null;
-  const additions = input.prep
-    ? getRoleDeltasOfKind({ deltas: input.deltas, kind: 'addition' })
-    : [];
-  const removals = getRoleDeltasOfKind({
+const asPackageSpecifiers = (input: {
+  specifiers: RoleSpecifier[];
+  slugsThis: string[];
+}): RoleSpecifier[] =>
+  input.specifiers.filter((specifier) => {
+    const { repo, role } = parseRoleSpecifier({ specifier });
+    if (repo === '.this') return false;
+    return repo !== null || !input.slugsThis.includes(role);
+  });
+
+/**
+ * .what = refuse a `-any` before any link moves
+ * .why = `any` is the one `.this` role every actor boots; the record converge refuses its
+ *        removal too, but only after the package links of the same init already moved
+ */
+const assertAnyIsKept = (input: { deltas: RoleDelta[] | null }): void => {
+  if (input.deltas === null) return;
+  const isAnyRemoved = getRoleDeltasOfKind({
     deltas: input.deltas,
     kind: 'subtraction',
-  });
-  return await setPrepareRhachetRolesDelta({ additions, removals }, context);
+  }).some((specifier) =>
+    isRoleAlwaysAmbient({ slug: parseRoleSpecifier({ specifier }).role }),
+  );
+  if (isAnyRemoved)
+    throw new ConstraintError(
+      'role any cannot be removed from the ambient set',
+      {
+        hint: REPO_ACTOR_ANY_KEPT_HINT,
+      },
+    );
 };
 
 /**
+ * .what = link the package roles this init's `--roles` names, before the record converges
+ * .why = the extant link paths validate each package role (unknown → fail fast, ambiguous →
+ *        refuse) and print the link trees; the record then makes the full link set match it
+ * .note = takes the deltas unfocused: a link is a whole role dir
+ * .note = returns whether an absolute link accumulated errors (a broken package)
+ */
+const setPackageRolesForDeltas = async (
+  input: { deltas: RoleDelta[] | null; slugsThis: string[] },
+  context: ContextCli,
+): Promise<{ hasErrors: boolean }> => {
+  if (input.deltas === null) return { hasErrors: false };
+  const deltas = input.deltas;
+  const mode = getRoleDeltaMode({ deltas });
+
+  // absolute: link each package role named; the record unlinks the rest
+  if (mode === 'absolute') {
+    const specifiers = asPackageSpecifiers({
+      specifiers: getRoleDeltasOfKind({ deltas, kind: 'absolute' }),
+      slugsThis: input.slugsThis,
+    });
+    if (specifiers.length === 0) return { hasErrors: false };
+    const result = await initRolesFromPackages({ specifiers }, context);
+    return { hasErrors: result.errors.length > 0 };
+  }
+
+  // incremental: adjust the package links relative to the current set (fail-fast)
+  await setIncrementalRoles(
+    {
+      additions: asPackageSpecifiers({
+        specifiers: getRoleDeltasOfKind({ deltas, kind: 'addition' }),
+        slugsThis: input.slugsThis,
+      }),
+      subtractions: getRoleDeltasOfKind({ deltas, kind: 'subtraction' }),
+    },
+    context,
+  );
+  return { hasErrors: false };
+};
+
+/**
+ * .what = print the keyrack manifest tree an init wrote or found
+ */
+const printKeyrackInitTree = (
+  input: Awaited<ReturnType<typeof initKeyrackRepoManifest>>,
+  context: ContextCli,
+): void => {
+  // output tree (use relative path for display)
+  const manifestRelative = input.manifestPath.startsWith(context.gitroot)
+    ? input.manifestPath.slice(context.gitroot.length + 1)
+    : input.manifestPath;
+  console.log('🔑 keyrack init');
+  console.log(`   ├─ org = ${input.org}`);
+  if (input.extends.length > 0) {
+    console.log('   ├─ extends');
+    input.extends.forEach((path, i) => {
+      const prefix = i === input.extends.length - 1 ? '   │  └─' : '   │  ├─';
+      console.log(`${prefix} ${path}`);
+    });
+  }
+  const effectMessage =
+    input.effect === 'created'
+      ? `created ${manifestRelative}`
+      : input.effect === 'updated'
+        ? `updated ${manifestRelative}`
+        : `found ${manifestRelative} (no changes)`;
+  console.log(`   └─ ${effectMessage}`);
+  console.log('');
+};
+
+/**
+ * .what = extend the keyrack manifest from the roles the record names
+ * .why = a bare init syncs keys (F10), so a role that declares keys never boots without them
+ * .note = a record whose roles declare no keyrack writes naught, so a repo with no keyed role
+ *         never needs an org to init; `--keys` asks for the write regardless
+ */
+const setKeyrackForRecord = async (
+  input: { roles: string[]; isAsked: boolean },
+  context: ContextCli,
+): Promise<void> => {
+  const keyracks = await discoverRoleKeyracks({ roles: input.roles }, context);
+  if (keyracks.length === 0 && !input.isAsked) return;
+
+  // an unasked sync with no detectable org names the fix; `--keys` still refuses loud
+  const orgDetected = await getOrgFromPackageJson({}, context);
+  if (!orgDetected && !input.isAsked) {
+    console.log('🔑 keyrack init');
+    console.log('   ├─ skipped, no org detectable from package.json');
+    console.log('   └─ to declare one, run');
+    console.log('      └─ npx rhachet keyrack init --for repo --org <org>');
+    console.log('');
+    return;
+  }
+
+  const result = await initKeyrackRepoManifest({ roles: input.roles }, context);
+  printKeyrackInitTree(result, context);
+};
+
+/**
+ * .what = the role deltas `--roles` names, or null when it names none
+ */
+const getRoleDeltasOrNull = (input: {
+  tokens: string[] | undefined;
+}): RoleDelta[] | null => {
+  if (!input.tokens || input.tokens.length === 0) return null;
+  return getRoleDeltas({ tokens: input.tokens });
+};
+
+/**
+ * .what = whether the record names `.this` roles alone, so no package role is linked
+ */
+const isRecordBareOfPackages = (input: {
+  roles: string[];
+  slugsThis: string[];
+}): boolean => input.roles.every((slug) => input.slugsThis.includes(slug));
+
+/**
+ * .what = whether the caller asked for a step by flag: `--hooks`, `--keys`, `--prep` or `--config`
+ * .why = an asked step was the work, so its caller is never shown the how-to-add-a-role hint
+ */
+const isStepAskedByFlag = (input: {
+  options: {
+    hooks?: boolean | string[];
+    keys?: boolean;
+    prep?: boolean;
+    config?: boolean;
+  };
+}): boolean =>
+  input.options.hooks !== undefined ||
+  input.options.keys === true ||
+  input.options.prep === true ||
+  input.options.config === true;
+
+/**
  * .what = adds the "init" command to the CLI
- * .why = enables initialization of roles from packages or config generation
+ * .why = converges the repo on its declared roles: the roles it names are linked and boot, and
+ *        their hooks and keys are synced. a bare `rhx init` is the install-time converge
+ *        (`prepare:rhachet` runs it); `--roles` / `±role` edit the repo actor record first
+ *
+ * .note = a repo that declares `.agent/actors.yml` takes its roles from the manifest; every
+ *         other repo takes them from the repo actor record (`actor.json`), which only init writes
  */
 export const invokeInit = ({ program }: { program: Command }): void => {
   program
     .command('init')
-    .description('initialize roles from packages or generate rhachet.use.ts')
+    .description(
+      'converge the repo on its actor record: link, boot, hook and key its roles',
+    )
     .option(
       '--roles <roles...>',
-      'role specifiers: bare names replace the set (mechanic behaver), or +role to add / -role to remove incrementally; role::<subject> boots one subject of the role, with all its hooks (mechanic::flow); list subjects via npx rhachet roles cost --all. refused beside .agent/actors.yml, which declares the roles instead',
+      'role specifiers: bare names replace the set (mechanic behaver), or +role to add / -role to remove incrementally (shorthand: rhx init +role); +role is how a .this role other than any becomes ambient; role::<subject> boots one subject of the role, with all its hooks (mechanic::flow); list subjects via npx rhachet roles cost --all. refused beside .agent/actors.yml, which declares the roles instead',
     )
     .option(
       '--hooks [brains...]',
-      'apply brain hooks (auto-detect brains if no args)',
+      'which brains to sync hooks for (hooks always sync; auto-detect brains if no args)',
     )
-    .option('--config', 'generate rhachet.use.ts config (legacy behavior)')
-    .option('--prep', 'persist init command to package.json prepare entries')
+    .option(
+      '--config',
+      'generate rhachet.use.ts config; the init still converges the record, links, boots and hooks',
+    )
+    .option(
+      '--prep',
+      'write `rhachet init` into the package.json prepare entries',
+    )
     .option(
       '--mode <mode>',
       'findsert preserves prior, upsert overwrites',
       'findsert',
     )
-    .option('--keys', 'initialize keyrack manifest (requires --roles)')
+    .option(
+      '--keys',
+      'write the keyrack manifest even when no role declares keys',
+    )
     .action(
       async (options: {
         roles?: string[];
@@ -90,7 +263,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           ? getRoleDeltaTokens({ raw: options.roles })
           : undefined;
 
-        // read `.agent/actors.yml`, if the repo declares one; absent → today's behavior (case=5)
+        // read `.agent/actors.yml`, if the repo declares one; absent → the repo actor record
         const { getActorsManifest } = await import(
           '@src/domain.operations/actor/manifest/getActorsManifest'
         );
@@ -106,7 +279,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             },
           );
 
-        // refuse: `--prep` writes a `--roles` replay, and a manifest is already the replay
+        // refuse: `--prep` writes the replay, and a manifest is already the replay
         if (actorsManifest && options.prep)
           throw new ConstraintError(
             '--prep is refused beside .agent/actors.yml',
@@ -116,45 +289,14 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             },
           );
 
-        // validate: --prep requires --roles
-        if (options.prep && (!rolesDecoded || rolesDecoded.length === 0)) {
-          throw new ConstraintError('--prep requires --roles', {
-            prep: options.prep,
-            roles: rolesDecoded,
-          });
-        }
+        // parse the deltas once (absolute vs incremental) when roles are present
+        const deltas = getRoleDeltasOrNull({ tokens: rolesDecoded });
+        assertAnyIsKept({ deltas });
 
-        // validate: --keys requires --roles, or a manifest to name them
-        if (
-          options.keys &&
-          !actorsManifest &&
-          (!rolesDecoded || rolesDecoded.length === 0)
-        ) {
-          throw new ConstraintError(
-            '--keys requires --roles to specify which role keyracks to extend',
-            {
-              example: 'npx rhachet init --keys --roles mechanic dispatcher',
-            },
-          );
-        }
-
-        // parse the deltas once (absolute vs incremental) when roles are present.
-        // the slugs below carry no sigil (`+architect` / `-reviewer`), and they DO carry the
-        //   focus: `--prep` writes them into the replay, so a fresh install keeps it.
-        //   🔴 never swap them for the unfocused slugs — the replay would boot the whole role
-        const deltas =
-          rolesDecoded && rolesDecoded.length > 0
-            ? getRoleDeltas({ tokens: rolesDecoded })
-            : null;
-        const roleSlugsForFlags = getRoleSlugsForFlags({ deltas });
-
-        // a link and a keyrack read the role alone (`--keys` takes these); a focus rides only
-        //   in the ambient record and the `prepare:rhachet` replay
+        // a link, a keyrack and the record read the role alone; a focus rides only in the
+        //   foci record beside the repo actor
         const deltasUnfocused =
           deltas === null ? null : asRoleDeltasUnfocused({ deltas });
-        const roleSlugsUnfocused = getRoleSlugsForFlags({
-          deltas: deltasUnfocused,
-        });
 
         // the roles linked before this init, so its receipt names a focus change only on a
         //   role the repo already held
@@ -181,87 +323,98 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             ).getActorsManifestLinkPlan({ manifest: actorsManifest }, context)
           : null;
 
-        // flag: --roles => put the repo actor's brain dir in the split layout BEFORE the role
-        //   inits, so an init that writes through `<repo>/.claude` meets the layout it lives in
-        //   (inventory.of=requirements.case=8). bare `rhx init` and `--hooks` run no inits
-        const layoutBeforeInits =
-          deltas !== null || actorsManifest
-            ? await setRepoActorBrainDirLayoutBeforeInits({
-                repoPath: context.gitroot,
-              })
-            : null;
+        // put the repo actor's brain dir in the split layout BEFORE the role inits, so an
+        //   init that writes through `<repo>/.claude` meets the layout it lives in
+        //   (inventory.of=requirements.case=8). a bare init links roles too, so every form
+        const layoutBeforeInits = await setRepoActorBrainDirLayoutBeforeInits({
+          repoPath: context.gitroot,
+        });
 
-        // flag: --roles => init roles from packages (absolute or incremental).
-        // absolute mode may accumulate errors; incremental fails fast (throws).
-        // the iife yields a boolean so the error state stays an immutable const
-        const rolesInitHasErrors = await (async (): Promise<boolean> => {
-          // manifest: link the declared union; extant links stay (F4)
-          if (manifestLinkPlan) {
-            const result = await initRolesFromPackages(
+        // link the roles, converge them to their source, and sync the keys they declare
+        const slugsThis = getAllRepoThisRoleSlugs({}, context);
+        const converged = await (async (): Promise<{
+          hasErrors: boolean;
+          recordRoles: string[] | null;
+        }> => {
+          // manifest: link the declared union, then converge the links to the declaration
+          if (actorsManifest && manifestLinkPlan) {
+            const linked = await initRolesFromPackages(
               { specifiers: manifestLinkPlan.roleSpecifiers },
               context,
             );
-            return result.errors.length > 0;
-          }
-          if (!deltasUnfocused) return false;
-
-          const mode = getRoleDeltaMode({ deltas: deltasUnfocused });
-
-          // absolute: replace the whole set (legacy behavior)
-          if (mode === 'absolute') {
-            const result = await initRolesFromPackages(
+            const { reportLines } = await (
+              await import(
+                '@src/domain.operations/actor/manifest/setActorsManifestConverged'
+              )
+            ).setActorsManifestConverged(
               {
-                specifiers: getRoleDeltasOfKind({
-                  deltas: deltasUnfocused,
-                  kind: 'absolute',
-                }),
+                manifest: actorsManifest,
+                declared: manifestLinkPlan.declared,
+                warnings: manifestLinkPlan.warnings,
               },
               context,
             );
-            return result.errors.length > 0;
+            // the tree closes on its own blank line, as every block of init does
+            reportLines.forEach((line) => console.log(line));
+            console.log('');
+
+            // flag: --keys => the declared union's keys
+            if (options.keys) {
+              const { asRoleSlugsOfSpecifiers } = await import(
+                '@src/domain.operations/actor/manifest/asRoleSlugsOfSpecifiers'
+              );
+              const roles = asRoleSlugsOfSpecifiers({
+                specifiers: manifestLinkPlan.roleSpecifiers,
+              });
+              if (roles.length > 0)
+                printKeyrackInitTree(
+                  await initKeyrackRepoManifest({ roles }, context),
+                  context,
+                );
+            }
+            return { hasErrors: linked.errors.length > 0, recordRoles: null };
           }
 
-          // incremental: adjust the set relative to the current set
-          // (fail-fast: setIncrementalRoles throws on error, caught by invoke.ts)
-          if (mode === 'incremental') {
-            await setIncrementalRoles(
+          // record: a lens typo halts with its did-you-mean, before any link moves
+          if (deltasUnfocused !== null)
+            await assertInitAdditionsNotLensTypos(
               {
                 additions: getRoleDeltasOfKind({
                   deltas: deltasUnfocused,
                   kind: 'addition',
                 }),
-                subtractions: getRoleDeltasOfKind({
-                  deltas: deltasUnfocused,
-                  kind: 'subtraction',
-                }),
+                slugsThis,
               },
               context,
             );
-            return false;
-          }
 
-          return false;
-        })();
-
-        // manifest => converge the links to the declaration, after the link pass, and name
-        //   each change made, so a clean init prints `in sync` (F6)
-        if (actorsManifest && manifestLinkPlan) {
-          const { reportLines } = await (
-            await import(
-              '@src/domain.operations/actor/manifest/setActorsManifestConverged'
-            )
-          ).setActorsManifestConverged(
-            {
-              manifest: actorsManifest,
-              declared: manifestLinkPlan.declared,
-              warnings: manifestLinkPlan.warnings,
-            },
+          // record: link the package roles `--roles` names (validated, with their link trees)
+          const linksForDeltas = await setPackageRolesForDeltas(
+            { deltas: deltasUnfocused, slugsThis },
             context,
           );
-          // the tree closes on its own blank line, as every block of init does
-          reportLines.forEach((line) => console.log(line));
-          console.log('');
-        }
+
+          // converge the record, then make the package links match it
+          const record = await setRepoActorRecordForInit(
+            { deltas: deltasUnfocused },
+            context,
+          );
+          if (record.lines) console.log([...record.lines, ''].join('\n'));
+
+          // the record is the one list of roles, so `prepare:rhachet` carries none (S7)
+          if (options.prep) await persistPrepareEntries({}, context);
+          if (!options.prep) await setPrepareRhachetBare({}, context);
+
+          // sync keys, always (F10), from the roles the record names
+          await setKeyrackForRecord(
+            { roles: record.roles, isAsked: options.keys === true },
+            context,
+          );
+          return {
+            hasErrors: linksForDeltas.hasErrors || record.hasPackageErrors,
+            recordRoles: record.roles,
+          };
+        })();
 
         // record the foci beside the repo actor, and name each focus change
         //   .note = stdout, as every init receipt is; enroll writes its receipts to stderr,
@@ -274,81 +427,23 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           lines.forEach((line) => console.log(line));
         }
 
-        // an incremental delta reaches the `prepare:rhachet` replay, so the next install
-        // never re-links a removed role (critical: inventory.of=requirements.case=1)
-        const prepareDelta = await setPrepareRhachetOfIncrementalOrNull(
-          { deltas, prep: options.prep === true },
+        // re-render every brain dir boot, after the links land. it precedes the hook sync,
+        //   so a repo never drops its boot hooks before boot.md exists
+        const { syncAndReportBrainDirBoots } = await import(
+          '../../domain.operations/init/boots/syncAndReportBrainDirBoots'
+        );
+        const boots = await syncAndReportBrainDirBoots(
+          {
+            repoPath: context.gitroot,
+            env: process.env,
+            symlinkPrior: layoutBeforeInits?.symlink ?? null,
+          },
           context,
         );
 
-        // flag: --keys => init keyrack manifest (after roles); plain slugs only.
-        //   under a manifest, the slugs are the declared union's
-        const roleSlugsForKeys = manifestLinkPlan
-          ? (
-              await import(
-                '@src/domain.operations/actor/manifest/asRoleSlugsOfSpecifiers'
-              )
-            ).asRoleSlugsOfSpecifiers({
-              specifiers: manifestLinkPlan.roleSpecifiers,
-            })
-          : roleSlugsUnfocused;
-        if (options.keys && roleSlugsForKeys.length > 0) {
-          const result = await initKeyrackRepoManifest(
-            { roles: roleSlugsForKeys },
-            context,
-          );
-
-          // output tree (use relative path for display)
-          const manifestRelative = result.manifestPath.startsWith(
-            context.gitroot,
-          )
-            ? result.manifestPath.slice(context.gitroot.length + 1)
-            : result.manifestPath;
-
-          console.log('🔑 keyrack init');
-          console.log(`   ├─ org: ${result.org}`);
-          if (result.extends.length > 0) {
-            console.log('   ├─ extends:');
-            result.extends.forEach((path, i) => {
-              const prefix =
-                i === result.extends.length - 1 ? '   │  └─' : '   │  ├─';
-              console.log(`${prefix} ${path}`);
-            });
-          }
-          const effectMessage =
-            result.effect === 'created'
-              ? `created ${manifestRelative}`
-              : result.effect === 'updated'
-                ? `updated ${manifestRelative}`
-                : `found ${manifestRelative} (no changes)`;
-          console.log(`   └─ ${effectMessage}`);
-          console.log('');
-        }
-
-        // flag: --roles or --hooks => re-render every brain dir boot, after the links land.
-        // it precedes the hook sync, so a repo never drops its boot hooks before boot.md exists.
-        //   the render graph loads here, at call time: `init --help` and a bare `init` never
-        //   reach it (rule.require.thinnest-import-path)
-        const boots = await (async () => {
-          if (deltas === null && !actorsManifest && options.hooks === undefined)
-            return { exitCode: 0 as const, repoActorRendered: true };
-          const { syncAndReportBrainDirBoots } = await import(
-            '../../domain.operations/init/boots/syncAndReportBrainDirBoots'
-          );
-          return syncAndReportBrainDirBoots(
-            {
-              repoPath: context.gitroot,
-              env: process.env,
-              symlinkPrior: layoutBeforeInits?.symlink ?? null,
-            },
-            context,
-          );
-        })();
-
-        // flag: --hooks => apply hooks, only once the default boot.md rendered;
-        // the iife yields a boolean so the error state stays an immutable const
+        // sync hooks, always (F10), once the default boot.md rendered;
+        //   `--hooks <brains...>` narrows the brains
         const hooksHaveErrors = await (async (): Promise<boolean> => {
-          if (options.hooks === undefined) return false;
           if (!boots.repoActorRendered) return false;
           const brains =
             Array.isArray(options.hooks) && options.hooks.length > 0
@@ -358,32 +453,22 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           return hookResult.errors.length > 0;
         })();
 
-        // flag: --prep => persist to package.json; unsigiled slugs, focus kept.
-        // an incremental delta already applied itself to an extant entry above; a full
-        // write here would replace the extant roles with the additions alone
-        const isPrepareDeltaApplied =
-          prepareDelta !== null && prepareDelta.effect !== 'ABSENT';
-        if (
-          options.prep &&
-          roleSlugsForFlags.length > 0 &&
-          !isPrepareDeltaApplied
-        ) {
-          await persistPrepareEntries(
-            {
-              hooks: options.hooks !== undefined,
-              roles: roleSlugsForFlags,
-            },
-            context,
-          );
-        }
-
         // flag: --config => generate rhachet.use.ts
         if (options.config) {
           await generateRhachetUseTs({ mode: options.mode }, context);
         }
 
+        // a bare init, no flag asked, in a repo with no package role → show how to add one;
+        //   an asked `--hooks`, `--keys`, `--prep` or `--config` was the work, never a lost caller
+        const isRecordBare =
+          converged.recordRoles !== null &&
+          isRecordBareOfPackages({ roles: converged.recordRoles, slugsThis });
+        const isFlagAsked = isStepAskedByFlag({ options });
+        if (deltas === null && isRecordBare && !isFlagAsked)
+          await showInitUsageInstructions(context);
+
         // exit with failure if any init step accumulated errors
-        const hasErrors = rolesInitHasErrors || hooksHaveErrors;
+        const hasErrors = [converged.hasErrors, hooksHaveErrors].includes(true);
         if (hasErrors) process.exit(1);
 
         // exit by the brain dir sync's own rule: 2 for a human fix, 1 for a malfunction
@@ -404,18 +489,6 @@ export const invokeInit = ({ program }: { program: Command }): void => {
               '',
             ].join('\n'),
           );
-
-        // no flags => show usage instructions
-        const hasAnyFlag =
-          rolesDecoded ||
-          actorsManifest ||
-          options.keys ||
-          options.hooks !== undefined ||
-          options.prep ||
-          options.config;
-        if (!hasAnyFlag) {
-          await showInitUsageInstructions(context);
-        }
       },
     );
 };

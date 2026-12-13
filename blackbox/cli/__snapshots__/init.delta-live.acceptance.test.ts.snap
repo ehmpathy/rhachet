@@ -6,11 +6,36 @@ exports[`init role delta → a delta actor with a live clone (acceptance) given:
    │  └─ - bhrain/driver
    └─ untouched (2)
 
+🎭 repo actor
+   ├─ updated — 2 roles
+   ├─ removed
+   │  └─ driver
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ updated .agent/keyrack.yml
+
 🧠 brain://hash=692c8604
    ├─ boot.md
    │  └─ upgraded — 1 role
    └─ drift
       └─ 1 clone had its drift file updated to this boot; it loads that file at its next compaction
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   ├─ hash=692c8604
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

@@ -8,6 +8,7 @@
 !/.gitignore
 !/actor.via.repo=ambient/
 /actor.via.repo=ambient/*
+!/actor.via.repo=ambient/actor.json
 !/actor.via.repo=ambient/brain/
 /actor.via.repo=ambient/brain/*
 !/actor.via.repo=ambient/brain/.claude/

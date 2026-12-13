@@ -13,8 +13,8 @@ import { join } from 'node:path';
  *   asserts a role reached a boot by that text alone
  * .note = the path is the realpath: the brain-dir writers canonicalize their `repoPath`, so a
  *   symlinked temp dir would otherwise part the path a test computes from the one written
- * .note = a native role (`repo=.this`) also gets a `boot.yml` that says its one brief, since
- *   a native role boots only once it declares one
+ * .note = a .this role (`repo=.this`) also gets a `boot.yml` that says its one brief, since
+ *   a .this role boots only once it declares one
  * .note = `gitignore`, when given, is written verbatim as the repo's `.gitignore` — a suite that
  *   asserts what git sees names the exact lines it rests on
  */
@@ -37,7 +37,7 @@ export const genSampleRepoWithRoles = (input: {
       join(roleDir, 'briefs', 'core.md'),
       `${role.role} brief body`,
     );
-    // a native role boots only once it declares a boot.yml; a linked one boots all it holds
+    // a .this role boots only once it declares a boot.yml; a linked one boots all it holds
     if (role.repo === '.this')
       writeFileSync(
         join(roleDir, 'boot.yml'),

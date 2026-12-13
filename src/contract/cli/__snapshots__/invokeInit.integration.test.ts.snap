@@ -1,7 +1,16 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t0] <repo>/.claude is a real dir with a COMMITTED hand AGENTS.md then: it migrates the dir: boot files drop, the rest move, and the link lands 1`] = `
-"🧠 brain://repo=ambient
+"🎭 repo actor
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+🔑 keyrack init
+   ├─ skipped, no org detectable from package.json
+   └─ to declare one, run
+      └─ npx rhachet keyrack init --for repo --org <org>
+
+🧠 brain://repo=ambient
    ├─ moved
    │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
    ├─ dropped
@@ -10,6 +19,10 @@ exports[`invokeInit (integration) given: [case2] init against the brain dirs whe
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

@@ -10,12 +10,12 @@ import { join } from 'node:path';
  * .mock = the npm package load leaf (`importPackageExports`)
  * .why = each case below needs a `rhachet-roles-<slug>` package whose load either fails
  *        outright, yields a malformed registry, or yields a well-formed one. a real one
- *        would need a published (or pnpm-installed) fixture package PER case, inside each
+ *        would need a published (or pnpm-installed) fixture package per case, inside each
  *        temp repo's own node_modules — a package install per case, which the test-speed
  *        mandate and `rule.forbid.npm-in-tests` both argue against.
  * .real = the leaf's own real-load behavior is covered by its own tests, beside it at
- *         `src/infra/importEsmSafe/`; and the real end-to-end load runs in
- *         `src/contract/cli/invokeInit.integration.test.ts`, which installs role packages.
+ *         `src/infra/importEsmSafe/`; and the real end-to-end load runs over the built
+ *         binary in `blackbox/cli/init.hooks.acceptance.test.ts`, in a real node child.
  * .note = the FILESYSTEM is NOT mocked here. every case writes a real `.agent/` tree into
  *         a real temp dir, so the directory walk under test — the `repo=` scan, the
  *         `repo=.this` skip, the `role=` filter — runs against real dirents.
@@ -24,7 +24,7 @@ jest.mock('@src/infra/importEsmSafe/importPackageExports');
 
 import { getLinkedRolesWithHooks } from './getLinkedRolesWithHooks';
 
-const mockImportPackageExports = importPackageExports as jest.Mock;
+const mockImportPackageExports = jest.mocked(importPackageExports);
 
 /**
  * .what = a real repo dir that holds a real `.agent/` tree of linked repos and roles
@@ -58,7 +58,7 @@ const genRepoWithLinkedRoles = (input: {
  * .why = the healthy peer in each isolation case, so its survival is provable
  */
 const asHealthyRegistryModule = (input: { slug: string; role: string }) => ({
-  ok: true,
+  ok: true as const,
   module: {
     getRoleRegistry: () => ({
       slug: input.slug,
@@ -433,4 +433,119 @@ describe('getLinkedRolesWithHooks (integration)', () => {
       });
     });
   });
+
+  given(
+    '[case9] a manifest whose ambient actor declares a budgeted .this lens',
+    () => {
+      when('[t0] the root hook sync reads the roles', () => {
+        // .why = the carrier must be a role every bare enroll boots. under a manifest the
+        //        `ambient:` actor names that set, not the repo actor record, so the carrier
+        //        reads the same resolver the boot render reads
+        const scene = useBeforeAll(async () => {
+          const gitroot = genRepoWithLinkedRoles({
+            slug: 'getLinkedRoles-manifest-lens-carrier',
+            linked: { '.this': ['any', 'tuner'] },
+          });
+          writeFileSync(
+            join(gitroot, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+            'briefs:\n  say: []\n',
+          );
+          writeFileSync(
+            join(gitroot, '.agent', 'repo=.this', 'role=tuner', 'boot.yml'),
+            'budget:\n  tokens: 5_000\nbriefs:\n  say: []\n',
+          );
+          writeFileSync(
+            join(gitroot, '.agent', 'actors.yml'),
+            [
+              "ambient: '@crew'",
+              'actor:',
+              '  - slug: crew',
+              '    brain: claude',
+              '    roles: [.this/any, .this/tuner]',
+              '',
+            ].join('\n'),
+          );
+          const context = new ContextCli({ cwd: gitroot, gitroot });
+          return getLinkedRolesWithHooks({ rolesHeld: null }, context);
+        });
+
+        then('the lens the ambient actor declares carries the sweep', () => {
+          expect(scene.errors).toEqual([]);
+          expect(
+            scene.roles.map((role) => `${role.repo}/${role.slug}`),
+          ).toEqual(['.this/tuner']);
+        });
+      });
+    },
+  );
+
+  given(
+    '[case10] a manifest whose ambient actor names a role that is not linked',
+    () => {
+      // .why = the ambient read is a fact of the repo actor, not of the seat derived: a fault
+      //        there must not fail a peer actor's derivation, and the root sync must name it
+      const genScene = () => {
+        mockImportPackageExports.mockImplementation(async () =>
+          asHealthyRegistryModule({ slug: 'goodpkg', role: 'surfer' }),
+        );
+        const gitroot = genRepoWithLinkedRoles({
+          slug: 'getLinkedRoles-ambient-unlinked',
+          linked: { '.this': ['any'], goodpkg: ['surfer'] },
+        });
+        writeFileSync(
+          join(gitroot, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+          'briefs:\n  say: []\n',
+        );
+        writeFileSync(
+          join(gitroot, '.agent', 'actors.yml'),
+          [
+            "ambient: '@crew'",
+            'actor:',
+            '  - slug: crew',
+            '    brain: claude',
+            '    roles: [.this/any, goodpkg/ghost]',
+            '',
+          ].join('\n'),
+        );
+        return new ContextCli({ cwd: gitroot, gitroot });
+      };
+
+      when('[t0] a peer actor with only a package role derives', () => {
+        const scene = useBeforeAll(async () =>
+          getLinkedRolesWithHooks({ rolesHeld: ['surfer'] }, genScene()),
+        );
+
+        then('the derivation completes with its own role, and no fault', () => {
+          expect(scene.errors).toEqual([]);
+          expect(
+            scene.roles.map((role) => `${role.repo}/${role.slug}`),
+          ).toEqual(['goodpkg/surfer']);
+        });
+      });
+
+      when('[t1] the root hook sync reads every role', () => {
+        const scene = useBeforeAll(async () =>
+          getLinkedRolesWithHooks({ rolesHeld: null }, genScene()),
+        );
+
+        then('the ambient fault is named under .this/any, with its fix', () => {
+          expect(scene.errors).toHaveLength(1);
+          expect(scene.errors[0]).toMatchObject({
+            repoSlug: '.this',
+            roleSlug: 'any',
+            phase: 'load',
+          });
+          expect(scene.errors[0]?.error.message).toContain(
+            "declares role 'goodpkg/ghost', which is not linked",
+          );
+        });
+
+        then('the package role still loads', () => {
+          expect(
+            scene.roles.map((role) => `${role.repo}/${role.slug}`),
+          ).toContain('goodpkg/surfer');
+        });
+      });
+    },
+  );
 });

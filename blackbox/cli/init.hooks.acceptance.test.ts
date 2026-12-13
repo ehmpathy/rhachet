@@ -111,6 +111,10 @@ describe('rhachet init --hooks', () => {
       then('role is linked', () => {
         expect(result.stdout).toContain('repo=test/role=tester');
       });
+
+      then('stdout indicates hooks were created (every init syncs hooks, F10)', () => {
+        expect(result.stdout).toContain('created');
+      });
     });
 
     when('[t2] init --hooks to apply hooks', () => {
@@ -133,8 +137,8 @@ describe('rhachet init --hooks', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('stdout indicates hooks were created', () => {
-        expect(result.stdout).toContain('created');
+      then('stdout indicates no changes needed (the link already synced them)', () => {
+        expect(result.stdout).toContain('no changes needed');
       });
 
       then('claude settings.json has SessionStart hooks', async () => {
@@ -267,8 +271,15 @@ describe('rhachet init --hooks', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('hooks are applied', () => {
-        expect(result.stdout).toContain('created');
+      then('hooks are applied to the named brain', async () => {
+        expect(result.stdout).toContain('✨ hooks');
+        const config = JSON.parse(
+          await fs.readFile(
+            path.join(repo.path, '.claude', 'settings.of.repo.json'),
+            'utf-8',
+          ),
+        );
+        expect(config.hooks.SessionStart.length).toBeGreaterThan(0);
       });
     });
   });
@@ -549,6 +560,66 @@ module.exports = { getRoleRegistry };
     });
   });
 
+  given('[case7.1] an enrolled actor whose settings.of.repo.json is corrupt', () => {
+    // a hook entry whose `hooks` is no list: the derive refuses it, names the file, and names
+    //   the restore; the actor fault tree is what a human reads, so it is locked here
+    const actorHash = 'c0ffee00';
+    const repo = useBeforeAll(async () => {
+      const r = await genTestTempRepo({ fixture: 'with-role-hooks' });
+      invokeWithoutGrove({
+        args: ['init', '--roles', 'tester', '--hooks'],
+        cwd: r.path,
+      });
+      const actorDir = path.join(
+        r.path,
+        '.agent/.actors',
+        `actor.via.hash=${actorHash}`,
+      );
+      const actorBrainClaudeDir = path.join(actorDir, 'brain', '.claude');
+      await fs.mkdir(actorBrainClaudeDir, { recursive: true });
+      await fs.writeFile(
+        path.join(actorDir, 'actor.json'),
+        JSON.stringify({ schemaVersion: 1, brain: 'claude-code', roles: ['tester'] }) + '\n',
+        'utf-8',
+      );
+      await fs.writeFile(
+        path.join(actorBrainClaudeDir, 'settings.of.repo.json'),
+        JSON.stringify(
+          { hooks: { SessionStart: [{ matcher: '*', hooks: 'not-a-list' }] } },
+          null,
+          2,
+        ),
+        'utf-8',
+      );
+      const result = invokeWithoutGrove({
+        args: ['init', '--hooks'],
+        cwd: r.path,
+        logOnError: false,
+      });
+      return { result };
+    });
+
+    when('[t0] init --hooks re-run', () => {
+      then('exits 1 — a hook sync fault is a malfunction', () => {
+        expect(repo.result.status).toEqual(1);
+      });
+
+      then('the actor reads as a fault, its cause and its restore beneath it', () => {
+        expect(repo.result.stdout).toContain(`✗ hash=${actorHash}`);
+        expect(repo.result.stdout).toContain(
+          'settings.of.repo.json is corrupt — a hook entry holds `hooks` that is not a list',
+        );
+      });
+
+      then('the per-actor fault tree a human reads is locked', () => {
+        const stdout = repo.result.stdout;
+        const blockAt = stdout.indexOf('🧢 apply hooks to enrolled actors...');
+        expect(blockAt).toBeGreaterThan(-1);
+        expect(asSnapshotSafe(stdout.slice(blockAt))).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case8] a role that declares a role boot hook (D3)', () => {
     // the brain dir boot.md supersedes each `rhachet roles boot` onBoot hook, so discovery drops
     // it and the per-author reconcile deletes the extant one. the adhoc route.drive onBoot hook
@@ -781,8 +852,10 @@ module.exports = { getRoleRegistry };
           args: ['init', '--roles', 'tester'],
           cwd: repo.path,
         });
+        // an absolute `--roles reviewer` would set the package roles to reviewer alone, so
+        //   the second role joins via `+`, which keeps tester
         invokeWithoutGrove({
-          args: ['init', '--roles', 'reviewer'],
+          args: ['init', '--roles', '+reviewer'],
           cwd: repo.path,
         });
 
@@ -830,19 +903,13 @@ module.exports = { getRoleRegistry };
       });
     });
 
-    when('[t1] one role is unlinked', () => {
-      // the re-sync and the reads run once; each then reads the shared result
+    when('[t1] one role is removed via init -tester', () => {
+      // the record names each ambient role, so a removal goes through it: a symlink
+      //   deleted by hand is re-linked by the next init, since the record still names it.
+      //   the re-sync and the reads run once; each then reads the shared result
       const sceneAfterUnlink = useBeforeAll(async () => {
-        // remove tester role symlink
-        const testerSymlink = path.join(
-          repo.path,
-          '.agent/repo=test/role=tester',
-        );
-        await fs.rm(testerSymlink, { recursive: true, force: true });
-
-        // re-run init --hooks
         const result = invokeWithoutGrove({
-          args: ['init', '--hooks'],
+          args: ['init', '--roles', '-tester'],
           cwd: repo.path,
         });
         const configPath = path.join(repo.path, '.claude', 'settings.of.repo.json');

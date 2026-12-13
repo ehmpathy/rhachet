@@ -11,6 +11,10 @@ import { join } from 'node:path';
 
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import {
+  getAllHookDispatchManifestRows,
+  HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
@@ -206,7 +210,7 @@ describe('role inits meet the split brain dir layout', () => {
     });
   });
 
-  given('[case2] a migrated repo with no hooked roles and no settings.of.repo.json', () => {
+  given('[case2] a migrated repo whose settings.of.repo.json was removed', () => {
     const scene = useBeforeAll(async () => {
       const repo = await genTestTempRepo({ fixture: 'with-roles-full' });
       const home = genHomeWithGrove({ slug: 'role-inits-nohooks-home' });
@@ -223,7 +227,7 @@ describe('role inits meet the split brain dir layout', () => {
       return { repo, home };
     });
 
-    when('[t0] rhx init --roles reviewer, with no hook sync', () => {
+    when('[t0] rhx init --roles reviewer, with no --hooks flag', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: ['init', '--roles', 'reviewer'],
@@ -237,10 +241,24 @@ describe('role inits meet the split brain dir layout', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('settings.of.repo.json is a real file, findserted empty', () => {
+      then('settings.of.repo.json is a real file again', () => {
         const path = join(scene.repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.of.repo.json');
         expect(lstatSync(path).isFile()).toBe(true);
-        expect(readFileSync(path, 'utf8')).toEqual('{}\n');
+      });
+
+      // every init syncs hooks (F15), so the findserted `{}` meets the sync before the run ends;
+      //   the bare `{}` findsert itself is proven in setBrainDirSettingsLayout.integration [case1].
+      //   the settings carry one dispatcher per event; the role's own rule is a manifest row
+      then('the sync wrote its dispatcher into it, and the reviewer rule beside it', async () => {
+        expect(
+          JSON.stringify(
+            getRepoSettings({ repoPath: scene.repo.path }).hooks?.SessionStart,
+          ),
+        ).toContain(HOOK_DISPATCH_AUTHOR);
+        const rows = await getAllHookDispatchManifestRows({
+          claudeDir: join(scene.repo.path, REPO_ACTOR_BRAIN_DIR),
+        });
+        expect(rows.map((row) => row.author)).toContain('repo=test/role=reviewer');
       });
     });
   });

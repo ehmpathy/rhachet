@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, symlinkSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -105,6 +105,49 @@ describe('shell dispatch', () => {
         expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
           'stdout-run-bun-roles-boot-help',
         );
+      });
+    });
+  });
+
+  /**
+   * .what = a bin dir where bun never built its binaries — a checkout on a host with no bun,
+   *   read through the `link:.` self-link
+   * .why = `run.bun` once exec'd the absent `.bc` and died with 127 and no hint, so every
+   *   `npx rhachet run` in such a checkout failed. jit serves every command, so it answers
+   */
+  given('[case4] a bin dir with no bun binaries', () => {
+    const scene = useBeforeAll(async () => {
+      const binDir = genTempDir({ slug: 'run-dispatch-no-bun' });
+      symlinkSync(resolve(PATH_BIN, 'run.bun'), join(binDir, 'run.bun'));
+      symlinkSync(resolve(PATH_BIN, 'run.jit'), join(binDir, 'run.jit'));
+      return { binDir };
+    });
+
+    when('[t0] run.bun roles cost --help', () => {
+      const result = useBeforeAll(async () =>
+        spawnSync(join(scene.binDir, 'run.bun'), ['roles', 'cost', '--help'], {
+          encoding: 'utf-8',
+        }),
+      );
+
+      then('jit answers in its place: exit 0, the roles cost help', () => {
+        expect(result.stderr).not.toContain('No such file or directory');
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('cost');
+      });
+    });
+
+    when('[t1] run.bun run --help', () => {
+      const result = useBeforeAll(async () =>
+        spawnSync(join(scene.binDir, 'run.bun'), ['run', '--help'], {
+          encoding: 'utf-8',
+        }),
+      );
+
+      then('jit answers in its place: exit 0, the run help', () => {
+        expect(result.stderr).not.toContain('No such file or directory');
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('--skill');
       });
     });
   });

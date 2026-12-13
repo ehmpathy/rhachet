@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`findsertAgentEphemeralGitignore given: [case7] a git repo whose index is locked when: [t0] the self-ignore is created then: it throws a MalfunctionError that names the dir 1`] = `
+"💥 MalfunctionError: could not untrack the dir before its .gitignore
+
+{
+  "dir": "$REPO/.agent/.cache",
+  "pathspecs": [
+    "."
+  ],
+  "hint": "read git's message in the cause; if it names an index.lock, another git process holds the index: let it end (or remove the stale .git/index.lock), then rerun"
+}"
+`;

@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`persistPrepareEntries given: [case4] error boundaries when: [t0] no package.json then: error: no package.json found 1`] = `
+"✋ ConstraintError: no package.json found
+
+{
+  "gitroot": "$TEMP_DIR",
+  "pkgPath": "$TEMP_DIR/package.json",
+  "hint": "create a package.json at the gitroot first (pnpm init), then retry"
+}"
+`;
+
+exports[`persistPrepareEntries given: [case4] error boundaries when: [t1] invalid package.json then: error: invalid package.json 1`] = `
+"✋ ConstraintError: invalid package.json
+
+{
+  "pkgPath": "$TEMP_DIR/package.json",
+  "hint": "open $TEMP_DIR/package.json, fix the json at the parse error, then rerun"
+}"
+`;

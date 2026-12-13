@@ -68,7 +68,8 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case1.1] two mods
 ✨ hooks
    └─ no changes needed
 
-
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 🧢 the modded role moved
    ├─ role    = test/lifeguard
@@ -138,7 +139,8 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case1] a mod pinn
 ✨ hooks
    └─ no changes needed
 
-
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 🧢 the modded role moved
    ├─ role    = test/surfer
@@ -204,7 +206,8 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case2] a release 
 ✨ hooks
    └─ no changes needed
 
-
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 🧢 a mod no longer applies
    └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeouts.md\` matches no briefs file the role holds
@@ -251,7 +254,8 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case3] a stray fi
 ✨ hooks
    └─ no changes needed
 
-
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 🧢 the modded role moved
    ├─ role    = test/surfer
@@ -307,7 +311,8 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case4] a modded r
 ✨ hooks
    └─ no changes needed
 
-
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 🧢 the modded role moved
    ├─ role    = test/surfer

@@ -32,14 +32,15 @@ const getActorBootMd = (input: { repo: string; hashDir: string }): Promise<strin
   );
 
 /**
- * .what = a native `.this` role beside the linked ones
+ * .what = the native `repo=.this/role=any` beside the linked ones
  * .why = an enroll whose roleset equals the ambient set is a clone of the repo actor, never a
- *        hash actor; a second ambient role makes `--roles surfer` its own hash actor
+ *        hash actor; a second ambient role makes `--roles surfer` its own hash actor. `any` is
+ *        the one native role that is ambient, so it is the native role that can be that second
  */
-const putNativeRoleLifeguard = async (input: { repo: string }): Promise<void> => {
-  const roleDir = path.join(input.repo, '.agent', 'repo=.this', 'role=lifeguard');
+const putNativeRoleAny = async (input: { repo: string }): Promise<void> => {
+  const roleDir = path.join(input.repo, '.agent', 'repo=.this', 'role=any');
   await fs.mkdir(path.join(roleDir, 'briefs'), { recursive: true });
-  await fs.writeFile(path.join(roleDir, 'readme.md'), '# lifeguard, native\n');
+  await fs.writeFile(path.join(roleDir, 'readme.md'), '# any, native\n');
   await fs.writeFile(
     path.join(roleDir, 'boot.yml'),
     'always:\n  briefs:\n    say:\n      - briefs/rule.require.whistle.md\n',
@@ -87,7 +88,7 @@ describe('rhx enroll — two repos that ship one role slug', () => {
   given('[case1] alpha and beta each ship role surfer, both linked', () => {
     const repo = useBeforeAll(async () => {
       const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
-      await putNativeRoleLifeguard({ repo: one.path });
+      await putNativeRoleAny({ repo: one.path });
       await invoke({
         args: ['init', '--roles', 'alpha/surfer', 'beta/surfer'],
         cwd: one.path,
@@ -212,7 +213,7 @@ describe('rhx enroll — two repos that ship one role slug', () => {
   given('[case2] a bare-slug actor enrolled while one repo ships the slug', () => {
     const repo = useBeforeAll(async () => {
       const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
-      await putNativeRoleLifeguard({ repo: one.path });
+      await putNativeRoleAny({ repo: one.path });
       await invoke({ args: ['init', '--roles', 'alpha/surfer'], cwd: one.path });
       const stubPath = setupStubBrainPath({ dir: one.path });
       await invoke({
@@ -262,7 +263,7 @@ describe('rhx enroll — two repos that ship one role slug', () => {
   given('[case3] a .this role beside a linked package role of the same slug (the F11 shape)', () => {
     const repo = useBeforeAll(async () => {
       const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
-      await putNativeRoleLifeguard({ repo: one.path });
+      await putNativeRoleAny({ repo: one.path });
       await putNativeRoleSurfer({ repo: one.path });
       await invoke({ args: ['init', '--roles', 'alpha/surfer'], cwd: one.path });
       return { path: one.path, stubPath: setupStubBrainPath({ dir: one.path }) };

@@ -12,7 +12,10 @@ term.synonyms.forbidden:
 ## .what
 
 the **ambient roles** are the roles a clone is enrolled with **when not otherwise specified**. they are the
-repo's linked roles, there before anyone names a roleset. **specific roles** are roles someone named.
+roles the repo actor record (`actor.via.repo=ambient/actor.json`, git-tracked) names, there before anyone
+names a roleset: every linked package role, `any`, and each lens `rhx init +<slug>` recorded. a lens the
+record does not name (`term=role.lens`) stays enrollable by name, and is not ambient. **specific roles** are
+roles someone named.
 
 ## .actors vs roles — the two axes, symmetric
 
@@ -44,6 +47,7 @@ never names roles. "default" names neither — it left the vocabulary.
 - src/domain.operations/enroll/computeBrainCliEnrollment.ts  (`rolesDefault` — the prior name, see reason)
 - src/contract/cli/invokeEnroll.ts:235                        (`rolesDefault: rolesLinked`)
 - .agent/repo=.this/role=any/briefs/define.brain-dir-layout-is-one-for-every-actor.md
+- src/domain.operations/actor/repo/asAmbientRoleRefs.ts         (the one rule of ambient, over the record)
 
 ## .reason
 

@@ -1,0 +1,19 @@
+{
+  "key": "674217e33ebe9903",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "declapract-typescript-ehmpathy"
+  },
+  "exid": null,
+  "title": "feat(rhachet): prepare:rhachet becomes a plain rhachet init; ambient roles live in the repo actor record",
+  "description": "## the ask\n\nswap the `prepare:rhachet` practice to a plain `rhachet init`, and stop the role list there. the ambient\nroles are managed in the repo actor's tracked record instead:\n`.agent/.actors/actor.via.repo=ambient/actor.json`.\n\n```json\n// 👎 today\n\"prepare:rhachet\": \"rhachet init --keys --hooks --roles mechanic behaver driver reviewer ...\"\n\n// 👍 after\n\"prepare:rhachet\": \"rhachet init\"\n```\n\n## why\n\nthe role list in `prepare:rhachet` existed to re-init the same roles into the repo's ambient actor on every\ninstall. rhachet now tracks that set in the repo actor's `actor.json`, written only by `rhx init`\n(`rhx init +role` / `rhx init -role`). a bare `rhx init` links the recorded package roles and boots the\nambient actor from the record, hooks and keyrack manifest included. two copies of one list drift; the\nrecord is the one.\n\n## depends on\n\nthe rhachet release from `ehmpathy/rhachet` @ `beav/fix-native-roles-not-ambient` (closes\nehmpathy/rhachet#619). until it ships, a bare `rhachet init` does not link roles. pin the rhachet version\nthat ships it in the same practice change.\n\n## the practice change\n\n- `prepare:rhachet` → `rhachet init`\n- the role set a consumer used to declare in that list moves to its tracked\n  `.agent/.actors/actor.via.repo=ambient/actor.json` — the first `rhx init` on the new release seeds it\n  from the roles the old list linked, so no consumer hand-migrates\n- the `.agent/.actors/.gitignore` that rhachet writes now re-includes that `actor.json`; a consumer commits it",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 2,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1042"
+}

@@ -25,9 +25,9 @@ import { getAllHooksOfUnenrolledRoles } from './getAllHooksOfUnenrolledRoles';
  *   every layer the spawn argv names and fails before the brain starts
  *   (`inventory.of=requirements.case=9`)
  *
- * .note = a leak from a file under the human's home is theirs to fix (their grove holds a
- *   role hook), so it is a ConstraintError; a leak from any file rhachet wrote is a
- *   MalfunctionError
+ * .note = a leak from a file under the human's home, outside the repo, is theirs to fix
+ *   (their grove has a role hook), so it is a ConstraintError; a leak from any file rhachet
+ *   wrote is a MalfunctionError, even when the repo itself sits under the home
  */
 export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
   args: string[];
@@ -54,12 +54,13 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
   );
   if (leaks.length === 0) return;
 
-  // a leak that lives under the human's home is theirs to fix; any other is rhachet's
-  const homeReal = existsSync(input.home)
-    ? realpathSync(input.home)
-    : input.home;
+  // a leak that lives under the human's home is theirs to fix; any other is rhachet's. the
+  //   nearer root owns a path under both: a repo checked out under the home owns its files,
+  //   and a home that sits inside a repo owns its own
+  const homeReal = asPathReal({ path: input.home });
+  const repoReal = asPathReal({ path: input.cwd });
   const isFromHome = leaks.every((leak) =>
-    leak.path.startsWith(`${homeReal}${sep}`),
+    isPathOwnedByHome({ path: leak.path, homeReal, repoReal }),
   );
   // a settings leak keeps its hint; a manifest leak also names the manifest row to drop
   const isFromManifest = leaks.some((leak) => leak.isOfManifest);
@@ -79,6 +80,33 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
     ...metadata,
     hint: 'run `rhx init --hooks` to rewrite each actor brain dir; if it persists, the settings layout or the role filter is broken — report it with the leaks above',
   });
+};
+
+/**
+ * .what = a path with its links followed, or as given when it is absent
+ */
+const asPathReal = (input: { path: string }): string =>
+  existsSync(input.path) ? realpathSync(input.path) : input.path;
+
+/**
+ * .what = whether a path sits beneath a dir
+ */
+const isPathUnder = (input: { path: string; dir: string }): boolean =>
+  input.path.startsWith(`${input.dir}${sep}`);
+
+/**
+ * .what = whether the human's home, not the repo, owns a path
+ * .why = a path under the home and outside the repo is the human's; a path under both belongs
+ *   to the nearer root, the longer of the two dirs
+ */
+const isPathOwnedByHome = (input: {
+  path: string;
+  homeReal: string;
+  repoReal: string;
+}): boolean => {
+  if (!isPathUnder({ path: input.path, dir: input.homeReal })) return false;
+  if (!isPathUnder({ path: input.path, dir: input.repoReal })) return true;
+  return input.homeReal.length > input.repoReal.length;
 };
 
 /**

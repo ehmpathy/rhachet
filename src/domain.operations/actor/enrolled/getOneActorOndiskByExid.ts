@@ -4,7 +4,7 @@ import { withAbsentAsNull } from '@src/infra/withAbsentAsNull';
 
 import { join } from 'node:path';
 import { getActorOndiskDir } from './getActorOndiskDir';
-import { getActorOndiskManifest } from './getActorOndiskManifest';
+import { getOneActorOndiskManifest } from './getOneActorOndiskManifest';
 
 /**
  * .what = read ONE actor by its exid — O(1) via the dir the exid names, or null when
@@ -15,12 +15,12 @@ import { getActorOndiskManifest } from './getActorOndiskManifest';
  *     transcript. the enumerate-then-find path walks + parses EVERY actor's manifest
  *     to return one; the exid names its dir directly, so this is a single stat + read
  *   - composes the canonical `getActorOndiskDir` builder + the shared
- *     `getActorOndiskManifest` reader, so the dir shape + the tolerant-read policy stay
+ *     `getOneActorOndiskManifest` reader, so the dir shape + the tolerant-read policy stay
  *     single-owned with the enumerate path (no drift)
  *
  * .note = null when the actor dir or its actor.json is absent (a benign "no such
  *   actor / half-built dir"); a CORRUPT or too-new manifest fails loud inside
- *   getActorOndiskManifest, never a silent null
+ *   getOneActorOndiskManifest, never a silent null
  */
 export const getOneActorOndiskByExid = (input: {
   repoPath: string;
@@ -33,7 +33,7 @@ export const getOneActorOndiskByExid = (input: {
   // an absent dir or manifest is "no such actor here" — a benign null. one read, never a
   //   probe then a read
   const manifest = withAbsentAsNull({
-    read: () => getActorOndiskManifest({ manifestPath, exid: input.exid }),
+    read: () => getOneActorOndiskManifest({ manifestPath, exid: input.exid }),
   });
   if (!manifest) return null;
   return new ActorOndisk({

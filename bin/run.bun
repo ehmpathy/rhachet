@@ -14,11 +14,16 @@
 # resolve script directory (handles symlinks)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# .note = a binary is absent where bun never built it — a checkout on a host with no bun, read
+#   through the `link:.` self-link. jit serves every command, slower, so it answers in its place
+#   rather than an exec of a path that is not there (exit 127, no hint)
 case "$1" in
   run)
+    [ -x "$SCRIPT_DIR/run.bun.rhachet-run.bc" ] || exec "$SCRIPT_DIR/run.jit" "$@"
     exec "$SCRIPT_DIR/run.bun.rhachet-run.bc" "$@"
     ;;
   roles)
+    [ -x "$SCRIPT_DIR/run.bun.rhachet-roles.bc" ] || exec "$SCRIPT_DIR/run.jit" "$@"
     exec "$SCRIPT_DIR/run.bun.rhachet-roles.bc" "$@"
     ;;
   *)

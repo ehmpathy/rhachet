@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`assertRoleFocusDeclared given: [case1.b] a typed focus on init, which \`prepare:rhachet\` may have run (U6) when: [t0] the focus names an undeclared subject then: the hint names the typo fix and the replay fix with --prep 1`] = `
+exports[`assertRoleFocusDeclared given: [case1.b] a typed focus on init, which a role-list \`prepare:rhachet\` may have run (U6) when: [t0] the focus names an undeclared subject then: the hint names the typo fix and the bare \`rhx init\` that rewrites a role-list replay 1`] = `
 "✋ ConstraintError: role 'mechanic' declares no subject 'gone'
 
 {
@@ -12,7 +12,7 @@ exports[`assertRoleFocusDeclared given: [case1.b] a typed focus on init, which \
     "code.prod",
     "flow"
   ],
-  "hint": "focus one of: mechanic::code.prod, mechanic::flow. if \`prepare:rhachet\` ran this init, its replay names a subject the role dropped; rewrite it with \`rhx init --prep --roles +mechanic::<one of code.prod, flow>\`"
+  "hint": "focus one of: mechanic::code.prod, mechanic::flow. if \`prepare:rhachet\` ran this init, it replays a role list that names a subject the role dropped; run a bare \`rhx init\` to rewrite it to \`rhachet init\`, then \`rhx init --roles +mechanic::<one of code.prod, flow>\` to record the focus"
 }"
 `;
 
@@ -44,7 +44,7 @@ exports[`assertRoleFocusDeclared given: [case1] a role that declares subjects wh
     "code.prod",
     "flow"
   ],
-  "hint": "the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, flow> --hooks\` — it re-records the focus and lands the hooks a halted upgrade skipped; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, flow>"
+  "hint": "the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, flow>\` — it re-records the focus and lands the hooks a halted upgrade skipped; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, flow>"
 }"
 `;
 

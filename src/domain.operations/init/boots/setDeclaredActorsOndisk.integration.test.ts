@@ -4,8 +4,9 @@ import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
+import { setActorOndiskManifest } from '@src/domain.operations/actor/enrolled/setActorOndiskManifest';
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setDeclaredActorsOndisk } from './setDeclaredActorsOndisk';
 
@@ -94,10 +95,17 @@ describe('setDeclaredActorsOndisk', () => {
             '',
           ].join('\n'),
         );
-        await setSampleDeclaredActor({
+        // the repo actor's record is init's alone to write, so an enroll never seeds it; a
+        //   stale one is the record an earlier init wrote, before `zeta` joined the ambient set
+        const crewDir = getActorOndiskDir({ repoPath, exid: 'slug=crew' });
+        mkdirSync(crewDir, { recursive: true });
+        await setActorOndiskManifest({
           repoPath,
-          exid: 'slug=crew',
+          actorDir: crewDir,
+          brain: 'claude',
           roles: ['any'],
+          rolesDelta: null,
+          rolesCurated: true,
         });
         await setSampleDeclaredActor({
           repoPath,

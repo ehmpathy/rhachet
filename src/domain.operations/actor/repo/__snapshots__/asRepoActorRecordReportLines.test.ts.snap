@@ -1,0 +1,47 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRepoActorRecordReportLines given: [case1] a re-seed that drops two lenses when: [t0] the report is rendered then: it matches the snapshot 1`] = `
+"🎭 repo actor
+   ├─ upgraded — 3 roles
+   ├─ these .this roles are no longer ambient
+   │  ├─ persona.carol
+   │  │  └─ rhx init +persona.carol
+   │  └─ persona.dave
+   │     └─ rhx init +persona.dave
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`asRepoActorRecordReportLines given: [case2] a found record that dropped a vanished role when: [t0] the report is rendered then: it matches the snapshot 1`] = `
+"🎭 repo actor
+   ├─ updated — 2 roles
+   ├─ these roles were dropped — no .this dir or installed package holds them
+   │  └─ keyrack
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`asRepoActorRecordReportLines given: [case4] a delta that added one role and removed another when: [t0] the report is rendered then: it matches the snapshot 1`] = `
+"🎭 repo actor
+   ├─ updated — 2 roles
+   ├─ added
+   │  └─ persona.carol
+   ├─ removed
+   │  └─ reviewer
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`asRepoActorRecordReportLines given: [case5] a +x already ambient and a -y never ambient when: [t0] the report is rendered then: it matches the snapshot 1`] = `
+"🎭 repo actor
+   ├─ found — 2 roles
+   ├─ already ambient, so naught changed
+   │  └─ mechanic
+   └─ not ambient, so naught changed
+      └─ driver"
+`;
+
+exports[`asRepoActorRecordReportLines given: [case6] a record git ignores when: [t0] the report of an unchanged record is rendered then: it matches the snapshot 1`] = `
+"🎭 repo actor
+   ├─ found — 1 role
+   └─ git ignores this record, so a fresh clone never gets it
+      ├─ rule = .gitignore:3:.agent/.actors
+      └─ fix = drop or narrow that rule; .agent/.actors/.gitignore already ignores all of .agent/.actors but the record"
+`;

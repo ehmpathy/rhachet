@@ -76,14 +76,20 @@ export const findsertActorOndisk = async (
   //   when mechanic is already ambient) records none: the repo actor IS the ambient set.
   //   a declared derived actor (`slug=<x>._.delta=<h>`) records its delta over its base, so
   //   `setDeclaredActorsOndisk` re-derives it from the base's declared roles
-  await setActorOndiskManifest({
-    repoPath,
-    actorDir,
-    brain: input.brain,
-    roles: input.roles,
-    rolesDelta:
-      exid === context.repo.ambient.exid ? null : (input.rolesDelta ?? null),
-  });
+  // .note = the repo actor record is `rhx init`'s alone to write
+  //   (`define.invariant.repo-actor-record-is-written-only-by-init`). an enroll never writes
+  //   it: an absent record already reads as its seed, so a write here would add naught, and an
+  //   everyday `claude` would dirty a tracked file (F5)
+  const isRepoActor = exid === context.repo.ambient.exid;
+  if (!isRepoActor)
+    await setActorOndiskManifest({
+      repoPath,
+      actorDir,
+      brain: input.brain,
+      roles: input.roles,
+      rolesDelta: input.rolesDelta ?? null,
+      rolesCurated: false,
+    });
 
   // append a roles-log event, unless this is a pure live-slug reuse
   if (input.logEnrollment)

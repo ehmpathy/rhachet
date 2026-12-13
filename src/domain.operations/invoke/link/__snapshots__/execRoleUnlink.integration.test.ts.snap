@@ -1,0 +1,23 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`execRoleUnlink (integration) given: [case5] a repo=.this role (e11) when: [t0] execRoleUnlink targets a repo=.this lens then: throws — .this roles cannot be unlinked; the hint names the init removal 1`] = `
+"✋ ConstraintError: .this roles (repo=.this) cannot be unlinked
+
+{
+  "repo": ".this",
+  "role": "persona.carol",
+  "hint": "a .this role is no link; to make it no longer ambient, run: rhx init -persona.carol"
+}"
+`;
+
+exports[`execRoleUnlink (integration) given: [case6] a role slug that escapes the git repo when: [t0] execRoleUnlink targets a path outside the gitroot then: throws a ConstraintError — the caller must fix the slug 1`] = `
+"✋ ConstraintError: refuse to unlink a path outside the git repo
+
+{
+  "repo": "ehmpathy",
+  "role": "../../../../../outside",
+  "repoRoleDir": "$TEMP_PARENT/outside",
+  "gitroot": "$TEMP_PARENT/execRoleUnlink-traversal",
+  "hint": "name a role by its plain slugs, e.g. rhx init -<role>; a slug may not hold ../"
+}"
+`;

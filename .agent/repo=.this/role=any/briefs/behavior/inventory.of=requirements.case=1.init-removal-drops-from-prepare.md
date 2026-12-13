@@ -27,24 +27,32 @@ human removes (from `actors.yml`) is never re-linked by the next install.
 - proof: `blackbox/cli/init.actors-yml.acceptance.test.ts` — `--roles` beside a manifest is refused,
   with the `actors.yml` hint
 
+## .amended — 2026-10-19, by the wisher
+
+`prepare:rhachet` becomes a bare `rhx init`, with no role list: the repo actor's tracked record
+(`.agent/.actors/actor.via.repo=ambient/actor.json`) holds the roles, and init links and boots from it
+(`v2026_10_18.fix-native-roles-not-ambient` seed S7). the requirement's intent holds unchanged — **a
+removal is never undone by the next install** — and its mechanism moves: `rhx init -xyz` drops `xyz` from
+the record, and the bare `rhx init` an install runs never re-links it. the proof moves with it; the
+`prepare:rhachet` delta tests above retire once the role list is gone. this amendment covers a repo
+with no `.agent/actors.yml`; under one, the scope above holds as ruled.
+
 ## .why
 
 `prepare:rhachet` is how a repo re-links its roles on every install, for every teammate and every
 fresh clone. a removal that leaves it alone undoes itself at the next install — silently: the human
 sees `xyz` gone, a teammate's install brings it back.
 
-## .clamp — landed 2026-10-02
+## .clamp
 
-- `src/domain.operations/init/prep/asPrepareRhachetRolesDelta.ts` — drops each removed role from the
-  `--roles` run (by slug, and by repo when both name one), appends additions, keeps every other token
-- `src/domain.operations/init/prep/setPrepareRhachetRolesDelta.ts` — applies it to an extant
-  `prepare:rhachet` entry; writes only on a change
-- `src/contract/cli/invokeInit.ts` — every incremental `rhx init` with a removal calls it, `--prep` or
-  not; under `--prep`, an incremental delta applies to the extant entry rather than overwrite it with
-  the additions alone
-
-before this, `invokeInit` wrote `prepare:rhachet` only under `--prep`, and in incremental mode wrote
-the additions alone (`getRoleSlugsForFlags`), so a removal never reached the entry.
+- `src/domain.operations/actor/repo/asRepoActorRecordNext.ts` — `-xyz` drops `xyz` from the record's
+  roles, in every record state; an absolute `--roles` list sets the package slugs
+- `src/domain.operations/actor/repo/setRepoActorRecordConverged.ts` — writes the record, the one set
+  every bare `rhx init` links and boots from
+- `src/domain.operations/init/prep/setPrepareRhachetBare.ts` — rewrites a `prepare:rhachet` that
+  carries a role list to a bare `rhachet init` (via `asPrepareRhachetBare`), so no install replays a
+  removed role
+- `src/contract/cli/invokeInit.ts` — every `rhx init` converges the record before it links
 
 ## .history — how the clamp was lost
 
@@ -58,14 +66,14 @@ the execution then recorded *"`--keys`/`--prep` narrows to `adds` in incremental
 
 | tier | test | status |
 |---|---|---|
-| unit | `src/domain.operations/init/prep/asPrepareRhachetRolesDelta.test.ts` (15 cases, the comma and inline forms among them) | ✅ green 2026-10-02 |
-| integration | `src/domain.operations/init/prep/setPrepareRhachetRolesDelta.integration.test.ts` ([case1b] is the comma form) | ✅ green 2026-10-04 |
-| acceptance | `blackbox/cli/init.incremental.acceptance.test.ts` [case3.1] — `init --roles -architect` | ✅ green 2026-10-04 |
-| acceptance | `blackbox/cli/rhx.acceptance.test.ts` [t2.1] — the bare `rhx init -ergonomist` | ✅ green 2026-10-04 |
+| unit | `src/domain.operations/actor/repo/asRepoActorRecordNext.test.ts` — `-lens drops a .this role`, and an absolute list sets the package slugs | ✅ green 2026-10-25 |
+| unit | `src/domain.operations/init/prep/asPrepareRhachetBare.test.ts` — a role list in `prepare:rhachet` becomes a bare `rhachet init` | ✅ green 2026-12-13 |
+| integration | `src/domain.operations/init/prep/setPrepareRhachetBare.integration.test.ts` [case4] — an init from a subdir rewrites the gitroot's `prepare:rhachet` | ✅ green 2026-12-13 |
+| acceptance | `blackbox/cli/init.incremental.acceptance.test.ts` [case3.1] — `init --roles -architect` drops architect from the record | ✅ green 2026-10-25 |
+| acceptance | `blackbox/cli/rhx.acceptance.test.ts` [case5] [t2.1] — the bare `rhx init -ergonomist`: the record drops ergonomist, and the install replay is a bare `rhachet init` | ✅ green 2026-10-25 |
+| acceptance | `blackbox/cli/init.repo-actor-record.acceptance.test.ts` [case2] [t1] — `rhx init -persona.carol` drops a `.this` role; [case3] — a legacy `prepare:rhachet` becomes a bare `rhachet init` | ✅ green 2026-10-25 |
 
-all four are green, so the entry is `proven`. the two acceptance rows ran on 2026-10-04 via
-`rhx git.repo.test --what acceptance --mode apply` with the test keyrack unlocked (21 suites, 1031
-tests green), against a fresh `npm run build`.
+all are green against a fresh `npm run build`, so the entry is `proven`.
 
 ## .source
 

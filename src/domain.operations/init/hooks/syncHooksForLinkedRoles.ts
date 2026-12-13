@@ -20,6 +20,7 @@ import { join } from 'node:path';
 import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
 import { asHookChangeSummary } from './asHookChangeSummary';
 import { asHookChangeTally } from './asHookChangeTally';
+import { asHookDiscoveryErrorLines } from './asHookDiscoveryErrorLines';
 import { asHookDispatchRepairLines } from './asHookDispatchRepairLines';
 import { asHookDispatchSwapLines } from './asHookDispatchSwapLines';
 import { asHookFaultFieldLines } from './asHookFaultFieldLines';
@@ -77,17 +78,14 @@ export const syncHooksForLinkedRoles = async (
   // 🚨 the TALLY is a qualified header and each ROW carries its own class. a sweep that could
   //   not finish is ours to repair, exit 1, so the tally reads `💥 MalfunctionError:`
   //   (`rule.require.qualified-error-headers`); each row reads its class off its own error
+  //   the phase (load vs use) names the true layer that faulted; getLinkedRolesWithHooks computes
+  //   it precisely so the report can point at the right layer
   if (discoverErrors.length > 0) {
     console.log('');
     console.log(
-      `💥 MalfunctionError: ${discoverErrors.length} hook discovery ${discoverErrors.length === 1 ? 'error' : 'errors'}:`,
+      asHookDiscoveryErrorLines({ errors: discoverErrors }).join('\n'),
     );
     for (const err of discoverErrors) {
-      // surface the phase tag (load vs use) so the operator sees the true layer that faulted —
-      // getLinkedRolesWithHooks computes it precisely so the caller can point at the right layer
-      console.log(
-        `   └─ ${err.repoSlug}/${err.roleSlug} [${err.phase}]: ${asErrorClassText({ error: err.error })}`,
-      );
       errors.push({
         source: `discover:${err.repoSlug}/${err.roleSlug}`,
         error: err.error,
@@ -120,8 +118,12 @@ export const syncHooksForLinkedRoles = async (
   // no role holds a hook: still repair a corrupt manifest and settle the root's dispatchers, since
   //   a `*` wire left at an absent or corrupt manifest refuses every tool until this sync runs
   if (roles.length === 0) {
-    console.log('');
-    console.log('🫧 no roles with hooks found');
+    // a faulted discovery cannot say no role has hooks: the faulted role may; so the calm line
+    //   is printed only when discovery ran clean, and the fault tree above stands alone
+    if (discoverErrors.length === 0) {
+      console.log('');
+      console.log('🫧 no roles with hooks found');
+    }
     const settleRoot = () =>
       syncHookDispatchersIntoTarget(
         { brains: brainsTarget, configTargetDir: null },

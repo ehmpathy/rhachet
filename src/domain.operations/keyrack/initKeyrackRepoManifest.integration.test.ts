@@ -512,6 +512,45 @@ describe('initKeyrackRepoManifest', () => {
     });
   });
 
+  given('[case6b] a role the set dropped, of an installed role package', () => {
+    when('[t0] the sync runs with the role gone from the set', () => {
+      then('its extends leaves; a hand-added entry stays', async () => {
+        // bhrain is an installed role package; manual is no package at all
+        writeFileSync(
+          join(testDir, 'package.json'),
+          JSON.stringify({
+            name: '@myorg/my-project',
+            devDependencies: { 'rhachet-roles-bhrain': '1.0.0' },
+          }),
+        );
+        const manifestPath = join(testDir, '.agent', 'keyrack.yml');
+        mkdirSync(join(manifestPath, '..'), { recursive: true });
+        writeFileSync(
+          manifestPath,
+          'org: myorg\nextends:\n  - .agent/repo=bhrain/role=driver/keyrack.yml\n  - .agent/repo=manual/role=entry/keyrack.yml\nenv.prod:\nenv.test:\n',
+        );
+        const keyrackPath = join(
+          testDir,
+          '.agent/repo=bhrain/role=learner/keyrack.yml',
+        );
+        mkdirSync(join(keyrackPath, '..'), { recursive: true });
+        writeFileSync(keyrackPath, 'org: bhrain\n');
+
+        const result = await initKeyrackRepoManifest(
+          { roles: ['learner'] },
+          { gitroot: testDir },
+        );
+
+        expect(result.effect).toEqual('updated');
+        expect(result.extends).toEqual([
+          '.agent/repo=bhrain/role=learner/keyrack.yml',
+          '.agent/repo=manual/role=entry/keyrack.yml',
+        ]);
+        expect(readFileSync(manifestPath, 'utf8')).not.toContain('role=driver');
+      });
+    });
+  });
+
   given('[case7] specified role lacks keyrack (skip behavior)', () => {
     when(
       '[t0] initKeyrackRepoManifest called with role that has no keyrack',

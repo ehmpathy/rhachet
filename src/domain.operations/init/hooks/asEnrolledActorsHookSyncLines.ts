@@ -29,9 +29,14 @@ export const asEnrolledActorsHookSyncLines = (input: {
         count: input.actors.length,
       });
 
-      // each dropped exclude, then the fault's fix, hang beneath the actor row
+      // the tally or the fault, each dropped exclude, then the fault's fix, hang beneath the actor
       // .note = the derivation drops only absolute entries, so one tail fits every drop
+      const { label, detail } = asEnrolledActorHookSyncRow({
+        actorExid: actor.actorExid,
+        outcome: actor.outcome,
+      });
       const heads = [
+        ...(detail ? [detail] : []),
         ...actor.upgrades.excludes.dropped.map(
           (pattern) =>
             `claudeMdExcludes dropped ${pattern} — an absolute path; the excludes keep only portable globs`,
@@ -39,13 +44,19 @@ export const asEnrolledActorsHookSyncLines = (input: {
         ...(actor.hint ? [`hint = ${actor.hint}`] : []),
       ];
       return [
-        `   ${branch} ${asEnrolledActorHookSyncRow({ actorExid: actor.actorExid, outcome: actor.outcome })}`,
-        ...heads.map((head, headIndex) => {
-          const { branch: headBranch } = asTreeBranch({
+        `   ${branch} ${label}`,
+        ...heads.flatMap((head, headIndex) => {
+          const { branch: headBranch, stem: headStem } = asTreeBranch({
             index: headIndex,
             count: heads.length,
           });
-          return `   ${stem}${headBranch} ${head}`;
+
+          // a multi-line fault nests whole under its own leaf
+          const [headFirst, ...headRest] = head.split('\n');
+          return [
+            `   ${stem}${headBranch} ${headFirst}`,
+            ...headRest.map((line) => `   ${stem}${headStem}${line}`),
+          ];
         }),
       ];
     }),

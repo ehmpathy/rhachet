@@ -8,13 +8,15 @@ import {
   when,
 } from 'test-fns';
 
+import { asSnapshotSafe } from '@src/.test/infra/asSnapshotSafe';
 import { getOneIsPathIgnoredByGit } from '@src/.test/infra/getOneIsPathIgnoredByGit';
 
 import { execFileSync } from 'node:child_process';
 import {
-  existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -29,9 +31,10 @@ import {
  * .what = the records a bare enroll writes into the repo actor dir, outside its brain dir
  * .note = claude's own runtime state lands inside `brain/.claude/`, where that dir's own
  *   allowlist `.gitignore` ignores it (`setRepoActorBrainDir`)
+ * .note = `actor.json` is no runtime record here: it is the repo actor record, tracked
+ *   (`define.invariant.repo-actor-record-is-written-only-by-init`)
  */
 const REPO_ACTOR_RUNTIME_FILES = [
-  'actor.json',
   'roles/enrollment.jsonl',
   'clones/serial=abc/identity.json',
   'clones/serial=abc/boot/boot.md',
@@ -43,15 +46,24 @@ describe('findsertAgentEphemeralGitignore', () => {
   const testDir = resolve(__dirname, './.temp/findsertAgentEphemeralGitignore');
   const ephemeralDir = resolve(testDir, '.agent/.actors');
   const originalCwd = process.cwd();
+  const originalCeiling = process.env.GIT_CEILING_DIRECTORIES;
 
   beforeAll(() => {
     rmSync(testDir, { recursive: true, force: true });
     mkdirSync(testDir, { recursive: true });
+    // .note = deliberate mutation: the result `path` is relative to process.cwd(); afterAll restores it
     process.chdir(testDir);
+    // .note = deliberate mutation: testDir sits inside this repo's own worktree, so cases 1-4
+    //   would untrack against its real index; the ceiling stops git's walk at testDir
+    process.env.GIT_CEILING_DIRECTORIES = realpathSync(testDir);
   });
 
   afterAll(() => {
     process.chdir(originalCwd);
+    if (originalCeiling === undefined)
+      delete process.env.GIT_CEILING_DIRECTORIES;
+    if (originalCeiling !== undefined)
+      process.env.GIT_CEILING_DIRECTORIES = originalCeiling;
     rmSync(testDir, { recursive: true, force: true });
   });
 
@@ -195,6 +207,7 @@ describe('findsertAgentEphemeralGitignore', () => {
 
     when('[t0] the .actors self-ignore is created from the repo root', () => {
       const result = useBeforeAll(async () => {
+        // .note = deliberate mutation, scoped by the finally: the call as a human runs it, from the repo root
         const cwdBefore = process.cwd();
         process.chdir(scene.repo);
         try {
@@ -233,6 +246,18 @@ describe('findsertAgentEphemeralGitignore', () => {
         },
       );
 
+      then(
+        'the repo actor record is never ignored, so git can track it',
+        () => {
+          expect(
+            getOneIsPathIgnoredByGit({
+              repo: scene.repo,
+              path: '.agent/.actors/actor.via.repo=ambient/actor.json',
+            }),
+          ).toBe(false);
+        },
+      );
+
       then('the hash actor file is untracked', () => {
         expect(result.tracked).not.toContain(
           '.agent/.actors/actor.via.hash=abc12345/drop.md',
@@ -268,6 +293,7 @@ describe('findsertAgentEphemeralGitignore', () => {
 
     when('[t0] the self-ignore is created', () => {
       const result = useBeforeAll(async () => {
+        // .note = deliberate mutation, scoped by the finally: git reads its ceiling only from env
         const ceilingBefore = process.env.GIT_CEILING_DIRECTORIES;
         process.env.GIT_CEILING_DIRECTORIES = scene.root;
         try {
@@ -319,10 +345,34 @@ describe('findsertAgentEphemeralGitignore', () => {
           'could not untrack the dir before its .gitignore',
         );
         expect(error.message).toContain(scene.cacheDir);
+
+        // the fault is the lock itself, never an outside-repo pathspec: git runs with
+        //   `-C <dir>`, so the repo comes from the dir, not from process.cwd(). read git's
+        //   own words from the cause — the hint also names index.lock, so the message
+        //   alone would prove naught about which fault fired
+        const cause = 'cause' in error ? error.cause : null;
+        const gitMessage =
+          cause instanceof Error ? cause.message : String(cause);
+        expect(gitMessage).toContain('index.lock');
+        expect(gitMessage).not.toContain('outside repository');
+        expect(error.message).toContain('remove the stale .git/index.lock');
+        expect(
+          asSnapshotSafe({
+            of: error.message,
+            masks: [
+              { path: scene.repo, into: '$REPO' },
+              { path: realpathSync(scene.repo), into: '$REPO' },
+            ],
+          }),
+        ).toMatchSnapshot();
       });
 
       then('it writes no .gitignore over a failed untrack', () => {
-        expect(existsSync(join(scene.cacheDir, '.gitignore'))).toBe(false);
+        // lstat sees a dangle link that a stat would miss; only ENOENT proves absence
+        const error = getError(() =>
+          lstatSync(join(scene.cacheDir, '.gitignore')),
+        );
+        expect(error).toMatchObject({ code: 'ENOENT' });
       });
     });
   });

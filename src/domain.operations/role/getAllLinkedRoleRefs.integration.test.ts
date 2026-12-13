@@ -8,7 +8,7 @@ import { getAllLinkedRoleRefs } from './getAllLinkedRoleRefs';
 
 /**
  * .what = a temp repo with the given role dirs under `.agent/`
- * .note = a dir with `boot: true` also gets a `boot.yml`, the opt-in a native role needs
+ * .note = a dir with `boot: true` also gets a `boot.yml`, the opt-in a .this role needs
  */
 const genRepoWithRoleDirs = (input: {
   slug: string;
@@ -30,10 +30,10 @@ const genRepoWithRoleDirs = (input: {
 };
 
 describe('getAllLinkedRoleRefs', () => {
-  given('[case1] native and package roles', () => {
+  given('[case1] .this and package roles', () => {
     when('[t0] the linked refs are read', () => {
       then(
-        'every role is returned, native first, package repos in code-unit order',
+        'every role is returned, .this first, package repos in code-unit order',
         () => {
           const context = genRepoWithRoleDirs({
             slug: 'getAllLinkedRoleRefs-c1t0',
@@ -99,9 +99,9 @@ describe('getAllLinkedRoleRefs', () => {
     });
   });
 
-  given('[case5] native roles with and without a boot.yml', () => {
+  given('[case5] .this roles with and without a boot.yml', () => {
     when('[t0] the linked refs are read', () => {
-      then('only the native roles that declare a boot.yml are returned', () => {
+      then('only the .this roles that declare a boot.yml are returned', () => {
         const context = genRepoWithRoleDirs({
           slug: 'getAllLinkedRoleRefs-c5t0',
           roleDirs: [
@@ -120,11 +120,11 @@ describe('getAllLinkedRoleRefs', () => {
   });
 
   given(
-    '[case6] a native role with no boot.yml shares a slug with a package role',
+    '[case6] a .this role with no boot.yml shares a slug with a package role',
     () => {
       when('[t0] the linked refs are read', () => {
         then(
-          'the package role is kept, since the native dir never opted in',
+          'the package role is kept, since the .this dir never opted in',
           () => {
             const context = genRepoWithRoleDirs({
               slug: 'getAllLinkedRoleRefs-c6t0',
@@ -144,11 +144,11 @@ describe('getAllLinkedRoleRefs', () => {
   );
 
   given(
-    '[case7] a native role with a boot.yml shares a slug with a package role',
+    '[case7] a .this role with a boot.yml shares a slug with a package role',
     () => {
       when('[t0] the linked refs are read', () => {
         then(
-          'both refs are kept, native first, since a .this role is a role of its own',
+          'both refs are kept, .this first, since a .this role is a role of its own',
           () => {
             const context = genRepoWithRoleDirs({
               slug: 'getAllLinkedRoleRefs-c7t0',

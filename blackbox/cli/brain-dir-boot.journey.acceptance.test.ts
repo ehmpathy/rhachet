@@ -260,10 +260,20 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
       });
     });
 
-    when('[t1] rhx init --roles waxer --hooks', () => {
+    // a `.this` role boots by default only once the record names it, so [t1] records the
+    //   three native roles beside the package role (vision: `rhx init --roles +<slug>`)
+    when('[t1] rhx init --roles +waxer +shaper +glasser +sander --hooks', () => {
       const init = useThen('init succeeds', () =>
         invokeRhachetCliBinary({
-          args: ['init', '--roles', 'waxer', '--hooks'],
+          args: [
+            'init',
+            '--roles',
+            '+waxer',
+            '+shaper',
+            '+glasser',
+            '+sander',
+            '--hooks',
+          ],
           cwd: scene.dir,
           env: scene.env,
         }),

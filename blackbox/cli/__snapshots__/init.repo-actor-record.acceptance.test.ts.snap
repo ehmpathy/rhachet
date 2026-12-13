@@ -1,0 +1,407 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx init — the repo actor record (acceptance) given: [case1] a fresh repo with two .this roles, any and a lens when: [t0] \`rhx init --roles mechanic\` then: the mint report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ recorded — 2 roles
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ created .agent/keyrack.yml
+
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case1] a fresh repo with two .this roles, any and a lens when: [t2] \`rhx actor list --output json\` then: the json a machine reads, with its lenses populated, is locked 1`] = `
+"{
+  "actors": [
+    {
+      "repoPath": "/TMP_TEST_DIR",
+      "exid": "repo=ambient",
+      "brain": "claude",
+      "roles": [
+        "any",
+        "mechanic"
+      ]
+    }
+  ],
+  "lenses": [
+    "persona.carol"
+  ]
+}
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case1] a fresh repo with two .this roles, any and a lens when: [t3] \`rhx actor list\` then: the tree a human reads is locked 1`] = `
+"🎭 actors
+   └─ @repo=ambient  brain=claude  roles=any,mechanic
+      └─ lenses, not ambient — enroll by name
+         └─ persona.carol
+            └─ rhx enroll claude --roles +persona.carol
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this role made ambient, then dropped, via init (vision case 5) when: [t0] \`rhx init +persona.carol\` then: the summary a human reads is locked 1`] = `
+"🔧 init roles (incremental)
+   └─ untouched (1)
+
+🎭 repo actor
+   ├─ updated — 3 roles
+   ├─ added
+   │  └─ persona.carol
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case2] a .this role made ambient, then dropped, via init (vision case 5) when: [t1] \`rhx init -persona.carol\` then: the removal summary a human reads is locked 1`] = `
+"🔧 init roles (incremental)
+   └─ untouched (1)
+
+🎭 repo actor
+   ├─ updated — 2 roles
+   ├─ removed
+   │  └─ persona.carol
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case3] a repo from a prior release upgrades (vision case 3) when: [t0] a bare \`rhx init\`, as the next install runs it then: the upgrade report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ upgraded — 2 roles
+   ├─ these .this roles are no longer ambient
+   │  ├─ persona.carol
+   │  │  └─ rhx init +persona.carol
+   │  └─ persona.dave
+   │     └─ rhx init +persona.dave
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
+📦 persist prepare entries...
+   ↻ [updated] scripts["prepare:rhachet"]
+      └─ rhachet init
+
+🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case4] a recorded .this role whose dir was deleted (F6) when: [t0] a bare \`rhx init\` then: the drop report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ updated — 2 roles
+   ├─ these roles were dropped — no .this dir or installed package holds them
+   │  └─ persona.carol
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case6] a repo from a prior release takes \`rhx upgrade\` (F13, Q1) when: [t0] \`rhx upgrade --roles ehmpathy/mechanic\` then: the upgrade report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ upgraded — 2 roles
+   ├─ these .this roles are no longer ambient
+   │  └─ persona.carol
+   │     └─ rhx init +persona.carol
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case7] a role-list replay whose role list hand-names a lens (F12) when: [t0] the old replay runs, as the first install after the upgrade does then: the report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ upgraded — 2 roles
+   ├─ these .this roles are no longer ambient
+   │  └─ persona.carol
+   │     └─ rhx init +persona.carol
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case8] a teammate clones a repo whose record is tracked (vision case 26) when: [t0] the bare \`rhachet init\` that \`prepare:rhachet\` runs then: the fresh-clone report a human reads is locked 1`] = `
+"🔑 keyrack init
+   ├─ org = ehmpathy
+   ├─ extends
+   │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
+   └─ found .agent/keyrack.yml (no changes)
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 3 roles
+
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.1] a record written by a newer rhachet when: [t0] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+💥 MalfunctionError: enrolled actor manifest is a newer schema than this rhachet understands — upgrade rhachet to read it
+
+{
+  "hint": "run \`rhx upgrade\`, then retry",
+  "manifestPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "found": 99,
+  "known": 1
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-curated-not-a-boolean] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "from the repo root. a merge conflict: keep the roles of both sides, then \`git add .agent/.actors/actor.via.repo=ambient/actor.json\`; or take one side whole via \`git checkout --ours -- .agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "enrolled actor manifest is corrupt — rolesCurated is not a boolean"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-delta-not-a-list] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "from the repo root. a merge conflict: keep the roles of both sides, then \`git add .agent/.actors/actor.via.repo=ambient/actor.json\`; or take one side whole via \`git checkout --ours -- .agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "enrolled actor manifest is corrupt — rolesDelta is not a list of role tokens"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-not-an-object] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "from the repo root. a merge conflict: keep the roles of both sides, then \`git add .agent/.actors/actor.via.repo=ambient/actor.json\`; or take one side whole via \`git checkout --ours -- .agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "enrolled actor manifest is corrupt — actor.json is not an object"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-roles-absent] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "from the repo root. a merge conflict: keep the roles of both sides, then \`git add .agent/.actors/actor.via.repo=ambient/actor.json\`; or take one side whole via \`git checkout --ours -- .agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "enrolled actor manifest is corrupt — brain or roles is absent"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-roles-not-slugs] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "from the repo root. a merge conflict: keep the roles of both sides, then \`git add .agent/.actors/actor.via.repo=ambient/actor.json\`; or take one side whole via \`git checkout --ours -- .agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "enrolled actor manifest is corrupt — roles holds a value that is not a slug"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9.2] a record whose shape is corrupt, one verdict per fault when: [t-schema-not-a-number] a bare \`rhx init\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "from the repo root. a merge conflict: keep the roles of both sides, then \`git add .agent/.actors/actor.via.repo=ambient/actor.json\`; or take one side whole via \`git checkout --ours -- .agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "enrolled actor manifest is corrupt — schemaVersion is not a number"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case9] a record left with merge conflict markers when: [t0] the bare \`rhachet init\` that \`prepare:rhachet\` runs then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: the repo actor record is corrupt — fix actor.json, then run \`rhx init\`
+
+{
+  "hint": "from the repo root. a merge conflict: keep the roles of both sides, then \`git add .agent/.actors/actor.via.repo=ambient/actor.json\`; or take one side whole via \`git checkout --ours -- .agent/.actors/actor.via.repo=ambient/actor.json\` (or \`--theirs\`). a hand edit: \`git checkout HEAD -- .agent/.actors/actor.via.repo=ambient/actor.json\`. then run \`rhx init\`. a delete drops the lenses it records, and \`rhx init\` re-seeds it from the ambient roles alone",
+  "recordPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/actor.json",
+  "fault": "enrolled actor manifest is corrupt — actor.json is not valid JSON"
+}
+
+[args] init
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case10] a record edited by hand when: [t0] a bare \`rhx init\` then: the drop report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ updated — 3 roles
+   ├─ these roles were dropped — no .this dir or installed package holds them
+   │  └─ persona.nobody
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case11] a \`+.this/<slug>\` that names no .this dir when: [t0] \`rhx init +.this/persona.nonesuch\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: role "persona.nonesuch" not found
+
+{
+  "hint": "a .this role lives at .agent/repo=.this/role=<slug>; a package role ships in an installed rhachet-roles-* package",
+  "roles": [
+    "persona.nonesuch"
+  ]
+}
+
+[args] init,--roles,+.this/persona.nonesuch
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case12] an unqualified \`+x\` one letter off a .this lens (F25) when: [t0] \`rhx init +persona.carl\` then: the refusal a human reads is locked 1`] = `
+"
+✋ ConstraintError: role "persona.carl" not found, did you mean "persona.carol"?
+
+{
+  "hint": "rhx init +persona.carol",
+  "role": "persona.carl"
+}
+
+[args] init,--roles,+persona.carl
+
+"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case13] a \`+x\` already ambient and a \`-y\` never ambient (F25) when: [t0] \`rhx init +mechanic -persona.carol\` then: the report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ found — 2 roles
+   ├─ already ambient, so naught changed
+   │  └─ mechanic
+   └─ not ambient, so naught changed
+      └─ persona.carol"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case13] a \`+x\` already ambient and a \`-y\` never ambient (F25) when: [t1] \`rhx init +persona.carol\` then: the report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ updated — 3 roles
+   ├─ added
+   │  └─ persona.carol
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json"
+`;
+
+exports[`rhx init — the repo actor record (acceptance) given: [case14] a root .gitignore that ignores all of .agent, a rule init does not rewrite (F25) when: [t0] \`rhx init --roles mechanic\` then: the report a human reads is locked 1`] = `
+"🎭 repo actor
+   ├─ recorded — 2 roles
+   └─ git ignores this record, so a fresh clone never gets it
+      ├─ rule = .gitignore:2:.agent/
+      └─ fix = drop or narrow that rule; .agent/.actors/.gitignore already ignores all of .agent/.actors but the record"
+`;

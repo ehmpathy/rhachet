@@ -182,7 +182,9 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
       then(
         'the discovery-error line surfaces the phase tag to the operator',
         () => {
-          expect(scene.output).toContain('broken-repo/broken-role [use]');
+          expect(scene.output).toContain(
+            '   └─ broken-repo/broken-role\n      ├─ phase = use',
+          );
         },
       );
 
@@ -192,10 +194,70 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
           // the same clamp the sync row carries — a phase tag says WHICH layer faulted, the
           // class token says WHAT was raised there, and only the pair is actionable
           expect(scene.output).toContain(
-            'broken-repo/broken-role [use]: ✋ ConstraintError: failed to parse role config',
+            '      ├─ phase = use\n      └─ ✋ ConstraintError: failed to parse role config',
           );
         },
       );
+    });
+  });
+
+  given(
+    '[case2.1] no role with hooks, and the only other role faulted at discovery',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'sync-hooks-discover-err-alone' });
+        mockGetLinkedRolesWithHooks.mockResolvedValue({
+          roles: [],
+          errors: [
+            {
+              repoSlug: 'broken-repo',
+              roleSlug: 'broken-role',
+              phase: 'load' as const,
+              error: new Error('Cannot find module'),
+            },
+          ],
+        });
+        const context = new ContextCli({ cwd: dir, gitroot: dir });
+        const { output, result } = await captureConsoleOutput({
+          logic: () => syncHooksForLinkedRoles({}, context),
+        });
+        return { output, errors: result.errors };
+      });
+
+      when('[t0] sync is executed', () => {
+        then('the fault is collected', () => {
+          expect(scene.errors).toHaveLength(1);
+        });
+
+        then(
+          'no calm all-clear follows the fault — the faulted role may carry hooks',
+          () => {
+            expect(scene.output).toContain(
+              '💥 MalfunctionError: 1 hook discovery error',
+            );
+            expect(scene.output).not.toContain('no roles with hooks found');
+          },
+        );
+      });
+    },
+  );
+
+  given('[case2.2] no role with hooks, and discovery clean', () => {
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'sync-hooks-none-clean' });
+      mockGetLinkedRolesWithHooks.mockResolvedValue({ roles: [], errors: [] });
+      const context = new ContextCli({ cwd: dir, gitroot: dir });
+      const { output, result } = await captureConsoleOutput({
+        logic: () => syncHooksForLinkedRoles({}, context),
+      });
+      return { output, errors: result.errors };
+    });
+
+    when('[t0] sync is executed', () => {
+      then('the calm line says so, and no fault is collected', () => {
+        expect(scene.errors).toHaveLength(0);
+        expect(scene.output).toContain('🫧 no roles with hooks found');
+      });
     });
   });
 
@@ -248,9 +310,10 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
         const lines = scene.output.split('\n');
         const actorAt = lines.indexOf('🧢 apply hooks to enrolled actors...');
         expect(actorAt).toBeGreaterThan(-1);
-        expect(lines[actorAt + 1]).toEqual(
-          '   └─ ✗ hash=051970ec: Error: EACCES: permission denied',
-        );
+        expect(lines.slice(actorAt + 1, actorAt + 3)).toEqual([
+          '   └─ ✗ hash=051970ec',
+          '      └─ Error: EACCES: permission denied',
+        ]);
       });
     });
   });
@@ -297,8 +360,9 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
         then('the fix reads beneath the actor row', () => {
           const lines = scene.output.split('\n');
           const actorAt = lines.indexOf('🧢 apply hooks to enrolled actors...');
-          expect(lines[actorAt + 1]).toContain('└─ ✗ hash=051970ec: ');
-          expect(lines[actorAt + 2]).toEqual(
+          expect(lines[actorAt + 1]).toEqual('   └─ ✗ hash=051970ec');
+          expect(lines[actorAt + 2]).toMatch(/^ {6}├─ .*MalfunctionError/);
+          expect(lines.slice(actorAt + 1)).toContain(
             '      └─ hint = rerun `rhx init --hooks`; if it fails again, report this output as a rhachet bug',
           );
         });

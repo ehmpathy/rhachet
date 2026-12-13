@@ -9,12 +9,14 @@ import {
 } from 'test-fns';
 
 import { genSampleContextNoAmbient } from '@src/.test/assets/genSampleContextNoAmbient';
+import { getOneRepoActorRecordPath } from '@src/domain.operations/actor/repo/getOneRepoActorRecordPath';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findsertActorOndisk } from './findsertActorOndisk';
 import { getActorOndiskDir } from './getActorOndiskDir';
 import { getAllActorsOndisk } from './getAllActorsOndisk';
+import { setActorOndiskManifestWithinLock } from './setActorOndiskManifest';
 
 /**
  * .what = read the enrollment.jsonl lines for an actor dir
@@ -204,20 +206,66 @@ describe('findsertActorOndisk.integration', () => {
       });
 
       then(
-        'its manifest records no delta — the repo actor IS the ambient set',
+        'it writes no repo actor record — the record is init alone to write (F5)',
         () => {
-          const dir = getActorOndiskDir({
-            repoPath: scene.actor.repoPath,
-            exid: scene.actor.exid,
-          });
-          const manifest = JSON.parse(
-            readFileSync(join(dir, 'actor.json'), 'utf8'),
-          );
-          expect(manifest.rolesDelta).toEqual(null);
+          expect(
+            existsSync(
+              getOneRepoActorRecordPath({ repoPath: scene.actor.repoPath }),
+            ),
+          ).toBe(false);
         },
       );
     });
   });
+
+  given(
+    '[case3c] a repo actor record that init wrote, then a bare enroll',
+    () => {
+      // an enroll that wrote the record, at any moment, could overwrite a record init
+      //   curated (`+persona.carol`) with the seed, and would dirty a tracked file (F5)
+      const scene = useBeforeAll(async () => {
+        const repoPath = genTempDir({ slug: 'findsertActorOndisk-record' });
+        const actorDir = getActorOndiskDir({ repoPath, exid: 'repo=ambient' });
+        mkdirSync(actorDir, { recursive: true });
+        setActorOndiskManifestWithinLock({
+          actorDir,
+          brain: 'claude',
+          roles: ['any', 'mechanic', 'persona.carol'],
+          rolesDelta: null,
+          rolesCurated: true,
+        });
+        const recordPath = getOneRepoActorRecordPath({ repoPath });
+        const contentBefore = readFileSync(recordPath, 'utf8');
+        await findsertActorOndisk(
+          {
+            repoPath,
+            brain: 'claude',
+            roles: ['any', 'mechanic'],
+            rolesDelta: null,
+            delta: null,
+            reason: null,
+            exidDeclared: null,
+            logEnrollment: true,
+          },
+          {
+            repo: {
+              ambient: { exid: 'repo=ambient', roles: ['any', 'mechanic'] },
+            },
+          },
+        );
+        return {
+          contentBefore,
+          contentAfter: readFileSync(recordPath, 'utf8'),
+        };
+      });
+
+      when('[t0] the enroll completes', () => {
+        then('the record is byte-identical to what init wrote', () => {
+          expect(scene.contentAfter).toEqual(scene.contentBefore);
+        });
+      });
+    },
+  );
 
   given('[case4] tolerant read of the actors root', () => {
     when('[t0] the actors root is absent entirely', () => {

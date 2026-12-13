@@ -122,6 +122,9 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 ✨ hooks
    └─ no changes needed
 
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 "
 `;
 
@@ -383,6 +386,9 @@ exports[`hook dispatcher (one process per claude event) given: [case2] a repo sy
 ✨ hooks
    └─ 4 created
 
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 "
 `;
 
@@ -394,6 +400,9 @@ exports[`hook dispatcher (one process per claude event) given: [case2] a repo sy
 
 ✨ hooks
    └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 "
 `;
@@ -412,6 +421,9 @@ exports[`hook dispatcher (one process per claude event) given: [case2] a repo sy
 
 ✨ hooks
    └─ 5 created
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 "
 `;
@@ -453,7 +465,9 @@ exports[`hook dispatcher (one process per claude event) given: [case3] an enroll
    └─ 2 created
 
 🧢 apply hooks to enrolled actors...
-   └─ hash=__HEX__: +1
+   ├─ hash=__HEX__
+   │  └─ +1
+   └─ repo=ambient
 
 "
 `;
@@ -480,6 +494,10 @@ exports[`hook dispatcher (one process per claude event) given: [case4] a role wh
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
+🎭 repo actor
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
+
 🧠 brain://repo=ambient
    ├─ moved
    │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
@@ -505,6 +523,9 @@ exports[`hook dispatcher (one process per claude event) given: [case4] a role wh
 
 ✨ hooks
    └─ 1 created
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -589,6 +610,9 @@ exports[`hook dispatcher (one process per claude event) given: [case5] a seat an
 ✨ hooks
    └─ 1 created
 
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 "
 `;
 
@@ -613,6 +637,10 @@ exports[`hook dispatcher (one process per claude event) given: [case6] a repo wh
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
+
+🎭 repo actor
+   ├─ recorded — 1 role
+   └─ commit .agent/.actors/actor.via.repo=ambient/actor.json
 
 🧠 brain://repo=ambient
    ├─ moved
@@ -643,6 +671,9 @@ exports[`hook dispatcher (one process per claude event) given: [case7] a repo sy
 
 ✨ hooks
    └─ 1 deleted
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 === the role adds a row back ===
 🔭 search for linked roles with hooks...
    └─ test/tester
@@ -651,7 +682,10 @@ exports[`hook dispatcher (one process per claude event) given: [case7] a repo sy
    └─ test/tester → anthropic/claude/code: +1
 
 ✨ hooks
-   └─ 1 created"
+   └─ 1 created
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient"
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case8] a seat synced once, whose role then drops its hooks, and whose manifest turns corrupt, then goes when: [t1] the manifest goes, and the hooks sync (F11) then: the syncs a human reads match the snapshot 1`] = `

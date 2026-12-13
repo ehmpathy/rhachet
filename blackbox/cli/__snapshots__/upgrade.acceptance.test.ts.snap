@@ -174,9 +174,13 @@ exports[`rhachet upgrade given: [case17] a linked role whose brain adapter refus
 🪝 apply hooks to brains...
    └─ ✗ test/tester → anthropic/claude/code: Error: adapter refused the hook write
 
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
 
-hint: hooks did not land — fix the hook sync faults above, then rerun \`rhx upgrade\`"
+💡 tip
+   └─ hooks did not land — fix the hook sync faults above, then rerun \`rhx upgrade\`"
 `;
 
 exports[`rhachet upgrade given: [case18] a linked role whose hooks an older rhachet wrote into the settings, one per rule when: [t0] rhachet upgrade --roles test/tester --which local then: the swap report matches the snapshot 1`] = `

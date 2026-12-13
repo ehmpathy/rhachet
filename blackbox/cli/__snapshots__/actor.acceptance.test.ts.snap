@@ -1,16 +1,23 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`rhx actor list (acceptance) given: [case1] a linked repo with NO actors enrolled when: [t0] \`actor list\` on the empty repo then: the empty-state format is locked (visual spot-check) 1`] = `
+exports[`rhx actor list (acceptance) given: [case1.1] a linked repo whose repo actor record is absent when: [t0] \`actor list\` on the empty repo then: the empty-state format is locked (visual spot-check) 1`] = `
 "🎭 actors
    └─ (no actors enrolled yet)
       └─ enroll one with \`rhx enroll <brain>\`
 "
 `;
 
-exports[`rhx actor list (acceptance) given: [case1] a linked repo with NO actors enrolled when: [t1] \`actor list --output json\` on the empty repo then: the empty-actors json shape is locked (catches a drifted shape) 1`] = `
+exports[`rhx actor list (acceptance) given: [case1.1] a linked repo whose repo actor record is absent when: [t1] \`actor list --output json\` on the empty repo then: the empty-actors json shape is locked (catches a drifted shape) 1`] = `
 "{
-  "actors": []
+  "actors": [],
+  "lenses": []
 }
+"
+`;
+
+exports[`rhx actor list (acceptance) given: [case1] a linked repo, never enrolled when: [t0] \`actor list\` after \`rhx init\` alone then: the init-recorded format is locked (visual spot-check) 1`] = `
+"🎭 actors
+   └─ @repo=ambient  brain=claude  roles=architect,driver,mechanic
 "
 `;
 
@@ -28,12 +35,13 @@ exports[`rhx actor list (acceptance) given: [case2] a linked repo with ONE actor
       "exid": "repo=ambient",
       "brain": "claude",
       "roles": [
-        "driver",
         "architect",
+        "driver",
         "mechanic"
       ]
     }
-  ]
+  ],
+  "lenses": []
 }
 "
 `;
@@ -60,7 +68,8 @@ exports[`rhx actor list (acceptance) given: [case4] a repo with NO .agent/ direc
 
 exports[`rhx actor list (acceptance) given: [case4] a repo with NO .agent/ directory (never linked) when: [t1] \`actor list --output json\` in an unlinked repo (no .agent/) then: the unlinked-repo json shape is locked (machine contract) 1`] = `
 "{
-  "actors": []
+  "actors": [],
+  "lenses": []
 }
 "
 `;
@@ -70,6 +79,7 @@ exports[`rhx actor list (acceptance) given: [case5] a corrupt actor manifest on 
 💥 MalfunctionError: enrolled actor manifest is corrupt — actor.json is not valid JSON
 
 {
+  "hint": "repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it",
   "manifestPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=deadbeefdeadbeef/actor.json",
   "exid": "hash=deadbeefdeadbeef",
   "cause": {
@@ -87,12 +97,13 @@ exports[`rhx actor list (acceptance) given: [case5] a corrupt actor manifest on 
 "{
   "class": "MalfunctionError",
   "message": "enrolled actor manifest is corrupt — actor.json is not valid JSON",
-  "hint": null,
+  "hint": "repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it",
   "reachState": null,
   "reachCause": null,
   "metadata": {
     "manifestPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=deadbeefdeadbeef/actor.json",
     "exid": "hash=deadbeefdeadbeef",
+    "hint": "repair actor.json at manifestPath by hand, then retry; for a hash actor, delete its dir instead, and the next enroll remints it",
     "cause": {
       "class": "SyntaxError",
       "message": "Expected property name or '}' in JSON at position 2 (line 1 column 3)"
@@ -113,14 +124,26 @@ exports[`rhx actor list (acceptance) given: [case6] a linked repo with ONE hash 
         "architect",
         "mechanic"
       ]
+    },
+    {
+      "repoPath": "/TMP_TEST_DIR",
+      "exid": "repo=ambient",
+      "brain": "claude",
+      "roles": [
+        "architect",
+        "driver",
+        "mechanic"
+      ]
     }
-  ]
+  ],
+  "lenses": []
 }
 "
 `;
 
 exports[`rhx actor list (acceptance) given: [case6] a linked repo with ONE hash actor enrolled (--roles -driver) when: [t1] \`actor list\` (the tree a human reads) after the enroll then: the hash-actor tree is locked, beside its repo-actor peer 1`] = `
 "🎭 actors
-   └─ @hash=2e77f741  brain=claude  roles=architect,mechanic
+   ├─ @hash=2e77f741  brain=claude  roles=architect,mechanic
+   └─ @repo=ambient  brain=claude  roles=architect,driver,mechanic
 "
 `;

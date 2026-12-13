@@ -1,15 +1,12 @@
 /**
- * .what = reconstruct prepare:rhachet command string from flags
- * .why = serialize current invocation for persistence in package.json
+ * .what = the prepare:rhachet command for this repo
+ * .why = the repo actor record names the roles (S7), and a bare init syncs hooks and keys (F10),
+ *        so the command carries no role list and no flag — only a build step where one is owed
  */
 export const getPrepareCommand = (input: {
-  hooks: boolean;
-  roles: string[];
   pkgName: string | null;
-  devDependencies?: Record<string, string> | null;
+  devDependencies: Record<string, string> | null;
 }): string => {
-  const parts: string[] = [];
-
   // prepend build step for rhachet-roles-* and rhachet-brains-* repos
   const isRolesRepo = input.pkgName?.startsWith('rhachet-roles-') ?? false;
   const isBrainsRepo = input.pkgName?.startsWith('rhachet-brains-') ?? false;
@@ -19,17 +16,7 @@ export const getPrepareCommand = (input: {
   const hasSelfRef =
     selfRef?.startsWith('link:.') || selfRef?.startsWith('file:.');
 
-  // prepend build for supplier repos or local self-ref repos
-  if (isRolesRepo || isBrainsRepo || hasSelfRef) parts.push('npm run build &&');
-
-  // add rhachet init command
-  parts.push('rhachet init');
-
-  // add --hooks if present
-  if (input.hooks) parts.push('--hooks');
-
-  // add --roles with space-separated values
-  parts.push('--roles', input.roles.join(' '));
-
-  return parts.join(' ');
+  // build first for supplier repos or local self-ref repos
+  const isBuildOwed = isRolesRepo || isBrainsRepo || hasSelfRef;
+  return isBuildOwed ? 'npm run build && rhachet init' : 'rhachet init';
 };

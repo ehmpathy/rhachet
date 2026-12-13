@@ -707,12 +707,14 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
   });
 
   given('[case10] a manifest, linked, then `init --hooks` — the `prepare:rhachet` journey', () => {
+    // .note = a bare `init` syncs hooks (case=8: `prepare:rhachet` is a bare `rhachet init`), so
+    //   the first init adds the hooks and the `--hooks` replay converges with none to add
     const testDir = genTempDir({ slug: 'init-actors-yml-hooks' });
-    beforeAll(() => {
+    const setup = useBeforeAll(async () => {
       setupRoleFixtureRepo({ dir: testDir });
       setPackageBrainAnthropicDeclared({ dir: testDir });
       setActorsYml({ dir: testDir, lines: ACTORS_YML_CREW });
-      invokeRhachetCliBinary({ args: ['init'], cwd: testDir });
+      return { initRun: invokeRhachetCliBinary({ args: ['init'], cwd: testDir }) };
     });
 
     when('[t0] `init --hooks`, as `prepare:rhachet` runs it', () => {
@@ -729,7 +731,7 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
         expect(block).toContain('slug=crew');
         expect(block).not.toContain('actor.via.slug=crew');
       });
-      then('the actor row adds exactly the hooks `settings.of.repo.json` now holds', () => {
+      then('the bare init adds exactly the hooks that `settings.of.repo.json` contains', () => {
         // the count belongs to the installed role packages, so it is derived from the file the
         //   init wrote rather than pinned. a `+0`, or a count that disagrees with the file, fails
         const settings = JSON.parse(
@@ -751,17 +753,21 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
             sum + entries.reduce((sumInner, entry) => sumInner + (entry.hooks?.length ?? 0), 0),
           0,
         );
-        const block = asStdoutBlock({ stdout: run.stdout, header: '🧢' });
-        const addedMatch = block.match(/slug=crew: \+(\d+)/);
+        const blockInit = asStdoutBlock({ stdout: setup.initRun.stdout, header: '🧢' });
+        const addedMatch = blockInit.match(/slug=crew\n[ │]*[├└]─ \+(\d+)/);
         expect(hooksHeld).toBeGreaterThan(0);
         expect(Number(addedMatch?.[1])).toEqual(hooksHeld);
+      });
+      then('the `--hooks` replay adds none — the bare init already synced them', () => {
+        const block = asStdoutBlock({ stdout: run.stdout, header: '🧢' });
+        expect(block).not.toMatch(/slug=crew\n[ │]*[├└]─ \+\d+/);
       });
       then('the hook sync segment holds its shape, `🔭` through `🧢`', () => {
         // .note = the count is asserted against the file in the then above; here it is masked, so a
         //   routine bump of a role package does not turn this snapshot red
         expect(
           asStdoutSegment({ stdout: run.stdout, from: '🔭', through: '🧢' }).replace(
-            /(slug=crew: )\+\d+/g,
+            /(slug=crew\n[ │]*[├└]─ )\+\d+/g,
             '$1+<N>',
           ),
         ).toMatchSnapshot();
