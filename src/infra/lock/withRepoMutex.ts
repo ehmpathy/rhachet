@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import type { SimpleOnDiskCache } from 'simple-on-disk-cache';
 
 import { getRealpathOfNearestExtant } from '@src/infra/filesystem/getRealpathOfNearestExtant';
