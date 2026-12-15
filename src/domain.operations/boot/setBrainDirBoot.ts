@@ -2,6 +2,7 @@ import { MalfunctionError } from 'helpful-errors';
 
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleLinkRefAtFocus } from '@src/domain.objects/RoleLinkRefAtFocus';
+import { assertBrainDirInsideRepo } from '@src/domain.operations/actor/enrolled/assertBrainDirInsideRepo';
 import { getActorOndiskDirOfBrainDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDirOfBrainDir';
 import { asRoleModsSkippedBlockLines } from '@src/domain.operations/mods/asRoleModsSkippedBlockLines';
 import { getAllRoleModFaultsUncarried } from '@src/domain.operations/mods/getAllRoleModFaultsUncarried';
@@ -26,6 +27,8 @@ import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';
  *         drift of every clone of its actor that holds a clone boot
  * .why = a clone boots from its brain dir; the corpus is written at render time, never
  *        per session, so every clone of one brain dir reads the same bytes
+ * .note = rhachet never writes outside the repo: a brain dir that lands out of it is refused,
+ *         before any write (`assertBrainDirInsideRepo`)
  *
  * .note = the drift write reaches past the brain dir, into each clone's `clones/serial=<serial>/boot/` dir
  *         (`setActorBootDrifts`): a live clone of the actor takes the new boot at its next
@@ -51,6 +54,9 @@ export const setBrainDirBoot = async (
   },
   context: ContextCli,
 ): Promise<BrainDirBootRender> => {
+  // rhachet never writes outside the repo: refuse a brain dir that lands out of it
+  assertBrainDirInsideRepo(input);
+
   // render each role: the published roles, then the repo=.this roles, each in the one
   //   enrollment order; Promise.all keeps that order
   const { published, local } = asRoleRefsInCacheOrder({ refs: input.roles });

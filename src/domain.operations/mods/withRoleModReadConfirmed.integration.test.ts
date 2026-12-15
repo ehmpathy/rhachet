@@ -100,6 +100,53 @@ describe('withRoleModReadConfirmed', () => {
     });
   });
 
+  given(
+    '[case4] a view that lags its mod, read by two roles of one boot at once',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repo = genSampleRepoWithLinkedRole({
+          slug: 'mods-confirm-twice',
+          withMod: true,
+        });
+        await syncRoleModdedViews({}, repo.context);
+        putSampleFile({
+          path: join(repo.modDir, 'briefs', 'howto.paddle-out.md'),
+          content: 'paddle out, modded',
+        });
+        return repo;
+      });
+
+      when('[t0] both confirms run at once in this process', () => {
+        then(
+          'each refuses as stale, and neither prints a wait notice for a peer that does not exist',
+          async () => {
+            /**
+             * .mock = `process.stderr.write`, spied and silenced, restored in `finally`
+             * .why = the wait notice is the stderr line under test; the lock and the views are real
+             */
+            const errSpy = jest
+              .spyOn(process.stderr, 'write')
+              .mockImplementation(() => true);
+            try {
+              const errors = await Promise.all([
+                getError(readViewConfirmed({ repo: scene.repo })),
+                getError(readViewConfirmed({ repo: scene.repo })),
+              ]);
+              expect(errors[0]).toBeInstanceOf(RoleModViewStaleError);
+              expect(errors[1]).toBeInstanceOf(RoleModViewStaleError);
+              const written = errSpy.mock.calls.map((call) => String(call[0]));
+              expect(
+                written.filter((line) => line.includes('another rhx process')),
+              ).toEqual([]);
+            } finally {
+              errSpy.mockRestore();
+            }
+          },
+        );
+      });
+    },
+  );
+
   given('[case3] a read whose dir no mod can reach', () => {
     when('[t0] the read refuses', () => {
       then('it is not re-read: the refusal propagates as thrown', async () => {
