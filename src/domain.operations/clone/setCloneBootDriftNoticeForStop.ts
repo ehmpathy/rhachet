@@ -3,7 +3,7 @@ import { MalfunctionError } from 'helpful-errors';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
-import { asBootDriftHookFault } from './asBootDriftHookFault';
+import { asBootDriftBrainHookFault } from './asBootDriftBrainHookFault';
 import { asCloneAddressHuman } from './asCloneAddressHuman';
 import { getCloneDir } from './getCloneDir';
 import { getOneCloneByRef } from './getOneCloneByRef';
@@ -17,7 +17,7 @@ import { setCloneBootDriftNudgeTold } from './setCloneBootDriftNudgeTold';
  *
  * .note = null when the process is no clone (no serial), or when no notice is owed: under the
  *         threshold, already told for this drift, or a clone from before boot drift
- * .note = a fault is recast as a malfunction (`asBootDriftHookFault`), so a drift fault alone
+ * .note = a fault is recast as a malfunction (`asBootDriftBrainHookFault`), so a drift fault alone
  *         never exits 2 and never blocks a stop
  */
 export const setCloneBootDriftNoticeForStop = (input: {
@@ -58,6 +58,6 @@ export const setCloneBootDriftNoticeForStop = (input: {
     return { lines: nudge.lines };
   } catch (error) {
     // a constraint would exit 2 and block the stop, so it is recast to a malfunction
-    throw asBootDriftHookFault({ error, serial });
+    throw asBootDriftBrainHookFault({ error, serial });
   }
 };

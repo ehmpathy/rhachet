@@ -1,6 +1,6 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
-import { genSampleHookOfRole } from '@src/.test/assets/genSampleHookOfRole';
+import { genSampleClaudeCodeHookOfRole } from '@src/.test/assets/genSampleClaudeCodeHookOfRole';
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { REPO_ACTOR_EXID } from '@src/domain.operations/actor/enrolled/constants';
 import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setDeltaActorsOndisk } from './setDeltaActorsOndisk';
 
-const asHookOfRole = genSampleHookOfRole;
+const asClaudeCodeHookOfRole = genSampleClaudeCodeHookOfRole;
 
 /**
  * .what = read one actor's `actor.json`
@@ -64,9 +64,9 @@ describe('setDeltaActorsOndisk', () => {
           JSON.stringify({
             hooks: {
               SessionStart: [
-                asHookOfRole({ role: 'any' }),
-                asHookOfRole({ role: 'zeta' }),
-                asHookOfRole({ role: 'omega' }),
+                asClaudeCodeHookOfRole({ role: 'any' }),
+                asClaudeCodeHookOfRole({ role: 'zeta' }),
+                asClaudeCodeHookOfRole({ role: 'omega' }),
               ],
             },
           }),
@@ -331,8 +331,8 @@ describe('setDeltaActorsOndisk', () => {
           JSON.stringify({
             hooks: {
               SessionStart: [
-                asHookOfRole({ role: 'any' }),
-                asHookOfRole({ role: 'zeta' }),
+                asClaudeCodeHookOfRole({ role: 'any' }),
+                asClaudeCodeHookOfRole({ role: 'zeta' }),
               ],
             },
           }),
@@ -401,9 +401,9 @@ describe('setDeltaActorsOndisk', () => {
           JSON.stringify({
             hooks: {
               SessionStart: [
-                asHookOfRole({ role: 'any' }),
-                asHookOfRole({ role: 'zeta' }),
-                asHookOfRole({ role: 'omega' }),
+                asClaudeCodeHookOfRole({ role: 'any' }),
+                asClaudeCodeHookOfRole({ role: 'zeta' }),
+                asClaudeCodeHookOfRole({ role: 'omega' }),
               ],
             },
           }),

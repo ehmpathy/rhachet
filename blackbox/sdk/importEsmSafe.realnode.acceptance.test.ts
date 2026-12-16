@@ -15,7 +15,7 @@ import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
  *         a require() shim cannot (plus cjs + a lexer-undetectable cjs module), and — via
  *         the extraction contract (t3) — the acc#4 RED/GREEN clamp. the peer load-sites get
  *         their own per-subject files: getAvailableBrains / getBrainHooksAdapterByConfigImplicit
- *         / getLinkedRolesWithHooks each carry a peer *.realnode.acceptance.test.ts.
+ *         / getLinkedRolesWithRoleHooks each carry a peer *.realnode.acceptance.test.ts.
  *
  *         a file:// specifier is used on purpose: it sidesteps bare-specifier node_modules
  *         lookup (a downstream repo-layout concern, proven at the peer sites) so this file

@@ -22,7 +22,7 @@ export interface RoleModdedViewSource {
  *
  * .note = `version` is null where the package names no version
  */
-export interface RoleModdedViewHookBasis {
+export interface RoleModdedViewRoleHookBasis {
   version: string | null;
 }
 
@@ -44,7 +44,7 @@ export interface RoleModdedViewRecord {
     skills: RoleModdedViewSource[];
   };
   paths: string[];
-  hookBasis: RoleModdedViewHookBasis | null;
+  hookBasis: RoleModdedViewRoleHookBasis | null;
   refusal: {
     message: string;
     metadata: Record<string, unknown>;

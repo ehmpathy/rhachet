@@ -5,7 +5,7 @@ import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import { Role } from '@src/domain.objects/Role';
-import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { BRAIN_HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 
 import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
@@ -139,7 +139,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
           new ContextCli({ cwd: REPO_ROOT, gitroot: REPO_ROOT }),
         );
         const manifest = readFileSync(
-          join(configTargetDir, '.claude', HOOK_DISPATCH.manifest),
+          join(configTargetDir, '.claude', BRAIN_HOOK_DISPATCH.manifest),
           'utf-8',
         );
         return { result, manifest };
@@ -193,7 +193,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
             new ContextCli({ cwd: REPO_ROOT, gitroot: REPO_ROOT }),
           );
           const manifest = readFileSync(
-            join(configTargetDir, '.claude', HOOK_DISPATCH.manifest),
+            join(configTargetDir, '.claude', BRAIN_HOOK_DISPATCH.manifest),
             'utf-8',
           );
           return { result, manifest };
@@ -249,7 +249,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
             new ContextCli({ cwd: REPO_ROOT, gitroot: REPO_ROOT }),
           );
           const manifest = readFileSync(
-            join(configTargetDir, '.claude', HOOK_DISPATCH.manifest),
+            join(configTargetDir, '.claude', BRAIN_HOOK_DISPATCH.manifest),
             'utf-8',
           );
           return {

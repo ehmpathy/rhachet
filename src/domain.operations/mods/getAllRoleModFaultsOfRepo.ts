@@ -11,7 +11,7 @@ import { assertRoleModAppliable } from './assertRoleModAppliable';
 import { getAllRoleModFaultsUncarried } from './getAllRoleModFaultsUncarried';
 import { getAllRoleModSlugsUnplaced } from './getAllRoleModSlugsUnplaced';
 import { getOneRoleModdedViewRecord } from './getOneRoleModdedViewRecord';
-import { getOneRoleModHookBasis } from './getOneRoleModHookBasis';
+import { getOneRoleModRoleHookBasis } from './getOneRoleModRoleHookBasis';
 import { getOneRoleModStateOrRefusal } from './getOneRoleModStateOrRefusal';
 import { isRoleModdedViewRecordPresent } from './isRoleModdedViewRecordPresent';
 
@@ -143,7 +143,7 @@ export const getAllRoleModFaultsOfRepo = async (
         assertRoleModAppliable(
           {
             state,
-            hookBasis: getOneRoleModHookBasis({
+            hookBasis: getOneRoleModRoleHookBasis({
               cwd,
               ref: state.target,
               plan: state.plan,

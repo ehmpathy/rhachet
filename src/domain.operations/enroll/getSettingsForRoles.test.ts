@@ -4,7 +4,7 @@ import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCod
 
 import { getSettingsForRoles } from './getSettingsForRoles';
 
-const genHook = (input: { author: string; command: string }) => ({
+const genBrainHook = (input: { author: string; command: string }) => ({
   type: 'command' as const,
   command: input.command,
   author: input.author,
@@ -19,11 +19,11 @@ describe('getSettingsForRoles', () => {
           {
             matcher: '*',
             hooks: [
-              genHook({
+              genBrainHook({
                 author: 'repo=ehmpathy/role=architect',
                 command: 'boot-architect',
               }),
-              genHook({
+              genBrainHook({
                 author: 'repo=ehmpathy/role=architect-ops',
                 command: 'boot-architect-ops',
               }),
@@ -85,14 +85,19 @@ describe('getSettingsForRoles', () => {
           {
             matcher: 'Bash',
             hooks: [
-              genHook({ author: 'repo=bhrain/role=driver', command: 'guard' }),
+              genBrainHook({
+                author: 'repo=bhrain/role=driver',
+                command: 'guard',
+              }),
             ],
           },
         ],
         Stop: [
           {
             matcher: '*',
-            hooks: [genHook({ author: 'unauthored-shape', command: 'stop' })],
+            hooks: [
+              genBrainHook({ author: 'unauthored-shape', command: 'stop' }),
+            ],
           },
         ],
       },
@@ -120,11 +125,11 @@ describe('getSettingsForRoles', () => {
             {
               matcher: 'Bash',
               hooks: [
-                genHook({
+                genBrainHook({
                   author: 'repo=ehmpathy/role=mechanic',
                   command: 'check-permissions',
                 }),
-                genHook({
+                genBrainHook({
                   author: 'repo=ehmpathy/role=mechanic',
                   command: 'forbid-gerunds',
                 }),
@@ -155,11 +160,11 @@ describe('getSettingsForRoles', () => {
           {
             matcher: 'Bash',
             hooks: [
-              genHook({
+              genBrainHook({
                 author: 'repo=ehmpathy/role=mechanic',
                 command: 'check-permissions',
               }),
-              genHook({
+              genBrainHook({
                 author: 'repo=acme/role=mechanic',
                 command: 'acme-guard',
               }),
@@ -204,7 +209,7 @@ describe('getSettingsForRoles', () => {
           {
             matcher: '*',
             hooks: [
-              genHook({
+              genBrainHook({
                 author: 'repo=.this/role=any',
                 command:
                   './node_modules/.bin/rhachet roles cost --all --when hook.onStop',

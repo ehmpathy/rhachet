@@ -5,7 +5,7 @@ import { isBrainClaudeCode } from '@src/domain.operations/brains/isBrainClaudeCo
 import { getBrainHooksAdapterByConfigImplicit } from '@src/domain.operations/config/getBrainHooksAdapterByConfigImplicit';
 
 import { join } from 'node:path';
-import { getHookDispatchManifestPathOfBrainDir } from './getHookDispatchManifestPathOfBrainDir';
+import { getBrainHookDispatchManifestPathOfBrainDir } from './getBrainHookDispatchManifestPathOfBrainDir';
 
 /**
  * .what = one brain's own hooks adapter, and the path of its dispatch manifest (null for a brain
@@ -32,7 +32,7 @@ export const getOneBrainHookDispatchOfTarget = async (
     return { adapterOfBrain, manifestPath: null };
 
   // claude code: the rules live in the manifest beside the settings the adapter writes
-  const manifestPath = getHookDispatchManifestPathOfBrainDir({
+  const manifestPath = getBrainHookDispatchManifestPathOfBrainDir({
     brainDir: join(input.configTargetDir ?? context.cwd, '.claude'),
   });
   return { adapterOfBrain, manifestPath };

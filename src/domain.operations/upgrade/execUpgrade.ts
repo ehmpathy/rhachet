@@ -5,7 +5,7 @@ import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleSupplierSlug } from '@src/domain.objects/RoleSupplierSlug';
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
 import { syncAndReportBrainDirBoots } from '@src/domain.operations/init/boots/syncAndReportBrainDirBoots';
-import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
+import { syncRoleHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncRoleHooksForLinkedRoles';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
 import { asThrownValueText } from '@src/utils/asThrownValueText';
 
@@ -47,7 +47,7 @@ export interface UpgradeResult {
   /**
    * 🔴 the hook-sync faults this upgrade absorbed, never dropped
    *
-   * .why = `syncHooksForLinkedRoles` AGGREGATES rather than throws, so a result that
+   * .why = `syncRoleHooksForLinkedRoles` AGGREGATES rather than throws, so a result that
    *   omits this field reports "upgraded" over a hook set that never landed — a role's
    *   guards, boots, and permission checks all silently absent while the command claims
    *   success (`rule.forbid.failhide`).
@@ -408,7 +408,7 @@ export const execUpgrade = async (
 
     // sync hooks for linked roles (always on for upgrade), once the repo actor rendered
     //
-    // 🔴 .note = the RETURN IS READ, never discarded. `syncHooksForLinkedRoles` AGGREGATES
+    // 🔴 .note = the RETURN IS READ, never discarded. `syncRoleHooksForLinkedRoles` AGGREGATES
     //   its per-brain faults into `errors` rather than throws, so a bare `await` swallows
     //   every one of them — and this orchestrator's final report (below) would then say
     //   "upgraded" over a hook set that never landed (`rule.forbid.failhide`)
@@ -420,10 +420,10 @@ export const execUpgrade = async (
     //
     // .note = a WARN, never a throw, for the same reason the global-install catch above
     //   warns: a hook fault must not undo a local upgrade that already landed on disk
-    //   (criteria usecase.3). `syncHooksForLinkedRoles` already rendered each fault and the
+    //   (criteria usecase.3). `syncRoleHooksForLinkedRoles` already rendered each fault and the
     //   one header for the set, so this operation prints no second one; the report below
     //   carries the faults, and the exit code is the caller's to set from them
-    const hookSync = await syncHooksForLinkedRoles({}, context);
+    const hookSync = await syncRoleHooksForLinkedRoles({}, context);
     return { exitCode: synced.exitCode, hookErrors: hookSync.errors };
   })();
 

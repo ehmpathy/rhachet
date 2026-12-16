@@ -5,8 +5,8 @@ import { getGitRepoRoot } from 'rhachet-artifact-git';
 import type { RoleRegistry } from '@src/domain.objects';
 import { getActorsPublishedOfRegistry } from '@src/domain.operations/actor/manifest/getActorsPublishedOfRegistry';
 import { assertRegistryHasNoOrphanBriefs } from '@src/domain.operations/manifest/assertRegistryHasNoOrphanBriefs';
-import { assertRegistryHooksNoNpx } from '@src/domain.operations/manifest/assertRegistryHooksNoNpx';
-import { assertRegistryHooksNoRoleBoot } from '@src/domain.operations/manifest/assertRegistryHooksNoRoleBoot';
+import { assertRegistryRoleHooksNoNpx } from '@src/domain.operations/manifest/assertRegistryRoleHooksNoNpx';
+import { assertRegistryRoleHooksNoRoleBoot } from '@src/domain.operations/manifest/assertRegistryRoleHooksNoRoleBoot';
 import { assertRegistrySkillsExecutable } from '@src/domain.operations/manifest/assertRegistrySkillsExecutable';
 import { assertRegistryWithinBudget } from '@src/domain.operations/manifest/assertRegistryWithinBudget';
 import {
@@ -85,10 +85,10 @@ export const invokeRepoIntrospect = ({
       assertRegistrySkillsExecutable({ registry });
 
       // fail fast if any hooks use forbidden npx/bunx patterns
-      assertRegistryHooksNoNpx({ registry });
+      assertRegistryRoleHooksNoNpx({ registry });
 
       // fail fast if any role boots itself from a hook; boot.md renders every linked role
-      assertRegistryHooksNoRoleBoot({ registry });
+      assertRegistryRoleHooksNoRoleBoot({ registry });
 
       // fail fast if any role has orphan .md.min briefs
       assertRegistryHasNoOrphanBriefs({ registry });

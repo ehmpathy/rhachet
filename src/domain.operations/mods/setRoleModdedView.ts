@@ -1,6 +1,6 @@
 import {
-  type RoleModdedViewHookBasis,
   RoleModdedViewRecord,
+  type RoleModdedViewRoleHookBasis,
   type RoleModdedViewSource,
 } from '@src/domain.objects/RoleModdedViewRecord';
 import { setRoleViewLinks } from '@src/domain.operations/invoke/link/setRoleViewLinks';
@@ -26,7 +26,7 @@ export const setRoleModdedView = (input: {
   roleDir: string;
   sources: { briefs: RoleModdedViewSource[]; skills: RoleModdedViewSource[] };
   links: Map<string, string>;
-  hookBasis: RoleModdedViewHookBasis | null;
+  hookBasis: RoleModdedViewRoleHookBasis | null;
 }): void => {
   // refuse before any write
   for (const kind of ['briefs', 'skills'] as const)

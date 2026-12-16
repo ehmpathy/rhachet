@@ -1,51 +1,4 @@
-import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
-
-/**
- * .what = the claude hook event each rhachet hook event lands under, as the claude adapter maps it
- * .note = `filter.when: 'after'` lands under PreToolUse, where the adapter places it
- */
-export const CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT: Record<BrainHookEvent, string> =
-  {
-    onBoot: 'SessionStart',
-    onTool: 'PreToolUse',
-    onTalk: 'UserPromptSubmit',
-    onStop: 'Stop',
-  };
-
-/**
- * .what = the payload key each wired event's matcher reads, or null where claude applies no matcher
- * .why = `bin/hooks.dispatch.sh` runs every row of a keyless event, whatever its matcher; a record
- *   over every `BrainHookEvent` makes a new event declare its key before it can be wired, and
- *   `constants.manifest-parity.integration.test.ts` goes red the day the bash key table differs
- */
-export const HOOK_DISPATCH_MATCHER_KEY_OF_BRAIN_HOOK_EVENT: Record<
-  BrainHookEvent,
-  string | null
-> = {
-  onBoot: 'source',
-  onTool: 'tool_name',
-  onTalk: null,
-  onStop: null,
-};
-
-/**
- * .what = every rhachet hook event, as a list typed without a cast
- */
-export const BRAIN_HOOK_EVENTS: BrainHookEvent[] = [
-  'onBoot',
-  'onTool',
-  'onTalk',
-  'onStop',
-];
-
-/**
- * .what = every claude event a manifest row can name, in one fixed order
- * .why = each gets one dispatcher wire, rows or not, so a row added after a seat starts rides a
- *   wire already in place
- */
-export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
-  (event) => CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event],
-);
+import { BRAIN_HOOK_DISPATCH_MANIFEST_NAME } from '@src/domain.objects/BrainHookDispatchEvent';
 
 /**
  * .what = the names the hook dispatcher is known by
@@ -68,8 +21,8 @@ export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
  *   the brain cannot cure never loops the seat. `bin/hooks.dispatch.sh` exports the same name, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
-export const HOOK_DISPATCH = {
-  manifest: 'hooks.dispatch.manifest',
+export const BRAIN_HOOK_DISPATCH = {
+  manifest: BRAIN_HOOK_DISPATCH_MANIFEST_NAME,
   author: 'rhachet/hooks.dispatch',
   bin: './node_modules/rhachet/bin/hooks.dispatch.sh',
   timeoutMarginSeconds: 5,
@@ -85,7 +38,7 @@ export const HOOK_DISPATCH = {
  *   on which matchers are lists; `bin/hooks.dispatch.sh` holds the same pattern, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
-export const HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
+export const BRAIN_HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
 
 /**
  * .what = the flags `rhachet run` parses for itself (`src/contract/cli/invokeRun.ts`)
@@ -94,7 +47,7 @@ export const HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
  * .note = a copy of a table another file owns; `constants.route-parity.integration.test.ts`
  *   goes red the day the two differ
  */
-export const HOOK_DISPATCH_RUN_FLAGS: string[] = [
+export const BRAIN_HOOK_DISPATCH_RUN_FLAGS: string[] = [
   '--skill',
   '-s',
   '--init',
@@ -112,7 +65,7 @@ export const HOOK_DISPATCH_RUN_FLAGS: string[] = [
  * .note = a copy of a table another file owns; `constants.route-parity.integration.test.ts`
  *   goes red the day the two differ
  */
-export const HOOK_DISPATCH_RHX_SHORT_CIRCUITS: string[] = [
+export const BRAIN_HOOK_DISPATCH_RHX_SHORT_CIRCUITS: string[] = [
   'help',
   'list',
   'boot',

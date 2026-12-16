@@ -1,7 +1,7 @@
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
-import { isHookOfRepoModSweep } from '@src/domain.operations/mods/isHookOfRepoModSweep';
+import { isBrainHookOfRepoModSweep } from '@src/domain.operations/mods/isBrainHookOfRepoModSweep';
 
-import { isHookAuthorOfEnrolledRoles } from './isHookAuthorOfEnrolledRoles';
+import { isBrainHookAuthorOfEnrolledRoles } from './isBrainHookAuthorOfEnrolledRoles';
 
 /**
  * .what = returns a settings object whose hooks are narrowed to only those
@@ -13,7 +13,7 @@ import { isHookAuthorOfEnrolledRoles } from './isHookAuthorOfEnrolledRoles';
  * .note = real hook structure: { matcher: "*", hooks: [{ author: "repo=X/role=Y", ... }] }
  * .note = inner hooks are matched by author field; entries with no match are dropped
  * .note = permissions and every non-hook key are retained via spread
- * .note = a mod-armed stop sweep rides every actor (`isHookOfRepoModSweep`): a mod fault is the
+ * .note = a mod-armed stop sweep rides every actor (`isBrainHookOfRepoModSweep`): a mod fault is the
  *   repo's, so a seat that holds no `.this` role is told of it at its stop too
  */
 export const getSettingsForRoles = (input: {
@@ -25,7 +25,7 @@ export const getSettingsForRoles = (input: {
 
   if (!settings.hooks) return settings;
 
-  // author format is `repo=X/role=Y`; `isHookAuthorOfEnrolledRoles` matches whole segments
+  // author format is `repo=X/role=Y`; `isBrainHookAuthorOfEnrolledRoles` matches whole segments
   //   (`architect` never takes `architect-ops`'s hooks), strips a focus (`mechanic::flow`
   //   keeps every mechanic hook), and honors a pinned `repo/role` token (`ehmpathy/mechanic`
   //   keeps ehmpathy's mechanic hooks, and never acme's)
@@ -44,11 +44,11 @@ export const getSettingsForRoles = (input: {
           // read it directly — no cast; the guard narrows it to string below
           const author = hook.author;
           if (!author) return false;
-          if (isHookAuthorOfEnrolledRoles({ author, roles }) === true)
+          if (isBrainHookAuthorOfEnrolledRoles({ author, roles }) === true)
             return true;
 
           // a mod-armed stop sweep rides every actor, whatever its roles
-          return isHookOfRepoModSweep({
+          return isBrainHookOfRepoModSweep({
             author,
             command: hook.command,
             isArmedByMods: input.isArmedByMods,

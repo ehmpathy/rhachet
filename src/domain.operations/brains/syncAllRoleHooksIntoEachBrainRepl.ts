@@ -15,7 +15,7 @@ import { syncOneRoleHooksIntoOneBrainRepl } from './syncOneRoleHooksIntoOneBrain
  * .why = orchestrates hook sync across multiple brains and roles
  *
  * .note = `hooksVia: 'brain'` renders each role hook as its own brain hook, for a caller that
- *   reads the hooks back in-mem (`getAllHooksOfLinkedRolesForClaudeCode`); a dispatch render
+ *   reads the hooks back in-mem (`getAllBrainHooksOfLinkedRolesForClaudeCode`); a dispatch render
  *   there would park the rules in a manifest the caller never reads
  */
 export const syncAllRoleHooksIntoEachBrainRepl = async (

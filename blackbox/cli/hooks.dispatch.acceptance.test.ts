@@ -1158,6 +1158,38 @@ describe('hook dispatcher (one process per claude event)', () => {
       });
     });
 
+    when('[t39] a PostToolUse rule scoped to Write, after a Write and after a Bash call', () => {
+      // an after hook lands on PostToolUse under a `*` wire; its own matcher must bound it to its
+      //   tools, so PostToolUse keys on tool_name as PreToolUse does
+      const manifest = asManifestOfCommands({
+        rows: [{ event: 'PostToolUse', matcher: 'Write', timeout: 5, command: 'echo after write ran' }],
+      });
+      const asPayloadOfToolAfter = (tool: string): string =>
+        JSON.stringify({ session_id: 'abc', hook_event_name: 'PostToolUse', tool_name: tool, tool_input: {} });
+      const result = useBeforeAll(async () => ({
+        write: scene.dispatchManifest({
+          name: 'after-write',
+          manifest,
+          event: 'PostToolUse',
+          payload: asPayloadOfToolAfter('Write'),
+        }),
+        bash: scene.dispatchManifest({
+          name: 'after-bash',
+          manifest,
+          event: 'PostToolUse',
+          payload: asPayloadOfToolAfter('Bash'),
+        }),
+      }));
+
+      then('the Write call runs the rule', () => {
+        expect(result.write).toEqual({ code: 0, stdout: 'after write ran\n', stderr: '' });
+      });
+
+      then('the Bash call skips the rule', () => {
+        expect(result.bash).toEqual({ code: 0, stdout: '', stderr: '' });
+      });
+    });
+
     when('[t33] one Stop through the repo actor manifest and through a `-driver` clone manifest (vision case=10)', () => {
       // a peer clone's dispatcher names its own manifest, which holds no driver rule; so its Stop
       //   runs no driver rule, while the repo actor's Stop still holds on the driver's rule
@@ -2342,7 +2374,10 @@ module.exports = { getRoleRegistry };
       });
 
       then('the clone actor holds one `*` wire per mapped event, named at its own manifest', () => {
-        const events = ['PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit'];
+        // the enroll writes the clone settings itself, in claude's own event names, so each after
+        //   event is placeable too; the repo actor's four are the installed adapter's, which
+        //   declares no moments yet
+        const events = ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop', 'StopFailure', 'UserPromptSubmit'];
         expect(Object.keys(scene.settings.hooks).sort()).toEqual(events);
         for (const event of events) {
           const hooks = asHooksOfEvent({ settings: scene.settings, event });

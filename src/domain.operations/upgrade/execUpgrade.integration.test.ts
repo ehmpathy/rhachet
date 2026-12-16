@@ -72,7 +72,7 @@ const OPTIONAL_DEP_HOOKS_ACCOUNTED_FOR: Record<string, string> = {
  *   hook" would let an unsupported host report a clean survey it never took
  *   (`rule.forbid.failhide`).
  */
-type OptionalDepHookRead =
+type OptionalDepInstallHookRead =
   | { kind: 'absent'; name: string }
   | { kind: 'no-hook'; name: string }
   | { kind: 'declares-hook'; name: string; hooks: string[] };
@@ -82,9 +82,9 @@ type OptionalDepHookRead =
  * .why  = the DECLARED manifest says which dependency we opted out for; only the INSTALLED
  *   manifest says whether that dependency actually has a hook to opt out of
  */
-const getOptionalDepHookRead = (input: {
+const getOptionalDepInstallHookRead = (input: {
   name: string;
-}): OptionalDepHookRead => {
+}): OptionalDepInstallHookRead => {
   const manifestPath = join(
     REPO_ROOT,
     'node_modules',
@@ -151,7 +151,7 @@ describe('execUpgrade — the scope its lifecycle-hook opt-out rests on', () => 
     () => {
       const scene = useBeforeAll(async () => ({
         reads: getOptionalDepsDeclared().map((name) =>
-          getOptionalDepHookRead({ name }),
+          getOptionalDepInstallHookRead({ name }),
         ),
       }));
 
@@ -164,7 +164,7 @@ describe('execUpgrade — the scope its lifecycle-hook opt-out rests on', () => 
                 (
                   read,
                 ): read is Extract<
-                  OptionalDepHookRead,
+                  OptionalDepInstallHookRead,
                   { kind: 'declares-hook' }
                 > => read.kind === 'declares-hook',
               )
