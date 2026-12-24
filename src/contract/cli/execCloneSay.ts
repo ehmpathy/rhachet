@@ -30,6 +30,18 @@ import type { CliOutputMode } from './asCliOutputMode';
 import { asCloneSayReachFault } from './asCloneSayReachFault';
 
 /**
+ * .what = the dispatch instant, as a Date and as its iso stamp
+ * .why = both capture paths read one instant, so a fault and a verdict for one dispatch
+ *   cannot disagree about when it went out
+ */
+const asDispatchInstant = (input: {
+  atMs: number;
+}): { dispatchedAt: Date; dispatchedAtStamp: string } => {
+  const dispatchedAt = new Date(input.atMs);
+  return { dispatchedAt, dispatchedAtStamp: dispatchedAt.toISOString() };
+};
+
+/**
  * .what = dispatch one message into a LIVE clone, observe where it lands, and return the
  *   success report + record — or throw the failure verdict
  * .why = `clone say` and `clone brain set` send through the same pipe: one baseline, one
@@ -143,11 +155,9 @@ export const execCloneSay = async (input: {
   // with a separate `\r`. `force` overrides a dirty box at the server's dequeue
   // pre-check. a `withheld` refusal RESOLVES (a verdict), a reach fault throws
   const dispatchedAtMs = Date.now();
-  // one stamp, read by BOTH capture paths (the reach fault below, and the verdict
-  // capture further down) — so a fault and a verdict for one dispatch cannot
-  // disagree about when it went out
-  const dispatchedAt = new Date(dispatchedAtMs);
-  const dispatchedAtStamp = dispatchedAt.toISOString();
+  const { dispatchedAt, dispatchedAtStamp } = asDispatchInstant({
+    atMs: dispatchedAtMs,
+  });
   // 🔴 the throw is CAUGHT solely to capture, and re-raised unchanged. every one of
   //   the six verdicts is decided downstream of this call, so a reach fault (`wedged`,
   //   `exited-mid-dispatch`) bypasses the verdict machinery AND the capture below it

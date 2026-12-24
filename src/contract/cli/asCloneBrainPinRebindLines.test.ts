@@ -7,6 +7,7 @@ import { asCloneBrainPinRebindLines } from './asCloneBrainPinRebindLines';
 describe('asCloneBrainPinRebindLines', () => {
   given('[case1] a slug rebound over a pinned prior serial', () => {
     const lines = asCloneBrainPinRebindLines({
+      isRebound: true,
       slug: 'seat',
       pinPrior: genSampleCloneBrainPin(),
     });
@@ -21,6 +22,36 @@ describe('asCloneBrainPinRebindLines', () => {
     });
     then('the notice is locked', () => {
       expect(lines.join('\n')).toMatchSnapshot();
+    });
+  });
+
+  given('[case2] an enroll with no pin left behind', () => {
+    then('a fresh enroll says naught', () => {
+      expect(
+        asCloneBrainPinRebindLines({
+          isRebound: false,
+          slug: 'seat',
+          pinPrior: genSampleCloneBrainPin(),
+        }),
+      ).toEqual([]);
+    });
+    then('a rebind over an unpinned serial says naught', () => {
+      expect(
+        asCloneBrainPinRebindLines({
+          isRebound: true,
+          slug: 'seat',
+          pinPrior: null,
+        }),
+      ).toEqual([]);
+    });
+    then('a slugless enroll says naught', () => {
+      expect(
+        asCloneBrainPinRebindLines({
+          isRebound: true,
+          slug: null,
+          pinPrior: genSampleCloneBrainPin(),
+        }),
+      ).toEqual([]);
     });
   });
 });

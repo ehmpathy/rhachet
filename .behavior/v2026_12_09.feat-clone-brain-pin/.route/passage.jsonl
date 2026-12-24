@@ -90,3 +90,19 @@
 {"stone":"5.1.execution.from_vision","status":"poured","level":1}
 {"stone":"5.1.execution.from_vision","status":"blocked","blocker":"review.peer.constraint","reason":"reviewer constraint"}
 {"stone":"5.1.execution.from_vision","status":"blocked"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"blocked","blocker":"review.peer.unabsorbed","reason":"peer review awaits feedbackAbsorption: arch-hazards-behavior, arch-hazards-maintenance, arch-opport-decomposition, arch-smell-scopeleaks, behavior-intent-coverage, ergo-friction-hazards, mech-decode-friction, mech-failhides, repo-rules"}
+{"stone":"5.1.execution.from_vision","status":"conceded","reviewer":"mech-decode-friction","about":"blocker.2","given":"5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r003._.given.by_peer.mech-decode-friction.md","severity":"better","reason":"conceded review.peer: mech-decode-friction blocker.2 (better)"}
+{"stone":"5.1.execution.from_vision","status":"conceded","reviewer":"mech-decode-friction","about":"blocker.3","given":"5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r003._.given.by_peer.mech-decode-friction.md","severity":"better","reason":"conceded review.peer: mech-decode-friction blocker.3 (better)"}
+{"stone":"5.1.execution.from_vision","status":"disputed","reviewer":"mech-decode-friction","about":"blocker.1","given":"5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r003._.given.by_peer.mech-decode-friction.md","fulcrum":".behavior/v2026_12_09.feat-clone-brain-pin/.fulcrums/inventory.of=fulcrums.case=F11-concerns-on-dropped-files-are-out-of-scope.md","reason":"disputed review.peer: mech-decode-friction blocker.1"}
+{"stone":"5.1.execution.from_vision","status":"disputed","reviewer":"mech-decode-friction","about":"nitpick.1","given":"5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r003._.given.by_peer.mech-decode-friction.md","fulcrum":".behavior/v2026_12_09.feat-clone-brain-pin/.fulcrums/inventory.of=fulcrums.case=F11-concerns-on-dropped-files-are-out-of-scope.md","reason":"disputed review.peer: mech-decode-friction nitpick.1"}
+{"stone":"5.1.execution.from_vision","status":"disputed","reviewer":"mech-decode-friction","about":"nitpick.2","given":"5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r003._.given.by_peer.mech-decode-friction.md","fulcrum":".behavior/v2026_12_09.feat-clone-brain-pin/.fulcrums/inventory.of=fulcrums.case=F11-concerns-on-dropped-files-are-out-of-scope.md","reason":"disputed review.peer: mech-decode-friction nitpick.2"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: mech-decode-friction"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: arch-hazards-behavior"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: arch-hazards-maintenance"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: arch-opport-decomposition"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: arch-smell-scopeleaks"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: behavior-intent-coverage"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: ergo-friction-hazards"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: mech-failhides"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: repo-rules"}

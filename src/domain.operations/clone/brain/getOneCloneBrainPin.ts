@@ -44,6 +44,17 @@ const asPinParsed = (input: {
 };
 
 /**
+ * .what = whether a parsed pin record has every field as a string
+ * .why = names the completeness check, so the read below says what it decides
+ */
+const isPinParsedComplete = (input: {
+  parsed: Partial<Record<keyof CloneBrainPin, unknown>>;
+}): input is { parsed: Record<'choice' | 'since' | 'by', string> } =>
+  (['choice', 'since', 'by'] as const).every(
+    (field) => typeof input.parsed[field] === 'string',
+  );
+
+/**
  * .what = read one clone's brain pin, or null when the clone is not pinned
  * .why = the say guard, `clone brain get|set|unpin`, and a rebind all ask the same
  *   question — is this seat pinned, and to what — so one read owns the parse
@@ -62,20 +73,16 @@ export const getOneCloneBrainPin = (input: {
   if (raw === null) return null;
 
   // parse the record; each field must be present
-  const parsed = asPinParsed({ raw, pinPath, hint });
-  if (
-    typeof parsed.choice !== 'string' ||
-    typeof parsed.since !== 'string' ||
-    typeof parsed.by !== 'string'
-  )
+  const record = { parsed: asPinParsed({ raw, pinPath, hint }) };
+  if (!isPinParsedComplete(record))
     return MalfunctionError.throw(
       'clone brain.pin.json lacks a required field',
-      { pinPath, parsed, hint },
+      { pinPath, parsed: record.parsed, hint },
     );
 
   return new CloneBrainPin({
-    choice: parsed.choice,
-    since: asIsoTimeStamp(parsed.since),
-    by: parsed.by,
+    choice: record.parsed.choice,
+    since: asIsoTimeStamp(record.parsed.since),
+    by: record.parsed.by,
   });
 };

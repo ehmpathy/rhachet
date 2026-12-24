@@ -894,10 +894,11 @@ const performEnroll = async (input: {
     );
 
   // say a rebound seat starts unpinned, so its owner can re-pin before the next swap
-  if (result.outcome === 'rebound' && pinPrior !== null && slug !== null)
-    asCloneBrainPinRebindLines({ slug, pinPrior }).forEach((line) =>
-      console.error(line),
-    );
+  asCloneBrainPinRebindLines({
+    isRebound: result.outcome === 'rebound',
+    slug,
+    pinPrior,
+  }).forEach((line) => console.error(line));
 
   // a live-slug reuse spawns no child — report it and return (no exit to forward).
   // a `--output json` caller (the idempotent-cron-retry path) still gets the

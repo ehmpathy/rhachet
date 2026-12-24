@@ -62,6 +62,15 @@ const asPinOutcome = (input: {
 };
 
 /**
+ * .what = whether a set outcome writes a fresh pin record
+ * .why = a new pin and a moved pin each write; an unchanged pin and no pin do not
+ */
+const isPinOutcomeWritten = (input: {
+  pinOutcome: CloneBrainSetPinOutcome;
+}): boolean =>
+  input.pinOutcome.outcome === 'held' || input.pinOutcome.outcome === 'moved';
+
+/**
  * .what = restore a clone's pin to what it was before a `set --pin` wrote over it
  * .why = a say that fails after the pin write must leave the seat as it began: unpinned
  *   if it was, or pinned to the prior choice if it was
@@ -134,14 +143,13 @@ export const invokeCloneBrainSet = ({ brain }: { brain: Command }): void => {
 
             // write the pin before the say, so a swap that lands mid-say meets it
             const pinOutcome = asPinOutcome({ pinFlag, pinPrior, choice });
-            const pinWritten =
-              pinOutcome.outcome === 'held' || pinOutcome.outcome === 'moved'
-                ? new CloneBrainPin({
-                    choice,
-                    since: now(),
-                    by: getPinAuthor({ repoPath, callerSerial }),
-                  })
-                : null;
+            const pinWritten = isPinOutcomeWritten({ pinOutcome })
+              ? new CloneBrainPin({
+                  choice,
+                  since: now(),
+                  by: getPinAuthor({ repoPath, callerSerial }),
+                })
+              : null;
             if (pinWritten !== null)
               setCloneBrainPin({ clone, pin: pinWritten });
 

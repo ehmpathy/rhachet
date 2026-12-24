@@ -12,5 +12,6 @@
 | F8 | pin at `clones/serial=<uuid>/brain.pin.json` | clean | best-guess | 90% |
 | F9 | the guard trims leading whitespace | clean | best-guess | 85% |
 | F10 | the pin guards the say channel, not the actor's shared settings | clean | measured | 90% |
+| F11 | a peer concern on a file the rebase dropped is out of scope | clean | best-guess | 95% |
 
 entries: `inventory.of=fulcrums.case=F<n>-<slug>.md`, one per row.
