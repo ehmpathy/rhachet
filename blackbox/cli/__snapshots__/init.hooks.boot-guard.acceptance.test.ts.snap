@@ -115,7 +115,10 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 1 rule → 1 dispatcher, one per event
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
       │  └─ Stop = 1 rule
       └─ manifest = .claude/hooks.dispatch.manifest
 
@@ -131,18 +134,6 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
       └─ .agent/repo=.this/role=any/boot.yml
          ├─ refused as a boot spec, so the role boots refs-only — repair what the row below names
          └─ boot.yml has invalid yaml — Flow sequence in block collection must be sufficiently indented and end with a ] at line 6, column 1
-
-
-✋ ConstraintError: owned roles hold role content defects that a boot set aside
-
-{
-  "hint": "repair each file the readout names, then stop again",
-  "defects": [
-    ".agent/repo=.this/role=any/boot.yml (spec-unparsed)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;

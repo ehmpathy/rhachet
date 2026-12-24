@@ -6,18 +6,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
       └─ .agent/repo=.this/role=any/briefs/lost.md.min
          └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
 
-
-✋ ConstraintError: owned roles hold role content defects that a boot set aside
-
-{
-  "hint": "repair each file the readout names, then stop again",
-  "defects": [
-    ".agent/repo=.this/role=any/briefs/lost.md.min (orphan-min)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
-
 "
 `;
 
@@ -33,18 +21,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
    └─ ✋ ConstraintError: 1 role content defect, set aside at boot
       └─ .agent/repo=.this/role=any/briefs/core.md
          └─ holds the cache boundary literal, defanged — name it another way, e.g. "the system prompt boundary line"
-
-
-✋ ConstraintError: owned roles hold role content defects that a boot set aside
-
-{
-  "hint": "repair each file the readout names, then stop again",
-  "defects": [
-    ".agent/repo=.this/role=any/briefs/core.md (boundary-literal)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;
@@ -62,18 +38,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
       └─ .agent/repo=.this/role=any/boot.yml
          ├─ refused as a boot spec, so the role boots refs-only — repair what the row below names
          └─ boot.yml has invalid yaml — Flow sequence in block collection must be sufficiently indented and end with a ] at line 4, column 1
-
-
-✋ ConstraintError: owned roles hold role content defects that a boot set aside
-
-{
-  "hint": "repair each file the readout names, then stop again",
-  "defects": [
-    ".agent/repo=.this/role=any/boot.yml (spec-unparsed)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;
@@ -160,14 +124,13 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
    └─ no stop sweep is armed in this repo, so no stop will hold on what it names"
 `;
 
-exports[`rhx roles, content defects are held at the stop and never refuse (acceptance) given: [case6] a .this role that a mod also names (an identity refusal, F18) when: [t0] a human runs the roster then: the notice a human reads is locked 1`] = `
-"
-🟡 a boot spec could not be costed — it is absent from the roster below
-   ├─ spec  = .agent/repo=.this/role=any/boot.yml
-   ├─ fault = ✋ ConstraintError: the mod of role=any is refused: its \`of: .this/any\` names a role this repo owns
-   └─ hint  = repair what the fault names, or report it upstream where it is a linked role
+exports[`rhx roles, content defects are held at the stop and never refuse (acceptance) given: [case6] a .this role that a mod also names (an identity refusal, F18) when: [t0] a human runs the roster then: the row and receipt a human reads are locked 1`] = `
+"   ├─    277 tokens (no budget)  .agent/repo=.this/role=any/boot.yml  [~] modded, refused (rhx roles boot names why)  🟡 1 role content defect set aside
 
-"
+🟡 boot set aside 1 role content defect — each role still boots; each row names its fix
+   ├─ .agent/repo=.this/role=any/briefs/lost.md.min
+   │  └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
+   └─ a stop holds until each owned row is repaired"
 `;
 
 exports[`rhx roles, content defects are held at the stop and never refuse (acceptance) given: [case7.2] a .this role whose one file is an orphan .md.min (F15 bound) when: [t0] a human boots the role alone then: the empty boot a human reads is locked 1`] = `
@@ -184,18 +147,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
    └─ ✋ ConstraintError: 1 role content defect, set aside at boot
       └─ .agent/repo=.this/role=nospec/briefs/stray.md.min
          └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
-
-
-✋ ConstraintError: owned roles hold role content defects that a boot set aside
-
-{
-  "hint": "repair each file the readout names, then stop again",
-  "defects": [
-    ".agent/repo=.this/role=nospec/briefs/stray.md.min (orphan-min)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;
@@ -229,18 +180,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
          ├─ refused as a boot spec, so the role boots refs-only — repair what the row below names
          └─ mixed mode not allowed — use either top-level briefs/skills OR always/subject, not both
 
-
-✋ ConstraintError: owned roles hold role content defects that a boot set aside
-
-{
-  "hint": "repair each file the readout names, then stop again",
-  "defects": [
-    ".agent/repo=.this/role=any/boot.yml (spec-unparsed)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
-
 "
 `;
 
@@ -270,21 +209,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
       └─ .agent/repo=.this/role=any/briefs/lost.md.min
          └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
 
-
-✋ ConstraintError: boot specs exceed their declared budget
-
-{
-  "hint": "trim a resource — catalogize a set, condense or ref a say entry, list one under \`not\` — or raise budget.tokens deliberately",
-  "specsOver": [
-    ".agent/repo=.this/role=any/boot.yml"
-  ],
-  "defects": [
-    ".agent/repo=.this/role=any/briefs/lost.md.min (orphan-min)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
-
 "
 `;
 
@@ -293,18 +217,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
    └─ ✋ ConstraintError: 1 role content defect, set aside at boot
       └─ .agent/repo=.this/role=any/briefs/lost.md.min
          └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
-
-
-✋ ConstraintError: owned roles hold role content defects that a boot set aside
-
-{
-  "hint": "repair each file the readout names, then stop again",
-  "defects": [
-    ".agent/repo=.this/role=any/briefs/lost.md.min (orphan-min)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;
@@ -329,22 +241,6 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
       └─ .agent/repo=.this/role=broken/boot.yml
          ├─ refused as a boot spec, so the role boots refs-only — repair what the row below names
          └─ boot.yml has invalid yaml — Flow sequence in block collection must be sufficiently indented and end with a ] at line 3, column 1
-
-
-✋ ConstraintError: boot specs exceed their declared budget
-
-{
-  "hint": "trim a resource — catalogize a set, condense or ref a say entry, list one under \`not\` — or raise budget.tokens deliberately",
-  "specsOver": [
-    ".agent/repo=.this/role=any/boot.yml"
-  ],
-  "defects": [
-    ".agent/repo=.this/role=any/briefs/lost.md.min (orphan-min)",
-    ".agent/repo=.this/role=broken/boot.yml (spec-unparsed)"
-  ]
-}
-
-[args] roles,cost,--all,--when,hook.onStop
 
 "
 `;

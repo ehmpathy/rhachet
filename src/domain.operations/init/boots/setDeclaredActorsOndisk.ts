@@ -236,19 +236,19 @@ const getOneDeclaredActorOutcome = async (
       ? null
       : await setBrainDirBoot(
           {
-          brainDir: getBrainOndiskDir({
-            actorDir: getActorOndiskDir({
-              repoPath: actor.repoPath,
-              exid: actor.exid,
+            brainDir: getBrainOndiskDir({
+              actorDir: getActorOndiskDir({
+                repoPath: actor.repoPath,
+                exid: actor.exid,
+              }),
             }),
-          }),
-          roles: asRoleRefsForEnrolledSlugs({
-            actorExid: actor.exid,
-            slugs: rolesNext,
-            refsLinked: input.refsLinked,
-          }),
-          repoPath: actor.repoPath,
-          scope: { kind: 'actor', actorExid: actor.exid },
+            roles: asRoleRefsForEnrolledSlugs({
+              actorExid: actor.exid,
+              slugs: rolesNext,
+              refsLinked: input.refsLinked,
+            }),
+            repoPath: actor.repoPath,
+            scope: { kind: 'actor', actorExid: actor.exid },
           },
           context,
         );
