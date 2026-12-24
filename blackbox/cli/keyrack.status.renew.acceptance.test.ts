@@ -857,10 +857,17 @@ describe('keyrack status: sso renew', () => {
      * .why = the daemon reads `scene.portalStateFile`; the cli reads its own, so a step
      *        can fault the daemon's renew while the cli's unlock stays live, and can hand
      *        the daemon a grant with a short role ttl
+     * .note = a new ttl stands for role creds the cli minted afresh, so the export cache
+     *         is dropped too: else an unlock inside its fresh window reuses the prior
+     *         export's creds and expiry, by design (#656), and never meets the new ttl
      */
     const genEnvForCliUnlock = (input: { ttlS: string }) => {
       const cliStateFile = `${scene.repo.path}/.mock-aws-portal-state.cli`;
       writeFileSync(cliStateFile, '');
+      rmSync(join(scene.repo.path, '.rhachet', 'keyrack', 'cache', 'aws.export'), {
+        recursive: true,
+        force: true,
+      });
       return {
         ...scene.env,
         MOCK_AWS_PORTAL_STATE_FILE: cliStateFile,
