@@ -1622,7 +1622,6 @@ describe('rhachet upgrade', () => {
         const settings = JSON.parse(
           readFileSync(join(scene.repo.path, '.claude', 'settings.of.repo.json'), 'utf-8'),
         );
-        // the fixture's test brain maps no onTalk event, so it keys that wire `onTalk` raw
         const authorsPerEvent = Object.fromEntries(
           Object.entries(
             settings.hooks as Record<string, Array<{ hooks: Array<{ author: string }> }>>,
@@ -1634,7 +1633,7 @@ describe('rhachet upgrade', () => {
         expect(authorsPerEvent).toEqual({
           SessionStart: ['rhachet/hooks.dispatch'],
           PreToolUse: ['rhachet/hooks.dispatch'],
-          onTalk: ['rhachet/hooks.dispatch'],
+          UserPromptSubmit: ['rhachet/hooks.dispatch'],
           Stop: ['rhachet/hooks.dispatch'],
         });
       });
