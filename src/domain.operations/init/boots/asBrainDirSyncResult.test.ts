@@ -17,6 +17,7 @@ const renderA: BrainDirBootRender = {
   bootMdCreated: false,
   bootMdChanged: false,
   drift: null,
+  defects: [],
 };
 const renderC: BrainDirBootRender = {
   scope: { kind: 'actor', actorExid: 'cccccccc' },
@@ -27,6 +28,7 @@ const renderC: BrainDirBootRender = {
   bootMdCreated: false,
   bootMdChanged: false,
   drift: null,
+  defects: [],
 };
 const failureB: BrainDirBootFailure = {
   scope: { kind: 'actor', actorExid: 'bbbbbbbb' },

@@ -23,6 +23,7 @@ const genRender = (
   bootMdCreated: false,
   bootMdChanged: false,
   drift: null,
+  defects: [],
   ...overrides,
 });
 
