@@ -1,0 +1,36 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t0] the clone has no pin yet then: the tree is locked (visual spot-check) 1`] = `
+"😶🧠 brain of @:seat
+   ├─ choice = unrecorded
+   └─ pin = none
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t1] \`clone brain set <choice> --pin\` runs then: the tree is locked (visual spot-check) 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = <choice>
+   ├─ said = released
+   └─ pin = held
+      └─ lift it
+         └─ rhx clone brain unpin --clone @:seat
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t3] a \`clone say /model <other>\` aims at the pinned clone then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: @:seat has its brain pinned to '<choice>'; '/model <swap>' was refused
+
+{
+  "hint": "lift the pin first: rhx clone brain unpin --clone @:seat",
+  "pin": {
+    "choice": "<choice>",
+    "since": "__TIMESTAMP__",
+    "by": "human"
+  }
+}
+
+[args] clone,say,@:seat,--what,/model <swap>
+
+"
+`;

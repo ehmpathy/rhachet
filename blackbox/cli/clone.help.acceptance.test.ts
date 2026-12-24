@@ -66,6 +66,16 @@ describe('rhx actor/clone --help (acceptance)', () => {
         args: ['clone', 'boot', 'drift', '--help'],
         must: '--of',
       },
+      {
+        label: '[t10] clone brain --help',
+        args: ['clone', 'brain', '--help'],
+        must: 'unpin',
+      },
+      {
+        label: '[t11] clone brain set --help',
+        args: ['clone', 'brain', 'set', '--help'],
+        must: '--pin',
+      },
     ] as const;
 
     HELP_CASES.forEach((thisCase) => {

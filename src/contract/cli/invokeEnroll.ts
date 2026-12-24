@@ -39,6 +39,7 @@ import { asCloneBootResumedLine } from '@src/domain.operations/clone/asCloneBoot
 import { asCloneDetachHostArgv } from '@src/domain.operations/clone/asCloneDetachHostArgv';
 import { asCloneReachBreadcrumb } from '@src/domain.operations/clone/asCloneReachBreadcrumb';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
+import { getOneCloneBrainPinBySlug } from '@src/domain.operations/clone/brain/getOneCloneBrainPinBySlug';
 import { computeCloneAccrualWarn } from '@src/domain.operations/clone/computeCloneAccrualWarn';
 import {
   CLONE_ENROLL_DETACH_TIMEOUT_MS,
@@ -98,6 +99,7 @@ import {
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { asCliOutputMode } from './asCliOutputMode';
+import { asCloneBrainPinRebindLines } from './asCloneBrainPinRebindLines';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
 import { withCliOutputErrors } from './withCliOutputErrors';
 
@@ -844,6 +846,9 @@ const performEnroll = async (input: {
     home: getHomeDir(),
   });
 
+  // read the pin the slug's clone holds now; a rebind leaves it on the prior serial
+  const pinPrior = getOneCloneBrainPinBySlug({ repoPath, slug });
+
   // findsert the clone: reuse a live slug, rebind a dead one, or bake fresh
   const result = await genCloneOndisk(
     {
@@ -886,6 +891,12 @@ const performEnroll = async (input: {
       asBrainKeybindingsUnreadableLine({
         keybindingsSource: layout.keybindings.source,
       }),
+    );
+
+  // say a rebound seat starts unpinned, so its owner can re-pin before the next swap
+  if (result.outcome === 'rebound' && pinPrior !== null && slug !== null)
+    asCloneBrainPinRebindLines({ slug, pinPrior }).forEach((line) =>
+      console.error(line),
     );
 
   // a live-slug reuse spawns no child — report it and return (no exit to forward).

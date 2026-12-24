@@ -1,0 +1,16 @@
+# inventory.of=fulcrums — feat-clone-brain-pin
+
+| case | title | rework | status | confidence |
+|---|---|---|---|---|
+| F1 | `--clone` flag, default self | clean | best-guess | 80% |
+| F2 | lift verb is `unpin` | clean | best-guess | 70% |
+| F3 | no owner auth; an explicit `unpin` is owner intent | clean | best-guess | 75% |
+| F4 | `set --pin` over another choice re-pins | clean | best-guess | 70% |
+| F5 | pin holds the model only; `/effort` passes | clean | best-guess | 65% |
+| F6 | a pin does not survive a rebind | clean | best-guess | 60% |
+| F7 | route-driver loudness is bhrain's half | clean | best-guess | 85% |
+| F8 | pin at `clones/serial=<uuid>/brain.pin.json` | clean | best-guess | 90% |
+| F9 | the guard trims leading whitespace | clean | best-guess | 85% |
+| F10 | the pin guards the say channel, not the actor's shared settings | clean | measured | 90% |
+
+entries: `inventory.of=fulcrums.case=F<n>-<slug>.md`, one per row.

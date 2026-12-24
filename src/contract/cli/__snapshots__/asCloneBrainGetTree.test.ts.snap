@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneBrainGetTree given: [case2] a pinned clone then: it shows the choice, the time, and the author 1`] = `
+"😶🧠 brain of @:seat
+   ├─ choice = opus, as last set via rhx
+   └─ pin
+      ├─ since = [time]
+      └─ by = human"
+`;

@@ -1,0 +1,615 @@
+🦉 the way speaks for itself
+
+🗿 route.stone.set
+   ├─ stone = 5.1.execution.from_vision
+   ├─ passage = blocked
+   ├─ reason = reviewer constraint
+   ├─ options
+   │  ├─ declare the partitions its .given proposes — yours to make
+   │  │  └─ rhx route.guard.partition --for review --peer @all \
+   │  │       --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**' \
+   │  │       --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**' \
+   │  │       --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**' \
+   │  │       --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**' \
+   │  │       --mode apply
+   │  ├─ or narrow its bind — yours to make
+   │  │  └─ edit $route/5.1.execution.from_vision.guard directly: that lane's --paths-wout / --paths-with
+   │  └─ overrule the constraint — a human must grant
+   │     └─ rhx route.stone.set --stone 5.1.execution.from_vision --as overruled
+   └─ guard
+      ├─ artifacts
+      │   ├─ $route/5.1.execution.from_vision.yield.md
+      │   └─ src/**/*
+      ├─ reviews
+      │   ├─ r1: repo-rules (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r001._.given.by_peer.repo-rules.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r001._.taken.by_self.repo-rules.md
+      │   ├─ r2: mech-failhides (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r002._.given.by_peer.mech-failhides.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r002._.taken.by_self.mech-failhides.md
+      │   ├─ r3: mech-decode-friction (l1, 1/3)
+      │   │   ├─ rejected 172.9s
+      │   │   ├─ 3 blockers 🔴
+      │   │   ├─ 2 nitpicks 🟠
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r003._.given.by_peer.mech-decode-friction.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r003._.taken.by_self.mech-decode-friction.md
+      │   ├─ r4: arch-opport-decomposition (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r004._.given.by_peer.arch-opport-decomposition.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r004._.taken.by_self.arch-opport-decomposition.md
+      │   ├─ r5: arch-smell-scopeleaks (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r005._.given.by_peer.arch-smell-scopeleaks.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r005._.taken.by_self.arch-smell-scopeleaks.md
+      │   ├─ r6: arch-hazards-maintenance (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r006._.given.by_peer.arch-hazards-maintenance.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r006._.taken.by_self.arch-hazards-maintenance.md
+      │   ├─ r7: arch-hazards-behavior (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r007._.given.by_peer.arch-hazards-behavior.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r007._.taken.by_self.arch-hazards-behavior.md
+      │   ├─ r8: behavior-intent-coverage (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r008._.given.by_peer.behavior-intent-coverage.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r008._.taken.by_self.behavior-intent-coverage.md
+      │   ├─ r9: ergo-friction-hazards (l1, 0/3)
+      │   │   ├─ constraint ✋
+      │   │   ├─ terminal — does not block higher levels
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r009._.given.by_peer.ergo-friction-hazards.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i001.fde1222d5a7ef33dd6.r009._.taken.by_self.ergo-friction-hazards.md
+      │   ├─ r10: enroll-impl-behavior-intent (l3, 0/3)
+      │   │   └─ awaits l1 terminal
+      │   └─ r11: enroll-impl-arch-defects (l3, 0/3)
+      │       └─ awaits l1 terminal
+      └─ judges
+          └─ j1: $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7
+              ├─ finished 1.0s ✗
+              └─ reason: blockers exceed threshold (11 > 0)
+
+────────────────────────────────────────────────────────────────
+
+🔎 review 1
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 169.6% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=.this/**/rule.*.md
+   │  │     │  ├─ files: 80
+   │  │     │  └─ tokens: 94.7k
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.8M chars · 6.3M targets (93.3%) · 378.8k rules · 66.8k scaffold · 4.0k instructions · 1.7k outputFormat
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane repo-rules overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969842.9750bc10-515b-420b-818e-d58cd5309348/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969842.9750bc10-515b-420b-818e-d58cd5309348/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
+
+🔎 review 2
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 160.4% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=ehmpathy/role=mechanic/briefs/practices/code.{prod,test}/pitofsuccess.errors/rule.*.md
+   │  │     │  ├─ files: 12
+   │  │     │  └─ tokens: 3.9k
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.4M chars · 6.3M targets (98.7%) · 61.1k scaffold · 15.5k rules · 4.0k instructions · 1.7k outputFormat
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane mech-failhides overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969853.34d16375-8712-41e8-8dc4-0564e20931d9/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969853.34d16375-8712-41e8-8dc4-0564e20931d9/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
+
+🔎 review 4
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 161.1% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.prefer.decomposable-architecture.md
+   │  │     │  ├─ files: 1
+   │  │     │  └─ tokens: 554
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.4M chars · 6.3M targets (98.3%) · 62.9k scaffold · 39.9k refs · 4.0k instructions · 2.2k rules · 1.7k outputFormat
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane arch-opport-decomposition overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969832.833186f7-1e2a-41f7-a5d0-e6888f1ce6e7/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969832.833186f7-1e2a-41f7-a5d0-e6888f1ce6e7/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
+
+🔎 review 5
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 161.1% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.forbid.scope-leaks.md
+   │  │     │  ├─ files: 1
+   │  │     │  └─ tokens: 454
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.4M chars · 6.3M targets (98.3%) · 62.8k scaffold · 39.9k refs · 4.0k instructions · 1.8k rules · 1.7k outputFormat
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane arch-smell-scopeleaks overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969861.56012d7a-9e78-4412-a620-5fc8c3df98e9/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969861.56012d7a-9e78-4412-a620-5fc8c3df98e9/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
+
+🔎 review 6
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 160.9% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.forbid.maintenance-hazards.md
+   │  │     │  ├─ files: 1
+   │  │     │  └─ tokens: 506
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.4M chars · 6.3M targets (98.4%) · 63.9k scaffold · 30.9k refs · 4.0k instructions · 2.0k rules · 1.7k outputFormat
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane arch-hazards-maintenance overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969866.e0732f2a-be9e-4c9b-9d79-f6f53468ff80/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969866.e0732f2a-be9e-4c9b-9d79-f6f53468ff80/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
+
+🔎 review 7
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 160.7% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.forbid.behavior-hazards.md
+   │  │     │  ├─ files: 1
+   │  │     │  └─ tokens: 985
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.4M chars · 6.3M targets (98.5%) · 62.5k scaffold · 24.3k refs · 4.0k instructions · 3.9k rules · 1.7k outputFormat
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane arch-hazards-behavior overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969872.a1d6c538-16c9-4380-b048-efcb5857d036/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969872.a1d6c538-16c9-4380-b048-efcb5857d036/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
+
+🔎 review 8
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 161.5% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.require.behavior-intent-coverage.md
+   │  │     │  ├─ files: 1
+   │  │     │  └─ tokens: 393
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.5M chars · 6.3M targets (98.0%) · 61.7k scaffold · 58.8k refs · 4.0k instructions · 1.7k outputFormat · 1.6k rules
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane behavior-intent-coverage overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969880.5f32f5f8-6147-40ee-84d9-4fbfd94c1e07/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969880.5f32f5f8-6147-40ee-84d9-4fbfd94c1e07/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
+
+🔎 review 9
+   ├─ stdout
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │
+   │  └─
+   ├─ stderr
+   │  ├─
+   │  │
+   │  │  🪨 run solid skill repo=bhrain/role=reviewer/skill=review
+   │  │     └─ ✋ blocked by constraints
+   │  │
+   │  │  🦉 woah there
+   │  │
+   │  │  ✋ ConstraintError: prompt exceeds 75% of context window
+   │  │     ├─ 160.7% of 1,000,000 tokens
+   │  │     └─ the lever that makes it fit is named below
+   │  │
+   │  │  🔍 lets see why...
+   │  │     ├─ rules: .agent/repo=bhuild/role=behaver/briefs/practices/behavior.execution/architect/rule.forbid.friction-hazards.md
+   │  │     │  ├─ files: 1
+   │  │     │  └─ tokens: 601
+   │  │     ├─ targets
+   │  │     │  ├─ diffs: since-main
+   │  │     │  │  └─ files: 419
+   │  │     │  ├─ paths.with: **/*.{ts,sh,md,snap}
+   │  │     │  │  └─ files: 6,815
+   │  │     │  ├─ paths.wout: (none)
+   │  │     │  └─ joined via intersect
+   │  │     │     ├─ files: 318
+   │  │     │     └─ tokens: 1.6M
+   │  │     ├─ prompt — 6.4M chars · 6.3M targets (98.5%) · 61.5k scaffold · 27.0k refs · 4.0k instructions · 2.4k rules · 1.7k outputFormat
+   │  │     ├─ target mass by directory — 6.3M chars over 33 directories
+   │  │     │  ├─  73.7%      4.7M chars  124 files blackbox/cli                           2.6M bodies · 18.4k added · 2.1M edits
+   │  │     │  ├─   9.1%    577.4k chars  66 files  src/domain.operations/clone            515.4k bodies · 20.9k added · 41.1k edits
+   │  │     │  ├─   5.6%    351.8k chars  21 files  blackbox/sdk                           241.1k bodies · 110.8k edits
+   │  │     │  ├─   3.9%    244.8k chars  27 files  src/domain.operations/keyrack          215.5k bodies · 29.3k edits
+   │  │     │  ├─   2.2%    138.5k chars  22 files  src/contract/cli                       67.2k bodies · 42.5k added · 28.8k edits
+   │  │     │  ├─   1.1%     68.4k chars  10 files  src/domain.operations/weave            48.7k bodies · 19.6k edits
+   │  │     │  ├─   0.8%     53.1k chars  6 files   .husky                                 19.8k bodies · 10.2k added · 23.1k edits
+   │  │     │  ├─   0.5%     34.0k chars  3 files   src/.test                              34.0k added
+   │  │     │  ├─   0.5%     29.5k chars  4 files   src/domain.operations/boot             26.8k bodies · 2.6k edits
+   │  │     │  ├─   0.4%     23.4k chars  3 files   .route/v2026_11_18.declapract.upgrade  23.4k added
+   │  │     │  └─ … 23 more directories, 147.1k chars
+   │  │     ├─ lever — partition what the rubric grades, cut what it does not
+   │  │     │  ├─ --partition 'cli=blackbox/cli/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'domain.operations=src/domain.operations/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'sdk=blackbox/sdk/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ --partition 'contract=src/contract/**,.behavior/v2026_12_09.feat-clone-brain-pin/**'
+   │  │     │  ├─ (+ 21 more groups — every target must sit in a partition)
+   │  │     │  ├─ one domain per partition, with its own tests (rule.forbid.horizontal-partitions)
+   │  │     │  ├─ list the shared context in every partition that reads it too — route yields, briefs, shared types
+   │  │     │  │  └─ the overlap is graded once, and it leads each prompt, so every partition reads it from cache
+   │  │     │  ├─ preview first with --mode plan (under a guard, rhx route.guard.partition --for review --peer @all)
+   │  │     │  └─ or cut a subtree the rubric does not grade — --paths-wout '<subtree>/**'
+   │  │     ├─ upstream — stamped from node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/5.1.execution.from_vision.guard; dispatch the cut so every route it stamps inherits it
+   │  │     │  └─ rhx radio.task.push --via gh.issues --into ehmpathy/rhachet-roles-bhuild --title 'review lane ergo-friction-hazards overflows on large branches' --description @stdin
+   │  │     └─ hint
+   │  │        ├─ inspect .log/bhrain/review/[time].pid969889.90291d37-fbb1-419a-999e-2abcec009388/input.scope.debug.json to see what was matched
+   │  │        └─ inspect .log/bhrain/review/[time].pid969889.90291d37-fbb1-419a-999e-2abcec009388/tokens.expected.md for token breakdown by file
+   │  │
+   │  └─
+   └─ passage blocked
+      ├─ blocked by constraints
+      └─ exit code: 2 ✋
