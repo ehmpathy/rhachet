@@ -459,7 +459,12 @@ exports[`hook dispatcher (one process per claude event) given: [case3] an enroll
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case4] a role whose PreToolUse row runs slower than the wire floor when: [t0] the hooks sync then: the init a human reads matches the snapshot 1`] = `
-"
+"🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ replaced
+      └─ .claude/settings.json → settings.of.grove.json — a real file was here; its content is gone, rhachet owns this name (keep durable allows in a role or ~/.claude/settings.json)
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=tester
@@ -481,10 +486,6 @@ exports[`hook dispatcher (one process per claude event) given: [case4] a role wh
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   ├─ moved
-   │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -593,7 +594,12 @@ exports[`hook dispatcher (one process per claude event) given: [case5] a seat an
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case6] a repo whose roles declare no hook, so no manifest is written when: [t0] rhx init --hooks runs (vision case=9) then: the init a human reads matches the snapshot 1`] = `
-"
+"🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ replaced
+      └─ .claude/settings.json → settings.of.grove.json — a real file was here; its content is gone, rhachet owns this name (keep durable allows in a role or ~/.claude/settings.json)
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=tester
@@ -615,10 +621,6 @@ exports[`hook dispatcher (one process per claude event) given: [case6] a repo wh
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   ├─ moved
-   │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 

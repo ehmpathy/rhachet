@@ -13,7 +13,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
 `;
 
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a repo that mods a linked package role when: [t0] init links the role, then renders the modded view then: init stdout matches its snapshot 1`] = `
-"
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -40,8 +43,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -629,7 +630,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5.1] 
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5] a mod file at a typo of a held path, beside a role no mod names when: [t0] init renders every actor then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 2 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -669,8 +673,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5] a 
          └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 2 roles
 
@@ -1049,7 +1051,10 @@ quant
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case8] a not whose path is a typo when: [t0] init renders the view then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -1075,8 +1080,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case8] a 
          └─ fix = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -1487,7 +1490,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case10] a
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1] a mod that declares a budget when: [t0] init renders the view, then the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -1513,8 +1519,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1]
          └─ fix = delete the \`budget:\` key — the role's own budget caps the modded payload
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -1624,7 +1628,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1]
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2] a mod whose of names no role spec when: [t0] init renders the view, then the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -1650,8 +1657,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2]
          └─ fix = write \`of: <repo>/<role>\` or \`of: <repo>/<role>@<version>\`
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -1761,7 +1766,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2]
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3] a mod in subject mode, of a role in simple mode when: [t0] init renders the view, then the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -1787,8 +1795,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
          └─ fix = write the mod with top-level \`briefs:\` / \`skills:\`, as the role does
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -1898,7 +1904,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4] a mod that holds a readme when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -1924,8 +1933,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
          └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -2038,7 +2045,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5] a mod that holds an init when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -2064,8 +2074,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
          └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -2178,7 +2186,10 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6] a mod that holds a keyrack manifest when: [t0] init renders the view, then the sweep runs and the role is booted then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -2204,8 +2215,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
          └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -2401,7 +2410,10 @@ fix: drop the path from the mod's \`not:\` to run the published skill, or ship a
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case14] a mod that nots a skill its role hook invokes (usecase 9) when: [t0] init renders the view then: init stdout and stderr match their snapshot 1`] = `
 {
   "stderr": "",
-  "stdout": "
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 2 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -2441,8 +2453,6 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case14] a
          └─ fix = shadow skills/flags.raise.sh rather than not it, so the hook still finds it
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 2 roles
 
@@ -2745,7 +2755,10 @@ quant
 
 ",
   "bootStderr": "",
-  "init": "
+  "init": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -2771,8 +2784,6 @@ quant
          └─ fix = add .agent/repo=.mods/role=surfer/boot.yml with \`of: <repo>/surfer\`
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -2864,7 +2875,10 @@ quant
 
 ",
   "bootStderr": "",
-  "init": "
+  "init": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -2894,8 +2908,6 @@ quant
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -3001,7 +3013,10 @@ quant
 
 ",
   "bootStderr": "",
-  "init": "
+  "init": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -3027,8 +3042,6 @@ quant
          └─ fix = to shadow it, narrow the not so it leaves briefs/rule.require.surf-wax.md; to drop it, delete the mod file with your human's ok
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -3121,7 +3134,10 @@ quant
 
 ",
   "bootStderr": "",
-  "init": "
+  "init": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -3148,8 +3164,6 @@ quant
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -3255,7 +3269,10 @@ quant
 
 ",
   "bootStderr": "",
-  "init": "
+  "init": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -3282,8 +3299,6 @@ quant
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -3369,7 +3384,10 @@ quant
 
 ",
   "bootStderr": "",
-  "init": "
+  "init": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=test/role=surfer
@@ -3395,8 +3413,6 @@ quant
          └─ fix = move the file aside, so .agent/repo=.mods is a dir or absent
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 

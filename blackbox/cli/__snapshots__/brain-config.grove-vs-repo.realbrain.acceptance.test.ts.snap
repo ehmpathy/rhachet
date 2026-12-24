@@ -25,6 +25,21 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
       "**/.claude/rules/**",
     ],
     "hooks": {
+      "PreToolUse": [
+        {
+          "hooks": [
+            {
+              "author": "rhachet/hooks.dispatch",
+              "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest PreToolUse",
+              "timeout": {
+                "seconds": 65,
+              },
+              "type": "command",
+            },
+          ],
+          "matcher": "*",
+        },
+      ],
       "SessionStart": [
         {
           "hooks": [
@@ -32,7 +47,37 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
               "author": "rhachet/hooks.dispatch",
               "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest SessionStart",
               "timeout": {
-                "seconds": 15,
+                "seconds": 65,
+              },
+              "type": "command",
+            },
+          ],
+          "matcher": "*",
+        },
+      ],
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "author": "rhachet/hooks.dispatch",
+              "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest Stop",
+              "timeout": {
+                "seconds": 65,
+              },
+              "type": "command",
+            },
+          ],
+          "matcher": "*",
+        },
+      ],
+      "UserPromptSubmit": [
+        {
+          "hooks": [
+            {
+              "author": "rhachet/hooks.dispatch",
+              "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest UserPromptSubmit",
+              "timeout": {
+                "seconds": 65,
               },
               "type": "command",
             },
