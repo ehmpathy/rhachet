@@ -1,6 +1,6 @@
 import glob from 'fast-glob';
 
-import { asPathsSorted } from './asPathsSorted';
+import { asPathsSorted } from '@src/domain.operations/mods/asPathsSorted';
 
 /**
  * .what = every `.agent/repo=.this/role=*` dir of a repo, absolute, in sorted order

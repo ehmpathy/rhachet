@@ -192,8 +192,7 @@ const invokeRolesCostForHook = async (input: {
           ]
         : []),
     ];
-    if (notices.length > 0)
-      console.log(asHookNoticeReply({ notices }));
+    if (notices.length > 0) console.log(asHookNoticeReply({ notices }));
     return;
   }
 

@@ -37,5 +37,6 @@
 | F33 | a role spec that will not parse is named once, on the receipt, not again on stderr | clean | best-guessed | 75% |
 | F34 | the misnamed `inherit` message states what a render does with the field; the hint keeps the `--roles -<role>` lever | clean | best-guessed | 80% |
 | F35 | a defect's rows read fact, then levers, then cause, for every kind and owner | clean | best-guessed | 70% |
+| F36 | the content hold rides main's stop tree: one frame, exit 2, no throw; F18's notice retires | clean | best-guessed | 85% |
 
 entries: `inventory.of=fulcrums.case=F$n-$slug.md`

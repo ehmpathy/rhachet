@@ -397,19 +397,26 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         expect(run.status).toEqual(0);
       });
 
-      then('the refusal is named once, by the roster, never doubled by the content scan', () => {
+      then('the refusal is named once, on the role row, never doubled by the content scan', () => {
         expect(
-          asCountOfOccurrences({ text: run.stderr, needle: 'names a role this repo owns' }),
+          asCountOfOccurrences({ text: run.stdout, needle: 'modded, refused' }),
         ).toEqual(1);
+        expect(run.stderr).not.toContain('names a role this repo owns');
       });
 
-      then('the roster on stdout lacks the refused role, as the notice says', () => {
-        expect(run.stdout).not.toContain('.agent/repo=.this/role=any/boot.yml');
+      then('the content scan still names the role own defect, past the refused mod', () => {
+        expect(run.stdout).toContain('.agent/repo=.this/role=any/briefs/lost.md.min');
       });
 
-      then('the notice a human reads is locked', () => {
-        // stderr alone: the roster it points at is on stdout, asserted by the then above
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+      then('the row and receipt a human reads are locked', () => {
+        const row = run.stdout
+          .split('\n')
+          .find((line) => line.includes('.agent/repo=.this/role=any/boot.yml'));
+        expect(
+          asSnapshotSafe(
+            [row, '', asRoleContentDefectReceiptBlock({ output: run.stdout })].join('\n'),
+          ),
+        ).toMatchSnapshot();
       });
     });
   });
@@ -624,14 +631,15 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
 
       then('the stop holds on the budget, the gravest drift, exit 2', () => {
         expect(run.status).toEqual(2);
-        expect(run.stderr).toContain('boot specs exceed their declared budget');
+        expect(run.stderr).toContain('1 boot spec over budget');
       });
 
-      then('the budget refusal names the content defect beside it', () => {
-        expect(run.stderr).toContain('"defects"');
-        expect(run.stderr).toContain(
-          '.agent/repo=.this/role=any/briefs/lost.md.min (orphan-min)',
-        );
+      then('the one hold names the content defect beside the budget breach', () => {
+        expect(
+          asCountOfOccurrences({ text: run.stderr, needle: 'roles cost --all --when hook.onStop' }),
+        ).toEqual(1);
+        expect(run.stderr).toContain('1 role content defect, set aside at boot');
+        expect(run.stderr).toContain('.agent/repo=.this/role=any/briefs/lost.md.min');
       });
 
       then('the hold a clone reads is locked', () => {
