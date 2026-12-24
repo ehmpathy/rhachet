@@ -142,7 +142,7 @@ describe('rhx clone brain (acceptance)', () => {
       });
       then('the tree is locked (visual spot-check)', () => {
         expect(
-          asSnapshotSafe(set.stdout).replaceAll(choicePinned, '<choice>'),
+          asSnapshotSafe(set.stdout).split(choicePinned).join('<choice>'),
         ).toMatchSnapshot();
       });
     });
@@ -208,8 +208,10 @@ describe('rhx clone brain (acceptance)', () => {
       then('the refusal is locked (visual spot-check)', () => {
         expect(
           asSnapshotSafe(said.stderr)
-            .replaceAll(choicePinned, '<choice>')
-            .replaceAll(choiceSwap, '<swap>')
+            .split(choicePinned)
+            .join('<choice>')
+            .split(choiceSwap)
+            .join('<swap>')
             .replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, '<since>'),
         ).toMatchSnapshot();
       });

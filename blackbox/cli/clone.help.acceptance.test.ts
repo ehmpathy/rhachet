@@ -67,12 +67,12 @@ describe('rhx actor/clone --help (acceptance)', () => {
         must: '--of',
       },
       {
-        label: '[t10] clone brain --help',
+        label: '[t11] clone brain --help',
         args: ['clone', 'brain', '--help'],
         must: 'unpin',
       },
       {
-        label: '[t11] clone brain set --help',
+        label: '[t12] clone brain set --help',
         args: ['clone', 'brain', 'set', '--help'],
         must: '--pin',
       },
