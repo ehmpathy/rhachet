@@ -12,53 +12,43 @@ process.env.FORCE_COLOR = 'true';
 // https://jestjs.io/docs/configuration
 const config: Config = {
   verbose: true,
-  reporters: [['default', { summaryThreshold: 0 }]], // ensure we always get a failure summary at the bottom, to avoid the hunt
+  reporters: [
+    ['default', { summaryThreshold: 0 }], // ensure we always get a failure summary at the bottom, to avoid the hunt
+    ['test-fns/slowtest.reporter.jest', { slow: '10s', output: '.log/slowtest/integration.report.json' }],
+  ],
   testEnvironment: 'node',
-  moduleFileExtensions: ['js', 'ts', 'mjs'],
+  moduleFileExtensions: ['js', 'ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
     '^@src/(.*)$': '<rootDir>/src/$1',
-    // map esm subpath exports for noble/scure packages
-    // handle imports with .js extension (from age-encryption)
-    '^@noble/hashes/(.*)\\.js$': '<rootDir>/node_modules/@noble/hashes/$1.js',
-    '^@noble/curves/(.*)\\.js$': '<rootDir>/node_modules/@noble/curves/$1.js',
-    // handle imports without .js extension
-    '^@noble/hashes/([^.]+)$': '<rootDir>/node_modules/@noble/hashes/$1.js',
-    '^@noble/curves/([^.]+)$': '<rootDir>/node_modules/@noble/curves/$1.js',
-    '^@scure/base$': '<rootDir>/node_modules/@scure/base/index.js',
   },
   transform: {
     '^.+\\.(t|j)sx?$': '@swc/jest',
-    '^.+\\.mjs$': '@swc/jest',
   },
   transformIgnorePatterns: [
-    // transform ESM packages that jest needs to handle
-    // pattern handles both direct node_modules and pnpm's .pnpm structure
-    '/node_modules/(?!(\\.pnpm/(age-encryption|@noble|@scure|@octokit|universal-|@anthropic-ai|@openai))|(age-encryption|@noble|@scure|@octokit|universal-|@anthropic-ai|@openai))',
+    // here's an example of how to ignore esm module transformation, when needed
+    // 'node_modules/(?!(@octokit|universal-user-agent|before-after-hook)/)',
   ],
-  // resolve ESM modules from node_modules
-  extensionsToTreatAsEsm: ['.ts'],
   testMatch: [
     '**/*.integration.test.ts',
-    '!**/.yalc/**',
-    // exclude rmsafe trash — deleted test files land in this gitignored cache dir;
-    // jest would otherwise discover a stale copy and fail on its broken imports
+    '**/*._.intg.test.ts', // the `._.` kind seam; both suffix forms match
+    '!**/.agent/.actors/**', // rhachet host-local state; holds a scratch clone of this repo, whose suites are not ours
     '!**/.agent/.cache/**',
+    '!**/.yalc/**',
   ],
-  // also keep jest's obsolete-snapshot scan out of the rmsafe trash — a deleted
-  // .snap lands there and would otherwise be flagged obsolete (a local-only false
-  // positive; the testMatch negation alone does not cover the snapshot scan)
-  // an actor's brain dir holds what its brain-cli installs (e.g. plugin marketplaces, with
-  // their own tests), so it is no test root
-  testPathIgnorePatterns: ['/node_modules/', '/.agent/.cache/', '/.agent/.actors/'],
+  // skip all of `.agent/`: rhachet roles, host-local clones, and the rmsafe trash live there. a test
+  // there would run as ours, and a snapshot there would read as obsolete (the haste map scans it).
+  // except `.agent/repo=.this/`: this repo's own skills keep their tests beside them
+  testPathIgnorePatterns: ['/node_modules/', '/\\.agent/(?!repo=\\.this/)'],
+  modulePathIgnorePatterns: ['<rootDir>/\\.agent/(?!repo=\\.this/)'],
   setupFilesAfterEnv: ['./jest.integration.env.ts'],
 
-  // reclaim the temp dirs `genTempDir` mints. both keys are required: the setup mints
-  // this run's id BEFORE jest forks its workers (a worker inherits only a copy of the
-  // env that existed at fork), and the teardown reclaims exactly the dirs that id
-  // stamped. wire one alone and every dir is stamped and never reclaimed
-  // ⇒ our globalSetup composes the autoprune setup with the keyrack source (one key, two jobs)
-  globalSetup: './jest.integration.globalSetup.ts',
+  // reclaim every temp dir genTempDir made this run (test-fns autoprune). jest needs BOTH keys;
+  // one without the other stamps and never reclaims. the globalSetup COMPOSES the livedb wake
+  // (resume the shared aurora-serverless cluster before the first query) with autoprune's setup,
+  // and forwards globalConfig to it — a bare 'test-fns/autoprune.setup.jest' would leave the db
+  // un-woken.
+  globalSetup: './jest.integration.prepare.ts',
   globalTeardown: 'test-fns/autoprune.teardown.jest',
 
   // use 50% of threads to leave headroom for other processes

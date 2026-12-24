@@ -110,63 +110,75 @@ describe('keyrack vault os.direct', () => {
       }),
     );
 
-    when('[t0] keyrack get --key DIRECT_TEST_KEY --json (without unlock)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DIRECT_TEST_KEY', '--json'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t0] keyrack get --key DIRECT_TEST_KEY --json (without unlock)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: [
+              'keyrack',
+              'get',
+              '--key',
+              'testorg.test.DIRECT_TEST_KEY',
+              '--json',
+            ],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('exits with status 2 (locked keys exit non-zero)', () => {
-        expect(result.status).toEqual(2);
-      });
+        then('exits with status 2 (locked keys exit non-zero)', () => {
+          expect(result.status).toEqual(2);
+        });
 
-      then('output is valid json object', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(typeof parsed).toBe('object');
-        expect(parsed.status).toBeDefined();
-      });
+        then('output is valid json object', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(typeof parsed).toBe('object');
+          expect(parsed.status).toBeDefined();
+        });
 
-      then('status is locked (vault key requires unlock)', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.status).toEqual('locked');
-      });
+        then('status is locked (vault key requires unlock)', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.status).toEqual('locked');
+        });
 
-      then('fix mentions unlock', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed.fix).toContain('unlock');
-      });
+        then('fix mentions unlock', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed.fix).toContain('unlock');
+        });
 
-      then('stdout matches snapshot', () => {
-        const parsed = JSON.parse(result.stdout);
-        expect(parsed).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          const parsed = JSON.parse(result.stdout);
+          expect(parsed).toMatchSnapshot();
+        });
+      },
+    );
 
-    when('[t1] keyrack get --key DIRECT_TEST_KEY (human readable, without unlock)', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DIRECT_TEST_KEY'],
-          cwd: repo.path,
-          env: { HOME: repo.path },
-        }),
-      );
+    when(
+      '[t1] keyrack get --key DIRECT_TEST_KEY (human readable, without unlock)',
+      () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['keyrack', 'get', '--key', 'testorg.test.DIRECT_TEST_KEY'],
+            cwd: repo.path,
+            env: { HOME: repo.path },
+          }),
+        );
 
-      then('exits with status 2 (locked keys exit non-zero)', () => {
-        expect(result.status).toEqual(2);
-      });
+        then('exits with status 2 (locked keys exit non-zero)', () => {
+          expect(result.status).toEqual(2);
+        });
 
-      then('output contains locked indicator', () => {
-        expect(result.stdout).toContain('locked');
-        expect(result.stdout).toContain('DIRECT_TEST_KEY');
-      });
+        then('output contains locked indicator', () => {
+          expect(result.stdout).toContain('locked');
+          expect(result.stdout).toContain('DIRECT_TEST_KEY');
+        });
 
-      then('stdout matches snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
+        then('stdout matches snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+      },
+    );
   });
 
   /**
@@ -210,7 +222,13 @@ describe('keyrack vault os.direct', () => {
       // then get
       const getResult = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DIRECT_TEST_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.DIRECT_TEST_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -288,7 +306,9 @@ describe('keyrack vault os.direct', () => {
       then('json contains DIRECT_TEST_KEY host config', () => {
         const parsed = JSON.parse(result.stdout);
         expect(parsed['testorg.test.DIRECT_TEST_KEY']).toBeDefined();
-        expect(parsed['testorg.test.DIRECT_TEST_KEY'].vault).toEqual('os.direct');
+        expect(parsed['testorg.test.DIRECT_TEST_KEY'].vault).toEqual(
+          'os.direct',
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -297,7 +317,11 @@ describe('keyrack vault os.direct', () => {
         const snapped = Object.fromEntries(
           Object.entries(parsed).map(([k, v]: [string, any]) => [
             k,
-            { ...(v as Record<string, unknown>), createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' },
+            {
+              ...(v as Record<string, unknown>),
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            },
           ]),
         );
         expect(snapped).toMatchSnapshot();
@@ -381,7 +405,13 @@ describe('keyrack vault os.direct', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DIRECT_TEST_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.DIRECT_TEST_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),

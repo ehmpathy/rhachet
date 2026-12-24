@@ -2,8 +2,9 @@ import { createServer, type Server } from 'net';
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
-import { getCloneSocketPath } from '../getCloneSocketPath';
-import type { CloneScreenRead } from '../screen/genCloneScreenFeed';
+import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
+import type { CloneScreenRead } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import { CloneWireCorruptionError } from './CloneWireCorruptionError';
 import { genCloneSocketServer } from './genCloneSocketServer';
 import { getCloneInputStateOrBlind } from './getCloneInputStateOrBlind';

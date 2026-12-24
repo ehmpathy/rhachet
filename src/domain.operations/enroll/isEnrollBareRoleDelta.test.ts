@@ -1,6 +1,7 @@
 import { given, then, when } from 'test-fns';
 
-import { INCREMENTAL_REMOVE_SENTINEL } from '../roles/deltas/getPreprocessedRoleArgv';
+import { INCREMENTAL_REMOVE_SENTINEL } from '@src/domain.operations/roles/deltas/getPreprocessedRoleArgv';
+
 import { isEnrollBareRoleDelta } from './isEnrollBareRoleDelta';
 
 const rolesLinked = ['mechanic', 'driver', 'architect', 'reviewer'];

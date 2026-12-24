@@ -10,18 +10,21 @@ import type { Thread } from '@src/domain.objects/Thread';
 import { enstitch } from '@src/domain.operations/stitch/enstitch';
 import { withStitchTrail } from '@src/domain.operations/stitch/withStitchTrail';
 
-import { enweaveOneStitcher } from './enweaveOneStitcher';
+import type { enweaveOneStitcher } from './enweaveOneStitcher';
 
 /**
  * .what = mechanism to enweave a full stitch fanout
  * .how =
  *   - executes a Promise.all(.parallels) and a .conclusion stitcher
+ * .note = `enweave` is the dispatcher, injected so this module never imports enweaveOneStitcher at
+ *         runtime (the dispatcher imports each composite; a runtime import back is a module cycle)
  */
 export const enweaveOneFanout = withStitchTrail(
   async <TStitcher extends GStitcher>(
     input: {
       stitcher: StitchFanout<TStitcher>;
       threads: TStitcher['threads'];
+      enweave: typeof enweaveOneStitcher;
     },
     context: TStitcher['context'],
   ): Promise<StitchSetEvent<TStitcher['threads'], TStitcher['output']>> => {
@@ -30,7 +33,7 @@ export const enweaveOneFanout = withStitchTrail(
     // enweave parallel stitchers concurrently
     const fanoutResults = await Promise.all(
       parallels.map((stitcher) =>
-        enweaveOneStitcher({ stitcher, threads: input.threads }, context),
+        input.enweave({ stitcher, threads: input.threads }, context),
       ),
     );
 

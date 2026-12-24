@@ -1,6 +1,6 @@
-import { asCloneAddressHuman } from '../asCloneAddressHuman';
-import { asCloneSerialHuman } from '../asCloneSerialHuman';
-import type { CloneReachState } from '../computeCloneReachState';
+import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
+import { asCloneSerialHuman } from '@src/domain.operations/clone/asCloneSerialHuman';
+import type { CloneReachState } from '@src/domain.operations/clone/computeCloneReachState';
 
 /**
  * .what = one clone's row in the `rhx clone list` view — the reach-enriched facts

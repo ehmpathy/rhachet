@@ -17,6 +17,7 @@ import { genThread } from '@src/domain.operations/thread/genThread';
 
 import { genStitchFanout } from './compose/genStitchFanout';
 import { enweaveOneFanout } from './enweaveOneFanout';
+import { enweaveOneStitcher } from './enweaveOneStitcher';
 
 describe('enweaveOneFanout', () => {
   const context = { ...genContextStitchTrail(), ...genContextLogTrail() };
@@ -34,6 +35,7 @@ describe('enweaveOneFanout', () => {
             {
               stitcher: stitcherFanoutRandomSum,
               threads: { main: threadMain },
+              enweave: enweaveOneStitcher,
             },
             context,
           );
@@ -74,6 +76,7 @@ describe('enweaveOneFanout', () => {
               stitcher: stitcherFanoutRandomSum,
               // @ts-expect-error: wrong thread role
               threads: { wrong: threadWrong },
+              enweave: enweaveOneStitcher,
             },
             context,
           ),
@@ -95,6 +98,7 @@ describe('enweaveOneFanout', () => {
           {
             stitcher: stitcherFanoutWithRoutes,
             threads: { main: threadMain },
+            enweave: enweaveOneStitcher,
           },
           context,
         );
@@ -211,6 +215,7 @@ context,
                   },
                   director: genThread({ role: 'director' as const }),
                 },
+                enweave: enweaveOneStitcher,
               },
               { ...context, ...getContextOpenAI() },
             );

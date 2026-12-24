@@ -1,0 +1,19 @@
+{
+  "key": "b90fe80de2ff916d",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "emoji-space-shim"
+  },
+  "exid": null,
+  "title": "fix(deps): bump helpful-errors and domain-objects past their require cycles",
+  "description": "## what\n\nbump `helpful-errors` to >=1.7.3 and `domain-objects` to >=0.31.13, then publish.\n\n## why\n\n`emoji-space-shim@0.1.7` (latest) pins `helpful-errors@1.5.3` and `domain-objects@0.31.9`. both carry a require cycle:\n\n- `helpful-errors@1.5.3`: `dist/HelpfulError.js` <-> `dist/withHelpfulError.js`. 1.7.3 inlines `withHelpfulError` and is cycle-free\n- `domain-objects@0.31.9` (and 0.31.10): `instantiation/DomainObject.js` <-> `hydrate/hydrateNestedDomainObjects.js`. 0.31.13 drops that import and is cycle-free\n\nthe org dpdm policy (`rule.forbid.dpdm-exclude-change`) checks node_modules and forbids an exclude for a prod dependency. ehmpathy/rhachet ships emoji-space-shim as a prod dependency, so its declapract upgrade pr cannot pass `test:lint:cycles` until this ships.\n\n## done when\n\n- a published emoji-space-shim whose dependency tree holds no `helpful-errors` <1.7.3 and no `domain-objects` <0.31.13\n- `dpdm --transform` over its dist reports 0 cycles",
+  "status": null,
+  "via": "gh.issues",
+  "auth": null,
+  "idem": null,
+  "heldSeq": 2,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "18"
+}

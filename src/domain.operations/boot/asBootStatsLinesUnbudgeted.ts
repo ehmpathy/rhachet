@@ -1,4 +1,4 @@
-import { COST_PER_MILLION_TOKENS } from '../brainCost/constants';
+import { COST_PER_MILLION_TOKENS } from '@src/domain.operations/brainCost/constants';
 
 /**
  * .what = the char-derived token estimate the extant `<stats>` block reports

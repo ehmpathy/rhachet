@@ -34,25 +34,41 @@ export const enweaveOneStitcher = async <TStitcher extends GStitcher>(
         context,
       );
 
-    // support composite stitchers
+    // support composite stitchers; each recurses via the injected dispatcher, so none imports this module
     case StitcherForm.ROUTE:
       return enweaveOneRoute(
-        { stitcher: input.stitcher, threads: input.threads },
+        {
+          stitcher: input.stitcher,
+          threads: input.threads,
+          enweave: enweaveOneStitcher,
+        },
         context,
       );
     case StitcherForm.FANOUT:
       return enweaveOneFanout(
-        { stitcher: input.stitcher, threads: input.threads },
+        {
+          stitcher: input.stitcher,
+          threads: input.threads,
+          enweave: enweaveOneStitcher,
+        },
         context,
       );
     case StitcherForm.CHOICE:
       return enweaveOneChoice(
-        { stitcher: input.stitcher, threads: input.threads },
+        {
+          stitcher: input.stitcher,
+          threads: input.threads,
+          enweave: enweaveOneStitcher,
+        },
         context,
       );
     case StitcherForm.CYCLE:
       return enweaveOneCycle(
-        { stitcher: input.stitcher, threads: input.threads },
+        {
+          stitcher: input.stitcher,
+          threads: input.threads,
+          enweave: enweaveOneStitcher,
+        },
         context,
       );
 

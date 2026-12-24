@@ -1,6 +1,6 @@
 import type { KeyrackHostManifest } from '@src/domain.objects/keyrack';
+import { asKeyrackKeyOrg } from '@src/domain.operations/keyrack/asKeyrackKeyOrg';
 
-import { asKeyrackKeyOrg } from '../../../asKeyrackKeyOrg';
 import type { KeyrackAwsParamIdentity } from './asKeyrackAwsParamIdentity';
 import { asKeyrackAwsParamIdentity } from './asKeyrackAwsParamIdentity';
 import { getOneKeyrackAwsParamOrgProfile } from './getOneKeyrackAwsParamOrgProfile';

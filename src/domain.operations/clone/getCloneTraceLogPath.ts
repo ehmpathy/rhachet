@@ -1,5 +1,6 @@
 import { join } from 'path';
 
+import { asLocalDayStamp } from './asLocalDayStamp';
 import { CLONE_SAY_DEBUG_DIR_REL } from './socket/getCloneSayDebugLogPath';
 
 /**
@@ -25,14 +26,10 @@ export const getCloneTraceLogPath = (input: {
   repoPath: string;
   at: Date;
 }): string => {
-  // the LOCAL calendar day, so the filename matches the day a human debugs on rather than a
-  // utc day that rolls over mid-night for most of the hosts this runs on
-  const year = input.at.getFullYear();
-  const month = String(input.at.getMonth() + 1).padStart(2, '0');
-  const day = String(input.at.getDate()).padStart(2, '0');
+  // the LOCAL calendar day, so the filename matches the day a human debugs on
   return join(
     input.repoPath,
     CLONE_SAY_DEBUG_DIR_REL,
-    `daemon.${year}-${month}-${day}.log`,
+    `daemon.${asLocalDayStamp({ at: input.at })}.log`,
   );
 };

@@ -1,10 +1,10 @@
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
+import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
+import { getActorsIndexDir } from '@src/domain.operations/actor/enrolled/getActorsIndexDir';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
 
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { getActorOndiskDir } from '../actor/enrolled/getActorOndiskDir';
-import { getActorsIndexDir } from '../actor/enrolled/getActorsIndexDir';
 import { getCloneDir } from './getCloneDir';
 import { getCloneHistoryDir } from './getCloneHistoryDir';
 import { getCloneSocketPath } from './getCloneSocketPath';

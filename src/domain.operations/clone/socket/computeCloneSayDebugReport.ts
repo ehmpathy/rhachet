@@ -1,4 +1,5 @@
-import type { CloneScreenLive } from '../screen/genCloneScreenFeed';
+import type { CloneScreenLive } from '@src/domain.operations/clone/screen/genCloneScreenFeed';
+
 import type { CloneGetReply } from './asCloneGetReply';
 import type { CloneSayBaseline } from './computeCloneSayBaseline';
 import type {

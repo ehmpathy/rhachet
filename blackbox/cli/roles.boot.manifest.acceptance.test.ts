@@ -55,13 +55,16 @@ describe('rhachet roles boot --what', () => {
         expect(asSnapshotSafe(result.stdout)).toMatchSnapshot('stdout-pass');
       });
 
-      then('it emits NO advisory about the absent budget — on EITHER stream', () => {
-        // the cap is opt-in, so an unbudgeted manifest earns no warn; `roles cost` answers its cost
-        for (const stream of [result.stderr, result.stdout]) {
-          expect(stream).not.toContain('no budget declared');
-          expect(stream).not.toContain('uncapped');
-        }
-      });
+      then(
+        'it emits NO advisory about the absent budget — on EITHER stream',
+        () => {
+          // the cap is opt-in, so an unbudgeted manifest earns no warn; `roles cost` answers its cost
+          for (const stream of [result.stderr, result.stdout]) {
+            expect(stream).not.toContain('no budget declared');
+            expect(stream).not.toContain('uncapped');
+          }
+        },
+      );
     });
   });
 
@@ -94,54 +97,60 @@ describe('rhachet roles boot --what', () => {
     });
   });
 
-  given('[case2] a manifest whose payload exceeds the budget it declares', () => {
-    when('[t0] roles boot --what', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: ['roles', 'boot', '--what', `${PATH_SPEC}/boot.over.yml`],
-          cwd: repo.path,
-          logOnError: false,
-        }),
-      );
-
-      then('exits with status 2 — the caller must trim their spec', () => {
-        // a ConstraintError, never a MalfunctionError (`rule.require.exit-code-semantics`)
-        expect(result.status).toEqual(2);
-      });
-
-      then('it emits NOT ONE BYTE of the payload it refused', () => {
-        // the halt prints no payload, so it spends no tokens
-        expect(result.stdout).not.toContain('<brief.say');
-        expect(result.stdout).not.toContain('boot from a declared manifest');
-      });
-
-      then('the halt names the invocation that produced it', () => {
-        expect(result.stderr).toContain(
-          `roles boot --what ${PATH_SPEC}/boot.over.yml`,
+  given(
+    '[case2] a manifest whose payload exceeds the budget it declares',
+    () => {
+      when('[t0] roles boot --what', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'boot', '--what', `${PATH_SPEC}/boot.over.yml`],
+            cwd: repo.path,
+            logOnError: false,
+          }),
         );
-      });
 
-      then('the halt names the four strategies, cheapest first', () => {
-        const order = ['catalogize', 'condense', 'reference', 'eliminate'].map(
-          (verb) => result.stderr.indexOf(verb),
-        );
-        expect(order.every((index) => index > -1)).toEqual(true);
-        expect(order).toEqual([...order].sort((a, b) => a - b));
-      });
+        then('exits with status 2 — the caller must trim their spec', () => {
+          // a ConstraintError, never a MalfunctionError (`rule.require.exit-code-semantics`)
+          expect(result.status).toEqual(2);
+        });
 
-      then('the halt names NO individual resource', () => {
-        // the gate sees cost, never value, so it names no resource
-        expect(result.stderr).not.toContain('0.wish.md');
-        expect(result.stderr).not.toContain('1.vision.yield.md');
-        expect(result.stderr).toContain('you choose which');
-      });
+        then('it emits NOT ONE BYTE of the payload it refused', () => {
+          // the halt prints no payload, so it spends no tokens
+          expect(result.stdout).not.toContain('<brief.say');
+          expect(result.stdout).not.toContain('boot from a declared manifest');
+        });
 
-      then('the halt renders as snapshotted — on STDERR', () => {
-        // .readout = `asSnapshotSafe` over raw STDERR — no error-readout wrapper
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-halt');
+        then('the halt names the invocation that produced it', () => {
+          expect(result.stderr).toContain(
+            `roles boot --what ${PATH_SPEC}/boot.over.yml`,
+          );
+        });
+
+        then('the halt names the four strategies, cheapest first', () => {
+          const order = [
+            'catalogize',
+            'condense',
+            'reference',
+            'eliminate',
+          ].map((verb) => result.stderr.indexOf(verb));
+          expect(order.every((index) => index > -1)).toEqual(true);
+          expect(order).toEqual([...order].sort((a, b) => a - b));
+        });
+
+        then('the halt names NO individual resource', () => {
+          // the gate sees cost, never value, so it names no resource
+          expect(result.stderr).not.toContain('0.wish.md');
+          expect(result.stderr).not.toContain('1.vision.yield.md');
+          expect(result.stderr).toContain('you choose which');
+        });
+
+        then('the halt renders as snapshotted — on STDERR', () => {
+          // .readout = `asSnapshotSafe` over raw STDERR — no error-readout wrapper
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot('stderr-halt');
+        });
       });
-    });
-  });
+    },
+  );
 
   /**
    * .what = the subject-mode remedy ladder, five rungs with `narrow` first, as bytes off fd 2
@@ -243,12 +252,15 @@ describe('rhachet roles boot --what', () => {
         expect(result.stderr).toContain(`${PATH_SPEC}/boot.yml`);
       });
 
-      then('the refusal and its offer render as snapshotted — on STDERR', () => {
-        // .readout = `asSnapshotSafe` over raw STDERR
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
-          'stderr-absent-near-miss',
-        );
-      });
+      then(
+        'the refusal and its offer render as snapshotted — on STDERR',
+        () => {
+          // .readout = `asSnapshotSafe` over raw STDERR
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+            'stderr-absent-near-miss',
+          );
+        },
+      );
     });
   });
 
@@ -432,12 +444,15 @@ describe('rhachet roles boot --what', () => {
           );
         });
 
-        then('stdout renders as snapshotted — the empty half of the pair', () => {
-          // requirement 6 snaps both streams; on a refusal the stdout half is the proof of absence
-          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
-            `stdout-budget-${one.slug}`,
-          );
-        });
+        then(
+          'stdout renders as snapshotted — the empty half of the pair',
+          () => {
+            // requirement 6 snaps both streams; on a refusal the stdout half is the proof of absence
+            expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+              `stdout-budget-${one.slug}`,
+            );
+          },
+        );
       });
     });
 
@@ -601,7 +616,9 @@ describe('rhachet roles boot --what', () => {
       );
 
       then('it renders the payload, by the same path labels', () => {
-        expect(resultManifest.stdout).toContain('boot from a declared manifest');
+        expect(resultManifest.stdout).toContain(
+          'boot from a declared manifest',
+        );
         expect(resultManifest.stdout).toContain(
           `<brief.say path="${PATH_SPEC}/0.wish.md">`,
         );

@@ -1,4 +1,5 @@
-import { isBrainCliClientCommand } from '../isBrainCliClientCommand';
+import { isBrainCliClientCommand } from '@src/domain.operations/clone/isBrainCliClientCommand';
+
 import {
   type CloneProbeBlindReason,
   isCloneProbeBlindReason,

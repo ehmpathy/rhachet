@@ -1,4 +1,4 @@
-import { asCloneAddressHuman } from '../asCloneAddressHuman';
+import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 
 /**
  * .what = the stderr lines a held first say prints: one as the hold begins, one as it ends, and

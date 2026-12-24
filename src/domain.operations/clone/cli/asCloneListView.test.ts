@@ -1,6 +1,7 @@
 import { given, then, when } from 'test-fns';
 
-import { asCloneRef } from '../asCloneRef';
+import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
+
 import { asCloneListView, type CloneListGroup } from './asCloneListView';
 
 describe('asCloneListView', () => {

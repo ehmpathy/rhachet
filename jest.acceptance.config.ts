@@ -12,7 +12,10 @@ process.env.FORCE_COLOR = 'true';
 // https://jestjs.io/docs/configuration
 const config: Config = {
   verbose: true,
-  reporters: [['default', { summaryThreshold: 0 }]], // ensure we always get a failure summary at the bottom, to avoid the hunt
+  reporters: [
+    ['default', { summaryThreshold: 0 }], // ensure we always get a failure summary at the bottom, to avoid the hunt
+    ['test-fns/slowtest.reporter.jest', { slow: '10s', output: '.log/slowtest/acceptance.report.json' }],
+  ],
   testEnvironment: 'node',
   moduleFileExtensions: ['js', 'ts'],
   moduleNameMapper: {
@@ -27,37 +30,25 @@ const config: Config = {
     // 'node_modules/(?!(@octokit|universal-user-agent|before-after-hook)/)',
   ],
   testMatch: [
-    // ONE acceptance suite — every acceptance test drives the REAL external
-    // contract, the real-claude reach tier included. there is no separate
-    // real-brain config: `rule.forbid.faked-or-quarantined-acceptance` bans a
-    // quarantine of the only real-contract tests out of the default gate. a
-    // real-brain test bounds its own cost WITHIN the test (one shared spawn, a
-    // deterministic marker, a bounded wall-clock) and fails LOUD — never skips —
-    // when the brain/credential is absent.
     '**/*.acceptance.test.ts',
-    '!**/.yalc/**',
-    // exclude rmsafe trash — deleted test files land in this gitignored cache dir;
-    // jest would otherwise discover a stale copy and fail on its broken imports
+    '**/*._.acpt.test.ts', // the `._.` kind seam; both suffix forms match
+    '!**/.agent/.actors/**', // rhachet host-local state; holds a scratch clone of this repo, whose suites are not ours
     '!**/.agent/.cache/**',
+    '!**/.yalc/**',
   ],
-  // ⚠️ the `testMatch` negation above stops the trash's TEST files from RUNNING, and
-  //   does NOT stop jest from a crawl of the dir for `__snapshots__`. so a `.snap` left
-  //   behind by an rmsafe is reported as obsolete and the acceptance gate exits
-  //   non-zero with every test green — a failure no test output explains. this is the
-  //   same line its unit + integration siblings already carry
-  // an actor's brain dir holds what its brain-cli installs (e.g. plugin marketplaces, with
-  // their own tests), so it is no test root
-  testPathIgnorePatterns: ['/node_modules/', '/.agent/.cache/', '/.agent/.actors/'],
+  // skip all of `.agent/`: rhachet roles, host-local clones, and the rmsafe trash live there. a test
+  // there would run as ours, and a snapshot there would read as obsolete (the haste map scans it).
+  // except `.agent/repo=.this/`: this repo's own skills keep their tests beside them
+  testPathIgnorePatterns: ['/node_modules/', '/\\.agent/(?!repo=\\.this/)'],
+  modulePathIgnorePatterns: ['<rootDir>/\\.agent/(?!repo=\\.this/)'],
   setupFilesAfterEnv: ['./jest.acceptance.env.ts'],
 
-  // reclaim the temp dirs `genTempDir` mints. both keys are required: the setup mints
-  // this run's id BEFORE jest forks its workers (a worker inherits only a copy of the
-  // env that existed at fork), and the teardown reclaims exactly the dirs that id
-  // stamped. wire one alone and every dir is stamped and never reclaimed.
-  // ⇒ this tier is where the cost bites hardest — a realbrain test provisions a whole
-  //   fixture repo per clone, so an unreclaimed run leaves several on disk
-  // ⇒ our globalSetup composes the autoprune setup with the keyrack source (one key, two jobs)
-  globalSetup: './jest.acceptance.globalSetup.ts',
+  // reclaim every temp dir genTempDir made this run (test-fns autoprune). jest needs BOTH keys;
+  // one without the other stamps and never reclaims. the globalSetup COMPOSES the livedb wake
+  // (resume the shared aurora-serverless cluster before the first query) with autoprune's setup,
+  // and forwards globalConfig to it — a bare 'test-fns/autoprune.setup.jest' would leave the db
+  // un-woken.
+  globalSetup: './jest.acceptance.prepare.ts',
   globalTeardown: 'test-fns/autoprune.teardown.jest',
 
   // use 50% of threads to leave headroom for other processes

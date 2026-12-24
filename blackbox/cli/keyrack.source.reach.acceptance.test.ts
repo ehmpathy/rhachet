@@ -72,10 +72,13 @@ describe('keyrack source reach', () => {
       // .note = this is the load-bearing precondition. if the reach unlock failed, every
       //         claim below would be about a rack that holds ONE key, and the case would
       //         pass while it proved no such thing
-      then('the reach unlock succeeds — the second reach really is held', () => {
-        expect(unlockReached.status).toEqual(0);
-        expect(unlockReached.stdout).toContain('beav@ehmpathy.com');
-      });
+      then(
+        'the reach unlock succeeds — the second reach really is held',
+        () => {
+          expect(unlockReached.status).toEqual(0);
+          expect(unlockReached.stdout).toContain('beav@ehmpathy.com');
+        },
+      );
     });
 
     when('[t1] the rack is read back', () => {
@@ -193,10 +196,13 @@ describe('keyrack source reach', () => {
       //         must yield the reachless key — the one whose reach the repo's own org
       //         implies. to yield the reach key would hand a caller a credential for a
       //         reach they never named (e6, e18)
-      then('the one it emits is the reachless reach, not the reached one', () => {
-        expect(result.stdout).toContain('sk-reachless-aaa111');
-        expect(result.stdout).not.toContain('sk-beav-bbb222');
-      });
+      then(
+        'the one it emits is the reachless reach, not the reached one',
+        () => {
+          expect(result.stdout).toContain('sk-reachless-aaa111');
+          expect(result.stdout).not.toContain('sk-beav-bbb222');
+        },
+      );
 
       then('it exits 0 — two held reaches are not a fault to source', () => {
         expect(result.status).toEqual(0);
@@ -348,10 +354,13 @@ describe('keyrack source reach', () => {
       // ⚠️ THE clamp. a sweep names no reach, so it must yield the reachless key — to
       //    yield the reached one would hand a caller a credential for a reach they never
       //    named (e6, e18), and to yield BOTH would be the silent loss e23 guards
-      then('the sweep yields the reachless secret, never its reached peer', () => {
-        expect(swept.stdout).toContain('sk-reachless-aaa111');
-        expect(swept.stdout).not.toContain('sk-beav-bbb222');
-      });
+      then(
+        'the sweep yields the reachless secret, never its reached peer',
+        () => {
+          expect(swept.stdout).toContain('sk-reachless-aaa111');
+          expect(swept.stdout).not.toContain('sk-beav-bbb222');
+        },
+      );
 
       // .note = one entry per declared slug, never two — because this fixture declares no
       //         `reaches:` line, so the sweep's target expansion yields exactly the reachless
@@ -363,18 +372,21 @@ describe('keyrack source reach', () => {
       //         (`JSON.stringify(attempts, …)`), not an object with an `attempts` key. a first
       //         draft here guessed `parsed.attempts ?? parsed.granted`, which would have read
       //         `[]` off a live payload and passed a length check it never actually made
-      then('exactly one entry carries the name — the peer is omitted, not merged', () => {
-        const parsed = JSON.parse(swept.stdout);
-        expect(Array.isArray(parsed)).toBe(true);
-        const entries = (parsed as { grant?: { slug?: string } }[]).filter(
-          (entry) => entry.grant?.slug === 'testorg.test.API_KEY',
-        );
-        expect(entries).toHaveLength(1);
-        expect(entries[0]!.grant).toBeDefined();
-        expect(
-          (entries[0]! as { grant: { reach?: unknown } }).grant.reach,
-        ).toBeUndefined();
-      });
+      then(
+        'exactly one entry carries the name — the peer is omitted, not merged',
+        () => {
+          const parsed = JSON.parse(swept.stdout);
+          expect(Array.isArray(parsed)).toBe(true);
+          const entries = (parsed as { grant?: { slug?: string } }[]).filter(
+            (entry) => entry.grant?.slug === 'testorg.test.API_KEY',
+          );
+          expect(entries).toHaveLength(1);
+          expect(entries[0]!.grant).toBeDefined();
+          expect(
+            (entries[0]! as { grant: { reach?: unknown } }).grant.reach,
+          ).toBeUndefined();
+        },
+      );
     });
   });
 
@@ -439,9 +451,12 @@ describe('keyrack source reach', () => {
         expect(result.stderr).not.toContain('[args]');
       });
 
-      then('no export line is emitted — a partial eval is worse than none', () => {
-        expect(result.stdout).not.toContain('export ');
-      });
+      then(
+        'no export line is emitted — a partial eval is worse than none',
+        () => {
+          expect(result.stdout).not.toContain('export ');
+        },
+      );
 
       // .note = the stdout half pairs with the `not.toContain('export ')` above rather than
       //         replaces it. the assertion forbids a partial eval by name; the snapshot

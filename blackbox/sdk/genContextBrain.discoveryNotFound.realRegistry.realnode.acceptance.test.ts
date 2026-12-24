@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
 
 /**
@@ -110,18 +109,24 @@ describe('genContextBrain.discoveryNotFound.realRegistry.realnode.acceptance', (
           expect(report.generic?.name).toEqual('BrainChoiceNotFoundError');
         });
 
-        then('the message enumerates the real registry (header + a real brain)', () => {
-          expect(report.generic?.message).toContain('🔭 available brains');
-          expect(report.generic?.message).toContain('anthropic/claude');
-        });
+        then(
+          'the message enumerates the real registry (header + a real brain)',
+          () => {
+            expect(report.generic?.message).toContain('🔭 available brains');
+            expect(report.generic?.message).toContain('anthropic/claude');
+          },
+        );
 
-        then('the real-registry generic not-found message matches snapshot', () => {
-          expect(
-            asMaskedRealRegistryRoster({
-              message: report.generic?.message ?? '',
-            }),
-          ).toMatchSnapshot();
-        });
+        then(
+          'the real-registry generic not-found message matches snapshot',
+          () => {
+            expect(
+              asMaskedRealRegistryRoster({
+                message: report.generic?.message ?? '',
+              }),
+            ).toMatchSnapshot();
+          },
+        );
       });
 
       when('[t1] a typed repl choice matches no installed repl', () => {
@@ -130,11 +135,16 @@ describe('genContextBrain.discoveryNotFound.realRegistry.realnode.acceptance', (
           expect(report.repl?.message).toContain('repl brain not found');
         });
 
-        then('the real-registry repl not-found message matches snapshot', () => {
-          expect(
-            asMaskedRealRegistryRoster({ message: report.repl?.message ?? '' }),
-          ).toMatchSnapshot();
-        });
+        then(
+          'the real-registry repl not-found message matches snapshot',
+          () => {
+            expect(
+              asMaskedRealRegistryRoster({
+                message: report.repl?.message ?? '',
+              }),
+            ).toMatchSnapshot();
+          },
+        );
       });
 
       when('[t2] a typed atom choice matches no installed atom', () => {
@@ -143,11 +153,16 @@ describe('genContextBrain.discoveryNotFound.realRegistry.realnode.acceptance', (
           expect(report.atom?.message).toContain('atom brain not found');
         });
 
-        then('the real-registry atom not-found message matches snapshot', () => {
-          expect(
-            asMaskedRealRegistryRoster({ message: report.atom?.message ?? '' }),
-          ).toMatchSnapshot();
-        });
+        then(
+          'the real-registry atom not-found message matches snapshot',
+          () => {
+            expect(
+              asMaskedRealRegistryRoster({
+                message: report.atom?.message ?? '',
+              }),
+            ).toMatchSnapshot();
+          },
+        );
       });
     },
   );

@@ -18,98 +18,121 @@ import {
  *   describe name is kept, so each snapshot key is the one it held before the split
  */
 describe('rhx clone reach (acceptance)', () => {
-  given('[case3] a SECOND enroll of a still-live --as slug (idempotent reuse)', () => {
-    // the idempotent-cron-retry path: a supervisor re-runs `enroll --as @:driver`
-    // against a clone that is already LIVE. no new brain is spawned — the extant
-    // clone is handed back — and `--output json` still emits the SAME machine handoff
-    // a fresh spawn would, so the caller reads the reused clone's address with no
-    // second command and never a blank stdout (uc.11 addendum 4 — the machine handoff)
-    const scene = useBeforeAll(async () => {
-      const dir = genTempDir({ slug: 'clone-reuse' });
-      const configDir = genTempDir({ slug: 'clone-reuse-cfg' });
-      setupEnrollFixture({ dir });
-      const stubPath = setupRichStubBrainPath({ dir });
-      const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
+  given(
+    '[case3] a SECOND enroll of a still-live --as slug (idempotent reuse)',
+    () => {
+      // the idempotent-cron-retry path: a supervisor re-runs `enroll --as @:driver`
+      // against a clone that is already LIVE. no new brain is spawned — the extant
+      // clone is handed back — and `--output json` still emits the SAME machine handoff
+      // a fresh spawn would, so the caller reads the reused clone's address with no
+      // second command and never a blank stdout (uc.11 addendum 4 — the machine handoff)
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'clone-reuse' });
+        const configDir = genTempDir({ slug: 'clone-reuse-cfg' });
+        setupEnrollFixture({ dir });
+        const stubPath = setupRichStubBrainPath({ dir });
+        const env = { PATH: stubPath, CLAUDE_CONFIG_DIR: configDir };
 
-      // enroll the FIRST clone through the outer pty so its socket stands up LIVE
-      const { bg, serial } = await enrollCloneAndWaitReady({
-        dir,
-        env,
-        as: '@:driver',
+        // enroll the FIRST clone through the outer pty so its socket stands up LIVE
+        const { bg, serial } = await enrollCloneAndWaitReady({
+          dir,
+          env,
+          as: '@:driver',
+        });
+
+        return { dir, env, bg, serial };
+      });
+      afterAll(async () => {
+        await scene.bg.kill();
       });
 
-      return { dir, env, bg, serial };
-    });
-    afterAll(async () => {
-      await scene.bg.kill();
-    });
+      when('[t0] the same slug is enrolled again with --output json', () => {
+        // reuse short-circuits BEFORE any spawn (result.spawn === null), so this second
+        // enroll needs no pty — a plain subprocess invocation exercises the whole path
+        const reused = useThen(
+          'the second enroll reuses (no new spawn)',
+          async () =>
+            invokeRhachetCliBinaryAsync({
+              args: [
+                'enroll',
+                'claude',
+                '--as',
+                '@:driver',
+                '--output',
+                'json',
+              ],
+              cwd: scene.dir,
+              env: scene.env,
+              logOnError: false,
+            }),
+        );
 
-    when('[t0] the same slug is enrolled again with --output json', () => {
-      // reuse short-circuits BEFORE any spawn (result.spawn === null), so this second
-      // enroll needs no pty — a plain subprocess invocation exercises the whole path
-      const reused = useThen('the second enroll reuses (no new spawn)', async () =>
-        invokeRhachetCliBinaryAsync({
-          args: ['enroll', 'claude', '--as', '@:driver', '--output', 'json'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
-      );
+        then(
+          'the json handoff reports outcome=reused for the SAME clone',
+          () => {
+            expect(reused.status).toEqual(0);
+            // a machine parses fields, never tree glyphs
+            expect(reused.stdout).not.toContain('├─');
+            const parsed = JSON.parse(reused.stdout) as {
+              outcome: string;
+              serial: string;
+              slug: string | null;
+              socketEligible: boolean;
+            };
+            expect(parsed.outcome).toEqual('reused');
+            // the SAME serial the first (live) enroll spawned — proof no new clone was made
+            expect(parsed.serial).toEqual(scene.serial);
+            expect(parsed.slug).toEqual('driver');
+            expect(parsed.socketEligible).toEqual(true);
+          },
+        );
 
-      then('the json handoff reports outcome=reused for the SAME clone', () => {
-        expect(reused.status).toEqual(0);
-        // a machine parses fields, never tree glyphs
-        expect(reused.stdout).not.toContain('├─');
-        const parsed = JSON.parse(reused.stdout) as {
-          outcome: string;
-          serial: string;
-          slug: string | null;
-          socketEligible: boolean;
-        };
-        expect(parsed.outcome).toEqual('reused');
-        // the SAME serial the first (live) enroll spawned — proof no new clone was made
-        expect(parsed.serial).toEqual(scene.serial);
-        expect(parsed.slug).toEqual('driver');
-        expect(parsed.socketEligible).toEqual(true);
+        then(
+          'the reused json handoff shape is locked (catches a drifted shape)',
+          () => {
+            // pair the field asserts with a snapshot per rule.require.snapshots — the
+            // serial is masked, the outcome + slug + socketEligible + key-set stay stable,
+            // so a widened/renamed json field surfaces as a snapshot diff in review
+            expect(asSnapshotSafe(reused.stdout)).toMatchSnapshot();
+          },
+        );
       });
 
-      then('the reused json handoff shape is locked (catches a drifted shape)', () => {
-        // pair the field asserts with a snapshot per rule.require.snapshots — the
-        // serial is masked, the outcome + slug + socketEligible + key-set stay stable,
-        // so a widened/renamed json field surfaces as a snapshot diff in review
-        expect(asSnapshotSafe(reused.stdout)).toMatchSnapshot();
-      });
-    });
+      when('[t1] the same slug is enrolled again in DEFAULT tree mode', () => {
+        // the HUMAN twin of the json reuse above — a person who re-runs the enroll (no
+        // --output json) reads the `♻ reused …` line on stderr, a distinct user-visible
+        // output variant owed its own snapshot per rule.require.contract-snapshot-
+        // exhaustiveness. reuse short-circuits BEFORE any spawn, so no pty is needed
+        const reused = useThen(
+          'the second enroll reuses (no new spawn)',
+          async () =>
+            invokeRhachetCliBinaryAsync({
+              args: ['enroll', 'claude', '--as', '@:driver'],
+              cwd: scene.dir,
+              env: scene.env,
+              logOnError: false,
+            }),
+        );
 
-    when('[t1] the same slug is enrolled again in DEFAULT tree mode', () => {
-      // the HUMAN twin of the json reuse above — a person who re-runs the enroll (no
-      // --output json) reads the `♻ reused …` line on stderr, a distinct user-visible
-      // output variant owed its own snapshot per rule.require.contract-snapshot-
-      // exhaustiveness. reuse short-circuits BEFORE any spawn, so no pty is needed
-      const reused = useThen('the second enroll reuses (no new spawn)', async () =>
-        invokeRhachetCliBinaryAsync({
-          args: ['enroll', 'claude', '--as', '@:driver'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
-      );
+        then(
+          'the human reuse line names the live clone by its slug (exit 0)',
+          () => {
+            expect(reused.status).toEqual(0);
+            // a named reuse prints NO breadcrumb (that is the bare-enroll affordance);
+            // it names the reused slug so the human knows no new brain was spawned
+            expect(reused.stderr).toContain('reused');
+            expect(reused.stderr).toContain('@:driver');
+          },
+        );
 
-      then('the human reuse line names the live clone by its slug (exit 0)', () => {
-        expect(reused.status).toEqual(0);
-        // a named reuse prints NO breadcrumb (that is the bare-enroll affordance);
-        // it names the reused slug so the human knows no new brain was spawned
-        expect(reused.stderr).toContain('reused');
-        expect(reused.stderr).toContain('@:driver');
+        then('the reused tree line is locked (visual spot-check)', () => {
+          // the slug is a stable literal + no serial in the reuse line, so the masked
+          // stderr is deterministic — this pins the human reuse experience against drift
+          expect(asSnapshotSafe(reused.stderr)).toMatchSnapshot();
+        });
       });
-
-      then('the reused tree line is locked (visual spot-check)', () => {
-        // the slug is a stable literal + no serial in the reuse line, so the masked
-        // stderr is deterministic — this pins the human reuse experience against drift
-        expect(asSnapshotSafe(reused.stderr)).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 
   given('[case2] a clone whose brain has EXITED (dead)', () => {
     const scene = useBeforeAll(async () => {
@@ -180,27 +203,37 @@ describe('rhx clone reach (acceptance)', () => {
         }),
       );
 
-      then('it exits non-zero and emits a parseable error (no tree glyphs)', () => {
-        expect(said.status).not.toEqual(0);
-        expect(said.stderr).not.toContain('✋');
-        const parsed = JSON.parse(said.stderr) as {
-          class: string;
-          message: string;
-          hint: string;
-        };
-        // a dead clone is a caller-side reach fault → ConstraintError (exit 2)
-        expect(parsed.class).toEqual('ConstraintError');
-        // the message names the dead reach; the fix (re-enroll) rides the hint field
-        expect(parsed.message.toLowerCase()).toMatch(/no live clone|socket is gone|dead/);
-        expect(`${parsed.hint}`.toLowerCase()).toMatch(/re-enroll|clone list|enroll/);
-      });
+      then(
+        'it exits non-zero and emits a parseable error (no tree glyphs)',
+        () => {
+          expect(said.status).not.toEqual(0);
+          expect(said.stderr).not.toContain('✋');
+          const parsed = JSON.parse(said.stderr) as {
+            class: string;
+            message: string;
+            hint: string;
+          };
+          // a dead clone is a caller-side reach fault → ConstraintError (exit 2)
+          expect(parsed.class).toEqual('ConstraintError');
+          // the message names the dead reach; the fix (re-enroll) rides the hint field
+          expect(parsed.message.toLowerCase()).toMatch(
+            /no live clone|socket is gone|dead/,
+          );
+          expect(`${parsed.hint}`.toLowerCase()).toMatch(
+            /re-enroll|clone list|enroll/,
+          );
+        },
+      );
 
-      then('the dead-clone json error shape is locked (catches a drifted shape)', () => {
-        // pair the field asserts with a snapshot per rule.require.snapshots — serial/
-        // socket/paths are masked, the class + message + hint + key-set stay stable,
-        // so a widened/renamed structured-error field surfaces as a snapshot diff
-        expect(asSnapshotSafe(said.stderr)).toMatchSnapshot();
-      });
+      then(
+        'the dead-clone json error shape is locked (catches a drifted shape)',
+        () => {
+          // pair the field asserts with a snapshot per rule.require.snapshots — serial/
+          // socket/paths are masked, the class + message + hint + key-set stay stable,
+          // so a widened/renamed structured-error field surfaces as a snapshot diff
+          expect(asSnapshotSafe(said.stderr)).toMatchSnapshot();
+        },
+      );
     });
 
     when('[t2] a process GETs the dead clone (the human tree)', () => {
@@ -209,34 +242,45 @@ describe('rhx clone reach (acceptance)', () => {
       // observable (exit 0). this is a DISTINCT success output variant from the say
       // refusal, so it is snapped so an observe-a-dead-clone regression cannot ship
       // undetected (rule.require.contract-snapshot-exhaustiveness)
-      const got = useThen('the get observes the dead clone (a transcript read)', () =>
-        invokeRhachetCliBinary({
-          args: ['clone', 'get', '@:ranger'],
-          cwd: scene.dir,
-          env: scene.env,
-          logOnError: false,
-        }),
+      const got = useThen(
+        'the get observes the dead clone (a transcript read)',
+        () =>
+          invokeRhachetCliBinary({
+            args: ['clone', 'get', '@:ranger'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          }),
       );
 
-      then('it exits 0 — a dead clone is still observable (no reach gate on get)', () => {
-        expect(got.status).toEqual(0);
-      });
+      then(
+        'it exits 0 — a dead clone is still observable (no reach gate on get)',
+        () => {
+          expect(got.status).toEqual(0);
+        },
+      );
 
-      then('the empty history shows an explicit label, never blank stdout', () => {
-        // rule.require.status-feedback: a dead clone that took no say has an empty
-        // conversation — the human read must NAME the empty state, so a reader tells
-        // "no history yet" from "the command silently failed". a blank stdout here
-        // was the r10 blocker; this functional assert dogfood-proves the label (a
-        // revert to the blank render goes red), paired with the snapshot below
-        expect(got.stdout).toContain('(no messages yet)');
-      });
+      then(
+        'the empty history shows an explicit label, never blank stdout',
+        () => {
+          // rule.require.status-feedback: a dead clone that took no say has an empty
+          // conversation — the human read must NAME the empty state, so a reader tells
+          // "no history yet" from "the command silently failed". a blank stdout here
+          // was the r10 blocker; this functional assert dogfood-proves the label (a
+          // revert to the blank render goes red), paired with the snapshot below
+          expect(got.stdout).toContain('(no messages yet)');
+        },
+      );
 
-      then('the dead-clone get tree format is locked (visual spot-check)', () => {
-        // serial/socket/paths/timestamps are masked; the read degrades to a stable
-        // shape (the dead clone took no say, so no nonce), so this locks the observe
-        // variant a caller reads against silent drift
-        expect(asSnapshotSafe(got.stdout)).toMatchSnapshot();
-      });
+      then(
+        'the dead-clone get tree format is locked (visual spot-check)',
+        () => {
+          // serial/socket/paths/timestamps are masked; the read degrades to a stable
+          // shape (the dead clone took no say, so no nonce), so this locks the observe
+          // variant a caller reads against silent drift
+          expect(asSnapshotSafe(got.stdout)).toMatchSnapshot();
+        },
+      );
     });
 
     when('[t3] a process GETs the dead clone with --output json', () => {
@@ -265,5 +309,4 @@ describe('rhx clone reach (acceptance)', () => {
       });
     });
   });
-
 });

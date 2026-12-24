@@ -4,7 +4,7 @@
  * .what = test runner for promptHiddenInput
  * .why = enables integration tests to invoke with piped stdin
  */
-import { promptHiddenInput } from '../promptHiddenInput';
+import { promptHiddenInput } from '@src/infra/promptHiddenInput';
 
 const main = async (): Promise<void> => {
   const result = await promptHiddenInput({ prompt: '' });

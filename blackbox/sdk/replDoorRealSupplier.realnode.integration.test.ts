@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
 
 /**
@@ -100,10 +99,13 @@ describe('replDoorRealSupplier.realnode.integration', () => {
         expect(report.askAtDepth0.spawns[0]?.leaf).toEqual('1');
       });
 
-      then('the claude child holds no parent serial and no parent socket', () => {
-        expect(report.askAtDepth0.spawns[0]?.serial).toEqual(null);
-        expect(report.askAtDepth0.spawns[0]?.socket).toEqual(null);
-      });
+      then(
+        'the claude child holds no parent serial and no parent socket',
+        () => {
+          expect(report.askAtDepth0.spawns[0]?.serial).toEqual(null);
+          expect(report.askAtDepth0.spawns[0]?.socket).toEqual(null);
+        },
+      );
 
       then('the caller env is restored after the call', () => {
         expect(report.askAtDepth0.envAfter).toEqual({
@@ -116,12 +118,15 @@ describe('replDoorRealSupplier.realnode.integration', () => {
     });
 
     when('[t1] a depth-0 caller calls act', () => {
-      then('the claude child reads depth 1, a leaf, with no parent serial', () => {
-        expect(report.actAtDepth0.spawns).toHaveLength(1);
-        expect(report.actAtDepth0.spawns[0]?.depth).toEqual('1');
-        expect(report.actAtDepth0.spawns[0]?.leaf).toEqual('1');
-        expect(report.actAtDepth0.spawns[0]?.serial).toEqual(null);
-      });
+      then(
+        'the claude child reads depth 1, a leaf, with no parent serial',
+        () => {
+          expect(report.actAtDepth0.spawns).toHaveLength(1);
+          expect(report.actAtDepth0.spawns[0]?.depth).toEqual('1');
+          expect(report.actAtDepth0.spawns[0]?.leaf).toEqual('1');
+          expect(report.actAtDepth0.spawns[0]?.serial).toEqual(null);
+        },
+      );
     });
 
     when('[t2] a depth-1 WORK caller calls ask', () => {

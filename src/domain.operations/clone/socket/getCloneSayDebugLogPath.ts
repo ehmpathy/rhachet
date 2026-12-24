@@ -1,5 +1,7 @@
 import { join } from 'path';
 
+import { asLocalDayStamp } from '@src/domain.operations/clone/asLocalDayStamp';
+
 /**
  * .what = the repo-relative directory the say debug stream lands in
  * .why = `.agent/.cache/` is already gitignored, so a diagnostic stream never enters a
@@ -12,6 +14,13 @@ export const CLONE_SAY_DEBUG_DIR_REL = join(
   'repo=rhachet',
   'skill=clone-say',
 );
+
+/**
+ * .what = how many local days of say debug logs are kept: today and the days before it
+ * .why = naught else retires a day, and one day runs hundreds of MB. 3 keeps a next-day chase and a
+ *   two-day side-by-side. a keeper renames a day off the `debug.YYYY-MM-DD.log` pattern to save it
+ */
+export const CLONE_SAY_DEBUG_LOG_TTL_DAYS = 3;
 
 /**
  * .what = the absolute path of the say debug log for one calendar day
@@ -27,14 +36,10 @@ export const getCloneSayDebugLogPath = (input: {
   repoPath: string;
   at: Date;
 }): string => {
-  // the LOCAL calendar day, so the filename matches the day a human debugs on rather than
-  // a utc day that rolls over mid-night for most of the hosts this runs on
-  const year = input.at.getFullYear();
-  const month = String(input.at.getMonth() + 1).padStart(2, '0');
-  const day = String(input.at.getDate()).padStart(2, '0');
+  // the LOCAL calendar day, so the filename matches the day a human debugs on
   return join(
     input.repoPath,
     CLONE_SAY_DEBUG_DIR_REL,
-    `debug.${year}-${month}-${day}.log`,
+    `debug.${asLocalDayStamp({ at: input.at })}.log`,
   );
 };

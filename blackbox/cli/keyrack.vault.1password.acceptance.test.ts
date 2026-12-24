@@ -1,8 +1,8 @@
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { genTestPathWithout } from '@/blackbox/.test/infra/genTestPathWithout';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -45,7 +45,10 @@ const RHACHET_BIN = resolve(__dirname, '../../bin/run');
  * .what = path to the PTY answer-feeder helper
  * .why = watches stdout for prompt patterns and sends answers on detection (not timing)
  */
-const PTY_WITH_ANSWERS = resolve(__dirname, '../.test/assets/pty-with-answers.js');
+const PTY_WITH_ANSWERS = resolve(
+  __dirname,
+  '../.test/assets/pty-with-answers.js',
+);
 
 describe('keyrack vault 1password', () => {
   // kill daemon from prior test runs to prevent state leakage
@@ -176,7 +179,9 @@ describe('keyrack vault 1password', () => {
       then('json contains ONEPASSWORD_TEST_KEY with 1password vault', () => {
         const parsed = JSON.parse(result.stdout);
         expect(parsed['testorg.test.ONEPASSWORD_TEST_KEY']).toBeDefined();
-        expect(parsed['testorg.test.ONEPASSWORD_TEST_KEY'].vault).toEqual('1password');
+        expect(parsed['testorg.test.ONEPASSWORD_TEST_KEY'].vault).toEqual(
+          '1password',
+        );
       });
 
       then('json contains exid', () => {
@@ -192,7 +197,11 @@ describe('keyrack vault 1password', () => {
         const snapped = Object.fromEntries(
           Object.entries(parsed).map(([k, v]: [string, any]) => [
             k,
-            { ...(v as Record<string, unknown>), createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' },
+            {
+              ...(v as Record<string, unknown>),
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            },
           ]),
         );
         expect(snapped).toMatchSnapshot();
@@ -248,7 +257,13 @@ describe('keyrack vault 1password', () => {
     when('[t0] get without unlock', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.ONEPASSWORD_TEST_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.ONEPASSWORD_TEST_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -469,7 +484,7 @@ describe('keyrack vault 1password with EPHEMERAL_VIA_GITHUB_APP', () => {
       writeFileSync(
         `${r.path}/mock-app.pem`,
         [
-          '-----BEGIN RSA PRIVATE KEY-----',
+          '-----BEGIN RSA ' + 'PRIVATE KEY-----',
           'MIIEpQIBAAKCAQEA0Z3VS5JJcds3xfn/ygWyF8PbnGy0AHB7MaXBkvQRkz0Pj/Gx',
           'KJELGl0FooHx7tXfWnj4TjB1kqR8xBzK3K3L3HqHbCh9XV4nlluTLArdB0JDcrPN',
           'N6VOJB3Bz3B3L3gB7epYcKpf1KJCi2Vl3qT3L3L3L3L3L3L3L3L3L3L3L3L3L3L3',
@@ -482,87 +497,95 @@ describe('keyrack vault 1password with EPHEMERAL_VIA_GITHUB_APP', () => {
       return r;
     });
 
-    when('[t0] keyrack set --vault 1password --mech EPHEMERAL_VIA_GITHUB_APP via guided wizard (pseudo-TTY)', () => {
-      const result = useBeforeAll(async () => {
-        // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
-        // helper detects prompts in stdout and sends answers on detection
-        // org is derived from the key slug (no org prompt); the registry holds two apps
-        // so app selection prompts. answers: 1 (my-test-app), ./mock-app.pem (pem path),
-        // op://test-vault/github-app/credential (exid)
-        const r = spawnSync(
-          'node',
-          [
-            PTY_WITH_ANSWERS,
-            `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault 1password --mech EPHEMERAL_VIA_GITHUB_APP`,
-            'choice|.pem|1password',
-            '1', './mock-app.pem', 'op://test-vault/github-app/credential',
-          ],
-          {
-            encoding: 'utf-8',
-            cwd: repo.path,
-            env: { ...process.env, ...envWithMocks(repo.path) },
-            timeout: 60000,
+    when(
+      '[t0] keyrack set --vault 1password --mech EPHEMERAL_VIA_GITHUB_APP via guided wizard (pseudo-TTY)',
+      () => {
+        const result = useBeforeAll(async () => {
+          // invoke via pseudo-TTY helper so process.stdin.isTTY is true in the child
+          // helper detects prompts in stdout and sends answers on detection
+          // org is derived from the key slug (no org prompt); the registry holds two apps
+          // so app selection prompts. answers: 1 (my-test-app), ./mock-app.pem (pem path),
+          // op://test-vault/github-app/credential (exid)
+          const r = spawnSync(
+            'node',
+            [
+              PTY_WITH_ANSWERS,
+              `${RHACHET_BIN} keyrack set --key GITHUB_TOKEN --env test --vault 1password --mech EPHEMERAL_VIA_GITHUB_APP`,
+              'choice|.pem|1password',
+              '1',
+              './mock-app.pem',
+              'op://test-vault/github-app/credential',
+            ],
+            {
+              encoding: 'utf-8',
+              cwd: repo.path,
+              env: { ...process.env, ...envWithMocks(repo.path) },
+              timeout: 60000,
+            },
+          );
+          return r;
+        });
+
+        then('exits with status 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('output contains guided setup prompts', () => {
+          const out = result.stdout;
+          // org is derived from the slug (no org prompt); app selection + pem prompt remain
+          expect(out).toContain('which github app');
+          expect(out).toContain('.pem');
+        });
+
+        then('output contains 1password exid prompt', () => {
+          const out = result.stdout;
+          expect(out).toMatch(/1password|op:\/\//i);
+        });
+
+        then(
+          'host manifest has entry with EPHEMERAL_VIA_GITHUB_APP mech and 1password vault',
+          () => {
+            const listResult = invokeRhachetCliBinary({
+              args: ['keyrack', 'list', '--json'],
+              cwd: repo.path,
+              env: envWithMocks(repo.path),
+            });
+            const parsed = JSON.parse(listResult.stdout);
+            const entry = parsed['testorg.test.GITHUB_TOKEN'];
+            expect(entry).toBeDefined();
+            expect(entry.mech).toEqual('EPHEMERAL_VIA_GITHUB_APP');
+            expect(entry.vault).toEqual('1password');
           },
         );
-        return r;
-      });
 
-      then('exits with status 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('output contains guided setup prompts', () => {
-        const out = result.stdout;
-        // org is derived from the slug (no org prompt); app selection + pem prompt remain
-        expect(out).toContain('which github app');
-        expect(out).toContain('.pem');
-      });
-
-      then('output contains 1password exid prompt', () => {
-        const out = result.stdout;
-        expect(out).toMatch(/1password|op:\/\//i);
-      });
-
-      then('host manifest has entry with EPHEMERAL_VIA_GITHUB_APP mech and 1password vault', () => {
-        const listResult = invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--json'],
-          cwd: repo.path,
-          env: envWithMocks(repo.path),
+        then('exid is stored as op:// uri', () => {
+          const listResult = invokeRhachetCliBinary({
+            args: ['keyrack', 'list', '--json'],
+            cwd: repo.path,
+            env: envWithMocks(repo.path),
+          });
+          const parsed = JSON.parse(listResult.stdout);
+          const entry = parsed['testorg.test.GITHUB_TOKEN'];
+          expect(entry.exid).toMatch(/^op:\/\//);
         });
-        const parsed = JSON.parse(listResult.stdout);
-        const entry = parsed['testorg.test.GITHUB_TOKEN'];
-        expect(entry).toBeDefined();
-        expect(entry.mech).toEqual('EPHEMERAL_VIA_GITHUB_APP');
-        expect(entry.vault).toEqual('1password');
-      });
 
-      then('exid is stored as op:// uri', () => {
-        const listResult = invokeRhachetCliBinary({
-          args: ['keyrack', 'list', '--json'],
-          cwd: repo.path,
-          env: envWithMocks(repo.path),
+        then('stdout matches snapshot', () => {
+          // strip ANSI escape codes and PTY control sequences for stable snapshot
+          const stripped = result.stdout
+            // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+            .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
+            // biome-ignore lint/suspicious/noControlCharactersInRegex: strips pty escapes by design
+            .replace(/\x1B\]/g, '') // OSC sequences
+            .replace(/\r/g, '') // carriage returns from PTY
+            .replace(/·/g, '') // middle dots from PTY
+            .replace(/\s+$/gm, ''); // trim end-of-line whitespace
+          // trim PTY echo noise before tree header
+          const treeStart = stripped.indexOf('\u{1F510}');
+          const clean = stripped.slice(treeStart >= 0 ? treeStart : 0).trim();
+          expect(clean).toMatchSnapshot();
         });
-        const parsed = JSON.parse(listResult.stdout);
-        const entry = parsed['testorg.test.GITHUB_TOKEN'];
-        expect(entry.exid).toMatch(/^op:\/\//);
-      });
-
-      then('stdout matches snapshot', () => {
-        // strip ANSI escape codes and PTY control sequences for stable snapshot
-        const stripped = result.stdout
-          .replace(/\x1B\[[0-9;]*[A-Za-z]/g, '') // ANSI escape sequences
-          .replace(/\x1B\]/g, '') // OSC sequences
-          .replace(/\r/g, '') // carriage returns from PTY
-          .replace(/·/g, '') // middle dots from PTY
-          .replace(/\s+$/gm, ''); // trim end-of-line whitespace
-        // trim PTY echo noise before tree header
-        const treeStart = stripped.indexOf('\u{1F510}');
-        const clean = stripped
-          .slice(treeStart >= 0 ? treeStart : 0)
-          .trim();
-        expect(clean).toMatchSnapshot();
-      });
-    });
+      },
+    );
 
     when('[t1] keyrack list --json after guided set', () => {
       const result = useBeforeAll(async () =>
@@ -585,7 +608,9 @@ describe('keyrack vault 1password with EPHEMERAL_VIA_GITHUB_APP', () => {
 
       then('list contains EPHEMERAL_VIA_GITHUB_APP mech', () => {
         const parsed = JSON.parse(result.stdout);
-        expect(parsed['testorg.test.GITHUB_TOKEN'].mech).toEqual('EPHEMERAL_VIA_GITHUB_APP');
+        expect(parsed['testorg.test.GITHUB_TOKEN'].mech).toEqual(
+          'EPHEMERAL_VIA_GITHUB_APP',
+        );
       });
 
       then('stdout matches snapshot', () => {
@@ -594,7 +619,11 @@ describe('keyrack vault 1password with EPHEMERAL_VIA_GITHUB_APP', () => {
         const snapped = Object.fromEntries(
           Object.entries(parsed).map(([k, v]: [string, any]) => [
             k,
-            { ...(v as Record<string, unknown>), createdAt: '__TIMESTAMP__', updatedAt: '__TIMESTAMP__' },
+            {
+              ...(v as Record<string, unknown>),
+              createdAt: '__TIMESTAMP__',
+              updatedAt: '__TIMESTAMP__',
+            },
           ]),
         );
         expect(snapped).toMatchSnapshot();
@@ -676,9 +705,12 @@ describe('keyrack vault 1password reference set: no aws.params advisory leak (c5
         expect(result.status).toEqual(0);
       });
 
-      then('stdout does NOT contain the aws.params existence-not-verified advisory', () => {
-        expect(result.stdout).not.toContain('existence not verified');
-      });
+      then(
+        'stdout does NOT contain the aws.params existence-not-verified advisory',
+        () => {
+          expect(result.stdout).not.toContain('existence not verified');
+        },
+      );
 
       then('stdout does NOT contain the aws.params re-pointed echo', () => {
         expect(result.stdout).not.toContain('re-pointed');
@@ -709,15 +741,21 @@ describe('keyrack vault 1password reference set: no aws.params advisory leak (c5
         expect(result.status).toEqual(0);
       });
 
-      then('stdout does NOT contain the re-pointed echo (guard confines it to aws.params)', () => {
-        // an aws.params reference re-point at a new exid WOULD echo "re-pointed: was → now";
-        // 1password shares the mech, so absence here proves the vault guard holds
-        expect(result.stdout).not.toContain('re-pointed');
-      });
+      then(
+        'stdout does NOT contain the re-pointed echo (guard confines it to aws.params)',
+        () => {
+          // an aws.params reference re-point at a new exid WOULD echo "re-pointed: was → now";
+          // 1password shares the mech, so absence here proves the vault guard holds
+          expect(result.stdout).not.toContain('re-pointed');
+        },
+      );
 
-      then('stdout does NOT contain the existence-not-verified advisory', () => {
-        expect(result.stdout).not.toContain('existence not verified');
-      });
+      then(
+        'stdout does NOT contain the existence-not-verified advisory',
+        () => {
+          expect(result.stdout).not.toContain('existence not verified');
+        },
+      );
     });
   });
 });

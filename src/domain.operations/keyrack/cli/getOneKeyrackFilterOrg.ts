@@ -1,7 +1,6 @@
 import { daoKeyrackRepoManifest } from '@src/access/daos/daoKeyrackRepoManifest';
+import { asKeyrackFilterOrg } from '@src/domain.operations/keyrack/asKeyrackFilterOrg';
 import { getGitRepoRootOrNull } from '@src/infra/git/getGitRepoRootOrNull';
-
-import { asKeyrackFilterOrg } from '../asKeyrackFilterOrg';
 
 /**
  * .what = expand an `--org` FILTER value for a caller who holds NO repo manifest yet

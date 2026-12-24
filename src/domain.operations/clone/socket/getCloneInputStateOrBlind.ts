@@ -1,4 +1,5 @@
-import { getCloneTraceSink } from '../getCloneTraceSink';
+import { getCloneTraceSink } from '@src/domain.operations/clone/getCloneTraceSink';
+
 import type { CloneGetReply } from './asCloneGetReply';
 import { CloneSocketGoneError } from './CloneSocketGoneError';
 import { CloneWireCorruptionError } from './CloneWireCorruptionError';

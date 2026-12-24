@@ -1,8 +1,8 @@
 import { given, then, when } from 'test-fns';
 
+import { withCapturedStreams } from '@src/.test/assets/withCapturedStreams';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 
-import { withCapturedStreams } from '../../.test/assets/withCapturedStreams';
 import type { detectPackageManager } from './execNpmInstallLocal';
 import { execNpmInstallLocal } from './execNpmInstallLocal';
 import type { spawnNpmInstall } from './spawnNpmInstall';

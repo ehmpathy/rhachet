@@ -9,8 +9,8 @@ import {
 } from 'test-fns';
 
 import { genSampleContextNoAmbient } from '@src/.test/assets/genSampleContextNoAmbient';
+import { findsertActorOndisk } from '@src/domain.operations/actor/enrolled/findsertActorOndisk';
 
-import { findsertActorOndisk } from '../actor/enrolled/findsertActorOndisk';
 import { getOneActorOndiskByRef } from './getOneActorOndiskByRef';
 
 // every roleset here then lands on a hash actor, never the repo actor

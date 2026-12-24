@@ -1,5 +1,5 @@
-import { asCloneAddressHuman } from '../asCloneAddressHuman';
-import { asCloneSerialHuman } from '../asCloneSerialHuman';
+import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
+import { asCloneSerialHuman } from '@src/domain.operations/clone/asCloneSerialHuman';
 
 /**
  * .what = one clone's row in the `rhx clone prune` view — the facts a human reads

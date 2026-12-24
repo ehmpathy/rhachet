@@ -20,10 +20,10 @@ import {
   KeyrackKeyHost,
   KeyrackKeyRecipient,
 } from '@src/domain.objects/keyrack';
+import { pruneKeyrackDaemon } from '@src/domain.operations/keyrack/daemon/sdk';
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { pruneKeyrackDaemon } from '../daemon/sdk';
 import { fillKeyrackKeys } from './fillKeyrackKeys';
 
 /**

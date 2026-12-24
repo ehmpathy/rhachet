@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnProbeBetween } from '../.test/infra/spawnProbeBetween';
 
 /**
@@ -82,39 +81,60 @@ describe('configLoad.realnode.acceptance', () => {
       });
 
       when('[t0] the config fixture is genuinely esm-only', () => {
-        then('a require() shim cannot load it (proves the esm risk is real)', () => {
-          expect(report.requireEsmConfigThrew).toBe(true);
-        });
+        then(
+          'a require() shim cannot load it (proves the esm risk is real)',
+          () => {
+            expect(report.requireEsmConfigThrew).toBe(true);
+          },
+        );
       });
 
-      when('[t1] an esm-only rhachet.use.ts is loaded through each site', () => {
-        then('getRoleRegistriesByConfigExplicit returns the config registries', () => {
-          expect(report.registrySlugs).toEqual(['test/registry']);
-        });
+      when(
+        '[t1] an esm-only rhachet.use.ts is loaded through each site',
+        () => {
+          then(
+            'getRoleRegistriesByConfigExplicit returns the config registries',
+            () => {
+              expect(report.registrySlugs).toEqual(['test/registry']);
+            },
+          );
 
-        then('getRoleHooksOnDispatchByConfigExplicit returns the config hooks', () => {
-          expect(report.hookAskSlugs).toEqual(['ask/one']);
-        });
+          then(
+            'getRoleHooksOnDispatchByConfigExplicit returns the config hooks',
+            () => {
+              expect(report.hookAskSlugs).toEqual(['ask/one']);
+            },
+          );
 
-        then('getBrainsByConfigExplicit returns the config brains', () => {
-          expect(report.brainSlugs).toEqual(['test/brain']);
-        });
-      });
+          then('getBrainsByConfigExplicit returns the config brains', () => {
+            expect(report.brainSlugs).toEqual(['test/brain']);
+          });
+        },
+      );
 
       when('[t2] a broken config is loaded through each site', () => {
         // the .note on all three sites promises fail-loud: a broken config throws, it never
         // warn+skips — proven here as a real import()-time throw that leaves each site uncaught
-        then('getRoleRegistriesByConfigExplicit throws (fail-loud, no warn+skip)', () => {
-          expect(report.registriesThrewOnBroken).toBe(true);
-        });
+        then(
+          'getRoleRegistriesByConfigExplicit throws (fail-loud, no warn+skip)',
+          () => {
+            expect(report.registriesThrewOnBroken).toBe(true);
+          },
+        );
 
-        then('getRoleHooksOnDispatchByConfigExplicit throws (fail-loud, no warn+skip)', () => {
-          expect(report.hooksThrewOnBroken).toBe(true);
-        });
+        then(
+          'getRoleHooksOnDispatchByConfigExplicit throws (fail-loud, no warn+skip)',
+          () => {
+            expect(report.hooksThrewOnBroken).toBe(true);
+          },
+        );
 
-        then('getBrainsByConfigExplicit throws (fail-loud, no warn+skip)', () => {
-          expect(report.brainsThrewOnBroken).toBe(true);
-        });
+        then(
+          'getBrainsByConfigExplicit throws (fail-loud, no warn+skip)',
+          () => {
+            expect(report.brainsThrewOnBroken).toBe(true);
+          },
+        );
       });
 
       when('[t3] the full report is captured', () => {

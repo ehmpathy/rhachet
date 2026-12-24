@@ -1,8 +1,8 @@
 import { given, then, when } from 'test-fns';
 
+import { getAllKeyrackFillTargets } from '@src/domain.operations/keyrack/fill/getAllKeyrackFillTargets';
 import { asKeyrackKeyReach } from '@src/domain.operations/keyrack/reach/asKeyrackKeyReach';
 
-import { getAllKeyrackFillTargets } from '../fill/getAllKeyrackFillTargets';
 import { asKeyrackFillTargetBranch } from './asKeyrackFillTargetBranch';
 
 /**

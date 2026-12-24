@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`writeCloneSayDebugLog.integration given: [case5] an invalid date, with an old day in the dir when: [t0] a failure is written then: no day is deleted, and the refusal is traced 1`] = `
+"😶 clone say debug log prune failed — the say stands, old logs stay: ✋ ConstraintError: at must be a valid date
+
+{
+  "at": "Invalid Date",
+  "hint": "pass the Date the log is written under, e.g. new Date()"
+}
+"
+`;

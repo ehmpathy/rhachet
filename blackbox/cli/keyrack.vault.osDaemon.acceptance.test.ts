@@ -100,7 +100,13 @@ describe('keyrack vault os.daemon', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DAEMON_GET_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.DAEMON_GET_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -193,7 +199,13 @@ describe('keyrack vault os.daemon', () => {
 
       then('key is still accessible after unlock', async () => {
         const getResult = await invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DAEMON_UNLOCK_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.DAEMON_UNLOCK_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         });
@@ -244,7 +256,13 @@ describe('keyrack vault os.daemon', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'get', '--key', 'testorg.test.DAEMON_EPHEMERAL_KEY', '--json'],
+          args: [
+            'keyrack',
+            'get',
+            '--key',
+            'testorg.test.DAEMON_EPHEMERAL_KEY',
+            '--json',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -307,7 +325,14 @@ describe('keyrack vault os.daemon', () => {
 
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
-          args: ['keyrack', 'unlock', '--key', 'DAEMON_LOST_KEY', '--env', 'test'],
+          args: [
+            'keyrack',
+            'unlock',
+            '--key',
+            'DAEMON_LOST_KEY',
+            '--env',
+            'test',
+          ],
           cwd: repo.path,
           env: { HOME: repo.path },
         }),
@@ -373,14 +398,17 @@ describe('keyrack vault os.daemon', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('os.daemon key appears in host manifest list with ephemeral mech', () => {
-        const parsed = JSON.parse(result.stdout);
-        // os.daemon keys appear in manifest with pointer (vault/mech), not secret
-        const entry = parsed['testorg.test.DAEMON_NO_PERSIST_KEY'];
-        expect(entry).toBeDefined();
-        expect(entry.vault).toEqual('os.daemon');
-        expect(entry.mech).toEqual('EPHEMERAL_VIA_SESSION');
-      });
+      then(
+        'os.daemon key appears in host manifest list with ephemeral mech',
+        () => {
+          const parsed = JSON.parse(result.stdout);
+          // os.daemon keys appear in manifest with pointer (vault/mech), not secret
+          const entry = parsed['testorg.test.DAEMON_NO_PERSIST_KEY'];
+          expect(entry).toBeDefined();
+          expect(entry.vault).toEqual('os.daemon');
+          expect(entry.mech).toEqual('EPHEMERAL_VIA_SESSION');
+        },
+      );
     });
   });
 });

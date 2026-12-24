@@ -1,6 +1,6 @@
-import Bottleneck from 'bottleneck';
 import { ConstraintError } from 'helpful-errors';
 import { asDurationInWords } from 'iso-time';
+import { genBottleneck } from 'with-bottleneck';
 
 import type { InvokeOpts } from '@src/domain.objects/InvokeOpts';
 
@@ -85,7 +85,7 @@ export const performInIsolatedThreads = async (input: {
   }));
 
   // orchestrate the child processes using bottleneck for concurrency control
-  const bottleneck = new Bottleneck({ maxConcurrent: concurrency });
+  const bottleneck = genBottleneck({ concurrency });
   const beganAt = Date.now();
   const results = await Promise.all(
     attemptArgvs.map((argv) =>

@@ -64,9 +64,7 @@ describe('rhachet ask / rhachet act — a leaf caller refused, a work caller adm
 
       then('the refusal names the leaf and the repl door', () => {
         expect(result.stderr).toContain('a leaf clone may not spawn');
-        expect(result.stderr).toContain(
-          '`rhachet ask`, `rhachet act`',
-        );
+        expect(result.stderr).toContain('`rhachet ask`, `rhachet act`');
       });
 
       then('the brain never runs', () => {
@@ -94,9 +92,7 @@ describe('rhachet ask / rhachet act — a leaf caller refused, a work caller adm
 
       then('the refusal names the leaf and the repl door', () => {
         expect(result.stderr).toContain('a leaf clone may not spawn');
-        expect(result.stderr).toContain(
-          '`rhachet ask`, `rhachet act`',
-        );
+        expect(result.stderr).toContain('`rhachet ask`, `rhachet act`');
       });
 
       then('the brain never runs', () => {
@@ -111,103 +107,109 @@ describe('rhachet ask / rhachet act — a leaf caller refused, a work caller adm
 
   // the stub prints its own env, so `leaf=1` there is the CHILD's mark: the repl door marks
   //   every child it spawns a leaf, whatever the caller carries
-  given('[case2] a work caller at depth 1, with no leaf mark of its own', () => {
-    // 🔴 the #577 case: a depth-1 work clone (a worker a top-level clone enrolled) runs its
-    //   own reviews — depth refuses no one
-    when('[t0] it runs `rhachet ask`', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: argsAsk,
-          cwd: repo.path,
-          env: { RHACHET_CLONE_DEPTH: '1' },
-          logOnError: false,
-        }),
-      );
+  given(
+    '[case2] a work caller at depth 1, with no leaf mark of its own',
+    () => {
+      // 🔴 the #577 case: a depth-1 work clone (a worker a top-level clone enrolled) runs its
+      //   own reviews — depth refuses no one
+      when('[t0] it runs `rhachet ask`', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: argsAsk,
+            cwd: repo.path,
+            env: { RHACHET_CLONE_DEPTH: '1' },
+            logOnError: false,
+          }),
+        );
 
-      then('it exits 0', () => {
-        expect(result.status).toEqual(0);
+        then('it exits 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('the brain runs at depth 2, marked a leaf', () => {
+          expect(result.stdout).toContain('REPL_STUB_RAN depth=2 leaf=1');
+        });
+
+        then('the output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
       });
 
-      then('the brain runs at depth 2, marked a leaf', () => {
-        expect(result.stdout).toContain('REPL_STUB_RAN depth=2 leaf=1');
+      when('[t1] it runs `rhachet act`', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: argsAct,
+            cwd: repo.path,
+            env: { RHACHET_CLONE_DEPTH: '1' },
+            logOnError: false,
+          }),
+        );
+
+        then('it exits 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('the brain runs at depth 2, marked a leaf', () => {
+          expect(result.stdout).toContain('REPL_STUB_RAN depth=2 leaf=1');
+        });
+
+        then('the output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given(
+    '[case3] a top-level caller at depth 0, with no leaf mark of its own',
+    () => {
+      when('[t0] it runs `rhachet ask`', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: argsAsk,
+            cwd: repo.path,
+            env: { RHACHET_CLONE_DEPTH: '0' },
+            logOnError: false,
+          }),
+        );
+
+        then('it exits 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('the brain runs at depth 1, marked a leaf', () => {
+          expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
+        });
+
+        then('the output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
       });
 
-      then('the output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+      when('[t1] it runs `rhachet act`', () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: argsAct,
+            cwd: repo.path,
+            env: { RHACHET_CLONE_DEPTH: '0' },
+            logOnError: false,
+          }),
+        );
+
+        then('it exits 0', () => {
+          expect(result.status).toEqual(0);
+        });
+
+        then('the brain runs at depth 1, marked a leaf', () => {
+          expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
+        });
+
+        then('the output is locked to a snapshot', () => {
+          expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+        });
       });
-    });
-
-    when('[t1] it runs `rhachet act`', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: argsAct,
-          cwd: repo.path,
-          env: { RHACHET_CLONE_DEPTH: '1' },
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the brain runs at depth 2, marked a leaf', () => {
-        expect(result.stdout).toContain('REPL_STUB_RAN depth=2 leaf=1');
-      });
-
-      then('the output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-  });
-
-  given('[case3] a top-level caller at depth 0, with no leaf mark of its own', () => {
-    when('[t0] it runs `rhachet ask`', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: argsAsk,
-          cwd: repo.path,
-          env: { RHACHET_CLONE_DEPTH: '0' },
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the brain runs at depth 1, marked a leaf', () => {
-        expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
-      });
-
-      then('the output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-
-    when('[t1] it runs `rhachet act`', () => {
-      const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
-          args: argsAct,
-          cwd: repo.path,
-          env: { RHACHET_CLONE_DEPTH: '0' },
-          logOnError: false,
-        }),
-      );
-
-      then('it exits 0', () => {
-        expect(result.status).toEqual(0);
-      });
-
-      then('the brain runs at depth 1, marked a leaf', () => {
-        expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
-      });
-
-      then('the output is locked to a snapshot', () => {
-        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-  });
+    },
+  );
 
   // a raw `claude`'s own shell carries no depth var at all; the runner's own identity is
   //   stripped by the harness, so an empty env here is a truly unmarked caller
@@ -226,9 +228,12 @@ describe('rhachet ask / rhachet act — a leaf caller refused, a work caller adm
         expect(result.status).toEqual(0);
       });
 
-      then('the brain runs at depth 1, marked a leaf — the absent var reads as 0', () => {
-        expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
-      });
+      then(
+        'the brain runs at depth 1, marked a leaf — the absent var reads as 0',
+        () => {
+          expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
+        },
+      );
     });
 
     when('[t1] it runs `rhachet act`', () => {
@@ -245,9 +250,12 @@ describe('rhachet ask / rhachet act — a leaf caller refused, a work caller adm
         expect(result.status).toEqual(0);
       });
 
-      then('the brain runs at depth 1, marked a leaf — the absent var reads as 0', () => {
-        expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
-      });
+      then(
+        'the brain runs at depth 1, marked a leaf — the absent var reads as 0',
+        () => {
+          expect(result.stdout).toContain('REPL_STUB_RAN depth=1 leaf=1');
+        },
+      );
     });
   });
 });
