@@ -3,13 +3,18 @@ import { dirname } from 'path';
 
 import { getCloneTraceSink } from '@src/domain.operations/clone/getCloneTraceSink';
 
+import { asErrorMessage } from './asErrorMessage';
 import {
   type CloneSayLogCapture,
   computeCloneSayDebugReport,
   computeCloneSayReachFaultReport,
   isCloneSayReachFaultCapture,
 } from './computeCloneSayDebugReport';
-import { getCloneSayDebugLogPath } from './getCloneSayDebugLogPath';
+import { delCloneSayDebugLogsExpired } from './delCloneSayDebugLogsExpired';
+import {
+  CLONE_SAY_DEBUG_LOG_TTL_DAYS,
+  getCloneSayDebugLogPath,
+} from './getCloneSayDebugLogPath';
 
 /**
  * .what = append one failure capture to the day's say debug log; hand back the path a
@@ -31,6 +36,11 @@ import { getCloneSayDebugLogPath } from './getCloneSayDebugLogPath';
  *   on the process — the same sink shape `genCloneScreenFeed` and `getCloneInputStateOrBlind`
  *   already use
  *
+ * .note = it also keeps its own dir bounded: before the append it retires every `debug.YYYY-MM-DD.log`
+ *   day past `CLONE_SAY_DEBUG_LOG_TTL_DAYS` (`delCloneSayDebugLogsExpired`). this is the one path that
+ *   grows the dir, so every worktree prunes itself; the prune never touches today. its own fs faults are
+ *   traced by the prune, and any other throw is caught and traced here, so the append and the verdict stand
+ *
  * .note = it takes EITHER capture shape — a decided verdict, or a reach fault that preempted
  *   one (`sayClone` threw, so no verdict was ever computed). one writer and one path, so the
  *   two renders cannot drift in their shared header, baseline, and grid blocks
@@ -45,6 +55,24 @@ export const writeCloneSayDebugLog = (input: {
     repoPath: input.repoPath,
     at: input.at,
   });
+  const traceToStderr = input.traceToStderr ?? getCloneTraceSink();
+
+  // bound the dir first: retire day logs past the ttl. a fault here never costs the append or the verdict
+  try {
+    delCloneSayDebugLogsExpired(
+      {
+        repoPath: input.repoPath,
+        at: input.at,
+        ttlDays: CLONE_SAY_DEBUG_LOG_TTL_DAYS,
+      },
+      { traceToStderr: input.traceToStderr },
+    );
+  } catch (error) {
+    traceToStderr(
+      `😶 clone say debug log prune failed — the say stands, old logs stay: ${asErrorMessage(error)}\n`,
+    );
+  }
+
   try {
     mkdirSync(dirname(path), { recursive: true });
     appendFileSync(
@@ -56,10 +84,8 @@ export const writeCloneSayDebugLog = (input: {
     );
     return path;
   } catch (error) {
-    const traceToStderr = input.traceToStderr ?? getCloneTraceSink();
-    const message = error instanceof Error ? error.message : String(error);
     traceToStderr(
-      `😶 clone say debug log write failed — the verdict stands, the diagnostic did not land: ${message}\n`,
+      `😶 clone say debug log write failed — the verdict stands, the diagnostic did not land: ${asErrorMessage(error)}\n`,
     );
     return null;
   }

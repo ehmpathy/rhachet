@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`delCloneSayDebugLogsExpired.integration given: [case3] a dir with no write bit when: [t0] the prune meets an expired file then: it does not throw; the file stays; one line names the fault 1`] = `
+"😶 clone say debug log prune skipped a file — the say stands, the file stays; check the dir's write permission: EACCES: permission denied, unlink '<clone-say-dir>/debug.2026-12-07.log'
+"
+`;
+
+exports[`delCloneSayDebugLogsExpired.integration given: [case4] a dir with no read bit when: [t0] the prune cannot list the dir then: it does not throw; the file stays; one line names the dir 1`] = `
+"😶 clone say debug log prune skipped the dir — the say stands, old logs stay; check the dir's read permission: EACCES: permission denied, scandir '<clone-say-dir>'
+"
+`;

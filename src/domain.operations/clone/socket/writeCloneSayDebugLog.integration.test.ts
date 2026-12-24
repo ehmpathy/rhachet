@@ -1,12 +1,23 @@
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import type {
   CloneSayDebugCapture,
   CloneSayReachFaultCapture,
 } from './computeCloneSayDebugReport';
-import { getCloneSayDebugLogPath } from './getCloneSayDebugLogPath';
+import { genSampleInstantIso } from './genSampleInstantIso';
+import {
+  CLONE_SAY_DEBUG_DIR_REL,
+  getCloneSayDebugLogPath,
+} from './getCloneSayDebugLogPath';
 import { writeCloneSayDebugLog } from './writeCloneSayDebugLog';
 
 /**
@@ -15,7 +26,7 @@ import { writeCloneSayDebugLog } from './writeCloneSayDebugLog';
  *   file clamps the I/O half only: where the bytes land, and what happens when they cannot
  */
 const asCapture = (): CloneSayDebugCapture => ({
-  at: '2026-09-16T04:12:00.000Z',
+  at: genSampleInstantIso({ day: 16, hour: 4, minute: 12, second: 0 }),
   address: '@:writer',
   serial: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
   slug: 'writer',
@@ -48,7 +59,7 @@ const asCapture = (): CloneSayDebugCapture => ({
  *   cannot find beside the successes it must be read against
  */
 const asFaultCapture = (): CloneSayReachFaultCapture => ({
-  at: '2026-09-18T06:01:17.000Z',
+  at: genSampleInstantIso({ day: 18, hour: 6, minute: 1, second: 17 }),
   address: '@:writer',
   serial: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
   slug: 'writer',
@@ -166,6 +177,130 @@ describe('writeCloneSayDebugLog.integration', () => {
         expect(body).not.toContain('── the verdict ──');
         expect(body).not.toContain('AFTER the dispatch');
         expect(body).not.toContain('undefined');
+      });
+    });
+  });
+
+  // the retention ttl rides the writer: one write retires the days past the ttl and keeps the rest
+  given('[case3] a dir with an expired day and a kept day', () => {
+    when('[t0] a failure is written', () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = genTempDir({ slug: 'sayDebugWrite-prune' });
+        const at = new Date(2026, 11, 11, 9, 14);
+        const dir = join(repoPath, CLONE_SAY_DEBUG_DIR_REL);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, 'debug.2026-12-08.log'), 'old', 'utf8');
+        writeFileSync(join(dir, 'debug.2026-12-09.log'), 'edge', 'utf8');
+        writeFileSync(join(dir, 'daemon.2026-12-01.log'), 'daemon', 'utf8');
+        const path = writeCloneSayDebugLog({
+          repoPath,
+          capture: asCapture(),
+          at,
+        });
+        return { dir, path };
+      });
+
+      then('the expired day is gone; the edge and the daemon log stay', () => {
+        expect(existsSync(join(scene.dir, 'debug.2026-12-08.log'))).toEqual(
+          false,
+        );
+        expect(existsSync(join(scene.dir, 'debug.2026-12-09.log'))).toEqual(
+          true,
+        );
+        expect(existsSync(join(scene.dir, 'daemon.2026-12-01.log'))).toEqual(
+          true,
+        );
+      });
+
+      then('today holds the new capture', () => {
+        expect(readFileSync(scene.path!, 'utf8')).toContain(
+          'NEEDLE-writeclamp',
+        );
+      });
+    });
+  });
+
+  // the prune faults while the append still lands: the verdict's diagnostic is never the price of a prune
+  given('[case4] a dir whose write bit is gone, with an expired day', () => {
+    when('[t0] a failure is written into today log', () => {
+      const scene = useBeforeAll(async () => {
+        if (process.getuid?.() === 0)
+          throw new ConstraintError(
+            'this clamp needs a non-root uid — root bypasses permission bits',
+            { hint: 'run as a non-root user' },
+          );
+        const repoPath = genTempDir({ slug: 'sayDebugWrite-prunefault' });
+        const at = new Date(2026, 11, 11, 9, 14);
+        const dir = join(repoPath, CLONE_SAY_DEBUG_DIR_REL);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, 'debug.2026-12-07.log'), 'old', 'utf8');
+        writeFileSync(join(dir, 'debug.2026-12-11.log'), 'today', 'utf8');
+        chmodSync(dir, 0o555);
+        const traced: string[] = [];
+        const path = writeCloneSayDebugLog({
+          repoPath,
+          capture: asCapture(),
+          at,
+          traceToStderr: (line) => traced.push(line),
+        });
+        chmodSync(dir, 0o755);
+        return { dir, path, traced };
+      });
+
+      then('the prune fault is traced through the injected sink', () => {
+        expect(scene.traced).toHaveLength(1);
+        expect(scene.traced[0]).toContain('prune skipped a file');
+        expect(scene.traced[0]).toContain('EACCES');
+      });
+
+      then(
+        'the expired day stays, and the capture still lands in today',
+        () => {
+          expect(existsSync(join(scene.dir, 'debug.2026-12-07.log'))).toEqual(
+            true,
+          );
+          expect(scene.path).toEqual(join(scene.dir, 'debug.2026-12-11.log'));
+          expect(readFileSync(scene.path!, 'utf8')).toContain(
+            'NEEDLE-writeclamp',
+          );
+        },
+      );
+    });
+  });
+
+  // an invalid date would expire every day: the prune refuses it, and the writer traces that and goes on
+  given('[case5] an invalid date, with an old day in the dir', () => {
+    when('[t0] a failure is written', () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = genTempDir({ slug: 'sayDebugWrite-baddate' });
+        const dir = join(repoPath, CLONE_SAY_DEBUG_DIR_REL);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, 'debug.2026-12-07.log'), 'old', 'utf8');
+        const traced: string[] = [];
+        const path = writeCloneSayDebugLog({
+          repoPath,
+          capture: asCapture(),
+          at: new Date('not-a-date'),
+          traceToStderr: (line) => traced.push(line),
+        });
+        return { dir, path, traced };
+      });
+
+      then('no day is deleted, and the refusal is traced', () => {
+        expect(existsSync(join(scene.dir, 'debug.2026-12-07.log'))).toEqual(
+          true,
+        );
+        expect(scene.traced).toHaveLength(1);
+        expect(scene.traced[0]).toContain('prune failed');
+        expect(scene.traced[0]).toContain('at must be a valid date');
+        expect(scene.traced[0]).toMatchSnapshot();
+      });
+
+      then('the capture still lands', () => {
+        expect(scene.path).not.toBeNull();
+        expect(readFileSync(scene.path!, 'utf8')).toContain(
+          'NEEDLE-writeclamp',
+        );
       });
     });
   });

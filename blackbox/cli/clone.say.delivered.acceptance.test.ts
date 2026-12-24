@@ -1,6 +1,12 @@
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
-import { existsSync, readFileSync } from 'node:fs';
+import { getCloneTraceLogPath } from '@src/domain.operations/clone/getCloneTraceLogPath';
+import {
+  CLONE_SAY_DEBUG_DIR_REL,
+  getCloneSayDebugLogPath,
+} from '@src/domain.operations/clone/socket/getCloneSayDebugLogPath';
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   enrollCloneAndWaitReady,
@@ -1012,10 +1018,21 @@ describe('rhx clone reach (acceptance)', () => {
       // human frame — a dropped glyph, a reworded message, a misrendered hint — would have
       // shipped undetected. and it is the frame a caller who types `rhx clone say` reads
       when('[t1] the same un-submitted say, on the HUMAN tree channel', () => {
+        // the planted paths come from the owning ops, read lazily since the scene is not built at collection
+        const backlogDay = new Date(2020, 0, 1);
+        const getDebugLogOld = () =>
+          getCloneSayDebugLogPath({ repoPath: scene.dir, at: backlogDay });
+        const getDaemonLogOld = () =>
+          getCloneTraceLogPath({ repoPath: scene.dir, at: backlogDay });
         const saidTree = useThen(
           'the tree say also reports buffered',
-          async () =>
-            invokeRhachetCliBinaryAsync({
+          async () => {
+            mkdirSync(join(scene.dir, CLONE_SAY_DEBUG_DIR_REL), {
+              recursive: true,
+            });
+            writeFileSync(getDebugLogOld(), 'old', 'utf8');
+            writeFileSync(getDaemonLogOld(), 'daemon', 'utf8');
+            return invokeRhachetCliBinaryAsync({
               args: [
                 'clone',
                 'say',
@@ -1026,7 +1043,16 @@ describe('rhx clone reach (acceptance)', () => {
               cwd: scene.dir,
               env: scene.env,
               logOnError: false,
-            }),
+            });
+          },
+        );
+
+        then(
+          'the say retires the expired debug day and spares its neighbor',
+          () => {
+            expect(existsSync(getDebugLogOld())).toEqual(false);
+            expect(existsSync(getDaemonLogOld())).toEqual(true);
+          },
         );
 
         then(
