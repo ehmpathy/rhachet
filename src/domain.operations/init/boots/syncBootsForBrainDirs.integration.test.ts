@@ -5,6 +5,7 @@ import { genSampleActorWithClone } from '@src/.test/assets/genSampleActorWithClo
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { setSampleRepoCommitted } from '@src/.test/assets/setSampleRepoCommitted';
 import { ContextCli } from '@src/domain.objects/ContextCli';
+import { getClaudeMdExcludesList } from '@src/domain.operations/enroll/getClaudeMdExcludesList';
 
 import {
   existsSync,
@@ -200,10 +201,7 @@ describe('syncBootsForBrainDirs', () => {
             ),
           );
           expect(settingsOfRepo).toEqual({
-            claudeMdExcludes: [
-              '**/!(brain)/.claude/CLAUDE.md',
-              '**/CLAUDE.local.md',
-            ],
+            claudeMdExcludes: getClaudeMdExcludesList(),
           });
           expect(
             lstatSync(

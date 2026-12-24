@@ -5,6 +5,7 @@ import {
   REPO_ACTOR_DIR_NAME_LEGACY,
 } from '@src/domain.operations/actor/enrolled/constants';
 import { getActorsRootDir } from '@src/domain.operations/actor/enrolled/getActorsRootDir';
+import { getClaudeMdExcludesList } from '@src/domain.operations/enroll/getClaudeMdExcludesList';
 
 import {
   existsSync,
@@ -84,7 +85,7 @@ describe('setRepoActorBrainDirLayout', () => {
       });
 
       then(
-        'settings.of.repo.json is a real file that holds only the claudeMdExcludes: the home CLAUDE.md and every CLAUDE.local.md, never a repo door',
+        'settings.of.repo.json is a real file that holds only the derived claudeMdExcludes',
         () => {
           const path = join(
             scene.first.repoActorBrainDir,
@@ -92,10 +93,7 @@ describe('setRepoActorBrainDirLayout', () => {
           );
           expect(lstatSync(path).isFile()).toBe(true);
           expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
-            claudeMdExcludes: [
-              '**/!(brain)/.claude/CLAUDE.md',
-              '**/CLAUDE.local.md',
-            ],
+            claudeMdExcludes: getClaudeMdExcludesList(),
           });
         },
       );
@@ -248,10 +246,7 @@ describe('setRepoActorBrainDirLayout', () => {
               ),
             ).toEqual({
               ...JSON.parse(SETTINGS_REPO),
-              claudeMdExcludes: [
-                '**/!(brain)/.claude/CLAUDE.md',
-                '**/CLAUDE.local.md',
-              ],
+              claudeMdExcludes: getClaudeMdExcludesList(),
             });
           },
         );
@@ -335,10 +330,7 @@ describe('setRepoActorBrainDirLayout', () => {
               ),
             ).toEqual({
               permissions: { allow: ['Bash(npm run test:*)'] },
-              claudeMdExcludes: [
-                '**/!(brain)/.claude/CLAUDE.md',
-                '**/CLAUDE.local.md',
-              ],
+              claudeMdExcludes: getClaudeMdExcludesList(),
             });
           },
         );

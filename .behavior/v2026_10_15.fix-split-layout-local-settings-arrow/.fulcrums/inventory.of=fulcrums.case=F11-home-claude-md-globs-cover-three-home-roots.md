@@ -44,4 +44,4 @@ third way, not built: write the absolute path to an untracked file the clone als
 `src/.test/trackedBrainDirSettingsArePortable.integration.test.ts`
 
 ## .verdict
-owed — for the wisher at the close.
+superseded by F22: main #770 set the list to fork A, and the boot moved to the system prompt.

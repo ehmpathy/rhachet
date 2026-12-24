@@ -19,8 +19,10 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
   ],
   "repoSettings": {
     "claudeMdExcludes": [
-      "**/!(brain)/.claude/CLAUDE.md",
+      "**/.claude/AGENTS.md",
+      "**/.claude/CLAUDE.md",
       "**/CLAUDE.local.md",
+      "**/.claude/rules/**",
     ],
     "hooks": {
       "SessionStart": [

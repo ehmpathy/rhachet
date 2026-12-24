@@ -497,7 +497,7 @@ describe('brain config: auth, grove, repo (real claude)', () => {
           claudeMdExcludes?: string[];
         };
         expect(repoSettings.claudeMdExcludes ?? []).toEqual(
-          expect.arrayContaining(['**/!(brain)/.claude/CLAUDE.md']),
+          expect.arrayContaining(['**/.claude/CLAUDE.md']),
         );
       });
 
