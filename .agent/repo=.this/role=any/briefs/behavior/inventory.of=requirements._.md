@@ -54,6 +54,8 @@ reviewer checks a change against it.
 | 25 | [`roles cost` marks a modded role, and a mod arms the one stop sweep](./inventory.of=requirements.case=25.modded-role-marked-arms-the-stop-sweep.md) | proven 2026-11-17, as amended (F23 reversed to (a)) |
 | 26 | [a shadow skill runs beside its published peers](./inventory.of=requirements.case=26.shadow-skill-finds-its-published-peer.md) | proven |
 | 27 | [an enrolled clone sees the human's keybindings](./inventory.of=requirements.case=27.clone-sees-the-humans-keybindings.md) | proven (integration, acceptance, live haiku) |
+| 28 | [a plain `claude` at the repo root loads the repo actor's settings](./inventory.of=requirements.case=28.plain-claude-loads-repo-settings.md) | proven 2026-10-16 · real-claude rerun owed |
+| 29 | [the home `CLAUDE.md` never loads in a repo session, plain or enrolled](./inventory.of=requirements.case=29.home-claude-md-never-loads-in-a-repo.md) | proven 2026-10-16 · real-claude rerun owed |
 
 ## .how to add an entry
 

@@ -38,6 +38,9 @@ exports[`mods.walk given: [case3] the built cli when: [t0] the walk runs then: t
 
 ── init with the fault in place
 $ rhx init --roles surfer lifeguard
+🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
 
 🔧 init 2 role(s)...
 
@@ -82,8 +85,6 @@ $ rhx init --roles surfer lifeguard
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 2 roles
 
