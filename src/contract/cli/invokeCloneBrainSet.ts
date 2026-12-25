@@ -80,7 +80,7 @@ export const invokeCloneBrainSet = ({ brain }: { brain: Command }): void => {
                 pinBy: getOneCloneBrainPinAuthor({ repoPath, callerSerial }),
               },
               {
-                sayToClone: ({ message }) =>
+                sayToClone: ({ message, pinGate }) =>
                   execCloneSay({
                     repoPath,
                     clone,
@@ -91,7 +91,7 @@ export const invokeCloneBrainSet = ({ brain }: { brain: Command }): void => {
                     debug: false,
                     callerSerial,
                     logWaitLine: asCloneSayWaitLineSink({ repoPath, mode }),
-                    pinGate: 'owner-moves-pin',
+                    pinGate,
                   }),
                 onRestoreFault: ({ error }) =>
                   console.error(

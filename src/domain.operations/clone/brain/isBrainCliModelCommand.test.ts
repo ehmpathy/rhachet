@@ -23,6 +23,11 @@ const TEST_CASES = [
     expect: true,
   },
   {
+    description: 'a swap in another case, since a false pass is the defect',
+    message: '/Model opus',
+    expect: true,
+  },
+  {
     description: 'a longer slash command that shares the prefix',
     message: '/modelx',
     expect: false,

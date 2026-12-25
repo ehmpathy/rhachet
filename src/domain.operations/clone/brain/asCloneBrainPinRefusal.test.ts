@@ -46,9 +46,16 @@ describe('asCloneBrainPinRefusal', () => {
     then('the metadata carries the pin and the lift hint', () => {
       expect(error.metadata).toEqual({
         pin: { choice: 'opus', since: `${SAMPLE_PIN_SINCE}`, by: 'human' },
-        hint: 'lift the pin first: rhx clone brain unpin --clone @:seat',
+        hint: "only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:seat",
       });
     });
+    then(
+      'the hint names the owner and warns a route inside the seat off',
+      () => {
+        expect(error.metadata?.hint).toContain("the pin's owner (human)");
+        expect(error.metadata?.hint).toContain('never a route inside the seat');
+      },
+    );
     then('the whole refusal matches its snapshot', () => {
       expect(asRefusalSnapshotSafe({ error })).toMatchSnapshot();
     });
@@ -90,7 +97,7 @@ describe('asCloneBrainPinRefusal', () => {
     );
     then('the hint names the one-step re-pin, not an unpin', () => {
       expect(error.metadata?.hint).toEqual(
-        "re-pin with the set, to move or keep it: rhx clone brain set 'haiku' --pin --clone @:seat",
+        "only the pin's owner (human) moves it, never a route inside the seat: rhx clone brain set 'haiku' --pin --clone @:seat",
       );
     });
     then('the whole refusal matches its snapshot', () => {

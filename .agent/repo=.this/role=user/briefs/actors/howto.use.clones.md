@@ -78,6 +78,30 @@ the delta yields a derived actor `actor.via.slug=mechanic._.delta=$hash` that st
 base — update `mechanic` and the derived clone inherits it, with `-driver +supervisor` re-applied at
 spawn (see [`define.actor-clone-hierarchy.md`](../../../role=any/briefs/define.actor-clone-hierarchy.md) → derived actors).
 
+## pin — set, read, and lift a clone's brain
+
+```bash
+rhx clone brain set 'claude-opus-5-5[1m]' --pin --clone @:director   # swap the brain and pin it
+rhx clone brain get --clone @:director --output json                 # read the choice and the pin
+rhx clone brain unpin --clone @:director                             # lift the pin; the brain stays
+```
+
+a pin refuses every later brain swap aimed at the clone: a `clone say '/model …'` from a shell, a
+hook, a peer clone, or the clone itself, and a `clone brain set` with no `--pin`. each refusal exits 2.
+`--clone` defaults to the clone the call runs inside. quote a choice with brackets, so the shell
+passes it whole. the choice is pinned as typed, since the brain-cli owns its names.
+
+the json a supervisor or a route driver reads:
+
+| surface | shape |
+| --- | --- |
+| `clone brain get --output json` | `{ clone: { serial, slug }, choice, pin: { choice, since, by } \| null }` |
+| a refused swap, `--output json` (stderr) | `{ class: 'ConstraintError', message, hint, metadata: { pin: { choice, since, by }, hint } }` |
+| `enroll --output json`, a rebind of a pinned seat | the handoff carries `pinLeftBehind: { choice }`; the new seat starts unpinned, so re-pin it |
+
+the pin covers the swaps rhachet sends. a human who types `/model` into the pane, or an edit of the
+actor's shared settings, moves the brain past it, undetected.
+
 ## addresses
 
 `@<slug>` is the **actor** — the unmarked base (a durable recipe), `@:<serial>` is the **clone** — the

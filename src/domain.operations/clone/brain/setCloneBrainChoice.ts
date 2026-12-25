@@ -11,8 +11,10 @@ import { asCloneBrainPinRefusal } from './asCloneBrainPinRefusal';
 import { getOneCloneBrainPin } from './getOneCloneBrainPin';
 import { isCloneBrainPinOutcomeWritten } from './isCloneBrainPinOutcomeWritten';
 import { isCloneBrainSetRefusedByPin } from './isCloneBrainSetRefusedByPin';
+import { isCloneSayFailureDelivered } from './isCloneSayFailureDelivered';
 import { setCloneBrainPin } from './setCloneBrainPin';
 import { setCloneBrainPinRestoredOrReport } from './setCloneBrainPinRestoredOrReport';
+import type { CloneBrainPinGate } from './withCloneBrainPinGate';
 import { withCloneBrainPinLock } from './withCloneBrainPinLock';
 
 /**
@@ -23,10 +25,14 @@ import { withCloneBrainPinLock } from './withCloneBrainPinLock';
  * .note = the whole read, gate, write, say, and restore run under the clone's pin lock,
  *   so two sets, or a set and an unpin, take turns and never act on a stale pin
  * .note = the pin is written BEFORE the say, so no swap slips in while the say runs; if
- *   the say fails, the prior pin is restored (unless a newer writer moved it) and the
- *   say's own error surfaces; a restore fault is reported, never thrown over it
+ *   the say fails before its bytes reach the pty, the prior pin is restored (unless a newer
+ *   writer moved it). a failure that proves delivery keeps the new pin, since the swap may
+ *   be taken. either way the say's own error surfaces; a restore fault is reported, never
+ *   thrown over it
  * .note = the say and the fault report are injected, so this rule stays free of the socket
- *   pipe and of stderr. the injected say must not take the pin lock (it is not reentrant)
+ *   pipe and of stderr. this rule hands the say its pin gate, `owner-moves-pin`: the one
+ *   that rules on the pin, under its lock, is the one that mints the pass. a say that took
+ *   `refuse-swap` here would wait on the lock this rule owns (it is not reentrant)
  */
 export const setCloneBrainChoice = <TSaid>(
   input: {
@@ -36,7 +42,10 @@ export const setCloneBrainChoice = <TSaid>(
     pinBy: string;
   },
   context: {
-    sayToClone: (input: { message: string }) => Promise<TSaid>;
+    sayToClone: (input: {
+      message: string;
+      pinGate: Extract<CloneBrainPinGate, 'owner-moves-pin'>;
+    }) => Promise<TSaid>;
     onRestoreFault: (input: { error: Error }) => void;
   },
 ): Promise<{
@@ -77,11 +86,12 @@ export const setCloneBrainChoice = <TSaid>(
     if (pinWritten !== null)
       setCloneBrainPin({ clone: input.clone, pin: pinWritten });
 
-    // send the swap; on failure, restore the prior pin and rethrow the say's error
+    // send the swap; on failure, restore the prior pin and rethrow the say's error.
+    // a failure that proves the bytes landed keeps the new pin: the swap may be taken
     const said = await context
-      .sayToClone({ message })
+      .sayToClone({ message, pinGate: 'owner-moves-pin' })
       .catch((error: unknown) => {
-        if (pinWritten !== null)
+        if (pinWritten !== null && !isCloneSayFailureDelivered({ error }))
           setCloneBrainPinRestoredOrReport(
             { clone: input.clone, pinPrior, pinWritten },
             { onRestoreFault: context.onRestoreFault },

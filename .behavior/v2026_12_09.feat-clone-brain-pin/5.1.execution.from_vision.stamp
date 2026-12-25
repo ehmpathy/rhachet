@@ -3,7 +3,7 @@
 🗿 route.stone.set
    ├─ stone = 5.1.execution.from_vision
    ├─ passage = blocked
-   ├─ reason = blockers exceed threshold (13 > 0)
+   ├─ reason = blockers exceed threshold (2 > 0)
    │  ├─ after 2 blockers shed (0 disputed + 2 conceded better)
    │  └─ after 6 nitpicks shed (0 disputed + 6 conceded better)
    └─ guard
@@ -67,24 +67,24 @@
       │   │   ├─ 2 nitpicks 🟠
       │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i004.f5310ff4415637d5ec.r009._.given.by_peer.ergo-friction-hazards.md
       │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i004.f5310ff4415637d5ec.r009._.taken.by_self.ergo-friction-hazards.md
-      │   ├─ r10: enroll-impl-behavior-intent (l3, 1/3)
-      │   │   ├─ rejected 126.3s
-      │   │   ├─ 8 blockers 🔴
-      │   │   ├─ 5 nitpicks 🟠
+      │   ├─ r10: enroll-impl-behavior-intent (l3, 2/3)
+      │   │   ├─ rejected 111.7s
+      │   │   ├─ 2 blockers 🔴
+      │   │   ├─ 4 nitpicks 🟠
       │   │   ├─ tallied by reviewer@openrouter/deepseek/flash
-      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i005.8307e559a29022b843.r010._.given.by_peer.enroll-impl-behavior-intent.md
-      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i005.8307e559a29022b843.r010._.taken.by_self.enroll-impl-behavior-intent.md
-      │   └─ r11: enroll-impl-arch-defects (l3, 1/3)
-      │       ├─ rejected 107.4s
-      │       ├─ 5 blockers 🔴
-      │       ├─ 3 nitpicks 🟠
+      │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i006.f063af06b21b49d83a.r010._.given.by_peer.enroll-impl-behavior-intent.md
+      │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i006.f063af06b21b49d83a.r010._.taken.by_self.enroll-impl-behavior-intent.md
+      │   └─ r11: enroll-impl-arch-defects (l3, 2/3)
+      │       ├─ approved 103.2s
+      │       ├─ 0 blockers ✓
+      │       ├─ 5 nitpicks 🟠
       │       ├─ tallied by reviewer@openrouter/deepseek/flash
-      │       ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i005.8307e559a29022b843.r011._.given.by_peer.enroll-impl-arch-defects.md
-      │       └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i005.8307e559a29022b843.r011._.taken.by_self.enroll-impl-arch-defects.md
+      │       ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i006.f063af06b21b49d83a.r011._.given.by_peer.enroll-impl-arch-defects.md
+      │       └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i006.f063af06b21b49d83a.r011._.taken.by_self.enroll-impl-arch-defects.md
       └─ judges
           └─ j1: $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7
-              ├─ finished 1.0s ✗
-              └─ reason: blockers exceed threshold (13 > 0)
+              ├─ finished 1.1s ✗
+              └─ reason: blockers exceed threshold (2 > 0)
                  ├─ after 2 blockers shed (0 disputed + 2 conceded better)
                  └─ after 6 nitpicks shed (0 disputed + 6 conceded better)
 
@@ -103,7 +103,7 @@
    │  │  🪨 run solid skill repo=bhrain/role=driver/skill=route.stone.judge
    │  │
    │  │  passed: false
-   │  │  reason: blockers exceed threshold (13 > 0), after 2 blockers shed (0 disputed + 2 conceded better), 6 nitpicks shed (0 disputed + 6 conceded better)
+   │  │  reason: blockers exceed threshold (2 > 0), after 2 blockers shed (0 disputed + 2 conceded better), 6 nitpicks shed (0 disputed + 6 conceded better)
    │  │
    │  └─
    ├─ stderr
@@ -113,7 +113,7 @@
    │  │     └─ ✋ blocked by constraints
    │  │
    │  │  conceded better: 2 blockers, 6 nitpicks excluded from the tally
-   │  │  residual: 13/0 blockers, 8/7 nitpicks
+   │  │  residual: 2/0 blockers, 9/7 nitpicks
    │  │
    │  └─
    └─ passage blocked

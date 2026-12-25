@@ -21,5 +21,8 @@
 | F17 | the pin is written before the say | clean | best-guess | 80% |
 | F18 | two slash classifiers trim apart | clean | best-guess | 85% |
 | F19 | say and set find the clone apart | clean | best-guess | 85% |
+| F20 | three pin questions, three owners | clean | best-guess | 80% |
+| F21 | only a pin records a choice | clean | best-guess | 80% |
+| F22 | the say pipe stays in contract/cli | clean | best-guess | 80% |
 
 entries: `inventory.of=fulcrums.case=F<n>-<slug>.md`, one per row.

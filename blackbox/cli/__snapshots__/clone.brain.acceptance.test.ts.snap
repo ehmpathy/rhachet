@@ -55,7 +55,7 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 ✋ ConstraintError: @:seat has its brain pinned to '<choice>'; '/model <swap>' was refused
 
 {
-  "hint": "lift the pin first: rhx clone brain unpin --clone @:seat",
+  "hint": "only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:seat",
   "pin": {
     "choice": "<choice>",
     "since": "__TIMESTAMP__",
@@ -72,7 +72,7 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 "{
   "class": "ConstraintError",
   "message": "@:seat has its brain pinned to '<choice>'; '/model <swap>' was refused",
-  "hint": "lift the pin first: rhx clone brain unpin --clone @:seat",
+  "hint": "only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:seat",
   "reachState": null,
   "reachCause": null,
   "metadata": {
@@ -81,7 +81,7 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
       "since": "__TIMESTAMP__",
       "by": "human"
     },
-    "hint": "lift the pin first: rhx clone brain unpin --clone @:seat"
+    "hint": "only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:seat"
   }
 }
 "
@@ -92,7 +92,7 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 ✋ ConstraintError: @:seat has its brain pinned to '<choice>'; rhx clone brain set '<swap>' was refused
 
 {
-  "hint": "re-pin with the set, to move or keep it: rhx clone brain set '<swap>' --pin --clone @:seat",
+  "hint": "only the pin's owner (human) moves it, never a route inside the seat: rhx clone brain set '<swap>' --pin --clone @:seat",
   "pin": {
     "choice": "<choice>",
     "since": "__TIMESTAMP__",
@@ -110,7 +110,7 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 ✋ ConstraintError: @:seat has its brain pinned to '<choice>'; rhx clone brain set '<choice>' was refused
 
 {
-  "hint": "re-pin with the set, to move or keep it: rhx clone brain set '<choice>' --pin --clone @:seat",
+  "hint": "only the pin's owner (human) moves it, never a route inside the seat: rhx clone brain set '<choice>' --pin --clone @:seat",
   "pin": {
     "choice": "<choice>",
     "since": "__TIMESTAMP__",

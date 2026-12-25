@@ -6,7 +6,7 @@
 
 | brief | what it settles |
 |---|---|
-| `actors/howto.use.clones` | bake (make · fork · wake) and talk (list · say · get); `--as @:<slug>` flips create to findsert |
+| `actors/howto.use.clones` | bake (make · fork · wake), talk (list · say · get), and pin a brain (brain set · get · unpin, and the json a supervisor reads); `--as @:<slug>` flips create to findsert |
 | `actors/define.address-sigils` | `@<slug>` is an actor, `@:<serial\|slug>` is a clone; `--as` always takes the `@:` form |
 | `actors/howto.author-actors-yml` | declare reusable actors by slug in `actors.yml`; a base peer `@<slug>` with `+`/`-` deltas |
 | `actors/rule.prefer.name-actors-after-roles` | an actor is a recipe: name it after its composite role |

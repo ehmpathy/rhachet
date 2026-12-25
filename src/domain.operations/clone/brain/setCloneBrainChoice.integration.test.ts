@@ -254,6 +254,7 @@ describe('setCloneBrainChoice (integration)', () => {
         async () => {
           delCloneBrainPin({ clone: scene.clone });
           const say = genSayRecorder();
+          const gates: string[] = [];
           const result = await setCloneBrainChoice(
             {
               clone: scene.clone,
@@ -261,9 +262,17 @@ describe('setCloneBrainChoice (integration)', () => {
               pinFlag: true,
               pinBy: 'human',
             },
-            { sayToClone: say.sayToClone, onRestoreFault: onRestoreFaultNever },
+            {
+              sayToClone: async (input) => {
+                gates.push(input.pinGate);
+                return say.sayToClone(input);
+              },
+              onRestoreFault: onRestoreFaultNever,
+            },
           );
           expect(say.said).toEqual(['/model opuss']);
+          // the rule that rules on the pin mints the pass it hands the say
+          expect(gates).toEqual(['owner-moves-pin']);
           expect(result.pinNow?.choice).toEqual('opuss');
           expect(getOneCloneBrainPin({ clone: scene.clone })?.choice).toEqual(
             'opuss',
@@ -324,6 +333,44 @@ describe('setCloneBrainChoice (integration)', () => {
           expect(outcomes.sort()).toEqual(['held', 'moved']);
           expect(getOneCloneBrainPin({ clone: scene.clone })?.choice).toEqual(
             events[2]?.startsWith('a') ? 'opus' : 'haiku',
+          );
+        },
+      );
+    });
+
+    when('[t7] a --pin whose say fails after its bytes landed', () => {
+      then(
+        'the new pin is kept, since the swap may be taken, and the say error surfaces',
+        async () => {
+          delCloneBrainPin({ clone: scene.clone });
+          setCloneBrainPin({
+            clone: scene.clone,
+            pin: genSampleCloneBrainPin(),
+          });
+          const sayError = new MalfunctionError('the say was not seen', {
+            delivered: true,
+            verdict: 'absent',
+            hint: 'a stub fault, after delivery',
+          });
+          const error = await getError(
+            setCloneBrainChoice(
+              {
+                clone: scene.clone,
+                choice: 'sonnet',
+                pinFlag: true,
+                pinBy: 'human',
+              },
+              {
+                sayToClone: async () => {
+                  throw sayError;
+                },
+                onRestoreFault: onRestoreFaultNever,
+              },
+            ),
+          );
+          expect(error).toBe(sayError);
+          expect(getOneCloneBrainPin({ clone: scene.clone })?.choice).toEqual(
+            'sonnet',
           );
         },
       );

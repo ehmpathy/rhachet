@@ -11,14 +11,18 @@ import { asCloneAddressHuman } from '../asCloneAddressHuman';
  * .why = a refused `say` must lift the pin first; a refused `set` re-pins in one step
  *   with `--pin` (a move to another choice, or a keep of the same one), which never
  *   leaves the seat unprotected between two commands
+ * .note = the hint is addressed to the pin's owner by name, and tells a route inside the
+ *   seat to leave it: the reader of a refusal is often the pinned seat's own brain, which
+ *   acts on the commands its tool output names
  */
 const asRefusalHint = (input: {
   addressCanonical: string;
+  pinBy: string;
   via: { verb: 'say' } | { verb: 'set'; choice: string };
 }): string =>
   input.via.verb === 'set'
-    ? `re-pin with the set, to move or keep it: rhx clone brain set '${input.via.choice}' --pin --clone ${input.addressCanonical}`
-    : `lift the pin first: rhx clone brain unpin --clone ${input.addressCanonical}`;
+    ? `only the pin's owner (${input.pinBy}) moves it, never a route inside the seat: rhx clone brain set '${input.via.choice}' --pin --clone ${input.addressCanonical}`
+    : `only the pin's owner (${input.pinBy}) lifts it, never a route inside the seat: rhx clone brain unpin --clone ${input.addressCanonical}`;
 
 /**
  * .what = the refused act, in the words the caller typed
@@ -59,6 +63,7 @@ export const asCloneBrainPinRefusal = (input: {
       },
       hint: asRefusalHint({
         addressCanonical: asCloneAddressCanonical(input.clone),
+        pinBy: input.pin.by,
         via: input.via,
       }),
     },

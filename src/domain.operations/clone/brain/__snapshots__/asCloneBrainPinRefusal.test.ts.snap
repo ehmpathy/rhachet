@@ -2,42 +2,42 @@
 
 exports[`asCloneBrainPinRefusal given: [case1] a named clone, refused on a say then: the whole refusal matches its snapshot 1`] = `
 "{
-  "message": "✋ ConstraintError: @:seat has its brain pinned to 'opus'; '/model haiku' was refused\\n\\n{\\n  \\"pin\\": {\\n    \\"choice\\": \\"opus\\",\\n    \\"since\\": \\"[time]\\",\\n    \\"by\\": \\"human\\"\\n  },\\n  \\"hint\\": \\"lift the pin first: rhx clone brain unpin --clone @:seat\\"\\n}",
+  "message": "✋ ConstraintError: @:seat has its brain pinned to 'opus'; '/model haiku' was refused\\n\\n{\\n  \\"pin\\": {\\n    \\"choice\\": \\"opus\\",\\n    \\"since\\": \\"[time]\\",\\n    \\"by\\": \\"human\\"\\n  },\\n  \\"hint\\": \\"only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:seat\\"\\n}",
   "metadata": {
     "pin": {
       "choice": "opus",
       "since": "[time]",
       "by": "human"
     },
-    "hint": "lift the pin first: rhx clone brain unpin --clone @:seat"
+    "hint": "only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:seat"
   }
 }"
 `;
 
 exports[`asCloneBrainPinRefusal given: [case2] a slugless clone then: the header shows the short serial, and the refusal is locked 1`] = `
 "{
-  "message": "✋ ConstraintError: @:49b41f88 has its brain pinned to 'opus'; '/model' was refused\\n\\n{\\n  \\"pin\\": {\\n    \\"choice\\": \\"opus\\",\\n    \\"since\\": \\"[time]\\",\\n    \\"by\\": \\"human\\"\\n  },\\n  \\"hint\\": \\"lift the pin first: rhx clone brain unpin --clone @:49b41f88-0000-4000-8000-000000000000\\"\\n}",
+  "message": "✋ ConstraintError: @:49b41f88 has its brain pinned to 'opus'; '/model' was refused\\n\\n{\\n  \\"pin\\": {\\n    \\"choice\\": \\"opus\\",\\n    \\"since\\": \\"[time]\\",\\n    \\"by\\": \\"human\\"\\n  },\\n  \\"hint\\": \\"only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:49b41f88-0000-4000-8000-000000000000\\"\\n}",
   "metadata": {
     "pin": {
       "choice": "opus",
       "since": "[time]",
       "by": "human"
     },
-    "hint": "lift the pin first: rhx clone brain unpin --clone @:49b41f88-0000-4000-8000-000000000000"
+    "hint": "only the pin's owner (human) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:49b41f88-0000-4000-8000-000000000000"
   }
 }"
 `;
 
 exports[`asCloneBrainPinRefusal given: [case3] a named clone, refused on a set without --pin then: the whole refusal matches its snapshot 1`] = `
 "{
-  "message": "✋ ConstraintError: @:seat has its brain pinned to 'opus'; rhx clone brain set 'haiku' was refused\\n\\n{\\n  \\"pin\\": {\\n    \\"choice\\": \\"opus\\",\\n    \\"since\\": \\"[time]\\",\\n    \\"by\\": \\"human\\"\\n  },\\n  \\"hint\\": \\"re-pin with the set, to move or keep it: rhx clone brain set 'haiku' --pin --clone @:seat\\"\\n}",
+  "message": "✋ ConstraintError: @:seat has its brain pinned to 'opus'; rhx clone brain set 'haiku' was refused\\n\\n{\\n  \\"pin\\": {\\n    \\"choice\\": \\"opus\\",\\n    \\"since\\": \\"[time]\\",\\n    \\"by\\": \\"human\\"\\n  },\\n  \\"hint\\": \\"only the pin's owner (human) moves it, never a route inside the seat: rhx clone brain set 'haiku' --pin --clone @:seat\\"\\n}",
   "metadata": {
     "pin": {
       "choice": "opus",
       "since": "[time]",
       "by": "human"
     },
-    "hint": "re-pin with the set, to move or keep it: rhx clone brain set 'haiku' --pin --clone @:seat"
+    "hint": "only the pin's owner (human) moves it, never a route inside the seat: rhx clone brain set 'haiku' --pin --clone @:seat"
   }
 }"
 `;
