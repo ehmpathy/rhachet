@@ -37,6 +37,7 @@ recorded at the behavior's fulcrums F3 and F10:
 |---|---|---|
 | acceptance | `blackbox/cli/clone.brain.acceptance.test.ts` [case1] — pin set, each swap form refused at exit 2 (say, self, bare picker, spaced, json, set with no `--pin`), unpin, swap allowed; a self-lift is named | ✅ green 2026-12-25 |
 | integration | `src/domain.operations/clone/brain/setCloneBrainChoice.integration.test.ts` [t3], [t7], [t8] — a withheld say restores, a delivered or unknown failure keeps the new pin | owed: ci runs it (the local setup needs api keys) |
+| integration | `src/domain.operations/clone/brain/delCloneBrainPinUnderLock.integration.test.ts` [t0] — pin set, swap refused, unpin, swap allowed, in one walk | owed: ci runs it |
 | unit | `src/domain.operations/clone/brain/isBrainCliModelCommand.test.ts` — a swap on any line, prose that names it mid-line does not | ✅ green 2026-12-25 |
 | unit | `src/domain.operations/clone/brain/isCloneSayFailureUndelivered.test.ts` | ✅ green 2026-12-25 |
 

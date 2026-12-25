@@ -73,7 +73,7 @@
    │  │   │   ├─ given: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i007.663ff9e966baf5e4d8.r010._.given.by_peer.enroll-impl-behavior-intent.md
    │  │   │   └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i007.663ff9e966baf5e4d8.r010._.taken.by_self.enroll-impl-behavior-intent.md
    │  │   └─ r11: enroll-impl-arch-defects (l3, 4/4)
-   │  │       ├─ approved 128.7s
+   │  │       ├─ approved, cached
    │  │       ├─ 0 blockers ✓
    │  │       ├─ 7 nitpicks 🟠
    │  │       ├─ tallied by reviewer@openrouter/deepseek/flash
@@ -81,7 +81,7 @@
    │  │       └─ taken: .behavior/v2026_12_09.feat-clone-brain-pin/.reviews/peer/5.1.execution.from_vision._.review.i008.69d7f7caad7085c3d6.r011._.taken.by_self.enroll-impl-arch-defects.md
    │  └─ judges
    │      └─ j1: $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7
-   │          └─ finished 1.1s ✓
+   │          └─ finished 1.2s ✓
    │
    └─ the way continues, run
       └─ rhx route.drive
