@@ -1,12 +1,10 @@
 import type { Command } from 'commander';
-import { ConstraintError, MalfunctionError } from 'helpful-errors';
+import { ConstraintError } from 'helpful-errors';
 
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getActorsRootDir } from '@src/domain.operations/actor/enrolled/getActorsRootDir';
 import { getOneActorOndiskByExid } from '@src/domain.operations/actor/enrolled/getOneActorOndiskByExid';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
-import { asCloneReachError } from '@src/domain.operations/clone/asCloneReachError';
-import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
 import type { CloneConversationFormat } from '@src/domain.operations/clone/cli/asCloneConversationText';
 import { asCloneConversationText } from '@src/domain.operations/clone/cli/asCloneConversationText';
 import {
@@ -18,10 +16,9 @@ import { genCloneHistoryLink } from '@src/domain.operations/clone/genCloneHistor
 import { getBrainTranscriptDir } from '@src/domain.operations/clone/getBrainTranscriptDir';
 import { getCloneBrainDir } from '@src/domain.operations/clone/getCloneBrainDir';
 import { getCloneDir } from '@src/domain.operations/clone/getCloneDir';
+import { getCloneLiveSocketPath } from '@src/domain.operations/clone/getCloneLiveSocketPath';
 import { getCloneOutput } from '@src/domain.operations/clone/getCloneOutput';
-import { getCloneReachState } from '@src/domain.operations/clone/getCloneReachState';
-import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getCloneInputStateOrBlind } from '@src/domain.operations/clone/socket/getCloneInputStateOrBlind';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
@@ -126,14 +123,7 @@ export const invokeCloneGet = ({ clone }: { clone: Command }): void => {
             const repoPath = getOneRepoPath({ from: process.cwd() });
 
             // find the clone this address names — unknown = fail loud
-            const cloneFound = getOneCloneByRef({
-              repoPath,
-              ref: asCloneRef({ raw: address }),
-            });
-            if (cloneFound === null)
-              throw new ConstraintError(`no clone answers to '${address}'`, {
-                hint: 'list clones with `rhx clone list`',
-              });
+            const cloneFound = getOneCloneByAddress({ repoPath, address });
 
             const addressShownLive = asCloneAddressHuman(cloneFound);
 
@@ -143,26 +133,11 @@ export const invokeCloneGet = ({ clone }: { clone: Command }): void => {
             if (isCloneGetWhatLive(what)) {
               // a live read needs a live clone: a dead one renders no box, so there is no
               // surface to report. `say` and `get` share this exact failure, so they share its
-              // one owner (asCloneReachError) rather than drift two copies of the fix
-              const reachState = await getCloneReachState({
+              // one owner rather than drift two copies of the fix
+              const socketPath = await getCloneLiveSocketPath({
                 clone: cloneFound,
+                currentHostHash: getHomeHash(),
               });
-              if (reachState !== 'LIVE')
-                throw asCloneReachError({
-                  reachState,
-                  cloneHostHash: cloneFound.hostHash,
-                  currentHostHash: getHomeHash(),
-                });
-
-              // a LIVE clone always has a socket path; a null here is a real defect
-              const socketPath = getCloneSocketPath({
-                serial: cloneFound.serial,
-              });
-              if (socketPath === null)
-                throw new MalfunctionError(
-                  'a live clone reported no socket path',
-                  { serial: cloneFound.serial },
-                );
 
               // `content: true` is the opt-in that carries the two input surfaces back; the
               // needle is omitted since a surface read tallies no caller string. the

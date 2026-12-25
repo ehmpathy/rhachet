@@ -14,11 +14,13 @@ import { emitRepoMutexWaitNotice } from './emitRepoMutexWaitNotice';
 
 /**
  * .what = how long one hold may last before a peer may take the key
- * .why = five minutes, the stale bound the hand-rolled lock used. every section this guards is
- *   a read and a whole-file write of one small file, or the settings shield's hook sync, which
- *   runs in seconds; so a live holder never nears it, and a crashed holder blocks its peers
- *   for at most this long. the package default (30 min) would stall a peer half an hour
- *   behind a killed `rhx init`
+ * .why = five minutes, the stale bound the hand-rolled lock used. most sections this guards
+ *   are a read and a whole-file write of one small file, or the settings shield's hook sync,
+ *   which runs in seconds. the longest is a clone brain pin section, which spans one say: the
+ *   15s verify poll plus the 45s boot-cache lead, about a minute, inside the bound. so a live
+ *   holder never nears it, and a crashed holder blocks its peers for at most this long. the
+ *   package default (30 min) would stall a peer half an hour behind a killed `rhx init`
+ * .note = a new section that may run for minutes must raise this bound, or split itself
  */
 const LEASE_DURATION = { minutes: 5 } as const;
 

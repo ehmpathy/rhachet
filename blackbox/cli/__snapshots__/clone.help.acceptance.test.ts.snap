@@ -47,6 +47,8 @@ Commands:
   prune [options] [actor]  reap dead clones (all, or scoped to one actor by
                            @<exid-prefix>, e.g. @repo=ambient or @hash=9c1e)
   boot                     inspect a clone's boot — its version and its drift
+  brain                    read, set, or pin a clone's brain choice — get, set,
+                           unpin
   help [command]           display help for command
 
 actor form:
@@ -166,7 +168,7 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
   "hint": "name a clone verb, a declared actor, or compose a one-off via enroll",
   "operand": "claude",
   "roads": [
-    "reach a clone: rhx clone list | say | get | whoami | prune | boot",
+    "reach a clone: rhx clone list | say | get | whoami | prune | boot | brain",
     "spawn from a declared actor: rhx clone make @<slug> (declared in .agent/actors.yml)",
     "compose a one-off: rhx enroll <brain> --roles <roles>"
   ]
@@ -185,7 +187,7 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
   "hint": "to reach @:scout, name a verb first: rhx clone get @:scout",
   "operand": "@:scout",
   "roads": [
-    "reach a clone: rhx clone list | say | get | whoami | prune | boot",
+    "reach a clone: rhx clone list | say | get | whoami | prune | boot | brain",
     "spawn from a declared actor: rhx clone make @<slug> (declared in .agent/actors.yml)",
     "compose a one-off: rhx enroll <brain> --roles <roles>"
   ]
@@ -217,7 +219,7 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
   "hint": "did you mean 'rhx clone list'?",
   "operand": "lst",
   "roads": [
-    "reach a clone: rhx clone list | say | get | whoami | prune | boot",
+    "reach a clone: rhx clone list | say | get | whoami | prune | boot | brain",
     "spawn from a declared actor: rhx clone make @<slug> (declared in .agent/actors.yml)",
     "compose a one-off: rhx enroll <brain> --roles <roles>"
   ]
@@ -225,5 +227,71 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
 
 [args] clone,lst
 
+"
+`;
+
+exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t11] clone brain --help then: the help text is locked (visual spot-check) 1`] = `
+"Usage: rhachet clone brain [options] [command]
+
+read, set, or pin a clone's brain choice — get, set, unpin
+
+Options:
+  -h, --help              display help for command
+
+Commands:
+  get [options]           read a clone's brain choice and pin
+  set [options] <choice>  set a live clone's brain choice via /model; --pin
+                          keeps it against later swaps. without --pin, a set on
+                          a pinned clone is refused. quote a choice with
+                          brackets, so the shell passes it whole: rhx clone
+                          brain set 'claude-opus-5-5[1m]' --pin
+  unpin [options]         lift a clone's brain pin, or clear a corrupt one; the
+                          brain is not moved
+  help [command]          display help for command
+"
+`;
+
+exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t12] clone brain set --help then: the help text is locked (visual spot-check) 1`] = `
+"Usage: rhachet clone brain set [options] <choice>
+
+set a live clone's brain choice via /model; --pin keeps it against later swaps.
+without --pin, a set on a pinned clone is refused. quote a choice with brackets,
+so the shell passes it whole: rhx clone brain set 'claude-opus-5-5[1m]' --pin
+
+Options:
+  --pin              pin the choice, so every later /model aimed at this clone
+                     is refused until \`rhx clone brain unpin\`. the choice is
+                     pinned as typed: the brain-cli owns its names, so check
+                     each letter
+  --clone <address>  the clone, as @:<slug|serial>; it must be live (default:
+                     the clone this runs inside)
+  --output <mode>    output mode: tree (default) or json (default: "tree")
+  -h, --help         display help for command
+"
+`;
+
+exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t13] clone brain get --help then: the help text is locked (visual spot-check) 1`] = `
+"Usage: rhachet clone brain get [options]
+
+read a clone's brain choice and pin
+
+Options:
+  --clone <address>  the clone, as @:<slug|serial>; live or dead (default: the
+                     clone this runs inside)
+  --output <mode>    output mode: tree (default) or json (default: "tree")
+  -h, --help         display help for command
+"
+`;
+
+exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t14] clone brain unpin --help then: the help text is locked (visual spot-check) 1`] = `
+"Usage: rhachet clone brain unpin [options]
+
+lift a clone's brain pin, or clear a corrupt one; the brain is not moved
+
+Options:
+  --clone <address>  the clone, as @:<slug|serial>; live or dead (default: the
+                     clone this runs inside)
+  --output <mode>    output mode: tree (default) or json (default: "tree")
+  -h, --help         display help for command
 "
 `;

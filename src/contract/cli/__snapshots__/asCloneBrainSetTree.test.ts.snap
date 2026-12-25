@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneBrainSetTree given: [case1] a set with --pin on an unpinned, slugless clone when: [t0] the tree is rendered then: the tree is locked 1`] = `
+"😶🧠 brain set on @:49b41f88
+   ├─ choice = opus
+   ├─ said = enqueued, the client takes it at submit
+   └─ pin = held
+      └─ 💡 tip
+         └─ lift it with \`rhx clone brain unpin --clone @:49b41f88\`"
+`;
+
+exports[`asCloneBrainSetTree given: [case2] a set with --pin to the same choice when: [t0] the tree is rendered then: the tree is locked 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = opus
+   ├─ said = released
+   └─ pin = held, unchanged since [time]"
+`;
+
+exports[`asCloneBrainSetTree given: [case3] a set with --pin to another choice when: [t0] the tree is rendered then: the tree is locked 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = haiku
+   ├─ said = enqueued, the client takes it at submit
+   └─ pin = moved, from opus"
+`;
+
+exports[`asCloneBrainSetTree given: [case4] a set without --pin on an unpinned clone when: [t0] the tree is rendered then: the tree is locked 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = haiku
+   ├─ said = enqueued, the client takes it at submit
+   └─ pin = none
+      └─ 💡 tip
+         └─ pin it with \`rhx clone brain set 'haiku' --pin --clone @:seat\`"
+`;

@@ -1185,7 +1185,7 @@ describe('rhx clone reach (acceptance)', () => {
       const debug = useThen('stderr names where the capture landed', () => {
         // a silent write is a diagnostic nobody can find. the path goes to STDERR precisely so
         // the clamp above can hold — stdout stays the byte-for-byte record it always was
-        const matched = /🔍 clone say capture appended → (\S+)/.exec(said.stderr);
+        const matched = /ℹ clone say capture appended → (\S+)/.exec(said.stderr);
         expect(matched).not.toBeNull();
         return { path: matched![1]!, line: matched![0]! };
       });

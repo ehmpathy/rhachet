@@ -32,7 +32,7 @@ every glyph fills exactly one slot:
 |------|------|--------|
 | **role-mascot** | a ROLE's own voice — never rhachet's | (supplier-role only — see below) |
 | **domain-root** | roots a DOMAIN's output | `🔐` keyrack · `🎭` actor · `😶` clone · `🧹` clone prune · `📦` upgrade · `🧢` role · `🥾` boot · `🧮` measurement · `🪝` hooks |
-| **verb-artifact** | names the OPERATION, inline after the `😶` clone face | `🎙️` clone say (speak in) · `🎧` clone get (listen out) |
+| **verb-artifact** | names the OPERATION, inline after the `😶` clone face | `🎙️` clone say (speak in) · `🎧` clone get (listen out) · `🧠` clone brain (its choice and pin) |
 | **error-class** | names the fault owner — one of exactly two | `✋` caller-must-fix · `💥` server-must-fix |
 | **status-leaf** | one fact about a step | `✨` success · `✓`/`✗` ok/fail · `🫧` absent · `♻️` reuse · `🟡` degraded |
 | **callout** | an actionable advisory | `💡` tip · `🟡` caution |
@@ -69,6 +69,7 @@ root; a rhachet tree roots on its domain glyph.
 | `😶` | domain-root | **clone** (`😶 clones`) — an exact replica of the actor's DNA; a mouthless face the roles give a voice (etymology: `choice.clone-glyph`) |
 | `🎙️` | verb-artifact | **clone say** — you speak INTO the clone (the dispatch/input side); inline after `😶`, no space (`😶🎙️ said to @:bert`) |
 | `🎧` | verb-artifact | **clone get** — you LISTEN to the clone (the observe/output side); the in/out counterpart to `🎙️` |
+| `🧠` | verb-artifact | **clone brain** — the clone's brain choice and its pin (`get` / `set` / `unpin`); inline after `😶`, no space (`😶🧠 brain of @:seat`). the brain is what the verb reads and moves, so the glyph names its subject, as `🎙️`/`🎧` name theirs |
 | `🧹` | domain-root | `🧹 clone prune` (the reap / sweep surface) |
 | `📦` | domain-root | **upgrade** (`📦 upgrade (pnpm -g)`) — the package-install surface. a shipped box is what a package manager moves, so the glyph names the domain rather than a mood; registered here on purpose because no extant root covers `rhx upgrade`, and because the neutral slots cannot root a tree (`⚠️`/`💡` are callouts, `✨`/`🫧` are leaves). it roots every package install, so `📦 install.age` (an apt install of a system binary) wears it too — one surface, the box a manager moves |
 | `🧢` | domain-root | **role** (`🧢 roles boot …`, `🧢 apply hooks to enrolled actors…`) — the cap a brain wears. it roots every `roles *` surface and the budget halt those surfaces raise |

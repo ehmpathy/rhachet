@@ -248,26 +248,58 @@ export const pollForAck = async (input: {
   dir: string;
   env: Record<string, string | undefined>;
 }): Promise<string> => {
+  const polled = await pollForCloneGet({
+    address: input.address,
+    marker: `ack:${input.nonce}`,
+    tail: 5,
+    tries: 50,
+    dir: input.dir,
+    env: input.env,
+  });
+  if (polled.landed) return polled.stdout;
+  return `NO ack:${input.nonce} after 50 tries.\n--- last stdout ---\n${polled.stdout}\n--- last stderr ---\n${polled.stderr}`;
+};
+
+/**
+ * .what = poll `rhx clone get <address> --tail <n>` until its stdout carries `marker`, or
+ *   the tries run out
+ * .why = the one owner of the clone-get poll loop; each caller supplies only its marker,
+ *   tail, and bound, and keeps its own verdict (throw, return, or assert)
+ *
+ * .note = it does NOT throw on expiry: it hands back the last read, so the caller's own
+ *   `expect` fails loud with a real screen
+ */
+export const pollForCloneGet = async (input: {
+  address: string;
+  marker: string;
+  tail: number;
+  tries: number;
+  dir: string;
+  env: Record<string, string | undefined>;
+}): Promise<{ landed: boolean; stdout: string; stderr: string }> => {
   // async, never sync: the clone's pty is live and must drain while the get runs
   //   (rule.forbid.sync-invoke-while-a-pty-is-live)
   const readOnce = (): ReturnType<typeof invokeRhachetCliBinaryAsync> =>
     invokeRhachetCliBinaryAsync({
-      args: ['clone', 'get', input.address, '--tail', '5'],
+      args: ['clone', 'get', input.address, '--tail', String(input.tail)],
       cwd: input.dir,
       env: input.env,
       logOnError: false,
     });
 
-  // .note = deliberate mutation — a bounded poll counter local to this loop; it
-  //   counts ack-poll attempts (max 50) and never escapes this function
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const got = await readOnce();
-    if (got.stdout.includes(`ack:${input.nonce}`)) return got.stdout;
-    await new Promise((r) => setTimeout(r, 100));
+  // .note = deliberate mutation — a bounded poll counter local to this loop, and the
+  //   last read it carries out so the caller asserts against a real screen
+  let got = await readOnce();
+  for (let attempt = 1; attempt < input.tries; attempt++) {
+    if (got.stdout.includes(input.marker)) break;
+    await new Promise((wake) => setTimeout(wake, 100));
+    got = await readOnce();
   }
-
-  const last = await readOnce();
-  return `NO ack:${input.nonce} after 50 tries.\n--- last stdout ---\n${last.stdout}\n--- last stderr ---\n${last.stderr}`;
+  return {
+    landed: got.stdout.includes(input.marker),
+    stdout: got.stdout,
+    stderr: got.stderr,
+  };
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -814,6 +846,32 @@ export const pollForCloneListState = async (input: {
     listed = await readOnce();
   }
   return listed;
+};
+
+/**
+ * .what = poll `rhx clone get` until the stub's reply to `message` appears, or give up
+ * .why = the rich stub answers any non-poke input with `got:<message>`; a match proves the
+ *   message reached the brain, and its absence after the bound proves it did not
+ *
+ * .note = it does NOT throw on expiry, as `pollForCloneListState` does not: the caller's
+ *   own `expect` on `landed` is the verdict
+ */
+export const pollForStubGot = async (input: {
+  address: string;
+  message: string;
+  dir: string;
+  env: Record<string, string | undefined>;
+  tries: number;
+}): Promise<{ landed: boolean; stdout: string }> => {
+  const polled = await pollForCloneGet({
+    address: input.address,
+    marker: `got:${input.message}`,
+    tail: 10,
+    tries: input.tries,
+    dir: input.dir,
+    env: input.env,
+  });
+  return { landed: polled.landed, stdout: polled.stdout };
 };
 
 /**

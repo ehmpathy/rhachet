@@ -100,6 +100,60 @@ describe('withRoleModReadConfirmed', () => {
     });
   });
 
+  given(
+    '[case4] several confirms of one repo at once, in one process (two roles booted together)',
+    () => {
+      /**
+       * .mock = `process.stderr.write`, spied and silenced, restored in `finally`
+       * .why = the wait notice is the defect under test: it named `another rhx process` when the
+       *   lock's owner was a peer confirm of this same process, so a snapshot of enroll stderr
+       *   flaked on it. the lock, its disk key and the reads are all real
+       */
+      when('[t0] each lock-free read refuses, so each confirms', () => {
+        then(
+          'they take turns in memory: no wait notice is written, and each read returns',
+          async () => {
+            const repo = genSampleRepoWithLinkedRole({
+              slug: 'mods-confirm-peers',
+              withMod: true,
+            });
+            const errSpy = jest
+              .spyOn(process.stderr, 'write')
+              .mockImplementation(() => true);
+
+            try {
+              // each read refuses lock-free, then, under the lock, spins long enough that a
+              //   peer confirm is sure to meet the lock if it has no turn in memory
+              const confirmOne = (index: number) => {
+                const reads: string[] = [];
+                return withRoleModReadConfirmed({ cwd: repo.repo }, () => {
+                  reads.push('read');
+                  if (reads.length === 1)
+                    throw new RoleModViewStaleError('mid-swap');
+                  const until = Date.now() + 50;
+                  while (Date.now() < until);
+                  return index;
+                });
+              };
+
+              const results = await Promise.all(
+                [0, 1, 2, 3, 4].map(confirmOne),
+              );
+
+              expect(results).toEqual([0, 1, 2, 3, 4]);
+              const written = errSpy.mock.calls.map((call) => String(call[0]));
+              expect(
+                written.filter((line) => line.includes('this one will wait')),
+              ).toEqual([]);
+            } finally {
+              errSpy.mockRestore();
+            }
+          },
+        );
+      });
+    },
+  );
+
   given('[case3] a read whose dir no mod can reach', () => {
     when('[t0] the read refuses', () => {
       then('it is not re-read: the refusal propagates as thrown', async () => {

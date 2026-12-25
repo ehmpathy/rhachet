@@ -39,6 +39,7 @@ import { asCloneBootResumedLine } from '@src/domain.operations/clone/asCloneBoot
 import { asCloneDetachHostArgv } from '@src/domain.operations/clone/asCloneDetachHostArgv';
 import { asCloneReachBreadcrumb } from '@src/domain.operations/clone/asCloneReachBreadcrumb';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
+import { getOneCloneBrainPinBySlug } from '@src/domain.operations/clone/brain/getOneCloneBrainPinBySlug';
 import { computeCloneAccrualWarn } from '@src/domain.operations/clone/computeCloneAccrualWarn';
 import {
   CLONE_ENROLL_DETACH_TIMEOUT_MS,
@@ -98,6 +99,8 @@ import {
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { asCliOutputMode } from './asCliOutputMode';
+import { asCloneBrainPinLeftBehind } from './asCloneBrainPinLeftBehind';
+import { asCloneBrainPinRebindLines } from './asCloneBrainPinRebindLines';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
 import { withCliOutputErrors } from './withCliOutputErrors';
 
@@ -844,6 +847,9 @@ const performEnroll = async (input: {
     home: getHomeDir(),
   });
 
+  // read the pin the slug's clone holds now; a rebind leaves it on the prior serial
+  const pinPrior = getOneCloneBrainPinBySlug({ repoPath, slug });
+
   // findsert the clone: reuse a live slug, rebind a dead one, or bake fresh
   const result = await genCloneOndisk(
     {
@@ -887,6 +893,14 @@ const performEnroll = async (input: {
         keybindingsSource: layout.keybindings.source,
       }),
     );
+
+  // say a rebound seat starts unpinned, so its owner can re-pin before the next swap
+  asCloneBrainPinRebindLines({
+    isRebound: result.outcome === 'rebound',
+    slug,
+    serial: result.clone.serial,
+    pinPrior,
+  }).forEach((line) => console.error(line));
 
   // a live-slug reuse spawns no child — report it and return (no exit to forward).
   // a `--output json` caller (the idempotent-cron-retry path) still gets the
@@ -936,6 +950,13 @@ const performEnroll = async (input: {
 
   const serial = result.clone.serial;
 
+  // a rebound seat that left a pin behind says so on the machine channel too, so a
+  // supervisor that reads only the handoff can re-pin before the next swap
+  const pinLeftBehind = asCloneBrainPinLeftBehind({
+    isRebound: result.outcome === 'rebound',
+    pinPrior,
+  });
+
   // machine handoff: emit the clone's address as parseable json to stdout, so a
   // supervisor/cron reads the serial it needs to say/get, with no second command.
   // COMPACT single-line BY DESIGN — see the reuse-branch note above: the child's
@@ -949,6 +970,7 @@ const performEnroll = async (input: {
         slug,
         socketEligible: result.clone.socketEligible,
         ...(accrual.warn ? { accrualWarn: accrual } : {}),
+        ...(pinLeftBehind !== null ? { pinLeftBehind } : {}),
       }),
     );
 
