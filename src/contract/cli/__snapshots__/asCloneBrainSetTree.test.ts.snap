@@ -27,5 +27,7 @@ exports[`asCloneBrainSetTree given: [case4] a set without --pin on an unpinned c
 "😶🧠 brain set on @:seat
    ├─ choice = haiku
    ├─ said = enqueued, the client takes it at submit
-   └─ pin = none"
+   └─ pin = none
+      └─ 💡 tip
+         └─ pin it with \`rhx clone brain set 'haiku' --pin --clone @:seat\`"
 `;

@@ -247,5 +247,86 @@ describe('setCloneBrainChoice (integration)', () => {
         },
       );
     });
+
+    when('[t5] a --pin set with a choice the brain may not know', () => {
+      then(
+        'the choice is pinned as typed, since rhachet does not own the brain names',
+        async () => {
+          delCloneBrainPin({ clone: scene.clone });
+          const say = genSayRecorder();
+          const result = await setCloneBrainChoice(
+            {
+              clone: scene.clone,
+              choice: 'opuss',
+              pinFlag: true,
+              pinBy: 'human',
+            },
+            { sayToClone: say.sayToClone, onRestoreFault: onRestoreFaultNever },
+          );
+          expect(say.said).toEqual(['/model opuss']);
+          expect(result.pinNow?.choice).toEqual('opuss');
+          expect(getOneCloneBrainPin({ clone: scene.clone })?.choice).toEqual(
+            'opuss',
+          );
+        },
+      );
+    });
+
+    when('[t6] two --pin sets race on one seat', () => {
+      then(
+        'they take turns: the says never overlap, and the second reads the first pin',
+        async () => {
+          delCloneBrainPin({ clone: scene.clone });
+          const events: string[] = [];
+          const sayWith = (input: { name: string }) => async () => {
+            events.push(`${input.name}:start`);
+            await new Promise((done) => setTimeout(done, 200));
+            events.push(`${input.name}:end`);
+            return { verdict: 'released' };
+          };
+          const [first, second] = await Promise.all([
+            setCloneBrainChoice(
+              {
+                clone: scene.clone,
+                choice: 'opus',
+                pinFlag: true,
+                pinBy: 'human',
+              },
+              {
+                sayToClone: sayWith({ name: 'a' }),
+                onRestoreFault: onRestoreFaultNever,
+              },
+            ),
+            setCloneBrainChoice(
+              {
+                clone: scene.clone,
+                choice: 'haiku',
+                pinFlag: true,
+                pinBy: 'human',
+              },
+              {
+                sayToClone: sayWith({ name: 'b' }),
+                onRestoreFault: onRestoreFaultNever,
+              },
+            ),
+          ]);
+
+          // each say ends before the next starts
+          expect(events).toHaveLength(4);
+          expect(events[0]?.split(':')[0]).toEqual(events[1]?.split(':')[0]);
+          expect(events[2]?.split(':')[0]).toEqual(events[3]?.split(':')[0]);
+
+          // one wrote the first pin; the other met it and moved it
+          const outcomes = [
+            first.pinOutcome.outcome,
+            second.pinOutcome.outcome,
+          ];
+          expect(outcomes.sort()).toEqual(['held', 'moved']);
+          expect(getOneCloneBrainPin({ clone: scene.clone })?.choice).toEqual(
+            events[2]?.startsWith('a') ? 'opus' : 'haiku',
+          );
+        },
+      );
+    });
   });
 });

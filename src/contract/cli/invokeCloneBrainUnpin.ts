@@ -3,6 +3,7 @@ import type { Command } from 'commander';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { delCloneBrainPin } from '@src/domain.operations/clone/brain/delCloneBrainPin';
 import { getOneCloneBrainPinRecord } from '@src/domain.operations/clone/brain/getOneCloneBrainPinRecord';
+import { withCloneBrainPinLock } from '@src/domain.operations/clone/brain/withCloneBrainPinLock';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
@@ -21,7 +22,11 @@ import { withCliOutputErrors } from './withCliOutputErrors';
  * .note = idempotent: an unpinned clone is a no-op success. a file-only act, so it
  *   lifts a DEAD seat's pin too
  * .note = a corrupt pin record is cleared too: it is the exit the corrupt-pin error names
- * .note = rhachet keeps no owner identity; an explicit unpin is read as the owner's intent
+ * .note = ASSUMPTION: an explicit unpin is the owner's intent. rhachet keeps no owner
+ *   identity, so it cannot tell an owner from any other caller. the bound: any caller in the
+ *   repo, the pinned clone itself included, can lift the pin, then swap. the pin stops an
+ *   unintended swap (a stray `clone say`, a hook, a peer), never a caller set on one; the
+ *   lift is loud and leaves the clone unpinned in `clone brain get`
  */
 export const invokeCloneBrainUnpin = ({ brain }: { brain: Command }): void => {
   brain
@@ -50,9 +55,12 @@ export const invokeCloneBrainUnpin = ({ brain }: { brain: Command }): void => {
             usage: 'rhx clone brain unpin --clone @:<slug|serial>',
           });
 
-          // lift the pin; a clone with none, or a corrupt one, converges the same
-          const pinPrior = getOneCloneBrainPinRecord({ clone });
-          delCloneBrainPin({ clone });
+          // lift the pin under its lock; a clone with none, or a corrupt one, converges the same
+          const pinPrior = await withCloneBrainPinLock({ clone }, async () => {
+            const record = getOneCloneBrainPinRecord({ clone });
+            delCloneBrainPin({ clone });
+            return record;
+          });
           console.log(
             renderCliOutput({
               mode,

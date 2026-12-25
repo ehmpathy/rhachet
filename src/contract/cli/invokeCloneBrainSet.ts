@@ -34,11 +34,11 @@ export const invokeCloneBrainSet = ({ brain }: { brain: Command }): void => {
   brain
     .command('set <choice>')
     .description(
-      "set a live clone's brain choice via /model; --pin keeps it against later swaps. without --pin, a set on a pinned clone is refused",
+      "set a live clone's brain choice via /model; --pin keeps it against later swaps. without --pin, a set on a pinned clone is refused. quote a choice with brackets, so the shell passes it whole: rhx clone brain set 'claude-opus-5-5[1m]' --pin",
     )
     .option(
       '--pin',
-      'pin the choice, so every later /model aimed at this clone is refused until `rhx clone brain unpin`',
+      'pin the choice, so every later /model aimed at this clone is refused until `rhx clone brain unpin`. the choice is pinned as typed: the brain-cli owns its names, so check each letter',
     )
     .option(
       '--clone <address>',
@@ -91,6 +91,7 @@ export const invokeCloneBrainSet = ({ brain }: { brain: Command }): void => {
                     debug: false,
                     callerSerial,
                     logWaitLine: asCloneSayWaitLineSink({ repoPath, mode }),
+                    pinGate: 'owner-moves-pin',
                   }),
                 onRestoreFault: ({ error }) =>
                   console.error(

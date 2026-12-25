@@ -16,7 +16,9 @@ const pin = genSampleCloneBrainPin();
  * .what = the refusal's message and metadata as text, with the pin instant masked
  * .why = a tracked snapshot carries no clock value, so the sample `since` reads `[time]`
  */
-const asRefusalSnapshotSafe = (input: { error: ConstraintError }): string =>
+const asRefusalSnapshotSafe = (input: {
+  error: ReturnType<typeof asCloneBrainPinRefusal>;
+}): string =>
   asSamplePinSinceMasked({
     text: JSON.stringify(
       { message: input.error.message, metadata: input.error.metadata },

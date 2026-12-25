@@ -14,7 +14,12 @@
 | F10 | the pin guards the say channel, not the actor's shared settings | clean | measured | 90% |
 | F11 | a peer concern on a file the rebase dropped is out of scope | clean | best-guess | 95% |
 | F12 | the pin guard acceptance runs on the stub brain | clean | best-guess | 85% |
-| F13 | say and set keep distinct pin gates | clean | best-guess | 85% |
+| F13 | say and set keep distinct pin gates | clean | superseded: one gate on the pipe | 90% |
 | F14 | the brain invokers keep the extant register signature | clean | best-guess | 90% |
+| F15 | the pin records the choice as typed | clean | best-guess | 75% |
+| F16 | pins are read per clone | clean | best-guess | 80% |
+| F17 | the pin is written before the say | clean | best-guess | 80% |
+| F18 | two slash classifiers trim apart | clean | best-guess | 85% |
+| F19 | say and set find the clone apart | clean | best-guess | 85% |
 
 entries: `inventory.of=fulcrums.case=F<n>-<slug>.md`, one per row.

@@ -13,11 +13,13 @@ const asSaidPhrase = (input: { verdict: CloneSayRecord['verdict'] }): string =>
 
 /**
  * .what = the last `pin` lines of the set tree, per outcome
- * .why = a fresh pin hands over its lift command as a tip; the other outcomes say one fact
+ * .why = a fresh pin hands over its lift command as a tip, and a set with no pin hands over
+ *   the pin command; the other outcomes say one fact
  */
 const asPinLines = (input: {
   pin: CloneBrainSetPinOutcome;
   addressShown: string;
+  choice: string;
 }): string[] => {
   if (input.pin.outcome === 'held')
     return [
@@ -29,7 +31,11 @@ const asPinLines = (input: {
     return [`   └─ pin = held, unchanged since ${input.pin.prior.since}`];
   if (input.pin.outcome === 'moved')
     return [`   └─ pin = moved, from ${input.pin.prior.choice}`];
-  return ['   └─ pin = none'];
+  return [
+    '   └─ pin = none',
+    '      └─ 💡 tip',
+    `         └─ pin it with \`rhx clone brain set '${input.choice}' --pin --clone ${input.addressShown}\``,
+  ];
 };
 
 /**
@@ -49,5 +55,9 @@ export const asCloneBrainSetTree = (input: {
     `😶🧠 brain set on ${input.addressShown}`,
     `   ├─ choice = ${input.choice}`,
     `   ├─ said = ${asSaidPhrase({ verdict: input.said.verdict })}`,
-    ...asPinLines({ pin: input.pin, addressShown: input.addressShown }),
+    ...asPinLines({
+      pin: input.pin,
+      addressShown: input.addressShown,
+      choice: input.choice,
+    }),
   ].join('\n');

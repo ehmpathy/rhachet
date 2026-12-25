@@ -41,6 +41,15 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 "
 `;
 
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t2b] \`clone brain get\` reads the pin as a tree then: the tree is locked (visual spot-check) 1`] = `
+"😶🧠 brain of @:seat
+   ├─ choice = <choice>, as last set via rhx
+   └─ pin
+      ├─ since = __TIMESTAMP__
+      └─ by = human
+"
+`;
+
 exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t3] a \`clone say /model <other>\` aims at the pinned clone then: the refusal is locked (visual spot-check) 1`] = `
 "
 ✋ ConstraintError: @:seat has its brain pinned to '<choice>'; '/model <swap>' was refused
@@ -56,6 +65,25 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 
 [args] clone,say,@:seat,--what,/model <swap>
 
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t3b] each other form of a swap aims at the pinned clone then: the json refusal is locked (visual spot-check) 1`] = `
+"{
+  "class": "ConstraintError",
+  "message": "@:seat has its brain pinned to '<choice>'; '/model <swap>' was refused",
+  "hint": "lift the pin first: rhx clone brain unpin --clone @:seat",
+  "reachState": null,
+  "reachCause": null,
+  "metadata": {
+    "pin": {
+      "choice": "<choice>",
+      "since": "__TIMESTAMP__",
+      "by": "human"
+    },
+    "hint": "lift the pin first: rhx clone brain unpin --clone @:seat"
+  }
+}
 "
 `;
 
@@ -231,6 +259,8 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
    ├─ choice = <choice-first>
    ├─ said = <said>
    └─ pin = none
+      └─ 💡 tip
+         └─ pin it with \`rhx clone brain set '<choice-first>' --pin --clone @:seat\`
 "
 `;
 

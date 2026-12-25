@@ -13,19 +13,22 @@ import { isCloneBrainPinOutcomeWritten } from './isCloneBrainPinOutcomeWritten';
 import { isCloneBrainSetRefusedByPin } from './isCloneBrainSetRefusedByPin';
 import { setCloneBrainPin } from './setCloneBrainPin';
 import { setCloneBrainPinRestoredOrReport } from './setCloneBrainPinRestoredOrReport';
+import { withCloneBrainPinLock } from './withCloneBrainPinLock';
 
 /**
- * .what = set a clone's brain choice via `/model <choice>`, and move its pin per `--pin`
+ * .what = set a clone's brain choice via a brain swap say, and move its pin per `--pin`
  * .why = the pin transitions, the refusal, and the restore on a failed say are domain
  *   rules; the cli only resolves the clone and renders the result
  *
+ * .note = the whole read, gate, write, say, and restore run under the clone's pin lock,
+ *   so two sets, or a set and an unpin, take turns and never act on a stale pin
  * .note = the pin is written BEFORE the say, so no swap slips in while the say runs; if
  *   the say fails, the prior pin is restored (unless a newer writer moved it) and the
  *   say's own error surfaces; a restore fault is reported, never thrown over it
  * .note = the say and the fault report are injected, so this rule stays free of the socket
- *   pipe and of stderr
+ *   pipe and of stderr. the injected say must not take the pin lock (it is not reentrant)
  */
-export const setCloneBrainChoice = async <TSaid>(
+export const setCloneBrainChoice = <TSaid>(
   input: {
     clone: CloneOndisk;
     choice: string;
@@ -40,44 +43,51 @@ export const setCloneBrainChoice = async <TSaid>(
   said: TSaid;
   pinOutcome: CloneBrainSetPinOutcome;
   pinNow: CloneBrainPin | null;
-}> => {
-  const message = `/model ${input.choice}`;
+}> =>
+  withCloneBrainPinLock({ clone: input.clone }, async () => {
+    const message = `/model ${input.choice}`;
 
-  // a set without --pin is a swap like any other, so a pin refuses it
-  const pinGate = {
-    pinFlag: input.pinFlag,
-    pinPrior: getOneCloneBrainPin({ clone: input.clone }),
-  };
-  if (isCloneBrainSetRefusedByPin(pinGate))
-    throw asCloneBrainPinRefusal({
-      clone: input.clone,
-      pin: pinGate.pinPrior,
-      message,
-      via: { verb: 'set', choice: input.choice },
+    // a set without --pin is a swap like any other, so a pin refuses it
+    const pinGate = {
+      pinFlag: input.pinFlag,
+      pinPrior: getOneCloneBrainPin({ clone: input.clone }),
+    };
+    if (isCloneBrainSetRefusedByPin(pinGate))
+      throw asCloneBrainPinRefusal({
+        clone: input.clone,
+        pin: pinGate.pinPrior,
+        message,
+        via: { verb: 'set', choice: input.choice },
+      });
+    const pinPrior = pinGate.pinPrior;
+
+    // write the pin before the say, so a swap that lands mid-say meets it
+    const pinOutcome = asCloneBrainPinOutcome({
+      pinFlag: input.pinFlag,
+      pinPrior,
+      choice: input.choice,
     });
-  const pinPrior = pinGate.pinPrior;
-
-  // write the pin before the say, so a swap that lands mid-say meets it
-  const pinOutcome = asCloneBrainPinOutcome({
-    pinFlag: input.pinFlag,
-    pinPrior,
-    choice: input.choice,
-  });
-  const pinWritten = isCloneBrainPinOutcomeWritten({ pinOutcome })
-    ? new CloneBrainPin({ choice: input.choice, since: now(), by: input.pinBy })
-    : null;
-  if (pinWritten !== null)
-    setCloneBrainPin({ clone: input.clone, pin: pinWritten });
-
-  // send `/model <choice>`; on failure, restore the prior pin and rethrow the say's error
-  const said = await context.sayToClone({ message }).catch((error: unknown) => {
+    const pinWritten = isCloneBrainPinOutcomeWritten({ pinOutcome })
+      ? new CloneBrainPin({
+          choice: input.choice,
+          since: now(),
+          by: input.pinBy,
+        })
+      : null;
     if (pinWritten !== null)
-      setCloneBrainPinRestoredOrReport(
-        { clone: input.clone, pinPrior, pinWritten },
-        { onRestoreFault: context.onRestoreFault },
-      );
-    throw error;
-  });
+      setCloneBrainPin({ clone: input.clone, pin: pinWritten });
 
-  return { said, pinOutcome, pinNow: pinWritten ?? pinPrior };
-};
+    // send the swap; on failure, restore the prior pin and rethrow the say's error
+    const said = await context
+      .sayToClone({ message })
+      .catch((error: unknown) => {
+        if (pinWritten !== null)
+          setCloneBrainPinRestoredOrReport(
+            { clone: input.clone, pinPrior, pinWritten },
+            { onRestoreFault: context.onRestoreFault },
+          );
+        throw error;
+      });
+
+    return { said, pinOutcome, pinNow: pinWritten ?? pinPrior };
+  });

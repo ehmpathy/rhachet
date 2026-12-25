@@ -1,8 +1,8 @@
 # F13 — say and set keep distinct pin gates
 
-- fork: a peer asked for one shared guard op for `clone say` and `clone brain set`, since the two compose the pin check differently
-- taken: two named gates, one refusal. `say` asks `getOneCloneBrainPinAgainstMessage` (a pin refuses any brain swap); `set` asks `isCloneBrainSetRefusedByPin` (a pin refuses a set only without `--pin`). the rules differ on purpose: `set --pin` is the owner's move of the pin itself, so it must pass the gate a plain swap meets. both read the pin through `getOneCloneBrainPin` and throw through `asCloneBrainPinRefusal`, so the read and the refusal each have one owner
-- rework: clean; a merged gate is one new op and two call-site edits
-- confidence: 85%; a merged gate would need a `pinFlag` that `say` never has, which reads as a seam in the wrong place
-- where: 5.1 execution, peer round i002, arch-opport-decomposition nitpick.2
-- verdict: open
+- fork: one shared pin guard on the say pipe, or a guard per verb (`clone say` and `clone brain set` meet the pin by different rules)
+- taken: one gate on the pipe, with a required choice. `execCloneSay` takes `pinGate: 'refuse-swap' | 'owner-moves-pin'` and runs every dispatch through `withCloneBrainPinGate`. `clone say` passes `refuse-swap` (a pin refuses any brain swap); `clone brain set` passes `owner-moves-pin`, since its own rule (`isCloneBrainSetRefusedByPin`) refused or moved the pin first, under the pin lock. a new caller of the pipe cannot compile without a decision, so no verb reaches a pinned brain by omission
+- rework: clean; the gate is one op, and each call site names its choice
+- confidence: 90%; the gate's choice is the one seam the two verbs truly differ on
+- where: 5.1 execution; raised at peer round i002 (arch-opport-decomposition nitpick.2), re-raised at i005 (enroll-impl-arch-defects blocker.1)
+- verdict: superseded at i005: the per-verb guards were merged into the one gate on the pipe

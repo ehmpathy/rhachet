@@ -1,7 +1,5 @@
 import type { Command } from 'commander';
 
-import { asCloneBrainPinRefusal } from '@src/domain.operations/clone/brain/asCloneBrainPinRefusal';
-import { getOneCloneBrainPinAgainstMessage } from '@src/domain.operations/clone/brain/getOneCloneBrainPinAgainstMessage';
 import { CLONE_SUBMIT_VERIFY_TIMEOUT_MS } from '@src/domain.operations/clone/constants';
 import { BOOT_CACHE_LEAD_UNANSWERED_MS } from '@src/domain.operations/clone/fleet/asBootCacheLeadDecision';
 import { getCloneLiveSocketPath } from '@src/domain.operations/clone/getCloneLiveSocketPath';
@@ -131,21 +129,9 @@ export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
               currentHostHash: getHomeHash(),
             });
 
-            // a pinned brain refuses every `/model`, whoever sends it — a shell, a hook,
-            // a peer clone, or the clone itself. the guard reads the TARGET's pin, never the caller
-            const pin = getOneCloneBrainPinAgainstMessage({
-              clone: cloneFound,
-              message,
-            });
-            if (pin !== null)
-              throw asCloneBrainPinRefusal({
-                clone: cloneFound,
-                pin,
-                message,
-                via: { verb: 'say' },
-              });
-
-            // dispatch, observe, decide — a failure verdict throws with its own exit code
+            // dispatch, observe, decide — a failure verdict throws with its own exit code.
+            // a pinned brain refuses every swap, whoever sends it — a shell, a hook, a peer
+            // clone, or the clone itself: the pipe's gate reads the TARGET's pin
             const { report, record } = await execCloneSay({
               repoPath,
               clone: cloneFound,
@@ -156,6 +142,7 @@ export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
               debug: opts.debug === true,
               callerSerial: process.env[CLONE_ENV_KEYS.serial] ?? null,
               logWaitLine: asCloneSayWaitLineSink({ repoPath, mode }),
+              pinGate: 'refuse-swap',
             });
 
             // status feedback (rule.require.status-feedback): the clone talk header

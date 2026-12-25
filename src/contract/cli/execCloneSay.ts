@@ -1,5 +1,9 @@
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
+import {
+  type CloneBrainPinGate,
+  withCloneBrainPinGate,
+} from '@src/domain.operations/clone/brain/withCloneBrainPinGate';
 import { CLONE_SUBMIT_VERIFY_TIMEOUT_MS } from '@src/domain.operations/clone/constants';
 import { holdFirstSayForBootCacheOrUnheld } from '@src/domain.operations/clone/fleet/holdFirstSayForBootCacheOrUnheld';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
@@ -58,17 +62,10 @@ const isCloneSayDebugCaptureOwed = (input: {
 }): boolean => input.channel === 'failure' || input.debug;
 
 /**
- * .what = dispatch one message into a LIVE clone, observe where it lands, and return the
- *   success report + record — or throw the failure verdict
- * .why = `clone say` and `clone brain set` send through the same pipe: one baseline, one
- *   dispatch, one observe, one verdict. a second copy of the pipe would drift on the very
- *   edges (self-say clamp, boot-cache hold, debug capture) that took the most rounds to get right
- *
- * .note = the caller resolves the clone and its live socket first, and prints the report
- *   itself, so each verb keeps its own stdout
- * .note = a failure verdict throws via throwCloneSayFailure, with its own class and exit code
+ * .what = the say pipe past its pin gate: baseline, dispatch, observe, verdict
+ * .why = `execCloneSay` is the one way in, so no caller reaches this without a pin gate
  */
-export const execCloneSay = async (input: {
+const execCloneSayUngated = async (input: {
   repoPath: string;
   clone: CloneOndisk;
   socketPath: string;
@@ -290,3 +287,27 @@ export const execCloneSay = async (input: {
 
   return { report, record };
 };
+
+/**
+ * .what = dispatch one message into a LIVE clone, observe where it lands, and return the
+ *   success report + record — or throw the failure verdict
+ * .why = `clone say` and `clone brain set` send through the same pipe: one pin gate, one
+ *   baseline, one dispatch, one observe, one verdict. a second copy of the pipe would drift
+ *   on the very edges (self-say clamp, boot-cache wait, debug capture) that took the most
+ *   rounds to get right
+ *
+ * .note = `pinGate` is required: every caller names how its dispatch meets the target's
+ *   brain pin, so a new caller cannot swap a pinned brain by omission
+ * .note = the caller resolves the clone and its live socket first, and prints the report
+ *   itself, so each verb keeps its own stdout
+ * .note = a failure verdict throws via throwCloneSayFailure, with its own class and exit code
+ */
+export const execCloneSay = (
+  input: Parameters<typeof execCloneSayUngated>[0] & {
+    pinGate: CloneBrainPinGate;
+  },
+): ReturnType<typeof execCloneSayUngated> =>
+  withCloneBrainPinGate(
+    { clone: input.clone, message: input.message, pinGate: input.pinGate },
+    () => execCloneSayUngated(input),
+  );

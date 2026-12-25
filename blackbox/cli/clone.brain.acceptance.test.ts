@@ -219,6 +219,32 @@ describe('rhx clone brain (acceptance)', () => {
       });
     });
 
+    when('[t2b] `clone brain get` reads the pin as a tree', () => {
+      const got = useThen('the get runs', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'brain', 'get', '--clone', '@:seat'],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+        }),
+      );
+      then('the tree names the choice, its time, and its author', () => {
+        expect(got.status).toEqual(0);
+        expect(got.stdout).toContain(
+          `choice = ${choicePinned}, as last set via rhx`,
+        );
+        expect(got.stdout).toContain('by = human');
+      });
+      then('the tree is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({
+            text: got.stdout,
+            swaps: { [choicePinned]: '<choice>' },
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+
     when('[t3] a `clone say /model <other>` aims at the pinned clone', () => {
       const message = `/model ${choiceSwap}`;
       const said = useThen('the swap is said', async () =>
@@ -255,6 +281,76 @@ describe('rhx clone brain (acceptance)', () => {
             .split(choiceSwap)
             .join('<swap>')
             .replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, '<since>'),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t3b] each other form of a swap aims at the pinned clone', () => {
+      const forms = useThen('the four forms are said', async () => {
+        const say = (input: {
+          what: string;
+          extra?: string[];
+          env?: Record<string, string | undefined>;
+        }) =>
+          invokeRhachetCliBinaryAsync({
+            args: [
+              'clone',
+              'say',
+              '@:seat',
+              '--what',
+              input.what,
+              ...(input.extra ?? []),
+            ],
+            cwd: scene.dir,
+            env: input.env ?? scene.env,
+            logOnError: false,
+          });
+        // the clone itself, as a hook or its own route would send it
+        const fromSelf = await say({
+          what: `/model ${choiceSwap}`,
+          env: { ...scene.env, [CLONE_ENV_KEYS.serial]: scene.serial },
+        });
+        // the bare picker, which also sets the brain
+        const bare = await say({ what: '/model' });
+        // a space ahead of the slash
+        const spaced = await say({ what: `  /model ${choiceSwap}` });
+        // the machine channel a supervisor parses
+        const asJson = await say({
+          what: `/model ${choiceSwap}`,
+          extra: ['--output', 'json'],
+        });
+        return { fromSelf, bare, spaced, asJson };
+      });
+      then('a swap the clone sends to itself is refused, exit 2', () => {
+        expect(forms.fromSelf.status).toEqual(2);
+        expect(forms.fromSelf.stderr).toContain(`pinned to '${choicePinned}'`);
+      });
+      then('the bare picker is refused, exit 2', () => {
+        expect(forms.bare.status).toEqual(2);
+        expect(forms.bare.stderr).toContain(`pinned to '${choicePinned}'`);
+      });
+      then('a swap led by spaces is refused, exit 2', () => {
+        expect(forms.spaced.status).toEqual(2);
+        expect(forms.spaced.stderr).toContain(`pinned to '${choicePinned}'`);
+      });
+      then('the json refusal carries the pin and the lift hint', () => {
+        expect(forms.asJson.status).toEqual(2);
+        const parsed = JSON.parse(forms.asJson.stderr) as {
+          class?: string;
+          metadata?: { pin?: { choice: string; by: string } };
+          hint?: string;
+        };
+        expect(parsed.class).toEqual('ConstraintError');
+        expect(parsed.metadata?.pin?.choice).toEqual(choicePinned);
+        expect(parsed.metadata?.pin?.by).toEqual('human');
+        expect(parsed.hint).toContain('rhx clone brain unpin --clone @:');
+      });
+      then('the json refusal is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({
+            text: forms.asJson.stderr,
+            swaps: { [choicePinned]: '<choice>', [choiceSwap]: '<swap>' },
+          }),
         ).toMatchSnapshot();
       });
     });
@@ -722,8 +818,14 @@ describe('rhx clone brain (acceptance)', () => {
         logOnError: false,
       });
 
-      // re-enroll the slug: a dead seat is rebound to a fresh serial
-      const second = await enrollCloneAndWaitReady({ dir, env, as: '@:seat' });
+      // re-enroll the slug: a dead seat is rebound to a fresh serial. json mode, so the
+      //   machine handoff a supervisor reads is observed beside the human notice
+      const second = await enrollCloneAndWaitReady({
+        dir,
+        env,
+        as: '@:seat',
+        extraArgs: ['--output', 'json'],
+      });
       return {
         dir,
         env,
@@ -788,6 +890,18 @@ describe('rhx clone brain (acceptance)', () => {
           );
         },
       );
+      then('the json handoff names the pin left behind, for a supervisor', async () => {
+        const handoff = await scene.second.bg.waitForOutput({
+          pattern: /\{"outcome":"rebound"[^\n]*\}/,
+          timeoutMs: 5000,
+        });
+        const parsed = JSON.parse(handoff[0]) as {
+          outcome: string;
+          pinLeftBehind?: { choice: string };
+        };
+        expect(parsed.outcome).toEqual('rebound');
+        expect(parsed.pinLeftBehind).toEqual({ choice: 'opus' });
+      });
       then('the rebound seat starts unpinned', async () => {
         const got = await invokeRhachetCliBinaryAsync({
           args: ['clone', 'brain', 'get', '--clone', '@:seat'],

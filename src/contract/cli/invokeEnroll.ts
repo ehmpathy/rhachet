@@ -99,6 +99,7 @@ import {
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { asCliOutputMode } from './asCliOutputMode';
+import { asCloneBrainPinLeftBehind } from './asCloneBrainPinLeftBehind';
 import { asCloneBrainPinRebindLines } from './asCloneBrainPinRebindLines';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
 import { withCliOutputErrors } from './withCliOutputErrors';
@@ -949,6 +950,13 @@ const performEnroll = async (input: {
 
   const serial = result.clone.serial;
 
+  // a rebound seat that left a pin behind says so on the machine channel too, so a
+  // supervisor that reads only the handoff can re-pin before the next swap
+  const pinLeftBehind = asCloneBrainPinLeftBehind({
+    isRebound: result.outcome === 'rebound',
+    pinPrior,
+  });
+
   // machine handoff: emit the clone's address as parseable json to stdout, so a
   // supervisor/cron reads the serial it needs to say/get, with no second command.
   // COMPACT single-line BY DESIGN — see the reuse-branch note above: the child's
@@ -962,6 +970,7 @@ const performEnroll = async (input: {
         slug,
         socketEligible: result.clone.socketEligible,
         ...(accrual.warn ? { accrualWarn: accrual } : {}),
+        ...(pinLeftBehind !== null ? { pinLeftBehind } : {}),
       }),
     );
 

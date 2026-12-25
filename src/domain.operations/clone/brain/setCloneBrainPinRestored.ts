@@ -14,9 +14,8 @@ import { setCloneBrainPin } from './setCloneBrainPin';
  *   `unpin` or `set --pin` that landed while the say ran is the newer intent, so the
  *   restore leaves it be rather than clobber it
  *
- * .note = a compare-then-write, so a writer that lands between the compare and the
- *   restore can still be overwritten; the window is one file read, against the say's
- *   seconds-long window this compare closes
+ * .note = it runs inside the set's pin lock, so no rhachet writer lands between the compare
+ *   and the restore; the compare still guards a hand-edit, which takes no lock
  */
 export const setCloneBrainPinRestored = (input: {
   clone: CloneOndisk;
