@@ -269,3 +269,8 @@
 {"stone":"5.1.execution.from_vision","status":"conceded","reviewer":"enroll-impl-arch-defects","about":"nitpick.4","given":"5.1.execution.from_vision._.review.i007.663ff9e966baf5e4d8.r011._.given.by_peer.enroll-impl-arch-defects.md","severity":"better","reason":"conceded review.peer: enroll-impl-arch-defects nitpick.4 (better)"}
 {"stone":"5.1.execution.from_vision","status":"conceded","reviewer":"enroll-impl-arch-defects","about":"nitpick.5","given":"5.1.execution.from_vision._.review.i007.663ff9e966baf5e4d8.r011._.given.by_peer.enroll-impl-arch-defects.md","severity":"better","reason":"conceded review.peer: enroll-impl-arch-defects nitpick.5 (better)"}
 {"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"exhausted","reason":"an urgent concession earned a round (enroll-impl-arch-defects); peer reviewer budget exhausted: mech-failhides, ergo-friction-hazards, enroll-impl-behavior-intent, enroll-impl-arch-defects"}
+{"stone":"5.1.execution.from_vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.from_vision","status":"passed"}
+{"stone":"5.1.execution.from_vision","status":"absorbed","reason":"absorbed review.peer: enroll-impl-arch-defects"}

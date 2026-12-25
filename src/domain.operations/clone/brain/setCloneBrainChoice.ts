@@ -58,18 +58,18 @@ export const setCloneBrainChoice = <TSaid>(
     const message = `/model ${input.choice}`;
 
     // a set without --pin is a swap like any other, so a pin refuses it
-    const pinGate = {
+    const pinStand = {
       pinFlag: input.pinFlag,
       pinPrior: getOneCloneBrainPin({ clone: input.clone }),
     };
-    if (isCloneBrainSetRefusedByPin(pinGate))
+    if (isCloneBrainSetRefusedByPin(pinStand))
       throw asCloneBrainPinRefusal({
         clone: input.clone,
-        pin: pinGate.pinPrior,
+        pin: pinStand.pinPrior,
         message,
         via: { verb: 'set', choice: input.choice },
       });
-    const pinPrior = pinGate.pinPrior;
+    const pinPrior = pinStand.pinPrior;
 
     // write the pin before the say, so a swap that lands mid-say meets it
     const pinOutcome = asCloneBrainPinOutcome({
