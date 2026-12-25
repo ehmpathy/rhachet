@@ -87,6 +87,25 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 "
 `;
 
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t4] a \`clone brain set <other>\` without --pin aims at the pinned clone then: the json refusal carries the pin and the re-pin hint, and is locked 1`] = `
+"{
+  "class": "ConstraintError",
+  "message": "@:seat has its brain pinned to '<choice>'; rhx clone brain set '<swap>' was refused",
+  "hint": "only the pin's owner (human) moves it, never a route inside the seat: rhx clone brain set '<swap>' --pin --clone @:seat",
+  "reachState": null,
+  "reachCause": null,
+  "metadata": {
+    "pin": {
+      "choice": "<choice>",
+      "since": "__TIMESTAMP__",
+      "by": "human"
+    },
+    "hint": "only the pin's owner (human) moves it, never a route inside the seat: rhx clone brain set '<swap>' --pin --clone @:seat"
+  }
+}
+"
+`;
+
 exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t4] a \`clone brain set <other>\` without --pin aims at the pinned clone then: the refusal is locked (visual spot-check) 1`] = `
 "
 ✋ ConstraintError: @:seat has its brain pinned to '<choice>'; rhx clone brain set '<swap>' was refused
@@ -131,7 +150,8 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 
 exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t6] \`clone brain unpin\` lifts the pin then: the tree is locked (visual spot-check) 1`] = `
 "😶🧠 pin lifted on @:seat
-   └─ choice = <choice>, unchanged
+   ├─ choice = <choice>, unchanged
+   └─ by = human
 "
 `;
 
@@ -171,7 +191,9 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
     "since": "__TIMESTAMP__",
     "by": "human"
   },
-  "cleared": "pinned"
+  "cleared": "pinned",
+  "liftedBy": "human",
+  "liftedBySelf": false
 }
 ",
   "unpinAgain": "{
@@ -180,7 +202,9 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
     "slug": "seat"
   },
   "lifted": null,
-  "cleared": "absent"
+  "cleared": "absent",
+  "liftedBy": "human",
+  "liftedBySelf": false
 }
 ",
 }
@@ -214,7 +238,9 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 
 exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t9] the verbs run inside the clone, with no --clone then: the three outputs are locked (visual spot-check) 3`] = `
 "😶🧠 pin lifted on @:seat
-   └─ choice = <choice>, unchanged
+   ├─ choice = <choice>, unchanged
+   └─ by = @:seat
+      └─ 🟡 the pinned clone lifted its own pin, so its next swap meets no pin
 "
 `;
 
@@ -235,7 +261,8 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 
 exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t10] the pin file is corrupt then: the unpin the hint names clears the corrupt record 1`] = `
 "😶🧠 pin lifted on @:seat
-   └─ the record was corrupt, bad json, and is cleared
+   ├─ the record was corrupt, bad json, and is cleared
+   └─ by = human
 "
 `;
 
@@ -281,7 +308,8 @@ exports[`rhx clone brain (acceptance) given: [case2] a pinned @:seat whose clone
 
 exports[`rhx clone brain (acceptance) given: [case2] a pinned @:seat whose clone died, then re-enrolled when: [t2] the dead prior seat is unpinned by its serial then: the tree is locked (visual spot-check) 1`] = `
 "😶🧠 pin lifted on @:__SERIAL8__
-   └─ choice = opus, unchanged
+   ├─ choice = opus, unchanged
+   └─ by = human
 "
 `;
 

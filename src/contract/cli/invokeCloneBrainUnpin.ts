@@ -1,9 +1,8 @@
 import type { Command } from 'commander';
 
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
-import { delCloneBrainPin } from '@src/domain.operations/clone/brain/delCloneBrainPin';
-import { getOneCloneBrainPinRecord } from '@src/domain.operations/clone/brain/getOneCloneBrainPinRecord';
-import { withCloneBrainPinLock } from '@src/domain.operations/clone/brain/withCloneBrainPinLock';
+import { delCloneBrainPinUnderLock } from '@src/domain.operations/clone/brain/delCloneBrainPinUnderLock';
+import { getOneCloneBrainPinAuthor } from '@src/domain.operations/clone/brain/getOneCloneBrainPinAuthor';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
@@ -26,7 +25,8 @@ import { withCliOutputErrors } from './withCliOutputErrors';
  *   identity, so it cannot tell an owner from any other caller. the bound: any caller in the
  *   repo, the pinned clone itself included, can lift the pin, then swap. the pin stops an
  *   unintended swap (a stray `clone say`, a hook, a peer), never a caller set on one; the
- *   lift is loud and leaves the clone unpinned in `clone brain get`
+ *   lift is loud: it names its lifter (`by`, and `liftedBy` in json), cautions when the
+ *   pinned clone lifts its own pin, and leaves the clone unpinned in `clone brain get`
  */
 export const invokeCloneBrainUnpin = ({ brain }: { brain: Command }): void => {
   brain
@@ -46,32 +46,38 @@ export const invokeCloneBrainUnpin = ({ brain }: { brain: Command }): void => {
         run: async () => {
           const mode = asCliOutputMode({ raw: opts.output });
           const repoPath = getOneRepoPath({ from: process.cwd() });
+          const callerSerial = process.env[CLONE_ENV_KEYS.serial] ?? null;
 
           // find the clone: --clone, else self
           const clone = getOneCloneBrainTarget({
             repoPath,
             cloneFlag: opts.clone ?? null,
-            callerSerial: process.env[CLONE_ENV_KEYS.serial] ?? null,
+            callerSerial,
             usage: 'rhx clone brain unpin --clone @:<slug|serial>',
           });
 
-          // lift the pin under its lock; a clone with none, or a corrupt one, converges the same
-          const pinPrior = await withCloneBrainPinLock({ clone }, async () => {
-            const record = getOneCloneBrainPinRecord({ clone });
-            delCloneBrainPin({ clone });
-            return record;
-          });
+          // lift the pin; a clone with none, or a corrupt one, converges the same
+          const { pinPrior } = await delCloneBrainPinUnderLock({ clone });
+
+          // name who lifted it, and whether the pinned clone lifted its own
+          const lift = {
+            by: getOneCloneBrainPinAuthor({ repoPath, callerSerial }),
+            isSelf: callerSerial === clone.serial,
+          };
           console.log(
             renderCliOutput({
               mode,
               tree: asCloneBrainUnpinTree({
                 addressShown: asCloneAddressHuman(clone),
                 pinPrior,
+                lift,
               }),
               data: {
                 clone: { serial: clone.serial, slug: clone.slug },
                 lifted: pinPrior.status === 'pinned' ? pinPrior.pin : null,
                 cleared: pinPrior.status,
+                liftedBy: lift.by,
+                liftedBySelf: lift.isSelf,
               },
             }),
           );

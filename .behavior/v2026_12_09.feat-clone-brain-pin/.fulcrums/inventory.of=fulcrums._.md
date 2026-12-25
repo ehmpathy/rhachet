@@ -24,5 +24,10 @@
 | F20 | three pin questions, three owners | clean | best-guess | 80% |
 | F21 | only a pin records a choice | clean | best-guess | 80% |
 | F22 | the say pipe stays in contract/cli | clean | best-guess | 80% |
+| F23 | the rebind notice is locked per line | clean | best-guess | 85% |
+| F24 | the pin race is proven at the mutex grain | clean | best-guess | 80% |
+| F25 | a withheld say restores the prior pin | clean | best-guess | 80% |
+| F26 | the delivery fact rides the say error's metadata | dirty | best-guess | 75% |
+| F27 | the pin gate is a literal, not a branded pass | clean | best-guess | 80% |
 
 entries: `inventory.of=fulcrums.case=F<n>-<slug>.md`, one per row.

@@ -1,8 +1,9 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asCloneBrainUnpinTree given: [case1] a pinned clone then: it reports the pin lifted and the brain unchanged 1`] = `
+exports[`asCloneBrainUnpinTree given: [case1] a pinned clone, lifted by a human then: it reports the pin lifted, the brain unchanged, and the lifter 1`] = `
 "😶🧠 pin lifted on @:seat
-   └─ choice = opus, unchanged"
+   ├─ choice = opus, unchanged
+   └─ by = human"
 `;
 
 exports[`asCloneBrainUnpinTree given: [case2] an unpinned clone then: it reports a no-op 1`] = `
@@ -12,5 +13,13 @@ exports[`asCloneBrainUnpinTree given: [case2] an unpinned clone then: it reports
 
 exports[`asCloneBrainUnpinTree given: [case3] a clone with a corrupt pin record then: it reports the record cleared, with no choice to name 1`] = `
 "😶🧠 pin lifted on @:seat
-   └─ the record was corrupt, bad json, and is cleared"
+   ├─ the record was corrupt, bad json, and is cleared
+   └─ by = human"
+`;
+
+exports[`asCloneBrainUnpinTree given: [case4] a pinned clone that lifts its own pin then: it names the clone as the lifter, with a caution 1`] = `
+"😶🧠 pin lifted on @:seat
+   ├─ choice = opus, unchanged
+   └─ by = @:seat
+      └─ 🟡 the pinned clone lifted its own pin, so its next swap meets no pin"
 `;

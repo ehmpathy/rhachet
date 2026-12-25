@@ -17,6 +17,8 @@
  * .note = a bare `/model` matches too: it opens the brain-cli's picker, which sets the model
  * .note = the match ignores case, by the same tie-break as the trim: whether the brain-cli
  *   reads `/Model` as the swap is unmeasured, and a false pass is the defect
+ * .note = any LINE of the message matches, not only the first, by the same tie-break:
+ *   whether the brain-cli runs a `/model` on a later line of a pasted message is unmeasured
  */
 export const isBrainCliModelCommand = (input: { message: string }): boolean =>
-  /^\/model(\s|$)/i.test(input.message.trim());
+  /^[ \t]*\/model([ \t]|$)/im.test(input.message.trim());

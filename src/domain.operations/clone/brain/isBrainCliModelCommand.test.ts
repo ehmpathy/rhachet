@@ -38,6 +38,21 @@ const TEST_CASES = [
     message: 'please run /model haiku',
     expect: false,
   },
+  {
+    description: 'a swap on a later line of a pasted message',
+    message: 'hi there\n/model haiku',
+    expect: true,
+  },
+  {
+    description: 'a swap on a later line after a space',
+    message: 'hi there\n  /model haiku\nthanks',
+    expect: true,
+  },
+  {
+    description: 'a later line that names the command mid-line',
+    message: 'hi there\nplease run /model haiku',
+    expect: false,
+  },
   { description: 'an empty message', message: '', expect: false },
 ];
 

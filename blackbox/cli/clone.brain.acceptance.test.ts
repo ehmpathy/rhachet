@@ -383,6 +383,40 @@ describe('rhx clone brain (acceptance)', () => {
             }),
           ).toMatchSnapshot();
         });
+        then('the json refusal carries the pin and the re-pin hint, and is locked', async () => {
+          const asJson = await invokeRhachetCliBinaryAsync({
+            args: [
+              'clone',
+              'brain',
+              'set',
+              choiceSwap,
+              '--clone',
+              '@:seat',
+              '--output',
+              'json',
+            ],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+          expect(asJson.status).toEqual(2);
+          const parsed = JSON.parse(asJson.stderr) as {
+            class?: string;
+            metadata?: { pin?: { choice: string; by: string } };
+            hint?: string;
+          };
+          expect(parsed.class).toEqual('ConstraintError');
+          expect(parsed.metadata?.pin?.choice).toEqual(choicePinned);
+          expect(parsed.hint).toContain(
+            `rhx clone brain set '${choiceSwap}' --pin --clone @:seat`,
+          );
+          expect(
+            asBrainSnapSafe({
+              text: asJson.stderr,
+              swaps: { [choicePinned]: '<choice>', [choiceSwap]: '<swap>' },
+            }),
+          ).toMatchSnapshot();
+        });
       },
     );
 
@@ -546,9 +580,13 @@ describe('rhx clone brain (acceptance)', () => {
         const parsed = JSON.parse(docs.unpin.stdout) as {
           lifted: { choice: string } | null;
           cleared: string;
+          liftedBy: string;
+          liftedBySelf: boolean;
         };
         expect(parsed.lifted?.choice).toEqual(choicePinned);
         expect(parsed.cleared).toEqual('pinned');
+        expect(parsed.liftedBy).toEqual('human');
+        expect(parsed.liftedBySelf).toEqual(false);
       });
       then('a second `unpin --output json` lifts naught', () => {
         expect(docs.unpinAgain.status).toEqual(0);
@@ -615,6 +653,12 @@ describe('rhx clone brain (acceptance)', () => {
       then('the unpin lifts the caller own pin', () => {
         expect(self.unpin.status).toEqual(0);
         expect(self.unpin.stdout).toContain('pin lifted on @:seat');
+      });
+      then('the self-lift names the clone as its lifter, with a caution', () => {
+        expect(self.unpin.stdout).toContain('└─ by = @:seat');
+        expect(self.unpin.stdout).toContain(
+          '🟡 the pinned clone lifted its own pin, so its next swap meets no pin',
+        );
       });
       then('the three outputs are locked (visual spot-check)', () => {
         const swaps = { [choicePinned]: '<choice>' };

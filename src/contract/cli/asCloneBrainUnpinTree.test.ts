@@ -4,17 +4,25 @@ import { genSampleCloneBrainPin } from '@src/.test/assets/genSampleCloneBrainPin
 
 import { asCloneBrainUnpinTree } from './asCloneBrainUnpinTree';
 
+const liftByHuman = { by: 'human', isSelf: false };
+
 describe('asCloneBrainUnpinTree', () => {
-  given('[case1] a pinned clone', () => {
-    then('it reports the pin lifted and the brain unchanged', () => {
-      const tree = asCloneBrainUnpinTree({
-        addressShown: '@:seat',
-        pinPrior: { status: 'pinned', pin: genSampleCloneBrainPin() },
-      });
-      expect(tree).toContain('pin lifted on @:seat');
-      expect(tree).toContain('choice = opus, unchanged');
-      expect(tree).toMatchSnapshot();
-    });
+  given('[case1] a pinned clone, lifted by a human', () => {
+    then(
+      'it reports the pin lifted, the brain unchanged, and the lifter',
+      () => {
+        const tree = asCloneBrainUnpinTree({
+          addressShown: '@:seat',
+          pinPrior: { status: 'pinned', pin: genSampleCloneBrainPin() },
+          lift: liftByHuman,
+        });
+        expect(tree).toContain('pin lifted on @:seat');
+        expect(tree).toContain('choice = opus, unchanged');
+        expect(tree).toContain('└─ by = human');
+        expect(tree).not.toContain('lifted its own pin');
+        expect(tree).toMatchSnapshot();
+      },
+    );
   });
 
   given('[case2] an unpinned clone', () => {
@@ -22,6 +30,7 @@ describe('asCloneBrainUnpinTree', () => {
       const tree = asCloneBrainUnpinTree({
         addressShown: '@:seat',
         pinPrior: { status: 'absent' },
+        lift: liftByHuman,
       });
       expect(tree).toContain('no pin on @:seat');
       expect(tree).toContain('naught to lift');
@@ -34,10 +43,27 @@ describe('asCloneBrainUnpinTree', () => {
       const tree = asCloneBrainUnpinTree({
         addressShown: '@:seat',
         pinPrior: { status: 'corrupt', why: 'bad json', parsed: null },
+        lift: liftByHuman,
       });
       expect(tree).toContain('pin lifted on @:seat');
       expect(tree).toContain(
         'the record was corrupt, bad json, and is cleared',
+      );
+      expect(tree).toContain('└─ by = human');
+      expect(tree).toMatchSnapshot();
+    });
+  });
+
+  given('[case4] a pinned clone that lifts its own pin', () => {
+    then('it names the clone as the lifter, with a caution', () => {
+      const tree = asCloneBrainUnpinTree({
+        addressShown: '@:seat',
+        pinPrior: { status: 'pinned', pin: genSampleCloneBrainPin() },
+        lift: { by: '@:seat', isSelf: true },
+      });
+      expect(tree).toContain('└─ by = @:seat');
+      expect(tree).toContain(
+        '🟡 the pinned clone lifted its own pin, so its next swap meets no pin',
       );
       expect(tree).toMatchSnapshot();
     });

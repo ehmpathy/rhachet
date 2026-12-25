@@ -97,6 +97,7 @@ the json a supervisor or a route driver reads:
 | --- | --- |
 | `clone brain get --output json` | `{ clone: { serial, slug }, choice, pin: { choice, since, by } \| null }` |
 | a refused swap, `--output json` (stderr) | `{ class: 'ConstraintError', message, hint, metadata: { pin: { choice, since, by }, hint } }` |
+| `clone brain unpin --output json` | `{ clone: { serial, slug }, lifted: { choice, since, by } \| null, cleared, liftedBy, liftedBySelf }`; a self-lift (`liftedBySelf: true`) means the pinned clone lifted its own pin |
 | `enroll --output json`, a rebind of a pinned seat | the handoff carries `pinLeftBehind: { choice }`; the new seat starts unpinned, so re-pin it |
 
 the pin covers the swaps rhachet sends. a human who types `/model` into the pane, or an edit of the
