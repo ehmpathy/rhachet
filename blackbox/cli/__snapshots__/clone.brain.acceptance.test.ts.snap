@@ -2,7 +2,7 @@
 
 exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t0] the clone has no pin yet then: the tree is locked (visual spot-check) 1`] = `
 "😶🧠 brain of @:seat
-   ├─ choice = unrecorded
+   ├─ choice = unrecorded, since only a pin records it
    └─ pin = none
 "
 `;
@@ -10,10 +10,34 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t1] \`clone brain set <choice> --pin\` runs then: the tree is locked (visual spot-check) 1`] = `
 "😶🧠 brain set on @:seat
    ├─ choice = <choice>
-   ├─ said = released
+   ├─ said = <said>
    └─ pin = held
-      └─ lift it
-         └─ rhx clone brain unpin --clone @:seat
+      └─ 💡 tip
+         └─ lift it with \`rhx clone brain unpin --clone @:seat\`
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t1b] the same choice is pinned again then: the tree is locked (visual spot-check) 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = <choice>
+   ├─ said = <said>
+   └─ pin = held, unchanged since __TIMESTAMP__
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t2] \`clone brain get --output json\` reads the pin then: the json document is locked 1`] = `
+"{
+  "clone": {
+    "serial": "__SERIAL__",
+    "slug": "seat"
+  },
+  "choice": "<choice>",
+  "pin": {
+    "choice": "<choice>",
+    "since": "__TIMESTAMP__",
+    "by": "human"
+  }
+}
 "
 `;
 
@@ -31,6 +55,304 @@ exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat 
 }
 
 [args] clone,say,@:seat,--what,/model <swap>
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t4] a \`clone brain set <other>\` without --pin aims at the pinned clone then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: @:seat has its brain pinned to '<choice>'; rhx clone brain set '<swap>' was refused
+
+{
+  "hint": "re-pin with the set, to move or keep it: rhx clone brain set '<swap>' --pin --clone @:seat",
+  "pin": {
+    "choice": "<choice>",
+    "since": "__TIMESTAMP__",
+    "by": "human"
+  }
+}
+
+[args] clone,brain,set,<swap>,--clone,@:seat
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t4b] a \`clone brain set <same>\` without --pin aims at the pinned clone then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: @:seat has its brain pinned to '<choice>'; rhx clone brain set '<choice>' was refused
+
+{
+  "hint": "re-pin with the set, to move or keep it: rhx clone brain set '<choice>' --pin --clone @:seat",
+  "pin": {
+    "choice": "<choice>",
+    "since": "__TIMESTAMP__",
+    "by": "human"
+  }
+}
+
+[args] clone,brain,set,<choice>,--clone,@:seat
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t6] \`clone brain unpin\` lifts the pin then: a second unpin is a no-op success 1`] = `
+"😶🧠 no pin on @:seat
+   └─ naught to lift
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t6] \`clone brain unpin\` lifts the pin then: the tree is locked (visual spot-check) 1`] = `
+"😶🧠 pin lifted on @:seat
+   └─ choice = <choice>, unchanged
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t7] the same swap is said after the unpin then: the say head is locked (visual spot-check) 1`] = `"😶🎙️ <verdict> @:<address>"`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t8] each verb answers in \`--output json\` then: every json document is locked 1`] = `
+{
+  "getUnpinned": "{
+  "clone": {
+    "serial": "__SERIAL__",
+    "slug": "seat"
+  },
+  "choice": null,
+  "pin": null
+}
+",
+  "set": "{
+  "clone": {
+    "serial": "__SERIAL__",
+    "slug": "seat"
+  },
+  "choice": "<choice>",
+  "said": "<said>",
+  "pin": {
+    "choice": "<choice>",
+    "since": "__TIMESTAMP__",
+    "by": "human"
+  }
+}",
+  "unpin": "{
+  "clone": {
+    "serial": "__SERIAL__",
+    "slug": "seat"
+  },
+  "lifted": {
+    "choice": "<choice>",
+    "since": "__TIMESTAMP__",
+    "by": "human"
+  },
+  "cleared": "pinned"
+}
+",
+  "unpinAgain": "{
+  "clone": {
+    "serial": "__SERIAL__",
+    "slug": "seat"
+  },
+  "lifted": null,
+  "cleared": "absent"
+}
+",
+}
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t9] the verbs run inside the clone, with no --clone then: the three outputs are locked (visual spot-check) 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = <choice>
+   ├─ said = <said>
+   └─ pin = held
+      └─ 💡 tip
+         └─ lift it with \`rhx clone brain unpin --clone @:seat\`
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t9] the verbs run inside the clone, with no --clone then: the three outputs are locked (visual spot-check) 2`] = `
+"{
+  "clone": {
+    "serial": "__SERIAL__",
+    "slug": "seat"
+  },
+  "choice": "<choice>",
+  "pin": {
+    "choice": "<choice>",
+    "since": "__TIMESTAMP__",
+    "by": "@:seat"
+  }
+}
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t9] the verbs run inside the clone, with no --clone then: the three outputs are locked (visual spot-check) 3`] = `
+"😶🧠 pin lifted on @:seat
+   └─ choice = <choice>, unchanged
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t10] the pin file is corrupt then: the read refusal is locked (visual spot-check) 1`] = `
+"
+💥 MalfunctionError: clone brain.pin.json is corrupt: bad json
+
+{
+  "hint": "lift the pin to clear it: rhx clone brain unpin --clone @:seat",
+  "pinPath": "/TMP_TEST_DIR/.agent/.actors/actor.via.repo=ambient/clones/serial=__SERIAL__/brain.pin.json",
+  "parsed": null
+}
+
+[args] clone,brain,get,--clone,@:seat
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t10] the pin file is corrupt then: the unpin the hint names clears the corrupt record 1`] = `
+"😶🧠 pin lifted on @:seat
+   └─ the record was corrupt, bad json, and is cleared
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t11] a set with no --pin, then a pin, then a move then: a --pin to another choice moves the pin, and names the prior 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = <choice-moved>
+   ├─ said = <said>
+   └─ pin = moved, from <choice-first>
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t11] a set with no --pin, then a pin, then a move then: a get after the bare set says only a pin records the choice 1`] = `
+"😶🧠 brain of @:seat
+   ├─ choice = unrecorded, since only a pin records it
+   └─ pin = none
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case1] a live named clone, @:seat when: [t11] a set with no --pin, then a pin, then a move then: a set with no --pin on an unpinned seat writes no pin 1`] = `
+"😶🧠 brain set on @:seat
+   ├─ choice = <choice-first>
+   ├─ said = <said>
+   └─ pin = none
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case2] a pinned @:seat whose clone died, then re-enrolled when: [t0] a pin is set on the seat while it is DEAD then: the reach refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: no live clone for this address — its socket is gone
+
+{
+  "hint": "re-enroll to spawn a fresh clone",
+  "reachState": "DEAD",
+  "reachCause": "DEAD-same-host"
+}
+
+[args] clone,brain,set,haiku,--pin,--clone,@:seat
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case2] a pinned @:seat whose clone died, then re-enrolled when: [t2] the dead prior seat is unpinned by its serial then: the tree is locked (visual spot-check) 1`] = `
+"😶🧠 pin lifted on @:__SERIAL8__
+   └─ choice = opus, unchanged
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case2b] a socketless @:plain, alive but DEAF when: [t0] a pin is set on the DEAF seat then: the reach refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: this clone is deaf — it has no dispatch socket, so it cannot hear a \`say\`
+
+{
+  "hint": "observe it with \`rhx clone get\`, or re-enroll interactively to make it reachable — if the enroll cannot open a socket it names the exact cause (one of several: \`--no-socket\`, a brain with no socket, a non-POSIX host, a pty addon that will not load)",
+  "reachState": "DEAF",
+  "reachCause": "DEAF"
+}
+
+[args] clone,brain,set,opus,--pin,--clone,@:plain
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case3] a live clone whose input box holds a human draft when: [t0] \`clone brain set <choice> --pin\` meets a withheld say then: the failure is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: the clone input box holds uncommitted text (a human mid-type) — the say was withheld
+
+{
+  "hint": "read the box with \`clone get --what buffer\`, twice a second apart: rows that GREW are a human mid-type; rows that held still are either a human who paused or stale output the brain has yet to redraw. then wait for it to clear, or re-send with --force (which clobbers whatever sits there)",
+  "delivered": false,
+  "verdict": "withheld",
+  "reason": "input-region-dirty",
+  "probe": "capable",
+  "serial": "__SERIAL__",
+  "slug": "seat",
+  "debugLog": "/TMP_TEST_DIR/.agent/.cache/repo=rhachet/skill=clone-say/debug.__DATE__.log"
+}
+
+[args] clone,brain,set,opus,--pin,--clone,@:seat
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case4] a shell outside any clone, with no --clone when: [t0] \`clone brain get\` runs with no address then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: no clone named, and this shell is not inside one
+
+{
+  "hint": "name the clone: rhx clone brain get --clone @:<slug|serial>"
+}
+
+[args] clone,brain,get
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case4] a shell outside any clone, with no --clone when: [t1] \`clone brain get\` names a clone that does not exist then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: no clone answers to '@:ghost'
+
+{
+  "hint": "list clones with \`rhx clone list\`"
+}
+
+[args] clone,brain,get,--clone,@:ghost
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case4] a shell outside any clone, with no --clone when: [t2] \`clone brain set\` gets a choice with a line break then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: a brain choice must be one token, with no space or line break
+
+{
+  "hint": "name one model, e.g. rhx clone brain set 'claude-opus-5-5[1m]' --pin",
+  "choice": "opus\\nhello"
+}
+
+[args] clone,brain,set,opus
+hello,--clone,@:ghost
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case4] a shell outside any clone, with no --clone when: [t3] \`clone brain set\` runs with no address then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: no clone named, and this shell is not inside one
+
+{
+  "hint": "name the clone: rhx clone brain set <choice> --clone @:<slug|serial>"
+}
+
+[args] clone,brain,set,opus
+
+"
+`;
+
+exports[`rhx clone brain (acceptance) given: [case4] a shell outside any clone, with no --clone when: [t4] \`clone brain unpin\` runs with no address then: the refusal is locked (visual spot-check) 1`] = `
+"
+✋ ConstraintError: no clone named, and this shell is not inside one
+
+{
+  "hint": "name the clone: rhx clone brain unpin --clone @:<slug|serial>"
+}
+
+[args] clone,brain,unpin
 
 "
 `;

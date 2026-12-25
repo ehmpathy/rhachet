@@ -4,7 +4,8 @@ import type { IsoTimeStamp } from 'iso-time';
 /**
  * .what = a pin on one clone's brain: the choice it holds, since when, and who set it
  * .why =
- *   - a seat owner pins a clone's brain so a route, a hook, or a peer cannot move it.
+ *   - a seat owner pins a clone's brain so no later caller (a `clone say`, a hook, a peer
+ *     clone, or the clone itself) can move it.
  *     while a pin is present, every `/model` aimed at that clone is refused
  *   - the pin is per clone (one seat), never per actor: it derives from the seat, not
  *     from `{ brain, roles }` (rule.forbid.per-clone-config)

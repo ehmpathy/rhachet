@@ -25,19 +25,20 @@ describe('asCloneBrainSetTree', () => {
     when('[t0] the tree is rendered', () => {
       const tree = asCloneBrainSetTree({
         addressShown: '@:49b41f88',
-        addressCanonical: '@:49b41f88-0000-4000-8000-000000000000',
         choice: 'opus',
         said,
         pin: { outcome: 'held' },
       });
-      then('it reports the pin held, with the lift nested under it', () => {
-        expect(tree).toContain('   └─ pin = held\n      └─ lift it');
+      then('it reports the pin, with the lift tip nested under it', () => {
+        expect(tree).toContain('   └─ pin = held\n      └─ 💡 tip');
       });
-      then('the lift command carries the canonical address', () => {
-        expect(tree).toContain(
-          'rhx clone brain unpin --clone @:49b41f88-0000-4000-8000-000000000000',
-        );
-      });
+      then(
+        'the lift command carries the human address, never the full serial',
+        () => {
+          expect(tree).toContain('rhx clone brain unpin --clone @:49b41f88`');
+          expect(tree).not.toContain('49b41f88-0000');
+        },
+      );
       then('the header carries the human address', () => {
         expect(tree).toContain('😶🧠 brain set on @:49b41f88\n');
       });
@@ -56,7 +57,6 @@ describe('asCloneBrainSetTree', () => {
     when('[t0] the tree is rendered', () => {
       const tree = asCloneBrainSetTree({
         addressShown: '@:seat',
-        addressCanonical: '@:seat',
         choice: 'opus',
         said: { ...said, verdict: 'released' },
         pin: { outcome: 'unchanged', prior },
@@ -79,13 +79,15 @@ describe('asCloneBrainSetTree', () => {
     when('[t0] the tree is rendered', () => {
       const tree = asCloneBrainSetTree({
         addressShown: '@:seat',
-        addressCanonical: '@:seat',
         choice: 'haiku',
         said,
         pin: { outcome: 'moved', prior },
       });
       then('it names the prior choice the pin moved from', () => {
         expect(tree).toContain('└─ pin = moved, from opus');
+      });
+      then('the tree is locked', () => {
+        expect(tree).toMatchSnapshot();
       });
     });
   });
@@ -94,13 +96,15 @@ describe('asCloneBrainSetTree', () => {
     when('[t0] the tree is rendered', () => {
       const tree = asCloneBrainSetTree({
         addressShown: '@:seat',
-        addressCanonical: '@:seat',
         choice: 'haiku',
         said,
         pin: { outcome: 'none' },
       });
       then('it reports no pin', () => {
         expect(tree).toContain('└─ pin = none');
+      });
+      then('the tree is locked', () => {
+        expect(tree).toMatchSnapshot();
       });
     });
   });

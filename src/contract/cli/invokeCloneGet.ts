@@ -20,6 +20,7 @@ import { getCloneLiveSocketPath } from '@src/domain.operations/clone/getCloneLiv
 import { getCloneOutput } from '@src/domain.operations/clone/getCloneOutput';
 import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getCloneInputStateOrBlind } from '@src/domain.operations/clone/socket/getCloneInputStateOrBlind';
+import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
 import { asCliOutputMode } from './asCliOutputMode';
@@ -135,6 +136,7 @@ export const invokeCloneGet = ({ clone }: { clone: Command }): void => {
               // one owner rather than drift two copies of the fix
               const socketPath = await getCloneLiveSocketPath({
                 clone: cloneFound,
+                currentHostHash: getHomeHash(),
               });
 
               // `content: true` is the opt-in that carries the two input surfaces back; the

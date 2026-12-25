@@ -2,6 +2,6 @@
 
 exports[`asCloneBrainPinRebindLines given: [case1] a slug rebound over a pinned prior serial then: the notice is locked 1`] = `
 "🟡 @:seat was pinned to 'opus' on its prior serial; the rebound seat starts unpinned
-   └─ re-pin it
-      └─ rhx clone brain set 'opus' --pin --clone @:seat"
+   └─ 💡 tip
+      └─ re-pin it with \`rhx clone brain set 'opus' --pin --clone @:seat\`"
 `;

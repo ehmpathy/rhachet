@@ -2,34 +2,36 @@ import { ConstraintError } from 'helpful-errors';
 import { given, then } from 'test-fns';
 
 import {
+  asSamplePinSinceMasked,
   genSampleCloneBrainPin,
   SAMPLE_PIN_SINCE,
 } from '@src/.test/assets/genSampleCloneBrainPin';
-import { CloneOndisk } from '@src/domain.objects/CloneOndisk';
+import { genSampleCloneOndiskInmem } from '@src/.test/assets/genSampleCloneOndiskInmem';
 
 import { asCloneBrainPinRefusal } from './asCloneBrainPinRefusal';
 
-const genSampleClone = (input: { slug: string | null }): CloneOndisk =>
-  new CloneOndisk({
-    serial: '49b41f88-0000-4000-8000-000000000000',
-    slug: input.slug,
-    actor: { repoPath: '/repo', exid: 'repo=ambient' },
-    socketEligible: true,
-    spawnedAt: SAMPLE_PIN_SINCE,
-    hostHash: 'host',
-    hostPid: 1,
-    hostPidStartedAt: SAMPLE_PIN_SINCE,
-    historyDir: '/repo/history',
-  });
-
 const pin = genSampleCloneBrainPin();
 
+/**
+ * .what = the refusal's message and metadata as text, with the pin instant masked
+ * .why = a tracked snapshot carries no clock value, so the sample `since` reads `[time]`
+ */
+const asRefusalSnapshotSafe = (input: { error: ConstraintError }): string =>
+  asSamplePinSinceMasked({
+    text: JSON.stringify(
+      { message: input.error.message, metadata: input.error.metadata },
+      null,
+      2,
+    ),
+  });
+
 describe('asCloneBrainPinRefusal', () => {
-  given('[case1] a named clone', () => {
+  given('[case1] a named clone, refused on a say', () => {
     const error = asCloneBrainPinRefusal({
-      clone: genSampleClone({ slug: 'seat' }),
+      clone: genSampleCloneOndiskInmem({ slug: 'seat' }),
       pin,
       message: '/model haiku',
+      via: { verb: 'say' },
     });
     then('it is a ConstraintError, so the caller exits 2', () => {
       expect(error).toBeInstanceOf(ConstraintError);
@@ -45,18 +47,52 @@ describe('asCloneBrainPinRefusal', () => {
         hint: 'lift the pin first: rhx clone brain unpin --clone @:seat',
       });
     });
+    then('the whole refusal matches its snapshot', () => {
+      expect(asRefusalSnapshotSafe({ error })).toMatchSnapshot();
+    });
   });
 
   given('[case2] a slugless clone', () => {
     const error = asCloneBrainPinRefusal({
-      clone: genSampleClone({ slug: null }),
+      clone: genSampleCloneOndiskInmem({ slug: null }),
       pin,
       message: '/model',
+      via: { verb: 'say' },
     });
     then('the hint carries the full serial, never the short one', () => {
       expect(error.metadata?.hint).toContain(
         '--clone @:49b41f88-0000-4000-8000-000000000000',
       );
+    });
+    then('the header shows the short serial, and the refusal is locked', () => {
+      expect(error.message).toContain('@:49b41f88 ');
+      expect(asRefusalSnapshotSafe({ error })).toMatchSnapshot();
+    });
+  });
+
+  given('[case3] a named clone, refused on a set without --pin', () => {
+    const error = asCloneBrainPinRefusal({
+      clone: genSampleCloneOndiskInmem({ slug: 'seat' }),
+      pin,
+      message: '/model haiku',
+      via: { verb: 'set', choice: 'haiku' },
+    });
+    then(
+      'the header names the command the caller typed, not the /model line',
+      () => {
+        expect(error.message).toContain(
+          "@:seat has its brain pinned to 'opus'; rhx clone brain set 'haiku' was refused",
+        );
+        expect(error.message).not.toContain('/model');
+      },
+    );
+    then('the hint names the one-step re-pin, not an unpin', () => {
+      expect(error.metadata?.hint).toEqual(
+        "re-pin with the set, to move or keep it: rhx clone brain set 'haiku' --pin --clone @:seat",
+      );
+    });
+    then('the whole refusal matches its snapshot', () => {
+      expect(asRefusalSnapshotSafe({ error })).toMatchSnapshot();
     });
   });
 });

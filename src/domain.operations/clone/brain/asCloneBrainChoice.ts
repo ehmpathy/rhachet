@@ -9,6 +9,8 @@ import { ConstraintError } from 'helpful-errors';
  */
 export const asCloneBrainChoice = (input: { raw: string }): string => {
   const choice = input.raw.trim();
+
+  // a blank, spaced, or multi-line choice would write a picker or a second line into the pty
   if (!/^\S+$/.test(choice))
     throw new ConstraintError(
       'a brain choice must be one token, with no space or line break',

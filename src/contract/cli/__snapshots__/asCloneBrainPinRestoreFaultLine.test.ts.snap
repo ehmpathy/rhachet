@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneBrainPinRestoreFaultLine given: [case1] a slugged clone whose restore hit an fs fault then: the rendered line is stable 1`] = `
+"🟡 the pin could not be restored after the set failed, so /repo/.agent/.actors/actor.via.repo=ambient/clones/serial=49b41f88-0000-4000-8000-000000000000/brain.pin.json may name the choice that did not land
+   ├─ fault = EISDIR: illegal op on a directory
+   └─ 💡 tip
+      └─ check it with \`rhx clone brain get --clone @:seat\`, then unpin or re-pin"
+`;
+
+exports[`asCloneBrainPinRestoreFaultLine given: [case2] a slugless clone then: the rendered line is stable 1`] = `
+"🟡 the pin could not be restored after the set failed, so /repo/.agent/.actors/actor.via.repo=ambient/clones/serial=49b41f88-0000-4000-8000-000000000000/brain.pin.json may name the choice that did not land
+   ├─ fault = EACCES: permission denied
+   └─ 💡 tip
+      └─ check it with \`rhx clone brain get --clone @:49b41f88\`, then unpin or re-pin"
+`;

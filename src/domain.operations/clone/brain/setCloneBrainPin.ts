@@ -2,6 +2,7 @@ import type { CloneBrainPin } from '@src/domain.objects/CloneBrainPin';
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
+import { asCloneBrainPinText } from './asCloneBrainPinText';
 import { getCloneBrainPinPath } from './getCloneBrainPinPath';
 
 /**
@@ -15,10 +16,5 @@ export const setCloneBrainPin = (input: {
 }): void =>
   setFileAtomic({
     path: getCloneBrainPinPath({ clone: input.clone }),
-    content:
-      JSON.stringify({
-        choice: input.pin.choice,
-        since: input.pin.since,
-        by: input.pin.by,
-      }) + '\n',
+    content: asCloneBrainPinText({ pin: input.pin }),
   });

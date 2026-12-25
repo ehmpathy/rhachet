@@ -1,9 +1,31 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`asCloneBrainGetTree given: [case1] an unpinned clone then: the choice reads unrecorded, never a guess 1`] = `
+"😶🧠 brain of @:seat
+   ├─ choice = unrecorded, since only a pin records it
+   └─ pin = none"
+`;
+
 exports[`asCloneBrainGetTree given: [case2] a pinned clone then: it shows the choice, the time, and the author 1`] = `
 "😶🧠 brain of @:seat
    ├─ choice = opus, as last set via rhx
    └─ pin
       ├─ since = [time]
       └─ by = human"
+`;
+
+exports[`asCloneBrainGetTree given: [case3] a pin set by a slugless clone then: the author shows its short serial, never the full one 1`] = `
+"😶🧠 brain of @:seat
+   ├─ choice = opus, as last set via rhx
+   └─ pin
+      ├─ since = [time]
+      └─ by = @:49b41f88"
+`;
+
+exports[`asCloneBrainGetTree given: [case4] a pin set by a slugged clone then: the author shows its slug address as is 1`] = `
+"😶🧠 brain of @:seat
+   ├─ choice = opus, as last set via rhx
+   └─ pin
+      ├─ since = [time]
+      └─ by = @:seat"
 `;

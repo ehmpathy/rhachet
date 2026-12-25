@@ -3,11 +3,13 @@ import { getUuid } from 'uuid-fns';
 
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  asCloneSayHeadSnapshotSafe,
   enrollCloneAndWaitReady,
   pollForCloneListState,
+  pollForStubGot,
   setupEnrollFixture,
   setupRichStubBrainPath,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
@@ -26,34 +28,28 @@ const CLONE_ENV_UNSET: Record<string, undefined> = {
 };
 
 /**
- * .what = poll `rhx clone get` until the stub's reply to `message` appears, or give up
- * .why = the stub answers any non-poke input with `got:<message>`; a match proves the
- *   swap reached the brain, and its absence proves the guard held it back
+ * .what = mask the bytes of a `clone brain` output that differ per run
+ * .why = each run mints its own choice tokens and pin times; the mask leaves the shape a
+ *   human reads, so a snapshot locks it
  */
-const pollForGot = async (input: {
-  address: string;
-  message: string;
-  dir: string;
-  env: Record<string, string | undefined>;
-  tries: number;
-}): Promise<{ landed: boolean; stdout: string }> => {
-  // .note = deliberate mutation — a bounded poll counter local to this loop
-  for (let attempt = 0; attempt < input.tries; attempt++) {
-    // async, never sync: the clone's pty is live (rule.forbid.sync-invoke-while-a-pty-is-live)
-    const got = await invokeRhachetCliBinaryAsync({
-      args: ['clone', 'get', input.address, '--tail', '10'],
-      cwd: input.dir,
-      env: input.env,
-      logOnError: false,
-    });
-    if (got.stdout.includes(`got:${input.message}`))
-      return { landed: true, stdout: got.stdout };
-    if (attempt === input.tries - 1)
-      return { landed: false, stdout: got.stdout };
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  return { landed: false, stdout: '' };
-};
+const asBrainSnapSafe = (input: {
+  text: string;
+  swaps: Record<string, string>;
+}): string =>
+  Object.entries(input.swaps)
+    .reduce(
+      (text, [from, to]) => text.split(from).join(to),
+      asSnapshotSafe(input.text),
+    )
+    .replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, '<since>')
+    // the say verdict (released or enqueued) races the pty's pace, so only its line is masked
+    .replace(/^(\s*├─ said = ).*$/gm, '$1<said>');
+
+/**
+ * .what = the say verdicts a `clone brain set` may render
+ * .why = the stub takes the `/model` line at its own pace, so either verdict is a success
+ */
+const SAID_LINE_ALLOWED = /said = (released|enqueued, the client takes it at submit)/;
 
 /**
  * .what = the pin lifecycle against a REAL clone: pin set, swap refused, unpin, swap allowed
@@ -140,9 +136,47 @@ describe('rhx clone brain (acceptance)', () => {
         ).toBe(true);
         expect(readdirSync(clonesDir)).toContain(`serial=${scene.serial}`);
       });
+      then('the say verdict is a success, at whatever pace the stub took it', () => {
+        expect(set.stdout).toMatch(SAID_LINE_ALLOWED);
+      });
       then('the tree is locked (visual spot-check)', () => {
         expect(
-          asSnapshotSafe(set.stdout).split(choicePinned).join('<choice>'),
+          asBrainSnapSafe({
+            text: set.stdout,
+            swaps: { [choicePinned]: '<choice>' },
+          }),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t1b] the same choice is pinned again', () => {
+      const set = useThen('the set runs', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: [
+            'clone',
+            'brain',
+            'set',
+            choicePinned,
+            '--pin',
+            '--clone',
+            '@:seat',
+          ],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+        }),
+      );
+      then('it exits 0 and reports the pin unchanged', () => {
+        expect(set.status).toEqual(0);
+        expect(set.stdout).toContain('pin = held, unchanged since');
+        expect(set.stdout).toMatch(SAID_LINE_ALLOWED);
+      });
+      then('the tree is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({
+            text: set.stdout,
+            swaps: { [choicePinned]: '<choice>' },
+          }),
         ).toMatchSnapshot();
       });
     });
@@ -175,6 +209,14 @@ describe('rhx clone brain (acceptance)', () => {
         expect(parsed.pin?.by).toEqual('human');
         expect(parsed.pin?.since).toMatch(/^\d{4}-\d{2}-\d{2}T/);
       });
+      then('the json document is locked', () => {
+        expect(
+          asBrainSnapSafe({
+            text: got.stdout,
+            swaps: { [choicePinned]: '<choice>' },
+          }),
+        ).toMatchSnapshot();
+      });
     });
 
     when('[t3] a `clone say /model <other>` aims at the pinned clone', () => {
@@ -196,7 +238,7 @@ describe('rhx clone brain (acceptance)', () => {
         expect(said.stderr).toContain('rhx clone brain unpin --clone @:seat');
       });
       then('the swap never reached the brain', async () => {
-        const got = await pollForGot({
+        const got = await pollForStubGot({
           address: '@:seat',
           message,
           dir: scene.dir,
@@ -232,6 +274,19 @@ describe('rhx clone brain (acceptance)', () => {
           expect(set.status).toEqual(2);
           expect(set.stderr).toContain(`pinned to '${choicePinned}'`);
         });
+        then('the hint names the one-step re-pin with the set', () => {
+          expect(set.stderr).toContain(
+            `rhx clone brain set '${choiceSwap}' --pin --clone @:seat`,
+          );
+        });
+        then('the refusal is locked (visual spot-check)', () => {
+          expect(
+            asBrainSnapSafe({
+              text: set.stderr,
+              swaps: { [choicePinned]: '<choice>', [choiceSwap]: '<swap>' },
+            }),
+          ).toMatchSnapshot();
+        });
       },
     );
 
@@ -249,6 +304,14 @@ describe('rhx clone brain (acceptance)', () => {
         then('it exits 2 too: a set without --pin never passes a pin', () => {
           expect(set.status).toEqual(2);
           expect(set.stderr).toContain(`pinned to '${choicePinned}'`);
+        });
+        then('the refusal is locked (visual spot-check)', () => {
+          expect(
+            asBrainSnapSafe({
+              text: set.stderr,
+              swaps: { [choicePinned]: '<choice>' },
+            }),
+          ).toMatchSnapshot();
         });
       },
     );
@@ -280,6 +343,14 @@ describe('rhx clone brain (acceptance)', () => {
         expect(unpinned.status).toEqual(0);
         expect(unpinned.stdout).toContain('pin lifted on @:seat');
       });
+      then('the tree is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({
+            text: unpinned.stdout,
+            swaps: { [choicePinned]: '<choice>' },
+          }),
+        ).toMatchSnapshot();
+      });
       then('a second unpin is a no-op success', async () => {
         const again = await invokeRhachetCliBinaryAsync({
           args: ['clone', 'brain', 'unpin', '--clone', '@:seat'],
@@ -289,6 +360,7 @@ describe('rhx clone brain (acceptance)', () => {
         });
         expect(again.status).toEqual(0);
         expect(again.stdout).toContain('no pin on @:seat');
+        expect(asSnapshotSafe(again.stdout)).toMatchSnapshot();
       });
     });
 
@@ -301,7 +373,7 @@ describe('rhx clone brain (acceptance)', () => {
           env: scene.env,
           logOnError: false,
         });
-        const got = await pollForGot({
+        const got = await pollForStubGot({
           address: '@:seat',
           message,
           dir: scene.dir,
@@ -315,6 +387,290 @@ describe('rhx clone brain (acceptance)', () => {
       });
       then('the swap reached the brain', () => {
         expect(roundtrip.got.landed).toBe(true);
+      });
+      then('the say head is locked (visual spot-check)', () => {
+        // only the head: the verdict and its detail race the pty's pace
+        expect(
+          asCloneSayHeadSnapshotSafe({ stdout: roundtrip.said.stdout }),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t8] each verb answers in `--output json`', () => {
+      const docs = useThen('set, unpin, unpin again, and get run as json', async () => {
+        const run = (args: string[]) =>
+          invokeRhachetCliBinaryAsync({
+            args: [...args, '--output', 'json'],
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+        const set = await run([
+          'clone',
+          'brain',
+          'set',
+          choicePinned,
+          '--pin',
+          '--clone',
+          '@:seat',
+        ]);
+        const unpin = await run(['clone', 'brain', 'unpin', '--clone', '@:seat']);
+        const unpinAgain = await run([
+          'clone',
+          'brain',
+          'unpin',
+          '--clone',
+          '@:seat',
+        ]);
+        const getUnpinned = await run([
+          'clone',
+          'brain',
+          'get',
+          '--clone',
+          '@:seat',
+        ]);
+        return { set, unpin, unpinAgain, getUnpinned };
+      });
+      then('`set --output json` carries the clone, the choice, the say, and the pin', () => {
+        expect(docs.set.status).toEqual(0);
+        const parsed = JSON.parse(docs.set.stdout) as {
+          clone: { serial: string; slug: string | null };
+          choice: string;
+          said: { verdict: string };
+          pin: { choice: string; by: string } | null;
+        };
+        expect(parsed.clone).toEqual({ serial: scene.serial, slug: 'seat' });
+        expect(parsed.choice).toEqual(choicePinned);
+        expect(['enqueued', 'released']).toContain(parsed.said.verdict);
+        expect(parsed.pin?.choice).toEqual(choicePinned);
+        expect(parsed.pin?.by).toEqual('human');
+      });
+      then('`unpin --output json` names the pin it lifted', () => {
+        expect(docs.unpin.status).toEqual(0);
+        const parsed = JSON.parse(docs.unpin.stdout) as {
+          lifted: { choice: string } | null;
+          cleared: string;
+        };
+        expect(parsed.lifted?.choice).toEqual(choicePinned);
+        expect(parsed.cleared).toEqual('pinned');
+      });
+      then('a second `unpin --output json` lifts naught', () => {
+        expect(docs.unpinAgain.status).toEqual(0);
+        const parsed = JSON.parse(docs.unpinAgain.stdout) as {
+          lifted: unknown;
+          cleared: string;
+        };
+        expect(parsed.lifted).toBeNull();
+        expect(parsed.cleared).toEqual('absent');
+      });
+      then('`get --output json` on an unpinned clone reads null choice and pin', () => {
+        expect(docs.getUnpinned.status).toEqual(0);
+        const parsed = JSON.parse(docs.getUnpinned.stdout) as {
+          choice: unknown;
+          pin: unknown;
+        };
+        expect(parsed.choice).toBeNull();
+        expect(parsed.pin).toBeNull();
+      });
+      then('every json document is locked', () => {
+        const swaps = { [choicePinned]: '<choice>' };
+        // the say record's probe fields vary with the pty's pace, so its verdict is
+        //   asserted above and its value is masked here
+        const setDoc = JSON.stringify(
+          { ...JSON.parse(docs.set.stdout), said: '<said>' },
+          null,
+          2,
+        );
+        expect({
+          set: asBrainSnapSafe({ text: setDoc, swaps }),
+          unpin: asBrainSnapSafe({ text: docs.unpin.stdout, swaps }),
+          unpinAgain: asBrainSnapSafe({ text: docs.unpinAgain.stdout, swaps }),
+          getUnpinned: asBrainSnapSafe({ text: docs.getUnpinned.stdout, swaps }),
+        }).toMatchSnapshot();
+      });
+    });
+
+    when('[t9] the verbs run inside the clone, with no --clone', () => {
+      const self = useThen('set, get, and unpin run as the clone itself', async () => {
+        const envSelf = { ...scene.env, [CLONE_ENV_KEYS.serial]: scene.serial };
+        const run = (args: string[]) =>
+          invokeRhachetCliBinaryAsync({
+            args,
+            cwd: scene.dir,
+            env: envSelf,
+            logOnError: false,
+          });
+        const set = await run(['clone', 'brain', 'set', choicePinned, '--pin']);
+        const got = await run(['clone', 'brain', 'get', '--output', 'json']);
+        const unpin = await run(['clone', 'brain', 'unpin']);
+        return { set, got, unpin };
+      });
+      then('the set targets the caller own clone and exits 0', () => {
+        expect(self.set.status).toEqual(0);
+        expect(self.set.stdout).toContain('brain set on @:seat');
+      });
+      then('the pin records the caller clone as its author, not `human`', () => {
+        expect(self.got.status).toEqual(0);
+        const parsed = JSON.parse(self.got.stdout) as {
+          pin: { by: string } | null;
+        };
+        expect(parsed.pin?.by).toEqual('@:seat');
+      });
+      then('the unpin lifts the caller own pin', () => {
+        expect(self.unpin.status).toEqual(0);
+        expect(self.unpin.stdout).toContain('pin lifted on @:seat');
+      });
+      then('the three outputs are locked (visual spot-check)', () => {
+        const swaps = { [choicePinned]: '<choice>' };
+        expect(self.set.stdout).toMatch(SAID_LINE_ALLOWED);
+        expect(asBrainSnapSafe({ text: self.set.stdout, swaps })).toMatchSnapshot();
+        expect(asBrainSnapSafe({ text: self.got.stdout, swaps })).toMatchSnapshot();
+        expect(
+          asBrainSnapSafe({ text: self.unpin.stdout, swaps }),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t10] the pin file is corrupt', () => {
+      const journey = useThen('get, then unpin, then get run over it', async () => {
+        writeFileSync(
+          join(
+            scene.dir,
+            '.agent/.actors/actor.via.repo=ambient/clones',
+            `serial=${scene.serial}`,
+            'brain.pin.json',
+          ),
+          '{oops',
+        );
+        const run = (args: string[]) =>
+          invokeRhachetCliBinaryAsync({
+            args,
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+        const getCorrupt = await run(['clone', 'brain', 'get', '--clone', '@:seat']);
+        const unpin = await run(['clone', 'brain', 'unpin', '--clone', '@:seat']);
+        const getAfter = await run(['clone', 'brain', 'get', '--clone', '@:seat']);
+        return { getCorrupt, unpin, getAfter };
+      });
+      then('a read fails loud with the MalfunctionError, never reads as unpinned', () => {
+        expect(journey.getCorrupt.status).toEqual(1);
+        expect(journey.getCorrupt.stderr).toContain('MalfunctionError');
+        expect(journey.getCorrupt.stderr).toContain('is corrupt: bad json');
+        expect(journey.getCorrupt.stderr).toContain(
+          'rhx clone brain unpin --clone @:seat',
+        );
+      });
+      then('the read refusal is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({ text: journey.getCorrupt.stderr, swaps: {} }),
+        ).toMatchSnapshot();
+      });
+      then('the unpin the hint names clears the corrupt record', () => {
+        expect(journey.unpin.status).toEqual(0);
+        expect(journey.unpin.stdout).toContain(
+          'the record was corrupt, bad json, and is cleared',
+        );
+        expect(asSnapshotSafe(journey.unpin.stdout)).toMatchSnapshot();
+      });
+      then('the seat then reads unpinned', () => {
+        expect(journey.getAfter.status).toEqual(0);
+        expect(journey.getAfter.stdout).toContain('pin = none');
+      });
+    });
+
+    when('[t11] a set with no --pin, then a pin, then a move', () => {
+      const choiceFirst = `sonnet-${getUuid().slice(0, 8)}`;
+      const choiceMoved = `fable-${getUuid().slice(0, 8)}`;
+      const journey = useThen('the three sets run in order', async () => {
+        const run = (args: string[]) =>
+          invokeRhachetCliBinaryAsync({
+            args,
+            cwd: scene.dir,
+            env: scene.env,
+            logOnError: false,
+          });
+        const setBare = await run([
+          'clone',
+          'brain',
+          'set',
+          choiceFirst,
+          '--clone',
+          '@:seat',
+        ]);
+        const getBare = await run(['clone', 'brain', 'get', '--clone', '@:seat']);
+        const setPinned = await run([
+          'clone',
+          'brain',
+          'set',
+          choiceFirst,
+          '--pin',
+          '--clone',
+          '@:seat',
+        ]);
+        const setMoved = await run([
+          'clone',
+          'brain',
+          'set',
+          choiceMoved,
+          '--pin',
+          '--clone',
+          '@:seat',
+        ]);
+        const got = await run([
+          'clone',
+          'brain',
+          'get',
+          '--clone',
+          '@:seat',
+          '--output',
+          'json',
+        ]);
+        await run(['clone', 'brain', 'unpin', '--clone', '@:seat']);
+        return { setBare, getBare, setPinned, setMoved, got };
+      });
+      const swaps = (): Record<string, string> => ({
+        [choiceFirst]: '<choice-first>',
+        [choiceMoved]: '<choice-moved>',
+      });
+      then('a set with no --pin on an unpinned seat writes no pin', () => {
+        expect(journey.setBare.status).toEqual(0);
+        expect(journey.setBare.stdout).toContain('pin = none');
+        expect(
+          asBrainSnapSafe({ text: journey.setBare.stdout, swaps: swaps() }),
+        ).toMatchSnapshot();
+      });
+      then('a get after the bare set says only a pin records the choice', () => {
+        expect(journey.getBare.status).toEqual(0);
+        expect(journey.getBare.stdout).toContain(
+          'choice = unrecorded, since only a pin records it',
+        );
+        expect(
+          asBrainSnapSafe({ text: journey.getBare.stdout, swaps: swaps() }),
+        ).toMatchSnapshot();
+      });
+      then('a --pin then writes the first pin', () => {
+        expect(journey.setPinned.status).toEqual(0);
+        expect(journey.setPinned.stdout).toContain(
+          'pin = held',
+        );
+      });
+      then('a --pin to another choice moves the pin, and names the prior', () => {
+        expect(journey.setMoved.status).toEqual(0);
+        expect(journey.setMoved.stdout).toContain(
+          `pin = moved, from ${choiceFirst}`,
+        );
+        expect(
+          asBrainSnapSafe({ text: journey.setMoved.stdout, swaps: swaps() }),
+        ).toMatchSnapshot();
+      });
+      then('the seat reads the moved pin', () => {
+        expect(journey.got.status).toEqual(0);
+        const parsed = JSON.parse(journey.got.stdout) as {
+          pin: { choice: string } | null;
+        };
+        expect(parsed.pin?.choice).toEqual(choiceMoved);
       });
     });
   });
@@ -387,6 +743,12 @@ describe('rhx clone brain (acceptance)', () => {
       then('it exits 2 at the reach check', () => {
         expect(scene.pinnedWhileDead.status).toEqual(2);
         expect(scene.pinnedWhileDead.stderr).toContain('ConstraintError');
+        expect(scene.pinnedWhileDead.stderr).toContain('DEAD');
+      });
+      then('the reach refusal is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({ text: scene.pinnedWhileDead.stderr, swaps: {} }),
+        ).toMatchSnapshot();
       });
       then('no pin is written: the dead seat still reads its prior pin', () => {
         // a file-only read answers for a dead seat too
@@ -414,6 +776,16 @@ describe('rhx clone brain (acceptance)', () => {
             timeoutMs: 5000,
           });
           expect(notice[0]).toContain('--pin --clone @:seat');
+
+          // each line of the notice, not only its command
+          const output = scene.second.bg.getOutput();
+          expect(output).toContain(
+            "🟡 @:seat was pinned to 'opus' on its prior serial; the rebound seat starts unpinned",
+          );
+          expect(output).toContain('└─ 💡 tip');
+          expect(output).toContain(
+            "└─ re-pin it with `rhx clone brain set 'opus' --pin --clone @:seat`",
+          );
         },
       );
       then('the rebound seat starts unpinned', async () => {
@@ -425,6 +797,92 @@ describe('rhx clone brain (acceptance)', () => {
         });
         expect(got.status).toEqual(0);
         expect(got.stdout).toContain('pin = none');
+      });
+    });
+
+    when('[t2] the dead prior seat is unpinned by its serial', () => {
+      const unpinned = useThen('the unpin runs', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: [
+            'clone',
+            'brain',
+            'unpin',
+            '--clone',
+            `@:${scene.first.serial}`,
+          ],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+        }),
+      );
+      then('a dead seat is unpinned, since unpin reads only the file', () => {
+        expect(unpinned.status).toEqual(0);
+        expect(unpinned.stdout).toContain('pin lifted on @:');
+        expect(unpinned.stdout).toContain('opus');
+      });
+      then('the tree is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({ text: unpinned.stdout, swaps: {} }),
+        ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case2b] a socketless @:plain, alive but DEAF', () => {
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'clone-brain-deaf' });
+      const configDir = genTempDir({ slug: 'clone-brain-deaf-cfg' });
+      setupEnrollFixture({ dir });
+      const stubPath = setupRichStubBrainPath({ dir });
+      const env = {
+        ...CLONE_ENV_UNSET,
+        PATH: stubPath,
+        CLAUDE_CONFIG_DIR: configDir,
+      };
+      const { bg } = await enrollCloneAndWaitReady({
+        dir,
+        env,
+        as: '@:plain',
+        extraArgs: ['--no-socket'],
+      });
+      const listed = await pollForCloneListState({ wanted: 'DEAF', dir, env });
+
+      // a pin on a seat that cannot hear is refused at reach, and writes no pin
+      const pinned = await invokeRhachetCliBinaryAsync({
+        args: ['clone', 'brain', 'set', 'opus', '--pin', '--clone', '@:plain'],
+        cwd: dir,
+        env,
+        logOnError: false,
+      });
+      const got = await invokeRhachetCliBinaryAsync({
+        args: ['clone', 'brain', 'get', '--clone', '@:plain'],
+        cwd: dir,
+        env,
+        logOnError: false,
+      });
+      return { bg, listed, pinned, got };
+    });
+    afterAll(async () => {
+      await scene.bg.kill();
+    });
+
+    when('[t0] a pin is set on the DEAF seat', () => {
+      then('the seat read DEAF before the set', () => {
+        expect(scene.listed.stdout).toContain('DEAF');
+      });
+      then('it exits 2 at the reach check, and names DEAF', () => {
+        expect(scene.pinned.status).toEqual(2);
+        expect(scene.pinned.stderr).toContain('ConstraintError');
+        expect(scene.pinned.stderr).toContain('DEAF');
+      });
+      then('the reach refusal is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({ text: scene.pinned.stderr, swaps: {} }),
+        ).toMatchSnapshot();
+      });
+      then('no pin is written', () => {
+        expect(scene.got.status).toEqual(0);
+        expect(scene.got.stdout).toContain('pin = none');
       });
     });
   });
@@ -463,6 +921,9 @@ describe('rhx clone brain (acceptance)', () => {
         expect(set.status).toEqual(2);
         expect(set.stderr).toContain('withheld');
       });
+      then('the failure is locked (visual spot-check)', () => {
+        expect(asBrainSnapSafe({ text: set.stderr, swaps: {} })).toMatchSnapshot();
+      });
       then('the pin written before the say is removed', async () => {
         const got = await invokeRhachetCliBinaryAsync({
           args: ['clone', 'brain', 'get', '--clone', '@:seat'],
@@ -497,6 +958,9 @@ describe('rhx clone brain (acceptance)', () => {
         expect(got.stderr).toContain('not inside one');
         expect(got.stderr).toContain('--clone @:<slug|serial>');
       });
+      then('the refusal is locked (visual spot-check)', () => {
+        expect(asBrainSnapSafe({ text: got.stderr, swaps: {} })).toMatchSnapshot();
+      });
     });
 
     when('[t1] `clone brain get` names a clone that does not exist', () => {
@@ -513,6 +977,9 @@ describe('rhx clone brain (acceptance)', () => {
         expect(got.stderr).toContain("no clone answers to '@:ghost'");
         expect(got.stderr).toContain('rhx clone list');
       });
+      then('the refusal is locked (visual spot-check)', () => {
+        expect(asBrainSnapSafe({ text: got.stderr, swaps: {} })).toMatchSnapshot();
+      });
     });
 
     when('[t2] `clone brain set` gets a choice with a line break', () => {
@@ -528,6 +995,51 @@ describe('rhx clone brain (acceptance)', () => {
         expect(set.status).toEqual(2);
         expect(set.stderr).toContain('one token');
         expect(set.stderr).not.toContain('no clone answers');
+      });
+      then('the refusal is locked (visual spot-check)', () => {
+        expect(asBrainSnapSafe({ text: set.stderr, swaps: {} })).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] `clone brain set` runs with no address', () => {
+      const set = useThen('the set runs', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'brain', 'set', 'opus'],
+          cwd: scene.dir,
+          env: CLONE_ENV_UNSET,
+          logOnError: false,
+        }),
+      );
+      then('it exits 2 and names its own usage', () => {
+        expect(set.status).toEqual(2);
+        expect(set.stderr).toContain('not inside one');
+        expect(set.stderr).toContain(
+          'rhx clone brain set <choice> --clone @:<slug|serial>',
+        );
+      });
+      then('the refusal is locked (visual spot-check)', () => {
+        expect(asBrainSnapSafe({ text: set.stderr, swaps: {} })).toMatchSnapshot();
+      });
+    });
+
+    when('[t4] `clone brain unpin` runs with no address', () => {
+      const unpinned = useThen('the unpin runs', async () =>
+        invokeRhachetCliBinaryAsync({
+          args: ['clone', 'brain', 'unpin'],
+          cwd: scene.dir,
+          env: CLONE_ENV_UNSET,
+          logOnError: false,
+        }),
+      );
+      then('it exits 2 and names its own usage', () => {
+        expect(unpinned.status).toEqual(2);
+        expect(unpinned.stderr).toContain('not inside one');
+        expect(unpinned.stderr).toContain('rhx clone brain unpin --clone');
+      });
+      then('the refusal is locked (visual spot-check)', () => {
+        expect(
+          asBrainSnapSafe({ text: unpinned.stderr, swaps: {} }),
+        ).toMatchSnapshot();
       });
     });
   });

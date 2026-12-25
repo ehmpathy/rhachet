@@ -1,15 +1,5 @@
-import type { CloneBrainPin } from '@src/domain.objects/CloneBrainPin';
+import type { CloneBrainSetPinOutcome } from '@src/domain.operations/clone/brain/asCloneBrainPinOutcome';
 import type { CloneSayRecord } from '@src/domain.operations/clone/socket/asCloneSayRecord';
-
-/**
- * .what = how a `set` changed the pin
- * .why = the outcomes that name a prior pin carry it, so the tree can never print an absent one
- */
-export type CloneBrainSetPinOutcome =
-  | { outcome: 'none' }
-  | { outcome: 'held' }
-  | { outcome: 'unchanged'; prior: CloneBrainPin }
-  | { outcome: 'moved'; prior: CloneBrainPin };
 
 /**
  * .what = the `said = …` phrase for the say a `set` sent
@@ -22,18 +12,18 @@ const asSaidPhrase = (input: { verdict: CloneSayRecord['verdict'] }): string =>
     : input.verdict;
 
 /**
- * .what = the closing `pin` lines of the set tree, per outcome
- * .why = a held pin hands over its lift command; the other outcomes state one fact
+ * .what = the last `pin` lines of the set tree, per outcome
+ * .why = a fresh pin hands over its lift command as a tip; the other outcomes say one fact
  */
 const asPinLines = (input: {
   pin: CloneBrainSetPinOutcome;
-  addressCanonical: string;
+  addressShown: string;
 }): string[] => {
   if (input.pin.outcome === 'held')
     return [
       '   └─ pin = held',
-      '      └─ lift it',
-      `         └─ rhx clone brain unpin --clone ${input.addressCanonical}`,
+      '      └─ 💡 tip',
+      `         └─ lift it with \`rhx clone brain unpin --clone ${input.addressShown}\``,
     ];
   if (input.pin.outcome === 'unchanged')
     return [`   └─ pin = held, unchanged since ${input.pin.prior.since}`];
@@ -46,12 +36,11 @@ const asPinLines = (input: {
  * .what = render the stdout tree of `rhx clone brain set`
  * .why = one owner for the shape, so the verb stays a narrative and the stdout is unit-tested
  *
- * .note = the header shows the human address; the lift command carries the canonical one,
- *   so a slugless clone's command names its full serial and resolves to one clone
+ * .note = a human channel, so the lift command carries the human address the header
+ *   shows; a short serial finds one clone, as every 4+ hex prefix does
  */
 export const asCloneBrainSetTree = (input: {
   addressShown: string;
-  addressCanonical: string;
   choice: string;
   said: CloneSayRecord;
   pin: CloneBrainSetPinOutcome;
@@ -60,5 +49,5 @@ export const asCloneBrainSetTree = (input: {
     `😶🧠 brain set on ${input.addressShown}`,
     `   ├─ choice = ${input.choice}`,
     `   ├─ said = ${asSaidPhrase({ verdict: input.said.verdict })}`,
-    ...asPinLines({ pin: input.pin, addressCanonical: input.addressCanonical }),
+    ...asPinLines({ pin: input.pin, addressShown: input.addressShown }),
   ].join('\n');

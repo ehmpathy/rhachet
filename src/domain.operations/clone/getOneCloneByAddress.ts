@@ -18,6 +18,8 @@ export const getOneCloneByAddress = (input: {
     repoPath: input.repoPath,
     ref: asCloneRef({ raw: input.address }),
   });
+
+  // an unknown address fails loud, never a silent no-op
   if (cloneFound === null)
     throw new ConstraintError(`no clone answers to '${input.address}'`, {
       hint: 'list clones with `rhx clone list`',

@@ -1,16 +1,18 @@
 import type { Command } from 'commander';
 
 import { asCloneBrainPinRefusal } from '@src/domain.operations/clone/brain/asCloneBrainPinRefusal';
-import { getOneCloneBrainPin } from '@src/domain.operations/clone/brain/getOneCloneBrainPin';
-import { isBrainCliModelCommand } from '@src/domain.operations/clone/brain/isBrainCliModelCommand';
+import { getOneCloneBrainPinAgainstMessage } from '@src/domain.operations/clone/brain/getOneCloneBrainPinAgainstMessage';
 import { CLONE_SUBMIT_VERIFY_TIMEOUT_MS } from '@src/domain.operations/clone/constants';
 import { BOOT_CACHE_LEAD_UNANSWERED_MS } from '@src/domain.operations/clone/fleet/asBootCacheLeadDecision';
 import { getCloneLiveSocketPath } from '@src/domain.operations/clone/getCloneLiveSocketPath';
 import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { asCloneSayAwaitTarget } from '@src/domain.operations/clone/socket/asCloneSayAwaitTarget';
+import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
+import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { asCliOutputMode } from './asCliOutputMode';
+import { asCloneSayWaitLineSink } from './asCloneSayWaitLineSink';
 import { execCloneSay } from './execCloneSay';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
 import { renderCliOutput } from './renderCliOutput';
@@ -43,7 +45,7 @@ const readStdin = async (): Promise<string> => {
  *   - a dead/unknown address fails LOUD with the fix — never a silent drop
  *     (rule.forbid.failhide) — so a caller always knows a dispatch did not land
  *   - a `/model …` aimed at a clone whose brain is pinned is refused before a byte
- *     reaches its pty: every brain swap a route, hook, or peer sends arrives here
+ *     reaches its pty: every brain swap a caller, hook, or peer clone sends arrives here
  *
  * .note = `--what @stdin` reads the message off a pipe; an interactive tty with
  *   `@stdin` gets a hint so a human is not left wondering why it waits
@@ -126,15 +128,22 @@ export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
             // precedes the pin guard: for a dead seat, "dead" is the fact to act on first
             const socketPath = await getCloneLiveSocketPath({
               clone: cloneFound,
+              currentHostHash: getHomeHash(),
             });
 
-            // a pinned brain refuses every `/model`, whoever sends it — a route, a hook,
-            // a peer, or the clone itself. the guard reads the TARGET's pin, never the caller
-            const pin = isBrainCliModelCommand({ message })
-              ? getOneCloneBrainPin({ clone: cloneFound })
-              : null;
+            // a pinned brain refuses every `/model`, whoever sends it — a shell, a hook,
+            // a peer clone, or the clone itself. the guard reads the TARGET's pin, never the caller
+            const pin = getOneCloneBrainPinAgainstMessage({
+              clone: cloneFound,
+              message,
+            });
             if (pin !== null)
-              throw asCloneBrainPinRefusal({ clone: cloneFound, pin, message });
+              throw asCloneBrainPinRefusal({
+                clone: cloneFound,
+                pin,
+                message,
+                via: { verb: 'say' },
+              });
 
             // dispatch, observe, decide — a failure verdict throws with its own exit code
             const { report, record } = await execCloneSay({
@@ -145,7 +154,8 @@ export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
               force,
               targetAsked,
               debug: opts.debug === true,
-              mode,
+              callerSerial: process.env[CLONE_ENV_KEYS.serial] ?? null,
+              logWaitLine: asCloneSayWaitLineSink({ repoPath, mode }),
             });
 
             // status feedback (rule.require.status-feedback): the clone talk header

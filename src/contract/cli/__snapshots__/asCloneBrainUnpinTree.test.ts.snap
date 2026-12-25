@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneBrainUnpinTree given: [case1] a pinned clone then: it reports the pin lifted and the brain unchanged 1`] = `
+"😶🧠 pin lifted on @:seat
+   └─ choice = opus, unchanged"
+`;
+
+exports[`asCloneBrainUnpinTree given: [case2] an unpinned clone then: it reports a no-op 1`] = `
+"😶🧠 no pin on @:seat
+   └─ naught to lift"
+`;
+
+exports[`asCloneBrainUnpinTree given: [case3] a clone with a corrupt pin record then: it reports the record cleared, with no choice to name 1`] = `
+"😶🧠 pin lifted on @:seat
+   └─ the record was corrupt, bad json, and is cleared"
+`;

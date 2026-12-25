@@ -21,13 +21,11 @@ import {
 import { computeCloneSayVerdict } from '@src/domain.operations/clone/socket/computeCloneSayVerdict';
 import { getCloneInputStateOrBlind } from '@src/domain.operations/clone/socket/getCloneInputStateOrBlind';
 import { getCloneSayObservation } from '@src/domain.operations/clone/socket/getCloneSayObservation';
-import { sayClone } from '@src/domain.operations/clone/socket/sayClone';
 import { throwCloneSayFailure } from '@src/domain.operations/clone/socket/throwCloneSayFailure';
 import { writeCloneSayDebugLog } from '@src/domain.operations/clone/socket/writeCloneSayDebugLog';
-import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
-import type { CliOutputMode } from './asCliOutputMode';
 import { asCloneSayReachFault } from './asCloneSayReachFault';
+import { sayCloneOrCaptureFault } from './sayCloneOrCaptureFault';
 
 /**
  * .what = the dispatch instant, as a Date and as its iso stamp
@@ -40,6 +38,24 @@ const asDispatchInstant = (input: {
   const dispatchedAt = new Date(input.atMs);
   return { dispatchedAt, dispatchedAtStamp: dispatchedAt.toISOString() };
 };
+
+/**
+ * .what = whether a self-say asked to await `release`, which it can never reach
+ * .why = names the one case that owes the caller a notice of the clamp to `enqueue`
+ */
+const isSelfSayReleaseAsked = (input: {
+  toSelf: boolean;
+  targetAsked: CloneSayAwaitTarget;
+}): boolean => input.toSelf && input.targetAsked === 'release';
+
+/**
+ * .what = whether this say owes a debug capture: always on a failure, on success only under `--debug`
+ * .why = names the capture decision, so the write below reads as one question
+ */
+const isCloneSayDebugCaptureOwed = (input: {
+  channel: CloneSayReport['channel'];
+  debug: boolean;
+}): boolean => input.channel === 'failure' || input.debug;
 
 /**
  * .what = dispatch one message into a LIVE clone, observe where it lands, and return the
@@ -60,19 +76,13 @@ export const execCloneSay = async (input: {
   force: boolean;
   targetAsked: CloneSayAwaitTarget;
   debug: boolean;
-  mode: CliOutputMode;
+  callerSerial: string | null;
+  logWaitLine: (line: string) => void;
 }): Promise<{
   report: Extract<CloneSayReport, { channel: 'success' }>;
   record: CloneSayRecord;
 }> => {
-  const {
-    repoPath,
-    clone: cloneFound,
-    socketPath,
-    message,
-    force,
-    mode,
-  } = input;
+  const { repoPath, clone: cloneFound, socketPath, message, force } = input;
 
   // a self-say DISPATCHES like any other, and clamps its await target to
   // `enqueue` — the one knob a self-say cannot reach. `released` needs an empty
@@ -87,10 +97,10 @@ export const execCloneSay = async (input: {
   //   the refusal closed a key capability with no wisher call
   const toSelf = isCloneSayToSelf({
     targetSerial: cloneFound.serial,
-    callerSerial: process.env[CLONE_ENV_KEYS.serial] ?? null,
+    callerSerial: input.callerSerial,
   });
   const target = toSelf ? 'enqueue' : input.targetAsked;
-  if (toSelf && input.targetAsked === 'release')
+  if (isSelfSayReleaseAsked({ toSelf, targetAsked: input.targetAsked }))
     console.error(
       'ℹ a self-say awaits `enqueue`, never `release` — your own queue cannot drain while this say runs',
     );
@@ -104,21 +114,14 @@ export const execCloneSay = async (input: {
   // a cold fleet writes the boot once: a clone's first say waits, bounded, while
   //   another clone of the same boot has a first request in flight. the wait sits
   //   before the baseline, so the baseline reads the screen the dispatch will meet.
-  //   a gate fault prints its cause and lets the say go unheld. under `--output json`
-  //   stderr is a machine channel, so the hold lines go to the durable trace log.
-  //   a client command (`/model …`) sends no request, so it neither claims nor waits
+  //   a gate fault prints its cause and lets the say go unheld. the caller picks
+  //   where the wait lines go (`asCloneSayWaitLineSink`), since only it knows the
+  //   output mode. a client command (`/model …`) sends no request, so it neither
+  //   claims nor waits
   if (!isBrainCliClientCommand({ message }))
     await holdFirstSayForBootCacheOrUnheld(
       { repoPath, clone: cloneFound },
-      {
-        log: {
-          // the trace sink writes a line as given, so each hold line ends its own row
-          error:
-            mode === 'json'
-              ? (line) => getOneCloneTraceSinkToLog({ repoPath })(`${line}\n`)
-              : (line) => console.error(line),
-        },
-      },
+      { log: { error: input.logWaitLine } },
     );
 
   const baselineTranscriptCount = getCloneSubmittedCount({
@@ -135,7 +138,7 @@ export const execCloneSay = async (input: {
   //   dispatch verifies by transcript regardless (case=4)
   //
   // `debug: true` attaches the raw grid to this reply. it costs one screen's
-  // rows over a local socket, and it buys the BEFORE half of the failure log —
+  // grid lines over a local socket, and it buys the BEFORE half of the failure log —
   // without it a reader sees the post-dispatch screen with no prior screen to
   // diff it against, which is half the instrument
   // the degrade trace goes to the durable log alone — stderr is this verb's machine
@@ -158,44 +161,35 @@ export const execCloneSay = async (input: {
   const { dispatchedAt, dispatchedAtStamp } = asDispatchInstant({
     atMs: dispatchedAtMs,
   });
-  // 🔴 the throw is CAUGHT solely to capture, and re-raised unchanged. every one of
-  //   the six verdicts is decided downstream of this call, so a reach fault (`wedged`,
-  //   `exited-mid-dispatch`) bypasses the verdict machinery AND the capture below it
-  //   — measured 2026-09-18, where a joker run wedged twice at exactly 30000ms while
-  //   both messages demonstrably LANDED and wrote no diagnostic at all. that left the
-  //   one failure class that blocks a reliable say as the one class with no instrument
-  //
-  // .note = this is NOT a failhide. the error is re-thrown byte for byte, so the exit
-  //   code, the stderr text, and the machine channel are untouched (V13); the catch
-  //   adds a file append and no more. the append itself never throws — the writer
-  //   degrades a write fault to `null` and traces it
-  const dispatch = await (async () => {
-    try {
-      return await sayClone({ socketPath, message, force });
-    } catch (error) {
-      writeCloneSayDebugLog({
-        repoPath,
-        at: dispatchedAt,
-        capture: {
-          at: dispatchedAtStamp,
-          address: asCloneAddressHuman(cloneFound),
-          serial: cloneFound.serial,
-          slug: cloneFound.slug,
-          message,
-          force,
-          target,
-          timeoutMs: CLONE_SUBMIT_VERIFY_TIMEOUT_MS,
-          baseline,
-          baselineReply: baselineProbe,
-          fault: asCloneSayReachFault({
-            error,
-            sinceDispatchMs: Date.now() - dispatchedAtMs,
-          }),
-        },
-      });
-      throw error;
-    }
-  })();
+  // 🔴 a reach fault skips every verdict below, so it is captured at the dispatch —
+  //   measured 2026-09-18, where a joker run wedged twice at exactly 30000ms while both
+  //   messages LANDED and wrote no diagnostic at all. the writer never throws
+  const dispatch = await sayCloneOrCaptureFault(
+    { socketPath, message, force },
+    {
+      captureFault: ({ error }) =>
+        writeCloneSayDebugLog({
+          repoPath,
+          at: dispatchedAt,
+          capture: {
+            at: dispatchedAtStamp,
+            address: asCloneAddressHuman(cloneFound),
+            serial: cloneFound.serial,
+            slug: cloneFound.slug,
+            message,
+            force,
+            target,
+            timeoutMs: CLONE_SUBMIT_VERIFY_TIMEOUT_MS,
+            baseline,
+            baselineReply: baselineProbe,
+            fault: asCloneSayReachFault({
+              error,
+              sinceDispatchMs: Date.now() - dispatchedAtMs,
+            }),
+          },
+        }),
+    },
+  );
 
   // observe where the message sits — a withheld refusal skips the observe (its
   // screen is null in the verdict); a delivered dispatch polls the transcript
@@ -238,7 +232,7 @@ export const execCloneSay = async (input: {
   const record = asCloneSayRecord({ outcome, clone: cloneFound });
 
   // the diagnostic stream: append the whole decision record — the baseline, every
-  // cycle's raw read, the decided outcome, and the exact grid rows the classifier
+  // cycle's raw read, the decided outcome, and the exact grid lines the classifier
   // saw — to a gitignored day log. a verdict is one word about many inputs, and
   // without them two rival causes of the same residual cannot be parted from the
   // CLI at all (measured 2026-09-16, F15). the write never throws and touches
@@ -252,28 +246,30 @@ export const execCloneSay = async (input: {
   //   to work on a live peer, because every post-cure say returned `released` and
   //   captured naught. it stays OPT-IN on the happy path so a daemon's steady
   //   traffic grows no log nobody reads (the default is byte-for-byte unchanged)
-  const captured =
-    report.channel === 'failure' || input.debug
-      ? writeCloneSayDebugLog({
-          repoPath,
-          at: dispatchedAt,
-          capture: {
-            at: dispatchedAtStamp,
-            address: addressShown,
-            serial: cloneFound.serial,
-            slug: cloneFound.slug,
-            message,
-            force,
-            target,
-            timeoutMs: CLONE_SUBMIT_VERIFY_TIMEOUT_MS,
-            baseline,
-            baselineReply: baselineProbe,
-            observation,
-            outcome,
-            trail: observed.trail,
-          },
-        })
-      : null;
+  const captured = isCloneSayDebugCaptureOwed({
+    channel: report.channel,
+    debug: input.debug,
+  })
+    ? writeCloneSayDebugLog({
+        repoPath,
+        at: dispatchedAt,
+        capture: {
+          at: dispatchedAtStamp,
+          address: addressShown,
+          serial: cloneFound.serial,
+          slug: cloneFound.slug,
+          message,
+          force,
+          target,
+          timeoutMs: CLONE_SUBMIT_VERIFY_TIMEOUT_MS,
+          baseline,
+          baselineReply: baselineProbe,
+          observation,
+          outcome,
+          trail: observed.trail,
+        },
+      })
+    : null;
 
   // failure verdicts land on stderr with the class that sets the exit code —
   // the trio rides the thrown error's metadata, which asCliErrorJson projects
@@ -290,7 +286,7 @@ export const execCloneSay = async (input: {
   // the success line stays byte-for-byte what it was (V13) and a `--output json`
   // consumer's stdout parses unchanged. a failure carries the path in its metadata
   if (captured !== null)
-    console.error(`🔍 clone say capture appended → ${captured}`);
+    console.error(`ℹ clone say capture appended → ${captured}`);
 
   return { report, record };
 };

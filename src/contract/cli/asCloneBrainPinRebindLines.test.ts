@@ -4,11 +4,14 @@ import { genSampleCloneBrainPin } from '@src/.test/assets/genSampleCloneBrainPin
 
 import { asCloneBrainPinRebindLines } from './asCloneBrainPinRebindLines';
 
+const serial = '49b41f88-0000-4000-8000-000000000000';
+
 describe('asCloneBrainPinRebindLines', () => {
   given('[case1] a slug rebound over a pinned prior serial', () => {
     const lines = asCloneBrainPinRebindLines({
       isRebound: true,
       slug: 'seat',
+      serial,
       pinPrior: genSampleCloneBrainPin(),
     });
     then('it names the prior choice and that the seat starts unpinned', () => {
@@ -31,6 +34,7 @@ describe('asCloneBrainPinRebindLines', () => {
         asCloneBrainPinRebindLines({
           isRebound: false,
           slug: 'seat',
+          serial,
           pinPrior: genSampleCloneBrainPin(),
         }),
       ).toEqual([]);
@@ -40,6 +44,7 @@ describe('asCloneBrainPinRebindLines', () => {
         asCloneBrainPinRebindLines({
           isRebound: true,
           slug: 'seat',
+          serial,
           pinPrior: null,
         }),
       ).toEqual([]);
@@ -49,6 +54,7 @@ describe('asCloneBrainPinRebindLines', () => {
         asCloneBrainPinRebindLines({
           isRebound: true,
           slug: null,
+          serial,
           pinPrior: genSampleCloneBrainPin(),
         }),
       ).toEqual([]);

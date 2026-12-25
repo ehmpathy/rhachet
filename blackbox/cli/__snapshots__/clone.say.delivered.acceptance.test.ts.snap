@@ -59,7 +59,7 @@ exports[`rhx clone reach (acceptance) given: [case12] a clone whose write reache
 "
 `;
 
-exports[`rhx clone reach (acceptance) given: [case13b] a SUCCESS verdict with --debug — the other half of the stream when: [t0] a say that SUCCEEDS, with --debug then: the capture NOTICE is a caller-faced contract, so it is snapped 1`] = `"🔍 clone say capture appended → /TMP_TEST_DIR/.agent/.cache/repo=rhachet/skill=clone-say/debug.__DATE__.log"`;
+exports[`rhx clone reach (acceptance) given: [case13b] a SUCCESS verdict with --debug — the other half of the stream when: [t0] a say that SUCCEEDS, with --debug then: the capture NOTICE is a caller-faced contract, so it is snapped 1`] = `"ℹ clone say capture appended → /TMP_TEST_DIR/.agent/.cache/repo=rhachet/skill=clone-say/debug.__DATE__.log"`;
 
 exports[`rhx clone reach (acceptance) given: [case15] an idle clone asked for the STRONGEST await target when: [t0] a say with an EXPLICIT \`--await release\` then: the released json envelope under \`--await release\` is locked 1`] = `
 "{

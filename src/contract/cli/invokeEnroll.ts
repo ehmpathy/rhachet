@@ -897,6 +897,7 @@ const performEnroll = async (input: {
   asCloneBrainPinRebindLines({
     isRebound: result.outcome === 'rebound',
     slug,
+    serial: result.clone.serial,
     pinPrior,
   }).forEach((line) => console.error(line));
 
