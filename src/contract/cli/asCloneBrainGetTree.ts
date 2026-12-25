@@ -1,6 +1,5 @@
 import type { CloneBrainPin } from '@src/domain.objects/CloneBrainPin';
-
-import { asCloneBrainPinByHuman } from './asCloneBrainPinByHuman';
+import { asCloneBrainPinByHuman } from '@src/domain.operations/clone/brain/asCloneBrainPinByHuman';
 
 /**
  * .what = render the stdout tree of `rhx clone brain get`

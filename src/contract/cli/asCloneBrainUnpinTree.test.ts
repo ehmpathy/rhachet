@@ -68,4 +68,16 @@ describe('asCloneBrainUnpinTree', () => {
       expect(tree).toMatchSnapshot();
     });
   });
+
+  given('[case5] a pin lifted by a slugless clone', () => {
+    then('the lifter shows by its short serial, never the full one', () => {
+      const tree = asCloneBrainUnpinTree({
+        addressShown: '@:seat',
+        pinPrior: { status: 'pinned', pin: genSampleCloneBrainPin() },
+        lift: { by: '@:7c3a91d0-0000-4000-8000-000000000000', isSelf: false },
+      });
+      expect(tree).toContain('└─ by = @:7c3a91d0');
+      expect(tree).not.toContain('7c3a91d0-0000');
+    });
+  });
 });

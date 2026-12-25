@@ -7,6 +7,7 @@ import {
   SAMPLE_PIN_SINCE,
 } from '@src/.test/assets/genSampleCloneBrainPin';
 import { genSampleCloneOndiskInmem } from '@src/.test/assets/genSampleCloneOndiskInmem';
+import { CloneBrainPin } from '@src/domain.objects/CloneBrainPin';
 
 import { asCloneBrainPinRefusal } from './asCloneBrainPinRefusal';
 
@@ -102,6 +103,35 @@ describe('asCloneBrainPinRefusal', () => {
     });
     then('the whole refusal matches its snapshot', () => {
       expect(asRefusalSnapshotSafe({ error })).toMatchSnapshot();
+    });
+  });
+
+  given('[case4] a pin set by a slugless clone', () => {
+    const ownerSerial = '7c3a91d0-0000-4000-8000-000000000000';
+    const error = asCloneBrainPinRefusal({
+      clone: genSampleCloneOndiskInmem({ slug: 'seat' }),
+      pin: new CloneBrainPin({
+        choice: 'opus',
+        since: SAMPLE_PIN_SINCE,
+        by: `@:${ownerSerial}`,
+      }),
+      message: '/model haiku',
+      via: { verb: 'say' },
+    });
+    then(
+      'the hint names the owner by its short serial, as a human reads it',
+      () => {
+        expect(error.metadata?.hint).toEqual(
+          "only the pin's owner (@:7c3a91d0) lifts it, never a route inside the seat: rhx clone brain unpin --clone @:seat",
+        );
+      },
+    );
+    then('the pin record keeps the full serial, for a machine', () => {
+      expect(error.metadata?.pin).toEqual({
+        choice: 'opus',
+        since: `${SAMPLE_PIN_SINCE}`,
+        by: `@:${ownerSerial}`,
+      });
     });
   });
 });

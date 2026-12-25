@@ -5,6 +5,7 @@ import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
 
 import { asCloneAddressCanonical } from '../asCloneAddressCanonical';
 import { asCloneAddressHuman } from '../asCloneAddressHuman';
+import { asCloneBrainPinByHuman } from './asCloneBrainPinByHuman';
 
 /**
  * .what = the one command that clears a refusal, per the verb that was refused
@@ -43,8 +44,10 @@ const asRefusedShown = (input: {
  *   so one owner keeps the header, the pin metadata, and the hint in lockstep
  *
  * .note = a ConstraintError, so exit 2: the caller must act on the pin first
- * .note = the header shows the human address; the hint, a machine channel, carries the
- *   canonical one, so the command resolves to exactly one clone
+ * .note = the header shows the human address; the hint's command carries the canonical one,
+ *   so it resolves to exactly one clone
+ * .note = the hint names the owner as a human reads it (a slugless owner by its short
+ *   serial); `pin.by` keeps the full record, for a machine that parses it
  */
 export const asCloneBrainPinRefusal = (input: {
   clone: CloneOndisk;
@@ -63,7 +66,7 @@ export const asCloneBrainPinRefusal = (input: {
       },
       hint: asRefusalHint({
         addressCanonical: asCloneAddressCanonical(input.clone),
-        pinBy: input.pin.by,
+        pinBy: asCloneBrainPinByHuman({ by: input.pin.by }),
         via: input.via,
       }),
     },

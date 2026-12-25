@@ -1,19 +1,23 @@
+import { asCloneBrainPinByHuman } from '@src/domain.operations/clone/brain/asCloneBrainPinByHuman';
 import type { CloneBrainPinRecord } from '@src/domain.operations/clone/brain/getOneCloneBrainPinRecord';
 
 /**
  * .what = the `by` lines of a lift: who lifted the pin, and a caution on a self-lift
  * .why = rhachet keeps no owner identity, so the lift cannot be refused to the pinned clone
  *   itself; it is named instead, so a lift by the seat a pin constrains is never silent
+ * .note = a human channel, so a slugless lifter shows by its short serial
  */
 const asLiftByLines = (input: {
   lift: { by: string; isSelf: boolean };
-}): string[] =>
-  input.lift.isSelf
+}): string[] => {
+  const byLine = `   └─ by = ${asCloneBrainPinByHuman({ by: input.lift.by })}`;
+  return input.lift.isSelf
     ? [
-        `   └─ by = ${input.lift.by}`,
+        byLine,
         '      └─ 🟡 the pinned clone lifted its own pin, so its next swap meets no pin',
       ]
-    : [`   └─ by = ${input.lift.by}`];
+    : [byLine];
+};
 
 /**
  * .what = render the stdout tree of `rhx clone brain unpin`

@@ -1,5 +1,5 @@
-import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
-import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
+import { asCloneAddressHuman } from '../asCloneAddressHuman';
+import { asCloneRef } from '../asCloneRef';
 
 /**
  * .what = the human form of a pin's stored `by`: `human`, `@:<slug>`, or `@:<short-serial>`
