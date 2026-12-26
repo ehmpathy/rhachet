@@ -623,7 +623,11 @@ describe('shell dispatch', () => {
       });
 
       then('the bundle boots the role, and jit never runs', () => {
-        expect(result.status).toEqual(0);
+        // status and stderr asserted together, so a red run names its cause in the log
+        expect({ status: result.status, stderr: result.stderr }).toEqual({
+          status: 0,
+          stderr: '',
+        });
         expect(result.stdout).toContain('define.rhachet.v3');
         expect(result.stdout).not.toContain('JIT');
       });
