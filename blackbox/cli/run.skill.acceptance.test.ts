@@ -150,7 +150,7 @@ describe('rhachet run', () => {
 
       /**
        * .why = this row walks the BUN `run` entry (`bin/run` dispatches `run` to
-       *        `run.bun.rhachet-run.bc`), which is its own process root and so owns its own
+       *        `run.bun.rhachet-run.js`), which is its own process root and so owns its own
        *        last error handler. it had NONE, so a `ConstraintError` escaped to bun's default
        *        render and exited 1 rather than the 2 its class documents
        */

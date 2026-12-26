@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`published files given: [case1] the repo, built when: [t0] it is packed for publish then: the bin dir file list matches the snapshot, so an added or dropped file shows in review 1`] = `
+[
+  "bin/hooks.dispatch.sh",
+  "bin/rhx",
+  "bin/run",
+  "bin/run.bun",
+  "bin/run.bun.rhachet-roles.js",
+  "bin/run.bun.rhachet-roles.js.jsc",
+  "bin/run.bun.rhachet-run.js",
+  "bin/run.bun.rhachet-run.js.jsc",
+  "bin/run.jit",
+]
+`;

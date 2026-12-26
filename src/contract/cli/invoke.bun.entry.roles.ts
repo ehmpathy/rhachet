@@ -21,7 +21,7 @@ const _invoke = async (): Promise<void> => {
   const program = new Command();
   program
     .name('rhachet')
-    .description('bun binary for rhachet roles (boot/cost)');
+    .description('bun bundle for rhachet roles (boot/cost)');
 
   const rolesCommand = program
     .command('roles')

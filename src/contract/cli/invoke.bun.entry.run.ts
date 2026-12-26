@@ -13,7 +13,7 @@ const _invoke = async (): Promise<void> => {
   const program = new Command();
   program
     .name('rhachet')
-    .description('bun binary for rhachet run')
+    .description('bun bundle for rhachet run')
     .enablePositionalOptions(); // required for subcommand passThroughOptions
 
   invokeRun({ program });

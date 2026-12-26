@@ -4,11 +4,11 @@
 # .why = routes to bun (fast) or jit (flexible) dispatcher
 #
 # architecture:
-#   run, roles boot/cost → run.bun (bun compiled, reads the filesystem)
+#   run, roles boot/cost → run.bun (bun bundles, read the filesystem)
 #   boot/cost            → the same, via the short alias below
 #   *                    → run.jit (jit, imports from npm packages)
 #
-# .note = run.bun does finer-grained dispatch to .bc binaries
+# .note = run.bun does finer-grained dispatch to the bytecode bundles
 ######################################################################
 
 # resolve script directory (handles symlinks from node_modules/.bin/)
