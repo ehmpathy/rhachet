@@ -1,0 +1,82 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`build:compile:bun checks given: [case1] check:before when: [t0] the build bun is off the pin then: the render matches the snapshot 1`] = `
+{
+  "stderr": "
+✋ ConstraintError: build bun differs from the pinned runtime
+   ├─ build bun = <build-bun-version>
+   ├─ pinned    = 0.0.1, from package.json optionalDependencies.bun
+   └─ fix
+      ├─ pin \`bun\` to <build-bun-version> in optionalDependencies
+      └─ or build with bun 0.0.1
+",
+  "stdout": "🔍 bun check...
+",
+}
+`;
+
+exports[`build:compile:bun checks given: [case1] check:before when: [t1] the build bun equals the pin then: the render matches the snapshot 1`] = `
+{
+  "stderr": "",
+  "stdout": "🔍 bun check...
+👌 bun installed: <build-bun-version>
+",
+}
+`;
+
+exports[`build:compile:bun checks given: [case2] check:after, with every bundle present when: [t0] the check runs then: the render matches the snapshot 1`] = `
+{
+  "stderr": "",
+  "stdout": "🔍 bytecode check...
+👌 bytecode bundles created
+   ├─ bin/run.bun.rhachet-run.js.jsc
+   └─ bin/run.bun.rhachet-roles.js.jsc
+",
+}
+`;
+
+exports[`build:compile:bun checks given: [case3] check:after, with a bundle absent when: [t0] only the run bundle is absent then: the render matches the snapshot 1`] = `
+{
+  "stderr": "
+💥 MalfunctionError: bytecode bundles not found
+   ├─ absent bytecode
+   │  └─ bin/run.bun.rhachet-run.js.jsc
+   └─ fix
+      ├─ check that build:compile:bun:run and build:compile:bun:roles pass --bytecode
+      └─ then rerun pnpm run build:compile:bun
+",
+  "stdout": "🔍 bytecode check...
+",
+}
+`;
+
+exports[`build:compile:bun checks given: [case3] check:after, with a bundle absent when: [t1] both bundles are absent then: the render matches the snapshot 1`] = `
+{
+  "stderr": "
+💥 MalfunctionError: bytecode bundles not found
+   ├─ absent bytecode
+   │  ├─ bin/run.bun.rhachet-run.js.jsc
+   │  └─ bin/run.bun.rhachet-roles.js.jsc
+   └─ fix
+      ├─ check that build:compile:bun:run and build:compile:bun:roles pass --bytecode
+      └─ then rerun pnpm run build:compile:bun
+",
+  "stdout": "🔍 bytecode check...
+",
+}
+`;
+
+exports[`build:compile:bun checks given: [case3] check:after, with a bundle absent when: [t2] only the roles bundle is absent then: the render matches the snapshot 1`] = `
+{
+  "stderr": "
+💥 MalfunctionError: bytecode bundles not found
+   ├─ absent bytecode
+   │  └─ bin/run.bun.rhachet-roles.js.jsc
+   └─ fix
+      ├─ check that build:compile:bun:run and build:compile:bun:roles pass --bytecode
+      └─ then rerun pnpm run build:compile:bun
+",
+  "stdout": "🔍 bytecode check...
+",
+}
+`;

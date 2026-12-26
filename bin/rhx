@@ -63,7 +63,7 @@ if [ "$1" = "boot" ] || [ "$1" = "cost" ]; then
   exec "$SCRIPT_DIR/run" roles "$RHACHET_SUBCOMMAND" "$@"
 fi
 
-# short-circuit keyrack commands (via jit path, not bun binary)
+# short-circuit keyrack commands (via jit path, not a bun bundle)
 if [ "$1" = "keyrack" ]; then
   shift
   exec "$SCRIPT_DIR/run.jit" keyrack "$@"

@@ -86,6 +86,13 @@ while [[ $# -gt 0 ]]; do
       JSON_OUTPUT=true
       shift
       ;;
+    # help on demand: the usage the refusal below prints, on stdout, exit 0
+    --help|-h)
+      echo "usage: perf.test [--measure] [--runs N] [--warmup N] [--threshold MS]"
+      echo "                 [--cmd CMD] [--baseline CMD] [--binary PATH] [--skill NAME] [--json]"
+      echo "example: rhx perf.test --measure --runs 15 --cmd 'npx rhx say-hello'"
+      exit 0
+      ;;
     # the dispatcher's own flags. `rhx perf.test --runs 5` rewrites to
     # `rhachet run --skill perf.test --runs 5`, and `getRawArgsAfterRun` hands each arg after
     # `run` to the skill — so these arrive in this argv and are RECOGNIZED rather than dropped.

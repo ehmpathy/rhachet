@@ -4,14 +4,16 @@
 
 tracks bundle size optimizations for CLI latency reduction.
 
-## .current state (after iso-time cutover)
+## .current state
 
-| binary | modules | size | notes |
-|--------|---------|------|-------|
-| dispatcher | 151 | ~102MB | routes to specialized binaries |
-| rhachet-run | 151 | ~102MB | run command only |
-| rhachet-roles | 319 | ~103MB | roles commands (down from 681) |
-| rhachet-all | 513 | ~107MB | all commands (down from 855) |
+two bytecode bundles on the one pinned bun (`bun build --target=bun --bytecode`, no `--compile`). a release adds ~15MB; the `--compile` binaries added ~231MB (~262MB per #936), since each embedded a whole bun runtime.
+
+| bundle | modules | size (js + jsc + map) | notes |
+|--------|---------|-----------------------|-------|
+| `run.bun.rhachet-run` | 236 | ~3.5MB | run command only |
+| `run.bun.rhachet-roles` | 536 | ~12.2MB | roles commands; `js-tiktoken` external (it was 5.6MB of 7.0MB of js) |
+
+latency, measured 2026-12-26 with `perf.test.sh --measure` (mean, σ): `run --skill say-hello` bundle 147ms (19) vs `.bc` 141ms (25); `roles boot` bundle 708ms (48) vs `.bc` 714ms (46); `roles boot` output byte-identical. through the dispatcher, the pinned-bun resolve costs within noise of a bare bash exec (177ms vs 176ms) because it forks no process: a `$(...)`, `wc`, or `uname` there cost ~40ms per call.
 
 ## .completed optimizations
 
