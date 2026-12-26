@@ -4,6 +4,7 @@ import {
   copyFileSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -613,6 +614,13 @@ describe('shell dispatch', () => {
           'run.bun.rhachet-roles.js.jsc',
         ])
           copyFileSync(resolve(PATH_BIN, file), join(dir, 'bin', file));
+
+        // an install carries js-tiktoken, a declared dependency the bundle keeps external; a boot
+        // that counts tokens on a memo miss reaches it. the absent case is tokenizer.absent's
+        symlinkSync(
+          realpathSync(join(PATH_BIN, '..', 'node_modules', 'js-tiktoken')),
+          join(dir, 'node_modules', 'js-tiktoken'),
+        );
 
         // the cwd is this repo, so the bundle finds the .this/any role
         return spawnSync(
