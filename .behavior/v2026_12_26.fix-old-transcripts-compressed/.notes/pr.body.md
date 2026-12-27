@@ -7,7 +7,9 @@ a decision, with proof, on whether rhachet can keep old clone transcripts compre
 - **the proof**: `rhx transcript.resume.probe` opens its own trial session, compresses it, and shows a `.zst`-only `--resume` is refused, while the same session resumes byte-identical after an inflate. it never reads, moves, or rewrites a real transcript
 - **the costs on record**: the `/resume` picker does not list a compressed session, and `--continue` with the newest session compressed opens a blank one with no error. the follow-up sweep owns both
 
-the record: `.behavior/v2026_12_26.fix-old-transcripts-compressed/1.vision.yield.md` and `5.1.execution.from_vision.yield.md`.
+the record: `.behavior/v2026_12_26.fix-old-transcripts-compressed/1.vision.yield.md`, `5.1.execution.from_vision.yield.md`, and `5.3.verification.yield.md`.
+
+ci on the final head: https://github.com/ehmpathy/rhachet/actions/runs/52183281691, every job `success`. the 7 suites that read `XAI_API_KEY` or `OPENAI_API_KEY` each `PASS` on ci, which has both keys.
 
 ## the tier cure — rhachet#960
 
