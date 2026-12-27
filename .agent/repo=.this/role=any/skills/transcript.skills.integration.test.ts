@@ -314,6 +314,7 @@ describe('transcript.resume.probe', () => {
         expect(result.stderr).toContain(
           '✋ ConstraintError: no claude login reached the proof dir, so no trial session could open',
         );
+        expect(result.stderr).toMatchSnapshot();
       });
     });
 
@@ -451,6 +452,9 @@ describe('transcript.resume.probe', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toContain('--resume   · recalls the marker = yes');
         expect(result.stdout).toContain('✓ claude reads no .zst');
+        // the quote is cut for display, and its cut is marked, so it never reads as the whole reply
+        expect(result.stdout).toMatch(/recalls the marker = yes · says '[^'\n]{79}…'/);
+        expect(result.stdout).toMatchSnapshot();
       });
     });
   });

@@ -215,10 +215,13 @@ turn() {
   jq -c -R 'fromjson? | select(type == "object" and .type == "result")' "$log" | tail -n 1
 }
 
-# .what = the reply text of a turn, or its stderr's last line when it gave no result
+# .what = the reply text of a turn, or its stderr's last line when it gave no result, cut to 80
+#   columns for display
+# .why = a cut reply ends in `…`, so a quote never reads as the whole reply: the measure reads
+#   the full `.result`, and a marker past column 80 must not look absent from the quote
 # named args: log=<file> result=<json>
 says() {
-  local log="" result="" arg
+  local log="" result="" arg text
   for arg in "$@"; do
     case "$arg" in
       log=*) log="${arg#log=}" ;;
@@ -226,10 +229,15 @@ says() {
     esac
   done
   if [[ -n "$result" ]]; then
-    printf '%s' "$result" | jq -r '.result // empty' | tr -d '\n' | cut -c1-80
+    text=$(printf '%s' "$result" | jq -r '.result // empty' | tr -d '\n')
+  else
+    text=$(tail -n 1 "$log.stderr" | tr -d '\n')
+  fi
+  if (( ${#text} > 80 )); then
+    printf '%s…' "${text:0:79}"
     return
   fi
-  tail -n 1 "$log.stderr" | tr -d '\n' | cut -c1-80
+  printf '%s' "$text"
 }
 
 # step 1: a throwaway session that holds the marker

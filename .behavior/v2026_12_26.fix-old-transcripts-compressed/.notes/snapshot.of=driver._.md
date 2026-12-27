@@ -4,8 +4,9 @@
 
 - branch `beav/fix-old-transcripts-compressed-v2`, cut from `origin/main @ 25ef1c4`; the route is bound to it
 - stone `5.1.execution.from_vision` **passed** 2026-12-27 (round i004: l1 approved, l3 r10 + r11 exhausted with every concern absorbed, judge j1 ✓)
-- stone `5.3.verification` is **blocked** on one human gate: `XAI_API_KEY` and `OPENAI_API_KEY` absent from this host's keyrack, which 7 integration suites need (`blocker/5.3.verification.md`). the install gate is cured (`bottleneck` re-linked, `dist/` rebuilt, types green). self reviews 1/8 and 2/8 promised; 3/8 `has-all-tests-passed` written, not promised
-- no commit yet: none is owed until a stone asks or the route is done
+- stone `5.3.verification`: both gates lifted. the key gate closed on ci run 52178581398 (`561b8500`, `success`, the 7 key-gated suites `PASS`). self reviews in progress
+- checkpoint commit `561b8500` is pushed, by the director's call. the pr is not open: the seaturtle token gets `HTTP 401` from github even after unlock. its body waits at `.notes/pr.body.md`
+- the route's `.goals/asks.inventory.jsonl` stays out of every commit (a human unstaged it: it quotes a clock time, and `goal.guard` bars an edit). stage route files by name, never the whole route dir
 
 ## .the tier cure (#960), in this tree by the director's call (F11)
 

@@ -162,6 +162,18 @@ exports[`transcript.resume.probe given: [case2] the probe runs against a stub cl
 "
 `;
 
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t8] the login refusal is an invalid api key, not a /login prompt then: it still reads as a login refusal, exit 2 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ ✋ ConstraintError: no claude login reached the proof dir, so no trial session could open
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   ├─ detail
+   │  │ Invalid API key · Fix external API key
+   └─ hint = the probe reaches the login a clone reaches (CLAUDE_SECURESTORAGE_CONFIG_DIR=''). log in on this box (claude /login), or set ANTHROPIC_API_KEY for the run, then re-run: rhx transcript.resume.probe
+"
+`;
+
 exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t9] the resume after the inflate answers for a session other than the trial then: the session-id witness disagrees with the reply, so the run is inconclusive 1`] = `
 "🧮 transcript.resume.probe
    ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
@@ -173,6 +185,26 @@ exports[`transcript.resume.probe given: [case2] the probe runs against a stub cl
    │  │ t2b exit 0 · 'NONE'
    │  │ t3 exit 0 · 'BARNACLE-<pid>'
    └─ hint = read the turn logs at .temp/transcript.resume.probe/<run>, then re-run
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t10] the resume after the inflate names the marker past column 80 of its reply then: the recall reads the whole reply: exit 0 with the ✓ verdict, never a false ✗ 1`] = `
+"🧮 transcript.resume.probe --model haiku
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   ├─ claude = 9.9.9 · <repo>/.temp/transcript.skills.test/claude
+   ├─ trial session = <session>
+   │  ├─ marker = BARNACLE-<pid>
+   │  └─ raw = <n> bytes · zst = <n> bytes
+   ├─ with only the .zst present
+   │  ├─ --resume   · exit 1 · recalls the marker = no · says 'No conversation found with session ID: <session>'
+   │  └─ --continue · exit 0 · recalls the marker = no · says 'NONE'
+   ├─ after an inflate
+   │  ├─ roundtrip = byte-identical
+   │  └─ --resume   · recalls the marker = yes · says 'As best I recall it, the marker word you gave me at the very start of this sess…'
+   ├─ the bound
+   │  ├─ trial sessions found in this repo's actor dirs = 0
+   │  └─ to remove this proof, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   └─ ✓ claude reads no .zst; an inflate before the spawn restores the resume
 "
 `;
 
