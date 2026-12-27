@@ -126,6 +126,19 @@ reply "$SESSION" "OK"
 `;
 
 /**
+ * .what = the progress lines the probe prints on stdout, one per turn, as each turn starts
+ * .why = a fault after a turn ran still owes those lines on stdout, since rhx streams stdout and
+ *   shows a skill's stderr only on a nonzero exit
+ */
+const TURN_LINES_FIRST = ['🧮 turn 1 of 4 · t1.open'];
+const TURN_LINES_ALL = [
+  ...TURN_LINES_FIRST,
+  '🧮 turn 2 of 4 · t2a.resume.zst',
+  '🧮 turn 3 of 4 · t2b.continue.zst',
+  '🧮 turn 4 of 4 · t3.resume.raw',
+];
+
+/**
  * .what = run the probe with args, from the repo root, with each volatile value masked
  * .returns the masked result, and the proof dir it made, so the test can remove it
  */
@@ -342,7 +355,7 @@ describe('transcript.resume.probe', () => {
         expect(result.stderr).toContain(
           '💥 MalfunctionError: no transcript for session <session> under the proof dir',
         );
-        expect(result.stdout).toEqual('');
+        expect(result.stdout).toEqual([...TURN_LINES_FIRST, ''].join('\n'));
         expect(result.stderr).toMatchSnapshot();
       });
     });
@@ -365,6 +378,14 @@ describe('transcript.resume.probe', () => {
         expect(result.proofDir).not.toBeNull();
         expect(existsSync(join(result.proofDir ?? '', 'config', 'projects', 'stub'))).toEqual(true);
         expect(result.stdout).toContain("trial sessions found in this repo's actor dirs = 0");
+      });
+
+      then('it says each turn on stdout as it starts, then a blank line, then the tree', () => {
+        expect(result.stdout.startsWith([...TURN_LINES_ALL, '', '🧮 transcript.resume.probe'].join('\n'))).toEqual(true);
+      });
+
+      then('it writes naught to stderr, since rhx shows a good run its stdout only', () => {
+        expect(result.stderr).toEqual('');
       });
     });
 
@@ -392,7 +413,7 @@ describe('transcript.resume.probe', () => {
           '💥 MalfunctionError: the .zst-only --resume (t2a) faulted, so the measure is inconclusive',
         );
         expect(result.stderr).toContain("t2a exit 1 · 'API Error: 529 overloaded'");
-        expect(result.stdout).toEqual('');
+        expect(result.stdout).toEqual([...TURN_LINES_ALL, ''].join('\n'));
         expect(result.stderr).toMatchSnapshot();
       });
     });
@@ -407,7 +428,7 @@ describe('transcript.resume.probe', () => {
         expect(result.stderr).toContain(
           '💥 MalfunctionError: the .zst-only --continue (t2b) faulted, so the measure is inconclusive',
         );
-        expect(result.stdout).toEqual('');
+        expect(result.stdout).toEqual([...TURN_LINES_ALL, ''].join('\n'));
         expect(result.stderr).toMatchSnapshot();
       });
     });
@@ -422,7 +443,7 @@ describe('transcript.resume.probe', () => {
         expect(result.stderr).toContain(
           '💥 MalfunctionError: the --resume after the inflate (t3) faulted, so the measure is inconclusive',
         );
-        expect(result.stdout).toEqual('');
+        expect(result.stdout).toEqual([...TURN_LINES_ALL, ''].join('\n'));
         expect(result.stderr).toMatchSnapshot();
       });
     });
@@ -438,7 +459,7 @@ describe('transcript.resume.probe', () => {
           '💥 MalfunctionError: the --resume after the inflate (t3) answered for session',
         );
         expect(result.stderr).toContain('so the measure is inconclusive');
-        expect(result.stdout).toEqual('');
+        expect(result.stdout).toEqual([...TURN_LINES_ALL, ''].join('\n'));
         expect(result.stderr).toMatchSnapshot();
       });
     });
@@ -459,6 +480,29 @@ describe('transcript.resume.probe', () => {
     });
   });
 
+  given('[case5] the bare probe, where a shell function named claude shadows the binary', () => {
+    when('[t0] no --claude is passed, and the PATH has a claude binary', () => {
+      // a box whose shell wraps claude in a function (e.g. to route it through rhx enroll): the
+      // probe must find the binary on PATH, never the function's name
+      const result = useThen('it runs', () =>
+        run({
+          args: [],
+          env: {
+            PATH: `${FIXTURE_ROOT}:${process.env.PATH ?? ''}`,
+            'BASH_FUNC_claude%%': '() { echo "the function ran, not the binary"; }',
+          },
+        }),
+      );
+
+      then('it resolves the binary on PATH and measures: exit 0 with the ✓ verdict', () => {
+        expect(result.stderr).not.toContain('no claude binary at');
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('claude = 9.9.9 · <repo>/.temp/transcript.skills.test/claude');
+        expect(result.stdout).toContain('✓ claude reads no .zst');
+      });
+    });
+  });
+
   given('[case4] a trial session escapes into an actor dir of the repo', () => {
     when('[t0] the stub claude also writes the trial transcript into an actor dir', () => {
       const result = useThen('it runs', () =>
@@ -471,7 +515,7 @@ describe('transcript.resume.probe', () => {
           '💥 MalfunctionError: 1 trial session file(s) landed in an actor dir, outside the proof dir',
         );
         expect(result.stderr).toContain(".agent/.actors/**/projects/**/<session>.jsonl*");
-        expect(result.stdout).toEqual('');
+        expect(result.stdout).toEqual([...TURN_LINES_ALL, ''].join('\n'));
         expect(result.stderr).toMatchSnapshot();
       });
     });

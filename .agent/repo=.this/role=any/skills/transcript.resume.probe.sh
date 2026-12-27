@@ -83,6 +83,8 @@ fail() {
     header="✋ ConstraintError: $what"
     code=2
   fi
+  # a blank line parts the turn lines above from this tree, once a turn has run
+  [[ -n "${PROOF:-}" && -e "$PROOF/t1.open.log" ]] && echo "" >&2
   echo "🧮 transcript.resume.probe" >&2
   echo "   ├─ ran = rhx transcript.resume.probe${ORIGINAL_ARGS[*]:+ ${ORIGINAL_ARGS[*]}}" >&2
   echo "   ├─ $header" >&2
@@ -151,9 +153,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# the tools it needs
+# the tools it needs. `type -P` searches PATH only: a box may wrap claude in a shell function
+# (to route it through rhx enroll), and `command -v` would name that function, not a binary
 if [[ -z "$CLAUDE_BIN" ]]; then
-  CLAUDE_BIN="$(command -v claude || true)"
+  CLAUDE_BIN="$(type -P claude || true)"
 fi
 if [[ -z "$CLAUDE_BIN" || ! -x "$CLAUDE_BIN" ]]; then
   fail kind=constraint what="no claude binary at '${CLAUDE_BIN:-PATH}'" hint="pass one: rhx transcript.resume.probe --claude <bin>"
@@ -175,6 +178,11 @@ PROOF="$REPO_ROOT/$PROOF_REL"
 CFG="$PROOF/config"
 mkdir -p "$CFG"
 MARKER="BARNACLE-$$"
+
+# fd 3 = the probe's own stdout. each turn runs inside $(…), whose stdout is the result json, so a
+# turn says its progress to fd 3. stdout, not stderr: rhx streams a skill's stdout and shows its
+# stderr only when the exit is nonzero, so a progress line on stderr never reaches a good run
+exec 3>&1
 
 # .what = refuse a path that does not sit inside the proof dir
 # named args: path=<path>
@@ -208,6 +216,19 @@ turn() {
   local args=(-p "$prompt" --model "$MODEL" --output-format json --setting-sources user)
   [[ -n "$resume" ]] && args+=(--resume "$resume")
   [[ "$cont" == "yes" ]] && args+=(--continue)
+
+  # say which turn runs, on fd 3: four claude spawns take several seconds, and a silent wait
+  # reads as a hang. the step comes from the log name, since each turn runs in a subshell
+  local name step
+  name="$(basename -- "$log" .log)"
+  case "$name" in
+    t1.*) step=1 ;;
+    t2a.*) step=2 ;;
+    t2b.*) step=3 ;;
+    *) step=4 ;;
+  esac
+  echo "🧮 turn $step of 4 · $name" >&3
+
   local status=0
   # a hung claude must not hang the probe: 300s per turn, far past a one-line haiku reply
   CLAUDE_CONFIG_DIR="$CFG" CLAUDE_SECURESTORAGE_CONFIG_DIR="" timeout 300 "$CLAUDE_BIN" "${args[@]}" >"$log" 2>"$log.stderr" </dev/null || status=$?
@@ -346,6 +367,7 @@ t3 exit $T3_EXIT · '$T3_SAYS'" \
     hint="read the turn logs at $PROOF_REL, then re-run"
 fi
 
+echo ""
 echo "🧮 transcript.resume.probe --model $MODEL"
 echo "   ├─ proof dir = $PROOF_REL"
 echo "   ├─ claude = ${VERSION:-unknown} · $CLAUDE_BIN"
