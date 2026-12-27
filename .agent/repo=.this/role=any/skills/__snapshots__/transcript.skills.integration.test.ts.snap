@@ -1,0 +1,195 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`transcript.resume.probe given: [case1] the probe is asked for its contract when: [t0] help is asked then: it exits 0 and names every option 1`] = `
+"🧮 transcript.resume.probe — does a compressed transcript still resume?
+   ├─ usage
+   │  └─ rhx transcript.resume.probe [--model <model>] [--claude <bin>]
+   ├─ options
+   │  ├─ --model    the brain model; haiku when absent
+   │  └─ --claude   the claude binary; the one on PATH when absent
+   ├─ exits
+   │  ├─ 0 = measured; the verdict is ✓ or ✗, and a ✗ exits 0 too, so gate on the verdict line
+   │  ├─ 1 = the measure failed or was inconclusive
+   │  └─ 2 = bad input, or no login reached the proof dir
+   ├─ writes
+   │  ├─ .temp/transcript.resume.probe/<run>/, and naught else
+   │  └─ the dir stays after every run; remove it: rhx rmsafe --path <dir> --recursive
+   ├─ the bound check
+   │  └─ scans this repo's actor dirs for a trial session; a home dir sits outside the repo
+   ├─ login
+   │  └─ the one a clone reaches: CLAUDE_SECURESTORAGE_CONFIG_DIR='', or an env credential
+   └─ spends real tokens — four short -p turns at the repo root; each prompt forbids tools
+"
+`;
+
+exports[`transcript.resume.probe given: [case1] the probe is asked for its contract when: [t1] --model has no value then: it refuses with exit 2 before any turn 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --model
+   ├─ ✋ ConstraintError: absent value for --model
+   └─ hint = rhx transcript.resume.probe help
+"
+`;
+
+exports[`transcript.resume.probe given: [case1] the probe is asked for its contract when: [t2] an unknown argument is passed then: it refuses with exit 2, never drops it 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --bogus
+   ├─ ✋ ConstraintError: unknown argument --bogus
+   └─ hint = rhx transcript.resume.probe help
+"
+`;
+
+exports[`transcript.resume.probe given: [case1] the probe is asked for its contract when: [t3] --claude names a file that is not executable then: it refuses with exit 2 and names the flag to fix 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude.noexec
+   ├─ ✋ ConstraintError: no claude binary at '<repo>/.temp/transcript.skills.test/claude.noexec'
+   └─ hint = pass one: rhx transcript.resume.probe --claude <bin>
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t0] no login reaches the proof dir then: it refuses with exit 2 and names the login fix 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ ✋ ConstraintError: no claude login reached the proof dir, so no trial session could open
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   ├─ detail
+   │  │ Not logged in · Please run /login
+   └─ hint = the probe reaches the login a clone reaches (CLAUDE_SECURESTORAGE_CONFIG_DIR=''). log in on this box (claude /login), or set ANTHROPIC_API_KEY for the run, then re-run: rhx transcript.resume.probe
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t1] claude reads only a .jsonl, as 2.1.358 does then: it exits 0 with the ✓ verdict 1`] = `
+"🧮 transcript.resume.probe --model haiku
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   ├─ claude = 9.9.9 · <repo>/.temp/transcript.skills.test/claude
+   ├─ trial session = <session>
+   │  ├─ marker = BARNACLE-<pid>
+   │  └─ raw = <n> bytes · zst = <n> bytes
+   ├─ with only the .zst present
+   │  ├─ --resume   · exit 1 · recalls the marker = no · says 'No conversation found with session ID: <session>'
+   │  └─ --continue · exit 0 · recalls the marker = no · says 'NONE'
+   ├─ after an inflate
+   │  ├─ roundtrip = byte-identical
+   │  └─ --resume   · recalls the marker = yes · says 'BARNACLE-<pid>'
+   ├─ the bound
+   │  ├─ trial sessions found in this repo's actor dirs = 0
+   │  └─ to remove this proof, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   └─ ✓ claude reads no .zst; an inflate before the spawn restores the resume
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t2] claude also reads a .jsonl.zst then: it exits 0 with the ✗ verdict: a read .zst is a measure, not a fault 1`] = `
+"🧮 transcript.resume.probe --model haiku
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   ├─ claude = 9.9.9 · <repo>/.temp/transcript.skills.test/claude
+   ├─ trial session = <session>
+   │  ├─ marker = BARNACLE-<pid>
+   │  └─ raw = <n> bytes · zst = <n> bytes
+   ├─ with only the .zst present
+   │  ├─ --resume   · exit 0 · recalls the marker = yes · says 'BARNACLE-<pid>'
+   │  └─ --continue · exit 0 · recalls the marker = no · says 'NONE'
+   ├─ after an inflate
+   │  ├─ roundtrip = byte-identical
+   │  └─ --resume   · recalls the marker = yes · says 'BARNACLE-<pid>'
+   ├─ the bound
+   │  ├─ trial sessions found in this repo's actor dirs = 0
+   │  └─ to remove this proof, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   └─ ✗ the premise is false as stated; read the logs in the proof dir
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t3] the .zst-only resume fails for a cause other than an absent session then: it fails as inconclusive with exit 1: a fault is not proof that claude refused 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ 💥 MalfunctionError: the .zst-only --resume (t2a) faulted, so the measure is inconclusive
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   ├─ detail
+   │  │ t2a exit 1 · 'API Error: 529 overloaded'
+   │  │ t2b exit 0 · 'NONE'
+   │  │ t3 exit 0 · 'BARNACLE-<pid>'
+   └─ hint = read the turn logs at .temp/transcript.resume.probe/<run>, then re-run
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t4] the first turn crashes with no result json and no login fault then: it fails as a named malfunction with exit 1, and points at the logs 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ 💥 MalfunctionError: turn 1 named no session_id
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   ├─ detail
+   │  │ unexpected crash in the renderer
+   └─ hint = the full output is at .temp/transcript.resume.probe/<run>
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t5] the first turn names a session but writes no transcript then: it fails as a named malfunction with exit 1, before any compress 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ 💥 MalfunctionError: no transcript for session <session> under the proof dir
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   └─ hint = rhx transcript.resume.probe help
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t6] the .zst-only continue faults then: it fails as inconclusive with exit 1, never a ✓ 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ 💥 MalfunctionError: the .zst-only --continue (t2b) faulted, so the measure is inconclusive
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   ├─ detail
+   │  │ t2a exit 1 · 'No conversation found with session ID: <session>'
+   │  │ t2b exit 1 · 'API Error: 529 overloaded'
+   │  │ t3 exit 0 · 'BARNACLE-<pid>'
+   └─ hint = read the turn logs at .temp/transcript.resume.probe/<run>, then re-run
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t7] the resume after the inflate faults then: it fails as inconclusive with exit 1, never a false ✗ 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ 💥 MalfunctionError: the --resume after the inflate (t3) faulted, so the measure is inconclusive
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   ├─ detail
+   │  │ t2a exit 1 · 'No conversation found with session ID: <session>'
+   │  │ t2b exit 0 · 'NONE'
+   │  │ t3 exit 1 · 'API Error: 529 overloaded'
+   └─ hint = read the turn logs at .temp/transcript.resume.probe/<run>, then re-run
+"
+`;
+
+exports[`transcript.resume.probe given: [case2] the probe runs against a stub claude when: [t9] the resume after the inflate answers for a session other than the trial then: the session-id witness disagrees with the reply, so the run is inconclusive 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ 💥 MalfunctionError: the --resume after the inflate (t3) answered for session '<session>', not the trial's, so the measure is inconclusive
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   ├─ detail
+   │  │ t2a exit 1 · 'No conversation found with session ID: <session>'
+   │  │ t2b exit 0 · 'NONE'
+   │  │ t3 exit 0 · 'BARNACLE-<pid>'
+   └─ hint = read the turn logs at .temp/transcript.resume.probe/<run>, then re-run
+"
+`;
+
+exports[`transcript.resume.probe given: [case3] the probe runs outside a git repo when: [t0] the cwd is the filesystem root then: it refuses with exit 2 and a qualified error, never a raw git error 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ ✋ ConstraintError: the cwd is not inside a git repo, so no proof dir can be placed
+   └─ hint = run from a repo root: cd <repo> && rhx transcript.resume.probe
+"
+`;
+
+exports[`transcript.resume.probe given: [case4] a trial session escapes into an actor dir of the repo when: [t0] the stub claude also writes the trial transcript into an actor dir then: the bound check bites: exit 1, and the hint names where to look 1`] = `
+"🧮 transcript.resume.probe
+   ├─ ran = rhx transcript.resume.probe --claude <repo>/.temp/transcript.skills.test/claude
+   ├─ 💥 MalfunctionError: 1 trial session file(s) landed in an actor dir, outside the proof dir
+   ├─ proof dir = .temp/transcript.resume.probe/<run>
+   │  └─ to remove it, when read: rhx rmsafe --path .temp/transcript.resume.probe/<run> --recursive
+   └─ hint = find them: rhx globsafe --pattern '.agent/.actors/**/projects/**/<session>.jsonl*'
+"
+`;

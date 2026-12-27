@@ -23,8 +23,6 @@ const CONFIG_UNIT = 'jest.unit.config.ts';
 const CONFIG_INTEGRATION = 'jest.integration.config.ts';
 const CONFIG_ACCEPTANCE = 'jest.acceptance.config.ts';
 const CONFIG_UNWIRED = 'src/.test/assets/tempdir-clamp/jest.unwired.config.ts';
-const CONFIG_INTEGRATION_KEYLESS =
-  'src/.test/assets/tempdir-clamp/jest.integration.keyless.config.ts';
 
 /**
  * .what = the hint every harness fault names
@@ -552,9 +550,10 @@ describe('genTempDirPhysical', () => {
   given('[case8] genTestTempRepo — the allocator behind the blackbox suite', () => {
     when('[t0] a run under the integration tier allocates two temp test repos', () => {
       const slug = genClampSlug({ label: 'repo' });
-      // the integration config minus its keyrack source: the subject reads no brain api key
+      // the integration tier's own config, unaltered: its keyrack source is lenient, so the
+      // subject runs whether or not this host has the test keys (ehmpathy/rhachet#960)
       const result = useBeforeAll(async () =>
-        runProbes({ config: CONFIG_INTEGRATION_KEYLESS, probes: PROBES_REPO, slug, fail: null, scope: null, keep: false }),
+        runProbes({ config: CONFIG_INTEGRATION, probes: PROBES_REPO, slug, fail: null, scope: null, keep: false }),
       );
 
       then('the run passed', () => {

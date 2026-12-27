@@ -1,9 +1,15 @@
 /**
- * .what = source api keys from keyrack into process.env, once per jest run; otherwise, fail fast
+ * .what = source api keys from keyrack into process.env, once per jest run
  * .why =
  *   - mint the test-fns autoprune run id, so temp dirs are reclaimed at teardown
- *   - prevent time wasted on tests that fail due to absent api keys
  *   - prevent agents from quit when they have access to credentials
+ *
+ * .note = mode 'lenient', as the acceptance tier. a strict source exited the WHOLE run on any
+ *   absent env.test key, so a suite that reads no key was halted by keys it never reads
+ *   (ehmpathy/rhachet#960). the failfast lives with the suite that reads the key: e.g.
+ *   `genActor.brain.caseAskable` throws a ConstraintError with the unlock hint, and
+ *   `getContextOpenAI` throws when OPENAI_API_KEY is absent. clamp:
+ *   `src/.test/infra/integrationTierKeyless.integration.test.ts`
  *
  * .note = a globalSetup, never a setupFilesAfterEnv: `keyrack.source` spawns a full
  *   `rhx keyrack get --for repo` child (~20s on a loaded box). per suite file, that was paid once
@@ -26,7 +32,7 @@ export default async (globalConfig: {
 
   // source api keys into process.env
   const { keyrack } = await import('rhachet/keyrack');
-  keyrack.source({ env: 'test', owner: 'ehmpath' });
+  keyrack.source({ env: 'test', owner: 'ehmpath', mode: 'lenient' });
 
   // export the sourced aws profile's static creds once, for `useKeyrack` suites to apply
   const { genAwsStaticCredsExport } = await import(
