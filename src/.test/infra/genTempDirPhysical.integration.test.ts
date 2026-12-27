@@ -550,8 +550,9 @@ describe('genTempDirPhysical', () => {
   given('[case8] genTestTempRepo — the allocator behind the blackbox suite', () => {
     when('[t0] a run under the integration tier allocates two temp test repos', () => {
       const slug = genClampSlug({ label: 'repo' });
-      // the integration tier's own config, unaltered: its keyrack source is lenient, so the
-      // subject runs whether or not this host has the test keys (ehmpathy/rhachet#960)
+      // the integration tier's own config, unaltered. it once ran on a copy minus the keyrack
+      // source, since the strict source halted a keyless host; the lenient source runs keyless
+      // (ehmpathy/rhachet#960, clamped in integrationTierKeyless), so the copy is retired
       const result = useBeforeAll(async () =>
         runProbes({ config: CONFIG_INTEGRATION, probes: PROBES_REPO, slug, fail: null, scope: null, keep: false }),
       );

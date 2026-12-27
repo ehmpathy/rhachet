@@ -147,3 +147,21 @@
 {"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
 {"stone":"5.3.verification","status":"blocked","blocker":"review.self","reason":"review.self required: has-ergonomics-validated"}
 {"stone":"5.3.verification","status":"promised","reason":"promised review.self: has-ergonomics-validated"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"blocked","blocker":"review.self","reason":"review.self required: has-fixed-all-gaps"}
+{"stone":"5.3.verification","status":"promised","reason":"promised review.self: has-fixed-all-gaps"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"poured","level":1}
+{"stone":"5.3.verification","status":"blocked","blocker":"review.peer","reason":"blockers exceed threshold (1 > 0)"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"blocked","blocker":"review.peer.unabsorbed","reason":"peer review awaits feedbackAbsorption: mech-test-intent"}
+{"stone":"5.3.verification","status":"conceded","reviewer":"mech-test-intent","about":"blocker.1","given":"5.3.verification._.review.i001.6c894ac0078ec452ae.r008._.given.by_peer.mech-test-intent.md","severity":"better","reason":"conceded review.peer: mech-test-intent blocker.1 (better)"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: mech-test-intent"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"blocked","blocker":"review.peer","reason":"blockers exceed threshold (1 > 0)"}
+{"stone":"5.3.verification","status":"disputed","reviewer":"mech-test-intent","about":"blocker.1","given":"5.3.verification._.review.i002.6c894ac0078ec452ae.r008._.given.by_peer.mech-test-intent.md","fulcrum":".behavior/v2026_12_26.fix-old-transcripts-compressed/.fulcrums/inventory.of=fulcrums.case=F11-tier-cure-rides-this-pr.md","reason":"disputed review.peer: mech-test-intent blocker.1"}
+{"stone":"5.3.verification","status":"absorbed","reason":"absorbed review.peer: mech-test-intent"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"passed"}
+{"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.3.verification","status":"passed"}
