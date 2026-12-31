@@ -208,22 +208,25 @@ describe('execMechNotices', () => {
         seat.made.repo.put('own', null);
       });
     });
-    when('[t4] it boots and stops once more, and its ledger is spied on', () => {
-      then('neither read it, however full it may be', async () => {
-        const spies = [
-          jest.spyOn(daoMechLedger.get, 'all'),
-          jest.spyOn(daoMechLedger.get, 'one'),
-        ];
-        const boot = await seat.tell('14:55', 'boot');
-        const stop = await seat.tell('14:56', 'first');
-        expect(boot.brain).toContain('quarantined');
-        expect(stop.brain).toContain('quarantined');
-        for (const spy of spies) {
-          expect(spy).not.toHaveBeenCalled();
-          spy.mockRestore();
-        }
-      });
-    });
+    when(
+      '[t4] it boots and stops once more, and its ledger is spied on',
+      () => {
+        then('neither read it, however full it may be', async () => {
+          const spies = [
+            jest.spyOn(daoMechLedger.get, 'all'),
+            jest.spyOn(daoMechLedger.get, 'one'),
+          ];
+          const boot = await seat.tell('14:55', 'boot');
+          const stop = await seat.tell('14:56', 'first');
+          expect(boot.brain).toContain('quarantined');
+          expect(stop.brain).toContain('quarantined');
+          for (const spy of spies) {
+            expect(spy).not.toHaveBeenCalled();
+            spy.mockRestore();
+          }
+        });
+      },
+    );
     when('[t5] it is over', () => {
       then('each look left one record of what it cost', async () => {
         const tasks: string[] = [];
