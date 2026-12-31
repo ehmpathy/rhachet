@@ -7,8 +7,14 @@ import type {
   KeyrackKeyHostMetaAwsConfig,
 } from '@src/domain.objects/keyrack';
 import { KeyrackKeyGrant } from '@src/domain.objects/keyrack';
+import { asAwsProfileExportCliErrorText } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/asAwsProfileExportCliErrorText';
+import { delAwsProfileExport } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/delAwsProfileExport';
 import { emitSsoGateInvalid } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/emitSsoGateInvalid';
-import { getOneAwsSsoSessionProof } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/getOneAwsSsoSessionProof';
+import { genAwsProfileExport } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/genAwsProfileExport';
+import {
+  genProofContextViaExportCache,
+  getOneAwsSsoSessionProof,
+} from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/getOneAwsSsoSessionProof';
 import { mechAdapterAwsSso } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/mechAdapterAwsSso';
 import {
   getAwsSsoProfileConfig,
@@ -50,6 +56,13 @@ const getMechAdapter = (
 };
 
 const execAsync = promisify(exec);
+
+/**
+ * .what = how long the per-unlock `aws sts get-caller-identity` may run before it is killed
+ * .why = two minutes, the export's own hang guard; a healthy call takes seconds even on a loaded
+ *   box, and an unbounded stall would hold the unlock forever
+ */
+const STS_IDENTITY_HANG_GUARD_MS = 120_000;
 
 /**
  * .what = check if a profile exists in ~/.aws/config
@@ -101,19 +114,27 @@ const validateSsoSession = async (
   const level = options?.onInvalidLevel ?? 'debug';
 
   // prove the portal session live: the sdk gate, then the cli's role-cred refresh
-  // .note = the same proof the daemon's renew runs, held in one operation so the two
+  // .note = the same proof the daemon's renew runs, kept in one operation so the two
   //         can never disagree on what "lapsed" means
-  const proof = await getOneAwsSsoSessionProof({
-    profileName,
-    onInvalidLevel: level,
-  });
+  // .note = gate 2 reads through the single-flight export cache, so a burst of unlocks runs
+  //         the cli once; a warm cache answers it with no cli run, while the sdk gate above
+  //         and the sts call below still run on every call. a session revoked mid-life
+  //         passes gate 2 until its cached entry nears expiry or a relock drops it
+  const proof = await getOneAwsSsoSessionProof(
+    { profileName, onInvalidLevel: level },
+    genProofContextViaExportCache(),
+  );
   if (!proof.live) return { valid: false };
 
   // sts call — only needed for username extraction, not validation
   // .note = fromSSO + export-credentials already validated, this extracts username from ARN
+  // .note = the profile rides as one single-quoted shell word, so a `$(…)` in a manifest's profile
+  //         name stays text; `exec` makes the shell replace itself with the cli, so the hang
+  //         guard's kill reaches the cli itself and no orphan holds the pipe open
   try {
     const { stdout } = await execAsync(
-      `aws sts get-caller-identity --profile "${profileName}"`,
+      `exec aws sts get-caller-identity --profile '${profileName.split("'").join(`'\\''`)}'`,
+      { timeout: STS_IDENTITY_HANG_GUARD_MS },
     );
     // .cast = aws sts json shape at external boundary; only Arn is consumed
     // .removal = drop the cast once an aws sdk typed client replaces the cli call
@@ -124,6 +145,16 @@ const validateSsoSession = async (
     // rethrow our own error types (code defects, invalid requests)
     if (error instanceof MalfunctionError) throw error;
     if (error instanceof ConstraintError) throw error;
+
+    // a hang is no expired session: fail loud, never send the human to a re-login
+    if ((error as { killed?: unknown })?.killed === true)
+      throw new MalfunctionError('aws sts get-caller-identity hung', {
+        profileName,
+        hangGuardMs: STS_IDENTITY_HANG_GUARD_MS,
+        hint: `run \`aws sts get-caller-identity --profile '${profileName}'\` by hand to see where it stalls`,
+        // the unlock row names the retry first, then this hint for a recurrence, as the export's hang does
+        hintAfterRetry: true,
+      });
 
     // allow expected errors: command failed = session expired or profile invalid
     // .note = aws cli exits non-zero for expired sessions and invalid profiles
@@ -430,13 +461,13 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
     // force STS credential refresh after SSO login
     // .note = aws sso login refreshes SSO token but not STS cache
     // .note = export-credentials forces botocore to fetch fresh STS creds
+    // .note = `refresh: true` reads no cached export and drops it, so creds minted before
+    //         this login are never served after it
     try {
-      await execAsync(
-        `aws configure export-credentials --profile "${profileName}" --format env-no-export`,
-      );
+      await genAwsProfileExport({ profile: profileName, refresh: true });
     } catch (error) {
       // if export-credentials still fails after fresh SSO login, clear the CLI cache and retry
-      const message = error instanceof Error ? error.message.toLowerCase() : '';
+      const message = asAwsProfileExportCliErrorText({ error });
       const isStillExpired = message.includes('expired');
 
       if (isStillExpired) {
@@ -451,9 +482,7 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
         }
 
         // retry export-credentials after cache clear
-        await execAsync(
-          `aws configure export-credentials --profile "${profileName}" --format env-no-export`,
-        );
+        await genAwsProfileExport({ profile: profileName, refresh: true });
       } else {
         throw error;
       }
@@ -654,7 +683,7 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
 
   /**
    * .what = clear aws sso cached credentials for a profile
-   * .why = enables true relock; clears sso token and cli credential caches
+   * .why = enables true relock; clears sso token, cli credential caches, and keyrack's export cache
    *
    * .note = uses exid (profile name) from the host manifest
    * .note = uses targeted cache deletion to preserve other domains
@@ -662,6 +691,10 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
   relock: async (input) => {
     const profileName = input.exid;
     if (!profileName) return;
+
+    // drop keyrack's cached exports of this profile first, so no creds rest on disk after relock
+    // .note = before the sso lookup, so a profile with no sso config still leaves no export
+    delAwsProfileExport({ profile: profileName });
 
     // get the sso start url for this profile
     const profileConfig = await getAwsSsoProfileConfig({ profileName });

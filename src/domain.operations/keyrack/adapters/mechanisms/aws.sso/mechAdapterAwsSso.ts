@@ -1,11 +1,10 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
-import { addDuration, asIsoTimeStamp } from 'iso-time';
 
 import type { KeyrackGrantMechanismAdapter } from '@src/domain.objects/keyrack';
 import { assertKeyrackReachAbsent } from '@src/domain.operations/keyrack/reach/assertKeyrackReachAbsent';
 
 import { execSync } from 'node:child_process';
-import { getOneAwsSsoRoleCredentials } from './getOneAwsSsoRoleCredentials';
+import { genAwsProfileExport } from './genAwsProfileExport';
 import { setupAwsSsoWithGuide } from './setupAwsSsoWithGuide';
 
 /**
@@ -130,30 +129,14 @@ export const mechAdapterAwsSso: KeyrackGrantMechanismAdapter = {
    * .why = transforms sso profile name into session credentials
    *
    * .note = assumes sso session is valid (vault unlock handles login)
-   * .note = uses AWS_CREDENTIAL_EXPIRATION if available, else 55 min buffer
+   * .note = through the single-flight export, so a burst of callers runs the cli once
    */
   deliverForGet: async (input) => {
-    const profile = input.source;
-
-    try {
-      // read the role creds and their own expiry from the cli
-      const { credentials, expiresAt: expiresAtReported } =
-        await getOneAwsSsoRoleCredentials({ profileName: profile });
-
-      // the cli's expiry when it names one, else 55 min from now
-      const expiresAt =
-        expiresAtReported ??
-        addDuration(asIsoTimeStamp(new Date()), { minutes: 55 });
-
-      return { secret: JSON.stringify(credentials), expiresAt };
-    } catch (error) {
-      if (error instanceof MalfunctionError) throw error;
-
-      throw new MalfunctionError('aws sso credential refresh failed', {
-        profile,
-        error,
-      });
-    }
+    const { credentials, expiresAt } = await genAwsProfileExport({
+      profile: input.source,
+      refresh: false,
+    });
+    return { secret: JSON.stringify(credentials), expiresAt };
   },
 
   /**
