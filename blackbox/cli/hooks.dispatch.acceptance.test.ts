@@ -2,7 +2,10 @@ import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
-import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import {
+  asEnvWithoutCloneIdentity,
+  invokeRhachetCliBinary,
+} from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
 import { setRhachetLinkedInto } from '@src/.test/infra/setRhachetLinkedInto';
 
@@ -86,7 +89,7 @@ const runAsClaude = (input: {
   env?: Record<string, string | undefined>;
 }): { code: number; stdout: string; stderr: string } => {
   const env = Object.fromEntries(
-    Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+    Object.entries({ ...asEnvWithoutCloneIdentity(process.env), HOME: input.cwd, ...input.env }).filter(
       (entry): entry is [string, string] => entry[1] !== undefined,
     ),
   );
@@ -115,7 +118,7 @@ const runAsClaudeAsync = (input: {
 }): Promise<{ code: number; stdout: string; stderr: string }> =>
   new Promise((done, fail) => {
     const env = Object.fromEntries(
-      Object.entries({ ...process.env, HOME: input.cwd, ...input.env }).filter(
+      Object.entries({ ...asEnvWithoutCloneIdentity(process.env), HOME: input.cwd, ...input.env }).filter(
         (entry): entry is [string, string] => entry[1] !== undefined,
       ),
     );
@@ -658,7 +661,7 @@ describe('hook dispatcher (one process per claude event)', () => {
       then('the dispatcher fails closed, and names the fix', () => {
         expect(result.code).toEqual(2);
         expect(result.stderr).toContain('✋ ConstraintError');
-        expect(result.stderr).toContain('rhx init --hooks');
+        expect(result.stderr).toContain('rhx init');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -716,12 +719,12 @@ describe('hook dispatcher (one process per claude event)', () => {
 
       then('the prompt is not held (exit 1), so no prompt is erased, and the fix is named', () => {
         expect(result.talk.code).toEqual(1);
-        expect(result.talk.stderr).toContain('rhx init --hooks');
+        expect(result.talk.stderr).toContain('rhx init');
       });
 
       then('the first stop is held (exit 2), and names the fix', () => {
         expect(result.stop.code).toEqual(2);
-        expect(result.stop.stderr).toContain('rhx init --hooks');
+        expect(result.stop.stderr).toContain('rhx init');
       });
 
       then('a stop claude already held passes (exit 1), so the seat never loops', () => {
@@ -882,7 +885,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.code).toEqual(1);
         expect(result.stderr).toEqual(
           '💥 MalfunctionError: hook rule matcher is no valid regex: `(?i)bash` (`echo ran`)\n' +
-            '   └─ fix = run `npx rhx init --hooks` to rewrite the manifest from the roles\n',
+            '   └─ fix = run `npx rhx init` to rewrite the manifest from the roles\n',
         );
         expect(result.stderr).toMatchSnapshot();
       });
@@ -944,7 +947,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.code).toEqual(2);
         expect(result.stdout).toEqual('');
         expect(result.stderr).toContain('✋ ConstraintError');
-        expect(result.stderr).toContain('rhx init --hooks');
+        expect(result.stderr).toContain('rhx init');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -1266,7 +1269,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.stderr).toContain(
           '✋ ConstraintError: hook dispatch manifest row is malformed',
         );
-        expect(result.stderr).toContain('rhx init --hooks');
+        expect(result.stderr).toContain('rhx init');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -1424,7 +1427,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.code).toEqual(2);
         expect(result.stdout).toEqual('');
         expect(result.stderr).toContain('✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict');
-        expect(result.stderr).toContain('npx rhx init --hooks');
+        expect(result.stderr).toContain('npx rhx init');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -2163,13 +2166,13 @@ module.exports = { getRoleRegistry };
         then('the call fails closed, and names the fix', () => {
           expect(scene.corrupt.agent.code).toEqual(2);
           expect(scene.corrupt.agent.stderr).toContain('✋ ConstraintError');
-          expect(scene.corrupt.agent.stderr).toContain('rhx init --hooks');
+          expect(scene.corrupt.agent.stderr).toContain('rhx init');
         });
 
         then('a talk exits 1, so the prompt is not held, and names the same fix', () => {
           expect(scene.corrupt.talk.code).toEqual(1);
           expect(scene.corrupt.talk.stderr).toContain('✋ ConstraintError');
-          expect(scene.corrupt.talk.stderr).toContain('rhx init --hooks');
+          expect(scene.corrupt.talk.stderr).toContain('rhx init');
         });
       });
 
@@ -2790,7 +2793,7 @@ module.exports = { getRoleRegistry };
     when('[t0] the hookless seat meets a corrupt manifest, and the hooks sync (F12)', () => {
       then('a tool no row names is refused first, and the refusal names the sync', () => {
         expect(scene.corrupt.read.code).toEqual(2);
-        expect(scene.corrupt.read.stderr).toContain('rhx init --hooks');
+        expect(scene.corrupt.read.stderr).toContain('rhx init');
       });
 
       then('the sync succeeds, and names the corrupt row it dropped', () => {
@@ -2808,7 +2811,7 @@ module.exports = { getRoleRegistry };
     when('[t1] the manifest goes, and the hooks sync (F11)', () => {
       then('a tool no row names is refused first, and the refusal names the sync', () => {
         expect(scene.absent.read.code).toEqual(2);
-        expect(scene.absent.read.stderr).toContain('rhx init --hooks');
+        expect(scene.absent.read.stderr).toContain('rhx init');
       });
 
       then('the sync succeeds, and takes back the four wires', () => {

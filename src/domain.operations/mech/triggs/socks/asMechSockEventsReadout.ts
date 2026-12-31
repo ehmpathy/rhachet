@@ -39,7 +39,7 @@ export const asMechSockEventsReadout = (input: {
     ...recipients.flatMap(({ clone, bytes, ...counts }) => [
       [
         asMechSockRecipientText({ clone }),
-        `${counts.events} events, ${counts.kept} kept, ${counts.failed} failed`,
+        `${counts.events} ${counts.events === 1 ? 'event' : 'events'}, ${counts.kept} kept, ${counts.failed} failed`,
         `kept = ${asMechFigureText({ figure: `B ${bytes}` })} of ${sockLedgerSize}`,
       ].join(' · '),
     ]),
@@ -92,7 +92,9 @@ const asAtText = (input: { seen: AtTrigg; now: IsoTimeStamp }): string => {
     ...(at.status === 'kept' && at.tries > 0
       ? [`${at.tries} of ${sockTries} tries`]
       : []),
-    ...(at.status === 'failed' && at.tries > 0 ? [`${at.tries} tries`] : []),
+    ...(at.status === 'failed' && at.tries > 0
+      ? [at.tries === 1 ? '1 try' : `${at.tries} tries`]
+      : []),
     ...(at.cause === null ? [] : [at.cause]),
     ...(wall ? [`wall ${asMechFigureText({ figure: wall })}`] : []),
     ...(age ? [`${asMechFigureText({ figure: age })} ago`] : []),

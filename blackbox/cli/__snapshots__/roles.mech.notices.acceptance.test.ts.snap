@@ -1,0 +1,48 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t1] a hook on a tool call goes past its wall then: the next stop is refused with it 1`] = `
+"⚡ 1 mech went past a budget, with no one there to hear of it
+   └─ note.tool on hook://brain.onTool · 1 strike
+      ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
+      └─ fix: have it end sooner; see rhx roles mech cost --skill note.tool
+         └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+"
+`;
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: a boot names it, and goes on 1`] = `
+"⚡ 1 quarantined by the roles mech quarantine
+   └─ skill://repo=.this/role=any/skill=tide.wait
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ why = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
+      ├─ fix: have it end sooner; see rhx roles mech cost --skill tide.wait
+      │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      └─ then lift the quarantine with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: each turn is told once, with the command that lifts it 1`] = `
+"⚡ 1 quarantined by the roles mech quarantine
+   └─ skill://repo=.this/role=any/skill=tide.wait
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ why = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
+      ├─ fix: have it end sooner; see rhx roles mech cost --skill tide.wait
+      │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      ├─ then lift the quarantine with
+      │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
+      └─ someone is on it? quiet this for a while
+         └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --for PT15M --reason '<who is on it>'
+🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+"
+`;

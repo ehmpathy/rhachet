@@ -57,7 +57,7 @@ export const asBootCostSweepRow = (input: {
   const tagMod = ((): string => {
     if (input.plan === null) return '';
     if (input.plan === 'stale')
-      return '  [~] modded, view not current (rhx init --hooks)';
+      return '  [~] modded, view not current (rhx init)';
     if (input.plan === 'refused')
       return '  [~] modded, refused (rhx roles boot names why)';
     return `  ${asRoleModCostTag({ plan: input.plan })}`;

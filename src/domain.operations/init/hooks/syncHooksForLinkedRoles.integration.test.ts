@@ -29,7 +29,11 @@ jest.mock('@src/domain.operations/actor/enrolled/getAllActorsOndisk', () => ({
 jest.mock('@src/domain.operations/enroll/genBrainCliConfigArtifact');
 
 import { ActorOndisk } from '@src/domain.objects/ActorOndisk';
+import { BrainHook } from '@src/domain.objects/BrainHook';
 import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
+import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
+import { getOneHookDispatchRuleOfBrainHook } from '@src/domain.operations/brains/dispatch/getOneHookDispatchRuleOfBrainHook';
+import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setHookDispatchManifest';
 import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
 import { pruneOrphanedRoleHooksFromAllBrains } from '@src/domain.operations/brains/pruneOrphanedRoleHooksFromAllBrains';
 import { syncAllRoleHooksIntoEachBrainRepl } from '@src/domain.operations/brains/syncAllRoleHooksIntoEachBrainRepl';
@@ -84,6 +88,7 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
       // the actor read is mocked to [] by default, so only the repo actor sync runs
       const dir = genTempDir({ slug: 'sync-hooks-err' });
       mockGetLinkedRolesWithHooks.mockResolvedValue({
+        bans: [],
         roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
         errors: [],
       });
@@ -140,6 +145,7 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
       // the actor read is mocked to [] by default
       const dir = genTempDir({ slug: 'sync-hooks-discover-err' });
       mockGetLinkedRolesWithHooks.mockResolvedValue({
+        bans: [],
         roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
         errors: [
           {
@@ -208,6 +214,7 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'sync-hooks-actor-err' });
       mockGetLinkedRolesWithHooks.mockResolvedValue({
+        bans: [],
         roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
         errors: [],
       });
@@ -261,6 +268,7 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
       const scene = useBeforeAll(async () => {
         const dir = genTempDir({ slug: 'sync-hooks-actor-nonerror' });
         mockGetLinkedRolesWithHooks.mockResolvedValue({
+          bans: [],
           roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
           errors: [],
         });
@@ -299,7 +307,7 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
           const actorAt = lines.indexOf('🧢 apply hooks to enrolled actors...');
           expect(lines[actorAt + 1]).toContain('└─ ✗ hash=051970ec: ');
           expect(lines[actorAt + 2]).toEqual(
-            '      └─ hint = rerun `rhx init --hooks`; if it fails again, report this output as a rhachet bug',
+            '      └─ hint = rerun `rhx init`; if it fails again, report this output as a rhachet bug',
           );
         });
       });
@@ -310,6 +318,7 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'sync-hooks-actor-defect' });
       mockGetLinkedRolesWithHooks.mockResolvedValue({
+        bans: [],
         roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
         errors: [],
       });
@@ -353,6 +362,7 @@ given('[case6] the ROOT sync THROWS an fs fault', () => {
   const scene = useBeforeAll(async () => {
     const dir = genTempDir({ slug: 'sync-hooks-root-throw' });
     mockGetLinkedRolesWithHooks.mockResolvedValue({
+      bans: [],
       roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
       errors: [],
     });
@@ -379,6 +389,7 @@ given('[case6] the ROOT sync THROWS an fs fault', () => {
       .mockResolvedValue({ removed: [] });
 
     mockGenBrainCliConfigArtifact.mockResolvedValue({
+      faults: [],
       configPath: `${dir}/settings.of.repo.json`,
     });
 
@@ -412,6 +423,7 @@ given('[case7] the ROOT prune lands, then the ROOT sync THROWS', () => {
     // no actors on disk: the root call pair is the only one in play
     const dir = genTempDir({ slug: 'sync-hooks-root-prune-landed' });
     mockGetLinkedRolesWithHooks.mockResolvedValue({
+      bans: [],
       roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
       errors: [],
     });
@@ -426,6 +438,7 @@ given('[case7] the ROOT prune lands, then the ROOT sync THROWS', () => {
     );
 
     mockGenBrainCliConfigArtifact.mockResolvedValue({
+      faults: [],
       configPath: `${dir}/settings.of.repo.json`,
     });
 
@@ -475,6 +488,7 @@ given('[case8] roles whose packages could not be read', () => {
 
     const error = new TypeError('genTemplate is not a function');
     mockGetLinkedRolesWithHooks.mockResolvedValue({
+      bans: [],
       roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
       errors: [
         { repoSlug: 'broken', roleSlug: 'surfer', phase: 'load', error },
@@ -533,6 +547,97 @@ given('[case8] roles whose packages could not be read', () => {
 });
 
 /**
+ * .what = the last hook a repo has goes as any other does, out of each actor that has it
+ * .why = with no hooked role left the sync once ended before its prune, so that guard ran on forever
+ */
+given('[case9] no role with a hook, and two actors on disk', () => {
+  const scene = useBeforeAll(async () => {
+    const dir = genTempDir({ slug: 'sync-hooks-last-one' });
+    const putManifest = async (exid: string, commands: string[]) => {
+      const brainDir = join(
+        dir,
+        `.agent/.actors/actor.via.${exid}/brain/.claude`,
+      );
+      mkdirSync(brainDir, { recursive: true });
+      await setHookDispatchManifest({
+        path: getHookDispatchManifestPathOfBrainDir({ brainDir }),
+        rules: commands.flatMap((command) => [
+          getOneHookDispatchRuleOfBrainHook({
+            hook: new BrainHook({
+              author: 'repo=surfschool/role=surfer',
+              event: 'onStop',
+              command,
+              timeout: 'PT5S',
+            }),
+            repoPath: dir,
+          }),
+        ]),
+      });
+    };
+    await putManifest('slug=surfer', ['echo tide']);
+    await putManifest('slug=diver', []);
+    mockGetLinkedRolesWithHooks.mockResolvedValue({
+      bans: [
+        {
+          source: 'hook://brain.onStop',
+          reason: 'no stops here',
+          hooks: [
+            {
+              role: { repo: 'surfschool', role: 'surfer' },
+              command: 'echo tide',
+            },
+          ],
+        },
+      ],
+      roles: [],
+      errors: [],
+    });
+    mockGetAllActorsOndisk.mockReturnValue(
+      ['slug=surfer', 'slug=diver'].flatMap((exid) => [
+        new ActorOndisk({
+          repoPath: dir,
+          exid,
+          brain: 'claude',
+          roles: ['surfer'],
+        }),
+      ]),
+    );
+    mockGenBrainCliConfigArtifact.mockClear();
+    mockGenBrainCliConfigArtifact.mockResolvedValue({
+      configPath: `${dir}/settings.of.repo.json`,
+      faults: [],
+    });
+    const { result, output } = await captureConsoleOutput({
+      logic: () =>
+        syncHooksForLinkedRoles(
+          { brains: [] },
+          new ContextCli({ cwd: dir, gitroot: dir }),
+        ),
+    });
+    return {
+      output,
+      errors: result.errors,
+      exidsDerived: mockGenBrainCliConfigArtifact.mock.calls.flatMap(
+        ([input]) => [input.exid],
+      ),
+    };
+  });
+
+  when('[t0] sync is executed', () => {
+    then('the one with a rule left is derived anew, and no other', () => {
+      expect(scene.errors).toEqual([]);
+      expect(scene.exidsDerived).toEqual(['slug=surfer']);
+    });
+
+    then('what a ban of the repo left out is told', () => {
+      expect(scene.output).toContain(
+        '   └─ hook://brain.onStop · 1 hook left out, since no stops here',
+      );
+    });
+  });
+});
+
+/**
  * .what = the manifest gate of the root hook pass reads the git root, never the cwd
  * .why = an init run from a subdir must see the same manifest every other read of that run
  *        sees; a read from the cwd missed it, so the root pass wrote the whole union into the
@@ -563,6 +668,7 @@ describe('syncHooksForLinkedRoles (manifest gate)', () => {
           ].join('\n'),
         );
         mockGetLinkedRolesWithHooks.mockResolvedValue({
+          bans: [],
           roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
           errors: [],
         });
@@ -586,6 +692,7 @@ describe('syncHooksForLinkedRoles (manifest gate)', () => {
           }),
         ]);
         mockGenBrainCliConfigArtifact.mockResolvedValue({
+          faults: [],
           configPath: `${gitroot}/settings.of.repo.json`,
         });
         const context = new ContextCli({ cwd, gitroot });

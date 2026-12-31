@@ -1,4 +1,4 @@
-import { getError, given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
@@ -7,7 +7,6 @@ import { setProcessEnvVar } from '@src/.test/infra/setProcessEnvVar';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 
 import {
-  existsSync,
   lstatSync,
   mkdirSync,
   readFileSync,
@@ -231,28 +230,37 @@ describe('setRepoActorBrainDir', () => {
     );
   });
 
-  given('[case2] a render that throws', () => {
+  given('[case2] a role whose render throws, beside one that is sound', () => {
     const scene = useBeforeAll(async () => {
       const repoPath = genRepoWithRoles({
         slug: 'sync-repo-actor-brain-dir-throw',
       });
-      const error = await getError(
-        setRepoActorBrainDirOfRepo({
-          repoPath,
-          refsLinked: [{ repo: 'fixture', role: 'absent' }],
-        }),
-      );
-      return { repoPath, error };
+      const result = await setRepoActorBrainDirOfRepo({
+        repoPath,
+        refsLinked: [
+          { repo: 'fixture', role: 'absent' },
+          { repo: 'fixture', role: 'zeta' },
+        ],
+      });
+      return { repoPath, result };
     });
 
     when('[t0] the repo actor brain dir is synced', () => {
-      then('the error propagates', () => {
-        expect(scene.error).toBeInstanceOf(Error);
+      then('that role alone is left out, and named with its error', () => {
+        const { render } = scene.result;
+        expect(render.skipped.flatMap(({ ref }) => [ref])).toEqual([
+          { repo: 'fixture', role: 'absent' },
+        ]);
+        expect(render.skipped[0]?.error).toBeInstanceOf(Error);
+        expect(readFileSync(render.bootMdPath, 'utf8')).toContain(
+          'zeta brief body',
+        );
       });
 
-      then('no <repo>/.claude is made', () => {
-        expect(existsSync(join(scene.repoPath, '.claude'))).toBe(false);
-        expect(() => lstatSync(join(scene.repoPath, '.claude'))).toThrow();
+      then('<repo>/.claude is made all the same, so a brain boots', () => {
+        expect(
+          lstatSync(join(scene.repoPath, '.claude')).isSymbolicLink(),
+        ).toBe(true);
       });
     });
   });

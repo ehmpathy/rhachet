@@ -1,9 +1,10 @@
 /**
  * .what = reconstruct prepare:rhachet command string from flags
  * .why = serialize current invocation for persistence in package.json
+ *
+ * .note = no `--hooks`, since every init installs them
  */
 export const getPrepareCommand = (input: {
-  hooks: boolean;
   roles: string[];
   pkgName: string | null;
   devDependencies?: Record<string, string> | null;
@@ -24,9 +25,6 @@ export const getPrepareCommand = (input: {
 
   // add rhachet init command
   parts.push('rhachet init');
-
-  // add --hooks if present
-  if (input.hooks) parts.push('--hooks');
 
   // add --roles with space-separated values
   parts.push('--roles', input.roles.join(' '));

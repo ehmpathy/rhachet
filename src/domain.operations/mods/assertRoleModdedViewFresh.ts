@@ -35,7 +35,7 @@ const asStaleViewError = (input: {
       ...(input.paths.length > 0
         ? { paths: input.paths.slice(0, 7).join(', ') }
         : {}),
-      fix: 'run rhx init --hooks, which re-renders every boot and the view from the mod',
+      fix: 'run rhx init, which re-renders every boot and the view from the mod',
     },
   );
 
@@ -141,7 +141,7 @@ const assertRoleModdedViewFreshOfDisk = (input: {
       });
     throw new ConstraintError(record.refusal.message, {
       ...record.refusal.metadata,
-      then: 'run rhx init --hooks once the cause is fixed; it re-renders the view',
+      then: 'run rhx init once the cause is fixed; it re-renders the view',
     });
   }
 

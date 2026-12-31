@@ -62,7 +62,7 @@ export const asRepoActorBrainDirOutcome = (input: {
           ? reason
           : new MalfunctionError('repo actor brain dir sync rejected', {
               reason,
-              hint: 'rerun `rhx init --hooks`; if it fails again, report this output as a rhachet bug',
+              hint: 'rerun `rhx init`; if it fails again, report this output as a rhachet bug',
             }),
     },
   };

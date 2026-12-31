@@ -225,7 +225,7 @@ describe('setActorSettingsDerived', () => {
   given(
     '[case3] an absolute [zeta] actor on the hook dispatcher, whose manifest still holds every role',
     () => {
-      // the re-derive `rhx init --hooks` runs per actor (syncHooksForLinkedRoles): the rules live
+      // the re-derive `rhx init` runs per actor (syncHooksForLinkedRoles): the rules live
       //   in the repo actor's manifest, so the narrow must land in the actor's own manifest, and a
       //   role the actor dropped must leave it (rhachet#764, r010 blocker.3)
       const scene = useBeforeAll(async () => {

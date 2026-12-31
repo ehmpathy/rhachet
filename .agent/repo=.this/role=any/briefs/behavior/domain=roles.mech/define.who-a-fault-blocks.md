@@ -32,11 +32,11 @@
 
 | the fault | a package's role, in its own repo | a role of `repo=.this` | a package's role, in a repo that uses it |
 |---|---|---|---|
-| no `boot.yml` | the build fails | the stop is refused, and names the file to add; a role with no brief and no skill has naught to boot, so it owes none | a notice |
+| no `boot.yml` | the build fails, save for a role with naught to boot | the stop is refused, and names the file to add; a role with no brief and no skill has naught to boot, so it owes none | a notice |
 | no token budget (`budget.tokens`) | the build fails | `rhx init` adds one and says so: `5000`, or what the boot weighs now where that is more, so an upgrade refuses no stop | a notice |
 | a skill or a trigg that no budget of its role reaches | the build fails | `rhx init` and `rhx roles mech cost` name it, and the stop doesn't; the repo's `.agent/budget.mech.yml` applies where it exists, else its invocations are measured only; `rhx init` writes no budget | the same applies; `rhx roles mech cost` names it |
 | a boot over its budget | the build fails | the stop is refused | a notice |
-| a `mech.yml` that will not parse | the build fails | the role keeps what it last had: hooks, budgets, keepers; its crons, socks, and owed events stay, and run naught. one never read here installs no trigg, and its skills run under the repo's `.agent/budget.mech.yml`, where there is one; the stop is refused | the same, with a notice |
+| a `mech.yml` that will not parse | the build fails on any `mech.yml` written by hand, since a package's is generated from its build | the role keeps what it last had: hooks, budgets, keepers; its crons, socks, and owed events stay, and run naught. one never read here installs no trigg, and its skills run under the repo's `.agent/budget.mech.yml`, where there is one; the stop is refused | the same, with a notice |
 | a broken trigg: a key outside the five, no `filter`, a filter that won't compile, an `invoke` that is more than one `rhx` call, or for which `rhx` finds no skill, or two, a repeat of another | the build fails; an `invoke` that names another `--repo` is not judged there | that trigg is skipped, and the rest install; each one that was installed and that the file has no more stays, since no one can tell which the broken one was; the stop is refused | the same, with a notice |
 | a hook under `hooks.onBrain` that is no single `rhx` call of a skill: `bash <file>`, `node -e`, a wider shell line | the build fails, and prints the move; an `rhx` call there passes | it runs, under each budget that reaches it, with strikes and a quarantine as any hook; `rhx init` names it, and no stop is refused for its form | it runs, the same |
 | a broken budget value: mistyped, no unit, or where it may not sit | the build fails | that value alone is ignored, and the next layer's binds; its skill runs, its trigg installs; the stop is refused | the same, with a notice |
@@ -62,7 +62,7 @@
 
 the first column is the one list of what fails a package's build, and each brief cites it rather than repeats it: no
 `boot.yml`; no `budget.tokens`; a skill or a trigg that no budget of its role reaches (a keeper is a skill, so it needs
-one too); a hook that is no single `rhx` call of a skill; and each fault that `rhx init` would ignore or skip, which are the faults above with a build that fails. it is the
+one too, and so does a trigg that calls another package's skill); a hook that is no single `rhx` call of a skill; and each fault that `rhx init` would ignore or skip, which are the faults above with a build that fails. it is the
 one place a budget is demanded: rhachet ships no default, so a role not yet released has no limit until its author, or the
 repo, writes one.
 

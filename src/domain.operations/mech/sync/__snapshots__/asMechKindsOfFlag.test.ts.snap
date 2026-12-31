@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechKindsOfFlag refused: '' 1`] = `
+"✋ ConstraintError: --mechs names no kind
+
+{
+  "mechs": "",
+  "hint": "name kinds by hooks, crons, socks, with a comma between them; -crons leaves crons out, and crons has them back"
+}"
+`;
+
+exports[`asMechKindsOfFlag refused: '-hook,crons' 1`] = `
+"✋ ConstraintError: --mechs has no kind named -hook
+
+{
+  "mechs": "-hook,crons",
+  "hint": "name kinds by hooks, crons, socks, with a comma between them; -crons leaves crons out, and crons has them back"
+}"
+`;
+
+exports[`asMechKindsOfFlag refused: 'cronz' 1`] = `
+"✋ ConstraintError: --mechs has no kind named cronz
+
+{
+  "mechs": "cronz",
+  "hint": "name kinds by hooks, crons, socks, with a comma between them; -crons leaves crons out, and crons has them back"
+}"
+`;

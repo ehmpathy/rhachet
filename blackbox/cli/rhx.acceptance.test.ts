@@ -317,12 +317,12 @@ describe('rhx', () => {
   });
 
   // the `rhx init` bare-sigil alias: a front `+role`/`-role` on `rhx init`
-  // expands to `run init --keys --hooks --roles <tokens>`, so a bare sigil
+  // expands to `run init --keys --roles <tokens>`, so a bare sigil
   // enrolls a ready-to-use role (symlink + keyrack manifest + brain hooks) in
   // one command. explicit flags, bare absolute names, and help must NOT expand.
   //
   // .markers = stdout `🔑 keyrack init` proves --keys was injected; stdout
-  //   `🔭 search for linked roles with hooks` proves --hooks was injected.
+  //   `🔭 search for linked roles with hooks` proves the hook sync ran, as by every init.
   given('[case5] rhx init bare-sigil alias', () => {
     when('[t0] `rhx init +architect` (x1 fresh bare add)', () => {
       const testDir = genTempDir({ slug: 'rhx-init-alias-add' });
@@ -380,8 +380,9 @@ describe('rhx', () => {
         expect(run.stdout).not.toContain('🔑 keyrack init');
       });
 
-      then('--hooks was NOT injected (no hook sync)', () => {
-        expect(run.stdout).not.toContain('search for linked roles with hooks');
+      then('its hooks are synced all the same, as by every init', () => {
+        expect(run.stdout).toContain('search for linked roles with hooks');
+        expect(run.stdout).not.toContain('`--hooks` is no longer needed');
       });
     });
 

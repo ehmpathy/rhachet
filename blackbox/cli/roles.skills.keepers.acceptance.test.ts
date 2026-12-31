@@ -2,6 +2,7 @@ import { ConstraintError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestRepoOfMechs } from '@/blackbox/.test/infra/genTestRepoOfMechs';
+import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 
 import { spawnSync } from 'node:child_process';
@@ -66,8 +67,17 @@ describe('roles.skills.keepers.acceptance', () => {
             'echo > sea/at-work',
             'sleep 60',
           ].join('\n'),
+          'sea.check': 'cat > /dev/null\n./node_modules/.bin/rhx use.testdb',
         },
         mech: [
+          'triggs:',
+          '  cron:',
+          '    - source: rhx get cron://P1W --output echo',
+          '      invoke: rhx sea.check',
+          '  sock:',
+          '    - source: rhx get sock://sea.events --output echo',
+          '      filter: null',
+          '      invoke: rhx sea.check',
           'skills:',
           '  use.testdb:',
           '    keeper: { reason: tests in later turns share one postgres }',
@@ -171,6 +181,35 @@ describe('roles.skills.keepers.acceptance', () => {
         const said = await repo.rhx(['test.all']);
         expect(said.exit).toEqual(201);
         expect(existsSync(sea('at-work'))).toEqual(true);
+        expect(getPid()).toEqual(pid);
+      });
+      then('a cron and a sock whose skill calls it share it', async () => {
+        const pid = getPid();
+        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        const getChecks = (): Record<string, unknown>[] =>
+          repo
+            .getAllRecords()
+            .filter((one) =>
+              JSON.stringify(one.invoked ?? null).includes('skill=sea.check"'),
+            );
+        repo.wakeWeekly({ weeks: 1, wait: 'till-it-ends' });
+        const sent = await repo.rhx([
+          ...['set', 'sock://sea.events', '--what', '{"exid":"1","body":null}'],
+        ]);
+        expect(sent).toMatchObject({ exit: 0, stderr: '' });
+        await getUntilSoWithin(() => getChecks().length === 2);
+        expect(getChecks()).toMatchObject([
+          {
+            invoked: { trigg: 'cron://P1W' },
+            outcome: { how: 'ended', exit: 0 },
+            strike: null,
+          },
+          {
+            invoked: { trigg: 'sock://sea.events' },
+            outcome: { how: 'ended', exit: 0 },
+            strike: null,
+          },
+        ]);
         expect(getPid()).toEqual(pid);
       });
     });

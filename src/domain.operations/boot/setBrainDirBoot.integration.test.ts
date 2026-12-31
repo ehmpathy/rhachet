@@ -316,29 +316,63 @@ describe('setBrainDirBoot', () => {
   given('[case2] a role not linked on disk', () => {
     when('[t0] the brain dir is rendered', () => {
       then(
-        'a ConstraintError names the role, and no boot.md is written',
+        'the rest boot, and that one is named, for who asked and for the clone',
         async () => {
           const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0' });
-          const brainDir = join(repoPath, 'brain');
 
-          const error = await getError(
-            setBrainDirBootOfRepo({
-              brainDir,
-              roles: [
-                ...ROLES,
-                { repo: 'fixture', role: 'absent', subjects: null },
-              ],
-              repoPath,
-              scope: { kind: 'repo', actorExid: 'repo=ambient' },
-            }),
-          );
+          const render = await setBrainDirBootOfRepo({
+            brainDir: join(repoPath, 'brain'),
+            roles: [
+              ...ROLES,
+              { repo: 'fixture', role: 'absent', subjects: null },
+            ],
+            repoPath,
+            scope: { kind: 'repo', actorExid: 'repo=ambient' },
+          });
 
-          expect(error).toBeInstanceOf(ConstraintError);
-          expect(error.message).toContain('role=absent');
-          const bootMdRead = await getError(async () =>
-            readFileSync(join(brainDir, 'boot.md'), 'utf8'),
+          expect(render.skipped.flatMap(({ ref }) => [ref])).toEqual([
+            { repo: 'fixture', role: 'absent' },
+          ]);
+          expect(render.skipped[0]?.error).toBeInstanceOf(ConstraintError);
+          const bootMd = readFileSync(render.bootMdPath, 'utf8');
+          expect(bootMd).toContain('any brief body');
+          expect(bootMd).toContain('zeta brief body');
+          expect(bootMd).toContain('<roles.skipped>');
+          expect(bootMd).toContain('- fixture/absent, since ');
+        },
+      );
+
+      then('where each one throws, the brain has a boot still', async () => {
+        const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0b' });
+        const render = await setBrainDirBootOfRepo({
+          brainDir: join(repoPath, 'brain'),
+          roles: [{ repo: 'fixture', role: 'absent', subjects: null }],
+          repoPath,
+          scope: { kind: 'repo', actorExid: 'repo=ambient' },
+        });
+        const bootMd = readFileSync(render.bootMdPath, 'utf8');
+        expect(bootMd.startsWith(getOneRhachetBootIntro().body)).toEqual(true);
+        expect(bootMd).toContain('- fixture/absent, since ');
+      });
+
+      then(
+        'one whose brief has the cache boundary is left out alike',
+        async () => {
+          const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0c' });
+          writeFileSync(
+            join(repoPath, '.agent/repo=.this/role=any/briefs/core.md'),
+            BOOT_CACHE_BOUNDARY_LINE,
           );
-          expect((bootMdRead as NodeJS.ErrnoException).code).toEqual('ENOENT');
+          const render = await setBrainDirBootOfRepo({
+            brainDir: join(repoPath, 'brain'),
+            roles: ROLES,
+            repoPath,
+            scope: { kind: 'repo', actorExid: 'repo=ambient' },
+          });
+          const bootMd = readFileSync(render.bootMdPath, 'utf8');
+          expect(bootMd).toContain('zeta brief body');
+          expect(bootMd).toContain('- .this/any, since ');
+          expect(bootMd).not.toContain(BOOT_CACHE_BOUNDARY_LINE);
         },
       );
     });
@@ -466,19 +500,18 @@ describe('setBrainDirBoot', () => {
       '[t3] the recorded focus names a subject the spec no longer declares (U1)',
       () => {
         then(
-          'the render halts loud and names the declared subjects',
+          'the role is left out, with the declared subjects named',
           async () => {
             const repoPath = genSampleRepoWithSubjects({
               slug: 'setBrainDirBoot-c5t3',
             });
-            const error = await getError(
-              setBrainDirBootOfRepo({
-                brainDir: join(repoPath, 'brain', '.claude'),
-                roles: [{ repo: '.this', role: 'any', subjects: ['gone'] }],
-                repoPath,
-                scope: { kind: 'repo', actorExid: 'repo=ambient' },
-              }),
-            );
+            const { skipped } = await setBrainDirBootOfRepo({
+              brainDir: join(repoPath, 'brain', '.claude'),
+              roles: [{ repo: '.this', role: 'any', subjects: ['gone'] }],
+              repoPath,
+              scope: { kind: 'repo', actorExid: 'repo=ambient' },
+            });
+            const error = skipped[0]?.error ?? new Error('none was left out');
             expect(error).toBeInstanceOf(ConstraintError);
             expect(error.message).toContain("declares no subject 'gone'");
             expect(error.message).toContain('one of flow, lean');

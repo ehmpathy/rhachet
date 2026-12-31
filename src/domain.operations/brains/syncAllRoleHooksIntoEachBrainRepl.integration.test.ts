@@ -5,6 +5,7 @@ import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import { Role } from '@src/domain.objects/Role';
+import type { HasHooksRead } from '@src/domain.objects/RoleHooksRead';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 
 import { readFileSync, realpathSync } from 'node:fs';
@@ -73,7 +74,7 @@ const REPO_ROOT = join(__dirname, '../../..');
 /**
  * .what = a role with one hook the dispatcher runs as declared (`foreign`), so no role file is owed
  */
-const ROLE: HasRepo<Role> = {
+const ROLE: HasHooksRead<HasRepo<Role>> = {
   ...new Role({
     slug: 'tester',
     name: 'Tester',
@@ -89,12 +90,13 @@ const ROLE: HasRepo<Role> = {
     },
   }),
   repo: 'demo',
+  hooksRead: 'whole',
 };
 
 /**
  * .what = a second role, whose hook sits on another event (onTool), so one manifest holds both
  */
-const ROLE_DESIGNER: HasRepo<Role> = {
+const ROLE_DESIGNER: HasHooksRead<HasRepo<Role>> = {
   ...new Role({
     slug: 'designer',
     name: 'Designer',
@@ -110,6 +112,7 @@ const ROLE_DESIGNER: HasRepo<Role> = {
     },
   }),
   repo: 'demo',
+  hooksRead: 'whole',
 };
 
 /**

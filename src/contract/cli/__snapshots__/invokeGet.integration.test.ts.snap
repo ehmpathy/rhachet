@@ -11,7 +11,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
    │  ├─ skill://repo=surfschool/role=surfer/skill=tide.guard
    │  └─ shell://repo=surfschool/role=surfer/file=inits/tide.sh
    ├─ cron://PT1H
-   │  ├─ last tick = <time> · next = <time>
+   │  ├─ no timer of it is installed here · rhx init installs it
    │  ├─ skill://repo=.this/role=any/skill=say.hello
    │  └─ skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ sock://github.events
@@ -49,8 +49,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
 
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a trigg: each skill on it, how it went last, and what stops it 1`] = `
 "🔭 get cron://PT1H
-   ├─ last tick = <time>
-   ├─ next tick = <time>
+   ├─ no timer of it is installed here · rhx init installs it
    └─ triggs
       ├─ skill://repo=.this/role=any/skill=say.hello · no invocation in the last 7 days
       └─ skill://repo=surfschool/role=surfer/skill=wax.board · quarantined · last ended, <age> ago · wall 2s
@@ -92,7 +91,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case2] a repo who
 "🔭 roles triggs get
    ├─ no hook is installed here · rhx init installs each
    ├─ cron://PT1H
-   │  ├─ last tick = <time> · next = <time>
+   │  ├─ no timer of it is installed here · rhx init installs it
    │  ├─ skill://repo=.this/role=any/skill=say.hello
    │  └─ skill://repo=surfschool/role=surfer/skill=wax.board · not run, since no actor here has its role
    └─ sock://github.events

@@ -71,7 +71,7 @@ __rhx_dispatch_verdict() {
         __rhx_dispatch_verdict_ours timedout 'its time ran out'
       elif [[ "${__rhx_dispatch_form[__rhx_dispatch_i]}" == triggs ]]; then
         __rhx_dispatch_c=124
-        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_span}s (${__rhx_dispatch_nm})"$'\n'"   └─ fix = find why the rule hangs, or give it a longer \`time.wall\`, then run \`npx rhx init --hooks\`"$'\n'
+        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_span}s (${__rhx_dispatch_nm})"$'\n'"   └─ fix = find why the rule hangs, or give it a longer \`time.wall\`, then run \`npx rhx init\`"$'\n'
       # a rule that was sent TERM counts as timed out, whatever code it then exits with: a rule's own EXIT trap
       #   can turn the TERM into an exit 2, and claude reads a timed-out hook as a non-block whatever it exits.
       #   a rule that exits 0 keeps its verdict
@@ -145,6 +145,13 @@ __rhx_dispatch_verdict_framed() {
   # a json decision goes on as its rule wrote it: with a frame ahead it is no json, and claude reads no word of it (F222)
   __rhx_dispatch_t="${__rhx_dispatch_o#"${__rhx_dispatch_o%%[![:space:]]*}"}"
   if (( __rhx_dispatch_c == 0 )) && [[ "$__rhx_dispatch_t" == \{* ]] && [[ "$__rhx_dispatch_o" =~ $__rhx_dispatch_re_decision || "$__rhx_dispatch_o" =~ $__rhx_dispatch_re_behavior ]]; then
+    __rhx_dispatch_e=''
+    return 0
+  fi
+
+  # so does a word for the person, save on the two events whose plain text claude reads: there one json would take the
+  #   place of every peer's text
+  if (( __rhx_dispatch_c == 0 )) && [[ "$__rhx_dispatch_event" != SessionStart && "$__rhx_dispatch_event" != UserPromptSubmit && "$__rhx_dispatch_t" == \{* && "$__rhx_dispatch_o" == *'"systemMessage"'* ]]; then
     __rhx_dispatch_e=''
     return 0
   fi

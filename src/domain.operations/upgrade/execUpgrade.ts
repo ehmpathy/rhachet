@@ -7,6 +7,7 @@ import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/in
 import { syncAndReportBrainDirBoots } from '@src/domain.operations/init/boots/syncAndReportBrainDirBoots';
 import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
+import { syncAndReportLinkedRolesAnew } from '@src/domain.operations/init/roles/link/syncAndReportLinkedRolesAnew';
 import { asThrownValueText } from '@src/utils/asThrownValueText';
 
 import type { NpmInstallFailureKind } from './asNpmInstallFailureKind';
@@ -344,6 +345,10 @@ export const execUpgrade = async (
     hookErrors: { source: string; error: Error }[];
   }> => {
     if (!whichTargets.includes('local')) return { exitCode: 0, hookErrors: [] };
+
+    // each link here, in step with the packages as they stand after the install, ahead of all that reads
+    //   them, a package this upgrade was not asked for among them (F252)
+    await syncAndReportLinkedRolesAnew({}, context);
 
     // manifest => plan the link of every declared actor's roles, from the packages as they
     //   stand after the install, so a published base that grew reaches this repo now (A3)

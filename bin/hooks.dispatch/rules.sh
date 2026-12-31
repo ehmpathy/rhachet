@@ -34,7 +34,7 @@ __rhx_dispatch_rules_read() {
       '<<<<<<<'* | '|||||||'* | '======='* | '>>>>>>>'*)
         printf '%s\n' "✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict" >&2
         printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
-        printf '%s\n' "   └─ fix = take either side, then run \`npx rhx init --hooks\` to rewrite it from the roles" >&2
+        printf '%s\n' "   └─ fix = take either side, then run \`npx rhx init\` to rewrite it from the roles" >&2
         exit "$__rhx_dispatch_refuse"
         ;;
     esac
@@ -59,7 +59,7 @@ __rhx_dispatch_rules_read() {
       printf '%s\n' "   ├─ why = ${__rhx_dispatch_why}" >&2
       printf '%s\n' "   ├─ event = ${__rhx_dispatch_f_event}" >&2
       printf '%s\n' "   ├─ kind = ${__rhx_dispatch_f_kind:-(none)}" >&2
-      printf '%s\n' "   └─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
+      printf '%s\n' "   └─ fix = run \`npx rhx init\` to rewrite it" >&2
       exit "$__rhx_dispatch_refuse"
     fi
 
@@ -86,7 +86,7 @@ __rhx_dispatch_rules_read() {
         # the rule is named as the timeout notice names it: its path, else its command in backticks
         __rhx_dispatch_f_nm="${__rhx_dispatch_f_path}"
         [[ -n "$__rhx_dispatch_f_nm" ]] || __rhx_dispatch_f_nm="\`${__rhx_dispatch_f_command}\`"
-        (( __rhx_dispatch_rs == 2 )) && __rhx_dispatch_err_matcher="${__rhx_dispatch_err_matcher}💥 MalfunctionError: hook rule matcher is no valid regex: \`${__rhx_dispatch_f_matcher}\` (${__rhx_dispatch_f_nm})"$'\n'"   └─ fix = run \`npx rhx init --hooks\` to rewrite the manifest from the roles"$'\n'
+        (( __rhx_dispatch_rs == 2 )) && __rhx_dispatch_err_matcher="${__rhx_dispatch_err_matcher}💥 MalfunctionError: hook rule matcher is no valid regex: \`${__rhx_dispatch_f_matcher}\` (${__rhx_dispatch_f_nm})"$'\n'"   └─ fix = run \`npx rhx init\` to rewrite the manifest from the roles"$'\n'
         ;;
     esac
     if [[ "$__rhx_dispatch_fit" != 1 ]]; then

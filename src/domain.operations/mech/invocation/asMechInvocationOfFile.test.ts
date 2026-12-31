@@ -88,6 +88,23 @@ describe('asMechInvocationOfFile', () => {
     });
   });
 
+  given('[case6] a wall, by whoever gave it', () => {
+    when('[t0] its line is there before it began, or only since', () => {
+      then('its budget’s own is told from an init’s', () => {
+        const WALL = 'value\ttime.wall\t1000\tskill\n';
+        const [born = '', began = ''] = BIRTH.split('\n');
+        for (const [text, wallAtStart] of [
+          [`${born}\n${WALL}${began}\n`, 'given'],
+          [`${BIRTH}${WALL}`, 'lacked'],
+          [BIRTH, 'lacked'],
+        ])
+          expect(
+            asMechInvocationOfFile({ text: text ?? '' })?.wallAtStart,
+          ).toEqual(wallAtStart);
+      });
+    });
+  });
+
   given('[case5] a keeper', () => {
     when('[t0] it left a process with no box around it', () => {
       then('that is told apart from one that was left by mistake', () => {

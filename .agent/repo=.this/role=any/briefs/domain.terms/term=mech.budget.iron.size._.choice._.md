@@ -17,7 +17,8 @@ term.synonyms.forbidden:
 **struck**: cancelled and marked (`term=mech.budget.strike`). a rate spreads.
 
 - `iron.ram.size` — resident memory, `memory.max`
-- `iron.disk.size` — bytes in the mech's dir- `iron.cpu.size` — empty: no kernel control
+- `iron.disk.size` — bytes in the mech's dir
+- `iron.cpu.size` — empty: no kernel control
 
 ## .refs
 

@@ -1,17 +1,18 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
+import { now } from 'iso-time';
 
 import { BrainCliEnrollmentManifest } from '@src/domain.objects/BrainCliEnrollmentManifest';
 import type { BrainCliEnrollmentSpec } from '@src/domain.objects/BrainCliEnrollmentSpec';
 import type { BrainSlug } from '@src/domain.objects/BrainSlug';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { ContextOfRepoRoles } from '@src/domain.objects/ContextOfRepoRoles';
+import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleSlug } from '@src/domain.objects/RoleSlug';
 import { asActorRolesDelta } from '@src/domain.operations/actor/enrolled/asActorRolesDelta';
 import { asBrainDirAuthMigratedLine } from '@src/domain.operations/actor/enrolled/asBrainDirAuthMigratedLine';
 import { asBrainGroveAbsentLine } from '@src/domain.operations/actor/enrolled/asBrainGroveAbsentLine';
 import { asBrainKeybindingsUnreadableLine } from '@src/domain.operations/actor/enrolled/asBrainKeybindingsUnreadableLine';
-import { REPO_ACTOR_EXID } from '@src/domain.operations/actor/enrolled/constants';
 import { findsertBrainFirstRunState } from '@src/domain.operations/actor/enrolled/findsertBrainFirstRunState';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getActorsRootDir } from '@src/domain.operations/actor/enrolled/getActorsRootDir';
@@ -24,21 +25,16 @@ import { setBrainDirSettingsLayout } from '@src/domain.operations/actor/enrolled
 import { asRoleRefsOfActorExpanded } from '@src/domain.operations/actor/manifest/asRoleRefsOfActorExpanded';
 import { getOneActorExpandedOfRepo } from '@src/domain.operations/actor/manifest/getOneActorExpandedOfRepo';
 import { asBootDriftFaultLines } from '@src/domain.operations/boot/asBootDriftFaultLines';
-import { asBrainDirSettingsReplacedLines } from '@src/domain.operations/boot/asBrainDirSettingsReplacedLines';
-import { asRoleContentDefectLabels } from '@src/domain.operations/boot/asRoleContentDefectLabels';
-import { asRoleContentDefectReceiptLines } from '@src/domain.operations/boot/asRoleContentDefectReceiptLines';
-import { asRoleSlugsOfSpecDefects } from '@src/domain.operations/boot/asRoleSlugsOfSpecDefects';
+import { asRoleBootsSkippedLines } from '@src/domain.operations/boot/asRoleBootsSkippedLines';
 import { assertRoleFociDeclared } from '@src/domain.operations/boot/assertRoleFociDeclared';
 import { getAllRolesAtFocusAlwaysShed } from '@src/domain.operations/boot/getAllRolesAtFocusAlwaysShed';
 import { getOneCloneBootHash } from '@src/domain.operations/boot/getOneCloneBootHash';
-import { isRoleContentDefectOfConsumer } from '@src/domain.operations/boot/isRoleContentDefectOfConsumer';
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
 import { asBrainAuthAbsentLine } from '@src/domain.operations/brain/auth/asBrainAuthAbsentLine';
 import { asBrainAuthState } from '@src/domain.operations/brain/auth/asBrainAuthState';
 import { assertBrainAuthNotDead } from '@src/domain.operations/brain/auth/assertBrainAuthNotDead';
 import { getBrainAuthPath } from '@src/domain.operations/brain/auth/getBrainAuthPath';
 import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
-import { isCloneStopSweepArmed } from '@src/domain.operations/brains/isCloneStopSweepArmed';
 import { asCloneAccrualWarnLine } from '@src/domain.operations/clone/asCloneAccrualWarnLine';
 import { asCloneAddressFromHandoff } from '@src/domain.operations/clone/asCloneAddressFromHandoff';
 import { asCloneBootEnrolledLine } from '@src/domain.operations/clone/asCloneBootEnrolledLine';
@@ -76,12 +72,11 @@ import { isBrainCliPrintMode } from '@src/domain.operations/enroll/isBrainCliPri
 import { isBrainCliSpawnArgsResume } from '@src/domain.operations/enroll/isBrainCliSpawnArgsResume';
 import { isEnrollBareRoleDelta } from '@src/domain.operations/enroll/isEnrollBareRoleDelta';
 import { parseBrainCliEnrollmentSpec } from '@src/domain.operations/enroll/parseBrainCliEnrollmentSpec';
-import { setRepoStopSweepArmForCloneBirth } from '@src/domain.operations/enroll/setRepoStopSweepArmForCloneBirth';
 import { asRoleRefsForEnrolledSlugs } from '@src/domain.operations/init/boots/asRoleRefsForEnrolledSlugs';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
-import { asSettingsReplacedOfLayout } from '@src/domain.operations/init/boots/asSettingsReplacedOfLayout';
 import { setRepoActorDirFromLegacy } from '@src/domain.operations/init/boots/setRepoActorDirFromLegacy';
 import { setRepoBrainDirSymlink } from '@src/domain.operations/init/boots/setRepoBrainDirSymlink';
+import { asHookFaultFieldLines } from '@src/domain.operations/init/hooks/asHookFaultFieldLines';
 import { delMechNamesOfEnv } from '@src/domain.operations/mech/invocation/delMechNamesOfEnv';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
 import { syncRoleModdedViews } from '@src/domain.operations/mods/syncRoleModdedViews';
@@ -101,6 +96,8 @@ import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 import { getAllOfStdin } from '@src/infra/stdin/getAllOfStdin';
+import { asErrorClassText } from '@src/utils/asErrorClassText';
+import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 import { CLONE_ACCRUAL_THRESHOLD } from '@src/utils/cloneAccrualThreshold';
 import {
   CLONE_ENV_KEYS,
@@ -109,7 +106,7 @@ import {
 import { MECH_ENV_KEYS } from '@src/utils/mechEnvKeys';
 
 import { existsSync, mkdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { asCliOutputMode } from './asCliOutputMode';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
 import { withCliOutputErrors } from './withCliOutputErrors';
@@ -546,7 +543,7 @@ const performEnroll = async (input: {
           roles: actorForm.roles,
         });
 
-  // the enrolled refs, each at its focus; a focus the role does not declare halts here,
+  // the enrolled refs, each at its focus; a typed focus the role does not declare halts here,
   //   before any dir or manifest is written
   // .note = every role was checked as linked above, so the actor label is never shown
   const refsEnrolled = asRoleRefsForEnrolledSlugs({
@@ -554,8 +551,8 @@ const performEnroll = async (input: {
     slugs: enrollment.roles,
     refsLinked,
   });
-  //   a focus the caller typed gets the typo hint; one it inherited from the ambient record
-  //   gets the recorded hint, since the caller never typed it
+  //   one it inherited from the ambient record stops no enroll: the boot below leaves the role out,
+  //   and names it
   assertRoleFociDeclared({
     refs: refsEnrolled,
     rolesFocusTyped: getAllRoleSlugsOfFoci({
@@ -763,7 +760,7 @@ const performEnroll = async (input: {
   //   stream a real fault must own. a render that FAILS still throws, loud, with its hint
   // .note = the spawn names `bootMdPath` as its system-prompt file, so a clone boots the
   //   exact file this render wrote and proved delivered
-  const { bootMdPath, drift, defects } = await setBrainDirBoot(
+  const { bootMdPath, drift, skipped } = await setBrainDirBoot(
     {
       brainDir,
       roles: refsEnrolled,
@@ -778,52 +775,11 @@ const performEnroll = async (input: {
   for (const line of asBootDriftFaultLines({ faults: drift?.faults ?? [] }))
     console.error(line);
 
-  // the birth names the repo's own defects only: a supplier's file is the supplier's to repair,
-  //   so its row would hand this clone a debt it cannot pay. `rhx roles cost --all` still names it
-  //   (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
-  const defectsOfConsumer = defects.filter((defect) =>
-    isRoleContentDefectOfConsumer({ defect }),
-  );
-
-  // a consumer's defect owes a stop hold, so relay the clone arm's carrier before the settings
-  //   copy below; the first clone of an unarmed repo would else boot with no stop hook. a write
-  //   the brain refuses is named, and the clone is still born
-  const relay =
-    defectsOfConsumer.length > 0
-      ? await setRepoStopSweepArmForCloneBirth({
-          repoPath,
-          brain: enrollment.brain,
-        })
-      : { isArmed: false, fault: null };
-  if (relay.fault)
-    console.error(
-      `💥 MalfunctionError: the stop sweep could not be relayed to this clone: ${relay.fault.message}`,
-    );
-
-  // name each content defect the render set aside; the clone is still born, so it can repair
-  //   them (`rule.forbid.content-checks-that-halt-enroll`). stderr, as every enroll receipt is.
-  //   the arm is read for THIS clone: a clone whose roles drop the carrier's hook gets no hold
-  //   .note = the receipt ends on a blank line, as its peer receipts do, so the next block stands apart
-  const linesDefects = asRoleContentDefectReceiptLines(
-    { defects: defectsOfConsumer, for: 'clone' },
-    {
-      getIsSweepArmed: () =>
-        isCloneStopSweepArmed({
-          gitroot: repoPath,
-          roles: enrollment.roles,
-          isRepoActor: exid === getOneRepoActorExid({ repoPath }),
-          isCarrierRelayed: relay.isArmed,
-        }),
-    },
-  );
-  if (linesDefects.length > 0) console.error([...linesDefects, ''].join('\n'));
-
-  // the same defects, for a machine caller: the json handoff carries them, so a supervisor of an
-  //   `--output json` or `--async` clone learns the clone boots degraded with no stderr parse
-  const factsDefects =
-    defectsOfConsumer.length > 0
-      ? { defects: asRoleContentDefectLabels({ defects: defectsOfConsumer }) }
-      : {};
+  // so is a role that would not render: the brain boots without it (F142)
+  for (const line of asRoleBootsSkippedLines({
+    renders: [{ scope: { kind: 'actor', actorExid: exid }, skipped }],
+  }))
+    console.error(line);
 
   // observe the shared login every clone reads, to say plainly when there is none (D13)
   //
@@ -871,7 +827,6 @@ const performEnroll = async (input: {
         refs: refsEnrolled,
         repoPath,
       }),
-      rolesAwaitRepair: asRoleSlugsOfSpecDefects({ defects }),
     }).forEach((line) => console.error(line));
 
   // refuse a clone that would boot into a dead shared login, before any spawn (case 2)
@@ -893,21 +848,27 @@ const performEnroll = async (input: {
     home: getHomeDir(),
   });
 
-  // name each real settings file the layout took back, at once: its content is gone, and an
-  //   enroll can be the first command to lay this dir (the repo actor's, before any `rhx init`)
-  //   .note = stderr, beside enroll's other notices; stdout stays the machine handoff
-  asBrainDirSettingsReplacedLines({
-    scope: { kind: 'actor', actorExid: exid },
-    settingsReplaced: asSettingsReplacedOfLayout({ settings: layout }),
-    dirRel: exid === REPO_ACTOR_EXID ? '.claude' : relative(repoPath, brainDir),
-  }).forEach((line) => console.error(line));
-
   // write the actor's settings.of.repo.json, then derive the child passthrough
-  const { configPath } = await genBrainCliConfigArtifact({
+  const { configPath, faults } = await genBrainCliConfigArtifact({
+    by: 'enroll',
     enrollment,
     exid,
     repoPath,
   });
+
+  // a role whose hooks could not be read keeps those it had, and is named: the brain boots (F235)
+  for (const { source, error } of faults)
+    for (const line of [
+      `✗ ${source}`,
+      ...asTreeNodeLines({
+        nodes: [
+          asErrorClassText({ error }),
+          ...asHookFaultFieldLines({ error }),
+        ],
+        indent: '   ',
+      }),
+    ])
+      console.error(line);
   const args = asBrainCliSpawnArgs({
     configPath,
     bootMdPath,
@@ -988,7 +949,6 @@ const performEnroll = async (input: {
           serial: result.clone.serial,
           slug,
           socketEligible: result.clone.socketEligible,
-          ...factsDefects,
         }),
       );
       return;
@@ -1029,7 +989,6 @@ const performEnroll = async (input: {
         slug,
         socketEligible: result.clone.socketEligible,
         ...(accrual.warn ? { accrualWarn: accrual } : {}),
-        ...factsDefects,
       }),
     );
 
@@ -1083,6 +1042,24 @@ const performEnroll = async (input: {
       asCloneAccrualWarnLine({ liveCount: accrual.liveCount, actorExid: exid }),
     );
 
+  // the crons and socks that only this clone's roles have: there from here on, and gone after its exit.
+  //   its brain is up already and waits for neither. a detached host lives on till its exit's is done too
+  const clone = { serial, roles: refsEnrolled };
+  const linesOfUnits = new Set<string>();
+  const syncUnits = async (by: 'enroll' | 'exit'): Promise<void> => {
+    const ask = { by, clone, context: contextRepo };
+    for (const line of await getAllLinesOfUnitsSynced(ask))
+      linesOfUnits.add(line);
+  };
+  void syncUnits('enroll');
+  const waitForExitSynced = result.spawn.waitForExit.then(async (code) => {
+    await syncUnits('exit');
+
+    // told only now, since the brain's own screen was in this terminal till its end
+    for (const line of linesOfUnits) console.error(line);
+    return code;
+  });
+
   // 🔴 a detached HOST must not await the child either — a brain-cli does not exit,
   //   so `waitForExit` would never settle (the third failure of the 2026-09-16
   //   incident, `define.invariant.clone-attendance-is-a-mode-never-a-reach`). the
@@ -1100,8 +1077,41 @@ const performEnroll = async (input: {
   //   exits, and that exit is the whole point of the invocation. to detach from it
   //   returns a banner where the answer was owed — the measured defect that broke this
   //   route's own l3 review lanes (`isBrainCliPrintMode`)
-  const code = await result.spawn.waitForExit;
+  const code = await waitForExitSynced;
   process.exit(code);
+};
+
+/**
+ * .what = put the crons and socks of one clone in step → the lines to say of it, none where all went well
+ * .why = no fault of a role, of systemd, or of ours ever costs an enroll its brain or its exit code (`[i020]`),
+ *   so this is the one catch here that takes any error, and it says each one whole
+ */
+const getAllLinesOfUnitsSynced = async (input: {
+  by: 'enroll' | 'exit';
+  clone: { serial: string; roles: RoleLinkRef[] };
+  context: ContextCli;
+}): Promise<string[]> => {
+  const { by, clone, context } = input;
+  try {
+    const { syncMechUnitsOfClone } = await import(
+      '@src/domain.operations/mech/triggs/units/syncMechUnitsOfClone'
+    );
+    const { lack } = await syncMechUnitsOfClone(
+      { by, clone },
+      { ...context, path: process.env['PATH'] ?? '', getNow: now },
+    );
+    return lack === null
+      ? []
+      : [
+          `⚠️ the crons and socks of this clone's roles were not ${by === 'enroll' ? 'installed' : 'all taken away'}, since ${lack}\n   └─ fix = rhx init`,
+        ];
+  } catch (error) {
+    const said =
+      error instanceof Error ? (error.stack ?? error.message) : error;
+    return [
+      `💥 MalfunctionError: the crons and socks of this clone's roles could not be put in step\n   ├─ fix = rhx init\n   └─ ${String(said)}`,
+    ];
+  }
 };
 
 /**

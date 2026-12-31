@@ -1,0 +1,400 @@
+import { asIsoTimeStamp } from 'iso-time';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+
+import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
+import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
+import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
+import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
+import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
+import { daoMechLedger } from '@src/access/daos/daoMechLedger';
+import { daoMechNotice } from '@src/access/daos/daoMechNotice';
+import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
+import type { MechSockEventAtTrigg } from '@src/domain.objects/mech/MechSockEventRecord';
+import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
+import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
+import { setMechBudgetStrike } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { join } from 'node:path';
+import { execMechNotices } from './execMechNotices';
+import { setMechSockPairsAsked } from './setMechSockPairsAsked';
+
+jest.setTimeout(60_000);
+
+const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
+const TESTDB = 'skill://repo=.this/role=any/skill=use.testdb';
+const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
+const OTHER = 'skill://repo=surfschool/role=diver/skill=free.dive';
+const HOOK = 'hook://brain.onTool';
+const SOCK = 'sock://github.events';
+const BY = { actor: null, clone: 'c0ffee00' };
+const TRIGGS = [
+  'triggs:',
+  '  sock:',
+  `    - source: rhx get ${SOCK} --output echo`,
+  '      filter: null',
+  '      invoke: rhx say.hello',
+];
+const timeAt = (at: string) => asIsoTimeStamp(`2026-12-29T${at}:00.000Z`);
+
+describe('execMechNotices', () => {
+  useSampleMechTrees({ slug: 'notices' });
+
+  /** a worktree, whose dispatcher does with our words what the real one does */
+  const useSeat = (input: { slug: string; own?: string[] }) => {
+    const made = useBeforeAll(async () => {
+      const repo = genSampleRepoWithMechs({
+        slug: input.slug,
+        files: input.own ? { own: input.own } : {},
+      });
+      const places = genMechTreePlaces({ gitroot: repo.gitroot });
+      const { runtime } = places;
+      if (runtime === null)
+        throw new Error('this box has no runtime dir to test in');
+
+      // a systemd that answers, and does naught
+      const programs = genTempDir({ slug: `${input.slug}-bin` });
+      writeFileSync(join(programs, 'systemctl'), '#!/bin/sh\necho 255\n');
+      chmodSync(join(programs, 'systemctl'), 0o755);
+      return {
+        ...{ repo, places, runtime },
+        tree: { ...places.tree, dir: runtime },
+        path: `${programs}:/usr/bin:/bin`,
+        temp: genTempDir({ slug: `${input.slug}-temp` }),
+      };
+    });
+    afterAll(() => rmSync(made.runtime, { recursive: true, force: true }));
+
+    /** one boot or stop, at a time of that day; and what of it could be printed */
+    const tell = async (
+      at: string,
+      event: 'boot' | 'first' | 'later',
+      printed: 'whole' | 'brain' = 'whole',
+    ): Promise<{ brain: string; person: string }> => {
+      const into = join(made.temp, 'x.');
+      await execMechNotices(
+        {
+          trigg:
+            event === 'boot' ? 'hook://brain.onBoot' : 'hook://brain.onStop',
+          clone: null,
+          payload: JSON.stringify({
+            session_id: 'c1a0de00',
+            stop_hook_active: event === 'later',
+          }),
+          into,
+        },
+        {
+          cli: made.repo.context,
+          places: made.places,
+          path: made.path,
+          platform: 'linux',
+          manifest: null,
+          getNow: () => timeAt(at),
+        },
+      );
+      const read = (name: string): string =>
+        (getFileContentOrNull({ path: `${into}${name}` }) ?? '')
+          .split(made.repo.gitroot)
+          .join('<tree>');
+      const said = { brain: read('brain'), person: read('person') };
+      const after = getFileContentOrNull({ path: `${into}after` }) ?? '';
+      for (const line of after.split('\n')) {
+        const [act, of = '', from = '', place = ''] = line.split('\t');
+        if (act === 'rm' && (of === 'brain' || printed === 'whole'))
+          rmSync(from, { force: true });
+        if (act === 'mv' && of === printed) renameSync(from, place);
+      }
+      for (const name of readdirSync(made.temp)) rmSync(join(made.temp, name));
+      return said;
+    };
+    const strike = (skill: string, trigg: string, at: string) =>
+      setMechBudgetStrike(
+        {
+          ...{ skill, trigg, clone: null, now: timeAt(at) },
+          strike: genSampleMechStrike({ at }),
+        },
+        { tree: made.tree },
+      );
+    return { made, tell, strike };
+  };
+
+  given('[case1] a seat, one skill struck out, and one set by hand', () => {
+    const seat = useSeat({ slug: 'notices-seat' });
+    beforeAll(async () => {
+      for (const at of ['14:00', '14:05', '14:10'])
+        await seat.strike(HELLO, 'call', at);
+      for (const skill of [TESTDB, OTHER])
+        await setMechQuarantineOrder(
+          {
+            reach: { skill, trigg: null, clone: null },
+            ...{ scope: 'grove', reason: 'it burns a core', by: BY },
+            now: timeAt('14:11'),
+          },
+          { tree: seat.made.tree },
+        );
+    });
+    when('[t0] it boots', () => {
+      then('both are named, and none of a role it has not', async () => {
+        const { brain, person } = await seat.tell('14:20', 'boot');
+        expect(person).toEqual('');
+        expect(brain).toContain('⚡ 2 quarantined');
+        expect(brain).toContain('--scope grove');
+        expect(brain).not.toContain('free.dive');
+        expect(brain).not.toContain('snooze');
+        expect(asClockTimesMasked(brain)).toMatchSnapshot();
+      });
+    });
+    when('[t1] it stops, turn after turn', () => {
+      then('the one by strikes is named once a turn', async () => {
+        const { brain, person } = await seat.tell('14:21', 'first');
+        expect(person).toEqual('');
+        expect(brain).toContain('say.hello');
+        expect(brain).toContain('quarantine snooze');
+        expect(brain).not.toContain('use.testdb');
+        expect(asClockTimesMasked(brain)).toMatchSnapshot();
+        expect((await seat.tell('14:22', 'later')).brain).toEqual('');
+        expect((await seat.tell('14:23', 'first')).brain).toContain(
+          'say.hello',
+        );
+      });
+    });
+    when('[t2] someone is on it', () => {
+      then('no stop names it till then, and a boot does', async () => {
+        const pick = { skill: HELLO, trigg: 'call', clone: null };
+        setMechQuarantineSnoozed(
+          {
+            ...{ pick, span: 'PT15M', reason: '@:mechanic is on it', by: BY },
+            now: timeAt('14:30'),
+          },
+          { tree: seat.made.tree },
+        );
+        expect((await seat.tell('14:31', 'first')).brain).toEqual('');
+        const { brain } = await seat.tell('14:32', 'boot');
+        expect(brain).toContain('@:mechanic is on it');
+        expect((await seat.tell('14:33', 'later')).brain).toEqual('');
+      });
+      then('as it ends, the next stop does, in that same turn', async () => {
+        const { brain } = await seat.tell('14:46', 'later');
+        expect(brain).toContain('say.hello');
+        expect((await seat.tell('14:47', 'later')).brain).toEqual('');
+      });
+    });
+    when('[t3] a typo lands in a manifest, within a turn', () => {
+      then('the next stop tells it alone, and once', async () => {
+        await seat.tell('14:50', 'first');
+        seat.made.repo.put('own', ['budgit: 1']);
+        const { brain } = await seat.tell('14:51', 'later');
+        expect(brain).toContain('1 fault in the manifests');
+        expect(brain).not.toContain('quarantined');
+        expect(asClockTimesMasked(brain)).toMatchSnapshot();
+        expect((await seat.tell('14:52', 'later')).brain).toEqual('');
+      });
+      then('once mended, and made again, it is told again', async () => {
+        seat.made.repo.put('own', null);
+        expect((await seat.tell('14:53', 'later')).brain).toEqual('');
+        seat.made.repo.put('own', ['budgit: 1']);
+        const { brain } = await seat.tell('14:54', 'later');
+        expect(brain).toContain('1 fault');
+        seat.made.repo.put('own', null);
+      });
+    });
+    when('[t4] it is over', () => {
+      then('each look left one record of what it cost', async () => {
+        const tasks: string[] = [];
+        const { tree, tree8 } = seat.made.tree;
+        await daoMechLedger.get.all(
+          {
+            ...{ since: timeAt('00:00'), until: timeAt('23:00') },
+            scope: { kind: 'tree', tree, tree8 },
+          },
+          (record) => {
+            if (record.kind === 'upkeep') tasks.push(record.task);
+          },
+        );
+        expect(tasks.length).toBeGreaterThan(10);
+        expect([...new Set(tasks)]).toEqual(['notices']);
+      });
+    });
+  });
+
+  given('[case2] marks that no one has told yet', () => {
+    const seat = useSeat({ slug: 'notices-marks' });
+    const getAllMarks = (): string[] =>
+      daoMechNotice.get
+        .all({
+          place: { tree: seat.made.tree.tree, runtime: seat.made.runtime },
+        })
+        .flatMap(({ notice }) => [notice.kind]);
+    when('[t0] a hook struck, and no invoker saw it', () => {
+      then('one stop is refused with it, a later one too', async () => {
+        await seat.tell('14:00', 'first');
+        await seat.strike(WAX, HOOK, '14:01');
+        const { brain } = await seat.tell('14:02', 'later');
+        expect(brain).toContain('time.cpu');
+        expect(asClockTimesMasked(brain)).toMatchSnapshot();
+        expect(getAllMarks()).toEqual([]);
+        expect((await seat.tell('14:03', 'later')).brain).toEqual('');
+      });
+      then('a second strike is a new one', async () => {
+        await seat.strike(WAX, HOOK, '14:04');
+        const { brain } = await seat.tell('14:05', 'later');
+        expect(brain).toContain('1 strike');
+      });
+      then(
+        'of the third, the quarantine speaks, and its mark goes',
+        async () => {
+          await seat.strike(WAX, HOOK, '14:06');
+          const { brain } = await seat.tell('14:07', 'later');
+          expect(brain).toContain('⚡ 1 quarantined');
+          expect(brain).not.toContain('went past a budget');
+          expect(getAllMarks()).toEqual([]);
+        },
+      );
+    });
+    when('[t1] a record was lost to a full disk', () => {
+      const putMark = (): void => {
+        daoMechNotice.set({
+          place: { tree: seat.made.tree.tree, runtime: seat.made.runtime },
+          notice: {
+            ...{ kind: 'write-lost', occurredAt: timeAt('14:08') },
+            ...{ skill: HELLO, text: '✋ a record of say.hello was lost\n' },
+          },
+        });
+      };
+      then('the person is told, and it goes only once printed', async () => {
+        putMark();
+        const waits = await seat.tell('14:09', 'first', 'brain');
+        expect(waits.person).toContain('was lost');
+        expect(waits.brain).not.toContain('was lost');
+        expect(getAllMarks()).toEqual(['write-lost']);
+        const { person } = await seat.tell('14:10', 'later');
+        expect(person).toContain('was lost');
+        expect(getAllMarks()).toEqual([]);
+      });
+      then('a clone that boots hears it, and takes it away', async () => {
+        putMark();
+        const { brain, person } = await seat.tell('14:11', 'boot');
+        expect(brain).toContain('was lost');
+        expect(person).toEqual('');
+        expect(getAllMarks()).toEqual([]);
+      });
+    });
+    when('[t2] an init failed in our own code', () => {
+      then('each turn is told, till an init runs clean', async () => {
+        daoMechNotice.set({
+          place: { tree: seat.made.tree.tree, runtime: seat.made.runtime },
+          notice: {
+            ...{ kind: 'init-failed', occurredAt: timeAt('14:12') },
+            text: '💥 MalfunctionError: a step of rhx init failed\n',
+          },
+        });
+        for (const at of ['14:13', '14:14'])
+          expect((await seat.tell(at, 'first')).brain).toContain('rhx init');
+        expect(getAllMarks()).toEqual(['init-failed']);
+      });
+    });
+  });
+
+  given('[case3] a sock that no init has installed yet, and its events', () => {
+    const seat = useSeat({ slug: 'notices-socks', own: TRIGGS });
+    const put = (
+      exid: string,
+      of: Pick<MechSockEventAtTrigg, 'status' | 'cause'>,
+    ): void =>
+      daoMechSockEvent.set.upsert({
+        tree: seat.made.tree.tree,
+        event: genSampleMechSockEvent({
+          ...{ exid, trigg8: '5c1f09aa', status: of.status },
+          of: {
+            occurredAt: timeAt('13:00'),
+            observedAt: timeAt('13:00'),
+            triggs: { '5c1f09aa': { ...of, tries: 3, invocation: 'i-1' } },
+          },
+        }),
+      });
+    when('[t0] it stops', () => {
+      then('the trigg is told, with an init as its cure', async () => {
+        const { brain } = await seat.tell('14:00', 'first');
+        expect(brain).toContain('1 trigg not installed as declared');
+        expect(asClockTimesMasked(brain)).toMatchSnapshot();
+      });
+      then('a boot tells naught of it', async () => {
+        const { brain } = await seat.tell('14:01', 'boot');
+        expect(brain).not.toContain('not installed');
+      });
+    });
+    when('[t1] git is midway through a rebase', () => {
+      then('it is not told, since an older commit may be here', async () => {
+        const git = join(seat.made.repo.gitroot, '.git', 'rebase-merge');
+        mkdirSync(git, { recursive: true });
+        const { brain } = await seat.tell('14:02', 'first');
+        rmSync(git, { recursive: true });
+        expect(brain).not.toContain('not installed');
+      });
+    });
+    when('[t2] an event failed, and one waits', () => {
+      then('each is told, with what to do first', async () => {
+        await seat.tell('14:03', 'first');
+        put('gh:1', { status: 'failed', cause: 'exit 1' });
+        put('gh:2', { status: 'kept', cause: 'repo-full' });
+        const { brain } = await seat.tell('14:04', 'later');
+        expect(brain).toContain('1 event failed');
+        expect(brain).toContain('1 event not served');
+        expect(asClockTimesMasked(brain)).toMatchSnapshot();
+        expect((await seat.tell('14:05', 'later')).brain).toEqual('');
+      });
+      then('one run again that fails again is told once more', async () => {
+        const ask = (): void =>
+          setMechSockPairsAsked(
+            { clone: null, trigg8s: ['5c1f09aa'] },
+            { places: seat.made.places },
+          );
+        ask();
+        const { brain } = await seat.tell('14:06', 'later');
+        expect(brain).toContain('1 event failed');
+        expect(brain).not.toContain('not served');
+        ask();
+        expect((await seat.tell('14:07', 'later')).brain).toEqual('');
+      });
+    });
+  });
+
+  given('[case4] a look that fails', () => {
+    const seat = useSeat({ slug: 'notices-fails' });
+    when('[t0] what this turn was told can’t be read or written', () => {
+      then('a later stop tells what goes as it is told alone', async () => {
+        writeFileSync(join(seat.made.runtime, 'told'), '');
+        seat.made.repo.put('own', ['budgit: 1']);
+        await seat.strike(WAX, HOOK, '14:01');
+        const { brain } = await seat.tell('14:02', 'later');
+        expect(brain).toContain('1 strike');
+        expect(brain).not.toContain('fault');
+        expect((await seat.tell('14:03', 'later')).brain).toEqual('');
+      });
+    });
+    when('[t1] our own code fails', () => {
+      then('the person is told so, and the stop goes on', async () => {
+        rmSync(join(seat.made.runtime, 'told'));
+        const notices = join(
+          seat.made.tree.tree,
+          '.agent/.cache/repo=rhachet/skill=mech/notices',
+        );
+        rmSync(notices, { recursive: true, force: true });
+        writeFileSync(notices, '');
+        const { person } = await seat.tell('14:05', 'first');
+        expect(existsSync(notices)).toEqual(true);
+        expect(person).toMatchSnapshot();
+      });
+    });
+  });
+});

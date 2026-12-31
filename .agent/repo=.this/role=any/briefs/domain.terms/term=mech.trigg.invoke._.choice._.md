@@ -16,7 +16,7 @@ term.synonyms.forbidden:
 `invoke: 'rhx digest.tick --kind turn'` runs as is in a terminal.
 
 it is one `rhx` call of one skill, never a shell line: no pipe, no `&&`, no other program. so rhachet
-always knows which skill's budget applies. an invoke with no `rhx` in front is refused where authored.
+always knows which skill's budget applies. with `--repo` or `--role` it may name a skill of another role. an invoke with no `rhx` in front is refused where authored.
 
 with its `source`, the invoke tells one trigg from another: two triggs alike in both are refused where authored.
 

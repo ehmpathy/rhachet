@@ -154,6 +154,6 @@ const asErrorCollectedOrThrow = (input: { error: unknown }): Error => {
   if (input.error instanceof Error) return input.error;
   return new MalfunctionError('actor brain dir sync threw a non-Error value', {
     reason: input.error,
-    hint: 'rerun `rhx init --hooks`; if it fails again, report this output as a rhachet bug',
+    hint: 'rerun `rhx init`; if it fails again, report this output as a rhachet bug',
   });
 };

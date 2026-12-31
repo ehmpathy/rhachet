@@ -160,11 +160,11 @@ exports[`rhachet upgrade given: [case17] a linked role whose brain adapter refus
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=tester/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=tester/briefs (updated)
-   │  └─ ↻ .agent/repo=test/role=tester/skills (updated)
+   │  ├─ ✓ .agent/repo=test/role=tester/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=tester/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=tester/skills (unchanged)
    └─ stats
       ├─ 1 brief(s)
       └─ 1 skill(s)

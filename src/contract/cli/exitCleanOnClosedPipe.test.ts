@@ -5,7 +5,7 @@ import { exitCleanOnClosedPipe } from './exitCleanOnClosedPipe';
 
 /**
  * .what = unit for the guard that keeps a truncated pipe from a raw node stack trace
- * .why = the defect it repairs was found on a live walk: `rhx init --hooks | head -3` dumped
+ * .why = the defect it repairs was found on a live walk: `rhx init | head -3` dumped
  *        `node:events:497 … throw er; // Unhandled 'error' event … Error: write EPIPE` over a
  *        human's terminal. that render is what `def.frictionless` rejects and what
  *        `rule.require.errors-name-the-fix` forbids

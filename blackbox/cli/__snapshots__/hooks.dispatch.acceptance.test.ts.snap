@@ -96,7 +96,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = PreToolUse
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ fix = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -104,7 +104,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = UserPromptSubmit
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ fix = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -112,7 +112,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = Stop
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ fix = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -121,6 +121,8 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 
 ✨ hooks
    └─ no changes needed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -163,7 +165,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t11] a rule whose matcher is no valid regex then: the dispatcher reports it as a crash, never a silent skip 1`] = `
 "💥 MalfunctionError: hook rule matcher is no valid regex: \`(?i)bash\` (\`echo ran\`)
-   └─ fix = run \`npx rhx init --hooks\` to rewrite the manifest from the roles
+   └─ fix = run \`npx rhx init\` to rewrite the manifest from the roles
 "
 `;
 
@@ -178,7 +180,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    ├─ manifest = .claude/version-skew.manifest
    ├─ header = # rhachet hooks.dispatch manifest v2 — written by \`rhx init --hooks\`
    ├─ reads = v1
-   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
 "
 `;
 
@@ -189,7 +191,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    ├─ why = it has no command (a truncated row)
    ├─ event = PreToolUse
    ├─ kind = (none)
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ fix = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -208,14 +210,14 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    ├─ why = it holds more fields than v1 declares
    ├─ event = PreToolUse
    ├─ kind = foreign
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ fix = run \`npx rhx init\` to rewrite it
 "
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21b] a manifest that holds an unresolved merge conflict then: the refusal matches the snapshot 1`] = `
 "✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict
    ├─ manifest = .claude/conflicted.manifest
-   └─ fix = take either side, then run \`npx rhx init --hooks\` to rewrite it from the roles
+   └─ fix = take either side, then run \`npx rhx init\` to rewrite it from the roles
 "
 `;
 
@@ -351,7 +353,7 @@ exit = 2
    ├─ manifest = .claude/hooks.dispatch.manifest
    ├─ header = not a manifest
    ├─ reads = v1
-   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
 
 === a corrupt manifest, met by a talk ===
 exit = 1
@@ -362,7 +364,7 @@ exit = 1
    ├─ manifest = .claude/hooks.dispatch.manifest
    ├─ header = not a manifest
    ├─ reads = v1
-   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
 
 === after the sync the refusal names: the later Agent row ===
 exit = 0
@@ -383,6 +385,8 @@ exports[`hook dispatcher (one process per claude event) given: [case2] a repo sy
 ✨ hooks
    └─ 4 created
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -394,6 +398,8 @@ exports[`hook dispatcher (one process per claude event) given: [case2] a repo sy
 
 ✨ hooks
    └─ no changes needed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -412,6 +418,8 @@ exports[`hook dispatcher (one process per claude event) given: [case2] a repo sy
 
 ✨ hooks
    └─ 5 created
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -454,6 +462,8 @@ exports[`hook dispatcher (one process per claude event) given: [case3] an enroll
 
 🧢 apply hooks to enrolled actors...
    └─ hash=__HEX__: +1
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -506,6 +516,8 @@ exports[`hook dispatcher (one process per claude event) given: [case4] a role wh
 
 ✨ hooks
    └─ 1 created
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -590,6 +602,8 @@ exports[`hook dispatcher (one process per claude event) given: [case5] a seat an
 ✨ hooks
    └─ 1 created
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -628,6 +642,8 @@ exports[`hook dispatcher (one process per claude event) given: [case6] a repo wh
 
 🫧 no roles with hooks found
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -645,6 +661,8 @@ exports[`hook dispatcher (one process per claude event) given: [case7] a repo sy
 
 ✨ hooks
    └─ 1 deleted
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 === the role adds a row back ===
 🔭 search for linked roles with hooks...
    └─ test/tester
@@ -653,7 +671,9 @@ exports[`hook dispatcher (one process per claude event) given: [case7] a repo sy
    └─ test/tester → anthropic/claude/code: +1
 
 ✨ hooks
-   └─ 1 created"
+   └─ 1 created
+
+🪝 \`--hooks\` is no longer needed, since every init installs them"
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case8] a seat synced once, whose role then drops its hooks, and whose manifest turns corrupt, then goes when: [t1] the manifest goes, and the hooks sync (F11) then: the syncs a human reads match the snapshot 1`] = `
@@ -666,6 +686,8 @@ exports[`hook dispatcher (one process per claude event) given: [case8] a seat sy
    └─ anthropic/claude/code
       ├─ 1 corrupt row dropped
       └─ manifest = .claude/hooks.dispatch.manifest
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 === a hookless sync over an absent manifest ===
 🔭 search for linked roles with hooks...
 
@@ -675,5 +697,7 @@ exports[`hook dispatcher (one process per claude event) given: [case8] a seat sy
    └─ anthropic/claude/code
       ├─ 0 rules → 0 dispatchers
       ├─ 4 dispatchers taken back from the settings
-      └─ manifest = .claude/hooks.dispatch.manifest"
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+🪝 \`--hooks\` is no longer needed, since every init installs them"
 `;

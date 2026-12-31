@@ -140,7 +140,7 @@ describe('syncAndReportBrainDirBoots', () => {
     () => {
       when('[t0] a brief changes and the sweep runs', () => {
         then(
-          'the other clone takes the drift, and the exit code names the fault',
+          'the other clone takes the drift, the fault is told, and the exit is clean',
           async () => {
             // render once; a clone spawns on that boot; the brief changes; a second clone spawns
             const { repoPath, context } = genRepoWithRole({
@@ -172,16 +172,21 @@ describe('syncAndReportBrainDirBoots', () => {
             // the first clone boot cannot take a write; the brief changes again
             chmodSync(spawnedFaulted.dir, 0o500);
             writeFileSync(briefPath, 'any brief body, third\n');
+            const logs = jest.spyOn(console, 'log');
             try {
               const result = await syncAndReportBrainDirBoots(
                 { repoPath, env },
                 context,
               );
-              expect(result.exitCode).toEqual(1);
+              expect(result.exitCode).toEqual(0);
+              expect(logs.mock.calls.flat().join('\n')).toContain(
+                'drift not written',
+              );
               expect(
                 readFileSync(join(spawnedOk.dir, 'CLAUDE.md'), 'utf8'),
               ).toContain('any brief body, third');
             } finally {
+              logs.mockRestore();
               chmodSync(spawnedFaulted.dir, 0o700);
             }
           },

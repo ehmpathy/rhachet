@@ -183,9 +183,11 @@ describe('hooks.dispatch, each rule under its gate', () => {
       });
     when('[t1] a plain hook is past it, beside a peer', () => {
       then('the event goes on with 201, and the peer was heard', async () => {
+        // but for a `-p` clone, the stop would be refused by the word of what was cancelled
         const event = 'Stop';
         const said = await scene.fire({
           event,
+          env: { RHACHET_CLONE_LEAF: '1' },
           rules: [
             scene.ruleOfSkill({ name: 'say.hello', does: 'sleep 30', event }),
             scene.ruleOfSkill({
@@ -294,6 +296,16 @@ describe('hooks.dispatch, each rule under its gate', () => {
           rules: [
             broken('triggs', 'exit 1'),
             scene.ruleOfSkill({ name: 'say.ask', does: `echo '${json}'` }),
+          ],
+          payload: editOf(PATH),
+        });
+        expect(said).toMatchObject({ code: 0, stdout: `${json}\n` });
+      });
+      then('so does a word of a peer for the person', async () => {
+        const json = '{"systemMessage":"the tide is out"}';
+        const said = await scene.fire({
+          rules: [
+            scene.ruleOfSkill({ name: 'say.tide', does: `echo '${json}'` }),
           ],
           payload: editOf(PATH),
         });

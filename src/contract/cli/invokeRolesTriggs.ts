@@ -9,7 +9,7 @@ import {
   type MechsOfRepo,
 } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { asRoleTriggNodes } from '@src/domain.operations/mech/triggs/asRoleTriggNodes';
-import { asMechCronTicksAround } from '@src/domain.operations/mech/triggs/crons/asMechCronTicksAround';
+import { getOneMechCronSeen } from '@src/domain.operations/mech/triggs/crons/getOneMechCronSeen';
 import {
   getAllRoleTriggsOfRepo,
   type RoleTriggFound,
@@ -151,7 +151,8 @@ const addGet = (input: {
                 ? [`no ${kinds.join(', ')} runs a skill here`]
                 : asRoleTriggNodes({
                     triggs: picked,
-                    asNotes: (address) => asNotesOf({ address, socks, now }),
+                    asNotes: (address) =>
+                      getAllNotesOf({ address, socks, now }, { tree }),
                   })),
               ...bans.flatMap(({ source, reason }) => [
                 `${source} · forbidden in this repo, since ${reason}`,
@@ -204,14 +205,13 @@ const getAllSocksSeen = async (
 };
 
 /** a schedule's ticks; a sock's one socket, and who is on it */
-const asNotesOf = (input: {
-  address: string;
-  socks: SockSeen[];
-  now: IsoTimeStamp;
-}): string[] => {
+const getAllNotesOf = (
+  input: { address: string; socks: SockSeen[]; now: IsoTimeStamp },
+  context: { tree: { tree8: string } },
+): string[] => {
   const { address, socks, now } = input;
-  const ticks = asMechCronTicksAround({ address, now });
-  if (ticks) return [`last tick = ${ticks.last} · next = ${ticks.next}`];
+  const cron = getOneMechCronSeen({ address, now }, context);
+  if (cron) return [cron.texts.join(' · ')];
   const sock = socks.find(({ trigg }) => trigg === address);
   if (!sock) return [];
   const { tree, clones } = sock.on;

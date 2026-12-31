@@ -7,7 +7,7 @@
 #         of them an rhx boot. one bash process that runs each rule as a
 #         subshell pays one boot, and each rule decides exactly as before
 #
-# usage (written into settings.of.repo.json by `rhx init --hooks`):
+# usage (written into settings.of.repo.json by `rhx init`):
 #   bash ./node_modules/rhachet/bin/hooks.dispatch.sh <manifest> <Event>
 #
 # manifest = one line per rule, fields split by \x1f, args split by \x1e:
@@ -20,6 +20,7 @@
 #   gates.sh     a gate per rule, which watches its budget, and how each went
 #   verdicts.sh  each outcome → that rule's verdict
 #   merge.sh     every verdict → the one that claude reads
+#   tell.sh      what rhachet itself has to tell, at a boot and at a stop
 #
 # the merge, as claude merges separate hooks:
 #   - any rule exits 2  → every exit-2 rule's stderr, in manifest order,
@@ -42,6 +43,9 @@
 #   - a rule whose matcher is no valid regex runs not, and counts as a crash
 #   - a PermissionRequest decision (`"decision":{"behavior":…}`) ranks as the
 #     PreToolUse one does
+#   - at a stop, a json beside any other word, or a word for the person beside a
+#     refusal, goes out as one json with all of it, exit 0. what rhachet has for
+#     the brain refuses that stop, as a rule's exit 2 does
 #
 # guarantee:
 #   - each rule runs in its own subshell, with the event's stdin, $0 set
@@ -79,7 +83,7 @@ __rhx_dispatch_bin="${BASH_SOURCE[0]%/*}"
 [[ "$__rhx_dispatch_bin" == "${BASH_SOURCE[0]}" ]] && __rhx_dispatch_bin='.'
 [[ "$__rhx_dispatch_bin" == /* ]] || __rhx_dispatch_bin="$PWD/$__rhx_dispatch_bin"
 __rhx_dispatch_functions=()
-for __rhx_dispatch_part in rules gates verdicts merge; do
+for __rhx_dispatch_part in rules gates verdicts merge tell; do
   # .note = half an install is no manifest at fault: it is shown, and denies naught, since the install that mends it is a tool call too (F251)
   if [[ ! -r "$__rhx_dispatch_bin/hooks.dispatch/$__rhx_dispatch_part.sh" ]]; then
     printf '%s\n' "💥 MalfunctionError: hook dispatcher is not whole, so no hook of this event ran" >&2
@@ -121,7 +125,7 @@ if [[ -z "$__rhx_dispatch_manifest" || ! -f "$__rhx_dispatch_manifest" ]]; then
   printf '%s\n' "✋ ConstraintError: hook dispatch manifest not found" >&2
   printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest:-(none given)}" >&2
   printf '%s\n' "   ├─ event = ${__rhx_dispatch_event:-(none given)}" >&2
-  printf '%s\n' "   └─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
+  printf '%s\n' "   └─ fix = run \`npx rhx init\` to rewrite it" >&2
   exit "$__rhx_dispatch_refuse"
 fi
 
@@ -133,7 +137,7 @@ if [[ "$__rhx_dispatch_head" != '# rhachet hooks.dispatch manifest v1' && "$__rh
   printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
   printf '%s\n' "   ├─ header = ${__rhx_dispatch_head}" >&2
   printf '%s\n' "   ├─ reads = v1" >&2
-  printf '%s\n' "   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it" >&2
+  printf '%s\n' "   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it" >&2
   exit "$__rhx_dispatch_refuse"
 fi
 
@@ -311,6 +315,7 @@ for (( __rhx_dispatch_i = 0; __rhx_dispatch_i < __rhx_dispatch_n; __rhx_dispatch
 done
 
 # hear how each went; whatever no gate took is under the watchdog of this file
+__rhx_dispatch_tell_begun
 __rhx_dispatch_gates_started
 __rhx_dispatch_gates_watched
 __rhx_dispatch_gates_begun
@@ -319,9 +324,11 @@ __rhx_dispatch_gates_over
 __rhx_dispatch_rules_over
 __rhx_dispatch_words_heard
 
-# say the one verdict, and only then see to what no one waits on
+# say the one verdict, with what rhachet has to tell in it, and only then see to what no one waits on
 __rhx_dispatch_verdicts
-__rhx_dispatch_merged
+__rhx_dispatch_tell_heard
+__rhx_dispatch_tell_said
 __rhx_dispatch_exit=$?
 __rhx_dispatch_unwatched_told
+__rhx_dispatch_tell_over
 exit "$__rhx_dispatch_exit"

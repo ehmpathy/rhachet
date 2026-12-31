@@ -115,30 +115,27 @@ describe('rhachet init --hooks', () => {
       then('role is linked', () => {
         expect(result.stdout).toContain('repo=test/role=tester');
       });
+
+      then('its hooks are created with no flag, as by every init', () => {
+        expect(result.stdout).toMatch(/✨ hooks\n   └─ \d+ created/);
+      });
     });
 
-    when('[t2] init --hooks to apply hooks', () => {
-      // first link the role, then apply hooks
-      const result = useBeforeAll(async () => {
-        // link the role first
+    when('[t2] init --hooks, the older flag, after it', () => {
+      const result = useBeforeAll(async () =>
         invokeWithoutGrove({
-          args: ['init', '--roles', 'tester'],
-          cwd: repo.path,
-        });
-
-        // then apply hooks
-        return invokeWithoutGrove({
           args: ['init', '--hooks'],
           cwd: repo.path,
-        });
-      });
+        }),
+      );
 
       then('exits with status 0', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('stdout indicates hooks were created', () => {
-        expect(result.stdout).toContain('created');
+      then('the older flag finds them there, and says it is no longer needed', () => {
+        expect(result.stdout).toContain('no changes needed');
+        expect(result.stdout).toContain('`--hooks` is no longer needed');
       });
 
       then('claude settings.json has SessionStart hooks', async () => {
@@ -249,20 +246,14 @@ describe('rhachet init --hooks', () => {
   });
 
   given('[case4] repo with role hooks - explicit brain slug', () => {
-    const repo = useBeforeAll(async () => {
-      const r = await genTestTempRepo({ fixture: 'with-role-hooks' });
-      // link role first
-      invokeWithoutGrove({
-        args: ['init', '--roles', 'tester'],
-        cwd: r.path,
-      });
-      return r;
-    });
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-role-hooks' }),
+    );
 
-    when('[t0] init --hooks claude-code', () => {
+    when('[t0] init --roles tester --hooks claude-code', () => {
       const result = useBeforeAll(async () =>
         invokeWithoutGrove({
-          args: ['init', '--hooks', 'claude-code'],
+          args: ['init', '--roles', 'tester', '--hooks', 'claude-code'],
           cwd: repo.path,
         }),
       );
@@ -740,10 +731,10 @@ module.exports = { getRoleRegistry };
         ).map((row) => row.command),
       }));
 
-      then('exits 1, as every hook sync fault set does', () => {
+      then('exits 0, since the fault of one role stops no init', () => {
         // the fault set header is a MalfunctionError by design: a set may mix owners, so it
         //   renders at the harsher one. the row itself carries the ConstraintError
-        expect(result.status).toEqual(1);
+        expect(result.status).toEqual(0);
       });
 
       then('the fault row names the role and its ConstraintError', () => {

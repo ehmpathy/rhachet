@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import type { BrainHook } from '@src/domain.objects/BrainHook';
@@ -6,6 +7,7 @@ import type { BrainSpecifier } from '@src/domain.objects/BrainSpecifier';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import { Role } from '@src/domain.objects/Role';
+import type { HasHooksRead } from '@src/domain.objects/RoleHooksRead';
 
 import { syncAllRoleHooksIntoEachBrainRepl } from './syncAllRoleHooksIntoEachBrainRepl';
 
@@ -63,27 +65,12 @@ jest.mock('./detectBrainReplsInRepo', () => ({
   detectBrainReplsInRepo: jest.fn(),
 }));
 
-// spy the dispatch selector: it delegates to the real one, so [case5] can see whether the
-//   sync went through it at all
-jest.mock('./dispatch/getOneBrainHooksAdapterForSync', () => {
-  const actual = jest.requireActual(
-    './dispatch/getOneBrainHooksAdapterForSync',
-  );
-  return {
-    getOneBrainHooksAdapterForSync: jest.fn(
-      actual.getOneBrainHooksAdapterForSync,
-    ),
-  };
-});
-
 import { getBrainHooksAdapterByConfigImplicit } from '@src/domain.operations/config/getBrainHooksAdapterByConfigImplicit';
 
 import { detectBrainReplsInRepo } from './detectBrainReplsInRepo';
-import { getOneBrainHooksAdapterForSync } from './dispatch/getOneBrainHooksAdapterForSync';
 
 const mockGetAdapter = getBrainHooksAdapterByConfigImplicit as jest.Mock;
 const mockDetectBrains = detectBrainReplsInRepo as jest.Mock;
-const spyGetAdapterForSync = getOneBrainHooksAdapterForSync as jest.Mock;
 
 describe('syncAllRoleHooksIntoEachBrainRepl', () => {
   beforeEach(() => {
@@ -91,7 +78,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
   });
 
   given('[case1] single role with hooks, single brain', () => {
-    const role: HasRepo<Role> = {
+    const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -112,6 +99,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     const adapter = createMockAdapter('test-brain', []);
@@ -151,7 +139,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
   });
 
   given('[case2] multiple roles, multiple brains', () => {
-    const roleA: HasRepo<Role> = {
+    const roleA: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -167,9 +155,10 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
-    const roleB: HasRepo<Role> = {
+    const roleB: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'designer',
         name: 'Designer',
@@ -185,6 +174,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     const adapterClaude = createMockAdapter('test-brain', []);
@@ -220,7 +210,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
   });
 
   given('[case3] brain with no adapter', () => {
-    const role: HasRepo<Role> = {
+    const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -236,6 +226,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     const result = useBeforeAll(async () => {
@@ -265,7 +256,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
   });
 
   given('[case4] explicit brains override detection', () => {
-    const role: HasRepo<Role> = {
+    const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -281,6 +272,7 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     const adapter = createMockAdapter('test-brain', []);
@@ -311,53 +303,71 @@ describe('syncAllRoleHooksIntoEachBrainRepl', () => {
     });
   });
 
-  given(
-    '[case5] claude code, with hooks via brain (an in-mem union read)',
-    () => {
-      const role: HasRepo<Role> = {
-        ...new Role({
-          slug: 'mechanic',
-          name: 'Mechanic',
-          purpose: 'test role',
-          readme: { uri: 'readme.md' },
-          traits: [],
-          skills: { dirs: { uri: 'skills' }, refs: [] },
-          briefs: { dirs: { uri: 'briefs' } },
-          hooks: {
-            onBrain: {
-              onBoot: [{ command: 'echo boot', timeout: 'PT30S' }],
-            },
+  given('[case5] a brain that refuses one hook of two', () => {
+    const role: HasHooksRead<HasRepo<Role>> = {
+      ...new Role({
+        slug: 'mechanic',
+        name: 'Mechanic',
+        purpose: 'test role',
+        readme: { uri: 'readme.md' },
+        traits: [],
+        skills: { dirs: { uri: 'skills' }, refs: [] },
+        briefs: { dirs: { uri: 'briefs' } },
+        hooks: {
+          onBrain: {
+            onBoot: [
+              { command: 'echo refused', timeout: 'PT30S' },
+              { command: 'echo boot', timeout: 'PT30S' },
+            ],
           },
-        }),
-        repo: 'test-registry',
-      };
+        },
+      }),
+      repo: 'test-registry',
+      hooksRead: 'whole',
+    };
 
-      const adapter = createMockAdapter('claude-code', []);
+    const adapter = createMockAdapter('test-brain', []);
+    const adapterThatRefuses: BrainHooksAdapter = {
+      ...adapter,
+      dao: {
+        ...adapter.dao,
+        set: {
+          ...adapter.dao.set,
+          upsert: async ({ hook }) => {
+            if (hook.command === 'echo refused')
+              throw new ConstraintError('a matcher that no one can read');
+            return adapter.dao.set.upsert({ hook });
+          },
+        },
+      },
+    };
 
-      const result = useBeforeAll(async () => {
-        mockGetAdapter.mockResolvedValue(adapter);
-        const context = new ContextCli({
-          cwd: '/tmp/test-repo',
-          gitroot: '/tmp/test-repo',
-        });
-        return syncAllRoleHooksIntoEachBrainRepl(
-          { roles: [role], brains: ['claude-code'], hooksVia: 'brain' },
-          context,
-        );
+    const result = useBeforeAll(async () => {
+      mockGetAdapter.mockResolvedValue(adapterThatRefuses);
+      const context = new ContextCli({
+        cwd: '/tmp/test-repo',
+        gitroot: '/tmp/test-repo',
+      });
+      return syncAllRoleHooksIntoEachBrainRepl(
+        { roles: [role], brains: ['test-brain'] },
+        context,
+      );
+    });
+
+    when('[t0] sync is executed', () => {
+      then('the other hook lands, and is told as applied', () => {
+        expect(
+          result.applied.flatMap((one) =>
+            one.hooks.created.flatMap((hook) => [hook.command]),
+          ),
+        ).toEqual(['echo boot']);
       });
 
-      when('[t0] sync is executed', () => {
-        then('the dispatch selector is never asked for an adapter', () => {
-          expect(spyGetAdapterForSync).not.toHaveBeenCalled();
-        });
-
-        then("the brain's own adapter receives the role hook as is", () => {
-          expect(result.errors).toHaveLength(0);
-          expect(adapter.calls.upsert.map((hook) => hook.command)).toEqual([
-            'echo boot',
-          ]);
-        });
+      then('the refused one is an error of its role', () => {
+        expect(result.errors).toHaveLength(1);
+        expect(result.errors[0]?.role.slug).toEqual('mechanic');
+        expect(result.errors[0]?.error).toBeInstanceOf(ConstraintError);
       });
-    },
-  );
+    });
+  });
 });

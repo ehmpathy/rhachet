@@ -181,7 +181,7 @@ export const CALLS_REFUSED: {
   },
   {
     description: 'a command of ours',
-    invoke: 'rhx init --hooks',
+    invoke: 'rhx init',
     lack: '`rhx init`',
   },
   {

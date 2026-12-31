@@ -2,6 +2,35 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F435-only-a-typed-focus-is-refused-at-an-enroll` | only a typed focus is refused at an enroll | clean, two-way | open | 92% |
+| `case=F431-a-replayed-focus-its-role-dropped-stops-no-init` | a focus of the `prepare:rhachet` replay that its role dropped stops no init | clean, two-way | open | 88% |
+| `case=F430-a-keyrack-fault-stops-no-init` | a fault of `--keys` stops no init | clean, two-way | open | 85% |
+| `case=F429-the-manifests-head-line-stays-as-it-was` | the manifest's head line still says `rhx init --hooks` | clean, two-way | open | 90% |
+| `case=F428-a-repo-that-declares-a-mech-has-dispatchers` | a repo that declares a mech has dispatchers, hooks or none | clean, two-way | open | 85% |
+| `case=F427-an-upgrade-keeps-its-exits` | an upgrade still exits 1 or 2 where a boot or a hook breaks | clean, two-way | open | 75% |
+| `case=F426-an-init-works-from-the-root-of-its-repo` | an init works from the root of its repo, whichever dir it is run in | clean, two-way | open | 88% |
+| `case=F419-roles-link-of-one-role-still-fails-on-its-fault` | `roles link` still fails on its one role's fault | clean, two-way | open | 85% |
+| `case=F418-a-link-step-runs-the-view-sync-in-every-modded-repo` | each link step in a modded repo syncs the views | clean, two-way | open | 90% |
+| `case=F417-a-link-the-package-has-none-of-is-taken-away` | a link whose file the package dropped is taken away | clean, two-way | open | 90% |
+| `case=F416-a-role-that-will-not-render-is-left-out-for-any-error` | a role that won't render is left out, for any error | clean, two-way | open | 90% |
+| `case=F415-one-refused-hook-spares-the-old-rules-of-its-event` | one hook refused: each rule its role had for that event stays | clean, two-way | open | 85% |
+| `case=F425-a-box-past-its-cores-is-two-cpus-of-this-one` | a test's busy box is four short loops on two cpus, with its own calls there too | clean, two-way | open | 84% |
+| `case=F424-a-packages-mech-yml-by-hand-is-refused` | a package's `mech.yml` by hand is refused, sound or not | clean, two-way | open | 80% |
+| `case=F423-the-four-older-gates-still-stop-at-their-first-fault` | the four older gates still stop at their first fault | clean, two-way | open | 80% |
+| `case=F422-a-trigg-of-another-packages-skill-needs-a-limit-here` | a trigg of another package's skill needs a limit from its own role | clean, two-way | open | 75% |
+| `case=F421-a-skill-is-a-file-that-can-run` | a skill is a file that can run | clean, two-way | open | 80% |
+| `case=F420-skills-with-no-budget-are-one-fault-per-role` | skills with no budget are one fault per role | clean, two-way | open | 85% |
+| `case=F414-notices-get-three-seconds` | the notices get three seconds, and an event goes on without them | clean, two-way | open | 75% |
+| `case=F413-a-boots-notices-wait-where-a-hook-answers-in-json` | at a boot where a hook answers in json, ours wait for the first stop | clean, two-way | open | 80% |
+| `case=F412-a-kind-of-notice-that-cannot-be-read-stops-no-other` | a kind of notice that can't be read is told to the person, and stops no other | clean, two-way | open | 90% |
+| `case=F411-a-hook-whose-timeout-alone-differs-is-not-told` | a hook whose timeout alone differs is not told as one that isn't installed | clean, two-way | open | 80% |
+| `case=F410-the-ask-of-a-pair-has-a-dao-of-its-own` | that a person asked for `--again` or `del` is kept by a dao of its own | clean, two-way | open | 85% |
+| `case=F409-a-stop-reads-the-manifests-themselves` | a stop reads each role's manifest itself, never the fault lines of the flat file | clean, two-way | open | 85% |
+| `case=F405-which-choices-of-a-repo-an-init-tells-of` | an init tells a repo of what it can act on, once it has begun with budgets | clean, two-way | open; amends F155 | 86% |
+| `case=F407-an-enroll-says-of-its-units-only-once-its-brain-is-over` | an enroll says what went wrong with its units only once its brain is over | clean, two-way | open | 88% |
+| `case=F404-what-an-init-tells-of-mechs` | an init prints naught of mechs where there is naught to tell; a pid used again is no clone | clean, two-way | open | 89% |
+| `case=F403-a-sock-as-built` | the small calls of a sock's wake, its wire, what it keeps, and its verbs | clean, two-way | open; adds to contracts 12 and 17 | 86% |
+| `case=F402-a-cron-as-built` | a lost tick waits for the next wake; a next tick is told only where a timer is | clean, two-way | open; adds to contract 12 | 88% |
 | `case=F401-a-trigg-hid-by-a-typo-runs-by-its-last-words` | a cron or a sock behind a fault runs on by its last whole words; other calls of the units as built | clean, two-way | open; amends contract 13 | 85% |
 | `case=F400-a-keeper-as-built` | the small calls on what a keeper tells, and what waits for the notices | clean, two-way | open; adds to contracts 14 and 17 | 88% |
 | `case=F399-when-the-journal-tells-of-a-kill-in-a-box` | the journal has a kill's time once the box is empty; till then the kernel's count makes one breach per read | clean, two-way | open; amends F132, F327 | 93% |

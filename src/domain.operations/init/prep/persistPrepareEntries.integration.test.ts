@@ -9,7 +9,7 @@ import { persistPrepareEntries } from './persistPrepareEntries';
 
 describe('persistPrepareEntries', () => {
   given('[case1] no prepare entries', () => {
-    when('[t0] --prep --hooks --roles mechanic behaver', () => {
+    when('[t0] --prep --roles mechanic behaver', () => {
       const tempDir = genTempDir({ slug: 'persistPrepareEntries-c1t0' });
       beforeEach(() => {
         writeFileSync(
@@ -18,13 +18,13 @@ describe('persistPrepareEntries', () => {
         );
       });
 
-      then('prepare:rhachet created with --hooks', async () => {
+      then('prepare:rhachet created', async () => {
         const context = new ContextCli({
           cwd: tempDir,
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: true, roles: ['mechanic', 'behaver'] },
+          { roles: ['mechanic', 'behaver'] },
           context,
         );
 
@@ -34,7 +34,7 @@ describe('persistPrepareEntries', () => {
           readFileSync(join(tempDir, 'package.json'), 'utf-8'),
         );
         expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --hooks --roles mechanic behaver',
+          'rhachet init --roles mechanic behaver',
         );
       });
 
@@ -44,7 +44,7 @@ describe('persistPrepareEntries', () => {
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: true, roles: ['mechanic'] },
+          { roles: ['mechanic'] },
           context,
         );
 
@@ -54,37 +54,6 @@ describe('persistPrepareEntries', () => {
           readFileSync(join(tempDir, 'package.json'), 'utf-8'),
         );
         expect(pkg.scripts.prepare).toEqual('npm run prepare:rhachet');
-      });
-    });
-
-    when('[t1] --prep --roles (no --hooks)', () => {
-      const tempDir = genTempDir({ slug: 'persistPrepareEntries-c1t1' });
-      beforeEach(() => {
-        writeFileSync(
-          join(tempDir, 'package.json'),
-          JSON.stringify({ name: 'test-pkg', scripts: {} }),
-        );
-      });
-
-      then('prepare:rhachet created WITHOUT --hooks', async () => {
-        const context = new ContextCli({
-          cwd: tempDir,
-          gitroot: tempDir,
-        });
-        const result = await persistPrepareEntries(
-          { hooks: false, roles: ['mechanic'] },
-          context,
-        );
-
-        expect(result.prepareRhachet.effect).toEqual('CREATED');
-
-        const pkg = JSON.parse(
-          readFileSync(join(tempDir, 'package.json'), 'utf-8'),
-        );
-        expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --roles mechanic',
-        );
-        expect(pkg.scripts['prepare:rhachet']).not.toContain('--hooks');
       });
     });
   });
@@ -111,7 +80,7 @@ describe('persistPrepareEntries', () => {
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: true, roles: ['mechanic', 'behaver', 'designer'] },
+          { roles: ['mechanic', 'behaver', 'designer'] },
           context,
         );
 
@@ -121,7 +90,7 @@ describe('persistPrepareEntries', () => {
           readFileSync(join(tempDir, 'package.json'), 'utf-8'),
         );
         expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --hooks --roles mechanic behaver designer',
+          'rhachet init --roles mechanic behaver designer',
         );
       });
 
@@ -131,7 +100,7 @@ describe('persistPrepareEntries', () => {
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: false, roles: ['mechanic'] },
+          { roles: ['mechanic'] },
           context,
         );
 
@@ -166,7 +135,7 @@ describe('persistPrepareEntries', () => {
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: true, roles: ['mechanic'] },
+          { roles: ['mechanic'] },
           context,
         );
 
@@ -201,7 +170,7 @@ describe('persistPrepareEntries', () => {
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: true, roles: ['mechanic'] },
+          { roles: ['mechanic'] },
           context,
         );
 
@@ -233,10 +202,7 @@ describe('persistPrepareEntries', () => {
 
         let caughtError: unknown = null;
         try {
-          await persistPrepareEntries(
-            { hooks: true, roles: ['mechanic'] },
-            context,
-          );
+          await persistPrepareEntries({ roles: ['mechanic'] }, context);
         } catch (error) {
           caughtError = error;
         }
@@ -262,10 +228,7 @@ describe('persistPrepareEntries', () => {
 
         let thrownError: Error | null = null;
         try {
-          await persistPrepareEntries(
-            { hooks: true, roles: ['mechanic'] },
-            context,
-          );
+          await persistPrepareEntries({ roles: ['mechanic'] }, context);
         } catch (error) {
           if (error instanceof Error) thrownError = error;
         }
@@ -276,45 +239,9 @@ describe('persistPrepareEntries', () => {
     });
   });
 
-  given('[case5] add hooks to prior hookless setup', () => {
-    when('[t0] --prep --hooks (extant without hooks)', () => {
+  given('[case5] an entry from when hooks took a flag', () => {
+    when('[t0] --prep', () => {
       const tempDir = genTempDir({ slug: 'persistPrepareEntries-c5t0' });
-      beforeEach(() => {
-        writeFileSync(
-          join(tempDir, 'package.json'),
-          JSON.stringify({
-            name: 'test-pkg',
-            scripts: {
-              'prepare:rhachet': 'rhachet init --roles mechanic',
-              prepare: 'npm run prepare:rhachet',
-            },
-          }),
-        );
-      });
-
-      then('prepare:rhachet updated to include --hooks', async () => {
-        const context = new ContextCli({
-          cwd: tempDir,
-          gitroot: tempDir,
-        });
-        await persistPrepareEntries(
-          { hooks: true, roles: ['mechanic'] },
-          context,
-        );
-
-        const pkg = JSON.parse(
-          readFileSync(join(tempDir, 'package.json'), 'utf-8'),
-        );
-        expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --hooks --roles mechanic',
-        );
-      });
-    });
-  });
-
-  given('[case6] remove hooks from prior hooked setup', () => {
-    when('[t0] --prep (extant with hooks)', () => {
-      const tempDir = genTempDir({ slug: 'persistPrepareEntries-c6t0' });
       beforeEach(() => {
         writeFileSync(
           join(tempDir, 'package.json'),
@@ -328,15 +255,12 @@ describe('persistPrepareEntries', () => {
         );
       });
 
-      then('prepare:rhachet updated to exclude --hooks', async () => {
+      then('the flag is gone, since every init installs them', async () => {
         const context = new ContextCli({
           cwd: tempDir,
           gitroot: tempDir,
         });
-        await persistPrepareEntries(
-          { hooks: false, roles: ['mechanic'] },
-          context,
-        );
+        await persistPrepareEntries({ roles: ['mechanic'] }, context);
 
         const pkg = JSON.parse(
           readFileSync(join(tempDir, 'package.json'), 'utf-8'),
@@ -368,7 +292,7 @@ describe('persistPrepareEntries', () => {
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: true, roles: ['behaver', 'mechanic'] },
+          { roles: ['behaver', 'mechanic'] },
           context,
         );
 
@@ -378,7 +302,7 @@ describe('persistPrepareEntries', () => {
           readFileSync(join(tempDir, 'package.json'), 'utf-8'),
         );
         expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'npm run build && rhachet init --hooks --roles behaver mechanic',
+          'npm run build && rhachet init --roles behaver mechanic',
         );
       });
     });
@@ -406,7 +330,7 @@ describe('persistPrepareEntries', () => {
           gitroot: tempDir,
         });
         const result = await persistPrepareEntries(
-          { hooks: true, roles: ['behaver', 'driver'] },
+          { roles: ['behaver', 'driver'] },
           context,
         );
 
@@ -416,7 +340,7 @@ describe('persistPrepareEntries', () => {
           readFileSync(join(tempDir, 'package.json'), 'utf-8'),
         );
         expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'npm run build && rhachet init --hooks --roles behaver driver',
+          'npm run build && rhachet init --roles behaver driver',
         );
       });
     });

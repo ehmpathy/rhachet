@@ -4,6 +4,7 @@ import {
   MechSockEventRecord,
   type MechSockRecipientRef,
 } from '@src/domain.objects/mech/MechSockEventRecord';
+import { setMechSockPairsAsked } from '@src/domain.operations/mech/notices/setMechSockPairsAsked';
 
 import {
   getAllMechSockExidsPicked,
@@ -35,6 +36,7 @@ export const setMechSockEventsDropped = async (
 ): Promise<{ events: { exid: string; word: MechSockEventDropWord }[] }> => {
   const { recipient, pick, by } = input;
   const events: { exid: string; word: MechSockEventDropWord }[] = [];
+  const trigg8s: string[] = [];
   await setMechSockEventsEach(
     {
       recipient,
@@ -42,16 +44,19 @@ export const setMechSockEventsDropped = async (
       asNext: (event, exid) => {
         const word = asDropWord(event);
         events.push({ exid, word });
-        return event && word === 'dropped' && event.dropped === null
-          ? new MechSockEventRecord({
-              ...event,
-              dropped: { occurredAt: context.getNow(), by },
-            })
-          : null;
+        if (!event || word !== 'dropped' || event.dropped !== null) return null;
+        trigg8s.push(...Object.keys(event.triggs));
+        return new MechSockEventRecord({
+          ...event,
+          dropped: { occurredAt: context.getNow(), by },
+        });
       },
     },
     context,
   );
+
+  // what fails of these pairs after this is news, though they were told of in this very turn
+  setMechSockPairsAsked({ clone: recipient.clone, trigg8s }, context);
   return { events };
 };
 

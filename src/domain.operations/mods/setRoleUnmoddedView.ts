@@ -46,7 +46,6 @@ export const setRoleUnmoddedView = (
             {
               sourceDirs: { uri: join(input.roleDir, sourceWhole.target) },
               targetDir: dir,
-              resourceName: kind,
             },
             context,
           );

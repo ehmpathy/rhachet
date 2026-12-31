@@ -1,229 +1,230 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
+import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleManifest } from '@src/domain.objects/RoleManifest';
+import type { RoleModdedViewRecord } from '@src/domain.objects/RoleModdedViewRecord';
 import type { RoleRegistryManifest } from '@src/domain.objects/RoleRegistryManifest';
 import {
   getAgentRepoThisReadmeTemplate,
   getAgentRootReadmeTemplate,
 } from '@src/domain.operations/invoke/getAgentReadmeTemplates';
+import { getOneRoleModdedViewRecord } from '@src/domain.operations/mods/getOneRoleModdedViewRecord';
+import { isRoleKindDirOfView } from '@src/domain.operations/mods/isRoleKindDirOfView';
+import { setRoleViewSources } from '@src/domain.operations/mods/setRoleViewSources';
+import { asRoleDir } from '@src/domain.operations/role/asRoleDir';
 
-import { mkdirSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, unlinkSync } from 'node:fs';
+import { basename, isAbsolute, join, relative } from 'node:path';
 import { findsertAgentEphemeralGitignore } from './findsertAgentEphemeralGitignore';
 import { findsertFile, type LinkResult } from './findsertFile';
 import { findsertRepoGitignore } from './findsertRepoGitignore';
+import { getFileCountOfDir } from './getFileCountOfDir';
 import { symlinkFile } from './symlinkFile';
-import { symlinkResourceDirectories } from './symlinkResourceDirectories';
+import {
+  type SymlinkResourceResult,
+  symlinkResourceDirectories,
+} from './symlinkResourceDirectories';
 
 /**
- * .what = formats a link result for display
- * .why = consistent status symbols across all link operations
+ * .what = what the link of one role did: each path, and how many files the role brings
  */
-const formatLinkResult = (result: LinkResult): string => {
-  const symbol =
-    result.status === 'created'
-      ? '+'
-      : result.status === 'unchanged'
-        ? '✓'
-        : result.status === 'removed'
-          ? '-'
-          : '↻';
-  const suffix =
-    result.status === 'created'
-      ? ''
-      : result.status === 'unchanged'
-        ? ' (unchanged)'
-        : result.status === 'removed'
-          ? ' (removed)'
-          : ' (updated)';
-  return `${symbol} ${result.path}${suffix}`;
-};
+export interface RoleLinked {
+  ref: RoleLinkRef;
+  results: LinkResult[];
+  briefsCount: number;
+  skillsCount: number;
+  initsCount: number;
+}
 
 /**
  * .what = links a role into the .agent directory structure
- * .why = shared link logic for invokeRolesLink and initRolesFromPackages
+ * .why = shared link logic for each way a role is linked, all by `setRolesLinked`
  *
  * .note = creates .agent/repo=$repo/role=$role structure with symlinks
- * .note = prints tree with two branches: links and stats
+ * .note = a link that leads where it should is left as it is; one that differs is renamed over
+ * .note = prints naught; `asRoleLinkReportLines` makes its tree
  */
 export const execRoleLink = (
-  input: {
-    role: RoleManifest;
-    repo: RoleRegistryManifest;
-  },
+  input: { role: RoleManifest; repo: RoleRegistryManifest },
   context: ContextCli,
-): { briefsCount: number; skillsCount: number; initsCount: number } => {
-  // log which role is being linked
-  console.log(`📚 link role repo=${input.repo.slug}/role=${input.role.slug}`);
+): RoleLinked => {
+  const { role, repo } = input;
+  const ref = { repo: repo.slug, role: role.slug };
+  const agentDir = join(context.cwd, '.agent');
+  const repoDir = join(agentDir, `repo=${repo.slug}`);
+  const roleDir = asRoleDir({ cwd: context.cwd, ref });
+  mkdirSync(join(agentDir, 'repo=.this'), { recursive: true });
+  mkdirSync(roleDir, { recursive: true });
 
-  // collect all link results for tree output
-  const linkResults: LinkResult[] = [];
-
-  // create .agent directory structure
-  const agentDir = resolve(process.cwd(), '.agent');
-  const repoThisDir = resolve(agentDir, 'repo=.this');
-  const repoDir = resolve(agentDir, `repo=${input.repo.slug}`);
-  const repoRoleDir = resolve(repoDir, `role=${input.role.slug}`);
-
-  mkdirSync(agentDir, { recursive: true });
-  mkdirSync(repoThisDir, { recursive: true });
-  mkdirSync(repoDir, { recursive: true });
-  mkdirSync(repoRoleDir, { recursive: true });
-
-  // findsert .agent/readme.md
-  linkResults.push(
-    findsertFile({
-      path: resolve(agentDir, 'readme.md'),
+  // the readmes of .agent and of repo=.this
+  const readmes = [
+    {
+      path: join(agentDir, 'readme.md'),
       template: getAgentRootReadmeTemplate(),
-    }),
-  );
-
-  // findsert .agent/repo=.this/readme.md
-  linkResults.push(
-    findsertFile({
-      path: resolve(repoThisDir, 'readme.md'),
+    },
+    {
+      path: join(agentDir, 'repo=.this', 'readme.md'),
       template: getAgentRepoThisReadmeTemplate(),
-    }),
-  );
+    },
+  ].flatMap(({ path, template }) => [
+    {
+      path: relative(context.cwd, path),
+      status: findsertFile({ path, template }).status,
+    },
+  ]);
 
-  // findsert self-ignores for the .agent ephemeral dirs — these hold host-local
-  // records + caches that must never enter git history
-  // .note = not pushed to linkResults; this is infra housekeeping, not a
-  //   role-specific link, so it stays out of the per-role link tree
+  // the .gitignore of each .agent dir that git must never see; in no result, since no role's link is in it
   findsertAgentEphemeralGitignore({
-    dir: resolve(agentDir, '.actors'),
+    dir: join(agentDir, '.actors'),
     kind: 'actors',
-    repoPath: process.cwd(),
+    repoPath: context.cwd,
   });
   findsertAgentEphemeralGitignore({
-    dir: resolve(agentDir, '.cache'),
+    dir: join(agentDir, '.cache'),
     kind: 'cache',
   });
 
-  // symlink .agent/repo=$repo/readme.md
-  if (input.repo.readme?.uri) {
-    const targetPath = resolve(repoDir, 'readme.md');
-    const relativeTargetPath = relative(process.cwd(), targetPath);
-    const { status } = symlinkFile({
-      sourcePath: input.repo.readme.uri,
-      targetPath,
-    });
-    linkResults.push({ path: relativeTargetPath, status });
-  }
+  // the repo's own readme, and its .gitignore where a package gave it
+  const filesOfRepo = [
+    ...setFileLink(
+      { path: join(repoDir, 'readme.md'), uri: repo.readme?.uri ?? null },
+      context,
+    ),
+    ...(repo.slug === '.this'
+      ? []
+      : [
+          {
+            path: relative(context.cwd, join(repoDir, '.gitignore')),
+            status: findsertRepoGitignore({ repoDir }).status,
+          },
+        ]),
+  ];
 
-  // findsert .agent/repo=$repo/.gitignore for external repos (not .this)
-  if (input.repo.slug !== '.this') {
-    linkResults.push(findsertRepoGitignore({ repoDir }));
-  }
+  // the role's own files
+  const filesOfRole = [
+    { name: 'readme.md', uri: role.readme?.uri ?? null },
+    { name: 'boot.yml', uri: role.boot?.uri ?? null },
+    { name: 'keyrack.yml', uri: role.keyrack?.uri ?? null },
+    { name: 'mech.yml', uri: role.mechFile?.uri ?? null },
+  ].flatMap(({ name, uri }) =>
+    setFileLink({ path: join(roleDir, name), uri }, context),
+  );
 
-  // symlink .agent/repo=$repo/role=$role/readme.md
-  if (input.role.readme?.uri) {
-    const targetPath = resolve(repoRoleDir, 'readme.md');
-    const relativeTargetPath = relative(process.cwd(), targetPath);
-    const { status } = symlinkFile({
-      sourcePath: input.role.readme.uri,
-      targetPath,
-    });
-    linkResults.push({ path: relativeTargetPath, status });
-  }
-
-  // symlink .agent/repo=$repo/role=$role/boot.yml if present
-  if (input.role.boot?.uri) {
-    const targetPath = resolve(repoRoleDir, 'boot.yml');
-    const relativeTargetPath = relative(process.cwd(), targetPath);
-    const { status } = symlinkFile({
-      sourcePath: input.role.boot.uri,
-      targetPath,
-    });
-    linkResults.push({ path: relativeTargetPath, status });
-  }
-
-  // symlink .agent/repo=$repo/role=$role/keyrack.yml if present
-  if (input.role.keyrack?.uri) {
-    const targetPath = resolve(repoRoleDir, 'keyrack.yml');
-    const relativeTargetPath = relative(process.cwd(), targetPath);
-    const { status } = symlinkFile({
-      sourcePath: input.role.keyrack.uri,
-      targetPath,
-    });
-    linkResults.push({ path: relativeTargetPath, status });
-  }
-
-  // symlink .agent/repo=$repo/role=$role/mech.yml if present
-  if (input.role.mechFile?.uri) {
-    const targetPath = `${repoRoleDir}/mech.yml`;
-    const relativeTargetPath = relative(process.cwd(), targetPath);
-    const { status } = symlinkFile({
-      sourcePath: input.role.mechFile.uri,
-      targetPath,
-    });
-    linkResults.push({ path: relativeTargetPath, status });
-  }
-
-  // link briefs
-  const briefs = symlinkResourceDirectories(
+  // its briefs and skills, by a link, or by the record of its modded view; then its inits
+  const record = getOneRoleModdedViewRecord({ roleDir });
+  const briefs = setKindLinks(
+    { roleDir, kind: 'briefs', dirs: role.briefs.dirs, record },
+    context,
+  );
+  const skills = setKindLinks(
     {
-      sourceDirs: input.role.briefs.dirs,
-      targetDir: resolve(repoRoleDir, 'briefs'),
-      resourceName: 'briefs',
+      roleDir,
+      kind: 'skills',
+      dirs: role.skills.dirs,
+      record: briefs.record,
     },
     context,
   );
-  linkResults.push(...briefs.results);
-
-  // link skills
-  const skills = symlinkResourceDirectories(
-    {
-      sourceDirs: input.role.skills.dirs,
-      targetDir: resolve(repoRoleDir, 'skills'),
-      resourceName: 'skills',
-    },
-    context,
-  );
-  linkResults.push(...skills.results);
-
-  // link inits if configured
-  const inits = input.role.inits?.dirs
+  const inits = role.inits?.dirs
     ? symlinkResourceDirectories(
-        {
-          sourceDirs: input.role.inits.dirs,
-          targetDir: resolve(repoRoleDir, 'inits'),
-          resourceName: 'inits',
-        },
+        { sourceDirs: role.inits.dirs, targetDir: join(roleDir, 'inits') },
         context,
       )
     : { fileCount: 0, results: [] };
-  linkResults.push(...inits.results);
-
-  // build stats items
-  const statsItems = [
-    briefs.fileCount > 0 ? `${briefs.fileCount} brief(s)` : null,
-    skills.fileCount > 0 ? `${skills.fileCount} skill(s)` : null,
-    inits.fileCount > 0 ? `${inits.fileCount} init(s)` : null,
-  ].filter(Boolean) as string[];
-
-  // print tree with two branches: links and stats; links closes the tree when no stats follow
-  console.log(`   ${statsItems.length > 0 ? '├─' : '└─'} links`);
-  linkResults.forEach((result, idx) => {
-    const isLast = idx === linkResults.length - 1;
-    const branch = isLast ? '└─' : '├─';
-    const connector = statsItems.length > 0 ? '│' : ' ';
-    console.log(`   ${connector}  ${branch} ${formatLinkResult(result)}`);
-  });
-
-  if (statsItems.length > 0) {
-    console.log(`   └─ stats`);
-    statsItems.forEach((item, idx) => {
-      const branch = idx === statsItems.length - 1 ? '└─' : '├─';
-      console.log(`      ${branch} ${item}`);
-    });
-  }
-
-  // blank line after link block for visual separation
-  console.log('');
 
   return {
+    ref,
+    results: [
+      ...readmes,
+      ...filesOfRepo,
+      ...filesOfRole,
+      ...briefs.results,
+      ...skills.results,
+      ...inits.results,
+    ],
     briefsCount: briefs.fileCount,
     skillsCount: skills.fileCount,
     initsCount: inits.fileCount,
+  };
+};
+
+/**
+ * .what = a uri of a manifest as an absolute path; a relative one reads from the root of the repo
+ */
+const asPathOfUri = (input: { uri: string }, context: ContextCli): string =>
+  isAbsolute(input.uri) ? input.uri : join(context.cwd, input.uri);
+
+/**
+ * .what = the link to one file of a role or its repo; where its package has none, no link stays
+ * .why = a version that drops its `mech.yml` would else leave a link that leads nowhere, and each reader
+ *   of it would take a sound role for a broken one
+ * .note = a file a human placed there is left alone where the package has none
+ */
+const setFileLink = (
+  input: { path: string; uri: string | null },
+  context: ContextCli,
+): LinkResult[] => {
+  const path = relative(context.cwd, input.path);
+  if (input.uri !== null) {
+    const { status } = symlinkFile({
+      sourcePath: asPathOfUri({ uri: input.uri }, context),
+      targetPath: input.path,
+    });
+    return [{ path, status }];
+  }
+  if (!lstatSync(input.path, { throwIfNoEntry: false })?.isSymbolicLink())
+    return [];
+  unlinkSync(input.path);
+  return [{ path, status: 'removed' }];
+};
+
+/**
+ * .what = a role's briefs or skills, linked; or, where a mod's view is there, the view's sources told
+ * .why = a link over a view would switch the mod off till the next render. so the record takes what the
+ *   package has now, and the sync that follows swaps the view for one built from it (F256)
+ */
+const setKindLinks = (
+  input: {
+    roleDir: string;
+    kind: 'briefs' | 'skills';
+    dirs: RoleManifest['briefs']['dirs'];
+    record: RoleModdedViewRecord | null;
+  },
+  context: ContextCli,
+): SymlinkResourceResult & { record: RoleModdedViewRecord | null } => {
+  const { roleDir, kind, dirs, record } = input;
+  const kindDir = join(roleDir, kind);
+
+  // no view here → links, as for any role
+  if (record === null || !isRoleKindDirOfView({ kindDir }))
+    return {
+      ...symlinkResourceDirectories(
+        { sourceDirs: dirs, targetDir: kindDir },
+        context,
+      ),
+      record,
+    };
+
+  // a view → its record says where its files come from
+  const sources = (Array.isArray(dirs) ? dirs : [dirs])
+    .flatMap(({ uri }) => [asPathOfUri({ uri }, context)])
+    .filter((path) => existsSync(path));
+  const { status, record: recordNext } = setRoleViewSources({
+    roleDir,
+    kind,
+    record,
+    sources: sources.flatMap((path) => [
+      {
+        at: Array.isArray(dirs) ? basename(path) : '',
+        target: relative(roleDir, path),
+      },
+    ]),
+  });
+  return {
+    fileCount: sources.reduce(
+      (count, dir) => count + getFileCountOfDir({ dir }),
+      0,
+    ),
+    results: [{ path: relative(context.cwd, kindDir), status }],
+    record: recordNext,
   };
 };

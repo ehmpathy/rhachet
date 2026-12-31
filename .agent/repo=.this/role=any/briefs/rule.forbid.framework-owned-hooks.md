@@ -3,7 +3,8 @@
 > **rhachet declares no hooks of its own. every hook reaches a brain through a ROLE.**
 >
 > **one exception, and only one: the repo-wide stop sweep**, armed by a `.this` budget, a mod pin,
-> or a repo's clones (see `.the sole exception` below).
+> or a repo's clones (see `.the sole exception` below). what must be told of mechs has no hook of its own: the
+> dispatcher tells it, where a human declared a mech.
 
 rhachet **relays** a role's declared hook into a brain's config — that is its whole job. what it may
 never do is **author** one.
@@ -108,7 +109,7 @@ inside it.
 name the trigger you actually need, then find the extant one — a boot, a link, a build, a role's
 own declared hook — before you author a new one at a layer that owns no roles.
 
-## 🟡 .the sole exception — the repo-wide stop sweep, and its two arms
+## 🟡 .the sole exception — the repo-wide stop sweep, and its three arms
 
 rhachet arms one hook itself — `roles cost --all --when hook.onStop` — and supports no other
 framework-owned hook. three repo-owned declarations arm it, and each drifts with no upkeep:
@@ -146,8 +147,23 @@ the sweep keeps every property the rule protects except the declaration site:
 
 ⇒ the usecase is the human's — the budget or the pin they wrote. the hook is the mechanism that
 declaration means, so rhachet couriers a declaration that lives in a `boot.yml` rather than in a hook
-file. no peer may copy this path: a new framework hook, or a third arm no human set, is still a
+file. no peer may copy this path: a new framework hook, or one more arm no human set, is still a
 blocker, and *"it is like the budget gate"* is the trap to refuse.
+
+## .what the dispatcher tells of mechs — no hook of rhachet's own
+
+a quarantine, or a fault in a `mech.yml`, must reach a clone at its boot and at its stop. rhachet adds no hook for it: the
+dispatcher already runs on `SessionStart` and `Stop` for the roles' own hooks, so it tells what is open there too.
+
+| what must stay so | how |
+|---|---|
+| a human asked | it tells of mechs only where a role has a `mech.yml`, or the repo has an `.agent/budget.mech.yml`. someone linked the one or wrote the other |
+| a consumer can switch it off | unlink the role, or delete the file, then `rhx init` |
+| silent unless a human must act | with naught open, it looks at a few files and prints naught |
+| it never blocks a boot | at `SessionStart` it only tells. at `Stop`, what a clone here can fix refuses the first stop of the turn; what no one here can fix is a `systemMessage`, exit 0 |
+
+⇒ who can fix what: `behavior/domain=roles.mech/define.who-a-fault-blocks.md`. the bound is the same as above: a new event,
+or a word of mechs where no human declared one, is a blocker.
 
 ## 🟡 .the peer question — a framework-grain BRIEF or SKILL
 

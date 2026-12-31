@@ -1,0 +1,111 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`execMechNotices given: [case1] a seat, one skill struck out, and one set by hand when: [t0] it boots then: both are named, and none of a role it has not 1`] = `
+"⚡ 2 quarantined by the roles mech quarantine
+   ├─ skill://repo=.this/role=any/skill=say.hello
+   │  ├─ on call · in <tree>
+   │  ├─ refused by = rhx
+   │  ├─ since 2026-12-29T[time, minute 10] · 10m ago
+   │  ├─ why = 3 strikes in 1h
+   │  │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
+   │  │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
+   │  │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
+   │  ├─ fix: cut its cost; see rhx roles mech cost --skill say.hello
+   │  │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   │  └─ then lift the quarantine with
+   │     └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
+   └─ skill://repo=.this/role=any/skill=use.testdb
+      ├─ why = it burns a core
+      ├─ set by = @:c0ffee00, by hand
+      ├─ on every trigg · across the grove
+      ├─ refused by = rhx, and brain.hooks.dispatch for a hook
+      ├─ since 2026-12-29T[time, minute 11] · 9m ago
+      └─ lift it only once that is no longer so, with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --scope grove --mode apply
+"
+`;
+
+exports[`execMechNotices given: [case1] a seat, one skill struck out, and one set by hand when: [t1] it stops, turn after turn then: the one by strikes is named once a turn 1`] = `
+"⚡ 1 quarantined by the roles mech quarantine
+   └─ skill://repo=.this/role=any/skill=say.hello
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since 2026-12-29T[time, minute 10] · 11m ago
+      ├─ why = 3 strikes in 1h
+      │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
+      │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
+      │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
+      ├─ fix: cut its cost; see rhx roles mech cost --skill say.hello
+      │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      ├─ then lift the quarantine with
+      │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
+      └─ someone is on it? quiet this for a while
+         └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=say.hello --trigg call --for PT15M --reason '<who is on it>'
+"
+`;
+
+exports[`execMechNotices given: [case1] a seat, one skill struck out, and one set by hand when: [t3] a typo lands in a manifest, within a turn then: the next stop tells it alone, and once 1`] = `
+"🪝 1 fault in the manifests of the roles here
+   └─ .agent/repo=.this/role=any/mech.yml:1
+      ├─ budgit
+      ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
+      ├─ meanwhile, what it last had, till it is fixed
+      └─ then run rhx init
+"
+`;
+
+exports[`execMechNotices given: [case2] marks that no one has told yet when: [t0] a hook struck, and no invoker saw it then: one stop is refused with it, a later one too 1`] = `
+"⚡ 1 mech went past a budget, with no one there to hear of it
+   └─ wax.board on hook://brain.onTool · 1 strike
+      ├─ 2026-12-29T[time, minute 01] · 1m ago · 1.18s of time.cpu PT1S
+      └─ fix: cut its cost in rhachet-roles-surfschool; see rhx roles mech cost --skill wax.board
+         └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`execMechNotices given: [case3] a sock that no init has installed yet, and its events when: [t0] it stops then: the trigg is told, with an init as its cure 1`] = `
+"⚡ 1 quarantined by the roles mech quarantine
+   └─ skill://repo=.this/role=any/skill=use.testdb
+      ├─ why = it burns a core
+      ├─ set by = @:c0ffee00, by hand
+      ├─ on every trigg · across the grove
+      ├─ refused by = rhx, and brain.hooks.dispatch for a hook
+      ├─ since 2026-12-29T[time, minute 11] · 0s ago
+      └─ lift it only once that is no longer so, with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --scope grove --mode apply
+
+🪝 1 trigg not installed as declared
+   └─ sock://github.events · rhx say.hello
+      ├─ it is declared, and not installed
+      └─ fix: run rhx init
+"
+`;
+
+exports[`execMechNotices given: [case3] a sock that no init has installed yet, and its events when: [t2] an event failed, and one waits then: each is told, with what to do first 1`] = `
+"🪝 1 sock with events that failed
+   └─ sock://github.events · a trigg that is gone · for the tree · 1 event failed
+      ├─ the last one's why = exit 1
+      ├─ what its last one printed = rhx roles mech ledger --invocation i-1
+      ├─ events = gh:1
+      ├─ fix: cure that first, and only then run them once more, with
+      │  └─ rhx set sock://github.events --status failed --again
+      └─ be told of them no more, with
+         └─ rhx del sock://github.events --status failed
+
+🪝 1 sock with events that no one has served
+   └─ sock://github.events · a trigg that is gone · for the tree · 1 event not served
+      ├─ the oldest came at 2026-12-29T[time, minute 00]
+      ├─ the last one's why = repo-full
+      ├─ what its last one printed = rhx roles mech ledger --invocation i-1
+      ├─ this repo's width, \`budget.sum\` of .agent/budget.mech.yml, was full, and no invocation is in it now
+      ├─ fix: run rhx init, which has each sock try what it owes
+      └─ more room = raise that width, and only then run rhx init
+"
+`;
+
+exports[`execMechNotices given: [case4] a look that fails when: [t1] our own code fails then: the person is told so, and the stop goes on 1`] = `
+"💥 MalfunctionError: no one could look for what the roles mech has to tell
+   ├─ why = Error: ENOTDIR: not a directory, scandir '<tree>/.agent/.cache/repo=rhachet/skill=mech/notices'
+   └─ every budget and quarantine binds as before. it is a defect of rhachet, so tell whoever keeps it
+"
+`;

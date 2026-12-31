@@ -14,7 +14,7 @@ import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMec
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
 import { asMechTriggsReadout } from '@src/domain.operations/mech/triggs/asMechTriggsReadout';
 import { asMechCronTickLine } from '@src/domain.operations/mech/triggs/crons/asMechCronTickLine';
-import { asMechCronTicksAround } from '@src/domain.operations/mech/triggs/crons/asMechCronTicksAround';
+import { getOneMechCronSeen } from '@src/domain.operations/mech/triggs/crons/getOneMechCronSeen';
 import { getAllMechTriggsSeen } from '@src/domain.operations/mech/triggs/getAllMechTriggsSeen';
 import { getAllRoleTriggsOfRepo } from '@src/domain.operations/mech/triggs/getAllRoleTriggsOfRepo';
 import { asMechSockAddress } from '@src/domain.operations/mech/triggs/socks/asMechSockAddress';
@@ -68,19 +68,19 @@ export const execMechGetVerb = async (input: {
       if (trigg === null) assertNoSockFlags({ address, flags });
       const events =
         trigg && (await getAllEventsOfFlags({ trigg, flags }, context));
-      const ticks = asMechCronTicksAround({ address, now });
+      const cron = getOneMechCronSeen({ address, now }, { tree });
 
       // what a skill reads, and naught else
       if (isEcho) {
-        if (!events && !ticks)
+        if (!events && !cron)
           throw new ConstraintError(
             '--output echo is for a cron:// or a sock:// address',
             { address, hint: 'use --output tree, or --output json' },
           );
         const lines = events
           ? events.seen.events.flatMap(({ event }) => [event.line]).reverse()
-          : ticks
-            ? [asMechCronTickLine({ tick: ticks.last })]
+          : cron
+            ? [asMechCronTickLine({ tick: cron.ticks.last })]
             : [];
         for (const line of lines) console.log(line);
         return null;
@@ -106,9 +106,7 @@ export const execMechGetVerb = async (input: {
           ...(address.startsWith('hook://') && hooks === 'none'
             ? ['no hook is installed here · rhx init installs each']
             : []),
-          ...(ticks
-            ? [`last tick = ${ticks.last}`, `next tick = ${ticks.next}`]
-            : []),
+          ...(cron?.texts ?? []),
           ...(events ? [events.socketText] : []),
           ...(seen.length > 0
             ? [
@@ -126,7 +124,7 @@ export const execMechGetVerb = async (input: {
           ban,
           keeper,
           triggs: seen,
-          ...(ticks ? { ticks } : {}),
+          ...(cron ? { ticks: cron.ticks, timer: cron.timer } : {}),
           ...(events ? { socket: events.socket, ...events.seen } : {}),
         },
       };

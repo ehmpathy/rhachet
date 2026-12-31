@@ -19,6 +19,7 @@ const ROOT = join(__dirname, '..', '..');
 const buildRolePackage = (input: {
   slug: string;
   role: string[];
+  skills?: string[];
 }): { dir: string; status: number | null; said: string } => {
   const dir = genTempDir({ slug: input.slug, git: true });
   mkdirSync(join(dir, 'node_modules'));
@@ -28,6 +29,16 @@ const buildRolePackage = (input: {
   mkdirSync(join(dir, 'roles', 'ecologist', 'briefs'), { recursive: true });
   writeFileSync(join(dir, 'readme.md'), '# eco\n');
   writeFileSync(join(dir, 'roles', 'ecologist', 'readme.md'), '# ecologist\n');
+  writeFileSync(
+    join(dir, 'roles', 'ecologist', 'boot.yml'),
+    'budget: { tokens: 5000 }\nskills: { say: [] }\n',
+  );
+  for (const skill of input.skills ?? [])
+    writeFileSync(
+      join(dir, 'roles', 'ecologist', 'skills', `${skill}.sh`),
+      '#!/usr/bin/env bash\n',
+      { mode: 0o755 },
+    );
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({ name: 'rhachet-roles-eco', version: '1.0.0', main: 'index.js' }),
@@ -79,7 +90,9 @@ describe('a role package, built from the published entry', () => {
     const built = useBeforeAll(async () =>
       buildRolePackage({
         slug: 'role-package-mech',
+        skills: ['reef.serve', 'reef.lint', 'reef.count', 'reef.react'],
         role: [
+          "  boot: { uri: dir + '/boot.yml' },",
           "  skills: { dirs: { uri: dir + '/skills' } },",
           '  mech: {',
           '    budget: {',

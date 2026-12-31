@@ -9,10 +9,7 @@ import type { RoleBootSpec } from '@src/domain.objects/RoleBootSpec';
  *        is one copy away (`rule.require.errors-name-the-fix`)
  *
  * .note = `focusFrom` names where the focus came from, since the two need different fixes:
- *         - `typed`: a human just typed it on enroll — a typo; pick a declared subject
- *         - `typed.init`: typed on init, which `prepare:rhachet` also runs. the focus may be a
- *           typo, or a replay a role upgrade outdated; the hint names both fixes, and the replay
- *           fix carries `--prep`, since only `--prep` rewrites the replay
+ *         - `typed`: a human just typed it on enroll or init — a typo; pick a declared subject
  *         - `recorded`: an actor or the repo recorded it before a role upgrade dropped the
  *           subject (U1) — a re-enroll mints a new actor and clears naught while the old
  *           actor's clones live, so the fix ends those clones or re-points the repo record
@@ -25,7 +22,7 @@ export const assertRoleFocusDeclared = (input: {
   slugRole: string;
   subjects: string[] | null;
   config: RoleBootSpec | null;
-  focusFrom: 'typed' | 'typed.init' | 'recorded';
+  focusFrom: 'typed' | 'recorded';
 }): void => {
   // the whole role needs no check
   if (input.subjects === null || input.subjects.length === 0) return;
@@ -88,24 +85,22 @@ const asFocusTokens = (input: {
 const asHintForUndeclaredFocus = (input: {
   slugRole: string;
   declared: string[];
-  focusFrom: 'typed' | 'typed.init' | 'recorded';
+  focusFrom: 'typed' | 'recorded';
 }): string => {
   if (input.focusFrom === 'recorded')
     return asHintForRecordedFocus({
       slugRole: input.slugRole,
       declared: input.declared,
     });
-  const hintTyped = `focus one of: ${asFocusTokens(input)}`;
-  if (input.focusFrom === 'typed') return hintTyped;
-  return `${hintTyped}. if \`prepare:rhachet\` ran this init, its replay names a subject the role dropped; rewrite it with \`rhx init --prep --roles +${input.slugRole}::<one of ${input.declared.join(', ')}>\``;
+  return `focus one of: ${asFocusTokens(input)}`;
 };
 
 /**
  * .what = the fix for a recorded focus a role upgrade dropped (U1)
  * .why = the actor that holds it stays live while its clones do, so a re-enroll alone clears
  *        naught; the fixes that work are to end those clones, or re-point the repo's record
- * .note = `--hooks` rides the record fix: an upgrade halted here skipped its hook sync, and an
- *        init syncs hooks only on `--hooks`, so the record fix alone would leave the rails stale
+ * .note = `--prep` is named too, since `prepare:rhachet` may name the same focus: only `--prep` rewrites that
+ *        line, and the next install would record the dropped subject right back
  */
 const asHintForRecordedFocus = (input: {
   slugRole: string;
@@ -115,5 +110,5 @@ const asHintForRecordedFocus = (input: {
     input.declared.length > 0
       ? `${input.slugRole}::<one of ${input.declared.join(', ')}>`
       : input.slugRole;
-  return `the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +${target} --hooks\` — it re-records the focus and lands the hooks a halted upgrade skipped; for an actor that holds it, end its live clones so the sweep skips it, then enroll at ${target}`;
+  return `the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +${target}\`, and add \`--prep\` where \`prepare:rhachet\` names it too; for an actor that holds it, end its live clones so the sweep skips it, then enroll at ${target}`;
 };

@@ -6,6 +6,6 @@ exports[`getAllRoleViewSources given: [case1] a kind dir of file links, with no 
 {
   "kindDir": "/TMP_ROLE_DIR/briefs",
   "record": "/TMP_ROLE_DIR/.modded.json",
-  "fix": "remove /TMP_ROLE_DIR/briefs, then run rhx init --hooks to link the role again"
+  "fix": "remove /TMP_ROLE_DIR/briefs, then run rhx init to link the role again"
 }"
 `;

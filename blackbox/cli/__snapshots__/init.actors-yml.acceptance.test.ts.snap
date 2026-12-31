@@ -99,6 +99,25 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    └─ boot.md
       └─ created — 2 roles
 
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ bhrain/librarian [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ hooks left as they were = bhrain/librarian
+   └─ fix = rhx upgrade --roles bhrain/librarian
+
+🔭 found the hooks of the rest
+   ├─ bhuild/behaver
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ slug=crew
+
 "
 `;
 
@@ -110,14 +129,14 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/readme.md (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=ehmpathy/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/readme.md (updated)
-   │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/keyrack.yml (updated)
-   │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/briefs (updated)
-   │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/skills (updated)
-   │  └─ ↻ .agent/repo=ehmpathy/role=mechanic/inits (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/role=mechanic/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=ehmpathy/role=mechanic/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=ehmpathy/role=mechanic/keyrack.yml (unchanged)
+   │  ├─ ✓ .agent/repo=ehmpathy/role=mechanic/briefs (unchanged)
+   │  ├─ ✓ .agent/repo=ehmpathy/role=mechanic/skills (unchanged)
+   │  └─ ✓ .agent/repo=ehmpathy/role=mechanic/inits (unchanged)
    └─ stats
       ├─ 346 brief(s)
       ├─ 139 skill(s)
@@ -140,13 +159,13 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=bhuild/readme.md (updated)
+   │  ├─ ✓ .agent/repo=bhuild/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=bhuild/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=bhuild/role=behaver/readme.md (updated)
-   │  ├─ ↻ .agent/repo=bhuild/role=behaver/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=bhuild/role=behaver/briefs (updated)
-   │  ├─ ↻ .agent/repo=bhuild/role=behaver/skills (updated)
-   │  └─ ↻ .agent/repo=bhuild/role=behaver/inits (updated)
+   │  ├─ ✓ .agent/repo=bhuild/role=behaver/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=bhuild/role=behaver/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=bhuild/role=behaver/briefs (unchanged)
+   │  ├─ ✓ .agent/repo=bhuild/role=behaver/skills (unchanged)
+   │  └─ ✓ .agent/repo=bhuild/role=behaver/inits (unchanged)
    └─ stats
       ├─ 49 brief(s)
       ├─ 9 skill(s)
@@ -156,12 +175,12 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=bhrain/readme.md (updated)
+   │  ├─ ✓ .agent/repo=bhrain/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=bhrain/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=bhrain/role=librarian/readme.md (updated)
-   │  ├─ ↻ .agent/repo=bhrain/role=librarian/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=bhrain/role=librarian/briefs (updated)
-   │  └─ ↻ .agent/repo=bhrain/role=librarian/skills (updated)
+   │  ├─ ✓ .agent/repo=bhrain/role=librarian/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=bhrain/role=librarian/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=bhrain/role=librarian/briefs (unchanged)
+   │  └─ ✓ .agent/repo=bhrain/role=librarian/skills (unchanged)
    └─ stats
       ├─ 64 brief(s)
       └─ 3 skill(s)
@@ -173,6 +192,25 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    ├─ repo actor = @crew
    ├─ 2 actor(s), 3 role(s) declared
    └─ in sync
+
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ bhrain/librarian [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ hooks left as they were = bhrain/librarian
+   └─ fix = rhx upgrade --roles bhrain/librarian
+
+🔭 found the hooks of the rest
+   ├─ bhuild/behaver
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ slug=crew
 
 "
 `;
@@ -199,7 +237,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case3] \`--roles\
 ✋ ConstraintError: --roles is refused beside .agent/actors.yml
 
 {
-  "hint": "drop \`--roles …\` from \`prepare:rhachet\` in package.json (keep \`--hooks\`), and declare the roles in .agent/actors.yml. to keep a --roles list instead, remove .agent/actors.yml",
+  "hint": "drop \`--roles …\` from \`prepare:rhachet\` in package.json, and declare the roles in .agent/actors.yml. to keep a --roles list instead, remove .agent/actors.yml",
   "roles": [
     "mechanic"
   ]
@@ -215,7 +253,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case3] \`--roles\
 ✋ ConstraintError: --roles is refused beside .agent/actors.yml
 
 {
-  "hint": "drop \`--roles …\` from \`prepare:rhachet\` in package.json (keep \`--hooks\`), and declare the roles in .agent/actors.yml. to keep a --roles list instead, remove .agent/actors.yml",
+  "hint": "drop \`--roles …\` from \`prepare:rhachet\` in package.json, and declare the roles in .agent/actors.yml. to keep a --roles list instead, remove .agent/actors.yml",
   "roles": [
     "-behaver"
   ]
@@ -231,7 +269,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case3] \`--roles\
 ✋ ConstraintError: --prep is refused beside .agent/actors.yml
 
 {
-  "hint": "the manifest is the replay: set \`prepare:rhachet\` to \`rhachet init --hooks\` (no --roles, no --prep), and declare the roles in .agent/actors.yml",
+  "hint": "the manifest is the replay: set \`prepare:rhachet\` to \`rhachet init\` (no --roles, no --prep), and declare the roles in .agent/actors.yml",
   "prep": true
 }
 
@@ -557,7 +595,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case10] a manifes
    └─ no changes needed
 
 🧢 apply hooks to enrolled actors...
-   └─ slug=crew: +<N>"
+   └─ slug=crew"
 `;
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case11] an extension that removes a role its base never held when: [t0] \`init\` then: the report block holds its shape 1`] = `

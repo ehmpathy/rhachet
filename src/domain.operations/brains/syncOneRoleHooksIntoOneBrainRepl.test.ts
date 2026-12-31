@@ -1,9 +1,11 @@
+import { ConstraintError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { BrainHook } from '@src/domain.objects/BrainHook';
 import type { BrainHooksAdapter } from '@src/domain.objects/BrainHooksAdapter';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import { Role } from '@src/domain.objects/Role';
+import type { HasHooksRead } from '@src/domain.objects/RoleHooksRead';
 
 import { syncOneRoleHooksIntoOneBrainRepl } from './syncOneRoleHooksIntoOneBrainRepl';
 
@@ -48,7 +50,7 @@ const createMockAdapter = (
 
 describe('syncOneRoleHooksIntoOneBrainRepl', () => {
   given('[case1] role with onBoot hooks, empty config', () => {
-    const role: HasRepo<Role> = {
+    const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -70,6 +72,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     const adapter = createMockAdapter([]);
@@ -104,7 +107,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
   });
 
   given('[case2] role removes a prior hook', () => {
-    const role: HasRepo<Role> = {
+    const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -120,6 +123,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     // config has a hook that's no longer declared
@@ -152,7 +156,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
   });
 
   given('[case3] role with no hooks', () => {
-    const role: HasRepo<Role> = {
+    const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -163,6 +167,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
         briefs: { dirs: { uri: 'briefs' } },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     const adapter = createMockAdapter([]);
@@ -191,9 +196,9 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
     () => {
       // the claude adapter writes a timeout as milliseconds and reads it back as
       //   `{ milliseconds }`, while a role declares it as an iso duration (`PT30S`). the same
-      //   duration must read as unchanged, or every re-run of `rhx init --hooks` reports and
+      //   duration must read as unchanged, or every re-run of `rhx init` reports and
       //   rewrites every hook as `~updated`
-      const role: HasRepo<Role> = {
+      const role: HasHooksRead<HasRepo<Role>> = {
         ...new Role({
           slug: 'mechanic',
           name: 'Mechanic',
@@ -216,6 +221,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
           },
         }),
         repo: 'test-registry',
+        hooksRead: 'whole',
       };
       const author = 'repo=test-registry/role=mechanic';
 
@@ -276,7 +282,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
       when(
         '[t2] the role declares a non-default when, and the brain holds none',
         () => {
-          const roleAfter: HasRepo<Role> = {
+          const roleAfter: HasHooksRead<HasRepo<Role>> = {
             ...role,
             hooks: {
               onBrain: {
@@ -316,7 +322,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
         () => {
           // the diff is no validator: a timeout it cannot read as a duration is compared
           //   as declared, and the brain adapter keeps the call on whether it is valid
-          const roleNonIso: HasRepo<Role> = {
+          const roleNonIso: HasHooksRead<HasRepo<Role>> = {
             ...role,
             hooks: {
               onBrain: {
@@ -356,7 +362,9 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
   );
 
   given('[case5] a hook that moved from `hooks.onBrain` to `triggs`', () => {
-    const asRoleOf = (form: BrainHook['form']): HasRepo<Role> => ({
+    const asRoleOf = (
+      form: BrainHook['form'],
+    ): HasHooksRead<HasRepo<Role>> => ({
       ...new Role({
         slug: 'mechanic',
         name: 'Mechanic',
@@ -378,6 +386,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     });
     const asFound = (form: BrainHook['form']) =>
       new BrainHook({
@@ -432,8 +441,75 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
     );
   });
 
+  given('[case6] a hook the brain refuses, on one event of two', () => {
+    const asInstalled = (event: BrainHook['event'], command: string) =>
+      new BrainHook({
+        author: 'repo=test-registry/role=mechanic',
+        event,
+        command,
+        timeout: { seconds: 5 },
+      });
+    const role: HasHooksRead<HasRepo<Role>> = {
+      ...new Role({
+        slug: 'mechanic',
+        name: 'Mechanic',
+        purpose: 'test role',
+        readme: { uri: 'readme.md' },
+        traits: [],
+        skills: { dirs: { uri: 'skills' }, refs: [] },
+        briefs: { dirs: { uri: 'briefs' } },
+        hooks: {
+          onBrain: {
+            onTool: [{ command: 'echo guard.v2', timeout: 'PT5S' }],
+          },
+        },
+      }),
+      repo: 'test-registry',
+      hooksRead: 'whole',
+    };
+    const adapter = createMockAdapter([
+      asInstalled('onTool', 'echo guard.v1'),
+      asInstalled('onStop', 'echo done'),
+    ]);
+
+    when('[t0] sync is executed', () => {
+      const result = useBeforeAll(async () =>
+        syncOneRoleHooksIntoOneBrainRepl({
+          role,
+          adapter: {
+            ...adapter,
+            dao: {
+              ...adapter.dao,
+              set: {
+                ...adapter.dao.set,
+                upsert: async () => {
+                  throw new ConstraintError('a matcher that no one can read');
+                },
+              },
+            },
+          },
+        }),
+      );
+
+      then('it is given back, and the guard it may replace stays', () => {
+        expect(result.refused.flatMap(({ hook }) => [hook.command])).toEqual([
+          'echo guard.v2',
+        ]);
+        expect(
+          result.hooks.unchanged.flatMap(({ command }) => [command]),
+        ).toEqual(['echo guard.v1']);
+      });
+
+      then('what it declares no more on the other event goes', () => {
+        expect(adapter.calls.del.flatMap(({ command }) => [command])).toEqual([
+          'echo done',
+        ]);
+      });
+    });
+  });
+
   given('[case4] role with onTalk hooks', () => {
-    const role: HasRepo<Role> = {
+    const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'achiever',
         name: 'Achiever',
@@ -449,6 +525,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
         },
       }),
       repo: 'test-registry',
+      hooksRead: 'whole',
     };
 
     const adapter = createMockAdapter([]);

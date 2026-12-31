@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`execInitStep one that breaks with a known fix: told with it, and given back 1`] = `
+"✋ ConstraintError: the hook has no command
+   ├─ init went on without the hooks
+   ├─ role = surfschool/surfer
+   └─ hint = give it one"
+`;

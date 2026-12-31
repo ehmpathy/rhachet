@@ -20,6 +20,7 @@ import { asFieldsOfTsvLine } from '@src/infra/tsv/asFieldsOfTsvLine';
 
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { asMechNodeOfSlice } from './asMechNodeOfSlice';
 import type { ContextMechKeeper } from './genContextMechKeeper';
 import { setMechKeeperBoxEmptiedWithinLock } from './setMechKeeperBoxEmptiedWithinLock';
 import { setMechKeeperBoxOpenWithinLock } from './setMechKeeperBoxOpenWithinLock';
@@ -151,7 +152,7 @@ const getAllFound = (
         : isMechTreeGone({ tree });
     return boxes.filter(isGoneOf).flatMap((slice) => [
       {
-        box: { slice, node: asNodeOfSlice({ slice }) },
+        box: { slice, node: asMechNodeOfSlice({ slice }) },
 
         // a gone one with no dir has no one at work in it, so its lock is had in ours, and leaves no dir
         tree: { tree, tree8, dir: dir ?? own.dir },
@@ -159,17 +160,6 @@ const getAllFound = (
       },
     ]);
   });
-};
-
-/** systemd nests a slice by the dashes in its name */
-const asNodeOfSlice = (input: { slice: string }): string => {
-  const words = input.slice.replace(/\.slice$/, '').split('-');
-  return join(
-    ...Array.from(
-      words,
-      (_, at) => `${words.slice(0, at + 1).join('-')}.slice`,
-    ),
-  );
 };
 
 const asFaults = (error: unknown): string[] => {

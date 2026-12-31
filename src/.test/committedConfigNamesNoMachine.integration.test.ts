@@ -24,7 +24,7 @@ const MACHINE = getThisMachine();
  *        literal on each launch; the reader needs the cure, not only the span
  */
 const HINT =
-  'a file: re-render with the branch build — `npm run build && npx rhx init --hooks` — and upgrade the global rhx. a link: `git rm --cached <path>`; the brain dir allowlist keeps it out';
+  'a file: re-render with the branch build — `npm run build && npx rhx init` — and upgrade the global rhx. a link: `git rm --cached <path>`; the brain dir allowlist keeps it out';
 
 /**
  * .what = run one git command at the repo root; returns its stdout

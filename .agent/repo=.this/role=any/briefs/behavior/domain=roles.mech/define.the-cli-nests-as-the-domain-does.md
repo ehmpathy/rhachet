@@ -15,7 +15,7 @@ rhx roles
 │     └─ event  get | set | del  # short: rhx get|set|del sock://<source>
 └─ mech
    ├─ cost | statistics | ledger
-   └─ quarantine  get | set | del
+   └─ quarantine  get | set | del | snooze
 ```
 
 `rhx roles boot cost` shows the boot half of `cost` alone, and `rhx roles mech cost` the mech half.

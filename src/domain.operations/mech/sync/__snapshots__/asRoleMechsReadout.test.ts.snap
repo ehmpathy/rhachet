@@ -1,0 +1,125 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRoleMechsReadout a ban, a budget over all, and skills with none 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ cron://PT1H is forbidden here · 1 left out
+   │  ├─ reason = this box is on battery
+   │  └─ rhx git.repo.bundle
+   ├─ the budget in .agent/budget.mech.yml reaches every skill here · rhx roles mech cost says what each one uses beside it
+   ├─ 2 skills of .this/any with no budget
+   │  ├─ a
+   │  ├─ b
+   │  └─ rhx roles mech cost --role .this/any says what each one uses
+   ├─ 4 skills of .this/b with no budget
+   │  └─ rhx roles mech cost --role .this/b says what each one uses
+   ├─ git.repo.bundle can never use its time.cpu of 5m, since its time.wall and iron.cpu.rate allow 3m at most
+   └─ git.repo.bundle on cron://PT1H can never use its time.cpu of 1h, since its time.wall and iron.cpu.rate allow 3m at most
+"
+`;
+
+exports[`asRoleMechsReadout a box with no systemd, by --mechs crons 1`] = `
+"🔧 init
+   ├─ mechs = crons
+   └─ crons and socks are not installed, since this box has no systemd of yours to wake them
+      ├─ found = Failed to connect to bus
+      ├─ cron://PT1H · skill://repo=.this/role=any/skill=git.repo.bundle
+      └─ to have them, run rhx init in a session of yours that systemd knows; till then, call each skill by hand
+"
+`;
+
+exports[`asRoleMechsReadout a cron and a sock, both new, on a box with no linger 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ cron://PT1H
+   │  └─ skill://repo=.this/role=any/skill=git.repo.bundle · installed
+   ├─ sock://github.events
+   │  └─ skill://repo=.this/role=any/skill=say.hello · installed
+   └─ crons and socks stop as your last session here ends, since linger is off
+      └─ loginctl enable-linger
+"
+`;
+
+exports[`asRoleMechsReadout a fault 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 fault
+      └─ .agent/repo=.this/role=any/mech.yml:14
+         ├─ skills.git.repo.bundle.budget.time.wall
+         ├─ 20 has no unit, write PT20M
+         └─ meanwhile, it has no limit
+"
+`;
+
+exports[`asRoleMechsReadout amid a rebase 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ cron://PT1H
+      └─ skill://repo=.this/role=any/skill=git.repo.bundle · not installed yet, since git is amid a rebase · run rhx init once that is over
+"
+`;
+
+exports[`asRoleMechsReadout crons just left out 1`] = `
+"🔧 init
+   ├─ mechs = hooks, socks
+   └─ crons left out, on purpose · 1 taken away
+      ├─ cron://PT1H · skill://repo=.this/role=any/skill=git.repo.bundle
+      └─ to have them back, run rhx init --mechs crons
+"
+`;
+
+exports[`asRoleMechsReadout crons left out before, and hooks asked out now 1`] = `
+"🔧 init
+   ├─ mechs = hooks, socks
+   ├─ crons left out, on purpose
+   │  └─ to have them back, run rhx init --mechs crons
+   └─ hooks stay, since a guard goes only with its role, or as its lines are taken out of a mech.yml
+"
+`;
+
+exports[`asRoleMechsReadout keepers that are gone, and one an engine still has 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ git.repo.bundle was ended, since a quarantine or its proc.depth says so
+   ├─ 1 keeper's box taken away, since no role here has that keeper now
+   └─ c.slice stays shut, since an engine still has what names it
+      └─ docker rm -f tides
+"
+`;
+
+exports[`asRoleMechsReadout one as it was, one with an edited call, one taken out 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ sock://github.events
+   │  └─ skill://repo=.this/role=any/skill=say.hello · written anew, since its filter changed and its call changed
+   ├─ cron://PT3H
+   │  └─ skill://repo=.this/role=any/skill=git.repo.bundle · taken away, since its role declares it no more
+   ├─ 1 trigg is as before
+   └─ sock://github.events gave no answer · what it owes is kept, and runs by its next event, or its next init
+"
+`;
+
+exports[`asRoleMechsReadout one that hung is over, and a younger one ends later 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ 1 invocation ended, past the time.wall its skill has now
+   │  └─ cron://PT1H · skill://repo=.this/role=any/skill=git.repo.bundle
+   │     ├─ alive since 2026-05-04T[time, minute 00], 3h 14m · time.wall = PT20M
+   │     └─ no strike, since it began with no wall
+   └─ 1 invocation ends by itself, at the time.wall its skill has now
+      └─ cron://PT1H · skill://repo=.this/role=any/skill=git.repo.bundle
+         ├─ alive since 2026-05-04T[time, minute 00], 3h 14m · time.wall = PT4H
+         ├─ ends = 2026-05-04T[time, minute 00]
+         └─ no strike, since it began with no wall
+"
+`;
+
+exports[`asRoleMechsReadout systemd past its wait 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ crons and socks are not all as declared, since systemd or the disk refused
+      ├─ found = systemctl --user daemon-reload took more than PT10S
+      ├─ cron://PT1H · skill://repo=.this/role=any/skill=git.repo.bundle
+      └─ to go on from here, run rhx init again
+"
+`;

@@ -392,7 +392,8 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
                 libc::SIGTSTP => clocks.put_aside(),
                 libc::SIGCONT => clocks.go_on(),
                 libc::SIGUSR1 => {
-                    if clocks.wall_ms.is_none() {
+                    // a later init may lift or lower what one gave. a budget's own stands till the end
+                    if clocks.wall_by == WallBy::Init || clocks.wall_ms.is_none() {
                         clocks.wall_ms = subject.life.wall();
                         clocks.wall_by = WallBy::Init;
                         clocks.set_wall();

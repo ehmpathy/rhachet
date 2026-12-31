@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`execMechWords given: [case1] a stop with words of each sort when: [t0] they are joined then: one json is told, with each of them in it 1`] = `
+{
+  "decision": "block",
+  "reason": "a budget broke",
+  "systemMessage": "a peer says hello
+
+one hook crashed
+
+a keeper is up",
+}
+`;

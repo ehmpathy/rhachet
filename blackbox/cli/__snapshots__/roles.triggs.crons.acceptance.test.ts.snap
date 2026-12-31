@@ -1,0 +1,30 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on a sock and a hook too when: [t3] it is asked how it goes then: its ticks, its last invocation, and what that wrote 1`] = `
+"🔭 get cron://P1W
+   ├─ last tick = __TIMESTAMP__
+   ├─ next tick = __TIMESTAMP__
+   └─ triggs
+      └─ skill://repo=.this/role=any/skill=tide.log · last ended, <age> ago · wall <span>
+         └─ what it wrote = rhx roles mech ledger --invocation <slug>
+"
+`;
+
+exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on a sock and a hook too when: [t6] it hangs, three times then: it is quarantined on its cron, and get says so 1`] = `
+"🔭 get cron://P1W
+   ├─ last tick = __TIMESTAMP__
+   ├─ next tick = __TIMESTAMP__
+   └─ triggs
+      └─ skill://repo=.this/role=any/skill=tide.log · quarantined · last refused, quarantined, <age> ago
+         └─ quarantined
+            ├─ on cron://P1W · in <tree>
+            ├─ since __TIMESTAMP__ · <age> ago
+            ├─ why = 3 strikes in 504h
+            │  ├─ __TIMESTAMP__ · <span> of time.wall PT4S
+            │  ├─ __TIMESTAMP__ · <span> of time.wall PT4S
+            │  └─ __TIMESTAMP__ · <span> of time.wall PT4S
+            ├─ refused = 1 call since
+            └─ del with
+               └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://P1W --mode apply
+"
+`;

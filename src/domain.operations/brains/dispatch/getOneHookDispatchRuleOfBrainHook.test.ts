@@ -120,7 +120,7 @@ describe('getOneHookDispatchRuleOfBrainHook', () => {
       },
       {
         description: 'an npx rhx short circuit runs as declared',
-        command: 'npx rhx init --hooks',
+        command: 'npx rhx init',
         expected: { kind: 'foreign', path: '', args: [] },
       },
       {

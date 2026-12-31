@@ -90,6 +90,8 @@ describe('assertRoleFocusDeclared', () => {
             );
             expect(error.message).toContain('end its live clones');
             expect(error.message).toContain('rhx init --roles +mechanic::');
+            expect(error.message).toContain('--prep');
+            expect(error.message).toContain('prepare:rhachet');
             expect(error.message).not.toContain('focus one of');
             expect(error.message).toMatchSnapshot();
           },
@@ -97,36 +99,6 @@ describe('assertRoleFocusDeclared', () => {
       },
     );
   });
-
-  given(
-    '[case1.b] a typed focus on init, which `prepare:rhachet` may have run (U6)',
-    () => {
-      when('[t0] the focus names an undeclared subject', () => {
-        then(
-          'the hint names the typo fix and the replay fix with --prep',
-          async () => {
-            const error = await getError(() =>
-              assertRoleFocusDeclared({
-                slugRole: 'mechanic',
-                subjects: ['gone'],
-                config: SPEC_SUBJECTED,
-                focusFrom: 'typed.init',
-              }),
-            );
-            expect(error).toBeInstanceOf(ConstraintError);
-            expect(error.message).toContain(
-              'focus one of: mechanic::code.prod, mechanic::flow',
-            );
-            expect(error.message).toContain('prepare:rhachet');
-            expect(error.message).toContain(
-              'rhx init --prep --roles +mechanic::<one of code.prod, flow>',
-            );
-            expect(error.message).toMatchSnapshot();
-          },
-        );
-      });
-    },
-  );
 
   given('[case2] a role that declares no subjects', () => {
     when('[t0] the spec is simple mode', () => {

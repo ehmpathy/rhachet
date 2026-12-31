@@ -28,7 +28,7 @@ export const asRoleModsUncostedReadout = (input: {
       labels: asLabels(input.refsWithoutSpec),
     },
     {
-      mark: '[~] modded, view not current (rhx init --hooks)',
+      mark: '[~] modded, view not current (rhx init)',
       labels: asLabels(input.refsStale),
     },
     {

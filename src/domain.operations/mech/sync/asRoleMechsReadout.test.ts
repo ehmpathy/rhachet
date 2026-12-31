@@ -1,0 +1,213 @@
+import { asIsoTimeStamp } from 'iso-time';
+
+import {
+  genSampleMechTriggDeclared,
+  genSampleMechTriggInstalled,
+} from '@src/.test/assets/genSampleMechTriggs';
+import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
+import type { MechTriggDeclared } from '@src/domain.objects/mech/MechTriggDeclared';
+import type { MechUnitsSynced } from '@src/domain.operations/mech/triggs/units/syncMechUnits';
+
+import { asRoleMechsReadout } from './asRoleMechsReadout';
+import type { RoleMechsSynced } from './syncRoleMechs';
+
+const SKILL = 'skill://repo=.this/role=any/skill=git.repo.bundle';
+const cron: MechTriggDeclared = {
+  ...genSampleMechTriggDeclared({}),
+  ...{ trigg: 'cron://PT1H', kind: 'cron', skill: SKILL, filter: null },
+};
+const sock = genSampleMechTriggDeclared({ filter: 'review' });
+const ofCron = genSampleMechTriggInstalled({ of: cron });
+const ofSock = genSampleMechTriggInstalled({ of: sock });
+
+const units = (of: Partial<MechUnitsSynced>): MechUnitsSynced => ({
+  ...{ steps: [], reach: 'always', lack: null, unheard: [] },
+  ...of,
+});
+const genSynced = (of: Partial<RoleMechsSynced>): RoleMechsSynced => ({
+  kinds: { named: [], leftOut: [], hooks: 'kept' },
+  git: null,
+  faults: [],
+  choices: null,
+  walled: [],
+  units: units({}),
+  boxes: { changed: [], faults: [] },
+  boxesOfGone: { gone: [], left: [] },
+  lifted: [],
+  broke: [],
+  ...of,
+});
+
+const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
+  {
+    description: 'a cron and a sock, both new, on a box with no linger',
+    of: {
+      units: units({
+        reach: 'login',
+        steps: [
+          { word: 'add', declared: cron, carrier: 'tree' },
+          { word: 'add', declared: sock, carrier: 'tree' },
+        ],
+      }),
+    },
+  },
+  {
+    description: 'one as it was, one with an edited call, one taken out',
+    of: {
+      units: units({
+        steps: [
+          { word: 'stay', installed: ofCron, sight: { word: 'seen' } },
+          {
+            word: 'rewrite',
+            installed: ofSock,
+            next: ofSock,
+            anew: ['filter', 'call'],
+          },
+          {
+            word: 'go',
+            installed: { ...ofCron, trigg: 'cron://PT3H' },
+            sight: { word: 'unseen', cause: 'absent' },
+          },
+        ],
+        unheard: ['sock://github.events'],
+      }),
+    },
+  },
+  {
+    description: 'amid a rebase',
+    of: {
+      git: 'rebase',
+      units: units({ steps: [{ word: 'wait', declared: cron }] }),
+    },
+  },
+  {
+    description: 'crons just left out',
+    of: {
+      kinds: { named: [], leftOut: ['cron'], hooks: 'kept' },
+      units: units({
+        steps: [
+          { word: 'go', installed: ofCron, sight: { word: 'uncarried' } },
+        ],
+      }),
+    },
+  },
+  {
+    description: 'crons left out before, and hooks asked out now',
+    of: {
+      kinds: {
+        named: [],
+        leftOut: ['cron'],
+        hooks: 'kept-though-asked-out',
+      },
+    },
+  },
+  {
+    description: 'a box with no systemd, by --mechs crons',
+    of: {
+      kinds: { named: ['cron'], leftOut: [], hooks: 'kept' },
+      units: units({
+        reach: 'none',
+        lack: 'Failed to connect to bus',
+        steps: [{ word: 'add', declared: cron, carrier: 'tree' }],
+      }),
+    },
+  },
+  {
+    description: 'systemd past its wait',
+    of: {
+      units: units({
+        lack: 'systemctl --user daemon-reload took more than PT10S',
+        steps: [{ word: 'add', declared: cron, carrier: 'tree' }],
+      }),
+    },
+  },
+  {
+    description: 'keepers that are gone, and one an engine still has',
+    of: {
+      boxes: {
+        changed: [{ tree: '/tree', skill: SKILL, slice: 'a.slice' }],
+        faults: [],
+      },
+      boxesOfGone: {
+        gone: [{ tree: '/tree', slice: 'b.slice' }],
+        left: [
+          {
+            ...{ tree: '/tree', slice: 'c.slice', why: 'kept', faults: [] },
+            kept: [
+              {
+                ...{ box: null, noun: 'container', name: 'tides' },
+                cure: 'docker rm -f tides',
+              },
+            ],
+          },
+        ],
+      },
+    },
+  },
+  {
+    description: 'one that hung is over, and a younger one ends later',
+    of: {
+      walled: (['now', 'later'] as const).flatMap((over) => [
+        {
+          ...{ slug: 'a-1-2', skill: SKILL, trigg: 'cron://PT1H', over },
+          wall: over === 'now' ? 'PT20M' : 'PT4H',
+          time: {
+            since: asIsoTimeStamp('2026-05-04T07:00:00Z'),
+            age: 'PT11640S',
+            ends: asIsoTimeStamp('2026-05-04T11:00:00Z'),
+          },
+        },
+      ]),
+    },
+  },
+  {
+    description: 'a ban, a budget over all, and skills with none',
+    of: {
+      choices: {
+        packages: 'reached',
+        bans: [
+          {
+            ...{ trigg: 'cron://PT1H', reason: 'this box is on battery' },
+            invokes: ['rhx git.repo.bundle'],
+          },
+        ],
+        unbudgeted: [
+          { role: { repo: '.this', role: 'any' }, skills: ['a', 'b'] },
+          { role: { repo: '.this', role: 'b' }, skills: [...'abcd'] },
+        ],
+        cpuPastReach: [
+          { skill: SKILL, trigg: '*', cpu: '5m', most: '3m' },
+          { skill: SKILL, trigg: 'cron://PT1H', cpu: '1h', most: '3m' },
+        ],
+      },
+    },
+  },
+  {
+    description: 'a fault',
+    of: {
+      faults: [
+        {
+          answer: 'ignored',
+          file: '.agent/repo=.this/role=any/mech.yml',
+          line: 14,
+          place: 'skills.git.repo.bundle.budget.time.wall',
+          what: '20 has no unit, write PT20M',
+          binds: 'it has no limit',
+          owner: 'here',
+        },
+      ],
+    },
+  },
+];
+
+describe('asRoleMechsReadout', () => {
+  test('naught to tell: no line', () => {
+    expect(asRoleMechsReadout({ synced: genSynced({}) })).toEqual([]);
+  });
+  for (const { description, of } of CASES)
+    test(description, () => {
+      const lines = asRoleMechsReadout({ synced: genSynced(of) });
+      expect(lines[0]).toEqual('🔧 init');
+      expect(asClockTimesMasked(lines.join('\n'))).toMatchSnapshot();
+    });
+});

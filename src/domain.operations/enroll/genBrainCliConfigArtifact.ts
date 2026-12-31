@@ -21,6 +21,14 @@ import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';
 import { getSettingsForRoles } from './getSettingsForRoles';
 import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManifestDerived';
+import { setActorHookDispatchManifestOfLinkedRoles } from './setActorHookDispatchManifestOfLinkedRoles';
+
+/**
+ * .what = the hooks that each linked role declares, for a repo with an `actors.yml`
+ */
+type HooksUnion = Awaited<
+  ReturnType<typeof getAllHooksOfLinkedRolesForClaudeCode>
+>;
 
 /**
  * .what = writes an actor's `settings.of.repo.json`: the repo actor's settings, narrowed to
@@ -32,28 +40,36 @@ import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManif
  * .note = the source is the repo actor's `settings.of.repo.json` — a role init that writes it by
  *   name adds its own keys there, and with no manifest the hook sync writes every linked role's
  *   hooks there too
- * .note = drops every clone identity key from the `env` map — a spawn mints a depth, a config
+ * .note = `faults` names each role whose hooks could not be read, or not be made into a rule. none of
+ *   them stops the write: what that role had stays, and the brain boots (F235). `by` says who asks,
+ *   since only an init takes an absent `mech.yml` of our own role as gone (F261)
+ * .note = drops every clone identity key from the `env` keys — a spawn mints a depth, a config
  *   never does
  * .note = sets `attribution` to `{ commit: '', pr: '' }`, so claude injects no co-author
  *   trailer or pr footer into any clone of the actor (asSettingsWithAttributionOff)
  * .note = with no manifest the repo actor is the source itself: its hooks are never narrowed (a
  *   narrow would drop any hook with no author), only its claudeMdExcludes are set. under a
- *   manifest every actor narrows from the linked roles' hooks (`asSettingsNarrowedForActor`)
+ *   manifest every actor narrows from the linked roles' hooks
+ *   (`setActorHookDispatchManifestOfLinkedRoles`)
  * .note = the excludes name the actor's own doors too: a clone's boot rides
  *   `--system-prompt-file` and its drift rides `--add-dir`, never a brain dir door
  *   (`getClaudeMdExcludesList`)
- * .note = the read of the source and the write of the target hold both files' mutexes, the
+ * .note = the read of the source and the write of the target take both files' mutexes, the
  *   source's first. a hook sync (the shield) or a layout findsert on the same file waits its
  *   turn, so a whole-file write here never drops a hook another `rhx` wrote between the read
  *   and the write. the write itself stays atomic (temp + rename) for a reader with no lock
- * .note = for the repo actor the source and the target are one file, so it holds one mutex,
+ * .note = for the repo actor the source and the target are one file, so it takes one mutex,
  *   never the same one twice — the mutex is not reentrant
  */
 export const genBrainCliConfigArtifact = async (input: {
+  by: 'init' | 'enroll';
   enrollment: BrainCliEnrollmentManifest;
   exid: string;
   repoPath: string;
-}): Promise<{ configPath: string }> => {
+}): Promise<{
+  configPath: string;
+  faults: { source: string; error: Error }[];
+}> => {
   const { enrollment, repoPath } = input;
 
   // validate brain is supported (shared transformer — throws ConstraintError if not)
@@ -73,13 +89,15 @@ export const genBrainCliConfigArtifact = async (input: {
 
   // under a manifest, the hooks come from the linked roles, never the repo actor's file: the
   //   repo actor there is narrowed to its own roles, so its file cannot serve a peer
-  //   (inventory.of=requirements.case=9). with no manifest the repo actor's file holds the
+  //   (inventory.of=requirements.case=9). with no manifest the repo actor's file has the
   //   whole union, as on main
-  const hooksOfLinkedRoles = getActorsManifest({ repoPath })
-    ? await getAllHooksOfLinkedRolesForClaudeCode({
-        repoPath,
-        roles: enrollment.roles,
-      })
+  const declared = getActorsManifest({ repoPath })
+    ? {
+        union: await getAllHooksOfLinkedRolesForClaudeCode({
+          repoPath,
+          roles: enrollment.roles,
+        }),
+      }
     : null;
 
   // read the source and write the target as one critical section: the source mutex first,
@@ -87,15 +105,16 @@ export const genBrainCliConfigArtifact = async (input: {
   //   source before any actor's, so two never wait on each other
   const withinLocks = () =>
     setActorSettingsRepoWithinLock({
+      by: input.by,
       enrollment,
       repoPath,
       repoActorBrainDir,
       actorBrainDir,
       isRepoActor,
       isArmedByMods,
-      hooksOfLinkedRoles,
+      declared,
     });
-  const withSourceHeld = () =>
+  const withSourceLocked = () =>
     isRepoActor
       ? withinLocks()
       : withRepoMutex(
@@ -110,64 +129,37 @@ export const genBrainCliConfigArtifact = async (input: {
       repoPath,
       path: join(repoActorBrainDir, CLAUDE_SETTINGS_FILENAMES.repo),
     },
-    withSourceHeld,
+    withSourceLocked,
   );
 };
 
 /**
  * .what = the read of the source settings, the narrow, and the write of the actor's file;
- *         the caller holds both mutexes (one, for the repo actor)
+ *         the caller has both mutexes (one, for the repo actor)
  */
 const setActorSettingsRepoWithinLock = async (input: {
+  by: 'init' | 'enroll';
   enrollment: BrainCliEnrollmentManifest;
   repoPath: string;
   repoActorBrainDir: string;
   actorBrainDir: string;
   isRepoActor: boolean;
   isArmedByMods: boolean;
-  hooksOfLinkedRoles: NonNullable<ClaudeCodeSettings['hooks']> | null;
-}): Promise<{ configPath: string }> => {
-  const {
-    enrollment,
-    repoPath,
-    repoActorBrainDir,
-    actorBrainDir,
-    isRepoActor,
-    isArmedByMods,
-    hooksOfLinkedRoles,
-  } = input;
+  declared: { union: HooksUnion } | null;
+}): Promise<{
+  configPath: string;
+  faults: { source: string; error: Error }[];
+}> => {
+  const { repoActorBrainDir, actorBrainDir } = input;
 
   // read the repo actor's settings; narrow the hooks to this actor's roles
   const settingsSource = await readClaudeCodeSettings({
     from: dirname(repoActorBrainDir),
   });
-  const settingsNarrowedByAuthor = asSettingsNarrowedForActor({
-    settingsSource,
-    hooksOfLinkedRoles,
-    roles: enrollment.roles,
-    isRepoActor,
-    isArmedByMods,
-  });
+  const { settings: settingsNarrowed, faults } =
+    await getSettingsNarrowedForActor({ ...input, settingsSource });
 
-  // narrow the repo actor's dispatch manifest to this actor's roles, written before the
-  //   settings that name it; the actor's dispatchers then name its own manifest
-  //   .note = under `.agent/actors.yml` the hooks come per rule from the linked roles, as on
-  //     main: the root sync writes no repo actor manifest there, so a manifest on disk is stale
-  const settingsNarrowed =
-    hooksOfLinkedRoles === null
-      ? await setActorHookDispatchManifestDerived({
-          settings: settingsNarrowedByAuthor,
-          settingsSource,
-          roles: enrollment.roles,
-          repoPath,
-          repoActorBrainDir,
-          actorBrainDir,
-          isRepoActor,
-          isArmedByMods,
-        })
-      : settingsNarrowedByAuthor;
-
-  // drop any clone identity key from the env map, so the spawn alone sets the depth
+  // drop any clone identity key from the env keys, so the spawn alone sets the depth
   const settingsWithoutCloneEnv = asSettingsWithoutCloneEnv({
     settings: settingsNarrowed,
   });
@@ -190,91 +182,56 @@ const setActorSettingsRepoWithinLock = async (input: {
 
   return {
     configPath: join(actorBrainDir, CLAUDE_SETTINGS_FILENAMES.repo),
+    faults,
   };
 };
 
 /**
  * .what = the settings an actor's clone reads: the repo actor's non-hook keys, and the hooks of
- *         this actor's own roles
+ *         this actor's own roles, by dispatchers that name the manifest it writes for them
  * .why = one place decides the hook source and the narrow, for both layouts
  *
- * .note = no manifest → the repo actor's file is the union; the repo actor keeps it whole (a
+ * .note = no `actors.yml` → the repo actor's file is the union; the repo actor keeps it whole (a
  *   narrow would drop any hook with no author), every other actor narrows from it — main's path
- * .note = a manifest → the linked roles' hooks are the union, and EVERY actor narrows from it,
+ * .note = an `actors.yml` → the linked roles' hooks are the union, and EVERY actor narrows from it,
  *   the repo actor too. the repo actor keeps its own authorless hooks — a hand edit is never lost
  */
-const asSettingsNarrowedForActor = (input: {
-  settingsSource: ClaudeCodeSettings;
-  hooksOfLinkedRoles: NonNullable<ClaudeCodeSettings['hooks']> | null;
-  roles: string[];
-  isRepoActor: boolean;
-  isArmedByMods: boolean;
-}): ClaudeCodeSettings => {
-  // no manifest: main's path, plus the mod-armed sweep for every actor
-  if (input.hooksOfLinkedRoles === null)
-    return input.isRepoActor
-      ? input.settingsSource
-      : getSettingsForRoles({
-          settings: input.settingsSource,
-          roles: input.roles,
-          isArmedByMods: input.isArmedByMods,
-        });
+const getSettingsNarrowedForActor = async (
+  input: Parameters<typeof setActorSettingsRepoWithinLock>[0] & {
+    settingsSource: ClaudeCodeSettings;
+  },
+): Promise<{
+  settings: ClaudeCodeSettings;
+  faults: { source: string; error: Error }[];
+}> => {
+  const { settingsSource, isRepoActor, isArmedByMods } = input;
+  const { roles } = input.enrollment;
 
-  // a manifest: narrow the linked roles' union to this actor's roles
-  const narrowed = getSettingsForRoles({
-    settings: { ...input.settingsSource, hooks: input.hooksOfLinkedRoles },
-    roles: input.roles,
-    isArmedByMods: input.isArmedByMods,
+  // with an `actors.yml`, by what each linked role declares
+  if (input.declared)
+    return setActorHookDispatchManifestOfLinkedRoles({
+      by: input.by,
+      union: input.declared.union,
+      settings: isRepoActor ? settingsSource : { ...settingsSource, hooks: {} },
+      roles,
+      repoPath: input.repoPath,
+      repoActorBrainDir: input.repoActorBrainDir,
+      actorBrainDir: input.actorBrainDir,
+      isArmedByMods,
+    });
+
+  // with none, by what the repo actor has; its manifest is written before the settings that name it
+  const settings = await setActorHookDispatchManifestDerived({
+    settings: isRepoActor
+      ? settingsSource
+      : getSettingsForRoles({ settings: settingsSource, roles, isArmedByMods }),
+    settingsSource,
+    roles,
+    repoPath: input.repoPath,
+    repoActorBrainDir: input.repoActorBrainDir,
+    actorBrainDir: input.actorBrainDir,
+    isRepoActor,
+    isArmedByMods,
   });
-  if (!input.isRepoActor) return narrowed;
-
-  // the repo actor keeps the hooks a human added by hand to its own file
-  return {
-    ...narrowed,
-    hooks: asHooksMerged({
-      base: narrowed.hooks ?? {},
-      extra: asHooksAuthorless({ hooks: input.settingsSource.hooks ?? {} }),
-    }),
-  };
-};
-
-/**
- * .what = only the hook entries whose inner hooks carry no author
- */
-const asHooksAuthorless = (input: {
-  hooks: NonNullable<ClaudeCodeSettings['hooks']>;
-}): NonNullable<ClaudeCodeSettings['hooks']> =>
-  Object.fromEntries(
-    Object.entries(input.hooks)
-      .map(
-        ([event, entries]) =>
-          [
-            event,
-            (entries ?? [])
-              .map((entry) => ({
-                ...entry,
-                hooks: entry.hooks.filter((hook) => !hook.author),
-              }))
-              .filter((entry) => entry.hooks.length > 0),
-          ] as const,
-      )
-      .filter(([, entries]) => entries.length > 0),
-  );
-
-/**
- * .what = two hook maps joined, event by event, base entries first
- */
-const asHooksMerged = (input: {
-  base: NonNullable<ClaudeCodeSettings['hooks']>;
-  extra: NonNullable<ClaudeCodeSettings['hooks']>;
-}): NonNullable<ClaudeCodeSettings['hooks']> => {
-  const events = [
-    ...new Set([...Object.keys(input.base), ...Object.keys(input.extra)]),
-  ] as Array<keyof NonNullable<ClaudeCodeSettings['hooks']>>;
-  return Object.fromEntries(
-    events.map((event) => [
-      event,
-      [...(input.base[event] ?? []), ...(input.extra[event] ?? [])],
-    ]),
-  );
+  return { settings, faults: [] };
 };

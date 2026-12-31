@@ -64,24 +64,36 @@ describe('assertRoleFociDeclared', () => {
     when(
       '[t3] an undeclared focus the caller never typed (inherited from the record)',
       () => {
-        then(
-          'it refuses with the recorded hint, never the typo hint',
-          async () => {
-            const error = await getError(() =>
-              assertRoleFociDeclared({
-                refs: [{ repo: '.this', role: 'any', subjects: ['nope'] }],
-                rolesFocusTyped: [],
-                repoPath: scene.repoPath,
-              }),
-            );
-            expect(error).toBeInstanceOf(ConstraintError);
-            expect(error.message).toContain('the focus was recorded');
-            expect(error.message).toContain('rhx init --roles +any::');
-            expect(error.message).not.toContain('focus one of');
-          },
-        );
+        then('it goes on, since the role dropped it', () => {
+          expect(() =>
+            assertRoleFociDeclared({
+              refs: [{ repo: '.this', role: 'any', subjects: ['nope'] }],
+              rolesFocusTyped: [],
+              repoPath: scene.repoPath,
+            }),
+          ).not.toThrow();
+        });
       },
     );
+
+    when('[t4] a focus is typed for a role whose boot.yml is broken', () => {
+      then('it goes on, since the role broke', () => {
+        const repoPath = genSampleRepoWithSubjects({
+          slug: 'assertRoleFociDeclared-broken',
+        });
+        writeFileSync(
+          join(repoPath, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+          'subject.flow: [',
+        );
+        expect(() =>
+          assertRoleFociDeclared({
+            refs: [{ repo: '.this', role: 'any', subjects: ['flow'] }],
+            rolesFocusTyped: ['any'],
+            repoPath,
+          }),
+        ).not.toThrow();
+      });
+    });
   });
 
   given('[case2] a focused role whose boot.yml will not parse', () => {

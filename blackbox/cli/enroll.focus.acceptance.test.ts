@@ -470,10 +470,8 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
       });
     });
 
-    // a misspelled key is a spec that will not parse: content, so it never halts a clone birth
-    //   (`rule.forbid.content-checks-that-halt-enroll`). the receipt still names the rename (K2)
     when('[t1] the subject misspells the key as `inherits` (K2)', () => {
-      const run = useThen('the clone is born', () => {
+      const run = useThen('it reaches the stub brain', () => {
         writeFileSync(
           join(roleDir, 'boot.yml'),
           [
@@ -486,30 +484,22 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
             '',
           ].join('\n'),
         );
-        // a pinned HOME, so the box's grove does not decide the receipt; the snap strips the login line
         return invokeRhachetCliBinary({
           args: ['enroll', 'claude', '--roles', 'lean::tiny'],
           cwd: dir,
-          env: {
-            PATH: stubPath,
-            HOME: genTempDir({ slug: 'enroll-focus-corrupt-home' }),
-          },
+          env: { PATH: stubPath },
           logOnError: false,
         });
       });
 
-      then('it exits 0, and the 🟡 receipt names the spec and the key expected', () => {
+      then('it exits 0 and names the key expected, since a role that broke blocks no enroll', () => {
         expect(run.status).toEqual(0);
-        expect(run.stderr).toContain('.agent/repo=.this/role=lean/boot.yml');
-        expect(run.stderr).toContain('rename `inherits` to `inherit`');
-        expect(run.stderr).not.toContain('ConstraintError');
+        expect(run.stderr).toContain('is left out of boot.md');
+        expect(run.stderr).toContain('inherit');
       });
 
-      then('the receipt matches its snapshot', () => {
-        // the runner's own credentials decide `ℹ no claude login at …`, so it is not snapped
-        expect(
-          asSnapshotSafe(run.stderr).replace(/^ℹ no claude login at .*\n?/gm, ''),
-        ).toMatchSnapshot();
+      then('what it says matches its snapshot', () => {
+        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
     });
   });
@@ -569,7 +559,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
     });
 
     when('[t0] a bare `enroll claude` inherits it', () => {
-      const run = useThen('it is refused', () =>
+      const run = useThen('it reaches the stub brain', () =>
         invokeRhachetCliBinary({
           args: ['enroll', 'claude'],
           cwd: dir,
@@ -578,9 +568,17 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
         }),
       );
 
-      then('it exits 2 and writes no actor', () => {
-        expect(run.status).toEqual(2);
-        expect(getAllActorHashDirNames({ dir })).toEqual([]);
+      then('it exits 0, since a role that dropped a subject blocks no enroll', () => {
+        expect(run.status).toEqual(0);
+      });
+
+      then('the brain boots without mechanic, and the boot says so', () => {
+        const boot = readFileSync(
+          join(dir, '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md'),
+          'utf-8',
+        );
+        expect(boot).toContain('<roles.skipped');
+        expect(boot).not.toContain('work.flow/rule.require.trust-but-verify.md');
       });
 
       then('it gives the recorded hint, never the typo hint — the caller never typed it', () => {
@@ -589,7 +587,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
         expect(run.stderr).not.toContain('focus one of');
       });
 
-      then('the refusal matches its snapshot', () => {
+      then('what it says matches its snapshot', () => {
         expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
     });

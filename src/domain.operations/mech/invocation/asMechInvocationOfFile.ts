@@ -56,6 +56,9 @@ export interface MechInvocationOfFile {
   limits: Partial<
     Record<MechBudgetKey, { count: number; from: MechBudgetFrom }>
   >;
+
+  /** whether a budget gave it a `time.wall` as it began. an init may give, or change, that of one that lacked it */
+  wallAtStart: 'given' | 'lacked';
   places: { whose: string; n: number | null }[];
 
   /** how it ended, or `refused`, and the cause where that has one */
@@ -114,6 +117,15 @@ export const asMechInvocationOfFile = (input: {
     else limits[key] = { count: read, from };
   }
 
+  // its own budget is written before it begins, and an init's only since
+  const beganAt = all.findIndex(([word]) => word === 'began');
+  const ofStart = beganAt < 0 ? all : all.slice(0, beganAt);
+  const wallAtStart = ofStart.some(
+    ([word, name]) => word === 'value' && name === 'time.wall',
+  )
+    ? 'given'
+    : 'lacked';
+
   const figures: Record<string, number> = {};
   for (const [, name = '', count] of of('figure')) {
     const read = asCountOrNull(count);
@@ -142,6 +154,7 @@ export const asMechInvocationOfFile = (input: {
             ? 'at-work'
             : 'unbegun',
     limits,
+    wallAtStart,
     places: of('place').flatMap(([, whose = '', n]) => [
       { whose, n: asCountOrNull(n) },
     ]),

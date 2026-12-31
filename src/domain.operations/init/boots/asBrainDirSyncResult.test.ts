@@ -14,6 +14,7 @@ const renderA: BrainDirBootRender = {
     '/repo/.agent/.actors/actor.via.hash=aaaaaaaa/brain/.claude/boot.md',
   stats: BOOT_STATS_ZERO,
   agentsMdReset: false,
+  skipped: [],
   bootMdCreated: false,
   bootMdChanged: false,
   drift: null,
@@ -24,6 +25,7 @@ const renderC: BrainDirBootRender = {
   bootMdPath:
     '/repo/.agent/.actors/actor.via.hash=cccccccc/brain/.claude/boot.md',
   stats: BOOT_STATS_ZERO,
+  skipped: [],
   agentsMdReset: true,
   bootMdCreated: false,
   bootMdChanged: false,

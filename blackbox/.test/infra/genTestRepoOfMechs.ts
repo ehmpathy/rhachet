@@ -1,5 +1,10 @@
+import { UnexpectedCodePathError } from 'helpful-errors';
+import { asIsoTimeStamp } from 'iso-time';
+
 import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { setRhachetLinkedInto } from '@src/.test/infra/setRhachetLinkedInto';
+import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
+import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -23,10 +28,12 @@ import {
 /** the package that knows how to give claude its hooks */
 const BRAIN = 'rhachet-brains-anthropic';
 const ROLE = join('.agent', 'repo=.this', 'role=any');
-const SETTINGS = join(
-  '.agent/.actors/actor.via.repo=ambient/brain/.claude',
-  'settings.of.repo.json',
-);
+
+/** by the link that claude itself takes, since an actors.yml may make any actor the ambient one */
+const SETTINGS = join('.claude', 'settings.of.repo.json');
+
+/** the length of `cron://P1W`, whose own ticks are a week apart: no test meets one by chance, and moves it by hand */
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** how a command ended, and what it said */
 export interface CliSaid {
@@ -70,31 +77,53 @@ const execToEnd = (input: {
  *
  * .note = its home, and so its ledger, is its own; a second worktree of the same person takes the first one's
  * .note = `put` writes a file anew, as an edit would
+ * .note = a cron's or a sock's wake is a child of systemd, so it has none of the test's env. a drop-in for this
+ *   worktree's own units gives it the same home, and so the same ledger
  */
 export const genTestRepoOfMechs = (input: {
   slug: string;
   skills: Record<string, string>;
   mech: string[];
   home?: string;
+
+  /** the cpus that each `rhx` here is kept to, as `0,1`; any, where left out */
+  cpus?: string;
 }) => {
   const gitroot = genTempDirPhysical({ slug: input.slug, git: true });
   const home =
     input.home ?? genTempDirPhysical({ slug: `${input.slug}-home` });
   const put = (path: string, lines: string[]): void =>
     writeFileSync(join(gitroot, path), `${lines.join('\n')}\n`);
-  const putSkill = (slug: string, does: string): void =>
+  const putSkill = (slug: string, does: string, role = ROLE): void =>
     writeFileSync(
-      join(gitroot, ROLE, 'skills', `${slug}.sh`),
+      join(gitroot, role, 'skills', `${slug}.sh`),
       `#!/usr/bin/env bash\n${does}\n`,
       { mode: 0o755 },
     );
+  const putRole = (
+    role: string,
+    of: { skills: Record<string, string>; mech: string[] },
+  ): void => {
+    mkdirSync(join(gitroot, role, 'skills'), { recursive: true });
+    for (const [slug, does] of Object.entries(of.skills))
+      putSkill(slug, does, role);
+    put(join(role, 'mech.yml'), of.mech);
+
+    // a role of a repo's own is live only once it has one
+    put(join(role, 'boot.yml'), [
+      'budget:',
+      '  tokens: 5_000',
+      'always:',
+      '  skills:',
+      '    ref:',
+      '      - skills/*.sh',
+    ]);
+  };
 
   put('package.json', [
     JSON.stringify({ name: 'surfshop', devDependencies: { [BRAIN]: '*' } }),
   ]);
-  mkdirSync(join(gitroot, ROLE, 'skills'), { recursive: true });
-  for (const [slug, does] of Object.entries(input.skills)) putSkill(slug, does);
-  put(join(ROLE, 'mech.yml'), input.mech);
+  putRole(ROLE, input);
   setRhachetLinkedInto({ cwd: gitroot });
   symlinkSync(
     join(process.cwd(), 'node_modules', BRAIN),
@@ -116,17 +145,108 @@ export const genTestRepoOfMechs = (input: {
     HOME: home,
     DOCKER_CONFIG: process.env['DOCKER_CONFIG'] ?? join(homeReal, '.docker'),
     NO_COLOR: '1',
+
+    // node says on stderr that the two are at odds, where a jest was given this one
+    FORCE_COLOR: undefined,
   };
 
-  /** call it as a person does: `rhx <args>` */
-  const rhx = (args: string[], stdin = ''): Promise<CliSaid> =>
-    execToEnd({
-      program: join(gitroot, 'node_modules', '.bin', 'rhx'),
-      args,
-      cwd: gitroot,
-      env,
-      stdin,
+  // what this worktree's own units wake has the test's home. systemd reads a drop-in by the part of a name up to
+  // a dash, so these two are for each cron and each sock of this worktree, and for no one else's
+  const prefix = `rhachet-${asMechTreeHash({ path: gitroot })}`;
+  const dockerHost = process.env['DOCKER_HOST'];
+  if (/^ {2}(cron|sock):/m.test(input.mech.join('\n')))
+    for (const dir of [`${prefix}-.service.d`, `${prefix}-@.service.d`]) {
+      mkdirSync(join(units, dir), { recursive: true });
+      writeFileSync(
+        join(units, dir, 'home.conf'),
+        [
+          // a test wakes one cron more often by hand than systemd lets a unit start in 10 s
+          '[Unit]',
+          'StartLimitIntervalSec=0',
+          '',
+          '[Service]',
+          `Environment=HOME=${home}`,
+          `Environment=DOCKER_CONFIG=${env['DOCKER_CONFIG']}`,
+          ...(dockerHost ? [`Environment=DOCKER_HOST=${dockerHost}`] : []),
+          '',
+        ].join('\n'),
+      );
+    }
+
+  /** each unit's file of this worktree's crons and socks */
+  const getAllUnits = (): string[] =>
+    readdirSync(units)
+      .filter(
+        (name) =>
+          name.startsWith(`${prefix}-`) &&
+          /\.(timer|socket|service)$/.test(name),
+      )
+      .sort();
+
+  /**
+   * a wake of a cron, by the very unit its timer starts, with its last tick so many periods ago
+   *
+   * .note = for a `cron://P1W` alone: its own timer comes on a monday at midnight, and not as a test runs
+   */
+  const wakeWeekly = (of: {
+    weeks: number;
+    wait: 'till-it-ends' | 'naught';
+    skill?: string;
+  }): void => {
+    const timers = getAllUnits().filter((name) => {
+      if (!name.endsWith('.timer')) return false;
+      const text = readFileSync(join(units, name), 'utf8');
+      return (
+        text.includes('\nAddress=cron://P1W\n') &&
+        text.includes(`skill=${of.skill ?? ''}`)
+      );
     });
+    const [timer, ...others] = timers;
+    if (!timer || others.length > 0)
+      throw new UnexpectedCodePathError('not one weekly cron is installed', {
+        timers,
+      });
+    const unit = timer.replace(/\.timer$/, '');
+    const last = asIsoTimeStamp(new Date(Date.now() - of.weeks * WEEK_MS));
+    mkdirSync(join(gitroot, MECH_CACHE_DIR, 'ticks'), { recursive: true });
+    put(join(MECH_CACHE_DIR, 'ticks', unit.slice(prefix.length + 1)), [last]);
+    const { status, stderr } = spawnSync(
+      'systemctl',
+      [
+        ...['--user', 'start'],
+        ...(of.wait === 'naught' ? ['--no-block'] : []),
+        `${unit}.service`,
+      ],
+      { env: process.env },
+    );
+    if (status !== 0)
+      throw new UnexpectedCodePathError('its wake went badly', {
+        stderr: stderr.toString('utf8'),
+      });
+  };
+
+  /** each process that has this worktree in its words, by those words */
+  const getAllProcesses = (): string[] =>
+    readdirSync('/proc').flatMap((pid) => {
+      if (!/^\d+$/.test(pid)) return [];
+      try {
+        const words = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
+        return words.includes(gitroot) ? [words.split('\0').join(' ')] : [];
+      } catch {
+        // it ended between the two reads
+        return [];
+      }
+    });
+
+  /** call it as a person does: `rhx <args>` */
+  const rhx = (args: string[], stdin = ''): Promise<CliSaid> => {
+    const [program = '', ...words] = [
+      ...(input.cpus ? ['taskset', '-c', input.cpus] : []),
+      join(gitroot, 'node_modules', '.bin', 'rhx'),
+      ...args,
+    ];
+    return execToEnd({ program, args: words, cwd: gitroot, env, stdin });
+  };
 
   /** every record of this home's ledger, in the order they were written */
   const getAllRecords = (): Record<string, unknown>[] => {
@@ -176,12 +296,25 @@ export const genTestRepoOfMechs = (input: {
   return {
     gitroot,
     home,
+
+    /** what each `rhx` here is called with; a test may put a brain of its own on its `PATH` */
+    env,
     put,
     putSkill,
+    putRole,
     putMech: (lines: string[]): void => put(join(ROLE, 'mech.yml'), lines),
+
+    /** a file's words, and none where it isn't there */
+    read: (path: string): string =>
+      existsSync(join(gitroot, path))
+        ? readFileSync(join(gitroot, path), 'utf8')
+        : '',
     rhx,
     fire,
     getAllRecords,
+    getAllUnits,
+    wakeWeekly,
+    getAllProcesses,
 
     /** what it said, with each path, each time, and each measured figure out of it */
     asPlain: (text: string): string =>
@@ -201,24 +334,42 @@ export const genTestRepoOfMechs = (input: {
         .replace(/at [\d.]+s of wall/g, 'at <span> of wall')
         .replace(/killed = \d+ at once/g, 'killed = <count> at once')
         .replace(/orphan = pid \d+/g, 'orphan = pid <pid>')
+        .replace(/· wall [\d.]+m?s\b/g, '· wall <span>')
+        .replace(/kept = [KM]?i?B [\d.]+ of/g, 'kept = <size> of')
+        .replace(/--invocation [0-9a-f]{8}(-\d+)+/g, '--invocation <slug>')
+        .replace(/(?<=@:)[0-9a-f]{8}(-[0-9a-f-]{27})?\b/g, '<serial>')
         .replace(/cpu share = .*/g, 'cpu share = <how it was paced>')
         .replace(/.*fork: (?:retry: )?Resource temporarily.*\n/g, ''),
 
-    /** what stands in the runtime dir for this worktree goes with it, and so do its slices */
+    /**
+     * what stands in the runtime dir for this worktree goes with it, and so do its slices and its units
+     *
+     * .note = a timer or a socket is stopped before its file goes, or it would wake for naught till a logout
+     */
     teardown: (): void => {
       const tree = genMechTreeDir({ gitroot });
       if (!tree) return;
-      rmSync(tree.dir, { recursive: true, force: true });
-      const slices = readdirSync(units).filter((name) =>
-        new RegExp(`^rhachet-${tree.tree8}[.-]`).test(name),
+      const files = readdirSync(units).filter((name) =>
+        new RegExp(`^${prefix}[.-]`).test(name),
       );
-      if (slices.length === 0) return;
       const systemctl = (...args: string[]) =>
         spawnSync('systemctl', ['--user', ...args], { env: process.env });
-      systemctl('kill', '--signal=KILL', `rhachet-${tree.tree8}.slice`);
-      systemctl('stop', `rhachet-${tree.tree8}.slice`);
-      for (const name of slices)
+      if (getAllUnits().length > 0) {
+        systemctl('stop', `${prefix}-*.timer`, `${prefix}-*.socket`);
+        systemctl('kill', '--signal=KILL', `${prefix}-*.service`);
+        systemctl('stop', `${prefix}-*.service`);
+      }
+      rmSync(tree.dir, { recursive: true, force: true });
+      if (files.length === 0) return;
+      systemctl('kill', '--signal=KILL', `${prefix}.slice`);
+      systemctl('stop', `${prefix}.slice`);
+      const stamps = join(homeReal, '.local', 'share', 'systemd', 'timers');
+      for (const name of files) {
         rmSync(join(units, name), { recursive: true, force: true });
+        for (const target of ['timers', 'sockets'])
+          rmSync(join(units, `${target}.target.wants`, name), { force: true });
+        rmSync(join(stamps, `stamp-${name}`), { force: true });
+      }
       systemctl('daemon-reload');
     },
   };

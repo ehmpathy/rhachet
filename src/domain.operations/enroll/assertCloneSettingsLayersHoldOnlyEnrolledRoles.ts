@@ -89,7 +89,7 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
     });
   throw new MalfunctionError(message, {
     ...metadata,
-    hint: 'run `rhx init --hooks` to rewrite each actor brain dir; if it persists, the settings layout or the role filter is broken — report it with the leaks above',
+    hint: 'run `rhx init` to rewrite each actor brain dir; if it persists, the settings layout or the role filter is broken — report it with the leaks above',
   });
 };
 

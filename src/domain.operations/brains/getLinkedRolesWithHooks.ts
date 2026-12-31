@@ -3,6 +3,7 @@ import { MalfunctionError } from 'helpful-errors';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
+import type { HasHooksRead } from '@src/domain.objects/RoleHooksRead';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import { toRolePackageFromRepo } from '@src/domain.objects/RoleSupplierSlug';
@@ -12,7 +13,12 @@ import { importPackageExports } from '@src/infra/importEsmSafe/importPackageExpo
 
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { asBrainHooksOfRole } from './asBrainHooksOfRole';
 import { asRoleWithTriggHooks } from './asRoleWithTriggHooks';
+import {
+  getAllHooksForbidden,
+  type HooksForbidden,
+} from './getAllHooksForbidden';
 import {
   asRepoThisRole,
   getAllRepoThisRolesWithHooks,
@@ -53,12 +59,14 @@ const asRoleWithoutRolesBootHooks = (input: { role: Role }): Role => {
  * .note = `rolesHeld` narrows by role slug BEFORE the import: a repo with no held role is never
  *   loaded, so an actor's derivation imports only its own roles' packages, and a broken package
  *   it does not hold can never fail it. null = every linked role (the root hook sync)
+ * .note = each role says how much of its hooks could be read. one that a fault hides in part is in the
+ *   list even where no hook of it is in view, or a prune would read it as a role that has none
  */
 export const getLinkedRolesWithHooks = async (
   input: { rolesHeld: string[] | null },
   context: ContextCli,
 ): Promise<{
-  roles: HasRepo<Role>[];
+  roles: HasHooksRead<HasRepo<Role>>[];
   errors: Array<{
     repoSlug: string;
     roleSlug: string;
@@ -70,6 +78,9 @@ export const getLinkedRolesWithHooks = async (
     phase: 'load' | 'use' | 'find';
     error: Error;
   }>;
+
+  /** each hook address the repo forbids that leaves a hook of these roles out */
+  bans: HooksForbidden[];
 }> => {
   const agentDir = join(context.gitroot, '.agent');
   const rolesHeld = input.rolesHeld ? new Set(input.rolesHeld) : null;
@@ -78,7 +89,7 @@ export const getLinkedRolesWithHooks = async (
 
   // check if .agent/ exists
   if (!existsSync(agentDir)) {
-    return { roles: [], errors: [] };
+    return { roles: [], errors: [], bans: [] };
   }
 
   // scan for repo=* directories of role packages (skip repo=.this and repo=.mods)
@@ -88,13 +99,14 @@ export const getLinkedRolesWithHooks = async (
   // 🟡 .note = DELIBERATE MUTATION — `roles` and `errors` grow by `push` across the async
   //   per-repo walk. each import may land a role or an error, never both, so two accumulators
   //   fed by one sequential pass read plainer than a partition of a mixed result list
-  const roles: HasRepo<Role>[] = [];
+  const roles: HasHooksRead<HasRepo<Role>>[] = [];
   const errors: Array<{
     repoSlug: string;
     roleSlug: string;
     phase: 'load' | 'use' | 'find';
     error: Error;
   }> = [];
+  const rolesOfCode: Parameters<typeof getAllHooksForbidden>[0]['roles'] = [];
 
   // what each role's `mech.yml` declares, and what this repo forbids. a fault there is in its own list,
   //   which the stop tells, so none is an error here
@@ -116,6 +128,20 @@ export const getLinkedRolesWithHooks = async (
         )?.mechs.triggs ?? [],
       chosen: mechs.chosen,
     });
+  const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
+  const getHooksReadOf = (
+    ref: RoleLinkRef,
+  ): HasHooksRead<unknown>['hooksRead'] =>
+    mechs.roles.some(
+      (one) =>
+        one.status === 'unread' &&
+        one.ref.repo === ref.repo &&
+        one.ref.role === ref.role,
+    ) ||
+    (ref.repo === '.this' &&
+      repoThis.errors.some((one) => one.roleSlug === ref.role))
+      ? 'part'
+      : 'whole';
 
   for (const repoDir of repoDirs) {
     const repoSlug = repoDir.replace('repo=', '');
@@ -139,8 +165,12 @@ export const getLinkedRolesWithHooks = async (
     //   two package-load peers differ by consumer BY DESIGN — getAvailableBrains/
     //   getBrainsFromPackageExports warn via console.warn, getBrainHooksAdapterByConfigImplicit
     //   emits via console.error. the divergence is a deliberate per-consumer contract, not drift.
-    const recordRepoFailure = (error: unknown, phase: 'load' | 'use'): void => {
-      for (const roleDir of roleDirs) {
+    const recordRepoFailure = (
+      error: unknown,
+      phase: 'load' | 'use',
+      roleDirsFaulted: string[] = roleDirs,
+    ): void => {
+      for (const roleDir of roleDirsFaulted) {
         errors.push({
           repoSlug,
           roleSlug: roleDir.replace('role=', ''),
@@ -178,11 +208,18 @@ export const getLinkedRolesWithHooks = async (
         );
       }
       const registry = loaded.module.getRoleRegistry();
+      const roleOfDir = Array.from(
+        roleDirs,
+        (roleDir) =>
+          [
+            roleDir,
+            registry.roles.find((r) => `role=${r.slug}` === roleDir),
+          ] as const,
+      );
 
       // for each linked role, find it in the registry and check for hooks
-      for (const roleDir of roleDirs) {
+      for (const [roleDir, role] of roleOfDir) {
         const roleSlug = roleDir.replace('role=', '');
-        const role = registry.roles.find((r) => r.slug === roleSlug);
 
         if (!role) {
           // find-phase: the registry was read fine, and this role is absent from it
@@ -198,19 +235,26 @@ export const getLinkedRolesWithHooks = async (
         }
 
         // its hooks from both places; a role with none in either is no part of the list
-        const roleWhole = asRoleOfBothPlaces({
-          role,
-          ref: { repo: repoSlug, role: roleSlug },
-          bans: mechs.bans,
-        });
-        if (!roleWhole.hooks?.onBrain) continue;
+        // .note = one whose hooks have no shape we know is a fault of that role alone
+        const ref = { repo: repoSlug, role: roleSlug };
+        const hooksRead = getHooksReadOf(ref);
+        rolesOfCode.push({ ref, onBrain: role.hooks?.onBrain ?? null });
+        try {
+          const roleWhole = asRoleOfBothPlaces({ role, ref, bans: mechs.bans });
+          if (!roleWhole.hooks?.onBrain && hooksRead === 'whole') continue;
 
-        // drop each role boot hook; the brain dir boot.md supersedes it. the role stays in
-        // the list, so the per-author reconcile deletes its extant role boot hooks
-        roles.push({
-          ...asRoleWithoutRolesBootHooks({ role: roleWhole }),
-          repo: registry.slug,
-        });
+          // drop each role boot hook; the brain dir boot.md supersedes it. the role stays in
+          // the list, so the per-author reconcile deletes its extant role boot hooks
+          const found = {
+            ...asRoleWithoutRolesBootHooks({ role: roleWhole }),
+            repo: registry.slug,
+            hooksRead,
+          };
+          asBrainHooksOfRole({ role: found });
+          roles.push(found);
+        } catch (error) {
+          recordRepoFailure(error, 'use', [roleDir]);
+        }
       }
     } catch (error) {
       recordRepoFailure(error, 'use');
@@ -223,7 +267,6 @@ export const getLinkedRolesWithHooks = async (
   //   holds: each clone owes its own drift check at its stop, and a mod fault is the repo's, so a
   //   seat that holds no carrier role must still be pestered at its stop. a sweep a `.this` budget
   //   alone arms rides the actors that hold its carrier, as the budget is that role's own
-  const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
   const carriers = repoThis.roles.filter(
     (role) =>
       repoThis.isCloned || repoThis.isArmedByMods || isWanted(role.slug),
@@ -242,14 +285,14 @@ export const getLinkedRolesWithHooks = async (
 
   // with what each one's own `mech.yml` declares; a ban leaves the sweep be, since no role declared it
   for (const role of [...carriers, ...rolesThisBare]) {
+    const ref = { repo: '.this', role: role.slug };
+    const hooksRead = getHooksReadOf(ref);
     const roleWhole = isWanted(role.slug)
-      ? asRoleOfBothPlaces({
-          role,
-          ref: { repo: '.this', role: role.slug },
-          bans: [],
-        })
+      ? asRoleOfBothPlaces({ role, ref, bans: [] })
       : role;
-    if (roleWhole.hooks?.onBrain) roles.push(roleWhole);
+    const isPartWanted = hooksRead === 'part' && isWanted(role.slug);
+    if (roleWhole.hooks?.onBrain || isPartWanted)
+      roles.push({ ...roleWhole, hooksRead });
   }
   errors.push(
     ...repoThis.errors
@@ -257,5 +300,13 @@ export const getLinkedRolesWithHooks = async (
       .map((one) => ({ ...one, phase: 'load' as const })),
   );
 
-  return { roles, errors };
+  // what the repo's bans left out of these roles
+  const bans = getAllHooksForbidden({
+    bans: Array.from(mechs.bans, (ban) => ({
+      ...ban,
+      leftOut: ban.leftOut.filter(({ role }) => isWanted(role)),
+    })),
+    roles: rolesOfCode,
+  });
+  return { roles, errors, bans };
 };

@@ -17,7 +17,7 @@ term.synonyms.forbidden:
 
 | trigg | its source |
 |---|---|
-| `hook` | a brain event: `onStop` |
+| `hook` | the address of a brain event: `hook://brain.onStop` |
 | `cron` | the command that gets its ticks: `rhx get cron://PT1H --output echo` |
 | `sock` | the command that gets its events: `rhx get sock://github.events --output echo` |
 

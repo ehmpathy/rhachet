@@ -1,0 +1,145 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each kind, and more beside it when: [t1] each fault is there at once, and an init runs then: it exits 0, and names each, with what binds meanwhile 1`] = `
+"🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   └─ ✗ surfschool/surfer [load]: Error: Cannot find module 'rhachet-roles-surfschool'
+Require stack:
+- <tree>/package.json
+
+🔭 found the hooks of the rest
+   ├─ .this/any
+   └─ .this/crew
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ 2 triggs are as before
+   └─ 7 faults
+      ├─ .agent/budget.mech.yml:2
+      │  ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+      │  └─ meanwhile, what it last had, till it is fixed
+      ├─ .agent/repo=.this/role=any/mech.yml:2
+      │  ├─ skills.tide.log.budget.time.wall
+      │  ├─ "soon" is no duration. write one as 'PT15S'
+      │  └─ meanwhile, the repo's own, where .agent/budget.mech.yml has one
+      ├─ .agent/repo=.this/role=any/mech.yml:3
+      │  ├─ skills.dock.up.keeper
+      │  ├─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+      │  └─ meanwhile, what it last had, till it is fixed
+      ├─ .agent/repo=.this/role=any/mech.yml:4
+      │  ├─ trigs
+      │  ├─ \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
+      │  └─ meanwhile, what it last had, till it is fixed
+      ├─ .agent/repo=.this/role=any/mech.yml:8
+      │  ├─ triggs.hook[hook://brain.onTool · rhx guard.tide]
+      │  ├─ its pattern '(' won't compile: Invalid regular expression: /(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+      │  └─ meanwhile, what it last had, till it is fixed
+      ├─ .agent/repo=.this/role=any/mech.yml:12
+      │  ├─ triggs.cron[cron://P1W · rhx tide.log | cat]
+      │  ├─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
+      │  └─ meanwhile, what it last had, till it is fixed
+      └─ .agent/repo=.this/role=crew/mech.yml:2
+         ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+         └─ meanwhile, what it last had, till it is fixed
+
+"
+`;
+
+exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each kind, and more beside it when: [t2] a turn stops amid them then: it is refused once, with each fault that is ours to fix 1`] = `
+"🪝 7 faults in the manifests of the roles here
+   ├─ .agent/budget.mech.yml:2
+   │  ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+   │  └─ meanwhile, what it last had, till it is fixed
+   ├─ .agent/repo=.this/role=any/mech.yml:2
+   │  ├─ skills.tide.log.budget.time.wall
+   │  ├─ "soon" is no duration. write one as 'PT15S'
+   │  └─ meanwhile, the repo's own, where .agent/budget.mech.yml has one
+   ├─ .agent/repo=.this/role=any/mech.yml:3
+   │  ├─ skills.dock.up.keeper
+   │  ├─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+   │  └─ meanwhile, what it last had, till it is fixed
+   ├─ .agent/repo=.this/role=any/mech.yml:4
+   │  ├─ trigs
+   │  ├─ \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
+   │  ├─ meanwhile, what it last had, till it is fixed
+   │  └─ then run rhx init
+   ├─ .agent/repo=.this/role=any/mech.yml:8
+   │  ├─ triggs.hook[hook://brain.onTool · rhx guard.tide]
+   │  ├─ its pattern '(' won't compile: Invalid regular expression: missing ). write it as 'Write|Edit', or \`filter: null\` for every event
+   │  ├─ meanwhile, what it last had, till it is fixed
+   │  └─ then run rhx init
+   ├─ .agent/repo=.this/role=any/mech.yml:12
+   │  ├─ triggs.cron[cron://P1W · rhx tide.log | cat]
+   │  ├─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
+   │  ├─ meanwhile, what it last had, till it is fixed
+   │  └─ then run rhx init
+   └─ .agent/repo=.this/role=crew/mech.yml:2
+      ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+      └─ meanwhile, what it last had, till it is fixed
+🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+"
+`;
+
+exports[`init.mechs.faults.acceptance given: [case2] a cron whose fault is fixed amid a turn when: [t1] it is fixed, with no init then: the next stop of that turn asks for one 1`] = `
+"🪝 1 trigg not installed as declared
+   └─ cron://P1W · rhx tide.log
+      ├─ it is declared, and not installed
+      └─ fix: run rhx init
+🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+"
+`;
+
+exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds out when: [t1] socks are too then: neither is there, and it names both 1`] = `
+"🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks
+   ├─ crons left out, on purpose
+   │  └─ to have them back, run rhx init --mechs crons
+   └─ socks left out, on purpose · 1 taken away
+      ├─ sock://tide.events · skill://repo=.this/role=any/skill=tide.log
+      └─ to have them back, run rhx init --mechs socks
+
+"
+`;
+
+exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs of its roles when: [t1] one has then: neither is installed, and the guard is named 1`] = `
+"🔭 search for linked roles with hooks...
+
+🪝 hooks forbidden by .agent/budget.mech.yml
+   └─ hook://brain.onTool · 1 hook left out, since the lagoon is closed
+      └─ .this/any · rhx guard.tide
+
+🔭 found the hooks of the rest
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: -1
+
+✨ hooks
+   └─ 1 deleted
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ cron://P1W
+   │  └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
+   ├─ 1 trigg is as before
+   └─ cron://P1W is forbidden here · 1 left out
+      ├─ reason = the lagoon is closed
+      └─ rhx tide.log
+
+"
+`;

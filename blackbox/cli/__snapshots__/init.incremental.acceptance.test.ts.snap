@@ -66,6 +66,15 @@ exports[`rhx init --roles incremental (acceptance) given: [case1] an empty repo,
    └─ boot.md
       └─ created — 2 roles
 
+🔭 search for linked roles with hooks...
+   ├─ bhuild/behaver
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -83,13 +92,21 @@ exports[`rhx init --roles incremental (acceptance) given: [case2] a repo with me
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/readme.md (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=ehmpathy/.gitignore (unchanged)
    │  ├─ + .agent/repo=ehmpathy/role=architect/readme.md
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
       └─ 249 brief(s)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -109,6 +126,14 @@ exports[`rhx init --roles incremental (acceptance) given: [case3.1] a repo whose
    ↻ [updated] scripts["prepare:rhachet"]
       └─ rhachet init --hooks --roles mechanic
 
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -121,6 +146,14 @@ exports[`rhx init --roles incremental (acceptance) given: [case3] a repo with me
    ├─ subtractions
    │  └─ - ehmpathy/architect
    └─ untouched (1)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -141,13 +174,21 @@ exports[`rhx init --roles incremental (acceptance) given: [case4] add and remove
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/readme.md (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=ehmpathy/.gitignore (unchanged)
    │  ├─ + .agent/repo=ehmpathy/role=architect/readme.md
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
       └─ 249 brief(s)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -238,6 +279,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case8] qualified incr
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -264,6 +309,14 @@ exports[`rhx init --roles incremental (acceptance) given: [case9] bare remove si
 exports[`rhx init --roles incremental (acceptance) given: [case10] remove of an absent role (e2 idempotent) when: [t0] \`init --roles -architect\` when architect is not linked then: the incremental summary tree matches snapshot 1`] = `
 "🔧 init roles (incremental)
    └─ untouched (1)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -320,6 +373,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case13] duplicate add
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -370,13 +427,17 @@ exports[`rhx init --roles incremental (acceptance) given: [case16] re-add an alr
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/readme.md (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=ehmpathy/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/role=architect/readme.md (updated)
-   │  ├─ ↻ .agent/repo=ehmpathy/role=architect/boot.yml (updated)
-   │  └─ ↻ .agent/repo=ehmpathy/role=architect/briefs (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/role=architect/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=ehmpathy/role=architect/boot.yml (unchanged)
+   │  └─ ✓ .agent/repo=ehmpathy/role=architect/briefs (unchanged)
    └─ stats
       └─ 249 brief(s)
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -421,7 +482,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/readme.md (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=ehmpathy/.gitignore (unchanged)
    │  ├─ + .agent/repo=ehmpathy/role=architect/readme.md
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
@@ -444,6 +505,21 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
       ├─ 31 brief(s)
       └─ 4 skill(s)
 
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ bhrain/reviewer [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ hooks left as they were = bhrain/reviewer
+   └─ fix = rhx upgrade --roles bhrain/reviewer
+
+🔭 found the hooks of the rest
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -457,6 +533,14 @@ exports[`rhx init --roles incremental (acceptance) given: [case21] a repo with m
    │  ├─ - ehmpathy/architect
    │  └─ - bhrain/reviewer
    └─ untouched (1)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -476,7 +560,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/readme.md (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=ehmpathy/.gitignore (unchanged)
    │  ├─ + .agent/repo=ehmpathy/role=architect/readme.md
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
@@ -499,6 +583,21 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
       ├─ 31 brief(s)
       └─ 4 skill(s)
 
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ bhrain/reviewer [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ hooks left as they were = bhrain/reviewer
+   └─ fix = rhx upgrade --roles bhrain/reviewer
+
+🔭 found the hooks of the rest
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -512,6 +611,14 @@ exports[`rhx init --roles incremental (acceptance) given: [case23] comma-form mu
    │  ├─ - ehmpathy/architect
    │  └─ - bhrain/reviewer
    └─ untouched (1)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -532,13 +639,21 @@ exports[`rhx init --roles incremental (acceptance) given: [case24] comma-form mi
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=ehmpathy/readme.md (updated)
+   │  ├─ ✓ .agent/repo=ehmpathy/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=ehmpathy/.gitignore (unchanged)
    │  ├─ + .agent/repo=ehmpathy/role=architect/readme.md
    │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
    │  └─ + .agent/repo=ehmpathy/role=architect/briefs
    └─ stats
       └─ 249 brief(s)
+
+🔭 search for linked roles with hooks...
+   └─ ehmpathy/mechanic
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

@@ -33,13 +33,13 @@ describe('asManifestPathOfHookDispatcherCommand', () => {
       manifestPathRel: 'my repo/hooks.dispatch.manifest',
       event: 'Stop',
       errorClass: ConstraintError,
-      fix: 'rhx init --hooks',
+      fix: 'rhx init',
     },
     {
       manifestPathRel: '$HOME/hooks.dispatch.manifest',
       event: 'Stop',
       errorClass: ConstraintError,
-      fix: 'rhx init --hooks',
+      fix: 'rhx init',
     },
     {
       manifestPathRel: 'hooks.dispatch.manifest',
@@ -87,7 +87,7 @@ describe('asManifestPathOfHookDispatcherCommand', () => {
       );
       expect(error).toBeInstanceOf(MalfunctionError);
       expect(JSON.stringify((error as MalfunctionError).metadata)).toContain(
-        'rhx init --hooks',
+        'rhx init',
       );
     }),
   );

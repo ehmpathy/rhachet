@@ -182,7 +182,11 @@ export const syncMechUnits = async (
               dir: runtime,
               of: { kind: 'units', name: '*' },
             }),
-            wait: MECH_BUILTIN_LIMITS.box.unitWait,
+            // someone's terminal waits for an exit, and the next sync does what this one couldn't
+            wait:
+              input.by === 'exit'
+                ? MECH_BUILTIN_LIMITS.box.lockWait
+                : MECH_BUILTIN_LIMITS.box.unitWait,
           },
           sync,
         ));

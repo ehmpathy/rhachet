@@ -144,7 +144,7 @@ describe('asBootCostSweepRow', () => {
 
       then('the row is marked and names the render that fixes it', () => {
         expect(row).toMatch(
-          /\(linked\) {2}\[~\] modded, view not current \(rhx init --hooks\)$/,
+          /\(linked\) {2}\[~\] modded, view not current \(rhx init\)$/,
         );
       });
     });

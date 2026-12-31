@@ -105,6 +105,8 @@ export const HOOK_DISPATCH_RHX_SHORT_CIRCUITS: string[] = [
   'cost',
   'roles',
   'get',
+  'set',
+  'del',
   'keyrack',
   'upgrade',
   'enroll',

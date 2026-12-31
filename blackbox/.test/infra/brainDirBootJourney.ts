@@ -394,6 +394,8 @@ export const askClaudePrintForSentinels = (input: {
    *   distinct prompt per launch, since two real sessions never open with the same words
    */
   prompt?: string;
+  /** the tools it has; none by default */
+  tools?: string;
 }): Promise<{
   status: number | null;
   stdout: string;
@@ -405,7 +407,7 @@ export const askClaudePrintForSentinels = (input: {
       input.binPath,
       // .note = the prompt rides stdin, since `--tools` is variadic and would swallow a
       //   positional prompt
-      ['-p', '--model', 'haiku', ...(input.args ?? []), '--tools', ''],
+      ['-p', '--model', 'haiku', ...(input.args ?? []), '--tools', input.tools ?? ''],
       {
         cwd: input.dir,
         // merge over process.env; an undefined value unsets an inherited var. the spinup

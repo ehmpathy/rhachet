@@ -5,14 +5,16 @@
 `rhx repo introspect`, which every role package runs before a release, refuses a role, exit 2, and names the role and what
 to add, where the role has:
 
-- no `boot.yml`
+- no `boot.yml`, where it has a brief, or a skill that can run. a role with neither has naught to boot, so it owes none
 - a `boot.yml` with no token budget (`budget.tokens`)
-- a skill or a trigg that no budget of its role reaches: none of its own, and no `budget.per` for the role. a keeper is a
-  skill, so it needs one too
+- a skill or a trigg that no budget of its role reaches: none of its own, and no `budget.per` for the role. a skill is a
+  file under `skills/` that can run. a keeper is a skill, so it needs one too. a trigg that calls another package's skill
+  needs one of this role's, since no budget of that skill is in sight here
 - a hook, under `triggs` or `hooks.onBrain`, that is no single `rhx` call of a skill: `bash <file>`, `node -e`, a wider shell line, `rhachet run --init`.
   the refusal prints the move (F303). an `rhx` call that is still under `hooks.onBrain` passes, since an older rhachet reads that place alone
 - a fault that `rhx init` would ignore or skip:
-  - a `mech.yml` that will not parse
+  - a `mech.yml` written by hand. a package's is generated from the `mech` of the role's build, so one by hand would ship
+    to no one; the refusal says where its text goes
   - a trigg with a key outside the five (`kind`, `source`, `filter`, `invoke`, `budget`), no `filter`, or a repeat of
     another
   - a hook whose filter is no regex that compiles

@@ -58,15 +58,17 @@ exports[`rhachet repo introspect given: [case2] rhachet-roles package without ge
 `;
 
 exports[`rhachet repo introspect given: [case3] rhachet-roles package with executable .sh skill when: [t0] repo introspect then: yml content matches snapshot 1`] = `
-"slug: test
+"slug: surfschool
 readme: readme.md
 roles:
-  - slug: mechanic
-    readme: roles/mechanic/readme.md
+  - slug: surfer
+    readme: roles/surfer/readme.md
     briefs:
-      dirs: roles/mechanic/briefs
+      dirs: roles/surfer/briefs
     skills:
-      dirs: roles/mechanic/skills
+      dirs: roles/surfer/skills
+    boot: roles/surfer/boot.yml
+    mech: roles/surfer/mech.yml
 "
 `;
 
@@ -251,6 +253,40 @@ exports[`rhachet repo introspect given: [case12] rhachet-roles package whose rol
     }
   ]
 }
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case15] a package with ten faults, in three of its four roles when: [t0] repo introspect then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 10 faults in 3 roles
+   ├─ inside a hook, \`rhx <skill>\` costs what \`bash <file>\` costs, since the same file is run either way. and a skill has a name, so its budget can ship with it
+   ├─ surfer
+   │  ├─ boot.yml
+   │  │  └─ the role has none. write one beside its readme, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each, and name it in the build, by \`boot: { uri }\`
+   │  ├─ hooks.onBrain.onTool[0]
+   │  │  └─ \`bash ./inits/wax.sh\` is no single \`rhx\` call of a skill, since it is no \`rhx\` call. move \`./inits/wax.sh\` to \`skills/wax.sh\`, and have the hook call \`rhx wax\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
+   │  ├─ hooks.onBrain.onStop[0]
+   │  │  └─ \`node -e '0'\` is no single \`rhx\` call of a skill, since it is no \`rhx\` call. put that line in a new \`skills/<name>.sh\`, and have the hook call \`rhx <name>\`
+   │  └─ mech.budget
+   │     └─ no budget reaches the skill \`tide.guard\`. write one for each skill of the role, as \`budget: { per: { default: { time: { wall: 'PT2M' } } } }\`, or one for one, at \`mech.skills.<name>.budget\`
+   ├─ coach
+   │  ├─ boot.yml
+   │  │  └─ it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth
+   │  ├─ mech.triggs.hook[hook://brain.onStop · rhachet run --init say.hello]
+   │  │  ├─ \`rhachet run --init say.hello\` is no single \`rhx\` call of a skill, since it runs an init, and an init is no skill. move the init \`say.hello\` to \`skills/say.hello.sh\`, and have the hook call \`rhx say.hello\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
+   │  │  └─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it runs an init, and an init is no skill. what is more than that goes in the skill
+   │  ├─ mech.skills.say.hello.keeper
+   │  │  └─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+   │  ├─ mech.triggs.hook[hook://brain.onTool · rhx say.hello]
+   │  │  └─ its pattern 'Write(' won't compile: Invalid regular expression: /Write(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+   │  └─ mech.skills.say.helo
+   │     └─ the role has no skill 'say.helo'. did you mean 'say.hello'?
+   └─ lifeguard
+      └─ mech.triggs.cron[cron://PT1H · rhx reef.count]
+         └─ no role here has a skill 'reef.count'. \`rhx list\` shows each one. if it is of another package, say which, by \`--repo\`
 
 [args] repo,introspect
 

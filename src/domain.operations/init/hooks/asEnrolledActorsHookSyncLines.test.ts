@@ -25,6 +25,7 @@ describe('asEnrolledActorsHookSyncLines', () => {
             actorExid: 'hash=9c1e0000',
             outcome: { changes: '+2, ~1, -1' },
             upgrades: { excludes: { dropped: [] } },
+            faults: [],
             hint: null,
           },
         ],
@@ -49,7 +50,8 @@ describe('asEnrolledActorsHookSyncLines', () => {
             actorExid: 'hash=deadbeef',
             outcome: { error: new ConstraintError('settings unreadable') },
             upgrades: { excludes: { dropped: [] } },
-            hint: 'fix the json in settings.of.repo.json, then rerun `rhx init --hooks`',
+            faults: [],
+            hint: 'fix the json in settings.of.repo.json, then rerun `rhx init`',
           },
         ],
       });
@@ -58,7 +60,7 @@ describe('asEnrolledActorsHookSyncLines', () => {
         () => {
           expect(lines[1]).toMatch(/^ {3}└─ ✗ hash=deadbeef: /);
           expect(lines[2]).toEqual(
-            '      └─ hint = fix the json in settings.of.repo.json, then rerun `rhx init --hooks`',
+            '      └─ hint = fix the json in settings.of.repo.json, then rerun `rhx init`',
           );
         },
       );
@@ -76,12 +78,14 @@ describe('asEnrolledActorsHookSyncLines', () => {
             actorExid: 'repo=ambient',
             outcome: { changes: '' },
             upgrades: { excludes: { dropped: [] } },
+            faults: [],
             hint: null,
           },
           {
             actorExid: 'hash=deadbeef',
             outcome: { changes: '+3' },
             upgrades: { excludes: { dropped: [] } },
+            faults: [],
             hint: null,
           },
         ],
@@ -107,19 +111,21 @@ describe('asEnrolledActorsHookSyncLines', () => {
             actorExid: 'hash=aaaa1111',
             outcome: { error: new ConstraintError('settings unreadable') },
             upgrades: { excludes: { dropped: [] } },
-            hint: 'rerun `rhx init --hooks`',
+            faults: [],
+            hint: 'rerun `rhx init`',
           },
           {
             actorExid: 'hash=bbbb2222',
             outcome: { changes: '~1' },
             upgrades: { excludes: { dropped: [] } },
+            faults: [],
             hint: null,
           },
         ],
       });
       then('the stem of a non-last actor carries its vertical bar', () => {
         expect(lines.slice(2)).toEqual([
-          '   │  └─ hint = rerun `rhx init --hooks`',
+          '   │  └─ hint = rerun `rhx init`',
           '   └─ hash=bbbb2222: ~1',
         ]);
       });
@@ -146,6 +152,7 @@ describe('asEnrolledActorsHookSyncLines', () => {
                   ],
                 },
               },
+              faults: [],
               hint: null,
             },
           ],
@@ -165,6 +172,34 @@ describe('asEnrolledActorsHookSyncLines', () => {
     },
   );
 
+  given('[case8] an actor with a role whose hooks could not be read', () => {
+    when('[t0] the block is rendered', () => {
+      const lines = asEnrolledActorsHookSyncLines({
+        actors: [
+          {
+            actorExid: 'slug=surfer',
+            outcome: { changes: '+1' },
+            upgrades: { excludes: { dropped: [] } },
+            faults: [
+              {
+                source: 'repo=surf/role=surfer',
+                error: new ConstraintError('its package will not load'),
+              },
+            ],
+            hint: null,
+          },
+        ],
+      });
+      then('the role and its fault hang beneath the actor', () => {
+        expect(lines).toEqual([
+          '🧢 apply hooks to enrolled actors...',
+          '   └─ slug=surfer: +1',
+          '      └─ ✗ repo=surf/role=surfer: ✋ ConstraintError: its package will not load',
+        ]);
+      });
+    });
+  });
+
   given(
     '[case7] a hash actor beside the repo actor, each with a dropped exclude',
     () => {
@@ -179,6 +214,7 @@ describe('asEnrolledActorsHookSyncLines', () => {
               upgrades: {
                 excludes: { dropped: ['/home/camper/.claude/CLAUDE.md'] },
               },
+              faults: [],
               hint: null,
             },
             {
@@ -192,6 +228,7 @@ describe('asEnrolledActorsHookSyncLines', () => {
                   ],
                 },
               },
+              faults: [],
               hint: null,
             },
           ],

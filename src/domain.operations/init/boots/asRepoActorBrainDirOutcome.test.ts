@@ -11,6 +11,7 @@ const render: BrainDirBootRender = {
   bootMdPath:
     '/repo/.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
   stats: BOOT_STATS_ZERO,
+  skipped: [],
   agentsMdReset: false,
   bootMdCreated: true,
   bootMdChanged: true,

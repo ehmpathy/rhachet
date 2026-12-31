@@ -40,7 +40,7 @@ LIVE="bin/hooks.dispatch.sh"
 NEXT="bin/hooks.dispatch.next.sh"
 MANIFEST=".claude/hooks.dispatch.manifest"
 [[ -f "$NEXT" ]] || { echo "✋ ConstraintError: there is no $NEXT to swap in" >&2; exit 2; }
-[[ -f "$MANIFEST" ]] || { echo "✋ ConstraintError: this repo has no $MANIFEST" >&2; echo "   └─ fix = npx rhx init --hooks" >&2; exit 2; }
+[[ -f "$MANIFEST" ]] || { echo "✋ ConstraintError: this repo has no $MANIFEST" >&2; echo "   └─ fix = npx rhx init" >&2; exit 2; }
 
 DIR="$PWD/.temp/hooks.dispatch.swap/$$"
 mkdir -p "$DIR"

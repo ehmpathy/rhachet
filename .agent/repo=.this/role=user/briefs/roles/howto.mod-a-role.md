@@ -65,8 +65,8 @@ skill still sits beside its published peers.
 
 | you… | then… |
 |---|---|
-| add, edit, or delete a mod | run `rhx init --hooks` (or any `rhx init --roles …`) — it re-renders the view. a boot never heals one |
-| boot with a stale view | the boot fails loud, exit 2, and names `rhx init --hooks` |
+| add, edit, or delete a mod | run `rhx init` (or any `rhx init --roles …`) — it re-renders the view. a boot never heals one |
+| boot with a stale view | the role boots as published, exit 0, and the boot names why and `rhx init` |
 | delete the mod dir and render | the role returns to its published layout |
 | render a view that changed | the render names the role, and says a live clone keeps the boot it read at start; re-enroll it |
 | run `rhx roles cost --all` | the modded role row carries `[~] modded · N shadow · N add · N not`; a modded role with no row (no boot.yml, a stale view, a refused mod) is named in a `.agent/repo=.mods` block below |

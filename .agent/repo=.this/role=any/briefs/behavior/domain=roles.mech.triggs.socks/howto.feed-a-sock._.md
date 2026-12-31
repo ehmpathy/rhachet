@@ -19,7 +19,7 @@ echo '{"exid":"gh:7f3e","kind":"review","body":{"pr":42}}' | rhx set sock://gith
   a repeat is a success
 - `{"filtered":"gh:7f3e"}`, exit 0, means no trigg on that sock wants this `kind`: a success too, with
   no record and no invocation
-- a `refused`, exit 2, means fix it first: a clone that is not live or has no trigg on the stream (the reply names the clones that could take it), every matched skill quarantined, malformed, no `kind` where an
+- a `refused`, exit 2, means fix it first: a clone that is not live or has no trigg on the stream (the reply names the clones that could take it), every matched skill quarantined, malformed, no `kind` where a
   trigg filters, over cap, over rate
 - no reply, exit 1, means it isn't known to be kept: send it again. a typo in the `mech.yml` of a role that reads the sock is no such case: the event is `kept`, its peers run, and that role has it once the typo is fixed
 - check one later: `rhx get sock://github.events --exid gh:7f3e` → its status, per trigg

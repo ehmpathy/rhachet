@@ -16,10 +16,18 @@
     {
       "patterns": [
         "cli/mech.bundle.acceptance.test.ts",
+        "cli/init.mechs.faults.acceptance.test.ts",
+        "cli/init.mechs.upgrade.acceptance.test.ts",
         "cli/roles.mech.budget.acceptance.test.ts",
+        "cli/roles.mech.day.acceptance.test.ts",
+        "cli/roles.mech.incident.acceptance.test.ts",
+        "cli/roles.mech.journey.acceptance.test.ts",
+        "cli/roles.mech.notices.acceptance.test.ts",
         "cli/roles.mech.quarantine.acceptance.test.ts",
         "cli/roles.mech.reports.acceptance.test.ts",
         "cli/roles.skills.keepers.acceptance.test.ts",
+        "cli/roles.triggs.crons.acceptance.test.ts",
+        "cli/roles.triggs.socks.acceptance.test.ts",
         "cli/hooks.dispatch.mech.acceptance.test.ts",
         "cli/enroll.from-skill.acceptance.test.ts",
         "cli/run.skill.performance.collocated.acceptance.test.ts"

@@ -32,6 +32,11 @@ export const setActorSettingsDerived = async (input: {
 }): Promise<{
   hooks: { before: Map<string, string>; after: Map<string, string> };
   excludes: { before: string[]; after: string[] };
+
+  /**
+   * each role whose hooks could not be read, or not be made into a rule. what it had stays
+   */
+  faults: { source: string; error: Error }[];
 }> => {
   const brainDir = getBrainOndiskDir({
     actorDir: getActorOndiskDir({
@@ -46,7 +51,8 @@ export const setActorSettingsDerived = async (input: {
     brainDir,
     home: getHomeDir(),
   });
-  await genBrainCliConfigArtifact({
+  const { faults } = await genBrainCliConfigArtifact({
+    by: 'init',
     enrollment: new BrainCliEnrollmentManifest({
       brain: input.actor.brain,
       roles: input.actor.roles,
@@ -59,6 +65,7 @@ export const setActorSettingsDerived = async (input: {
   return {
     hooks: { before, after },
     excludes: { before: excludesBefore, after: excludesAfter },
+    faults,
   };
 };
 

@@ -12,10 +12,13 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { asBootCorpusWithCacheBoundary } from './asBootCorpusWithCacheBoundary';
 import { asRoleRefsInCacheOrder } from './asRoleRefsInCacheOrder';
+import { asRolesSkippedBlockLines } from './asRolesSkippedBlockLines';
 import { assertBootMdDelivered } from './assertBootMdDelivered';
+import { assertRoleBootsFreeOfCacheBoundary } from './assertRoleBootsFreeOfCacheBoundary';
 import type {
   BrainDirBootRender,
   BrainDirBootScope,
+  RoleBootSkipped,
 } from './BrainDirBootRender';
 import { BRAIN_DIR_BOOT_FILENAMES } from './constants';
 import { getOneRoleBootContent } from './getOneRoleBootContent';
@@ -39,6 +42,8 @@ import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';
  *         every subject, as it always has
  * .note = a mod fault no role carries closes the corpus as one `<mods.skipped>` block, after
  *         the local tail, so it rewrites only the part a local edit already rewrites
+ * .note = a role whose render throws is left out, and named: in `skipped` for whoever asked, and in a
+ *         `<roles.skipped>` block for the clone. where each one throws, the boot is the intro and that block
  * .note = every caller injects the context of the repo it renders, so a forgotten one fails at
  *         compile time rather than reads a repo it was never handed
  */
@@ -54,24 +59,24 @@ export const setBrainDirBoot = async (
   // render each role: the published roles, then the repo=.this roles, each in the one
   //   enrollment order; Promise.all keeps that order
   const { published, local } = asRoleRefsInCacheOrder({ refs: input.roles });
-  const renderOne = async (ref: RoleLinkRefAtFocus) => ({
-    ref,
-    ...(await getOneRoleBootContent({
-      slugRepo: ref.repo,
-      slugRole: ref.role,
-      subjects: ref.subjects,
-      cwd: input.repoPath,
-    })),
-  });
-  const [contentsPublished, contentsLocal] = await Promise.all([
-    Promise.all(published.map(renderOne)),
-    Promise.all(local.map(renderOne)),
+  const renderEach = (refs: RoleLinkRefAtFocus[]) =>
+    Promise.all(
+      Array.from(refs, (ref) =>
+        getOneRoleBootOrSkipped({ ref, repoPath: input.repoPath }),
+      ),
+    );
+  const [rendersPublished, rendersLocal] = await Promise.all([
+    renderEach(published),
+    renderEach(local),
   ]);
+  const skipped = [...rendersPublished, ...rendersLocal].flatMap((one) =>
+    'error' in one ? [one] : [],
+  );
 
   // join the corpus around the boundary line, before any write
   const corpusOfRoles = asBootCorpusWithCacheBoundary({
-    published: contentsPublished,
-    local: contentsLocal,
+    published: rendersPublished.flatMap((one) => ('error' in one ? [] : [one])),
+    local: rendersLocal.flatMap((one) => ('error' in one ? [] : [one])),
   });
 
   // a mod fault no role carries is named once, after the last role, so the cached prefix holds
@@ -79,9 +84,13 @@ export const setBrainDirBoot = async (
   const linesModsSkipped = asRoleModsSkippedBlockLines({
     faults: getAllRoleModFaultsUncarried({}, context),
   });
+  const linesOfTail = [
+    ...linesModsSkipped,
+    ...asRolesSkippedBlockLines({ skipped }),
+  ];
   const corpus = {
     ...corpusOfRoles,
-    body: `${corpusOfRoles.body}${asTextOfLines({ lines: linesModsSkipped })}`,
+    body: `${corpusOfRoles.body}${asTextOfLines({ lines: linesOfTail })}`,
   };
 
   // write boot.md whole, then the pointer files; an fs fault names the brain dir
@@ -131,6 +140,7 @@ export const setBrainDirBoot = async (
     scope: input.scope,
     bootMdPath,
     stats: corpus.stats,
+    skipped,
     agentsMdReset,
     bootMdCreated,
     bootMdChanged,
@@ -139,4 +149,39 @@ export const setBrainDirBoot = async (
       (one) => one.defects,
     ),
   };
+};
+
+/**
+ * .what = one role's boot, or what its render threw
+ * .why = a brain that won't boot can't mend the role that broke it, so one role costs no other (F142)
+ *
+ * .note = each error is taken, a defect of ours too: it is told with its class, and the brain still boots
+ */
+const getOneRoleBootOrSkipped = async (input: {
+  ref: RoleLinkRefAtFocus;
+  repoPath: string;
+}): Promise<
+  | ({ ref: RoleLinkRefAtFocus } & Awaited<
+      ReturnType<typeof getOneRoleBootContent>
+    >)
+  | RoleBootSkipped
+> => {
+  const { ref } = input;
+  try {
+    const content = await getOneRoleBootContent({
+      slugRepo: ref.repo,
+      slugRole: ref.role,
+      subjects: ref.subjects,
+      cwd: input.repoPath,
+    });
+    assertRoleBootsFreeOfCacheBoundary({
+      roles: [{ ref, body: content.body }],
+    });
+    return { ref, ...content };
+  } catch (error) {
+    return {
+      ref: { repo: ref.repo, role: ref.role },
+      error: error instanceof Error ? error : new Error(String(error)),
+    };
+  }
 };

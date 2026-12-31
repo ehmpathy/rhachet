@@ -18,6 +18,9 @@ Commands:
                             cost, skills, triggs, mech)
   get [options] <address>   what runs at an address, how it went last, and what
                             stops it
+  set [options] <address>   send an event to a sock, or have one that failed run
+                            again
+  del [options] <address>   be told no more of an event that failed
   list [options]            list available roles or skills under a role
   readme [options]          print documentation for the registry or a role
   run [options]             run a solid skill (deterministic, no brain)

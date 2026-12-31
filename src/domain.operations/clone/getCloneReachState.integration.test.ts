@@ -1,4 +1,4 @@
-import { asIsoTimeStamp } from 'iso-time';
+import { asIsoTimeStamp, now } from 'iso-time';
 import { given, then, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
@@ -26,7 +26,7 @@ const genSampleClone = (input: {
     spawnedAt: asIsoTimeStamp('2026-08-10T00:00:00Z'),
     hostHash: input.hostHash ?? 'h1',
     hostPid: input.hostPid ?? 1,
-    hostPidStartedAt: asIsoTimeStamp('2026-08-10T00:00:00Z'),
+    hostPidStartedAt: now(),
     historyDir: '/repo/history',
   });
 

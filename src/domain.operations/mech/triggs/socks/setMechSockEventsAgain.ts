@@ -1,5 +1,6 @@
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
+import { setMechSockPairsAsked } from '@src/domain.operations/mech/notices/setMechSockPairsAsked';
 
 import {
   asMechSockEventAgain,
@@ -33,6 +34,7 @@ export const setMechSockEventsAgain = async (
   if (lack === 'no-recipient') return { events: [], lack };
   const events: { exid: string; word: MechSockEventAgainWord | 'absent' }[] =
     [];
+  const trigg8s: string[] = [];
   await setMechSockEventsEach(
     {
       recipient,
@@ -42,10 +44,14 @@ export const setMechSockEventsAgain = async (
           ? asMechSockEventAgain({ event, ...triggs })
           : ({ word: 'absent', event: null } as const);
         events.push({ exid, word: next.word });
+        if (next.event) trigg8s.push(...Object.keys(next.event.triggs));
         return next.event;
       },
     },
     context,
   );
+
+  // one that fails once more is news, though its pair was told of in this very turn
+  setMechSockPairsAsked({ clone: recipient.clone, trigg8s }, context);
   return { events, lack: null };
 };

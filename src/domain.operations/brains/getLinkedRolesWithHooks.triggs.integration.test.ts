@@ -44,12 +44,19 @@ const getRoster = async (input: {
     },
   });
   const { context } = genSampleRepoWithMechs(input);
-  const { roles, errors } = await getLinkedRolesWithHooks(
+  const { roles, errors, bans } = await getLinkedRolesWithHooks(
     { rolesHeld: input.rolesHeld ?? null },
     context,
   );
   return {
     errors,
+    bans,
+    read: Object.fromEntries(
+      Array.from(roles, (role) => [
+        `${role.repo}/${role.slug}`,
+        role.hooksRead,
+      ]),
+    ),
     hooks: Object.fromEntries(
       Array.from(roles, (role) => [
         `${role.repo}/${role.slug}`,
@@ -193,9 +200,75 @@ describe('getLinkedRolesWithHooks, of the hooks under `triggs`', () => {
         expect(onBoot).toHaveLength(1);
       });
 
+      then(
+        'each guard left out is told, of both places, and a ban of none is not',
+        () => {
+          const role = { repo: 'surfschool', role: 'surfer' };
+          expect(roster.bans).toEqual([
+            {
+              source: 'hook://brain.onTool',
+              reason: 'no guards here',
+              hooks: [
+                { role, command: 'rhx tide.guard' },
+                { role, command: 'rhx wax.board' },
+              ],
+            },
+          ]);
+        },
+      );
+
       then("rhachet's own sweep stays: no role declared it", () => {
         const [sweep] = roster.hooks['.this/any']?.onStop ?? [];
         expect(sweep?.command).toContain('roles cost --all');
+      });
+    });
+  });
+
+  given("[case6] a role whose `mech.yml` won't parse", () => {
+    const roster = useBeforeAll(async () =>
+      getRoster({
+        slug: 'hooks-of-an-unread-mech',
+        onBrain: null,
+        files: { package: ['triggs: [', '  hook'], own: ['triggs: ['] },
+      }),
+    );
+
+    when('[t0] the roster is read', () => {
+      then('each is in it, though no hook is in view, as read in part', () => {
+        expect(roster.read).toEqual({
+          'surfschool/surfer': 'part',
+          '.this/any': 'part',
+        });
+        expect(roster.errors).toEqual([]);
+      });
+    });
+  });
+
+  given('[case7] a role whose hooks in code have a shape no one knows', () => {
+    const roster = useBeforeAll(async () =>
+      getRoster({
+        slug: 'hooks-of-a-malformed-role',
+        onBrain: { onTool: { command: 'echo hi' } } as never,
+        files: {
+          own: [
+            'triggs:',
+            '  hook:',
+            '    - source: hook://brain.onStop',
+            '      filter: null',
+            '      invoke: rhx say.hello',
+          ],
+        },
+      }),
+    );
+
+    when('[t0] the roster is read', () => {
+      then('it is that role’s fault alone', () => {
+        expect(
+          roster.errors.flatMap(({ repoSlug, roleSlug }) => [
+            `${repoSlug}/${roleSlug}`,
+          ]),
+        ).toEqual(['surfschool/surfer']);
+        expect(roster.read).toEqual({ '.this/any': 'whole' });
       });
     });
   });

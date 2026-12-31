@@ -1,0 +1,285 @@
+import type { MechUnitKind } from '@src/domain.objects/mech/MechTriggInstalled';
+import { asMechName } from '@src/domain.operations/mech/address/asMechName';
+import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechFaultNodes } from '@src/domain.operations/mech/manifest/asMechFaultNodes';
+import type { MechTriggStep } from '@src/domain.operations/mech/triggs/units/asMechTriggsPlan';
+import type { MechUnitsSynced } from '@src/domain.operations/mech/triggs/units/syncMechUnits';
+import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
+
+import type { RoleMechsSynced } from './syncRoleMechs';
+
+const KINDS: MechUnitKind[] = ['cron', 'sock'];
+
+/**
+ * .what = what an init did for the mechs here → its lines; none where there is naught to tell
+ * .why = a fault, a kind left out, and a box that can't wake a cron each go on in silence otherwise, and an
+ *   init is the one time that someone looks
+ *
+ * .note = what was changed is named one by one; what is as it was is a count alone
+ */
+export const asRoleMechsReadout = (input: {
+  synced: RoleMechsSynced;
+}): string[] => {
+  const { synced } = input;
+  const { kinds, units, faults, git } = synced;
+  const nodes: TreeNode[] = [
+    ...asUnitNodes({ units, leftOut: kinds.leftOut, git }),
+    ...asLeftOutNodes({ units, leftOut: kinds.leftOut }),
+    ...asLackNodes({ units }),
+    ...(kinds.hooks === 'kept-though-asked-out'
+      ? [
+          'hooks stay, since a guard goes only with its role, or as its lines are taken out of a mech.yml',
+        ]
+      : []),
+    ...asWalledNodes(synced),
+    ...asKeeperNodes({ synced }),
+    ...synced.lifted.flatMap(({ reach }) => [
+      `quarantine lifted · ${reach.skill === null ? 'every skill' : asMechName({ address: reach.skill })} · it was for ${reach.clone} alone, and that clone is gone`,
+    ]),
+    ...asChoiceNodes(synced),
+    ...asMechFaultNodes({ faults }),
+  ];
+  if (nodes.length === 0 && kinds.named.length === 0) return [];
+  const kindsHere = KINDS.filter(
+    (kind) =>
+      !kinds.leftOut.includes(kind) &&
+      (kinds.named.length === 0 || kinds.named.includes(kind)),
+  ).flatMap((kind) => [`${kind}s`]);
+  return [
+    '🔧 init',
+    ...asTreeNodeLines({
+      nodes: [
+        `mechs = ${[...(kinds.named.length === 0 ? ['hooks'] : []), ...kindsHere].join(', ') || 'none'}`,
+        ...nodes,
+      ],
+      indent: '   ',
+    }),
+    '',
+  ];
+};
+
+/** each trigg that was changed, by its address; and how many are as they were */
+const asUnitNodes = (input: {
+  units: MechUnitsSynced | null;
+  leftOut: MechUnitKind[];
+  git: RoleMechsSynced['git'];
+}): TreeNode[] => {
+  const { units, leftOut, git } = input;
+  if (!units || units.lack !== null) return [];
+  const told = units.steps
+    .filter((step) => !leftOut.includes(asTriggOfStep(step).kind))
+    .flatMap((step) => {
+      const text = asStepTextOrNull({ step, git });
+      return text === null ? [] : [{ of: asTriggOfStep(step), text }];
+    });
+  const addresses = [...new Set(told.flatMap(({ of }) => [of.trigg]))];
+  const stayed = units.steps.filter(({ word }) => word === 'stay').length;
+  return [
+    ...addresses.flatMap((address) => [
+      {
+        text: address,
+        below: told
+          .filter(({ of }) => of.trigg === address)
+          .flatMap(({ of, text }) => [`${of.skill} · ${text}`]),
+      },
+    ]),
+    ...(stayed > 0
+      ? [`${stayed} ${stayed === 1 ? 'trigg is' : 'triggs are'} as before`]
+      : []),
+    ...units.unheard.flatMap((trigg) => [
+      `${trigg} gave no answer · what it owes is kept, and runs by its next event, or its next init`,
+    ]),
+    ...(units.reach === 'login' && isAnyWoken(units.steps)
+      ? [
+          {
+            text: 'crons and socks stop as your last session here ends, since linger is off',
+            below: ['loginctl enable-linger'],
+          },
+        ]
+      : []),
+  ];
+};
+
+const asStepTextOrNull = (input: {
+  step: MechTriggStep;
+  git: RoleMechsSynced['git'];
+}): string | null => {
+  const { step, git } = input;
+  if (step.word === 'add') return 'installed';
+  if (step.word === 'rewrite')
+    return `written anew, since ${step.anew.flatMap((mark) => [ANEW_TEXTS[mark]]).join(' and ')}`;
+  if (step.word === 'go')
+    return step.sight.word === 'uncarried'
+      ? 'taken away, since no one here has its role'
+      : 'taken away, since its role declares it no more';
+  if (step.word === 'wait')
+    return git
+      ? `not installed yet, since git is amid a ${git} · run rhx init once that is over`
+      : 'not installed yet, since .agent/actors.yml cannot be read';
+  return null;
+};
+
+const ANEW_TEXTS = {
+  filter: 'its filter changed',
+  call: 'its call changed',
+  carrier: 'who has its role changed',
+};
+
+/** each kind that no init installs, till one names it */
+const asLeftOutNodes = (input: {
+  units: MechUnitsSynced | null;
+  leftOut: MechUnitKind[];
+}): TreeNode[] =>
+  input.leftOut.flatMap((kind) => {
+    const gone = (input.units?.steps ?? []).filter(
+      (step) => step.word === 'go' && step.installed.kind === kind,
+    );
+    return [
+      {
+        text: [
+          `${kind}s left out, on purpose`,
+          ...(gone.length > 0 && input.units?.lack === null
+            ? [`${gone.length} taken away`]
+            : []),
+        ].join(' · '),
+        below: [
+          ...gone.flatMap((step) => {
+            const { trigg, skill } = asTriggOfStep(step);
+            return [`${trigg} · ${skill}`];
+          }),
+          `to have them back, run rhx init --mechs ${kind}s`,
+        ],
+      },
+    ];
+  });
+
+/** why the crons and socks aren't as declared, and what helps */
+const asLackNodes = (input: { units: MechUnitsSynced | null }): TreeNode[] => {
+  const { units } = input;
+  if (!units || units.lack === null) return [];
+  const isMute = units.reach === 'none';
+  const undone = units.steps.filter(({ word }) => word !== 'stay');
+  return [
+    {
+      text: isMute
+        ? 'crons and socks are not installed, since this box has no systemd of yours to wake them'
+        : 'crons and socks are not all as declared, since systemd or the disk refused',
+      below: [
+        `found = ${units.lack}`,
+        ...undone.flatMap((step) => {
+          const { trigg, skill } = asTriggOfStep(step);
+          return [`${trigg} · ${skill}`];
+        }),
+        isMute
+          ? 'to have them, run rhx init in a session of yours that systemd knows; till then, call each skill by hand'
+          : 'to go on from here, run rhx init again',
+      ],
+    },
+  ];
+};
+
+/** how many of one role's are named one by one */
+const NAMED_MOST = 3;
+
+/** what the repo's own files do to roles that said naught of it */
+const asChoiceNodes = (input: Pick<RoleMechsSynced, 'choices'>): TreeNode[] => {
+  if (!input.choices) return [];
+  const { bans, packages, unbudgeted, cpuPastReach } = input.choices;
+  return [
+    ...bans.flatMap(({ trigg, reason, invokes }) => [
+      {
+        text: `${trigg} is forbidden here · ${invokes.length} left out`,
+        below: [`reason = ${reason}`, ...invokes],
+      },
+    ]),
+    ...(packages === 'reached'
+      ? [
+          'the budget in .agent/budget.mech.yml reaches every skill here · rhx roles mech cost says what each one uses beside it',
+        ]
+      : []),
+    ...unbudgeted.flatMap(({ role, skills }): TreeNode[] => [
+      {
+        text: `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'} of ${role.repo}/${role.role} with no budget`,
+        below: [
+          ...(skills.length > NAMED_MOST ? [] : skills),
+          `rhx roles mech cost --role ${role.repo}/${role.role} says what each one uses`,
+        ],
+      },
+    ]),
+    ...cpuPastReach.flatMap(({ skill, trigg, cpu, most }) => [
+      `${asMechName({ address: skill })}${trigg === '*' ? '' : ` on ${trigg}`} can never use its time.cpu of ${cpu}, since its time.wall and iron.cpu.rate allow ${most} at most`,
+    ]),
+  ];
+};
+
+/** each invocation that hung with no wall, and has one now: it is over, or this says when */
+const asWalledNodes = (input: Pick<RoleMechsSynced, 'walled'>): TreeNode[] =>
+  (['now', 'later'] as const).flatMap((over): TreeNode[] => {
+    const all = input.walled.filter((one) => one.over === over);
+    if (all.length === 0) return [];
+    const isOne = all.length === 1;
+    const count = `${all.length} ${isOne ? 'invocation' : 'invocations'}`;
+    return [
+      {
+        text:
+          over === 'now'
+            ? `${count} ended, past the time.wall ${isOne ? 'its skill has' : 'their skills have'} now`
+            : `${count} ${isOne ? 'ends by itself, at the time.wall its skill has' : 'end by themselves, at the time.wall their skills have'} now`,
+        below: all.flatMap(({ trigg, skill, time, wall }): TreeNode[] => [
+          {
+            text: `${trigg} · ${skill}`,
+            below: [
+              [
+                ...(time
+                  ? [
+                      `alive since ${time.since}, ${asMechFigureText({ figure: time.age })}`,
+                    ]
+                  : []),
+                `time.wall = ${wall}`,
+              ].join(' · '),
+              ...(time && over === 'later' ? [`ends = ${time.ends}`] : []),
+              'no strike, since it began with no wall',
+            ],
+          },
+        ]),
+      },
+    ];
+  });
+
+/** what was up on a keeper's behalf, and is no more, or can't be ended here */
+const asKeeperNodes = (input: { synced: RoleMechsSynced }): TreeNode[] => {
+  const { boxes, boxesOfGone } = input.synced;
+  const { gone, left } = boxesOfGone;
+  return [
+    ...boxes.changed.flatMap(({ skill }) => [
+      `${asMechName({ address: skill })} was ended, since a quarantine or its proc.depth says so`,
+    ]),
+    ...boxes.faults,
+    ...(gone.length > 0
+      ? [
+          `${gone.length} ${gone.length === 1 ? "keeper's box" : "keepers' boxes"} taken away, since no role here has that keeper now`,
+        ]
+      : []),
+    ...left.flatMap(({ slice, why, kept, faults }): TreeNode[] => [
+      {
+        text: `${slice} stays shut, since ${WHY_LEFT_TEXTS[why]}`,
+        below: [...kept.flatMap(({ cure }) => [cure]), ...faults],
+      },
+    ]),
+  ];
+};
+
+const WHY_LEFT_TEXTS = {
+  kept: 'an engine still has what names it',
+  mute: 'an engine there gave no answer',
+  fault: 'systemd did not take it away',
+};
+
+const asTriggOfStep = (
+  step: MechTriggStep,
+): { kind: MechUnitKind; trigg: string; skill: string } =>
+  'declared' in step ? step.declared : step.installed;
+
+/** whether a unit is there once the sync is done */
+const isAnyWoken = (steps: MechTriggStep[]): boolean =>
+  steps.some(({ word }) => word !== 'go' && word !== 'wait');

@@ -16,7 +16,8 @@ term.synonyms.forbidden:
 **spread**, never struck: the same work, over more time (`term=mech.budget.spread`). a size strikes.
 
 - `iron.cpu.rate` — cores kept busy at once (`'CORE 2'`), `cpu.max`
-- `iron.disk.rate` — bytes written per second (`'MiB/s 50'`), paced by the write counter- `iron.ram.rate` — empty: no kernel control
+- `iron.disk.rate` — bytes written per second (`'MiB/s 50'`), paced by the write counter
+- `iron.ram.rate` — empty: no kernel control
 
 ## .refs
 

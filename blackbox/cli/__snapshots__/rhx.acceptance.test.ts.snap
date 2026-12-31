@@ -88,12 +88,16 @@ Options:
                        role, with all its hooks (mechanic::flow); list subjects
                        via npx rhachet roles cost --all. refused beside
                        .agent/actors.yml, which declares the roles instead
-  --hooks [brains...]  apply brain hooks (auto-detect brains if no args)
+  --hooks [brains...]  which brains to install hooks for; no longer needed
+                       without a name, since every init installs them
   --config             generate rhachet.use.ts config (legacy behavior)
   --prep               persist init command to package.json prepare entries
   --mode <mode>        findsert preserves prior, upsert overwrites (default:
                        "findsert")
   --keys               initialize keyrack manifest (requires --roles)
+  --mechs <kinds>      which kinds of mech this init is for: hooks, crons,
+                       socks. -crons leaves crons out till an init names them
+                       again
   -h, --help           display help for command
 "
 `;
@@ -108,7 +112,7 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t6] \`rhx init +non
   "availableRoles": [ "$AVAILABLE_ROLES" ]
 }
 
-[args] init,--keys,--hooks,--roles,+nonesuch
+[args] init,--keys,--roles,+nonesuch
 
 "
 `;

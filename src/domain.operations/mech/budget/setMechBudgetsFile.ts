@@ -12,7 +12,7 @@ import { asMechBudgetsText } from './asMechBudgetsText';
 import { asMechCachePath } from './asMechCachePath';
 import { asMechNodesOfTree } from './asMechNodesOfTree';
 import { asMechTreeHash } from './asMechTreeHash';
-import { getAllMechsOfRepo } from './getAllMechsOfRepo';
+import { getAllMechsOfRepo, type MechsOfRepo } from './getAllMechsOfRepo';
 
 /**
  * .what = every manifest here → the flat file that the gate reads, and each fault there was
@@ -24,7 +24,13 @@ import { getAllMechsOfRepo } from './getAllMechsOfRepo';
 export const setMechBudgetsFile = async (
   _input: Record<string, never>,
   context: ContextCli,
-): Promise<{ path: string; faults: MechManifestFault[] }> => {
+): Promise<{
+  path: string;
+  faults: MechManifestFault[];
+
+  /** all that it was made from */
+  mechs: MechsOfRepo;
+}> => {
   const { gitroot } = context;
 
   // the cache's own dir first, since it is in a dir whose change is looked for
@@ -73,7 +79,7 @@ export const setMechBudgetsFile = async (
       faults,
     }),
   });
-  return { path, faults };
+  return { path, faults, mechs: read };
 };
 
 const isMechOfRole = (input: {

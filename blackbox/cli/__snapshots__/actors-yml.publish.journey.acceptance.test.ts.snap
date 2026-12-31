@@ -10,18 +10,21 @@ roles:
       dirs: roles/coach/briefs
     skills:
       dirs: roles/coach/skills
+    boot: roles/coach/boot.yml
   - slug: lifeguard
     readme: roles/lifeguard/readme.md
     briefs:
       dirs: roles/lifeguard/briefs
     skills:
       dirs: roles/lifeguard/skills
+    boot: roles/lifeguard/boot.yml
   - slug: scholar
     readme: roles/scholar/readme.md
     briefs:
       dirs: roles/scholar/briefs
     skills:
       dirs: roles/scholar/skills
+    boot: roles/scholar/boot.yml
 actors:
   - slug: instructor
     brain: claude

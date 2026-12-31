@@ -76,8 +76,8 @@ const BRAIN_DIR_GITIGNORE_LINES_RETIRED = [
  *
  * .note = a legacy repo actor dir (`actor.via.slug=.default`) moves to its current name
  *         first, so its tracked brain config carries over
- * .note = the render runs next, and a render that throws propagates: no link is made here,
- *         so a failed render leaves `<repo>/.claude` as this op found it
+ * .note = the render runs next. a role whose boot can't be rendered is left out of it, and
+ *         named in `render.skipped`, and `<repo>/.claude` is linked all the same
  * .note = `rhx init --roles` and `rhx upgrade` run the layout (`setRepoActorBrainDirLayout`)
  *         before the role inits, so there the link and the layout precede the render, and
  *         this op meets them already in place (`inventory.of=requirements.case=8`)
@@ -104,8 +104,8 @@ export const setRepoActorBrainDir = async (
   });
   mkdirSync(repoActorBrainDir, { recursive: true });
 
-  // render the corpus, each ambient role at its recorded focus; a throw here stops the
-  //   sync before the link
+  // render the corpus, each ambient role at its recorded focus; one that can't be
+  //   rendered is left out and named, and stops no other
   const foci = getRepoAmbientRoleFoci({ repoPath: input.repoPath });
   const render = await setBrainDirBoot(
     {

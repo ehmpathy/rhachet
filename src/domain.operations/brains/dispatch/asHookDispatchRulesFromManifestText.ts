@@ -62,7 +62,7 @@ export const asHookDispatchRulesFromManifestText = (input: {
       throw new ConstraintError('hook dispatch manifest row is malformed', {
         path: input.path,
         line,
-        hint: 'run `npx rhx init --hooks` to rewrite the manifest',
+        hint: 'run `npx rhx init` to rewrite the manifest',
       });
 
     return new HookDispatchRule({

@@ -10,6 +10,8 @@
         "src/domain.operations/mech/sum/",
         "src/domain.operations/mech/keepers/",
         "src/domain.operations/mech/triggs/",
+        "src/domain.operations/mech/sync/",
+        "src/domain.operations/mech/notices/",
         "src/contract/cli/invokeSet",
         "src/domain.operations/brains/dispatch/hooks.dispatch.gates",
         "src/infra/cgroup/",

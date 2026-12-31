@@ -56,7 +56,7 @@ budget: {
 
 ## .refs
 
-- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=brief.subdomain=budget.key.case=catalog-of-budget-key.md`
+- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget/define.mech-yml-layers.md` (each key, its unit, and what is past it)
 - `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills/catalog.of=mech.kind=skill.md`
 - `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills.keepers/define.keeper.md`
 - `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/1.vision.domain.subdomain=budget.key.md`

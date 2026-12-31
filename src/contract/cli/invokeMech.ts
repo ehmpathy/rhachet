@@ -13,10 +13,11 @@ import { join, relative } from 'node:path';
  * .what = adds `mech compile`: every manifest here → the flat file that the gate reads; and `mech settle`:
  *   the strikes, markers, and records that a gate left owed; `mech admit` and `mech cures`: may a hook run,
  *   and does a denial of ours stand; `mech slice` and `mech relay`: the nodes that systemd keeps, for a keeper;
- *   and `mech wake`: a timer of a cron came round
+ *   `mech wake`: a timer of a cron came round; and `mech notices` and `mech words`: what a clone is to be told,
+ *   and all that one stop has to say, as one json
  * .why = the gate has a millisecond, and reads no yaml and takes no lock. so it asks for the first where a
  *   source has changed, and for the second where an invocation broke a rule. the hook dispatcher is bash, and
- *   asks the other two where it has a marker, or a guard that broke
+ *   asks `admit` and `cures` where it has a marker, or a guard that broke, and the last two at a boot or a stop
  *
  * .note = rhachet's own, so no help lists it: an edit binds the next invocation with no command at all
  * .note = a fault in a manifest never fails it (`[i020]`): what is sound is written, each fault is told
@@ -310,6 +311,99 @@ export const invokeMech = ({ program }: { program: Command }): void => {
         if (answer.denial === 'lifted') return;
         tellAtOnce(answer.text);
         process.exitCode = 2;
+      },
+    );
+
+  // and these two, at a boot and at a stop
+  mechCommand
+    .command('notices')
+    .description(
+      'what this clone is to be told, left in files for the dispatcher. the event is on stdin',
+    )
+    .requiredOption(
+      '--trigg <address>',
+      'the event, `hook://brain.onBoot` or `hook://brain.onStop`',
+    )
+    .requiredOption('--into <path>', 'where, less the last word of each name')
+    .option('--manifest <path>', 'the manifest of hooks the dispatcher has')
+    .option('--clone <serial>', 'the clone that is told')
+    .action(
+      async (options: {
+        trigg: string;
+        into: string;
+        manifest?: string;
+        clone?: string;
+      }) => {
+        const { trigg } = options;
+        if (trigg !== 'hook://brain.onBoot' && trigg !== 'hook://brain.onStop')
+          throw new ConstraintError('it tells at a boot, and at a stop', {
+            trigg,
+            hint: '--trigg hook://brain.onBoot, or --trigg hook://brain.onStop',
+          });
+        const { genMechTreePlaces } = await import(
+          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+        );
+        const { asPathWithoutMechRefuse } = await import(
+          '@src/domain.operations/mech/invocation/asPathWithoutMechRefuse'
+        );
+        const { execMechNotices } = await import(
+          '@src/domain.operations/mech/notices/execMechNotices'
+        );
+        const gitroot = process.cwd();
+        await execMechNotices(
+          {
+            trigg,
+            clone: options.clone ?? null,
+            payload: readFileSync(0, 'utf8'),
+            into: options.into,
+          },
+          {
+            cli: new ContextCli({ cwd: gitroot, gitroot }),
+            places: genMechTreePlaces({ gitroot }),
+            path: asPathWithoutMechRefuse({ path: process.env['PATH'] ?? '' }),
+            platform: process.platform,
+            manifest: options.manifest ?? null,
+            getNow,
+          },
+        );
+      },
+    );
+
+  mechCommand
+    .command('words')
+    .description(
+      'all that was said at one stop, as the one json that claude reads',
+    )
+    .option('--refused <path>', 'the words of each that refused by its exit')
+    .option('--crashed <path>', 'a line of each hook that crashed')
+    .option('--json <path...>', 'what each that answered in json printed')
+    .option('--person <path>', 'our words for the person at the terminal')
+    .action(
+      async (options: {
+        refused?: string;
+        crashed?: string;
+        json?: string[];
+        person?: string;
+      }) => {
+        const { genMechTreePlaces } = await import(
+          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+        );
+        const { execMechWords } = await import(
+          '@src/domain.operations/mech/notices/execMechWords'
+        );
+        await execMechWords(
+          {
+            refused: options.refused ?? null,
+            crashed: options.crashed ?? null,
+            jsons: options.json ?? [],
+            person: options.person ?? null,
+          },
+          {
+            places: genMechTreePlaces({ gitroot: process.cwd() }),
+            tell: tellAtOnce,
+            getNow,
+          },
+        );
       },
     );
 };

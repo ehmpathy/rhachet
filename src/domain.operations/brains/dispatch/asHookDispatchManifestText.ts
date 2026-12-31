@@ -37,6 +37,9 @@ export const HOOK_DISPATCH_MANIFEST_VERSION = 'v1';
 
 /**
  * .what = the first line of every manifest; the dispatcher skips a line that opens with `#`
+ *
+ * .note = it names `--hooks`, though a bare init writes the file too: the file is tracked, and two clones with two
+ *   versions of rhachet would rewrite each other's line for no gain
  */
 export const HOOK_DISPATCH_MANIFEST_HEAD = `# rhachet hooks.dispatch manifest ${HOOK_DISPATCH_MANIFEST_VERSION} — written by \`rhx init --hooks\`; fields split by \\x1f`;
 

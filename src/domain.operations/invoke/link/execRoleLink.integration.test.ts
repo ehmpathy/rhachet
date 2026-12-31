@@ -7,6 +7,7 @@ import type { RoleRegistryManifest } from '@src/domain.objects/RoleRegistryManif
 
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { asRoleLinkReportLines } from './asRoleLinkReportLines';
 import { execRoleLink } from './execRoleLink';
 
 describe('execRoleLink (integration)', () => {
@@ -79,18 +80,9 @@ describe('execRoleLink (integration)', () => {
           gitroot: testDir.path,
         });
 
-        // capture stdout
-        const logs: string[] = [];
-        const originalLog = console.log;
-        console.log = (...args: string[]) => logs.push(args.join(' '));
-
-        try {
-          execRoleLink({ role, repo }, context);
-        } finally {
-          console.log = originalLog;
-        }
-
-        const output = logs.join('\n');
+        const linked = execRoleLink({ role, repo }, context);
+        const output = asRoleLinkReportLines({ linked }).join('\n');
+        expect(output).toContain('📚 link role repo=ehmpathy/role=mechanic');
         expect(output).toMatchSnapshot();
       });
     });

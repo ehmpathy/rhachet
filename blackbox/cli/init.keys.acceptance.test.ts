@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
-import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import { asSnapshotSafe, invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
 describe('rhachet init --keys', () => {
   given('[case1] repo with role keyrack and scoped package name', () => {
@@ -60,7 +60,7 @@ describe('rhachet init --keys', () => {
       });
 
       then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -125,7 +125,7 @@ describe('rhachet init --keys', () => {
       });
 
       then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -169,7 +169,7 @@ describe('rhachet init --keys', () => {
       });
 
       then('stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -224,8 +224,9 @@ describe('rhachet init --keys', () => {
         }),
       );
 
-      then('exits with non-zero status', () => {
-        expect(result.status).not.toEqual(0);
+      then('it exits 0, and the roles are linked and booted all the same', () => {
+        expect(result.status).toEqual(0);
+        expect(existsSync(join(repo.path, '.claude', 'boot.md'))).toEqual(true);
       });
 
       then('error mentions org detection failed', () => {

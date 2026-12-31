@@ -66,7 +66,7 @@ describe('asRoleModsUncostedReadout', () => {
             '🧢 .agent/repo=.mods',
             '   ├─ [~] modded, with no boot.yml to cost (rhx roles boot shows what its mod does)',
             '   │  └─ ehmpathy/mechanic',
-            '   ├─ [~] modded, view not current (rhx init --hooks)',
+            '   ├─ [~] modded, view not current (rhx init)',
             '   │  └─ test/surfer',
             '   └─ [~] modded, refused (rhx roles boot names why)',
             '      └─ bhuild/behaver',

@@ -305,7 +305,7 @@ describe('asHookDispatchRulesFromManifestText', () => {
       expect(error.message).toContain('malformed');
       expect((error as ConstraintError).metadata).toMatchObject({ path: PATH });
       expect(JSON.stringify((error as ConstraintError).metadata)).toContain(
-        'npx rhx init --hooks',
+        'npx rhx init',
       );
     }),
   );

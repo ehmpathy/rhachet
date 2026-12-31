@@ -1,5 +1,5 @@
 import type { RoleLinkRefAtFocus } from '@src/domain.objects/RoleLinkRefAtFocus';
-import { getOneRoleBootSpecOrDefectFromRef } from '@src/domain.operations/role/getOneRoleBootSpecOrDefectFromRef';
+import { getAllRoleBootSpecsReadable } from '@src/domain.operations/role/getAllRoleBootSpecsReadable';
 
 import { isAlwaysShed } from './isAlwaysShed';
 
@@ -9,23 +9,16 @@ import { isAlwaysShed } from './isAlwaysShed';
  *        surprise to the human who enrolled the focus
  *
  * .note = only a focused ref reads its spec; a whole role never sheds
- * .note = a spec that will not parse renders whole, refs-only, so it sheds naught
  */
 export const getAllRolesAtFocusAlwaysShed = (input: {
   refs: RoleLinkRefAtFocus[];
   repoPath: string;
 }): string[] =>
-  input.refs
-    .filter((ref) => ref.subjects !== null)
-    .filter((ref) => {
-      const { spec, defect } = getOneRoleBootSpecOrDefectFromRef({
-        ref,
-        repoPath: input.repoPath,
-      });
-      return (
-        !defect &&
-        spec !== null &&
-        isAlwaysShed({ config: spec, subjects: ref.subjects })
-      );
-    })
-    .map((ref) => ref.role);
+  getAllRoleBootSpecsReadable({
+    refs: input.refs.filter((ref) => ref.subjects !== null),
+    repoPath: input.repoPath,
+  }).flatMap(({ ref, config }) =>
+    config !== null && isAlwaysShed({ config, subjects: ref.subjects })
+      ? [ref.role]
+      : [],
+  );

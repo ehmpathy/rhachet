@@ -11,7 +11,13 @@ const DISPATCHER_NEXT = join(BIN, 'hooks.dispatch.next.sh');
 const DISPATCHER = join(BIN, 'hooks.dispatch.sh');
 
 /** the parts of the dispatcher, beside it in `hooks.dispatch/` */
-export const HOOK_DISPATCHER_PARTS = ['rules', 'gates', 'verdicts', 'merge'];
+export const HOOK_DISPATCHER_PARTS = [
+  'rules',
+  'gates',
+  'verdicts',
+  'merge',
+  'tell',
+];
 
 /** .what = the dispatcher that each hook test runs and reads */
 export const getHookDispatcherPath = (): string =>

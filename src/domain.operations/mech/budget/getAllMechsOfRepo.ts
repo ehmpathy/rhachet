@@ -1,17 +1,16 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
-import {
-  MECH_BUDGET_KEYS_LISTED,
-  type MechBudgetKey,
-} from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechBudgetLayers } from '@src/domain.objects/mech/MechBudgetLayers';
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { MechManifestPlaces } from '@src/domain.objects/mech/MechManifestPlaces';
 import type { RoleMechManifest } from '@src/domain.objects/mech/RoleMechManifest';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import { ROLE_TRIGG_KINDS } from '@src/domain.objects/RoleTrigg';
+import {
+  ROLE_TRIGG_KINDS,
+  type RoleTrigg,
+} from '@src/domain.objects/RoleTrigg';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
-import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
+import { asTriggOfSource } from '@src/domain.operations/mech/address/asTriggOfSource';
 import { asMechBudgetOfManifestBudget } from '@src/domain.operations/mech/manifest/asMechBudgetOfManifestBudget';
 import { asRepoMechFileKept } from '@src/domain.operations/mech/manifest/asRepoMechFileKept';
 import { asRepoMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRepoMechManifestOfYaml';
@@ -38,6 +37,7 @@ import {
   type MechBudgetChosen,
   type RoleMechsOfRef,
 } from './getAllMechBudgetsChosen';
+import { getAllMechDiskKeysUsed } from './getAllMechDiskKeysUsed';
 import { getAllMechSources } from './getAllMechSources';
 import { getAllMechTextsLast } from './getAllMechTextsLast';
 
@@ -46,7 +46,8 @@ import { getAllMechTextsLast } from './getAllMechTextsLast';
  *
  * .note = `sources` are the files it was read from, each as it was just before the read
  * .note = `textsNext` are the words to keep, by file, for a later read that a fault hides
- * .note = `roles` have no trigg at an address that the repo forbids; `bans` says which those are
+ * .note = `roles` have no trigg at an address that the repo forbids; `bans` says which those are, and which triggs
+ *   of a `mech.yml` each one left out
  */
 export interface MechsOfRepo {
   sources: ReturnType<typeof getAllMechSources>;
@@ -55,7 +56,7 @@ export interface MechsOfRepo {
   chosen: MechBudgetChosen[];
   boxes: ReturnType<typeof getAllMechBoxesChosen>;
   repoBudget: MechBudgetLayers;
-  bans: { source: string; reason: string }[];
+  bans: { source: string; reason: string; leftOut: RoleTrigg[] }[];
   faults: MechManifestFault[];
 }
 
@@ -176,6 +177,7 @@ export const getAllMechsOfRepo = async (
 
   // what each role has, with no value that can't be kept
   const faultsOfWhole: MechManifestFault[] = [...repoLayers.faults];
+  const triggsLeftOut: RoleTrigg[] = [];
   const mechsOfRoles: RoleMechsOfRef[] = Array.from(
     roles,
     ({ ref, status, manifest, places }) => {
@@ -195,10 +197,11 @@ export const getAllMechsOfRepo = async (
         manifest: coherent?.manifest ?? null,
         skills,
       });
-      const { allowed } = asTriggsAllowed({
+      const { allowed, leftOut } = asTriggsAllowed({
         triggs: mechs.triggs,
         bans,
       });
+      triggsLeftOut.push(...leftOut.flatMap(({ trigg }) => [trigg]));
       return { ref, status, mechs: { ...mechs, triggs: allowed } };
     },
   );
@@ -220,7 +223,7 @@ export const getAllMechsOfRepo = async (
         { ref: null, places: repo.places },
         ...Array.from(roles, ({ ref, places }) => ({ ref, places })),
       ],
-      used: getAllDiskKeysUsed({ chosen }),
+      used: getAllMechDiskKeysUsed({ chosen }),
     }),
   );
 
@@ -234,7 +237,12 @@ export const getAllMechsOfRepo = async (
     chosen,
     boxes,
     repoBudget,
-    bans,
+    bans: Array.from(bans, (ban) => ({
+      ...ban,
+      leftOut: triggsLeftOut.filter(
+        (one) => asTriggOfSource(one).trigg?.address === ban.source,
+      ),
+    })),
     faults,
   };
 };
@@ -264,19 +272,3 @@ const getAllFaultsOfTree = async (
   const { fault } = await getAllRolesOfTree(input, context);
   return fault ? [fault] : [];
 };
-
-/**
- * .what = each disk key that a skill's invocations have, by the skill's role
- */
-const getAllDiskKeysUsed = (input: {
-  chosen: ReturnType<typeof getAllMechBudgetsChosen>;
-}): { ref: RoleLinkRef; key: MechBudgetKey }[] =>
-  input.chosen.flatMap(({ mech: address, limits }) => {
-    const mech = asMechOfAddress({ address });
-    if (!mech) return [];
-    return MECH_BUDGET_KEYS_LISTED.flatMap((key) =>
-      key.startsWith('iron.disk.') && limits[key]
-        ? [{ ref: { repo: mech.repo, role: mech.role }, key }]
-        : [],
-    );
-  });

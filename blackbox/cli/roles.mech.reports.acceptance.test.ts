@@ -166,10 +166,18 @@ describe('roles.mech.reports.acceptance', () => {
         expect(said.stdout).toContain('cron://PT1H');
         expect(said.stdout).toContain('sock://tide.events');
         expect(repo.asPlain(said.stdout)).toMatchSnapshot();
-        const crons = await repo.rhx(['roles', 'triggs', 'crons', 'get']);
-        expect(crons.exit).toEqual(0);
-        expect(crons.stdout).toContain('cron://PT1H');
-        expect(crons.stdout).not.toContain('sock://tide.events');
+        const kinds = [
+          ['hooks', 'hook://brain.onStop'],
+          ['crons', 'cron://PT1H'],
+          ['socks', 'sock://tide.events'],
+        ];
+        for (const [kind = '', address = ''] of kinds) {
+          const one = await repo.rhx(['roles', 'triggs', kind, 'get']);
+          expect(one.exit).toEqual(0);
+          expect(one.stdout).toContain(address);
+          for (const [, peer = ''] of kinds)
+            if (peer !== address) expect(one.stdout).not.toContain(peer);
+        }
       });
     });
   });

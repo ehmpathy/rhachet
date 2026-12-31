@@ -7,10 +7,9 @@ import {
   type MechBudgetFrom,
   type MechBudgetKey,
 } from '@src/domain.objects/mech/MechBudgetKey';
-import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import { asRoleAddress } from '@src/domain.operations/mech/address/asRoleAddress';
 import { asMechBudgetAmount } from '@src/domain.operations/mech/budget/asMechBudgetAmount';
 import type { MechBudgetChosen } from '@src/domain.operations/mech/budget/getAllMechBudgetsChosen';
+import { getOneMechLimitsFitted } from '@src/domain.operations/mech/budget/getOneMechLimitsFitted';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 
@@ -83,8 +82,10 @@ export const asMechCostReport = (input: {
 }): MechCostOfMech[] =>
   Array.from(input.tallied, (tally) => {
     const { skill, trigg, looks } = tally;
-    const limits =
-      input.chosen.find((one) => isChosenFor({ one, tally }))?.limits ?? null;
+    const limits = getOneMechLimitsFitted({
+      chosen: input.chosen,
+      of: { skill, trigg, invoke: tally.invoke, role: null },
+    });
     const keeper = input.keepers.find((one) => one.skill === skill);
     const keys = MECH_BUDGET_KEYS_LISTED.flatMap((key): MechCostOfKey[] => {
       const budget = limits?.[key] ?? null;
@@ -131,26 +132,6 @@ export const asMechCostReport = (input: {
   }).sort(
     (a, b) => a.skill.localeCompare(b.skill) || b.invocations - a.invocations,
   );
-
-/**
- * .what = the first line of the flat file that fits an invocation, as a gate reads it
- */
-const isChosenFor = (input: {
-  one: MechBudgetChosen;
-  tally: MechCostTallied;
-}): boolean => {
-  const { one, tally } = input;
-  const mech = asMechOfAddress({ address: tally.skill });
-  const isMech =
-    one.mech === tally.skill ||
-    one.mech === '*' ||
-    (mech !== null && one.mech === `${asRoleAddress(mech)}/*`);
-  return (
-    isMech &&
-    (one.trigg === '*' || one.trigg === tally.trigg) &&
-    (one.invoke === '*' || one.invoke === tally.invoke)
-  );
-};
 
 type KeyUnmarked = Omit<MechCostOfKey, 'mark'>;
 

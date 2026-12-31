@@ -9,6 +9,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
 ✨ hooks
    └─ no changes needed
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -33,18 +35,26 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -309,7 +319,7 @@ quant
 
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case2] a mod edited after the last render when: [t0.1] the sweep prices every role before a render then: the sweep stdout matches its snapshot 1`] = `
 "🧢 1 boot spec — none declare a budget
-   ├─ 541 tokens (no budget)  .agent/repo=test/role=surfer/boot.yml (linked)  [~] modded, view not current (rhx init --hooks)
+   ├─ 539 tokens (no budget)  .agent/repo=test/role=surfer/boot.yml (linked)  [~] modded, view not current (rhx init)
    │
    └─ swept
       ├─ .agent/repo=*/role=*/boot.yml
@@ -367,7 +377,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ RoleModViewStaleError: the modded view of role=surfer is stale: the mod or its published role changed after the last render
-fix = run rhx init --hooks, which re-renders every boot and the view from the mod
+fix = run rhx init, which re-renders every boot and the view from the mod
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -509,6 +519,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case3] a 
 🔭 search for linked roles with hooks...
 
 🫧 no roles with hooks found
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 ",
 }
@@ -658,7 +670,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5] a 
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=lifeguard/readme.md
    │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
@@ -679,6 +691,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5] a 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1086,6 +1106,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case8] a 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1528,6 +1556,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1]
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -1667,6 +1703,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2]
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1808,6 +1852,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -1947,6 +1999,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2091,6 +2151,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -2233,6 +2301,14 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2454,7 +2530,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case14] a
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=lifeguard/readme.md
    │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
@@ -2475,6 +2551,15 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case14] a
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   ├─ test/lifeguard
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2811,6 +2896,14 @@ quant
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -2919,21 +3012,31 @@ quant
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
+🧢 .agent/repo=.mods
+   ├─ rendered
+   │  └─ role=surfer
+   │
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
 🧢 .agent/repo=.mods
-   ├─ rendered
-   │  └─ role=surfer
-   ├─ refused, with no linked role to carry it
-   │  └─ role=lifeguard — ✋ ConstraintError: the mod of role=lifeguard is refused: its \`of: test/lifeguard\` names a role that is not linked
-   │     └─ fix = link it first (rhx init --roles test/lifeguard), or point \`of:\` at a linked role
-   │
-   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+   └─ refused, with no linked role to carry it
+      └─ role=lifeguard — ✋ ConstraintError: the mod of role=lifeguard is refused: its \`of: test/lifeguard\` names a role that is not linked
+         └─ fix = link it first (rhx init --roles test/lifeguard), or point \`of:\` at a linked role
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -3069,6 +3172,14 @@ quant
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -3101,7 +3212,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/rule.require.hand-wax.md)
-fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -3178,18 +3289,26 @@ quant
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -3213,7 +3332,7 @@ quant
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/rule.require.hand-wax.md)
-   │     └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+   │     └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
    │
    └─ ask your human before you delete a mod
 
@@ -3313,18 +3432,26 @@ quant
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -3439,6 +3566,14 @@ quant
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

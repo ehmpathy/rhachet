@@ -9,7 +9,7 @@ import { setHookDispatchManifest } from './setHookDispatchManifest';
 
 /**
  * .what = rewrite a manifest the sync cannot read: keep each row that parses, drop each that does not
- * .why = a dispatcher that meets a corrupt manifest refuses every call and names `rhx init --hooks`
+ * .why = a dispatcher that meets a corrupt manifest refuses every call and names `rhx init`
  *   as the fix; that sync reads the same file, so it must read past a corrupt row, or the fix loops
  *
  * .note = an absent or readable manifest is left untouched, and `linesDropped` is 0

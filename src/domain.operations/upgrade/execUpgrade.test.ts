@@ -38,6 +38,12 @@ jest.mock(
     initRolesFromPackages: jest.fn(),
   }),
 );
+jest.mock(
+  '@src/domain.operations/init/roles/link/syncAndReportLinkedRolesAnew',
+  () => ({
+    syncAndReportLinkedRolesAnew: jest.fn(),
+  }),
+);
 /**
  * .what = the ONE collaborator replaced here; the rest of the module stays real
  * .why = this suite needs the hook sync to FAULT — it aggregates per-brain faults into

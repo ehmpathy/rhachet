@@ -1,27 +1,19 @@
-import { HelpfulError, MalfunctionError } from 'helpful-errors';
-
-import type { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import type { BrainSpecifier } from '@src/domain.objects/BrainSpecifier';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
 import { withBrainDirSettingsShield } from '@src/domain.operations/actor/enrolled/withBrainDirSettingsShield';
 import { getActorsManifest } from '@src/domain.operations/actor/manifest/getActorsManifest';
+import { asHookAuthorOfRole } from '@src/domain.operations/brains/asHookAuthorOfRole';
 import { getBrainsDetectedAndSupplied } from '@src/domain.operations/brains/getBrainsDetectedAndSupplied';
 import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
 import { isBrainClaudeCode } from '@src/domain.operations/brains/isBrainClaudeCode';
-import { setActorSettingsDerived } from '@src/domain.operations/enroll/setActorSettingsDerived';
-import { asRepoSlugKind } from '@src/domain.operations/role/asRepoSlugKind';
-import { isRoleWantedHere } from '@src/domain.operations/role/isRoleWantedHere';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
-import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 
 import { lstatSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
 import { asHookChangeSummary } from './asHookChangeSummary';
-import { asHookChangeTally } from './asHookChangeTally';
 import { asHookDiscoveryFaultLines } from './asHookDiscoveryFaultLines';
 import { asHookDispatchRepairLines } from './asHookDispatchRepairLines';
 import { asHookDispatchSwapLines } from './asHookDispatchSwapLines';
@@ -29,10 +21,14 @@ import { asHookFaultFieldLines } from './asHookFaultFieldLines';
 import { asHookFaultRows } from './asHookFaultRows';
 import { asHookSyncRowLines } from './asHookSyncRowLines';
 import { asHookSyncTotalRows } from './asHookSyncTotalRows';
+import { asHooksForbiddenLines } from './asHooksForbiddenLines';
+import { getAllActorsWithHookRules } from './getAllActorsWithHookRules';
 import { getBrainsOfRootHookPass } from './getBrainsOfRootHookPass';
 import { getOneHookChangeTally } from './getOneHookChangeTally';
 import { getOneHookOrphanCount } from './getOneHookOrphanCount';
+import { isRoleHooksSpared } from './isRoleHooksSpared';
 import { syncHookDispatchersIntoTarget } from './syncHookDispatchersIntoTarget';
+import { syncHooksOfEnrolledActors } from './syncHooksOfEnrolledActors';
 import { syncRoleHooksIntoTarget } from './syncRoleHooksIntoTarget';
 
 /**
@@ -79,10 +75,11 @@ export const syncHooksForLinkedRoles = async (
   const errors: Array<{ source: string; error: Error }> = [];
 
   // get linked roles with hooks
-  const { roles, errors: discoverErrors } = await getLinkedRolesWithHooks(
-    { rolesHeld: null },
-    context,
-  );
+  const {
+    roles,
+    errors: discoverErrors,
+    bans,
+  } = await getLinkedRolesWithHooks({ rolesHeld: null }, context);
 
   // part the roles whose package is broken for now from the rest
   //
@@ -111,6 +108,13 @@ export const syncHooksForLinkedRoles = async (
         });
   }
 
+  // say which hooks a ban of the repo leaves out, each guard among them by name (F297)
+  const linesOfBans = asHooksForbiddenLines({ bans });
+  if (linesOfBans.length > 0) {
+    console.log('');
+    linesOfBans.forEach((line) => console.log(line));
+  }
+
   // the brains the root pass targets, by detection unless named
   //
   // .note = the brains are detected BEFORE the shield opens: the shield puts a real
@@ -133,14 +137,30 @@ export const syncHooksForLinkedRoles = async (
     isBrainClaudeCode({ brain }),
   );
 
-  // no role holds a hook: still repair a corrupt manifest and settle the root's dispatchers, since
-  //   a `*` wire left at an absent or corrupt manifest refuses every tool until this sync runs
+  // the authors whose hooks have a place here; every other is an orphan. a role whose hooks stay is none
+  const authorsDesired = new Set([
+    ...roles.flatMap((role) => [
+      asHookAuthorOfRole({ repo: role.repo, role: role.slug }),
+    ]),
+    ...faultsSpared.flatMap((one) => [
+      asHookAuthorOfRole({ repo: one.repoSlug, role: one.roleSlug }),
+    ]),
+  ]);
+
+  // each role whose fault is told already, so no actor tells it again
+  const sourcesOfDiscovery = discoverErrors.flatMap((one) => [
+    asHookAuthorOfRole({ repo: one.repoSlug, role: one.roleSlug }),
+  ]);
+
+  // no role has a hook: still take out the last one's rules, repair a corrupt manifest and settle the
+  //   root's dispatchers, since a `*` wire left at an absent or corrupt manifest refuses every tool
+  //   until this sync runs
   if (roles.length === 0) {
     console.log('');
     console.log('🫧 no roles with hooks found');
     const settleRoot = () =>
       syncHookDispatchersIntoTarget(
-        { brains: brainsTarget, configTargetDir: null },
+        { authorsDesired, brains: brainsTarget, configTargetDir: null },
         context,
       );
     const settled = isClaudeCodeTargeted
@@ -163,16 +183,39 @@ export const syncHooksForLinkedRoles = async (
       console.log('');
       lines.forEach((line) => console.log(line));
     }
+    const linesOfOrphans = asHookSyncTotalRows({
+      created: 0,
+      updated: 0,
+      deleted: 0,
+      orphansRemoved: getOneHookOrphanCount({ removed: settled.removed }),
+    });
+    if (linesOfOrphans.length > 0) {
+      console.log('');
+      console.log('✨ hooks');
+      for (const line of asTreeBranchLines({
+        rows: linesOfOrphans,
+        indent: '   ',
+      }))
+        console.log(line);
+    }
     console.log('');
     for (const { error } of settled.faults)
       errors.push({ source: 'sync:root', error });
-    if (settled.faults.length > 0)
+
+    // and out of each actor that has a rule left
+    const ofActors = await syncHooksOfEnrolledActors({
+      actors: await getAllActorsWithHookRules({ repoPath: context.gitroot }),
+      sourcesTold: sourcesOfDiscovery,
+      repoPath: context.gitroot,
+    });
+    errors.push(...ofActors.errors);
+    if (settled.faults.length + ofActors.errors.length > 0)
       console.log(asHookSyncFailureHeader({ count: errors.length }));
     return { errors, spared };
   }
 
-  // report found roles with tree structure, under a header of its own where a fault tree came first
-  if (discoverErrors.length > 0) {
+  // report found roles with tree structure, under a header of its own where another tree came first
+  if (discoverErrors.length > 0 || linesOfBans.length > 0) {
     console.log('');
     console.log('🔭 found the hooks of the rest');
   }
@@ -180,12 +223,6 @@ export const syncHooksForLinkedRoles = async (
     rows: roles.map((role) => `${role.repo}/${role.slug}`),
     indent: '   ',
   }).forEach((line) => console.log(line));
-
-  // build set of linked authors for orphan detection; a role whose hooks stay is no orphan
-  const authorsDesired = new Set([
-    ...roles.map((role) => `repo=${role.repo}/role=${role.slug}`),
-    ...faultsSpared.map((one) => `repo=${one.repoSlug}/role=${one.roleSlug}`),
-  ]);
 
   console.log('');
   console.log('🪝 apply hooks to brains...');
@@ -315,51 +352,21 @@ export const syncHooksForLinkedRoles = async (
   // close the summary only where one printed, so a fault-only run leaves one blank, not two
   if (hasRuleChanges || (!hasChanges && countRootFaults === 0)) console.log('');
 
-  // derive every enrolled actor's settings.of.repo.json from the repo actor's, narrowed
-  // to THAT actor's own roles — the same derivation enroll runs at spawn, so an
-  // actor's settings never drift from the repo actor's, and never carry a hook of a
-  // role the actor was not enrolled in (usecase.9)
+  // then every enrolled actor's own settings, narrowed to its own roles
   //
-  // 🔴 never a second sync into each actor's brain dir: there `settings.json` is the grove
-  //   arrow into the human's home settings, so a write by that name would land the roles'
-  //   hooks in `~/.claude/settings.json` (inventory.of=requirements.case=9)
-  //
-  // 🟡 .note = the repo actor is included: this pass is init's one writer of its
-  //   `claudeMdExcludes` (enroll writes them only at spawn). with no manifest its hooks come
-  //   back unchanged; under `.agent/actors.yml` it narrows from the linked roles' union like
-  //   every other actor, and only its authorless hooks merge back
   // 🟡 .note = the actors and their settings are read from the git root, as the gate above
   //   reads the manifest — a subdir run must derive the same actors a root run does
-  const actorsEnrolled = getAllActorsOndisk({ repoPath: context.gitroot });
-  if (actorsEnrolled.length > 0) {
-    // derive each actor's settings, one at a time and in order; a fault is collected, so one
-    //   broken actor never skips the rest. the actor row carries the SAME +N/~N/-N summary
-    //   the brain rows do (rule.forbid.snapshot-visual-blemishes: the two rows share a shape)
-    const actorRows: Parameters<
-      typeof asEnrolledActorsHookSyncLines
-    >[0]['actors'] = [];
-    // .note = deliberate mutation — the actors derive one at a time, in order, so the rows
-    //   print in the order the actors were read; the list is local to this block
-    for (const actor of actorsEnrolled) {
-      const { outcome, upgrades, fault } =
-        await getOneEnrolledActorSettingsOutcome({
-          actor,
-          repoPath: context.gitroot,
-        });
-      if (fault)
-        errors.push({ source: `sync:actor=${actor.exid}`, error: fault });
-      actorRows.push({
-        actorExid: actor.exid,
-        outcome,
-        upgrades,
-        hint: asErrorHintOrNull({ error: fault }),
-      });
-    }
-    asEnrolledActorsHookSyncLines({ actors: actorRows }).forEach((line) =>
-      console.log(line),
-    );
-    console.log('');
-  }
+  const ofActors = await syncHooksOfEnrolledActors({
+    actors: getAllActorsOndisk({ repoPath: context.gitroot }),
+    sourcesTold: [
+      ...sourcesOfDiscovery,
+      ...syncResult.errors.flatMap(({ role }) => [
+        asHookAuthorOfRole({ repo: role.repo, role: role.slug }),
+      ]),
+    ],
+    repoPath: context.gitroot,
+  });
+  errors.push(...ofActors.errors);
 
   // the ONE header a fault set gets, owned here and printed once, after every phase has
   //   reported its own rows in place. a caller (`invokeInit`, `execUpgrade`) reads `errors`
@@ -368,74 +375,6 @@ export const syncHooksForLinkedRoles = async (
     console.log(asHookSyncFailureHeader({ count: errors.length }));
 
   return { errors, spared };
-};
-
-/**
- * .what = whether a role that discovery could not read has its installed hooks left alone
- * .why = only a package that could not be read, of a role still wanted here, leaves open what
- *   that role declares. a role absent from a registry that was read has its answer: it is gone
- */
-const isRoleHooksSpared = (input: {
-  fault: Awaited<ReturnType<typeof getLinkedRolesWithHooks>>['errors'][number];
-  gitroot: string;
-}): boolean => {
-  const { repoSlug, roleSlug, phase } = input.fault;
-  if (phase === 'find') return false;
-  if (asRepoSlugKind({ slug: repoSlug }) !== 'package') return false;
-  return isRoleWantedHere({
-    ref: { repo: repoSlug, role: roleSlug },
-    gitroot: input.gitroot,
-  });
-};
-
-/**
- * .what = derive one enrolled actor's settings, and settle it into the shape its report row
- *   reads: the change summary or the fault, and the fault itself (always an Error) for the
- *   caller's error list
- * .why = a fault is collected, never thrown, so one broken actor never skips the rest
- */
-const getOneEnrolledActorSettingsOutcome = async (input: {
-  actor: ActorOndisk;
-  repoPath: string;
-}): Promise<{
-  outcome: { changes: string } | { error: Error };
-  upgrades: { excludes: { dropped: string[] } };
-  fault: Error | null;
-}> => {
-  try {
-    const derived = await setActorSettingsDerived(input);
-    const tally = asHookChangeTally(derived.hooks);
-    const changes = asHookChangeSummary({
-      created: tally.created.length,
-      updated: tally.updated.length,
-      deleted: tally.deleted.length,
-    });
-    // what the derivation upgraded in the prior settings, by noun, then by state
-    const upgrades = {
-      excludes: {
-        dropped: derived.excludes.before.filter(
-          (pattern) => !derived.excludes.after.includes(pattern),
-        ),
-      },
-    };
-    return { outcome: { changes }, upgrades, fault: null };
-  } catch (error) {
-    // an allowlist: a classed or fs fault is this actor's row; a code defect surfaces loud
-    if (isCodeDefectError({ error })) throw error;
-    const fault =
-      error instanceof Error
-        ? error
-        : new MalfunctionError('actor settings derivation rejected', {
-            actorExid: input.actor.exid,
-            reason: error,
-            hint: 'rerun `rhx init --hooks`; if it fails again, report this output as a rhachet bug',
-          });
-    return {
-      outcome: { error: fault },
-      upgrades: { excludes: { dropped: [] } },
-      fault,
-    };
-  }
 };
 
 /**
@@ -476,16 +415,6 @@ const getRealpathOrNull = (input: { path: string }): string | null => {
     if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return null;
     throw error;
   }
-};
-
-/**
- * .what = the `hint` a HelpfulError carries, or null
- * .why = an actor row names the fault's class; the hint beneath it names the fix
- */
-const asErrorHintOrNull = (input: { error: Error | null }): string | null => {
-  if (!(input.error instanceof HelpfulError)) return null;
-  const hint: unknown = input.error.metadata?.hint;
-  return typeof hint === 'string' ? hint : null;
 };
 
 /**

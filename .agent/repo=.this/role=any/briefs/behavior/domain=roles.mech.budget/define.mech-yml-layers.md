@@ -128,7 +128,7 @@ every value carries its unit, so a reader never asks "256 of what?".
 - `iron.cpu.rate`, `iron.ram.size`, and `proc.depth` reach the invocation and what a keeper leaves alive; `time.*` totals the invocation alone
 - `time.*` and `proc.depth` never sit under `budget.sum`: a total has no sum at one moment, and a depth is per root
 - `iron.cpu.rate` times `time.wall` bounds `time.cpu`: `'CORE 2'` over `'PT90S'` is at most 180s, so a `time.cpu` above it
-  never breaches first, and `rhx init` warns of it
+  never breaches first. `rhx init` names one that a skill of this repo has
 - `time.wall` counts the time an invocation is awake: ctrl-z stops its clock, till `fg`
 - a cap this box cannot keep (a disk key on an old kernel, or a sum that systemd did not set within 5 s) is named by the record, and once by the next stop or boot; the skill
   runs, and its other caps bind
