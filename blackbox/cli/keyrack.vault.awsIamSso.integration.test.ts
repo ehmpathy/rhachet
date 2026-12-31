@@ -2813,7 +2813,7 @@ describe('keyrack vault aws.config', () => {
       then('output names the absent cli and how to install it', () => {
         const output = result.stdout + result.stderr;
         expect(output).toContain('aws cli not found');
-        expect(output).toContain('install the aws cli v2');
+        expect(output).toContain('install aws cli v2.22+');
       });
 
       then('stdout matches snapshot', () => {

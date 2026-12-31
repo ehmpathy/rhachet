@@ -1261,7 +1261,7 @@ exports[`keyrack vault aws.config given: [case37] the export under a burst and u
   "stdout": "
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
-      ├─ status: errored 💥
+      ├─ status: errored ✋
       └─ tip: a file blocks the aws export cache dir — fix: move aside the file at /TMP_REPO/.rhachet/keyrack/cache/aws.export, then retry; the disk said EEXIST
 
 ",
