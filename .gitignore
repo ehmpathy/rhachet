@@ -1,6 +1,7 @@
 **/.claude/scheduled_tasks*
 *.bak.*
 *.bc
+/bin/run.bun.rhachet-*
 *.local.json
 *.log
 *.tsbuildinfo

@@ -29,7 +29,7 @@ const REPO_ROOT = join(__dirname, '../../..');
  *   `execUpgrade.ts`'s note beside `lifecycleHooks: 'skip'`, decide whether the opt-out
  *   holds for the new member, and THEN record the decision here.
  */
-const OPTIONAL_DEPS_DECLARED_EXPECTED = ['node-pty'] as const;
+const OPTIONAL_DEPS_DECLARED_EXPECTED = ['bun', 'node-pty'] as const;
 
 /**
  * .what = the lifecycle-hook field names npm runs on a DEPENDENCY install
@@ -59,6 +59,7 @@ const NPM_DEPENDENCY_INSTALL_HOOKS = [
  *   a member added here with no citation has been waved past rather than proven.
  */
 const OPTIONAL_DEP_HOOKS_ACCOUNTED_FOR: Record<string, string> = {
+  bun: 'its postinstall only copies the `@oven/bun-<platform>` binary into `bin/bun.exe`; skipped, that file stays a stub, and `bin/run.bun` refuses a stub and execs the `@oven` binary itself, or falls to jit — proven by `[t1]`, `[t6]`, `[t12]`, `[t13]` in blackbox/cli/run.dispatch.acceptance.test.ts',
   'node-pty':
     'its hook only CHECKS for a prebuild and exits 0 when one is present — proven by `[case7]` in getPtyModuleOrNull.consumer.integration.test.ts, which installs the declared version with the same opt-out `execUpgrade` passes and then loads the addon and spawns a real pty',
 };

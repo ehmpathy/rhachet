@@ -57,6 +57,24 @@ jobs:
       - name: build
         run: npm run build
 
+      # the release ships via npm, so the packlist is checked with npm: the four bundle files must ship, and no sourcemap or .bc under bin/
+      - name: verify packlist
+        run: |
+          # npm's own error stays visible, and a failed pack stops here rather than read as absent bundles
+          PACK_JSON=$(npm pack --dry-run --json --ignore-scripts) || { echo "::error::packlist: npm pack failed; see its error above"; exit 1; }
+          PACKED_PATHS=$(printf '%s' "$PACK_JSON" | jq -r '.[0].files[].path')
+          for PATH_EXPECTED in bin/run.bun.rhachet-run.js bin/run.bun.rhachet-run.js.jsc bin/run.bun.rhachet-roles.js bin/run.bun.rhachet-roles.js.jsc; do
+            if ! printf '%s\n' "$PACKED_PATHS" | grep -qxF "$PATH_EXPECTED"; then
+              echo "::error::packlist: $PATH_EXPECTED is absent from the tarball. list it in package.json files, then rebuild"
+              exit 1
+            fi
+          done
+          if printf '%s\n' "$PACKED_PATHS" | grep -qE '^bin/.*\.(map|bc)$'; then
+            echo "::error::packlist: a sourcemap or .bc under bin/ would ship. exclude it in package.json files"
+            exit 1
+          fi
+          echo "packlist: four bundle files present, no sourcemap or .bc under bin/"
+
       - name: publish
         id: publish
         continue-on-error: true

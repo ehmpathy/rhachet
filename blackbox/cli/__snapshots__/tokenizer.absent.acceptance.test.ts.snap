@@ -1,0 +1,26 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`tokenizer absent under bun given: [case1] a layout with no js-tiktoken when: [t0] the built loader runs under the pinned bun then: the loader message renders as snapshotted, as the probe reads it 1`] = `
+"💥 MalfunctionError: js-tiktoken could not be loaded, so tokens cannot be counted
+
+{
+  "hint": "js-tiktoken is a declared dependency of rhachet; reinstall rhachet with pnpm install or npm install, so its node_modules contain it"
+}"
+`;
+
+exports[`tokenizer absent under bun given: [case2] a copy of the roles bundle, where no js-tiktoken resolves when: [t0] roles cost runs over a fresh brief then: the frame a human reads renders as snapshotted, its temp paths masked 1`] = `
+"
+💥 MalfunctionError: js-tiktoken could not be loaded, so tokens cannot be counted
+
+{
+  "hint": "js-tiktoken is a declared dependency of rhachet; reinstall rhachet with pnpm install or npm install, so its node_modules contain it",
+  "cause": {
+    "class": "Error",
+    "message": "<bun resolver message>"
+  }
+}
+
+[args] roles,cost,--repo,.this,--role,any
+
+"
+`;

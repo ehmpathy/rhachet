@@ -1,25 +1,135 @@
 #!/usr/bin/env bash
 ######################################################################
-# .what = bun dispatcher for rhachet CLI
-# .why = routes to bun-compiled binaries for optimal perf
+# .what = bun dispatcher for rhachet cli
+# .why = routes to bytecode bundles on the pinned bun, for optimal perf
 #
 # architecture:
-#   run           → run.bun.rhachet-run.bc
-#   roles boot    → run.bun.rhachet-roles.bc
-#   roles cost    → run.bun.rhachet-roles.bc
+#   run           → run.bun.rhachet-run.js
+#   roles boot    → run.bun.rhachet-roles.js
+#   roles cost    → run.bun.rhachet-roles.js
+#
+# each bundle sits beside a .jsc bytecode file that only the pinned bun reads
+# (package.json optionalDependencies.bun, exact). where no pinned bun runs, or the
+# bundle is absent, this falls to run.jit: same output, slower.
 #
 # .note = bin/run handles dispatch to here vs run.jit
+#
+# .note = past the SCRIPT_DIR line, the bun lookup forks no process — builtins only. a fork
+#   costs ~5ms and this runs on every call, so a `$(...)`, `wc`, `uname`, or `cd` in the
+#   functions below is a latency regression. the SCRIPT_DIR line itself forks once, as bin/run does
 ######################################################################
 
 # resolve script directory (handles symlinks)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# .what = whether a path is a real runtime binary, not bun's pre-postinstall stub
+# .why = a blocked postinstall leaves a stub at bin/bun.exe; an exec of it cannot fall back
+# .note = reads the first four bytes: an elf header (linux) or a 64-bit mach-o header (darwin)
+#   usage: is_real_binary path=/some/bun
+is_real_binary() {
+  local BINARY_PATH="${1#path=}"
+  [ -f "$BINARY_PATH" ] && [ -x "$BINARY_PATH" ] || return 1
+  local MAGIC
+  LC_ALL=C read -r -n 4 MAGIC < "$BINARY_PATH" || return 1
+  [ "$MAGIC" = $'\x7f'ELF ] || [ "$MAGIC" = $'\xcf\xfa\xed\xfe' ]
+}
+
+# .what = the @oven platform variants this host can run, most likely first
+# .why = a non-avx2 cpu dies with an illegal instruction on a non-baseline bun, so the order is a correctness need
+# .note = $OSTYPE and $HOSTTYPE are bash's own, so no uname fork
+set_platform_variants() {
+  PLATFORM_VARIANTS=""
+  local IS_MUSL=false
+  case "$OSTYPE-$HOSTTYPE" in
+    linux*-x86_64)
+      [ -e /lib/ld-musl-x86_64.so.1 ] && IS_MUSL=true
+      if [ "$IS_MUSL" = true ]; then
+        PLATFORM_VARIANTS="bun-linux-x64-musl bun-linux-x64-musl-baseline"
+        return 0
+      fi
+      local LINE
+      while read -r LINE; do
+        if [[ "$LINE" == flags* ]]; then
+          if [[ "$LINE" == *avx2* ]]; then
+            PLATFORM_VARIANTS="bun-linux-x64 bun-linux-x64-baseline"
+          else
+            PLATFORM_VARIANTS="bun-linux-x64-baseline bun-linux-x64"
+          fi
+          return 0
+        fi
+      done < /proc/cpuinfo
+      PLATFORM_VARIANTS="bun-linux-x64 bun-linux-x64-baseline"
+      ;;
+    linux*-aarch64)
+      [ -e /lib/ld-musl-aarch64.so.1 ] && IS_MUSL=true
+      if [ "$IS_MUSL" = true ]; then
+        PLATFORM_VARIANTS="bun-linux-aarch64-musl"
+      else
+        PLATFORM_VARIANTS="bun-linux-aarch64"
+      fi
+      ;;
+    darwin*-arm64 | darwin*-aarch64) PLATFORM_VARIANTS="bun-darwin-aarch64" ;;
+    darwin*-x86_64) PLATFORM_VARIANTS="bun-darwin-x64 bun-darwin-x64-baseline" ;;
+  esac
+}
+
+# .what = set BUN_BINARY to the pinned bun, or empty
+# .why = a bundle's .jsc runs only on the bun that wrote it, so the dispatcher must find that exact bun or fall to jit
+# .note = pnpm and npm hoist `bun` beside rhachet; a nested install holds it under rhachet.
+#   `..` after a symlinked `bun` dir resolves from the symlink's target, which is where
+#   pnpm keeps the @oven variants
+set_bun_binary() {
+  BUN_BINARY=""
+  local BUN_DIR IS_VARIANTS_READ=false
+  for BUN_DIR in "$SCRIPT_DIR/../node_modules/bun" "$SCRIPT_DIR/../../bun"; do
+    [ -d "$BUN_DIR" ] || continue
+
+    # postinstall ran: bun placed the real binary here
+    if is_real_binary path="$BUN_DIR/bin/bun.exe"; then
+      BUN_BINARY="$BUN_DIR/bin/bun.exe"
+      return 0
+    fi
+
+    # postinstall blocked: the @oven variant sits beside the bun package
+    # .note = the variants are read at most once per call, since the cpuinfo read is the costly part
+    if [ "$IS_VARIANTS_READ" = false ]; then
+      set_platform_variants
+      IS_VARIANTS_READ=true
+    fi
+    local VARIANT SCOPE_DIR
+    for VARIANT in $PLATFORM_VARIANTS; do
+      for SCOPE_DIR in "$BUN_DIR/../@oven" "$BUN_DIR/node_modules/@oven"; do
+        if is_real_binary path="$SCOPE_DIR/$VARIANT/bin/bun"; then
+          BUN_BINARY="$SCOPE_DIR/$VARIANT/bin/bun"
+          return 0
+        fi
+      done
+    done
+  done
+}
+
+# .what = exec the bundle on the pinned bun, else fall to jit
+# .why = one exit path per command, so an absent bun or bundle degrades to slower output, never to a failed call
+#   usage: dispatch_bundle bundle=run.bun.rhachet-run.js -- "$@"
+dispatch_bundle() {
+  local BUNDLE="$SCRIPT_DIR/${1#bundle=}"
+  shift 2
+  set_bun_binary
+  # .note = a plain `bun <file>` reads the cwd's bunfig.toml (preloads too) and .env, and may
+  #   auto-install an absent import. the cwd is a consumer's repo, so each is turned off: rhachet
+  #   runs the same code with the same env as under jit, whatever the consumer keeps there
+  if [ -n "$BUN_BINARY" ] && [ -f "$BUNDLE" ]; then
+    exec "$BUN_BINARY" --no-install --config=/dev/null --env-file=/dev/null "$BUNDLE" "$@"
+  fi
+  exec "$SCRIPT_DIR/run.jit" "$@"
+}
+
 case "$1" in
   run)
-    exec "$SCRIPT_DIR/run.bun.rhachet-run.bc" "$@"
+    dispatch_bundle bundle=run.bun.rhachet-run.js -- "$@"
     ;;
   roles)
-    exec "$SCRIPT_DIR/run.bun.rhachet-roles.bc" "$@"
+    dispatch_bundle bundle=run.bun.rhachet-roles.js -- "$@"
     ;;
   *)
     # fallback to jit for unexpected commands routed here

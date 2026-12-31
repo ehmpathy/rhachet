@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { asBrainTokenMemoKey } from './asBrainTokenMemoKey';
 import { getOneBrainTokenMemo } from './getOneBrainTokenMemo';
 import { getOneBrainTokenMemoPath } from './getOneBrainTokenMemoPath';
+import { loadBrainTokenCounter } from './loadBrainTokenCounter';
 import { setOneBrainTokenMemo } from './setOneBrainTokenMemo';
 
 /**
@@ -25,7 +26,7 @@ const BRAIN_TOKEN_MEMO_CAP = 4096;
 
 /**
  * .what = the ONE owner of the lazy tokenizer boundary
- * .why = `js-tiktoken` must stay out of the bun binary's eval graph, and exactly one file
+ * .why = `js-tiktoken` must stay out of the bun bundle's eval graph, and exactly one file
  *        should say so. two callers that each hold their own lazy load are two statements of
  *        one boundary contract — they agree until one is edited, and the perf invariant is
  *        what silently breaks when they diverge.
@@ -66,7 +67,7 @@ export const getOneBrainTokenCounter = async (
   // .note = deliberate mutation: the encoder is memoized once loaded, so a run loads it once
   let countTokensReal: BrainTokenCounter | null = null;
   const countTokensMissed = (words: string): number => {
-    countTokensReal = countTokensReal ?? load();
+    countTokensReal = countTokensReal ?? loadBrainTokenCounter({ via: load });
     return countTokensReal({ of: { words } }).tokens;
   };
 

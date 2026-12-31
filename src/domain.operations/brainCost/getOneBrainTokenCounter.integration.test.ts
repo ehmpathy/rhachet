@@ -1,3 +1,4 @@
+import { getError, MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -188,6 +189,37 @@ describe('getOneBrainTokenCounter', () => {
 
       then('the encoder loads once and counts both times', () => {
         expect(result.calls).toEqual({ loads: 1, counts: 2 });
+      });
+    });
+  });
+
+  given('[case6] an encoder whose module will not resolve', () => {
+    const cwd = genRepo({ slug: 'getOneBrainTokenCounter-c6', agent: true });
+
+    when('[t0] a text is counted on a memo miss', () => {
+      const result = useBeforeAll(async () => {
+        const countTokens = await getOneBrainTokenCounter(
+          { memo: { cwd } },
+          {
+            load: () => {
+              throw new Error("Cannot find module 'js-tiktoken'");
+            },
+          },
+        );
+        return {
+          error: getError(() => countTokens({ of: { words: 'a wave' } })),
+        };
+      });
+
+      then('the count fails loud with the install hint', () => {
+        expect(result.error).toBeInstanceOf(MalfunctionError);
+        expect(result.error.message).toContain(
+          'js-tiktoken could not be loaded',
+        );
+      });
+
+      then('no count is memoized', () => {
+        expect(existsSync(getOneBrainTokenMemoPath({ cwd }))).toBe(false);
       });
     });
   });

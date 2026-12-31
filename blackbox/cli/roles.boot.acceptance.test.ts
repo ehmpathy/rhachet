@@ -62,7 +62,7 @@ describe('rhachet roles boot', () => {
 
       /**
        * .why = this row walks the BUN `roles` entry (`bin/run` dispatches `roles` to
-       *        `run.bun.rhachet-roles.bc`), a process root with its own last error handler,
+       *        `run.bun.rhachet-roles.js`), a process root with its own last error handler,
        *        which maps a ConstraintError to exit 2
        */
       then('exits 2 — a caller-fixable constraint, never a malfunction', () => {

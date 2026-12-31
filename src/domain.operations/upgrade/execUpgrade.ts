@@ -269,6 +269,11 @@ export const execUpgrade = async (
   //       every platform we support, so the hook is a no-op and `skip` is a no-op with
   //       it. that is MEASURED, not inferred — see `[case7]` in
   //       getPtyModuleOrNull.consumer.integration.test.ts
+  //     - rhachet carries bun (optional, pinned), whose postinstall only copies its
+  //       `@oven/bun-<platform>` binary into `bin/bun.exe`. with `skip` that file stays a
+  //       stub, and `bin/run.bun` never execs a stub: it runs the `@oven` binary itself, or
+  //       falls to jit where none runs. proven by `[t1]`, `[t6]`, `[t12]`, `[t13]` in
+  //       blackbox/cli/run.dispatch.acceptance.test.ts
   //     - brain packages are third-party and their hooks are UNSURVEYED. `skip` is
   //       retained for them only because it is the extant behavior and a change here
   //       belongs to its own drive with its own evidence, never to a rider on this one
