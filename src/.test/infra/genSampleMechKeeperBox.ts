@@ -142,6 +142,7 @@ export const genSampleMechKeeperBox = (input: {
           killed: 0,
           breachAt: null,
           met: { own: 0, role: 0, repo: 0, below: 0 },
+          cpuBefore: null,
         }),
       });
     },

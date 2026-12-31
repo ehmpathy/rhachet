@@ -7,6 +7,7 @@ import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugs
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
 import { generateRhachetUseTs } from '@src/domain.operations/init/config/generateRhachetUseTs';
 import { execInitStep } from '@src/domain.operations/init/execInitStep';
+import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
 import { persistPrepareEntries } from '@src/domain.operations/init/prep/persistPrepareEntries';
 import { setPrepareRhachetRolesDelta } from '@src/domain.operations/init/prep/setPrepareRhachetRolesDelta';
 import { assertInitRoleFociDeclared } from '@src/domain.operations/init/roles/assertInitRoleFociDeclared';
@@ -392,11 +393,13 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           deltas !== null ||
           actorsManifest !== null ||
           options.hooks !== undefined;
+        //   .note = deliberate mutation: a step may break in part, told by itself already, and the stop tells of it too
+        const faultsInPart: InitStepFault[] = [];
         const faultsOfBoots = isBootOwed
           ? await execInitStep({
               step: 'the boots',
-              run: async () =>
-                (
+              run: async () => {
+                const { broke } = await (
                   await import(
                     '@src/domain.operations/init/boots/syncAndReportBrainDirBoots'
                   )
@@ -407,7 +410,9 @@ export const invokeInit = ({ program }: { program: Command }): void => {
                     symlinkPrior: layoutBeforeInits?.symlink ?? null,
                   },
                   context,
-                ),
+                );
+                faultsInPart.push(...broke);
+              },
             })
           : [];
 
@@ -420,12 +425,14 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           isRoleHere || options.hooks !== undefined
             ? await execInitStep({
                 step: 'the hooks',
-                run: async () =>
-                  (
+                run: async () => {
+                  const { broke } = await (
                     await import(
                       '@src/domain.operations/init/hooks/syncHooksForLinkedRoles'
                     )
-                  ).syncHooksForLinkedRoles({ brains }, context),
+                  ).syncHooksForLinkedRoles({ brains }, context);
+                  faultsInPart.push(...broke);
+                },
               })
             : [];
         if (options.hooks !== undefined && !brains) {
@@ -467,6 +474,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
                 ...faultsOfKeys,
                 ...faultsOfBoots,
                 ...faultsOfHooks,
+                ...faultsInPart,
               ],
             },
             context,

@@ -60,7 +60,10 @@ export const getOneMechStatistics = async (input: {
       watch.add(record);
     },
   );
-  for (const one of getAllMechBoxLooks({ scope, now })) statistics.addLook(one);
+  for (const one of getAllMechBoxLooks({ scope, now })) {
+    statistics.addLook(one);
+    sums.addBoxNow(one);
+  }
   return {
     ...statistics.get(),
     filled: sums.filled(),

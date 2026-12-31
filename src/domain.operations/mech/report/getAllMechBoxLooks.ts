@@ -4,10 +4,10 @@ import { daoMechKeeperBox } from '@src/access/daos/daoMechKeeperBox';
 import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
 import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/getAllMechSlicesCompiled';
-import { getAllMechTreesFound } from '@src/domain.operations/mech/invocation/getAllMechTreesFound';
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 
 import { join } from 'node:path';
+import { getAllMechTreesWithBoxes } from './getAllMechTreesWithBoxes';
 import { getOneMechBoxLook } from './getOneMechBoxLook';
 
 /**
@@ -34,13 +34,7 @@ export const getAllMechBoxLooks = (input: {
   const { scope, now } = input;
   const { root } = getOneCgroupDelegated({ pid: process.pid });
   if (root === null) return [];
-  const trees =
-    scope.kind === 'tree'
-      ? [scope.tree]
-      : getAllMechTreesFound().flatMap(({ tree, boxes }) =>
-          boxes.length > 0 ? [tree] : [],
-        );
-  return trees.flatMap((tree) =>
+  return getAllMechTreesWithBoxes({ scope }).flatMap((tree) =>
     getAllMechSlicesCompiled({ gitroot: tree }).boxes.flatMap(
       ({ skill, node }): MechBoxLookOf[] => {
         const look = getOneMechBoxLook({ node: join(root, node), now });

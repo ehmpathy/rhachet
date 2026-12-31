@@ -103,7 +103,7 @@ export const invokeUpgrade = ({ program }: { program: Command }): void => {
                 flag: null,
                 leftOut: daoMechKindsLeftOut.get({ tree: context.gitroot }),
               }),
-              faultsPrior: [],
+              faultsPrior: result.broke,
             },
             context,
           );

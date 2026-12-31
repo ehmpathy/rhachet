@@ -31,12 +31,8 @@ export const getAllMechNoticesOfStrikes = (
     const { skill, trigg, invocations } = notice;
     const { tree } = look.places.tree;
 
-    // a strike of an event for one clone alone is counted for that clone
-    const clones = [
-      null,
-      ...look.view.clones.flatMap(({ serial }) => [serial]),
-    ];
-    const strikes = clones
+    // a strike of an event for one clone alone is counted for that clone, which may have ended since
+    const strikes = notice.clones
       .flatMap((clone) =>
         daoMechBudgetStrikes.get({ tree, reach: { skill, trigg, clone } }),
       )

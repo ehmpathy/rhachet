@@ -117,10 +117,15 @@ describe('execMechNotices', () => {
       for (const name of readdirSync(made.temp)) rmSync(join(made.temp, name));
       return said;
     };
-    const strike = (skill: string, trigg: string, at: string) =>
+    const strike = (
+      skill: string,
+      trigg: string,
+      at: string,
+      clone: string | null = null,
+    ) =>
       setMechBudgetStrike(
         {
-          ...{ skill, trigg, clone: null, now: timeAt(at) },
+          ...{ skill, trigg, clone, now: timeAt(at) },
           strike: genSampleMechStrike({ at }),
         },
         { tree: made.tree },
@@ -279,6 +284,14 @@ describe('execMechNotices', () => {
           expect(getAllMarks()).toEqual([]);
         },
       );
+    });
+    when('[t0b] one struck on an event of a clone that has ended', () => {
+      then('the next stop here tells it all the same', async () => {
+        await seat.strike(WAX, SOCK, '14:07', 'dead0000');
+        const { brain } = await seat.tell('14:08', 'later');
+        expect(brain).toContain('1 strike');
+        expect(getAllMarks()).toEqual([]);
+      });
     });
     when('[t1] a record was lost to a full disk', () => {
       const putMark = (): void => {

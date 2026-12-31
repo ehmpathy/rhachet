@@ -511,7 +511,18 @@ impl Disk {
         let Some(stat) = self.file_at(pid, fd) else {
             return bytes;
         };
-        let from = from.unwrap_or_else(|| place_in(pid, fd, &stat));
+        let open = OpenAt::of(pid, fd);
+        // the kernel puts it at the end then, whatever place the call names: by how the file is open, or by a flag of this one call
+        let at_end = match asked.call {
+            libc::SYS_fallocate => false,
+            libc::SYS_pwritev2 => open.appends || words[5] & libc::RWF_APPEND as u64 != 0,
+            _ => open.appends,
+        };
+        let from = if at_end {
+            stat.len()
+        } else {
+            from.unwrap_or(open.place)
+        };
         let till = from.saturating_add(bytes);
         till.saturating_sub(size_of(&stat)).min(bytes)
     }
@@ -529,21 +540,31 @@ fn number_at(pid: i32, at: u64) -> Option<u64> {
     }
 }
 
-/// where the next byte of an open file goes
-fn place_in(pid: i32, fd: u64, stat: &Metadata) -> u64 {
-    let told = fs::read_to_string(format!("/proc/{pid}/fdinfo/{}", fd as i32)).unwrap_or_default();
-    let field = |name: &str| {
-        Some(
-            told.lines()
-                .find_map(|line| line.strip_prefix(name))?
-                .trim(),
-        )
-    };
-    let flags = field("flags:").and_then(|flags| i32::from_str_radix(flags, 8).ok());
-    if flags.is_some_and(|flags| flags & libc::O_APPEND != 0) {
-        return stat.len();
+/// how a process has a file open
+struct OpenAt {
+    /// where its next read is from, and its next write goes to where it doesn't append
+    place: u64,
+    /// does each write of it go to the end?
+    appends: bool,
+}
+
+impl OpenAt {
+    fn of(pid: i32, fd: u64) -> OpenAt {
+        let told =
+            fs::read_to_string(format!("/proc/{pid}/fdinfo/{}", fd as i32)).unwrap_or_default();
+        let field = |name: &str| {
+            Some(
+                told.lines()
+                    .find_map(|line| line.strip_prefix(name))?
+                    .trim(),
+            )
+        };
+        let flags = field("flags:").and_then(|flags| i32::from_str_radix(flags, 8).ok());
+        OpenAt {
+            place: field("pos:").and_then(|at| at.parse().ok()).unwrap_or(0),
+            appends: flags.is_some_and(|flags| flags & libc::O_APPEND != 0),
+        }
     }
-    field("pos:").and_then(|at| at.parse().ok()).unwrap_or(0)
 }
 
 /// a write in parts: how much they are together. what is in a process that isn't ours to read counts as one large part
@@ -563,9 +584,86 @@ fn parts_size(pid: i32, at: u64, count: u64) -> u64 {
 fn part_from(pid: i32, fd: u64, place: u64, most: u64) -> u64 {
     match fs::metadata(format!("/proc/{pid}/fd/{}", fd as i32)) {
         Ok(stat) if stat.is_file() => {
-            let from = number_at(pid, place).unwrap_or_else(|| place_in(pid, fd, &stat));
+            let from = number_at(pid, place).unwrap_or_else(|| OpenAt::of(pid, fd).place);
             most.min(stat.len().saturating_sub(from))
         }
         _ => most.min(PART_MOST),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    /// a counter with no caps, over a dir of its own
+    fn disk_in(dir: &Path) -> Disk {
+        let count = |name: &str| Count::at(dir.join(name), Vec::new()).expect("a count");
+        Disk {
+            counts: [count("own"), count("role"), count("repo")],
+            written_before: [0; 3],
+            size_cap: None,
+            rate_cap: None,
+            handed: Vec::new(),
+            handed_open: Vec::new(),
+            ram: None,
+            asks: None,
+            fence: FenceOf::None,
+            own: dir.to_path_buf(),
+            temp: None,
+            waiters: Vec::new(),
+            scan: None,
+            nodes: Vec::new(),
+            spent_till: 0,
+            pause: Timer::new().expect("a timer"),
+            written: 0,
+            slowed_ns: 0,
+            slowed_since: None,
+        }
+    }
+
+    #[test]
+    fn a_write_at_a_place_of_a_file_that_only_grows() {
+        let dir = std::env::temp_dir().join(format!("gate-disk-{}", sys::own_pid()));
+        fs::create_dir_all(&dir).expect("a dir");
+        let disk = disk_in(&dir);
+        let path = dir.join("file");
+        fs::write(&path, [1; 100_000]).expect("a file");
+        let plain = File::options().write(true).open(&path).expect("it");
+        let mut grows = File::options()
+            .read(true)
+            .append(true)
+            .open(&path)
+            .expect("it");
+        let growth = |file: &File, call: libc::c_long, words: [u64; 5]| {
+            let [second, third, fourth, fifth, sixth] = words;
+            let fd = file.as_raw_fd() as u64;
+            let words = [fd, second, third, fourth, fifth, sixth];
+            disk.growth_of(&WriteAsked::of_own(call, words), 50_000)
+        };
+        // the last block it has may have room for some of it
+        let there = size_of(&fs::metadata(&path).expect("it"));
+        let more = 150_000 - there;
+        assert!(more > 0);
+        // in place it adds none. in one that appends, linux passes that place by
+        let at_ten = [0, 50_000, 10, 0, 0];
+        assert_eq!(growth(&plain, libc::SYS_pwrite64, at_ten), 0);
+        assert_eq!(growth(&grows, libc::SYS_pwrite64, at_ten), more);
+        assert_eq!(growth(&grows, libc::SYS_pwritev, at_ten), more);
+        // and one call may ask for the same by a flag
+        let by_flag = [0, 50_000, 10, 0, libc::RWF_APPEND as u64];
+        assert_eq!(growth(&plain, libc::SYS_pwritev2, at_ten), 0);
+        assert_eq!(growth(&plain, libc::SYS_pwritev2, by_flag), more);
+        // room that is there already is there, however the file is open
+        let room = [0, 10, 50_000, 0, 0];
+        assert_eq!(growth(&grows, libc::SYS_fallocate, room), 0);
+
+        // a copy from such a file reads on from where it stands, not from its end
+        grows.read_exact(&mut [0; 40_000]).expect("a part");
+        let left = part_from(sys::own_pid(), grows.as_raw_fd() as u64, 0, 1 << 20);
+        assert_eq!(left, 60_000);
+        grows.write_all(b".").expect("a byte");
+        assert_eq!(fs::metadata(&path).expect("it").len(), 100_001);
+        fs::remove_dir_all(&dir).expect("gone");
     }
 }

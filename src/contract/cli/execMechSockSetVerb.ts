@@ -13,6 +13,7 @@ import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneM
 import { asMechSockRefusedError } from '@src/domain.operations/mech/triggs/socks/asMechSockRefusedError';
 import { asMechSockReplyLine } from '@src/domain.operations/mech/triggs/socks/asMechSockReplyLine';
 import { getAllMechSockClones } from '@src/domain.operations/mech/triggs/socks/getAllMechSockClones';
+import { getAllMechSockQuarantineReaches } from '@src/domain.operations/mech/triggs/socks/getAllMechSockQuarantineReaches';
 import { setMechSockEvent } from '@src/domain.operations/mech/triggs/socks/setMechSockEvent';
 import { setMechSockEventsAgain } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsAgain';
 import { setMechSocksAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksAsked';
@@ -109,6 +110,10 @@ const setOneEventSent = async (
     ...(CAUSES_OF_WHO.includes(reply.cause)
       ? await getWhoIsOnSock({ recipient }, context)
       : { takers: [], filters: [] }),
+    reaches: getAllMechSockQuarantineReaches(
+      { recipient, skills: reply.by },
+      context,
+    ),
   });
 };
 

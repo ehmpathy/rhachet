@@ -21,6 +21,7 @@ const BOX = new MechKeeperBox({
   killed: 3,
   breachAt: null,
   met: { own: 3, role: 2, repo: 1, below: 4 },
+  cpuBefore: { milliseconds: 9000 },
 });
 
 describe('daoMechKeeperBox', () => {
@@ -32,6 +33,7 @@ describe('daoMechKeeperBox', () => {
         for (const box of [
           BOX,
           { ...BOX, clone: 'c1', breachAt: BOX.since, trigg: 'odd\t%09\n one' },
+          { ...BOX, cpuBefore: null },
         ]) {
           daoMechKeeperBox.set({ tree, box });
           expect(daoMechKeeperBox.get({ tree, skill: SKILL })).toEqual(box);

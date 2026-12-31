@@ -1,9 +1,11 @@
 import { asIsoTimeStamp } from 'iso-time';
 import { getError, given, then, when } from 'test-fns';
 
+import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
+import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,6 +13,7 @@ import { delAllMechQuarantineOrders } from './delAllMechQuarantineOrders';
 import { delMechQuarantineOrdersOfGone } from './delMechQuarantineOrdersOfGone';
 import { getAllMechQuarantineOrdersInReach } from './getAllMechQuarantineOrdersInReach';
 import { getAllMechQuarantineOrdersPicked } from './getAllMechQuarantineOrdersPicked';
+import { setMechQuarantineMarkerWithinLock } from './setMechQuarantineMarkerWithinLock';
 import { setMechQuarantineOrder } from './setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from './setMechQuarantineSnoozed';
 
@@ -347,7 +350,33 @@ describe('a quarantine by hand', () => {
     });
   });
 
-  given('[case8] two that lift one at the same instant', () => {
+  given('[case8] one that strikes set', () => {
+    const tree = genTree('over-strikes');
+    when('[t0] a person sets the same by hand', () => {
+      then('its date stays, and it is by that person', async () => {
+        const reach = reachOf({ skill: HELLO, trigg: 'call' });
+        setMechQuarantineMarkerWithinLock(
+          {
+            order: new MechQuarantineOrder({
+              ...reach,
+              tree: tree.tree,
+              set: { occurredAt: timeAt('13:00'), by: BY },
+              grounds: { strikes: [genSampleMechStrike({ at: '13:00' })] },
+              liftedBefore: null,
+            }),
+          },
+          { tree },
+        );
+        const { order } = await set(tree, reach, { by: PEER });
+        expect(order).toMatchObject({
+          grounds: { reason: 'it eats the disk' },
+          set: { occurredAt: timeAt('13:00'), by: PEER },
+        });
+      });
+    });
+  });
+
+  given('[case9] two that lift one at the same instant', () => {
     const tree = genTree('race');
     when('[t0] both are done', () => {
       then('one did it, and it is on record once', async () => {

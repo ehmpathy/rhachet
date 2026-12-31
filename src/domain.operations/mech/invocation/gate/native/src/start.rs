@@ -125,13 +125,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
             Whence::Open
         },
     };
-    let turn_away = |turned: Turned, words: &mut Words| {
-        // calls are the lane that a skill's own width is for
-        let owed = if turned.cause == Refused::SkillFull && ask.kind == TriggKind::Call {
-            Owed::Settler
-        } else {
-            Owed::Record
-        };
+    let turn_away = |turned: Turned, words: &mut Words, owed: Owed| {
         if let Some(under) = &under {
             under.note_stopped(&format!("refused {}", turned.cause.word()));
         }
@@ -146,9 +140,15 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         places,
         widths,
         waited_us,
-    } = match door.admit(ask.within)? {
-        Admission::In(admitted) => admitted,
-        Admission::Refused(turned) | Admission::Gone(turned) => return turn_away(turned, words),
+    } = {
+        let admission = door.admit(ask.within)?;
+        let owed = owed_of(&admission, ask.kind);
+        match admission {
+            Admission::In(admitted) => admitted,
+            Admission::Refused(turned) | Admission::Gone(turned) => {
+                return turn_away(turned, words, owed)
+            }
+        }
     };
     // what broke in a box as no one looked is struck for by whoever comes by, and no one waits on that
     let broken = boxes::all_owed(&budgets, &dir.tree, &base, &ask.mech);
@@ -169,7 +169,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
             limits: Limits::default(),
             at_work: None,
         };
-        return turn_away(turned, words);
+        return turn_away(turned, words, Owed::Record);
     };
     let Ready {
         spot,
@@ -338,9 +338,8 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         }
     };
     let Ok((first, go)) = begun else {
+        // it has said `began`, so no one else may run it. its file stays, for whoever comes next to put it on record as lost
         node.kill();
-        undo(Unable::NoStart);
-        // it has said `began`, so no one else may run it
         return Ok(CODE_UNABLE);
     };
     if kin == Kin::Child {
@@ -487,6 +486,17 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         wanted,
     ));
     Ok(exit.unwrap_or(outcome.code))
+}
+
+/// calls are the lane that a skill's own width is for, so one that found it full may be a strike. one whose asker let go of it
+/// first is none: that width was never judged full
+fn owed_of(admission: &Admission, kind: TriggKind) -> Owed {
+    match (admission, kind) {
+        (Admission::Refused(turned), TriggKind::Call) if turned.cause == Refused::SkillFull => {
+            Owed::Settler
+        }
+        _ => Owed::Record,
+    }
 }
 
 /// naught of it began, and it is told as any other: who asked, for what, and why not
@@ -646,6 +656,25 @@ fn actor_of(ask: &Ask, dir: &TreeDir) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_strike_is_for_a_call_that_was_refused() {
+        let turned = |cause: Refused| Turned {
+            cause,
+            waited_us: 0,
+            limits: Limits::default(),
+            at_work: Some(1),
+        };
+        let full = || turned(Refused::SkillFull);
+        let refused = Admission::Refused(full());
+        assert_eq!(owed_of(&refused, TriggKind::Call), Owed::Settler);
+        assert_eq!(owed_of(&refused, TriggKind::Hook), Owed::Record);
+        // a ctrl-c, as it looked again at a place that a peer had for an instant
+        let gone = Admission::Gone(full());
+        assert_eq!(owed_of(&gone, TriggKind::Call), Owed::Record);
+        let of_role = Admission::Refused(turned(Refused::RoleFull));
+        assert_eq!(owed_of(&of_role, TriggKind::Call), Owed::Record);
+    }
 
     #[test]
     fn a_stand_in_is_ahead_once() {

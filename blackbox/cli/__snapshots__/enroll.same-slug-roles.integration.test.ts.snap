@@ -279,8 +279,8 @@ quant
   ├── files = 2
   │   ├── briefs = 1
   │   └── skills = 0
-  ├── chars = 46
-  └── tokens ≈ 12 / unlimited budget (< $0.01 at $3/mil)
+  ├── tokens = 216 (full emitted payload, o200k_base)
+  └── budget = 216 / 5,000 tokens (4% used)
 </stats>
 
 <readme path=".agent/repo=.this/role=surfer/readme.md">
@@ -298,8 +298,8 @@ quant
   ├── files = 2
   │   ├── briefs = 1
   │   └── skills = 0
-  ├── chars = 46
-  └── tokens ≈ 12 / unlimited budget (< $0.01 at $3/mil)
+  ├── tokens = 216 (full emitted payload, o200k_base)
+  └── budget = 216 / 5,000 tokens (4% used)
 </stats>
 
 ",

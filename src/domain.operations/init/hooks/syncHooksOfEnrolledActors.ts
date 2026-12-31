@@ -2,6 +2,7 @@ import { HelpfulError, MalfunctionError } from 'helpful-errors';
 
 import type { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import { setActorSettingsDerived } from '@src/domain.operations/enroll/setActorSettingsDerived';
+import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
 import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 
 import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
@@ -29,15 +30,17 @@ type HookSyncFault = { source: string; error: Error };
  *   authorless hooks merge back
  * .note = a fault is collected, so one broken actor never skips the rest. `sourcesTold` are the roles
  *   whose fault was printed already, so no actor tells it again
+ * .note = `broke`: each actor whose settings could not be written at all. a fault of one role is not in it
  */
 export const syncHooksOfEnrolledActors = async (input: {
   actors: ActorOndisk[];
   sourcesTold: string[];
   repoPath: string;
-}): Promise<{ errors: HookSyncFault[] }> => {
+}): Promise<{ errors: HookSyncFault[]; broke: InitStepFault[] }> => {
   // .note = deliberate mutation — the actors derive one at a time, in order, so each line prints in the
-  //   order the actors were read; both lists are local
+  //   order the actors were read; each list is local
   const errors: HookSyncFault[] = [];
+  const broke: InitStepFault[] = [];
   const actorLines: Parameters<
     typeof asEnrolledActorsHookSyncLines
   >[0]['actors'] = [];
@@ -51,7 +54,10 @@ export const syncHooksOfEnrolledActors = async (input: {
       (one) => !input.sourcesTold.includes(one.source),
     );
     const source = `sync:actor=${actor.exid}`;
-    if (fault) errors.push({ source, error: fault });
+    if (fault) {
+      errors.push({ source, error: fault });
+      broke.push({ step: `the hooks of ${actor.exid}`, error: fault });
+    }
     for (const { error } of faultsNew) errors.push({ source, error });
     actorLines.push({
       actorExid: actor.exid,
@@ -61,11 +67,11 @@ export const syncHooksOfEnrolledActors = async (input: {
       hint: asErrorHintOrNull({ error: fault }),
     });
   }
-  if (actorLines.length === 0) return { errors };
+  if (actorLines.length === 0) return { errors, broke };
   for (const line of asEnrolledActorsHookSyncLines({ actors: actorLines }))
     console.log(line);
   console.log('');
-  return { errors };
+  return { errors, broke };
 };
 
 /**

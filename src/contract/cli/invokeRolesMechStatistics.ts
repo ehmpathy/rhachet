@@ -97,7 +97,12 @@ export const invokeRolesMechStatistics = (input: {
                 : []),
               ...(statistics.ranked.length === 0
                 ? asMechReportNoneNodes({ scope })
-                : asMechStatisticsReadout({ by, statistics })),
+                : []),
+
+              // a keeper may be up all of a span that has no invocation
+              ...(statistics.ranked.length + statistics.keptUp.length > 0
+                ? asMechStatisticsReadout({ by, statistics })
+                : []),
             ],
             data: { scope, span, by, quarantined, ...statistics },
           };

@@ -28,6 +28,7 @@ const genBox = (over: Partial<MechKeeperBox> = {}): MechKeeperBox =>
     killed: 0,
     breachAt: null,
     met: NONE,
+    cpuBefore: { milliseconds: 9000 },
     ...over,
   });
 
@@ -389,5 +390,16 @@ describe('asMechKeeperBreaches', () => {
     const again = asMechKeeperBreaches({ box: first.box, trace, now: NOW });
     expect(again.breaches).toEqual([]);
     expect(again.box).toEqual(first.box);
+  });
+
+  test('the cpu before its fill stays with its node, and not with one made anew', () => {
+    const cpuOf = (node: number) =>
+      asMechKeeperBreaches({
+        box: genBox(),
+        trace: genTrace({ node }),
+        now: NOW,
+      }).box.cpuBefore;
+    expect(cpuOf(4021)).toEqual({ milliseconds: 9000 });
+    expect(cpuOf(77)).toEqual(null);
   });
 });

@@ -320,7 +320,21 @@ describe('execMechInvocation', () => {
         });
       },
     );
-    when('[t3] a quarantine is there', () => {
+    when(
+      '[t3] it is inside a disk fence, and the gate out there is gone',
+      () => {
+        then("its dir is its invoker's, the one it may write in", () => {
+          process.env.RHACHET_MECH_GATE = '/nowhere/at/all';
+          process.env.RHACHET_MECH_DIR = '/its/invokers/own';
+          const ran = call(gate, { does: 'echo "$RHACHET_MECH_DIR"' });
+          delete process.env.RHACHET_MECH_GATE;
+          delete process.env.RHACHET_MECH_DIR;
+          expect(ran.outcome).toMatchObject({ watch: 'unwatched', exit: 0 });
+          expect(ran.stdout).toEqual('/its/invokers/own\n');
+        });
+      },
+    );
+    when('[t4] a quarantine is there', () => {
       then('it is refused all the same, counted, and on record', async () => {
         await quarantine(gate);
         const ran = call(gate, { path: null, does: 'echo ran' });

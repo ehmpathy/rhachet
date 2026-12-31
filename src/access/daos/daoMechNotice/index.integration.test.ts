@@ -25,6 +25,7 @@ const OF_STRIKES: MechNoticeOfStrikes = {
   skill: SKILL,
   trigg: 'cron://PT1H',
   invocations: ['0a1b2c3d-1-1', '0a1b2c3d-2-2'],
+  clones: [null],
 };
 const NOTICES: MechNotice[] = [
   OF_INIT,

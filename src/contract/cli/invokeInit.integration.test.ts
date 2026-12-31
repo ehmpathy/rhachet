@@ -3,6 +3,8 @@ import { Command } from 'commander';
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { setSampleRepoCommitted } from '@src/.test/assets/setSampleRepoCommitted';
+import { daoMechNotice } from '@src/access/daos/daoMechNotice';
+import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { getPreprocessedRoleArgv } from '@src/domain.operations/roles/deltas/getPreprocessedRoleArgv';
 
 import {
@@ -948,6 +950,16 @@ describe('invokeInit (integration)', () => {
             readFileSync(join(repoPath, '.claude', 'settings.json'), 'utf8'),
           ) as { hooks?: unknown };
           expect(settings.hooks).toBeUndefined();
+
+          // whoever ran it may never read that, an install least of all: so the next stop is told too
+          const { tree, runtime } = genMechTreePlaces({ gitroot: repoPath });
+          const told = daoMechNotice.get
+            .all({ place: { tree: tree.tree, runtime } })
+            .flatMap(({ notice }) =>
+              notice.kind === 'init-failed' ? [notice.text] : [],
+            );
+          expect(told).toHaveLength(1);
+          expect(told[0]).toContain('the boot of brain://repo=ambient');
         },
       );
     });

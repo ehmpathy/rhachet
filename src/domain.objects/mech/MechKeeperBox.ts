@@ -1,5 +1,5 @@
 import { DomainEntity } from 'domain-objects';
-import type { IsoTimeStamp } from 'iso-time';
+import type { IsoDuration, IsoTimeStamp } from 'iso-time';
 
 /**
  * .what = how often a cap was met, by whose cap it was, since each of those nodes was made
@@ -43,6 +43,12 @@ export interface MechKeeperBox {
 
   /** how often each cap was met, by the last read */
   met: MechKeeperCapsMet;
+
+  /**
+   * the cpu time its node had used before it was filled: a node outlives what was in it, and counts on. null
+   * where that is not known, as of a node made since
+   */
+  cpuBefore: IsoDuration | null;
 }
 export class MechKeeperBox
   extends DomainEntity<MechKeeperBox>

@@ -41,4 +41,7 @@ export interface MechNoticeOfStrikes {
 
   /** those whose strikes are not told yet, the oldest first. what it says is read from the strikes, as it is told */
   invocations: string[];
+
+  /** whose strikes those are: a clone, for an event of that clone alone; else null, for all. one may be over by now */
+  clones: (string | null)[];
 }

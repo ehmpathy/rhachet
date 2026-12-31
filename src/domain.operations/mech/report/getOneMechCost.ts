@@ -20,6 +20,7 @@ import { genMechCostTally } from './genMechCostTally';
 import { genMechSumsTally, type MechSumNear } from './genMechSumsTally';
 import { getAllMechBoxLooks } from './getAllMechBoxLooks';
 import { getAllMechKeepersOfRoles } from './getAllMechKeepersOfRoles';
+import { getAllMechSumLooks } from './getAllMechSumLooks';
 import type { MechReportSpan } from './getOneMechReportSpan';
 
 /**
@@ -72,6 +73,7 @@ export const getOneMechCost = async (
   // what is up goes on after its last record, so each box is looked at once more
   for (const one of getAllMechBoxLooks({ scope, now }))
     if (isMechPicked({ pick, invoked: one })) costs.addLook(one);
+  for (const one of getAllMechSumLooks({ scope })) sums.addSumNow(one);
 
   // the budgets as they are now
   const mechsHere =
@@ -83,6 +85,8 @@ export const getOneMechCost = async (
     tallied: costs.get(),
     chosen: mechsHere?.chosen ?? [],
     keepers: getAllMechKeepersOfRoles({ roles }),
+    boxes: mechsHere?.boxes ?? [],
+    disksUnkept: mechsHere?.disksUnkept ?? [],
   });
 
   // the sums of each role told of, and of the repo

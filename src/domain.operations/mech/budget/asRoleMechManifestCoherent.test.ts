@@ -28,7 +28,9 @@ const asCoherent = (input: {
   return asRoleMechManifestCoherent({
     manifest,
     places,
-    invokesOfKeepers: input.invokesOfKeepers ?? [],
+    callsOfKeepers: (input.invokesOfKeepers ?? []).flatMap((invoke) => [
+      { invoke, saidBy: 'here' },
+    ]),
   });
 };
 
@@ -281,6 +283,34 @@ const CASES_SOUND: {
     },
   },
   {
+    description: "a mod's maximum below what its package gave a skill",
+    given: {
+      role: ['skills: { a: { budget: { time: { wall: PT2S } } } }'],
+      mod: ['budget: { time: { wall: PT1S } }'],
+    },
+  },
+  {
+    description: "a mod's sum below what its package gave a skill",
+    given: {
+      role: ["skills: { a: { budget: { iron: { ram: { size: 'GiB 2' } } } } }"],
+      mod: ["budget: { sum: { iron: { ram: { size: 'GiB 1' } } } }"],
+    },
+  },
+  {
+    description: "a mod's `keeper` on a skill that a package's cron caps",
+    given: {
+      role: [
+        'triggs:',
+        '  cron:',
+        '    - source: rhx get cron://PT1H --output echo',
+        '      invoke: rhx a',
+        "      budget: { iron: { ram: { size: 'MiB 1' } } }",
+      ],
+      mod: ['skills:', '  a:', KEEPER],
+      invokesOfKeepers: ['rhx a'],
+    },
+  },
+  {
     description: 'a guard that calls a keeper: it never goes into the box',
     given: {
       role: [
@@ -323,13 +353,24 @@ describe('asRoleMechManifestCoherent', () => {
     expect(words.join('\n\n')).toMatchSnapshot();
   });
 
-  test("a keeper by a mod keeps its other keys, and the package's disk key is out", () => {
+  test("a mod's sum lowers what its package gave a skill, with no fault", () => {
     const { manifest } = asCoherent({
+      role: ["skills: { a: { budget: { iron: { ram: { size: 'GiB 2' } } } } }"],
+      mod: ["budget: { sum: { iron: { ram: { size: 'GiB 1' } } } }"],
+    });
+    expect(manifest.skills?.a?.budget).toEqual({
+      iron: { ram: { size: 'GiB 1' } },
+    });
+  });
+
+  test("a keeper by a mod keeps its other keys, and the package's disk key is out", () => {
+    const { manifest, disksUnkept } = asCoherent({
       role: [
         "skills: { a: { budget: { time: { wall: PT1S }, iron: { disk: { size: 'GiB 1' } } } } }",
       ],
       mod: ['skills:', '  a:', KEEPER],
     });
     expect(manifest.skills?.a?.budget).toEqual({ time: { wall: 'PT1S' } });
+    expect(disksUnkept).toEqual([{ name: 'a', key: 'iron.disk.size' }]);
   });
 });

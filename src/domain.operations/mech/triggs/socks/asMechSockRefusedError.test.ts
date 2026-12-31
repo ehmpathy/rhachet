@@ -5,14 +5,14 @@ import { asMechSockRefusedError } from './asMechSockRefusedError';
 type Asked = Parameters<typeof asMechSockRefusedError>[0];
 
 const asWords = (
-  cause: Exclude<Asked['reply']['cause'], 'quarantined'>,
+  cause: Asked['reply']['cause'],
   of: Partial<Asked> = {},
 ): string =>
   asMechSockRefusedError({
     recipient: { trigg: 'sock://github.events', clone: null },
     line: '{"exid":"gh:1","body":null}',
     reply: { word: 'refused', cause, by: [] },
-    ...{ tree: '/tree', takers: [], filters: [] },
+    ...{ tree: '/tree', takers: [], filters: [], reaches: [] },
     ...of,
   }).message;
 
@@ -41,6 +41,33 @@ describe('asMechSockRefusedError', () => {
       then('each filter there is named', () => {
         const words = asWords('no-kind', { filters: ['review|check'] });
         expect(words).toContain('review|check');
+      });
+    });
+  });
+
+  given('[case3] an event whose one skill is quarantined', () => {
+    const skill = 'skill://repo=.this/role=any/skill=say.hello';
+    const reply: Asked['reply'] = {
+      word: 'refused',
+      cause: 'quarantined',
+      by: [skill],
+    };
+    when('[t0] by one of the grove, on every trigg', () => {
+      then('the command is the one that lifts it', () => {
+        const words = asWords('quarantined', {
+          reply,
+          reaches: [{ skill, trigg: null, tree: null, clone: null }],
+        });
+        expect(words).toContain(
+          `quarantine del --skill ${skill} --scope grove --mode apply`,
+        );
+      });
+    });
+    when('[t1] someone lifted it since', () => {
+      then('it is to be sent again', () => {
+        const words = asWords('quarantined', { reply });
+        expect(words).toContain('send it again');
+        expect(words).not.toContain('quarantine del');
       });
     });
   });

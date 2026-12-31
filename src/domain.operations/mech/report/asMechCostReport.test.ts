@@ -7,6 +7,7 @@ import {
 import type { MechBoxUse } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 import type { MechBudgetChosen } from '@src/domain.operations/mech/budget/getAllMechBudgetsChosen';
+import type { MechBudgetLimits } from '@src/domain.operations/mech/budget/getOneMechBudgetForInvocation';
 
 import { asMechCostReport } from './asMechCostReport';
 import { genMechCostTally } from './genMechCostTally';
@@ -43,6 +44,8 @@ const asChosen = (
 const getReport = (input: {
   records: MechLedgerRecord[];
   chosen?: MechBudgetChosen[];
+  boxes?: { address: string; limits: MechBudgetLimits }[];
+  disksUnkept?: { skill: string; key: MechBudgetKey }[];
 }) => {
   const tally = genMechCostTally();
   for (const record of input.records) tally.add(record);
@@ -50,6 +53,8 @@ const getReport = (input: {
     tallied: tally.get(),
     chosen: input.chosen ?? [],
     keepers: [],
+    boxes: input.boxes ?? [],
+    disksUnkept: input.disksUnkept ?? [],
   });
 };
 
@@ -178,6 +183,53 @@ describe('asMechCostReport', () => {
       own: { max: { seen: 'PT2S' } },
       box: null,
     });
+  });
+
+  test('🔴 this repo’s cap on a trigg is never told as the box’s, and is told not to bind it', () => {
+    const records = [genSampleMechRecord({ at: '14:00', box: asBox() })];
+    const { limits } = asChosen({ 'iron.ram.size': 'GiB 2' });
+    const capped = asChosen({});
+    const from = 'repo.trigg';
+    const chosen = [
+      {
+        ...capped,
+        limits: {
+          ...capped.limits,
+          'iron.ram.size': { value: 'MiB 256', from },
+          'time.wall': { value: 'PT9S', from },
+        },
+      } satisfies MechBudgetChosen,
+    ];
+    const boxes = [{ address: WAX, limits }];
+    const { box } = getKey({ key: 'iron.ram.size', records, chosen, boxes });
+    expect(box?.budget).toEqual({ value: 'GiB 2', from: 'skill' });
+    expect(getReport({ records, chosen, boxes })[0]?.unkept).toEqual([
+      { key: 'iron.ram.size', by: 'box' },
+    ]);
+  });
+
+  test('a disk key that this repo’s `keeper` took out is told by that keeper', () => {
+    const [mech] = getReport({
+      records: [genSampleMechRecord({ at: '14:00' })],
+      disksUnkept: [
+        { skill: WAX, key: 'iron.disk.size' },
+        { skill: `${WAX}.other`, key: 'iron.disk.rate' },
+      ],
+    });
+    expect(mech?.unkept).toEqual([{ key: 'iron.disk.size', by: 'keeper' }]);
+  });
+
+  test('one that may write naught is near only once it wrote', () => {
+    const asMark = (size: 'B 0' | 'B 9') =>
+      getKey({
+        key: 'iron.disk.size',
+        records: [
+          genSampleMechRecord({ at: '14:00', disk: { size, rate: 'B/s 0' } }),
+        ],
+        chosen: [asChosen({ 'iron.disk.size': 'B 0' })],
+      }).own?.mark;
+    expect(asMark('B 0')).toEqual(null);
+    expect(asMark('B 9')).toEqual({ kind: 'near', share: 1 });
   });
 
   test('🔴 a keeper that ran out of a box too has both, and the mark goes by the higher', () => {

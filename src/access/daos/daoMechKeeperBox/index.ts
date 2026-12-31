@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { z } from 'zod';
 
 import { MechKeeperBox } from '@src/domain.objects/mech/MechKeeperBox';
@@ -58,6 +59,7 @@ const asLineOfMechKeeperBox = (input: { box: MechKeeperBox }): string => {
       String(box.met.role),
       String(box.met.repo),
       String(box.met.below),
+      box.cpuBefore === null ? '-' : String(toMilliseconds(box.cpuBefore)),
     ],
   });
 };
@@ -66,10 +68,12 @@ const asMechKeeperBoxOfLine = (input: {
   line: string;
   skill: string;
 }): MechKeeperBox | null => {
-  const read = schemaOfFields.safeParse(
-    asFieldsOfTsvLine({ line: input.line }).slice(0, FIELDS),
-  );
+  const fields = asFieldsOfTsvLine({ line: input.line });
+  const read = schemaOfFields.safeParse(fields.slice(0, FIELDS));
   if (!read.success) return null;
+
+  // an older rhachet wrote none, so a line without it is as whole
+  const cpu = schemaOfCount.safeParse(fields[FIELDS]);
   const [, boot, node, since, trigg, clone, readAt, killed, breachAt, ...met] =
     read.data;
   const [own, role, repo, below] = met;
@@ -84,6 +88,7 @@ const asMechKeeperBoxOfLine = (input: {
     killed,
     breachAt,
     met: { own, role, repo, below },
+    cpuBefore: cpu.success ? { milliseconds: cpu.data } : null,
   });
 };
 
@@ -104,5 +109,5 @@ const schemaOfFields = z.tuple([
   schemaOfCount,
 ]);
 
-/** how many of them this version reads; a newer one may have more at its end */
+/** how many of them each line has; what is after them came later, and may be absent */
 const FIELDS = 13;

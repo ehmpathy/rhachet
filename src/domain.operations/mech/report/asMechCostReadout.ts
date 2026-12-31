@@ -63,6 +63,11 @@ const asNodeOfMech = (
       ...keys.flatMap((one) => [
         `${asNameOfKey(one).padEnd(wide)} = ${asTextOfKey(one)}`,
       ]),
+      ...mech.unkept.flatMap(({ key, by }) => [
+        by === 'keeper'
+          ? `${key} of its package isn't kept, since keepers take no disk limit yet`
+          : `this repo's ${key} cap on ${mech.trigg} doesn't bind its box, which is one for every trigg`,
+      ]),
       ...asNodesOfLeft({ mech }, context),
     ],
   };
@@ -152,7 +157,7 @@ const asNodesOfLeft = (
         ...(home.kind === 'package'
           ? [`if it isn't meant to live on, mend it in ${home.from}`]
           : []),
-        // no hook may keep a process up by itself: it calls a skill that may
+        // a guard may keep none up by itself, and no record says which hook is one. to call a keeper is right for each
         ...(of?.kind === 'skill' && !trigg.startsWith('hook://')
           ? [
               {

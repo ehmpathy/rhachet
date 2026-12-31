@@ -648,3 +648,6 @@
 {"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.self","reason":"review.self required: has-consistent-conventions"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"promised","reason":"promised review.self: has-consistent-conventions"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.self","reason":"review.self required: behavior-declaration-coverage"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"promised","reason":"promised review.self: behavior-declaration-coverage"}

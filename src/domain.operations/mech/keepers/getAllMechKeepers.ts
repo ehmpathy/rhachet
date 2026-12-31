@@ -108,6 +108,12 @@ const asBoxSeen = (
     ? toMillisecondsSinceEpoch(now) - toMillisecondsSinceEpoch(line.since)
     : 0;
   const cpu = use?.time.cpu ?? null;
+
+  // a node counts on from one fill to the next, so what it had used before this one is no part of the rate
+  const isSame =
+    line !== null && use?.node === `${line.boot.slice(0, 8)}.${line.node}`;
+  const cpuBeforeMs =
+    isSame && line.cpuBefore ? toMilliseconds(line.cpuBefore) : 0;
   return {
     kind: 'up',
     slice,
@@ -122,7 +128,7 @@ const asBoxSeen = (
         used:
           cpu !== null && spanMs >= SPAN_LEAST_MS
             ? asIsoQuantOfCount({
-                count: toMilliseconds(cpu) / spanMs,
+                count: Math.max(0, toMilliseconds(cpu) - cpuBeforeMs) / spanMs,
                 family: 'CORE',
               })
             : null,

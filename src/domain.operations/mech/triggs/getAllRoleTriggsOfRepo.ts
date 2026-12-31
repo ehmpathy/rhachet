@@ -4,7 +4,6 @@ import {
   ROLE_TRIGG_KINDS,
   type RoleTriggKind,
 } from '@src/domain.objects/RoleTrigg';
-import { getAllRolesOfTree } from '@src/domain.operations/actor/manifest/getAllRolesOfTree';
 import { asBrainHookOfHookDispatchRule } from '@src/domain.operations/brains/dispatch/asBrainHookOfHookDispatchRule';
 import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
 import { getOneHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneHookDispatchManifest';
@@ -16,6 +15,8 @@ import type { MechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechs
 import { getOneSkillOfInvoke } from '@src/domain.operations/mech/manifest/getOneSkillOfInvoke';
 
 import { join } from 'node:path';
+import { getAllMechCarriers } from './getAllMechCarriers';
+import { getAllMechCarriersOfRole } from './getAllMechCarriersOfRole';
 
 /**
  * .what = a trigg that is in force here: its address, what it runs, whose it is, and who carries it
@@ -37,10 +38,11 @@ export interface RoleTriggFound {
   /**
    * .what = who has it run here
    *
-   * .note = `none`: no actor of this worktree has its role, so naught sets it off
-   * .note = `unread`: the file that would say can't be read
+   * .note = `clone`: the worktree lacks its role, and a clone alive here has it, so it runs for as long as such a one is
+   * .note = `none`: neither has its role, so naught sets it off
+   * .note = `unread`: the file that would say can't be read, and no clone alive has its role
    */
-  carrier: 'tree' | 'none' | 'unread';
+  carrier: 'tree' | 'clone' | 'none' | 'unread';
 }
 
 /**
@@ -103,15 +105,12 @@ export const getAllRoleTriggsOfRepo = async (
 
   // the crons and socks, by who carries each role
   const refs = input.mechs.roles.flatMap(({ ref }) => [ref]);
-  const carried = await getAllRolesOfTree({ refs }, context);
+  const view = await getAllMechCarriers({ refs }, context);
   const declared = input.mechs.roles.flatMap(({ ref, mechs }) =>
     mechs.triggs.flatMap((one): RoleTriggFound[] => {
       if (one.kind === 'hook') return [];
       const { trigg } = asTriggOfSource(one);
       if (!trigg) return [];
-      const isCarried = carried.roles?.some(
-        (role) => role.repo === ref.repo && role.role === ref.role,
-      );
       return [
         {
           ...asRunOf(one.invoke),
@@ -119,8 +118,7 @@ export const getAllRoleTriggsOfRepo = async (
           kind: one.kind,
           role: ref,
           filter: one.filter && { what: one.filter.what, when: null },
-          carrier:
-            carried.roles === null ? 'unread' : isCarried ? 'tree' : 'none',
+          carrier: asCarrier(getAllMechCarriersOfRole({ role: ref, view })),
         },
       ];
     }),
@@ -132,4 +130,13 @@ export const getAllRoleTriggsOfRepo = async (
     ),
     hooks: manifest ? 'installed' : 'none',
   };
+};
+
+/** a clone alive that has the role is enough, whether or not the worktree's own list can be read */
+const asCarrier = (
+  carriers: ReturnType<typeof getAllMechCarriersOfRole>,
+): RoleTriggFound['carrier'] => {
+  if (carriers.tree === 'carries') return 'tree';
+  if (carriers.clones.length > 0) return 'clone';
+  return carriers.tree === 'unread' ? 'unread' : 'none';
 };

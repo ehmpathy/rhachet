@@ -24,7 +24,10 @@ export const asRoleTriggTexts = (input: {
       : []),
     ...(isOfPeer ? [`declared by ${role.repo}/${role.role}`] : []),
     ...(carrier === 'none'
-      ? ['not run, since no actor here has its role']
+      ? ['not run, since neither this tree nor a clone alive here has its role']
+      : []),
+    ...(carrier === 'clone'
+      ? ['runs for as long as a clone with its role is alive here']
       : []),
     ...(carrier === 'unread'
       ? ['not run, since .agent/actors.yml cannot be read']

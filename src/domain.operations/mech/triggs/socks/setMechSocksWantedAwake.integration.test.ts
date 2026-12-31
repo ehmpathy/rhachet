@@ -5,6 +5,7 @@ import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
 import { daoMechRoomWanted } from '@src/access/daos/daoMechRoomWanted';
 import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
 import { asMechUnitTexts } from '@src/domain.operations/mech/triggs/units/asMechUnitTexts';
+import { withFileLock } from '@src/infra/lock/withFileLock';
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -80,6 +81,34 @@ describe('setMechSocksWantedAwake', () => {
           await setMechSocksWantedAwake({ widths: [WIDTH] }, made),
         ).toEqual({ told: ['aaaaaaaa'] });
         expect(namesOf()).toEqual(['aaaaaaaa']);
+      });
+    });
+
+    when('[t3] it waits for one invocation, and some other place frees', () => {
+      then('it is told once that one is over, and not before', async () => {
+        const { dir } = made.tree;
+        for (const { path } of daoMechRoomWanted.get.all({ runtime: dir }))
+          daoMechRoomWanted.del({ path });
+        const invocation = 'abcdef01-7-7';
+        daoMechRoomWanted.set.findsert({
+          ...{ runtime: dir, width: WIDTH, trigg8: 'aaaaaaaa' },
+          invocation,
+        });
+
+        // alive is a file of its own, and the lock of it
+        const path = join(dir, 'invocations', invocation);
+        mkdirSync(join(dir, 'invocations'));
+        const birth = [
+          ...['invocation', invocation, WIDTH, TRIGG, 'rhx say.hello'],
+          ...['aaaaaaaa', '-', '-', '1', '-', 'no'],
+        ];
+        writeFileSync(path, `${birth.join('\t')}\nbegan\n`);
+        const ask = () => setMechSocksWantedAwake({ widths: [WIDTH] }, made);
+        await withFileLock({ path, wait: 'PT5S' }, async () => {
+          expect(await ask()).toEqual({ told: [] });
+          expect(namesOf()).toEqual(['aaaaaaaa']);
+        });
+        expect(await ask()).toEqual({ told: ['aaaaaaaa'] });
       });
     });
   });

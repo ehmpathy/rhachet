@@ -49,6 +49,7 @@ const schemaOfNotice = z.union([
     skill: z.string(),
     trigg: z.string(),
     invocations: z.array(z.string()).min(1),
+    clones: z.array(z.string().nullable()).min(1),
   }),
 ]);
 

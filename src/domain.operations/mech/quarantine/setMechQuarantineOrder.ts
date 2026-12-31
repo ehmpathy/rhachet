@@ -66,12 +66,17 @@ export const setMechQuarantineOrder = async (
             })
           : null;
       const older = daoMechQuarantineOrder.get.one({ place, reach }) ?? waits;
+      const first = older?.order ?? null;
       const order = new MechQuarantineOrder({
         skill,
         trigg,
         clone,
         tree: scope === 'grove' ? null : tree,
-        set: older?.order?.set ?? { occurredAt: now, by },
+        // one that strikes set names whose invocation was struck, and that one set naught by hand
+        set: {
+          occurredAt: first?.set.occurredAt ?? now,
+          by: first && 'reason' in first.grounds ? first.set.by : by,
+        },
         grounds: { reason },
         liftedBefore: daoMechQuarantineOrder.lifted.get({ place, reach }),
       });

@@ -186,6 +186,32 @@ describe('mech.gate join', () => {
         expect(gate.getAllFiles()).toEqual([]);
       });
     });
+    when('[t2] it says `began`, and can not wake that shell then', () => {
+      then('it is ended, and whoever comes next has it settled', async () => {
+        const shell = spawn('sleep', ['60'], { stdio: 'ignore' });
+        const over = new Promise((done) =>
+          shell.on('exit', (_, signal) => done(signal)),
+        );
+        const said = spawnSync(
+          gate.gate,
+          [
+            ...['join', '--tree', gate.repo.gitroot, '--skill', HELLO],
+            ...['--trigg', HOOK, '--invoke', '-', '--words'],
+            ...['--pid', String(shell.pid), '--go', '/no/such/pipe'],
+          ],
+          { env: gate.env },
+        );
+        expect(said.stderr.toString('utf8')).toContain('began');
+        expect(await over).toEqual('SIGKILL');
+        const files = gate.getAllFiles();
+        expect(files).toHaveLength(1);
+
+        await gate.invoke({ does: 'exit 0' });
+        expect(gate.getAllFiles()).toEqual([]);
+        expect(gate.getAllNodes()).toEqual([]);
+        expect(gate.getAsked()).toContain(`invocation\t${files[0]}`);
+      });
+    });
   });
 
   given('[case4] the pipes of an event', () => {

@@ -103,14 +103,20 @@ export const execMechInvocationUnwatched = (
   };
 };
 
-/** as a gate has it: its own dir, made, and our stand-ins ahead on the `PATH` */
+/**
+ * .what = as a gate has it: its own dir, made, and our stand-ins ahead on the `PATH`
+ *
+ * .note = inside a disk fence it keeps its invoker's dir, the one place where it may write (F375)
+ */
 const getEnvOf = (input: {
   skill: string;
   tree: string;
   env: NodeJS.ProcessEnv;
 }): NodeJS.ProcessEnv => {
   const { env } = input;
-  const mech = asMechOfAddress({ address: input.skill });
+  const mech = env[MECH_ENV_KEYS.gate]
+    ? null
+    : asMechOfAddress({ address: input.skill });
   const dir = mech && join(input.tree, asMechDir({ mech }));
   if (dir) getDoneOrDiskRefused(() => mkdirSync(dir, { recursive: true }));
   const refuse = getAllBinPathsOf({ name: 'mech.refuse' }).find(existsSync);

@@ -241,10 +241,16 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
       const { output, result } = await captureConsoleOutput({
         logic: () => syncHooksForLinkedRoles({}, context),
       });
-      return { output, errors: result.errors };
+      return { output, errors: result.errors, broke: result.broke };
     });
 
     when('[t0] sync is executed', () => {
+      then('it is handed on, for the next stop to tell', () => {
+        expect(scene.broke.flatMap((one) => one.step)).toEqual([
+          'the hooks of hash=051970ec',
+        ]);
+      });
+
       then('the actor fault is collected into the returned errors', () => {
         expect(scene.errors).toHaveLength(1);
         expect(scene.errors[0]?.source).toEqual('sync:actor=hash=051970ec');
@@ -397,10 +403,16 @@ given('[case6] the ROOT sync THROWS an fs fault', () => {
     const { output, result } = await captureConsoleOutput({
       logic: () => syncHooksForLinkedRoles({}, context),
     });
-    return { output, errors: result.errors };
+    return { output, errors: result.errors, broke: result.broke };
   });
 
   when('[t0] sync is executed', () => {
+    then('it is handed on, for the next stop to tell', () => {
+      expect(scene.broke).toMatchObject([
+        { step: 'the hooks', error: { message: 'settings.json is locked' } },
+      ]);
+    });
+
     then('the root fault reaches the operator, with its cause', () => {
       expect(scene.output).toContain('✗ root: Error: settings.json is locked');
       expect(scene.output).toContain(
@@ -535,6 +547,10 @@ given('[case8] roles whose packages could not be read', () => {
         'discover:gone/sailor',
         'discover:.this/any',
       ]);
+    });
+
+    then('and none is for a stop: it is a role each time, no place', () => {
+      expect(scene.result.broke).toEqual([]);
     });
 
     then('the tree names each fault, what was left alone, and the fix', () => {

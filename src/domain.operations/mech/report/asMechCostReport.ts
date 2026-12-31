@@ -9,6 +9,7 @@ import {
 } from '@src/domain.objects/mech/MechBudgetKey';
 import { asMechBudgetAmount } from '@src/domain.operations/mech/budget/asMechBudgetAmount';
 import type { MechBudgetChosen } from '@src/domain.operations/mech/budget/getAllMechBudgetsChosen';
+import type { MechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { getOneMechLimitsFitted } from '@src/domain.operations/mech/budget/getOneMechLimitsFitted';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
@@ -66,6 +67,12 @@ export interface MechCostOfMech
   keeper: { reason: string } | null;
   left: { program: string; count: number }[];
   keys: MechCostOfKey[];
+
+  /**
+   * .what = each key that was written and doesn't bind the keeper: a disk key of a package that knew of no
+   *   keeper (F335), or this repo's cap on a trigg, which no box has (F305)
+   */
+  unkept: { key: MechBudgetKey; by: 'keeper' | 'box' }[];
 }
 
 /**
@@ -79,6 +86,8 @@ export const asMechCostReport = (input: {
   tallied: MechCostTallied[];
   chosen: MechBudgetChosen[];
   keepers: MechKeeperFound[];
+  boxes: MechsOfRepo['boxes'];
+  disksUnkept: MechsOfRepo['disksUnkept'];
 }): MechCostOfMech[] =>
   Array.from(input.tallied, (tally) => {
     const { skill, trigg, looks } = tally;
@@ -87,11 +96,14 @@ export const asMechCostReport = (input: {
       of: { skill, trigg, invoke: tally.invoke, role: null },
     });
     const keeper = input.keepers.find((one) => one.skill === skill);
+    const box = input.boxes.find((one) => one.address === skill);
     const keys = MECH_BUDGET_KEYS_LISTED.flatMap((key): MechCostOfKey[] => {
       const budget = limits?.[key] ?? null;
       const ofOwn = asKeyOfInvocations({ key, budget, tally });
       const ofBox =
-        looks.length > 0 ? asKeyOfBox({ key, budget, looks }) : null;
+        looks.length > 0
+          ? asKeyOfBox({ key, budget: box ? box.limits[key] : budget, looks })
+          : null;
       const figures = [ofOwn, ofBox].flatMap((one) => (one ? [one] : []));
       if (figures.length === 0)
         return budget
@@ -128,6 +140,19 @@ export const asMechCostReport = (input: {
         .flatMap(([program, count]) => [{ program, count }])
         .sort((a, b) => b.count - a.count),
       keys,
+      unkept: [
+        ...input.disksUnkept.flatMap((one) =>
+          one.skill === skill ? [{ key: one.key, by: 'keeper' as const }] : [],
+        ),
+        ...MECH_BUDGET_KEYS_LISTED.flatMap((key) =>
+          box &&
+          looks.length > 0 &&
+          MECH_BUDGET_KEYS[key].caps === 'box' &&
+          limits?.[key]?.from === 'repo.trigg'
+            ? [{ key, by: 'box' as const }]
+            : [],
+        ),
+      ],
     };
   }).sort(
     (a, b) => a.skill.localeCompare(b.skill) || b.invocations - a.invocations,
@@ -221,6 +246,9 @@ const asMarkOfKey = (input: {
   const allowed = asMechBudgetAmount({ value: budget.value });
   const most = asMostOf(one);
   const seen = asMechBudgetAmount({ value: max.seen });
+
+  // one that may write naught, and wrote naught, is just as it is to be
+  if (allowed === 0 && seen === 0) return null;
   if (seen >= allowed * NEAR_SHARE) {
     const cache = asCacheOfMost({ one, tally });
     if (cache > 0 && seen - cache < allowed * NEAR_SHARE)

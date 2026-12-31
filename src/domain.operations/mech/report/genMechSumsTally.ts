@@ -18,6 +18,8 @@ import { genLookupMade } from '@src/utils/genLookupMade';
 
 import { asMechFigureOfAmount } from './asMechFigureOfAmount';
 import { asMechNodeMax, type MechNodeLook } from './asMechNodeMax';
+import type { MechBoxLookOf } from './getAllMechBoxLooks';
+import type { MechSumLookOf } from './getAllMechSumLooks';
 import { MECH_KEY_FIGURES } from './MECH_KEY_FIGURES';
 
 type Figure = IsoDuration | IsoQuant;
@@ -49,6 +51,9 @@ export interface MechSumFilled {
 
   /** who had an invocation in its node, how many, and the most ram that any one had */
   ran: { skill: string; count: number; ram: number }[];
+
+  /** each keeper that is up, and the ram that its box has now */
+  keptUp: { skill: string; ram: number }[];
 
   /**
    * .what = what the own dirs of each skill have in them, of those that a disk sum totals
@@ -83,6 +88,10 @@ export const genMechSumsTally = (input: {
 }): {
   add: (record: MechLedgerRecord) => void;
 
+  /** the node of a sum as it is now, and a keeper's box in one */
+  addSumNow: (one: MechSumLookOf) => void;
+  addBoxNow: (one: Pick<MechBoxLookOf, 'skill' | 'look'>) => void;
+
   /** how near one owner's sums came, a line per key */
   near: (of: {
     owner: MechSumOwner;
@@ -105,6 +114,7 @@ export const genMechSumsTally = (input: {
       ran: genLookupMade({
         make: (skill: string) => ({ skill, count: 0, ram: 0 }),
       }),
+      keptUp: genLookupMade({ make: (skill: string) => ({ skill, ram: 0 }) }),
       dirs: genLookupMade({
         make: (skill: string) => ({
           skill,
@@ -198,6 +208,21 @@ export const genMechSumsTally = (input: {
         setDirsAdded(record, whose);
       }
     },
+    addSumNow: ({ owner, tree8, node, ram }) =>
+      setLook(owner, 'iron.ram.size', {
+        node: `${tree8} ${node}`,
+        now: ram.now === null ? null : asMechBudgetAmount({ value: ram.now }),
+        max: ram.max === null ? null : asMechBudgetAmount({ value: ram.max }),
+      }),
+    addBoxNow: ({ skill, look }) => {
+      const mech = asMechOfAddress({ address: skill });
+      const { depth } = look.box.proc;
+      if (!mech || depth.now === 'TASK 0') return;
+      const { now } = look.box.iron.ram.size;
+      for (const whose of ['role', 'repo'] as const)
+        owners.get(asOwner(whose, mech)).keptUp.get(skill).ram +=
+          now === null ? 0 : asMechBudgetAmount({ value: now });
+    },
     near: ({ owner, values, skillsWithDisk }) =>
       SUM_KEYS_LISTED.flatMap((key): MechSumNear[] => {
         const most = asMechNodeMax({
@@ -230,10 +255,11 @@ export const genMechSumsTally = (input: {
     filled: () =>
       owners
         .all()
-        .flatMap(({ owner, ran, dirs }) => [
+        .flatMap(({ owner, ran, keptUp, dirs }) => [
           {
             owner,
             ran: ran.all().sort((a, b) => b.ram - a.ram || b.count - a.count),
+            keptUp: keptUp.all().sort((a, b) => b.ram - a.ram),
             dirs: dirs
               .all()
               .flatMap(({ skill, trees }) => [
@@ -245,7 +271,10 @@ export const genMechSumsTally = (input: {
               .sort((a, b) => b.bytes - a.bytes),
           },
         ])
-        .filter(({ ran, dirs }) => ran.length + dirs.length > 0)
+        .filter(
+          ({ ran, keptUp, dirs }) =>
+            ran.length + keptUp.length + dirs.length > 0,
+        )
         .sort((a, b) =>
           asNameToSort(a.owner).localeCompare(asNameToSort(b.owner)),
         ),

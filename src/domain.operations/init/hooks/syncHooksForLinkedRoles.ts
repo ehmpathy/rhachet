@@ -7,6 +7,7 @@ import { asHookAuthorOfRole } from '@src/domain.operations/brains/asHookAuthorOf
 import { getBrainsDetectedAndSupplied } from '@src/domain.operations/brains/getBrainsDetectedAndSupplied';
 import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
 import { isBrainClaudeCode } from '@src/domain.operations/brains/isBrainClaudeCode';
+import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
@@ -63,6 +64,12 @@ export const syncHooksForLinkedRoles = async (
    *   named in the output, and a caller fails over none
    */
   spared: Array<{ source: string; error: Error }>;
+
+  /**
+   * each place whose hooks could not be written at all, told here already, for the next stop to tell too. a
+   *   fault of one role is not in it: it is that role's, and may be a package's, which no one here can fix
+   */
+  broke: InitStepFault[];
 }> => {
   const { brains } = input;
 
@@ -212,7 +219,14 @@ export const syncHooksForLinkedRoles = async (
     errors.push(...ofActors.errors);
     if (settled.faults.length + ofActors.errors.length > 0)
       console.log(asHookSyncFailureHeader({ count: errors.length }));
-    return { errors, spared };
+    return {
+      errors,
+      spared,
+      broke: [
+        ...asStepFaultsOfRoot({ faults: settled.faults }),
+        ...ofActors.broke,
+      ],
+    };
   }
 
   // report found roles with tree structure, under a header of its own where another tree came first
@@ -382,8 +396,21 @@ export const syncHooksForLinkedRoles = async (
   if (errors.length > 0)
     console.log(asHookSyncFailureHeader({ count: errors.length }));
 
-  return { errors, spared };
+  return {
+    errors,
+    spared,
+    broke: [
+      ...asStepFaultsOfRoot({ faults: faultsForRoot }),
+      ...ofActors.broke,
+    ],
+  };
 };
+
+/** each fault of the root pass, as a step of an init that broke */
+const asStepFaultsOfRoot = (input: {
+  faults: { error: Error }[];
+}): InitStepFault[] =>
+  input.faults.flatMap(({ error }) => [{ step: 'the hooks', error }]);
 
 /**
  * .what = run logic inside the settings shield of the brain dir `<repo>/.claude` reaches,

@@ -71,7 +71,9 @@ export const findRolesWithMechManifestFaults = (input: {
     const coherent = asRoleMechManifestCoherent({
       manifest,
       places,
-      invokesOfKeepers: getAllInvokesOf({ manifest }).filter(isOfKeeper),
+      callsOfKeepers: getAllInvokesOf({ manifest })
+        .filter(isOfKeeper)
+        .flatMap((invoke) => [{ invoke, saidBy: 'here' }]),
     });
     return {
       role,

@@ -9,6 +9,7 @@ import type { MechBoxCompiled } from '@src/domain.operations/mech/budget/asMechS
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 import type { MechSliceCaps } from '@src/domain.operations/mech/sum/asMechSliceText';
 import { genMechSliceWithinLock } from '@src/domain.operations/mech/sum/genMechSliceWithinLock';
+import { getOneCgroupUsage } from '@src/infra/cgroup/getOneCgroupUsage';
 import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
 import { execSystemctlUser } from '@src/infra/systemd/execSystemctlUser';
@@ -61,7 +62,8 @@ export const genMechKeeperBox = (
     if (orders.length > 0) return { kind: 'quarantined' };
 
     // whoever fills it is on its line before it can be filled: an engine may, the moment that it is open
-    const isEmpty = !isCgroupPopulated({ node: join(context.root, box.node) });
+    const at = join(context.root, box.node);
+    const isEmpty = !isCgroupPopulated({ node: at });
     const setLine = (): void => {
       const counts = getOneMechKeeperBoxCounts({ box }, context);
       daoMechKeeperBox.set({
@@ -79,6 +81,7 @@ export const genMechKeeperBox = (
           // whoever was in it as it broke asks for that time later
           breachAt: daoMechKeeperBox.get({ tree, skill })?.breachAt ?? null,
           met: counts?.ram?.met ?? { own: 0, role: 0, repo: 0, below: 0 },
+          cpuBefore: getOneCgroupUsage({ node: at })?.cpu ?? null,
         }),
       });
     };

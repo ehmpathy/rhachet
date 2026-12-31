@@ -5,10 +5,14 @@ import {
   genSampleMechKeeperBox,
   TESTDB,
 } from '@src/.test/infra/genSampleMechKeeperBox';
+import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { getAllMechBoxLooks } from '@src/domain.operations/mech/report/getAllMechBoxLooks';
+import { getAllMechSumLooks } from '@src/domain.operations/mech/report/getAllMechSumLooks';
+import { setCgroupEnded } from '@src/infra/cgroup/setCgroupEnded';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
 
+import { genMechKeeperBox } from './genMechKeeperBox';
 import { getAllMechKeepers } from './getAllMechKeepers';
 import { setMechKeeperBoxShut } from './setMechKeeperBoxShut';
 
@@ -88,7 +92,41 @@ describe('getAllMechKeepers', () => {
         ).toHaveLength(1);
       });
     });
-    when('[t1] it is shut by hand, then its trigg is quarantined', () => {
+    when('[t1] it was busy, all in it ends, and a call fills it anew', () => {
+      then('its rate has none of what was used before', async () => {
+        const { context } = sample.get();
+        const rateIn = (span: 'PT1M' | 'PT2M'): number => {
+          const box = look(addDuration(now(), span))[0]?.box;
+          const used = box?.kind === 'up' ? box.uses[0]?.used : null;
+          return asQuantCount({ quant: used ?? 'CORE 99' });
+        };
+        const burn =
+          'end=$(($(date +%s) + 5)); while [ $(date +%s) -lt $end ]; do :; done; exec sleep 300';
+        await sample.start('busy', burn);
+        await getUntilSo(() => rateIn('PT2M') > 0.01);
+        for (const name of ['kept', 'busy'])
+          setCgroupEnded({ node: sample.nodeOf(name) });
+        await getUntilSo(() => look()[0]?.box.kind === 'empty');
+        await genMechKeeperBox(
+          { skill: TESTDB, trigg: 'call', clone: null, now: now() },
+          context,
+        );
+        await sample.start('kept', 'sleep 300 & wait');
+        expect(rateIn('PT2M')).toBeLessThan(0.005);
+      });
+      then('a sum it is in has a look of its own, as it is now', () => {
+        const { tree, tree8 } = sample.get().context.tree;
+        const looks = getAllMechSumLooks({
+          scope: { kind: 'tree', tree, tree8 },
+        });
+        expect(looks.length).toBeGreaterThan(0);
+        for (const one of looks)
+          expect(asQuantCount({ quant: one.ram.now ?? 'B 0' })).toBeGreaterThan(
+            0,
+          );
+      });
+    });
+    when('[t2] it is shut by hand, then its trigg is quarantined', () => {
       then('who shut it is told', async () => {
         const { context, box } = sample.get();
         const { slice } = box;

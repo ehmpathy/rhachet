@@ -114,7 +114,7 @@ const asFixOfOrphan = (input: {
       : 'a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it';
   const mech = asMechOfAddress({ address: input.skill });
 
-  // no hook may keep a process up by itself: it calls a skill that may
+  // a guard may keep none up by itself, and to call a keeper is right for each hook
   const keeps: TreeNode = input.trigg.startsWith('hook://')
     ? 'if it has to live on, call a keeper from it: a skill of its own, with `keeper` and a reason in its mech.yml'
     : {

@@ -120,8 +120,7 @@ export const setMechBudgetStrike = async (
       if (trigg !== 'call' || strike.kind === 'box')
         setMarkOfStrike({
           place: { tree, runtime: dir },
-          skill,
-          trigg,
+          ...reach,
           strike,
           now,
         });
@@ -135,17 +134,18 @@ const setMarkOfStrike = (input: {
   place: { tree: string; runtime: string };
   skill: string;
   trigg: string;
+  clone: string | null;
   strike: MechBudgetStrike;
   now: IsoTimeStamp;
 }): void => {
-  const { place, skill, trigg, strike } = input;
+  const { place, skill, trigg, clone, strike } = input;
   const older = daoMechNotice.get
     .all({ place })
     .flatMap((found) =>
       found.notice.kind === 'struck' &&
       found.notice.skill === skill &&
       found.notice.trigg === trigg
-        ? [{ path: found.path, invocations: found.notice.invocations }]
+        ? [{ path: found.path, ...found.notice }]
         : [],
     );
   const untold = older
@@ -159,6 +159,7 @@ const setMarkOfStrike = (input: {
       skill,
       trigg,
       invocations: [...new Set(untold), strike.record],
+      clones: [...new Set([...older.flatMap((one) => one.clones), clone])],
     },
   });
   for (const one of older) if (one.path !== path) daoMechNotice.del(one);

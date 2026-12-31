@@ -39,12 +39,17 @@ export const asMechBudgetValuesWithinWhole = (input: {
     if (asMechBudgetAmount({ value }) <= asMechBudgetAmount({ value: whole }))
       return value;
 
+    // a mod's cap over a package's own value is what the mod is for, and no one here can lower that value
+    const pathWhole = `${ofMaximum === undefined ? 'budget.sum' : 'budget.per.maximum'}.${key}`;
+    const at = places[`${path}.${key}`];
+    const bound = ofMaximum === undefined ? whole : value;
+    if (at?.owner === 'package' && places[pathWhole]?.owner === 'here')
+      return bound;
+
     // which of the two is the whole, and how far up it may go
     const said = asMechBudgetValueQuoted({ value });
     const saidWhole = asMechBudgetValueQuoted({ value: whole });
-    const pathWhole = `${ofMaximum === undefined ? 'budget.sum' : 'budget.per.maximum'}.${key}`;
     const placeWhole = places[pathWhole]?.place ?? pathWhole;
-    const at = places[`${path}.${key}`];
     const raise =
       ofMaximum === undefined
         ? 'raise the sum'
@@ -60,7 +65,7 @@ export const asMechBudgetValuesWithinWhole = (input: {
       binds: `${placeWhole} = ${saidWhole}`,
       owner: at?.owner ?? 'here',
     });
-    return ofMaximum === undefined ? whole : value;
+    return bound;
   };
   const values: MechBudgetValues = {
     'time.wall': asWithin('time.wall'),

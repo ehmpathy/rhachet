@@ -36,10 +36,18 @@ export const asRoleMechManifestCoherent = (input: {
   places: MechManifestPlaces;
 
   /**
-   * .what = the calls, of those its triggs make, that lead to a keeper of any role
+   * .what = the calls, of those its triggs make, that lead to a keeper of any role, and who said `keeper`
    */
-  invokesOfKeepers: string[];
-}): { manifest: RoleMechManifest; faults: MechManifestFault[] } => {
+  callsOfKeepers: { invoke: string; saidBy: MechManifestFault['owner'] }[];
+}): {
+  manifest: RoleMechManifest;
+  faults: MechManifestFault[];
+
+  /**
+   * .what = each disk key that a package gave a skill, and that this repo's `keeper` took out
+   */
+  disksUnkept: { name: string; key: MechBudgetKey }[];
+} => {
   const { manifest, places } = input;
   const above = {
     sum: asMechBudgetValues({ budget: manifest.budget?.sum ?? null }),
@@ -57,9 +65,19 @@ export const asRoleMechManifestCoherent = (input: {
     budget: MechManifestBudget;
     path: string;
     refused: { key: MechBudgetKey; what: string }[];
+
+    /** who said that it is a keeper's, which is why a key is refused; null where it is none's */
+    keeperBy: MechManifestFault['owner'] | null;
   }) => {
     const values = asMechBudgetValues({ budget: one.budget });
     const refused = one.refused.filter(({ key }) => values[key] !== undefined);
+
+    // where this repo said `keeper`, no one here can take a package's key out, so it is no fault
+    const told = refused.filter(
+      ({ key }) =>
+        one.keeperBy !== 'here' ||
+        places[`${one.path}.${key}`]?.owner !== 'package',
+    );
     const kept = Object.fromEntries(
       Object.entries(values).filter(
         ([key]) => !refused.some((out) => out.key === key),
@@ -76,8 +94,9 @@ export const asRoleMechManifestCoherent = (input: {
         values: within.values,
         reason: one.budget.reason ?? null,
       }),
+      untold: refused.filter((out) => !told.includes(out)),
       faults: [
-        ...refused.flatMap(({ key, what }): MechManifestFault[] => {
+        ...told.flatMap(({ key, what }): MechManifestFault[] => {
           const path = `${one.path}.${key}`;
           return [
             {
@@ -100,28 +119,19 @@ export const asRoleMechManifestCoherent = (input: {
   const skillsRead = Array.from(
     Object.entries(manifest.skills ?? {}),
     ([name, skill]) => {
-      if (!skill.budget) return { name, skill, faults: [] };
+      if (!skill.budget) return { name, skill, faults: [], untold: [] };
       const path = `skills.${name}`;
-      const { budget, faults } = asCoherent({
+      const { budget, faults, untold } = asCoherent({
         budget: skill.budget,
         path: `${path}.budget`,
         refused: skill.keeper
           ? asRefusedOf({ wanted: 'skill-alone', what: DISK_OF_KEEPER })
           : [],
+        keeperBy: skill.keeper
+          ? (places[`${path}.keeper`]?.owner ?? 'here')
+          : null,
       });
-
-      // where a mod says `keeper` of a package's skill, no one here can take the package's key out
-      const ownerOfKeeper = places[`${path}.keeper`]?.owner;
-      return {
-        name,
-        skill: { ...skill, budget },
-        faults: faults.filter(
-          (fault) =>
-            fault.what !== DISK_OF_KEEPER ||
-            fault.owner === 'here' ||
-            ownerOfKeeper !== 'here',
-        ),
-      };
+      return { name, skill: { ...skill, budget }, faults, untold };
     },
   );
 
@@ -133,11 +143,14 @@ export const asRoleMechManifestCoherent = (input: {
   ): RoleMechManifestTrigg<TKind>[] =>
     Array.from(triggs, (trigg) => {
       if (!trigg.budget) return trigg;
-      const isOfKeeper = input.invokesOfKeepers.includes(trigg.invoke);
+      const ofKeeper = input.callsOfKeepers.find(
+        ({ invoke }) => invoke === trigg.invoke,
+      );
       const { budget, faults } = asCoherent({
         budget: trigg.budget,
         path: `${asPlaceOfMechTrigg({ kind, source: trigg.source, invoke: trigg.invoke })}.budget`,
-        refused: isOfKeeper
+        keeperBy: ofKeeper?.saidBy ?? null,
+        refused: ofKeeper
           ? [
               ...asRefusedOf({ wanted: 'skill-alone', what: DISK_OF_KEEPER }),
               ...(isGuard({ kind, trigg })
@@ -170,6 +183,9 @@ export const asRoleMechManifestCoherent = (input: {
       ...skillsRead.flatMap((one) => one.faults),
       ...triggFaults,
     ],
+    disksUnkept: skillsRead.flatMap(({ name, untold }) =>
+      untold.flatMap(({ key }) => [{ name, key }]),
+    ),
   };
 };
 

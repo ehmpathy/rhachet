@@ -93,8 +93,8 @@ exports[`rhx get | roles triggs get | roles skills get given: [case2] a repo who
    ├─ cron://PT1H
    │  ├─ no timer of it is installed here · rhx init installs it
    │  ├─ skill://repo=.this/role=any/skill=say.hello
-   │  └─ skill://repo=surfschool/role=surfer/skill=wax.board · not run, since no actor here has its role
+   │  └─ skill://repo=surfschool/role=surfer/skill=wax.board · not run, since neither this tree nor a clone alive here has its role
    └─ sock://github.events
       ├─ its socket is not bound yet · rhx init binds it
-      └─ skill://repo=surfschool/role=surfer/skill=tide.guard · on review · not run, since no actor here has its role"
+      └─ skill://repo=surfschool/role=surfer/skill=tide.guard · on review · not run, since neither this tree nor a clone alive here has its role"
 `;

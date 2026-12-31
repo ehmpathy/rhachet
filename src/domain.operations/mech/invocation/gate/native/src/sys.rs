@@ -790,6 +790,19 @@ pub struct WriteAsked {
     pub words: [u64; 6],
 }
 
+#[cfg(test)]
+impl WriteAsked {
+    /// one of this very process, that no kernel asked
+    pub fn of_own(call: libc::c_long, words: [u64; 6]) -> WriteAsked {
+        WriteAsked {
+            id: 0,
+            pid: own_pid(),
+            call,
+            words,
+        }
+    }
+}
+
 #[repr(C)]
 #[derive(Default)]
 struct Asked {

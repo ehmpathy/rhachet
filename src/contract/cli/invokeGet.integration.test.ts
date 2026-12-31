@@ -1,6 +1,8 @@
 import { now as getNow, type IsoDuration, subDuration } from 'iso-time';
 import { given, then, when } from 'test-fns';
+import { getUuid } from 'uuid-fns';
 
+import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import {
@@ -291,12 +293,28 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         async () => {
           const said = await exec(cwd, ['roles', 'triggs', 'get']);
           expect(said.stdout).toContain(
-            'not run, since no actor here has its role',
+            'not run, since neither this tree nor a clone alive here has its role',
           );
           expect(said.stdout).toContain('no hook is installed here');
           expect(said.stdout).toMatchSnapshot();
         },
       );
+    });
+    when('[t1] a clone that has that role is alive', () => {
+      then('they run for as long as it is, and none says not', async () => {
+        await genSampleCloneOndisk({
+          repoPath: cwd,
+          roles: ['surfschool/surfer'],
+          socketEligible: false,
+          serial: getUuid(),
+          slug: null,
+        });
+        const said = await exec(cwd, ['get', 'cron://PT1H']);
+        expect(said.stdout).toContain(
+          'runs for as long as a clone with its role is alive here',
+        );
+        expect(said.stdout).not.toContain('not run, since');
+      });
     });
   });
 

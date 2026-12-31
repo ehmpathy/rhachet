@@ -1,6 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
+import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
 import type { MechSockReply } from '@src/domain.objects/mech/MechSockReply';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
@@ -26,8 +27,11 @@ export const asMechSockRefusedError = (input: {
 
   /** what the triggs on this sock want, each once */
   filters: string[];
+
+  /** whom each quarantine reaches that keeps its skills from it: none but where that is the cause */
+  reaches: MechQuarantineReach[];
 }): ConstraintError => {
-  const { recipient, line, reply, tree, takers, filters } = input;
+  const { recipient, line, reply, tree, takers, filters, reaches } = input;
   const { trigg } = recipient;
   const read = asJsonParsedOrNull({ content: line.trim() });
   const exid =
@@ -116,11 +120,13 @@ export const asMechSockRefusedError = (input: {
       const names = Array.from(reply.by, (address) => asMechName({ address }));
       return asError({
         lack: `${names.join(', ')} ${names.length > 1 ? 'are' : 'is'} quarantined on ${trigg}`,
-        fix: `cut the cost, then del with: ${Array.from(reply.by, (skill) =>
-          asMechQuarantineDelCall({
-            reach: { skill, trigg, tree, clone: null },
-          }),
-        ).join(' ; ')}`,
+        // none is left where someone lifted it just now
+        fix:
+          reaches.length === 0
+            ? 'it was lifted since: send it again'
+            : `cut the cost, then del with: ${Array.from(reaches, (reach) =>
+                asMechQuarantineDelCall({ reach }),
+              ).join(' ; ')}`,
         more: {
           skill: reply.by,
           why: `rhx get ${trigg}`,

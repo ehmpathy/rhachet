@@ -18,7 +18,7 @@ const NOTICES: MechNotice[] = [
   },
   {
     ...{ ...AT, kind: 'struck', skill: SKILL, trigg: 'call' },
-    invocations: ['a1b2c3d4-1-1'],
+    ...{ invocations: ['a1b2c3d4-1-1'], clones: [null] },
   },
 ];
 const marks = NOTICES.flatMap((notice) => [

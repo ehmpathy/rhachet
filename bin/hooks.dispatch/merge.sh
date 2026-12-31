@@ -7,12 +7,17 @@ __rhx_dispatch_functions+=(__rhx_dispatch_merged __rhx_dispatch_cures_asked __rh
 # .what = where a denial is ours: may this very call pass, since it only mends that guard? and if not, what would (F198)
 # .note = once per event, of all such guards together: a cure of any one of them is enough, or two that are broken at
 #   once would each deny the other's mend. with no answer, the denial stands
+# .note = a plain command has no address till an init writes one, so one of its role stands in: else the denial of a
+#   guard from before an upgrade would deny the very init that writes it
 __rhx_dispatch_cures_asked() {
   __rhx_dispatch_lifted=0
   __rhx_dispatch_cured=''
   __rhx_dispatch_flags=()
   for (( __rhx_dispatch_i = 0; __rhx_dispatch_i < __rhx_dispatch_n; __rhx_dispatch_i++ )); do
-    [[ -n "${__rhx_dispatch_ours[__rhx_dispatch_i]}" && -n "${__rhx_dispatch_address[__rhx_dispatch_i]}" ]] && __rhx_dispatch_flags+=(--guard "${__rhx_dispatch_address[__rhx_dispatch_i]}=${__rhx_dispatch_ours[__rhx_dispatch_i]}")
+    [[ -n "${__rhx_dispatch_ours[__rhx_dispatch_i]}" ]] || continue
+    __rhx_dispatch_f="${__rhx_dispatch_address[__rhx_dispatch_i]}"
+    [[ -z "$__rhx_dispatch_f" && "${__rhx_dispatch_role[__rhx_dispatch_i]}" == */* ]] && __rhx_dispatch_f="shell://repo=${__rhx_dispatch_role[__rhx_dispatch_i]%%/*}/role=${__rhx_dispatch_role[__rhx_dispatch_i]#*/}/call=00000000"
+    [[ -n "$__rhx_dispatch_f" ]] && __rhx_dispatch_flags+=(--guard "${__rhx_dispatch_f}=${__rhx_dispatch_ours[__rhx_dispatch_i]}")
   done
   (( ${#__rhx_dispatch_flags[@]} > 0 )) && [[ -n "$__rhx_dispatch_aid" ]] || return 0
   [[ -n "${RHACHET_CLONE_SERIAL:-}" ]] && __rhx_dispatch_flags+=(--clone "$RHACHET_CLONE_SERIAL")

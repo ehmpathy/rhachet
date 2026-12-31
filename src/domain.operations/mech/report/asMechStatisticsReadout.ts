@@ -30,13 +30,17 @@ export const asMechStatisticsReadout = (input: {
   const { by, statistics } = input;
   const { ranked, keptUp, filled, watch } = statistics;
   return [
-    {
-      text: `by ${by}, the most cpu first`,
-      below: asShown({
-        nodes: ranked.flatMap((one) => [asNodeOfRanked({ one })]),
-        most: MOST_SHOWN,
-      }),
-    },
+    ...(ranked.length > 0
+      ? [
+          {
+            text: `by ${by}, the most cpu first`,
+            below: asShown({
+              nodes: ranked.flatMap((one) => [asNodeOfRanked({ one })]),
+              most: MOST_SHOWN,
+            }),
+          },
+        ]
+      : []),
     ...(keptUp.length > 0
       ? [
           {
@@ -128,17 +132,22 @@ const asTotalsTexts = (input: { totals: MechTotals }): string[] => {
 };
 
 const asNodesOfRan = (input: { one: MechSumFilled }): TreeNode[] => {
-  const { owner, ran } = input.one;
-  if (ran.length === 0) return [];
+  const { owner, ran, keptUp } = input.one;
+  if (ran.length + keptUp.length === 0) return [];
   return [
     {
       text: `in the sum of ${asMechSumOwnerText({ owner })}, the most ram first`,
-      below: asShown({
-        nodes: ran.flatMap(({ skill, ram, count }) => [
-          `${skill} · ram ${asBytesText(ram)} at most · ${asCountText({ count, of: 'invocation' })}`,
+      below: [
+        ...asShown({
+          nodes: ran.flatMap(({ skill, ram, count }) => [
+            `${skill} · ram ${asBytesText(ram)} at most · ${asCountText({ count, of: 'invocation' })}`,
+          ]),
+          most: MOST_PARTS_SHOWN,
+        }),
+        ...keptUp.flatMap(({ skill, ram }) => [
+          `${skill} · keeper, up now · ram ${asBytesText(ram)} in its box`,
         ]),
-        most: MOST_PARTS_SHOWN,
-      }),
+      ],
     },
   ];
 };

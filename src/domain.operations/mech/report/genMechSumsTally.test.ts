@@ -180,8 +180,47 @@ describe('genMechSumsTally', () => {
     const skill = 'skill://repo=surfschool/role=surfer/skill=wax.board';
     const dirs = [{ skill, bytes: 7 * 1024 ** 2 }];
     expect(tally.filled()).toEqual([
-      { owner: { kind: 'repo' }, ran: [], dirs },
-      { owner: SURFER, ran: [], dirs },
+      { owner: { kind: 'repo' }, ran: [], keptUp: [], dirs },
+      { owner: SURFER, ran: [], keptUp: [], dirs },
+    ]);
+  });
+
+  test('🔴 a server that grew after the last invocation is in the figure of its sum', () => {
+    const tally = genMechSumsTally({ scope: HERE });
+    const sums = asSums({ now: 'GiB 1', max: 'GiB 1' });
+    tally.add(genSampleMechRecord({ at: '14:00', sums }));
+    const ram = { now: 'GiB 2', max: 'GiB 3' } as const;
+    const { tree8 } = HERE;
+    tally.addSumNow({ owner: SURFER, tree8, node: 'b007.1', ram });
+    const near = tally.near({ owner: SURFER, values: {}, skillsWithDisk: [] });
+    expect(near.find(({ key }) => key === 'iron.ram.size')?.max).toEqual({
+      seen: 'GiB 3',
+      neverPast: null,
+    });
+  });
+
+  test('🔴 who fills it now: each keeper that is up, in its role’s sum and the repo’s', () => {
+    const tally = genMechSumsTally({ scope: HERE });
+    const asLook = (now: IsoQuant<'B'>, depth: IsoQuant<'TASK'>) => ({
+      observedAt: genSampleMechRecord({ at: '14:00' }).observedAt,
+      box: {
+        node: 'b007.7',
+        time: { cpu: null },
+        iron: { ram: { size: { now, max: now, cache: null } } },
+        proc: { depth: { now: depth, max: depth } },
+        slowed: { byBudget: {} },
+      },
+    });
+    const skill = 'skill://repo=surfschool/role=surfer/skill=wax.board';
+    tally.addBoxNow({ skill, look: asLook('MiB 880', 'TASK 9') });
+    tally.addBoxNow({
+      skill: 'skill://repo=surfschool/role=surfer/skill=tide',
+      look: asLook('B 0', 'TASK 0'),
+    });
+    const keptUp = [{ skill, ram: 880 * 1024 ** 2 }];
+    expect(tally.filled()).toEqual([
+      { owner: { kind: 'repo' }, ran: [], keptUp, dirs: [] },
+      { owner: SURFER, ran: [], keptUp, dirs: [] },
     ]);
   });
 
@@ -209,8 +248,8 @@ describe('genMechSumsTally', () => {
       },
     ];
     expect(tally.filled()).toEqual([
-      { owner: { kind: 'repo' }, ran, dirs: [] },
-      { owner: SURFER, ran, dirs: [] },
+      { owner: { kind: 'repo' }, ran, keptUp: [], dirs: [] },
+      { owner: SURFER, ran, keptUp: [], dirs: [] },
     ]);
   });
 });

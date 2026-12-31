@@ -200,7 +200,11 @@ describe('execUpgrade', () => {
       errors: [],
     });
     // default: hooks sync clean, so every extant case reads exactly as before
-    spySyncHooksForLinkedRoles.mockResolvedValue({ errors: [], spared: [] });
+    spySyncHooksForLinkedRoles.mockResolvedValue({
+      errors: [],
+      spared: [],
+      broke: [],
+    });
     // default: the real boot sync, so every extant case reads exactly as before
     spySyncAndReportBrainDirBoots.mockImplementation(
       syncAndReportBrainDirBootsActual,
@@ -454,6 +458,12 @@ describe('execUpgrade', () => {
       spySyncAndReportBrainDirBoots.mockResolvedValue({
         exitCode: 0,
         repoActorRendered: true,
+        broke: [
+          {
+            step: 'the boot of brain://slug=surfer',
+            error: new Error('EROFS'),
+          },
+        ],
       });
       spySyncHooksForLinkedRoles.mockResolvedValue({
         errors: [
@@ -473,6 +483,7 @@ describe('execUpgrade', () => {
           },
         ],
         spared: [],
+        broke: [{ step: 'the hooks', error: new Error('EROFS') }],
       });
     });
 
@@ -497,6 +508,17 @@ describe('execUpgrade', () => {
           'sync:actor=abc1234:ehmpathy/mechanic→claude-code',
         ]);
       });
+
+      then(
+        'each boot and each place left unwritten is handed on, for the next stop',
+        async () => {
+          const { result } = await runUpgradeCaptured({});
+          expect(result.broke.flatMap((one) => one.step)).toEqual([
+            'the boot of brain://slug=surfer',
+            'the hooks',
+          ]);
+        },
+      );
 
       then(
         'the local upgrade STILL succeeds — a warn, never a throw',

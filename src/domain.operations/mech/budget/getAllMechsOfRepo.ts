@@ -1,4 +1,5 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
+import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechBudgetLayers } from '@src/domain.objects/mech/MechBudgetLayers';
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { MechManifestPlaces } from '@src/domain.objects/mech/MechManifestPlaces';
@@ -46,6 +47,8 @@ import { getAllMechTextsLast } from './getAllMechTextsLast';
  * .note = `textsNext` are the words to keep, by file, for a later read that a fault hides
  * .note = `roles` have no trigg at an address that the repo forbids; `bans` says which those are, and which triggs
  *   of a `mech.yml` each one left out
+ * .note = `disksUnkept` are the disk keys of packages on skills that this repo made keepers: no fault, and
+ *   `cost` says so (F335)
  */
 export interface MechsOfRepo {
   sources: ReturnType<typeof getAllMechSources>;
@@ -53,6 +56,7 @@ export interface MechsOfRepo {
   roles: RoleMechsOfRef[];
   chosen: MechBudgetChosen[];
   boxes: ReturnType<typeof getAllMechBoxesChosen>;
+  disksUnkept: { skill: string; key: MechBudgetKey }[];
   repoBudget: MechBudgetLayers;
   bans: { source: string; reason: string; leftOut: RoleTrigg[] }[];
   faults: MechManifestFault[];
@@ -160,22 +164,28 @@ export const getAllMechsOfRepo = async (
     forbid ? [{ source, reason: forbid.reason }] : [],
   );
 
-  // which skills are keepers, so a trigg of one is known in any role
-  const keepers = roles.flatMap(({ ref, manifest }) =>
+  // which skills are keepers, and by whose word, so a trigg of one is known in any role
+  const keepers = roles.flatMap(({ ref, manifest, places }) =>
     Object.entries(manifest?.skills ?? {}).flatMap(([name, skill]) =>
-      skill.keeper ? [asSkillAddress({ ...ref, skill: name })] : [],
+      skill.keeper
+        ? [
+            {
+              address: asSkillAddress({ ...ref, skill: name }),
+              saidBy: places[`skills.${name}.keeper`]?.owner ?? 'here',
+            },
+          ]
+        : [],
     ),
   );
-  const isOfKeeper = (invoke: string): boolean => {
+  const getOneKeeperOfInvoke = (invoke: string) => {
     const { skill } = getOneSkillOfInvoke({ invoke, skills });
-    return (
-      !!skill &&
-      keepers.includes(asSkillAddress({ ...skill, skill: skill.slug }))
-    );
+    const address = skill && asSkillAddress({ ...skill, skill: skill.slug });
+    return keepers.find((one) => one.address === address);
   };
 
   // what each role has, with no value that can't be kept
   const faultsOfWhole: MechManifestFault[] = [...repoLayers.faults];
+  const disksUnkept: MechsOfRepo['disksUnkept'] = [];
   const triggsLeftOut: RoleTrigg[] = [];
   const mechsOfRoles: RoleMechsOfRef[] = Array.from(
     roles,
@@ -187,10 +197,18 @@ export const getAllMechsOfRepo = async (
         ? asRoleMechManifestCoherent({
             manifest,
             places,
-            invokesOfKeepers: invokes.filter(isOfKeeper),
+            callsOfKeepers: invokes.flatMap((invoke) => {
+              const keeper = getOneKeeperOfInvoke(invoke);
+              return keeper ? [{ invoke, saidBy: keeper.saidBy }] : [];
+            }),
           })
         : null;
       faultsOfWhole.push(...(coherent?.faults ?? []));
+      disksUnkept.push(
+        ...(coherent?.disksUnkept ?? []).flatMap(({ name, key }) => [
+          { skill: asSkillAddress({ ...ref, skill: name }), key },
+        ]),
+      );
       const mechs = asRoleMechsOfManifest({
         ...ref,
         manifest: coherent?.manifest ?? null,
@@ -235,6 +253,7 @@ export const getAllMechsOfRepo = async (
     roles: mechsOfRoles,
     chosen,
     boxes,
+    disksUnkept,
     repoBudget,
     bans: Array.from(bans, (ban) => ({
       ...ban,
