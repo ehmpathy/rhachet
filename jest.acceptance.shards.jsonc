@@ -19,6 +19,7 @@
         "cli/roles.mech.budget.acceptance.test.ts",
         "cli/roles.mech.quarantine.acceptance.test.ts",
         "cli/roles.mech.reports.acceptance.test.ts",
+        "cli/roles.skills.keepers.acceptance.test.ts",
         "cli/hooks.dispatch.mech.acceptance.test.ts",
         "cli/enroll.from-skill.acceptance.test.ts",
         "cli/run.skill.performance.collocated.acceptance.test.ts"

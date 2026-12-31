@@ -246,17 +246,35 @@ describe('mech.gate, a keeper', () => {
     when('[t0] a peer skill runs next', () => {
       then('the one who filled it is struck, and no other', async () => {
         const go = join(gate.repo.gitroot, 'go');
+        const trace = join(gate.repo.gitroot, 'trace');
         const { said } = gate.joinHook({
           skill: TESTDB,
           trigg: HOOK,
           flags: ['--plain'],
-          does: `setsid bash -c 'until [ -e ${go} ]; do sleep 0.05; done; ${hog(200)}; sleep 312' > /dev/null 2>&1 &`,
+          does: `setsid bash -c 'echo up > ${trace}; until [ -e ${go} ]; do sleep 0.05; done; echo go >> ${trace}; ${hog(200)}; echo leaked >> ${trace}; exec sleep 312' > /dev/null 2>&1 &`,
         });
         expect((await said).verdicts).toEqual(['began', 'ended']);
+        await getUntilSo(() => existsSync(trace));
+        expect(getAllUp(gate).join()).toContain('until');
         expect(
           await gate.invoke({ skill: WAX, does: `echo > '${go}'` }),
         ).toMatchObject({ exit: 0 });
-        await expectUp(gate, ['sleep 312']);
+        await getUntilSo(() => getAllUp(gate).includes('sleep 312')).catch(
+          () => null,
+        );
+
+        // the kernel ends the one that asked for more, and its shell goes on
+        expect({
+          up: getAllUp(gate),
+          trace: readFileSync(trace, 'utf8'),
+          killed: readOf(gate, 'memory.events')
+            .split('\n')
+            .filter((line) => line.includes('kill')),
+        }).toEqual({
+          up: ['sleep 312'],
+          trace: 'up\ngo\nleaked\n',
+          killed: ['oom_kill 1', 'oom_group_kill 0'],
+        });
         expect(await gate.invoke({ skill: WAX, does: 'exit 0' })).toMatchObject(
           { exit: 0, verdicts: ['began', 'ended'] },
         );

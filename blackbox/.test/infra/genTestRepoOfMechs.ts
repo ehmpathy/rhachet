@@ -2,7 +2,7 @@ import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { setRhachetLinkedInto } from '@src/.test/infra/setRhachetLinkedInto';
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -12,6 +12,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import {
@@ -100,9 +101,20 @@ export const genTestRepoOfMechs = (input: {
     join(gitroot, 'node_modules', BRAIN),
   );
 
+  // systemd looks for units, and docker for its config, in the real home alone
+  const homeReal = homedir();
+  const units = join(homeReal, '.config', 'systemd', 'user');
+  const unitsOfHome = join(home, '.config', 'systemd', 'user');
+  if (!existsSync(unitsOfHome)) {
+    mkdirSync(units, { recursive: true });
+    mkdirSync(join(unitsOfHome, '..'), { recursive: true });
+    symlinkSync(units, unitsOfHome);
+  }
+
   const env: NodeJS.ProcessEnv = {
     ...asEnvWithoutCloneIdentity(process.env),
     HOME: home,
+    DOCKER_CONFIG: process.env['DOCKER_CONFIG'] ?? join(homeReal, '.docker'),
     NO_COLOR: '1',
   };
 
@@ -176,6 +188,11 @@ export const genTestRepoOfMechs = (input: {
       asSnapshotSafe(
         text.split(gitroot).join('<tree>').split(home).join('<home>'),
       )
+        .replace(/rhachet(-[0-9a-f]{8})+\.slice/g, '<box>.slice')
+        .replace(/· up \d[\dhms. ]*(?= ·)/g, '· up <age>')
+        .replace(/cpu CORE [\d.]+ of/g, 'cpu CORE <rate> of')
+        .replace(/ram [KMG]iB [\d.]+ of/g, 'ram <size> of')
+        .replace(/depth TASK \d+ of/g, 'depth TASK <count> of')
         .replace(/([·,]) [\dhms. ]+ ago/g, '$1 <age> ago')
         .replace(/\b[\d.]+s of time/g, '<span> of time')
         .replace(/back to \d{4}-\d\d-\d\d/g, 'back to <day>')
@@ -187,10 +204,22 @@ export const genTestRepoOfMechs = (input: {
         .replace(/cpu share = .*/g, 'cpu share = <how it was paced>')
         .replace(/.*fork: (?:retry: )?Resource temporarily.*\n/g, ''),
 
-    /** what stands in the runtime dir for this worktree goes with it */
+    /** what stands in the runtime dir for this worktree goes with it, and so do its slices */
     teardown: (): void => {
       const tree = genMechTreeDir({ gitroot });
-      if (tree) rmSync(tree.dir, { recursive: true, force: true });
+      if (!tree) return;
+      rmSync(tree.dir, { recursive: true, force: true });
+      const slices = readdirSync(units).filter((name) =>
+        new RegExp(`^rhachet-${tree.tree8}[.-]`).test(name),
+      );
+      if (slices.length === 0) return;
+      const systemctl = (...args: string[]) =>
+        spawnSync('systemctl', ['--user', ...args], { env: process.env });
+      systemctl('kill', '--signal=KILL', `rhachet-${tree.tree8}.slice`);
+      systemctl('stop', `rhachet-${tree.tree8}.slice`);
+      for (const name of slices)
+        rmSync(join(units, name), { recursive: true, force: true });
+      systemctl('daemon-reload');
     },
   };
 };

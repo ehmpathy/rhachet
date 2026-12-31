@@ -19,6 +19,15 @@ const strikes = [
   },
   genSampleMechStrike({ at: '14:02', used: 'PT2S' }),
 ];
+const strikesOfBox = [
+  {
+    ...genSampleMechStrike({ at: '14:01' }),
+    kind: 'box' as const,
+    key: 'proc.depth' as const,
+    used: 'TASK 41' as const,
+    limit: { value: 'TASK 40' as const, from: 'skill' as const },
+  },
+];
 
 const getText = (input: {
   of: 'tree' | 'grove';
@@ -56,6 +65,10 @@ describe('asMechQuarantineRefusedText', () => {
   given('[case1] a call that a quarantine turned away', () => {
     for (const [title, input] of [
       ['three strikes', { of: 'tree', grounds: { strikes } }],
+      [
+        'strikes of a keeper’s box',
+        { of: 'tree', grounds: { strikes: strikesOfBox } },
+      ],
       [
         'a clone, by hand, for each skill on this trigg',
         {

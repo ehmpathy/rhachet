@@ -7,6 +7,7 @@ import {
 } from '@src/.test/infra/genSampleHookDispatch';
 import type { SAMPLE_MECH_FILES_ASK } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
+import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
@@ -352,8 +353,10 @@ describe('hooks.dispatch, each rule under its gate', () => {
         await getUntilSo(() => scene.getAllRecords().length === 2);
 
         // each is put on record by a process of its own, so either may land first
-        const records = [...scene.getAllRecords()].sort((a, b) =>
-          a.occurredAt.localeCompare(b.occurredAt),
+        const exitOf = ({ outcome }: MechInvocationRecord): number =>
+          'exit' in outcome ? (outcome.exit ?? -1) : -1;
+        const records = [...scene.getAllRecords()].sort(
+          (a, b) => exitOf(a) - exitOf(b),
         );
         expect(records).toMatchObject([
           { outcome: { watch: 'unwatched', how: 'ended', exit: 0 } },

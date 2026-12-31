@@ -1,0 +1,96 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t0] it was up before, by hand then: it keeps naught up in its box, and get says so 1`] = `
+"⚡ roles skills keepers get
+   └─ skill://repo=.this/role=any/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = empty, since naught of it is up
+      └─ rhx use.testdb starts it
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t0] it was up before, by hand then: the call goes well, and is told what no limit binds 1`] = `
+"⚡ use.testdb uses a container outside its box, so no limit binds it
+   ├─ container = <container>
+   └─ to cap it, remove it and start it again
+      ├─ docker rm -f <container>
+      └─ rhx use.testdb
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t1] it is called, twice then: get says why it is up, and what it uses 1`] = `
+"⚡ roles skills keepers get
+   └─ skill://repo=.this/role=any/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = <box>.slice · up <age> · by call
+      ├─ against its caps = cpu not known yet, with no cap · ram <size> of MiB 64 · depth TASK <count> of 40
+      └─ end it with rhx roles skills keepers del --skill use.testdb
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t4] it breaks twice more then: it is quarantined, and its call is refused 1`] = `
+"✋ ConstraintError: use.testdb is quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=use.testdb
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ refused by = rhx · this invocation never started
+   ├─ box = shut with it · all that it kept up was ended
+   ├─ why = 3 strikes in 1h
+   │  ├─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
+   │  ├─ __TIMESTAMP__ · what it keeps up reached TASK 41 of its box's proc.depth TASK 40
+   │  └─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
+   └─ fix: cut the cost, then del with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --trigg call --mode apply
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t4] it breaks twice more then: its box is shut, and get says so 1`] = `
+"⚡ roles skills keepers get
+   └─ skill://repo=.this/role=any/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = <box>.slice · shut, and no process lives in it
+      └─ it is quarantined, see rhx roles mech quarantine get --skill use.testdb
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t6] what it keeps up is ended by hand then: it is told what starts it again 1`] = `
+"⚡ roles skills keepers del
+   └─ skill://repo=.this/role=any/skill=use.testdb
+      ├─ ended = all that it kept up
+      └─ naught else can start it meanwhile · rhx use.testdb does
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t0] none is there then: get says that 1`] = `
+"⚡ roles skills keepers get
+   └─ no skill here is a keeper
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t1] del has no name, or that of a plain skill then: each is refused, and the fix is named 1`] = `
+"
+✋ ConstraintError: which keeper? name it
+
+{
+  "hint": "use --skill <skill>. each one: rhx roles skills keepers get"
+}
+
+[args] roles,skills,keepers,del
+
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t1] del has no name, or that of a plain skill then: each is refused, and the fix is named 2`] = `
+"
+✋ ConstraintError: that skill is no keeper here
+
+{
+  "hint": "each one: rhx roles skills keepers get. one whose role is gone is ended by: rhx init",
+  "skill": "skill://repo=.this/role=any/skill=say.hello"
+}
+
+[args] roles,skills,keepers,del,--skill,say.hello
+
+"
+`;

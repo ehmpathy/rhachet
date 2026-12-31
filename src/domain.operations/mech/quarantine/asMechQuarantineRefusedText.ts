@@ -51,6 +51,12 @@ export const asMechQuarantineRefusedText = (input: {
           ...whose,
           `quarantined by = ${asSetByText({ order })}`,
           'refused by = rhx · this invocation never started',
+
+          // a strike of a box is a keeper's, and such a quarantine shuts that box in the same act
+          ...('strikes' in order.grounds &&
+          order.grounds.strikes.some((strike) => strike.kind === 'box')
+            ? ['box = shut with it · all that it kept up was ended']
+            : []),
           ...asWhyNodes({
             grounds: order.grounds,
             trigg: order.trigg ?? trigg,
