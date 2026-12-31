@@ -1,0 +1,23 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneExchangeIntakeSummaryText given: an intake whose role declares no consumer when: the summary is rendered then: it says no consumer is declared 1`] = `
+"📥 clone intake
+   ├─ clone = @:3f9c0b12
+   ├─ dir = /repo/.intake
+   ├─ records = 3 today · 3 across 1 day
+   ├─ last = <at> · "third turn"
+   └─ consumers
+      └─ none declared"
+`;
+
+exports[`asCloneExchangeIntakeSummaryText given: consumers at each stage of a cursor when: the summary is rendered then: it names no cursor yet, behind, and caught up, each on its branch 1`] = `
+"📥 clone intake
+   ├─ clone = @:3f9c0b12
+   ├─ dir = /repo/.intake
+   ├─ records = 3 today · 3 across 1 day
+   ├─ last = <at> · "third turn"
+   └─ consumers
+      ├─ repo=a/role=x · fresh · none yet · 3 to hand off at the next stop
+      ├─ repo=a/role=x · lagged · 2 behind
+      └─ repo=a/role=x · current · caught up"
+`;

@@ -7,6 +7,7 @@ import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 
 import { asTimeoutMillisecondsOfBrainHook } from './dispatch/asTimeoutMillisecondsOfBrainHook';
+import { getAllBrainHooksOfRoleHooksOnIntake } from './getAllBrainHooksOfRoleHooksOnIntake';
 
 /**
  * .what = syncs one role's hook declarations into one brain repl config
@@ -91,6 +92,14 @@ const extractDeclaredHooks = (input: {
 }): BrainHook[] => {
   const { role, author } = input;
   const hooks: BrainHook[] = [];
+
+  // the intake consumers: each lands as a Stop hook the dispatcher's intake step runs
+  hooks.push(
+    ...getAllBrainHooksOfRoleHooksOnIntake({
+      consumers: role.hooks?.onIntake ?? [],
+      author,
+    }),
+  );
 
   const onBrain = role.hooks?.onBrain;
   if (!onBrain) return hooks;

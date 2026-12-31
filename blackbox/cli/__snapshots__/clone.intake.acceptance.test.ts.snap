@@ -1,0 +1,373 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t0] the intake is read as a whole then: it names the records and the consumer 1`] = `
+"📥 clone intake
+   ├─ clone = @:__SERIAL8__
+   ├─ dir = .agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/.intake
+   ├─ records = <n> today · 3 across 1 day
+   ├─ last = __TIMESTAMP__ · "third turn"
+   └─ consumers
+      └─ repo=test/role=tester · inbox · none yet · 3 to hand off at the next stop
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t1] the consumer has absorbed naught, and its records are read then: all three records are past its cursor 1`] = `
+"{
+  "cursor": {
+    "consumer": "inbox",
+    "through": null
+  },
+  "records": [
+    {
+      "id": "aaaaaaaaaaaa",
+      "at": "__TIMESTAMP__",
+      "text": "first turn",
+      "transcript": "t1",
+      "byte": 0,
+      "session": "sess-1"
+    },
+    {
+      "id": "bbbbbbbbbbbb",
+      "at": "__TIMESTAMP__",
+      "text": "second turn",
+      "transcript": "t1",
+      "byte": 100,
+      "session": "sess-1"
+    },
+    {
+      "id": "cccccccccccc",
+      "at": "__TIMESTAMP__",
+      "text": "third turn",
+      "transcript": "t1",
+      "byte": 200,
+      "session": "sess-1"
+    }
+  ]
+}"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t1] the consumer has absorbed naught, and its records are read then: the tree shows each record past the cursor 1`] = `
+"📥 clone intake get --for inbox
+   ├─ cursor = none yet
+   └─ 3 records
+      ├─ __TIMESTAMP__ · "first turn"
+      ├─ __TIMESTAMP__ · "second turn"
+      └─ __TIMESTAMP__ · "third turn"
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t1b] the consumer absorbs through the first record, in json then: the body names the move forward, with the records it left behind 1`] = `
+"{
+  "consumer": "inbox",
+  "was": null,
+  "now": "aaaaaaaaaaaa",
+  "absorbed": 1
+}"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t2] the consumer absorbs through the second record then: the cursor moves, and one record is left behind it 1`] = `
+"📥 clone intake set --as absorbed --for inbox --through bbbbbbbbbbbb
+   ├─ cursor
+   │  ├─ was = aaaaaaaaaaaa
+   │  └─ now = bbbbbbbbbbbb
+   └─ 1 record absorbed, 1 behind
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t3] the consumer is told to absorb back to the first record then: it is refused, since an absorb never moves a cursor back 1`] = `
+"
+✋ ConstraintError: an absorb never moves a cursor back
+
+{
+  "hint": "absorb an id past the cursor; see where it sits with \`rhx clone intake get --for inbox\`",
+  "consumer": "inbox",
+  "cursor": "bbbbbbbbbbbb",
+  "through": "aaaaaaaaaaaa"
+}
+
+[args] clone,intake,set,@:__SERIAL__,--as,absorbed,--for,inbox,--through,aaaaaaaaaaaa
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t4] a consumer the role never declared is named then: an absorb for it is refused the same way 1`] = `
+"
+✋ ConstraintError: no role declares a consumer named 'ghost'
+
+{
+  "hint": "declared consumers: inbox; see them with \`rhx clone intake get\`",
+  "consumer": "ghost"
+}
+
+[args] clone,intake,set,@:__SERIAL__,--as,absorbed,--for,ghost
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t4] a consumer the role never declared is named then: it is refused, and the declared consumers are named 1`] = `
+"
+✋ ConstraintError: no role declares a consumer named 'ghost'
+
+{
+  "hint": "declared consumers: inbox; see them with \`rhx clone intake get\`",
+  "consumer": "ghost"
+}
+
+[args] clone,intake,get,@:__SERIAL__,--for,ghost
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t5] set is called with no status then: it is refused, with the call named that works 1`] = `
+"
+✋ ConstraintError: set takes --as absorbed and --for <consumer>
+
+{
+  "hint": "rhx clone intake set --as absorbed --for <consumer> [--through <id>]",
+  "as": null,
+  "for": "inbox"
+}
+
+[args] clone,intake,set,@:__SERIAL__,--for,inbox
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t6] the consumer is told to absorb through an id the intake never kept then: it is refused, and names the id 1`] = `
+"
+✋ ConstraintError: no intake record has that id
+
+{
+  "hint": "see the records past the cursor with \`rhx clone intake get --for inbox\`",
+  "consumer": "inbox",
+  "through": "zzzzzzzzzzzz"
+}
+
+[args] clone,intake,set,@:__SERIAL__,--as,absorbed,--for,inbox,--through,zzzzzzzzzzzz
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t7] the consumer absorbs with no --through then: the cursor moves through the last record the intake keeps 1`] = `
+"📥 clone intake set --as absorbed --for inbox --through cccccccccccc
+   ├─ cursor
+   │  ├─ was = bbbbbbbbbbbb
+   │  └─ now = cccccccccccc
+   └─ 1 record absorbed, 0 behind
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t7] the consumer absorbs with no --through then: the json shape of a set is stable 1`] = `
+"{
+  "consumer": "inbox",
+  "was": "cccccccccccc",
+  "now": "cccccccccccc",
+  "absorbed": 0
+}
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t8] the consumer has caught up, and its records are read then: it says the consumer is caught up 1`] = `
+"📥 clone intake get --for inbox
+   ├─ cursor = cccccccccccc
+   └─ 0 records
+      └─ caught up
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t9] the help is read then: it names the call that works 1`] = `
+"Usage: rhachet clone intake set [options] [address]
+
+move a consumer's cursor forward, as in rhx clone intake set --as absorbed --for
+<consumer> [--through <id>] [@:<slug|serial>]
+
+Options:
+  --as <status>     the status to set, absorbed
+  --for <consumer>  the consumer's slug
+  --through <id>    the id of the last record absorbed; defaults to the last
+                    record the intake keeps
+  --output <mode>   output mode, tree or json (default: "tree")
+  -h, --help        display help for command
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t9] the help is read then: the help of get names the call that works 1`] = `
+"Usage: rhachet clone intake get [options] [address]
+
+show a clone's intake, or with --for the records past one consumer's cursor, as
+in rhx clone intake get [@:<slug|serial>] [--for <consumer>]
+
+Options:
+  --for <consumer>  a consumer's slug, to show the records past its cursor
+  --output <mode>   output mode, tree or json (default: "tree")
+  -h, --help        display help for command
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t9] the help is read then: the help of the intake names both verbs 1`] = `
+"Usage: rhachet clone intake [options] [command]
+
+read a clone's human intake, and move a consumer's cursor
+
+Options:
+  -h, --help               display help for command
+
+Commands:
+  get [options] [address]  show a clone's intake, or with --for the records past
+                           one consumer's cursor, as in rhx clone intake get
+                           [@:<slug|serial>] [--for <consumer>]
+  set [options] [address]  move a consumer's cursor forward, as in rhx clone
+                           intake set --as absorbed --for <consumer> [--through
+                           <id>] [@:<slug|serial>]
+  help [command]           display help for command
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t10] the intake is read as a whole, in json then: the body names the consumers, each with its cursor 1`] = `
+"{
+  "address": "@:3f9c0b12",
+  "serial": "__SERIAL__",
+  "total": 3,
+  "today": "<n>",
+  "days": 1,
+  "last": {
+    "at": "__TIMESTAMP__",
+    "text": "third turn"
+  },
+  "consumers": [
+    {
+      "slug": "inbox",
+      "author": "repo=test/role=tester",
+      "cursor": {
+        "consumer": "inbox",
+        "through": "cccccccccccc"
+      },
+      "behind": 0
+    }
+  ]
+}"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t11] an address names no clone then: a read is refused, and names the address 1`] = `
+"
+✋ ConstraintError: no clone answers to '@:no-such-clone'
+
+{
+  "hint": "list clones with \`rhx clone list\`",
+  "address": "@:no-such-clone"
+}
+
+[args] clone,intake,get,@:no-such-clone
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case1] a clone with three records in its intake, and a role that declares one consumer when: [t11] an address names no clone then: an absorb is refused the same way 1`] = `
+"
+✋ ConstraintError: no clone answers to '@:no-such-clone'
+
+{
+  "hint": "list clones with \`rhx clone list\`",
+  "address": "@:no-such-clone"
+}
+
+[args] clone,intake,set,@:no-such-clone,--as,absorbed,--for,inbox
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case2] a call from outside a clone, with no address when: [t0] the intake is read then: it is refused, and names the clone to act on 1`] = `
+"
+✋ ConstraintError: no clone to act on the intake of
+
+{
+  "hint": "run this inside a clone \`rhx enroll\` started, or name one: \`rhx clone intake get @:driver\` or \`rhx clone intake set @:driver --as absorbed --for <consumer>\`",
+  "env": "RHACHET_CLONE_SERIAL is unset"
+}
+
+[args] clone,intake,get
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case2] a call from outside a clone, with no address when: [t1] a cursor is moved then: it is refused the same way, with the set call in the echo 1`] = `
+"
+✋ ConstraintError: no clone to act on the intake of
+
+{
+  "hint": "run this inside a clone \`rhx enroll\` started, or name one: \`rhx clone intake get @:driver\` or \`rhx clone intake set @:driver --as absorbed --for <consumer>\`",
+  "env": "RHACHET_CLONE_SERIAL is unset"
+}
+
+[args] clone,intake,set,--as,absorbed,--for,inbox
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case3] a clone whose intake keeps no record yet when: [t0] a consumer absorbs with no --through then: it is refused, since there is no record to absorb 1`] = `
+"
+✋ ConstraintError: the intake keeps no record yet
+
+{
+  "hint": "a record lands at the clone's next stop after a human turn; see the intake with \`rhx clone intake get\`",
+  "consumer": "inbox",
+  "intakeDir": "/TMP_TEST_DIR/.agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/.intake"
+}
+
+[args] clone,intake,set,@:__SERIAL__,--as,absorbed,--for,inbox
+
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case4] a clone whose role declares no consumer when: [t0] the intake is read as a whole then: it says no consumer is declared 1`] = `
+"📥 clone intake
+   ├─ clone = @:__SERIAL8__
+   ├─ dir = .agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/.intake
+   ├─ records = none yet
+   ├─ last = none yet
+   └─ consumers
+      └─ none declared
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case5] a call from inside a clone, with no address, over two day files when: [t0] the intake is read as a whole then: it names the clone of the env serial, with records across two days 1`] = `
+"📥 clone intake
+   ├─ clone = @:__SERIAL8__
+   ├─ dir = .agent/.actors/actor.via.hash=8967acd9/clones/serial=__SERIAL__/.intake
+   ├─ records = <n> today · 3 across 2 days
+   ├─ last = __TIMESTAMP__ · "third turn"
+   └─ consumers
+      └─ repo=test/role=tester · inbox · none yet · 3 to hand off at the next stop
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case5] a call from inside a clone, with no address, over two day files when: [t1] the consumer absorbs through the second record then: two records are absorbed, across both day files 1`] = `
+"📥 clone intake set --as absorbed --for inbox --through bbbbbbbbbbbb
+   ├─ cursor
+   │  ├─ was = none yet
+   │  └─ now = bbbbbbbbbbbb
+   └─ 2 records absorbed, 1 behind
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case5] a call from inside a clone, with no address, over two day files when: [t2] the records past the cursor are read then: one record is left, and the tree says so in the singular 1`] = `
+"📥 clone intake get --for inbox
+   ├─ cursor = bbbbbbbbbbbb
+   └─ 1 record
+      └─ __TIMESTAMP__ · "third turn"
+"
+`;
+
+exports[`rhx clone intake (acceptance) given: [case6] a verb the intake does not have when: [t0] a typo of a verb is run then: it is refused, and the two verbs are named 1`] = `
+"
+✋ ConstraintError: rhx clone intake has no verb 'gt'
+
+{
+  "hint": "read an intake with \`rhx clone intake get\`, or move a consumer cursor with \`rhx clone intake set --as absorbed --for <consumer>\`",
+  "operand": "gt"
+}
+
+[args] clone,intake,gt
+
+"
+`;

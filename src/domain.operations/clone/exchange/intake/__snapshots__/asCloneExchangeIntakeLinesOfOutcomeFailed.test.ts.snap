@@ -1,0 +1,42 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneExchangeIntakeLinesOfOutcomeFailed given: a consumer that did not run when: named, with a cause then: it heads "did not run" and names the cause 1`] = `
+"🪝 hooks.dispatch · Stop · intake:inbox did not run
+   ├─ consumer = repo=bhrain/role=collaborator · inbox
+   ├─ records = 3 handed, 0 absorbed
+   ├─ cause = spawn /bin/sh ENOENT
+   ├─ next = the same records come back at the next stop
+   ├─ show = rhx clone intake get --for inbox --output json
+   └─ skip = rhx clone intake set --as absorbed --for inbox --through <id>"
+`;
+
+exports[`asCloneExchangeIntakeLinesOfOutcomeFailed given: a consumer that exited 1 when: named then: it names the exit, the stderr, and the retry 1`] = `
+"🪝 hooks.dispatch · Stop · intake:inbox exited 1
+   ├─ consumer = repo=bhrain/role=collaborator · inbox
+   ├─ records = 2 handed, 0 absorbed
+   ├─ stderr
+   │  └─ boom
+   ├─ next = the same records come back at the next stop
+   ├─ show = rhx clone intake get --for inbox --output json
+   └─ skip = rhx clone intake set --as absorbed --for inbox --through <id>"
+`;
+
+exports[`asCloneExchangeIntakeLinesOfOutcomeFailed given: a consumer that exited 2 when: named then: it says a consumer never blocks, and names the fix 1`] = `
+"🪝 hooks.dispatch · Stop · intake:inbox exited 2
+   ├─ consumer = repo=bhrain/role=collaborator · inbox
+   ├─ records = 1 handed, 0 absorbed
+   ├─ blocks = no; a consumer never blocks a stop
+   ├─ fix = move the block into an onStop rule that reads what the consumer wrote
+   ├─ show = rhx clone intake get --for inbox --output json
+   └─ skip = rhx clone intake set --as absorbed --for inbox --through <id>"
+`;
+
+exports[`asCloneExchangeIntakeLinesOfOutcomeFailed given: a consumer that timed out when: named then: it names the timeout in seconds and the raise fix 1`] = `
+"🪝 hooks.dispatch · Stop · intake:inbox timed out after 5s
+   ├─ consumer = repo=bhrain/role=collaborator · inbox
+   ├─ records = 1 handed, 0 absorbed
+   ├─ next = sent TERM, then KILL, to the consumer and its children; the same records come back at the next stop
+   ├─ fix = raise \`timeout\` (now 5s) in Role.build hooks.onIntake, or make the consumer finish within it
+   ├─ show = rhx clone intake get --for inbox --output json
+   └─ skip = rhx clone intake set --as absorbed --for inbox --through <id>"
+`;

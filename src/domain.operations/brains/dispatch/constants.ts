@@ -79,6 +79,17 @@ export const HOOK_DISPATCH = {
 } as const;
 
 /**
+ * .what = the matcher prefix that marks a Stop line as an intake consumer (`intake:<slug>`)
+ * .why = two domains agree on it: a role's declaration writes the line (`brains`), and the clone's
+ *   intake step reads it (`clone/exchange/intake`). it lives here, with the dispatch wire both already
+ *   depend on, so neither domain imports the other. `bin/hooks.dispatch.sh` skips the same prefix
+ */
+export const HOOK_DISPATCH_INTAKE_MATCHER_PREFIX = 'intake:';
+
+/** a consumer slug is a cursor file name and a matcher: lowercase words joined by dashes */
+export const HOOK_DISPATCH_INTAKE_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
  * .what = the shape of a matcher read as an exact list of tool names (`Bash|Write`, `Read,Edit`),
  *   never as a regex
  * .why = the sync's portability check and the dispatcher bash must agree

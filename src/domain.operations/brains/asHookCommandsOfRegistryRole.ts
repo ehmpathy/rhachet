@@ -22,16 +22,16 @@ export const asHookCommandsOfRegistryRole = (input: {
       ),
     };
 
-  // every command on every brain event
+  // every command on every brain event, and every intake consumer
   const onBrain = role.hooks?.onBrain;
-  if (!onBrain) return { commands: [], error: null };
   return {
     commands: [
-      ...(onBrain.onBoot ?? []),
-      ...(onBrain.onTool ?? []),
-      ...(onBrain.onStop ?? []),
-      ...(onBrain.onTalk ?? []),
-    ].map((hook) => hook.command),
+      ...(onBrain?.onBoot ?? []),
+      ...(onBrain?.onTool ?? []),
+      ...(onBrain?.onStop ?? []),
+      ...(onBrain?.onTalk ?? []),
+      ...(role.hooks?.onIntake ?? []),
+    ].flatMap((hook) => [hook.command]),
     error: null,
   };
 };

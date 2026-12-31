@@ -1,0 +1,76 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hook dispatcher: the human intake on Stop given: [case2] a clone whose consumer fails then: the failure is shown to the human 1`] = `
+"🪝 hooks.dispatch · Stop · intake:inbox exited 3
+   ├─ consumer = repo=test/role=tester · inbox
+   ├─ records = 1 handed, 0 absorbed
+   ├─ next = the same records come back at the next stop
+   ├─ show = rhx clone intake get --for inbox --output json
+   └─ skip = rhx clone intake set --as absorbed --for inbox --through <id>
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case3] a stop with no clone serial then: the stop says the seat has no intake, and how to get one 1`] = `
+"🪝 hooks.dispatch · Stop · intake capture skipped
+   ├─ cause = RHACHET_CLONE_SERIAL is unset, so this seat has no intake
+   └─ fix = start the brain via \`rhx enroll claude\`; the stop ran on as usual
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case3b] a stop whose serial names no clone dir then: the intake step never runs, and the stop says no clone dir matched 1`] = `
+"🪝 hooks.dispatch · Stop · intake capture skipped
+   ├─ cause = no clone dir of serial 99999999-0000-4000-8000-000000000009 under .agent/.actors, from <cwd>
+   └─ fix = run the brain from the repo root, or check that the clone was not reaped (\`npx rhx clone list\`)
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case4] a consumer feeds a stop gate, and the gate reads what the consumer just wrote then: the gate blocks the stop on the consumer fresh output 1`] = `
+"a human turn awaits a reply
+🪝 hooks.dispatch Stop blocked by if [ -s ".agent/.actors/actor.via.repo=ambient/clones/serial=00000000-0000-4000-8000-000000000001/.intake/gate.verdict" ]; then echo "a human turn awaits a reply" >&2; exit 2; fi
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case4d] the intake step called with no manifest and no clone dir then: it is refused, and names how to call it 1`] = `
+"✋ ConstraintError: intake.stop takes <manifest> <cloneDir>
+   ├─ usage = node intake.stop.js <manifest> <cloneDir>
+   └─ fix = call it from bin/hooks.dispatch.sh, which names both; to read an intake by hand, run \`rhx clone intake get\`
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case4e] an intake step that exits nonzero with no stderr then: the stop still runs on, and names the code and the way to look 1`] = `
+"💥 MalfunctionError: the intake step exited 7 with no stderr
+   └─ fix = run \`npx rhx clone intake get\` in this clone to see where it stands
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case5] a consumer that exits 2, and one that outlives its timeout then: a consumer that exits 2 never blocks the stop, and the cause is shown 1`] = `
+"🪝 hooks.dispatch · Stop · intake:gate exited 2
+   ├─ consumer = repo=test/role=tester · gate
+   ├─ records = 1 handed, 0 absorbed
+   ├─ blocks = no; a consumer never blocks a stop
+   ├─ fix = move the block into an onStop rule that reads what the consumer wrote
+   ├─ show = rhx clone intake get --for gate --output json
+   └─ skip = rhx clone intake set --as absorbed --for gate --through <id>
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case5] a consumer that exits 2, and one that outlives its timeout then: a consumer that outlives its timeout never blocks the stop, and the cause is shown 1`] = `
+"🪝 hooks.dispatch · Stop · intake:slow timed out after 1s
+   ├─ consumer = repo=test/role=tester · slow
+   ├─ records = 1 handed, 0 absorbed
+   ├─ next = sent TERM, then KILL, to the consumer and its children; the same records come back at the next stop
+   ├─ fix = raise \`timeout\` (now 1s) in Role.build hooks.onIntake, or make the consumer finish within it
+   ├─ show = rhx clone intake get --for slow --output json
+   └─ skip = rhx clone intake set --as absorbed --for slow --through <id>
+"
+`;
+
+exports[`hook dispatcher: the human intake on Stop given: [case7] a consumer that fails on a record, then recovers then: the next stop hands the same record again, and shows how to skip past it 1`] = `
+"🪝 hooks.dispatch · Stop · intake:inbox exited 1
+   ├─ consumer = repo=test/role=tester · inbox
+   ├─ records = 1 handed, 0 absorbed
+   ├─ next = the same records come back at the next stop
+   ├─ show = rhx clone intake get --for inbox --output json
+   └─ skip = rhx clone intake set --as absorbed --for inbox --through <id>
+"
+`;

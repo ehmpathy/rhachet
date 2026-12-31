@@ -47,6 +47,8 @@ Commands:
   prune [options] [actor]  reap dead clones (all, or scoped to one actor by
                            @<exid-prefix>, e.g. @repo=ambient or @hash=9c1e)
   boot                     inspect a clone's boot — its version and its drift
+  intake                   read a clone's human intake, and move a consumer's
+                           cursor
   help [command]           display help for command
 
 actor form:
@@ -166,7 +168,7 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
   "hint": "name a clone verb, a declared actor, or compose a one-off via enroll",
   "operand": "claude",
   "roads": [
-    "reach a clone: rhx clone list | say | get | whoami | prune | boot",
+    "reach a clone: rhx clone list | say | get | whoami | prune | boot | intake",
     "spawn from a declared actor: rhx clone make @<slug> (declared in .agent/actors.yml)",
     "compose a one-off: rhx enroll <brain> --roles <roles>"
   ]
@@ -185,7 +187,7 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
   "hint": "to reach @:scout, name a verb first: rhx clone get @:scout",
   "operand": "@:scout",
   "roads": [
-    "reach a clone: rhx clone list | say | get | whoami | prune | boot",
+    "reach a clone: rhx clone list | say | get | whoami | prune | boot | intake",
     "spawn from a declared actor: rhx clone make @<slug> (declared in .agent/actors.yml)",
     "compose a one-off: rhx enroll <brain> --roles <roles>"
   ]
@@ -217,7 +219,7 @@ exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the com
   "hint": "did you mean 'rhx clone list'?",
   "operand": "lst",
   "roads": [
-    "reach a clone: rhx clone list | say | get | whoami | prune | boot",
+    "reach a clone: rhx clone list | say | get | whoami | prune | boot | intake",
     "spawn from a declared actor: rhx clone make @<slug> (declared in .agent/actors.yml)",
     "compose a one-off: rhx enroll <brain> --roles <roles>"
   ]
