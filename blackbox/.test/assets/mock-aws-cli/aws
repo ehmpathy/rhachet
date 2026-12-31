@@ -114,9 +114,9 @@ case "$1 $2" in
         echo "Error loading SSO Token: Token for profile has expired." >&2
         exit 1
       elif [[ "$stage" == "alice" ]]; then
-        echo '{"UserId":"ALICE123:alice@acme.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/alice@acme.com"}'
+        echo '{"UserId":"ALICE123:alice@example.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/alice@example.com"}'
       elif [[ "$stage" == "bob" ]]; then
-        echo '{"UserId":"BOB456:bob@acme.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/bob@acme.com"}'
+        echo '{"UserId":"BOB456:bob@example.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/bob@example.com"}'
       fi
     # check for stateful identity transition (bob→alice after re-auth)
     elif [[ -n "${MOCK_AWS_IDENTITY_BEFORE:-}" && -n "${MOCK_AWS_IDENTITY_AFTER:-}" ]]; then
@@ -128,17 +128,17 @@ case "$1 $2" in
         identity="${MOCK_AWS_IDENTITY_BEFORE}"
       fi
       if [[ "$identity" == "alice" ]]; then
-        echo '{"UserId":"ALICE123:alice@acme.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/alice@acme.com"}'
+        echo '{"UserId":"ALICE123:alice@example.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/alice@example.com"}'
       elif [[ "$identity" == "bob" ]]; then
-        echo '{"UserId":"BOB456:bob@acme.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/bob@acme.com"}'
+        echo '{"UserId":"BOB456:bob@example.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/bob@example.com"}'
       fi
     elif [[ "${MOCK_AWS_IDENTITY_ERROR:-}" == "1" ]]; then
       echo "An error occurred (AccessDeniedException) when calling the GetCallerIdentity operation: User: arn:aws:iam::123456789012:user/bob is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::123456789012:role/AdministratorAccess" >&2
       exit 1
     elif [[ "${MOCK_AWS_IDENTITY:-}" == "alice" ]]; then
-      echo '{"UserId":"ALICE123:alice@acme.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/alice@acme.com"}'
+      echo '{"UserId":"ALICE123:alice@example.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/alice@example.com"}'
     elif [[ "${MOCK_AWS_IDENTITY:-}" == "bob" ]]; then
-      echo '{"UserId":"BOB456:bob@acme.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/bob@acme.com"}'
+      echo '{"UserId":"BOB456:bob@example.com","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/bob@example.com"}'
     else
       echo '{"UserId":"MOCK:session","Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/AdministratorAccess/session"}'
     fi

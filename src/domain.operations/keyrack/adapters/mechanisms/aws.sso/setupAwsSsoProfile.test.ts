@@ -804,12 +804,12 @@ sso_registration_scopes = sso:account:access`);
                 {
                   accountId: '111111111111',
                   accountName: 'dev',
-                  emailAddress: 'dev@acme.com',
+                  emailAddress: 'dev@example.com',
                 },
                 {
                   accountId: '222222222222',
                   accountName: 'prod',
-                  emailAddress: 'prod@acme.com',
+                  emailAddress: 'prod@example.com',
                 },
               ],
             }),
@@ -824,12 +824,12 @@ sso_registration_scopes = sso:account:access`);
             {
               accountId: '111111111111',
               accountName: 'dev',
-              emailAddress: 'dev@acme.com',
+              emailAddress: 'dev@example.com',
             },
             {
               accountId: '222222222222',
               accountName: 'prod',
-              emailAddress: 'prod@acme.com',
+              emailAddress: 'prod@example.com',
             },
           ]);
         });
@@ -856,7 +856,7 @@ sso_registration_scopes = sso:account:access`);
                 {
                   accountId: '111111111111',
                   accountName: 'dev',
-                  emailAddress: 'dev@acme.com',
+                  emailAddress: 'dev@example.com',
                 },
               ],
             }),

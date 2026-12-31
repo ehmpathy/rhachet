@@ -480,11 +480,11 @@ exports[`keyrack vault aws.config given: [case15] unlock WITH identity collision
 🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
    │  ├─ ✗ session user mismatch
-   │  │  ├─ expected: alice@acme.com
-   │  │  └─ observed: bob@acme.com
+   │  │  ├─ expected: alice@example.com
+   │  │  └─ observed: bob@example.com
    │  └─ ✓ cleared, re-auth triggered
    ├─ which sso login?
-   │  ├─ approve as alice@acme.com
+   │  ├─ approve as alice@example.com
    │  ├─ mode: device-code, no browser on this box
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
@@ -492,7 +492,7 @@ exports[`keyrack vault aws.config given: [case15] unlock WITH identity collision
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✓ approved
-   └─ ✓ authenticated as alice@acme.com
+   └─ ✓ authenticated as alice@example.com
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -662,7 +662,7 @@ exports[`keyrack vault aws.config given: [case18] unlock mode 1: invalid session
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✓ approved
-   └─ ✓ authenticated as alice@acme.com
+   └─ ✓ authenticated as alice@example.com
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -679,11 +679,11 @@ exports[`keyrack vault aws.config given: [case19] unlock mode 2 deep: wrong user
 🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
    │  ├─ ✗ session user mismatch
-   │  │  ├─ expected: alice@acme.com
-   │  │  └─ observed: bob@acme.com
+   │  │  ├─ expected: alice@example.com
+   │  │  └─ observed: bob@example.com
    │  └─ ✓ cleared, re-auth triggered
    ├─ which sso login?
-   │  ├─ approve as alice@acme.com
+   │  ├─ approve as alice@example.com
    │  ├─ mode: device-code, no browser on this box
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
@@ -692,10 +692,10 @@ exports[`keyrack vault aws.config given: [case19] unlock mode 2 deep: wrong user
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✓ approved
    ├─ ⚠ wrong user, logout sso session...
-   │  ├─ expected: alice@acme.com
-   │  └─ observed: bob@acme.com
+   │  ├─ expected: alice@example.com
+   │  └─ observed: bob@example.com
    ├─ ✓ logged out, retry login...
-   │  └─ approve as alice@acme.com
+   │  └─ approve as alice@example.com
    ├─ which sso login?
    │  ├─ mode: device-code, no browser on this box
    │  ├─ authorize on any device, within 10m
@@ -704,7 +704,7 @@ exports[`keyrack vault aws.config given: [case19] unlock mode 2 deep: wrong user
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✓ approved
-   └─ ✓ authenticated as alice@acme.com
+   └─ ✓ authenticated as alice@example.com
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -729,12 +729,13 @@ exports[`keyrack vault aws.config given: [case20] unlock on a headless box with 
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 "
 `;
@@ -761,12 +762,13 @@ exports[`keyrack vault aws.config given: [case21] unlock on a box where a browse
    │  ├─ authorize in the browser tab that opened
    │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 "
 `;
@@ -783,6 +785,7 @@ exports[`keyrack vault aws.config given: [case22] get --unlock --value on a head
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack get --key AWS_PROFILE --env test --unlock --output value\` again
 
 
@@ -961,12 +964,13 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 "
 `;
@@ -976,11 +980,11 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
 🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
    │  ├─ ✗ session user mismatch
-   │  │  ├─ expected: alice@acme.com
-   │  │  └─ observed: bob@acme.com
+   │  │  ├─ expected: alice@example.com
+   │  │  └─ observed: bob@example.com
    │  └─ ✓ cleared, re-auth triggered
    ├─ which sso login?
-   │  ├─ approve as alice@acme.com
+   │  ├─ approve as alice@example.com
    │  ├─ mode: device-code, no browser on this box
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
@@ -988,12 +992,13 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 "
 `;
@@ -1022,6 +1027,7 @@ exports[`keyrack vault aws.config given: [case27] unlock --json on a headless bo
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE --json\` again
 
 "
@@ -1064,7 +1070,7 @@ exports[`keyrack vault aws.config given: [case30] unlock at a terminal on a head
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✓ approved
-   └─ ✓ authenticated as alice@acme.com
+   └─ ✓ authenticated as alice@example.com
 
 [keyrack-daemon] spawned background daemon (pid: $PID)
 🔓 keyrack unlock
@@ -1088,12 +1094,13 @@ exports[`keyrack vault aws.config given: [case31] unlock where a prior run left 
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 "
 `;
@@ -1112,12 +1119,13 @@ exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold 
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 ",
   "
@@ -1132,12 +1140,13 @@ exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold 
    │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
    │  │  └─ 🔑 MOCK-CODE
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
+   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 ",
 ]

@@ -248,16 +248,21 @@ const awaitSsoLoginApproval = async (input: {
   if (login.status === 'approved') return;
 
   // no live reader: the poller waits for the human; the caller re-runs once approved
-  // .note = the next step closes the tree under the op's `✋ not yet approved` line, so a reader
-  //         of the tree alone (a robot relays it) holds the re-run without the error's hint
+  // .note = the next steps close the tree under the op's `✋ not yet approved` line, so a reader
+  //         of the tree alone (a robot relays it) has the ask and the re-run without the hint
+  // .note = keyrack notifies no one: the sponsor learns of the code only when the caller passes
+  //         it on, so the tree and the hint both say so
   if (login.status === 'detached') {
+    console.log(
+      '   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them',
+    );
     console.log(
       `   │     └─ next: once approved, run \`${input.rerun}\` again`,
     );
     // the code marks this halt, so a caller re-runs only a key that waits on an approval
     throw new ConstraintError('sso login awaits approval', {
       profileName,
-      hint: `once approved, run: ${input.rerun}`,
+      hint: `pass the link and the code to your sponsor; once approved, run: ${input.rerun}`,
       code: { slug: KEYRACK_UNLOCK_AWAITS_APPROVAL },
     });
   }

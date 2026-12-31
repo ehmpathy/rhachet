@@ -1656,9 +1656,9 @@ describe('keyrack vault aws.config', () => {
         //         not orphaned recovery fragments
         expect(result.stdout).toContain('with sso prior?');
         expect(result.stdout).toContain('session user mismatch');
-        expect(result.stdout).toContain('expected: alice@acme.com');
-        expect(result.stdout).toContain('observed: bob@acme.com');
-        expect(result.stdout).toContain('authenticated as alice@acme.com');
+        expect(result.stdout).toContain('expected: alice@example.com');
+        expect(result.stdout).toContain('observed: bob@example.com');
+        expect(result.stdout).toContain('authenticated as alice@example.com');
       });
 
       then('cache file was deleted', () => {
@@ -2055,7 +2055,7 @@ describe('keyrack vault aws.config', () => {
       then('output renders the no-prior-session recovery tree', () => {
         expect(result.stdout).toContain('with sso prior?');
         expect(result.stdout).toContain('clear, no prior session');
-        expect(result.stdout).toContain('authenticated as alice@acme.com');
+        expect(result.stdout).toContain('authenticated as alice@example.com');
       });
 
       then('stdout matches snapshot', () => {
@@ -2149,7 +2149,7 @@ describe('keyrack vault aws.config', () => {
         expect(result.stdout).toContain('session user mismatch');
         expect(result.stdout).toContain('wrong user, logout sso session');
         expect(result.stdout).toContain('logged out, retry login');
-        expect(result.stdout).toContain('authenticated as alice@acme.com');
+        expect(result.stdout).toContain('authenticated as alice@example.com');
       });
 
       then('stdout matches snapshot', () => {
@@ -2197,6 +2197,12 @@ describe('keyrack vault aws.config', () => {
         expect(result.stdout).toContain('not yet approved');
         expect(result.stdout).toContain(
           'next: once approved, run `rhx keyrack unlock --env test --key AWS_PROFILE` again',
+        );
+      });
+
+      then('output asks the robot to pass the link and the code to its sponsor', () => {
+        expect(result.stdout).toContain(
+          'pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them',
         );
       });
 
@@ -2400,6 +2406,11 @@ describe('keyrack vault aws.config', () => {
         expect(row).toContain(
           'once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE --json',
         );
+      });
+
+      then('the errored entry asks the robot to pass the code to its sponsor', () => {
+        const entry = JSON.stringify(JSON.parse(result.stdout).omitted[0]);
+        expect(entry).toContain('pass the link and the code to your sponsor');
       });
 
       then('stdout holds no login tree and no code', () => {
@@ -2699,8 +2710,8 @@ describe('keyrack vault aws.config', () => {
 
       then('the mismatch names the expected and observed users', () => {
         expect(resultSecond.stdout).toContain('✗ session user mismatch');
-        expect(resultSecond.stdout).toContain('expected: alice@acme.com');
-        expect(resultSecond.stdout).toContain('observed: bob@acme.com');
+        expect(resultSecond.stdout).toContain('expected: alice@example.com');
+        expect(resultSecond.stdout).toContain('observed: bob@example.com');
       });
 
       then('the sso domain is logged out: its cache entry is gone', () => {
@@ -2713,7 +2724,7 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('the prompt names which user to approve the code as', () => {
-        expect(resultSecond.stdout).toContain('approve as alice@acme.com');
+        expect(resultSecond.stdout).toContain('approve as alice@example.com');
       });
 
       then('the run exits 2 with the re-run, so a human gates the second login', () => {

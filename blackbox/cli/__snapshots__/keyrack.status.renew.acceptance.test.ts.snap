@@ -200,7 +200,7 @@ exports[`keyrack status: sso renew given: [case1] an sso key held by the daemon,
    │  ├─ authorize in the browser tab that opened
    │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
-   └─ ✓ authenticated as alice@acme.com
+   └─ ✓ authenticated as alice@example.com
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -369,7 +369,7 @@ exports[`keyrack status: sso renew given: [case1] an sso key held by the daemon,
    │  ├─ authorize in the browser tab that opened
    │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
-   └─ ✓ authenticated as alice@acme.com
+   └─ ✓ authenticated as alice@example.com
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE

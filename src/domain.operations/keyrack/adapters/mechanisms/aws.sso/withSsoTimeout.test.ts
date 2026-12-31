@@ -108,14 +108,14 @@ describe('withSsoTimeout', () => {
 
         try {
           const error = createSsoTimeoutError({
-            rerun: 'rhx keyrack unlock --owner vlad --env prod',
+            rerun: 'rhx keyrack unlock --owner sponsor --env prod',
           });
 
           expect(error.message).toContain(
-            'run: rhx keyrack unlock --owner vlad --env prod',
+            'run: rhx keyrack unlock --owner sponsor --env prod',
           );
           expect(stderrChunks.join('\n')).toContain(
-            'fix: rhx keyrack unlock --owner vlad --env prod, then approve the fresh code',
+            'fix: rhx keyrack unlock --owner sponsor --env prod, then approve the fresh code',
           );
         } finally {
           console.error = originalStderr;

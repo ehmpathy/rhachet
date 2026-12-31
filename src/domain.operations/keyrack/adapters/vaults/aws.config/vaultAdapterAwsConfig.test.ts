@@ -566,7 +566,7 @@ describe('vaultAdapterAwsConfig', () => {
           } else if (cmd.includes('aws sts get-caller-identity')) {
             callback(null, {
               stdout:
-                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@acme.com"}',
+                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@example.com"}',
               stderr: '',
             });
           }
@@ -577,7 +577,7 @@ describe('vaultAdapterAwsConfig', () => {
       then('returns true', async () => {
         const result = await vaultAdapterAwsConfig.isUnlocked({
           exid: 'acme-prod',
-          meta: { awsSsoUsername: 'alice@acme.com' },
+          meta: { awsSsoUsername: 'alice@example.com' },
         });
         expect(result).toBe(true);
       });
@@ -585,7 +585,7 @@ describe('vaultAdapterAwsConfig', () => {
       then('validates via SDK then extracts username via sts', async () => {
         await vaultAdapterAwsConfig.isUnlocked({
           exid: 'acme-prod',
-          meta: { awsSsoUsername: 'alice@acme.com' },
+          meta: { awsSsoUsername: 'alice@example.com' },
         });
         // first: validate SSO via SDK (source of truth)
         expect(mockFromSSO).toHaveBeenCalled();
@@ -606,7 +606,7 @@ describe('vaultAdapterAwsConfig', () => {
           //        ignoreCache forces a fresh disk read so validation sees ground-truth.
           await vaultAdapterAwsConfig.isUnlocked({
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
           });
           expect(fromSSOMock).toHaveBeenCalledWith({
             profile: 'acme-prod',
@@ -874,7 +874,7 @@ describe('vaultAdapterAwsConfig', () => {
             // returns bob but we expect alice
             callback(null, {
               stdout:
-                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/bob@acme.com"}',
+                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/bob@example.com"}',
               stderr: '',
             });
           }
@@ -885,7 +885,7 @@ describe('vaultAdapterAwsConfig', () => {
       then('returns false (wrong user)', async () => {
         const result = await vaultAdapterAwsConfig.isUnlocked({
           exid: 'acme-prod',
-          meta: { awsSsoUsername: 'alice@acme.com' }, // expects alice
+          meta: { awsSsoUsername: 'alice@example.com' }, // expects alice
         });
         expect(result).toBe(false);
       });
@@ -918,7 +918,7 @@ describe('vaultAdapterAwsConfig', () => {
           } else if (cmd.includes('aws sts get-caller-identity')) {
             callback(null, {
               stdout:
-                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@acme.com"}',
+                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@example.com"}',
               stderr: '',
             });
           }
@@ -930,7 +930,7 @@ describe('vaultAdapterAwsConfig', () => {
         await vaultAdapterAwsConfig.unlock({
           identity: null,
           exid: 'acme-prod',
-          meta: { awsSsoUsername: 'alice@acme.com' },
+          meta: { awsSsoUsername: 'alice@example.com' },
         });
         expect(loginMock).not.toHaveBeenCalled();
       });
@@ -941,7 +941,7 @@ describe('vaultAdapterAwsConfig', () => {
           await vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
           });
           expect(inflightDelMock).toHaveBeenCalledWith({
             profileName: 'acme-prod',
@@ -959,7 +959,7 @@ describe('vaultAdapterAwsConfig', () => {
           await vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: false,
           });
         } finally {
@@ -1027,7 +1027,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           } else if (cmd.includes('aws sts get-caller-identity')) {
             callback(null, {
               stdout:
-                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@acme.com"}',
+                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@example.com"}',
               stderr: '',
             });
           }
@@ -1046,7 +1046,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           await vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
           });
 
           expect(loginMock).toHaveBeenCalledTimes(1);
@@ -1063,7 +1063,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           await vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: true,
           });
 
@@ -1085,7 +1085,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             await vaultAdapterAwsConfig.unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
               silent: false,
             });
           } finally {
@@ -1142,7 +1142,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           } else if (cmd.includes('aws sts get-caller-identity')) {
             callback(null, {
               stdout:
-                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@acme.com"}',
+                '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@example.com"}',
               stderr: '',
             });
           }
@@ -1164,7 +1164,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           await vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: false,
           });
         } finally {
@@ -1348,7 +1348,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
           }),
         ).rejects.toThrow('aws sso login failed');
       });
@@ -1376,7 +1376,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             vaultAdapterAwsConfig.unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
               slug: 'acme.prod.AWS_PROFILE',
               owner: 'ehmpath',
             }),
@@ -1388,12 +1388,30 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           );
         });
 
+        then(
+          'the hint asks the caller to pass the code to the sponsor',
+          async () => {
+            const error = await getError(
+              vaultAdapterAwsConfig.unlock({
+                identity: null,
+                exid: 'acme-prod',
+                meta: { awsSsoUsername: 'alice@example.com' },
+                slug: 'acme.prod.AWS_PROFILE',
+                owner: 'ehmpath',
+              }),
+            );
+            expect(error.message).toContain(
+              'pass the link and the code to your sponsor; once approved, run:',
+            );
+          },
+        );
+
         then('asks the login op to wait only for a live reader', async () => {
           await getError(
             vaultAdapterAwsConfig.unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
             }),
           );
           expect(loginMock).toHaveBeenCalledWith(
@@ -1412,7 +1430,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
               vaultAdapterAwsConfig.unlock({
                 identity: null,
                 exid: 'acme-prod',
-                meta: { awsSsoUsername: 'alice@acme.com' },
+                meta: { awsSsoUsername: 'alice@example.com' },
                 slug: 'acme.prod.AWS_PROFILE',
                 owner: 'ehmpath',
               }),
@@ -1421,6 +1439,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             console.log = originalLog;
           }
           const output = consoleLogs.join('\n');
+          expect(output).toContain(
+            'pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them',
+          );
           expect(output).toContain(
             'next: once approved, run `rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE` again',
           );
@@ -1452,7 +1473,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             vaultAdapterAwsConfig.unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
               slug: 'acme.prod.AWS_PROFILE',
               owner: 'ehmpath',
             }),
@@ -1511,7 +1532,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
                 vaultAdapterAwsConfig.unlock({
                   identity: null,
                   exid: 'acme-prod',
-                  meta: { awsSsoUsername: 'alice@acme.com' },
+                  meta: { awsSsoUsername: 'alice@example.com' },
                   slug: 'acme.prod.AWS_PROFILE',
                   owner: 'ehmpath',
                   rerun:
@@ -1610,8 +1631,8 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
               });
             } else if (cmd.includes('aws sts get-caller-identity')) {
               const username = loginCompleted
-                ? 'alice@acme.com'
-                : 'bob@acme.com';
+                ? 'alice@example.com'
+                : 'bob@example.com';
               callback(null, {
                 stdout: `{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/${username}"}`,
                 stderr: '',
@@ -1643,7 +1664,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           await vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' }, // expects alice, but session is bob
+            meta: { awsSsoUsername: 'alice@example.com' }, // expects alice, but session is bob
             silent: true,
           });
 
@@ -1663,7 +1684,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             await vaultAdapterAwsConfig.unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
               silent: false, // enable output
             });
           } finally {
@@ -1674,8 +1695,8 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           // snapshot the adapter output directly — it emits its own root header
           const output = consoleLogs.join('\n');
           expect(output).toContain('with sso prior?');
-          expect(output).toContain('expected: alice@acme.com');
-          expect(output).toContain('observed: bob@acme.com');
+          expect(output).toContain('expected: alice@example.com');
+          expect(output).toContain('observed: bob@example.com');
           expect(output).toContain('cleared, re-auth triggered');
           expect(output).toMatchSnapshot();
         });
@@ -1736,9 +1757,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         // initial=bob, post-login=bob (still wrong), post-retry=alice
         execMock.mockImplementation(
           genExecMockWithUsernameSequence([
-            'bob@acme.com',
-            'bob@acme.com',
-            'alice@acme.com',
+            'bob@example.com',
+            'bob@example.com',
+            'alice@example.com',
           ]),
         );
         getAllAwsSsoCacheEntriesMock.mockReturnValue([
@@ -1761,7 +1782,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: true,
           }),
         ).resolves.toBeUndefined();
@@ -1771,7 +1792,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         await vaultAdapterAwsConfig.unlock({
           identity: null,
           exid: 'acme-prod',
-          meta: { awsSsoUsername: 'alice@acme.com' },
+          meta: { awsSsoUsername: 'alice@example.com' },
           silent: true,
         });
         // login 1 = initial re-auth, login 2 = recovery retry
@@ -1786,7 +1807,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           await vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: false,
           });
         } finally {
@@ -1819,7 +1840,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         });
         // once valid, sts yields the correct user
         execMock.mockImplementation(
-          genExecMockWithUsernameSequence(['alice@acme.com']),
+          genExecMockWithUsernameSequence(['alice@example.com']),
         );
         getAllAwsSsoCacheEntriesMock.mockReturnValue([
           {
@@ -1842,7 +1863,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: true,
           }),
         ).resolves.toBeUndefined();
@@ -1859,7 +1880,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             await vaultAdapterAwsConfig.unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
               silent: false,
             });
           } finally {
@@ -1882,7 +1903,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           sessionToken: 'token',
         });
         execMock.mockImplementation(
-          genExecMockWithUsernameSequence(['bob@acme.com']),
+          genExecMockWithUsernameSequence(['bob@example.com']),
         );
         getAllAwsSsoCacheEntriesMock.mockReturnValue([
           {
@@ -1904,7 +1925,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: true,
           }),
         ).rejects.toThrow('username mismatch persists');
@@ -1939,7 +1960,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           vaultAdapterAwsConfig.unlock({
             identity: null,
             exid: 'acme-prod',
-            meta: { awsSsoUsername: 'alice@acme.com' },
+            meta: { awsSsoUsername: 'alice@example.com' },
             silent: true,
           }),
         ).rejects.toThrow('sso login failed; session still invalid');
@@ -1962,7 +1983,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             sessionToken: 'token',
           });
           execMock.mockImplementation(
-            genExecMockWithUsernameSequence(['bob@acme.com']),
+            genExecMockWithUsernameSequence(['bob@example.com']),
           );
           getAllAwsSsoCacheEntriesMock.mockReturnValue([
             {
@@ -1991,7 +2012,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             vaultAdapterAwsConfig.unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
               silent: true,
             }),
           ).rejects.toThrow('aws sso login failed');
@@ -2002,7 +2023,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             .unlock({
               identity: null,
               exid: 'acme-prod',
-              meta: { awsSsoUsername: 'alice@acme.com' },
+              meta: { awsSsoUsername: 'alice@example.com' },
               silent: true,
             })
             .catch(() => undefined);
@@ -2037,7 +2058,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         } else if (cmd.includes('aws sts get-caller-identity')) {
           callback(null, {
             stdout:
-              '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@acme.com"}',
+              '{"Account":"123456789012","Arn":"arn:aws:sts::123456789012:assumed-role/MyRole/alice@example.com"}',
             stderr: '',
           });
         }
@@ -2055,7 +2076,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         ).resolves.toEqual({
           exid: 'acme-prod',
           mech: 'EPHEMERAL_VIA_AWS_SSO',
-          meta: { awsSsoUsername: 'alice@acme.com' },
+          meta: { awsSsoUsername: 'alice@example.com' },
         });
       });
     });
@@ -2070,7 +2091,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         ).resolves.toEqual({
           exid: 'acme-prod',
           mech: 'EPHEMERAL_VIA_AWS_SSO',
-          meta: { awsSsoUsername: 'alice@acme.com' },
+          meta: { awsSsoUsername: 'alice@example.com' },
         });
       });
     });
