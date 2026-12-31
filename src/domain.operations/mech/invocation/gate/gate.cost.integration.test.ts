@@ -50,13 +50,15 @@ describe('mech.gate, what the watch itself uses', () => {
       });
     });
     when('[t1] one only waits', () => {
-      then('its gate is asleep, and uses no cpu at all', async () => {
+      then('its gate is asleep, but for a look now and then', async () => {
         const { gate: child, said } = gate.start({ does: 'sleep 3' });
         await getUntilSo(() => gate.getAllPids().length > 0);
         await new Promise((done) => setTimeout(done, 500));
         const before = cpuOf(child.pid);
         await new Promise((done) => setTimeout(done, 2000));
-        expect(cpuOf(child.pid)).toEqual(before);
+
+        // some 0.14 ms, for one or two looks at whether its work was moved (F385). a thousandth of a core at most
+        expect(cpuOf(child.pid) - before).toBeLessThan(2_000_000);
         await said;
       });
     });

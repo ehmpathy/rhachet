@@ -44,6 +44,7 @@ const getNear = (input: {
   for (const record of input.records) tally.add(record);
   const near = tally.get({
     sums: [{ of: input.of ?? SURFER, values: { 'iron.ram.size': 'GiB 4' } }],
+    skillsWithDisk: ['skill://repo=reef/role=diver/skill=bundle'],
   });
   return Object.fromEntries(near.flatMap((one) => [[one.key, one]]));
 };
@@ -68,6 +69,7 @@ describe('genMechSumsTally', () => {
       budget: 'GiB 4',
       max: { seen: 'GiB 2', neverPast: 'GiB 3' },
       sure: 'exact',
+      counts: { what: 'node' },
     });
     expect(near['iron.cpu.rate']).toMatchObject({
       budget: null,
@@ -139,13 +141,41 @@ describe('genMechSumsTally', () => {
     });
     const surfer = getNear({ records: [bundler] });
     expect(surfer['iron.ram.size']?.max?.seen).toEqual('GiB 1');
-    expect(surfer['iron.disk.size']?.max).toEqual(null);
+    expect(surfer['iron.disk.size']).toMatchObject({
+      max: null,
+      counts: { what: 'dirs', skills: [] },
+    });
     const diver = getNear({ records: [bundler], of: 'reef/diver' });
+    expect(diver['iron.disk.size']?.counts).toEqual({
+      what: 'dirs',
+      skills: [bundler.invoked.skill],
+    });
     expect(diver['iron.ram.size']?.max).toEqual(null);
     expect(diver['iron.disk.size']?.max?.seen).toEqual('GiB 7');
     expect(
       getNear({ records: [bundler], of: '*' })['iron.disk.size']?.max?.seen,
     ).toEqual('GiB 8');
+  });
+
+  test('what is on the disk: the last word of each dir, whichever record is read first', () => {
+    const asRecord = (at: string, tree: string, size: IsoQuant<'B'>) => {
+      const use = { size, rate: 'MiB/s 1' } as const;
+      const diskSums = { role: use, repo: use };
+      return genSampleMechRecord({ at, tree, disk: use, diskSums });
+    };
+    const tally = genMechSumsTally({ tree: null });
+    for (const record of [
+      asRecord('14:01', '/a/tree', 'MiB 2'),
+      asRecord('14:00', '/a/tree', 'MiB 90'),
+      asRecord('14:00', '/a/peer', 'MiB 5'),
+      genSampleMechRecord({ at: '14:03' }),
+    ])
+      tally.add(record);
+    const skill = 'skill://repo=surfschool/role=surfer/skill=wax.board';
+    expect(tally.dirs()).toEqual([
+      { of: SURFER, skill, bytes: 7 * 1024 ** 2 },
+      { of: '*', skill, bytes: 7 * 1024 ** 2 },
+    ]);
   });
 
   test('who filled it: each skill in the node, the most ram first', () => {

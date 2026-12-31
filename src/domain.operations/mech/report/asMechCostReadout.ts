@@ -182,7 +182,15 @@ const asNodeOfSum = (input: { of: string; sums: MechSumNear[] }): TreeNode => {
         : `role ${of}, all of its skills at once`,
     below: [
       ...sums.flatMap((one) => [
-        `${one.key.padEnd(wide)} = ${asTextOfSum(one)}`,
+        {
+          text: `${one.key.padEnd(wide)} = ${asTextOfSum(one)}`,
+
+          // a cap on the disk is of some skills alone, so it says of which
+          below:
+            one.budget !== null && one.counts.what === 'dirs'
+              ? one.counts.skills.flatMap((skill) => [`counts ${skill}`])
+              : [],
+        },
       ]),
       'counted in = what its invocations called, and what its keepers keep up',
     ],

@@ -60,6 +60,18 @@ jobs:
       - name: build
         run: npm run build
 
+      # by npm's own hand, since it is the one that packs what is sent: a program that lost its exec bit, or was left out, is caught here
+      - name: verify the bundle
+        run: |
+          DIR=$(mktemp -d)
+          npm pack --ignore-scripts --pack-destination "$DIR"
+          tar -xzf "$DIR"/*.tgz -C "$DIR"
+          for FILE in $(jq -r '.publishConfig.executableFiles[]' package.json); do
+            test -x "$DIR/package/$FILE" || { echo "::error::bundle: $FILE is absent, or can't be run"; exit 1; }
+          done
+          "$DIR/package/bin/mech.gate" limits
+          "$DIR/package/bin/rhx" --help > /dev/null
+
       - name: publish
         id: publish
         continue-on-error: true

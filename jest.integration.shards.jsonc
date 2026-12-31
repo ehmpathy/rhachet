@@ -6,6 +6,7 @@
     {
       "patterns": [
         "src/domain.operations/mech/invocation/",
+        "src/domain.operations/mech/budget/getAllMechKeysOfInvocation",
         "src/domain.operations/mech/sum/",
         "src/domain.operations/brains/dispatch/hooks.dispatch.gates",
         "src/infra/cgroup/",

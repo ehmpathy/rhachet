@@ -24,6 +24,9 @@ export const invokeAsk = (
     .description('start a fluid conversation with an actor')
     .requiredOption('-r, --role <slug>', 'role to invoke')
     .option('-a, --ask <ask>', 'your ask or prompt')
+    // the program's own, which commander reads ahead of the command alone. here it is taken after it too;
+    // the context has read its value by then
+    .option('-c, --config <path>', 'where to find the rhachet.use.ts config')
     .allowExcessArguments(true);
 
   askCommand.action(async (opts: { role: string; ask?: string }) => {

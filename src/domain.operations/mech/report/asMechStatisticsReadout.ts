@@ -11,7 +11,7 @@ import type {
   MechStatisticsOf,
   MechTotals,
 } from './genMechStatisticsTally';
-import type { MechSumFill } from './genMechSumsTally';
+import type { MechDirFill, MechSumFill } from './genMechSumsTally';
 import { getAllMechRatesSlowed } from './getAllMechRatesSlowed';
 import type { MechStatistics } from './getOneMechStatistics';
 
@@ -28,7 +28,7 @@ export const asMechStatisticsReadout = (input: {
   keepers: string[];
 }): TreeNode[] => {
   const { by, statistics, keepers } = input;
-  const { ranked, keptUp, fills, watch } = statistics;
+  const { ranked, keptUp, fills, dirs, watch } = statistics;
   return [
     {
       text: `by ${by}, the most cpu first`,
@@ -47,7 +47,9 @@ export const asMechStatisticsReadout = (input: {
           },
         ]
       : []),
-    ...(by === 'skill' ? asNodesOfFills({ fills }) : []),
+    ...(by === 'skill'
+      ? [...asNodesOfFills({ fills }), ...asNodesOfDirs({ dirs })]
+      : []),
     asNodeOfWatch({ watch }),
   ];
 };
@@ -150,6 +152,25 @@ const asNodesOfFills = (input: { fills: MechSumFill[] }): TreeNode[] => {
           .filter((one) => one.of === of)
           .flatMap((one) => [
             `${one.skill} · ram ${asMechFigureText({ figure: asIsoQuantOfCount({ count: one.ram, family: 'B' }) })} at most · ${asCountText({ count: one.count, of: 'invocation' })}`,
+          ]),
+        most: MOST_PARTS_SHOWN,
+      }),
+    },
+  ]);
+};
+
+/** what is on the disk, by the last word of each skill that has a disk key: the others are in no disk sum */
+const asNodesOfDirs = (input: { dirs: MechDirFill[] }): TreeNode[] => {
+  const { dirs } = input;
+  const whose = [...new Set(dirs.flatMap(({ of }) => [of]))].sort();
+  return whose.flatMap((of) => [
+    {
+      text: `on the disk of ${of === '*' ? 'this repo' : `role ${of}`}, the most first`,
+      below: asShown({
+        nodes: dirs
+          .filter((one) => one.of === of)
+          .flatMap((one) => [
+            `${one.skill} · ${asMechFigureText({ figure: asIsoQuantOfCount({ count: one.bytes, family: 'B' }) })} in its own dir, as its last invocation ended`,
           ]),
         most: MOST_PARTS_SHOWN,
       }),

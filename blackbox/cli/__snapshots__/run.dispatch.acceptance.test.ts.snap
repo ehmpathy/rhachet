@@ -3,7 +3,7 @@
 exports[`shell dispatch given: [case2] the bun binary the route points at when: [t0] run.bun roles cost --help then: the help render matches its snapshot: stdout-run-bun-roles-cost-help 1`] = `
 "Usage: rhachet roles cost [options]
 
-show what a boot costs, and where the tokens go
+show what a role costs: its boot, and then its skills
 
 Options:
   --repo <slug>              the repository slug for the role
@@ -17,12 +17,14 @@ Options:
   --if-present               exit silently where the role dir is absent
   --when <caller>            who invoked this, with --all — one of hook.onBoot,
                              hook.onTool, hook.onStop, hook.onTalk
+  --since <span>             how far back to look at its skills, as PT1H or P30D
+                             (default: P7D)
   -h, --help                 display help for command
 "
 `;
 
 exports[`shell dispatch given: [case2] the bun binary the route points at when: [t1] run.bun roles boot --help then: the help render matches its snapshot: stdout-run-bun-roles-boot-help 1`] = `
-"Usage: rhachet roles boot [options]
+"Usage: rhachet roles boot [options] [command]
 
 boot context from role resources (briefs and skills)
 
@@ -35,6 +37,9 @@ Options:
   --subject <slugs>          boot specific subjects (comma-separated or
                              repeated, subject mode only)
   -h, --help                 display help for command
+
+Commands:
+  cost [options]             show what a boot costs, and where the tokens go
 "
 `;
 
@@ -118,5 +123,7 @@ exports[`shell dispatch given: [case3] the rhx alias table when: [t1] rhx cost -
    .note = the column plus chrome is the total. chrome is the renderer's own floor —
            no edit to a say or ref entry reaches it.
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;

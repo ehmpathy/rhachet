@@ -7,7 +7,6 @@ import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import { toRolePackageFromRepo } from '@src/domain.objects/RoleSupplierSlug';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
-import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { getAllRepoDirsOfKind } from '@src/domain.operations/role/getAllRepoDirsOfKind';
 import { importPackageExports } from '@src/infra/importEsmSafe/importPackageExports';
 
@@ -99,6 +98,10 @@ export const getLinkedRolesWithHooks = async (
 
   // what each role's `mech.yml` declares, and what this repo forbids. a fault there is in its own list,
   //   which the stop tells, so none is an error here
+  // .note = loaded once there are hooks to look for: `init` has this file in its graph, and its help needs none
+  const { getAllMechsOfRepo } = await import(
+    '@src/domain.operations/mech/budget/getAllMechsOfRepo'
+  );
   const mechs = await getAllMechsOfRepo({}, context);
   const asRoleOfBothPlaces = <TRole extends Role>(one: {
     role: TRole;

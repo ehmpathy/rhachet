@@ -210,6 +210,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
            and those are yours to trim in .agent/repo=.mods/. a shadow with no \`.md.min\`
            beside it boots at full size. (1 of 1 linked here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -322,6 +324,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case2] a 
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1484,6 +1488,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case10] a
            and those are yours to trim in .agent/repo=.mods/. a shadow with no \`.md.min\`
            beside it boots at full size. (1 of 2 linked here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1622,6 +1628,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1760,6 +1768,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1898,6 +1908,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -2038,6 +2050,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2179,6 +2193,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2320,6 +2336,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2360,6 +2378,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case12] a
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2625,6 +2645,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case16] a
    └─ an entry that names no role (rename it to role=<slug>, or move it out)
       └─ readme.md
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -2680,6 +2702,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case17] a
    └─ [~] modded, with no boot.yml to cost (rhx roles boot shows what its mod does)
       └─ test/lifeguard
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 

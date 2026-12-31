@@ -1,8 +1,9 @@
 import type { IsoDuration } from 'iso-time';
 
-import type {
-  MechBudgetValues,
-  MechSumKey,
+import {
+  MECH_BUDGET_KEYS,
+  type MechBudgetValues,
+  type MechSumKey,
 } from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
@@ -33,6 +34,9 @@ export interface MechSumNear {
 
   /** `least` where a mean may hide a busy moment */
   sure: 'exact' | 'least';
+
+  /** all that ran in its node, or what is in the dirs of the skills that have a disk key (F321) */
+  counts: { what: 'node' } | { what: 'dirs'; skills: string[] };
 }
 
 /**
@@ -43,6 +47,17 @@ export interface MechSumFill {
   skill: string;
   count: number;
   ram: number;
+}
+
+/**
+ * .what = what the own dirs of one skill had in them, of those that a disk sum totals
+ *
+ * .note = as its last invocation left them: bytes stay on a disk once their invocation is over (F393)
+ */
+export interface MechDirFill {
+  of: string;
+  skill: string;
+  bytes: number;
 }
 
 /** the keys a sum may have, in the order they are told, and how sure a figure of one is */
@@ -72,8 +87,12 @@ export const genMechSumsTally = (input: {
   add: (record: MechLedgerRecord) => void;
   get: (of: {
     sums: { of: string; values: MechBudgetValues }[];
+
+    /** each skill here with a disk key of its own, whichever role's */
+    skillsWithDisk: string[];
   }) => MechSumNear[];
   fills: () => MechSumFill[];
+  dirs: () => MechDirFill[];
 } => {
   const { tree } = input;
   const nodes = genLookupMade<{ looks: MechNodeLook[] }>({
@@ -83,6 +102,12 @@ export const genMechSumsTally = (input: {
     make: (name) => {
       const [of = '', skill = ''] = name.split(' ');
       return { of, skill, count: 0, ram: 0 };
+    },
+  });
+  const dirs = genLookupMade({
+    make: (name) => {
+      const [of = '', skill = ''] = name.split(' ');
+      return { of, skill, bytes: 0, seenAt: '' };
     },
   });
   const setLook = (of: string, key: MechSumKey, look: MechNodeLook): void => {
@@ -144,6 +169,13 @@ export const genMechSumsTally = (input: {
         max: null,
       });
     }
+
+    // its own dir, in each worktree by itself
+    const own = record.report?.used.iron.disk?.size ?? null;
+    const dir = dirs.get(`${of} ${record.invoked.skill} ${record.tree}`);
+    if (own === null || record.occurredAt < dir.seenAt) return;
+    dir.bytes = asMechBudgetAmount({ value: own });
+    dir.seenAt = record.occurredAt;
   };
   return {
     add: (record) => {
@@ -153,7 +185,7 @@ export const genMechSumsTally = (input: {
         setDirsAdded(record, whose);
       }
     },
-    get: ({ sums }) =>
+    get: ({ sums, skillsWithDisk }) =>
       sums.flatMap(({ of, values }) =>
         SUM_KEYS_LISTED.flatMap((key): MechSumNear[] => {
           const most = asMechNodeMax({
@@ -172,12 +204,37 @@ export const genMechSumsTally = (input: {
                     : asMechFigureOfAmount({ key, amount: most.neverPast }),
               },
               sure: SUM_KEYS[key],
+              counts:
+                MECH_BUDGET_KEYS[key].sums === 'dirs'
+                  ? {
+                      what: 'dirs',
+                      skills: skillsWithDisk.filter(
+                        (skill) => of === '*' || asRoleOfSkill(skill) === of,
+                      ),
+                    }
+                  : { what: 'node' },
             },
           ];
         }),
       ),
     fills: () => fills.all().sort((a, b) => b.ram - a.ram || b.count - a.count),
+    dirs: () => {
+      const summed = genLookupMade<MechDirFill>({
+        make: (name) => {
+          const [of = '', skill = ''] = name.split(' ');
+          return { of, skill, bytes: 0 };
+        },
+      });
+      for (const { of, skill, bytes, seenAt } of dirs.all())
+        if (seenAt) summed.get(`${of} ${skill}`).bytes += bytes;
+      return summed.all().sort((a, b) => b.bytes - a.bytes);
+    },
   };
+};
+
+const asRoleOfSkill = (address: string): string | null => {
+  const mech = asMechOfAddress({ address });
+  return mech && `${mech.repo}/${mech.role}`;
 };
 
 /** `<repo>.<role>` as a node is named → `<repo>/<role>`; a role has no dot in its name */

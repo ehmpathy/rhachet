@@ -6,7 +6,11 @@ import {
   type MechStatisticsBy,
   type MechStatisticsOf,
 } from './genMechStatisticsTally';
-import { genMechSumsTally, type MechSumFill } from './genMechSumsTally';
+import {
+  genMechSumsTally,
+  type MechDirFill,
+  type MechSumFill,
+} from './genMechSumsTally';
 import { genMechWatchTally } from './genMechWatchTally';
 import type { MechReportSpan } from './getOneMechReportSpan';
 
@@ -17,6 +21,7 @@ export interface MechStatistics {
   ranked: MechStatisticsOf[];
   keptUp: { skill: string; cpuMs: number }[];
   fills: MechSumFill[];
+  dirs: MechDirFill[];
   watch: MechWatchCost;
 }
 
@@ -56,6 +61,7 @@ export const getOneMechStatistics = async (input: {
   return {
     ...statistics.get(),
     fills: sums.fills(),
+    dirs: sums.dirs(),
     watch: watch.get({ cores, span: span.span }),
   };
 };

@@ -28,7 +28,11 @@ while [[ $# -gt 0 ]]; do
     --keep) MODE="keep"; shift ;;
     --exit) MODE="exit"; shift ;;
     --skill|--repo|--role) shift 2 ;;
-    *) shift ;;
+    *)
+      echo "✋ ConstraintError: unknown option: $1" >&2
+      echo "   └─ fix: it takes --session <name>, --keep, and --exit" >&2
+      exit 2
+      ;;
   esac
 done
 

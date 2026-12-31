@@ -154,6 +154,7 @@ fn line_of(dead: &Dead, dir: &TreeDir, base: &Path, node: Option<&Node>) -> Stri
             wall_us: None,
             before: None,
             disk: None,
+            away: None,
         };
         Some(seen.report())
     });

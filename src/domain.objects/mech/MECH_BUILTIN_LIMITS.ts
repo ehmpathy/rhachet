@@ -78,6 +78,10 @@ export const MECH_BUILTIN_LIMITS = {
     /** how long a gate waits for its settler */
     settleWall: 'PT10S',
     settleTries: 3,
+
+    /** how soon a gate looks for work that a tool of the box moved elsewhere; twice as long each time, up to the longest */
+    awayLookFirst: 'PT0.25S',
+    awayLookMost: 'PT2S',
   },
   box: {
     lockWait: 'PT5S',

@@ -3,15 +3,13 @@ import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 import { asHookDispatchManifestText } from '@src/domain.operations/brains/dispatch/asHookDispatchManifestText';
 
 import { spawn } from 'node:child_process';
-import {
-  chmodSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  writeFileSync,
-} from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { genSampleMechGate, type SAMPLE_MECH_FILES_ASK } from './genSampleMechGate';
+import {
+  genSampleMechGate,
+  type SAMPLE_MECH_FILES_ASK,
+} from './genSampleMechGate';
+import { genTempDirPhysical } from './genTempDirPhysical';
 import { setRhachetLinkedInto } from './setRhachetLinkedInto';
 
 const SKILLS = '.agent/repo=.this/role=any/skills';
@@ -43,7 +41,7 @@ export const genSampleHookDispatch = async (input: {
   const gate = await genSampleMechGate(input);
   const { gitroot } = gate.repo;
   mkdirSync(join(gitroot, '.git'));
-  const programs = mkdtempSync(join(gate.home, 'bin-'));
+  const programs = genTempDirPhysical({ slug: 'hook-dispatch-bin' });
   setRhachetLinkedInto({
     cwd: gitroot,
     instead: Object.fromEntries(
@@ -55,7 +53,7 @@ export const genSampleHookDispatch = async (input: {
       }),
     ),
   });
-  const temp = mkdtempSync(join(gate.home, 'temp-'));
+  const temp = genTempDirPhysical({ slug: 'hook-dispatch-temp' });
 
   /** write a skill of the repo's own role, and get the rule of a hook that calls it */
   const ruleOfSkill = (

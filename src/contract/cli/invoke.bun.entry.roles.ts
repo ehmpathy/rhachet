@@ -45,7 +45,7 @@ const _invoke = async (): Promise<void> => {
   // 🔴 `parseAsync`, never `parse`. every action here is async, and `parse` returns before
   //    they settle — so a rejected action escaped as an UNHANDLED REJECTION the last handler
   //    below cannot see, and exited 1 whatever the error's class said
-  await program.parseAsync(process.argv);
+  await program.parseAsync(args, { from: 'user' });
 };
 
 // wrap entrypoint with emoji shim for correct terminal render

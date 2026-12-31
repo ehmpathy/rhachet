@@ -241,6 +241,21 @@ impl Watch {
     pub fn figure(&self, name: &str) -> Option<u64> {
         figure_in(&self.text()?, name)
     }
+
+    /// of a file with one figure in it
+    pub fn whole(&self) -> Option<u64> {
+        self.text()?.trim().parse().ok()
+    }
+
+    pub fn pressure_us(&self) -> Option<u64> {
+        pressure_us_in(&self.text()?)
+    }
+}
+
+/// how long some process of a node wanted a cpu and had none
+pub fn pressure_us_in(text: &str) -> Option<u64> {
+    let some = text.lines().find(|line| line.starts_with("some "))?;
+    some.rsplit_once("total=")?.1.trim().parse().ok()
 }
 
 impl AsRawFd for Watch {

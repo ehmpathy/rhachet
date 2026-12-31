@@ -20,8 +20,17 @@ export const asMechFigureText = (input: {
   if (!isIsoQuant(figure)) return asSpanText({ span: figure });
   const [unit = ''] = figure.split(' ');
   const family = FAMILIES.find((one) => unit in ISO_QUANT_UNITS[one]) ?? 'B';
-  return asIsoQuantOfCount({ count: asQuantCount({ quant: figure }), family });
+  const count = asQuantCount({ quant: figure });
+
+  // the kernel counts ram in pages, so each figure is whole in KiB: exact, and with digits no one reads
+  const isLarge = (family === 'B' || family === 'B/s') && count >= 10 * MIB;
+  return asIsoQuantOfCount({
+    count: isLarge ? Math.round(count / MIB) * MIB : count,
+    family,
+  });
 };
+
+const MIB = asQuantCount({ quant: 'MiB 1' });
 
 const FAMILIES: IsoQuantFamily[] = Object.keys(ISO_QUANT_UNITS).filter(
   (family): family is IsoQuantFamily => family in ISO_QUANT_UNITS,

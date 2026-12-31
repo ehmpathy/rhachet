@@ -34,7 +34,7 @@ describe('shell dispatch', () => {
             .split('|')
             .map((one) => one.trim())
             .sort(),
-        ).toEqual(['boot', 'cost']);
+        ).toEqual(['boot', 'cost', 'mech', 'skills', 'triggs']);
       });
 
       then('the same two verbs are routed as TOP-LEVEL aliases', () => {
@@ -182,7 +182,11 @@ describe('shell dispatch', () => {
 
       then('the alias and the long form emit ONE identical render', () => {
         // the alias splices the group back in, so it declares no second contract
-        expect(resultAlias.stdout).toEqual(resultLong.stdout);
+        // .note = the skills' half ends at the second it is asked, so the two are read past that
+        expect(resultAlias.stdout).toContain('⚡ roles mech cost');
+        expect(asSnapshotSafe(resultAlias.stdout)).toEqual(
+          asSnapshotSafe(resultLong.stdout),
+        );
       });
     });
   });

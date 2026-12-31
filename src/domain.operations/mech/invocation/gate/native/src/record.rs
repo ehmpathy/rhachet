@@ -8,8 +8,9 @@ use std::io::Write;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
+use crate::away::AwayUse;
 use crate::budgets::Key;
-use crate::cgroup::Node;
+use crate::cgroup::{pressure_us_in, Node};
 use crate::disk::{DiskSeen, DiskUse};
 use crate::invoker::Sums;
 use crate::json::{
@@ -59,6 +60,8 @@ pub struct Seen<'a> {
     pub before: Option<&'a Before>,
     /// none where its writes weren't counted
     pub disk: Option<&'a DiskSeen>,
+    /// what it used where a tool of the box moved it; none where naught of it was moved
+    pub away: Option<AwayUse>,
 }
 
 fn disk_use(of: &DiskUse) -> String {
@@ -86,23 +89,27 @@ impl Seen<'_> {
         ])
     }
 
+    /// a figure of its own node, or of a sum's, with what was moved out of there
+    fn with_away(&self, figure: Option<u64>, of: impl Fn(&AwayUse) -> u64) -> Option<u64> {
+        let more = self.away.as_ref().map_or(0, of);
+        figure.and_then(|figure| Some(figure.saturating_add(more)))
+    }
+
     fn used(&self) -> String {
         let of_span = |us: Option<u64>| or_null(us.and_then(|us| Some(span(us, Grain::Ms))));
+        let peak = self.with_away(self.own.figure("memory.peak"), |away| away.ram);
+        let cache = self.own.is_there().then(|| cache_of(self.own));
         let ram = object(&[
-            ("max", bytes_of(self.own.figure("memory.peak"))),
-            (
-                "cache",
-                bytes_of(self.own.is_there().then(|| cache_of(self.own))),
-            ),
+            ("max", bytes_of(peak)),
+            ("cache", bytes_of(self.with_away(cache, |away| away.cache))),
         ]);
+        let cpu_us = self.with_away(cpu_us_of(self.own), |away| away.cpu_us);
+        let depth = self.with_away(self.own.figure("pids.peak"), |away| away.tasks);
         let width = self.before.and_then(|before| Some(before.widths.skill));
         object(&[
             (
                 "time",
-                object(&[
-                    ("wall", of_span(self.wall_us)),
-                    ("cpu", of_span(cpu_us_of(self.own))),
-                ]),
+                object(&[("wall", of_span(self.wall_us)), ("cpu", of_span(cpu_us))]),
             ),
             (
                 "iron",
@@ -118,10 +125,7 @@ impl Seen<'_> {
                 "proc",
                 object(&[
                     ("width", tasks_of(width)),
-                    (
-                        "depth",
-                        object(&[("max", tasks_of(self.own.figure("pids.peak")))]),
-                    ),
+                    ("depth", object(&[("max", tasks_of(depth))])),
                 ]),
             ),
         ])
@@ -139,7 +143,8 @@ impl Seen<'_> {
         }
         // the kernel counts part of a rate's own wait as pressure too. so this may say too little, and never blames the box for
         // a wait the budget made
-        let by_box = pressure_us_of(self.own)
+        let by_box = self
+            .with_away(pressure_us_of(self.own), |away| away.pressure_us)
             .and_then(|us| Some(span(us.saturating_sub(spread.unwrap_or(0)), Grain::Ms)));
         object(&[("byBudget", object(&by_budget)), ("byBox", or_null(by_box))])
     }
@@ -210,15 +215,18 @@ impl Seen<'_> {
     }
 
     fn sum(&self, node: &Node, of: &str, before_us: Option<u64>, width: Option<u64>) -> String {
+        // a peer's work that was moved is in that peer's own record, and not in here
+        let cpu_us = self.with_away(cpu_us_of(node), |away| away.cpu_us);
+        let peak = self.with_away(node.figure("memory.peak"), |away| away.ram);
         let rate = before_us
-            .zip(cpu_us_of(node))
+            .zip(cpu_us)
             .zip(self.wall_us.filter(|wall| *wall > 0))
             .and_then(|((before, now), wall)| {
                 Some(cores(now.saturating_sub(before) * 1000 / wall))
             });
         let ram = object(&[
             ("now", bytes_of(node.figure("memory.current"))),
-            ("max", bytes_of(node.figure("memory.peak"))),
+            ("max", bytes_of(peak)),
         ]);
         object(&[
             ("of", text_within(of, most(&limits::RECORD_OF))),
@@ -257,11 +265,8 @@ fn cpu_us_of(node: &Node) -> Option<u64> {
     node.figure_of("cpu.stat", "usage_usec")
 }
 
-/// how long some process of it wanted a cpu and had none
 fn pressure_us_of(node: &Node) -> Option<u64> {
-    let text = node.text("cpu.pressure")?;
-    let some = text.lines().find(|line| line.starts_with("some "))?;
-    some.rsplit_once("total=")?.1.trim().parse().ok()
+    pressure_us_in(&node.text("cpu.pressure")?)
 }
 
 /// all that a line needs beside what the invocation's own file tells
@@ -619,6 +624,8 @@ mod tests {
                 repo: used,
                 slowed_us: Some(widest),
             }),
+            // each figure is told as one sum, so it is no wider with this
+            away: None,
         };
         let line = Line {
             slug,

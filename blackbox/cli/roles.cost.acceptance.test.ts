@@ -541,10 +541,14 @@ describe('rhachet roles cost', () => {
        * .note = a snapshot cannot grade well-formedness (`rule.require.clamp-edge-cases`)
        */
       then('exactly ONE branch closes at the roster depth', () => {
-        const terminal = result.stdout
+        // the roster is the boot's half; what its skills cost is a tree of its own, after it
+        const [roster = '', ...ofSkills] =
+          result.stdout.split('⚡ roles mech cost');
+        const terminal = roster
           .split('\n')
           .filter((line) => line.startsWith('   └─'));
 
+        expect(ofSkills).toHaveLength(1);
         expect(terminal).toHaveLength(1);
         expect(terminal[0]).toContain('swept');
       });

@@ -24,6 +24,23 @@ describe('asTreeNodeLines', () => {
       '      └─ rhx wax',
     ]);
   });
+  it('frames a quote, as it is, below whatever it is of', () => {
+    expect(
+      asTreeNodeLines({
+        nodes: [{ text: 'it said', below: [{ quote: ['one', '', '  two'] }] }],
+        indent: '',
+      }),
+    ).toEqual([
+      '└─ it said',
+      '   ├─',
+      '   │',
+      '   │  one',
+      '   │',
+      '   │    two',
+      '   │',
+      '   └─',
+    ]);
+  });
   it('draws naught of naught', () => {
     expect(asTreeNodeLines({ nodes: [], indent: '' })).toEqual([]);
   });

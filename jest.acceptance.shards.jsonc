@@ -11,6 +11,14 @@
   "explicit": [
     {
       "patterns": ["realbrain.acceptance.test.ts"]
+    },
+    // these run a skill under a real limit, so they need cgroups by the runner's user manager
+    {
+      "patterns": [
+        "cli/mech.bundle.acceptance.test.ts",
+        "cli/enroll.from-skill.acceptance.test.ts",
+        "cli/run.skill.performance.collocated.acceptance.test.ts"
+      ]
     }
   ],
   "dynamic": {

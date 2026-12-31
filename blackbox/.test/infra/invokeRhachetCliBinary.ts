@@ -154,6 +154,13 @@ export const asSnapshotSafe = (output: string): string => {
         /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
         '__SERIAL__',
       )
+      // strip what the skills cost, where it follows what a boot costs. it is read off the ledger of
+      //   whoever runs the test, so a day, a count, and whole lines of it differ per box and per hour. its
+      //   header stays, as proof that it was told; what it says is proven where a test has a ledger of its own
+      .replace(
+        /([^\n]\n+⚡ roles mech cost)\n(?: .*\n)*/g,
+        '$1\n   └─ __BY_THE_LEDGER_OF_THIS_BOX__\n',
+      )
       // strip an ABBREVIATED clone serial (the 8-hex prefix + `…`) — a legacy render
       // form. the actor hash abbreviates to 7 hex + `…` (a shorter shape), so this
       // 8-hex-before-ellipsis mask never touches the deterministic actor hash

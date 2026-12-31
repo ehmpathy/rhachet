@@ -5,6 +5,8 @@ exports[`invokeRun (integration) given: [case: help] a CLI program with invokeRu
    ├─ commands
    │  ├─ [skill]     run a skill (default)
    │  ├─ list        show available skills
+   │  ├─ get         what runs at an address, and what stops it
+   │  ├─ roles       what each role has, what it costs, and what runs it
    │  ├─ keyrack     manage credentials
    │  ├─ enroll      enroll a brain cli as a managed, addressable clone
    │  ├─ actor       inspect enrolled actor identities

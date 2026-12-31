@@ -9,8 +9,10 @@ the fix, and no key allows one.
 
 ## .evidence
 
-- the user owns the delegated tree, so any of its processes may move a pid into another node; no
-  accident does this, only a write for that purpose
+- the user owns the delegated tree, so any of its processes may move a pid into another node. no
+  skill's author does so by accident, but a tool of the box may: one moves each jest run into a slice
+  for tests (seen 2026-12-31). that is no evasion, and it is found (F385), as long as what was moved
+  is a child, however deep, of the invocation's first process
 - a skill calls a tool by name unless it was written to dodge one; these are the schedulers an
   ubuntu box ships for an unprivileged user
 
@@ -36,4 +38,5 @@ deliberate evasion.
 
 ## .review-by
 
-2027-05-30, or the first time a conformed mech is seen to escape by accident
+2027-05-30, or the first time a conformed mech is seen to escape by accident in a way that F385 doesn't find: one
+that leaves its parent and moves, both between two looks

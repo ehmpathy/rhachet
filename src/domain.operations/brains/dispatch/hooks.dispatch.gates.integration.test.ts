@@ -350,7 +350,12 @@ describe('hooks.dispatch, each rule under its gate', () => {
         });
         expect(denied.code).toEqual(2);
         await getUntilSo(() => scene.getAllRecords().length === 2);
-        expect(scene.getAllRecords()).toMatchObject([
+
+        // each is put on record by a process of its own, so either may land first
+        const records = [...scene.getAllRecords()].sort((a, b) =>
+          a.occurredAt.localeCompare(b.occurredAt),
+        );
+        expect(records).toMatchObject([
           { outcome: { watch: 'unwatched', how: 'ended', exit: 0 } },
           { outcome: { watch: 'unwatched', how: 'ended', exit: 2 } },
         ]);

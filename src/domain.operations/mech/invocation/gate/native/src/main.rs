@@ -8,6 +8,7 @@
 mod admit;
 mod args;
 mod ask;
+mod away;
 mod budgets;
 mod cgroup;
 mod count;

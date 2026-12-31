@@ -389,8 +389,8 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
       if (!isAtRoot && opts.since === undefined) return;
 
       // loaded once it is asked for: the hook that checks each boot at each stop needs none of it
+      // .note = each readout of the boot ends blank, so no line is owed between the two halves
       const { emitMechCost } = await import('./invokeRolesMechCost');
-      console.log('');
       await emitMechCost({
         command,
         flags: { role: told.role ?? undefined, since: opts.since },
@@ -546,6 +546,8 @@ const emitBootCost = async ({
     //   (`rule.require.unabridged-error-prefix`). the peer `bootRoleResources` renders
     //   this same pair, header and row, so one state reads one way on both commands
     console.log('   └─ 🟡 no resources found — this boot emits naught');
+    // it ends blank, as each readout of a boot does
+    console.log('');
     return told;
   }
 

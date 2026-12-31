@@ -15,13 +15,8 @@ import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/s
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getOneProcStartTicks } from '@src/infra/proc/getOneProcStartTicks';
 
-import {
-  chmodSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  writeFileSync,
-} from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { chmodSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execMechInvocation } from './execMechInvocation';
 import { genMechTreeDir } from './genMechTreeDir';
@@ -431,7 +426,8 @@ const LINE = 'npx rhx say.hello || true';
 
 /** as an `rhx` on a hook's own shell line, with this process for that shell */
 const callInHook = (gate: Gate, ask: Parameters<typeof call>[1]) => {
-  const dir = mkdtempSync(join(gate.home, 'hook.'));
+  const dir = join(gate.home, `hook.${randomUUID()}`);
+  mkdirSync(dir);
   const ticks = getOneProcStartTicks({ pid: process.pid });
   writeFileSync(join(dir, 'shell'), `${process.pid} ${ticks}\n`);
   writeFileSync(join(dir, 'timedout'), '');

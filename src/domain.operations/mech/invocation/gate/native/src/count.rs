@@ -1,7 +1,7 @@
 //! .what = one count of the bytes in some dirs: a skill's own, those of a role, or those of the repo
 //! .why  = many invocations fill one dir. each adds to one shared figure before its write lands, so two that both see room can't
 //!   both take it. what was taken away again shows only by a scan, and that is made only once the figure says there is no room
-//! .note = `asMechDiskCount` is its reader in typescript. a file only ever gains a field at its end
+//! .note = gates alone read it, and two may be of two versions, so a file only ever gains a field at its end
 #![forbid(unsafe_code)]
 
 use std::collections::BTreeSet;

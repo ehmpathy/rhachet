@@ -1,0 +1,315 @@
+import { now as getNow, type IsoDuration, subDuration } from 'iso-time';
+import { given, then, when } from 'test-fns';
+
+import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
+import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
+import {
+  genSampleRepoWithMechs,
+  type SAMPLE_MECH_FILES,
+} from '@src/.test/assets/genSampleRepoWithMechs';
+import { execCliVerbWithin } from '@src/.test/infra/execCliVerbWithin';
+import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
+import { daoMechLedger } from '@src/access/daos/daoMechLedger';
+import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
+import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
+import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
+import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setHookDispatchManifest';
+import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
+
+import { mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { invokeGet } from './invokeGet';
+import { invokeRolesSkills } from './invokeRolesSkills';
+import { invokeRolesTriggs } from './invokeRolesTriggs';
+
+const GUARD = 'skill://repo=surfschool/role=surfer/skill=tide.guard';
+const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
+
+/** a cron and a sock of a package's role, and a cron whose call leads to no skill: that one never binds */
+const SURFER = [
+  'skills:',
+  "  tide.guard: { keeper: { reason: 'the tide is read all day' } }",
+  'triggs:',
+  '  cron:',
+  '    - { source: rhx get cron://PT1H --output echo, invoke: rhx wax.board --all }',
+  '    - { source: rhx get cron://P1D --output echo, invoke: rhx wax.bord }',
+  '  sock:',
+  '    - source: rhx get sock://github.events --output echo',
+  '      filter: { what: review }',
+  '      invoke: rhx tide.guard',
+];
+
+/** the repo's own role is on the same schedule */
+const OWN = [
+  'triggs:',
+  '  cron:',
+  '    - { source: rhx get cron://PT1H --output echo, invoke: rhx say.hello }',
+];
+const BANS = [
+  'triggs:',
+  '  hook:',
+  '    - source: hook://brain.onTalk',
+  "      forbid: { reason: 'the lifecycle events do this' }",
+];
+const ACTORS = [
+  "ambient: '@crew'",
+  'actor:',
+  '  - slug: crew',
+  '    brain: claude',
+  '    roles: [.this/any]',
+];
+
+describe('rhx get | roles triggs get | roles skills get', () => {
+  const { home } = useSampleMechTrees({ slug: 'verb-get' });
+  const dirs: string[] = [];
+  const genRepo = (
+    name: string,
+    files: Partial<Record<keyof typeof SAMPLE_MECH_FILES, string[]>> = {},
+  ): string => {
+    const { gitroot } = genSampleRepoWithMechs({
+      slug: `verb-get-${name}`,
+      files,
+    });
+    mkdirSync(join(gitroot, '.git'), { recursive: true });
+    const tree = genMechTreeDir({ gitroot });
+    if (tree) dirs.push(tree.dir);
+    return gitroot;
+  };
+  afterAll(() => {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** a hook in each of the two forms, and one that is a plain command, as an init leaves them */
+  const putHooks = async (gitroot: string): Promise<void> => {
+    const author = 'repo=surfschool/role=surfer';
+    await setHookDispatchManifest({
+      path: getHookDispatchManifestPathOfBrainDir({
+        brainDir: join(gitroot, '.claude'),
+      }),
+      rules: [
+        genSampleHookDispatchRule({
+          author,
+          matcher: 'Write|Edit',
+          when: 'before',
+          command: 'rhx tide.guard',
+          form: 'triggs',
+        }),
+        genSampleHookDispatchRule({
+          author,
+          event: 'Stop',
+          command: 'rhx tide.guard --when stop',
+        }),
+        genSampleHookDispatchRule({ author, command: 'rhx wax.bord' }),
+        genSampleHookDispatchRule({
+          author,
+          event: 'Stop',
+          command: 'echo tide',
+          shell: 'shell://repo=surfschool/role=surfer/file=inits/tide.sh',
+        }),
+      ],
+    });
+  };
+
+  const put = (
+    ago: IsoDuration,
+    input: Omit<Parameters<typeof genSampleMechRecord>[0], 'at'>,
+  ): void => {
+    const at = subDuration(getNow(), ago);
+    daoMechLedger.append({
+      record: {
+        ...genSampleMechRecord({ at: '14:00', ...input }),
+        occurredAt: at,
+        observedAt: at,
+      },
+      now: at,
+    });
+  };
+
+  const exec = async (cwd: string, args: string[]) => {
+    const { stdout, stderr, status } = await execCliVerbWithin({
+      args,
+      cwd,
+      env: { [CLONE_ENV_KEYS.serial]: '' },
+      register: (program) => {
+        invokeGet({ program });
+        const command = program.command('roles');
+        invokeRolesTriggs({ command });
+        invokeRolesSkills({ command });
+      },
+    });
+    const asPlain = (text: string): string =>
+      text
+        .split(cwd)
+        .join('<tree>')
+        .split(home)
+        .join('<home>')
+        .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>')
+        .replace(/([,·]) [\dhms. ]+ ago/g, '$1 <age> ago');
+    return { stdout: asPlain(stdout), stderr: asPlain(stderr), status };
+  };
+
+  given('[case1] a repo with two roles, and a trigg of each kind', () => {
+    const cwd = genRepo('all', { package: SURFER, own: OWN, repo: BANS });
+    beforeAll(async () => {
+      await putHooks(cwd);
+      put('PT2H', {
+        tree: cwd,
+        slug: 'a',
+        invoked: {
+          skill: WAX,
+          trigg: 'cron://PT1H',
+          invoke: 'rhx wax.board --all',
+          entry: '5c1f09aa',
+        },
+      });
+      put('PT1H', {
+        tree: cwd,
+        slug: 'b',
+        invoked: { skill: WAX, trigg: 'call' },
+        outcome: { watch: 'watched', how: 'ended', exit: 2, loss: null },
+      });
+      const order = new MechQuarantineOrder({
+        skill: WAX,
+        trigg: 'cron://PT1H',
+        clone: null,
+        tree: cwd,
+        set: { occurredAt: getNow(), by: { actor: null, clone: null } },
+        grounds: { reason: 'it thrashes the disk' },
+        liftedBefore: null,
+      });
+      daoMechQuarantineOrder.set({
+        place: { kind: 'tree', tree: cwd },
+        reach: order,
+        order,
+      });
+    });
+
+    when('[t0] its triggs are asked for', () => {
+      then(
+        'each is there by its address, with what it runs and whose it is',
+        async () => {
+          const said = await exec(cwd, ['roles', 'triggs', 'get']);
+          expect(said.stderr).toEqual('');
+          expect(said.status).toEqual(0);
+          expect(said.stdout).toContain('hook://brain.onTool');
+          expect(said.stdout).toContain('sock://github.events');
+          expect(said.stdout).toContain("did you mean 'wax.board'?");
+          expect(said.stdout).toContain('forbidden in this repo');
+          expect(said.stdout).not.toContain('cron://P1D');
+          expect(said.stdout).toMatchSnapshot();
+        },
+      );
+      then('one kind, or one role, narrows it', async () => {
+        const crons = await exec(cwd, ['roles', 'triggs', 'crons', 'get']);
+        expect(crons.stdout).toContain('cron://PT1H');
+        expect(crons.stdout).not.toContain('hook');
+        const own = await exec(cwd, [
+          'roles',
+          'triggs',
+          'get',
+          '--role',
+          '.this/any',
+        ]);
+        expect(own.stdout).toContain('say.hello');
+        expect(own.stdout).not.toContain('wax.board');
+      });
+      then('a machine reads the same by field', async () => {
+        const said = await exec(cwd, [
+          'roles',
+          'triggs',
+          'socks',
+          'get',
+          '--output',
+          'json',
+        ]);
+        expect(JSON.parse(said.stdout)).toMatchObject({
+          entries: [
+            {
+              trigg: 'sock://github.events',
+              role: { repo: 'surfschool', role: 'surfer' },
+              skill: GUARD,
+              filter: { what: 'review' },
+              carrier: 'tree',
+            },
+          ],
+        });
+      });
+    });
+
+    when('[t1] one address is asked for', () => {
+      then(
+        'a trigg: each skill on it, how it went last, and what stops it',
+        async () => {
+          const said = await exec(cwd, ['get', 'cron://PT1H']);
+          expect(said.stderr).toEqual('');
+          expect(said.stdout).toContain('it thrashes the disk');
+          expect(said.stdout).toContain('no invocation in the last 7 days');
+          expect(said.stdout).toMatchSnapshot();
+        },
+      );
+      then('a skill by its bare name: each trigg, and by hand', async () => {
+        const said = await exec(cwd, ['get', 'wax.board']);
+        expect(said.stderr).toEqual('');
+        expect(said.stdout).toContain(`get ${WAX}`);
+        expect(said.stdout).toMatchSnapshot();
+      });
+      then('a keeper: why it lives on', async () => {
+        const said = await exec(cwd, ['get', GUARD]);
+        expect(said.stdout).toContain('keeper, since the tide is read all day');
+        expect(said.stdout).toMatchSnapshot();
+      });
+      then('a trigg that the repo forbids: why', async () => {
+        const said = await exec(cwd, ['get', 'hook://brain.onTalk']);
+        expect(said.stdout).toContain(
+          'forbidden in this repo, since the lifecycle events do this',
+        );
+        expect(said.status).toEqual(0);
+      });
+      then('one that is none is refused, with the way out', async () => {
+        const said = await exec(cwd, ['get', 'cron://hourly']);
+        expect(said.status).toEqual(2);
+        expect(said.stderr).toContain('rhx roles triggs get');
+        expect(said.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] its skills are asked for', () => {
+      then('each is there by its role, and a keeper says so', async () => {
+        const said = await exec(cwd, ['roles', 'skills', 'get']);
+        expect(said.stderr).toEqual('');
+        expect(said.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case2] a repo whose own actor lacks one of its roles', () => {
+    const cwd = genRepo('none', { package: SURFER, own: OWN, actors: ACTORS });
+    when('[t0] its triggs are asked for', () => {
+      then(
+        'those of that role say that naught sets them off, and that no hook is installed',
+        async () => {
+          const said = await exec(cwd, ['roles', 'triggs', 'get']);
+          expect(said.stdout).toContain(
+            'not run, since no actor here has its role',
+          );
+          expect(said.stdout).toContain('no hook is installed here');
+          expect(said.stdout).toMatchSnapshot();
+        },
+      );
+    });
+  });
+
+  given('[case3] a repo whose actors.yml cannot be read', () => {
+    const cwd = genRepo('unread', { own: OWN, actors: ['ambient: [ {'] });
+    when('[t0] its triggs are asked for', () => {
+      then('each is there still, and says why it does not run', async () => {
+        const said = await exec(cwd, ['roles', 'triggs', 'get']);
+        expect(said.status).toEqual(0);
+        expect(said.stdout).toContain(
+          'not run, since .agent/actors.yml cannot be read',
+        );
+      });
+    });
+  });
+});

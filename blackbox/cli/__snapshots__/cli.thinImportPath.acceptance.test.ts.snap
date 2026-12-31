@@ -14,7 +14,10 @@ Commands:
   init [options]            initialize roles from packages or generate
                             rhachet.use.ts
   repo                      repository management commands
-  roles                     manage role resources (link, init, boot, cost)
+  roles                     manage what each role here has (link, init, boot,
+                            cost, skills, triggs, mech)
+  get [options] <address>   what runs at an address, how it went last, and what
+                            stops it
   list [options]            list available roles or skills under a role
   readme [options]          print documentation for the registry or a role
   run [options]             run a solid skill (deterministic, no brain)

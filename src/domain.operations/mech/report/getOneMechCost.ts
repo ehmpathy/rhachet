@@ -122,10 +122,19 @@ export const getOneMechCost = async (
       }),
     },
   ];
+
+  // whose dirs a disk sum totals: a skill with no disk key is in none (F321)
+  const skillsWithDisk = [
+    ...new Set(
+      (mechsHere?.chosen ?? []).flatMap(({ mech, limits }) =>
+        limits['iron.disk.size'] || limits['iron.disk.rate'] ? [mech] : [],
+      ),
+    ),
+  ].sort();
   return {
     mechs,
     sums: asked.flatMap((one) => {
-      const near = sums.get({ sums: [one] });
+      const near = sums.get({ sums: [one], skillsWithDisk });
       return near.some(({ budget, max }) => budget !== null || max !== null)
         ? near
         : [];

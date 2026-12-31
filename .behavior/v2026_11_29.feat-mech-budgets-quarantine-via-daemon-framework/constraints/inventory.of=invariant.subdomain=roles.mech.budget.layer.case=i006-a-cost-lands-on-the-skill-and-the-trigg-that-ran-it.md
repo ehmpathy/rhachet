@@ -28,6 +28,8 @@ never on an invoker for its invokee's work, never on an invokee for its invoker'
   that found it up takes none (F170)
 - a keeper quarantined: each call of it is refused, exit 2, and the invoker goes on, unstruck
 - an invoker quarantined, its keeper not: the kept process stays alive
+- a skill starts a program that a tool of the box moves to a place of its own, as one does with each jest run: still
+  the skill's own cost, workers and all (F385)
 
 ## .break paths
 

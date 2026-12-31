@@ -58,6 +58,20 @@
     "/dist",
     "readme.md"
   ],
+  "publishConfig": {
+    "executableFiles": [
+      "./bin/mech.gate",
+      "./bin/run.bun",
+      "./bin/run.jit",
+      "./bin/run.bun.rhachet-run.bc",
+      "./bin/run.bun.rhachet-roles.bc",
+      "./bin/mech.refuse/at",
+      "./bin/mech.refuse/batch",
+      "./bin/mech.refuse/crontab",
+      "./bin/mech.refuse/systemctl",
+      "./bin/mech.refuse/systemd-run"
+    ]
+  },
   "scripts": {
     "build:ts": "tsc -p ./tsconfig.build.json",
     "commit:with-cli": "npx cz",

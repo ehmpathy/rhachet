@@ -28,6 +28,8 @@ pub const PATH_SEGMENT_SIZE: Builtin = figure("pathSegmentSize", 200);
 pub const SIGNAL_WAIT: Builtin = figure("signalWait", 5_000);
 pub const SETTLE_WALL: Builtin = figure("settleWall", 10_000);
 pub const SETTLE_TRIES: Builtin = figure("settleTries", 3);
+pub const AWAY_LOOK_FIRST: Builtin = figure("awayLookFirst", 250);
+pub const AWAY_LOOK_MOST: Builtin = figure("awayLookMost", 2_000);
 pub const RECORD_SIZE: Builtin = figure("recordSize", 4 * KIB);
 pub const REFUSED_COUNT_SIZE: Builtin = figure("refusedCountSize", MIB);
 pub const HOOK_ROOM_WAIT: Builtin = figure("hookRoomWait", 2_000);
@@ -46,7 +48,9 @@ pub const RECORD_TRIGG: Builtin = figure("record.trigg", 128);
 pub const RECORD_ACTOR: Builtin = figure("record.actor", 192);
 pub const RECORD_OF: Builtin = figure("record.of", 128);
 
-pub const ALL: [&Builtin; 20] = [
+pub const ALL: [&Builtin; 22] = [
+    &AWAY_LOOK_FIRST,
+    &AWAY_LOOK_MOST,
     &STDERR_KEPT,
     &PATH_SEGMENT_SIZE,
     &SIGNAL_WAIT,

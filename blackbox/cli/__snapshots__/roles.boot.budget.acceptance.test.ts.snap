@@ -167,6 +167,8 @@ exports[`rhachet roles boot — the budget gate, on a role coordinate given: [ca
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -301,6 +303,8 @@ exports[`rhachet roles boot — the budget gate, on a role coordinate given: [ca
    .note = the column plus chrome is the total. chrome is the renderer's own floor —
            no edit to a say or ref entry reaches it.
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 

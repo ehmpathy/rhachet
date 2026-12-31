@@ -348,6 +348,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         wall_us: Some(outcome.wall_us),
         before: Some(&before),
         disk: on_disk.as_ref(),
+        away: outcome.away,
     }
     .report();
     subject.life.note(&["over"]);

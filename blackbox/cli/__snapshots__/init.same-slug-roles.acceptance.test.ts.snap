@@ -166,6 +166,8 @@ exports[`rhachet init — two repos that ship one role slug given: [case1] alpha
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (2 of 2 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 

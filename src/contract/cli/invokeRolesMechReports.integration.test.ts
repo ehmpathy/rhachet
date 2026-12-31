@@ -7,6 +7,7 @@ import {
   type SAMPLE_MECH_FILES,
 } from '@src/.test/assets/genSampleRepoWithMechs';
 import { execCliVerbWithin } from '@src/.test/infra/execCliVerbWithin';
+import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
@@ -16,13 +17,7 @@ import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHas
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
-import {
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  renameSync,
-  rmSync,
-} from 'node:fs';
+import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { invokeRolesMech } from './invokeRolesMech';
 
@@ -107,7 +102,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
       });
       when('[t1] outside every repo', () => {
         then('it exits 2 and names the flag; with it, it answers', async () => {
-          const outside = realpathSync(mkdtempSync(join(home, 'outside-')));
+          const outside = genTempDirPhysical({ slug: 'verb-outside' });
           for (const verb of ['cost', 'statistics', 'ledger']) {
             const said = await exec(outside, [verb]);
             expect(said.status).toEqual(2);
@@ -249,6 +244,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
           budget: 'GiB 4',
           max: { seen: 'MiB 2970', neverPast: 'MiB 3584' },
           sure: 'exact',
+          counts: { what: 'node' },
         });
       });
     });
@@ -361,6 +357,51 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         ]);
         expect(said.status).toEqual(2);
         expect(said.stderr).toContain('leave --skill out');
+      });
+    });
+  });
+
+  given('[case4] a disk sum, and one skill of two with a disk key', () => {
+    const cwd = genRepo('disk', {
+      own: [
+        "budget: { sum: { iron: { disk: { size: 'GiB 1' } } } }",
+        "skills: { say.hello: { budget: { iron: { disk: { size: 'MiB 64' } } } } }",
+      ],
+    });
+    beforeAll(() => {
+      const invoked = { skill: HELLO, trigg: 'call' as const };
+      for (const [ago, size] of [
+        ['PT3H', 'MiB 60'],
+        ['PT2H', 'MiB 12'],
+      ] as const) {
+        const use = { size, rate: 'MiB/s 5' } as const;
+        const diskSums = { role: use, repo: use };
+        put(ago, { tree: cwd, invoked, disk: use, diskSums });
+      }
+    });
+    when('[t0] cost is asked', () => {
+      then('that sum names the skill it counts, and no other', async () => {
+        const said = await exec(cwd, ['cost']);
+        expect(said.stderr).toEqual('');
+        const { sums } = JSON.parse(
+          (await exec(cwd, ['cost', '--output', 'json'])).stdout,
+        );
+        expect(sums).toContainEqual({
+          of: '.this/any',
+          key: 'iron.disk.size',
+          budget: 'GiB 1',
+          max: { seen: 'MiB 60', neverPast: null },
+          sure: 'exact',
+          counts: { what: 'dirs', skills: [HELLO] },
+        });
+        expect(said.stdout).toMatchSnapshot();
+      });
+    });
+    when('[t1] statistics is asked', () => {
+      then('it has what that dir had in it last', async () => {
+        const said = await exec(cwd, ['statistics']);
+        expect(said.stdout).toContain(`${HELLO} · MiB 12 in its own dir`);
+        expect(said.stdout).toMatchSnapshot();
       });
     });
   });

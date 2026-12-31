@@ -1,6 +1,7 @@
 import { asIsoTimeStamp } from 'iso-time';
 import { genTempDir, getError, given, then, when } from 'test-fns';
 
+import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 
 import { appendFileSync, statSync, writeFileSync } from 'node:fs';
@@ -169,6 +170,70 @@ describe('daoMechLedger', () => {
           '29T23:40',
           '29T23:00',
         ]);
+      });
+    });
+  });
+
+  given('[case5] one invocation, by its name', () => {
+    when('[t0] it is on record, twice', () => {
+      then('it is found, wherever it ran, and once', async () => {
+        const record = genRecord({
+          at: '30T11:00',
+          slug: '0a1b2c3d-77-1',
+          tree: '/yet/an/other',
+        });
+        for (const _ of [1, 2])
+          daoMechLedger.append({ record, now: at('30T11:00') });
+        expect(
+          await daoMechLedger.get.one({ slug: '0a1b2c3d-77-1' }),
+        ).toMatchObject({ slug: '0a1b2c3d-77-1', tree: '/yet/an/other' });
+      });
+    });
+    when('[t1] no record has that whole name', () => {
+      then('there is none', async () => {
+        expect(await daoMechLedger.get.one({ slug: '0a1b2c3d-77' })).toBeNull();
+      });
+    });
+  });
+
+  given('[case6] one of a peer worktree that filled a sum of ours', () => {
+    const tree = { path: '/our/tree', tree8: 'beefbeef' };
+    const getSlugs = async (
+      reach: 'own' | 'own-or-sums',
+    ): Promise<string[]> => {
+      const slugs: string[] = [];
+      await daoMechLedger.get.all(
+        { since: at('30T12:00'), until: at('30T13:00'), tree, reach },
+        (record) => {
+          if ('slug' in record) slugs.push(record.slug);
+        },
+      );
+      return slugs;
+    };
+    when('[t0] it is read for its sums, and for itself alone', () => {
+      then('only the first has it', async () => {
+        const sum = {
+          of: '*',
+          node: null,
+          iron: {
+            cpu: { rate: null },
+            ram: { size: { now: null, max: null } },
+          },
+          proc: { width: null },
+        };
+        for (const record of [
+          genSampleMechRecord({ at: '30T12:01', slug: 'a', tree: tree.path }),
+          genSampleMechRecord({
+            at: '30T12:02',
+            slug: 'b',
+            tree: '/a/peer',
+            sums: { tree8: tree.tree8, role: sum, repo: sum },
+          }),
+          genSampleMechRecord({ at: '30T12:03', slug: 'c', tree: '/a/peer' }),
+        ])
+          daoMechLedger.append({ record, now: at('30T12:04') });
+        expect(await getSlugs('own')).toEqual(['a']);
+        expect(await getSlugs('own-or-sums')).toEqual(['a', 'b']);
       });
     });
   });

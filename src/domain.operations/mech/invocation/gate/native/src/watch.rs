@@ -1,6 +1,6 @@
 //! .what = one invocation, from its first process to the last: which budget ran out, who cut it short, or that it ended well
-//! .why  = the gate sleeps in one call to the kernel till one of a few things is so. it polls naught, so a watch of an hour costs
-//!   no cpu
+//! .why  = the gate sleeps in one call to the kernel till one of a few things is so. it polls one of them alone, whether a tool
+//!   of the box moved work of ours elsewhere, and that seldom. so a watch of an hour costs next to no cpu
 #![forbid(unsafe_code)]
 
 use std::fs::File;
@@ -10,6 +10,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use crate::ask::Door;
+use crate::away::{AwayUse, Lookout, Stuck, Then};
 use crate::budgets::{Key, Limits};
 use crate::cgroup::{Node, Watch};
 use crate::disk::{Disk, Full, OnFull};
@@ -179,6 +180,8 @@ pub struct Outcome {
     /// when it was over, since 1970
     pub ended_ns: u64,
     pub left: Left,
+    /// what it used where a tool of the box moved it
+    pub away: Option<AwayUse>,
 }
 
 /// did it end by itself with a process of it still alive?
@@ -308,6 +311,11 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
     let mut way_out: Option<WayOut> = None;
     let mut loss = Loss::None;
     let mut killed_known = 0;
+    let mut lookout = Lookout::new(match subject.reach {
+        Reach::Reached => Then::TakeBack,
+        Reach::Unreached => Then::Count,
+    })?;
+    let mut stuck = Stuck::None;
 
     // its invoker had a signal of ours too, and which of the two went first is chance: so what came says how it ended
     let mut heard = false;
@@ -316,34 +324,47 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
         // once its verdict is known, all that is left to wait for is its own end. what stays readable would never let us sleep
         let unless_known = |fd: RawFd| if way_out.is_some() { -1 } else { fd };
         let [asks, scan, pause] = eyes.disk_fds();
-        let due = sys::wait_any(
-            &[
-                (eyes.signals.as_raw_fd(), sys::READABLE),
-                (eyes.first.fd(), sys::READABLE),
-                (
-                    eyes.stderr.as_ref().map_or(-1, |stderr| stderr.fd()),
-                    sys::READABLE,
-                ),
-                (unless_known(invoker), sys::READABLE),
-                (unless_known(shell), sys::READABLE),
-                (unless_known(clocks.span.as_raw_fd()), sys::READABLE),
-                (unless_known(clocks.wall.as_raw_fd()), sys::READABLE),
-                (unless_known(clocks.cpu.as_raw_fd()), sys::READABLE),
-                (clocks.grace.as_raw_fd(), sys::READABLE),
-                (unless_known(fd_of(&ram)), sys::CHANGED),
-                (unless_known(fd_of(&depth)), sys::CHANGED),
-                (asks, sys::READABLE),
-                (scan, sys::READABLE),
-                (pause, sys::READABLE),
-                (eyes.door.as_ref().map_or(-1, Door::fd), sys::READABLE),
-            ],
-            None,
+        let mut on = vec![
+            (eyes.signals.as_raw_fd(), sys::READABLE),
+            (eyes.first.fd(), sys::READABLE),
+            (
+                eyes.stderr.as_ref().map_or(-1, |stderr| stderr.fd()),
+                sys::READABLE,
+            ),
+            (unless_known(invoker), sys::READABLE),
+            (unless_known(shell), sys::READABLE),
+            (unless_known(clocks.span.as_raw_fd()), sys::READABLE),
+            (unless_known(clocks.wall.as_raw_fd()), sys::READABLE),
+            (unless_known(clocks.cpu.as_raw_fd()), sys::READABLE),
+            (clocks.grace.as_raw_fd(), sys::READABLE),
+            (unless_known(fd_of(&ram)), sys::CHANGED),
+            (unless_known(fd_of(&depth)), sys::CHANGED),
+            (asks, sys::READABLE),
+            (scan, sys::READABLE),
+            (pause, sys::READABLE),
+            (eyes.door.as_ref().map_or(-1, Door::fd), sys::READABLE),
+            (lookout.timer_fd(), sys::READABLE),
+        ];
+        on.extend(
+            lookout
+                .fds()
+                .into_iter()
+                .zip(std::iter::repeat(sys::CHANGED)),
         );
-        let [signal, first, stderr, invoker_gone, shell_gone, span, wall, cpu, grace, ram_met, depth_met, asked, scanned, paid, called] =
+        let due = sys::wait_any(&on, None);
+        let [signal, first, stderr, invoker_gone, shell_gone, span, wall, cpu, grace, ram_met, depth_met, asked, scanned, paid, called, look, ref moved @ ..] =
             due[..]
         else {
             continue;
         };
+
+        // a node that is over is taken away in no time, so its figures are read before all else
+        if moved.contains(&true) {
+            lookout.read();
+        }
+        if look && lookout.turn(&subject.node, &subject.own, eyes.first.pid) == Stuck::Some {
+            note_unbound(subject, &mut stuck);
+        }
 
         // its signals come first, so an invoker that a ctrl-c ended too never cuts its last few seconds short
         while signal {
@@ -362,6 +383,8 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
                 }
                 signal => {
                     heard = true;
+                    // once its parent is over, no one can tell whose a moved one was
+                    lookout.look(&subject.node, &subject.own, eyes.first.pid);
                     if came.sender == SignalSender::Process {
                         sys::signal_to(eyes.first.pid, signal);
                     }
@@ -482,7 +505,10 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
 
     // it is still there: the kernel ends it, and all else in its node, at once
     if !exit {
+        // and whatever was moved since the last look, wherever that is
+        lookout.look(&subject.node, &subject.own, eyes.first.pid);
         subject.node.kill();
+        lookout.kill();
     }
     let ended = eyes.first.exit();
     let (wall_us, ended_ns) = (clocks.used_ns() / 1000, sys::wall_ns());
@@ -508,7 +534,7 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
     let mut left = Left::None;
     // with no budget, a ctrl-c ends its first process alone, and what it left goes on. so its record names that too
     if how == How::Ended || (exit && subject.reach == Reach::Unreached) {
-        left = note_left(subject, eyes);
+        left = note_left(subject, eyes, &mut lookout);
     }
     if how == How::Ended {
         subject.life.verdict(how);
@@ -519,8 +545,10 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
             note_freed(subject);
         }
         subject.node.kill();
+        lookout.kill();
         subject.node.wait_empty(limits::SIGNAL_WAIT.span());
     }
+    let away = lookout.used();
     eyes.places.clear();
     drain(subject, eyes);
     Ok(Outcome {
@@ -530,7 +558,21 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
         wall_us,
         ended_ns,
         left,
+        away,
     })
+}
+
+/// a budget should bind one that the kernel won't let us take back. so each key it would escape is said to be unkept, once
+fn note_unbound(subject: &Subject, stuck: &mut Stuck) {
+    if *stuck == Stuck::Some {
+        return;
+    }
+    *stuck = Stuck::Some;
+    for key in [Key::Cpu, Key::CpuRate, Key::Ram, Key::Depth] {
+        if subject.limits.get(key).is_some() {
+            subject.life.note(&["unkept", key.name()]);
+        }
+    }
 }
 
 fn cut_short(subject: &Subject, how: How, code: i32) -> WayOut {
@@ -662,11 +704,14 @@ fn is_past_depth(subject: &Subject) -> bool {
 }
 
 /// what it left alive as it ended by itself, read before anyone ends that. a child that is about to end too has a moment for it
-fn note_left(subject: &Subject, eyes: &mut Eyes) -> Left {
-    if !subject.node.has_process() || is_out_within(subject, eyes, LAST_OUT_WAIT) {
+fn note_left(subject: &Subject, eyes: &mut Eyes, lookout: &mut Lookout) -> Left {
+    let is_out = !subject.node.has_process() || is_out_within(subject, eyes, LAST_OUT_WAIT);
+    lookout.read();
+    let mut all = lookout.procs();
+    if is_out && all.is_empty() {
         return Left::None;
     }
-    let all = Proc::all_in(&subject.node);
+    all.extend(Proc::all_in(&subject.node));
     let mut briefs: Vec<String> = all.iter().flat_map(|one| [one.brief()]).collect();
     briefs.sort_unstable();
     briefs.dedup();

@@ -2,6 +2,15 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F393-what-a-dir-has-is-read-off-the-ledger` | no typescript reads the gate's disk count: each record has the figure | clean, two-way | open; takes `asMechDiskCount` out | 92% |
+| `case=F392-the-gate-in-the-npm-bundle` | the gate lies in the bundle with its exec bit, and the release proves both before it publishes | clean, two-way | open | 93% |
+| `case=F391-when-roles-cost-tells-of-skills` | the skills' half follows where a person asks of a role or of all, never at a stop | clean, two-way | open; adds to F92 | 90% |
+| `case=F390-what-get-tells-of-an-address` | `rhx get` tells what is declared and what is on record, over 7 days | clean, two-way | open; adds to contract 17 | 91% |
+| `case=F389-what-a-del-that-lifts-less-says` | a `del` that lifts none is exit 2; one that leaves a wider one says so | clean, two-way | open; adds to contract 17 | 92% |
+| `case=F388-how-a-verb-takes-a-role-and-a-place` | a role that two repos ship is refused, with both named; outside a repo a scope is asked for | clean, two-way | open; adds to contract 17 | 93% |
+| `case=F387-how-the-ledger-and-statistics-read` | how far back each report looks unasked, and how much it prints | clean, two-way | open; adds to contract 17 | 90% |
+| `case=F386-what-mech-cost-tells` | use per skill and trigg, beside the budget that binds now; when that budget is worth a word | clean, two-way | open; adds to contract 17 | 88% |
+| `case=F385-moved-work-is-found-by-a-look` | the gate looks now and then for work a tool of the box moved, takes it back under a budget, and counts it where there is none | clean, two-way | open; amends `[a006]`, `[i006]` | 92% |
 | `case=F384-the-dispatcher-as-built` | every hook has a `join` gate; bash looks for a marker by itself; a gate silent till the event's end is lost; the swap is one skill that undoes itself | clean, two-way | open; adds to contract 20, F379 | 94% |
 | `case=F383-the-hooks-are-read-from-the-manifests` | the hook sync reads each manifest by the reader the compile has, and no flat file | clean, two-way | open; amends the blueprint's file tree, F245, F297 | 95% |
 | `case=F382-what-a-message-of-a-strike-says` | the words for a leftover, a fourth strike, and a `del` with a selector left out | clean, two-way | open; adds to the vision's messages | 90% |

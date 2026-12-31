@@ -4,13 +4,14 @@ import { given, then, when } from 'test-fns';
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 import { execCliVerbWithin } from '@src/.test/infra/execCliVerbWithin';
+import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { invokeRolesMechQuarantine } from './invokeRolesMechQuarantine';
 
@@ -249,7 +250,7 @@ describe('rhx roles mech quarantine', () => {
   given('[case3] a skill quarantined across the grove', () => {
     const cwd = genRepo('grove');
     const peer = genRepo('grove-peer');
-    const outside = realpathSync(mkdtempSync(join(home, 'outside-')));
+    const outside = genTempDirPhysical({ slug: 'verb-outside' });
     beforeAll(async () => {
       await exec(peer, [
         ...['set', '--skill', 'say.hello', '--scope', 'grove'],

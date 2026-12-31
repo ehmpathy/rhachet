@@ -2,6 +2,7 @@
 
 | case | settles | landed in |
 |---|---|---|
+| `S192-jest-shaped-work-is-the-skills-own` | what a skill starts counts as its own, wherever a tool of the box puts it | requirement 46; `[i006]`, `[a006]`; F385 |
 | `S191-no-boolean-flags-across-contracts` | no boolean flag crosses a contract boundary | `rule.forbid.boolean-flags-across-contracts`; F358 |
 | `S190-skepticism-on-four-small-points` | `SockEventRecord` keeps its name; the refused count alone is fixed | F354; contract 17 |
 | `S189-is-the-blueprint-fixed-by-these-rules` | the blueprint is to be sound by each of the twelve rules itself | F353 |
