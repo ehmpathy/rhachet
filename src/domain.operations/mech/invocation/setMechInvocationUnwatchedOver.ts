@@ -31,7 +31,7 @@ export const setMechInvocationUnwatchedOver = (
     now: IsoTimeStamp;
   },
   context: { tree: { tree: string; tree8: string }; runtime: string | null },
-): { said: string; check: MechLedgerCheck } => {
+): { slug: string; said: string; check: MechLedgerCheck } => {
   const { skill, trigg } = input;
 
   // which limits are off, by the flat file as it stands
@@ -57,7 +57,7 @@ export const setMechInvocationUnwatchedOver = (
         uid: process.getuid?.() ?? null,
       })
     : null;
-  const { check } = setMechInvocationUnwatched(
+  const { slug, check } = setMechInvocationUnwatched(
     {
       skill,
       trigg,
@@ -70,7 +70,7 @@ export const setMechInvocationUnwatchedOver = (
     },
     context,
   );
-  return { said: text ?? '', check };
+  return { slug, said: text ?? '', check };
 };
 
 const getSeat = (): string | null =>

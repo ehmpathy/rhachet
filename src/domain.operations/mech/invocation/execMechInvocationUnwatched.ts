@@ -38,6 +38,7 @@ export const execMechInvocationUnwatched = (
   },
   context: { gitroot: string },
 ): {
+  slug: string | null;
   outcome: MechInvocationOutcome;
   exit: number;
   said: string;
@@ -57,7 +58,7 @@ export const execMechInvocationUnwatched = (
     noteStoppedInHook({ trigg, word: 'refused quarantined' });
     if (turned.check === 'due') askForLedger({ tree });
     const { outcome, said } = turned;
-    return { outcome, exit: 2, said, stdout: null, stderr: '' };
+    return { slug: null, outcome, exit: 2, said, stdout: null, stderr: '' };
   }
 
   // run it, as ever
@@ -79,7 +80,7 @@ export const execMechInvocationUnwatched = (
     exit,
     loss: null,
   } as const;
-  const { said, check } = setMechInvocationUnwatchedOver(
+  const { slug, said, check } = setMechInvocationUnwatchedOver(
     {
       skill,
       trigg,
@@ -93,6 +94,7 @@ export const execMechInvocationUnwatched = (
   );
   if (check === 'due') askForLedger({ tree });
   return {
+    slug,
     outcome,
     exit,
     said,

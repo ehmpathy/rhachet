@@ -55,8 +55,9 @@ export const setMechInvocationUnwatched = (
     /** null on a box with no runtime dir */
     runtime: string | null;
   },
-): { check: MechLedgerCheck } => {
+): { slug: string; check: MechLedgerCheck } => {
   const { skill, clone, now, text } = input;
+  const slug = getSlugOfNow();
   const { tree, runtime } = context;
   const setNotice = (notice: MechNotice): void => {
     try {
@@ -76,14 +77,14 @@ export const setMechInvocationUnwatched = (
     });
   const actor = getOneActorOfClone({ clone, tree: tree.tree });
   try {
-    return setMechLedgerRecord({
+    const { check } = setMechLedgerRecord({
       now,
       record: {
         kind: 'invocation',
         occurredAt: now,
         observedAt: now,
         tree: asMechRecordTree(tree),
-        slug: getSlugOfNow(),
+        slug,
         invoked: asInvoked(input),
         invoker: {
           actor: actor && asMechRecordText({ text: actor, of: 'actor' }),
@@ -96,6 +97,7 @@ export const setMechInvocationUnwatched = (
         overhead: null,
       },
     });
+    return { slug, check };
   } catch (error) {
     const cause = asDiskRefusalOrNull({ error });
     if (cause === null) throw error;
@@ -110,7 +112,7 @@ export const setMechInvocationUnwatched = (
         cause,
       }),
     });
-    return { check: 'not-due' };
+    return { slug, check: 'not-due' };
   }
 };
 

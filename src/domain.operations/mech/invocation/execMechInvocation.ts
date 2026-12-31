@@ -16,6 +16,9 @@ import { getOneMechGatePath } from './gate/getOneMechGatePath';
  * .what = how an invocation went, and all that is to be told of it
  */
 export interface MechInvocationRan {
+  /** its own name, as its record has it; null where it never began, or no mech has a part in it */
+  slug: string | null;
+
   /** null where no mech has a part in it: a box that isn't linux, or a dir with no repo around it */
   outcome: MechInvocationOutcome | null;
 
@@ -61,12 +64,22 @@ export const execMechInvocation = (
   const gitroot = getOneGitRepoRootSync({ from: process.cwd() });
 
   // what it runs is no part of the hook that this `rhx` is in
-  const { [MECH_ENV_KEYS.hook]: hookText, ...env } = process.env;
+  const { [MECH_ENV_KEYS.hook]: hookText, ...envOfCaller } = process.env;
+
+  // a sock's skill is told whose event it has: the tree's, or one clone's
+  const env =
+    input.trigg.kind === 'sock'
+      ? {
+          ...envOfCaller,
+          [MECH_ENV_KEYS.sockFor]: clone ? `@:${clone}` : 'tree',
+        }
+      : envOfCaller;
 
   // off linux, and outside of any repo, it is the plain start that it always was
   if (options.platform !== 'linux' || gitroot === null) {
     const ran = execMechProgram({ command, env, stdin, stdout, said: null });
     return {
+      slug: null,
       outcome: null,
       exit: ran.exit ?? 1,
       said: '',
@@ -142,6 +155,7 @@ export const execMechInvocation = (
         },
       ) ?? '');
   return {
+    slug: pieces?.slug ?? null,
     outcome,
     exit: outcome.how === 'lost' ? 1 : (ran?.exit ?? 1),
     said: `${lackOfHook}${told}`,

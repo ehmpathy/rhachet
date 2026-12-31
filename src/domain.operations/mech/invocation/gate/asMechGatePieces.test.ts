@@ -1,8 +1,13 @@
 import { asMechGatePieces } from './asMechGatePieces';
 
-const EMPTY = { verdicts: [], say: '', err: '', rest: '' };
+const EMPTY = { slug: null, verdicts: [], say: '', err: '', rest: '' };
 
 const TEST_CASES = [
+  {
+    description: 'one that began, by its name',
+    given: 'verdict 5\nbeganslug 14\n1a2b3c4d-99-42',
+    expect: { ...EMPTY, slug: '1a2b3c4d-99-42', verdicts: ['began'] },
+  },
   {
     description: 'naught said',
     given: '',

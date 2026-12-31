@@ -160,8 +160,12 @@ impl Words {
         self.verdict(&format!("refused {}", cause.word()));
     }
 
-    pub fn began(&mut self) {
+    /// its name goes along where its invoker reads our stderr: a sock's wake writes it on the event
+    pub fn began(&mut self, slug: &str) {
         self.verdict("began");
+        if let Words::Stderr = self {
+            piece("slug", slug.as_bytes());
+        }
     }
 
     pub fn over(&mut self, how: How) {

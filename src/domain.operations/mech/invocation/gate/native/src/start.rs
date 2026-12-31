@@ -292,7 +292,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
                 stderr: outs.stderr,
                 fence,
             };
-            words.began();
+            words.began(&slug);
             life.note(&["began"]);
             let first = First::start(&own, &program);
             // our own end of its socket goes with it, so one that ends with no word is heard as none
@@ -308,7 +308,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         // would run it
         Way::Join { pid, go } => {
             let first = First::join(&own, pid).map_err(|_| undo(Unable::NoStart))?;
-            words.began();
+            words.began(&slug);
             // its file says so after the word: with no such line, no one was told, and that shell is the dispatcher's to run
             life.note(&["began"]);
             let by_name = kept_text(&slug, &env_of_engines);
@@ -326,7 +326,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
             // that word lets it go, and no one waits on our own streams
             let first = First::join(&own, asker).map_err(|_| undo(Unable::NoStart))?;
             life.note(&["began"]);
-            words.began();
+            words.began(&slug);
             Ok((first, None))
         }
     };

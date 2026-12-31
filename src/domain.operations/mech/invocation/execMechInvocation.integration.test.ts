@@ -19,6 +19,7 @@ import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execMechInvocation } from './execMechInvocation';
+import type { MechGateTrigg } from './gate/asMechGateArgs';
 import { genMechTreeDir } from './genMechTreeDir';
 
 jest.setTimeout(120_000);
@@ -56,6 +57,8 @@ const call = (
     stdin?: string;
     path?: string | null;
     platform?: string;
+    trigg?: MechGateTrigg;
+    clone?: string;
   },
 ) => {
   const path = join(
@@ -69,8 +72,8 @@ const call = (
     {
       skill: { repo: '.this', role: 'any', slug: 'say.hello', path },
       args: ask.args ?? [],
-      trigg: { kind: 'call' },
-      clone: null,
+      trigg: ask.trigg ?? { kind: 'call' },
+      clone: ask.clone ?? null,
       stdin: { text: ask.stdin ?? '' },
       stdout: 'read',
     },
@@ -104,14 +107,16 @@ describe('execMechInvocation', () => {
           args: ["it's $HOME", 'a|b'],
           stdin: 'from a pipe\n',
         });
+        const records = gate.getAllRecords();
+        expect(records).toHaveLength(1);
         expect(ran).toEqual({
+          slug: records[0]?.slug,
           outcome: { watch: 'watched', how: 'ended', exit: 0, loss: null },
           exit: 0,
           said: '',
           stdout: "from a pipe|it's $HOME|a|b\n",
           stderr: 'aside\n',
         });
-        expect(gate.getAllRecords()).toHaveLength(1);
       });
     });
     when('[t1] it exits by a code that rhachet has a use for', () => {
@@ -142,7 +147,29 @@ describe('execMechInvocation', () => {
         expect(ran.stderr.length).toBeLessThanOrEqual(1024 * 1024);
       });
     });
-    when('[t4] it reads its env', () => {
+    when('[t4] it is of a sock', () => {
+      then('its env says whose event it has: the tree, or a clone', () => {
+        // what one prints goes to the journal, so it says it by a file
+        const does = 'echo "${RHACHET_SOCK_FOR-none}" >> said.log';
+        const trigg: MechGateTrigg = {
+          kind: 'sock',
+          address: 'sock://pulls',
+          invoke: 'rhx say.hello',
+          role: { repo: '.this', role: 'any' },
+          trigg8: '0a1b2c3d',
+          strikes: 'yes',
+        };
+        const clone = '0b1c2d3e-0000-4000-8000-000000000001';
+        call(gate, { does, trigg, clone });
+        call(gate, { does, trigg });
+        call(gate, { does });
+        const said = join(gate.repo.gitroot, 'said.log');
+        expect(getFileContentOrNull({ path: said })).toEqual(
+          `@:${clone}\ntree\nnone\n`,
+        );
+      });
+    });
+    when('[t5] it reads its env', () => {
       then(
         'its dir and the stand-ins are there, and no hook of its invoker',
         () => {
@@ -326,7 +353,7 @@ describe('execMechInvocation', () => {
         then('not a word of ours, and one record', () => {
           const ran = call(gate, { path: null, does: 'echo ran' });
           expect(ran).toMatchObject({ exit: 0, said: '', stdout: 'ran\n' });
-          expect(gate.getAllRecords()).toHaveLength(1);
+          expect(gate.getAllRecords()).toMatchObject([{ slug: ran.slug }]);
         });
       });
       when('[t1] the ledger can not be written', () => {
@@ -358,6 +385,7 @@ describe('execMechInvocation', () => {
           does: 'echo "${RHACHET_MECH_DIR-none}"; echo aside >&2; exit 3',
         });
         expect(ran).toEqual({
+          slug: null,
           outcome: null,
           exit: 3,
           said: '',

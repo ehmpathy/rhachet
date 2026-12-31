@@ -2,6 +2,9 @@
  * .what = what a gate said on its stderr, by kind
  */
 export interface MechGatePieces {
+  /** the invocation's own name; null where it never began */
+  slug: string | null;
+
   /** how the invocation went, a word at a time: `began`, `ended`, `cancelled time.wall` */
   verdicts: string[];
 
@@ -15,7 +18,7 @@ export interface MechGatePieces {
   rest: string;
 }
 
-const HEAD = /^(verdict|say|err) (\d+)\n/;
+const HEAD = /^(slug|verdict|say|err) (\d+)\n/;
 
 /**
  * .what = a gate's stderr → each piece it said, by its name and its length
@@ -25,7 +28,12 @@ const HEAD = /^(verdict|say|err) (\d+)\n/;
  * .note = by bytes, since a length counts those, and a piece may end midway through a letter
  */
 export const asMechGatePieces = (input: { stderr: Buffer }): MechGatePieces => {
-  const parts: Record<string, Buffer[]> = { verdict: [], say: [], err: [] };
+  const parts: Record<string, Buffer[]> = {
+    slug: [],
+    verdict: [],
+    say: [],
+    err: [],
+  };
   let rest = input.stderr;
   for (;;) {
     const head = HEAD.exec(rest.subarray(0, 32).toString('latin1'));
@@ -39,6 +47,7 @@ export const asMechGatePieces = (input: { stderr: Buffer }): MechGatePieces => {
   const textOf = (name: string): string =>
     Buffer.concat(parts[name] ?? []).toString('utf8');
   return {
+    slug: textOf('slug') || null,
     verdicts: textOf('verdict')
       .split('\n')
       .filter((word) => word.length > 0),
