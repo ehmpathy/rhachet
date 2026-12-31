@@ -100,10 +100,10 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
 
 exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: [case2.1] a repo whose budgeted role=any spec its author broke when: [t0] init --hooks then: the broken-carrier init is locked, on both streams: stdout-broken-carrier 1`] = `
 "🧠 brain://repo=ambient
-   ├─ moved
-   │  └─ .claude/settings.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   ├─ replaced
+   │  └─ .claude/settings.json → settings.of.grove.json — a real file was here; its content is gone, rhachet owns this name (keep durable allows in a role or ~/.claude/settings.json)
    └─ boot.md
       └─ created — 1 role
 
