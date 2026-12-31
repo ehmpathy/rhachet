@@ -70,6 +70,12 @@ export const asKeyrackErroredKeyTip = (input: {
     input.cause instanceof HelpfulError &&
     input.cause.metadata?.hintAfterRetry === true;
 
+  // a fault opts in when it already printed its fix in the tree above the result: its tip points
+  //   up, so the result entry never repeats the tree in a line too long for a terminal
+  const isHintShownAbove =
+    input.cause instanceof HelpfulError &&
+    input.cause.metadata?.isHintShownAbove === true;
+
   // a caller-fixable ConstraintError → its hint is the fix (never a "retry": a bad input does
   //   not fix itself on re-run), or naught if it carries none
   // any other fault → a retry may help; it names the one key, at its own org and env, as the
@@ -84,6 +90,8 @@ export const asKeyrackErroredKeyTip = (input: {
     return ` --org ${org}`;
   })();
   const suffix = (() => {
+    if (input.cause instanceof ConstraintError && isHintShownAbove)
+      return ' — see above';
     if (input.cause instanceof ConstraintError)
       return hint ? ` — fix: ${hint}` : '';
     const retry = ` — retry: rhx keyrack unlock${ownerFlag} --env ${env} --key ${keyName}${orgFlag}`;

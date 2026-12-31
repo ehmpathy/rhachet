@@ -13,7 +13,7 @@ exports[`invokeAwsSsoLogin given: [case4] a headless box with no live reader (a 
    │  │  ├─ approve only if you expected this code from <box>
    │  │  ├─ 🔗 https://d-1.awsapps.com/start/#/device?user_code=LONG-WAIT
    │  │  └─ 🔑 LONG-WAIT
-   │  └─ ✋ not yet approved — no live reader, so keyrack will not block"
+   │  └─ ✋ not yet approved"
 `;
 
 exports[`invokeAwsSsoLogin given: [case7] a box with no aws cli when: [t0] the login runs then: the refusal a caller reads is snapped 1`] = `
@@ -21,7 +21,7 @@ exports[`invokeAwsSsoLogin given: [case7] a box with no aws cli when: [t0] the l
 
 {
   "profileName": "acme.prod",
-  "hint": "install the aws cli v2 (>= 2.22): https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+  "hint": "install aws cli v2.22+: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
 }"
 `;
 
@@ -32,11 +32,11 @@ exports[`invokeAwsSsoLogin given: [case14] an aws cli whose interpreter is absen
   "profileName": "acme.prod",
   "errno": "ENOENT",
   "reason": "spawn aws ENOENT",
-  "hint": "install the aws cli v2 (>= 2.22): https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+  "hint": "install aws cli v2.22+: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
 }"
 `;
 
-exports[`invokeAwsSsoLogin given: [case15] a cli that runs and prints no code, with no live reader when: [t0] the login runs past the silence window then: the silent-cli detach tree is snapped 1`] = `"   │  └─ ✋ the aws cli printed no code yet — it runs on; a re-run renders its code"`;
+exports[`invokeAwsSsoLogin given: [case15] a cli that runs and prints no code, with no live reader when: [t0] the login runs past the silence window then: the silent-cli detach tree is snapped 1`] = `"   │  └─ ✋ no code from the aws cli yet; a re-run shows it"`;
 
 exports[`invokeAwsSsoLogin given: [case16] a peer that holds a fresh claim and never writes its pid when: [t0] the login runs while the claim stays fresh then: the refusal a caller reads is snapped 1`] = `
 "✋ ConstraintError: another sso login holds the slot for this sso session

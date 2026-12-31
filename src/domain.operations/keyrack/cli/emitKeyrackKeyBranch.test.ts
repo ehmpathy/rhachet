@@ -168,6 +168,26 @@ describe('emitKeyrackKeyBranch', () => {
         );
       });
     });
+
+    when('[t2] the tip ends in a url', () => {
+      then('the url sits alone on the line below the words', () => {
+        const output = getAllLinesEmitted({
+          entry: {
+            type: 'errored',
+            slug: 'testorg.test.AWS_PROFILE',
+            tip: 'aws cli not found — fix: install aws cli v2.22+: https://docs.example.com/cli/install.html',
+            fault: 'constraint',
+          },
+          isLast: true,
+        });
+        expect(output).toEqual([
+          '   └─ testorg.test.AWS_PROFILE',
+          '      ├─ status: errored ✋',
+          '      └─ \x1b[2mtip: aws cli not found — fix: install aws cli v2.22+\x1b[0m',
+          '         └─ \x1b[2mhttps://docs.example.com/cli/install.html\x1b[0m',
+        ]);
+      });
+    });
   });
 
   given('[case2] absent entry', () => {

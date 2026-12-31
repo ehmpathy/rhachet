@@ -253,16 +253,18 @@ const awaitSsoLoginApproval = async (input: {
   //         of the tree alone (a robot relays it) has the ask and the re-run without the hint
   // .note = keyrack notifies no one: the sponsor learns of the login only when the caller asks,
   //         so the tree and the hint both say what to ask for
+  // .note = each line stays short enough for a terminal; the re-run sits alone on its own line
   if (login.status === 'detached') {
     const ask = asSsoLoginSponsorAsk({ flow: login.flow });
-    console.log(`   │     ├─ ${ask.tree}`);
-    console.log(
-      `   │     └─ next: once approved, run \`${input.rerun}\` again`,
-    );
+    console.log(`   │     ├─ ${ask}`);
+    console.log(`   │     └─ then: ${input.rerun}`);
     // the code marks this halt, so a caller re-runs only a key that waits on an approval
+    // .note = the hint keeps the ask and the re-run for a reader of the entry alone (--json);
+    //         the human tip points up to the tree, which already says both
     throw new ConstraintError('sso login awaits approval', {
       profileName,
-      hint: `${ask.hint}; once approved, run: ${input.rerun}`,
+      hint: `${ask}; once approved, run: ${input.rerun}`,
+      isHintShownAbove: true,
       code: { slug: KEYRACK_UNLOCK_AWAITS_APPROVAL },
     });
   }

@@ -21,7 +21,7 @@ export const asAwsSsoLoginSpawnError = (input: {
   if (errno === 'ENOENT' || errno === 'EACCES')
     return new ConstraintError('aws cli could not be started', {
       ...meta,
-      hint: 'install the aws cli v2 (>= 2.22): https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
+      hint: 'install aws cli v2.22+: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
     });
   return new MalfunctionError('aws cli could not be started', meta);
 };

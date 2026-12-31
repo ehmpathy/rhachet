@@ -416,13 +416,11 @@ describe('invokeAwsSsoLogin', () => {
       });
 
       then(
-        'the code renders, then the line that says keyrack will not block',
+        'the code renders, then the line that says it is not yet approved',
         () => {
           const text = run.lines.join('\n');
           expect(text).toContain('🔑 LONG-WAIT');
-          expect(text).toContain(
-            '└─ ✋ not yet approved — no live reader, so keyrack will not block',
-          );
+          expect(text).toContain('└─ ✋ not yet approved');
         },
       );
 
@@ -580,7 +578,7 @@ describe('invokeAwsSsoLogin', () => {
           expect(run.result).toBeInstanceOf(ConstraintError);
           expect((run.result as Error).message).toContain('aws cli not found');
           expect((run.result as Error).message).toContain(
-            'install the aws cli',
+            'install aws cli v2.22+',
           );
         },
       );
@@ -615,7 +613,7 @@ describe('invokeAwsSsoLogin', () => {
       then('it refuses with a ConstraintError that names the upgrade', () => {
         expect(run.result).toBeInstanceOf(ConstraintError);
         expect((run.result as Error).message).toContain(
-          'aws cli is too old for a device-code login',
+          'aws cli too old for device-code login',
         );
         expect((run.result as Error).message).toContain('v2.22');
       });
@@ -985,7 +983,7 @@ describe('invokeAwsSsoLogin', () => {
         const error = run.result as ConstraintError;
         expect(error.message).toContain('aws cli could not be started');
         expect(error.message).toContain('ENOENT');
-        expect(error.message).toContain('install the aws cli');
+        expect(error.message).toContain('install aws cli v2.22+');
       });
 
       then('the slot is freed, so the next run may try again', () => {
@@ -1028,7 +1026,7 @@ describe('invokeAwsSsoLogin', () => {
           'the line says no code printed, never that a code awaits approval',
           () => {
             const text = run.lines.join('\n');
-            expect(text).toContain('the aws cli printed no code yet');
+            expect(text).toContain('no code from the aws cli yet');
             expect(text).not.toContain('not yet approved');
           },
         );

@@ -19,6 +19,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 import { envIsolated } from '@/blackbox/.test/infra/envIsolated';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
+  asSnapshotSafe,
   invokeRhachetCliBinary,
   invokeRhachetCliBinaryAsync,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
@@ -2196,13 +2197,13 @@ describe('keyrack vault aws.config', () => {
         expect(result.stdout).toContain('MOCK-CODE');
         expect(result.stdout).toContain('not yet approved');
         expect(result.stdout).toContain(
-          'next: once approved, run `rhx keyrack unlock --env test --key AWS_PROFILE` again',
+          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
         );
       });
 
-      then('output asks the robot to pass the link and the code to its sponsor', () => {
+      then('output asks the robot to send the link and the code to its sponsor', () => {
         expect(result.stdout).toContain(
-          'pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them',
+          '├─ send the link and the code to your sponsor\n',
         );
       });
 
@@ -2229,8 +2230,7 @@ describe('keyrack vault aws.config', () => {
 
         // re-run the literal hint the first run printed, as a robot would paste it
         const [, rerun] =
-          resultFirst.stdout.match(/next: once approved, run `([^`]+)` again/) ??
-          [];
+          resultFirst.stdout.match(/└─ then: (rhx [^\n]+)\n/) ?? [];
         if (!rerun)
           throw new MalfunctionError('the first run printed no re-run hint', {
             stdout: resultFirst.stdout,
@@ -2246,7 +2246,7 @@ describe('keyrack vault aws.config', () => {
 
       then('the re-run hint named the one key', () => {
         expect(resultFirst.stdout).toContain(
-          'run `rhx keyrack unlock --env test --key AWS_PROFILE` again',
+          'then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
         );
       });
 
@@ -2309,9 +2309,9 @@ describe('keyrack vault aws.config', () => {
 
       then('output asks the sponsor to approve in the tab on this box, never to take a code', () => {
         expect(result.stdout).toContain(
-          'ask your sponsor to approve in the browser tab that opened on this box',
+          '├─ ask your sponsor to approve, in the tab open on this box\n',
         );
-        expect(result.stdout).not.toContain('pass the link and the code');
+        expect(result.stdout).not.toContain('the link and the code');
       });
 
       then('stdout matches snapshot', () => {
@@ -2358,7 +2358,7 @@ describe('keyrack vault aws.config', () => {
       then('stderr holds the code and the re-run of the get, for the human', () => {
         expect(result.stderr).toContain('MOCK-CODE');
         expect(result.stderr).toContain(
-          'run `rhx keyrack get --key AWS_PROFILE --env test --unlock --output value` again',
+          'then: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value\n',
         );
       });
 
@@ -2417,7 +2417,7 @@ describe('keyrack vault aws.config', () => {
 
       then('the errored entry asks the robot to pass the code to its sponsor', () => {
         const entry = JSON.stringify(JSON.parse(result.stdout).omitted[0]);
-        expect(entry).toContain('pass the link and the code to your sponsor');
+        expect(entry).toContain('send the link and the code to your sponsor');
       });
 
       then('stdout holds no login tree and no code', () => {
@@ -2428,7 +2428,7 @@ describe('keyrack vault aws.config', () => {
       then('stderr holds the code and the re-run, for the human', () => {
         expect(result.stderr).toContain('MOCK-CODE');
         expect(result.stderr).toContain(
-          'run `rhx keyrack unlock --env test --key AWS_PROFILE --json` again',
+          'then: rhx keyrack unlock --env test --key AWS_PROFILE --json\n',
         );
       });
 
@@ -2464,8 +2464,8 @@ describe('keyrack vault aws.config', () => {
 
       then('output names the upgrade', () => {
         const output = result.stdout + result.stderr;
-        expect(output).toContain('aws cli is too old for a device-code login');
-        expect(output).toContain('upgrade the aws cli to v2.22 or later');
+        expect(output).toContain('aws cli too old for device-code login');
+        expect(output).toContain('upgrade to v2.22+');
       });
 
       then('stdout matches snapshot', () => {
@@ -2670,7 +2670,7 @@ describe('keyrack vault aws.config', () => {
      */
     const invokeRerun = (input: { stdout: string }) => {
       const [, rerun] =
-        input.stdout.match(/next: once approved, run `([^`]+)` again/) ?? [];
+        input.stdout.match(/└─ then: (rhx [^\n]+)\n/) ?? [];
       if (!rerun)
         throw new MalfunctionError('the prior run printed no re-run hint', {
           stdout: input.stdout,
@@ -2691,7 +2691,7 @@ describe('keyrack vault aws.config', () => {
       then('the first code renders, and the run exits 2 with the re-run', () => {
         expect(resultFirst.stdout).toContain('MOCK-CODE');
         expect(resultFirst.stdout).toContain(
-          'next: once approved, run `rhx keyrack unlock --env test --key AWS_PROFILE` again',
+          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
         );
         expect(resultFirst.status).toEqual(2);
       });
@@ -2736,7 +2736,7 @@ describe('keyrack vault aws.config', () => {
 
       then('the run exits 2 with the re-run, so a human gates the second login', () => {
         expect(resultSecond.stdout).toContain(
-          'next: once approved, run `rhx keyrack unlock --env test --key AWS_PROFILE` again',
+          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
         );
         expect(resultSecond.status).toEqual(2);
       });
@@ -2897,8 +2897,8 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('keyrack waits for the approval, so no re-run is asked', () => {
-        expect(result.stdout).not.toContain('again');
-        expect(result.stdout).not.toContain('no live reader');
+        expect(result.stdout).not.toContain('then: rhx');
+        expect(result.stdout).not.toContain('not yet approved');
       });
 
       then('the one run ends unlocked, exit 0', () => {
@@ -3022,7 +3022,7 @@ describe('keyrack vault aws.config', () => {
         for (const result of results.racers) {
           expect(result.stdout).toContain('MOCK-CODE');
           expect(result.stdout).toContain(
-            'next: once approved, run `rhx keyrack unlock --env test --key AWS_PROFILE` again',
+            '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
           );
           expect(result.status).toEqual(2);
         }
@@ -3062,7 +3062,7 @@ describe('keyrack vault aws.config', () => {
     when('[t0] keyrack unlock --duration 2h, before the code is approved', () => {
       then('the re-run hint keeps the duration', () => {
         expect(result.stdout).toContain(
-          'next: once approved, run `rhx keyrack unlock --env test --key AWS_PROFILE --duration 2h` again',
+          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE --duration 2h\n',
         );
         expect(result.status).toEqual(2);
       });
@@ -3106,7 +3106,7 @@ describe('keyrack vault aws.config', () => {
       then('the re-run names the owner the first run read', () => {
         expect(result.stdout).toContain('MOCK-CODE');
         expect(result.stdout).toContain(
-          'next: once approved, run `rhx keyrack unlock --owner robo --env test --key AWS_PROFILE` again',
+          '└─ then: rhx keyrack unlock --owner robo --env test --key AWS_PROFILE\n',
         );
       });
     });

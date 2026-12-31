@@ -61,9 +61,7 @@ describe('withSsoTimeout', () => {
 
           // verify error type and content
           expect(error).toBeInstanceOf(ConstraintError);
-          expect(error.message).toContain(
-            'aws sso login timed out: the sso login was not approved in time',
-          );
+          expect(error.message).toContain('aws sso login timed out');
           expect(error.message).toContain('run: rhx keyrack unlock');
 
           // verify treestruct stderr output
@@ -115,7 +113,11 @@ describe('withSsoTimeout', () => {
             'run: rhx keyrack unlock --owner sponsor --env prod',
           );
           expect(stderrChunks.join('\n')).toContain(
-            'fix: rhx keyrack unlock --owner sponsor --env prod, then approve the fresh code',
+            'fix: re-run, then approve the fresh code',
+          );
+          // the command sits alone on its own line, under the fix
+          expect(stderrChunks.join('\n')).toContain(
+            '      └─ rhx keyrack unlock --owner sponsor --env prod\n',
           );
         } finally {
           console.error = originalStderr;

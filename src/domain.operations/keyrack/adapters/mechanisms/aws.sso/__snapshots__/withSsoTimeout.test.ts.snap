@@ -9,6 +9,7 @@ exports[`withSsoTimeout given: createSsoTimeoutError when: [t0] called without m
    │  ├─ do not proceed
    │  ├─ do not find workarounds
    │  └─ do not skip credentials
-   └─ fix: rhx keyrack unlock, then approve the fresh code
+   └─ fix: re-run, then approve the fresh code
+      └─ rhx keyrack unlock
 "
 `;

@@ -39,5 +39,6 @@ axis: `case` — one entry per call best-guessed mid-drive. sorted by rework, di
 | F33 | the 5.3 i002 asks that name no shipped harm wait; the dropped owner in the re-run is repaired | clean | open — disputes 5.3 i002 r001–r008 save ergo-contract-snapshots b1 | 70% |
 | F34 | a no-reader caller keeps watch a 1s grace after the prompt is out, so a login that ends at once reports its true end | clean | open — found on pr #917 ci | 80% |
 | F35 | a robot's unlock keeps one poller, the aws cli alone, which ends by its own bound; the poller-free path would lose an approval past ten minutes (#979) | clean | ruled — pr #917 poller thread | 90% |
+| F36 | a tip points up (`— see above`) where the tree above already shows the fix; a tip's url sits on its own line | clean | open — pr #917 sponsor-ask thread | 85% |
 
 entries: `inventory.of=fulcrums.case=F$n-$slug.md`, one per row.

@@ -5,6 +5,7 @@ import type { KeyrackKeyOmission } from '@src/domain.objects/keyrack/KeyrackKeyO
 import type { KeyrackKeyReach } from '@src/domain.objects/keyrack/KeyrackKeyReach';
 import { asExpiresInMinutes } from '@src/domain.operations/keyrack/asExpiresInMinutes';
 import { asKeyrackKeyReachLeaves } from '@src/domain.operations/keyrack/cli/asKeyrackKeyReachLeaves';
+import { asKeyrackTipParts } from '@src/domain.operations/keyrack/cli/asKeyrackTipParts';
 
 /**
  * .what = the status label each omission reason renders as
@@ -120,7 +121,10 @@ export const formatKeyrackKeyBranch = (input: {
         : KEYRACK_OMISSION_STATUS_LABEL[entry.type];
     lines.push(`${indent}${entry.tip ? '├' : '└'}─ status: ${label}`);
     if (entry.tip) {
-      lines.push(`${indent}└─ \x1b[2mtip: ${entry.tip}\x1b[0m`);
+      // a url the tip ends with sits alone on the line below, so the words fit a terminal
+      const tip = asKeyrackTipParts({ tip: entry.tip });
+      lines.push(`${indent}└─ \x1b[2mtip: ${tip.words}\x1b[0m`);
+      if (tip.url) lines.push(`${indent}   └─ \x1b[2m${tip.url}\x1b[0m`);
     }
     return lines;
   }

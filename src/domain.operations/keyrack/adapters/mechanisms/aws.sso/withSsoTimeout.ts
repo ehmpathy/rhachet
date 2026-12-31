@@ -39,7 +39,8 @@ const asSsoTimeoutTreestruct = (input: {
   '   │  ├─ do not proceed',
   '   │  ├─ do not find workarounds',
   '   │  └─ do not skip credentials',
-  `   └─ fix: ${input.rerun}, then approve the fresh code`,
+  '   └─ fix: re-run, then approve the fresh code',
+  `      └─ ${input.rerun}`,
   '',
 ];
 
@@ -65,8 +66,11 @@ export const createSsoTimeoutError = (meta?: Record<string, unknown>) => {
   // emit to stderr for robot visibility
   console.error(asSsoTimeoutTreestruct({ rerun, code }).join('\n'));
 
-  return new ConstraintError(
-    'aws sso login timed out: the sso login was not approved in time',
-    { ...meta, hint: `run: ${rerun}` },
-  );
+  // .note = the tree above says why and the fix, so the human tip points up to it; the hint
+  //         keeps the re-run for a reader of the entry alone (--json)
+  return new ConstraintError('aws sso login timed out', {
+    ...meta,
+    hint: `run: ${rerun}`,
+    isHintShownAbove: true,
+  });
 };

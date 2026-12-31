@@ -11,6 +11,6 @@ export const assertAwsCliOnPath = (input: { profileName: string }): void => {
   if (isCommandOnPath({ command: 'aws' })) return;
   throw new ConstraintError('aws cli not found', {
     profileName: input.profileName,
-    hint: 'install the aws cli v2 (>= 2.22): https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
+    hint: 'install aws cli v2.22+: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
   });
 };

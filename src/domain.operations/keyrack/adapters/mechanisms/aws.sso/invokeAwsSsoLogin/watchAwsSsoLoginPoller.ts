@@ -113,8 +113,8 @@ export const watchAwsSsoLoginPoller = async (input: {
     if (detachCause) {
       console.log(
         detachCause === 'prompt'
-          ? `${input.indent}└─ ✋ not yet approved — no live reader, so keyrack will not block`
-          : `${input.indent}└─ ✋ the aws cli printed no code yet — it runs on; a re-run renders its code`,
+          ? `${input.indent}└─ ✋ not yet approved`
+          : `${input.indent}└─ ✋ no code from the aws cli yet; a re-run shows it`,
       );
       return { end: 'detached', output, rendered, printedLength };
     }

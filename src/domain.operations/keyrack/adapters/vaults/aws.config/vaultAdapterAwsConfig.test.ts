@@ -1389,7 +1389,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
         });
 
         then(
-          'the hint asks the caller to pass the code to the sponsor',
+          'the hint asks the caller to send the code to the sponsor',
           async () => {
             const error = await getError(
               vaultAdapterAwsConfig.unlock({
@@ -1401,7 +1401,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
               }),
             );
             expect(error.message).toContain(
-              'pass the link and the code to your sponsor; once approved, run:',
+              'send the link and the code to your sponsor; once approved, run:',
             );
           },
         );
@@ -1440,10 +1440,11 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           }
           const output = consoleLogs.join('\n');
           expect(output).toContain(
-            'pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them',
+            '├─ send the link and the code to your sponsor\n',
           );
+          // the re-run sits alone on the last line, with naught after it
           expect(output).toContain(
-            'next: once approved, run `rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE` again',
+            '└─ then: rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE',
           );
           expect(output).toMatchSnapshot();
         });
@@ -1480,7 +1481,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
               }),
             );
             expect(error.message).toContain(
-              'ask your sponsor to approve in the browser tab that opened on this box; once approved, run:',
+              'ask your sponsor to approve, in the tab open on this box; once approved, run:',
             );
             expect(error.message).not.toContain('the code');
           },
@@ -1506,9 +1507,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           }
           const output = consoleLogs.join('\n');
           expect(output).toContain(
-            'ask your sponsor to approve in the browser tab that opened on this box; the link works only on this box',
+            '├─ ask your sponsor to approve, in the tab open on this box\n',
           );
-          expect(output).not.toContain('pass the link and the code');
+          expect(output).not.toContain('code');
         });
       },
     );
@@ -1612,7 +1613,10 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
                 'no one approved device code WXYZ-ABCD in time; it has expired',
               );
               expect(tree).toContain(
-                'fix: rhx keyrack get --key AWS_PROFILE --env prod --unlock --value, then approve the fresh code',
+                'fix: re-run, then approve the fresh code',
+              );
+              expect(tree).toContain(
+                '└─ rhx keyrack get --key AWS_PROFILE --env prod --unlock --value\n',
               );
               expect(tree).toMatchSnapshot();
             } finally {

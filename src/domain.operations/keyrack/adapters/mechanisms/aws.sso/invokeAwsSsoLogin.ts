@@ -141,10 +141,10 @@ export const invokeAwsSsoLogin = async (
 
   // an aws cli older than the device-code flag rejects it at once
   if (isAwsCliDeviceCodeFlagUnknown({ output }))
-    throw new ConstraintError('aws cli is too old for a device-code login', {
+    throw new ConstraintError('aws cli too old for device-code login', {
       profileName: input.profileName,
       output,
-      hint: 'upgrade the aws cli to v2.22 or later: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
+      hint: 'upgrade to v2.22+: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
     });
 
   // a prompt the watch never caught still prints

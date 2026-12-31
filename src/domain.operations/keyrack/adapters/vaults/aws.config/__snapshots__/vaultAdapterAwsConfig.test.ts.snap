@@ -31,8 +31,8 @@ exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t2.1]
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
    ├─ which sso login?
-   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
-   │     └─ next: once approved, run \`rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE\` again
+   │     ├─ send the link and the code to your sponsor
+   │     └─ then: rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE
 "
 `;
 
@@ -45,7 +45,8 @@ exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t2.3]
    │  ├─ do not proceed
    │  ├─ do not find workarounds
    │  └─ do not skip credentials
-   └─ fix: rhx keyrack get --key AWS_PROFILE --env prod --unlock --value, then approve the fresh code
+   └─ fix: re-run, then approve the fresh code
+      └─ rhx keyrack get --key AWS_PROFILE --env prod --unlock --value
 "
 `;
 
