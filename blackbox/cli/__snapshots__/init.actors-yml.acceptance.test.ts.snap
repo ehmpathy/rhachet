@@ -33,8 +33,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ + .agent/repo=ehmpathy/role=mechanic/skills
    │  └─ + .agent/repo=ehmpathy/role=mechanic/inits
    └─ stats
-      ├─ 344 brief(s)
-      ├─ 135 skill(s)
+      ├─ 348 brief(s)
+      ├─ 140 skill(s)
       └─ 54 init(s)
 
 💪 init role repo=ehmpathy/role=mechanic
@@ -118,8 +118,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/skills (updated)
    │  └─ ↻ .agent/repo=ehmpathy/role=mechanic/inits (updated)
    └─ stats
-      ├─ 344 brief(s)
-      ├─ 135 skill(s)
+      ├─ 348 brief(s)
+      ├─ 140 skill(s)
       └─ 54 init(s)
 
 💪 init role repo=ehmpathy/role=mechanic
