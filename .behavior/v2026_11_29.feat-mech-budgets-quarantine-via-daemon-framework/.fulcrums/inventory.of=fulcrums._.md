@@ -2,6 +2,7 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F400-a-keeper-as-built` | the small calls on what a keeper tells, and what waits for the notices | clean, two-way | open; adds to contracts 14 and 17 | 88% |
 | `case=F399-when-the-journal-tells-of-a-kill-in-a-box` | the journal has a kill's time once the box is empty; till then the kernel's count makes one breach per read | clean, two-way | open; amends F132, F327 | 93% |
 | `case=F398-which-container-outside-a-box-is-that-keepers` | the ones that the keeper's own calls named, through its stand-in | clean, two-way | open | 88% |
 | `case=F397-one-relay-beside-a-keepers-invocation` | one child of the gate's makes the box and stands in for engines | clean, two-way | open | 91% |
