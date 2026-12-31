@@ -366,8 +366,15 @@ describe('mech.gate, a keeper', () => {
         await expectUp(gate, ['sleep 341']);
         expect(strikesOf(gate, 'call')).toEqual([]);
         expect(noticesOf(gate)).toMatchObject([
+          { kind: 'invocation-unwatched', skill: TESTDB },
           { kind: 'process-outside', skill: TESTDB },
         ]);
+      });
+      then('it is told that the limits of its box bound naught', () => {
+        const [notice] = noticesOf(gate);
+        expect(JSON.stringify(notice)).toContain(
+          'iron.ram.size, proc.depth · not set by systemd',
+        );
       });
     });
   });

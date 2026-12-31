@@ -4,7 +4,7 @@ exports[`asMechKeysUnkeptText a cap that systemd was slow to set: which, and wha
 "⚠️ rhx wax.board ran without iron.ram.size, since this box did not keep it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ trigg = call
-   ├─ iron.ram.size · not set in time, or what is up here is past it already
+   ├─ iron.ram.size · not set by systemd, or what is up here is past it already
    │  └─ fix: run it again, since each start asks anew. where that says the same, see systemctl --user status
    └─ its other limits bind as ever
 "
@@ -28,7 +28,7 @@ exports[`asMechKeysUnkeptText some of each, and one said twice: which, and what 
    ├─ iron.disk.size, iron.disk.rate · kept only by a kernel that can fence and count what a skill writes
    │  ├─ kernel = 5.15.0-91-generic
    │  └─ fix: run it on linux 6.2 or later, on x64
-   ├─ proc.depth · not set in time, or what is up here is past it already
+   ├─ proc.depth · not set by systemd, or what is up here is past it already
    │  └─ fix: run it again, since each start asks anew. where that says the same, see systemctl --user status
    └─ its other limits bind as ever
 "

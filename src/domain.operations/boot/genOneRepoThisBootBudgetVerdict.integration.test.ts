@@ -161,6 +161,46 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
     });
   });
 
+  given('[case5] roles beside it with no boot.yml', () => {
+    const scene = useBeforeAll(async () => {
+      const { repo } = genRepoWithRoleAnyBoot({
+        slug: 'repo-this-verdict-no-spec',
+        budgetTokens: 50_000,
+      });
+      const dir = genSampleFileTree({
+        dir: join(repo, '.agent', 'repo=.this'),
+        files: {
+          'role=surfer/briefs/tides.md': '# tides\n',
+          'role=keys/keyrack.yml': 'org: surfschool\n',
+          'role=bare/skills/.gitkeep': '',
+        },
+      });
+      const found = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
+      writeFileSync(
+        join(dir, 'role=surfer/boot.yml'),
+        "briefs: { say: ['briefs/**/*.md'] }\n",
+      );
+      const cured = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
+      return { found, cured };
+    });
+
+    when('[t0] a stop asks', () => {
+      then('the one with a brief is named, with the file to write', () => {
+        expect(scene.found.faults).toHaveLength(1);
+        const [fault] = scene.found.faults;
+        expect(fault?.ref).toEqual({ repo: '.this', role: 'surfer' });
+        expect(fault?.error.message).toContain('it has no boot.yml');
+        expect(fault?.error.message).toContain('role=surfer/boot.yml');
+      });
+    });
+
+    when('[t1] the file is written as the hint says', () => {
+      then('there is no fault', () => {
+        expect(scene.cured).toEqual({ over: [], faults: [], memo: 'miss' });
+      });
+    });
+  });
+
   given(
     '[case3] a brief rewritten at the same size and mtime, past the budget',
     () => {

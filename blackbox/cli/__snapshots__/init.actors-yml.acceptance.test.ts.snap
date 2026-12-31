@@ -110,6 +110,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    ├─ bhuild/behaver
    └─ ehmpathy/mechanic
 
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
+
 🪝 apply hooks to brains...
 
 ✨ hooks
@@ -203,6 +207,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
 🔭 found the hooks of the rest
    ├─ bhuild/behaver
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 
@@ -588,6 +596,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case10] a manifes
 🔭 found the hooks of the rest
    ├─ bhuild/behaver
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 

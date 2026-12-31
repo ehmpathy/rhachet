@@ -40,7 +40,7 @@ export const asMechKeysUnkeptText = (input: {
     ...(ofRest.length > 0
       ? [
           {
-            text: `${ofRest.join(', ')} · not set in time, or what is up here is past it already`,
+            text: `${ofRest.join(', ')} · not set by systemd, or what is up here is past it already`,
             below: [
               'fix: run it again, since each start asks anew. where that says the same, see systemctl --user status',
             ],

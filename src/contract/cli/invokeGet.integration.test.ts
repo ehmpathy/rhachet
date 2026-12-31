@@ -244,7 +244,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           const said = await exec(cwd, ['get', 'cron://PT1H']);
           expect(said.stderr).toEqual('');
           expect(said.stdout).toContain('it thrashes the disk');
-          expect(said.stdout).toContain('no invocation in the last 7 days');
+          expect(said.stdout).toContain('none on record in the last 7 days');
           expect(said.stdout).toMatchSnapshot();
         },
       );

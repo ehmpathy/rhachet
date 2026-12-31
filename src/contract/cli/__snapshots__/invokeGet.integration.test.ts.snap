@@ -25,10 +25,10 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
 "🔭 get skill://repo=surfschool/role=surfer/skill=tide.guard
    ├─ keeper, since the tide is read all day
    └─ triggs
-      ├─ hook://brain.onTool · on Write|Edit, before · no invocation in the last 7 days
-      ├─ hook://brain.onStop · no invocation in the last 7 days
-      ├─ sock://github.events · on review · no invocation in the last 7 days
-      └─ call · no invocation in the last 7 days"
+      ├─ hook://brain.onTool · on Write|Edit, before · none on record in the last 7 days
+      ├─ hook://brain.onStop · none on record in the last 7 days
+      ├─ sock://github.events · on review · none on record in the last 7 days
+      └─ call · none on record in the last 7 days"
 `;
 
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a skill by its bare name: each trigg, and by hand 1`] = `
@@ -51,7 +51,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
 "🔭 get cron://PT1H
    ├─ no timer of it is installed here · rhx init installs it
    └─ triggs
-      ├─ skill://repo=.this/role=any/skill=say.hello · no invocation in the last 7 days
+      ├─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
       └─ skill://repo=surfschool/role=surfer/skill=wax.board · quarantined · last ended, <age> ago · wall 2s
          ├─ what it wrote = rhx roles mech ledger --invocation a
          └─ quarantined

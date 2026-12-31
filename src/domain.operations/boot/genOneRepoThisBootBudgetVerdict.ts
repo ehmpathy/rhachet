@@ -16,7 +16,7 @@ import { setOneRepoThisBootBudgetMemo } from './setOneRepoThisBootBudgetMemo';
  * .what = the memo shape version — bump it when the cost of a spec may change for the same
  *   inputs, so a prior verdict is not reused across the change
  */
-const MEMO_VERSION = 'v2';
+const MEMO_VERSION = 'v3';
 
 /**
  * .what = the owned `.agent/repo=.this` boot specs over their budget, and its roles that no boot has, memoized

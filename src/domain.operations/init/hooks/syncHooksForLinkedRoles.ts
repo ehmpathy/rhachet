@@ -116,13 +116,6 @@ export const syncHooksForLinkedRoles = async (
     linesOfBans.forEach((line) => console.log(line));
   }
 
-  // and which run at another moment than they ask for, or never
-  const linesOfMoments = asHooksOffTheirMomentLines({ roles });
-  if (linesOfMoments.length > 0) {
-    console.log('');
-    linesOfMoments.forEach((line) => console.log(line));
-  }
-
   // the brains the root pass targets, by detection unless named
   //
   // .note = the brains are detected BEFORE the shield opens: the shield puts a real
@@ -231,6 +224,13 @@ export const syncHooksForLinkedRoles = async (
     rows: roles.map((role) => `${role.repo}/${role.slug}`),
     indent: '   ',
   }).forEach((line) => console.log(line));
+
+  // say which run at another moment than they ask for, or never
+  const linesOfMoments = asHooksOffTheirMomentLines({ roles });
+  if (linesOfMoments.length > 0) {
+    console.log('');
+    linesOfMoments.forEach((line) => console.log(line));
+  }
 
   console.log('');
   console.log('🪝 apply hooks to brains...');

@@ -12,13 +12,12 @@ import { asRoleBootsSkippedLines } from '@src/domain.operations/boot/asRoleBoots
 import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
 import { assertBrainCliVersionFloor } from '@src/domain.operations/enroll/assertBrainCliVersionFloor';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
-import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
 
 import { existsSync } from 'node:fs';
 import { relative } from 'node:path';
 import { asBootGuardReportLines } from './asBootGuardReportLines';
 import { asExitCodeForBrainDirSyncFailures } from './asExitCodeForBrainDirSyncFailures';
-import { findsertRepoThisRoleAnyBootGuard } from './findsertRepoThisRoleAnyBootGuard';
+import { findsertRepoThisRolesBootGuard } from './findsertRepoThisRolesBootGuard';
 import { syncBootsForBrainDirs } from './syncBootsForBrainDirs';
 
 /**
@@ -65,16 +64,12 @@ export const syncAndReportBrainDirBoots = async (
   });
 
   // findsert the repo's own boot guards BEFORE the render, so the render reads the budget.
-  //   one treestruct, printed only where a guard was created
-  const guard = findsertRepoThisRoleAnyBootGuard({ repoPath: input.repoPath });
-  const linesGuard = asBootGuardReportLines({ guard });
-  if (linesGuard.length > 0) {
-    console.log('🧢 .agent/repo=.this/role=any');
-    asTreeBranchLines({ rows: linesGuard, indent: '   ' }).forEach((line) =>
-      console.log(line),
-    );
-    console.log('');
-  }
+  //   one treestruct per role whose guard was created
+  const guardsCreated = await findsertRepoThisRolesBootGuard({
+    repoPath: input.repoPath,
+  });
+  for (const created of guardsCreated)
+    console.log([...asBootGuardReportLines({ created }), ''].join('\n'));
 
   const {
     renders,

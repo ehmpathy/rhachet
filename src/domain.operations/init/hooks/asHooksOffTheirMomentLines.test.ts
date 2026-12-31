@@ -64,7 +64,7 @@ describe('asHooksOffTheirMomentLines', () => {
           '   ├─ surfschool/surfer · rhx tide.pack',
           '   │  └─ it asks for `PreCompact` alone, and never runs',
           '   └─ surfschool/surfer · rhx wax.check',
-          '      └─ it asks for `when: after`, and runs before the tool: an exit 2 of it blocks the call',
+          '      └─ it asks for `when: after`, and runs before the tool; an exit 2 of it blocks the call',
         ]);
       });
     });

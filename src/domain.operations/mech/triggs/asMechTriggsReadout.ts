@@ -40,7 +40,7 @@ export const asMechTriggsReadout = (input: {
           ...(last ? [asLastText({ last, now })] : []),
           ...(last || alive.length > 0
             ? []
-            : ['no invocation in the last 7 days']),
+            : ['none on record in the last 7 days']),
         ].join(' · '),
         below: [
           ...(isTwin && invoke ? [`its call = ${invoke}`] : []),

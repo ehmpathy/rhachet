@@ -167,7 +167,7 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 "🔭 get sock://github.events
    ├─ socket = .agent/.socks/github.events.sock
    ├─ triggs
-   │  └─ skill://repo=.this/role=any/skill=say.hello · no invocation in the last 7 days
+   │  └─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
    └─ events
       ├─ for the tree · 5 events, 1 kept, 3 failed · kept = B 30 of MiB 10
       ├─ gh:bad3 · for the tree · failed · 3 tries · exit 1

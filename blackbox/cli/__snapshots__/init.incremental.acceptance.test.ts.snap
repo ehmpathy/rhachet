@@ -70,6 +70,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case1] an empty repo,
    ├─ bhuild/behaver
    └─ ehmpathy/mechanic
 
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
+
 🪝 apply hooks to brains...
 
 ✨ hooks
@@ -103,6 +107,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case2] a repo with me
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
 
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
+
 🪝 apply hooks to brains...
 
 ✨ hooks
@@ -129,6 +137,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case3.1] a repo whose
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
 
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
+
 🪝 apply hooks to brains...
 
 ✨ hooks
@@ -149,6 +161,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case3] a repo with me
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 
@@ -184,6 +200,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case4] add and remove
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 
@@ -312,6 +332,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case10] remove of an 
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 
@@ -515,6 +539,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
 🔭 found the hooks of the rest
    └─ ehmpathy/mechanic
 
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
+
 🪝 apply hooks to brains...
 
 ✨ hooks
@@ -536,6 +564,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case21] a repo with m
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 
@@ -593,6 +625,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
 🔭 found the hooks of the rest
    └─ ehmpathy/mechanic
 
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
+
 🪝 apply hooks to brains...
 
 ✨ hooks
@@ -614,6 +650,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case23] comma-form mu
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 
@@ -649,6 +689,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case24] comma-form mi
 
 🔭 search for linked roles with hooks...
    └─ ehmpathy/mechanic
+
+🪝 hooks that claude has no such moment for yet
+   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
 
 🪝 apply hooks to brains...
 

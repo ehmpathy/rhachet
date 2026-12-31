@@ -4,8 +4,7 @@ import type { Role } from '@src/domain.objects/Role';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import type { RoleReleaseFault } from '@src/domain.objects/RoleReleaseFault';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
-import { getAllFilesFromDir } from '@src/infra/filesystem/getAllFilesFromDir';
-import { isFileExecutable } from '@src/infra/filesystem/isFileExecutable';
+import { hasAughtToBoot } from '@src/domain.operations/boot/hasAughtToBoot';
 
 import { existsSync } from 'node:fs';
 
@@ -34,7 +33,9 @@ const getOneLackOfBoot = (input: { role: Role }): string | null => {
   const { role } = input;
   const isThere = !!role.boot && existsSync(role.boot.uri);
   if (!role.boot || !isThere) {
-    if (!hasAughtToBoot({ role })) return null;
+    const dirsOfBriefs = [role.briefs.dirs].flat().flatMap(({ uri }) => uri);
+    const dirsOfSkills = [role.skills.dirs].flat().flatMap(({ uri }) => uri);
+    if (!hasAughtToBoot({ dirsOfBriefs, dirsOfSkills })) return null;
     return role.boot
       ? `the build names one, and no such file is there. write it, as ${SAMPLE}`
       : `the role has none. write one beside its readme, as ${SAMPLE}, and name it in the build, by \`boot: { uri }\``;
@@ -50,17 +51,4 @@ const getOneLackOfBoot = (input: { role: Role }): string | null => {
     const [headline = ''] = error.message.split('\n');
     return `it can't be read, since ${headline.replace(/^\S+ \w*Error: /, '')}`;
   }
-};
-
-/**
- * .what = whether a role has a brief, or a skill that can run
- */
-const hasAughtToBoot = (input: { role: Role }): boolean => {
-  const { briefs, skills } = input.role;
-  const filesOf = (dirs: Role['briefs']['dirs']): string[] =>
-    [dirs].flat().flatMap((dir) => getAllFilesFromDir({ dir: dir.uri }));
-  return (
-    filesOf(briefs.dirs).length > 0 ||
-    filesOf(skills.dirs).some((path) => isFileExecutable({ path }))
-  );
 };

@@ -1,16 +1,20 @@
+import { asBudgetTokensText } from './asBudgetTokensText';
 import { BUDGET_TOKENS_DEFAULT } from './findsertBudgetIntoBootYml';
 
 /**
- * .what = one report row per repo boot guard this run created
- * .why = a guard already in place is not news, so only a creation earns a row
+ * .what = the lines that tell of one boot budget this run created
+ * .why = a budget above the default is what the boot weighs now, so its line says it can go down
  */
 export const asBootGuardReportLines = (input: {
-  guard: {
-    budget: 'created' | 'extant' | 'absent';
-  };
+  created: { role: string; tokens: number };
 }): string[] => {
-  const rowBudget = `+ boot.yml  budget.tokens: ${BUDGET_TOKENS_DEFAULT}`;
-  return [input.guard.budget === 'created' ? rowBudget : null].filter(
-    (row): row is string => row !== null,
-  );
+  const { role, tokens } = input.created;
+  const why =
+    tokens > BUDGET_TOKENS_DEFAULT
+      ? ', what it weighs now. lower it as you trim'
+      : '';
+  return [
+    `🧢 .agent/repo=.this/role=${role}`,
+    `   └─ + boot.yml  budget.tokens: ${asBudgetTokensText({ tokens })}${why}`,
+  ];
 };

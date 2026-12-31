@@ -3,8 +3,8 @@
 exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one that may hang, and a stop hook when: [t0] \`rhx init --hooks\` is run then: it exits 0, and \`rhx get\` lists what runs on that event 1`] = `
 "🔭 get hook://brain.onTool
    └─ triggs
-      ├─ skill://repo=.this/role=any/skill=guard.tide · on Bash, before · no invocation in the last 7 days
-      └─ skill://repo=.this/role=any/skill=guard.reef · on Bash, before · no invocation in the last 7 days
+      ├─ skill://repo=.this/role=any/skill=guard.tide · on Bash, before · none on record in the last 7 days
+      └─ skill://repo=.this/role=any/skill=guard.reef · on Bash, before · none on record in the last 7 days
 "
 `;
 

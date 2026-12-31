@@ -30,7 +30,7 @@ const asMomentInstead = (
   hook: ReturnType<typeof asBrainHooksOfRole>[number],
 ): string | null => {
   if (hook.event === 'onTool' && hook.filter?.when === 'after')
-    return 'it asks for `when: after`, and runs before the tool: an exit 2 of it blocks the call';
+    return 'it asks for `when: after`, and runs before the tool; an exit 2 of it blocks the call';
   if (hook.event !== 'onBoot' || !hook.filter) return null;
   const words = getAllBootWordsOfHookFilter({ what: hook.filter.what });
   return words.length === 1 && words[0] === 'PreCompact'

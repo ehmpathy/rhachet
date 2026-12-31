@@ -3,6 +3,7 @@ import { asRoleDirCoordinates } from '@src/domain.operations/mods/asRoleDirCoord
 import { dirname } from 'node:path';
 import type { RoleBootSkipped } from './BrainDirBootRender';
 import { getAllRepoBootSpecPaths } from './getAllRepoBootSpecPaths';
+import { getAllRepoThisRolesWithNoBootSpec } from './getAllRepoThisRolesWithNoBootSpec';
 import { GLOBS_REPO_THIS_BOOT } from './getOneRepoThisBootFingerprint';
 import { getOneRoleBootOrSkipped } from './getOneRoleBootOrSkipped';
 
@@ -31,5 +32,8 @@ export const getAllRepoThisBootFaults = async (input: {
       ];
     }),
   );
-  return boots.flatMap((one) => ('error' in one ? [one] : []));
+  return [
+    ...boots.flatMap((one) => ('error' in one ? [one] : [])),
+    ...getAllRepoThisRolesWithNoBootSpec({ cwd: input.cwd }),
+  ];
 };
