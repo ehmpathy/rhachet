@@ -43,6 +43,7 @@ export const setMechLedgerWithinCap = async (
     for (const day of closed) daoMechLedger.parts.close({ day });
 
     // the oldest go till the rest fits: a day that is over goes whole, and of today each closed part by itself
+    // .note = deliberate mutation: whether the next one goes is by what is gone already
     const parts = daoMechLedger.parts.get.all();
     let bytes = parts.reduce((sum, part) => sum + part.bytes, 0);
     const dropped: string[] = [];

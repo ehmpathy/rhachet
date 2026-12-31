@@ -39,7 +39,7 @@ case "$MODE" in plan|apply) ;; *) echo "✋ ConstraintError: --mode takes plan o
 
 # load the pattern from the hook itself, so the two never drift
 HOOK=".husky/check.timestamps.sh"
-[ -f "$HOOK" ] || { echo "💥 MalfunctionError: $HOOK not found; run from the repo root" >&2; exit 1; }
+[ -f "$HOOK" ] || { echo "✋ ConstraintError: $HOOK not found; run from the repo root" >&2; exit 2; }
 eval "$(grep -E '^(CLOCK_COLON|CLOCK_DASH|ZONE|TIMESTAMP_PATTERN|DURATION_PATTERN)=' "$HOOK")"
 
 # shellcheck disable=SC2016 # the dollars are perl's own

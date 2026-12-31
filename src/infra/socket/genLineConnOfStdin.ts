@@ -74,8 +74,8 @@ const readWithin = (input: { ms: number }): Promise<Buffer | null> =>
     const buffer = Buffer.alloc(65_536);
     read(0, buffer, 0, buffer.length, null, (error, count) => {
       clearTimeout(timer);
-      if (error && !isGone(error)) fail(error);
-      else done(error ? null : buffer.subarray(0, count));
+      if (error && !isGone(error)) return fail(error);
+      return done(error ? null : buffer.subarray(0, count));
     });
   });
 

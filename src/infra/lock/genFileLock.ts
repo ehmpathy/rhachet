@@ -76,6 +76,7 @@ export const genFileLock = async (input: {
   return MalfunctionError.throw('a file could not be locked', {
     path: input.path,
     code: first,
+    hint: 'see that this path can be written, and that its disk takes locks',
     stderr: Buffer.concat(stderr).toString('utf8').trim(),
   });
 };

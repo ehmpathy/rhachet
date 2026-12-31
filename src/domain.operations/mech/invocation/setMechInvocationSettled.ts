@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import type { IsoTimeStamp } from 'iso-time';
 
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
@@ -64,8 +64,9 @@ export const setMechInvocationSettled = async (
   if (file === null) return { text: null, check: 'not-due', quarantined: null };
   const told = asMechInvocationOfFile({ text: file });
   if (!told?.record)
-    throw new UnexpectedCodePathError('an invocation has no record to settle', {
+    throw new MalfunctionError('an invocation has no record to settle', {
       path,
+      hint: 'its gate writes that line before it asks for this. read the file for how far it got',
     });
   const { record } = told;
   const { skill, trigg } = told;
@@ -76,7 +77,7 @@ export const setMechInvocationSettled = async (
   // the strike, and at the third the marker
   const found = asMechBreachOfInvocation({ told });
   const strike = found
-    ? await getStrikeSettled({
+    ? await setStrikeOrLoss({
         ...found,
         spared: found.breach.kind !== 'orphan' && told.strikes === 'no',
         settle: () =>
@@ -120,39 +121,19 @@ export const setMechInvocationSettled = async (
   const lost = own.lost ?? ofOrder?.lost ?? null;
 
   // what was lost is told at the next stop too, since a hook, a cron, or a sock has no one who reads this
+  const lossOfStrike = asLossOfStrikeText({ skill, tree, strike });
+  const lossOfRecord =
+    lost === null
+      ? null
+      : asMechLossText({
+          skill,
+          what: 'record',
+          dir: join(getHomeDir(), '.rhachet/ledger'),
+          cause: lost,
+        });
   const losses = [
-    ...(strike?.kind === 'lost'
-      ? [
-          asMechLossText({
-            skill,
-            what: 'strike',
-            dir: strike.dir,
-            cause: strike.cause,
-          }),
-        ]
-      : []),
-    ...(strike?.kind === 'counted' &&
-    strike.quarantine?.by === 'this' &&
-    strike.quarantine.marker.kind === 'unwritten'
-      ? [
-          asMechLossText({
-            skill,
-            what: 'quarantine',
-            dir: asMechQuarantineDir({ place: { kind: 'tree', tree } }),
-            cause: strike.quarantine.marker.cause,
-          }),
-        ]
-      : []),
-    ...(lost === null
-      ? []
-      : [
-          asMechLossText({
-            skill,
-            what: 'record',
-            dir: join(getHomeDir(), '.rhachet/ledger'),
-            cause: lost,
-          }),
-        ]),
+    ...(lossOfStrike ? [lossOfStrike] : []),
+    ...(lossOfRecord ? [lossOfRecord] : []),
   ];
   if (losses.length > 0)
     daoMechNotice.set({
@@ -228,13 +209,15 @@ export const setMechInvocationSettled = async (
         text: unkept,
       },
     });
+
+  // the breach's own text tells its caller of a lost strike or marker, so only a lost record is added here
   return {
     text:
       [
         ...(text ? [text] : []),
         ...(outside ? [outside] : []),
         ...(unkept ? [unkept] : []),
-        ...(lost === null ? [] : losses.slice(-1)),
+        ...(lossOfRecord ? [lossOfRecord] : []),
       ].join('') || null,
     check: own.check,
     quarantined: order ? skill : null,
@@ -267,8 +250,36 @@ const asStrike = (
       };
 };
 
+/** a strike that no file took, or the marker of a third one; null where each was written, or none was owed */
+const asLossOfStrikeText = (input: {
+  skill: string;
+  tree: string;
+  strike: MechBreachTold['strike'] | null;
+}): string | null => {
+  const { skill, tree, strike } = input;
+  if (strike?.kind === 'lost')
+    return asMechLossText({
+      skill,
+      what: 'strike',
+      dir: strike.dir,
+      cause: strike.cause,
+    });
+  if (
+    strike?.kind === 'counted' &&
+    strike.quarantine?.by === 'this' &&
+    strike.quarantine.marker.kind === 'unwritten'
+  )
+    return asMechLossText({
+      skill,
+      what: 'quarantine',
+      dir: asMechQuarantineDir({ place: { kind: 'tree', tree } }),
+      cause: strike.quarantine.marker.cause,
+    });
+  return null;
+};
+
 /** a breach of an event that is tried again strikes no one, but a process that was left always does (F180, F193) */
-const getStrikeSettled = async (input: {
+const setStrikeOrLoss = async (input: {
   spared: boolean;
   settle: () => ReturnType<typeof setMechBudgetStrike>;
   dir: string;

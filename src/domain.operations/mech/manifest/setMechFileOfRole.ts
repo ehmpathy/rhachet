@@ -28,7 +28,7 @@ export const setMechFileOfRole = (input: {
       `role ${role.slug} has a mech.yml written by hand, and a \`mech\` in its build`,
       {
         path,
-        fix: 'keep one. move what the file says into `mech` of the build, then delete the file',
+        hint: 'keep one. move what the file says into `mech` of the build, then delete the file',
       },
     );
 

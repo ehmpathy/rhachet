@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { type IsoDuration, toMilliseconds } from 'iso-time';
 
 /**
@@ -13,7 +13,7 @@ export const getUntilSoWithin = async (
   const until = Date.now() + toMilliseconds(within);
   while (!(await isSo())) {
     if (Date.now() > until)
-      throw new UnexpectedCodePathError('it was never so', {
+      throw new MalfunctionError('it was never so', {
         isSo: isSo.toString(),
         within,
       });

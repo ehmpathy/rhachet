@@ -28,7 +28,9 @@ export const getAllMechNoticesOfMarks = (
     return [
       {
         about: notice.kind === 'init-failed' ? 'init' : notice.skill,
-        ...{ mark: null, to: input.to, stand: 'tell' },
+        mark: null,
+        to: input.to,
+        stand: 'tell',
         whose: asWhose(notice),
         said: { kind: 'text', text: notice.text },
         files: input.goes === 'once-told' ? [path] : [],

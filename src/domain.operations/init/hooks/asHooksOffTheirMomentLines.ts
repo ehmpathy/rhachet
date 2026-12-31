@@ -26,6 +26,7 @@ export const asHooksOffTheirMomentLines = (input: {
   ];
 };
 
+/** what it asks for, and when it runs in fact; null for a hook that runs at its own moment */
 const asMomentInstead = (
   hook: ReturnType<typeof asBrainHooksOfRole>[number],
 ): string | null => {

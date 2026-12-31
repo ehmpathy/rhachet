@@ -62,7 +62,9 @@ export const getAllMechNoticesOfEventsWait = (
     return [
       {
         about: asMechSockPairAbout({ pair }),
-        ...{ mark: null, to: 'brain', files: [] },
+        mark: null,
+        to: 'brain',
+        files: [],
         whose: isCloneHere ? { kind: 'clone', clone } : { kind: 'everyone' },
         stand:
           isPairAtWork({ pair }, look) || isPairQuarantined({ pair }, look)

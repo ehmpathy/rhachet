@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 
 import {
   ISO_QUANT_FAMILIES,
@@ -22,7 +22,7 @@ export const asIsoQuantOfCount = <TFamily extends IsoQuantFamily>(input: {
 }): IsoQuant<TFamily> => {
   const { family } = input;
   if (!Number.isFinite(input.count) || input.count < 0)
-    throw new UnexpectedCodePathError('no amount has such a count', input);
+    throw new MalfunctionError('no amount has such a count', input);
   const count =
     family === 'CORE'
       ? Math.round(input.count * 100) / 100
@@ -31,7 +31,7 @@ export const asIsoQuantOfCount = <TFamily extends IsoQuantFamily>(input: {
   // the units of the family, the largest first
   const units = getAllUnitsOfFamily({ family }).sort((a, b) => b.per - a.per);
   const base = units.at(-1);
-  if (!base) throw new UnexpectedCodePathError('a family with no unit', input);
+  if (!base) throw new MalfunctionError('a family with no unit', input);
   if (count === 0 || ISO_QUANT_FAMILIES[family].parts === 'none')
     return `${base.unit} ${count}`;
 

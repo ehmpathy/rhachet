@@ -22,6 +22,7 @@ export const withFileLock = async <T>(
       {
         path: input.path,
         wait: input.wait,
+        hint: 'try again once that peer is done: `fuser <path>` names it',
       },
     );
   try {

@@ -129,8 +129,13 @@ export const daoMechSockEvent = {
       for (const name of getAllDirEntriesOrNone({ dir: `${dir}${OPEN}` })) {
         const path = join(dir, `${name}${DOC}`);
         const event = getOneOfFile({ path });
-        if (event && !isDone(event)) events.push(event);
-        else if (event || !getFileStatOrNull({ path }))
+        if (event && !isDone(event)) {
+          events.push(event);
+          continue;
+        }
+
+        // one that is there and can't be read may be owed yet, so its name stays
+        if (event || !getFileStatOrNull({ path }))
           stale.push(join(`${dir}${OPEN}`, name));
       }
       return { events, stale };

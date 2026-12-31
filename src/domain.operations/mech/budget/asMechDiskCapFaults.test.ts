@@ -102,6 +102,7 @@ const getFaults = (thisCase: (typeof CASES)[number]) => {
   return asMechDiskCapFaults({
     files: [{ ref: thisCase.of === 'repo' ? null : SURFER, places }],
     used: thisCase.used,
+    unkept: [],
   });
 };
 
@@ -112,6 +113,29 @@ describe('asMechDiskCapFaults', () => {
       expect(lines).toEqual(thisCase.line === null ? [] : [thisCase.line]);
     }),
   );
+
+  test.each([
+    { owner: 'package' as const, by: SURFER, count: 0 },
+    { owner: 'here' as const, by: SURFER, count: 1 },
+    { owner: 'package' as const, by: DIVER, count: 1 },
+  ])('a sum of $owner, void since this repo made a skill of $by.role a keeper: $count faults', ({
+    owner,
+    by,
+    count,
+  }) => {
+    const { places } = asRoleMechManifestOfYaml({
+      text: REPO_SUM,
+      file: 'role.yml',
+      owner,
+      by: 'role',
+    });
+    const faults = asMechDiskCapFaults({
+      files: [{ ref: SURFER, places }],
+      used: [],
+      unkept: [{ ref: by, key: 'iron.disk.size' }],
+    });
+    expect(faults).toHaveLength(count);
+  });
 
   test('each fault as its author reads it', () => {
     const words = CASES.flatMap(getFaults).flatMap((fault) => [

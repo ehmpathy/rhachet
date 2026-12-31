@@ -30,16 +30,16 @@ export const getOneSystemdUserReach = async (context: {
   path: string;
   wait: IsoDuration;
 }): Promise<SystemdUserReach> => {
-  const isAnswered = await execSystemctlUser({
+  const answer = await execSystemctlUser({
     args: ['show', '-p', 'Version', '--value'],
     ...context,
   }).catch((error: unknown) => {
     if (error instanceof MalfunctionError) return error;
     throw error;
   });
-  if (isAnswered instanceof MalfunctionError) {
-    const stderr: unknown = isAnswered.metadata?.['stderr'];
-    const [headline = ''] = isAnswered.message.split('\n');
+  if (answer instanceof MalfunctionError) {
+    const stderr: unknown = answer.metadata?.['stderr'];
+    const [headline = ''] = answer.message.split('\n');
     return {
       word: 'none',
       why:

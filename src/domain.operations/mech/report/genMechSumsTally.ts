@@ -1,4 +1,4 @@
-import type { IsoDuration } from 'iso-time';
+import { type IsoDuration, toMillisecondsSinceEpoch } from 'iso-time';
 
 import { isMechRecordInScope } from '@src/access/daos/daoMechLedger/isMechRecordInScope';
 import {
@@ -119,7 +119,7 @@ export const genMechSumsTally = (input: {
         make: (skill: string) => ({
           skill,
           trees: genLookupMade({
-            make: (_tree: string) => ({ bytes: 0, seenAt: '' }),
+            make: (_tree: string) => ({ bytes: 0, seenMs: 0 }),
           }),
         }),
       }),
@@ -196,9 +196,12 @@ export const genMechSumsTally = (input: {
       .get(owner)
       .dirs.get(record.invoked.skill)
       .trees.get(record.tree);
-    if (record.occurredAt < dir.seenAt) return;
+
+    // by the clock, never by its letters: a stamp on the second has no `.000`, so as text it is after its half
+    const seenMs = toMillisecondsSinceEpoch(record.occurredAt);
+    if (seenMs < dir.seenMs) return;
     dir.bytes = asMechBudgetAmount({ value: own });
-    dir.seenAt = record.occurredAt;
+    dir.seenMs = seenMs;
   };
   return {
     add: (record) => {

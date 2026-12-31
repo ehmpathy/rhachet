@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 
 import { ISO_QUANT_UNITS, type IsoQuant } from './IsoQuant';
 
@@ -19,7 +19,7 @@ export const asQuantCount = (input: { quant: IsoQuant }): number => {
   const per = COUNT_PER_UNIT[unit];
   const amount = Number(digits);
   if (per === undefined || digits === '' || Number.isNaN(amount))
-    throw new UnexpectedCodePathError('a quant with no count', {
+    throw new MalfunctionError('a quant with no count', {
       quant: input.quant,
     });
   if (unit === 'CORE') return amount;

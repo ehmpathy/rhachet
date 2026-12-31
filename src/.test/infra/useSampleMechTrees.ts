@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir } from 'test-fns';
 
 import {
@@ -37,7 +38,10 @@ export const useSampleMechTrees = (input: {
       const gitroot = genTempDir({ slug: `${input.slug}-${name}` });
       mkdirSync(join(gitroot, '.agent'), { recursive: true });
       const tree = genMechTreeDir({ gitroot });
-      if (!tree) throw new Error('this box has no runtime dir to test in');
+      if (!tree)
+        throw new ConstraintError('this box has no runtime dir to test in', {
+          hint: 'run it in a login session, where XDG_RUNTIME_DIR is set',
+        });
       trees.push(tree);
       return tree;
     },

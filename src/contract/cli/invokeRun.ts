@@ -71,6 +71,12 @@ const emitRunFrame = (input: { frame: string }): void => {
   console.log(``);
 };
 
+/**
+ * .what = whether this run is inside a hook of a brain's
+ * .why = its module is loaded here alone, so that no other `rhx` pays for it
+ *
+ * .note = `require` has no type of its own, so the cast names the very module it loads
+ */
 const isInsideHook = (): boolean => {
   const { getOneHookOfInvoker } =
     // eslint-disable-next-line @typescript-eslint/no-var-requires

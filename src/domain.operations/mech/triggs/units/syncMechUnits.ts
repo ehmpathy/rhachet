@@ -83,8 +83,10 @@ export const syncMechUnits = async (
   const places = genMechTreePlaces(context);
   const { tree, runtime } = places;
   const done: MechUnitsSynced = {
-    ...{ steps: [], reach: null },
-    ...{ lack: null, unheard: [] },
+    steps: [],
+    reach: null,
+    lack: null,
+    unheard: [],
   };
   const ask = {
     path: asPathWithoutMechRefuse(context),
@@ -214,7 +216,10 @@ const getAllTriggsNext = (step: MechTriggStep): MechTriggInstalled[] => {
   return [
     {
       trigg8: randomBytes(4).toString('hex'),
-      ...{ trigg, kind, role, skill },
+      trigg,
+      kind,
+      role,
+      skill,
       ...asMechTriggMarks({ declared: step.declared }),
       carrier: step.carrier,
     },

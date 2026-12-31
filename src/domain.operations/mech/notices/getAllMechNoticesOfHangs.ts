@@ -102,7 +102,10 @@ export const getAllMechNoticesOfHangs = (
     return [
       {
         about: slug,
-        ...{ mark: null, to: 'brain', stand: 'tell', files: [] },
+        mark: null,
+        to: 'brain',
+        stand: 'tell',
+        files: [],
         whose: role
           ? { kind: 'roles', roles: [role], ifNone: 'no-one' }
           : asMechNoticeWhoseOfSkill({ skill, ifNone: 'everyone' }),

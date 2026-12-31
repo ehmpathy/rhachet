@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, getError } from 'test-fns';
 
 import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -124,7 +124,7 @@ describe('isRoleWantedHere', () => {
     const error = await getError(() =>
       isRoleWantedHere({ ref: { repo: '.this', role: 'any' }, gitroot }),
     );
-    expect(error).toBeInstanceOf(UnexpectedCodePathError);
+    expect(error).toBeInstanceOf(MalfunctionError);
   });
 });
 

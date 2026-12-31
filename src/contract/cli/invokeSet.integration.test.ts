@@ -159,11 +159,26 @@ describe('rhx set | get | del sock://', () => {
       then('the reply says why, and a person is told the fix', async () => {
         at.made.says.reply =
           '{"refused":"quarantined","by":["skill://repo=.this/role=any/skill=say.hello"]}';
+        const ofPair = ['--skill', 'say.hello', '--trigg', SOCK];
+        const quarantine = (verb: string, more: string[] = []) =>
+          at.exec([
+            ...['roles', 'mech', 'quarantine', verb],
+            ...ofPair,
+            ...more,
+            ...['--mode', 'apply'],
+          ]);
+        const made = await quarantine('set', ['--reason', 'it floods the log']);
+        expect(made.status).toEqual(0);
         const said = await at.exec(['set', SOCK, '--what', EVENT]);
         expect(said.status).toEqual(2);
         expect(said.stdout).toContain('"refused":"quarantined"');
         expect(said.stderr).toContain('not kept');
         expect(said.stderr).toMatchSnapshot();
+
+        // the reply was made before someone lifted it: there is naught to lift by now
+        expect((await quarantine('del')).status).toEqual(0);
+        const later = await at.exec(['set', SOCK, '--what', EVENT]);
+        expect(later.stderr).toContain('it was lifted since: send it again');
       });
       then('one with no body is never sent', async () => {
         const count = at.made.peer.heard.length;

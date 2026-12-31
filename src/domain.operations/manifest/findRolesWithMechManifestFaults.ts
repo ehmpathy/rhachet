@@ -117,6 +117,9 @@ export const findRolesWithMechManifestFaults = (input: {
           },
         ],
         used,
+
+        // a package has no mod of its own, so none took a key out
+        unkept: [],
       }),
     ];
     const lacks: Lack[] = [

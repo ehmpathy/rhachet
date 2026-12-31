@@ -66,7 +66,10 @@ export const execMechWake = async (
   const checks: MechLedgerCheck[] = [];
   const cli = new ContextCli({ cwd: tree, gitroot: tree });
   const ofSock: ContextMechSock & Pick<typeof context, 'tell'> = {
-    ...{ cli, places, getNow, tell },
+    cli,
+    places,
+    getNow,
+    tell,
   };
   try {
     if (wake.kind === 'cron') {

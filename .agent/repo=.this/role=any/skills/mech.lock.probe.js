@@ -55,14 +55,14 @@ if (process.argv[2] === '--keep') {
     }
     costs.sort((a, b) => a - b);
     say(
-      `one take: ${costs[15].toFixed(1)} ms at the median, ${costs[29].toFixed(1)} ms at most`,
+      `one take = ${costs[15].toFixed(1)} ms at the median, ${costs[29].toFixed(1)} ms at most`,
     );
 
     // 40 at once: exactly one may have it
     const crowd = await Promise.all(
       Array.from({ length: 40 }, () => takeLock(path)),
     );
-    say(`40 at once: ${crowd.filter((lock) => lock.taken).length} took it`);
+    say(`40 at once = ${crowd.filter((lock) => lock.taken).length} took it`);
     for (const lock of crowd) await lock.free();
 
     // its keeper ended by kill -9: how soon is it free, with no sweep?
@@ -71,7 +71,7 @@ if (process.argv[2] === '--keep') {
     });
     await new Promise((done) => keeper.stdout.once('data', done));
     const peer = await takeLock(path);
-    say(`while a peer keeps it: ${peer.taken ? '🔴 taken twice' : 'refused'}`);
+    say(`while a peer keeps it = ${peer.taken ? '🔴 taken twice' : 'refused'}`);
     keeper.kill('SIGKILL');
     const since = Date.now();
     let after = await takeLock(path);
@@ -80,7 +80,7 @@ if (process.argv[2] === '--keep') {
       after = await takeLock(path);
     }
     say(
-      `its keeper ended by kill -9: ${after.taken ? `free after ${Date.now() - since} ms` : '🔴 still kept after 5 s'}`,
+      `its keeper ended by kill -9 = ${after.taken ? `free after ${Date.now() - since} ms` : '🔴 still kept after 5 s'}`,
     );
     await after.free();
     rmSync(dir, { recursive: true, force: true });

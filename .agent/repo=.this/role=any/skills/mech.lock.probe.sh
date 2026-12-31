@@ -23,7 +23,7 @@ mkdir -p "$ROOT/.temp"
 
 echo "🔭 mech.lock.probe"
 echo "   ├─ $(flock --version), from $(dpkg -S "$(readlink -f "$(command -v flock)")" 2>/dev/null || echo 'no package')"
-echo "   ├─ essential on this os: $(dpkg-query -W -f='${Essential}' util-linux 2>/dev/null || echo unknown)"
+echo "   ├─ essential on this os = $(dpkg-query -W -f='${Essential}' util-linux 2>/dev/null || echo unknown)"
 echo "   ├─ node"
 node "$SKILL_DIR/mech.lock.probe.js" "$ROOT/.temp"
 echo "   └─ bun"

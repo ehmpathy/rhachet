@@ -185,7 +185,9 @@ export const getAllMechsOfRepo = async (
 
   // what each role has, with no value that can't be kept
   const faultsOfWhole: MechManifestFault[] = [...repoLayers.faults];
-  const disksUnkept: MechsOfRepo['disksUnkept'] = [];
+  const disksUnkept: (MechsOfRepo['disksUnkept'][number] & {
+    ref: RoleLinkRef;
+  })[] = [];
   const triggsLeftOut: RoleTrigg[] = [];
   const mechsOfRoles: RoleMechsOfRef[] = Array.from(
     roles,
@@ -206,7 +208,7 @@ export const getAllMechsOfRepo = async (
       faultsOfWhole.push(...(coherent?.faults ?? []));
       disksUnkept.push(
         ...(coherent?.disksUnkept ?? []).flatMap(({ name, key }) => [
-          { skill: asSkillAddress({ ...ref, skill: name }), key },
+          { ref, skill: asSkillAddress({ ...ref, skill: name }), key },
         ]),
       );
       const mechs = asRoleMechsOfManifest({
@@ -241,6 +243,7 @@ export const getAllMechsOfRepo = async (
         ...Array.from(roles, ({ ref, places }) => ({ ref, places })),
       ],
       used: getAllMechDiskKeysUsed({ chosen }),
+      unkept: disksUnkept,
     }),
   );
 

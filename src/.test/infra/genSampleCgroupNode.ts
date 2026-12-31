@@ -1,3 +1,5 @@
+import { ConstraintError } from 'helpful-errors';
+
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 
 import { randomBytes } from 'node:crypto';
@@ -15,8 +17,12 @@ export const genSampleCgroupNode = (input: {
 }): { root: string; name: string; node: string; teardown: () => void } => {
   const found = getOneCgroupDelegated({ pid: process.pid });
   if (found.root === null)
-    throw new Error(
-      `this test needs a user manager, and this process is below none: ${found.why}`,
+    throw new ConstraintError(
+      'this test needs a user manager, and this process is below none',
+      {
+        why: found.why,
+        hint: 'run it where `systemctl --user` answers: loginctl enable-linger',
+      },
     );
   const name = `rhachet.test-${input.slug}-${randomBytes(4).toString('hex')}`;
   const node = join(found.root, name);

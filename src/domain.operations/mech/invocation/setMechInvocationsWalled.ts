@@ -27,11 +27,11 @@ import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { getHostUptimeMsOrNull } from '@src/infra/host/getHostUptimeMsOrNull';
 import { isFileLocked } from '@src/infra/lock/isFileLocked';
 import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
-import { asTsvLine } from '@src/infra/tsv/asTsvLine';
 
 import { closeSync, constants, openSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MechInvocationOfFile } from './asMechInvocationOfFile';
+import { asMechLineText } from './asMechLineText';
 import type { genMechTreePlaces } from './genMechTreePlaces';
 import { getAllMechInvocationsAlive } from './getAllMechInvocationsAlive';
 
@@ -191,7 +191,7 @@ const setWallOfGate = (input: {
       const fields = wall ? [String(wall.ms), wall.from] : ['-', '-'];
       writeSync(
         file,
-        `${asTsvLine({ fields: ['value', 'time.wall', ...fields] })}\n`,
+        asMechLineText({ fields: ['value', 'time.wall', ...fields] }),
       );
     } finally {
       closeSync(file);

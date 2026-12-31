@@ -52,6 +52,8 @@ export interface MechSockEventRecord {
   /** the clone it is for, by its full serial; null where it is for the tree */
   clone: string | null;
   exid: string;
+
+  /** what happened, as its sender names it; null where the line names none, and no trigg here picks by kind */
   kind: string | null;
 
   /** the line as it was set, byte for byte */

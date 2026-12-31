@@ -94,13 +94,14 @@ export const setMechSockEventsPicked = async (
         const event = daoMechSockEvent.get.one({ ...ref, exid });
         if (!event) continue;
         const { [trigg8]: _, ...triggs } = event.triggs;
-        if (Object.keys(triggs).length === 0)
+        if (Object.keys(triggs).length === 0) {
           daoMechSockEvent.del({ ...ref, exid });
-        else
-          daoMechSockEvent.set.upsert({
-            tree: tree.tree,
-            event: new MechSockEventRecord({ ...event, triggs }),
-          });
+          continue;
+        }
+        daoMechSockEvent.set.upsert({
+          tree: tree.tree,
+          event: new MechSockEventRecord({ ...event, triggs }),
+        });
       }
     });
   const events = picked.filter(isWanted);

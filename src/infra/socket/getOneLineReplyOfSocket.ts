@@ -1,3 +1,5 @@
+import { type IsoDuration, toMilliseconds } from 'iso-time';
+
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 
 import { connect } from 'node:net';
@@ -7,12 +9,12 @@ import { connect } from 'node:net';
  *
  * .note = `absent`: no file is there, or no one listens at it, so naught was sent
  * .note = `closed`: whoever listens let us go with no reply. they may have read the line, or never begun
- * .note = `late`: no reply within `ms`. they may be at it yet
+ * .note = `late`: no reply within `wait`. they may be at it yet
  */
 export const getOneLineReplyOfSocket = (input: {
   path: string;
   line: string;
-  ms: number;
+  wait: IsoDuration;
 }): Promise<
   | { reply: string; lack: null }
   | { reply: null; lack: 'absent' | 'closed' | 'late' }
@@ -25,11 +27,13 @@ export const getOneLineReplyOfSocket = (input: {
       socket.destroy();
       const text = Buffer.concat(parts).toString('utf8');
       const at = text.indexOf('\n');
-      if (lack === null && at >= 0)
-        done({ reply: text.slice(0, at), lack: null });
-      else done({ reply: null, lack: lack ?? 'closed' });
+      done(
+        lack === null && at >= 0
+          ? { reply: text.slice(0, at), lack: null }
+          : { reply: null, lack: lack ?? 'closed' },
+      );
     };
-    const timer = setTimeout(() => end('late'), Math.max(0, input.ms));
+    const timer = setTimeout(() => end('late'), toMilliseconds(input.wait));
     socket.on('connect', () => socket.write(`${input.line}\n`));
     socket.on('data', (part) => {
       parts.push(part);

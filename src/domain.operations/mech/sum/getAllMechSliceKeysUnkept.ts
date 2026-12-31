@@ -54,7 +54,7 @@ export const getAllMechSliceKeysUnkept = (input: {
     'proc.depth':
       depth === null ? isFree(depthMax) : depthMax === String(depth + 1),
   };
-  return Object.entries(kept).flatMap(([key, isKept]) =>
-    isKept ? [] : [key as keyof MechSliceCaps],
+  return (['iron.ram.size', 'iron.cpu.rate', 'proc.depth'] as const).filter(
+    (key) => !kept[key],
   );
 };

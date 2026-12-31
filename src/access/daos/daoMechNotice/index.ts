@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 import type { MechNotice } from '@src/domain.objects/mech/MechNotice';
+import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { asPathSegmentOfUri } from '@src/infra/filesystem/asPathSegmentOfUri';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
@@ -94,7 +95,7 @@ export const daoMechNotice = {
     try {
       return asWritten(first);
     } catch (error) {
-      if (!second) throw error;
+      if (!second || asDiskRefusalOrNull({ error }) === null) throw error;
       return asWritten(second);
     }
   },

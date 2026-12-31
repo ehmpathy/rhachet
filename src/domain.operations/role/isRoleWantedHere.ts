@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { parse as parseYaml } from 'yaml';
 
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
@@ -31,10 +31,10 @@ export const isRoleWantedHere = (input: {
 }): boolean => {
   const rolePackage = getOneRolePackage(input);
   if (!rolePackage)
-    throw new UnexpectedCodePathError(
-      'only the role of a package can be asked for',
-      { ref: input.ref },
-    );
+    throw new MalfunctionError('only the role of a package can be asked for', {
+      ref: input.ref,
+      hint: 'a role of repo=.this has no package; leave it out before you ask',
+    });
 
   // no dir → taken out by hand
   if (!existsSync(asRoleDir({ cwd: input.gitroot, ref: input.ref })))

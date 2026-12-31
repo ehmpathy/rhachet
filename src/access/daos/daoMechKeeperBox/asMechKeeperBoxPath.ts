@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 import { asPathSegmentOfUri } from '@src/infra/filesystem/asPathSegmentOfUri';
@@ -17,7 +17,7 @@ export const asMechKeeperBoxPath = (input: {
 }): string => {
   const [, repo, role, skill] = ADDRESS.exec(input.skill) ?? [];
   if (!repo || !role || !skill)
-    throw new UnexpectedCodePathError('a box is of a skill by its address', {
+    throw new MalfunctionError('a box is of a skill by its address', {
       skill: input.skill,
     });
   return join(

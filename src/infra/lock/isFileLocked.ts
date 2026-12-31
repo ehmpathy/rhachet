@@ -38,6 +38,7 @@ export const isFileLocked = (input: { path: string }): boolean => {
     return MalfunctionError.throw('a file could not be asked for its lock', {
       path: input.path,
       status,
+      hint: 'see that `flock`, of util-linux, is on this PATH',
       cause: error,
     });
   } finally {

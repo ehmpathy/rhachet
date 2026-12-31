@@ -26,7 +26,7 @@ const byPipe = spawnSync('bash', ['-c', CHILD], {
   stdio: ['inherit', 'inherit', 'inherit', 'pipe'],
 });
 say(
-  `by a pipe: exit ${byPipe.status}, reads ${JSON.stringify(byPipe.output?.[3]?.toString() ?? null)}`,
+  `by a pipe = exit ${byPipe.status}, reads ${JSON.stringify(byPipe.output?.[3]?.toString() ?? null)}`,
 );
 
 // by a file: the runtime need only pass a descriptor on
@@ -38,7 +38,7 @@ const byFile = spawnSync('bash', ['-c', CHILD], {
 });
 closeSync(fd);
 say(
-  `by a file: exit ${byFile.status}, reads ${JSON.stringify(readFileSync(path, 'utf8'))}, after ${Date.now() - since} ms`,
+  `by a file = exit ${byFile.status}, reads ${JSON.stringify(readFileSync(path, 'utf8'))}, after ${Date.now() - since} ms`,
 );
 
 // a child ended before it says a word: the file is there, and empty
@@ -48,6 +48,6 @@ const none = spawnSync('bash', ['-c', 'kill -9 $$'], {
 });
 closeSync(fdNone);
 say(
-  `ended by kill -9 before a word: signal ${none.signal}, reads ${JSON.stringify(readFileSync(join(dir, 'none'), 'utf8'))}`,
+  `ended by kill -9 before a word = signal ${none.signal}, reads ${JSON.stringify(readFileSync(join(dir, 'none'), 'utf8'))}`,
 );
 rmSync(dir, { recursive: true, force: true });

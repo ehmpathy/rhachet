@@ -43,7 +43,9 @@ export const getAllMechSockPairsOpen = (
     MechSockPairOpen
   >({
     make: ({ recipient, trigg8 }) => ({
-      ...{ recipient, trigg8, events: [] },
+      recipient,
+      trigg8,
+      events: [],
       installed: installed.find((one) => one.trigg8 === trigg8) ?? null,
       ask: asks?.of({ trigg8, clone: recipient.clone }) ?? null,
     }),

@@ -90,7 +90,8 @@ export const genMechNoticeLook = async (
   return {
     ...input,
     ...context,
-    ...{ mechs, view },
+    mechs,
+    view,
     roles: view.clones.find((one) => one.serial === clone)?.roles ?? view.tree,
     units: getAllMechUnitsInstalled(tree),
     alive: getAllMechInvocationsAlive(places).flatMap((one) => [

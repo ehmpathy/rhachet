@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
@@ -25,7 +26,10 @@ const RHX = join(__dirname, '../../bin/rhx');
 /** the env of each process in the node that such clones are in, where this person may read it */
 const getAllEnvsOfClones = (): string[] => {
   const { root } = getOneCgroupDelegated({ pid: process.pid });
-  if (root === null) throw new Error('this test needs a user manager');
+  if (root === null)
+    throw new ConstraintError('this test needs a user manager', {
+      hint: 'run it where `systemctl --user` answers: loginctl enable-linger',
+    });
   return readFileSync(join(root, 'rhachet.clones', 'cgroup.procs'), 'utf8')
     .split('\n')
     .flatMap((pid) => {

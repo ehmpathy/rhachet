@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import type { IsoDuration } from 'iso-time';
 
 /**
@@ -9,7 +9,7 @@ import type { IsoDuration } from 'iso-time';
  */
 export const asIsoDurationOfMs = (input: { ms: number }): IsoDuration => {
   if (!Number.isFinite(input.ms) || input.ms < 0)
-    throw new UnexpectedCodePathError('no duration has such a length', input);
+    throw new MalfunctionError('no duration has such a length', input);
   const ms = Math.round(input.ms);
   if (ms > 0 && ms % 3_600_000 === 0) return `PT${ms / 3_600_000}H` as const;
   if (ms > 0 && ms % 60_000 === 0) return `PT${ms / 60_000}M` as const;

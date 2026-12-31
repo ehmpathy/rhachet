@@ -1,3 +1,4 @@
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { now } from 'iso-time';
 import { genTempDir } from 'test-fns';
 
@@ -75,7 +76,11 @@ export const genSampleMechKeeperBox = (input: {
 
   let made: { box: MechBoxCompiled; context: ContextMechKeeper } | null = null;
   const get = (): { box: MechBoxCompiled; context: ContextMechKeeper } => {
-    if (!made) throw new Error('its setup has not run yet');
+    if (!made)
+      throw new MalfunctionError('its setup has not run yet', {
+        slug,
+        hint: 'await its `setup` in a beforeAll',
+      });
     return made;
   };
   const nodeOf = (name = ''): string =>
@@ -93,7 +98,11 @@ export const genSampleMechKeeperBox = (input: {
       await setMechBudgetsFile({}, repo.context);
       const found = genContextMechKeeper(repo);
       const [box] = getAllMechSlicesCompiled(repo).boxes;
-      if (!found || !box) throw new Error('this box can have no keeper');
+      if (!found || !box)
+        throw new ConstraintError('this box can have no keeper', {
+          slug,
+          hint: 'run it where `systemctl --user` answers: loginctl enable-linger',
+        });
       made = { box, context: { ...found, path: systemd.path } };
     },
 

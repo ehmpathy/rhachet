@@ -3,6 +3,7 @@ import { given, then, when } from 'test-fns';
 
 import { asMechCronCalendar } from './asMechCronCalendar';
 import { asMechCronTick } from './asMechCronTick';
+import { asMechCronTicksAround } from './asMechCronTicksAround';
 import { getOneMechCronTickCount } from './getOneMechCronTickCount';
 
 const CALENDARS: [IsoDuration, string][] = [
@@ -53,6 +54,28 @@ describe('asMechCronCalendar', () => {
         });
       }),
     );
+  });
+});
+
+describe('asMechCronTicksAround', () => {
+  given('[case1] an address, and a time', () => {
+    const now = asIsoTimeStamp('2026-03-02T10:39:59.999Z');
+    when('[t0] it is a cron', () => {
+      then('its last tick and its next are known', () => {
+        const ticks = asMechCronTicksAround({ address: 'cron://PT20M', now });
+        expect(ticks).toEqual({
+          last: asIsoTimeStamp('2026-03-02T10:20:00.000Z'),
+          next: asIsoTimeStamp('2026-03-02T10:40:00.000Z'),
+        });
+      });
+    });
+    when('[t1] it is no cron, or one with no such period', () => {
+      then('there are none', () => {
+        ['sock://github.events', 'cron://often'].forEach((address) =>
+          expect(asMechCronTicksAround({ address, now })).toEqual(null),
+        );
+      });
+    });
   });
 });
 

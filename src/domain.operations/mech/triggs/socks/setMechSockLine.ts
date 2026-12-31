@@ -46,7 +46,7 @@ export const setMechSockLine = async (
       ? await getOneLineReplyOfSocket({
           path,
           line,
-          ms: until - performance.now(),
+          wait: { milliseconds: Math.max(0, until - performance.now()) },
         })
       : ({ reply: null, lack: 'absent' } as const);
     const reply =

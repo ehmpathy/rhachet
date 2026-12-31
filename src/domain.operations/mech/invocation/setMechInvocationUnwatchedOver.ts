@@ -53,7 +53,7 @@ export const setMechInvocationUnwatchedOver = (
         skill,
         cause: input.cause,
         delegated: getOneCgroupDelegated({ pid: process.pid }),
-        seat: getSeat(),
+        seat: getOneSeatOrNull(),
         uid: process.getuid?.() ?? null,
       })
     : null;
@@ -73,7 +73,7 @@ export const setMechInvocationUnwatchedOver = (
   return { slug, said: text ?? '', check };
 };
 
-const getSeat = (): string | null =>
+const getOneSeatOrNull = (): string | null =>
   /^0::(.*)$/m.exec(
     getFileContentOrNull({ path: '/proc/self/cgroup' }) ?? '',
   )?.[1] ?? null;

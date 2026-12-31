@@ -31,7 +31,7 @@ export const getAllMechBoxesChosen = (input: {
         cap: null,
       });
 
-      // the rest are of one invocation, by its `per` line
+      // the rest are of one invocation, by its `per` line. .note = deliberate mutation: it was made just above
       for (const key of MECH_BUDGET_KEYS_LISTED)
         if (MECH_BUDGET_KEYS[key].caps !== 'box') limits[key] = null;
       return [{ address, limits }];

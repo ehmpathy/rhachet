@@ -51,7 +51,9 @@ export const getAllMechNoticesOfStrikes = (
     return [
       {
         about: `${skill} ${trigg}`,
-        ...{ mark: null, to: 'brain', files: [path] },
+        mark: null,
+        to: 'brain',
+        files: [path],
         whose: asMechNoticeWhoseOfSkill({ skill, ifNone: 'no-one' }),
         stand: isQuarantined || !last ? 'covered' : 'tell',
         said: {
@@ -63,7 +65,9 @@ export const getAllMechNoticesOfStrikes = (
               ...(last ? asPrintedNodes({ trigg, strike: last }) : []),
               ...(last
                 ? asMechFixLines({
-                    ...{ skill, trigg, reach: null },
+                    skill,
+                    trigg,
+                    reach: null,
                     about: asMechFixAboutOfStrike({ strike: last }),
                     home: getOneRoleHomeRepo({
                       ref: { repo: mech?.repo ?? '.this' },

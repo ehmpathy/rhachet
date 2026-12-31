@@ -66,19 +66,34 @@ const addEventVerbs = (input: { command: Command }): void => {
     .command('event')
     .description('the events of a sock; rhx get | set | del sock://… is short');
   const verbs = [
-    { word: 'get', flag: '--from-sock', about: 'the latest events of a sock' },
-    { word: 'set', flag: '--into-sock', about: 'send an event to a sock' },
+    {
+      word: 'get',
+      flag: '--from-sock',
+      about: 'the latest events of a sock',
+      sample: '--limit 5',
+    },
+    {
+      word: 'set',
+      flag: '--into-sock',
+      about: 'send an event to a sock',
+      sample: '--what @stdin',
+    },
     {
       word: 'del',
       flag: '--from-sock',
       about: 'be told no more of an event that failed',
+      sample: '--exid gh:82c4',
     },
   ] as const;
-  for (const { word, flag, about } of verbs) {
+  for (const { word, flag, about, sample } of verbs) {
     const command = event
       .command(word)
       .description(about)
-      .requiredOption(`${flag} <address>`, 'as sock://github.events');
+      .requiredOption(`${flag} <address>`, 'as sock://github.events')
+      .addHelpText(
+        'after',
+        `\nexample\n  $ rhx roles triggs socks event ${word} ${flag} sock://github.events ${sample}\n`,
+      );
     setMechVerbInto[word]({
       command,
       asRaw: () => {

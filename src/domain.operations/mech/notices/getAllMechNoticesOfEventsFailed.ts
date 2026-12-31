@@ -45,7 +45,9 @@ export const getAllMechNoticesOfEventsFailed = (
           clone === null || isCloneGone
             ? { kind: 'everyone' }
             : { kind: 'clone', clone },
-        ...{ to: 'brain', stand: 'tell', files: [] },
+        to: 'brain',
+        stand: 'tell',
+        files: [],
         said: {
           kind: 'node',
           node: {

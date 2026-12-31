@@ -17,6 +17,8 @@ export const asMechRecordText = (input: {
   const { text } = input;
   const most = asQuantCount({ quant: MECH_RECORD_SIZES[input.of] });
   if (asMechRecordTextWeight({ text }) <= most) return text;
+
+  // .note = deliberate mutation: letter by letter, till one more would be too many
   let kept = '';
   let weight = asMechRecordTextWeight({ text: '…' });
   for (const letter of text) {

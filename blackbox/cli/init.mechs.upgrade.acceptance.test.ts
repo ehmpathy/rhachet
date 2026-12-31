@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -144,7 +144,7 @@ const setPackageInstalled = (input: {
       cwd: built.path,
     });
     if (said.status !== 0)
-      throw new UnexpectedCodePathError('its build went badly', {
+      throw new MalfunctionError('its build went badly', {
         stderr: said.stderr,
       });
   }

@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { asIsoTimeStamp } from 'iso-time';
 
 import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
@@ -218,7 +218,7 @@ export const genTestRepoOfMechs = (input: {
     });
     const [timer, ...others] = timers;
     if (!timer || others.length > 0)
-      throw new UnexpectedCodePathError('not one weekly cron is installed', {
+      throw new MalfunctionError('not one weekly cron is installed', {
         timers,
       });
     const unit = timer.replace(/\.timer$/, '');
@@ -235,7 +235,7 @@ export const genTestRepoOfMechs = (input: {
       { env: process.env },
     );
     if (status !== 0)
-      throw new UnexpectedCodePathError('its wake went badly', {
+      throw new MalfunctionError('its wake went badly', {
         stderr: stderr.toString('utf8'),
       });
   };
@@ -288,7 +288,10 @@ export const genTestRepoOfMechs = (input: {
     );
     const [command, ...others] = commands;
     if (!command || others.length > 0)
-      throw new Error(`${event} has ${commands.length} commands, and not one`);
+      throw new MalfunctionError('an event has one command, and no more', {
+        event,
+        commands,
+      });
     return execToEnd({
       program: 'bash',
       args: ['-c', command],

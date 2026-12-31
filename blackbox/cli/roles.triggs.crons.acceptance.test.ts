@@ -423,6 +423,9 @@ describe('roles.triggs.crons.acceptance', () => {
 
     when('[t1] that wall is made one it is past', () => {
       then('the init ends it, with no strike', async () => {
+        // it is up already, so a second from now it is older than that wall, on however fast a box
+        const past = Date.now() + 1000;
+        await getUntilSoWithin(() => Date.now() > past);
         repo.putMech(asMech(asWall('PT1S')));
         const said = await repo.rhx(['init']);
         expect(said.exit).toEqual(0);

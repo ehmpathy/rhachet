@@ -55,7 +55,7 @@ export const setMechInvocationUnwatched = (
   },
 ): { slug: string; check: MechLedgerCheck } => {
   const { skill, clone, now, text } = input;
-  const slug = getSlugOfNow();
+  const slug = genSlugOfNow();
   const { tree, runtime } = context;
   const setNotice = (notice: MechNotice): void => {
     try {
@@ -156,7 +156,7 @@ const asReport = (input: {
 });
 
 /** in the form that the gate has, so a reader tells no difference: `slug_of_now`, in `life.rs` */
-const getSlugOfNow = (): string => {
+const genSlugOfNow = (): string => {
   const boot = getFileContentOrNull({
     path: '/proc/sys/kernel/random/boot_id',
   });

@@ -10,6 +10,8 @@ export interface MechManifestFault {
    */
   answer: 'ignored' | 'lowered' | 'skipped' | 'unread';
   file: string;
+
+  /** null where it is of no one line, as of a file that can't be read */
   line: number | null;
 
   /**

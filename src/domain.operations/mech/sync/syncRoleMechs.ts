@@ -95,6 +95,8 @@ export const syncRoleMechs = async (
   const { kinds } = input;
   const { gitroot } = context;
   const path = asPathWithoutMechRefuse(context);
+
+  // .note = deliberate mutation: each step writes what came of it, so one that breaks costs no other its word
   const synced: RoleMechsSynced = {
     kinds,
     git: null,

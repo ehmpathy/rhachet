@@ -34,7 +34,10 @@ export const getAllMechNoticesOfKeepers = (
       ? [
           {
             about: seen.skill,
-            ...{ mark: null, to: 'person', stand: 'tell', files: [] },
+            mark: null,
+            to: 'person',
+            stand: 'tell',
+            files: [],
             whose: asMechNoticeWhoseOfSkill({
               skill: seen.skill,
               ifNone: 'everyone',
@@ -53,7 +56,10 @@ export const getAllMechNoticesOfKeepers = (
         ({ slice, about }): MechNoticeFact[] => [
           {
             about: slice,
-            ...{ mark: null, to: 'person', stand: 'tell', files: [] },
+            mark: null,
+            to: 'person',
+            stand: 'tell',
+            files: [],
             whose: { kind: 'everyone' },
             said: {
               kind: 'node',

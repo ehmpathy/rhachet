@@ -52,11 +52,13 @@ export const execSystemctlUser = async (input: {
     return MalfunctionError.throw('systemd gave no answer in time', {
       asked,
       wait: input.wait,
+      hint: 'try again: it may be busy, or have done it since',
     });
   }
   if (end.how === 'unstarted')
     return MalfunctionError.throw('systemctl did not start', {
       asked,
+      hint: 'see that this box has systemd, and `systemctl` on this PATH',
       cause: end.cause,
     });
   const stderr = Buffer.concat(printed.stderr).toString('utf8').trim();
@@ -65,6 +67,7 @@ export const execSystemctlUser = async (input: {
       asked,
       code: end.code,
       stderr,
+      hint: 'its stderr has the cause; `asked` is the command, to run by hand',
     });
   return { stdout: Buffer.concat(printed.stdout).toString('utf8') };
 };

@@ -65,7 +65,7 @@ export const execMechInvocationUnwatched = (
   const began = process.hrtime.bigint();
   const ran = execMechProgram({
     command: input.command,
-    env: getEnvOf({ skill, tree, env: input.env }),
+    env: genEnvOfSkill({ skill, tree, env: input.env }),
     stdin: input.stdin,
     stdout: input.stdout,
     said: null,
@@ -108,7 +108,7 @@ export const execMechInvocationUnwatched = (
  *
  * .note = inside a disk fence it keeps its invoker's dir, the one place where it may write (F375)
  */
-const getEnvOf = (input: {
+const genEnvOfSkill = (input: {
   skill: string;
   tree: string;
   env: NodeJS.ProcessEnv;

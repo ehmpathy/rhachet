@@ -154,7 +154,8 @@ const getOneTurnAccount = (
           (['whole', 'brain'] as const).flatMap((of) => {
             const { draft, place } = daoMechNoticesTold.set.draft({
               ...ref,
-              ...{ of, told: asToldOnce(told[of]) },
+              of,
+              told: asToldOnce(told[of]),
             });
             return [['mv', of, draft, place]];
           }),

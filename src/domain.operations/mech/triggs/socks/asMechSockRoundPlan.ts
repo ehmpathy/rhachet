@@ -54,8 +54,11 @@ export const asMechSockRoundPlan = <TPair extends MechSockPairDue>(input: {
     );
   for (const pair of waiters) {
     const short = pair.widths.find((width) => free[width] === 0);
-    if (short === undefined) begin(pair);
-    else wait.push({ pair, short });
+    if (short !== undefined) {
+      wait.push({ pair, short });
+      continue;
+    }
+    begin(pair);
   }
   return { start, wait, free };
 };

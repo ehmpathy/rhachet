@@ -277,18 +277,23 @@ const getAllLeaks = (input: {
 
   // a kill has one line at the most, so the newest lines are the ones not read yet
   const lines = killsAt.slice(-killed);
-  const leaks: Leak[] = [];
-  for (const time of lines) {
-    if (begun !== null && isPartOf(time, begun)) continue;
-    const last = leaks.at(-1);
-    if (last && isPartOf(time, last.occurredAt)) last.killed += 1;
-    else leaks.push({ occurredAt: time, killed: 1, told: 'by-line' });
-  }
+  const leaks = lines
+    .filter((time) => begun === null || !isPartOf(time, begun))
+    .reduce<Leak[]>((before, time) => {
+      const last = before.at(-1);
+      return last && isPartOf(time, last.occurredAt)
+        ? [...before.slice(0, -1), { ...last, killed: last.killed + 1 }]
+        : [...before, { occurredAt: time, killed: 1, told: 'by-line' }];
+    }, []);
 
   // one line may tell of two, so what no line has goes on the last
   const last = leaks.at(-1);
-  if (last) last.killed += killed - lines.length;
-  return leaks;
+  return last
+    ? [
+        ...leaks.slice(0, -1),
+        { ...last, killed: last.killed + killed - lines.length },
+      ]
+    : [];
 };
 
 /** as a report names a node: eight letters of the boot, and the kernel's number for it */

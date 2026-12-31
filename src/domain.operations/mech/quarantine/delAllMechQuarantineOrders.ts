@@ -25,6 +25,8 @@ export const delAllMechQuarantineOrders = async (input: {
   faults: string[];
 }> => {
   const { found, by, now } = input;
+
+  // .note = deliberate mutation: each is lifted in turn, and what came of it is added up here
   const lifted: MechQuarantineFound[] = [];
   const faults: string[] = [];
   let lost: string | null = null;

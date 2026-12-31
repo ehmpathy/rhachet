@@ -1,5 +1,10 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
-import { type IsoDuration, type IsoTimeStamp, toMilliseconds } from 'iso-time';
+import { MalfunctionError } from 'helpful-errors';
+import {
+  type IsoDuration,
+  type IsoTimeStamp,
+  toMilliseconds,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
@@ -63,7 +68,7 @@ export const daoMechLedger = {
   }): { bytes: { before: number; after: number } } => {
     const line = Buffer.from(`${JSON.stringify(input.record)}\n`, 'utf8');
     if (line.length > RECORD_MOST)
-      throw new UnexpectedCodePathError(
+      throw new MalfunctionError(
         'a record is too long to land whole beside a peer',
         { kind: input.record.kind, bytes: line.length, most: RECORD_MOST },
       );
@@ -123,6 +128,10 @@ export const daoMechLedger = {
           record.report?.around.sums?.tree8 === scope.tree8);
       const told = new Set<string>();
 
+      // by the moment, never by the letters: a stamp of a whole second may have no `.000`
+      const sinceMs = toMillisecondsSinceEpoch(input.since);
+      const untilMs = toMillisecondsSinceEpoch(input.until);
+
       // a record may be written on a later day than it is of, never on an earlier one
       const since = asDayOf({ at: input.since });
       for (const part of daoMechLedger.parts.get.all()) {
@@ -136,8 +145,8 @@ export const daoMechLedger = {
           if (marks && !marks.some((mark) => line.includes(mark))) continue;
           const record = asMechLedgerRecordOfLine({ line });
           if (!record) continue;
-          if (record.occurredAt < input.since) continue;
-          if (record.occurredAt >= input.until) continue;
+          const at = toMillisecondsSinceEpoch(record.occurredAt);
+          if (at < sinceMs || at >= untilMs) continue;
           if (!isWanted(record)) continue;
           if ('slug' in record) {
             if (told.has(record.slug)) continue;

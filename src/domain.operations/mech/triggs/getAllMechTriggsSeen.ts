@@ -1,4 +1,4 @@
-import type { IsoTimeStamp } from 'iso-time';
+import { type IsoTimeStamp, toMillisecondsSinceEpoch } from 'iso-time';
 
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
@@ -87,7 +87,10 @@ export const getAllMechTriggsSeen = async (
       const { skill, trigg } = record.invoked;
       const invoke = 'invoke' in record.invoked ? record.invoked.invoke : null;
       const seen = runs.get({ skill, trigg, invoke });
-      if (!seen.last || seen.last.occurredAt <= record.occurredAt)
+
+      // by moment, never as text: `00Z` sorts after `00.500Z`
+      const at = toMillisecondsSinceEpoch(record.occurredAt);
+      if (!seen.last || toMillisecondsSinceEpoch(seen.last.occurredAt) <= at)
         seen.last = record;
     },
   );

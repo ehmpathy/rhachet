@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { asIsoTimeStamp } from 'iso-time';
 import { genTempDir, getError, given, then, when } from 'test-fns';
 
@@ -57,7 +57,7 @@ describe('daoMechKeeperBox', () => {
         const error = await getError(async () =>
           daoMechKeeperBox.get({ tree, skill: 'shell://repo=a/role=b/file=c' }),
         );
-        expect(error).toBeInstanceOf(UnexpectedCodePathError);
+        expect(error).toBeInstanceOf(MalfunctionError);
       });
     });
   });

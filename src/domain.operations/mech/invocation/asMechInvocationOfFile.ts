@@ -120,8 +120,11 @@ export const asMechInvocationOfFile = (input: {
     const from = MECH_BUDGET_FROMS.find((one) => one === layer);
     const read = asCountOrNull(count);
     if (!key) continue;
-    if (read === null || !from) delete limits[key];
-    else limits[key] = { count: read, from };
+    if (read === null || !from) {
+      delete limits[key];
+      continue;
+    }
+    limits[key] = { count: read, from };
   }
 
   // its own budget is written before it begins, and an init's only since

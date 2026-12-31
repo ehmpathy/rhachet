@@ -39,7 +39,10 @@ export const getAllMechNoticesOfQuarantine = (
       return [
         {
           about: seen.marker,
-          ...{ mark: null, to: 'brain', stand: 'tell', files: [] },
+          mark: null,
+          to: 'brain',
+          stand: 'tell',
+          files: [],
           whose: { kind: 'everyone' },
           said: {
             kind: 'node',
@@ -61,7 +64,9 @@ export const getAllMechNoticesOfQuarantine = (
           order?.set.occurredAt ?? 'unread',
           ...(input.sort === 'strikes' ? asSnoozeEnds({ seen }, look) : []),
         ].join(' '),
-        ...{ mark: null, to: 'brain', files: [] },
+        mark: null,
+        to: 'brain',
+        files: [],
         whose:
           input.sort === 'unwritten'
             ? { kind: 'everyone' }
@@ -157,7 +162,8 @@ const asNode = (
           skill: reach.skill,
           trigg: reach.trigg ?? 'call',
           about: asMechFixAboutOfStrike({ strike }),
-          ...{ home, reach },
+          home,
+          reach,
         })
       : delWith
         ? [delWith]

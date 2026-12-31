@@ -59,7 +59,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
 echo "🧮 hooks.dispatch.swap --mode $MODE"
-for part in "$NEXT" bin/hooks.dispatch/{rules,gates,verdicts,merge}.sh; do
+for part in "$NEXT" bin/hooks.dispatch/*.sh; do
   bash -n "$part" || { echo "   └─ 💥 $part does not parse" >&2; exit 1; }
 done
 echo "   ├─ each part parses"

@@ -72,5 +72,5 @@ git ls-files --cached --others --exclude-standard -- src bin blackbox '.agent/re
         $here{$_} = 1 for /\b([A-Za-z][\w.]*\.(?:ts|rs|sh))\b/g;
         for (keys %here) { push @{ $lines{$_} }, $. unless $seen{$_}; }
       }
-      print "$_: @{ $lines{$_} }\n" for sort keys %lines;
+      print "$_ = @{ $lines{$_} }\n" for sort keys %lines;
     '

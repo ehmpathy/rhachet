@@ -19,9 +19,13 @@ export type MechKeeperStopRecord = MechLedgerRecordHead & {
 
   /** the keeper, and the trigg that filled its box */
   invoked: Pick<MechInvoked, 'skill' | 'trigg'>;
+
+  /** how full its box was as this was written; null where the box is gone by then */
   box: MechBoxUse | null;
+
+  /** what its end gave back; null where it was not ended for its `proc.depth`, since the rest is known to no one */
   freed: MechFreed | null;
-  overhead: MechOverhead | null;
+  overhead: MechOverhead;
 } & (
     | {
         /** its box broke a key, so the keeper is struck */

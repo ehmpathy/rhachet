@@ -62,6 +62,8 @@ export const execMechSettle = async (
   const keepers = new Set(
     jobs.flatMap((job) => (job.kind === 'kills' ? [job.skill] : [])),
   );
+
+  // .note = deliberate mutation: each job may add to what is said, to the boxes to read, and to these two
   let isDue = jobs.some((job) => job.kind === 'ledger');
   let exit: 0 | 1 = 0;
   for (const job of jobs) {

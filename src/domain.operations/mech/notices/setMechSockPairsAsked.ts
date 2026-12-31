@@ -26,7 +26,10 @@ export const setMechSockPairsAsked = (
   getDoneOrDiskRefused(() => {
     for (const trigg8 of new Set(input.trigg8s))
       daoMechSockPairAsk.set.upsert({
-        ...{ runtime, trigg8, clone: input.clone, word },
+        runtime,
+        trigg8,
+        clone: input.clone,
+        word,
       });
   });
 };

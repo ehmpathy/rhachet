@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { endClonesBakedIn } from '@/blackbox/.test/infra/endClonesBakedIn';
@@ -805,7 +805,7 @@ describe('roles.mech.lifts.acceptance', () => {
         cwd: built.path,
       });
       if (said.status !== 0)
-        throw new UnexpectedCodePathError('its build went badly', {
+        throw new MalfunctionError('its build went badly', {
           stderr: said.stderr,
         });
       const place = join(repo.gitroot, 'node_modules', PACKAGE);

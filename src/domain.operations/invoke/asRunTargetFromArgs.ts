@@ -45,9 +45,9 @@ export const asRunTargetFromArgs = (input: {
   if (token === undefined) return target;
 
   // split an inline value off a long flag
-  const [flag, valueInline] = token.startsWith('--')
-    ? (token.split(/=(.*)/s) as [string, string | undefined])
-    : [token, undefined];
+  const [flag = '', valueInline] = token.startsWith('--')
+    ? token.split(/=(.*)/s)
+    : [token];
   const key = asRunTargetKeyOfFlag({
     flag,
     isNamed: target.skill !== null || target.init !== null,

@@ -50,7 +50,10 @@ export const getAllMechNoticesOfTriggsNotInstalled = async (
     return [
       {
         about: [word, trigg, runs, role.repo, role.role].join('\n'),
-        ...{ mark: null, to: 'brain', stand: 'tell', files: [] },
+        mark: null,
+        to: 'brain',
+        stand: 'tell',
+        files: [],
         whose: { kind: 'roles', roles: [role], ifNone: 'no-one' },
         said: {
           kind: 'node',

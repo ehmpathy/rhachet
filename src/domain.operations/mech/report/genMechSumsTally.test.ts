@@ -1,3 +1,5 @@
+import { asIsoTimeStamp } from 'iso-time';
+
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import type {
   MechInvocationReport,
@@ -10,6 +12,8 @@ import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 
 import { genMechSumsTally } from './genMechSumsTally';
 
+const ON_SECOND = asIsoTimeStamp('2026-12-29T14:01:00.000Z');
+const ON_HALF = asIsoTimeStamp('2026-12-29T14:01:00.500Z');
 const HERE = { kind: 'tree', tree: '/a/tree', tree8: '0a1b2c3d' } as const;
 const SURFER: MechSumOwner = {
   kind: 'role',
@@ -175,6 +179,10 @@ describe('genMechSumsTally', () => {
       asRecord('14:00', '/a/tree', 'MiB 90'),
       asRecord('14:00', '/a/peer', 'MiB 5'),
       genSampleMechRecord({ at: '14:03' }),
+
+      // half a second on, in the same second: as text, it would be ahead of the one on the second
+      { ...asRecord('14:01', '/a/peer', 'MiB 50'), occurredAt: ON_SECOND },
+      { ...asRecord('14:01', '/a/peer', 'MiB 5'), occurredAt: ON_HALF },
     ])
       tally.add(record);
     const skill = 'skill://repo=surfschool/role=surfer/skill=wax.board';

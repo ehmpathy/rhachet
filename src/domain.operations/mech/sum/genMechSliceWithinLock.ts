@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { sleep } from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
@@ -56,8 +56,9 @@ export const genMechSliceWithinLock = async (
   await ask(['start', slice]);
   const { node } = await getOneSliceShown({ slice }, { ask });
   if (node === null)
-    throw new UnexpectedCodePathError('a slice that started has no node', {
+    throw new MalfunctionError('a slice that started has no node', {
       slice,
+      hint: `see why it is not up with: systemctl --user status ${slice}`,
     });
 
   // the new figures bind once the kernel has them, and that is after systemd says that it is done

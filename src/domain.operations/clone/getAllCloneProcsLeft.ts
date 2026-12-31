@@ -87,6 +87,7 @@ const getAllPidsBelow = (input: { pid: number }): number[] => {
   });
 };
 
+/** whether its env has that word; one that ends with `=` is met by any value */
 const hasEnvWord = (input: { pid: number; word: string }): boolean => {
   const text = getProcTextOrNull({ pid: input.pid, file: 'environ' });
   const { word } = input;
@@ -101,6 +102,7 @@ const isInNodeOfOurs = (input: { pid: number }): boolean =>
     getProcTextOrNull({ pid: input.pid, file: 'cgroup' }) ?? '',
   );
 
+/** its command, on one line; null for one that has none */
 const asCommandOrNull = (input: { pid: number }): string | null => {
   const text = getProcTextOrNull({ pid: input.pid, file: 'cmdline' }) ?? '';
   const command = text.split('\0').join(' ').replace(/\s+/g, ' ').trim();

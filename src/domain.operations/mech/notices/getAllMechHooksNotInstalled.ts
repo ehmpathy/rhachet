@@ -76,7 +76,8 @@ export const getAllMechHooksNotInstalled = async (
       ];
     });
     const changes = getOneRoleHookChanges({
-      ...{ declared, installed },
+      declared,
+      installed,
       read: status === 'read' ? 'whole' : 'part',
     });
     const asFound = (
@@ -84,7 +85,9 @@ export const getAllMechHooksNotInstalled = async (
       word: MechTriggNotInstalled['word'],
     ): MechTriggNotInstalled => ({
       trigg: asSource(hook),
-      ...{ role: ref, runs: hook.command, word },
+      role: ref,
+      runs: hook.command,
+      word,
     });
     return [
       ...changes.add.flatMap((hook) => [asFound(hook, 'add')]),

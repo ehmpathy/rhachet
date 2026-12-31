@@ -39,10 +39,6 @@ export const invokeAsk = (
 
     // find the role
     const role = assureFindRole({ registries, slug: opts.role });
-    if (!role)
-      throw new ConstraintError(`role "${opts.role}" not found`, {
-        role: opts.role,
-      });
 
     // validate brains are available
     if (brains.length === 0)

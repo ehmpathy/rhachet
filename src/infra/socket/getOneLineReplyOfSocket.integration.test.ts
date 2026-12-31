@@ -13,7 +13,7 @@ describe('getOneLineReplyOfSocket', () => {
         const long = 'wave '.repeat(60_000);
         const peer = await genSampleSockPeer({ onLine: (line) => line });
         expect(
-          await getOneLineReplyOfSocket({ ...peer, line: long, ms: 5_000 }),
+          await getOneLineReplyOfSocket({ ...peer, line: long, wait: 'PT5S' }),
         ).toEqual({ reply: long, lack: null });
         await peer.teardown();
       });
@@ -23,7 +23,7 @@ describe('getOneLineReplyOfSocket', () => {
       then('it is told apart from no one there', async () => {
         const peer = await genSampleSockPeer({ onLine: () => 'close' });
         expect(
-          await getOneLineReplyOfSocket({ ...peer, line: 'ask', ms: 5_000 }),
+          await getOneLineReplyOfSocket({ ...peer, line: 'ask', wait: 'PT5S' }),
         ).toEqual({ reply: null, lack: 'closed' });
         await peer.teardown();
       });
@@ -34,7 +34,11 @@ describe('getOneLineReplyOfSocket', () => {
         const peer = await genSampleSockPeer({ onLine: () => 'keep-silent' });
         const since = performance.now();
         expect(
-          await getOneLineReplyOfSocket({ ...peer, line: 'ask', ms: 200 }),
+          await getOneLineReplyOfSocket({
+            ...peer,
+            line: 'ask',
+            wait: 'PT0.2S',
+          }),
         ).toEqual({ reply: null, lack: 'late' });
         expect(performance.now() - since).toBeLessThan(2_000);
         await peer.teardown();
@@ -52,7 +56,7 @@ describe('getOneLineReplyOfSocket', () => {
             await getOneLineReplyOfSocket({
               path: join(dir, name),
               line: 'ask',
-              ms: 1_000,
+              wait: 'PT1S',
             }),
           ).toEqual({ reply: null, lack: 'absent' });
       });

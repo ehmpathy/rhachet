@@ -16,7 +16,7 @@ pub fn fnv64_hex(text: &[u8]) -> String {
     format!("{:016x}", fnv64(text))
 }
 
-const SEGMENT_BYTES_MOST: usize = 200;
+const SEGMENT_BYTES_MOST: usize = crate::limits::PATH_SEGMENT_SIZE.count as usize;
 
 /// a uri → one segment of a path: `asPathSegmentOfUri`
 pub fn path_segment(uri: &str) -> String {

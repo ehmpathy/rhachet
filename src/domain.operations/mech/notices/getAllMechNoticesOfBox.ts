@@ -26,7 +26,10 @@ export const getAllMechNoticesOfBox = async (
   return [
     {
       about: reach.word,
-      ...{ mark: null, to: 'person', stand: 'tell', files: [] },
+      mark: null,
+      to: 'person',
+      stand: 'tell',
+      files: [],
       whose: {
         kind: 'roles',
         roles: declared.flatMap(({ role }) => [role]),

@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { toMilliseconds } from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
@@ -58,7 +58,11 @@ export const asMechUnitTexts = (input: {
     const { period, lack } = asMechCronPeriod({
       duration: unit.trigg.replace(/^cron:\/\//, ''),
     });
-    if (lack !== null) throw new UnexpectedCodePathError(lack, { unit });
+    if (lack !== null)
+      throw new MalfunctionError(`no timer for ${unit.trigg}, since ${lack}`, {
+        unit,
+        hint: 'a manifest with such a period is told of as a fault, and never installed. so this is a defect of rhachet: tell whoever keeps it',
+      });
     const { calendar, step } = asMechCronCalendar({ period });
     const spread = Math.min(
       toMilliseconds(MECH_BUILTIN_LIMITS.crons.cronSpread),

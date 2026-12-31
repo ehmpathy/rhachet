@@ -46,7 +46,7 @@ trial() {
   code=$?
   said="$(head -n 1 "$WORK/err")"
   bash -n "$WORK/$name.sh" 2> /dev/null && parses=yes || parses=no
-  echo "   │  ├─ $by: exit $code · parses: $parses · says: ${said//$WORK\//}"
+  echo "   │  ├─ $by = exit $code · parses = $parses · says = ${said//$WORK\//}"
 }
 
 echo "🔭 mech.guard.crash.probe"

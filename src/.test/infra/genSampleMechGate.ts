@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { addDuration, now } from 'iso-time';
 import { genTempDir } from 'test-fns';
 
@@ -441,8 +442,12 @@ const getOneNodeOfUser = (): string => {
   ) ?? [''];
   const [base] = /^.*\/user@\d+\.service/.exec(path) ?? [];
   if (!base)
-    throw new Error(
-      `this process is below no user manager, so the gate can make no node: ${path}`,
+    throw new ConstraintError(
+      'this process is below no user manager, so the gate can make no node',
+      {
+        path,
+        hint: 'run it where `systemctl --user` answers: loginctl enable-linger',
+      },
     );
   return join('/sys/fs/cgroup', base);
 };

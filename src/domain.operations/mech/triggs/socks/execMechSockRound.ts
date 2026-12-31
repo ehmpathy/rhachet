@@ -110,7 +110,10 @@ export const execMechSockRound = async (
       return at !== undefined && isMechSockCauseRoom(at);
     });
     dues.push({
-      ...{ recipient, trigg8, word: looked.word, since },
+      recipient,
+      trigg8,
+      word: looked.word,
+      since,
       widths: room.flatMap(({ width }) => [width]),
       waitsFor: isWaiter ? 'room' : 'naught',
     });
@@ -134,7 +137,9 @@ export const execMechSockRound = async (
   const run = async (pair: Due): Promise<void> => {
     const { recipient, trigg8 } = pair;
     const did = await context.start[isAlone ? 'here' : 'apart']({
-      ...{ recipient, trigg8, word: pair.word },
+      recipient,
+      trigg8,
+      word: pair.word,
     });
     if (did === 'began') began += 1;
     if (did !== 'neither') return;

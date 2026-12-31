@@ -1,4 +1,4 @@
-import { asIsoTimeStamp } from 'iso-time';
+import { asIsoTimeStamp, type IsoTimeStamp } from 'iso-time';
 import { genTempDir, getError, given, then, when } from 'test-fns';
 
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
@@ -117,6 +117,40 @@ describe('daoMechLedger', () => {
           ).toEqual(['29T15:00', '29T16:00']);
         },
       );
+    });
+    when('[t2] a span begins and ends amid a second', () => {
+      then('each is in it by its moment, whole second or not', async () => {
+        const [whole, half, next] = [
+          asIsoTimeStamp('2026-12-28T10:00:00Z'),
+          asIsoTimeStamp('2026-12-28T10:00:00.500Z'),
+          asIsoTimeStamp('2026-12-28T10:00:01Z'),
+        ];
+        for (const [slug, occurredAt] of Object.entries({
+          'of-whole': whole,
+          'of-half': half,
+        }))
+          daoMechLedger.append({
+            record: { ...genRecord({ at: '28T10:00', slug }), occurredAt },
+            now: whole,
+          });
+        const getSlugs = async (
+          since: IsoTimeStamp,
+          until: IsoTimeStamp,
+        ): Promise<string[]> => {
+          const slugs: string[] = [];
+          await daoMechLedger.get.all(
+            { since, until, scope: { kind: 'grove' } },
+            (record) => {
+              if ('slug' in record) slugs.push(record.slug);
+            },
+          );
+          return slugs;
+        };
+        expect(await getSlugs(whole, next)).toEqual(['of-whole', 'of-half']);
+        expect(await getSlugs(whole, half)).toEqual(['of-whole']);
+        expect(await getSlugs(half, next)).toEqual(['of-half']);
+        daoMechLedger.parts.del({ name: '2026-12-28.jsonl' });
+      });
     });
     when('[t1] a line was cut short, and one is of a kind to come', () => {
       then('those are passed over, and one behind a cut is whole', async () => {

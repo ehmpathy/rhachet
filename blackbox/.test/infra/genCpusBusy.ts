@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ const getTwoCpus = (): string => {
     return Array.from({ length: count }, (_, n) => Number(first) + n);
   });
   if (all.length === 0)
-    throw new UnexpectedCodePathError('no cpu is known here', { list });
+    throw new MalfunctionError('no cpu is known here', { list });
   return all.slice(0, 2).join(',');
 };
 

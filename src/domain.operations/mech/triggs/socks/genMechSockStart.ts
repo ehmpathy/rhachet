@@ -51,12 +51,13 @@ export const genMechSockStart = (
         );
         done('neither');
       });
-      child.once('exit', (code) => {
-        if (code === MECH_SOCK_PAIR_EXITS.began) done('began');
-        else
-          done(
-            code === MECH_SOCK_PAIR_EXITS['no-room'] ? 'no-room' : 'neither',
-          );
-      });
+      child.once('exit', (code) => done(asDidOfExit({ code })));
     }),
 });
+
+/** null where a signal ended it */
+const asDidOfExit = (input: { code: number | null }): MechSockPairDid => {
+  if (input.code === MECH_SOCK_PAIR_EXITS.began) return 'began';
+  if (input.code === MECH_SOCK_PAIR_EXITS['no-room']) return 'no-room';
+  return 'neither';
+};
