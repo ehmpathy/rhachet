@@ -13,8 +13,11 @@ import { join } from 'node:path';
 export const asMechLockPath = (input: {
   dir: string;
 
-  /** `skill`: all of one skill's strikes, markers, and lifts, by its address, or `*` for a quarantine of a trigg alone */
-  of: { kind: 'slice' | 'skill' | 'ledger'; name: string };
+  /**
+   * `skill`: all of one skill's strikes, markers, and lifts, by its address, or `*` for a quarantine of a trigg alone.
+   * `units`: each cron and sock that is installed, all by the one name `*`
+   */
+  of: { kind: 'slice' | 'skill' | 'ledger' | 'units'; name: string };
 }): string =>
   join(
     input.dir,

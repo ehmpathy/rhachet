@@ -2,6 +2,7 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F401-a-trigg-hid-by-a-typo-runs-by-its-last-words` | a cron or a sock behind a fault runs on by its last whole words; other calls of the units as built | clean, two-way | open; amends contract 13 | 85% |
 | `case=F400-a-keeper-as-built` | the small calls on what a keeper tells, and what waits for the notices | clean, two-way | open; adds to contracts 14 and 17 | 88% |
 | `case=F399-when-the-journal-tells-of-a-kill-in-a-box` | the journal has a kill's time once the box is empty; till then the kernel's count makes one breach per read | clean, two-way | open; amends F132, F327 | 93% |
 | `case=F398-which-container-outside-a-box-is-that-keepers` | the ones that the keeper's own calls named, through its stand-in | clean, two-way | open | 88% |

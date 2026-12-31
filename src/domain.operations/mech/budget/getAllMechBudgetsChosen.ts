@@ -17,9 +17,12 @@ import {
 
 /**
  * .what = what each role has of mechs, by the role
+ *
+ * .note = `unread`: a fault hides part of it, or all, and what is here of that part is as it last was
  */
 export interface RoleMechsOfRef {
   ref: RoleLinkRef;
+  status: 'read' | 'unread' | 'none';
   mechs: RoleMechs;
 }
 

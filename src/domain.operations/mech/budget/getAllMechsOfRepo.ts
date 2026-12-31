@@ -88,9 +88,10 @@ export const getAllMechsOfRepo = async (
   const textsNext: Record<string, string> = {};
   const roles = reads.roles.flatMap(({ ref, status }): RoleWordsHere[] => {
     if (status.word === 'gone') return [];
-    if (status.word === 'none') return [{ ref, manifest: null, places: {} }];
+    if (status.word === 'none')
+      return [{ ref, status: 'none', manifest: null, places: {} }];
     const [own, mod] = Array.from([status.own, status.mod], (now) => {
-      if (!now) return { manifest: {}, places: {} };
+      if (!now) return { manifest: {}, places: {}, lost: 'none' };
       const read = getOneRoleMechFileReadFound({
         gitroot,
         ref,
@@ -101,7 +102,7 @@ export const getAllMechsOfRepo = async (
       const textLast = textsLast[read.file];
       const textKept = read.lost === 'none' ? read.text : textLast;
       if (typeof textKept === 'string') textsNext[read.file] = textKept;
-      return asRoleMechFileKept({
+      const kept = asRoleMechFileKept({
         now: read,
         last:
           textLast === undefined
@@ -112,11 +113,14 @@ export const getAllMechsOfRepo = async (
                 owner: 'here',
               }).manifest,
       });
+      return { ...kept, lost: read.lost };
     });
     if (!own || !mod) return [];
     const modded = asRoleMechManifestModded({ role: own, mod });
     faults.push(...modded.faults);
-    return [{ ref, manifest: modded.manifest, places: modded.places }];
+    const { manifest, places } = modded;
+    const isWhole = own.lost === 'none' && mod.lost === 'none';
+    return [{ ref, status: isWhole ? 'read' : 'unread', manifest, places }];
   });
 
   // the repo's own words, by the same rule
@@ -174,7 +178,7 @@ export const getAllMechsOfRepo = async (
   const faultsOfWhole: MechManifestFault[] = [...repoLayers.faults];
   const mechsOfRoles: RoleMechsOfRef[] = Array.from(
     roles,
-    ({ ref, manifest, places }) => {
+    ({ ref, status, manifest, places }) => {
       const invokes = ROLE_TRIGG_KINDS.flatMap((kind) =>
         (manifest?.triggs?.[kind] ?? []).flatMap((trigg) => [trigg.invoke]),
       );
@@ -195,7 +199,7 @@ export const getAllMechsOfRepo = async (
         triggs: mechs.triggs,
         bans,
       });
-      return { ref, mechs: { ...mechs, triggs: allowed } };
+      return { ref, status, mechs: { ...mechs, triggs: allowed } };
     },
   );
 
@@ -240,6 +244,7 @@ export const getAllMechsOfRepo = async (
  */
 interface RoleWordsHere {
   ref: RoleLinkRef;
+  status: RoleMechsOfRef['status'];
   manifest: RoleMechManifest | null;
   places: MechManifestPlaces;
 }

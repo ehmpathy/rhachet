@@ -2,6 +2,7 @@ import { withAbsentAsNull } from '@src/infra/withAbsentAsNull';
 
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { asGitdirOfMarkerOrNull } from './asGitdirOfMarkerOrNull';
 
 /**
  * .what = the main checkout of a git repo root — itself for a standard repo, the main
@@ -34,16 +35,10 @@ export const getOneGitMainCheckoutOrNull = (input: {
     read: () => readFileSync(marker, 'utf8'),
   });
   if (content === null) return null;
-  const gitdir = asGitdirFromMarkerOrNull({ content });
+  const gitdir = asGitdirOfMarkerOrNull({ content });
   if (!gitdir) return null;
   return asMainCheckoutFromGitdirOrNull({ gitdir });
 };
-
-/**
- * .what = the `gitdir:` path a `.git` marker file names, or null
- */
-const asGitdirFromMarkerOrNull = (input: { content: string }): string | null =>
-  input.content.match(/^gitdir:\s*(?<path>.+)$/m)?.groups?.path?.trim() || null;
 
 /**
  * .what = the main checkout a worktree's gitdir sits under, or null for any other shape

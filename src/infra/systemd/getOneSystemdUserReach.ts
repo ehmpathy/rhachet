@@ -1,0 +1,57 @@
+import { MalfunctionError } from 'helpful-errors';
+import type { IsoDuration } from 'iso-time';
+
+import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
+
+import { userInfo } from 'node:os';
+import { join } from 'node:path';
+import { execSystemctlUser } from './execSystemctlUser';
+
+/** where logind keeps one empty file per person whose systemd stays up with no login of theirs */
+const LINGER_DIR = '/var/lib/systemd/linger';
+
+/**
+ * .what = whether a person's own systemd wakes units on this box, and for how long
+ *
+ * .note = `always`: with no login of theirs too
+ * .note = `login`: till their last logout
+ * .note = `none`: it can't be asked, and `why` has its own words
+ */
+export type SystemdUserReach =
+  | { word: 'always' | 'login'; why: null }
+  | { word: 'none'; why: string };
+
+/**
+ * .what = can this box wake a unit of this person's? and if not, why
+ * .why = a container has no systemd, and a cloud box none past a logout. each is said, never found out by a
+ *   cron that didn't run
+ */
+export const getOneSystemdUserReach = async (context: {
+  path: string;
+  wait: IsoDuration;
+}): Promise<SystemdUserReach> => {
+  const isAnswered = await execSystemctlUser({
+    args: ['show', '-p', 'Version', '--value'],
+    ...context,
+  }).catch((error: unknown) => {
+    if (error instanceof MalfunctionError) return error;
+    throw error;
+  });
+  if (isAnswered instanceof MalfunctionError) {
+    const stderr: unknown = isAnswered.metadata?.['stderr'];
+    const [headline = ''] = isAnswered.message.split('\n');
+    return {
+      word: 'none',
+      why:
+        typeof stderr === 'string' && stderr.length > 0
+          ? stderr
+          : headline.replace(/^\S+ \w*Error: /, ''),
+    };
+  }
+  return {
+    word: getFileStatOrNull({ path: join(LINGER_DIR, userInfo().username) })
+      ? 'always'
+      : 'login',
+    why: null,
+  };
+};

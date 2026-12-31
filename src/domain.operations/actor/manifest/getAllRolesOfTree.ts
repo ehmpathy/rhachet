@@ -3,11 +3,10 @@ import { ConstraintError } from 'helpful-errors';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import { asRoleFocusParts } from '@src/domain.operations/roles/focus/asRoleFocusParts';
-import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecifier';
 import { detectPackageManager } from '@src/domain.operations/upgrade/detectPackageManager';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 
+import { asRoleRefsOfTokens } from './asRoleRefsOfTokens';
 import { getOneActorExpandedOfRepo } from './getOneActorExpandedOfRepo';
 
 /**
@@ -40,16 +39,7 @@ export const getAllRolesOfTree = async (
     );
     if (!expanded) return { roles: input.refs, fault: null };
     return {
-      roles: expanded.roles.flatMap((token): RoleLinkRef[] => {
-        const { repo, role } = parseRoleSpecifier({
-          specifier: asRoleFocusParts({ token }).role,
-        });
-        if (repo !== null) return [{ repo, role }];
-        const [found, ...others] = input.refs.filter(
-          (ref) => ref.role === role,
-        );
-        return found && others.length === 0 ? [found] : [];
-      }),
+      roles: asRoleRefsOfTokens({ tokens: expanded.roles, refs: input.refs }),
       fault: null,
     };
   } catch (error) {
