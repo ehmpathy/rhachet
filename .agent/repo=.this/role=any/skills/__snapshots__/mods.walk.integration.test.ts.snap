@@ -62,7 +62,7 @@ $ rhx init --roles surfer lifeguard
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=lifeguard/readme.md
    │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
@@ -72,21 +72,31 @@ $ rhx init --roles surfer lifeguard
       ├─ 1 brief(s)
       └─ 1 skill(s)
 
+🧢 .agent/repo=.mods
+   ├─ rendered
+   │  └─ role=lifeguard
+   │
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
 🧢 .agent/repo=.mods
-   ├─ rendered
-   │  └─ role=lifeguard
-   ├─ skipped, booted as published until cured
-   │  └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-   │     └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
-   │
-   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+   └─ skipped, booted as published until cured
+      └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
+         └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -203,6 +213,15 @@ $ rm .agent/repo=test/role=surfer/.modded.json
 
 ── the printed fix, step 2 — re-link the role
 $ rhx init --roles +test/surfer
+📚 roles linked anew, to the packages installed now
+   └─ test/surfer
+
+🧢 .agent/repo=.mods
+   ├─ rendered
+   │  └─ role=surfer
+   │
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
 
 🔧 init roles (incremental)
    └─ untouched (2)
@@ -211,27 +230,32 @@ $ rhx init --roles +test/surfer
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=surfer/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/briefs (updated)
-   │  └─ ↻ .agent/repo=test/role=surfer/skills (updated)
+   │  ├─ ✓ .agent/repo=test/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=surfer/skills (unchanged)
    └─ stats
       ├─ 4 brief(s)
       └─ 2 skill(s)
-
-🧢 .agent/repo=.mods
-   ├─ rendered
-   │  └─ role=surfer
-   │
-   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
 🧠 brain://repo=ambient
    ├─ boot.md
    │  └─ upgraded — 2 roles
    └─ drift
       └─ no change
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

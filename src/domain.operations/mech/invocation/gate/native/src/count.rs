@@ -19,12 +19,11 @@ use crate::place::{lock_file_at, taken_is_fine};
 use crate::sys::{self, Shared};
 use crate::text::fnv64;
 
-/// its fields, by where each stands: whole numbers of 64 bits, the lowest byte first
+/// its fields, by where each stands: whole numbers of 64 bits, the lowest byte first. the first of all is its form
 #[derive(Clone, Copy)]
 enum Field {
-    V,
     /// the bytes there are, as far as is known
-    Bytes,
+    Bytes = 1,
     /// up to when a sum's rate is spent, on the clock that stops while the box sleeps, in ns
     SpentTill,
     /// the caps of a sum, as the last start had them. for a skill's own dir each invocation has its own, and none is here
@@ -314,7 +313,8 @@ mod tests {
         let own = vec![dir.join("own")];
         let one = Count::at(dir.join("count"), own.clone()).expect("a count");
         let two = Count::at(dir.join("count"), own).expect("the same");
-        assert_eq!(one.read(Field::V), FORM);
+        let written = fs::read(dir.join("count")).expect("its bytes");
+        assert_eq!(written[..8], u64::to_le_bytes(FORM));
         assert!(one.owes_scan() && one.size_cap().is_none());
         assert!(one.take(60, Some(100)));
         assert!(!two.take(60, Some(100)));

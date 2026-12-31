@@ -9,6 +9,7 @@ import { setupEnrollFixture } from '@/blackbox/.test/infra/enrollCloneHarness';
 import { getOneFocusReceiptBlock } from '@/blackbox/.test/infra/getOneFocusReceiptBlock';
 import {
   asSnapshotSafe,
+  asSnapshotSafeOfHostLogin,
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { maskJsonParseCause } from '@/blackbox/.test/infra/maskJsonParseCause';
@@ -198,7 +199,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
       });
 
       then('the refusal matches its snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
       });
     });
   });
@@ -256,7 +257,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
         });
 
         then('the refusal matches its snapshot', () => {
-          expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+          expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
         });
       }),
     );
@@ -297,7 +298,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
       });
 
       then('the refusal matches its snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
       });
     });
   });
@@ -499,7 +500,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
       });
 
       then('what it says matches its snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
       });
     });
   });
@@ -588,7 +589,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
       });
 
       then('what it says matches its snapshot', () => {
-        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
+        expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
       });
     });
   });

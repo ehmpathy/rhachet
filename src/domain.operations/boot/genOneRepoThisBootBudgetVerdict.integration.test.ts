@@ -2,9 +2,10 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleFileTree } from '@src/.test/assets/genSampleFileTree';
 
-import { statSync, utimesSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { genOneRepoThisBootBudgetVerdict } from './genOneRepoThisBootBudgetVerdict';
+import { BOOT_CACHE_BOUNDARY_LINE } from './getOneBootCacheBoundary';
 
 /**
  * .what = a temp repo whose `.agent/repo=.this/role=any` boots one brief under the budget given
@@ -62,19 +63,19 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
 
     when('[t0] the verdict is first asked', () => {
       then('it reports naught over budget, from a fresh sweep', () => {
-        expect(scene.first).toEqual({ over: [], defects: [], memo: 'miss' });
+        expect(scene.first).toEqual({ over: [], faults: [], memo: 'miss' });
       });
     });
 
     when('[t1] the verdict is asked again with naught changed', () => {
       then('it returns the memoized clean verdict', () => {
-        expect(scene.second).toEqual({ over: [], defects: [], memo: 'hit' });
+        expect(scene.second).toEqual({ over: [], faults: [], memo: 'hit' });
       });
     });
 
     when('[t2] the verdict is asked after an edit to a brief', () => {
       then('the memo is voided and the sweep reruns', () => {
-        expect(scene.third).toEqual({ over: [], defects: [], memo: 'miss' });
+        expect(scene.third).toEqual({ over: [], faults: [], memo: 'miss' });
       });
     });
   });
@@ -113,6 +114,53 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
     });
   });
 
+  given('[case4] a .this role that no boot can have', () => {
+    const scene = useBeforeAll(async () => {
+      const { repo, pathToBrief } = genRepoWithRoleAnyBoot({
+        slug: 'repo-this-verdict-left-out',
+        budgetTokens: 50_000,
+      });
+      const pathToBoot = join(repo, '.agent/repo=.this/role=any/boot.yml');
+      const bootSound = readFileSync(pathToBoot, 'utf8');
+
+      writeFileSync(pathToBrief, `# core\n\n${BOOT_CACHE_BOUNDARY_LINE}\n`);
+      const quoted = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
+      const again = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
+
+      writeFileSync(pathToBrief, '# core\n');
+      writeFileSync(pathToBoot, 'always: [');
+      const unread = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
+
+      writeFileSync(pathToBoot, bootSound);
+      const cured = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
+      return { quoted, again, unread, cured };
+    });
+
+    when('[t0] its brief quotes the cache boundary', () => {
+      then('it is a fault, however often it is asked', () => {
+        for (const { faults, memo } of [scene.quoted, scene.again]) {
+          expect(memo).toEqual('miss');
+          expect(faults).toHaveLength(1);
+          expect(faults[0]?.ref).toEqual({ repo: '.this', role: 'any' });
+          expect(faults[0]?.error.message).toContain('cache boundary literal');
+        }
+      });
+    });
+
+    when('[t1] its boot.yml will not parse', () => {
+      then('it is a fault, and no clean verdict', () => {
+        expect(scene.unread.memo).toEqual('miss');
+        expect(scene.unread.faults).toHaveLength(1);
+      });
+    });
+
+    when('[t2] both are mended', () => {
+      then('there is none', () => {
+        expect(scene.cured).toEqual({ over: [], faults: [], memo: 'miss' });
+      });
+    });
+  });
+
   given(
     '[case3] a brief rewritten at the same size and mtime, past the budget',
     () => {
@@ -144,7 +192,7 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
 
       when('[t0] the verdict is asked before the rewrite', () => {
         then('it reports naught over budget', () => {
-          expect(scene.first).toEqual({ over: [], defects: [], memo: 'miss' });
+          expect(scene.first).toEqual({ over: [], faults: [], memo: 'miss' });
         });
       });
 
@@ -161,44 +209,6 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
             expect(scene.second.over).toHaveLength(1);
           },
         );
-      });
-    },
-  );
-
-  given(
-    '[case4] a .this role within budget that holds an orphan .md.min',
-    () => {
-      const scene = useBeforeAll(async () => {
-        const { repo, pathToBrief } = genRepoWithRoleAnyBoot({
-          slug: 'repo-this-verdict-orphan',
-          budgetTokens: 50_000,
-        });
-        writeFileSync(
-          `${pathToBrief.slice(0, -'core.md'.length)}lost.md.min`,
-          '# lost\n',
-        );
-        const first = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
-        const second = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
-        return { first, second };
-      });
-
-      when('[t0] the verdict is first asked', () => {
-        then('it names the orphan as a content defect', () => {
-          expect(scene.first.over).toEqual([]);
-          expect(scene.first.defects.map((one) => one.kind)).toEqual([
-            'orphan-min',
-          ]);
-          expect(scene.first.defects[0]?.pathToFile).toEqual(
-            '.agent/repo=.this/role=any/briefs/lost.md.min',
-          );
-        });
-      });
-
-      when('[t1] the verdict is asked again with naught changed', () => {
-        then('🔴 it sweeps again — a defect verdict is never memoized', () => {
-          expect(scene.second.memo).toEqual('miss');
-          expect(scene.second.defects).toHaveLength(1);
-        });
       });
     },
   );

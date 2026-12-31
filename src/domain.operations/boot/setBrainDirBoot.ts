@@ -14,14 +14,12 @@ import { asBootCorpusWithCacheBoundary } from './asBootCorpusWithCacheBoundary';
 import { asRoleRefsInCacheOrder } from './asRoleRefsInCacheOrder';
 import { asRolesSkippedBlockLines } from './asRolesSkippedBlockLines';
 import { assertBootMdDelivered } from './assertBootMdDelivered';
-import { assertRoleBootsFreeOfCacheBoundary } from './assertRoleBootsFreeOfCacheBoundary';
 import type {
   BrainDirBootRender,
   BrainDirBootScope,
-  RoleBootSkipped,
 } from './BrainDirBootRender';
 import { BRAIN_DIR_BOOT_FILENAMES } from './constants';
-import { getOneRoleBootContent } from './getOneRoleBootContent';
+import { getOneRoleBootOrSkipped } from './getOneRoleBootOrSkipped';
 import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';
 
 /**
@@ -149,39 +147,4 @@ export const setBrainDirBoot = async (
       (one) => one.defects,
     ),
   };
-};
-
-/**
- * .what = one role's boot, or what its render threw
- * .why = a brain that won't boot can't mend the role that broke it, so one role costs no other (F142)
- *
- * .note = each error is taken, a defect of ours too: it is told with its class, and the brain still boots
- */
-const getOneRoleBootOrSkipped = async (input: {
-  ref: RoleLinkRefAtFocus;
-  repoPath: string;
-}): Promise<
-  | ({ ref: RoleLinkRefAtFocus } & Awaited<
-      ReturnType<typeof getOneRoleBootContent>
-    >)
-  | RoleBootSkipped
-> => {
-  const { ref } = input;
-  try {
-    const content = await getOneRoleBootContent({
-      slugRepo: ref.repo,
-      slugRole: ref.role,
-      subjects: ref.subjects,
-      cwd: input.repoPath,
-    });
-    assertRoleBootsFreeOfCacheBoundary({
-      roles: [{ ref, body: content.body }],
-    });
-    return { ref, ...content };
-  } catch (error) {
-    return {
-      ref: { repo: ref.repo, role: ref.role },
-      error: error instanceof Error ? error : new Error(String(error)),
-    };
-  }
 };

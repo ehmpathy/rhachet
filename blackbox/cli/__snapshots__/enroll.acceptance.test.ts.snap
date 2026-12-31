@@ -516,7 +516,7 @@ exports[`rhx enroll --roles (acceptance) given: [case2e] 🔴 core invariant —
 ✋ ConstraintError: the repo actor settings name a hook dispatcher, but its manifest is absent
 
 {
-  "hint": "run \`npx rhx init --hooks\` to rewrite the manifest, then enroll again",
+  "hint": "run \`npx rhx init\` to rewrite the manifest, then enroll again",
   "manifest": ".agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest"
 }
 

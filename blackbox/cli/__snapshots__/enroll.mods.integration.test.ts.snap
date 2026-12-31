@@ -679,7 +679,7 @@ exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case8.c10] C
   "enroll": "🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/rule.require.hand-wax.md)
-         └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+         └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
 
 ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
 ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
@@ -693,7 +693,7 @@ exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case8.c10] C
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/rule.require.hand-wax.md)
-   │     └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+   │     └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
    │
    └─ ask your human before you delete a mod
 

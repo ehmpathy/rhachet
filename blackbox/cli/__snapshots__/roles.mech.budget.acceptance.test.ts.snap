@@ -111,3 +111,12 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
       └─ this repo's own cap on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
 "
 `;
+
+exports[`roles.mech.budget.acceptance given: [case5] a role with room for one at a time when: [t0] one of its skills is at work, and another is called then: the other is refused, and is not blamed for it 1`] = `
+"✋ ConstraintError: the any role has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ strike = none, since it is not at fault
+   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;

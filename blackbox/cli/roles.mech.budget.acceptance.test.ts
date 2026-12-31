@@ -1,7 +1,10 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestRepoOfMechs } from '@/blackbox/.test/infra/genTestRepoOfMechs';
+import { genTestTerminal } from '@/blackbox/.test/infra/genTestTerminal';
+import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -182,6 +185,361 @@ describe('roles.mech.budget.acceptance', () => {
         expect(
           existsSync(join(repo.gitroot, '.agent/budget.mech.yml')),
         ).toEqual(false);
+      });
+    });
+  });
+
+  given('[case3] a person at a terminal', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genTestRepoOfMechs({
+        slug: 'mech-budget-keys',
+        skills: {
+          'nap.work':
+            "bash -c 'exec -a nap-work-79 sleep 60' &\necho at work\nwait",
+          'count.waves':
+            'echo at work\nfor n in 1 2 3 4 5; do sleep 0.2; done\necho all counted',
+        },
+        mech: [
+          'skills:',
+          '  nap.work: { budget: { time: { wall: PT1M } } }',
+          '  count.waves: { budget: { time: { wall: PT3S } } }',
+        ],
+      });
+      const terminals = {
+        one: await genTestTerminal({ cwd: repo.gitroot, env: repo.env }),
+        two: await genTestTerminal({ cwd: repo.gitroot, env: repo.env }),
+      };
+      return { repo, terminals };
+    });
+    afterAll(() => {
+      scene.terminals.one.end();
+      scene.terminals.two.end();
+      scene.repo.teardown();
+    });
+    const getAllRunsOf = (skill: string): Record<string, unknown>[] =>
+      scene.repo
+        .getAllRecords()
+        .filter((one) => JSON.stringify(one).includes(`skill=${skill}"`));
+
+    when('[t0] ctrl-c is pressed', () => {
+      then('all of it ends, the prompt is back, and no one is struck', async () => {
+        const terminal = scene.terminals.one;
+        terminal.type('./node_modules/.bin/rhx nap.work');
+        await terminal.untilShown('at work');
+        expect(getAllPidsThatSay('nap-work-79').length).toBeGreaterThan(0);
+        terminal.press('ctrl-c');
+        terminal.type('echo "it said $?"');
+        await terminal.untilShown('it said 130');
+        await getUntilSoWithin(() => getAllRunsOf('nap.work').length === 1);
+        expect(getAllRunsOf('nap.work')).toMatchObject([
+          {
+            outcome: { how: 'cancelled', cause: 'interrupted' },
+            strike: null,
+          },
+        ]);
+        expect(getAllPidsThatSay('nap-work-79')).toEqual([]);
+        expect(terminal.getShown()).not.toContain('strike');
+      });
+    });
+
+    when('[t1] ctrl-z puts one aside for longer than its wall', () => {
+      then('that time is not its own, and `fg` has it end well', async () => {
+        const terminal = scene.terminals.two;
+        terminal.type('./node_modules/.bin/rhx count.waves');
+        await terminal.untilShown('at work');
+        terminal.press('ctrl-z');
+        await terminal.untilShown('Stopped');
+        await new Promise((done) => setTimeout(done, 3500));
+        expect(getAllRunsOf('count.waves')).toEqual([]);
+        terminal.type('fg');
+        await terminal.untilShown('all counted');
+        terminal.type('echo "it said $?"');
+        await terminal.untilShown('it said 0');
+        await getUntilSoWithin(() => getAllRunsOf('count.waves').length === 1);
+        expect(getAllRunsOf('count.waves')).toMatchObject([
+          { outcome: { how: 'ended', exit: 0 }, strike: null },
+        ]);
+      });
+    });
+  });
+
+  given('[case4] skills with a rate', () => {
+    const repo = useBeforeAll(async () =>
+      genTestRepoOfMechs({
+        slug: 'mech-budget-rates',
+        skills: {
+          'burn.some':
+            'until=$((SECONDS + 2))\nwhile ((SECONDS < until)); do :; done\necho burned',
+          'write.some':
+            'dd if=/dev/zero of="$RHACHET_MECH_DIR/wax" bs=64k count=128 status=none && echo written',
+        },
+        mech: [
+          'skills:',
+          "  burn.some: { budget: { iron: { cpu: { rate: 'CORE 0.25' } } } }",
+          "  write.some: { budget: { iron: { disk: { rate: 'MiB/s 10' } } } }",
+        ],
+      }),
+    );
+    afterAll(() => repo.teardown());
+
+    for (const [index, { skill, key, says }] of (
+      [
+        { skill: 'burn.some', key: 'iron.cpu.rate', says: 'burned' },
+        { skill: 'write.some', key: 'iron.disk.rate', says: 'written' },
+      ] as const
+    ).entries())
+      when(`[t${index}] one would go past its ${key}`, () => {
+        then('it is slowed, does all its work, and is not struck', async () => {
+          const said = await repo.rhx([skill]);
+          expect(said).toMatchObject({ exit: 0, stderr: '' });
+          expect(said.stdout).toContain(`${says}\n`);
+          expect(repo.getAllRecords().at(-1)).toMatchObject({
+            outcome: { how: 'ended', exit: 0 },
+            strike: null,
+            report: { slowed: { byBudget: { [key]: expect.any(String) } } },
+          });
+        });
+      });
+
+    when('[t2] a person asks what one costs', () => {
+      then('it says how long it was slowed', async () => {
+        const said = await repo.rhx([
+          ...['roles', 'mech', 'statistics', '--by', 'skill'],
+        ]);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toContain('slowed');
+      });
+    });
+  });
+
+  given('[case5] a role with room for one at a time', () => {
+    const repo = useBeforeAll(async () =>
+      genTestRepoOfMechs({
+        slug: 'mech-budget-role-full',
+        skills: {
+          'nap.till.go':
+            'touch up\nwhile [ ! -e go ]; do sleep 0.05; done\necho rested',
+          'say.hello': 'echo hello',
+        },
+        mech: ["budget: { sum: { proc: { width: 'TASK 1' } } }"],
+      }),
+    );
+    afterAll(() => repo.teardown());
+
+    when('[t0] one of its skills is at work, and another is called', () => {
+      const said = useBeforeAll(async () => {
+        const first = repo.rhx(['nap.till.go']);
+        await getUntilSoWithin(() => existsSync(join(repo.gitroot, 'up')));
+        const second = await repo.rhx(['say.hello']);
+        repo.put('go', []);
+        return { second, first: await first };
+      });
+
+      then('the other is refused, and is not blamed for it', () => {
+        expect(said.second.exit).toEqual(2);
+        expect(said.second.stdout).not.toMatch(/^hello$/m);
+        expect(said.second.stderr).not.toContain('strike = 1');
+        expect(repo.asPlain(said.second.stderr)).toMatchSnapshot();
+        expect(said.first).toMatchObject({ exit: 0 });
+        const refused = repo
+          .getAllRecords()
+          .filter((one) => JSON.stringify(one).includes('skill=say.hello"'));
+        expect(refused).toMatchObject([
+          { outcome: { how: 'refused', cause: 'role-full' }, strike: null },
+        ]);
+      });
+      then('once the first is over, it runs', async () => {
+        expect((await repo.rhx(['say.hello'])).exit).toEqual(0);
+      });
+    });
+  });
+
+  given('[case6] skills in a disk fence', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genTestRepoOfMechs({
+        slug: 'mech-budget-fence',
+        skills: {
+          'say.hello': 'echo "hello ${@: -2:1}"\nexit "${@: -1}"',
+          'print.much': 'head -c 1M /dev/zero | tr "\\0" x',
+          'guard.reef':
+            'grep -q swim && { echo "no swim today" >&2; exit 2; }\nexit 0',
+          'ask.peer': './node_modules/.bin/rhx say.hello kai 7',
+          'ask.next.door':
+            'cd "$(cat next.door)" || exit 9\n./node_modules/.bin/rhx "${@: -1}" 2>&1\necho "it said $?"',
+          'wax.board': [
+            'fill() { dd if=/dev/zero of="$RHACHET_MECH_DIR/$1" bs=64k count=$(($2 * 16)) status=none; }',
+            'case "$*" in *for-hook*) fill hook 1; echo hooked; exit 0 ;; esac',
+            'fill hand 2 && touch "$RHACHET_MECH_DIR/up"',
+            'while [ ! -e go ]; do sleep 0.05; done',
+            'fill more 1 && echo waxed',
+          ].join('\n'),
+        },
+        mech: [
+          'skills:',
+          "  print.much: { budget: { iron: { disk: { size: 'B 0' } } } }",
+          "  guard.reef: { budget: { iron: { disk: { size: 'B 0' } } } }",
+          "  ask.peer: { budget: { iron: { disk: { size: 'B 0' } } } }",
+          "  ask.next.door: { budget: { iron: { disk: { size: 'MiB 1' } } } }",
+          "  wax.board: { budget: { iron: { disk: { size: 'MiB 9' } } } }",
+          'triggs:',
+          '  hook:',
+          '    - source: hook://brain.onTool',
+          '      filter: { what: Bash, when: before }',
+          '      invoke: rhx guard.reef',
+          '    - source: hook://brain.onBoot',
+          '      filter: null',
+          '      invoke: rhx print.much',
+          '    - source: hook://brain.onStop',
+          '      filter: null',
+          '      invoke: rhx wax.board for-hook',
+        ],
+      });
+      repo.put('.agent/budget.mech.yml', [
+        'triggs:',
+        '  hook:',
+        '    - source: hook://brain.onStop',
+        "      budget: { iron: { disk: { size: 'MiB 1' } } }",
+      ]);
+      const nextDoor = genTestRepoOfMechs({
+        slug: 'mech-budget-next-door',
+        skills: {
+          'nap.long': 'echo afloat\nexec -a nap-door-79 sleep 60',
+          'mark.sand':
+            'echo a > mark || echo denied\necho b > "$RHACHET_MECH_DIR/b" && echo written',
+        },
+        mech: [
+          'skills:',
+          '  nap.long: { budget: { time: { wall: PT1S } } }',
+          '  mark.sand: { budget: { time: { wall: PT30S } } }',
+        ],
+        home: repo.home,
+      });
+      repo.put('next.door', [nextDoor.gitroot]);
+      expect((await repo.rhx(['init'])).exit).toEqual(0);
+      return { repo, nextDoor };
+    });
+    afterAll(() => {
+      scene.repo.teardown();
+      scene.nextDoor.teardown();
+    });
+
+    when("[t0] one at 'B 0' prints a lot, into a file", () => {
+      then('its words are whole', () => {
+        const { status } = spawnSync(
+          'bash',
+          ['-c', './node_modules/.bin/rhx print.much > out.txt'],
+          { cwd: scene.repo.gitroot, env: scene.repo.env },
+        );
+        expect(status).toEqual(0);
+        expect(scene.repo.read('out.txt')).toMatch(/x{1048576}/);
+      });
+      then('they are whole by a pipe too, though its reader is slow', () => {
+        // `rhx` prints a line of its own first, and leaves the pipe so that a write to a full one fails
+        const { status, stdout } = spawnSync(
+          'bash',
+          [
+            '-c',
+            'set -o pipefail; ./node_modules/.bin/rhx print.much | { sleep 1; cat; }',
+          ],
+          {
+            cwd: scene.repo.gitroot,
+            env: scene.repo.env,
+            maxBuffer: 4 * 1024 * 1024,
+          },
+        );
+        expect(status).toEqual(0);
+        expect(stdout.toString('utf8')).toMatch(/x{1048576}/);
+      });
+    });
+
+    when("[t1] one at 'B 0' calls `rhx` itself", () => {
+      then('what it calls runs, with its words and its exit', async () => {
+        const said = await scene.repo.rhx(['ask.peer']);
+        expect(said.stdout).toContain('hello kai\n');
+        expect(said.stderr).not.toContain('budget');
+        expect(said.exit).toEqual(7);
+      });
+    });
+
+    when("[t2] a guard at 'B 0' judges", () => {
+      then('it denies with its reason, and allows the rest', async () => {
+        const denied = await scene.repo.fire('PreToolUse', {
+          tool_input: { command: 'swim' },
+        });
+        expect(denied.exit).toEqual(2);
+        expect(denied.stderr).toContain('no swim today');
+        const allowed = await scene.repo.fire('PreToolUse');
+        expect(allowed).toMatchObject({ exit: 0, stderr: '' });
+      });
+    });
+
+    when("[t3] a boot hook at 'B 0' has a file for its words", () => {
+      then('they are whole', async () => {
+        const said = await scene.repo.fire('SessionStart', {
+          source: 'startup',
+        });
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toMatch(/x{1048576}/);
+      });
+    });
+
+    when('[t4] one called by hand and by a hook has a cap for each', () => {
+      const said = useBeforeAll(async () => {
+        const byHand = scene.repo.rhx(['wax.board']);
+        const up = join(
+          scene.repo.gitroot,
+          '.agent/.cache/repo=.this/role=any/skill=wax.board/up',
+        );
+        await getUntilSoWithin(() => existsSync(up));
+        const stop = await scene.repo.fire('Stop');
+        scene.repo.put('go', []);
+        return { stop, byHand: await byHand };
+      });
+
+      then('the hook is ended at the lower, and struck', () => {
+        const runs = scene.repo
+          .getAllRecords()
+          .filter(
+            (one) =>
+              JSON.stringify(one).includes('skill=wax.board"') &&
+              JSON.stringify(one).includes('hook://brain.onStop'),
+          );
+        expect(runs).toMatchObject([
+          {
+            outcome: { how: 'cancelled', cause: 'iron.disk.size' },
+            strike: { key: 'iron.disk.size' },
+          },
+        ]);
+        expect(said.stop.stdout + said.stop.stderr).not.toContain('hooked');
+      });
+      then('the one by hand writes on in the same dir, to its end', () => {
+        expect(said.byHand).toMatchObject({ exit: 0, stderr: '' });
+        expect(said.byHand.stdout).toContain('waxed\n');
+      });
+    });
+
+    when('[t5] one calls a skill of another worktree', () => {
+      then('that one is ended by its own budget, and the caller goes on', async () => {
+        const said = await scene.repo.rhx(['ask.next.door', 'nap.long']);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toContain('afloat\n');
+        expect(said.stdout).toContain('it said 201\n');
+        expect(said.stdout).toContain('time.wall PT1S');
+        expect(getAllPidsThatSay('nap-door-79')).toEqual([]);
+        const runs = scene.repo
+          .getAllRecords()
+          .filter((one) => JSON.stringify(one).includes('skill=nap.long"'));
+        expect(runs).toMatchObject([{ strike: { key: 'time.wall' } }]);
+      });
+      then("it may write in its caller's dir alone", async () => {
+        const said = await scene.repo.rhx(['ask.next.door', 'mark.sand']);
+        expect(said.stdout).toContain('denied\nwritten\nit said 0\n');
+        expect(scene.nextDoor.read('mark')).toEqual('');
+        expect(
+          scene.repo.read(
+            '.agent/.cache/repo=.this/role=any/skill=ask.next.door/b',
+          ),
+        ).toEqual('b\n');
       });
     });
   });

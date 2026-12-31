@@ -14,7 +14,7 @@ use std::time::Duration;
 use crate::cgroup::{path_of, Node, Watch};
 use crate::limits;
 use crate::procs::Proc;
-use crate::sys::{self, Timer};
+use crate::sys::Timer;
 
 /// one that is moved as it forks is there in the next pass. past this many, the next look has the rest
 const PASSES: usize = 4;
@@ -315,6 +315,7 @@ fn children_of(pid: i32) -> Vec<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sys;
 
     #[test]
     fn a_node_of_rhachets_own() {

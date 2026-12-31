@@ -395,12 +395,6 @@ pub fn heed(signal: i32) {
     unsafe { libc::signal(signal, libc::SIG_DFL) };
 }
 
-pub fn is_ignored(signal: i32) -> bool {
-    let mut now: libc::sigaction = unsafe { std::mem::zeroed() };
-    unsafe { libc::sigaction(signal, std::ptr::null(), &mut now) };
-    now.sa_sigaction == libc::SIG_IGN
-}
-
 // ---- files ----
 
 /// a file with no name yet, in that dir
@@ -451,6 +445,18 @@ pub fn never_wait_on(fd: &impl AsRawFd) {
     unsafe {
         let how = libc::fcntl(fd.as_raw_fd(), libc::F_GETFL);
         libc::fcntl(fd.as_raw_fd(), libc::F_SETFL, how | libc::O_NONBLOCK);
+    }
+}
+
+/// each read and write of our three streams waits its turn, as a program that begins takes for granted
+pub fn wait_on_streams() {
+    for fd in 0..3 {
+        unsafe {
+            let how = libc::fcntl(fd, libc::F_GETFL);
+            if how != -1 && how & libc::O_NONBLOCK != 0 {
+                libc::fcntl(fd, libc::F_SETFL, how & !libc::O_NONBLOCK);
+            }
+        }
     }
 }
 
@@ -510,16 +516,6 @@ pub fn wait_place(file: &impl AsRawFd) -> bool {
             &place_lock(libc::F_WRLCK),
         ) == 0
     }
-}
-
-pub fn free_place(file: &impl AsRawFd) {
-    unsafe {
-        libc::fcntl(
-            file.as_raw_fd(),
-            libc::F_OFD_SETLK,
-            &place_lock(libc::F_UNLCK),
-        )
-    };
 }
 
 /// has someone else that place? no peer is disturbed by this look

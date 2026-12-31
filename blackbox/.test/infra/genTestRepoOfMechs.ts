@@ -9,6 +9,7 @@ import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTr
 
 import { spawn, spawnSync } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -34,6 +35,20 @@ const SETTINGS = join('.claude', 'settings.of.repo.json');
 
 /** the length of `cron://P1W`, whose own ticks are a week apart: no test meets one by chance, and moves it by hand */
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** a link makes a role's dirs readonly, and a temp dir with such a one in it can't be removed */
+const setPackagesWritable = (nodeModules: string): void => {
+  const setWritable = (dir: string): void => {
+    chmodSync(dir, 0o755);
+    for (const entry of readdirSync(dir, { withFileTypes: true }))
+      if (entry.isDirectory()) setWritable(join(dir, entry.name));
+  };
+  for (const name of readdirSync(nodeModules)) {
+    const roles = join(nodeModules, name, 'roles');
+    if (name.includes('rhachet-roles-surfschool') && existsSync(roles))
+      setWritable(roles);
+  }
+};
 
 /** how a command ended, and what it said */
 export interface CliSaid {
@@ -347,6 +362,7 @@ export const genTestRepoOfMechs = (input: {
      * .note = a timer or a socket is stopped before its file goes, or it would wake for naught till a logout
      */
     teardown: (): void => {
+      setPackagesWritable(join(gitroot, 'node_modules'));
       const tree = genMechTreeDir({ gitroot });
       if (!tree) return;
       const files = readdirSync(units).filter((name) =>

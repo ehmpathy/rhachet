@@ -386,4 +386,63 @@ describe('roles.triggs.crons.acceptance', () => {
       });
     });
   });
+
+  given('[case4] a cron whose skill has no wall, and hangs', () => {
+    const asMech = (skills: string[]): string[] => [
+      ...skills,
+      ...MECH.slice(MECH.indexOf('triggs:')),
+    ];
+    const asWall = (wall: string): string[] => [
+      'skills:',
+      `  tide.log: { budget: { time: { wall: ${wall} } } }`,
+    ];
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-crons-hang',
+        skills: { 'tide.log': TIDE_LOG },
+        mech: asMech([]),
+      });
+      await made.rhx(['init']);
+      made.put('hang', []);
+      made.wakeWeekly({ weeks: 1, wait: 'naught' });
+      await getUntilSoWithin(() => made.read('tides.log') !== '');
+      return made;
+    });
+    afterAll(() => repo.teardown());
+
+    when('[t0] a wall is written that it is not past yet, and an init runs', () => {
+      then('the init says when it ends, and it goes on', async () => {
+        repo.putMech(asMech(asWall('PT10M')));
+        const said = await repo.rhx(['init']);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toContain('1 invocation ends by itself');
+        expect(said.stdout).toContain('time.wall = PT10M');
+        expect(getAllRuns(repo, 'cron')).toEqual([]);
+      });
+    });
+
+    when('[t1] that wall is made one it is past', () => {
+      then('the init ends it, with no strike', async () => {
+        repo.putMech(asMech(asWall('PT1S')));
+        const said = await repo.rhx(['init']);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toContain('1 invocation ended, past the time.wall');
+        await getUntilSoWithin(() => getAllRuns(repo, 'cron').length === 1);
+        expect(getAllRuns(repo, 'cron')).toMatchObject([
+          { outcome: { how: 'cancelled' }, strike: null },
+        ]);
+        await getUntilSoWithin(() => repo.getAllProcesses().length === 0);
+      });
+    });
+
+    when('[t2] its next tick comes', () => {
+      then('it is under that wall from its start, and is struck', () => {
+        repo.wakeWeekly({ weeks: 1, wait: 'till-it-ends' });
+        expect(getAllRuns(repo, 'cron').at(-1)).toMatchObject({
+          outcome: { how: 'cancelled' },
+          strike: { key: 'time.wall' },
+        });
+      });
+    });
+  });
 });

@@ -9,8 +9,10 @@ import { asBootCostSweepReachLines } from '@src/domain.operations/boot/asBootCos
 import { asBootCostSweepRow } from '@src/domain.operations/boot/asBootCostSweepRow';
 import { asBootCostSweepSubjectLines } from '@src/domain.operations/boot/asBootCostSweepSubjectLines';
 import { asBootCostSweepSummary } from '@src/domain.operations/boot/asBootCostSweepSummary';
+import { asBootSpecUnreadableLines } from '@src/domain.operations/boot/asBootSpecUnreadableLines';
 import { asBootSubjectFlagSuffix } from '@src/domain.operations/boot/asBootSubjectFlagSuffix';
 import { asBootSweepOverBudgetReadout } from '@src/domain.operations/boot/asBootSweepOverBudgetReadout';
+import { asRoleBootFaultsHookReadout } from '@src/domain.operations/boot/asRoleBootFaultsHookReadout';
 import type { BootSource } from '@src/domain.operations/boot/BootSource';
 import { calcBootPayloadTokens } from '@src/domain.operations/boot/calcBootPayloadTokens';
 import { genBootPayload } from '@src/domain.operations/boot/genBootPayload';
@@ -107,13 +109,13 @@ const invokeRolesCostForHook = async (input: {
   //   kept, so the budget still runs
   const driftChecked = getOneDriftNoticeOrFault({ cwd });
 
-  // the three facts the sweep holds a stop for, each checked only where the repo declares it
-  //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, a mod pin past
-  //   its role, and a mod fault
+  // the four facts the sweep refuses a stop for, each checked only where the repo declares it
+  //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, an owned role
+  //   that no boot has, a mod pin past its role, and a mod fault
   const relevance = getOneStopSweepRelevance({ gitroot: cwd });
-  const { over } = relevance.isBudgeted
+  const { over, faults: faultsOfBoot } = relevance.isBudgeted
     ? await genOneRepoThisBootBudgetVerdict({ cwd })
-    : { over: [] };
+    : { over: [], faults: [] };
   const { drifts } = relevance.isModded
     ? getAllRoleModDriftsOfRepo({}, context)
     : { drifts: [] };
@@ -126,6 +128,9 @@ const invokeRolesCostForHook = async (input: {
   const readoutsHeld = [
     ...(isOver
       ? [asBootSweepOverBudgetReadout({ invocation, over, cwd })]
+      : []),
+    ...(faultsOfBoot.length > 0
+      ? [asRoleBootFaultsHookReadout({ invocation, faults: faultsOfBoot })]
       : []),
     ...(isDrifted ? [asRoleModDriftHookReadout({ invocation, drifts })] : []),
   ];
@@ -142,7 +147,10 @@ const invokeRolesCostForHook = async (input: {
 
   // a fault alone holds the first stop of a turn and names its fix; a stop claude already held
   //   passes, so a fault the brain cannot cure pesters each turn and never loops the seat
-  const isHoldOwed = isOver || isDrifted || (isFaulted && !input.isStopHeld);
+  const isHoldOwed =
+    isOver ||
+    isDrifted ||
+    ((isFaulted || faultsOfBoot.length > 0) && !input.isStopHeld);
 
   // no hold owed: the clone's boot drift notice (or its fault) is the whole answer
   if (!isHoldOwed) {
@@ -244,11 +252,14 @@ const isRoleModMarkApplied = (input: {
  */
 const invokeRolesCostForAll = async (): Promise<void> => {
   const cwd = process.cwd();
-  const { costs, globs } = await getAllRepoBootSpecCosts({
+  const { costs, unread, globs } = await getAllRepoBootSpecCosts({
     cwd,
     globs: null,
     subjects: true,
   });
+  unread
+    .flatMap((one) => asBootSpecUnreadableLines({ ...one, cwd }))
+    .forEach((line) => console.error(line));
 
   // 🔴 the reach prints on BOTH arms, and the empty one is where it earns its lines: the sweep
   //    walks a glob POLICY rather than the whole repo, so *"none found"* is a claim

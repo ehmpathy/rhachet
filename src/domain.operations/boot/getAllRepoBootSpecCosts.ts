@@ -1,13 +1,11 @@
 import { ConstraintError } from 'helpful-errors';
 
-import { asBootSpecUnreadableLines } from '@src/domain.operations/boot/asBootSpecUnreadableLines';
 import { calcBootPayloadTokens } from '@src/domain.operations/boot/calcBootPayloadTokens';
 import { genBootPayload } from '@src/domain.operations/boot/genBootPayload';
 import { getAllBootSpecSubjectCosts } from '@src/domain.operations/boot/getAllBootSpecSubjectCosts';
 import { getAllRepoBootSpecPaths } from '@src/domain.operations/boot/getAllRepoBootSpecPaths';
 import { getOneBootSourceFromSpecPath } from '@src/domain.operations/boot/getOneBootSourceFromSpecPath';
 import { isBootSpecForeign } from '@src/domain.operations/boot/isBootSpecForeign';
-import { isRoleSpecUnparsedAtPath } from '@src/domain.operations/boot/isRoleSpecUnparsedAtPath';
 import type { BrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 
@@ -45,7 +43,16 @@ export interface BootSpecCost {
 }
 
 /**
- * .what = one spec's cost, or null where the spec could not be read or holds no resource
+ * .what = a spec with no cost, since it could not be read, and why
+ * .why = each caller has its own words for it: a report warns, and a stop asks for the fix
+ */
+export interface BootSpecUnread {
+  pathToSpec: string;
+  error: Error;
+}
+
+/**
+ * .what = one spec's cost, or why it could not be read, or null where it has no resource
  * .why = the per-spec arm is where the one tolerance lives, so the sweep below reads as a
  *        walk rather than as a walk wrapped in a catch
  *
@@ -61,7 +68,7 @@ const getOneBootSpecCost = async (
     subjects: boolean;
   },
   context: { countTokens: BrainTokenCounter },
-): Promise<BootSpecCost | null> => {
+): Promise<BootSpecCost | BootSpecUnread | null> => {
   try {
     const source = getOneBootSourceFromSpecPath({
       pathToSpec: input.pathToSpec,
@@ -107,19 +114,7 @@ const getOneBootSpecCost = async (
     };
   } catch (error) {
     if (!(error instanceof ConstraintError)) throw error;
-
-    // a role spec that will not parse is a content defect: the content readout names it, with
-    //   the parser's line, on every arm this sweep runs on, so the sweep says naught of it
-    if (isRoleSpecUnparsedAtPath({ pathToSpec: input.pathToSpec })) return null;
-
-    for (const line of asBootSpecUnreadableLines({
-      pathToSpec: input.pathToSpec,
-      cwd: input.cwd,
-      error,
-    }))
-      console.error(line);
-
-    return null;
+    return { pathToSpec: input.pathToSpec, error };
   }
 };
 
@@ -150,7 +145,11 @@ export const getAllRepoBootSpecCosts = async (input: {
    *        does not read can never drop a spec from its verdict
    */
   subjects: boolean;
-}): Promise<{ costs: BootSpecCost[]; globs: readonly string[] }> => {
+}): Promise<{
+  costs: BootSpecCost[];
+  unread: BootSpecUnread[];
+  globs: readonly string[];
+}> => {
   const { paths: pathsToSpec, globs } = await getAllRepoBootSpecPaths({
     cwd: input.cwd,
     globs: input.globs,
@@ -158,14 +157,13 @@ export const getAllRepoBootSpecCosts = async (input: {
 
   // ⚠️ .note = DELIBERATE MUTATION — `rule.require.immutable-vars` grants one escape, for an
   //   unavoidable mutation stated at its site. the loop is sequential-await by necessity:
-  //     1. a `Promise.all` would tokenize every spec at once, so the warn readouts each spec
-  //        may emit would interleave on stderr into one unreadable frame
-  //     2. the tokenizer's encoder construction is once-per-process, so parallelism buys
+  //        the tokenizer's encoder construction is once-per-process, so parallelism buys
   //        naught and costs the peak memory of N payloads held at once
   //   ⇒ a `.map` + `Promise.all` is wrong rather than merely different, and a `reduce` over a
   //     promise chain is the decode-friction `rule.forbid.inline-decode-friction` forbids. the
   //     accumulator is scoped to this function and escapes only as the return.
   const costs: BootSpecCost[] = [];
+  const unread: BootSpecUnread[] = [];
 
   // the boundary is crossed ONCE for the whole sweep, and every spec receives the counter.
   //   the repo's token memo backs it, so a repeat sweep over unchanged specs never builds
@@ -179,10 +177,12 @@ export const getAllRepoBootSpecCosts = async (input: {
       { pathToSpec, cwd: input.cwd, subjects: input.subjects },
       { countTokens },
     );
-    if (cost) costs.push(cost);
+    if (cost === null) continue;
+    if ('error' in cost) unread.push(cost);
+    if (!('error' in cost)) costs.push(cost);
   }
 
   // 🔴 the reach rides back with the roster, so the readout prints the bound this sweep
   //    actually applied rather than a second copy of it a cli file would have to keep in sync
-  return { costs, globs };
+  return { costs, unread, globs };
 };

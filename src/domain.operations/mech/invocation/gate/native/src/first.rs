@@ -150,6 +150,8 @@ pub fn begin(gate: i32, program: &Program) -> Infallible {
             sys::put_at(out, at);
         }
     }
+    // whoever called us may have left its streams so that a write to a full pipe fails, and few programs try one again
+    sys::wait_on_streams();
     if let Some(fence) = &program.fence {
         // where it can't be put on, the gate hears of no one, says so, and this one runs under its other keys
         let _ = fence.enter();

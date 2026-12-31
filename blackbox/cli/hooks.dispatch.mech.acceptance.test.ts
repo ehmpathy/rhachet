@@ -8,13 +8,38 @@ import { genTestRolePackage } from '@/blackbox/.test/infra/genTestRolePackage';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 import { setActorsYml } from '@/blackbox/.test/infra/setActorsYml';
 
-import { existsSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 jest.setTimeout(240_000);
 
 const ROLE = '.agent/repo=.this/role=any';
 const CREW = '.agent/repo=.this/role=crew';
+
+/** the one role package here, and its role's skills once it is linked */
+const PACKAGE = 'rhachet-roles-surfschool';
+const SKILLS = '.agent/repo=surfschool/role=surfer/skills';
+
+/** what a build writes of that role: by hand, since this release's refuses a role with no budget, or with a fault */
+const MANIFEST = [
+  'slug: surfschool',
+  'readme: readme.md',
+  'roles:',
+  '  - slug: surfer',
+  '    readme: roles/surfer/readme.md',
+  '    briefs:',
+  '      dirs: roles/surfer/briefs',
+  '    skills:',
+  '      dirs: roles/surfer/skills',
+  '    boot: roles/surfer/boot.yml',
+];
 
 /** the payload of one bash call */
 const asBashCall = (command: string) => ({
@@ -142,6 +167,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(said.exit).toEqual(2);
         expect(said.stderr).toContain('the tide is out');
         expect(said.stderr).not.toContain('strike');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
       });
     });
 
@@ -343,6 +369,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
               expect(said.denied.stderr).toContain('guard gave no verdict');
               expect(said.denied.stderr).toContain(`why = ${why}`);
               expect(said.denied.stderr).toContain('what still passes');
+              expect(repo.asPlain(said.denied.stderr)).toMatchSnapshot();
             });
             then('an edit of it passes, and one beside it is denied', () => {
               expect(said.mend.exit).toEqual(0);
@@ -374,6 +401,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
             const denied = await call('pwd');
             expect(denied.exit).toEqual(2);
             expect(denied.stderr).toContain('the reef is closed');
+            expect(repo.asPlain(denied.stderr)).toMatchSnapshot();
             const del = getDelCall(denied.stderr);
             expect(del).toContain('guard.reef');
             const mend = await edit(`${ROLE}/skills/guard.reef.sh`);
@@ -414,6 +442,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
             const denied = await call('pwd');
             expect(denied.exit).toEqual(2);
             expect(denied.stderr).toContain('its skill was not found');
+            expect(repo.asPlain(denied.stderr)).toMatchSnapshot();
             expect((await edit(`${ROLE}/mech.yml`)).exit).toEqual(0);
             repo.putMech([
               'triggs:',
@@ -498,6 +527,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
       then('any other is denied', () => {
         expect(said.other.exit).toEqual(2);
         expect(said.other.stderr).toContain('it crashed, exit 1');
+        expect(repo.asPlain(said.other.stderr)).toMatchSnapshot();
       });
     });
   });
@@ -551,6 +581,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
         for (const word of ['wax the board', 'mind the fins', 'the wax is off'])
           expect(json['reason']).toContain(word);
         expect(json['systemMessage']).toContain('the tide is out');
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
       });
     });
 
@@ -573,6 +604,8 @@ describe('hooks.dispatch.mech.acceptance', () => {
         }
         expect(getDelCall(asWords(said.first))).toEqual('');
         expect(getDelCall(asWords(said.third))).toContain('note.slow');
+        expect(repo.asPlain(asWords(said.first))).toMatchSnapshot();
+        expect(repo.asPlain(asWords(said.third))).toMatchSnapshot();
       });
       then('its peer ran each time', () => {
         expect(said.count).toEqual(3);
@@ -624,6 +657,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(isRefused(said.first)).toEqual(true);
         expect(asWords(said.first)).toContain('dock.check');
         expect(asWords(said.first)).toContain('call a keeper from it');
+        expect(repo.asPlain(asWords(said.first))).toMatchSnapshot();
         await getUntilSoWithin(() => !isAlive(getDockPid()));
       });
       then('the third tells the quarantine, before that turn can end', () => {
@@ -654,11 +688,31 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(isAlive(getDockPid())).toEqual(true);
       });
     });
+
+    when('[t2] the hook goes past its wall as the keeper is up', () => {
+      then('the clone is told of the one, and the person of the other', async () => {
+        repo.putSkill('dock.check', 'sleep 60');
+        repo.putMech(
+          asMech([
+            'skills:',
+            '  dock.up: { keeper: { reason: boats tie up at it } }',
+            '  dock.check: { budget: { time: { wall: PT2S } } }',
+          ]),
+        );
+        const said = await stop(repo, 'first');
+        expect(said.exit).toEqual(0);
+        const json: Record<string, unknown> = JSON.parse(said.stdout);
+        expect(json['decision']).toEqual('block');
+        expect(json['reason']).toContain('dock.check');
+        expect(json['reason']).toContain('time.wall');
+        expect(json['systemMessage']).toContain('boats tie up at it');
+        expect(isAlive(getDockPid())).toEqual(true);
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+      });
+    });
   });
 
   given('[case7] a package whose guards are of the older words', () => {
-    const PACKAGE = 'rhachet-roles-surfschool';
-    const SKILLS = '.agent/repo=surfschool/role=surfer/skills';
     const ASK = {
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
@@ -711,19 +765,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
       // as the last release's build wrote it: this one's asks for budgets
       writeFileSync(
         join(built.path, 'rhachet.repo.yml'),
-        [
-          'slug: surfschool',
-          'readme: readme.md',
-          'roles:',
-          '  - slug: surfer',
-          '    readme: roles/surfer/readme.md',
-          '    briefs:',
-          '      dirs: roles/surfer/briefs',
-          '    skills:',
-          '      dirs: roles/surfer/skills',
-          '    boot: roles/surfer/boot.yml',
-          '',
-        ].join('\n'),
+        [...MANIFEST, ''].join('\n'),
       );
       symlinkSync(built.path, join(made.gitroot, 'node_modules', PACKAGE));
       made.put('package.json', [
@@ -776,6 +818,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(said.exit).toEqual(2);
         expect(said.stderr).toContain('guard gave no verdict');
         expect(said.stderr).toContain('time.wall');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
       });
     });
 
@@ -813,7 +856,171 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect((await call(del)).exit).toEqual(0);
         expect((await repo.rhx(del.split(' ').slice(1))).exit).toEqual(0);
         expect((await call('pwd')).exit).toEqual(0);
+        expect(repo.asPlain(said.fourth.stderr)).toMatchSnapshot();
       });
     });
+  });
+
+  given('[case8] a package with a guard that crashes, and a typo', () => {
+    const MOD = '.agent/repo=.mods/role=surfer';
+    const TORN = 'the tide table is torn';
+
+    /** a version of it takes the place of the one before in one step, as an install does */
+    const setInstalled = (of: {
+      repo: Repo;
+      version: string;
+      reef: string;
+    }): void => {
+      const built = genTestRolePackage({
+        slug: 'mech-hooks-package-of-triggs',
+        roles: [
+          {
+            slug: 'surfer',
+            files: {
+              'boot.yml': 'briefs:\n  say:\n    - briefs/tides.md\n',
+              'briefs/tides.md': 'read the tide first\n',
+              'mech.yml': [
+                'budgit: {}',
+                'triggs:',
+                '  hook:',
+                ...asTriggOfEachTool('rhx guard.tide'),
+                ...asTriggOfEachTool('rhx guard.reef'),
+                '',
+              ].join('\n'),
+              'skills/guard.tide.sh': `#!/usr/bin/env bash\necho "${TORN}" >&2\nexit 1\n`,
+              'skills/guard.reef.sh': `#!/usr/bin/env bash\n${of.reef}\n`,
+            },
+            build: {},
+          },
+        ],
+      });
+      writeFileSync(
+        join(built.path, 'rhachet.repo.yml'),
+        [...MANIFEST, '    mech: roles/surfer/mech.yml', ''].join('\n'),
+      );
+      writeFileSync(
+        join(built.path, 'package.json'),
+        JSON.stringify({
+          name: PACKAGE,
+          version: of.version,
+          main: 'index.js',
+        }),
+      );
+      const place = join(of.repo.gitroot, 'node_modules', PACKAGE);
+
+      // each version stays, as in a package manager's own dir, and so the teardown finds it
+      symlinkSync(
+        built.path,
+        join(place, '..', `.${PACKAGE}@${of.version}`),
+      );
+      symlinkSync(built.path, `${place}.next`);
+      renameSync(`${place}.next`, place);
+    };
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'mech-hooks-mod',
+        skills: { 'wax.board': 'echo waxed' },
+        mech: ['skills: {}'],
+      });
+      setInstalled({ repo: made, version: '1.0.0', reef: asGuard('dive') });
+      made.put('package.json', [
+        JSON.stringify({
+          name: 'surfshop',
+          devDependencies: {
+            'rhachet-brains-anthropic': '*',
+            [PACKAGE]: '1.0.0',
+          },
+        }),
+      ]);
+      const init = await made.rhx(['init', '--roles', 'surfer']);
+      return { ...made, init };
+    });
+    afterAll(() => repo.teardown());
+    const call = (command: string): Promise<CliSaid> =>
+      repo.fire('PreToolUse', asBashCall(command));
+
+    /** one call after another, for as long as that work goes on */
+    const callWhile = async (
+      work: Promise<CliSaid>,
+    ): Promise<{ work: CliSaid; calls: CliSaid[] }> => {
+      const calls: CliSaid[] = [];
+      let isOver = false;
+      const done = work.finally(() => {
+        isOver = true;
+      });
+      while (!isOver) calls.push(await call('swim dive'));
+      return { work: await done, calls };
+    };
+
+    when('[t0] it is as published', () => {
+      then('its guard gives no verdict, so each call is denied', async () => {
+        expect(repo.init.exit).toEqual(0);
+        const said = await call('pwd');
+        expect(said.exit).toEqual(2);
+        expect(said.stderr).toContain('guard gave no verdict');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+      });
+      then('its typo is told to the person alone, at each turn', async () => {
+        for (const _ of [1, 2]) {
+          const said = await stop(repo, 'first');
+          expect(said).toMatchObject({ exit: 0, stderr: '' });
+          const json: Record<string, unknown> = JSON.parse(said.stdout);
+          expect(Object.keys(json)).toEqual(['systemMessage']);
+          expect(json['systemMessage']).toContain('budgit');
+          expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+        }
+      });
+    });
+
+    when('[t1] a mod here mends it', () => {
+      then('an edit of the mod passes, and then the mended one judges', async () => {
+        const mend = await repo.fire(
+          'PreToolUse',
+          asEditCall(join(repo.gitroot, MOD, 'skills', 'guard.tide.sh')),
+        );
+        expect(mend.exit).toEqual(0);
+        mkdirSync(join(repo.gitroot, MOD, 'skills'), { recursive: true });
+        repo.put(join(MOD, 'boot.yml'), ['of: surfschool/surfer@1.0.0']);
+        repo.putSkill('guard.tide', asGuard('swim'), MOD);
+        expect((await call('rhx init')).exit).toEqual(0);
+        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        expect((await call('pwd')).exit).toEqual(0);
+        expect((await call('swim')).stderr).toContain('no swim today');
+        expect((await call('dive')).stderr).toContain('no dive today');
+      });
+    });
+
+    // a view is swapped in by two renames, so a call may find no file just then; the published one it never finds
+    for (const [at, { about, args }] of [
+      { about: 'a bare init runs', args: ['init'] },
+      {
+        about: 'an init that names its role runs',
+        args: ['init', '--roles', 'surfer'],
+      },
+      { about: 'it goes up a version, and an init runs', args: ['init'] },
+    ].entries())
+      when(`[t${at + 2}] ${about} amid a stream of calls`, () => {
+        const said = useBeforeAll(async () => {
+          if (at === 2)
+            setInstalled({ repo, version: '1.1.0', reef: asGuard('dive\\|sail') });
+          return callWhile(repo.rhx(args));
+        });
+
+        then('each call is denied, and none by the published one', () => {
+          expect(said.work.exit).toEqual(0);
+          expect(said.calls.length).toBeGreaterThan(0);
+          for (const one of said.calls) {
+            expect(one.exit).toEqual(2);
+            expect(one.stderr).not.toContain(TORN);
+          }
+        });
+        then('after it, the mended one judges', async () => {
+          expect((await call('pwd')).exit).toEqual(0);
+          expect((await call('swim')).stderr).toContain('no swim today');
+        });
+        then('and the published peer is that of the version here', async () => {
+          expect((await call('sail')).exit).toEqual(at === 2 ? 2 : 0);
+        });
+      });
   });
 });

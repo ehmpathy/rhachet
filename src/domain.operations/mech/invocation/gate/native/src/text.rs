@@ -16,10 +16,6 @@ pub fn fnv64_hex(text: &[u8]) -> String {
     format!("{:016x}", fnv64(text))
 }
 
-pub fn hash8(text: &str) -> String {
-    fnv64_hex(text.as_bytes())[..8].to_string()
-}
-
 const SEGMENT_BYTES_MOST: usize = 200;
 
 /// a uri → one segment of a path: `asPathSegmentOfUri`
@@ -136,7 +132,7 @@ impl Mech {
     }
 }
 
-/// is a text one that `hash8` could have made
+/// is a text one that typescript's `asHash8` could have made
 fn is_hash8(text: &str) -> bool {
     text.len() == 8
         && text
@@ -192,7 +188,7 @@ mod tests {
                 panic!("three fields: {line}");
             };
             let ours = match kind.as_str() {
-                "hash8" => Some(hash8(text)),
+                "hash8" => Some(fnv64_hex(text.as_bytes())[..8].to_string()),
                 "dir" => Mech::of(text).and_then(|mech| {
                     let role = mech.role_address();
                     Some(format!(".agent/.cache/{role}/{}", mech.own))

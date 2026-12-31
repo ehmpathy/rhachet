@@ -170,7 +170,10 @@ describeBrainLiveOnDemand(
 
         then('its answer is what it said, and no more', () => {
           expect(said.exit).toEqual(0);
-          expect(said.stdout.trim()).toEqual('HELLO');
+
+          // claude itself shows its terminal's cursor again as it ends
+          const words = said.stdout.replace(/\u001b\[\?25h/g, '').trim();
+          expect(words).toEqual('HELLO');
         });
         then('it was told naught of ours', () => {
           const lines = getAllTranscriptLines({
