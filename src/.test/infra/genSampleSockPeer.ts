@@ -11,6 +11,7 @@ import { join } from 'node:path';
 export const genSampleSockPeer = async (input: {
   onLine: (line: string, nth: number) => string | 'close' | 'keep-silent';
 }) => {
+  // .tempdir.exempt = unix socket path cap
   const dir = mkdtempSync(join(tmpdir(), 'sock-'));
   const path = join(dir, 'peer.sock');
   const heard: string[] = [];
