@@ -1081,16 +1081,17 @@ export const expectCloneSaySuccessTree = (input: {
   // (a probe-blind or feed-not-live peer earns a degrade leaf; a healthy one earns none). so a
   // single snapshot key holds only the head, and the shape of what may follow it is checked here
   //
-  // ⚠️ .why NOT a line count = `said to` has FOUR renders, three of which carry a degrade leaf
-  //   (`feed faulted`, `feed not live`, `probe-blind`). an `=== 1` check would redden against a
+  // ⚠️ .why NOT a line count = `said to` has several renders, most of which carry a degrade leaf
+  //   (`feed faulted`, `feed not live`, `probe-blind`, `socket closed`, `screen probe
+  //   unanswered`). an `=== 1` check would redden against a
   //   legitimate degrade — a false failure on a peer that is merely older than the read channel
   const verdict = matched[1];
   const lines = asSnapshotSafe(input.stdout).trimEnd().split('\n');
   const tail = lines.slice(1);
-  const strays = tail.filter((line) => !/^ {3}└─ 🟡 /.test(line));
+  const strays = tail.filter((line) => !/^ {3}└─ 👉 /.test(line));
   if (strays.length)
     throw new ConstraintError(
-      'a clone say success tree carried a tail line that is not a `└─ 🟡` leaf',
+      'a clone say success tree carried a tail line that is not a `└─ 👉` leaf',
       {
         verdict,
         strays,
@@ -1153,9 +1154,9 @@ export const expectCloneSaySuccessTree = (input: {
  *
  *     😶🎙️ said to @:driver
  *     😶🎙️ said to @:oldpeer
- *        └─ 🟡 probe-blind (older clone) — verified by transcript; re-enroll for the full read
+ *        └─ 👉 probe-blind (older clone) — verified by transcript; re-enroll for the full read
  *     😶🎙️ enqueued for @:busybrain — mid-turn; lands next
- *        └─ 🟡 held behind the active turn, not yet taken — …
+ *        └─ 👉 held behind the active turn, not yet taken — …
  *
  *   ⚠️ and a per-branch key is NOT the escape: the acceptance runner passes no `--ci`, so an
  *   unwritten key is WRITTEN on first encounter rather than failed. a branch that ran once in
@@ -1164,7 +1165,7 @@ export const expectCloneSaySuccessTree = (input: {
  *   the content must be the render-invariant head
  *
  * .note = the tail the mask drops is not lost — `expectCloneSaySuccessTree` asserts its SHAPE:
- *   at most one leaf, every tail line a `   └─ 🟡 ` leaf, and for `enqueued for` that leaf plus
+ *   at most one leaf, every tail line a `   └─ 👉 ` leaf, and for `enqueued for` that leaf plus
  *   a detail suffix are both mandatory
  * .note = it THROWS on a non-success stdout rather than mask it. a masker that quietly returned
  *   a garbled string would snap a lie and read as a pass (`rule.forbid.failhide`)

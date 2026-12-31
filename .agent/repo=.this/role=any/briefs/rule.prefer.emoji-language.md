@@ -34,8 +34,8 @@ every glyph fills exactly one slot:
 | **domain-root** | roots a DOMAIN's output | `🔐` keyrack · `🎭` actor · `😶` clone · `🧹` clone prune · `📦` upgrade · `🧢` role · `🥾` boot · `🧮` measurement · `🪝` hooks |
 | **verb-artifact** | names the OPERATION, inline after the `😶` clone face | `🎙️` clone say (speak in) · `🎧` clone get (listen out) |
 | **error-class** | names the fault owner — one of exactly two | `✋` caller-must-fix · `💥` server-must-fix |
-| **status-leaf** | one fact about a step | `✨` success · `✓`/`✗` ok/fail · `🫧` absent · `♻️` reuse · `🟡` degraded |
-| **callout** | an actionable advisory | `💡` tip · `🟡` caution |
+| **status-leaf** | one fact about a step | `✨` success · `✓`/`✗` ok/fail · `🫧` absent · `♻️` reuse · `👉` degraded |
+| **callout** | an actionable advisory | `💡` tip · `👉` warn |
 | **notice** | a one-line stderr fact about the run, no fault | `ℹ` |
 | **connection** | a literal socket / port / connection | `🔌` reach a clone |
 | **lookup** | a discover/read operation | `🔭` |
@@ -77,8 +77,9 @@ root; a rhachet tree roots on its domain glyph.
 | `🪝` | domain-root | **hooks** (`🪝 apply hooks to brains…`, `🪝 hook dispatchers set`, and the dispatcher's stderr tail `🪝 hooks.dispatch <event> blocked by <rule>`) — a hook is what a brain's events catch on, so the glyph names the domain rather than a mood. registered on purpose: the role-hook sync and the hook dispatcher speak it, `🧢` roots the role surfaces but not the brain's event hooks, and the dispatcher's tail must name the speaker in a line claude shows beside a rule's own stderr. `U+1FA9D` is `East_Asian_Width=W`, so it renders two cells wide on every terminal |
 | `🔌` | connection | a literal socket / port (`🔌 reach this clone`) |
 | `💡` | callout | an actionable tip (`💡 tip` header — see below) |
-| `🟡` | callout · status-leaf | a caution, and a **degraded** leaf — a step that succeeded on a weaker basis than the full one (`🟡 probe-blind (older clone) — verified by transcript`). registered here on purpose: it is the width-safe caution glyph, and `✨`/`🫧`/`♻️` cover only success, absence, and reuse, so a partial success had no leaf of its own |
-| `⚠️` | callout | a caution — **superseded by `🟡` for new output**, see `.forbidden` |
+| `👉` | callout · status-leaf | **the warn glyph** — a caution, and a **degraded** leaf: a step that succeeded on a weaker basis than the full one (`👉 probe-blind (older clone) — verified by transcript`). a pointer, never a stop sign: it directs the eye to one fact and lets the run go on, where `✋` owns the halt. `U+1F449` is `East_Asian_Width=W`. etymology: `choice.warn-glyph` |
+| `🟡` | callout · status-leaf | a caution — **superseded by `👉` for new output**, see `.forbidden`. a colored circle reads as a traffic light, the family of the halt glyphs, so a warn that wore it asked the human to stop for a line that needed no stop |
+| `⚠️` | callout | a caution — **superseded by `👉` for new output**, see `.forbidden` |
 | `ℹ` | notice | a one-line stderr fact about the run that is no fault: a state the human may want to know, often with its cure in the same line (`ℹ no grove at …`, `ℹ no tty on stdin, so this clone is minted at depth 1 …`, `ℹ another rhx process holds …`). registered on purpose: enroll, clone say, auth and the repo mutex already speak it, and no other slot fits a line that is neither a fault (`✋`/`💥`), a leaf of a tree, nor a callout node. every extant use is bare, with no U+FE0F selector, so new lines stay bare too |
 
 ## .forbidden
@@ -86,8 +87,9 @@ root; a rhachet tree roots on its domain glyph.
 | glyph | why | use instead |
 |-------|-----|-------------|
 | `⛈️` | obscures the fault owner and the exit code — a fault is caller-owned or server-owned, never a mood | `✋` (caller) or `💥` (server) |
-| `⚠️` in NEW output | its base `U+26A0` is `East_Asian_Width=Ambiguous` per UAX #11, so a terminal reserves one cell where an emoji font paints two and every column to its right shifts — with no error to report it. `rule.forbid.width-ambiguous-glyphs` (bhrain/telepath) measures the palette: 25 of 26 glyphs are `W`, and this is the one exception. extant occurrences stay until disturbed | `🟡` |
-| bare `⚠` / `♻` (no U+FE0F selector) | render monochrome on some terminals — a cross-terminal drift | `🟡` / the colorful `♻️` |
+| `🟡` in NEW output | a warn is a pointer, not a stop sign; a colored circle reads as a traffic light and makes the human stop to decode a line that asked for no halt (`choice.warn-glyph`). extant occurrences stay until a change touches their line | `👉` |
+| `⚠️` in NEW output | its base `U+26A0` is `East_Asian_Width=Ambiguous` per UAX #11, so a terminal reserves one cell where an emoji font paints two and every column to its right shifts — with no error to report it. `rule.forbid.width-ambiguous-glyphs` (bhrain/telepath) measures the palette: 25 of 26 glyphs are `W`, and this is the one exception. extant occurrences stay until disturbed | `👉` |
+| bare `⚠` / `♻` (no U+FE0F selector) | render monochrome on some terminals — a cross-terminal drift | `👉` / the colorful `♻️` |
 | `🐚` as a rhachet root | a supplier-role (seaturtle) glyph, not this repo's | the domain glyph (`🎭`, `😶`, `🧹`, …) |
 | a role-mascot on a rhachet-generic line | the framework has no voice | a neutral slot |
 
@@ -148,6 +150,7 @@ mouthless face whose **voice comes from its roles**. full etymology: `choice.clo
 ## .see also
 
 - `choice.clone-glyph` — the etymology behind `😶` (an exact replica of the actor's DNA; its voice comes from its roles)
+- `choice.warn-glyph` — the etymology behind `👉` (a pointer that directs the eye, never a stop sign)
 - `rule.forbid.width-ambiguous-glyphs` (bhrain/telepath) — the UAX #11 width class that supersedes `⚠️` here
 - `rule.require.keyrack-emoji-palette` — the domain-palette precedent
 - `ergonomist/briefs/cli/rule.require.treestruct-output.md` — the generic tree grammar (`├─`/`└─`)

@@ -48,9 +48,9 @@ describe('clone say tree readers', () => {
   const HEAD_RELEASED = '😶🎙️ said to @:1a2b3c4d';
   const HEAD_ENQUEUED = '😶🎙️ enqueued for @:busy — mid-turn; lands next';
   const LEAF_HOLD =
-    '   └─ 🟡 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent';
+    '   └─ 👉 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent';
   const LEAF_PROBE_BLIND =
-    '   └─ 🟡 probe-blind (older clone) — verified by transcript; re-enroll for the full read';
+    '   └─ 👉 probe-blind (older clone) — verified by transcript; re-enroll for the full read';
 
   const SERIAL = '1a2b3c4d-1111-2222-3333-444455556666';
 
@@ -159,7 +159,20 @@ describe('clone say tree readers', () => {
           }),
         );
         expect(error).toBeInstanceOf(ConstraintError);
-        expect(error.message).toContain('not a `└─ 🟡` leaf');
+        expect(error.message).toContain('not a `└─ 👉` leaf');
+      });
+    });
+
+    when('[t0.1] a leaf wears the superseded 🟡 glyph', () => {
+      then('it is refused — the say tail warns with 👉, never 🟡', () => {
+        const error = getError(() =>
+          expectCloneSaySuccessTree({
+            stdout: `${HEAD_RELEASED}\n${LEAF_PROBE_BLIND.replace('👉', '🟡')}\n`,
+            serial: SERIAL,
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain('not a `└─ 👉` leaf');
       });
     });
 

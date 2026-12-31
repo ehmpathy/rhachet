@@ -14,7 +14,7 @@ exports[`rhx clone reach (acceptance) given: [case11] a clone mid-turn (busy) th
 
 exports[`rhx clone reach (acceptance) given: [case11] a clone mid-turn (busy) that holds the message when: [t0] a say to the busy clone (default --await enqueue) then: the enqueued stdout format is locked (visual spot-check) 1`] = `
 "😶🎙️ enqueued for @:busybrain — mid-turn; lands next
-   └─ 🟡 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent
+   └─ 👉 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent
 "
 `;
 
