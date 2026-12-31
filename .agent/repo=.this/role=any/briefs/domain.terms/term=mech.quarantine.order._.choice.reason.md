@@ -9,7 +9,7 @@ ours is there: the skill, the reason, the time, and who set it.
 |---|---|
 | `inmate` | who is confined, and no more: not by whom, nor why |
 | `record` | what a ledger has (`term=mech.budget.ledger`), written once; an order is in force, and goes |
-| `entry` | what registers a skill on a trigg (`term=mech.trigg`) |
+| `entry` | one of a list, and no more: it says neither who is confined nor why |
 
 ## .evidence
 

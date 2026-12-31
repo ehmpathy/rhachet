@@ -97,7 +97,7 @@ describe('rhx roles mech quarantine', () => {
       then('a machine reads the same by field', async () => {
         const { stdout } = await exec(cwd, ['get', '--output', 'json']);
         expect(JSON.parse(stdout)).toMatchObject({
-          scope: 'tree',
+          scope: { kind: 'tree', tree: expect.any(String) },
           quarantined: [
             {
               reach: { skill: WAX, trigg: 'call', clone: null },

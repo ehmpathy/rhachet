@@ -66,14 +66,14 @@ export const getOneRoleMechFileReadFound = (input: {
     return false;
   });
 
-  // each entry, by the skill its call leads to
+  // each trigg, by the skill its call leads to
   const asFound = <TKind extends RoleTriggKind>(
     kind: TKind,
-    entries: RoleMechManifestTrigg<TKind>[],
+    triggs: RoleMechManifestTrigg<TKind>[],
   ): RoleMechManifestTrigg<TKind>[] =>
-    entries.filter((entry) => {
+    triggs.filter((trigg) => {
       const { lack, call } = getOneSkillOfInvoke({
-        invoke: entry.invoke,
+        invoke: trigg.invoke,
         skills,
       });
       if (lack === null) return true;
@@ -82,8 +82,8 @@ export const getOneRoleMechFileReadFound = (input: {
       setSkipped({
         place: asPlaceOfMechTrigg({
           kind,
-          source: entry.source,
-          invoke: entry.invoke,
+          source: trigg.source,
+          invoke: trigg.invoke,
         }),
         what: lack,
       });

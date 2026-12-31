@@ -14,7 +14,7 @@ term.synonyms.forbidden:
 ## .what
 
 **the work: one executable a role ships, run as `rhx <skill>`.** a mech is a skill or a trigg, never
-both: the skill is what runs, and a trigg is an entry that runs it. a human or a clone may also run a
+both: the skill is what runs, and a trigg says when it runs. a human or a clone may also run a
 skill with no trigg at all. a skill belongs to a role, and its address is `skill://repo=<repo>/role=<role>/skill=<skill>`;
 what fires a trigg belongs to none.
 

@@ -3,14 +3,14 @@ import type { TreeNode } from '@src/utils/asTreeNodeLines';
 import type { RoleTriggFound } from './getAllRoleTriggsOfRepo';
 
 /**
- * .what = an entry, in the words a list has for it: for which events, and what keeps it from a run here
+ * .what = a trigg, in the words a list has for it: for which events, and what keeps it from a run here
  *
  * .note = its role is told only where that isn't the role of its skill
  */
 export const asRoleTriggTexts = (input: {
-  entry: RoleTriggFound;
+  found: RoleTriggFound;
 }): string[] => {
-  const { filter, role, skill, carrier } = input.entry;
+  const { filter, role, skill, carrier } = input.found;
   const isOfPeer =
     role !== null &&
     !skill?.includes(`://repo=${role.repo}/role=${role.role}/`);
@@ -34,21 +34,21 @@ export const asRoleTriggTexts = (input: {
 };
 
 /**
- * .what = entries → a branch per trigg, with each skill it runs below it
+ * .what = triggs → a branch per address, with each skill that runs there below it
  */
 export const asRoleTriggNodes = (input: {
-  entries: RoleTriggFound[];
+  triggs: RoleTriggFound[];
 }): TreeNode[] => {
-  const { entries } = input;
-  const triggs = [...new Set(entries.flatMap((one) => [one.trigg]))];
-  return triggs.flatMap((trigg) => {
-    const own = entries.filter((one) => one.trigg === trigg);
+  const { triggs } = input;
+  const addresses = [...new Set(triggs.flatMap((one) => [one.trigg]))];
+  return addresses.flatMap((address) => {
+    const own = triggs.filter((one) => one.trigg === address);
     return [
       {
-        text: trigg,
-        below: own.flatMap((entry): TreeNode[] => {
-          const { skill, lack, invoke } = entry;
-          const text = [skill ?? invoke, ...asRoleTriggTexts({ entry })].join(
+        text: address,
+        below: own.flatMap((found): TreeNode[] => {
+          const { skill, lack, invoke } = found;
+          const text = [skill ?? invoke, ...asRoleTriggTexts({ found })].join(
             ' · ',
           );
           const twins = own.filter((one) => one.skill === skill);

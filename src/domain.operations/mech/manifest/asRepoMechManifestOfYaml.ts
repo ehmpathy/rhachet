@@ -41,10 +41,10 @@ export const asRepoMechManifestOfYaml = (input: {
     node: headers.nodes.triggs ?? null,
     yaml,
   });
-  const reads = Array.from(listed.entries, (entry) => ({
-    ...asRepoMechManifestTriggOfYamlNode({ ...entry, yaml }),
-    kind: entry.kind,
-    line: entry.line,
+  const reads = Array.from(listed.triggs, (trigg) => ({
+    ...asRepoMechManifestTriggOfYamlNode({ ...trigg, yaml }),
+    kind: trigg.kind,
+    line: trigg.line,
   }));
   const twins = reads.filter(
     (read, at) =>
@@ -89,8 +89,8 @@ export const asRepoMechManifestOfYaml = (input: {
           file: yaml.file,
           line: read.line,
           place: read.place,
-          what: `'${read.trigg?.source}' has an entry above this one. keep one of the two`,
-          binds: 'the entry above it',
+          what: `'${read.trigg?.source}' has a trigg above this one. keep one of the two`,
+          binds: 'the trigg above it',
           owner: yaml.owner,
         },
       ]),

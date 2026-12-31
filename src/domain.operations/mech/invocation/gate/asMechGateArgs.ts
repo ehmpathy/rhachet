@@ -8,7 +8,7 @@ import type { MechGateFlagOf } from './MECH_GATE_FLAGS';
 /**
  * .what = what an invocation is on, and what the gate has to know of that kind alone
  *
- * .note = `invoke` is an entry's call as its role wrote it. a direct call has none here: what a person
+ * .note = `invoke` is a trigg's call as its role wrote it. a direct call has none here: what a person
  *   typed may have a secret in it, and is never written down
  */
 export type MechGateTrigg =
@@ -18,14 +18,14 @@ export type MechGateTrigg =
       address: `cron://${string}`;
       invoke: string;
       role: RoleLinkRef;
-      entry: string;
+      trigg8: string;
     }
   | {
       kind: 'sock';
       address: `sock://${string}`;
       invoke: string;
       role: RoleLinkRef;
-      entry: string;
+      trigg8: string;
 
       /** may a key that this one breaks strike its skill? a later try of one event may not */
       strikes: 'yes' | 'no';
@@ -108,23 +108,23 @@ const getAllFlagsOf = (
       role: null,
     } satisfies FlagsOf<'call'>;
 
-  const ofEntry = {
+  const ofTrigg = {
     ...any,
     trigg: [trigg.address],
     invoke: [trigg.invoke],
     role: [`${trigg.role.repo}/${trigg.role.role}`],
   };
   if (trigg.kind === 'cron')
-    return { ...ofEntry, entry: [trigg.entry] } satisfies FlagsOf<'cron'>;
+    return { ...ofTrigg, trigg8: [trigg.trigg8] } satisfies FlagsOf<'cron'>;
   if (trigg.kind === 'sock')
     return {
-      ...ofEntry,
-      entry: [trigg.entry],
+      ...ofTrigg,
+      trigg8: [trigg.trigg8],
       strikes: trigg.strikes === 'no' ? ['no'] : null,
     } satisfies FlagsOf<'sock'>;
   const { dir } = trigg;
   return {
-    ...ofEntry,
+    ...ofTrigg,
     plain: trigg.hook === 'plain' ? [] : null,
     timeout: asSeconds(trigg.timeout),
     within: asSeconds(trigg.within),

@@ -24,7 +24,7 @@ export interface RoleMechsOfRef {
 }
 
 /**
- * .what = the limits of one kind of invocation: who it is of, on which trigg, by which entry
+ * .what = the limits of one kind of invocation: who it is of, on which trigg, and by whose call
  *
  * .note = `mech` is an address, or `<role>/*` for a role's other skills, or `*` for any other
  * .note = `trigg`, `invoke`, and `role` are `*` where the limits are for whichever there is
@@ -43,8 +43,8 @@ export interface MechBudgetChosen {
  * .why = a budget has up to seven layers, and a start may cost a millisecond. so each choice is made
  *   here, once, and the gate compares no two numbers (F296)
  *
- * .note = a trigg that the repo caps has its own limits ahead of the ones for any trigg
- * .note = an entry has its own whether or not it has a budget, so an invocation is told by who made it
+ * .note = an address that the repo caps has its own limits ahead of the ones for any
+ * .note = each trigg a role declares has its own, whether or not it has a budget, so an invocation is told by who made it
  *   (F158)
  */
 export const getAllMechBudgetsChosen = (input: {
@@ -57,15 +57,13 @@ export const getAllMechBudgetsChosen = (input: {
   const capOf = (trigg: string): MechBudget | null =>
     caps.find((cap) => cap.trigg === trigg)?.budget ?? null;
 
-  // each entry, by the skill its call leads to
-  const ofEntries = roles.flatMap(({ ref, mechs }) =>
-    mechs.triggs.flatMap((entry): MechBudgetChosen[] => {
-      const { skill } = getOneSkillOfInvoke({
-        invoke: entry.invoke,
-        skills: input.skills,
-      });
-      const trigg = asTriggOfSource(entry).trigg?.address;
-      if (!skill || !trigg) return [];
+  // each trigg, by the skill its call leads to
+  const ofTriggs = roles.flatMap(({ ref, mechs }) =>
+    mechs.triggs.flatMap((trigg): MechBudgetChosen[] => {
+      const { invoke, budget } = trigg;
+      const { skill } = getOneSkillOfInvoke({ invoke, skills: input.skills });
+      const address = asTriggOfSource(trigg).trigg?.address;
+      if (!skill || !address) return [];
       const owner = roles.find(
         (one) => one.ref.repo === skill.repo && one.ref.role === skill.role,
       );
@@ -75,23 +73,23 @@ export const getAllMechBudgetsChosen = (input: {
       return [
         {
           mech: asSkillAddress({ ...skill, skill: skill.slug }),
-          trigg,
-          invoke: entry.invoke,
+          trigg: address,
+          invoke,
           role: asRoleAddress(ref),
           limits: getOneMechBudgetForInvocation({
-            entry: entry.budget,
+            trigg: budget,
             skill: skillBudget ?? null,
             role: owner?.mechs.budget ?? null,
             repo,
-            trigg: capOf(trigg),
+            cap: capOf(address),
           }),
         },
       ];
     }),
   );
 
-  // whichever entry: on each capped trigg, then on any
-  const asOnAnyEntry = (one: {
+  // whoever's call: at each capped address, then at any
+  const asOnAnyTrigg = (one: {
     mech: string;
     skill: MechBudget | null;
     role: MechBudgetLayers | null;
@@ -102,23 +100,23 @@ export const getAllMechBudgetsChosen = (input: {
       invoke: '*',
       role: '*',
       limits: getOneMechBudgetForInvocation({
-        entry: null,
+        trigg: null,
         skill: one.skill,
         role: one.role,
         repo,
-        trigg: cap.budget,
+        cap: cap.budget,
       }),
     }));
   const ofSkills = roles.flatMap(({ mechs }) =>
     getAllMechsOfRole({ mechs }).flatMap(({ address, budget }) =>
       budget
-        ? asOnAnyEntry({ mech: address, skill: budget, role: mechs.budget })
+        ? asOnAnyTrigg({ mech: address, skill: budget, role: mechs.budget })
         : [],
     ),
   );
   const ofRoles = roles.flatMap(({ ref, mechs }) =>
     hasPer(mechs.budget)
-      ? asOnAnyEntry({
+      ? asOnAnyTrigg({
           mech: `${asRoleAddress(ref)}/*`,
           skill: null,
           role: mechs.budget,
@@ -127,10 +125,10 @@ export const getAllMechBudgetsChosen = (input: {
   );
 
   // any other, where the repo says aught
-  const ofRepo = asOnAnyEntry({ mech: '*', skill: null, role: null }).filter(
+  const ofRepo = asOnAnyTrigg({ mech: '*', skill: null, role: null }).filter(
     (one) => one.trigg !== '*' || hasPer(repo),
   );
-  return [...ofEntries, ...ofSkills, ...ofRoles, ...ofRepo];
+  return [...ofTriggs, ...ofSkills, ...ofRoles, ...ofRepo];
 };
 
 /**

@@ -22,8 +22,8 @@ const SAMPLES: Record<RoleTriggKind, string> = {
 };
 
 /**
- * .what = one entry of `triggs:` in the repo's file → a cap or a ban of one trigg, or why it is skipped
- * .why = a ban takes entries of every role away, so one that is part read must take none
+ * .what = one trigg of `triggs:` in the repo's file → a cap or a ban at one address, or why it is skipped
+ * .why = a ban takes triggs of every role away, so one that is part read must take none
  */
 export const asRepoMechManifestTriggOfYamlNode = (input: {
   node: Node | null;
@@ -73,7 +73,7 @@ export const asRepoMechManifestTriggOfYamlNode = (input: {
     return asSkipped({
       what: asLackOfMechYamlKey({
         key: stray.key,
-        of: "an entry of the repo's file",
+        of: "a trigg of the repo's file",
         keys: KEYS,
         yaml,
       }),

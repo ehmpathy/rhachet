@@ -20,14 +20,14 @@ import { asMechBudgetValuesWithinWhole } from './asMechBudgetValuesWithinWhole';
 
 const DISK_OF_KEEPER =
   'keepers take no disk limit yet. take the key out, or the `keeper` word';
-const BOX_OF_ENTRY =
+const BOX_OF_TRIGG =
   "it goes into its keeper's box, which is one for every trigg, so that skill's own budget caps it. write it at the skill";
 
 /**
  * .what = a role's manifest, its mod already over it, with no value that can't be kept, and a fault for
  *   each that was there
  * .why = each part fits its whole within one file (`[i004]`), and a keeper's box is one for every trigg,
- *   so an entry can't cap it
+ *   so a trigg can't cap it
  *
  * .note = what is above a maximum is named here, and lowered as an invocation's limits are chosen
  */
@@ -36,7 +36,7 @@ export const asRoleMechManifestCoherent = (input: {
   places: MechManifestPlaces;
 
   /**
-   * .what = the calls, of those its entries make, that lead to a keeper of any role
+   * .what = the calls, of those its triggs make, that lead to a keeper of any role
    */
   invokesOfKeepers: string[];
 }): { manifest: RoleMechManifest; faults: MechManifestFault[] } => {
@@ -125,35 +125,35 @@ export const asRoleMechManifestCoherent = (input: {
     },
   );
 
-  // each entry
+  // each trigg
   const triggFaults: MechManifestFault[] = [];
-  const asEntriesCoherent = <TKind extends RoleTriggKind>(
+  const asTriggsCoherent = <TKind extends RoleTriggKind>(
     kind: TKind,
-    entries: RoleMechManifestTrigg<TKind>[],
+    triggs: RoleMechManifestTrigg<TKind>[],
   ): RoleMechManifestTrigg<TKind>[] =>
-    Array.from(entries, (entry) => {
-      if (!entry.budget) return entry;
-      const isOfKeeper = input.invokesOfKeepers.includes(entry.invoke);
+    Array.from(triggs, (trigg) => {
+      if (!trigg.budget) return trigg;
+      const isOfKeeper = input.invokesOfKeepers.includes(trigg.invoke);
       const { budget, faults } = asCoherent({
-        budget: entry.budget,
-        path: `${asPlaceOfMechTrigg({ kind, source: entry.source, invoke: entry.invoke })}.budget`,
+        budget: trigg.budget,
+        path: `${asPlaceOfMechTrigg({ kind, source: trigg.source, invoke: trigg.invoke })}.budget`,
         refused: isOfKeeper
           ? [
               ...asRefusedOf({ wanted: 'skill-alone', what: DISK_OF_KEEPER }),
-              ...(isGuard({ kind, entry })
+              ...(isGuard({ kind, trigg })
                 ? []
-                : asRefusedOf({ wanted: 'box', what: BOX_OF_ENTRY })),
+                : asRefusedOf({ wanted: 'box', what: BOX_OF_TRIGG })),
             ]
           : [],
       });
       triggFaults.push(...faults);
-      return { ...entry, budget };
+      return { ...trigg, budget };
     });
   const { hook, cron, sock } = manifest.triggs ?? {};
   const triggs = {
-    ...(hook && { hook: asEntriesCoherent('hook', hook) }),
-    ...(cron && { cron: asEntriesCoherent('cron', cron) }),
-    ...(sock && { sock: asEntriesCoherent('sock', sock) }),
+    ...(hook && { hook: asTriggsCoherent('hook', hook) }),
+    ...(cron && { cron: asTriggsCoherent('cron', cron) }),
+    ...(sock && { sock: asTriggsCoherent('sock', sock) }),
   };
   return {
     manifest: {
@@ -188,15 +188,15 @@ const asRefusedOf = (input: {
   });
 
 /**
- * .what = whether an entry may deny a tool call
+ * .what = whether a trigg may deny a tool call
  * .why = a guard never goes into a box, so its own budget binds it by each key
  */
 const isGuard = (input: {
   kind: RoleTriggKind;
-  entry: RoleMechManifestTrigg;
+  trigg: RoleMechManifestTrigg;
 }): boolean => {
-  const { kind, entry } = input;
-  if (kind !== 'hook' || entry.source !== 'hook://brain.onTool') return false;
-  const { filter } = entry;
+  const { kind, trigg } = input;
+  if (kind !== 'hook' || trigg.source !== 'hook://brain.onTool') return false;
+  const { filter } = trigg;
   return !(filter && 'when' in filter && filter.when === 'after');
 };

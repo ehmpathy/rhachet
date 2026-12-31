@@ -38,7 +38,7 @@ evicts only events that are done. so each is owed an invocation.
 3. see whether an invocation is stuck: `rhx get sock://github.events` shows one that is alive, and since when. write a `time.wall` for its skill, then
    `rhx init`: that ends it, with all it started and with no strike, once it is past the wall. read what any invocation printed with `rhx roles mech ledger --invocation <invocation>`
 4. drain them: `rhx init`, an enroll, a `quarantine del`, or the next event set into that sock. each runs every owed event, oldest first
-5. if the skill is gone from the role, remove its entry and run `rhx init`: each event it is owed reads `failed`, `entry-gone`, so the ledger may evict it. drop them
+5. if the skill is gone from the role, remove its trigg and run `rhx init`: each event it is owed reads `failed`, `trigg-gone`, so the ledger may evict it. drop them
    with `rhx del sock://github.events --status failed`
 6. a sender keeps its event and retries: a `set` whose `exid` was kept reads `repeat`, so it runs once
 

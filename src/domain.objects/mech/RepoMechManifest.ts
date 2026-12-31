@@ -20,8 +20,8 @@ export interface RepoMechManifest {
  * .what = a repo's word on one trigg: a cap over each invocation on it, or a ban
  *
  * .note = `source` is the address alone, `hook://brain.onTalk`; never a command with flags
- * .note = `budget` is one more maximum, of the keys an entry may set
- * .note = `forbid` reads as if no role declared an entry there
+ * .note = `budget` is one more maximum, of the keys a trigg may set
+ * .note = `forbid` reads as if no role declared a trigg there
  */
 export type RepoMechManifestTrigg = {
   source: string;

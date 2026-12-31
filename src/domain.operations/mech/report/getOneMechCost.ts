@@ -1,7 +1,11 @@
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
+import { isMechRecordInScope } from '@src/access/daos/daoMechLedger/isMechRecordInScope';
 import { ContextCli } from '@src/domain.objects/ContextCli';
+import type { MechBudgetValues } from '@src/domain.objects/mech/MechBudgetKey';
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
+import type { MechSumOwner } from '@src/domain.objects/mech/MechSumOwner';
+import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
 import {
   isMechPicked,
   type MechReportPick,
@@ -12,6 +16,7 @@ import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMech
 import { asMechCostReport, type MechCostOfMech } from './asMechCostReport';
 import { genMechCostTally } from './genMechCostTally';
 import { genMechSumsTally, type MechSumNear } from './genMechSumsTally';
+import { getAllMechKeepersOfRoles } from './getAllMechKeepersOfRoles';
 import type { MechReportSpan } from './getOneMechReportSpan';
 
 /**
@@ -21,7 +26,7 @@ export interface MechCost {
   mechs: MechCostOfMech[];
 
   /** each role's that has a mech above, then the repo's; one with no sum and no figure isn't there */
-  sums: MechSumNear[];
+  sums: { owner: MechSumOwner; keys: MechSumNear[] }[];
 }
 
 /**
@@ -36,28 +41,25 @@ export const getOneMechCost = async (
   input: {
     span: MechReportSpan;
     pick: MechReportPick;
-
-    /** null for every worktree on the box */
-    tree: { tree: string; tree8: string } | null;
+    scope: MechScope;
   },
   context: { gitroot: string; repo: 'here' | 'none' },
 ): Promise<MechCost> => {
-  const { span, pick, tree } = input;
+  const { span, pick, scope } = input;
   const { gitroot } = context;
   const costs = genMechCostTally();
-  const sums = genMechSumsTally({ tree });
+  const sums = genMechSumsTally({ scope });
   await daoMechLedger.get.all(
     {
       since: span.since,
       until: span.until,
-      tree: tree && { path: tree.tree, tree8: tree.tree8 },
+      scope,
       reach: 'own-or-sums',
     },
     (record) => {
       sums.add(record);
       if (!('invoked' in record) || !record.invoked) return;
-      if (tree && record.tree !== tree.tree && record.tree !== tree.tree8)
-        return;
+      if (!isMechRecordInScope({ record, scope })) return;
       if (!('trigg' in record.invoked)) return;
       if (isMechPicked({ pick, invoked: record.invoked })) costs.add(record);
     },
@@ -72,51 +74,30 @@ export const getOneMechCost = async (
   const mechs = asMechCostReport({
     tallied: costs.get(),
     chosen: mechsHere?.chosen ?? [],
-    keepers: roles.flatMap(({ mechs: { skills, commands } }) => [
-      ...skills.flatMap((one) =>
-        one.keeper
-          ? [
-              {
-                skill: asSkillAddress({
-                  repo: one.repo,
-                  role: one.role,
-                  skill: one.slug,
-                }),
-                reason: one.keeper.reason,
-              },
-            ]
-          : [],
-      ),
-      ...commands.flatMap((one) =>
-        one.keeper ? [{ skill: one.address, reason: one.keeper.reason }] : [],
-      ),
-    ]),
+    keepers: getAllMechKeepersOfRoles({ roles }),
   });
 
   // the sums of each role told of, and of the repo
-  const refs = new Set(
-    [
-      ...mechs.flatMap(({ skill }) => {
-        const mech = asMechOfAddress({ address: skill });
-        return mech ? [mech] : [];
-      }),
-      ...(pick.role ? [pick.role] : []),
-    ].flatMap(({ repo, role }) => [`${repo}/${role}`]),
-  );
-  const asked = [
-    ...[...refs].flatMap((of) => {
-      const role = roles.find(({ ref }) => `${ref.repo}/${ref.role}` === of);
+  const refs = asRefsOnce([
+    ...mechs.flatMap(({ skill }) => {
+      const mech = asMechOfAddress({ address: skill });
+      return mech ? [mech] : [];
+    }),
+    ...(pick.role ? [pick.role] : []),
+  ]);
+  const asked: { owner: MechSumOwner; values: MechBudgetValues }[] = [
+    ...refs.flatMap((role): typeof asked => {
+      const found = roles.find(({ ref }) => isSameRole(ref, role));
+      const budget = found?.mechs.budget.sum ?? null;
       return [
         {
-          of,
-          values: asMechBudgetValues({
-            budget: role?.mechs.budget.sum ?? null,
-          }),
+          owner: { kind: 'role', role },
+          values: asMechBudgetValues({ budget }),
         },
       ];
     }),
     {
-      of: '*',
+      owner: { kind: 'repo' },
       values: asMechBudgetValues({
         budget: mechsHere?.repoBudget.sum ?? null,
       }),
@@ -133,11 +114,20 @@ export const getOneMechCost = async (
   ].sort();
   return {
     mechs,
-    sums: asked.flatMap((one) => {
-      const near = sums.get({ sums: [one], skillsWithDisk });
-      return near.some(({ budget, max }) => budget !== null || max !== null)
-        ? near
+    sums: asked.flatMap(({ owner, values }) => {
+      const keys = sums.near({ owner, values, skillsWithDisk });
+      return keys.some(({ budget, max }) => budget !== null || max !== null)
+        ? [{ owner, keys }]
         : [];
     }),
   };
 };
+
+const isSameRole = (a: RoleLinkRef, b: RoleLinkRef): boolean =>
+  a.repo === b.repo && a.role === b.role;
+
+/** each role once, in the order it is first told of */
+const asRefsOnce = (refs: RoleLinkRef[]): RoleLinkRef[] =>
+  refs
+    .filter((ref, at) => refs.findIndex((one) => isSameRole(one, ref)) === at)
+    .flatMap(({ repo, role }) => [{ repo, role }]);

@@ -1,0 +1,124 @@
+import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
+import type { MechInvocationReport } from '@src/domain.objects/mech/MechInvocationRecord';
+import { asMechName } from '@src/domain.operations/mech/address/asMechName';
+import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import type { TreeNode } from '@src/utils/asTreeNodeLines';
+
+import { asMechFigureText } from './asMechFigureText';
+import { asMechToldText } from './asMechToldText';
+
+/**
+ * .what = how an invocation ended that broke naught of its own, for whoever called it: it was in the way of
+ *   others, others were in its way, or it was cut short; or null where it ended by itself
+ * .why = whoever called it reads that it is not at fault, and what to do now
+ *
+ * .note = a breach is told by `asMechBreachText`, and one that a quarantine turned away by
+ *   `asMechQuarantineRefusedText`
+ */
+export const asMechOutcomeText = (input: {
+  skill: string;
+  trigg: string;
+  outcome: MechInvocationOutcome;
+
+  /** null where it never began */
+  report: MechInvocationReport | null;
+}): string | null => {
+  const { skill, trigg, outcome, report } = input;
+  const name = asMechName({ address: skill });
+  const role = asMechOfAddress({ address: skill })?.role ?? 'its';
+  const asConstraint = (what: string, nodes: TreeNode[]): string =>
+    asMechToldText({
+      head: `✋ ConstraintError: ${what}`,
+      skill,
+      trigg,
+      nodes,
+    });
+  const retry = `fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it`;
+  if (outcome.how === 'ended') return null;
+  if (outcome.how === 'lost')
+    return asMechToldText({
+      head: `💥 MalfunctionError: ${name} is lost: its watch ended before it did`,
+      skill,
+      trigg,
+      nodes: ['strike = none', 'fix: run it again'],
+    });
+  if (outcome.how === 'timedout')
+    return asConstraint(`${name} ran past the time this hook has`, [
+      'strike = none (it broke no budget)',
+      'fix: have it end sooner, or give it a time.wall of its own in mech.yml',
+    ]);
+  if (outcome.how === 'refused') {
+    if (outcome.cause === 'quarantined')
+      return asConstraint(`${name} is quarantined`, [
+        'fix: see why with rhx roles mech quarantine get',
+      ]);
+    if (outcome.cause === 'keeper-in-fence')
+      return asConstraint(
+        `${name} keeps a process up, so it can't be called from inside a disk budget`,
+        ['strike = none', 'fix: start it ahead of that, by a call of its own'],
+      );
+    const whose =
+      outcome.cause === 'skill-full'
+        ? name
+        : outcome.cause === 'role-full'
+          ? `the ${role} role`
+          : 'this repo';
+    return asConstraint(
+      `${whose} has as many invocations live as its budget allows, so this one never started`,
+      ['strike = none (it is not at fault)', retry],
+    );
+  }
+  if (outcome.cause === 'interrupted')
+    return asConstraint(`${name} was interrupted`, ['strike = none']);
+  if (outcome.cause === 'box-kill')
+    return asConstraint(
+      `${name} stopped, since the box of what it keeps up broke its budget`,
+      [
+        'strike = none here (the box has its own)',
+        'fix: see what is up, and how near its caps, with rhx roles skills keepers get',
+      ],
+    );
+  if (outcome.cause === 'role-spent' || outcome.cause === 'repo-spent') {
+    const sum =
+      report?.around.sums?.[outcome.cause === 'role-spent' ? 'role' : 'repo'];
+    const of =
+      outcome.cause === 'role-spent' ? `the ${role} role` : 'this repo';
+    const own = report?.used.iron.ram.size.max ?? null;
+    const most = sum?.iron.ram.size.max ?? null;
+    const figures: TreeNode[] = [
+      ...(most === null
+        ? []
+        : [
+            `budget = ${of}'s budget.sum of iron.ram.size · the most at once ${asMechFigureText({ figure: most })}`,
+          ]),
+      ...(own === null
+        ? []
+        : [
+            `of that, this invocation had ${asMechFigureText({ figure: own })}`,
+          ]),
+    ];
+    return outcome.spentBy === 'self'
+      ? asConstraint(
+          `${name} had more than half of the ram that ${of}'s live invocations may have together, so it was stopped`,
+          [
+            ...figures,
+            'strike = none (it broke no budget of its own)',
+            'fix: have less in memory at once, and give it an iron.ram.size of its own in mech.yml',
+          ],
+        )
+      : asConstraint(
+          `${of}'s live invocations passed their ram budget, so this invocation stopped`,
+          [
+            ...figures,
+            `strike = none (${of}'s share of the box was full; this skill was not at fault)`,
+            retry,
+          ],
+        );
+  }
+
+  // a key it broke with no limit of its own on file: told by its name alone
+  return asConstraint(`${name} was cancelled at its budget`, [
+    `key = ${outcome.cause}`,
+    `fix: cut its cost; see rhx roles mech cost`,
+  ]);
+};

@@ -2,6 +2,7 @@ import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
@@ -14,8 +15,11 @@ import {
 } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { asMechQuarantineReasonChecked } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonChecked';
 import { asMechReachText } from '@src/domain.operations/mech/quarantine/asMechReachText';
-import { delMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/delMechQuarantineOrder';
-import { getAllMechQuarantineOrdersPicked } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersPicked';
+import { delAllMechQuarantineOrders } from '@src/domain.operations/mech/quarantine/delAllMechQuarantineOrders';
+import {
+  getAllMechQuarantineOrdersPicked,
+  type MechQuarantineFound,
+} from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersPicked';
 import { getAllMechQuarantinesSeen } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
@@ -81,15 +85,18 @@ export const invokeRolesMechQuarantine = (input: {
       withVerb({ command, flags }, async ({ context, tree }) => {
         const pick = asMechPickOfFlags(flags, context.cli);
         const { scope, now } = context;
-        const all = getAllMechQuarantinesSeen({ pick, scope, now }, { tree });
+        const all = getAllMechQuarantinesSeen(
+          { pick, scope: scope.kind, now },
+          { tree },
+        );
         return {
           head: '⚡ roles mech quarantine get',
           nodes: [
-            `scope = ${asScopeText(context)}`,
+            `scope = ${asScopeText({ scope })}`,
             `${all.length} quarantined`,
             ...all.flatMap((seen) => [asMechQuarantineReadout({ seen, now })]),
           ],
-          data: { scope, tree: context.tree.tree, quarantined: all },
+          data: { scope, quarantined: all },
         };
       }),
     );
@@ -108,7 +115,8 @@ export const invokeRolesMechQuarantine = (input: {
         withVerb({ command, flags }, async ({ context, tree }) => {
           const mode = asCliActMode({ raw: flags.mode });
           const pick = asMechPickOfFlags(flags, context.cli);
-          const { scope, by, now } = context;
+          const { by, now } = context;
+          const scope = context.scope.kind;
           if (scope === 'tree') assertSkillHere({ pick }, context);
           const reach = {
             ...pick,
@@ -164,28 +172,17 @@ export const invokeRolesMechQuarantine = (input: {
         const pick = asMechPickOfFlags(flags, context.cli);
         const { scope, by, now } = context;
         const { picked, wider } = getAllMechQuarantineOrdersPicked(
-          { pick, scope },
+          { pick, among: scope.kind },
           { tree },
         );
-        const widerReaches = wider.flatMap((one) =>
-          one.reach
-            ? [
-                {
-                  ...one.reach,
-                  tree: one.place.kind === 'grove' ? null : context.tree.tree,
-                },
-              ]
-            : [],
-        );
+        const widerReaches = asReaches(wider);
         if (picked.length === 0)
           return throwNoneToLift({ pick, wider: widerReaches }, context);
         const done =
           mode === 'apply'
-            ? await delMechQuarantineOrder({ pick, scope, by, now }, { tree })
+            ? await delAllMechQuarantineOrders({ found: picked, by, now })
             : null;
-        const reaches = (done?.lifted ?? picked).flatMap((one) => [
-          { ...one.reach, tree: one.of === 'grove' ? null : one.tree.tree },
-        ]);
+        const reaches = asReaches(done?.lifted ?? picked);
         return {
           head: `⚡ roles mech quarantine del --mode ${mode}`,
           nodes: [
@@ -234,16 +231,7 @@ export const invokeRolesMechQuarantine = (input: {
             { pick, span, reason: flags.reason ?? null, by, now },
             { tree },
           );
-          const reaches = snoozed.flatMap((one) =>
-            one.reach
-              ? [
-                  {
-                    ...one.reach,
-                    tree: one.place.kind === 'grove' ? null : context.tree.tree,
-                  },
-                ]
-              : [],
-          );
+          const reaches = asReaches(snoozed);
           return {
             head: '⚡ roles mech quarantine snooze',
             nodes: [
@@ -258,6 +246,9 @@ export const invokeRolesMechQuarantine = (input: {
         }),
     );
 };
+
+const asReaches = (found: MechQuarantineFound[]): MechQuarantineReach[] =>
+  found.flatMap((one) => [one.reach]);
 
 /** a quarantine, by its skill and whom else it reaches */
 const asReachNodes = (reach: MechQuarantineReach): TreeNode[] => [
@@ -278,10 +269,10 @@ const asReachNodesWithDel = (reach: MechQuarantineReach): TreeNode[] => [
 const asLostNodes = (input: { lost: string | null }): TreeNode[] =>
   input.lost ? [`not on record, since the disk said ${input.lost}`] : [];
 
-const asScopeText = (context: ContextMechVerb): string =>
-  context.scope === 'grove'
+const asScopeText = ({ scope }: { scope: MechScope }): string =>
+  scope.kind === 'grove'
     ? 'grove, every worktree on this box'
-    : `tree, ${context.tree.tree}`;
+    : `tree, ${scope.tree}`;
 
 /**
  * .what = one of these verbs, with the worktree's own dir: each reads the markers there
@@ -347,7 +338,7 @@ const throwNoneToLift = (
     );
   throw new ConstraintError('no such quarantine is here to lift', {
     asked: input.pick,
-    scope: context.scope,
+    scope: context.scope.kind,
     hint: 'see which there are: rhx roles mech quarantine get',
   });
 };

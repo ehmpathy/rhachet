@@ -7,7 +7,7 @@ import {
 import type { MechBudgetLayersValues } from './asMechManifestBudgetLayersOfYamlNode';
 
 /**
- * .what = what binds a key of a skill or an entry while the value written there can't be read
+ * .what = what binds a key of a skill or a trigg while the value written there can't be read
  * .why = a fault says what applies meanwhile, so its author knows whether it can wait
  *
  * .note = it goes by one file alone. what the repo's file adds is said as a may-be, since a role's
@@ -17,7 +17,7 @@ export const asBindsOfMechBudgetKey = (input: {
   key: MechBudgetKey;
 
   /**
-   * .what = the entry's own skill, where the value was the entry's
+   * .what = the trigg's own skill, where the value was the trigg's
    */
   skill: { name: string; values: MechBudgetValues } | null;
   layers: MechBudgetLayersValues;

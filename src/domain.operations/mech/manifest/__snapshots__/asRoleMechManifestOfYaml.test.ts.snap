@@ -94,7 +94,7 @@ ignored · line 6 · triggs.cron[cron://P1D · rhx eco.digest].budget.time.wall
   meanwhile: skills.eco.digest.budget.time.wall = 'PT9M'
 
 ignored · line 5 · triggs.cron[cron://P1D · rhx eco.digest].budget.proc.width
-  it is the skill's: how many run side by side on one trigg, whichever entry started them. write it at \`skills.eco.digest.budget\`
+  it is the skill's: how many run side by side on one trigg, whoever declared it. write it at \`skills.eco.digest.budget\`
   meanwhile: the repo's own, where .agent/budget.mech.yml has one
 
 ignored · line 3 · skills.use.testdb.keeper
@@ -130,11 +130,11 @@ skipped · line 5 · triggs.hooks
   meanwhile: what it last had, till it is fixed
 
 skipped · line 5 · triggs.hook
-  it is a group of keys, where a list goes. start each entry with \`- source:\`
+  it is a group of keys, where a list goes. start each trigg with \`- source:\`
   meanwhile: what it last had, till it is fixed
 
 skipped · line 9 · triggs.hook[hook://brain.onTool · rhx eco.lint]
-  \`batch\` is no key of an entry. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`
+  \`batch\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`
   meanwhile: what it last had, till it is fixed
 
 skipped · line 6 · triggs.hook[hook://brain.onTool · rhx eco.lint]
@@ -186,8 +186,8 @@ skipped · line 3 · triggs.cron[no source · no invoke]
   meanwhile: what it last had, till it is fixed
 
 skipped · line 5 · triggs.cron[cron://P1D · rhx eco.digest]
-  an entry above it has the same \`source\` and \`invoke\`, so both would run for one event. widen the \`filter\` of the one above, and take this one out
-  meanwhile: the entry above it"
+  a trigg above it has the same \`source\` and \`invoke\`, so both would run for one event. widen the \`filter\` of the one above, and take this one out
+  meanwhile: the trigg above it"
 `;
 
 exports[`asRoleMechManifestOfYaml every part a role may write, whole, with no fault 1`] = `

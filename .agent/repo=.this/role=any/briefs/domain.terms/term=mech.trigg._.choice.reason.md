@@ -27,6 +27,13 @@ only a trigg has a `source`, a `filter`, and an `invoke`. only a skill has a fil
   doc, so a search for the concept finds the prose
 - resolution = `trigg` names the concept; `trigger` stays plain english
 
+### dispute: `entry` — raised 2026-12-31 — status: RESOLVED (trigg)
+
+- claim = a source like `cron://PT1H` may be declared by many roles, so one declaration of it wants a word of its own
+- counter = `trigg` is that word already, and the source has one too: its address. an `entry` says no more than "one of a
+  list", and a ledger's lines were called entries as well
+- resolution = `trigg` is the declaration, the address says what fired it, and a ledger has records (F394)
+
 ### dispute: a trigg with its own bash `run` — raised 2026-12-02 — status: RESOLVED (it invokes a skill)
 
 - claim = a cron or a sock declares `run: <bash>`
@@ -36,7 +43,7 @@ only a trigg has a `source`, a `filter`, and an `invoke`. only a skill has a fil
 
 ### dispute: a keeper as a trigg — raised 2026-12-02 — status: RESOLVED (a skill, 2026-12-29)
 
-- claim = a process left alive is an entry that runs a skill, in the frame the other three share
+- claim = a process left alive is set up by a trigg, in the frame the other three share
 - counter = no clock or event fires it; a call does, and a call is how any skill starts. what it leaves alive is a
   trait of the skill's invocation, which no source or filter says
 - resolution = a trigg sets skills to work over time, by an event that is not a call. a keeper is a skill with `keeper`, and
@@ -53,7 +60,7 @@ only a trigg has a `source`, a `filter`, and an `invoke`. only a skill has a fil
 
 - claim = each trigg needs a name, so a report, a strike, and a mod can point at it
 - counter = a hook, a cron, and a sock are the same for every role, so no role owns a name for one. a report names the
-  skill and what ran it; a mod finds an entry by its `source` and `invoke`
+  skill and what ran it; a mod finds a trigg by its `source` and `invoke`
 - resolution = a trigg has no name (S141, F110)
 
 ## .see also

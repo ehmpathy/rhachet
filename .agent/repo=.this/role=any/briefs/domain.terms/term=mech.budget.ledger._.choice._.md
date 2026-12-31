@@ -8,6 +8,7 @@ term.synonyms.forbidden:
 - journal
 - meter
 - log
+- entry (for one line of it: say `record`)
 - run ledger, invocation ledger, cost ledger (say `mech ledger` where it stands beside a sock's)
 
 ## .what

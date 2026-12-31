@@ -46,30 +46,8 @@ import { getAllSubjectSlugs } from './getAllSubjectSlugs';
 import { getOneBootSourceRequest } from './getOneBootSourceRequest';
 import { getOneRankLimit } from './getOneRankLimit';
 
-/**
- * .what = the boot source a cost report measures — a role default, or a declared manifest
- * .why = it calls the boot's own source request, so a cost report accepts exactly the
- *        coordinates a boot accepts and measures only a payload a boot can emit
- */
-const getOneBootSourceForCost = (input: {
-  opts: {
-    repo?: string;
-    role?: string;
-    what?: string;
-    ifPresent?: boolean;
-  };
-}): { source: BootSource; role: string | null } | null => {
-  const request = getOneBootSourceRequest({ opts: input.opts });
-  if (!request) return null;
-
-  const source = getOneBootSource({ ...request, cwd: process.cwd() });
-  if (!source) return null;
-  const { from } = request;
-  return {
-    source,
-    role: 'role' in from ? `${from.role.slugRepo}/${from.role.slugRole}` : null,
-  };
-};
+/** whose boot was costed; a spec by its path is no role's, and has no skills to cost beside it */
+type BootCostOf = { kind: 'all' } | { kind: 'role'; role: string };
 
 /**
  * .what = the hook callers `--when` accepts — `hook.` plus each declared brain hook event
@@ -393,7 +371,10 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
       const { emitMechCost } = await import('./invokeRolesMechCost');
       await emitMechCost({
         command,
-        flags: { role: told.role ?? undefined, since: opts.since },
+        flags: {
+          role: told.kind === 'role' ? told.role : undefined,
+          since: opts.since,
+        },
       });
     });
 };
@@ -462,14 +443,13 @@ const addBootCostCommand = (input: {
     );
 
 /**
- * .what = prints what a boot costs; answers which role it was of, null for every one, or naught where it was
- *   of none
+ * .what = prints what a boot costs; answers whose it was, or null where it was no role's
  */
 const emitBootCost = async ({
   opts,
 }: {
   opts: BootCostOpts;
-}): Promise<{ role: string | null } | null> => {
+}): Promise<BootCostOf | null> => {
   // a caller that names itself must name a declared hook event, and only the sweep
   // has a hook arm — refuse loud rather than fall back to the hand-run voice
   if (opts.when !== undefined) {
@@ -511,18 +491,23 @@ const emitBootCost = async ({
 
     // a human gets the full roster
     await invokeRolesCostForAll();
-    return { role: null };
+    return { kind: 'all' };
   }
 
   // 🔴 the source contract is the BOOT's own, verbatim — that is what makes the two
   //    commands cost one payload rather than two that must be kept in agreement
-  const found = getOneBootSourceForCost({ opts });
-  if (!found) {
+  const request = getOneBootSourceRequest({ opts });
+  const sourceFound =
+    request && getOneBootSource({ ...request, cwd: process.cwd() });
+  if (!request || !sourceFound) {
     console.log('🫧 role not present, skipped');
     return null;
   }
-  const { source: sourceFound, role } = found;
-  const told = role === null ? null : { role };
+  const { from } = request;
+  const told: BootCostOf | null =
+    'role' in from
+      ? { kind: 'role', role: `${from.role.slugRepo}/${from.role.slugRole}` }
+      : null;
 
   // 🔴 the header quotes the `--subject` slice it measured, exactly as the boot halt
   //    does. without it, a narrowed readout and the whole spec's readout head with one

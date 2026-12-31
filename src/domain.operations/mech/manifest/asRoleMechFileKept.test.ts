@@ -59,7 +59,7 @@ describe('asRoleMechFileKept', () => {
     expect(asRoleMechFileKept({ now, last: null }).manifest).toEqual({});
   });
 
-  test('one entry with a slip: the one before stays, its peer is anew', () => {
+  test('one trigg with a slip: the one before stays, its peer is anew', () => {
     const now = asRoleRead([
       ...LAST.slice(0, 6),
       '    - source: hook://brain.onTool',

@@ -1,10 +1,8 @@
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
-import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asMechQuarantineRefusedText } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefusedText';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
-import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 
-import { asMechInvocationOutcomeText } from './asMechInvocationOutcomeText';
+import { asMechOutcomeText } from './asMechOutcomeText';
 
 /**
  * .what = what a caller is told of an outcome that no settler has a word on: turned away, cut short, or lost
@@ -20,7 +18,7 @@ export const asMechInvocationToldText = (
   },
   context: { tree: string; runtime: string | null },
 ): string | null => {
-  const { skill, trigg, clone, outcome } = input;
+  const { skill, trigg, outcome } = input;
   const { tree } = context;
   const isQuarantined =
     outcome.how === 'refused' && outcome.cause === 'quarantined';
@@ -31,18 +29,5 @@ export const asMechInvocationToldText = (
     : [];
   if (marker)
     return asMechQuarantineRefusedText({ skill, trigg, tree, marker });
-  return asMechInvocationOutcomeText({
-    skill,
-    trigg,
-    tree,
-    clone: trigg.startsWith('sock://') ? clone : null,
-    outcome,
-    report: null,
-    breach: null,
-    procs: [],
-    home: getOneRoleHomeRepo({
-      ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
-      gitroot: tree,
-    }),
-  });
+  return asMechOutcomeText({ skill, trigg, outcome, report: null });
 };

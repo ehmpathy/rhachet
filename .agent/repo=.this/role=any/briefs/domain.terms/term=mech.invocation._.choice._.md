@@ -21,8 +21,8 @@ began, and is an invocation all the same.
 
 ## .refs
 
-- `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/inventory.of=invariant.subdomain=roles.mech.budget.ledger.case=i013-one-mech-ledger-record-per-invocation.md`
-- `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/inventory.of=guarantee.subdomain=roles.mech.budget.ledger.case=g005-the-ledger-record-shape.md`
+- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.ledger/inventory.of=invariant.case=i013-one-mech-ledger-record-per-invocation.md`
+- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.ledger/inventory.of=guarantee.case=g005-the-ledger-record-shape.md`
 
 ## .reason
 

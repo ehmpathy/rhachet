@@ -10,8 +10,8 @@ import {
 } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
-import { asMechEntriesReadout } from '@src/domain.operations/mech/triggs/asMechEntriesReadout';
-import { getAllMechEntriesSeen } from '@src/domain.operations/mech/triggs/getAllMechEntriesSeen';
+import { asMechTriggsReadout } from '@src/domain.operations/mech/triggs/asMechTriggsReadout';
+import { getAllMechTriggsSeen } from '@src/domain.operations/mech/triggs/getAllMechTriggsSeen';
 import { getAllRoleTriggsOfRepo } from '@src/domain.operations/mech/triggs/getAllRoleTriggsOfRepo';
 
 import { asMechPickOfFlags } from './asMechPickOfFlags';
@@ -41,13 +41,13 @@ export const invokeGet = ({ program }: { program: Command }): void => {
       const address = asAddressOfWord({ raw }, context.cli);
       const { tree, now, by, cli } = context;
       const mechs = await getAllMechsOfRepo({}, cli);
-      const { entries, hooks } = await getAllRoleTriggsOfRepo(
+      const { triggs, hooks } = await getAllRoleTriggsOfRepo(
         { mechs, actor: by.actor },
         cli,
       );
       const { since } = getOneMechReportSpan({ span: 'P7D', now });
-      const seen = await getAllMechEntriesSeen(
-        { address, entries, since, now },
+      const seen = await getAllMechTriggsSeen(
+        { address, triggs, since, now },
         { tree, dir: genMechTreeDir({ gitroot: tree.tree }) },
       );
       const ban = mechs.bans.find((one) => one.source === address) ?? null;
@@ -63,13 +63,13 @@ export const invokeGet = ({ program }: { program: Command }): void => {
           ...(seen.length > 0
             ? [
                 {
-                  text: 'entries',
-                  below: asMechEntriesReadout({ address, seen, now }),
+                  text: 'triggs',
+                  below: asMechTriggsReadout({ address, seen, now }),
                 },
               ]
             : ['naught here runs on it']),
         ],
-        data: { address, tree: tree.tree, ban, keeper, entries: seen },
+        data: { address, tree: tree.tree, ban, keeper, triggs: seen },
       };
     }),
   );

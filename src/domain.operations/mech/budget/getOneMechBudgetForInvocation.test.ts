@@ -30,11 +30,11 @@ const asLayers = (given: {
 type Given = Partial<Parameters<typeof getOneMechBudgetForInvocation>[0]>;
 const getLimits = (given: Given) =>
   getOneMechBudgetForInvocation({
-    entry: null,
+    trigg: null,
     skill: null,
     role: null,
     repo: null,
-    trigg: null,
+    cap: null,
     ...given,
   });
 
@@ -46,14 +46,14 @@ const CASES: {
 }[] = [
   { description: 'no one wrote one', given: {}, expect: null },
   {
-    description: 'the entry, before its skill and each default',
+    description: 'the trigg, before its skill and each default',
     given: {
-      entry: asWall('PT4S'),
+      trigg: asWall('PT4S'),
       skill: asWall('PT3S'),
       role: asLayers({ default: asWall('PT2S') }),
       repo: asLayers({ default: asWall('PT1S') }),
     },
-    expect: { value: 'PT4S', from: 'entry' },
+    expect: { value: 'PT4S', from: 'trigg' },
   },
   {
     description: 'the skill, before each default',
@@ -83,7 +83,7 @@ const CASES: {
       skill: asWall('PT6S'),
       role: asLayers({ maximum: asWall('PT1S') }),
       repo: asLayers({ maximum: asWall('PT2S') }),
-      trigg: asWall('PT3S'),
+      cap: asWall('PT3S'),
     },
     expect: { value: 'PT1S', from: 'role.per.maximum' },
   },
@@ -93,17 +93,17 @@ const CASES: {
       skill: asWall('PT6S'),
       role: asLayers({ maximum: asWall('PT2S') }),
       repo: asLayers({ maximum: asWall('PT1S') }),
-      trigg: asWall('PT3S'),
+      cap: asWall('PT3S'),
     },
     expect: { value: 'PT1S', from: 'repo.per.maximum' },
   },
   {
     description: "the repo's cap of the trigg, the lowest of three",
     given: {
-      entry: asWall('PT6S'),
+      trigg: asWall('PT6S'),
       role: asLayers({ maximum: asWall('PT2S') }),
       repo: asLayers({ maximum: asWall('PT3S') }),
-      trigg: asWall('PT1S'),
+      cap: asWall('PT1S'),
     },
     expect: { value: 'PT1S', from: 'repo.trigg' },
   },
@@ -114,7 +114,7 @@ const CASES: {
   },
   {
     description: "a trigg's cap alone is the value",
-    given: { trigg: asWall('PT5S') },
+    given: { cap: asWall('PT5S') },
     expect: { value: 'PT5S', from: 'repo.trigg' },
   },
   {
@@ -177,13 +177,13 @@ describe('getOneMechBudgetForInvocation', () => {
   test('a disk key of a skill is lowered by a maximum and by a trigg', () => {
     const skill = asBudget({ 'iron.disk.size': 'GiB 8' });
     const maximum = asBudget({ 'iron.disk.size': 'GiB 5' });
-    const trigg = asBudget({ 'iron.disk.size': 'GiB 2' });
+    const cap = asBudget({ 'iron.disk.size': 'GiB 2' });
     const repo = asLayers({ maximum });
     expect(getLimits({ skill, repo })['iron.disk.size']).toEqual({
       value: 'GiB 5',
       from: 'repo.per.maximum',
     });
-    expect(getLimits({ skill, repo, trigg })['iron.disk.size']).toEqual({
+    expect(getLimits({ skill, repo, cap })['iron.disk.size']).toEqual({
       value: 'GiB 2',
       from: 'repo.trigg',
     });

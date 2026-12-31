@@ -6,7 +6,7 @@
  */
 export interface MechManifestFault {
   /**
-   * .what = what an init does with it: drop one value, lower one value, skip one entry, or skip the file
+   * .what = what an init does with it: drop one value, lower one value, skip one trigg, or skip the file
    */
   answer: 'ignored' | 'lowered' | 'skipped' | 'unread';
   file: string;
@@ -14,7 +14,7 @@ export interface MechManifestFault {
 
   /**
    * .what = where in the file, as `skills.git.crew.poll.budget.time.cpu`; empty for a file that won't parse
-   * .note = an entry of a list is named by its source and its call, never by its number in the list
+   * .note = a trigg of a list is named by its source and its call, never by its number in the list
    */
   place: string;
 

@@ -7,10 +7,10 @@ import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditD
 
 /**
  * .what = the one skill that a trigg's call leads to, as `rhx` itself would find it, or why there is none
- * .why = whose budget binds, and whose keeper an entry is of, both hang on it. a call that `rhx` would
+ * .why = whose budget binds, and whose keeper a trigg is of, both hang on it. a call that `rhx` would
  *   refuse is a trigg that never runs
  *
- * .note = with no `--repo` and no `--role` it is looked for in each role, never in the entry's own first
+ * .note = with no `--repo` and no `--role` it is looked for in each role, never in the trigg's own first
  */
 export const getOneSkillOfInvoke = (input: {
   invoke: string;

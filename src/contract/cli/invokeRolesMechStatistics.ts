@@ -1,8 +1,6 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
-import type { ContextCli } from '@src/domain.objects/ContextCli';
-import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
@@ -16,6 +14,7 @@ import {
   MECH_STATISTICS_BY,
   type MechStatisticsBy,
 } from '@src/domain.operations/mech/report/genMechStatisticsTally';
+import { getAllMechKeepersOfRoles } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
 import { getOneMechStatistics } from '@src/domain.operations/mech/report/getOneMechStatistics';
 
@@ -61,11 +60,13 @@ export const invokeRolesMechStatistics = (input: {
               }) ?? 'PT24H',
             now,
           });
-          const tree = scope === 'tree' ? context.tree : null;
+          const { roles } =
+            repo === 'none' ? { roles: [] } : await getAllMechsOfRepo({}, cli);
           const statistics = await getOneMechStatistics({
             by,
             span,
-            tree,
+            scope,
+            keepers: getAllMechKeepersOfRoles({ roles }),
             cores: availableParallelism(),
           });
 
@@ -73,17 +74,18 @@ export const invokeRolesMechStatistics = (input: {
           const dir = genMechTreeDir({ gitroot: cli.gitroot });
           const quarantined = dir
             ? getAllMechQuarantinesSeen(
-                { pick: { skill: null, trigg: null, clone: null }, scope, now },
+                {
+                  pick: { skill: null, trigg: null, clone: null },
+                  scope: scope.kind,
+                  now,
+                },
                 { tree: dir },
               )
             : [];
-          const keepers =
-            repo === 'none' ? [] : await getAllKeepersHere({}, cli);
-          const of = { tree: tree?.tree ?? null };
           return {
             head: `⚡ roles mech statistics --by ${by}`,
             nodes: [
-              ...asMechReportHeadNodes({ ...of, span }),
+              ...asMechReportHeadNodes({ scope, span }),
               ...(quarantined.length > 0
                 ? [
                     {
@@ -95,18 +97,10 @@ export const invokeRolesMechStatistics = (input: {
                   ]
                 : []),
               ...(statistics.ranked.length === 0
-                ? asMechReportNoneNodes(of)
-                : asMechStatisticsReadout({ by, statistics, keepers })),
+                ? asMechReportNoneNodes({ scope })
+                : asMechStatisticsReadout({ by, statistics })),
             ],
-            data: {
-              scope,
-              tree: of.tree,
-              span,
-              by,
-              quarantined,
-              keepers,
-              ...statistics,
-            },
+            data: { scope, span, by, quarantined, ...statistics },
           };
         }),
     );
@@ -121,18 +115,4 @@ const asStatisticsBy = (input: {
   throw new ConstraintError(`unknown --by "${input.raw}"`, {
     hint: `use one of ${MECH_STATISTICS_BY.join(', ')}`,
   });
-};
-
-const getAllKeepersHere = async (
-  _input: Record<string, never>,
-  context: ContextCli,
-): Promise<string[]> => {
-  const { roles } = await getAllMechsOfRepo({}, context);
-  return roles.flatMap(({ mechs }) =>
-    mechs.skills.flatMap((one) =>
-      one.keeper
-        ? [asSkillAddress({ repo: one.repo, role: one.role, skill: one.slug })]
-        : [],
-    ),
-  );
 };

@@ -3,6 +3,7 @@ import { type IsoDuration, type IsoTimeStamp, toMilliseconds } from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
@@ -23,6 +24,7 @@ import {
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { asMechLedgerRecordOfLine } from './asMechLedgerRecordOfLine';
+import { isMechRecordInScope } from './isMechRecordInScope';
 
 /**
  * .what = one file of the ledger: the one that a day's lines go to, or a part of that day that is closed
@@ -94,32 +96,31 @@ export const daoMechLedger = {
         since: IsoTimeStamp;
         until: IsoTimeStamp;
 
-        /** one worktree's; null for every one */
-        tree: { path: string; tree8: string } | null;
+        scope: MechScope;
 
         /** `own-or-sums` has those of a peer worktree too that filled a sum of this one (F314) */
         reach?: 'own' | 'own-or-sums';
       },
       onRecord: (record: MechLedgerRecord) => void,
     ): Promise<void> => {
-      const { tree, reach = 'own' } = input;
-      const marks = tree
-        ? [
-            ...[tree.path, tree.tree8].flatMap((name) => [
-              `"tree":${JSON.stringify(name)}`,
-            ]),
-            ...(reach === 'own-or-sums'
-              ? [`"tree8":${JSON.stringify(tree.tree8)}`]
-              : []),
-          ]
-        : null;
+      const { scope, reach = 'own' } = input;
+      const marks =
+        scope.kind === 'tree'
+          ? [
+              ...[scope.tree, scope.tree8].flatMap((name) => [
+                `"tree":${JSON.stringify(name)}`,
+              ]),
+              ...(reach === 'own-or-sums'
+                ? [`"tree8":${JSON.stringify(scope.tree8)}`]
+                : []),
+            ]
+          : null;
       const isWanted = (record: MechLedgerRecord): boolean =>
-        !tree ||
-        record.tree === tree.path ||
-        record.tree === tree.tree8 ||
-        (reach === 'own-or-sums' &&
+        isMechRecordInScope({ record, scope }) ||
+        (scope.kind === 'tree' &&
+          reach === 'own-or-sums' &&
           record.kind === 'invocation' &&
-          record.report?.around.sums?.tree8 === tree.tree8);
+          record.report?.around.sums?.tree8 === scope.tree8);
       const told = new Set<string>();
 
       // a record may be written on a later day than it is of, never on an earlier one
@@ -186,6 +187,7 @@ export const daoMechLedger = {
    */
   follow: async (
     input: {
+      scope: MechScope;
       every: IsoDuration;
 
       /** asked at each look: does anyone still read it? */
@@ -194,12 +196,18 @@ export const daoMechLedger = {
     },
     onRecord: (record: MechLedgerRecord) => void,
   ): Promise<void> => {
+    const tellFresh = (from: LedgerOpen | null): void => {
+      for (const record of readOn(from))
+        if (isMechRecordInScope({ record, scope: input.scope }))
+          onRecord(record);
+    };
+
     // .note = deliberate mutation: one reader's own place, that no one else has
     let open = asOpenAtEnd(input);
     while (input.getReader() === 'here') {
       await sleep(input.every);
       const next = asOpenNow(input);
-      for (const record of readOn(open)) onRecord(record);
+      tellFresh(open);
       if (!next) continue;
       if (open && open.ino === next.ino) {
         closeSync(next.file);
@@ -209,7 +217,7 @@ export const daoMechLedger = {
       // the file it read is closed, or its day is over: what is in the next one is all new
       if (open) closeSync(open.file);
       open = next;
-      for (const record of readOn(open)) onRecord(record);
+      tellFresh(open);
     }
     if (open) closeSync(open.file);
   },

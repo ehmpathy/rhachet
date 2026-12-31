@@ -1,0 +1,58 @@
+import { given, then, when } from 'test-fns';
+
+import { genSampleMechReport } from '@src/.test/assets/genSampleMechReport';
+import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
+
+import { asMechOutcomeText } from './asMechOutcomeText';
+
+const getText = (outcome: MechInvocationOutcome): string | null =>
+  asMechOutcomeText({
+    skill: 'skill://repo=surfschool/role=surfer/skill=wax.board',
+    trigg: 'call',
+    outcome,
+    report: genSampleMechReport(),
+  });
+
+describe('asMechOutcomeText', () => {
+  given('[case1] an end that owes no word', () => {
+    when('[t0] it ended by itself, whatever its exit', () => {
+      then('naught is said', () => {
+        for (const exit of [0, 2])
+          expect(
+            getText({ watch: 'watched', how: 'ended', exit, loss: null }),
+          ).toEqual(null);
+      });
+    });
+  });
+
+  given('[case2] an end that was no fault of its own', () => {
+    const outcomes: MechInvocationOutcome[] = [
+      { watch: 'watched', how: 'lost' },
+      { watch: 'watched', how: 'timedout' },
+      { watch: 'watched', how: 'cancelled', cause: 'interrupted' },
+      { watch: 'watched', how: 'cancelled', cause: 'box-kill' },
+      {
+        watch: 'watched',
+        how: 'cancelled',
+        cause: 'role-spent',
+        spentBy: 'self',
+      },
+      {
+        watch: 'watched',
+        how: 'cancelled',
+        cause: 'repo-spent',
+        spentBy: 'peers',
+      },
+      { watch: 'watched', how: 'refused', cause: 'skill-full' },
+      { watch: 'watched', how: 'refused', cause: 'role-full' },
+      { watch: 'watched', how: 'refused', cause: 'repo-full' },
+      { watch: 'watched', how: 'refused', cause: 'keeper-in-fence' },
+    ];
+    for (const outcome of outcomes)
+      when(`it is ${Object.values(outcome).slice(1).join(' ')}`, () => {
+        then('it says so, and that it strikes no one', () => {
+          expect(getText(outcome)).toMatchSnapshot();
+        });
+      });
+  });
+});

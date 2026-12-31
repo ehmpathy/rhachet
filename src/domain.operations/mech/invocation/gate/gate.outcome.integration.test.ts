@@ -11,8 +11,8 @@ const TESTDB = 'skill://repo=.this/role=any/skill=use.testdb';
 /** each kind of trigg, with what its gate is asked by */
 const TRIGGS: { trigg: string; flags: string[] }[] = [
   { trigg: 'call', flags: [] },
-  { trigg: 'cron://PT1H', flags: ['--entry', '5c1f09aa'] },
-  { trigg: 'sock://github.events', flags: ['--entry', '5c1f09aa'] },
+  { trigg: 'cron://PT1H', flags: ['--trigg8', '5c1f09aa'] },
+  { trigg: 'sock://github.events', flags: ['--trigg8', '5c1f09aa'] },
   { trigg: 'hook://brain.onTool', flags: [] },
 ];
 

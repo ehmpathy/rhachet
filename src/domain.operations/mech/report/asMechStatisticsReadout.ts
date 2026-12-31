@@ -6,12 +6,14 @@ import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
+import { asMechSumOwnerText } from './asMechSumOwnerText';
 import type {
   MechStatisticsBy,
   MechStatisticsOf,
+  MechStatisticsWhose,
   MechTotals,
 } from './genMechStatisticsTally';
-import type { MechDirFill, MechSumFill } from './genMechSumsTally';
+import type { MechSumFilled } from './genMechSumsTally';
 import { getAllMechRatesSlowed } from './getAllMechRatesSlowed';
 import type { MechStatistics } from './getOneMechStatistics';
 
@@ -25,15 +27,14 @@ const MOST_PARTS_SHOWN = 5;
 export const asMechStatisticsReadout = (input: {
   by: MechStatisticsBy;
   statistics: MechStatistics;
-  keepers: string[];
 }): TreeNode[] => {
-  const { by, statistics, keepers } = input;
-  const { ranked, keptUp, fills, dirs, watch } = statistics;
+  const { by, statistics } = input;
+  const { ranked, keptUp, filled, watch } = statistics;
   return [
     {
       text: `by ${by}, the most cpu first`,
       below: asShown({
-        nodes: ranked.flatMap((one) => [asNodeOfRanked({ by, one, keepers })]),
+        nodes: ranked.flatMap((one) => [asNodeOfRanked({ one })]),
         most: MOST_SHOWN,
       }),
     },
@@ -48,7 +49,10 @@ export const asMechStatisticsReadout = (input: {
         ]
       : []),
     ...(by === 'skill'
-      ? [...asNodesOfFills({ fills }), ...asNodesOfDirs({ dirs })]
+      ? [
+          ...filled.flatMap((one) => asNodesOfRan({ one })),
+          ...filled.flatMap((one) => asNodesOfDirs({ one })),
+        ]
       : []),
     asNodeOfWatch({ watch }),
   ];
@@ -65,18 +69,22 @@ const asShown = (input: { nodes: TreeNode[]; most: number }): TreeNode[] => {
     : input.nodes;
 };
 
-const asNodeOfRanked = (input: {
-  by: MechStatisticsBy;
-  one: MechStatisticsOf;
-  keepers: string[];
-}): TreeNode => {
-  const { by, one, keepers } = input;
-  const whose =
-    by === 'clone'
-      ? one.whose === null
-        ? 'no clone, so a person or a trigg'
-        : asCloneAddressHuman({ slug: null, serial: one.whose })
-      : (one.whose ?? '');
+const asWhoseText = ({ whose }: { whose: MechStatisticsWhose }): string => {
+  if (whose.by === 'skill')
+    return whose.keeper ? `${whose.skill} · keeper` : whose.skill;
+  if (whose.by === 'trigg') return whose.trigg;
+  if (whose.by === 'clone')
+    return whose.clone === null
+      ? 'no clone, so a person or a trigg'
+      : asCloneAddressHuman({ slug: null, serial: whose.clone });
+  return whose.role === null
+    ? 'no role'
+    : `${whose.role.repo}/${whose.role.role}`;
+};
+
+const asNodeOfRanked = (input: { one: MechStatisticsOf }): TreeNode => {
+  const { one } = input;
+  const { by } = one.whose;
   const asPart = (part: MechStatisticsOf['parts'][number]): string =>
     by === 'skill'
       ? part.trigg
@@ -84,11 +92,9 @@ const asNodeOfRanked = (input: {
         ? part.skill
         : `${part.skill} · ${part.trigg}`;
   return {
-    text: [
-      whose,
-      ...(by === 'skill' && keepers.includes(whose) ? ['keeper'] : []),
-      ...asTotalsTexts({ totals: one.totals }),
-    ].join(' · '),
+    text: [asWhoseText(one), ...asTotalsTexts({ totals: one.totals })].join(
+      ' · ',
+    ),
 
     // one part is the whole of it, told by its name alone
     below:
@@ -138,45 +144,43 @@ const asTotalsTexts = (input: { totals: MechTotals }): string[] => {
   ];
 };
 
-const asNodesOfFills = (input: { fills: MechSumFill[] }): TreeNode[] => {
-  const { fills } = input;
-  const whose = [...new Set(fills.flatMap(({ of }) => [of]))].sort();
-  return whose.flatMap((of) => [
+const asNodesOfRan = (input: { one: MechSumFilled }): TreeNode[] => {
+  const { owner, ran } = input.one;
+  if (ran.length === 0) return [];
+  return [
     {
-      text:
-        of === '*'
-          ? 'in the sum of this repo, the most ram first'
-          : `in the sum of role ${of}, the most ram first`,
+      text: `in the sum of ${asMechSumOwnerText({ owner })}, the most ram first`,
       below: asShown({
-        nodes: fills
-          .filter((one) => one.of === of)
-          .flatMap((one) => [
-            `${one.skill} · ram ${asMechFigureText({ figure: asIsoQuantOfCount({ count: one.ram, family: 'B' }) })} at most · ${asCountText({ count: one.count, of: 'invocation' })}`,
-          ]),
+        nodes: ran.flatMap(({ skill, ram, count }) => [
+          `${skill} · ram ${asBytesText(ram)} at most · ${asCountText({ count, of: 'invocation' })}`,
+        ]),
         most: MOST_PARTS_SHOWN,
       }),
     },
-  ]);
+  ];
 };
 
 /** what is on the disk, by the last word of each skill that has a disk key: the others are in no disk sum */
-const asNodesOfDirs = (input: { dirs: MechDirFill[] }): TreeNode[] => {
-  const { dirs } = input;
-  const whose = [...new Set(dirs.flatMap(({ of }) => [of]))].sort();
-  return whose.flatMap((of) => [
+const asNodesOfDirs = (input: { one: MechSumFilled }): TreeNode[] => {
+  const { owner, dirs } = input.one;
+  if (dirs.length === 0) return [];
+  return [
     {
-      text: `on the disk of ${of === '*' ? 'this repo' : `role ${of}`}, the most first`,
+      text: `on the disk of ${asMechSumOwnerText({ owner })}, the most first`,
       below: asShown({
-        nodes: dirs
-          .filter((one) => one.of === of)
-          .flatMap((one) => [
-            `${one.skill} · ${asMechFigureText({ figure: asIsoQuantOfCount({ count: one.bytes, family: 'B' }) })} in its own dir, as its last invocation ended`,
-          ]),
+        nodes: dirs.flatMap(({ skill, bytes }) => [
+          `${skill} · ${asBytesText(bytes)} in its own dir, as its last invocation ended`,
+        ]),
         most: MOST_PARTS_SHOWN,
       }),
     },
-  ]);
+  ];
 };
+
+const asBytesText = (bytes: number): string =>
+  asMechFigureText({
+    figure: asIsoQuantOfCount({ count: bytes, family: 'B' }),
+  });
 
 /**
  * .what = what the watch itself spent, beside what it ended and refused

@@ -22,12 +22,10 @@ import { getHomeDir } from '@src/infra/getHomeDir';
 
 import { join } from 'node:path';
 import { asMechBreachOfInvocation } from './asMechBreachOfInvocation';
+import { asMechBreachText, type MechBreachTold } from './asMechBreachText';
 import { asMechInvocationOfFile } from './asMechInvocationOfFile';
-import {
-  asMechInvocationOutcomeText,
-  type MechBreachTold,
-} from './asMechInvocationOutcomeText';
 import { asMechLossText } from './asMechLossText';
+import { asMechOutcomeText } from './asMechOutcomeText';
 import { asMechOverheadSum } from './genMechOverheadMeter';
 import type { MechTreeDir } from './genMechTreeDir';
 
@@ -83,7 +81,6 @@ export const setMechInvocationSettled = async (
         dir: asMechQuarantineDir({ place: { kind: 'tree', tree } }),
       })
     : null;
-  const breach = found && strike ? { ...found, strike } : null;
 
   // the records
   const isStruck = strike?.kind === 'counted';
@@ -156,20 +153,22 @@ export const setMechInvocationSettled = async (
       },
     });
 
-  const text = asMechInvocationOutcomeText({
-    skill,
-    trigg,
-    tree,
-    clone,
-    outcome: record.outcome,
-    report: record.report,
-    breach,
-    procs: told.procs,
-    home: getOneRoleHomeRepo({
-      ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
-      gitroot: tree,
-    }),
-  });
+  const { outcome, report } = record;
+  const text =
+    found && strike
+      ? asMechBreachText({
+          skill,
+          trigg,
+          home: getOneRoleHomeRepo({
+            ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
+            gitroot: tree,
+          }),
+          told: { ...found, strike },
+          reach: { tree, clone },
+          report,
+          procs: told.procs,
+        })
+      : asMechOutcomeText({ skill, trigg, outcome, report });
   return {
     text:
       [

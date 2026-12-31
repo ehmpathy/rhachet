@@ -2,6 +2,7 @@
 
 | case | settles | landed in |
 |---|---|---|
+| `S193-no-shoehorns-one-word-each-and-the-constraints-move` | a fact belongs on the part it is of; a ledger has records; the constraints are the repo's | F394, F395, F396 |
 | `S192-jest-shaped-work-is-the-skills-own` | what a skill starts counts as its own, wherever a tool of the box puts it | requirement 46; `[i006]`, `[a006]`; F385 |
 | `S191-no-boolean-flags-across-contracts` | no boolean flag crosses a contract boundary | `rule.forbid.boolean-flags-across-contracts`; F358 |
 | `S190-skepticism-on-four-small-points` | `SockEventRecord` keeps its name; the refused count alone is fixed | F354; contract 17 |
@@ -39,7 +40,7 @@
 | `S158-a-repo-clamps-a-trigg-across-every-skill` | a repo can cap a trigg over every run on it, and can forbid one; the shape: S160 | F296, F297 |
 | `S157-one-os-socket-per-stream-and-reads-default-to-the-worktree` | the os binds each stream's one socket, for clones too; a tree registration is everyone's; `statistics` and `ledger` read this worktree; requirements 28–45 and the mech briefs collapse | F121, F122, `appendix/settled.docs-pass.md` .27 to .31 |
 | `S156-per-worktree-unless-scope-grove-and-keyrack-is-out` | a quarantine by hand is per worktree too, and only `--scope grove` reaches wider; keyrack is out, for now; the briefs and the requirements are to be judged for collapse | F120, F104, F116, `appendix/settled.docs-pass.md` .21, .26 |
-| `S155-quarantine-per-worktree-and-the-cli-nests` | strikes quarantine one worktree; the key is `keeper`; the cli nests as the domain does; `[i011]`, `[i017]` said plainly; one tree for every constraint; the wish amended | `0.wish.md`, `constraints/inventory.of=constraint._.md`, F58, F120, `appendix/settled.docs-pass.md` .21 to .25 |
+| `S155-quarantine-per-worktree-and-the-cli-nests` | strikes quarantine one worktree; the key is `keeper`; the cli nests as the domain does; `[i011]`, `[i017]` said plainly; one tree for every constraint; the wish amended | `0.wish.md`, `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=constraint._.md`, F58, F120, `appendix/settled.docs-pass.md` .21 to .25 |
 | `S154-the-maximum-always-caps-and-the-constraints-collapse` | a maximum caps a skill with no budget too; invariants 25 to 19, assumptions 13 to 10, renumbered before any test cites one | `constraints/`, `archive/index.of=constraints.v2026_12_29.tsv`, `appendix/settled.docs-pass.md` .16 to .20 |
 | `S153-a-skill-is-a-keeper-and-the-compose-line-is-automatic` | the word `keeper`; the box set with no line from the author; S152's guesses confirmed | `appendix/settled.docs-pass.md` .11, .12 |
 | `S152-no-limit-without-an-explicit-budget` | no default limits: a role's `mech.yml` sets them, or the repo opts in at `.agent/budget.mech.yml` | owed: the docs pass after D1; it reverses F23 |

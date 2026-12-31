@@ -40,7 +40,7 @@ triggs: {
 },
 ```
 
-the role's generated `mech.yml` lists the sock entry and the cron, each with its limits.
+the role's generated `mech.yml` lists the sock trigg and the cron, each with its limits.
 
 ## .publish
 

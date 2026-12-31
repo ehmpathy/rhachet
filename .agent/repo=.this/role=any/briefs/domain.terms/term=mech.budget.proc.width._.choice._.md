@@ -19,7 +19,7 @@ term.synonyms.forbidden:
 
 **how many process trees of a mech stand side by side at once, counted by their root tasks.** a
 skill, hook, cron, or sock invocation has one root: the process its call starts. a keeper's invocation has one too. width is the
-skill's: no entry sets it. each trigg counts by itself, whoever the invoker: calls, each hook event, each cron, each sock.
+skill's: no trigg sets it. each trigg counts by itself, whoever the invoker: calls, each hook event, each cron, each sock.
 
 ```yaml
 proc:

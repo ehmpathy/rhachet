@@ -91,7 +91,7 @@ triggs:
           cpu: 'PT1M'
         reason: week ledger max wall 14m, cpu 41s; a bundle of every repo waits on disk
   sock:
-    # two entries on one sock; each runs only for the events its filter matches.
+    # two triggs on one sock; each runs only for the events its filter matches.
     # both invoke one skill, and their invokes differ, so they are two
     - source: rhx get sock://github.events --output echo
       filter:

@@ -4,7 +4,7 @@ import { asMechYamlNodeWords } from './asMechYamlNodeWords';
 import type { MechYaml } from './asMechYamlOfText';
 
 /**
- * .what = one key of a group, or one entry of a list, with the line it is on
+ * .what = one key of a group, or one trigg of a list, with the line it is on
  *
  * .note = `node` is null where the key has no value: `budget:` with naught after it, or `null`
  */
@@ -40,23 +40,23 @@ export const getAllMechYamlPairs = (input: {
 };
 
 /**
- * .what = the entries of a list, or why it is none; a blank one has no entries
+ * .what = the items of a list, or why it is none; a blank one has no items
  */
-export const getAllMechYamlEntries = (input: {
+export const getAllMechYamlItems = (input: {
   node: Node | null;
   yaml: MechYaml;
 }):
-  | { entries: Omit<MechYamlPair, 'key'>[]; lack: null }
-  | { entries: null; lack: string } => {
+  | { items: Omit<MechYamlPair, 'key'>[]; lack: null }
+  | { items: null; lack: string } => {
   const { node, yaml } = input;
-  if (!node) return { entries: [], lack: null };
+  if (!node) return { items: [], lack: null };
   if (!isSeq(node))
     return {
-      entries: null,
-      lack: `it is ${asMechYamlNodeWords({ node })}, where a list goes. start each entry with \`- source:\``,
+      items: null,
+      lack: `it is ${asMechYamlNodeWords({ node })}, where a list goes. start each trigg with \`- source:\``,
     };
   return {
-    entries: Array.from(node.items, (item) => ({
+    items: Array.from(node.items, (item) => ({
       node: asNodeMeant({ node: item, yaml }),
       line: getOneLineOfNode({ node: item, yaml }),
     })),

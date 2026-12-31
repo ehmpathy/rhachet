@@ -17,19 +17,19 @@ import {
   type RoleHomeRepo,
 } from '@src/domain.operations/role/getOneRoleHomeRepo';
 
-import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
 import {
   getAllMechQuarantineOrdersPicked,
+  type MechQuarantineFound,
   type MechQuarantinePick,
 } from './getAllMechQuarantineOrdersPicked';
 import { getOneMechSnoozeActive } from './getOneMechSnoozeActive';
 
 /**
- * .what = one quarantine, with all that whoever looks at it needs: why, since when, how to end it
+ * .what = one quarantine, with all that whoever looks at it needs: why, and since when
  */
-export interface MechQuarantineSeen {
-  /** whom it reaches; null where neither its path nor its text can say */
-  reach: MechQuarantineReach | null;
+export interface MechQuarantineNamed {
+  kind: 'named';
+  reach: MechQuarantineReach;
 
   /** `unwritten` is one that waits in ram, for a disk that would not take it */
   place: MechQuarantineMarker['place']['kind'];
@@ -47,10 +47,14 @@ export interface MechQuarantineSeen {
 
   /** the repo its skill is mended in; null where it is of every skill */
   home: RoleHomeRepo | null;
-
-  /** the command that lifts it; null where none can name it */
-  del: string | null;
 }
+
+/**
+ * .what = a quarantine, or a marker that binds and can't say whom: its path was cut, and its text is torn
+ */
+export type MechQuarantineSeen =
+  | MechQuarantineNamed
+  | { kind: 'unnamed'; marker: string };
 
 /**
  * .what = the quarantines that a pick takes, each with what a person asks of one
@@ -67,49 +71,32 @@ export const getAllMechQuarantinesSeen = (
   },
   context: { tree: MechTreeDir },
 ): MechQuarantineSeen[] => {
+  const { pick, scope, now } = input;
   const { picked, wider, unnamed } = getAllMechQuarantineOrdersPicked(
-    input,
+    { pick, among: scope === 'grove' ? 'grove' : 'here' },
     context,
   );
-  const here = context.tree.tree;
   return [
-    ...picked.flatMap((one) => [{ marker: one.marker, tree: one.tree.tree }]),
-    ...[...wider, ...unnamed].flatMap((marker) => [{ marker, tree: here }]),
-  ].flatMap(({ marker, tree }) => [
-    asSeen({ marker, tree, now: input.now, gitroot: here }),
-  ]);
+    ...[...picked, ...wider].flatMap((found) => [asNamed({ found, now })]),
+    ...unnamed.flatMap(({ path }): MechQuarantineSeen[] => [
+      { kind: 'unnamed', marker: path },
+    ]),
+  ];
 };
 
-const asSeen = (input: {
-  marker: MechQuarantineMarker;
-  tree: string;
+const asNamed = (input: {
+  found: MechQuarantineFound;
   now: IsoTimeStamp;
-  gitroot: string;
-}): MechQuarantineSeen => {
-  const { marker, tree, now, gitroot } = input;
+}): MechQuarantineNamed => {
+  const { found, now } = input;
+  const { reach, marker } = found;
+  const { tree } = found.tree;
   const { place, order, path } = marker;
-  if (marker.reach === null)
-    return {
-      reach: null,
-      place: place.kind,
-      marker: path,
-      order,
-      refused: { count: 0, past: null },
-      liftedBefore: null,
-      snooze: null,
-      home: null,
-      del: null,
-    };
-  const { skill, trigg, clone } = marker.reach;
-  const reach = {
-    skill,
-    trigg,
-    tree: place.kind === 'grove' ? null : tree,
-    clone,
-  };
-  const of = { place, reach: { skill, trigg, clone } };
-  const mech = skill === null ? null : asMechOfAddress({ address: skill });
+  const of = { place, reach };
+  const mech =
+    reach.skill === null ? null : asMechOfAddress({ address: reach.skill });
   return {
+    kind: 'named',
     reach,
     place: place.kind,
     marker: path,
@@ -117,12 +104,7 @@ const asSeen = (input: {
     refused: daoMechQuarantineOrder.refused.get(of),
     liftedBefore: order?.liftedBefore ?? daoMechQuarantineOrder.lifted.get(of),
     snooze: getOneMechSnoozeActive({ marker, tree, now }),
-    home: mech
-      ? getOneRoleHomeRepo({
-          ref: { repo: mech.repo },
-          gitroot: reach.tree ?? gitroot,
-        })
-      : null,
-    del: asMechQuarantineDelCall({ reach }),
+    home:
+      mech && getOneRoleHomeRepo({ ref: { repo: mech.repo }, gitroot: tree }),
   };
 };

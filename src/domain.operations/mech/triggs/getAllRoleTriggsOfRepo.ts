@@ -18,9 +18,10 @@ import { getOneSkillOfInvoke } from '@src/domain.operations/mech/manifest/getOne
 import { join } from 'node:path';
 
 /**
- * .what = an entry that is in force here: which trigg, what it runs, whose it is, and who carries it
+ * .what = a trigg that is in force here: its address, what it runs, whose it is, and who carries it
  */
 export interface RoleTriggFound {
+  /** its address, as `hook://brain.onStop` */
   trigg: string;
   kind: RoleTriggKind;
 
@@ -43,7 +44,7 @@ export interface RoleTriggFound {
 }
 
 /**
- * .what = every entry of this worktree: each hook as it is installed for whoever asks, and each cron and
+ * .what = every trigg of this worktree: each hook as it is installed for whoever asks, and each cron and
  *   sock that a role here declares
  * .why = "what runs in this worktree on its own?" has one answer, by one read
  *
@@ -59,7 +60,7 @@ export const getAllRoleTriggsOfRepo = async (
     actor: string | null;
   },
   context: ContextCli,
-): Promise<{ entries: RoleTriggFound[]; hooks: 'installed' | 'none' }> => {
+): Promise<{ triggs: RoleTriggFound[]; hooks: 'installed' | 'none' }> => {
   const { gitroot } = context;
   const skills = discoverSkillExecutables({ repoPath: gitroot });
   const asRunOf = (
@@ -104,20 +105,20 @@ export const getAllRoleTriggsOfRepo = async (
   const refs = input.mechs.roles.flatMap(({ ref }) => [ref]);
   const carried = await getAllRolesOfTree({ refs }, context);
   const declared = input.mechs.roles.flatMap(({ ref, mechs }) =>
-    mechs.triggs.flatMap((entry): RoleTriggFound[] => {
-      if (entry.kind === 'hook') return [];
-      const { trigg } = asTriggOfSource(entry);
+    mechs.triggs.flatMap((one): RoleTriggFound[] => {
+      if (one.kind === 'hook') return [];
+      const { trigg } = asTriggOfSource(one);
       if (!trigg) return [];
       const isCarried = carried.roles?.some(
-        (one) => one.repo === ref.repo && one.role === ref.role,
+        (role) => role.repo === ref.repo && role.role === ref.role,
       );
       return [
         {
-          ...asRunOf(entry.invoke),
+          ...asRunOf(one.invoke),
           trigg: trigg.address,
-          kind: entry.kind,
+          kind: one.kind,
           role: ref,
-          filter: entry.filter && { what: entry.filter.what, when: null },
+          filter: one.filter && { what: one.filter.what, when: null },
           carrier:
             carried.roles === null ? 'unread' : isCarried ? 'tree' : 'none',
         },
@@ -126,7 +127,7 @@ export const getAllRoleTriggsOfRepo = async (
   );
   const all = [...hooks, ...declared];
   return {
-    entries: ROLE_TRIGG_KINDS.flatMap((kind) =>
+    triggs: ROLE_TRIGG_KINDS.flatMap((kind) =>
       all.filter((one) => one.kind === kind),
     ),
     hooks: manifest ? 'installed' : 'none',

@@ -1,4 +1,6 @@
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
+import { isMechRecordInScope } from '@src/access/daos/daoMechLedger/isMechRecordInScope';
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import type { MechWatchCost } from '@src/domain.objects/mech/MechWatchCost';
 
 import {
@@ -6,12 +8,9 @@ import {
   type MechStatisticsBy,
   type MechStatisticsOf,
 } from './genMechStatisticsTally';
-import {
-  genMechSumsTally,
-  type MechDirFill,
-  type MechSumFill,
-} from './genMechSumsTally';
+import { genMechSumsTally, type MechSumFilled } from './genMechSumsTally';
 import { genMechWatchTally } from './genMechWatchTally';
+import type { MechKeeperFound } from './getAllMechKeepersOfRoles';
 import type { MechReportSpan } from './getOneMechReportSpan';
 
 /**
@@ -20,8 +19,7 @@ import type { MechReportSpan } from './getOneMechReportSpan';
 export interface MechStatistics {
   ranked: MechStatisticsOf[];
   keptUp: { skill: string; cpuMs: number }[];
-  fills: MechSumFill[];
-  dirs: MechDirFill[];
+  filled: MechSumFilled[];
   watch: MechWatchCost;
 }
 
@@ -32,36 +30,35 @@ export interface MechStatistics {
 export const getOneMechStatistics = async (input: {
   by: MechStatisticsBy;
   span: MechReportSpan;
+  scope: MechScope;
 
-  /** null for every worktree on the box */
-  tree: { tree: string; tree8: string } | null;
+  /** each one here, to mark it as one */
+  keepers: MechKeeperFound[];
 
   /** how many cpus this box has */
   cores: number;
 }): Promise<MechStatistics> => {
-  const { by, span, tree, cores } = input;
-  const statistics = genMechStatisticsTally({ by });
-  const sums = genMechSumsTally({ tree });
+  const { by, span, scope, keepers, cores } = input;
+  const statistics = genMechStatisticsTally({ by, keepers });
+  const sums = genMechSumsTally({ scope });
   const watch = genMechWatchTally();
   await daoMechLedger.get.all(
     {
       since: span.since,
       until: span.until,
-      tree: tree && { path: tree.tree, tree8: tree.tree8 },
+      scope,
       reach: 'own-or-sums',
     },
     (record) => {
       sums.add(record);
-      if (tree && record.tree !== tree.tree && record.tree !== tree.tree8)
-        return;
+      if (!isMechRecordInScope({ record, scope })) return;
       statistics.add(record);
       watch.add(record);
     },
   );
   return {
     ...statistics.get(),
-    fills: sums.fills(),
-    dirs: sums.dirs(),
+    filled: sums.filled(),
     watch: watch.get({ cores, span: span.span }),
   };
 };

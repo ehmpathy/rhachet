@@ -1,0 +1,94 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is cancelled box-kill then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board stopped, since the box of what it keeps up broke its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none here (the box has its own)
+   └─ fix: see what is up, and how near its caps, with rhx roles skills keepers get
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is cancelled interrupted then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board was interrupted
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   └─ strike = none
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is cancelled repo-spent peers then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: this repo's live invocations passed their ram budget, so this invocation stopped
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ budget = this repo's budget.sum of iron.ram.size · the most at once GiB 2
+   ├─ of that, this invocation had MiB 40
+   ├─ strike = none (this repo's share of the box was full; this skill was not at fault)
+   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is cancelled role-spent self then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board had more than half of the ram that the surfer role's live invocations may have together, so it was stopped
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ budget = the surfer role's budget.sum of iron.ram.size · the most at once MiB 512
+   ├─ of that, this invocation had MiB 40
+   ├─ strike = none (it broke no budget of its own)
+   └─ fix: have less in memory at once, and give it an iron.ram.size of its own in mech.yml
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is lost then: it says so, and that it strikes no one 1`] = `
+"💥 MalfunctionError: wax.board is lost: its watch ended before it did
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none
+   └─ fix: run it again
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is refused keeper-in-fence then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board keeps a process up, so it can't be called from inside a disk budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none
+   └─ fix: start it ahead of that, by a call of its own
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is refused repo-full then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: this repo has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none (it is not at fault)
+   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is refused role-full then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: the surfer role has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none (it is not at fault)
+   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is refused skill-full then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none (it is not at fault)
+   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is timedout then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board ran past the time this hook has
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none (it broke no budget)
+   └─ fix: have it end sooner, or give it a time.wall of its own in mech.yml
+"
+`;

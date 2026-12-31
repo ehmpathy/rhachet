@@ -161,18 +161,18 @@ describe('mech.gate record', () => {
       });
     });
     when('[t1] a cron, a sock, and a hook invoke it', () => {
-      then('each says its call, and which entry it was for', async () => {
+      then('each says its call, and which trigg it was for', async () => {
         for (const trigg of ['cron://PT1H', 'sock://github.events']) {
           const record = await recordOf({
             trigg,
             invoke: 'rhx say.hello',
-            flags: ['--entry', '5c1f09aa'],
+            flags: ['--trigg8', '5c1f09aa'],
           });
           expect(record?.invoked).toEqual({
             skill: HELLO,
             trigg,
             invoke: 'rhx say.hello',
-            entry: '5c1f09aa',
+            trigg8: '5c1f09aa',
           });
         }
         const trigg = 'hook://brain.onStop';
@@ -458,14 +458,24 @@ describe('mech.gate record', () => {
         const day = now().slice(0, 10);
         const open = join(gate.ledger, `${day}.jsonl`);
         let parts = 0;
-        const closer = setInterval(() => {
+        const setClosed = () => {
           if (!existsSync(open)) return;
           parts += 1;
           renameSync(open, join(gate.ledger, `${day}.${parts}.jsonl`));
-        }, 3);
-        await Promise.all(
-          Array.from({ length: 40 }, () => gate.invoke({ does: 'exit 0' })),
-        ).finally(() => clearInterval(closer));
+        };
+
+        // under them each few ms, and once more behind each ten, however busy this box is
+        const closer = setInterval(setClosed, 3);
+        try {
+          for (const _ of [1, 2, 3, 4]) {
+            await Promise.all(
+              Array.from({ length: 10 }, () => gate.invoke({ does: 'exit 0' })),
+            );
+            setClosed();
+          }
+        } finally {
+          clearInterval(closer);
+        }
         const slugs = gate.getAllRecords().flatMap((record) => [record.slug]);
         expect(new Set(slugs).size).toEqual(81);
         expect(parts).toBeGreaterThan(1);

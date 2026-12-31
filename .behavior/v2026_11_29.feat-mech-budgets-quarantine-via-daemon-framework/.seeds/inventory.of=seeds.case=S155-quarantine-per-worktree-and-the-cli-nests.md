@@ -54,5 +54,5 @@ on the answers to these:
 
 - `appendix/settled.docs-pass.md` .21 to .25
 - `0.wish.md`, with the prior version at `archive/0.wish.before-S155.md`
-- `constraints/inventory.of=constraint._.md`, `[i009]`, `[i011]`, `[i017]`
+- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=constraint._.md`, `[i009]`, `[i011]`, `[i017]`
 - F58 (superseded in part), F111, F120

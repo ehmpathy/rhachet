@@ -22,7 +22,7 @@ term.synonyms.forbidden:
 
 ## .refs
 
-- `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/inventory.of=invariant._.md`
+- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=invariant._.md`
 
 ## .reason
 

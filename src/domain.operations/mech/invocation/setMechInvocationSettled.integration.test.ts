@@ -190,7 +190,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
       then('it is told of, and naught is counted', async () => {
         const said = await gate.invoke({
           trigg,
-          flags: ['--entry', '0a1b2c3d', '--strikes', 'no'],
+          flags: ['--trigg8', '0a1b2c3d', '--strikes', 'no'],
           does: 'sleep 9',
         });
         expect(said.say).toContain(
@@ -205,7 +205,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
         const clone = '1a2b3c4d-0000-4000-8000-000000000001';
         await gate.invoke({
           trigg,
-          flags: ['--entry', '0a1b2c3d', '--clone', clone],
+          flags: ['--trigg8', '0a1b2c3d', '--clone', clone],
           does: 'sleep 9',
         });
         expect([strikesOf(clone), strikesOf(null)]).toEqual([1, 0]);

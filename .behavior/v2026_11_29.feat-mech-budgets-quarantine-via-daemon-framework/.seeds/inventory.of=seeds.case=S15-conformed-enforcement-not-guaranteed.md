@@ -16,5 +16,5 @@ it.
 | where | what |
 |---|---|
 | `1.vision.yield.md` | `.what escapes`; q21; the assumptions list |
-| `constraints/inventory.of=assumption.subdomain=roles.mech.skills.keepers.case=a006-a-mech-does-not-evade-on-purpose.md` | on break: accepted, out of scope |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills.keepers/inventory.of=assumption.case=a006-a-mech-does-not-evade-on-purpose.md` | on break: accepted, out of scope |
 | `1.vision.experience.case=_.md` | `frame.skill.orphan.migrated` |

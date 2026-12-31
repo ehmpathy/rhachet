@@ -5,6 +5,7 @@ import {
   genMechStatisticsTally,
   MECH_STATISTICS_BY,
   type MechStatisticsBy,
+  type MechStatisticsWhose,
 } from './genMechStatisticsTally';
 
 const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
@@ -26,29 +27,35 @@ const RECORDS = [
 ];
 
 const getAll = (by: MechStatisticsBy, records = RECORDS) => {
-  const tally = genMechStatisticsTally({ by });
+  const tally = genMechStatisticsTally({
+    by,
+    keepers: [{ skill: WAX, reason: 'the wax stays warm' }],
+  });
   for (const record of records) tally.add(record);
   return tally.get();
 };
 
 describe('genMechStatisticsTally', () => {
-  const EXPECTED: Record<MechStatisticsBy, [string | null, number][]> = {
+  const EXPECTED: Record<MechStatisticsBy, [MechStatisticsWhose, number][]> = {
     skill: [
-      [HELLO, 9000],
-      [WAX, 3000],
+      [{ by: 'skill', skill: HELLO, keeper: null }, 9000],
+      [
+        { by: 'skill', skill: WAX, keeper: { reason: 'the wax stays warm' } },
+        3000,
+      ],
     ],
     trigg: [
-      ['hook://brain.onTool', 9000],
-      ['call', 3000],
+      [{ by: 'trigg', trigg: 'hook://brain.onTool' }, 9000],
+      [{ by: 'trigg', trigg: 'call' }, 3000],
     ],
     clone: [
-      ['c2', 11_000],
-      ['c1', 1000],
-      [null, 0],
+      [{ by: 'clone', clone: 'c2' }, 11_000],
+      [{ by: 'clone', clone: 'c1' }, 1000],
+      [{ by: 'clone', clone: null }, 0],
     ],
     role: [
-      ['.this/any', 9000],
-      ['surfschool/surfer', 3000],
+      [{ by: 'role', role: { repo: '.this', role: 'any' } }, 9000],
+      [{ by: 'role', role: { repo: 'surfschool', role: 'surfer' } }, 3000],
     ],
   };
   MECH_STATISTICS_BY.forEach((by) =>

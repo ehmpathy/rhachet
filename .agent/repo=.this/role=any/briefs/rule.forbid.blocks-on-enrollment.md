@@ -23,4 +23,4 @@ only for a fault that is new since, and no stop twice in a turn for one fault, s
 blocker: any design, doc, or code path that blocks one of the three, or a proposal of one. a flag the caller mistyped
 may still be refused.
 
-⇒ the constraint `i020`, `case=i020-no-fault-ever-blocks-an-enrollment`, in `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/`. which fault blocks whom: `behavior/domain=roles.mech/define.who-a-fault-blocks.md`
+⇒ the constraint `[i020]`, and which fault blocks whom: `behavior/domain=roles.mech/{inventory.of=invariant.case=i020-*,define.who-a-fault-blocks}.md`

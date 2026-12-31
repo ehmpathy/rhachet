@@ -20,7 +20,7 @@ itemized as an inventory, one entry each.
 | where | what |
 |---|---|
 | `1.vision.yield.md` | .what this builds point 1: the key table, the example, `[i004]` |
-| `constraints/inventory.of=invariant._.md` | the inventory and its 17 entries |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=invariant._.md` | the inventory and its 17 entries |
 | `1.vision.experience.dimensions.md` | the invariant table, pointed at the inventory |
 | `case=10`, `case=12`, `case=13` | `pute.cores`; the part above its whole refused |
 | `.fulcrums/` | F17, F19 |

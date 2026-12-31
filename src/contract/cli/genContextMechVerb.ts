@@ -3,6 +3,7 @@ import { now as getNow, type IsoTimeStamp } from 'iso-time';
 
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import {
   genMechTreeDir,
@@ -15,11 +16,6 @@ import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 import { realpathSync } from 'node:fs';
 
 /**
- * .what = this worktree alone, or every one on the box
- */
-export type MechScope = 'tree' | 'grove';
-
-/**
  * .what = where a mech verb is asked, of how much, by whom, and when
  */
 export interface ContextMechVerb {
@@ -28,6 +24,8 @@ export interface ContextMechVerb {
 
   /** `none` outside every repo, where only the whole box can be asked of */
   repo: 'here' | 'none';
+
+  /** the worktree someone stands in, whichever scope they ask of */
   tree: { tree: string; tree8: string };
   by: MechInvoker;
   now: IsoTimeStamp;
@@ -58,11 +56,12 @@ export const genContextMechVerb = async (input: {
     });
   const gitroot = realpathSync(root ?? cwd);
   const clone = env[CLONE_ENV_KEYS.serial] || null;
+  const tree = { tree: gitroot, tree8: asMechTreeHash({ path: gitroot }) };
   return {
     cli: new ContextCli({ cwd, gitroot }),
-    scope: scopeRaw ?? 'tree',
+    scope: scopeRaw === 'grove' ? { kind: 'grove' } : { kind: 'tree', ...tree },
     repo: root === null ? 'none' : 'here',
-    tree: { tree: gitroot, tree8: asMechTreeHash({ path: gitroot }) },
+    tree,
     by: { actor: getOneActorOfClone({ clone, tree: gitroot }), clone },
     now: getNow(),
   };

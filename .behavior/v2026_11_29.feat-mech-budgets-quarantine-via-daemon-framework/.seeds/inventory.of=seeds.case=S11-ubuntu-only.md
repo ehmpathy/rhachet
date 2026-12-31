@@ -15,4 +15,4 @@ for a host without it.
 
 | where | what |
 |---|---|
-| `constraints/inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a001-each-seat-runs-where-rhachet-can-set-limits.md` | the claim, and its response on a break |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.watch/inventory.of=assumption.case=a001-each-seat-runs-where-rhachet-can-set-limits.md` | the claim, and its response on a break |

@@ -18,7 +18,7 @@
 | sock | a trigg on a stream | `sock://github.events` | `../domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md` |
 
 **a skill belongs to a role. what fires a trigg belongs to none.** `cron://PT1H` is the same fact for every role; a role only
-registers its skills to run on it, one entry each. a keeper is no fifth kind and no trigg: it is invoked as any skill is.
+registers its skills to run on it, one trigg each. a keeper is no fifth kind and no trigg: it is invoked as any skill is.
 
 the absent cells are already kinds: an invoker that will not wait sets an event into a sock; a pulse is a cron; a listener is
 a sock; a warm process is a keeper. a trigg with no skill has no need, since the work is always a skill.
@@ -105,6 +105,7 @@ every trigg has five keys: `kind`, `source`, `filter`, `invoke`, `budget`. it ha
 
 | brief | settles |
 |---|---|
+| `inventory.of=constraint._.md` | what must always be so: each invariant, assumption, and guarantee by id, with its file |
 | `howto.declare-a-mech.md` | an author's path: pick the kind, declare it, price it, test it, debug a quarantine; the keys of a trigg and where each want goes |
 | `define.who-a-fault-blocks.md` | each fault by whose role it is: what blocks, and what only names it. enrollment never blocks |
 | `howto.recover-when-rhachet-is-at-fault.md` | a false strike, a corrupt marker, a full event ledger, an unwatched box, each with its command |
@@ -124,5 +125,5 @@ every trigg has five keys: `kind`, `source`, `filter`, `invoke`, `budget`. it ha
 | `../domain=roles.mech.triggs/howto.debounce-a-skill.md` | a hook and a cron invoke one skill under a lock |
 | `../../define.clone.lifecycle.streams.md` | the streams rhachet publishes about a clone |
 | `../../rule.require.literal-commands-in-declarations.md` | why an `invoke`, and the `source` of a cron or a sock, are commands |
-| `../../rule.forbid.blocks-on-enrollment.md` | why a broken entry is skipped, never blocks |
+| `../../rule.forbid.blocks-on-enrollment.md` | why a broken trigg is skipped, never blocks |
 | `../../domain.terms/term=mech.trigg._.choice._.md` | the terms, one cluster per word |

@@ -1,5 +1,5 @@
 import type {
-  MechInvokedByEntry,
+  MechInvokedByWake,
   MechLedgerRecordHead,
 } from './MechInvocationRecord';
 
@@ -8,7 +8,7 @@ import type {
  */
 export interface CronTicksMissedRecord extends MechLedgerRecordHead {
   kind: 'ticks-missed';
-  invoked: MechInvokedByEntry<'cron'>;
+  invoked: MechInvokedByWake<'cron'>;
 
   /** how many */
   missed: number;

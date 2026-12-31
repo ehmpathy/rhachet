@@ -17,6 +17,7 @@ import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 import { asBoxSlowedMs } from './asBoxSlowedMs';
 import { asMechFigureOfAmount } from './asMechFigureOfAmount';
 import type { MechCostTallied } from './genMechCostTally';
+import type { MechKeeperFound } from './getAllMechKeepersOfRoles';
 import { MECH_KEY_FIGURES } from './MECH_KEY_FIGURES';
 
 type Figure = IsoDuration | IsoQuant;
@@ -35,14 +36,16 @@ export interface MechCostOfKey {
   p95: Figure | null;
   max: { seen: Figure; neverPast: Figure | null } | null;
 
-  /** what to do about it: a budget far above the most that was used, or one that was nearly met */
+  /**
+   * .what = what to do about it: a budget far above the most that was used, or one that was nearly met
+   *
+   * .note = `near-by-cache`: file cache alone took it near, and more ram would only fill with it again
+   */
   mark:
     | { kind: 'far-above'; times: number }
     | { kind: 'near'; share: number }
+    | { kind: 'near-by-cache'; cache: Figure }
     | null;
-
-  /** the part of its most that is file cache, where that alone took it near: more ram would only fill again */
-  cache: Figure | null;
 
   /** how long a rate slowed it, in all; null for a key that is no rate */
   slowed: IsoDuration | null;
@@ -75,7 +78,7 @@ export interface MechCostOfMech
 export const asMechCostReport = (input: {
   tallied: MechCostTallied[];
   chosen: MechBudgetChosen[];
-  keepers: { skill: string; reason: string }[];
+  keepers: MechKeeperFound[];
 }): MechCostOfMech[] =>
   Array.from(input.tallied, (tally) => {
     const { skill, trigg, looks } = tally;
@@ -98,7 +101,6 @@ export const asMechCostReport = (input: {
                 p95: null,
                 max: null,
                 mark: null,
-                cache: null,
                 slowed: null,
               },
             ]
@@ -107,12 +109,7 @@ export const asMechCostReport = (input: {
       // one mark for the key, by the higher of the two
       const top = figures.reduce((a, b) => (asMostOf(b) > asMostOf(a) ? b : a));
       return figures.flatMap((one) => [
-        {
-          ...one,
-          ...(one === top
-            ? asMarkOfKey({ one, tally })
-            : { mark: null, cache: null }),
-        },
+        { ...one, mark: one === top ? asMarkOfKey({ one, tally }) : null },
       ]);
     });
     return {
@@ -153,7 +150,7 @@ const isChosenFor = (input: {
   );
 };
 
-type KeyUnmarked = Omit<MechCostOfKey, 'mark' | 'cache'>;
+type KeyUnmarked = Omit<MechCostOfKey, 'mark'>;
 
 const asKeyOfInvocations = (input: {
   key: MechBudgetKey;
@@ -234,11 +231,10 @@ const NEAR_SHARE = 0.8;
 const asMarkOfKey = (input: {
   one: KeyUnmarked;
   tally: MechCostTallied;
-}): Pick<MechCostOfKey, 'mark' | 'cache'> => {
+}): MechCostOfKey['mark'] => {
   const { one, tally } = input;
   const { key, budget, max } = one;
-  const none = { mark: null, cache: null };
-  if (!budget || !max || MECH_BUDGET_KEYS[key].answer === 'spread') return none;
+  if (!budget || !max || MECH_BUDGET_KEYS[key].answer === 'spread') return null;
   const allowed = asMechBudgetAmount({ value: budget.value });
   const most = asMostOf(one);
   const seen = asMechBudgetAmount({ value: max.seen });
@@ -246,17 +242,14 @@ const asMarkOfKey = (input: {
     const cache = asCacheOfMost({ one, tally });
     if (cache > 0 && seen - cache < allowed * NEAR_SHARE)
       return {
-        mark: null,
+        kind: 'near-by-cache',
         cache: asMechFigureOfAmount({ key, amount: cache }),
       };
-    return {
-      mark: { kind: 'near', share: allowed > 0 ? seen / allowed : 1 },
-      cache: null,
-    };
+    return { kind: 'near', share: allowed > 0 ? seen / allowed : 1 };
   }
   if (most > 0 && allowed >= most * FAR_TIMES)
-    return { mark: { kind: 'far-above', times: allowed / most }, cache: null };
-  return none;
+    return { kind: 'far-above', times: allowed / most };
+  return null;
 };
 
 /** the file cache in the most ram there was; 0 for every other key */

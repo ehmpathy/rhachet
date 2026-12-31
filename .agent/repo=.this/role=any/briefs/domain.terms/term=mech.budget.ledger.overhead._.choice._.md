@@ -19,7 +19,7 @@ from the skill's own figures. so a report can say what the watch cost, beside wh
 
 ## .refs
 
-- `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/inventory.of=guarantee.subdomain=roles.mech.budget.ledger.case=g005-the-ledger-record-shape.md`
+- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.ledger/inventory.of=guarantee.case=g005-the-ledger-record-shape.md`
 
 ## .reason
 

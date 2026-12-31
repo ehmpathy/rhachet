@@ -3,6 +3,7 @@ import { genTempDir, getError, given, then, when } from 'test-fns';
 
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
 
 import { appendFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,11 +33,11 @@ const genRecord = (input: {
 const getAllBetween = async (
   since: string,
   until: string,
-  tree: { path: string; tree8: string } | null = null,
+  scope: MechScope = { kind: 'grove' },
 ): Promise<string[]> => {
   const found: string[] = [];
   await daoMechLedger.get.all(
-    { since: at(since), until: at(until), tree },
+    { since: at(since), until: at(until), scope },
     (record) => {
       found.push(record.occurredAt.slice(8, 16));
     },
@@ -109,7 +110,8 @@ describe('daoMechLedger', () => {
           expect(await getAllBetween('30T00:00', '31T00:00')).toEqual([]);
           expect(
             await getAllBetween('01T00:00', '31T00:00', {
-              path: tree,
+              kind: 'tree',
+              tree,
               tree8: '0a0a0a0a',
             }),
           ).toEqual(['29T15:00', '29T16:00']);
@@ -197,13 +199,14 @@ describe('daoMechLedger', () => {
   });
 
   given('[case6] one of a peer worktree that filled a sum of ours', () => {
-    const tree = { path: '/our/tree', tree8: 'beefbeef' };
+    const tree = '/our/tree';
+    const scope = { kind: 'tree', tree, tree8: 'beefbeef' } as const;
     const getSlugs = async (
       reach: 'own' | 'own-or-sums',
     ): Promise<string[]> => {
       const slugs: string[] = [];
       await daoMechLedger.get.all(
-        { since: at('30T12:00'), until: at('30T13:00'), tree, reach },
+        { since: at('30T12:00'), until: at('30T13:00'), scope, reach },
         (record) => {
           if ('slug' in record) slugs.push(record.slug);
         },
@@ -222,12 +225,12 @@ describe('daoMechLedger', () => {
           proc: { width: null },
         };
         for (const record of [
-          genSampleMechRecord({ at: '30T12:01', slug: 'a', tree: tree.path }),
+          genSampleMechRecord({ at: '30T12:01', slug: 'a', tree }),
           genSampleMechRecord({
             at: '30T12:02',
             slug: 'b',
             tree: '/a/peer',
-            sums: { tree8: tree.tree8, role: sum, repo: sum },
+            sums: { tree8: scope.tree8, role: sum, repo: sum },
           }),
           genSampleMechRecord({ at: '30T12:03', slug: 'c', tree: '/a/peer' }),
         ])

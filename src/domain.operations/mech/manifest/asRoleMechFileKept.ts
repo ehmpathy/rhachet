@@ -8,7 +8,7 @@ import type { RoleMechManifest } from '@src/domain.objects/mech/RoleMechManifest
  *   stays till the slip is mended
  *
  * .note = hidden whole → all that it last had
- * .note = hidden in part → each skill and each entry it has now, and each it had before and shows no
+ * .note = hidden in part → each skill and each trigg it has now, and each it had before and shows no
  *   more, since no one can tell which of them the slip was in
  * .note = a word it last had has no place, for its line is of another text
  */
@@ -39,19 +39,19 @@ export const asRoleMechFileKept = (input: {
     ),
   };
 
-  // each entry
-  const isShown = (entry: { source: string; invoke: string }): boolean =>
-    Object.values(now.manifest.triggs ?? {}).some((entries) =>
-      entries.some(
-        (one) => one.source === entry.source && one.invoke === entry.invoke,
+  // each trigg
+  const isShown = (trigg: { source: string; invoke: string }): boolean =>
+    Object.values(now.manifest.triggs ?? {}).some((triggs) =>
+      triggs.some(
+        (one) => one.source === trigg.source && one.invoke === trigg.invoke,
       ),
     );
-  const asEntries = <TEntry extends { source: string; invoke: string }>(both: {
-    now: TEntry[] | undefined;
-    last: TEntry[] | undefined;
-  }): TEntry[] => [
+  const asTriggs = <TTrigg extends { source: string; invoke: string }>(both: {
+    now: TTrigg[] | undefined;
+    last: TTrigg[] | undefined;
+  }): TTrigg[] => [
     ...(both.now ?? []),
-    ...(both.last ?? []).filter((entry) => !isShown(entry)),
+    ...(both.last ?? []).filter((trigg) => !isShown(trigg)),
   ];
   const { triggs } = now.manifest;
   return {
@@ -59,9 +59,9 @@ export const asRoleMechFileKept = (input: {
       ...(budget && { budget }),
       ...(Object.keys(skills).length && { skills }),
       triggs: {
-        hook: asEntries({ now: triggs?.hook, last: last.triggs?.hook }),
-        cron: asEntries({ now: triggs?.cron, last: last.triggs?.cron }),
-        sock: asEntries({ now: triggs?.sock, last: last.triggs?.sock }),
+        hook: asTriggs({ now: triggs?.hook, last: last.triggs?.hook }),
+        cron: asTriggs({ now: triggs?.cron, last: last.triggs?.cron }),
+        sock: asTriggs({ now: triggs?.sock, last: last.triggs?.sock }),
       },
     },
     places: now.places,

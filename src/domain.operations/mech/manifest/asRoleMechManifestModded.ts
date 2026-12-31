@@ -76,8 +76,8 @@ export const asRoleMechManifestModded = (input: {
             file: at?.file ?? '',
             line: at?.line ?? null,
             place,
-            what: 'a mod sets a budget or a `keeper`, and adds no trigg. write the entry in the `mech.yml` of a role of this repo, as `.agent/repo=.this/role=any/mech.yml`',
-            binds: "the role's own entries, as its package has them",
+            what: 'a mod sets a budget or a `keeper`, and adds no trigg. write the trigg in the `mech.yml` of a role of this repo, as `.agent/repo=.this/role=any/mech.yml`',
+            binds: "the role's own triggs, as its package has them",
             owner: 'here',
           },
         ];

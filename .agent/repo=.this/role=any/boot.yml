@@ -57,8 +57,8 @@ briefs:
     # case is one read away from its row (rule.always.boot-an-oversized-subdomain-as-its-catalog)
     - briefs/behavior/inventory.of=requirements.case=*.md
     # the mech domain boots as its catalog root, which links each brief, so a path line per file
-    # adds naught a reader can act on: the root's define and howto briefs, and each subdomain
-    - briefs/behavior/domain=roles.mech/[dh]*.md
+    # adds naught a reader can act on: the root's define, howto and inventory briefs, and each subdomain
+    - briefs/behavior/domain=roles.mech/[dhi]*.md
     - briefs/behavior/domain=roles.mech.*/**
     # linked from domain=roles.mech/catalog.of=mech._.md and rule.forbid.mech.pollers
     - briefs/define.clone.lifecycle.streams.md

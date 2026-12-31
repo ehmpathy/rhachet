@@ -4,12 +4,21 @@ import type {
   MechSumUse,
 } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
+import type { MechSumOwner } from '@src/domain.objects/mech/MechSumOwner';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 
 import { genMechSumsTally } from './genMechSumsTally';
 
-const HERE = { tree: '/a/tree', tree8: '0a1b2c3d' };
-const SURFER = 'surfschool/surfer';
+const HERE = { kind: 'tree', tree: '/a/tree', tree8: '0a1b2c3d' } as const;
+const SURFER: MechSumOwner = {
+  kind: 'role',
+  role: { repo: 'surfschool', role: 'surfer' },
+};
+const DIVER: MechSumOwner = {
+  kind: 'role',
+  role: { repo: 'reef', role: 'diver' },
+};
 
 const asSums = (input: {
   now: IsoQuant<'B'>;
@@ -35,15 +44,14 @@ const asSums = (input: {
 
 const getNear = (input: {
   records: MechLedgerRecord[];
-  of?: string;
-  tree?: typeof HERE | null;
+  owner?: MechSumOwner;
+  scope?: MechScope;
 }) => {
-  const tally = genMechSumsTally({
-    tree: input.tree === undefined ? HERE : input.tree,
-  });
+  const tally = genMechSumsTally({ scope: input.scope ?? HERE });
   for (const record of input.records) tally.add(record);
-  const near = tally.get({
-    sums: [{ of: input.of ?? SURFER, values: { 'iron.ram.size': 'GiB 4' } }],
+  const near = tally.near({
+    owner: input.owner ?? SURFER,
+    values: { 'iron.ram.size': 'GiB 4' },
     skillsWithDisk: ['skill://repo=reef/role=diver/skill=bundle'],
   });
   return Object.fromEntries(near.flatMap((one) => [[one.key, one]]));
@@ -64,7 +72,6 @@ describe('genMechSumsTally', () => {
       ],
     });
     expect(near['iron.ram.size']).toEqual({
-      of: SURFER,
       key: 'iron.ram.size',
       budget: 'GiB 4',
       max: { seen: 'GiB 2', neverPast: 'GiB 3' },
@@ -107,7 +114,7 @@ describe('genMechSumsTally', () => {
 
   test('two worktrees at once: the higher, never a blend', () => {
     const near = getNear({
-      tree: null,
+      scope: { kind: 'grove' },
       records: [
         genSampleMechRecord({
           at: '14:00',
@@ -145,16 +152,15 @@ describe('genMechSumsTally', () => {
       max: null,
       counts: { what: 'dirs', skills: [] },
     });
-    const diver = getNear({ records: [bundler], of: 'reef/diver' });
+    const diver = getNear({ records: [bundler], owner: DIVER });
     expect(diver['iron.disk.size']?.counts).toEqual({
       what: 'dirs',
       skills: [bundler.invoked.skill],
     });
     expect(diver['iron.ram.size']?.max).toEqual(null);
     expect(diver['iron.disk.size']?.max?.seen).toEqual('GiB 7');
-    expect(
-      getNear({ records: [bundler], of: '*' })['iron.disk.size']?.max?.seen,
-    ).toEqual('GiB 8');
+    const repo = getNear({ records: [bundler], owner: { kind: 'repo' } });
+    expect(repo['iron.disk.size']?.max?.seen).toEqual('GiB 8');
   });
 
   test('what is on the disk: the last word of each dir, whichever record is read first', () => {
@@ -163,7 +169,7 @@ describe('genMechSumsTally', () => {
       const diskSums = { role: use, repo: use };
       return genSampleMechRecord({ at, tree, disk: use, diskSums });
     };
-    const tally = genMechSumsTally({ tree: null });
+    const tally = genMechSumsTally({ scope: { kind: 'grove' } });
     for (const record of [
       asRecord('14:01', '/a/tree', 'MiB 2'),
       asRecord('14:00', '/a/tree', 'MiB 90'),
@@ -172,14 +178,15 @@ describe('genMechSumsTally', () => {
     ])
       tally.add(record);
     const skill = 'skill://repo=surfschool/role=surfer/skill=wax.board';
-    expect(tally.dirs()).toEqual([
-      { of: SURFER, skill, bytes: 7 * 1024 ** 2 },
-      { of: '*', skill, bytes: 7 * 1024 ** 2 },
+    const dirs = [{ skill, bytes: 7 * 1024 ** 2 }];
+    expect(tally.filled()).toEqual([
+      { owner: { kind: 'repo' }, ran: [], dirs },
+      { owner: SURFER, ran: [], dirs },
     ]);
   });
 
   test('who filled it: each skill in the node, the most ram first', () => {
-    const tally = genMechSumsTally({ tree: HERE });
+    const tally = genMechSumsTally({ scope: HERE });
     const sums = asSums({ now: 'GiB 1', max: null });
     const skill = 'skill://repo=reef/role=diver/skill=bundle';
     for (const record of [
@@ -193,15 +200,17 @@ describe('genMechSumsTally', () => {
       }),
     ])
       tally.add(record);
-    const fills = tally.fills().filter((one) => one.of === SURFER);
-    expect(fills).toEqual([
-      { of: SURFER, skill, count: 1, ram: 900 * 1024 ** 2 },
+    const ran = [
+      { skill, count: 1, ram: 900 * 1024 ** 2 },
       {
-        of: SURFER,
         skill: 'skill://repo=surfschool/role=surfer/skill=wax.board',
         count: 2,
         ram: 60 * 1024 ** 2,
       },
+    ];
+    expect(tally.filled()).toEqual([
+      { owner: { kind: 'repo' }, ran, dirs: [] },
+      { owner: SURFER, ran, dirs: [] },
     ]);
   });
 });

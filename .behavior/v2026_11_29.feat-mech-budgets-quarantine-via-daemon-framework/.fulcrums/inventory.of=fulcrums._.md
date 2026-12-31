@@ -2,6 +2,9 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F396-which-shoehorns-went-and-which-stay` | ten shapes that put a fact where it does not belong are gone; four stay, each with why | clean, two-way | open | 90% |
+| `case=F395-each-constraint-stands-beside-its-domains-briefs` | the constraints live in `.agent/repo=.this`, each in its part's dir | clean, two-way | open | 92% |
+| `case=F394-trigg-and-record-in-place-of-entry` | `entry` goes: a role declares a trigg, and a ledger has records | clean, two-way | open; the route's docs keep the older word | 91% |
 | `case=F393-what-a-dir-has-is-read-off-the-ledger` | no typescript reads the gate's disk count: each record has the figure | clean, two-way | open; takes `asMechDiskCount` out | 92% |
 | `case=F392-the-gate-in-the-npm-bundle` | the gate lies in the bundle with its exec bit, and the release proves both before it publishes | clean, two-way | open | 93% |
 | `case=F391-when-roles-cost-tells-of-skills` | the skills' half follows where a person asks of a role or of all, never at a stop | clean, two-way | open; adds to F92 | 90% |

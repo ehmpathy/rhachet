@@ -23,10 +23,10 @@ skipped · line 4 · triggs.cron[rhx get cron://P1D --output echo]
   'rhx get cron://P1D --output echo' is no trigg's address. one is 'hook://brain.onTool', 'cron://PT1H', or 'sock://github.events'
 
 skipped · line 4 · triggs.cron[cron://PT1H]
-  'cron://PT1H' has an entry above this one. keep one of the two
+  'cron://PT1H' has a trigg above this one. keep one of the two
 
 skipped · line 4 · triggs.cron[cron://P1D]
-  \`invoke\` is no key of an entry of the repo's file. it takes \`source\`, \`budget\`, \`forbid\`
+  \`invoke\` is no key of a trigg of the repo's file. it takes \`source\`, \`budget\`, \`forbid\`
 
 ignored · line 6 · triggs.cron[cron://PT1H].budget.sum
   a cap is over each invocation on a trigg, never all of them together. take \`sum\` out, or write it under the \`budget:\` of the whole file

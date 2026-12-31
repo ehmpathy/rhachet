@@ -13,7 +13,7 @@ term.synonyms.forbidden:
 ## .what
 
 **a sock's record of each event it keeps.** one record per event, once: its `exid`, when it was kept, and for each
-entry that matched it, a status (`kept | served | failed`) and its last invocation. it serves three needs at once:
+trigg that matched it, a status (`kept | served | failed`) and its last invocation. it serves three needs at once:
 the dedupe that makes `rhx set sock://<source>` idempotent, the status that
 `rhx get sock://<source> --exid <exid>` returns, and the history that `rhx get sock://<source>` lists.
 

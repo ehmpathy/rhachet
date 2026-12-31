@@ -24,7 +24,7 @@ const TIMEOUT_OF_NO_BUDGET = 'PT60S';
  *   here, and all that comes after sees one list
  *
  * .note = one in both places is one, and is of `triggs` (F138, F245)
- * .note = `triggs` is each entry of the role that the repo allows; `bans` are the triggs it forbids (F297)
+ * .note = `triggs` is each trigg of the role that the repo allows; `bans` are the triggs it forbids (F297)
  */
 export const asRoleWithTriggHooks = <TRole extends Role>(input: {
   role: TRole;
@@ -34,21 +34,21 @@ export const asRoleWithTriggHooks = <TRole extends Role>(input: {
   bans: { source: string }[];
 }): TRole => {
   const { role, bans } = input;
-  const entries = input.triggs.filter(isTriggOfHook);
+  const triggs = input.triggs.filter(isTriggOfHook);
   const sourcesForbidden = ROLE_TRIGG_HOOK_SOURCES.filter((source) =>
     bans.some((ban) => ban.source === source),
   );
   const onBrain = role.hooks?.onBrain;
-  if (entries.length === 0 && (!onBrain || sourcesForbidden.length === 0))
+  if (triggs.length === 0 && (!onBrain || sourcesForbidden.length === 0))
     return role;
 
   // each event's hooks, from the two places
   const hooksOf = (event: BrainHookEvent): RoleHookOnBrain[] => {
     const source = asSourceOfEvent({ event });
     if (sourcesForbidden.includes(source)) return [];
-    const ofTriggs = entries.flatMap((entry) =>
-      entry.source === source
-        ? [asHookOfTrigg({ entry, ref: input.ref, chosen: input.chosen })]
+    const ofTriggs = triggs.flatMap((trigg) =>
+      trigg.source === source
+        ? [asHookOfTrigg({ trigg, ref: input.ref, chosen: input.chosen })]
         : [],
     );
     const ofOnBrain = onBrain?.[event] ?? [];
@@ -70,8 +70,8 @@ export const asRoleWithTriggHooks = <TRole extends Role>(input: {
   };
 };
 
-const isTriggOfHook = (entry: RoleTrigg): entry is RoleTrigg<'hook'> =>
-  entry.kind === 'hook';
+const isTriggOfHook = (trigg: RoleTrigg): trigg is RoleTrigg<'hook'> =>
+  trigg.kind === 'hook';
 
 /**
  * .what = the address of an event of the brain
@@ -81,30 +81,30 @@ const asSourceOfEvent = (input: {
 }): RoleTrigg<'hook'>['source'] => `hook://brain.${input.event}`;
 
 /**
- * .what = an entry under `triggs`, as a hook of the brain
+ * .what = a trigg under `triggs`, as a hook of the brain
  * .why = its timeout is the wall that binds it, since what ends a hook that is past its timeout and what
  *   ends one past its budget have to agree on when
  */
 const asHookOfTrigg = (input: {
-  entry: RoleTrigg<'hook'>;
+  trigg: RoleTrigg<'hook'>;
   ref: RoleLinkRef;
   chosen: MechBudgetChosen[];
 }): RoleHookOnBrain => {
-  const { entry } = input;
+  const { trigg } = input;
   const role = asRoleAddress(input.ref);
   const limits = input.chosen.find(
     (one) =>
-      one.trigg === entry.source &&
-      one.invoke === entry.invoke &&
+      one.trigg === trigg.source &&
+      one.invoke === trigg.invoke &&
       one.role === role,
   )?.limits;
   return new RoleHookOnBrain({
-    command: entry.invoke,
+    command: trigg.invoke,
     timeout: limits?.['time.wall']?.value ?? TIMEOUT_OF_NO_BUDGET,
-    ...(entry.filter && {
+    ...(trigg.filter && {
       filter: new BrainHookFilter({
-        what: entry.filter.what,
-        ...(entry.filter.when && { when: entry.filter.when }),
+        what: trigg.filter.what,
+        ...(trigg.filter.when && { when: trigg.filter.when }),
       }),
     }),
     form: 'triggs',

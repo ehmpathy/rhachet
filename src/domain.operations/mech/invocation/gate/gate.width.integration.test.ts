@@ -253,7 +253,7 @@ describe('mech.gate, how many at once', () => {
     const gate = useGateWith('width-event', widthOf(1));
     const event = {
       trigg: SOCK,
-      flags: ['--entry', '5c1f09aa'],
+      flags: ['--trigg8', '5c1f09aa'],
     };
 
     when('[t0] one of its lane is there', () => {

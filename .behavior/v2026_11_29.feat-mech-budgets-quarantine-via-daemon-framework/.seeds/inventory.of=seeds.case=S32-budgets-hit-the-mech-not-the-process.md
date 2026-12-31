@@ -27,7 +27,7 @@ don't crons and socks also reference keeps? not just skills or hooks
 | where | what |
 |---|---|
 | `1.vision.yield.md` | the daemon framework |
-| `constraints/inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i006-a-cost-lands-on-the-skill-and-the-trigg-that-ran-it.md` | `i006` |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.layer/inventory.of=invariant.case=i006-a-cost-lands-on-the-skill-and-the-trigg-that-ran-it.md` | `i006` |
 | `.archive/archive._.md` (the retired `i026`) | `i026` |
 | `1.vision.experience.case=15.two-mechs-one-keep.md` | the whole case |
 | `.fulcrums/` | F32 superseded; F35, F36 |

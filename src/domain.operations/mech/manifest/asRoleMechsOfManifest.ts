@@ -8,7 +8,7 @@ import { asMechOfAddress } from '../address/asMechOfAddress';
 import { asMechBudgetOfManifestBudget } from './asMechBudgetOfManifestBudget';
 
 /**
- * .what = what a role has: each skill of its dir, each entry, and its budgets
+ * .what = what a role has: each skill of its dir, each trigg, and its budgets
  */
 export interface RoleMechs {
   skills: RoleSkill[];
@@ -86,13 +86,13 @@ export const asRoleMechsOfManifest = (input: {
     ...commands.flatMap((one) => [one.address]),
   ];
 
-  // each entry
+  // each trigg
   const { hook = [], cron = [], sock = [] } = manifest.triggs ?? {};
-  const asBudget = (entry: {
+  const asBudget = (trigg: {
     budget?: Parameters<typeof asMechBudgetOfManifestBudget>[0]['budget'];
   }) =>
-    entry.budget
-      ? asMechBudgetOfManifestBudget({ budget: entry.budget })
+    trigg.budget
+      ? asMechBudgetOfManifestBudget({ budget: trigg.budget })
       : null;
   const triggs: RoleTrigg[] = [
     ...Array.from(

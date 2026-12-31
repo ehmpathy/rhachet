@@ -18,7 +18,7 @@ term.synonyms.forbidden:
 it is one `rhx` call of one skill, never a shell line: no pipe, no `&&`, no other program. so rhachet
 always knows which skill's budget applies. an invoke with no `rhx` in front is refused where authored.
 
-with its `source`, the invoke tells one entry from another: two entries alike in both are refused where authored.
+with its `source`, the invoke tells one trigg from another: two triggs alike in both are refused where authored.
 
 ## .refs
 

@@ -140,7 +140,7 @@ describe('asMechCostReport', () => {
     expect(own).toMatchObject({ mark: null, slowed: 'PT7S' });
   });
 
-  test('🔴 ram that is near by file cache alone has no mark, and says so', () => {
+  test('🔴 ram that is near by file cache alone is told apart from near', () => {
     const chosen = [asChosen({ 'iron.ram.size': 'MiB 100' })];
     const asKey = (cache: 'MiB 70' | 'MiB 1') =>
       getKey({
@@ -150,11 +150,11 @@ describe('asMechCostReport', () => {
         ],
         chosen,
       }).own;
-    expect(asKey('MiB 70')).toMatchObject({ mark: null, cache: 'MiB 70' });
-    expect(asKey('MiB 1')).toMatchObject({
-      mark: { kind: 'near' },
-      cache: null,
+    expect(asKey('MiB 70')?.mark).toEqual({
+      kind: 'near-by-cache',
+      cache: 'MiB 70',
     });
+    expect(asKey('MiB 1')?.mark).toMatchObject({ kind: 'near' });
   });
 
   test('🔴 in a keeper’s box, the keys that cap it have the box’s figure alone', () => {
@@ -235,15 +235,15 @@ describe('asMechCostReport', () => {
     expect(box?.slowed).toEqual('PT1M');
   });
 
-  test('its budget is the first that fits: by trigg, by entry, by role, by repo', () => {
+  test('its budget is the first that fits: of its own trigg, of its role, of the repo', () => {
     const cron = {
       skill: WAX,
       trigg: 'cron://PT1H',
       invoke: 'rhx wax.board --thin',
-      entry: '5c1f09aa',
+      trigg8: '5c1f09aa',
     } as const;
     const records = [genSampleMechRecord({ at: '14:00', invoked: cron })];
-    const ofEntry = asChosen(
+    const ofTrigg = asChosen(
       { 'time.wall': 'PT1M' },
       { trigg: cron.trigg, invoke: cron.invoke },
     );
@@ -258,7 +258,7 @@ describe('asMechCostReport', () => {
     const ofRepo = asChosen({ 'time.wall': 'PT4M' }, { mech: '*' });
     const asWall = (chosen: MechBudgetChosen[]) =>
       getKey({ key: 'time.wall', records, chosen }).own?.budget?.value;
-    expect(asWall([ofOther, ofEntry, ofRole, ofRepo])).toEqual('PT1M');
+    expect(asWall([ofOther, ofTrigg, ofRole, ofRepo])).toEqual('PT1M');
     expect(asWall([ofOther, ofRole, ofRepo])).toEqual('PT3M');
     expect(asWall([ofOther, ofRepo])).toEqual('PT4M');
     expect(asWall([ofOther])).toEqual(undefined);

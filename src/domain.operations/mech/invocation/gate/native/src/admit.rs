@@ -191,8 +191,8 @@ impl Door<'_> {
 
     /// an event leaves its name first, so whoever leaves a place there from now on has it asked again
     fn let_others_know(&self, widths: &[Width; 3], full: usize, kept: Option<usize>) {
-        if let (TriggKind::Sock, Some(entry)) = (self.ask.kind, &self.ask.entry) {
-            widths[full].leave_name(self.dir, entry);
+        if let (TriggKind::Sock, Some(trigg8)) = (self.ask.kind, &self.ask.trigg8) {
+            widths[full].leave_name(self.dir, trigg8);
         }
         // it had a place for a moment in each width before the full one, and a peer may have found that taken. never the full
         // one itself: its own name may be there, and it would wake itself without end

@@ -10,7 +10,7 @@
 | the role's build, in its `mech` | the role's author, in a package | every hook, cron, and sock in one shape; under `skills:`, a skill with a budget or a `keeper` |
 | the role's `mech.yml` | generated from the build, never by hand | under `triggs:`, every hook, cron, and sock, in full; under `skills:`, a skill only where it carries a budget or a `keeper` |
 | a `repo=.this` role's `mech.yml` | the repo, by hand, beside its `boot.yml` | the same shape. such a role has no build, so this file is the source |
-| a mod, `.agent/repo=.mods/role=<role>/mech.yml` | the consumer | only what it changes: a skill's or an entry's `budget`, and a skill's `keeper`. sparse |
+| a mod, `.agent/repo=.mods/role=<role>/mech.yml` | the consumer | only what it changes: a skill's or a trigg's `budget`, and a skill's `keeper`. sparse |
 | the repo's `.agent/budget.mech.yml` | the consumer, opt-in | no mech by name. under `budget:`, a sum, a default, and a maximum over each role in the repo, those with no `mech.yml` too. under `triggs:`, a trigg by its address, to cap it or forbid it |
 
 - a skill's file (`skills/<name>.sh`) declares the skill; no list does. the build names it only to give it a budget or a
@@ -25,7 +25,7 @@
 
   `keeper` is there for a package's skill that leaves a process on purpose and doesn't say so yet
   (`../domain=roles.mech.skills.keepers/define.keeper.md`)
-- a mod that names no entry is not applied. `rhx init` goes on, and the stop names it
+- a mod that names no trigg is not applied. `rhx init` goes on, and the stop names it
 - the repo's file is never written by `rhx init`. from the day you write it, a budget reaches every skill, so what one leaves alive is ended,
   and the skill struck. run `rhx roles mech cost` first: it marks each skill that left a process, and prints the mod that makes it a
   keeper. so does the first strike of one, with two left
@@ -48,24 +48,24 @@
 | `budget.per.default` | what an invocation gets for a key it sets none of | every key but `iron.disk` |
 | `budget.per.maximum`, or no header at all | the most one invocation may have | every key |
 
-**a key with no header in front is the maximum**: `budget.time.wall` reads as `budget.per.maximum.time.wall`. a skill's budget and an entry's
+**a key with no header in front is the maximum**: `budget.time.wall` reads as `budget.per.maximum.time.wall`. a skill's budget and a trigg's
 have no headers, and a key there is the most one invocation of it may have, too. the long form is still read; one key said both ways takes the lower, and the stop names it.
 
-a part never outgrows its whole: a default and a named entry fit the maximum, which fits the sum. a breach of the sum ends
+a part never outgrows its whole: a default and a named trigg fit the maximum, which fits the sum. a breach of the sum ends
 the invocation unstruck.
 
 ## .which value wins
 
 per key, the first layer that sets it:
 
-1. the trigg's entry `budget`
+1. the trigg's own `budget`
 2. its skill's own `budget`
 3. the role's `budget.per.default`
 4. the repo's `budget.per.default`
 
 - a maximum always caps: the lowest of the role's, the repo's, and the repo's for the trigg the invocation is on. a value above it is lowered to it. where
   no layer sets a key, the maximum is the value
-- **an `iron.disk` key is the exception.** it also keeps the skill's writes in its own dir, so only a skill's or an entry's own budget gives one,
+- **an `iron.disk` key is the exception.** it also keeps the skill's writes in its own dir, so only a skill's or a trigg's own budget gives one,
   a mod's too. a maximum, or a trigg's cap, lowers it and gives none; under `per.default` it is ignored, and named. a disk maximum or sum that no
   skill has a key for caps no one, and the stop says so
 - with no layer and no maximum, the key has no limit. an invocation no budget reaches is measured, and never struck, cancelled, or
@@ -73,13 +73,13 @@ per key, the first layer that sets it:
 - a budget value that is mistyped, has no unit, or sits where it may not is ignored alone. the next layer's binds, and the
   stop names it with its fix
 - a key above the default says why in `reason`, inside the budget, with the measured figure
-- `proc.width` is the skill's: no entry sets it. each trigg counts by itself, whoever the invoker: calls, each hook event, each cron, each sock. a
+- `proc.width` is the skill's: no trigg sets it. each trigg counts by itself, whoever the invoker: calls, each hook event, each cron, each sock. a
   `sum` counts them all together, and a skill that an invocation calls as part of that invocation: in the sum of the role that invoked it, and never as one more
 - `rhx roles mech cost` prints each mech's effective limits, and the layer that set each
 
 ## .a trigg, for the whole repo
 
-the repo's file may cap a trigg, or forbid it, whichever role or skill is on it. an entry has the trigg's address as its `source`, and one of the two:
+the repo's file may cap a trigg, or forbid it, whichever role or skill is on it. each has an address as its `source`, and one of the two:
 
 ```yaml
 # .agent/budget.mech.yml
@@ -96,14 +96,14 @@ triggs:
 ```
 
 - the address alone: `hook://brain.onTalk`, `cron://PT1H`, `sock://github.events`. no flags, no `filter`, no `invoke`
-- **a `budget` is one more maximum**, from the next invocation on. it takes the keys an entry may set, so no `proc.width`, `sum`, or `per.default`. a breach
+- **a `budget` is one more maximum**, from the next invocation on. it takes the keys a trigg may set, so no `proc.width`, `sum`, or `per.default`. a breach
   strikes the skill on that trigg, as any does. it reaches each invocation there: an `rhx` skill's, and a hook that is a plain command alike
 - a skill on a capped trigg is under a budget, so what it leaves alive there is ended too; called by hand, it isn't for that
 - a keeper there is bound by the cap's `time.*` alone. its box is one for every trigg, so the skill's own budget sizes it, and `rhx roles mech cost` says so. a guard never runs
   in a box, so each key of the cap binds it, a keeper or not
-- **a `forbid` reads as if no role had an entry there.** the next `rhx init` takes each one away and says how many, each guard by name, one declared under
+- **a `forbid` reads as if no role had a trigg there.** the next `rhx init` takes each one away and says how many, each guard by name, one declared under
   `hooks.onBrain` too. each stop asks for that init till it has run. what a sock owed reads `failed`, and is told
-- a `forbid` with no `reason`, both words at once, neither, or an address said twice: that entry is skipped, and the stop names it
+- a `forbid` with no `reason`, both words at once, neither, or an address said twice: that trigg is skipped, and the stop names it
 
 ## .what each key caps
 

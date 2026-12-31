@@ -34,7 +34,7 @@ names it. a published role must have a budget that reaches each skill and trigg:
 
 ## .3 declare a trigg
 
-each entry has `source`, `invoke`, `filter` (hook and sock only; `null` says every event), and an optional `budget`.
+each trigg has `source`, `invoke`, `filter` (hook and sock only; `null` says every event), and an optional `budget`.
 
 ```yaml
 triggs:
@@ -57,7 +57,7 @@ triggs:
 - `invoke` is one `rhx` call of a skill, as you type it, never a wider shell line, so rhachet knows whose budget applies. in a
   hook it costs no more than `bash <file>`, and a package with a plain command as a hook is refused at its build
 - `source` is the address of a hook's event, or the command that gets a cron's ticks or a sock's events
-- a trigg has no name and no key outside the five: one is refused where authored, never dropped. an entry is told apart by
+- a trigg has no name and no key outside the five: one is refused where authored, never dropped. a trigg is told apart by
   its `source` and `invoke`, so two alike in both are refused: widen the `filter`
 - each kind is a list, in the build and in `mech.yml` alike; a skill is keyed by its name
 
@@ -104,7 +104,7 @@ the skill file is plain: `docker compose up -d --wait`, then exit. it finds what
 ## .6 test it
 
 ```sh
-rhx init                                  # installs each trigg; a broken entry is skipped and named, exit 0
+rhx init                                  # installs each trigg; a broken trigg is skipped and named, exit 0
 rhx get hook://brain.onTool               # what runs on it, each last outcome
 rhx get cron://PT1H                       # last tick, next tick, what runs
 echo '{"exid":"t1","kind":"review","body":{}}' | rhx set sock://github.events --what @stdin

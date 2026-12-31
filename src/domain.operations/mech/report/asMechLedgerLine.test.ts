@@ -141,7 +141,7 @@ const TEST_CASES: {
         skill: SKILL,
         trigg: 'cron://PT1H',
         invoke: 'rhx wax.board',
-        entry: '5c1f09aa',
+        trigg8: '5c1f09aa',
       },
       missed: 2,
       cause: 'no-wake',
@@ -152,7 +152,7 @@ const TEST_CASES: {
     },
   },
   {
-    description: 'an event that got as far as no entry',
+    description: 'an event that got as far as no trigg',
     given: {
       ...head,
       kind: 'event-refused',
@@ -201,7 +201,7 @@ describe('asMechLedgerLine', () => {
         skill: SKILL,
         trigg: 'cron://PT1H',
         invoke: 'rhx wax.board',
-        entry: '5c1f09aa',
+        trigg8: '5c1f09aa',
       },
     });
     expect(isWordsKept({ record: tick })).toEqual(true);

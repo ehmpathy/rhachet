@@ -113,8 +113,8 @@ exports[`rhx roles mech quarantine given: [case3] a skill quarantined across the
     {
       "skill": "skill://repo=.this/role=any/skill=say.hello",
       "trigg": null,
-      "clone": null,
-      "tree": null
+      "tree": null,
+      "clone": null
     }
   ]
 }

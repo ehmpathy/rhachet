@@ -1,0 +1,213 @@
+import { asIsoTimeStamp } from 'iso-time';
+import { given, then, when } from 'test-fns';
+
+import { genSampleMechReport } from '@src/.test/assets/genSampleMechReport';
+import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
+import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
+
+import { asMechBreachText, type MechBreachTold } from './asMechBreachText';
+
+const BURN = 'skill://repo=surfschool/role=surfer/skill=wax.board';
+const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
+const HOOK = 'hook://brain.onStop';
+const HERE = { kind: 'here' } as const;
+const PACKAGE = { kind: 'package', from: 'surfschool/roles' } as const;
+
+const REPORT = genSampleMechReport();
+type Ask = Parameters<typeof asMechBreachText>[0];
+const getText = (ask: Partial<Ask> & Pick<Ask, 'told'>): string =>
+  asMechBreachText({
+    skill: BURN,
+    trigg: 'call',
+    home: PACKAGE,
+    reach: { tree: '/a/tree', clone: null },
+    report: REPORT,
+    procs: [],
+    ...ask,
+  });
+
+const COUNTED = {
+  kind: 'counted',
+  count: 1,
+  window: 'PT1H',
+  quarantine: null,
+} as const;
+const CPU: MechBreachTold['breach'] = {
+  kind: 'invocation',
+  key: 'time.cpu',
+  used: 'PT3.1S',
+  limit: { value: 'PT3S', from: 'skill' },
+};
+const THIRD = (
+  marker: 'written' | 'unwritten',
+  trigg: string,
+): MechBreachTold['strike'] => ({
+  ...COUNTED,
+  count: 3,
+  quarantine: {
+    by: 'this',
+    order: new MechQuarantineOrder({
+      skill: BURN,
+      trigg,
+      clone: null,
+      tree: '/a/tree',
+      set: {
+        occurredAt: asIsoTimeStamp('2026-12-29T14:00:00.000Z'),
+        by: { actor: null, clone: null },
+      },
+      grounds: { strikes: [genSampleMechStrike({ at: '14:00' })] },
+      liftedBefore: null,
+    }),
+    marker:
+      marker === 'written'
+        ? { kind: 'written', path: '/a/tree/m.json' }
+        : { kind: 'unwritten', path: '/run/m.json', cause: 'ENOSPC: no space' },
+  },
+});
+
+describe('asMechBreachText', () => {
+  given('[case1] a breach', () => {
+    const cases: [string, Parameters<typeof getText>[0]][] = [
+      [
+        'its first strike, of a package',
+        { told: { breach: CPU, also: [], strike: COUNTED } },
+      ],
+      [
+        'two keys at once, here',
+        {
+          skill: HELLO,
+          home: HERE,
+          told: {
+            breach: CPU,
+            also: [
+              {
+                kind: 'invocation',
+                key: 'iron.ram.size',
+                used: 'B 53477376',
+                limit: { value: 'MiB 50', from: 'role.per.default' },
+              },
+            ],
+            strike: { ...COUNTED, count: 2 },
+          },
+        },
+      ],
+      [
+        'its third',
+        {
+          told: { breach: CPU, also: [], strike: THIRD('written', 'call') },
+        },
+      ],
+      [
+        'its third on a hook, on a full disk',
+        {
+          trigg: HOOK,
+          told: { breach: CPU, also: [], strike: THIRD('unwritten', HOOK) },
+        },
+      ],
+      [
+        'one more after the third',
+        {
+          told: {
+            breach: CPU,
+            also: [],
+            strike: { ...COUNTED, count: 4, quarantine: { by: 'earlier' } },
+          },
+        },
+      ],
+      [
+        'one from before a lift',
+        { told: { breach: CPU, also: [], strike: { kind: 'lifted' } } },
+      ],
+      [
+        'one of an event that is tried again',
+        {
+          trigg: 'sock://github.events',
+          told: { breach: CPU, also: [], strike: { kind: 'spared' } },
+        },
+      ],
+      [
+        'one that the disk would not take',
+        {
+          told: {
+            breach: CPU,
+            also: [],
+            strike: {
+              kind: 'lost',
+              dir: '/a/tree/.agent/.cache/mech/quarantine',
+              cause: 'ENOSPC: no space left on device, write',
+            },
+          },
+        },
+      ],
+    ];
+    for (const [title, ask] of cases)
+      when(`it is ${title}`, () => {
+        then('it says what, how much, whose, and the cure', () => {
+          expect(getText(ask)).toMatchSnapshot();
+        });
+      });
+  });
+
+  given('[case2] a limit of each layer', () => {
+    for (const from of [
+      'trigg',
+      'skill',
+      'role.per.default',
+      'repo.per.default',
+      'role.per.maximum',
+      'repo.per.maximum',
+      'repo.trigg',
+    ] as const)
+      when(`it is set by ${from}`, () => {
+        then('the last branch says where to raise it', () => {
+          const texts = [HERE, PACKAGE].flatMap((home) => [
+            getText({
+              skill: home.kind === 'here' ? HELLO : BURN,
+              home,
+              told: {
+                breach: { ...CPU, limit: { value: 'PT3S', from } },
+                also: [],
+                strike: COUNTED,
+              },
+            }),
+          ]);
+          expect(
+            texts
+              .flatMap((text) => text.split('\n'))
+              .filter((line) => /key =|fix:|raise|budget of its/.test(line))
+              .join('\n'),
+          ).toMatchSnapshot();
+        });
+      });
+  });
+
+  given('[case3] what it left', () => {
+    const PROC = { pid: 42, ageMs: 900, command: 'sleep 30', listens: [] };
+    const told: MechBreachTold = {
+      breach: { kind: 'orphan' },
+      also: [],
+      strike: COUNTED,
+    };
+    const cases: [string, Partial<Ask>][] = [
+      ['a process, by a package', { procs: [PROC] }],
+      [
+        'a listener, by a skill of this repo',
+        {
+          skill: HELLO,
+          home: HERE,
+          procs: [
+            { ...PROC, command: 'node serve.js', listens: ['port 3000'] },
+            { ...PROC, pid: 43 },
+          ],
+        },
+      ],
+      ['a process, by a hook', { trigg: HOOK, procs: [PROC] }],
+    ];
+    for (const [title, ask] of cases)
+      when(`it is ${title}`, () => {
+        then('it names each, and what would keep one up', () => {
+          expect(getText({ told, ...ask })).toMatchSnapshot();
+        });
+      });
+  });
+});

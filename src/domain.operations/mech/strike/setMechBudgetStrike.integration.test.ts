@@ -7,7 +7,8 @@ import { daoMechBudgetStrikes } from '@src/access/daos/daoMechBudgetStrikes';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
-import { delMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/delMechQuarantineOrder';
+import { delAllMechQuarantineOrders } from '@src/domain.operations/mech/quarantine/delAllMechQuarantineOrders';
+import { getAllMechQuarantineOrdersPicked } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersPicked';
 import { setMechQuarantineOrdersUnwritten } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrdersUnwritten';
 
 import { chmodSync, mkdirSync } from 'node:fs';
@@ -170,15 +171,15 @@ describe('setMechBudgetStrike', () => {
     when('[t0] a strike from before it is settled after it', () => {
       then('it is dropped, and a later one is the first', async () => {
         for (const at of ['14:00', '14:01', '14:02']) await strikeAt(tree, at);
-        await delMechQuarantineOrder(
-          {
-            pick: reachOf('call'),
-            scope: 'tree',
-            by: BY,
-            now: dayAt('14:10'),
-          },
+        const { picked } = getAllMechQuarantineOrdersPicked(
+          { pick: reachOf('call'), among: 'tree' },
           { tree },
         );
+        await delAllMechQuarantineOrders({
+          found: picked,
+          by: BY,
+          now: dayAt('14:10'),
+        });
         expect(await strikeAt(tree, '14:09')).toEqual({ kind: 'lifted' });
         expect(await strikeAt(tree, '14:11')).toMatchObject({ count: 1 });
         expect(getOrder(tree)).toEqual(null);

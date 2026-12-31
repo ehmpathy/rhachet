@@ -2,7 +2,7 @@
 
 the one list a docs pass works from. each line is ruled, 2026-12-29. where a doc says otherwise, the doc is wrong.
 
-the shape itself: `../1.vision.domain.object=RoleTrigg.md`. the rules behind it: `../constraints/…case=i002-…md`,
+the shape itself: `../1.vision.domain.object=RoleTrigg.md`. the rules behind it: `[i002]`,
 `rule.forbid.blocks-on-enrollment.md`, requirements 37 and 39–42, and the root catalog
 `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/catalog.of=mech._.md`.
 
@@ -302,7 +302,7 @@ rhx roles
 
 ## .25 one tree has every constraint
 
-`../constraints/inventory.of=constraint._.md`: invariants, assumptions, and guarantees under the same subdomains. the three
+`.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=constraint._.md`: invariants, assumptions, and guarantees under the same subdomains. the three
 indexes point to it.
 
 ## .26 keyrack is out, for now (S156; supersedes F104, F116, requirement 36)

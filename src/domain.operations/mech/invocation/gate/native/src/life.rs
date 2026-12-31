@@ -74,7 +74,7 @@ impl Life {
             &ask.mech.address,
             &ask.trigg,
             &ask.invoke,
-            ask.entry.as_deref().unwrap_or("-"),
+            ask.trigg8.as_deref().unwrap_or("-"),
             ask.clone.as_deref().unwrap_or("-"),
             birth.actor.unwrap_or("-"),
             &sys::since_boot_ns().to_string(),
@@ -181,7 +181,7 @@ pub struct Told {
     pub skill: String,
     pub trigg: String,
     pub invoke: String,
-    pub entry: Option<String>,
+    pub trigg8: Option<String>,
     pub clone: Option<String>,
     pub actor: Option<String>,
     pub node: Option<PathBuf>,
@@ -240,7 +240,7 @@ impl Told {
                     told.skill = at(2);
                     told.trigg = at(3);
                     told.invoke = at(4);
-                    told.entry = some_at(5);
+                    told.trigg8 = some_at(5);
                     told.clone = some_at(6);
                     told.actor = some_at(7);
                     told.node = Some(PathBuf::from(at(9)));

@@ -19,7 +19,7 @@ import { asRoleMechFileKept } from '@src/domain.operations/mech/manifest/asRoleM
 import { asRoleMechManifestModded } from '@src/domain.operations/mech/manifest/asRoleMechManifestModded';
 import { asRoleMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRoleMechManifestOfYaml';
 import { asRoleMechsOfManifest } from '@src/domain.operations/mech/manifest/asRoleMechsOfManifest';
-import { asTriggEntriesAllowed } from '@src/domain.operations/mech/manifest/asTriggEntriesAllowed';
+import { asTriggsAllowed } from '@src/domain.operations/mech/manifest/asTriggsAllowed';
 import {
   getAllMechManifestsOfRepo,
   getAllRoleRefsWithDir,
@@ -46,7 +46,7 @@ import { getAllMechTextsLast } from './getAllMechTextsLast';
  *
  * .note = `sources` are the files it was read from, each as it was just before the read
  * .note = `textsNext` are the words to keep, by file, for a later read that a fault hides
- * .note = `roles` have no entry on a trigg that the repo forbids; `bans` says which those are
+ * .note = `roles` have no trigg at an address that the repo forbids; `bans` says which those are
  */
 export interface MechsOfRepo {
   sources: ReturnType<typeof getAllMechSources>;
@@ -156,7 +156,7 @@ export const getAllMechsOfRepo = async (
     forbid ? [{ source, reason: forbid.reason }] : [],
   );
 
-  // which skills are keepers, so an entry of one is known in any role
+  // which skills are keepers, so a trigg of one is known in any role
   const keepers = roles.flatMap(({ ref, manifest }) =>
     Object.entries(manifest?.skills ?? {}).flatMap(([name, skill]) =>
       skill.keeper ? [asSkillAddress({ ...ref, skill: name })] : [],
@@ -176,7 +176,7 @@ export const getAllMechsOfRepo = async (
     roles,
     ({ ref, manifest, places }) => {
       const invokes = ROLE_TRIGG_KINDS.flatMap((kind) =>
-        (manifest?.triggs?.[kind] ?? []).flatMap((entry) => [entry.invoke]),
+        (manifest?.triggs?.[kind] ?? []).flatMap((trigg) => [trigg.invoke]),
       );
       const coherent = manifest
         ? asRoleMechManifestCoherent({
@@ -191,8 +191,8 @@ export const getAllMechsOfRepo = async (
         manifest: coherent?.manifest ?? null,
         skills,
       });
-      const { allowed } = asTriggEntriesAllowed({
-        entries: mechs.triggs,
+      const { allowed } = asTriggsAllowed({
+        triggs: mechs.triggs,
         bans,
       });
       return { ref, mechs: { ...mechs, triggs: allowed } };

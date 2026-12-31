@@ -1,5 +1,6 @@
 import { asDurationInWords } from 'iso-time';
 
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import type { MechReportSpan } from './getOneMechReportSpan';
@@ -9,15 +10,14 @@ import type { MechReportSpan } from './getOneMechReportSpan';
  * .why = whoever reads a figure has to know what it is a figure of
  */
 export const asMechReportHeadNodes = (input: {
-  /** the worktree it is of; null for every one on the box */
-  tree: string | null;
+  scope: MechScope;
   span: MechReportSpan;
 }): TreeNode[] => {
-  const { tree, span } = input;
+  const { scope, span } = input;
   return [
-    tree === null
+    scope.kind === 'grove'
       ? 'scope = grove, every worktree on this box'
-      : `scope = tree, ${tree} · --scope grove reads every one on this box`,
+      : `scope = tree, ${scope.tree} · --scope grove reads every one on this box`,
     `span = ${asDurationInWords(span.span)}, since ${span.since}`,
     ...(span.shortFrom === null
       ? []
@@ -31,9 +31,9 @@ export const asMechReportHeadNodes = (input: {
  * .what = what a report says where it found no invocation
  */
 export const asMechReportNoneNodes = (input: {
-  tree: string | null;
+  scope: MechScope;
 }): TreeNode[] => [
-  input.tree === null
+  input.scope.kind === 'grove'
     ? 'no invocation is on record in that span · --since P30D looks further back'
     : 'no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back',
 ];

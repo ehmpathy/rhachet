@@ -21,6 +21,6 @@ authors (F27).
 | where | what |
 |---|---|
 | `1.vision.yield.md` | point 4; the `mech.yml` example; `.what escapes`; `.rollout`; q26 |
-| `constraints/inventory.of=invariant.subdomain=roles.mech.skills.keepers.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | statement and boundary cases |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills.keepers/inventory.of=invariant.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | statement and boundary cases |
 | `1.vision.experience.case=7.…` | the fix names a `cron:` mech or a declared keep |
 | `.fulcrums/` | F12, F27 |

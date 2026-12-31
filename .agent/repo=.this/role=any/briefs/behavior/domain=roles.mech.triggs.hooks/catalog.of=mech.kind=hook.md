@@ -23,8 +23,8 @@ each actor's brain dir; the brain-cli fires it through `brain.hooks.dispatch`.
   | `hook://brain.onTalk` | —, so `filter: null` | — |
 
 - `invoke`: one `rhx` call of a skill of the role, as typed in a terminal; never a shell line. plain words, `'…'`, and `"…"` are read as typed, and `--repo` and
-  `--role` wherever they stand. a `$`, a pipe, `&&`, or a glob outside quotes makes the entry a fault, since no shell reads it
-- `budget`: optional, for this entry only
+  `--role` wherever they stand. a `$`, a pipe, `&&`, or a glob outside quotes makes the trigg a fault, since no shell reads it
+- `budget`: optional, for this trigg only
 - two hooks alike in `source` and `invoke` are refused where authored: widen the `filter`
 - the role's generated `mech.yml` lists every hook, so a consumer reads each trigg the role installs; a mod changes only its
   limits. the older form, `{ command, timeout, filter? }` under `hooks.onBrain.<event>`, still parses

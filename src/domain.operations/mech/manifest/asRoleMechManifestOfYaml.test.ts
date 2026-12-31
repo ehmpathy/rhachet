@@ -19,7 +19,7 @@ const LAST = 'what it last had, till it is fixed';
 const PEERS = 'each other key of it, as written';
 const REPOS = "the repo's own, where .agent/budget.mech.yml has one";
 
-/** one sound entry, which has to be read whatever is wrong beside it */
+/** one sound trigg, which has to be read whatever is wrong beside it */
 const PEER = [
   '  cron:',
   '    - source: rhx get cron://P1D --output echo',
@@ -31,7 +31,7 @@ const PEER_ENTRY = {
 };
 const PEER_READ: RoleMechManifest = { triggs: { cron: [PEER_ENTRY] } };
 
-/** a hook with one part that differs, below that sound entry; its first line is the sixth */
+/** a hook with one part that differs, below that sound trigg; its first line is the sixth */
 const asHookWith = (parts: {
   source?: string;
   filter?: string[];
@@ -144,7 +144,7 @@ const CASES_READ: {
     },
   },
   {
-    description: 'two entries that differ in `--limit` alone',
+    description: 'two triggs that differ in `--limit` alone',
     given: [
       'triggs:',
       '  sock:',
@@ -463,7 +463,7 @@ const CASES_OF_BUDGETS: {
     },
   },
   {
-    description: "a value of an entry: its skill's own binds, and it stays",
+    description: "a value of a trigg: its skill's own binds, and it stays",
     given: [
       'skills: { eco.digest: { budget: { time: { wall: PT9M } } } }',
       'triggs:',
@@ -484,7 +484,7 @@ const CASES_OF_BUDGETS: {
     },
   },
   {
-    description: "a width on an entry: it is the skill's",
+    description: "a width on a trigg: it is the skill's",
     given: ['triggs:', ...PEER, "      budget: { proc: { width: 'TASK 2' } }"],
     expect: {
       answer: 'ignored',
@@ -610,7 +610,7 @@ const CASES_OF_NAMES: typeof CASES_OF_BUDGETS = [
     },
   },
   {
-    description: 'a kind with one entry, and no list',
+    description: 'a kind with one trigg, and no list',
     given: ['triggs:', ...PEER, '  hook:', '    source: hook://brain.onStop'],
     expect: {
       answer: 'skipped',
@@ -618,13 +618,13 @@ const CASES_OF_NAMES: typeof CASES_OF_BUDGETS = [
       place: 'triggs.hook',
       binds: LAST,
       what: 'it is a group of keys, where a list goes',
-      fit: 'start each entry with `- source:`',
+      fit: 'start each trigg with `- source:`',
       manifest: PEER_READ,
     },
   },
 ];
 const PLACE_HOOK = 'triggs.hook[hook://brain.onTool · rhx eco.lint]';
-const CASES_OF_ENTRIES: typeof CASES_OF_BUDGETS = [
+const CASES_OF_TRIGGS: typeof CASES_OF_BUDGETS = [
   {
     description: 'a key outside the five',
     given: asHookWith({ more: ['      batch: true'] }),
@@ -633,7 +633,7 @@ const CASES_OF_ENTRIES: typeof CASES_OF_BUDGETS = [
       line: 9,
       place: PLACE_HOOK,
       binds: LAST,
-      what: '`batch` is no key of an entry',
+      what: '`batch` is no key of a trigg',
       fit: 'it takes `kind`, `source`, `filter`, `invoke`, `budget`',
       manifest: PEER_READ,
     },
@@ -788,7 +788,7 @@ const CASES_OF_ENTRIES: typeof CASES_OF_BUDGETS = [
     },
   },
   {
-    description: 'an entry that is text',
+    description: 'a trigg that is text',
     given: ['triggs:', '  cron:', '    - rhx eco.digest'],
     expect: {
       answer: 'skipped',
@@ -801,14 +801,14 @@ const CASES_OF_ENTRIES: typeof CASES_OF_BUDGETS = [
     },
   },
   {
-    description: 'two entries alike in source and invoke',
+    description: 'two triggs alike in source and invoke',
     given: ['triggs:', ...PEER, ...PEER.slice(1)],
     expect: {
       answer: 'skipped',
       line: 5,
       place: 'triggs.cron[cron://P1D · rhx eco.digest]',
-      binds: 'the entry above it',
-      what: 'an entry above it has the same `source` and `invoke`',
+      binds: 'the trigg above it',
+      what: 'a trigg above it has the same `source` and `invoke`',
       fit: 'take this one out',
       manifest: PEER_READ,
     },
@@ -817,7 +817,7 @@ const CASES_OF_ENTRIES: typeof CASES_OF_BUDGETS = [
 const CASES_FAULT = [
   ...CASES_OF_BUDGETS,
   ...CASES_OF_NAMES,
-  ...CASES_OF_ENTRIES,
+  ...CASES_OF_TRIGGS,
 ];
 
 describe('asRoleMechManifestOfYaml', () => {

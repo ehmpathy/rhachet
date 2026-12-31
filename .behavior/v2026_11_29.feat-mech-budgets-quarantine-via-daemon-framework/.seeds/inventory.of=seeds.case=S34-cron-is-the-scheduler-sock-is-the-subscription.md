@@ -36,9 +36,9 @@ cron = rhachet's scheduler, sock = rhachet's subscription, exactly
 |---|---|
 | `1.vision.yield.md` | the daemon framework bullets: the supervisor owns the clock and the subscriptions |
 | `.archive/archive._.md` (the retired `i026`) | the supervisor owns the clock and the subscriptions |
-| `constraints/inventory.of=invariant.subdomain=roles.mech.triggs.case=i012-a-trigg-and-a-sock-copy-exist-exactly-while-their-role-is-carried.md` | a sock not set keeps no subscription, by source |
-| `constraints/inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i005-live-invocations-fit-every-cap-above-them.md` | event terms, the event quarantine |
-| `constraints/inventory.of=guarantee.subdomain=roles.mech.triggs.crons.case=g006-a-cron-runs-its-skill-once-per-tick-one-invocation-at-a-time.md` | one run per event from the source |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.triggs/inventory.of=invariant.case=i012-a-trigg-and-a-sock-copy-exist-exactly-while-their-role-is-carried.md` | a sock not set keeps no subscription, by source |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.layer/inventory.of=invariant.case=i005-live-invocations-fit-every-cap-above-them.md` | event terms, the event quarantine |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.triggs.crons/inventory.of=guarantee.case=g006-a-cron-runs-its-skill-once-per-tick-one-invocation-at-a-time.md` | one run per event from the source |
 | `1.vision.experience.case=14.one-watch-three-ways.md` | [t2]: the cron and a webhook sock |
 | `1.vision.experience.case=15.two-mechs-one-keep.md` | the cron `git.pull.watch`, the sock `github.events`, one keep; no relay |
 | `1.vision.experience.case=_.md` | `frame.keep.forwards` retired as impossible; `frame.sock.subscribed` |

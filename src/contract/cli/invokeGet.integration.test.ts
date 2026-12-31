@@ -160,7 +160,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           skill: WAX,
           trigg: 'cron://PT1H',
           invoke: 'rhx wax.board --all',
-          entry: '5c1f09aa',
+          trigg8: '5c1f09aa',
         },
       });
       put('PT1H', {
@@ -224,7 +224,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           'json',
         ]);
         expect(JSON.parse(said.stdout)).toMatchObject({
-          entries: [
+          triggs: [
             {
               trigg: 'sock://github.events',
               role: { repo: 'surfschool', role: 'surfer' },

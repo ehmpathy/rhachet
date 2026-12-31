@@ -2,11 +2,17 @@
 
 ## .etymology
 
-a ledger is a book of accounts: each entry says what one act cost, and who it was for, so a sum can be drawn from any set
+a ledger is a book of accounts: each record says what one act cost, and who it was for, so a sum can be drawn from any set
 of them. that is the whole use of this record: a budget is priced from its figures, and a rank is a sum over it. the word
-came with the code, as `MechLedgerEntry` (#887).
+came with the code (#887). the class of its lines is `MechLedgerRecord`.
 
 ## .disputes
+
+### dispute: `entry`, for one line of it — raised 2026-12-31 — status: RESOLVED (record)
+
+- claim = a book of accounts has entries
+- counter = `entry` also named a trigg, and the rest of rhachet says record: a sock's `SockEventRecord`, the passage record
+- resolution = a ledger has records, in prose and in code (F394)
 
 ### dispute: `journal` — raised 2026-12-03 — status: RESOLVED (ledger)
 
@@ -31,7 +37,7 @@ came with the code, as `MechLedgerEntry` (#887).
 ### dispute: one word for this and a sock's record of events — raised 2026-12-03 — status: RESOLVED (both, qualified)
 
 - claim = two records under one word overload it
-- counter = both are books of record, apart in what an entry is: an invocation here, an event there. each has its boundary
+- counter = both are books of record, apart in what a record is: an invocation here, an event there. each has its boundary
   (`mech.budget`, `mech.trigg.sock`), so the word is qualified, never coined anew
 - resolution = `mech ledger` and `event ledger` in prose. till 2026-12-30 the first of the two was said `run ledger`
 
@@ -44,13 +50,13 @@ came with the code, as `MechLedgerEntry` (#887).
 
 ## .evidence
 
-the two, told apart by what one entry is:
+the two, told apart by what one record is:
 
-| ledger | an entry is | one per | found by |
+| ledger | a record is | one per | found by |
 |---|---|---|---|
 | mech ledger | an invocation, a refused one too, or what the watch did beside them | box | when it ended, or its `slug` |
 | event ledger | an event | stream, per worktree | its `exid`, per recipient |
 
-an event with three tries is one entry there and three here. a repeat adds none to either.
+an event with three tries is one record there and three here. a repeat adds none to either.
 
 invariants: one record per invocation, a refused one too · never past its disk cap · a record that cannot be written never stops an invocation.

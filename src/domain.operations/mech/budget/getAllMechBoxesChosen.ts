@@ -24,11 +24,11 @@ export const getAllMechBoxesChosen = (input: {
     getAllMechsOfRole({ mechs }).flatMap(({ address, keeper, budget }) => {
       if (!keeper) return [];
       const limits = getOneMechBudgetForInvocation({
-        entry: null,
+        trigg: null,
         skill: budget,
         role: mechs.budget,
         repo: input.repo,
-        trigg: null,
+        cap: null,
       });
 
       // the rest are of one invocation, by its `per` line

@@ -23,19 +23,22 @@ export type MechBudgetLimits = {
  * .why = per key: the first value set wins, then the lowest maximum caps it. where none is set, that
  *   maximum is the value, for a key that any layer may give
  *
- * .note = a disk key is the skill's to give, by its own budget or its entry's. it fences the skill in
+ * .note = a disk key is the skill's to give, by its own budget or its trigg's. it fences the skill in
  *   its dir, so no default and no maximum may say it of a skill whose author never did
  */
 export const getOneMechBudgetForInvocation = (input: {
-  entry: MechBudget | null;
+  /**
+   * .what = what its trigg says of itself; null for a direct call
+   */
+  trigg: MechBudget | null;
   skill: MechBudget | null;
   role: MechBudgetLayers | null;
   repo: MechBudgetLayers | null;
 
   /**
-   * .what = the repo's cap of the trigg this invocation is on; null for a direct call
+   * .what = the repo's cap on whatever runs at that trigg's address; null where it has none
    */
-  trigg: MechBudget | null;
+  cap: MechBudget | null;
 }): MechBudgetLimits => {
   const { role, repo } = input;
   const asLayer = (
@@ -45,7 +48,7 @@ export const getOneMechBudgetForInvocation = (input: {
     from,
     values: asMechBudgetValues({ budget: budget ?? null }),
   });
-  const own = [asLayer('entry', input.entry), asLayer('skill', input.skill)];
+  const own = [asLayer('trigg', input.trigg), asLayer('skill', input.skill)];
   const defaults = [
     asLayer('role.per.default', role?.per.default),
     asLayer('repo.per.default', repo?.per.default),
@@ -53,7 +56,7 @@ export const getOneMechBudgetForInvocation = (input: {
   const maximums = [
     asLayer('role.per.maximum', role?.per.maximum),
     asLayer('repo.per.maximum', repo?.per.maximum),
-    asLayer('repo.trigg', input.trigg),
+    asLayer('repo.trigg', input.cap),
   ];
 
   // one key: what gives it a value, then what caps that

@@ -7,9 +7,10 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
-import { delMechQuarantineOrder } from './delMechQuarantineOrder';
+import { delAllMechQuarantineOrders } from './delAllMechQuarantineOrders';
 import { delMechQuarantineOrdersOfGone } from './delMechQuarantineOrdersOfGone';
 import { getAllMechQuarantineOrdersInReach } from './getAllMechQuarantineOrdersInReach';
+import { getAllMechQuarantineOrdersPicked } from './getAllMechQuarantineOrdersPicked';
 import { setMechQuarantineOrder } from './setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from './setMechQuarantineSnoozed';
 
@@ -54,15 +55,22 @@ describe('a quarantine by hand', () => {
       },
       { tree },
     );
-  const del = (
+  const del = async (
     tree: MechTreeDir,
     of: Partial<Reach>,
-    scope: 'tree' | 'grove' = 'tree',
-  ) =>
-    delMechQuarantineOrder(
-      { pick: reachOf(of), scope, by: PEER, now: timeAt('15:00') },
+    among: 'tree' | 'grove' = 'tree',
+  ) => {
+    const { picked, wider } = getAllMechQuarantineOrdersPicked(
+      { pick: reachOf(of), among },
       { tree },
     );
+    const done = await delAllMechQuarantineOrders({
+      found: picked,
+      by: PEER,
+      now: timeAt('15:00'),
+    });
+    return { ...done, wider };
+  };
   const getAllRefusals = (
     tree: MechTreeDir,
     of: { skill: string; trigg?: string; clone?: string },
@@ -79,7 +87,7 @@ describe('a quarantine by hand', () => {
       {
         since: timeAt('00:00'),
         until: timeAt('23:00'),
-        tree: { path: tree.tree, tree8: tree.tree8 },
+        scope: { kind: 'tree', tree: tree.tree, tree8: tree.tree8 },
       },
       (record) => {
         if (record.kind === 'quarantine')
@@ -177,7 +185,7 @@ describe('a quarantine by hand', () => {
         expect(own.lifted).toEqual([]);
         expect(own.wider).toHaveLength(1);
         expect((await del(peer, { skill: WAX }, 'grove')).lifted).toMatchObject(
-          [{ of: 'grove' }],
+          [{ reach: { skill: WAX, tree: null } }],
         );
         expect(getAllRefusals(tree, { skill: WAX })).toEqual([]);
       });
@@ -188,7 +196,7 @@ describe('a quarantine by hand', () => {
         expect((await del(tree, { skill: HELLO })).lifted).toEqual([]);
         const { lifted } = await del(tree, { skill: HELLO }, 'grove');
         expect(lifted).toMatchObject([
-          { of: 'tree', tree: { tree: peer.tree } },
+          { reach: { skill: HELLO, tree: peer.tree } },
         ]);
         expect(getAllRefusals(peer, { skill: HELLO })).toEqual([]);
       });
@@ -221,8 +229,8 @@ describe('a quarantine by hand', () => {
         expect(lifted).toHaveLength(2);
         const reaches = wider.flatMap((one) => [one.reach]);
         expect(reaches).toHaveLength(2);
-        expect(reaches).toContainEqual(reachOf({ skill: HELLO }));
-        expect(reaches).toContainEqual(reachOf({ trigg: HOOK }));
+        for (const one of [{ skill: HELLO }, { trigg: HOOK }])
+          expect(reaches).toContainEqual({ ...reachOf(one), tree: tree.tree });
       });
     });
   });

@@ -24,7 +24,7 @@ const NAUGHT = {
 };
 
 describe('asRoleMechsOfManifest', () => {
-  test('a skill with a keeper and a budget, and one entry of each kind', () => {
+  test('a skill with a keeper and a budget, and one trigg of each kind', () => {
     const mechs = asRoleMechsOfManifest({
       ...ROLE,
       skills: [asFound('use.testdb')],

@@ -7,10 +7,7 @@ import {
   toMilliseconds,
 } from 'iso-time';
 
-import {
-  daoMechQuarantineOrder,
-  type MechQuarantineMarker,
-} from '@src/access/daos/daoMechQuarantineOrder';
+import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
 import { MechQuarantineSnooze } from '@src/domain.objects/mech/MechQuarantineSnooze';
@@ -18,6 +15,7 @@ import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMech
 
 import {
   getAllMechQuarantineOrdersPicked,
+  type MechQuarantineFound,
   type MechQuarantinePick,
 } from './getAllMechQuarantineOrdersPicked';
 
@@ -39,7 +37,7 @@ export const setMechQuarantineSnoozed = (
     now: IsoTimeStamp;
   },
   context: { tree: MechTreeDir },
-): { snoozed: MechQuarantineMarker[]; snooze: MechQuarantineSnooze } => {
+): { snoozed: MechQuarantineFound[]; snooze: MechQuarantineSnooze } => {
   const { snoozeSpan, snoozeMax } = MECH_BUILTIN_LIMITS.quarantine;
   const { pick, by, now } = input;
   const reason = input.reason?.trim();
@@ -58,11 +56,11 @@ export const setMechQuarantineSnoozed = (
     );
 
   // the grove's reach here as this worktree's own do
-  const here = getAllMechQuarantineOrdersPicked(
-    { pick, scope: 'grove' },
+  const { picked } = getAllMechQuarantineOrdersPicked(
+    { pick, among: 'here' },
     context,
-  ).picked.filter((one) => one.tree.tree8 === context.tree.tree8);
-  if (here.length === 0)
+  );
+  if (picked.length === 0)
     throw new ConstraintError('no such quarantine is here to snooze', {
       skill: pick.skill,
       trigg: pick.trigg,
@@ -74,12 +72,12 @@ export const setMechQuarantineSnoozed = (
     by,
     reason,
   });
-  for (const { of, reach } of here)
+  for (const { reach } of picked)
     daoMechQuarantineOrder.snooze.set({
       tree: context.tree.tree,
-      of,
+      of: reach.tree === null ? 'grove' : 'tree',
       reach,
       snooze,
     });
-  return { snoozed: here.flatMap((one) => [one.marker]), snooze };
+  return { snoozed: picked, snooze };
 };

@@ -23,7 +23,7 @@ const PEER_READ: RepoMechManifest = {
   },
 };
 
-/** one entry that is skipped, or one key of it that is ignored */
+/** one trigg that is skipped, or one key of it that is ignored */
 const CASES_FAULT: {
   description: string;
   given: string[];
@@ -148,20 +148,20 @@ const CASES_FAULT: {
       answer: 'skipped',
       line: 4,
       place: 'triggs.cron[cron://PT1H]',
-      binds: 'the entry above it',
-      what: "'cron://PT1H' has an entry above this one",
+      binds: 'the trigg above it',
+      what: "'cron://PT1H' has a trigg above this one",
       manifest: PEER_READ,
     },
   },
   {
-    description: 'a skill named in an entry',
+    description: 'a skill named in a trigg',
     given: [...PEER, '    - { source: cron://P1D, invoke: rhx eco.digest }'],
     expect: {
       answer: 'skipped',
       line: 4,
       place: 'triggs.cron[cron://P1D]',
       binds: LAST,
-      what: "`invoke` is no key of an entry of the repo's file",
+      what: "`invoke` is no key of a trigg of the repo's file",
       manifest: PEER_READ,
     },
   },

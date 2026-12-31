@@ -205,7 +205,7 @@ const CASES_FAULT: {
     },
   },
   {
-    description: "an entry that caps a keeper's box",
+    description: "a trigg that caps a keeper's box",
     given: {
       role: [
         'triggs:',

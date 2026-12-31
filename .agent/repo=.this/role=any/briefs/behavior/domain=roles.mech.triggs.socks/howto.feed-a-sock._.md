@@ -1,7 +1,7 @@
 # howto.feed-a-sock
 
-a sock is a stream, and its entries run skills on it (`catalog.of=mech.kind=sock.md`). rhachet binds the sock's socket,
-records each event in the stream's ledger, and runs each matched entry's skill for it; what sets events into it is yours.
+a sock is a stream, and its triggs run skills on it (`catalog.of=mech.kind=sock.md`). rhachet binds the sock's socket,
+records each event in the stream's ledger, and runs each matched trigg's skill for it; what sets events into it is yours.
 this cluster shows how.
 
 ## .the one move
@@ -17,18 +17,18 @@ echo '{"exid":"gh:7f3e","kind":"review","body":{"pr":42}}' | rhx set sock://gith
 - in a burst the socket may be full for a moment; `rhx set` tries again by itself, so a sender builds no loop for it
 - `{"repeat":"gh:7f3e"}`, exit 0, means that `exid` is already in the ledger: `set` is idempotent, so
   a repeat is a success
-- `{"filtered":"gh:7f3e"}`, exit 0, means no entry on that sock wants this `kind`: a success too, with
+- `{"filtered":"gh:7f3e"}`, exit 0, means no trigg on that sock wants this `kind`: a success too, with
   no record and no invocation
-- a `refused`, exit 2, means fix it first: a clone that is not live or has no entry on the stream (the reply names the clones that could take it), every matched skill quarantined, malformed, no `kind` where an
-  entry filters, over cap, over rate
+- a `refused`, exit 2, means fix it first: a clone that is not live or has no trigg on the stream (the reply names the clones that could take it), every matched skill quarantined, malformed, no `kind` where an
+  trigg filters, over cap, over rate
 - no reply, exit 1, means it isn't known to be kept: send it again. a typo in the `mech.yml` of a role that reads the sock is no such case: the event is `kept`, its peers run, and that role has it once the typo is fixed
-- check one later: `rhx get sock://github.events --exid gh:7f3e` → its status, per entry
+- check one later: `rhx get sock://github.events --exid gh:7f3e` → its status, per trigg
 - one that failed: `rhx set sock://github.events --exid gh:7f3e --again` serves it once more; `rhx del sock://github.events --exid
   gh:7f3e` drops it
 
 ## .many events per invocation
 
-a busy stream wants one invocation for many events, so its entry says how many: `rhx get sock://<source> --output echo --limit 1000`. an invocation takes up
+a busy stream wants one invocation for many events, so its trigg says how many: `rhx get sock://<source> --output echo --limit 1000`. an invocation takes up
 to that many of those that wait, one per line, and never waits for more. what happens where such an invocation goes wrong:
 
 | what is wrong | what rhachet does | cost, of 1,000 |
@@ -44,7 +44,7 @@ to that many of those that wait, one per line, and never waits for more. what ha
   `rhx set sock://<source> --status failed --again` serves all that failed, in full batches
 - on a quiet stream no wake may come. so an event still `kept` 10 minutes after it was set is named at the stop, one line per sock and skill: how
   many wait, why, the command that prints what the last invocation wrote, and `rhx init` to have them served now
-- an entry with no `--limit` has one invocation per event in an outage too
+- a trigg with no `--limit` has one invocation per event in an outage too
 - a skill may see one event a few times, so its act must bear a repeat
 
 ## .address a sock
@@ -57,14 +57,14 @@ to that many of those that wait, one per line, and never waits for more. what ha
 | a clone in another tree | `rhx set sock://<source> --for-tree <dir> --for-clone @:<clone>` |
 | another box | never directly; see `example=across-groves` |
 
-a stream has one socket and one ledger per tree. an event for the tree runs each matched entry once, never once per live
+a stream has one socket and one ledger per tree. an event for the tree runs each matched trigg once, never once per live
 clone; to tell each clone, set one event per clone. the choice: `catalog.of=mech.kind=sock.md`, `.for the tree, or for a clone`.
 
 ## .the six rules of a publisher
 
 1. **take the `exid` from the upstream item**, not the delivery, wherever a catch-up can replay it.
    then a live event and its replay dedupe
-2. **label each event with its `kind`** (`review`, `check`), so an entry may filter. a filter reads the
+2. **label each event with its `kind`** (`review`, `check`), so a trigg may filter. a filter reads the
    `kind` alone, never the `body`
 3. **delete or ack upstream only after `set` exits 0** (`kept`, `repeat`, or `filtered`)
 4. **check the upstream's authenticity before you set.** rhachet never reads a `body`, so it cannot

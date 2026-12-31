@@ -140,7 +140,7 @@ describe('setMechBudgetsFile', () => {
         });
       });
       then(
-        'no entry on a forbidden trigg is in it, and its reason is one field',
+        'no trigg on a forbidden trigg is in it, and its reason is one field',
         () => {
           expect(read.limitsOf(WAX, 'cron://PT1H')).toBeNull();
           expect(read.linesOf('forbid')).toEqual([
@@ -216,7 +216,7 @@ describe('setMechBudgetsFile', () => {
 
     when("[t1] a guard's call is edited to a skill that isn't there", () => {
       then(
-        'the entry before it still has its line, and the slip is told',
+        'the trigg before it still has its line, and the slip is told',
         async () => {
           const { repo, before } = await genRepo();
           repo.put(

@@ -336,10 +336,10 @@ impl Width {
         sys::wait_lock(&file).then_some(file)
     }
 
-    /// this entry has an event, and found no room here. whoever leaves a place has it asked again
-    pub fn leave_name(&self, dir: &TreeDir, entry: &str) {
+    /// this trigg has an event, and found no room here. whoever leaves a place has it asked again
+    pub fn leave_name(&self, dir: &TreeDir, trigg8: &str) {
         let wanted = self.dir(dir).join("wanted");
-        let _ = dir_at(&wanted).and_then(|()| lock_file_at(&wanted.join(path_segment(entry))));
+        let _ = dir_at(&wanted).and_then(|()| lock_file_at(&wanted.join(path_segment(trigg8))));
     }
 
     fn names(&self, dir: &TreeDir) -> Vec<String> {

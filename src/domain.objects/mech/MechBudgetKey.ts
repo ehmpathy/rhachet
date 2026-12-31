@@ -15,7 +15,7 @@ import type { IsoQuant, IsoQuantFamily } from '@src/infra/quant/IsoQuant';
  * .note = `caps` is what its value binds where the invocation goes into a keeper's box: that one
  *   invocation, or the box
  * .note = `givenBy` is who may give an invocation a value for it: any layer, a default or a maximum
- *   among them; or the skill alone, by its own budget or its entry's. every other layer then only
+ *   among them; or the skill alone, by its own budget or its trigg's. every other layer then only
  *   lowers what is there
  */
 export const MECH_BUDGET_KEYS = {
@@ -172,7 +172,7 @@ export type MechBoxBreachKey = {
  * .note = `repo.trigg` is the repo's cap of the trigg the invocation is on
  */
 export type MechBudgetFrom =
-  | 'entry'
+  | 'trigg'
   | 'skill'
   | 'role.per.default'
   | 'repo.per.default'

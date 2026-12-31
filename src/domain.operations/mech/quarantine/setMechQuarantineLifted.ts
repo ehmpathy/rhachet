@@ -6,7 +6,7 @@ import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord'
 import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
-import type { MechQuarantinePicked } from './getAllMechQuarantineOrdersPicked';
+import type { MechQuarantineFound } from './getAllMechQuarantineOrdersPicked';
 import { withMechSkillLock } from './withMechSkillLock';
 
 /**
@@ -18,13 +18,14 @@ import { withMechSkillLock } from './withMechSkillLock';
  * .note = a full disk keeps no one from a lift: that date alone is then not there
  */
 export const setMechQuarantineLifted = async (input: {
-  picked: MechQuarantinePicked;
+  found: MechQuarantineFound;
   by: MechInvoker;
   now: IsoTimeStamp;
 }): Promise<{ act: 'lifted'; lost: string | null } | { act: 'gone' }> => {
-  const { picked, by, now } = input;
-  const { reach, of } = picked;
-  const { tree, dir } = picked.tree;
+  const { found, by, now } = input;
+  const { reach } = found;
+  const { tree, dir } = found.tree;
+  const of = reach.tree === null ? 'grove' : 'tree';
   const place =
     of === 'grove'
       ? ({ kind: 'grove' } as const)
@@ -34,9 +35,9 @@ export const setMechQuarantineLifted = async (input: {
       ? [place]
       : [place, { kind: 'unwritten', runtime: dir } as const];
   const act = await withMechSkillLock(
-    { skill: reach.skill, of, tree: picked.tree },
+    { skill: reach.skill, of, tree: found.tree },
     async () => {
-      // a peer lifted it since it was picked
+      // a peer lifted it since it was found
       const isThere = places.some(
         (one) => daoMechQuarantineOrder.get.one({ place: one, reach }) !== null,
       );
@@ -61,14 +62,8 @@ export const setMechQuarantineLifted = async (input: {
   );
   if (act === 'gone') return { act };
   const { lost } = await setMechQuarantineRecorded(
-    {
-      act,
-      order: { ...reach, tree: of === 'grove' ? null : tree },
-      by,
-      occurredAt: now,
-      now,
-    },
-    { tree: picked.tree },
+    { act, order: reach, by, occurredAt: now, now },
+    { tree: found.tree },
   );
   return { act, lost };
 };

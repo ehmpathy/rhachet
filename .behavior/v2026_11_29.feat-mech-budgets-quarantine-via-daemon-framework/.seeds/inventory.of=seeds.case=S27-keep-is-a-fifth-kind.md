@@ -18,6 +18,6 @@ or the supervisor. this amends the four kinds the wish names.
 | `1.vision.yield.md` | the intro; point 1; point 4; the `mech.yml` example; q25 |
 | `1.vision.experience.dimensions.md` | axis A |
 | `1.vision.experience.case=14.…`, `case=7.…` | the keep, two launchers |
-| `constraints/inventory.of=guarantee.subdomain=roles.mech.budget.layer.case=g001-mech-yml-keys-and-units-are-stable.md` | sections |
-| `constraints/inventory.of=invariant.subdomain=roles.mech.skills.keepers.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | statement and boundary cases |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.layer/inventory.of=guarantee.case=g001-mech-yml-keys-and-units-are-stable.md` | sections |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills.keepers/inventory.of=invariant.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | statement and boundary cases |
 | `.fulcrums/` | F33 |

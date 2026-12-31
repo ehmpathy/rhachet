@@ -18,12 +18,12 @@ const CALL: MechGateAsk = {
   words: 'stderr',
   how: { kind: 'start', command: ['bash', '-c', 'echo --words'] },
 };
-const OF_ENTRY = {
+const OF_TRIGG = {
   invoke: 'rhx wax.board --coat 2',
   role: { repo: 'surfschool', role: 'surfer' },
 };
 const HOOK: MechGateTrigg = {
-  ...OF_ENTRY,
+  ...OF_TRIGG,
   kind: 'hook',
   address: 'hook://brain.onTool',
   hook: 'plain',
@@ -37,14 +37,14 @@ const TRIGGS: Record<keyof typeof MECH_GATE_FLAGS, MechGateTrigg[]> = {
   any: [],
   call: [{ kind: 'call' }],
   cron: [
-    { ...OF_ENTRY, kind: 'cron', address: 'cron://PT1H', entry: '5c1f09aa' },
+    { ...OF_TRIGG, kind: 'cron', address: 'cron://PT1H', trigg8: '5c1f09aa' },
   ],
   sock: [
     {
-      ...OF_ENTRY,
+      ...OF_TRIGG,
       kind: 'sock',
       address: 'sock://github.events',
-      entry: '5c1f09aa',
+      trigg8: '5c1f09aa',
       strikes: 'no',
     },
   ],

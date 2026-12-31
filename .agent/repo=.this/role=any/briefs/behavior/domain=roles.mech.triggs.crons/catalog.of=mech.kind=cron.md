@@ -13,8 +13,8 @@ of the cron's skill.
 - `source`: the command that gets its ticks, `rhx get cron://<IsoDuration> --output echo`. rhachet takes the schedule from
   it and never runs it: the os timer wakes the cron
 - `invoke`: one `rhx` call of a skill of the role, as typed in a terminal
-- `budget`: optional, for this entry only
-- two entries alike in `source` and `invoke` are refused where authored
+- `budget`: optional, for this trigg only
+- two triggs alike in `source` and `invoke` are refused where authored
 - a cron has no `filter`
 - the role's generated `mech.yml` lists it, with its `source`, `invoke`, and limits; a mod changes only its limits
   (`../domain=roles.mech.budget/define.mech-yml-layers.md`)
@@ -31,7 +31,7 @@ with no `--output`, the same command shows the schedule to a person:
 🔭 get cron://PT1H
    ├─ last tick = 2026-12-29T[time 2]
    ├─ next tick = 2026-12-29T[time 3]
-   └─ entries
+   └─ triggs
       └─ skill://repo=ehmpathy/role=mechanic/skill=git.repo.bundle · ended · 1.2s wall
 ```
 
@@ -47,11 +47,11 @@ checks an upstream for change is a poller; subscribe a sock to that upstream's s
   unstruck, and the next invocation is at the next tick: never two back to back. the os itself runs one instance of a unit at a time
 - `ticks-missed` is also the word for those the box slept through. a tick that found no room, or a quarantine, did invoke its skill, so it is an
   `invocation` that was `refused`, and isn't run later
-- the os serves one unit per worktree and entry, so a slow entry never costs a peer its tick; gone once no carrier is left. a carrier is the
+- the os serves one unit per worktree and trigg, so a slow trigg never costs a peer its tick; gone once no carrier is left. a carrier is the
   worktree's own roles, or any clone that is alive
-- a tick changes no timer. one that finds no entry, or no one alive who carries it, runs naught. an enroll or a clone's exit takes a timer away
-  only where no one alive carries it; an init, where its role reads well and has no such entry, too. so a role that can't be read for a moment, as in a package upgrade, keeps its
-  timer, and its next tick with an entry runs, and records how many went by. an entry, a `mech.yml`, or the whole dir of a role of
+- a tick changes no timer. one that finds no trigg, or no one alive who carries it, runs naught. an enroll or a clone's exit takes a timer away
+  only where no one alive carries it; an init, where its role reads well and has no such trigg, too. so a role that can't be read for a moment, as in a package upgrade, keeps its
+  timer, and its next tick with a trigg runs, and records how many went by. a trigg, a `mech.yml`, or the whole dir of a role of
   this repo's own that isn't in this checkout, as on an older commit, is proof to an init alone, and not to one in a rebase, a merge, a cherry-pick, a revert, or a bisect that git isn't done with
 - an init adds and takes away the worktree's crons, never an enroll, nor an init while git is midway through one of those. an enroll adds only those of a role that its clone is the first here to carry
 - a cron that is taken away and is back, or has its period edited, while its last invocation is alive misses each tick till that invocation ends

@@ -37,7 +37,7 @@ export interface MechInvocationOfFile {
   skill: string;
   trigg: string;
   invoke: string;
-  entry: string | null;
+  trigg8: string | null;
   clone: string | null;
   actor: string | null;
 
@@ -71,7 +71,7 @@ export interface MechInvocationOfFile {
 }
 
 const FROMS: MechBudgetFrom[] = [
-  'entry',
+  'trigg',
   'skill',
   'role.per.default',
   'repo.per.default',
@@ -127,7 +127,7 @@ export const asMechInvocationOfFile = (input: {
     skill: at(2),
     trigg: at(3),
     invoke: at(4),
-    entry: asTextOrNull(at(5)),
+    trigg8: asTextOrNull(at(5)),
     clone: asTextOrNull(at(6)),
     actor: asTextOrNull(at(7)),
     strikes: at(10) === 'no' ? 'no' : 'yes',

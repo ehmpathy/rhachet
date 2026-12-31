@@ -12,6 +12,7 @@ import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import type { MechCostOfKey, MechCostOfMech } from './asMechCostReport';
+import { asMechSumOwnerText } from './asMechSumOwnerText';
 import type { MechSumNear } from './genMechSumsTally';
 import type { MechCost } from './getOneMechCost';
 
@@ -25,13 +26,10 @@ export const asMechCostReadout = (
   context: { gitroot: string },
 ): TreeNode[] => {
   const { mechs, sums } = input.cost;
-  const sumsOf = [...new Set(sums.flatMap(({ of }) => [of]))];
   const unpriced = mechs.filter(({ keys }) => keys.every((key) => !key.budget));
   return [
     ...mechs.flatMap((mech) => [asNodeOfMech({ mech }, context)]),
-    ...sumsOf.flatMap((of) => [
-      asNodeOfSum({ of, sums: sums.filter((one) => one.of === of) }),
-    ]),
+    ...sums.flatMap((one) => [asNodeOfSums(one)]),
     ...(unpriced.length > 0
       ? [
           "no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures",
@@ -73,7 +71,7 @@ const asNameOfKey = (one: MechCostOfKey): string =>
 
 /** a layer is named where it isn't the skill's own */
 const LAYERS: Record<MechBudgetFrom, string> = {
-  entry: ' from its entry',
+  trigg: ' from its trigg',
   skill: '',
   'role.per.default': " from its role's budget.per.default",
   'repo.per.default': " from this repo's budget.per.default",
@@ -83,7 +81,7 @@ const LAYERS: Record<MechBudgetFrom, string> = {
 };
 
 const asTextOfKey = (one: MechCostOfKey): string => {
-  const { budget, p95, max, mark, cache, slowed, key } = one;
+  const { budget, p95, max, mark, slowed, key } = one;
   const isRate = MECH_BUDGET_KEYS[key].answer === 'spread';
   return [
     budget
@@ -99,11 +97,6 @@ const asTextOfKey = (one: MechCostOfKey): string => {
     ...(slowed !== null && toMilliseconds(slowed) > 0
       ? [`it slowed them for ${asMechFigureText({ figure: slowed })} in all`]
       : []),
-    ...(cache === null
-      ? []
-      : [
-          `${asMechFigureText({ figure: cache })} of it file cache, which more ram would only fill again`,
-        ]),
     ...(mark === null ? [] : [asTextOfMark({ mark })]),
   ].join(' · ');
 };
@@ -112,6 +105,8 @@ const asTextOfMark = (input: {
   mark: NonNullable<MechCostOfKey['mark']>;
 }): string => {
   const { mark } = input;
+  if (mark.kind === 'near-by-cache')
+    return `${asMechFigureText({ figure: mark.cache })} of it file cache, which more ram would only fill again`;
   return mark.kind === 'near'
     ? `👀 near, at ${Math.round(mark.share * 100)}% of its budget`
     : `👀 far above, at ${Math.round(mark.times * 10) / 10}x the max`;
@@ -172,16 +167,13 @@ const asNodesOfLeft = (
   ];
 };
 
-const asNodeOfSum = (input: { of: string; sums: MechSumNear[] }): TreeNode => {
-  const { of, sums } = input;
-  const wide = Math.max(...sums.flatMap(({ key }) => [key.length]));
+const asNodeOfSums = (input: MechCost['sums'][number]): TreeNode => {
+  const { owner, keys } = input;
+  const wide = Math.max(...keys.flatMap(({ key }) => [key.length]));
   return {
-    text:
-      of === '*'
-        ? 'this repo, all at once'
-        : `role ${of}, all of its skills at once`,
+    text: `${asMechSumOwnerText({ owner })}, ${owner.kind === 'repo' ? 'all at once' : 'all of its skills at once'}`,
     below: [
-      ...sums.flatMap((one) => [
+      ...keys.flatMap((one) => [
         {
           text: `${one.key.padEnd(wide)} = ${asTextOfSum(one)}`,
 

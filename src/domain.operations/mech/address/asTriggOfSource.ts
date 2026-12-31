@@ -11,7 +11,7 @@ const SAMPLES: Record<RoleTriggKind, string> = {
 };
 
 /**
- * .what = an entry's `source` → the trigg it names, and how many events one invocation takes at most;
+ * .what = a trigg's `source` → the trigg it names, and how many events one invocation takes at most;
  *   or why it is no source of its kind
  * .why = rhachet never runs that command (`[g007]`). it reads the address off it, so any word that it
  *   would not act on is refused where it is written

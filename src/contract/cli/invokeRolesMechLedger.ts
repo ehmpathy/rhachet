@@ -13,7 +13,10 @@ import {
   asMechReportHeadNodes,
   asMechReportNoneNodes,
 } from '@src/domain.operations/mech/report/asMechReportHeadNodes';
-import { getOneMechInvocationSeen } from '@src/domain.operations/mech/report/getOneMechInvocationSeen';
+import {
+  getOneMechInvocationSeen,
+  type MechWords,
+} from '@src/domain.operations/mech/report/getOneMechInvocationSeen';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
 import { asCountText } from '@src/utils/asCountText';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
@@ -114,9 +117,12 @@ const asOne = async (input: {
     });
   const { record, words } = seen;
   const wrote: TreeNode =
-    words.none === null
+    words.kind === 'lines'
       ? { text: 'what it wrote', below: [{ quote: words.lines }] }
-      : { text: 'what it wrote = none to show', below: [words.none] };
+      : {
+          text: 'what it wrote = none to show',
+          below: [asWhyNoWordsText(words)],
+        };
   return {
     head: `⚡ roles mech ledger --invocation ${invocation}`,
     nodes: [
@@ -135,6 +141,16 @@ const asOne = async (input: {
   };
 };
 
+const asWhyNoWordsText = (
+  words: Extract<MechWords, { kind: 'none' }>,
+): string => {
+  if (words.why === 'never-began') return 'it never began, so it wrote naught';
+  if (words.why === 'not-kept')
+    return "its words went to whoever ran it, and no copy is kept of a call's or a hook's";
+  if (words.why === 'journal-refused') return words.cause;
+  return 'the journal has none by its name. it may have written naught; or the journal dropped them, as it does with its oldest, and with all past some 35,000 lines in 30 s';
+};
+
 /**
  * .what = each record of the span that the flags pick, printed as it is read; then each new one, on `--follow`
  */
@@ -151,14 +167,12 @@ const tellAll = async (
     raw: flags.since,
     sample: 'PT1H',
   });
-  const tree = scope === 'tree' ? context.tree : null;
   const span = getOneMechReportSpan({ span: since ?? 'PT1H', now });
-  const of = { tree: tree?.tree ?? null };
 
   // print each as it is read, and none twice
   const told = { count: 0, slugs: new Set<string>() };
   const tell = (record: MechLedgerRecord): void => {
-    if (!isPicked({ record, pick, tree, cause: flags.cause ?? null })) return;
+    if (!isPicked({ record, pick, cause: flags.cause ?? null })) return;
     if (flags.follow && 'slug' in record) {
       if (told.slugs.has(record.slug)) return;
       told.slugs.add(record.slug);
@@ -172,7 +186,7 @@ const tellAll = async (
   };
 
   // one that only follows has no span to tell of
-  const [scopeNode = '', ...spanNodes] = asMechReportHeadNodes({ ...of, span });
+  const [scopeNode = '', ...spanNodes] = asMechReportHeadNodes({ scope, span });
   const looksBack = !flags.follow || since !== null;
   if (mode === 'tree') {
     console.log(`⚡ roles mech ledger${flags.follow ? ' --follow' : ''}`);
@@ -187,6 +201,7 @@ const tellAll = async (
   const followed = flags.follow
     ? daoMechLedger.follow(
         {
+          scope,
           every: MECH_BUILTIN_LIMITS.ledger.followEvery,
           getReader: () => (process.ppid === reader ? 'here' : 'gone'),
           now: getNow,
@@ -199,11 +214,7 @@ const tellAll = async (
     : null;
   if (looksBack)
     past.read = daoMechLedger.get.all(
-      {
-        since: span.since,
-        until: span.until,
-        tree: tree && { path: tree.tree, tree8: tree.tree8 },
-      },
+      { since: span.since, until: span.until, scope },
       tell,
     );
   await past.read;
@@ -212,7 +223,7 @@ const tellAll = async (
     for (const line of asTreeNodeLines({
       nodes:
         told.count === 0
-          ? asMechReportNoneNodes(of)
+          ? asMechReportNoneNodes({ scope })
           : [asCountText({ count: told.count, of: 'record' })],
       indent: '   ',
     }))
@@ -223,13 +234,10 @@ const tellAll = async (
 const isPicked = (input: {
   record: MechLedgerRecord;
   pick: Omit<MechQuarantineReach, 'tree'>;
-  tree: { tree: string; tree8: string } | null;
   cause: string | null;
 }): boolean => {
-  const { record, pick, tree, cause } = input;
+  const { record, pick, cause } = input;
   if (record.kind === 'upkeep') return false;
-  if (tree && record.tree !== tree.tree && record.tree !== tree.tree8)
-    return false;
   const { skill, trigg, clone } = asWhoseOfRecord({ record });
   return (
     (pick.skill === null || pick.skill === skill) &&

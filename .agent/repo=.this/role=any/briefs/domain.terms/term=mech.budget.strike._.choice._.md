@@ -31,7 +31,7 @@ which acts strike has one home, the invariant of a breach of an invocation's own
 ## .refs
 
 - `term=mech.budget.spread._.choice._.md`
-- `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/inventory.of=invariant.subdomain=roles.mech.budget.strike.case=i008-a-breach-of-its-own-budget-is-one-strike.md`
+- `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.strike/inventory.of=invariant.case=i008-a-breach-of-its-own-budget-is-one-strike.md`
 
 ## .reason
 

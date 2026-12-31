@@ -43,14 +43,14 @@ const casesOf = (kind: string): { text: string; out: string | null }[] =>
 /** a flag that fits one kind of trigg and not each other, so which are read says which kind it is */
 const FLAGS = {
   none: [],
-  entry: ['--entry', '5c1f09aa'],
+  trigg8: ['--trigg8', '5c1f09aa'],
   strikes: ['--strikes', 'no'],
   plain: ['--plain'],
 };
 const FITS: Record<string, string[]> = {
   call: ['none'],
-  cron: ['none', 'entry'],
-  sock: ['none', 'entry', 'strikes'],
+  cron: ['none', 'trigg8'],
+  sock: ['none', 'trigg8', 'strikes'],
   hook: ['none', 'plain'],
 };
 

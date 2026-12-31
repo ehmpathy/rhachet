@@ -13,6 +13,6 @@ quarantined apart from the mech, and the clone it was meant for is told. how ret
 
 | where | what |
 |---|---|
-| `constraints/inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i005-live-invocations-fit-every-cap-above-them.md` | a boundary case |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.layer/inventory.of=invariant.case=i005-live-invocations-fit-every-cap-above-them.md` | a boundary case |
 | `1.vision.yield.md` | q23 |
 | `.fulcrums/` | F30 |

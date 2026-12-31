@@ -21,8 +21,8 @@ export const MECH_GATE_FLAGS = {
     'verdict',
   ],
   call: [],
-  cron: ['entry'],
-  sock: ['entry', 'strikes'],
+  cron: ['trigg8'],
+  sock: ['trigg8', 'strikes'],
   hook: ['plain', 'timeout', 'within', 'shell', 'under'],
 } as const satisfies Record<'any' | 'call' | RoleTriggKind, readonly string[]>;
 

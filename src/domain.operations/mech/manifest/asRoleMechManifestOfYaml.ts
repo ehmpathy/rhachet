@@ -60,19 +60,19 @@ export const asRoleMechManifestOfYaml = (input: {
     Array.from(skillsRead, (one) => [one.name, one.values]),
   );
 
-  // each entry, and none twice
+  // each trigg, and none twice
   const listed = getAllMechYamlTriggNodes({
     node: headers.nodes.triggs ?? null,
     yaml,
   });
-  const reads = Array.from(listed.entries, (entry) => ({
+  const reads = Array.from(listed.triggs, (trigg) => ({
     ...asRoleMechManifestTriggOfYamlNode({
-      ...entry,
+      ...trigg,
       yaml,
       layers: budget.values,
       skills: values,
     }),
-    line: entry.line,
+    line: trigg.line,
   }));
   const twins = reads.filter(
     ({ read }, at) =>
@@ -127,8 +127,8 @@ export const asRoleMechManifestOfYaml = (input: {
           file: yaml.file,
           line: one.line,
           place: one.place,
-          what: 'an entry above it has the same `source` and `invoke`, so both would run for one event. widen the `filter` of the one above, and take this one out',
-          binds: 'the entry above it',
+          what: 'a trigg above it has the same `source` and `invoke`, so both would run for one event. widen the `filter` of the one above, and take this one out',
+          binds: 'the trigg above it',
           owner: yaml.owner,
         },
       ]),
@@ -137,7 +137,7 @@ export const asRoleMechManifestOfYaml = (input: {
 };
 
 /**
- * .what = the entries, each in the list of its kind, with no list that is empty
+ * .what = the triggs, each in the list of its kind, with no list that is empty
  */
 const asTriggsByKind = (input: {
   reads: RoleMechManifestTriggRead[];

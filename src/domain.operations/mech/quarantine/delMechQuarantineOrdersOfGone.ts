@@ -3,11 +3,11 @@ import type { IsoTimeStamp } from 'iso-time';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 
+import { delAllMechQuarantineOrders } from './delAllMechQuarantineOrders';
 import {
   getAllMechQuarantineOrdersPicked,
-  type MechQuarantinePicked,
+  type MechQuarantineFound,
 } from './getAllMechQuarantineOrdersPicked';
-import { setMechQuarantineLifted } from './setMechQuarantineLifted';
 
 /**
  * .what = lift what was set for a clone alone, once that clone is gone; and drop each link to a worktree
@@ -20,25 +20,22 @@ import { setMechQuarantineLifted } from './setMechQuarantineLifted';
 export const delMechQuarantineOrdersOfGone = async (
   input: { clones: string[]; now: IsoTimeStamp },
   context: { tree: MechTreeDir },
-): Promise<{ lifted: MechQuarantinePicked[] }> => {
-  const lifted: MechQuarantinePicked[] = [];
+): Promise<{ lifted: MechQuarantineFound[] }> => {
+  const all: MechQuarantineFound[] = [];
 
   // to read the links is to drop those that lead nowhere
   daoMechQuarantineOrder.trees.all();
   for (const clone of input.clones) {
     const { picked } = getAllMechQuarantineOrdersPicked(
-      { pick: { skill: null, trigg: null, clone }, scope: 'grove' },
+      { pick: { skill: null, trigg: null, clone }, among: 'grove' },
       context,
     );
-    for (const one of picked) {
-      const by = { actor: null, clone };
-      const done = await setMechQuarantineLifted({
-        picked: one,
-        by,
-        now: input.now,
-      });
-      if (done.act === 'lifted') lifted.push(one);
-    }
+    const { lifted } = await delAllMechQuarantineOrders({
+      found: picked,
+      by: { actor: null, clone },
+      now: input.now,
+    });
+    all.push(...lifted);
   }
-  return { lifted };
+  return { lifted: all };
 };

@@ -46,9 +46,9 @@ pub struct Ask {
     pub trigg: String,
     pub kind: TriggKind,
     pub invoke: String,
-    /// the role that wrote this entry, as the flat file says a role
+    /// the role that wrote this trigg, as the flat file says a role
     pub role: Option<String>,
-    pub entry: Option<String>,
+    pub trigg8: Option<String>,
     pub words: WordsTo,
     pub clone: Option<String>,
     pub strikes: Strikes,
@@ -80,8 +80,8 @@ const ANY: [&str; 9] = [
 fn flags_of(kind: TriggKind) -> &'static [&'static str] {
     match kind {
         TriggKind::Call => &[],
-        TriggKind::Cron => &["entry"],
-        TriggKind::Sock => &["entry", "strikes"],
+        TriggKind::Cron => &["trigg8"],
+        TriggKind::Sock => &["trigg8", "strikes"],
         TriggKind::Hook => &["plain", "timeout", "within", "shell", "under"],
     }
 }
@@ -150,7 +150,7 @@ pub fn of_join(args: &[OsString]) -> Option<(Ask, How)> {
     ))
 }
 
-/// whose room is asked for: an entry by its skill, its trigg, and its role. no call is told, since a width goes by none
+/// whose room is asked for: a skill on a trigg, and the role that declared it. no call is told, since a width goes by none
 pub fn of_room(args: &[OsString]) -> Option<Ask> {
     let (mut flags, rest) = flags_and_rest(args)?;
     let fits = flags.len() == 4
@@ -208,7 +208,7 @@ fn ask_of(mut flags: BTreeMap<String, OsString>) -> Option<Ask> {
         mech: Mech::of(take("skill")?.to_str()?)?,
         invoke: String::from_utf8_lossy(&take("invoke")?.into_vec()).into_owned(),
         role,
-        entry: text(take("entry"))?,
+        trigg8: text(take("trigg8"))?,
         words,
         clone: text(take("clone"))?,
         strikes,
@@ -300,7 +300,7 @@ mod tests {
         let starts = |line: &str| of_start(&words(&format!("{line} -- echo"))).is_some();
         assert!(starts(CALL));
         for flag in [
-            "--entry 5c1f09aa",
+            "--trigg8 5c1f09aa",
             "--strikes no",
             "--plain",
             "--timeout 5",
@@ -310,7 +310,7 @@ mod tests {
             assert!(!starts(&format!("{CALL} {flag}")), "of {flag}");
         }
         let sock = CALL.replace("--trigg call", "--trigg sock://github.events");
-        assert!(starts(&format!("{sock} --entry 5c1f09aa --strikes no")));
+        assert!(starts(&format!("{sock} --trigg8 5c1f09aa --strikes no")));
         assert!(!starts(&format!("{sock} --plain")));
     }
 }

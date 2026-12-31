@@ -58,7 +58,7 @@ reviewer checks a change against it.
 
 ## .carried by constraints
 
-requirements 28 to 45 are the constraints of `roles.mech`. each has a single home there, and each one's proof test cites its number. so each is a pointer here, and no file. the constraints are in `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/`.
+requirements 28 to 45 are the constraints of `roles.mech`. each has a single home there, and each one's proof test cites its number. so each is a pointer here, and no file. the constraints are in [one tree](./domain=roles.mech/inventory.of=constraint._.md).
 
 | # | requirement | carried by | status |
 |---|---|---|---|

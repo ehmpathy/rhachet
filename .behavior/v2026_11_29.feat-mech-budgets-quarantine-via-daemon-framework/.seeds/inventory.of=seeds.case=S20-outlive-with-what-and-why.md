@@ -14,6 +14,6 @@ carries a `what` (the process to expect) and a `why` (the need); one without eit
 | where | what |
 |---|---|
 | `1.vision.yield.md` | point 4; the `mech.yml` example; `.what escapes`; `.rollout`; q25, q26 |
-| `constraints/inventory.of=invariant.subdomain=roles.mech.skills.keepers.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | renamed to `…-or-a-declared-outlive` |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills.keepers/inventory.of=invariant.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | renamed to `…-or-a-declared-outlive` |
 | `1.vision.experience.case=7.…` | the outlive twin |
 | `.fulcrums/` | F12, F26, F27 |

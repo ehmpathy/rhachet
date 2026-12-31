@@ -23,6 +23,6 @@ which rhx upgrade already always triggers
 | where | what |
 |---|---|
 | `.agent/repo=.this/role=any/skills/mech.cgroup.probe.sh` | the probe and its two runs |
-| `constraints/inventory.of=assumption._.md` | the assumptions |
-| `constraints/inventory.of=guarantee._.md` | the guarantees |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=assumption._.md` | the assumptions |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/inventory.of=guarantee._.md` | the guarantees |
 | `.fulcrums/` | F21, F22, F23 |

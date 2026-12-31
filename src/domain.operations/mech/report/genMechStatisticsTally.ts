@@ -4,11 +4,13 @@ import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
 import type { MechRateKey } from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
+import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
 import { asBoxCpuRise } from './asBoxCpuRise';
+import type { MechKeeperFound } from './getAllMechKeepersOfRoles';
 import { getAllMechRatesSlowed } from './getAllMechRatesSlowed';
 
 /**
@@ -32,11 +34,24 @@ export interface MechTotals {
 }
 
 /**
+ * .what = whose totals they are, by what the report ranks
+ */
+export type MechStatisticsWhose =
+  /** why it is a keeper; null where it is none */
+  | { by: 'skill'; skill: string; keeper: { reason: string } | null }
+  | { by: 'trigg'; trigg: string }
+
+  /** a clone's serial; null where none invoked it: a person did, or a trigg */
+  | { by: 'clone'; clone: string | null }
+
+  /** null for what is no role's */
+  | { by: 'role'; role: RoleLinkRef | null };
+
+/**
  * .what = one of whom a report ranks, with each skill on each trigg it is made of
  */
 export interface MechStatisticsOf {
-  /** a skill's address, a trigg's, a clone's serial, or `<repo>/<role>`; null for no clone: a person */
-  whose: string | null;
+  whose: MechStatisticsWhose;
   totals: MechTotals;
   parts: { skill: string; trigg: string; totals: MechTotals }[];
 }
@@ -50,6 +65,7 @@ export interface MechStatisticsOf {
  */
 export const genMechStatisticsTally = (input: {
   by: MechStatisticsBy;
+  keepers: MechKeeperFound[];
 }): {
   add: (record: MechLedgerRecord) => void;
   get: () => {
@@ -58,19 +74,19 @@ export const genMechStatisticsTally = (input: {
   };
 } => {
   const tallies = genLookupMade({
-    make: (name) => ({
-      whose: name === NO_ONE ? null : name,
+    make: (whose: MechStatisticsWhose) => ({
+      whose,
       totals: genTotals(),
       parts: genLookupMade({
-        make: (part) => {
-          const [skill = '', trigg = ''] = part.split(' ');
-          return { skill, trigg, totals: genTotals() };
-        },
+        make: (part: { skill: string; trigg: string }) => ({
+          ...part,
+          totals: genTotals(),
+        }),
       }),
     }),
   });
   const boxes = genLookupMade({
-    make: (skill): { skill: string; looks: MechBoxLook[] } => ({
+    make: (skill: string): { skill: string; looks: MechBoxLook[] } => ({
       skill,
       looks: [],
     }),
@@ -84,8 +100,8 @@ export const genMechStatisticsTally = (input: {
       if (box)
         boxes.get(skill).looks.push({ observedAt: record.occurredAt, box });
       if (record.kind === 'keeper-stop') return;
-      const one = tallies.get(asWhose({ by: input.by, record }));
-      const part = one.parts.get(`${skill} ${trigg}`);
+      const one = tallies.get(asWhose({ ...input, record }));
+      const part = one.parts.get({ skill, trigg });
       for (const totals of [one.totals, part.totals])
         setTotalsAdded({ totals, record });
     },
@@ -105,9 +121,6 @@ export const genMechStatisticsTally = (input: {
     }),
   };
 };
-
-/** the name of whoever has none: a person, with no clone */
-const NO_ONE = '-';
 
 const genTotals = (): MechTotals => ({
   invocations: 0,
@@ -129,14 +142,19 @@ const asMoreFirst = (
 
 const asWhose = (input: {
   by: MechStatisticsBy;
+  keepers: MechKeeperFound[];
   record: MechInvocationRecord;
-}): string => {
-  const { by, record } = input;
-  if (by === 'skill') return record.invoked.skill;
-  if (by === 'trigg') return record.invoked.trigg;
-  if (by === 'clone') return record.invoker.clone ?? NO_ONE;
-  const mech = asMechOfAddress({ address: record.invoked.skill });
-  return mech ? `${mech.repo}/${mech.role}` : record.invoked.skill;
+}): MechStatisticsWhose => {
+  const { by, keepers, record } = input;
+  const { skill, trigg } = record.invoked;
+  if (by === 'skill') {
+    const keeper = keepers.find((one) => one.skill === skill);
+    return { by, skill, keeper: keeper ? { reason: keeper.reason } : null };
+  }
+  if (by === 'trigg') return { by, trigg };
+  if (by === 'clone') return { by, clone: record.invoker.clone };
+  const mech = asMechOfAddress({ address: skill });
+  return { by, role: mech && { repo: mech.repo, role: mech.role } };
 };
 
 /** .note = deliberate mutation: these totals are one tally's alone */

@@ -36,7 +36,7 @@ const ENTRY = {
 };
 
 describe('RoleTrigg', () => {
-  test('an entry is told apart by its role, its source, and its call', () => {
+  test('a trigg is told apart by its role, its source, and its call', () => {
     expect(RoleTrigg.unique).toEqual(['repo', 'role', 'source', 'invoke']);
   });
 

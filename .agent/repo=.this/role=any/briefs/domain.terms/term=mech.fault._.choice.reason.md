@@ -14,8 +14,8 @@ for what the host raised; a file a role ships is as much from outside as a full 
 
 ## .evidence
 
-each fault of usecase 15 was walked: a foreign unit, an unknown key, a default above its maximum, an entry with no such skill, a file that
+each fault of usecase 15 was walked: a foreign unit, an unknown key, a default above its maximum, a trigg with no such skill, a file that
 won't parse. each has the same six facts to tell, so they are one shape. and each leaves a sound part, so the answer is one of four:
-the value is ignored, or lowered; the entry is skipped; the file is unread.
+the value is ignored, or lowered; the trigg is skipped; the file is unread.
 
 the invariant it rests on: no fault stops an init, an enroll, or a boot. a word that can't be thrown keeps that rule by its shape.

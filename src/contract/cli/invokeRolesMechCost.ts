@@ -65,7 +65,10 @@ export const emitMechCost = async ({
       context.cli,
     );
     const pick = {
-      role: asRoleRefOfFlag({ raw: flags.role, scope }, { gitroot }),
+      role: asRoleRefOfFlag(
+        { raw: flags.role, scope: scope.kind },
+        { gitroot },
+      ),
       skill,
       trigg,
     };
@@ -78,19 +81,17 @@ export const emitMechCost = async ({
         }) ?? 'P7D',
       now,
     });
-    const tree = scope === 'tree' ? context.tree : null;
-    const cost = await getOneMechCost({ span, pick, tree }, { gitroot, repo });
-    const of = { tree: tree?.tree ?? null };
+    const cost = await getOneMechCost({ span, pick, scope }, { gitroot, repo });
     return {
       head: '⚡ roles mech cost',
       nodes: [
-        ...asMechReportHeadNodes({ ...of, span }),
-        ...(tree === null && repo === 'here'
+        ...asMechReportHeadNodes({ scope, span }),
+        ...(scope.kind === 'grove' && repo === 'here'
           ? [`budgets = those of ${gitroot}, as they are now`]
           : []),
-        ...(cost.mechs.length === 0 ? asMechReportNoneNodes(of) : []),
+        ...(cost.mechs.length === 0 ? asMechReportNoneNodes({ scope }) : []),
         ...asMechCostReadout({ cost }, { gitroot }),
       ],
-      data: { scope, tree: of.tree, span, ...cost },
+      data: { scope, span, ...cost },
     };
   });

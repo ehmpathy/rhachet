@@ -19,6 +19,6 @@ through. where the declaration lives is a fulcrum (F26).
 | where | what |
 |---|---|
 | `1.vision.yield.md` | point 4; `.what escapes` |
-| `constraints/inventory.of=assumption.subdomain=roles.mech.skills.keepers.case=a006-a-mech-does-not-evade-on-purpose.md` | claim and on break rewritten |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills.keepers/inventory.of=assumption.case=a006-a-mech-does-not-evade-on-purpose.md` | claim and on break rewritten |
 | `1.vision.experience.case=_.md` | `frame.scheduler.adhoc` |
 | `.fulcrums/` | F26 |

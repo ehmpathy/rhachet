@@ -83,8 +83,8 @@ the invocation starts. the invocation is inside it, and so is each process the i
 - params make no second box: `dev.server --app web` and `dev.server --app admin` share one
 - a call while the kept process lives runs the skill again, inside the same box
 - a ctrl-c ends that invocation, and never what the box keeps up, whether or not a budget reaches the skill. to end that, `rhx roles skills keepers del`
-- **the skill's own budget sizes it**, with its role's and the repo's defaults and maximums. a budget on one trigg, an entry's or the repo's, binds that invocation by its `time.*` alone, or a small
-  cap on one event would end what the others keep up. an entry's other keys are ignored there, and named. a hook that can deny a call runs outside the box, so each key binds it
+- **the skill's own budget sizes it**, with its role's and the repo's defaults and maximums. a budget on one trigg, its own or the repo's cap, binds that invocation by its `time.*` alone, or a small
+  cap on one event would end what the others keep up. a trigg's other keys are ignored there, and named. a hook that can deny a call runs outside the box, so each key binds it
 
 ### a container lands in the box with no line from its author
 

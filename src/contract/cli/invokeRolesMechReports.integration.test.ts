@@ -22,6 +22,7 @@ import { join } from 'node:path';
 import { invokeRolesMech } from './invokeRolesMech';
 
 const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
+const OWNER_ANY = { kind: 'role', role: { repo: '.this', role: 'any' } };
 const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
 const CLONE = '0c1d2e3f-0000-4000-8000-000000000001';
 
@@ -173,7 +174,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
           skill: WAX,
           trigg: 'cron://PT1H',
           invoke: 'rhx wax.board',
-          entry: '5c1f09aa',
+          trigg8: '5c1f09aa',
         },
         outcome: { watch: 'watched', how: 'cancelled', cause: 'time.cpu' },
         strike: {
@@ -238,8 +239,8 @@ describe('rhx roles mech cost | statistics | ledger', () => {
           invocations: 3,
           refused: 1,
         });
-        expect(sums).toContainEqual({
-          of: '.this/any',
+        expect(sums[0].owner).toEqual(OWNER_ANY);
+        expect(sums[0].keys).toContainEqual({
           key: 'iron.ram.size',
           budget: 'GiB 4',
           max: { seen: 'MiB 2970', neverPast: 'MiB 3584' },
@@ -386,8 +387,8 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         const { sums } = JSON.parse(
           (await exec(cwd, ['cost', '--output', 'json'])).stdout,
         );
-        expect(sums).toContainEqual({
-          of: '.this/any',
+        expect(sums[0].owner).toEqual(OWNER_ANY);
+        expect(sums[0].keys).toContainEqual({
           key: 'iron.disk.size',
           budget: 'GiB 1',
           max: { seen: 'MiB 60', neverPast: null },
@@ -413,7 +414,12 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         const seen: string[] = [];
         const reader = { is: 'here' as 'here' | 'gone' };
         const done = daoMechLedger.follow(
-          { every: 'PT0.02S', getReader: () => reader.is, now: getNow },
+          {
+            scope: { kind: 'grove' },
+            every: 'PT0.02S',
+            getReader: () => reader.is,
+            now: getNow,
+          },
           (record) => {
             if ('slug' in record) seen.push(record.slug);
           },

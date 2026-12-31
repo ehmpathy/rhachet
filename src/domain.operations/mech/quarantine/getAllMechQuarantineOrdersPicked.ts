@@ -2,10 +2,7 @@ import {
   daoMechQuarantineOrder,
   type MechQuarantineMarker,
 } from '@src/access/daos/daoMechQuarantineOrder';
-import {
-  asMechQuarantineOrderPath,
-  type MechQuarantinePlace,
-} from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
+import { asMechQuarantineOrderPath } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import {
   genMechTreeDir,
@@ -18,77 +15,97 @@ import {
 export type MechQuarantinePick = Omit<MechQuarantineReach, 'tree'>;
 
 /**
- * .what = a quarantine that was picked: whom it reaches, and whose it is
+ * .what = a quarantine that is there, and all whom it reaches
  */
-export interface MechQuarantinePicked {
-  reach: Omit<MechQuarantineReach, 'tree'>;
-
-  /** a worktree's own, or the grove's */
-  of: 'tree' | 'grove';
+export interface MechQuarantineFound {
+  reach: MechQuarantineReach;
+  marker: MechQuarantineMarker;
 
   /** the worktree it is in; for the grove's, the one that asks */
   tree: MechTreeDir;
-  marker: MechQuarantineMarker;
 }
 
 /**
  * .what = the quarantines that a pick takes, and those that still refuse some of it with those gone
  * .why = a `del`, its plan, and a snooze pick by the same words, so they take the same ones
  *
- * .note = `tree`: this worktree's own. `grove`: those of the grove, and each worktree's own, by its link (F349)
+ * .note = among `tree`: this worktree's own. `here`: those and the grove's, so each that refuses a call
+ *   here. `grove`: the grove's, and each worktree's own, by its link (F349)
  * .note = a pick by skill never takes one of every skill: that one is wider, and is told of
  */
 export const getAllMechQuarantineOrdersPicked = (
-  input: { pick: MechQuarantinePick; scope: 'tree' | 'grove' },
+  input: { pick: MechQuarantinePick; among: 'tree' | 'here' | 'grove' },
   context: { tree: MechTreeDir },
 ): {
-  picked: MechQuarantinePicked[];
-  wider: MechQuarantineMarker[];
+  picked: MechQuarantineFound[];
+  wider: MechQuarantineFound[];
 
   /** those that reach here, where neither their path nor their text can say whom they are of */
   unnamed: MechQuarantineMarker[];
 } => {
-  const { pick, scope } = input;
-  const own = getAllOfTree({ tree: context.tree });
-  const ofGrove = daoMechQuarantineOrder.get.all({ place: { kind: 'grove' } });
-  const picked: MechQuarantinePicked[] = [];
-  const pickFrom = (from: {
-    of: 'tree' | 'grove';
-    tree: MechTreeDir;
-    markers: MechQuarantineMarker[];
-  }): void => {
-    for (const marker of from.markers) {
-      const reach = asReachPickedOrNull({ pick, marker });
-      if (reach) picked.push({ reach, of: from.of, tree: from.tree, marker });
-    }
-  };
-  pickFrom({ of: 'tree', tree: context.tree, markers: own });
-  if (scope === 'grove') {
-    pickFrom({ of: 'grove', tree: context.tree, markers: ofGrove });
-    for (const gitroot of daoMechQuarantineOrder.trees.all()) {
-      const tree = genMechTreeDir({ gitroot });
-      if (!tree || tree.tree8 === context.tree.tree8) continue;
-      pickFrom({ of: 'tree', tree, markers: getAllOfTree({ tree }) });
-    }
-  }
-
+  const { pick, among } = input;
+  const own = getAllOfTree(context);
+  const ofGrove = daoMechQuarantineOrder.get
+    .all({ place: { kind: 'grove' } })
+    .flatMap((marker) => [{ marker, tree: context.tree }]);
+  const ofPeers =
+    among === 'grove'
+      ? daoMechQuarantineOrder.trees.all().flatMap((gitroot) => {
+          const tree = genMechTreeDir({ gitroot });
+          return !tree || tree.tree8 === context.tree.tree8
+            ? []
+            : getAllOfTree({ tree });
+        })
+      : [];
+  const picked = [
+    ...own,
+    ...(among === 'tree' ? [] : ofGrove),
+    ...ofPeers,
+  ].flatMap((one) => {
+    const reach = asReachPickedOrNull({ pick, marker: one.marker });
+    return reach ? [asFound({ ...one, reach })] : [];
+  });
   const taken = new Set(picked.flatMap((one) => [one.marker.path]));
+  const others = [...own, ...ofGrove].filter(
+    ({ marker }) => !taken.has(marker.path),
+  );
   return {
     picked,
-    wider: [...own, ...ofGrove].filter(
-      (marker) =>
-        !taken.has(marker.path) &&
-        marker.reach !== null &&
-        isMet({ pick, reach: marker.reach }),
-    ),
-    unnamed: [...own, ...ofGrove].filter(
-      (marker) => marker.reach === null && !taken.has(marker.path),
+    wider: others.flatMap((one) => {
+      const { reach } = one.marker;
+      return reach && isMet({ pick, reach })
+        ? [asFound({ ...one, reach })]
+        : [];
+    }),
+    unnamed: others.flatMap(({ marker }) =>
+      marker.reach === null ? [marker] : [],
     ),
   };
 };
 
+const asFound = (input: {
+  marker: MechQuarantineMarker;
+  tree: MechTreeDir;
+  reach: MechQuarantinePick;
+}): MechQuarantineFound => {
+  const { marker, tree } = input;
+  const { skill, trigg, clone } = input.reach;
+  return {
+    reach: {
+      skill,
+      trigg,
+      tree: marker.place.kind === 'grove' ? null : tree.tree,
+      clone,
+    },
+    marker,
+    tree,
+  };
+};
+
 /** its own, with each that waits in ram for its disk; one that is in both is one */
-const getAllOfTree = (input: { tree: MechTreeDir }): MechQuarantineMarker[] => {
+const getAllOfTree = (input: {
+  tree: MechTreeDir;
+}): { marker: MechQuarantineMarker; tree: MechTreeDir }[] => {
   const { tree, dir } = input.tree;
   const written = daoMechQuarantineOrder.get.all({
     place: { kind: 'tree', tree },
@@ -106,7 +123,7 @@ const getAllOfTree = (input: { tree: MechTreeDir }): MechQuarantineMarker[] => {
           reach,
         }) === null,
     ),
-  ];
+  ].flatMap((marker) => [{ marker, tree: input.tree }]);
 };
 
 /**
@@ -116,41 +133,29 @@ const getAllOfTree = (input: { tree: MechTreeDir }): MechQuarantineMarker[] => {
 const asReachPickedOrNull = (input: {
   pick: MechQuarantinePick;
   marker: MechQuarantineMarker;
-}): MechQuarantinePicked['reach'] | null => {
+}): MechQuarantinePick | null => {
   const { pick, marker } = input;
-  const { reach } = marker;
-  if (reach === null)
-    return isAtPath({ reach: pick, place: marker.place, path: marker.path })
-      ? pick
-      : null;
-  const fits =
-    (pick.skill === null || pick.skill === reach.skill) &&
-    (pick.trigg === null || pick.trigg === reach.trigg) &&
-    (pick.clone === null || pick.clone === reach.clone);
-  return fits
-    ? { skill: reach.skill, trigg: reach.trigg, clone: reach.clone }
-    : null;
+  const { reach, place, path } = marker;
+  if (reach === null) {
+    const own = asMechQuarantineOrderPath({ place, reach: pick, file: 'json' });
+    return own === path ? pick : null;
+  }
+  const fits = PICKED_BY.every(
+    (one) => pick[one] === null || pick[one] === reach[one],
+  );
+  return fits ? reach : null;
 };
-
-const isAtPath = (input: {
-  reach: MechQuarantinePick;
-  place: MechQuarantinePlace;
-  path: string;
-}): boolean =>
-  asMechQuarantineOrderPath({
-    place: input.place,
-    reach: input.reach,
-    file: 'json',
-  }) === input.path;
 
 /** whether some invocation is both picked and refused by it */
 const isMet = (input: {
   pick: MechQuarantinePick;
-  reach: MechQuarantinePicked['reach'];
+  reach: MechQuarantinePick;
 }): boolean => {
   const { pick, reach } = input;
-  return (['skill', 'trigg', 'clone'] as const).every(
+  return PICKED_BY.every(
     (one) =>
       pick[one] === null || reach[one] === null || pick[one] === reach[one],
   );
 };
+
+const PICKED_BY = ['skill', 'trigg', 'clone'] as const;

@@ -356,8 +356,8 @@ impl Line<'_> {
             fields.push(("invoke", invoke));
         }
         if matches!(kind, Some(TriggKind::Cron | TriggKind::Sock)) {
-            let entry = told.entry.as_ref().and_then(|entry| Some(text(entry)));
-            fields.push(("entry", or_null(entry)));
+            let trigg8 = told.trigg8.as_ref().and_then(|trigg8| Some(text(trigg8)));
+            fields.push(("trigg8", or_null(trigg8)));
         }
         object(&fields)
     }
@@ -553,8 +553,8 @@ mod tests {
         told.trigg = "hook://brain.onStop".to_string();
         assert!(line_of(&told, Some(0)).contains("\"invoke\":\"secret\"}"));
         told.trigg = "cron://PT1H".to_string();
-        told.entry = Some("5c1f09aa".to_string());
-        assert!(line_of(&told, Some(0)).contains("\"entry\":\"5c1f09aa\"}"));
+        told.trigg8 = Some("5c1f09aa".to_string());
+        assert!(line_of(&told, Some(0)).contains("\"trigg8\":\"5c1f09aa\"}"));
     }
 
     /// each field at its most, and each number at its widest
@@ -565,7 +565,7 @@ mod tests {
         told.skill = long.clone();
         told.trigg = format!("cron://{long}");
         told.invoke = long.clone();
-        told.entry = Some("5c1f09aa".to_string());
+        told.trigg8 = Some("5c1f09aa".to_string());
         told.actor = Some(long.clone());
         told.clone = Some("8c1f0a52-6d0b-4c1e-9a77-0f5b1d2e3c44".to_string());
         told.left = vec![long.clone(), long.clone()];

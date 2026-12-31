@@ -60,7 +60,7 @@ export interface MechInvocationRecord extends MechLedgerRecordHead {
 export type MechInvoked =
   | MechInvokedByCall
   | MechInvokedByHook
-  | MechInvokedByEntry;
+  | MechInvokedByWake;
 
 export interface MechInvokedByCall {
   skill: string;
@@ -71,19 +71,19 @@ export interface MechInvokedByHook {
   skill: string;
   trigg: `hook://${string}`;
 
-  /** the call, as its entry has it */
+  /** the call, as its trigg has it */
   invoke: string;
 }
 
-export interface MechInvokedByEntry<
+export interface MechInvokedByWake<
   TKind extends 'cron' | 'sock' = 'cron' | 'sock',
 > {
   skill: string;
   trigg: `${TKind}://${string}`;
   invoke: string;
 
-  /** `<entry8>`, which entry it was for */
-  entry: string;
+  /** `<trigg8>`, which trigg it was for */
+  trigg8: string;
 }
 
 /**

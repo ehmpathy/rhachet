@@ -7,9 +7,13 @@ import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechInvokerText } from './asMechInvokerText';
+import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
 import { asMechStrikeText } from './asMechQuarantineRefusedText';
 import { asMechReachText } from './asMechReachText';
-import type { MechQuarantineSeen } from './getAllMechQuarantinesSeen';
+import type {
+  MechQuarantineNamed,
+  MechQuarantineSeen,
+} from './getAllMechQuarantinesSeen';
 
 /**
  * .what = a quarantine → its branch: whom it reaches, why, since when, and how to lift it
@@ -20,8 +24,7 @@ export const asMechQuarantineReadout = (input: {
   now: IsoTimeStamp;
 }): TreeNode => {
   const { seen, now } = input;
-  const { reach, order, refused, liftedBefore, home, snooze } = seen;
-  if (reach === null)
+  if (seen.kind === 'unnamed')
     return {
       text: 'one that names no one, and binds all the same',
       below: [
@@ -30,6 +33,7 @@ export const asMechQuarantineReadout = (input: {
         'the next call it refuses prints the command that lifts it',
       ],
     };
+  const { reach, order, refused, liftedBefore, home, snooze } = seen;
   return {
     text: reach.skill ?? 'every skill',
     below: [
@@ -53,7 +57,7 @@ export const asMechQuarantineReadout = (input: {
         : []),
       ...(snooze ? asSnoozeNodes({ snooze }) : []),
       ...(home?.kind === 'package' ? [`fix in = ${home.from}`] : []),
-      ...(seen.del ? [{ text: 'del with', below: [seen.del] }] : []),
+      { text: 'del with', below: [asMechQuarantineDelCall({ reach })] },
     ],
   };
 };
@@ -80,7 +84,7 @@ const asSinceText = (input: {
   return `since ${input.since} · ${asMechFigureText({ figure: age })} ago`;
 };
 
-const asWhyNodes = (input: { seen: MechQuarantineSeen }): TreeNode[] => {
+const asWhyNodes = (input: { seen: MechQuarantineNamed }): TreeNode[] => {
   const { order, reach, marker } = input.seen;
   if (!order) return [`marker = ${marker}`];
   if ('reason' in order.grounds)
@@ -90,7 +94,7 @@ const asWhyNodes = (input: { seen: MechQuarantineSeen }): TreeNode[] => {
     ];
   const { strikes } = order.grounds;
   const window = asDurationInWords(
-    asMechBudgetStrikeWindow({ trigg: order.trigg ?? reach?.trigg ?? 'call' }),
+    asMechBudgetStrikeWindow({ trigg: order.trigg ?? reach.trigg ?? 'call' }),
   );
   return [
     {

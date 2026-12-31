@@ -7,6 +7,7 @@ term.pair     = `term=mech.skill`
 term.status   = DECLARED
 term.synonyms.forbidden:
 - trigger (the full word; fine in plain english, never for this concept)
+- entry
 - event source
 - entrypoint
 - invoker (a skill's invoker may be a human, a clone, or a trigg)
@@ -14,8 +15,8 @@ term.synonyms.forbidden:
 
 ## .what
 
-**an entry that runs a skill: a `source`, an `invoke`, and an optional `budget`; a hook and a sock also name a
-`filter`, or `null`.** a mech is a skill or a trigg, never both: the skill is the work, and a trigg says when it
+**what a role declares to have a skill run on its own: a `source`, an `invoke`, and an optional `budget`; a hook and a
+sock also name a `filter`, or `null`.** a mech is a skill or a trigg, never both: the skill is the work, and a trigg says when it
 runs, with which params, and under which limits.
 
 | trigg | what fires it |
@@ -27,7 +28,7 @@ runs, with which params, and under which limits.
 a process left alive on purpose is no trigg: it is a keeper, a skill (`term=mech.skill.keeper`).
 
 its object is `RoleTrigg`, the peer of `RoleSkill`. the shape is closed: an author writes five keys, the same on all three kinds,
-`kind`, `source`, `filter`, `invoke`, `budget`; the file it stands in says its repo and its role. an entry has no name, and what fires it belongs to no role. what differs by kind
+`kind`, `source`, `filter`, `invoke`, `budget`; the file it stands in says its repo and its role. a trigg has no name, and what fires it belongs to no role. what differs by kind
 differs inside `source` and `filter` alone. each `source` is an address or the command that gets its events. why a
 budget sits above the default is a `reason` inside that budget.
 

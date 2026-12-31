@@ -4,12 +4,12 @@ exports[`asRoleMechManifestModded a trigg in a mod is ignored, and named by its 
 [
   {
     "answer": "ignored",
-    "binds": "the role's own entries, as its package has them",
+    "binds": "the role's own triggs, as its package has them",
     "file": "mine.yml",
     "line": 3,
     "owner": "here",
     "place": "triggs.cron[cron://P1D · rhx b]",
-    "what": "a mod sets a budget or a \`keeper\`, and adds no trigg. write the entry in the \`mech.yml\` of a role of this repo, as \`.agent/repo=.this/role=any/mech.yml\`",
+    "what": "a mod sets a budget or a \`keeper\`, and adds no trigg. write the trigg in the \`mech.yml\` of a role of this repo, as \`.agent/repo=.this/role=any/mech.yml\`",
   },
 ]
 `;

@@ -8,8 +8,8 @@ a source is where a flow comes up. for a trigg it answers one question, whatever
 
 | role wants | without a source | with a source |
 |---|---|---|
-| one reaction to github events | one entry | one entry |
-| one reaction to reviews, another to checks | one skill that branches, under one budget and one quarantine | two entries on `sock://github.events`, each with a `filter` |
+| one reaction to github events | one trigg | one trigg |
+| one reaction to reviews, another to checks | one skill that branches, under one budget and one quarantine | two triggs on `sock://github.events`, each with a `filter` |
 
 ## .disputes
 
@@ -43,7 +43,7 @@ a source is where a flow comes up. for a trigg it answers one question, whatever
 
 ### dispute: a sock's `batch: true` — raised 2026-12-29 — status: RESOLVED (`--limit`, in the source)
 
-- claim = how many events one invocation takes is the entry's to say
+- claim = how many events one invocation takes is the trigg's to say
 - counter = the source is already the command that gets the events, and that command has a `--limit`
 - resolution = `rhx get sock://<source> --output echo --limit 100` (F99)
 

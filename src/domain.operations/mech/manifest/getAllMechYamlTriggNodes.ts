@@ -6,14 +6,14 @@ import type { RoleTriggKind } from '@src/domain.objects/RoleTrigg';
 import { asLackOfMechYamlKey } from './asLackOfMechYamlKey';
 import type { MechYaml } from './asMechYamlOfText';
 import {
-  getAllMechYamlEntries,
+  getAllMechYamlItems,
   getAllMechYamlPairs,
 } from './getAllMechYamlPairs';
 
 const KINDS: RoleTriggKind[] = ['hook', 'cron', 'sock'];
 
 /**
- * .what = each entry under `triggs:`, with the kind of the list it is in
+ * .what = each trigg under `triggs:`, with the kind of the list it is in
  * .why = a role's file and the repo's have the same three lists, so what is wrong with a list is told
  *   the same way in both
  *
@@ -23,7 +23,7 @@ export const getAllMechYamlTriggNodes = (input: {
   node: Node | null;
   yaml: MechYaml;
 }): {
-  entries: { kind: RoleTriggKind; node: Node | null; line: number | null }[];
+  triggs: { kind: RoleTriggKind; node: Node | null; line: number | null }[];
   faults: MechManifestFault[];
 } => {
   const { yaml } = input;
@@ -43,7 +43,7 @@ export const getAllMechYamlTriggNodes = (input: {
   const { pairs, lack } = getAllMechYamlPairs({ node: input.node, yaml });
   if (lack !== null)
     return {
-      entries: [],
+      triggs: [],
       faults: [
         asSkipped({
           line: yaml.lines.linePos(input.node?.range?.[0] ?? 0).line || null,
@@ -58,7 +58,7 @@ export const getAllMechYamlTriggNodes = (input: {
     const kind = KINDS.find((one) => one === pair.key);
     if (!kind)
       return {
-        entries: [],
+        triggs: [],
         faults: [
           asSkipped({
             line: pair.line,
@@ -72,10 +72,10 @@ export const getAllMechYamlTriggNodes = (input: {
           }),
         ],
       };
-    const list = getAllMechYamlEntries({ node: pair.node, yaml });
+    const list = getAllMechYamlItems({ node: pair.node, yaml });
     if (list.lack !== null)
       return {
-        entries: [],
+        triggs: [],
         faults: [
           asSkipped({
             line: pair.line,
@@ -85,12 +85,12 @@ export const getAllMechYamlTriggNodes = (input: {
         ],
       };
     return {
-      entries: Array.from(list.entries, (entry) => ({ kind, ...entry })),
+      triggs: Array.from(list.items, (item) => ({ kind, ...item })),
       faults: [],
     };
   });
   return {
-    entries: reads.flatMap((read) => read.entries),
+    triggs: reads.flatMap((read) => read.triggs),
     faults: reads.flatMap((read) => read.faults),
   };
 };

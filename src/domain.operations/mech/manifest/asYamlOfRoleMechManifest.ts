@@ -34,10 +34,8 @@ export const asYamlOfRoleMechManifest = (input: {
     ...(triggs && {
       triggs: Object.fromEntries(
         Object.entries(triggs).flatMap(([kind, listed]) => {
-          const entries: { budget?: MechManifestBudget }[] = listed ?? [];
-          return [
-            [kind, Array.from(entries, (entry) => withBudgetWritten(entry))],
-          ];
+          const own: { budget?: MechManifestBudget }[] = listed ?? [];
+          return [[kind, Array.from(own, (one) => withBudgetWritten(one))]];
         }),
       ),
     }),
@@ -49,7 +47,7 @@ export const asYamlOfRoleMechManifest = (input: {
 };
 
 /**
- * .what = a skill or an entry with each duration of its budget in words
+ * .what = a skill or a trigg with each duration of its budget in words
  */
 const withBudgetWritten = <TPart extends { budget?: MechManifestBudget }>(
   part: TPart,

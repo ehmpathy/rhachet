@@ -22,7 +22,7 @@ export interface MechCostTallied {
   skill: string;
   trigg: string;
 
-  /** the call of the last entry that invoked it; null for a direct call */
+  /** the call of the last trigg that invoked it; null for a direct call */
   invoke: string | null;
   invocations: number;
 
@@ -61,42 +61,36 @@ export const genMechCostTally = (): {
   add: (record: MechLedgerRecord) => void;
   get: () => MechCostTallied[];
 } => {
-  const tallies = genLookupMade<MechCostTallied>({
-    make: (name) => {
-      const [skill = '', trigg = ''] = name.split(' ');
-      return {
-        skill,
-        trigg,
-        invoke: null,
-        invocations: 0,
-        refused: 0,
-        unmeasured: 0,
-        strikes: 0,
-        amounts: {
-          'time.wall': [],
-          'time.cpu': [],
-          'iron.cpu.rate': [],
-          'iron.ram.size': [],
-          'iron.disk.size': [],
-          'iron.disk.rate': [],
-          'proc.width': [],
-          'proc.depth': [],
-        },
-        cacheAtMost: null,
-        slowedMs: {},
-        left: {},
-        leftIn: 0,
-        looks: [],
-      };
-    },
+  const tallies = genLookupMade({
+    make: (of: { skill: string; trigg: string }): MechCostTallied => ({
+      ...of,
+      invoke: null,
+      invocations: 0,
+      refused: 0,
+      unmeasured: 0,
+      strikes: 0,
+      amounts: {
+        'time.wall': [],
+        'time.cpu': [],
+        'iron.cpu.rate': [],
+        'iron.ram.size': [],
+        'iron.disk.size': [],
+        'iron.disk.rate': [],
+        'proc.width': [],
+        'proc.depth': [],
+      },
+      cacheAtMost: null,
+      slowedMs: {},
+      left: {},
+      leftIn: 0,
+      looks: [],
+    }),
   });
   return {
     add: (record) => {
       if (record.kind !== 'invocation' && record.kind !== 'keeper-stop') return;
-
-      // no address has a space in it
       const { skill, trigg } = record.invoked;
-      const tally = tallies.get(`${skill} ${trigg}`);
+      const tally = tallies.get({ skill, trigg });
       if (record.kind === 'invocation')
         return setInvocationAdded({ tally, record });
       if ('strike' in record) tally.strikes++;

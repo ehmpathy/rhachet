@@ -45,7 +45,7 @@ describe("mech.gate, an invocation's own words", () => {
 
   given('[case2] a tick, and an event', () => {
     const gate = useBeforeAll(() =>
-      genSampleMechGate({ slug: 'output-entry', files: {} }),
+      genSampleMechGate({ slug: 'output-trigg8', files: {} }),
     );
     afterAll(() => gate.teardown());
 
@@ -55,7 +55,7 @@ describe("mech.gate, an invocation's own words", () => {
           expect(
             await gate.invoke({
               trigg,
-              flags: ['--entry', '5c1f09aa'],
+              flags: ['--trigg8', '5c1f09aa'],
               does: `echo waxed on ${trigg}; echo the wax is low >&2; exit 7`,
             }),
           ).toMatchObject({ exit: 7, stdout: '', err: '' });
@@ -76,7 +76,7 @@ describe("mech.gate, an invocation's own words", () => {
         const before = gate.getAllRecords().length;
         const said = await gate.invoke({
           trigg: 'cron://PT1H',
-          flags: ['--entry', '5c1f09aa'],
+          flags: ['--trigg8', '5c1f09aa'],
           does: '(sleep 0.8; echo said after its end) & echo began',
         });
 
@@ -92,7 +92,7 @@ describe("mech.gate, an invocation's own words", () => {
         const before = gate.getAllRecords().length;
         await gate.invoke({
           trigg: 'cron://PT1H',
-          flags: ['--entry', '5c1f09aa'],
+          flags: ['--trigg8', '5c1f09aa'],
           does: 'readlink /proc/self/fd/{0..99}; echo done',
         });
         const slug = gate.getAllRecords()[before]?.slug ?? '';

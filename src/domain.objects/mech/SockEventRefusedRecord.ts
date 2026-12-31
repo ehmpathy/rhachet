@@ -1,5 +1,5 @@
 import type {
-  MechInvokedByEntry,
+  MechInvokedByWake,
   MechLedgerRecordHead,
 } from './MechInvocationRecord';
 
@@ -10,8 +10,8 @@ export interface SockEventRefusedRecord extends MechLedgerRecordHead {
   kind: 'event-refused';
   trigg: `sock://${string}`;
 
-  /** the entry it was for; null where it got as far as none */
-  invoked: Omit<MechInvokedByEntry<'sock'>, 'trigg'> | null;
+  /** the trigg it was for; null where it got as far as none */
+  invoked: Omit<MechInvokedByWake<'sock'>, 'trigg'> | null;
   cause:
     | 'no-sock'
     | 'no-exid'
@@ -19,7 +19,7 @@ export interface SockEventRefusedRecord extends MechLedgerRecordHead {
     | 'no-kind'
     | 'bad-time'
     | 'no-recipient'
-    | 'entry-gone'
+    | 'trigg-gone'
     | 'too-large'
     | 'too-many'
     | 'sock-full';

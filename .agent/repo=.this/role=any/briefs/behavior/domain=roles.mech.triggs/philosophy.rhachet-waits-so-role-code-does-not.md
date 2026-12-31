@@ -13,7 +13,7 @@ measured once, and tuned once for every role:
 | the role wants | the author declares, in the role's build | the os and rhachet do |
 |---|---|---|
 | work on a clock | a cron: `source: 'rhx get cron://PT1H --output echo'` + `invoke` | an os timer wakes one short `rhx` process per tick; a late tick is skipped, never stacked |
-| work on events a local process sets | a sock: `source` + `filter` (or `null`, for every event) + `invoke` | an os socket accepts each event, for the tree or for a clone; rhachet checks it, records it in the ledger, runs each matched entry's skill once per event, the event on stdin |
+| work on events a local process sets | a sock: `source` + `filter` (or `null`, for every event) + `invoke` | an os socket accepts each event, for the tree or for a clone; rhachet checks it, records it in the ledger, runs each matched trigg's skill once per event, the event on stdin |
 | work on a brain event | a hook: the event + `filter` (or `null`) + `invoke` | the brain-cli fires it through `brain.hooks.dispatch` |
 | a process that stays warm | a keeper: a skill with `keeper: { reason }`, why it must stay up | rhachet makes its box, capped before the invocation; each process the invocation leaves lives inside it |
 

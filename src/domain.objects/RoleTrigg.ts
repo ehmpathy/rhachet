@@ -52,14 +52,14 @@ export interface RoleTriggFilter {
 }
 
 /**
- * .what = an entry that registers a skill to run on a trigg
+ * .what = what a role declares to have a skill run on its own: on an event, on a period, or on a stream
  * .why = one closed shape for all three kinds, so no kind grows a key of its own
  *
  * .note = each key is always present; one with no value is null, never absent
  */
 export interface RoleTrigg<TKind extends RoleTriggKind = RoleTriggKind> {
   /**
-   * .what = whose entry it is: never written by its author, since the file it stands in says so
+   * .what = whose trigg it is: never written by its author, since the file it stands in says so
    */
   repo: string;
   role: string;

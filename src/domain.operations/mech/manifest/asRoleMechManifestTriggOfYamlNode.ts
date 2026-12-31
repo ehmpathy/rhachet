@@ -26,16 +26,16 @@ import { getAllMechYamlPairs, type MechYamlPair } from './getAllMechYamlPairs';
 const KEYS = ['kind', 'source', 'filter', 'invoke', 'budget'];
 
 /**
- * .what = an entry that was read, with the list it goes in
+ * .what = a trigg that was read, with the list it goes in
  */
 export type RoleMechManifestTriggRead = {
   [K in RoleTriggKind]: { kind: K; trigg: RoleMechManifestTrigg<K> };
 }[RoleTriggKind];
 
 /**
- * .what = one entry of `triggs:` in a role's manifest → the entry, or why it is skipped
- * .why = an entry that is part read could run on events its author never meant, so one lack skips it
- *   whole. a value of its budget is the exception: the next layer binds, and the entry stays
+ * .what = one trigg of `triggs:` in a role's manifest → the trigg, or why it is skipped
+ * .why = a trigg that is part read could run on events its author never meant, so one lack skips it
+ *   whole. a value of its budget is the exception: the next layer binds, and the trigg stays
  */
 export const asRoleMechManifestTriggOfYamlNode = (input: {
   node: Node | null;
@@ -92,7 +92,7 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
             {
               what: asLackOfMechYamlKey({
                 key: pair.key,
-                of: 'an entry',
+                of: 'a trigg',
                 keys: KEYS,
                 yaml,
               }),
@@ -146,7 +146,7 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
     place: `${place}.budget`,
     yaml,
     refused: {
-      'proc.width': `it is the skill's: how many run side by side on one trigg, whichever entry started them. write it at \`skills.${skill}.budget\``,
+      'proc.width': `it is the skill's: how many run side by side on one trigg, whoever declared it. write it at \`skills.${skill}.budget\``,
     },
     asBindsOfKey: (key) =>
       asBindsOfMechBudgetKey({
@@ -157,7 +157,7 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
     keysBeside: [],
   });
   return {
-    read: asEntryOfKind({
+    read: asTriggOfKind({
       kind,
       source: source.text ?? '',
       invoke: invoke.text ?? '',
@@ -179,9 +179,9 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
 };
 
 /**
- * .what = the entry, in the shape of its kind
+ * .what = the trigg, in the shape of its kind
  */
-const asEntryOfKind = (input: {
+const asTriggOfKind = (input: {
   kind: RoleTriggKind;
   source: string;
   invoke: string;
@@ -211,7 +211,7 @@ const asEntryOfKind = (input: {
 };
 
 /**
- * .what = the text of a key that every entry has, or why there is none
+ * .what = the text of a key that every trigg has, or why there is none
  */
 const asTextOfPair = (input: {
   key: 'source' | 'invoke';
@@ -240,7 +240,7 @@ const asTextOfPair = (input: {
 };
 
 /**
- * .what = why a `kind` that is written does not fit the list its entry is in; none where it does, or
+ * .what = why a `kind` that is written does not fit the list its trigg is in; none where it does, or
  *   where none is written
  */
 const asLackOfKind = (input: {
@@ -261,7 +261,7 @@ const asLackOfKind = (input: {
 type FilterRead = RoleTriggFilter['hook'];
 
 /**
- * .what = which events an entry is for, or why that can't be told
+ * .what = which events a trigg is for, or why that can't be told
  */
 const asFilterRead = (input: {
   kind: RoleTriggKind;

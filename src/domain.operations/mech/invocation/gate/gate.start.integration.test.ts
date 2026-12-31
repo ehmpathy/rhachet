@@ -330,7 +330,7 @@ describe('mech.gate start', () => {
     when('[t0] it is started', () => {
       then('naught began, and it says so', async () => {
         for (const flags of [
-          ['--entry', '5c1f09aa'],
+          ['--trigg8', '5c1f09aa'],
           ['--colour', 'red'],
         ]) {
           const said = await gate.invoke({ does: 'echo ran', flags });

@@ -17,5 +17,5 @@ outlives the run, not read as prose. it may be a regex. its exact form is F29.
 |---|---|
 | `1.vision.yield.md` | point 4; the `mech.yml` example |
 | `1.vision.experience.case=7.…` | the outlive twin |
-| `constraints/inventory.of=invariant.subdomain=roles.mech.skills.keepers.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | a boundary case |
+| `.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.skills.keepers/inventory.of=invariant.case=i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper.md` | a boundary case |
 | `.fulcrums/` | F29 |

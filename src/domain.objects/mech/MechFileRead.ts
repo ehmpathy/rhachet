@@ -29,7 +29,7 @@ export interface MechFileRead<
  * .what = how much of a file its faults hide
  *
  * .note = `whole`: it won't parse, or can't be read
- * .note = `part`: an entry, a group, or a `keeper` was skipped, and no one can tell which it was
+ * .note = `part`: a trigg, a group, or a `keeper` was skipped, and no one can tell which it was
  * .note = `none`: each fault is of one value, and that value alone has no limit
  */
 export type MechFileLost = 'whole' | 'part' | 'none';

@@ -24,7 +24,7 @@ export const getAllMechKeysOfInvocation = (
     trigg: string;
     invoke: string;
 
-    /** the role that wrote its entry; null for a direct call */
+    /** the role that wrote its trigg; null for a direct call */
     role: RoleLinkRef | null;
   },
   context: { gitroot: string },

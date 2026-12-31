@@ -2,8 +2,8 @@
 
 ## .etymology
 
-`sock`, clipped from socket: the stream is a unix socket, and an entry on it invokes a skill. the clip parts it
-from `term=socket` (a clone's dispatch channel). `subscription` names what an entry is for, and
+`sock`, clipped from socket: the stream is a unix socket, and a trigg on it invokes a skill. the clip parts it
+from `term=socket` (a clone's dispatch channel). `subscription` names what a trigg is for, and
 prose may say it; the word for the stream, in a field or a file, is `sock`.
 
 ## .disputes
@@ -14,7 +14,7 @@ prose may say it; the word for the stream, in a field or a file, is `sock`.
   queue, so role code never builds a wait
 - counter = then rhachet sits on the path of every upstream: its uptime, protocol drift, and poll
   bugs become rhachet's, and rhachet turns from an adapter framework into a dependency
-- resolution = an entry is the role's subscription to events set into a sock's socket. the upstream feed
+- resolution = a trigg is the role's subscription to events set into a sock's socket. the upstream feed
   is downstream's: a publisher (a keeper, or a cron that drains a queue) sets each event in
 
 ### dispute: `subscription` as a forbidden synonym — raised 2026-12-02 — status: RESOLVED (allowed in prose)
@@ -35,12 +35,12 @@ prose may say it; the word for the stream, in a field or a file, is `sock`.
 
 ### dispute: one name, or a `source` and a `filter` — raised 2026-12-28 — status: RESOLVED (`source` + `filter`)
 
-- claim = one name stands for both the entry and the socket a sender writes to
-- counter = then one socket serves one entry, so a role that reacts to two kinds of event branches inside
+- claim = one name stands for both the trigg and the socket a sender writes to
+- counter = then one socket serves one trigg, so a role that reacts to two kinds of event branches inside
   one skill, under one budget and one quarantine. a hook already parts these: its event, its filter, its
   invoke
-- resolution = `source` names the socket. several entries may read one sock, each with a `filter` over the event's
-  `kind`. an entry has no name of its own (2026-12-29): it is told apart by its `source` and `invoke`
+- resolution = `source` names the socket. several triggs may read one sock, each with a `filter` over the event's
+  `kind`. a trigg has no name of its own (2026-12-29): it is told apart by its `source` and `invoke`
 
 ### dispute: `BrainSockAdapter` or `RoleSockAdapter` — raised 2026-12-02 — status: RESOLVED (neither)
 
@@ -101,8 +101,8 @@ prose may say it; the word for the stream, in a field or a file, is `sock`.
 - claim = several roles want `github.events`; share one socket
 - counter = each role reads its own event shape, keeps its own budget and quarantine; a shared
   socket would make rhachet route events
-- resolution = a stream belongs to no role, so there is one socket per source and tree. each entry keeps its own
-  budget, and its skill is struck and quarantined on its own; a filter picks which entries run. a role's entry that
+- resolution = a stream belongs to no role, so there is one socket per source and tree. each trigg keeps its own
+  budget, and its skill is struck and quarantined on its own; a filter picks which triggs run. a role's trigg that
   reads a shape another does not is a filter, not a socket
 
 ### dispute: clones alone — raised 2026-12-02 — status: RESOLVED (tree and clone)
@@ -116,7 +116,7 @@ prose may say it; the word for the stream, in a field or a file, is `sock`.
 ### dispute: `at: tree | clone` in the declaration — raised 2026-12-02 — status: RESOLVED (no scope key)
 
 - claim = the declaration says for whom a sock registers
-- counter = an entry registers wherever an actor that carries the role lives; a scope key duplicates that
+- counter = a trigg registers wherever an actor that carries the role lives; a scope key duplicates that
 - resolution = no `at:`. the repo actor's roles register for the tree; each clone's actor's roles
   register for that clone. the skill reads `RHACHET_SOCK_FOR` to know whom it serves
 
@@ -155,5 +155,5 @@ prose may say it; the word for the stream, in a field or a file, is `sock`.
 ## .evidence
 
 the vision of `v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework`: the sock constraints
-(`subdomain=roles.mech.triggs.socks`); fulcrums F41, F42, F43, F44, F47, F48, F89, F90 (F35, F37, F38, F40, F45, F46
+(`behavior/domain=roles.mech.triggs.socks/`); fulcrums F41, F42, F43, F44, F47, F48, F89, F90 (F35, F37, F38, F40, F45, F46
 superseded); `howto.feed-a-sock._.md` and its examples.

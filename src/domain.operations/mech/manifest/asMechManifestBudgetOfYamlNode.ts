@@ -42,7 +42,7 @@ export interface MechBudgetRead {
 
 /**
  * .what = one budget as someone wrote it → its values, and a fault for each that can't be read
- * .why = a skill's, an entry's, a role's, and a repo's budget have the same keys and units, so one
+ * .why = a skill's, a trigg's, a role's, and a repo's budget have the same keys and units, so one
  *   reader has them all. a value at fault is ignored alone, and its peers are read
  *
  * .note = `refused` has each key that this budget may not have, with why; it is ignored, and named

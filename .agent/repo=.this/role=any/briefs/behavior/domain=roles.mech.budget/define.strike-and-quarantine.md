@@ -14,8 +14,8 @@
   mod that says `keeper` of it
 - a breach in a keeper's box is one strike on the keeper, on the trigg that found the box empty and filled it, however many processes it ended
 - a host that runs out of ram strikes no one, and its kill is recorded as `host-kill`. a sock event it ended has had a bad try
-- budget, retries, and "one invocation at a time" belong to an entry. strikes and quarantine belong to skill and trigg: two
-  entries of one skill on one sock have a budget each, yet share their strikes
+- budget, retries, and "one invocation at a time" belong to a trigg. strikes and quarantine belong to a skill at the address that ran it: two
+  triggs of one skill on one sock have a budget each, yet share their strikes
 - a sock event whose invocation is cancelled is retried alone, to 3 tries; a cancel that a retry follows strikes no one, and the
   last try strikes once. an event that always fails costs its skill one strike
 - an invocation of many sock events that goes wrong strikes no one for a key it broke: they go on in invocations a tenth as large, till the bad one is alone, or till every part fails, which is an outage. a
@@ -136,7 +136,7 @@ under or over a budget, and under none at all. a ledger that cannot be written n
     skill: 'skill://repo=ehmpathy/role=mechanic/skill=git.repo.bundle',
     trigg: 'cron://PT1H',
     invoke: 'rhx git.repo.bundle',
-    entry: '1f3c9a02',
+    trigg8: '1f3c9a02',
   },
   invoker: {
     actor: null,

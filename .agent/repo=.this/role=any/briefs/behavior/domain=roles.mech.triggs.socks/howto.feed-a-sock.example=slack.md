@@ -42,7 +42,7 @@ skills: {
 },
 ```
 
-the role's generated `mech.yml` lists the sock entry and the hook under `triggs:`, and the keeper under `skills:`, each
+the role's generated `mech.yml` lists the sock trigg and the hook under `triggs:`, and the keeper under `skills:`, each
 with its limits.
 
 ## .publish

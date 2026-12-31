@@ -57,7 +57,7 @@ naught. on the cli it names only what spans them.
 
   ```
   🔭 get hook://brain.onStop
-     └─ entries
+     └─ triggs
         ├─ skill://repo=bhrain/role=driver/skill=route.drive · ended · 0.4s wall
         └─ skill://repo=ehmpathy/role=mechanic/skill=git.release · quarantined 2h
   ```

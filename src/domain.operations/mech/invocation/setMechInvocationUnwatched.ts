@@ -135,7 +135,7 @@ const asInvoked = (input: {
     skill,
     trigg: `${trigg.kind}://${named.slice(`${trigg.kind}://`.length)}`,
     invoke,
-    entry: trigg.entry,
+    trigg8: trigg.trigg8,
   };
 };
 

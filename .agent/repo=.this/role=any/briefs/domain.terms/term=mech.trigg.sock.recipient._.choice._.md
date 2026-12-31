@@ -14,14 +14,14 @@ term.synonyms.forbidden:
 
 **whom an event is for: the tree, which is everyone, or one clone.** a sender picks it when it sets the event: with no
 `--for-clone`, the recipient is the tree; with `--for-clone @:<clone>`, it is that clone. a role never says which. who
-carries an entry decides: the repo actor's entries register for the tree, and a clone's actor's entries register for that
+carries a trigg decides: the repo actor's triggs register for the tree, and a clone's actor's triggs register for that
 clone.
 
 the recipient decides what an event runs and what it counts against:
 
-- a tree's event runs each matched entry of the tree, once, never once per live clone
-- a clone's event runs each matched entry of that clone, for it alone, and only if the clone is live
-- `exid` is one per recipient, the rate limit counts per recipient, and one invocation at a time applies per entry and per
+- a tree's event runs each matched trigg of the tree, once, never once per live clone
+- a clone's event runs each matched trigg of that clone, for it alone, and only if the clone is live
+- `exid` is one per recipient, the rate limit counts per recipient, and one invocation at a time applies per trigg and per
   recipient
 - a strike on an event counts for its recipient alone
 - a kept event whose clone exits before its invocation is `failed`, with `no-recipient` as its why
