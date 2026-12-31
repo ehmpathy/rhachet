@@ -38,18 +38,21 @@ export const genMechSliceWithinLock = async (
   // its drop-in, as it is to be
   const path = join(getOneSystemdUserDir(), `${slice}.d`, 'box.conf');
   const text = asMechSliceText(input);
-  const isWritten = getFileContentOrNull({ path }) === text;
-  if (!isWritten) setFileAtomic({ path, content: text });
+  if (getFileContentOrNull({ path }) !== text)
+    setFileAtomic({ path, content: text });
 
   // what systemd, and the kernel by it, have of that
   const found = await getOneSliceShown({ slice }, { ask });
-  const isRead =
-    isWritten &&
+  if (
+    found.node !== null &&
     !found.isStale &&
-    (found.node === null ||
-      getAllMechSliceKeysUnkept({ node: found.node, caps }).length === 0);
-  if (isRead && found.node) return { node: found.node, unkept: [] };
-  if (!isRead) await ask(['daemon-reload']);
+    getAllMechSliceKeysUnkept({ node: found.node, caps }).length === 0
+  )
+    return { node: found.node, unkept: [] };
+
+  // a new one's files were read as it was shown. a reload takes seconds on a busy box, and a keeper's first start has
+  // three slices to make
+  if (found.isStale || found.node !== null) await ask(['daemon-reload']);
   await ask(['start', slice]);
   const { node } = await getOneSliceShown({ slice }, { ask });
   if (node === null)

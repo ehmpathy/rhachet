@@ -345,9 +345,10 @@ describe('roles.mech.lifts.acceptance', () => {
           'crew.up':
             './node_modules/.bin/rhx enroll claude --async 2>&1\necho "it said $?"',
         },
+        // rhx itself writes a few MiB in there, of its own code made ready
         mech: [
           'skills:',
-          "  crew.up: { budget: { iron: { disk: { size: 'MiB 1' } } } }",
+          "  crew.up: { budget: { iron: { disk: { size: 'MiB 64' } } } }",
         ],
       });
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
@@ -362,7 +363,7 @@ describe('roles.mech.lifts.acceptance', () => {
     when('[t0] it is called', () => {
       then('that enroll exits 2, and names the fix', async () => {
         const said = await repo.rhx(['crew.up']);
-        expect(said.exit).toEqual(0);
+        expect(said).toMatchObject({ exit: 0, stderr: '' });
         expect(said.stdout).toContain('it said 2\n');
         expect(said.stdout).toContain('ConstraintError');
         expect(said.stdout).toContain('iron.disk');
@@ -477,7 +478,8 @@ describe('roles.mech.lifts.acceptance', () => {
       made.put('server.sh', SERVER);
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       expect((await made.rhx(['init'])).exit).toEqual(0);
-      expect((await made.rhx(['dock.up'])).exit).toEqual(0);
+      const up = await made.rhx(['dock.up']);
+      expect(up).toMatchObject({ exit: 0, stderr: '' });
       return {
         repo: made,
         units: made.getAllUnits(),
@@ -546,7 +548,7 @@ describe('roles.mech.lifts.acceptance', () => {
       then('one line says what git is at, how many it left, and what is to be done', () => {
         const line = said.init.stdout
           .split('\n')
-          .find((one) => one.includes('git is amid a rebase · 3 '));
+          .find((one) => one.includes('git is amid a rebase · '));
         expect(line).toContain('3 that this commit has not are left as they are');
         expect(line).toContain('1 not installed yet');
         expect(line).toContain('once it is over, rhx init takes away');

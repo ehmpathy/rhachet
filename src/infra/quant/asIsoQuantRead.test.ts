@@ -1,7 +1,4 @@
-import { ConstraintError } from 'helpful-errors';
-import { getError } from 'test-fns';
-
-import { asIsoQuant } from './asIsoQuant';
+import { asIsoQuantRead } from './asIsoQuantRead';
 import {
   ISO_QUANT_FAMILIES,
   ISO_QUANT_UNITS,
@@ -139,32 +136,33 @@ const CASES_REFUSED: Array<{
   },
 ];
 
-describe('asIsoQuant', () => {
+describe('asIsoQuantRead', () => {
   CASES_FIT.forEach((thisCase) =>
     test(`fits: ${thisCase.description}`, () => {
-      expect(asIsoQuant(thisCase.given)).toEqual(thisCase.given.value);
+      const { quant } = asIsoQuantRead(thisCase.given);
+      expect(quant).toEqual(thisCase.given.value);
     }),
   );
 
   CASES_REFUSED.forEach((thisCase) =>
-    test(`refused, with a value that fits: ${thisCase.description}`, async () => {
-      const error = await getError(() => asIsoQuant(thisCase.given));
-      expect(error).toBeInstanceOf(ConstraintError);
-      expect(error.message).toContain(thisCase.expect.lack);
-      expect(error.message).toContain(`write '${thisCase.expect.fit}'`);
+    test(`refused, with a value that fits: ${thisCase.description}`, () => {
+      const read = asIsoQuantRead(thisCase.given);
+      expect(read.quant).toEqual(null);
+      expect(read.lack).toContain(thisCase.expect.lack);
+      expect(read.fit).toEqual(thisCase.expect.fit);
 
       // what it says to write is read
       const { fit } = thisCase.expect;
-      expect(asIsoQuant({ value: fit, family: thisCase.given.family })).toEqual(
-        fit,
-      );
+      const { family } = thisCase.given;
+      expect(asIsoQuantRead({ value: fit, family }).quant).toEqual(fit);
     }),
   );
 
   test('the sample of each family is an amount of it', () => {
     for (const [family, { sample }] of Object.entries(ISO_QUANT_FAMILIES))
       expect(
-        asIsoQuant({ value: sample, family: family as IsoQuantFamily }),
+        asIsoQuantRead({ value: sample, family: family as IsoQuantFamily })
+          .quant,
       ).toEqual(sample);
   });
 

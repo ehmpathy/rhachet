@@ -9,7 +9,6 @@ import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 
 import { spawnSync } from 'node:child_process';
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -239,12 +238,15 @@ describe('hooks.dispatch.mech.guards.acceptance', () => {
         const denied = await call(repo, 'pwd');
         expect(denied.exit).toEqual(2);
         expect(denied.stderr).toContain('guard gave no verdict');
-        expect(denied.stderr).toContain('time.wall');
-        expect(
+        expect(denied.stderr).toContain('went past its budget, `time.wall`');
+
+        // the call is answered first, and its record is written a moment after
+        const getAllEnded = (): Record<string, unknown>[] =>
           repo
             .getAllRecords()
-            .filter((one) => JSON.stringify(one).includes('"cancelled"')),
-        ).toMatchObject([
+            .filter((one) => JSON.stringify(one).includes('"cancelled"'));
+        await getUntilSoWithin(() => getAllEnded().length > 0);
+        expect(getAllEnded()).toMatchObject([
           {
             invoked: { skill: 'skill://repo=.this/role=any/skill=guard.reef' },
             outcome: { how: 'cancelled', cause: 'time.wall' },
@@ -278,11 +280,21 @@ describe('hooks.dispatch.mech.guards.acceptance', () => {
             ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
             { cwd: repo.gitroot },
           );
-          for (const path of stdout.toString('utf8').split('\0'))
-            if (path === '.claude' || /^\.agent\/(?!\.cache\/)/.test(path))
-              cpSync(join(repo.gitroot, path), join(made.gitroot, path), {
-                verbatimSymlinks: true,
-              });
+          const paths = stdout
+            .toString('utf8')
+            .split('\0')
+            .filter(
+              (path) =>
+                path === '.claude' || /^\.agent\/(?!\.cache\/)/.test(path),
+            );
+
+          // `cp`, since node's own copy fails on a link that leads nowhere, as one to a home may
+          const copied = spawnSync(
+            'cp',
+            ['-a', '--parents', '--', ...paths, made.gitroot],
+            { cwd: repo.gitroot },
+          );
+          expect(copied.stderr.toString('utf8')).toEqual('');
           return { tree: made };
         });
         afterAll(() => {

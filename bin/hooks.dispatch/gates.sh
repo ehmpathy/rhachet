@@ -249,6 +249,12 @@ __rhx_dispatch_words_heard() {
 __rhx_dispatch_rules_watched() {
   __rhx_dispatch_wd=''
   (( ${#__rhx_dispatch_bare[@]} > 0 )) || return 0
+
+  # where a skill's file was moved, the `rhx` of its call finds it, and ends it at its own wall. ours began first, so
+  #   it would always win, and its strike and its reason with it. so such a rule has the whole span of the event
+  for __rhx_dispatch_j in "${!__rhx_dispatch_bare[@]}"; do
+    [[ -n "${__rhx_dispatch_gone[__rhx_dispatch_j]:-}" && "${__rhx_dispatch_form[__rhx_dispatch_j]}" == triggs ]] && __rhx_dispatch_timeout[__rhx_dispatch_j]="$__rhx_dispatch_span"
+  done
   (
     # stopped by USR1, a signal this process does not trap: a USR1 that lands before this line
     #   ends the watchdog by default, where a TERM would run this process's TERM and EXIT traps

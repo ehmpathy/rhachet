@@ -52,7 +52,7 @@ describe('genMechSlice', () => {
   given('[case1] a slice that isn’t there', () => {
     when('[t0] it is asked for with a cap of ram and of cores', () => {
       then(
-        'it is up where the flat file says its node is, and the kernel has both',
+        'it is up where the flat file says its node is, the kernel has both, and naught else is read anew',
         async () => {
           const made = await genMechSlice(
             {
@@ -67,7 +67,11 @@ describe('genMechSlice', () => {
           expect(readOf('memory.max')).toEqual(String(256 * MIB));
           expect(readOf('memory.swap.max')).toEqual('0');
           expect(readOf('cpu.max')).toEqual('150000 100000');
-          expect(systemd.takeCalls().length).toBeGreaterThan(0);
+
+          // a reload is of all this person's units: seconds on a busy box, where a keeper's start waits five
+          const calls = systemd.takeCalls();
+          expect(calls).toContain(`start ${role}`);
+          expect(calls).not.toContain('daemon-reload');
         },
       );
     });

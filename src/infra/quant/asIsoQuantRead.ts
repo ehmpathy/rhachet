@@ -12,7 +12,7 @@ const QUANT_SHAPE = /^(\S+) (\d+(?:\.\d+)?)$/;
  * .what = an unknown value → the quant it is, of the family asked for; or why it is none, with a value
  *   that would fit
  * .why = a file has many values, and one that is wrong has to leave its peers read; so this one never
- *   throws. `asIsoQuant` is the one for a value alone
+ *   throws
  */
 export const asIsoQuantRead = <TFamily extends IsoQuantFamily>(input: {
   value: unknown;
