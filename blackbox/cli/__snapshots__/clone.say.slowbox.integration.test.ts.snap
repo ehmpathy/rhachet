@@ -21,7 +21,7 @@ exports[`rhx clone say on a loaded box (integration, stub brain) given: [case2] 
 "😶 @:slowbusy — the buffer could not be read
    ├─ cause
    │  └─ probe-unanswered
-   └─ fix
+   └─ solve
       └─ the clone did not answer in time — the machine is loaded; wait for the load to ease, then read again"
 `;
 

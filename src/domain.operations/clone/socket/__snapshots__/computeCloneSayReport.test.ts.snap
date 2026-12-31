@@ -22,7 +22,7 @@ exports[`computeCloneSayReport given: enqueued + a /… client command → succe
 {
   "channel": "success",
   "tree": "😶🎙️ enqueued for @:x — a /… client command; the client takes it at submit
-   └─ 🟡 a client command is consumed by the brain-cli itself, never queued as a model turn — so it is not held behind the active turn, and an aborted turn cannot drop it",
+   └─ 👉 a client command is consumed by the brain-cli itself, never queued as a model turn — so it is not held behind the active turn, and an aborted turn cannot drop it",
 }
 `;
 
@@ -30,7 +30,7 @@ exports[`computeCloneSayReport given: enqueued → success, a distinct tree line
 {
   "channel": "success",
   "tree": "😶🎙️ enqueued for @:x — mid-turn; lands next
-   └─ 🟡 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent",
+   └─ 👉 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent",
 }
 `;
 
@@ -45,7 +45,7 @@ exports[`computeCloneSayReport given: released + feed-faulted → success, trans
 {
   "channel": "success",
   "tree": "😶🎙️ said to @:x
-   └─ 🟡 feed faulted — verified by transcript; re-enroll to rebuild",
+   └─ 👉 feed faulted — verified by transcript; re-enroll to rebuild",
 }
 `;
 
@@ -53,7 +53,7 @@ exports[`computeCloneSayReport given: released + feed-not-live → success, tran
 {
   "channel": "success",
   "tree": "😶🎙️ said to @:x
-   └─ 🟡 feed not live — verified by transcript; self-heals as the feed attaches, else re-enroll (F24)",
+   └─ 👉 feed not live — verified by transcript; self-heals as the feed attaches, else re-enroll (F24)",
 }
 `;
 
@@ -61,7 +61,7 @@ exports[`computeCloneSayReport given: released + peer-probe-blind → success, t
 {
   "channel": "success",
   "tree": "😶🎙️ said to @:x
-   └─ 🟡 probe-blind (older clone) — verified by transcript; re-enroll for the full read",
+   └─ 👉 probe-blind (older clone) — verified by transcript; re-enroll for the full read",
 }
 `;
 
@@ -69,7 +69,7 @@ exports[`computeCloneSayReport given: released + probe-unanswered → success, t
 {
   "channel": "success",
   "tree": "😶🎙️ said to @:x
-   └─ 🟡 screen probe unanswered (a loaded box) — verified by transcript; no action needed",
+   └─ 👉 screen probe unanswered (a loaded box) — verified by transcript; no action needed",
 }
 `;
 
@@ -77,7 +77,7 @@ exports[`computeCloneSayReport given: released + socket-gone → success, transc
 {
   "channel": "success",
   "tree": "😶🎙️ said to @:x
-   └─ 🟡 socket closed after the say — verified by transcript; enroll a fresh clone (\`rhx enroll\`) to reach it again",
+   └─ 👉 socket closed after the say — verified by transcript; enroll a fresh clone (\`rhx enroll\`) to reach it again",
 }
 `;
 

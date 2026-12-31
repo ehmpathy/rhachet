@@ -75,7 +75,7 @@ const TEST_CASES: {
       // re-send an enqueued must know the hold dies with an aborted turn (r010-i011-n2)
       tree: [
         '😶🎙️ enqueued for @:x — mid-turn; lands next',
-        '   └─ 🟡 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent',
+        '   └─ 👉 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent',
       ].join('\n'),
     },
   },
@@ -98,7 +98,7 @@ const TEST_CASES: {
       channel: 'success',
       tree: [
         '😶🎙️ enqueued for @:x — a /… client command; the client takes it at submit',
-        '   └─ 🟡 a client command is consumed by the brain-cli itself, never queued as a model turn — so it is not held behind the active turn, and an aborted turn cannot drop it',
+        '   └─ 👉 a client command is consumed by the brain-cli itself, never queued as a model turn — so it is not held behind the active turn, and an aborted turn cannot drop it',
       ].join('\n'),
     },
   },

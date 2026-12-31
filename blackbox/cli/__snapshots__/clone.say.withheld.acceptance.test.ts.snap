@@ -128,7 +128,7 @@ exports[`rhx clone reach (acceptance) given: [case10] a clone with a MODAL open 
 "😶 @:modalbox — the buffer could not be read
    ├─ cause
    │  └─ the screen is on modal, so the input band is not locatable
-   └─ fix
+   └─ solve
       └─ read what the modal asks with --debug; it must be cleared at the clone's own tty
 "
 `;

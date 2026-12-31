@@ -1,18 +1,18 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.feed-faulted] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and its own fix, each on a subbranch 1`] = `
+exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.feed-faulted] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and how to solve it, each on a subbranch 1`] = `
 "😶 @:x — the buffer could not be read
    ├─ cause
    │  └─ feed-faulted
-   └─ fix
+   └─ solve
       └─ the emulator faulted, so the grid is in doubt — a wait never clears it; re-enroll the clone"
 `;
 
-exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.feed-not-live] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and its own fix, each on a subbranch 1`] = `
+exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.feed-not-live] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and how to solve it, each on a subbranch 1`] = `
 "😶 @:x — the buffer could not be read
    ├─ cause
    │  └─ feed-not-live
-   └─ fix
+   └─ solve
       └─ the screen feed has not attached yet — retry in a moment"
 `;
 
@@ -20,31 +20,31 @@ exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.loaded
 "😶 @:x — the queue could not be read
    ├─ cause
    │  └─ probe-unanswered
-   └─ fix
+   └─ solve
       └─ the clone did not answer in time — the machine is loaded; wait for the load to ease, then read again"
 `;
 
-exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.peer-probe-blind] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and its own fix, each on a subbranch 1`] = `
+exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.peer-probe-blind] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and how to solve it, each on a subbranch 1`] = `
 "😶 @:x — the buffer could not be read
    ├─ cause
    │  └─ peer-probe-blind
-   └─ fix
+   └─ solve
       └─ this daemon predates the read channel — re-enroll the clone to a version that answers a probe"
 `;
 
-exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.probe-unanswered] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and its own fix, each on a subbranch 1`] = `
+exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.probe-unanswered] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and how to solve it, each on a subbranch 1`] = `
 "😶 @:x — the buffer could not be read
    ├─ cause
    │  └─ probe-unanswered
-   └─ fix
+   └─ solve
       └─ the clone did not answer in time — the machine is loaded; wait for the load to ease, then read again"
 `;
 
-exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.socket-gone] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and its own fix, each on a subbranch 1`] = `
+exports[`asCloneInputSurfaceText — each probe-blind reason given: [case.socket-gone] a probe-blind reply when: [t0] the surface is rendered then: it names its cause and how to solve it, each on a subbranch 1`] = `
 "😶 @:x — the buffer could not be read
    ├─ cause
    │  └─ socket-gone
-   └─ fix
+   └─ solve
       └─ no listener at the socket — the clone ended; enroll a fresh clone (\`rhx enroll\`)"
 `;
 
@@ -52,7 +52,7 @@ exports[`asCloneInputSurfaceText — the false-clear clamps 🔴 an UNRECOGNIZED
 "😶 @:x — the queue could not be read
    ├─ cause
    │  └─ the screen is on unrecognized, so the input band is not locatable
-   └─ fix
+   └─ solve
       └─ read the screen with --debug; the measured causes are permanent, so re-enroll the clone"
 `;
 
@@ -60,6 +60,6 @@ exports[`asCloneInputSurfaceText — the false-clear clamps 🔴 an older daemon
 "😶 @:x — the buffer could not be read
    ├─ cause
    │  └─ this daemon answers a probe but predates the content read
-   └─ fix
+   └─ solve
       └─ re-enroll the clone to pick up the current daemon"
 `;

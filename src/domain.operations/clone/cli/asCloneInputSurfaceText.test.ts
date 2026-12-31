@@ -61,7 +61,7 @@ describe('asCloneInputSurfaceText — the false-clear clamps', () => {
     expect(text).toMatchSnapshot();
   });
 
-  test('a probe-blind reply → its own cause and fix, never an empty surface', () => {
+  test('a probe-blind reply → its own cause and solve, never an empty surface', () => {
     const text = asCloneInputSurfaceText({
       reply: { probe: 'unsupported', reason: 'feed-not-live' },
       what: 'buffer',
@@ -118,16 +118,20 @@ describe('asCloneInputSurfaceText — each probe-blind reason', () => {
   PROBE_BLIND_REASONS.map((reason) =>
     given(`[case.${reason}] a probe-blind reply`, () => {
       when('[t0] the surface is rendered', () => {
-        then('it names its cause and its own fix, each on a subbranch', () => {
-          const text = asCloneInputSurfaceText({
-            reply: { probe: 'unsupported', reason },
-            what: 'buffer',
-            address: '@:x',
-          });
-          expect(text).toContain(`   │  └─ ${reason}`);
-          expect(text).not.toMatch(/├─ cause:|└─ fix:/);
-          expect(text).toMatchSnapshot();
-        });
+        then(
+          'it names its cause and how to solve it, each on a subbranch',
+          () => {
+            const text = asCloneInputSurfaceText({
+              reply: { probe: 'unsupported', reason },
+              what: 'buffer',
+              address: '@:x',
+            });
+            expect(text).toContain(`   │  └─ ${reason}`);
+            expect(text).toContain('   └─ solve\n');
+            expect(text).not.toMatch(/├─ cause:|└─ solve:|└─ fix/);
+            expect(text).toMatchSnapshot();
+          },
+        );
       });
     }),
   );

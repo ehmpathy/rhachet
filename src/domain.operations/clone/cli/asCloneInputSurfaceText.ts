@@ -22,7 +22,7 @@ const PROBE_BLIND_REMEDY: Record<CloneProbeBlindReason, string> = {
 };
 
 /**
- * .what = the tree a read that could not be made renders: its cause, then its fix
+ * .what = the tree a read that could not be made renders: its cause, then how to solve it
  * .why = one shape for every unreadable branch. each label stands alone and its detail sits on a
  *   subbranch, so no label runs on into its detail with a colon (rule.forbid.colons-in-stdout)
  */
@@ -30,14 +30,14 @@ const asUnreadableSurfaceText = (input: {
   address: string;
   what: CloneGetWhat;
   cause: string;
-  fix: string;
+  solve: string;
 }): string =>
   [
     `😶 ${input.address} — the ${input.what} could not be read`,
     '   ├─ cause',
     `   │  └─ ${input.cause}`,
-    '   └─ fix',
-    `      └─ ${input.fix}`,
+    '   └─ solve',
+    `      └─ ${input.solve}`,
   ].join('\n');
 
 /**
@@ -72,7 +72,7 @@ export const asCloneInputSurfaceText = (input: {
       address,
       what,
       cause: reply.reason,
-      fix: PROBE_BLIND_REMEDY[reply.reason],
+      solve: PROBE_BLIND_REMEDY[reply.reason],
     });
 
   // an OLDER daemon answers the probe and predates the content field. it must not render as an
@@ -82,7 +82,7 @@ export const asCloneInputSurfaceText = (input: {
       address,
       what,
       cause: 'this daemon answers a probe but predates the content read',
-      fix: 're-enroll the clone to pick up the current daemon',
+      solve: 're-enroll the clone to pick up the current daemon',
     });
 
   // 🔴 the probe answered and the SCREEN is still unreadable. a modal or an unrecognized screen
@@ -94,7 +94,7 @@ export const asCloneInputSurfaceText = (input: {
       address,
       what,
       cause: `the screen is on ${reply.state.focus}, so the input band is not locatable`,
-      fix:
+      solve:
         reply.state.focus === 'modal'
           ? "read what the modal asks with --debug; it must be cleared at the clone's own tty"
           : 'read the screen with --debug; the measured causes are permanent, so re-enroll the clone',

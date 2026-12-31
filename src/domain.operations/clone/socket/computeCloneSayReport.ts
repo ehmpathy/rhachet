@@ -141,15 +141,15 @@ const asCloneDegradeReason = (input: {
 
 const DEGRADE_COPY: Record<CloneProbeBlindReason, string> = {
   'peer-probe-blind':
-    '   └─ 🟡 probe-blind (older clone) — verified by transcript; re-enroll for the full read',
+    '   └─ 👉 probe-blind (older clone) — verified by transcript; re-enroll for the full read',
   'feed-faulted':
-    '   └─ 🟡 feed faulted — verified by transcript; re-enroll to rebuild',
+    '   └─ 👉 feed faulted — verified by transcript; re-enroll to rebuild',
   'feed-not-live':
-    '   └─ 🟡 feed not live — verified by transcript; self-heals as the feed attaches, else re-enroll (F24)',
+    '   └─ 👉 feed not live — verified by transcript; self-heals as the feed attaches, else re-enroll (F24)',
   'socket-gone':
-    '   └─ 🟡 socket closed after the say — verified by transcript; enroll a fresh clone (`rhx enroll`) to reach it again',
+    '   └─ 👉 socket closed after the say — verified by transcript; enroll a fresh clone (`rhx enroll`) to reach it again',
   'probe-unanswered':
-    '   └─ 🟡 screen probe unanswered (a loaded box) — verified by transcript; no action needed',
+    '   └─ 👉 screen probe unanswered (a loaded box) — verified by transcript; no action needed',
 };
 
 /**
@@ -219,7 +219,7 @@ export const computeCloneSayReport = (input: {
       channel: 'success',
       tree: [
         `😶🎙️ enqueued for ${addressShown} — a /… client command; the client takes it at submit`,
-        '   └─ 🟡 a client command is consumed by the brain-cli itself, never queued as a model turn — so it is not held behind the active turn, and an aborted turn cannot drop it',
+        '   └─ 👉 a client command is consumed by the brain-cli itself, never queued as a model turn — so it is not held behind the active turn, and an aborted turn cannot drop it',
       ].join('\n'),
     };
 
@@ -234,7 +234,7 @@ export const computeCloneSayReport = (input: {
       channel: 'success',
       tree: [
         `😶🎙️ enqueued for ${addressShown} — mid-turn; lands next`,
-        '   └─ 🟡 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent',
+        '   └─ 👉 held behind the active turn, not yet taken — if that turn is aborted (ctrl-C, crash, prune) the hold dies with it, unsent',
       ].join('\n'),
     };
 
