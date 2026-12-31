@@ -1,9 +1,12 @@
 /**
- * .what = minimal entrypoint for `rhachet roles` subcommands (boot/cost)
+ * .what = minimal entrypoint for `rhachet get`, and for each verb of `rhachet roles` but link and init
  * .why = fast startup via skip of registry load; reads from the filesystem directly
  *
+ * .note = all but boot and cost are loaded where they are called alone, so a boot pays for none of them
  * .note = this binary handles boot/cost which read from .agent/ symlinks
  *         roles link/init is routed to JIT binary (needs npm package imports)
+ * .note = `mech` is rhachet's own steps, which a gate calls: it is here so that each waits on one
+ *         start of a binary, and on no node
  *
  * 🔴 .note = `boot` belongs on THIS binary because it fires from a `SessionStart` hook, once
  *    per role, on every session — and the budget gate lives INSIDE it, so the gate's whole
@@ -14,21 +17,30 @@ import { withEmojiSpaceShim } from 'emoji-space-shim';
 
 import { emitCliErrorAndExit } from './emitCliErrorAndExit';
 import { exitCleanOnClosedPipe } from './exitCleanOnClosedPipe';
+import { invokeMech } from './invokeMech';
 import { invokeRolesBoot } from './invokeRolesBoot';
-import { invokeRolesCost } from './invokeRolesCost';
+import { invokeRolesBootCost, invokeRolesCost } from './invokeRolesCost';
+import { setRolesVerbsIntoProgram } from './setRolesVerbsIntoProgram';
 
 const _invoke = async (): Promise<void> => {
+  const args = process.argv.slice(2);
   const program = new Command();
   program
     .name('rhachet')
-    .description('bun binary for rhachet roles (boot/cost)');
+    .description('bun binary for rhachet get, and rhachet roles')
+    // each command below takes this on: a flag after `roles boot cost` is that verb's, never the boot's
+    .enablePositionalOptions();
 
   const rolesCommand = program
     .command('roles')
-    .description('role context operations (boot/cost)');
+    .description('what each role here has, and what it costs');
 
-  invokeRolesBoot({ command: rolesCommand });
+  const { bootCommand } = invokeRolesBoot({ command: rolesCommand });
+  invokeRolesBootCost({ bootCommand });
   invokeRolesCost({ command: rolesCommand });
+  invokeMech({ program });
+  await setRolesVerbsIntoProgram({ program, args });
+  if (args[0] === 'get') (await import('./invokeGet')).invokeGet({ program });
 
   // 🔴 `parseAsync`, never `parse`. every action here is async, and `parse` returns before
   //    they settle — so a rejected action escaped as an UNHANDLED REJECTION the last handler

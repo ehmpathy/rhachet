@@ -1,0 +1,14 @@
+name: set-rust
+description: install the one compiler that the gate's crate is pinned to, by its rust-toolchain.toml
+
+runs:
+  using: composite
+  steps:
+    # a runner has rustup already. a newer rustup installs what the file names by `toolchain install`; an older
+    # one refuses that with no name, and installs it as it shows it
+    - name: install what rust-toolchain.toml names
+      shell: bash
+      working-directory: src/domain.operations/mech/invocation/gate/native
+      run: |
+        rustup toolchain install || rustup show active-toolchain
+        cargo --version

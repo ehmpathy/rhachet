@@ -47,8 +47,8 @@ describe('findUniqueSkillExecutable', () => {
       then('returns the unique skill', () => {
         const result = findUniqueSkillExecutable({ slugSkill: 'init' });
         expect(result.slug).toBe('init');
-        expect(result.slugRepo).toBe('.this');
-        expect(result.slugRole).toBe('any');
+        expect(result.repo).toBe('.this');
+        expect(result.role).toBe('any');
       });
     });
 
@@ -217,7 +217,7 @@ describe('findUniqueSkillExecutable', () => {
           slugRole: 'mechanic',
         });
         expect(result.slug).toBe('dupe');
-        expect(result.slugRole).toBe('mechanic');
+        expect(result.role).toBe('mechanic');
       });
     });
   });
@@ -264,7 +264,7 @@ describe('findUniqueSkillExecutable', () => {
           slugRepo: 'ehmpathy',
         });
         expect(result.slug).toBe('common');
-        expect(result.slugRepo).toBe('ehmpathy');
+        expect(result.repo).toBe('ehmpathy');
       });
     });
   });
@@ -287,8 +287,8 @@ describe('findUniqueSkillExecutable', () => {
       then('returns the skill from external repo', () => {
         const result = findUniqueSkillExecutable({ slugSkill: 'deploy' });
         expect(result.slug).toBe('deploy');
-        expect(result.slugRepo).toBe('ehmpathy');
-        expect(result.slugRole).toBe('mechanic');
+        expect(result.repo).toBe('ehmpathy');
+        expect(result.role).toBe('mechanic');
       });
     });
 
@@ -298,7 +298,7 @@ describe('findUniqueSkillExecutable', () => {
           slugSkill: 'deploy',
           slugRepo: 'ehmpathy',
         });
-        expect(result.slugRepo).toBe('ehmpathy');
+        expect(result.repo).toBe('ehmpathy');
       });
     });
 

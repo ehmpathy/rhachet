@@ -1,0 +1,21 @@
+# F257 — what a notice is about never changes while its fact lasts
+
+- **amended by F268**: an `--again` or a `del` leaves a mark, and takes no line out itself
+- **amended by F264**: the line goes as its fact does, and a fault's has no line number in it
+- **fork**: F255 has a later stop tell what its turn was not told, by a key per notice. for events, that key had the time the oldest began. each `rhx init` in an outage gives up on the ten oldest, so the key moves, and the next stop is refused with the same words, some 99 times
+  - (a) a time in the key, but the newest's: a new event moves it as well
+  - (b) no figure that can move in any key
+  - (c) (b), and say no more to run `rhx init` for a wait
+- **taken**: (b)
+  - each kind has a key that stays the same while the fact lasts. for events that wait, or that failed: the pair of sock and skill
+  - a wait is still so while any event of that pair is `kept`, a wake at it or not
+  - an `--again` takes the pair's failed line out of each clone's file, so what it ran and failed once more is told again
+  - a strike has no line there at all: its own mark goes as it is told
+  - where the last try went wrong, the stop says to cure what it printed first, and only then to run the init. an init that tries the same fault again spends a try of each event
+- **the rung**: eliminate. the time was there for one case, an `--again` that fails once more, and the `--again` can say so itself
+- **what it costs**: a pair with one event that waits, told, and a hundred more within the same turn: told of the hundred at the next turn's first stop
+- **amends**: F255, F226
+- **rework**: clean · **revoke**: two-way
+- **confidence**: 92%
+- **where**: blueprint, contract 16; usecase 14; `case=9` [t4], `case=18` [t5]
+- **verdict**: best-guessed 2026-12-30, from a peer review

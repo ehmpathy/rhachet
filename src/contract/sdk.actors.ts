@@ -1,7 +1,7 @@
 /**
  * .what = lightweight actor/clone entry point for rhachet
  * .why = enables consumers to import the actor (recipe) + clone (engageable)
- *        without the full SDK (stitchers, templates, etc.)
+ *        without the full SDK (brains, templates, etc.)
  *
  * .note = these are the IN-MEM grain; the SDK speaks the bare `Actor`/`Clone`
  *   (the `Inmem` partition suffix stays internal — define.actor-clone-partitions.md)
@@ -25,18 +25,27 @@ export {
   CloneInmem as Clone,
   type CloneRunOp,
 } from '@src/domain.objects/CloneInmem';
+// what a role's build writes of its mechs, under `Role.mech`
+export type {
+  MechManifestBudget,
+  MechManifestBudgetLayers,
+} from '@src/domain.objects/mech/MechManifestBudget';
+export type {
+  RoleMechManifest,
+  RoleMechManifestSkill,
+  RoleMechManifestTrigg,
+} from '@src/domain.objects/mech/RoleMechManifest';
 // role domain objects (needed for actor creation)
 export { Role, type RoleSkillSchema } from '@src/domain.objects/Role';
-export type { RoleContext } from '@src/domain.objects/RoleContext';
 export type { RoleHooks } from '@src/domain.objects/RoleHooks';
 export { RoleRegistry } from '@src/domain.objects/RoleRegistry';
+// a role's mechs as they stand: the work, and what sets it to work
 export { RoleSkill } from '@src/domain.objects/RoleSkill';
 export type { RoleTrait } from '@src/domain.objects/RoleTrait';
+export { RoleTrigg, type RoleTriggKind } from '@src/domain.objects/RoleTrigg';
 export { ACTOR_ASK_DEFAULT_SCHEMA } from '@src/domain.operations/actor/actorAsk';
 // actor (recipe) + clone (engageable) operations
 export { genActor } from '@src/domain.operations/actor/genActor';
 export { genCloneInmem as genClone } from '@src/domain.operations/clone.inmem/genCloneInmem';
-export { enrollThread } from '@src/domain.operations/role/enrollThread';
 // role operations (commonly used with actors)
-export { genRoleSkill } from '@src/domain.operations/role/genRoleSkill';
 export { getRoleBriefs } from '@src/domain.operations/role/getRoleBriefs';

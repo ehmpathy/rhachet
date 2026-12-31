@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechDiskCapFaults each fault as its author reads it 1`] = `
+"ignored · repo.yml:1 · budget.sum.iron.disk.size
+  no skill under it has a disk key, so it caps none. write it on the skill that fills the disk
+  meanwhile: no disk limit, from here
+
+ignored · repo.yml:1 · budget.iron.disk.size
+  no skill under it has \`iron.disk.size\`, so it caps none. write it on the skill that fills the disk
+  meanwhile: no disk limit, from here
+
+ignored · role.yml:1 · budget.sum.iron.disk.size
+  no skill under it has a disk key, so it caps none. write it on the skill that fills the disk
+  meanwhile: no disk limit, from here
+
+ignored · repo.yml:4 · triggs.cron[cron://PT1H].budget.iron.disk.size
+  no skill under it has \`iron.disk.size\`, so it caps none. write it on the skill that fills the disk
+  meanwhile: no disk limit, from here"
+`;

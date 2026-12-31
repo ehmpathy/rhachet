@@ -1,0 +1,76 @@
+# what the two sweeps of the same day left in the constraints, the mech briefs, and the mech terms (F342, F343). applied once
+# the noun `run`
+its own runs	its own invocations
+inside another run	inside another invocation
+a budgeted run starts	a budgeted invocation starts
+dies mid-run	dies midway
+run, so it does not count toward	invocation, so it does not count toward
+a peer's run	a peer's invocation
+run that waits on a slow keeper	invocation that waits on a slow keeper
+a tick's run	a tick's invocation
+lines of another run in	lines of another invocation in
+a tick that comes as a	a tick that comes as an
+run is alive is skipped	invocation is alive is skipped
+catch-up run	catch-up invocation
+a slowed run	a slowed invocation
+the next runs are watched	the next invocations are watched
+one short `rhx` run	one short `rhx` process
+`rhx` run of the skill	`rhx` process for the skill
+a slow run	a slow invocation
+an invocation takes one. a	an invocation takes one. an
+run never waits for more to arrive	invocation never waits for more to arrive
+in runs a tenth as large	in invocations a tenth as large
+another's run on the same event	another's invocation on the same event
+that clone's runs	that clone's invocations
+the tree's run sets	the tree's invocation sets
+its status and runs	its status, per entry
+11 runs per wake	11 invocations per wake
+a full batch again | 1 run	a full batch again | 1 invocation
+across runs	across invocations
+runs side by side on one trigg	invocations side by side on one trigg
+the heaviest run	the heaviest invocation
+a woken run	a woken invocation
+runs go on unwatched	invocations go on unwatched
+accept it: runs are measured	accept it: invocations are measured
+a skill's next runs	a skill's next invocations
+the words a person reads. a	the words a person reads. an
+run that ends under its budget	invocation that ends under its budget
+a scheduled run	a scheduled invocation
+may use and answers a	may use and answers an
+run with no cap still writes	invocation with no cap still writes
+run that met the fault	invocation that met the fault
+rhachet run reads the count	rhachet process reads the count
+a count of run nodes	a count of the tasks in an invocation's node
+run past it. the two meet	invocation past it. the two meet
+# one word for the ledger, and a refusal is an invocation
+invocation ledger	mech ledger
+one invocation ledger record per invocation and per refusal	one mech ledger record per invocation
+one record per invocation or refusal	one record per invocation, a refused one too
+the record of every invocation and refusal, of	the record of every invocation, a refused one too, of
+# a sock event's status and fields
+kept | ran | failed	kept | served | failed
+done: ran, or failed	done: served, or failed
+{ exid, skill, status, keptAt, runs }	{ exid, skill, status, keptAt, tries, invocation }
+{ exid, status, keptAt, runs }	{ exid, status, keptAt, tries, invocation }
+# who invoked it
+no other invocation called, on every trigg, with all that invocation calls, of	no other invocation invoked, on every trigg, with all that invocation invokes, of
+whoever called it	whoever invoked it
+whoever called them	whoever invoked them
+a keeper that is called then starts	a keeper that is invoked then starts
+it is called as any skill is	it is invoked as any skill is
+the skill is called as any skill is	the skill is invoked as any skill is
+in the sum of the role that called, and	in the sum of the role that invoked it, and
+whether or not a skill is called	whether or not a skill is invoked
+a skill called by a skill	a skill invoked by a skill
+did call its skill, so it is an	did invoke its skill, so it is an
+# no raw id
+the ids run through each kind	the numbers run through each kind
+.case=<id>-<slug>	.case=<number>-<slug>
+proof test cites the id	proof test cites the number
+proof test cites its id	proof test cites its number
+each older id went	each older number went
+to two clones under one id	to two clones under one `exid`
+the upstream's own delivery or message id	the name the upstream itself gave the delivery or the message
+copies the upstream's id; void for one that derives an id from the	copies the upstream's `exid`; void for one that derives an `exid` from the
+fresh id per delivery	fresh `exid` per delivery
+a fact carries only an id	a fact carries only an `exid`

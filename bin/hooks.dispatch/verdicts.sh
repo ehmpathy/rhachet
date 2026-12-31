@@ -1,0 +1,168 @@
+# .what = each rule's outcome → its verdict: its exit code as claude reads it, its output, and whether a denial is its own
+# .why  = a guard that never got to say no can't be read as a yes. but such a denial is ours, so a clone must be let
+#         through to mend that guard, where a guard's own no is always obeyed (`[i016]`)
+
+__rhx_dispatch_functions+=(__rhx_dispatch_verdicts __rhx_dispatch_verdict __rhx_dispatch_verdict_ended __rhx_dispatch_verdict_ours __rhx_dispatch_verdict_framed)
+
+# a json decision, in a rule's own output
+__rhx_dispatch_re_decision='"(permissionDecision|decision)"[[:space:]]*:[[:space:]]*"(deny|block|ask|allow|approve)"'
+# a PermissionRequest decision is an object: `"decision":{"behavior":"allow"}`
+__rhx_dispatch_re_behavior='"behavior"[[:space:]]*:[[:space:]]*"(deny|ask|allow)"'
+# an exit 2 that is a crash: our own word for one, or bash's own, at the head of a line (F207)
+__rhx_dispatch_re_crash=$'(^|\n)(💥 MalfunctionError|[^[:space:]]+: line [0-9]+: )'
+# an exit 2 of `rhx` itself, that found no such file of a role, or found two: `RUN_LACK_OPENERS` (F231)
+__rhx_dispatch_re_lack='ConstraintError: (no (skill|init) "[^"]+" found|multiple (skills|inits) found for "[^"]+")'
+
+# .what = the verdict of every rule, in manifest order
+__rhx_dispatch_verdicts() {
+  # bun paints console.error red when FORCE_COLOR is set, or stderr is a tty, and NO_COLOR is not
+  __rhx_dispatch_r0=''
+  __rhx_dispatch_r1=''
+  if [[ -z "${NO_COLOR:-}" ]]; then
+    if [[ -n "${FORCE_COLOR:-}" && "${FORCE_COLOR}" != 0 && "${FORCE_COLOR}" != false ]] || [[ -t 2 ]]; then
+      __rhx_dispatch_r0=$'\e[0m\e[31m'
+      __rhx_dispatch_r1=$'\e[0m'
+    fi
+  fi
+  for (( __rhx_dispatch_i = 0; __rhx_dispatch_i < __rhx_dispatch_n; __rhx_dispatch_i++ )); do
+    __rhx_dispatch_verdict
+    __rhx_dispatch_code[__rhx_dispatch_i]="$__rhx_dispatch_c"
+    __rhx_dispatch_outs[__rhx_dispatch_i]="$__rhx_dispatch_o"
+    __rhx_dispatch_errs[__rhx_dispatch_i]="$__rhx_dispatch_e"
+    __rhx_dispatch_ours[__rhx_dispatch_i]="$__rhx_dispatch_u"
+  done
+}
+
+# .what = the verdict of the rule at `i`: its code into c, its output into o and e, and into u how it went, where it is
+#         a guard whose denial is ours
+__rhx_dispatch_verdict() {
+  __rhx_dispatch_o=''
+  __rhx_dispatch_e=''
+  __rhx_dispatch_u=''
+  __rhx_dispatch_c="${__rhx_dispatch_code[__rhx_dispatch_i]:-1}"
+  __rhx_dispatch_fr="${__rhx_dispatch_frame[__rhx_dispatch_i]}"
+  __rhx_dispatch_w="${__rhx_dispatch_went[__rhx_dispatch_i]:-ended}"
+
+  # the rule as a notice names it: its file, else its command in backticks, so `exit 3` reads as
+  #   the rule and never as a second exit code
+  __rhx_dispatch_nm="${__rhx_dispatch_path[__rhx_dispatch_i]}"
+  [[ -n "$__rhx_dispatch_nm" ]] || __rhx_dispatch_nm="\`${__rhx_dispatch_command[__rhx_dispatch_i]}\`"
+
+  # a rule whose output files could not be created never ran: it reads as a refusal, never an allow
+  if [[ -f "${__rhx_dispatch_base}${__rhx_dispatch_i}.out" && -f "${__rhx_dispatch_base}${__rhx_dispatch_i}.err" ]]; then
+    IFS= read -r -d '' __rhx_dispatch_o < "${__rhx_dispatch_base}${__rhx_dispatch_i}.out"
+    IFS= read -r -d '' __rhx_dispatch_e < "${__rhx_dispatch_base}${__rhx_dispatch_i}.err"
+  elif [[ "$__rhx_dispatch_w" != 'refused '* ]]; then
+    __rhx_dispatch_c=2
+    __rhx_dispatch_e="✋ ConstraintError: hook dispatch cannot create the per-call files of a rule (${__rhx_dispatch_nm}); point TMPDIR at a dir this user owns and can write"$'\n'
+    return 0
+  fi
+
+  # an `rhx` inside it that we stopped says so in its private dir, whatever the shell line ends with, or hides (F263)
+  if [[ -n "${__rhx_dispatch_dir[__rhx_dispatch_i]:-}" && -s "${__rhx_dispatch_dir[__rhx_dispatch_i]}/stopped" ]] && [[ "$__rhx_dispatch_w" == ended || "$__rhx_dispatch_w" == timedout ]]; then
+    IFS= read -r __rhx_dispatch_w < "${__rhx_dispatch_dir[__rhx_dispatch_i]}/stopped"
+  fi
+
+  case "$__rhx_dispatch_w" in
+    ended) __rhx_dispatch_verdict_ended ;;
+    timedout)
+      # a role that declares it under `triggs` has a guard that fails closed; one of the old form passes, as ever (F158)
+      if [[ "$__rhx_dispatch_event" == PreToolUse && "${__rhx_dispatch_form[__rhx_dispatch_i]}" == triggs ]]; then
+        __rhx_dispatch_verdict_ours timedout 'its time ran out'
+      elif [[ "${__rhx_dispatch_form[__rhx_dispatch_i]}" == triggs ]]; then
+        __rhx_dispatch_c=124
+        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_span}s (${__rhx_dispatch_nm})"$'\n'"   └─ fix = find why the rule hangs, or give it a longer \`time.wall\`, then run \`npx rhx init --hooks\`"$'\n'
+      # a rule that was sent TERM counts as timed out, whatever code it then exits with: a rule's own EXIT trap
+      #   can turn the TERM into an exit 2, and claude reads a timed-out hook as a non-block whatever it exits.
+      #   a rule that exits 0 keeps its verdict
+      elif (( __rhx_dispatch_c != 0 )); then
+        __rhx_dispatch_c=124
+        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_timeout[__rhx_dispatch_i]}s (${__rhx_dispatch_nm})"$'\n'"   └─ fix = find why the rule hangs, or raise the timeout its role declares"$'\n'
+      fi
+      ;;
+    *)
+      # a budget, a quarantine, a width with no room, or a gate that died
+      __rhx_dispatch_y="${__rhx_dispatch_w#* }"
+      case "$__rhx_dispatch_w" in
+        'cancelled interrupted') __rhx_dispatch_y='it was interrupted' ;;
+        'cancelled '*) __rhx_dispatch_y="it went past its budget, \`${__rhx_dispatch_y}\`" ;;
+        'refused quarantined') __rhx_dispatch_y='it is quarantined' ;;
+        'refused '*) __rhx_dispatch_y="it found no room, \`${__rhx_dispatch_y}\`" ;;
+        *) __rhx_dispatch_y='its gate died' ;;
+      esac
+      if [[ "$__rhx_dispatch_event" == PreToolUse && ( "$__rhx_dispatch_w" != lost || "${__rhx_dispatch_form[__rhx_dispatch_i]}" == triggs ) ]]; then
+        __rhx_dispatch_verdict_ours "$__rhx_dispatch_w" "$__rhx_dispatch_y"
+      else
+        __rhx_dispatch_c=1
+        [[ "$__rhx_dispatch_w" == 'cancelled '* ]] && __rhx_dispatch_c=201
+        __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_told[__rhx_dispatch_i]:-"💥 MalfunctionError: hook rule was not done (${__rhx_dispatch_nm})"$'\n'"   └─ why = ${__rhx_dispatch_y}"$'\n'}"
+      fi
+      ;;
+  esac
+  __rhx_dispatch_verdict_framed
+}
+
+# .what = a rule that ended by itself: its own word, save a guard that crashed, whose denial is ours
+__rhx_dispatch_verdict_ended() {
+  [[ "$__rhx_dispatch_event" == PreToolUse ]] || return 0
+  (( __rhx_dispatch_c == 0 )) && return 0
+
+  # a no of its own, or a crash that ends in the same code
+  if (( __rhx_dispatch_c == 2 )); then
+    if [[ "$__rhx_dispatch_e" =~ $__rhx_dispatch_re_lack ]]; then
+      __rhx_dispatch_verdict_ours broke 'its skill was not found'
+    elif [[ "$__rhx_dispatch_e" =~ $__rhx_dispatch_re_crash ]]; then
+      __rhx_dispatch_verdict_ours broke 'it crashed'
+    fi
+    return 0
+  fi
+
+  # any other end is no verdict. under `hooks.onBrain` it passes, as ever (F158)
+  [[ "${__rhx_dispatch_form[__rhx_dispatch_i]}" == triggs ]] && __rhx_dispatch_verdict_ours broke "it crashed, exit ${__rhx_dispatch_c}"
+  return 0
+}
+
+# .what = deny this call in a guard's place: how it went ($1), and why in plain words ($2)
+__rhx_dispatch_verdict_ours() {
+  __rhx_dispatch_c=2
+  __rhx_dispatch_u="$1"
+
+  # what a settler said of a cancel goes ahead. of a refusal, `mech cures` says more, so that waits for its answer
+  [[ "$1" == 'refused '* ]] || __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_told[__rhx_dispatch_i]:-}"
+  [[ -z "$__rhx_dispatch_e" || "$__rhx_dispatch_e" == *$'\n' ]] || __rhx_dispatch_e="${__rhx_dispatch_e}"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}✋ ConstraintError: guard gave no verdict, so this call is denied (${__rhx_dispatch_nm})"$'\n'"   └─ why = $2"$'\n'
+}
+
+# .what = the output of the rule at `i` as rhx printed it: its frame ahead, and its stderr only where it failed
+__rhx_dispatch_verdict_framed() {
+  # a crash that wrote no stderr names its rule: claude labels the dispatcher, not the rule, so a
+  #   silent crash would read as a blank line from no one (an rhx rule's frame already names it)
+  if (( __rhx_dispatch_c != 0 && __rhx_dispatch_c != 2 )) && [[ -z "$__rhx_dispatch_fr" && -z "${__rhx_dispatch_e//[[:space:]]/}" ]]; then
+    __rhx_dispatch_e="💥 MalfunctionError: hook rule exited ${__rhx_dispatch_c} with no stderr (${__rhx_dispatch_nm})"$'\n'"   └─ fix = run the rule alone with this event's payload on stdin, to see why it exits ${__rhx_dispatch_c}"$'\n'
+  fi
+  [[ -n "$__rhx_dispatch_fr" ]] || return 0
+
+  # a json decision goes on as its rule wrote it: with a frame ahead it is no json, and claude reads no word of it (F222)
+  __rhx_dispatch_t="${__rhx_dispatch_o#"${__rhx_dispatch_o%%[![:space:]]*}"}"
+  if (( __rhx_dispatch_c == 0 )) && [[ "$__rhx_dispatch_t" == \{* ]] && [[ "$__rhx_dispatch_o" =~ $__rhx_dispatch_re_decision || "$__rhx_dispatch_o" =~ $__rhx_dispatch_re_behavior ]]; then
+    __rhx_dispatch_e=''
+    return 0
+  fi
+
+  __rhx_dispatch_o=$'\n'"${__rhx_dispatch_fr}"$'\n\n'"${__rhx_dispatch_o}"
+  if (( __rhx_dispatch_c == 0 )); then
+    __rhx_dispatch_e=''
+    return 0
+  fi
+  __rhx_dispatch_t="${__rhx_dispatch_e#"${__rhx_dispatch_e%%[![:space:]]*}"}"
+  __rhx_dispatch_t="${__rhx_dispatch_t%"${__rhx_dispatch_t##*[![:space:]]}"}"
+  __rhx_dispatch_st='   └─ 💥 failed with an error'
+  (( __rhx_dispatch_c == 2 )) && __rhx_dispatch_st='   └─ ✋ blocked by constraints'
+  # each line rhx wrote via console.error, which bun paints red where it paints color
+  __rhx_dispatch_e="${__rhx_dispatch_r0}${__rhx_dispatch_r1}"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_r0}${__rhx_dispatch_fr}${__rhx_dispatch_r1}"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_r0}${__rhx_dispatch_st}${__rhx_dispatch_r1}"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_r0}${__rhx_dispatch_r1}"$'\n'
+  [[ -n "$__rhx_dispatch_t" ]] && __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_r0}${__rhx_dispatch_t}${__rhx_dispatch_r1}"$'\n'
+  return 0
+}

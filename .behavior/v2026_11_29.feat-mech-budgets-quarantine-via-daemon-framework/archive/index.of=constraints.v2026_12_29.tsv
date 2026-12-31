@@ -1,0 +1,97 @@
+# where each constraint id went at the 2026-12-29 collapse: 25 invariants to 19, 13 assumptions to 10
+# the set before it: archive/constraints.v2026_12_29.before-collapse/ · read by: rhx constraints.reindex
+# invariants, by full file stem
+inventory.of=invariant.subdomain=roles.mech.budget.watch.case=i001-a-breach-cancels-the-run	inventory.of=invariant.subdomain=roles.mech.budget.watch.case=i007-a-breach-cancels-the-run
+inventory.of=invariant.subdomain=roles.mech.budget.strike.case=i002-a-breach-of-its-own-budget-is-one-strike	inventory.of=invariant.subdomain=roles.mech.budget.strike.case=i008-a-breach-of-its-own-budget-is-one-strike
+inventory.of=invariant.subdomain=roles.mech.budget.strike.case=i003-the-strike-at-the-count-quarantines	inventory.of=invariant.subdomain=roles.mech.budget.quarantine.case=i009-the-third-strike-quarantines-until-a-del
+inventory.of=invariant.subdomain=roles.mech.budget.quarantine.case=i004-a-quarantine-spans-every-worktree-of-one-clone	inventory.of=invariant.subdomain=roles.mech.budget.quarantine.case=i009-the-third-strike-quarantines-until-a-del
+inventory.of=invariant.subdomain=roles.mech.budget.quarantine.case=i005-a-quarantine-lifts-only-by-a-del	inventory.of=invariant.subdomain=roles.mech.budget.quarantine.case=i009-the-third-strike-quarantines-until-a-del
+inventory.of=invariant.subdomain=roles.mech.triggs.hooks.case=i006-a-safety-hook-fails-closed	inventory.of=invariant.subdomain=roles.mech.triggs.hooks.case=i016-a-guard-fails-closed
+inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i007-a-budget-hits-the-mech-that-ran	inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i006-a-cost-lands-on-the-skill-and-the-trigg-that-ran-it
+inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i008-every-run-is-measured-and-a-budget-caps-what-it-reaches	inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i003-a-run-is-capped-only-where-someone-wrote-a-cap
+inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i009-a-budget-set-is-coherent	inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i004-a-budget-set-is-coherent
+inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i010-live-runs-of-a-role-and-a-repo-stay-within-their-caps	inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i005-live-runs-fit-every-cap-above-them
+inventory.of=invariant.subdomain=roles.mech.budget.key.proc.case=i011-live-runs-of-one-mech-stay-within-proc-width	inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i005-live-runs-fit-every-cap-above-them
+inventory.of=invariant.subdomain=roles.mech.skills.keepers.case=i012-naught-a-run-starts-outlives-it-unless-declared	inventory.of=invariant.subdomain=roles.mech.skills.keepers.case=i010-naught-a-run-starts-outlives-it-unless-its-skill-is-a-keeper
+inventory.of=invariant.subdomain=roles.mech.triggs.case=i013-no-process-of-rhachet-lives-between-runs	inventory.of=invariant.subdomain=roles.mech.triggs.case=i011-no-process-of-rhachet-lives-between-runs
+inventory.of=invariant.subdomain=roles.mech.triggs.case=i014-a-trigg-and-a-sock-copy-exist-exactly-while-their-role-is-carried	inventory.of=invariant.subdomain=roles.mech.triggs.case=i012-a-trigg-and-a-sock-copy-exist-exactly-while-their-role-is-carried
+inventory.of=invariant.subdomain=roles.mech.budget.ledger.case=i015-one-run-ledger-record-per-run-and-refusal	inventory.of=invariant.subdomain=roles.mech.budget.ledger.case=i013-one-run-ledger-record-per-run-and-refusal
+inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i016-only-the-boxs-own-user-reaches-a-sock	inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i017-only-a-sound-event-from-the-boxs-own-user-starts-a-run
+inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i017-only-a-sound-event-starts-a-run-and-its-body-is-data	inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i017-only-a-sound-event-from-the-boxs-own-user-starts-a-run
+inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i018-a-kept-event-is-never-lost	inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i018-a-kept-event-is-never-lost-nor-run-twice
+inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i019-an-exid-is-a-repeat-exactly-while-the-event-ledger-records-it	inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i018-a-kept-event-is-never-lost-nor-run-twice
+inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i020-an-event-runs-each-sock-of-its-source-that-matches-it	inventory.of=invariant.subdomain=roles.mech.triggs.socks.case=i019-an-event-runs-each-entry-that-matches-it
+inventory.of=invariant.subdomain=roles.mech.budget.ledger.case=i021-rhachets-own-ledgers-stay-within-their-disk-caps	inventory.of=invariant.subdomain=roles.mech.budget.ledger.case=i014-rhachets-own-ledgers-stay-within-their-disk-caps
+inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i022-every-quantity-names-its-unit	inventory.of=invariant.subdomain=roles.mech.budget.layer.case=i004-a-budget-set-is-coherent
+inventory.of=invariant.subdomain=roles.mech.case=i023-no-mech-needs-root	inventory.of=invariant.subdomain=roles.mech.case=i001-no-mech-needs-root
+inventory.of=invariant.subdomain=roles.mech.triggs.case=i024-every-trigg-has-one-closed-shape	inventory.of=invariant.subdomain=roles.mech.triggs.case=i015-every-trigg-has-one-closed-shape
+inventory.of=invariant.subdomain=roles.mech.case=i025-every-skill-and-every-trigg-has-one-address	inventory.of=invariant.subdomain=roles.mech.case=i002-every-skill-and-every-trigg-has-one-address
+# invariants, by case
+i003-the-strike-at-the-count-quarantines	i009-the-third-strike-quarantines-until-a-del
+i004-a-quarantine-spans-every-worktree-of-one-clone	i009-the-third-strike-quarantines-until-a-del
+i005-a-quarantine-lifts-only-by-a-del	i009-the-third-strike-quarantines-until-a-del
+i006-a-safety-hook-fails-closed	i016-a-guard-fails-closed
+i007-a-budget-hits-the-mech-that-ran	i006-a-cost-lands-on-the-skill-and-the-trigg-that-ran-it
+i008-every-run-is-measured-and-a-budget-caps-what-it-reaches	i003-a-run-is-capped-only-where-someone-wrote-a-cap
+i010-live-runs-of-a-role-and-a-repo-stay-within-their-caps	i005-live-runs-fit-every-cap-above-them
+i011-live-runs-of-one-mech-stay-within-proc-width	i005-live-runs-fit-every-cap-above-them
+i012-naught-a-run-starts-outlives-it-unless-declared	i010-naught-a-run-starts-outlives-it-unless-its-skill-is-a-keeper
+i016-only-the-boxs-own-user-reaches-a-sock	i017-only-a-sound-event-from-the-boxs-own-user-starts-a-run
+i017-only-a-sound-event-starts-a-run-and-its-body-is-data	i017-only-a-sound-event-from-the-boxs-own-user-starts-a-run
+i018-a-kept-event-is-never-lost	i018-a-kept-event-is-never-lost-nor-run-twice
+i019-an-exid-is-a-repeat-exactly-while-the-event-ledger-records-it	i018-a-kept-event-is-never-lost-nor-run-twice
+i020-an-event-runs-each-sock-of-its-source-that-matches-it	i019-an-event-runs-each-entry-that-matches-it
+i022-every-quantity-names-its-unit	i004-a-budget-set-is-coherent
+a001-the-host-is-ubuntu	a001-each-seat-runs-where-rhachet-can-set-limits
+a002-each-seat-starts-under-its-user-service	a001-each-seat-runs-where-rhachet-can-set-limits
+a009-a-socket-file-mode-gates-who-may-connect	a001-each-seat-runs-where-rhachet-can-set-limits
+a012-landlock-confines-a-runs-writes	a004-the-kernel-confines-and-counts-a-runs-writes
+a013-the-kernel-asks-before-each-write	a004-the-kernel-confines-and-counts-a-runs-writes
+# invariants, by id
+i001	i007
+i002	i008
+i003	i009
+i004	i009
+i005	i009
+i006	i016
+i007	i006
+i008	i003
+i009	i004
+i010	i005
+i011	i005
+i012	i010
+i013	i011
+i014	i012
+i015	i013
+i016	i017
+i017	i017
+i018	i018
+i019	i018
+i020	i019
+i021	i014
+i022	i004
+i023	i001
+i024	i015
+i025	i002
+# assumptions, by full file stem
+inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a001-the-host-is-ubuntu	inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a001-each-seat-runs-where-rhachet-can-set-limits
+inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a002-each-seat-starts-under-its-user-service	inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a001-each-seat-runs-where-rhachet-can-set-limits
+inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a004-the-kernel-keeps-cgroup-limits-true	inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a002-the-kernel-keeps-cgroup-limits-true
+inventory.of=assumption.subdomain=roles.mech.triggs.socks.case=a009-a-socket-file-mode-gates-who-may-connect	inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a001-each-seat-runs-where-rhachet-can-set-limits
+inventory.of=assumption.subdomain=roles.mech.triggs.socks.case=a010-a-publisher-reuses-an-exid-for-a-redelivery	inventory.of=assumption.subdomain=roles.mech.triggs.socks.case=a009-a-publisher-reuses-an-exid-for-a-redelivery
+inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a011-the-invoker-lives-through-its-run	inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a010-the-invoker-lives-through-its-run
+inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a012-landlock-confines-a-runs-writes	inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a004-the-kernel-confines-and-counts-a-runs-writes
+inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a013-the-kernel-asks-before-each-write	inventory.of=assumption.subdomain=roles.mech.budget.watch.case=a004-the-kernel-confines-and-counts-a-runs-writes
+# assumptions, by id
+a002	a001
+a004	a002
+a009	a001
+a010	a009
+a011	a010
+a012	a004
+a013	a004
+# after the collapse, same day: 19 invariants to 21, 10 assumptions to 9, 7 guarantees to 8
+# i012, renamed: no sock has a copy
+inventory.of=invariant.subdomain=roles.mech.triggs.case=i012-a-trigg-and-a-sock-copy-exist-exactly-while-their-role-is-carried	inventory.of=invariant.subdomain=roles.mech.triggs.case=i012-a-trigg-exists-exactly-while-its-role-is-carried
+# a008 is retired, its number never reused: the run ledger is one per box, so no common dir carries it
+# new: i020 (no fault ever blocks an enrollment), i021 (a fault blocks only the one who can fix it), g008 (what fails a role package's build)

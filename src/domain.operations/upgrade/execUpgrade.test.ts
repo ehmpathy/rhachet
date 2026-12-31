@@ -194,7 +194,7 @@ describe('execUpgrade', () => {
       errors: [],
     });
     // default: hooks sync clean, so every extant case reads exactly as before
-    spySyncHooksForLinkedRoles.mockResolvedValue({ errors: [] });
+    spySyncHooksForLinkedRoles.mockResolvedValue({ errors: [], spared: [] });
     // default: the real boot sync, so every extant case reads exactly as before
     spySyncAndReportBrainDirBoots.mockImplementation(
       syncAndReportBrainDirBootsActual,
@@ -466,6 +466,7 @@ describe('execUpgrade', () => {
             }),
           },
         ],
+        spared: [],
       });
     });
 

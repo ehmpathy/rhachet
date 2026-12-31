@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roles.mech, from build to ledger</title>
+<!--
+  token plan
+  color  ground #F2F4F1 disk; ink #1E2D3B text; rule #BCC5BD a stage boundary
+         path #2E6B5C the shared path, one watched run of a skill
+         split #8F5A12 a kind leaves the shared path; stop #A0302A strike and quarantine
+  type   one family: the system sans for prose; monospace only for paths, flags, commands
+  layout a stage gutter on the left, five kind columns; a cell spans the kinds it is true for
+  focus  the run stage, where four kinds meet as one bar of the path color
+-->
+<style>
+  :root {
+    --ground: #F2F4F1;
+    --ink: #1E2D3B;
+    --rule: #BCC5BD;
+    --path: #2E6B5C;
+    --split: #8F5A12;
+    --stop: #A0302A;
+    --ink-soft: #46576A;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  html { background: var(--ground); color: var(--ink); }
+  body {
+    margin: 0 auto;
+    max-width: 1280px;
+    padding: 32px 24px 160px;
+    font: 15px/1.5 var(--sans);
+  }
+  h1 { font-size: 26px; line-height: 1.25; font-weight: 650; margin: 0 0 8px; max-width: 34ch; }
+  .lede { margin: 0 0 28px; max-width: 72ch; color: var(--ink-soft); }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 180px repeat(5, minmax(0, 1fr));
+    border-top: 2px solid var(--ink);
+  }
+  .head, .stage, .cell { padding: 12px 12px 14px; border-bottom: 1px solid var(--rule); min-width: 0; }
+  .head, .corner { border-bottom: 2px solid var(--ink); }
+  .head .kind { font-weight: 650; font-size: 16px; }
+  .head .is { color: var(--ink-soft); font-size: 13px; }
+
+  .stage { border-right: 1px solid var(--rule); }
+  .stage .n { font-weight: 650; color: var(--ink-soft); margin-right: 6px; }
+  .stage .name { font-weight: 650; }
+  .stage .carrier { display: block; margin-top: 4px; color: var(--ink-soft); }
+
+  .cell { border-right: 1px solid var(--rule); outline: none; position: relative; overflow-wrap: anywhere; }
+  .cell.last { border-right: 0; }
+  .cell p { margin: 0; }
+  .cell p + p { margin-top: 6px; }
+  .cell.split { box-shadow: inset 3px 0 0 var(--split); }
+  .cell.path { background: var(--path); color: #FFFFFF; }
+  .cell.path code { color: #FFFFFF; }
+  .stop { color: var(--stop); font-weight: 600; }
+  .cell .k { display: none; }
+
+  .cell:hover, .cell:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); z-index: 2; }
+  .cell.path:hover, .cell.path:focus-visible { box-shadow: inset 0 0 0 3px var(--ink); }
+  .cell:hover::after, .cell:focus-visible::after {
+    content: "source\A" attr(data-src) "\A\A constraints and fulcrums\A" attr(data-ids);
+    white-space: pre-wrap;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    z-index: 3;
+    width: max(100%, 320px);
+    margin-top: 2px;
+    padding: 8px 10px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font: 12px/1.45 var(--mono);
+  }
+  .cell.last:hover::after, .cell.last:focus-visible::after { left: auto; right: 0; }
+
+  .key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 18px 0 0; color: var(--ink-soft); font-size: 13px; }
+  .key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+  .key .k-path::before { background: var(--path); }
+  .key .k-split::before { background: var(--split); }
+  .key .k-stop::before { background: var(--stop); }
+  .key .k-hint { color: var(--ink); }
+
+  .sources { margin-top: 36px; color: var(--ink-soft); font-size: 13px; }
+  .sources h2 { font-size: 14px; color: var(--ink); margin: 0 0 6px; }
+  .sources ul { margin: 0; padding-left: 18px; }
+  .sources li { overflow-wrap: anywhere; }
+
+  @media (max-width: 960px) {
+    .grid { display: block; border-top: 0; }
+    .head, .corner { display: none; }
+    .stage { border-right: 0; border-top: 2px solid var(--ink); border-bottom: 0; padding-left: 0; padding-right: 0; margin-top: 12px; }
+    .cell { border-right: 0; }
+    .cell .k { display: block; font-weight: 650; font-size: 13px; margin-bottom: 2px; }
+    .cell:hover::after, .cell:focus-visible::after { position: static; display: block; width: auto; margin-top: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<h1>Every mech starts in its role's build and ends in the ledger</h1>
+<p class="lede">Six stages. Four kinds of mech: skill, hook, cron, sock. The kinds split at install and wake,
+then meet again as one watched run of a skill. A keeper is a skill, not a trigg: it leaves a process alive on
+purpose, and that process lands in the keeper's box, under the skill's one budget. No rhachet
+process lives just to wait for a trigg: the os waits (i011, F47).</p>
+
+<div class="grid" id="grid" aria-label="the four kinds of mech and the keeper skill, across six stages">
+  <div class="corner"></div>
+  <div class="head" data-kind="skill"><div class="kind">skill</div><div class="is">the work</div></div>
+  <div class="head" data-kind="hook"><div class="kind">hook</div><div class="is">a trigg on a brain event</div></div>
+  <div class="head" data-kind="cron"><div class="kind">cron</div><div class="is">a trigg on a schedule</div></div>
+  <div class="head" data-kind="sock"><div class="kind">sock</div><div class="is">a trigg on a stream</div></div>
+  <div class="head" data-kind="keeper"><div class="kind">keeper</div><div class="is">a skill that leaves a process alive</div></div>
+
+  <!-- 1 author -->
+  <div class="stage" data-stage="author"><span class="n">1</span><span class="name">author</span><span class="carrier mono">the role's build</span></div>
+  <div class="cell" tabindex="0" data-layer="author" data-kinds="skill"
+       data-src="domain=roles.mech.skills/catalog.of=mech.kind=skill.md" data-ids="F48">
+    <span class="k">skill</span><p>its file, <code>skills/&lt;name&gt;.sh</code></p><p>the build names it only to give it a budget</p></div>
+  <div class="cell" tabindex="0" data-layer="author" data-kinds="hook"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="F48">
+    <span class="k">hook</span><p>an entry of <code>triggs.hook</code></p><p><code>source</code>: <code>hook://brain.onStop</code>, with a <code>filter</code> and an <code>invoke</code></p></div>
+  <div class="cell" tabindex="0" data-layer="author" data-kinds="cron"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="F48">
+    <span class="k">cron</span><p>an entry of <code>triggs.cron</code></p><p><code>source</code>: <code>rhx get cron://PT1H --output echo</code></p></div>
+  <div class="cell" tabindex="0" data-layer="author" data-kinds="sock"
+       data-src="domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md" data-ids="F48">
+    <span class="k">sock</span><p>an entry of <code>triggs.sock</code></p><p><code>source</code>: <code>rhx get sock://github.events --output echo</code></p></div>
+  <div class="cell last" tabindex="0" data-layer="author" data-kinds="keeper"
+       data-src="domain=roles.mech.skills.keepers/define.keeper.md" data-ids="F112">
+    <span class="k">keeper</span><p>a skill with a <code>keeper</code> key, under <code>skills</code></p><p><code>keeper.reason</code>: why it must stay up. one <code>budget</code>, the skill's</p></div>
+
+  <!-- 2 render -->
+  <div class="stage" data-stage="render"><span class="n">2</span><span class="name">render</span><span class="carrier mono">mech.yml, generated</span></div>
+  <div class="cell" tabindex="0" data-layer="render" data-kinds="skill"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="g001, F48">
+    <span class="k">skill</span><p>listed only where it carries a budget; its file already lists it</p></div>
+  <div class="cell" tabindex="0" style="grid-column: span 3" data-layer="render" data-kinds="hook cron sock"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="g001, i003, i004, F48">
+    <span class="k">hook, cron, sock</span>
+    <p>every one listed in full at <code>.agent/repo=&lt;repo&gt;/role=&lt;role&gt;/mech.yml</code>; never edited by hand</p>
+    <p>a consumer's mod in <code>.agent/repo=.mods/</code> names only what it changes. per key, the first layer that sets it wins: the entry, its skill, the role's default, then the repo's opt-in <code>.agent/budget.mech.yml</code>. the lower of the two maximums always caps it. rhachet ships no default limit: a key that no layer sets and no maximum caps has none. a bad value is ignored and named, never its skill. a mod finds an entry by its <code>source</code> and <code>invoke</code>, and changes only its <code>budget</code>. a mod that names no entry is not applied, and <code>rhx init</code> goes on, exit 0</p></div>
+  <div class="cell last" tabindex="0" data-layer="render" data-kinds="keeper"
+       data-src="domain=roles.mech.skills.keepers/define.keeper.md" data-ids="g001, F112">
+    <span class="k">keeper</span><p>listed under <code>skills</code>, with its <code>keeper.reason</code> and its one budget</p></div>
+
+  <!-- 3 install -->
+  <div class="stage" data-stage="install"><span class="n">3</span><span class="name">install</span><span class="carrier mono">rhx init</span></div>
+  <div class="cell split" tabindex="0" data-layer="install" data-kinds="skill"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="none of its own">
+    <span class="k">skill</span><p>its file, linked by <code>rhx init</code></p></div>
+  <div class="cell split" tabindex="0" data-layer="install" data-kinds="hook"
+       data-src="domain=roles.mech.triggs.hooks/catalog.of=mech.kind=hook.md" data-ids="i012">
+    <span class="k">hook</span><p><code>rhx init</code>, into each actor's <code>hooks.dispatch.manifest</code></p></div>
+  <div class="cell split" tabindex="0" data-layer="install" data-kinds="cron"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="i012, i011, F47">
+    <span class="k">cron</span><p><code>rhx init</code> writes an os timer: systemd <code>--user</code>; ubuntu only</p></div>
+  <div class="cell split" tabindex="0" data-layer="install" data-kinds="sock"
+       data-src="domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md" data-ids="i012, i017, i019, F47, F121">
+    <span class="k">sock</span><p><code>rhx init</code>, into each actor's <code>mech.manifest</code></p><p>one os socket unit per stream, per tree, for clones too. the unit goes once no actor reads the stream</p></div>
+  <div class="cell split last" tabindex="0" data-layer="install" data-kinds="keeper"
+       data-src="domain=roles.mech.skills.keepers/define.keeper.md" data-ids="F112">
+    <span class="k">keeper</span><p>its file, linked as any skill's. no process is installed; its box is made at its first run</p></div>
+
+  <!-- 4 wake -->
+  <div class="stage" data-stage="wake"><span class="n">4</span><span class="name">wake</span><span class="carrier">what starts a run</span></div>
+  <div class="cell split" tabindex="0" data-layer="wake" data-kinds="skill"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="none of its own">
+    <span class="k">skill</span><p>a caller, <code>rhx &lt;skill&gt;</code>, or a trigg; the caller waits</p></div>
+  <div class="cell split" tabindex="0" data-layer="wake" data-kinds="hook"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="i016">
+    <span class="k">hook</span><p>a brain event, fired by the brain-cli through <code>brain.hooks.dispatch</code></p><p>the brain waits; a hook may gate a tool call</p></div>
+  <div class="cell split" tabindex="0" data-layer="wake" data-kinds="cron"
+       data-src="../domain.terms/term=mech.trigg.cron._.choice._.md" data-ids="i005, i011">
+    <span class="k">cron</span><p>an os timer tick; no one waits</p><p>a tick while the last run lives is skipped, never stacked</p></div>
+  <div class="cell split" tabindex="0" data-layer="wake" data-kinds="sock"
+       data-src="domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md" data-ids="i017, i018, F121">
+    <span class="k">sock</span><p>an event set: <code>rhx set sock://&lt;source&gt;</code>, for the tree, or for one clone with <code>--for-clone</code></p><p>checked, kept in the ledger, then <code>{"kept"}</code> to the sender, who waits only that long. the os wakes one short run, which first checks a clone is live</p></div>
+  <div class="cell split last" tabindex="0" data-layer="wake" data-kinds="keeper"
+       data-src="domain=roles.mech.skills.keepers/define.keeper.md" data-ids="i010, i005, F112">
+    <span class="k">keeper</span><p>a call, as any skill's. a second call runs the skill again, so it finds what is already up</p></div>
+
+  <!-- 5 run -->
+  <div class="stage" data-stage="run"><span class="n">5</span><span class="name">run</span><span class="carrier">under watch</span></div>
+  <div class="cell path" tabindex="0" style="grid-column: span 4" data-layer="run" data-kinds="skill hook cron sock"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="i007, i003, i004, i006, i005, i017">
+    <span class="k">skill, hook, cron, sock</span>
+    <p>one short <code>rhx</code> run of a skill, under the skill's budget unless the trigg names its own</p>
+    <p>keys <code>time.{cpu, wall}</code>, <code>iron.ram.size</code>, <code>iron.disk.size</code>, <code>proc.{width, depth}</code>: a breach cancels the run. <code>iron.cpu.rate</code> and <code>iron.disk.rate</code> slow it. a run that no budget reaches is measured, never capped</p>
+    <p>a sock's run reads its event on stdin, one run at a time per entry, oldest event first</p></div>
+  <div class="cell split last" tabindex="0" data-layer="run" data-kinds="keeper"
+       data-src="domain=roles.mech.skills.keepers/define.keeper.md" data-ids="i006, i005, i010, F112">
+    <span class="k">keeper</span><p>the run is inside the keeper's box, capped before it starts. <code>time.*</code> ends with the run; <code>iron.*</code> and <code>proc.depth</code> cap the run and what it leaves</p></div>
+
+  <!-- 6 record -->
+  <div class="stage" data-stage="record"><span class="n">6</span><span class="name">record</span><span class="carrier">ledger, strike, quarantine</span></div>
+  <div class="cell" tabindex="0" style="grid-column: span 4" data-layer="record" data-kinds="skill hook cron sock"
+       data-src="domain=roles.mech/catalog.of=mech._.md" data-ids="i013, i008, i009, i006, i018, F120, F122">
+    <span class="k">skill, hook, cron, sock</span>
+    <p>one ledger record per run and refusal, naming its skill, its trigg, and its tree. the run ledger is one per box, <code>~/.rhachet/ledger/</code>; <code>cost</code>, <code>statistics</code>, and <code>ledger</code> read this worktree, or every one with <code>--scope grove</code></p>
+    <p><span class="stop">one strike per cancel; the third strike quarantines</span> the skill on that trigg, in the worktree it happened in; a peer worktree still runs its own version. <code>quarantine set</code> by hand reaches this worktree too, or the whole grove with <code>--scope grove</code></p>
+    <p>a sock adds its own event ledger, one per stream per tree, shared by every role's entries, read with <code>rhx get sock://&lt;source&gt;</code>; a poison event moves to the event quarantine after 3 tries</p></div>
+  <div class="cell last" tabindex="0" data-layer="record" data-kinds="keeper"
+       data-src="domain=roles.mech.skills.keepers/define.keeper.md" data-ids="i006, i005, F112, F114">
+    <span class="k">keeper</span><p><span class="stop">a breach after the run strikes the keeper</span> on the trigg that started it. the next run reads the count off the box</p></div>
+</div>
+
+<div class="key">
+  <span class="k-path">the path four kinds share</span>
+  <span class="k-split">a kind off the shared path</span>
+  <span class="k-stop">a strike or a quarantine</span>
+  <span class="k-hint">hover or tab to a cell to see its source</span>
+</div>
+
+<section class="sources">
+  <h2>Sources</h2>
+  <ul>
+    <li><code>.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/catalog.of=mech._.md</code></li>
+    <li><code>.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md</code>, <code>howto.feed-a-sock._.md</code></li>
+    <li>route fulcrums F47 (the os wakes crons and socks), F48 (triggs invoke skills; mech.yml generated), F120 (a quarantine per worktree), F121 (one os socket per stream, for clones too), F122 (every read defaults to this worktree)</li>
+    <li>route constraint tree <code>constraints/inventory.of=constraint._.md</code>; every path in a cell is relative to <code>.agent/repo=.this/role=any/briefs/behavior/</code></li>
+  </ul>
+</section>
+</body>
+</html>

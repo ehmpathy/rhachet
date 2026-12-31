@@ -1,0 +1,137 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t0] a guard declared under onBrain is past it then: the call is denied, in our words, with what would pass 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=say.hello
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <share>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill say.hello
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+"
+`;
+
+exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t0] a guard declared under triggs is past it then: the call is denied, in our words, with what would pass 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=say.hello
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 2 of 3 in 1h
+   ├─ cpu share = <share>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill say.hello
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+"
+`;
+
+exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t1] a plain hook is past it, beside a peer then: the event goes on with 201, and the peer was heard 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=say.hello
+   └─ 💥 failed with an error
+
+✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = hook://brain.onStop
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <share>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill say.hello
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that broke, or is quarantined when: [t0] it has a syntax error then: a call is denied, and the edit that mends it passes 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=say.hello
+   └─ ✋ blocked by constraints
+
+<tree>/.agent/repo=.this/role=any/skills/say.hello.sh: line 2: syntax error near unexpected token \`then'
+<tree>/.agent/repo=.this/role=any/skills/say.hello.sh: line 2: \`if then'
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
+   └─ why = it crashed
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+"
+`;
+
+exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that broke, or is quarantined when: [t4] it is quarantined by hand then: it is refused, by its gate and with none 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=say.hello
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
+   └─ why = it is quarantined
+✋ ConstraintError: say.hello is quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = hook://brain.onTool
+   ├─ tree = <tree>
+   ├─ quarantined by = a person, by hand, since <time>
+   ├─ refused by = rhx (this invocation never started)
+   ├─ why = it eats the disk
+   └─ fix: cure what it says, then del with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg hook://brain.onTool --mode apply
+🪝 what still passes, as a call by itself; it was set by hand, so naught in it is broken
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+"
+`;
+
+exports[`hooks.dispatch, each rule under its gate given: [case8] a program of ours that hangs when: [t3] this install has half a dispatcher then: it denies naught, and names the install 1`] = `
+"💥 MalfunctionError: hook dispatcher is not whole, so no hook of this event ran
+   ├─ absent = <tree>/./node_modules/rhachet/bin/hooks.dispatch/rules.sh
+   └─ fix = install rhachet again, as this repo installs its packages: \`pnpm install\`, or \`npm install\`
+"
+`;

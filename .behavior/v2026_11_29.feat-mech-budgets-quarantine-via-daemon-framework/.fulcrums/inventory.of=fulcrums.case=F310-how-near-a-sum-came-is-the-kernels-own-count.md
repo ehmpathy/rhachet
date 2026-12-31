@@ -1,0 +1,28 @@
+# F310 — how near a sum came is the kernel's own count
+
+- **amended by F332**: its ram figure says that file cache is in it
+- **amended by F330**: `disk` has the skill's own dir too. the rule for the most of a node within a span is `asMechNodeMost`, and a keeper's box is read by it too
+- **amended by F321**: a record's disk figures are of its own skill's role and repo, in its own worktree, whoever called, so they are in a field of their own, `disk`, and no more in `sums`; null for a run with no disk key of its own
+- **amended by F315**: `node` has 8 characters of the boot id
+- **amended by F317**: a gone worktree's nodes go at the next init; those of one that is there stay, for this figure is read off them
+- **amended by F314**: `sums.tree` says whose worktree the two sums are of, and a report reads them for that one
+- **amended 2026-12-30, by a peer review and F312**:
+  - each record names the node its figures are of, `<boot id>.<the node's number>`. each node is read by itself, and the highest of them is printed. so no order of records, no reboot, and no second worktree can hide a peak, and the line below on "a most that is below the one before it" is gone
+  - `used` has every key a sum may have, the two disk keys too. a key with no figure says so, and why
+  - `of` is the node's own role, by F312
+- **fork**: `cost` says how near a role came to its `budget.sum`, and a person sets the sum by it. a total of the records reads low: a skill of another role that a run calls sits in the caller's sum, and what a keeper keeps up is in no record at all
+  - (a) add the root run's name to each record, total by the root's role, and add what the keepers use now
+  - (b) have each record say what the kernel counted in the role's node and the repo's, as that run ended
+- **taken**: (b). a record has `sums`, and per sum: `of`, `width`, `ram`, `ramMost`, `cpu`. the figure is read off those by `asMechSumsNear`
+  - **ram**: the kernel's most never resets, so it can't answer for a span by itself. two records can: where it rose within the span, what it rose to is exact. where it didn't, the most `ram` seen is said, and beside it "never past" that older most
+  - **width**: the highest seen, exact
+  - **cpu**: the highest mean over any one run, so "at least". a rate slows a run, and ends none
+  - a most that is below the one before it is of a new node, as after a reboot
+  - `of` names whose sum it was. so `statistics --by skill` lists under a sum the callees of other roles too, then each keeper with what its box has now
+- **the rung**: eliminate, of our own arithmetic. (a) needs the callee rule, the keeper rule, and the width rule told twice, once in the node and once in the report
+- **what it costs**: a few short reads as a run ends, and five fields per sum in each record
+- **amends**: F150
+- **rework**: clean · **revoke**: two-way
+- **confidence**: 93%. the fields are read on a real node by the tests, not yet by a probe
+- **where**: blueprint, contracts 9 and 17, "what a report costs"; usecase 17; `[g005]`; `case=13`
+- **verdict**: best-guessed 2026-12-30, from a peer review

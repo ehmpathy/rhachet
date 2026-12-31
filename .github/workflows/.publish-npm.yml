@@ -54,6 +54,9 @@ jobs:
             echo "npm $NPM_VERSION >= $MIN_VERSION, ready to use!"
           fi
 
+      - name: set rust # the build compiles the gate
+        uses: ./.github/actions/set-rust
+
       - name: build
         run: npm run build
 

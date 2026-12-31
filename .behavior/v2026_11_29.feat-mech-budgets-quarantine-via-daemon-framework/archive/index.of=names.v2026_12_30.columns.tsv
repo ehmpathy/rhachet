@@ -1,0 +1,39 @@
+# columns the renames shifted in the blueprint's trees, set back. applied once
+start or join the invocation in its node ───►         every line	put the invocation in a node ───►      every line
+execMechInvocation.ts                       start one	execMechInvocation.ts                start one
+getOneHookOfInvoker.ts                    `RHACHET	getOneHookOfInvoker.ts               `RHACHET
+asMechInvocationOutcomeOfWords.ts           what	asMechInvocationOutcomeOfWords.ts    what
+asMechInvocationOfFile.ts                   an invocation	asMechInvocationOfFile.ts            an invocation
+setMechInvocationSettled.ts                 an invocation	setMechInvocationSettled.ts          an invocation
+asMechInvocationOutcomeText.ts              the message	asMechInvocationOutcomeText.ts       the message
+getAllMechInvocationsAlive.ts               the invocations	getAllMechInvocationsAlive.ts        the invocations
+setMechInvocationsWalled.ts                 a cron's	setMechInvocationsWalled.ts          a cron's
+setMechInvocationsLostReaped.ts             invocation	setMechInvocationsLostReaped.ts      invocation
+invoker.rs                    a pid	invoker.rs                   a pid
+daoMechQuarantineOrder/index.ts                   get.one	daoMechQuarantineOrder/index.ts              get.one
+daoMechBudgetStrikes/index.ts                      append	daoMechBudgetStrikes/index.ts                append
+asMechManifestBudgetLayersOfYamlNode.ts      a role's	asMechManifestBudgetLayersOfYamlNode.ts  a role's
+findRolesWithMechManifestFaults.ts               every	findRolesWithMechManifestFaults.ts       every
+setMechQuarantineOrderUnwritten.ts        a marker	setMechQuarantineOrderUnwritten.ts   a marker
+delMechQuarantineOrdersOfGone.ts          a worktree	delMechQuarantineOrdersOfGone.ts     a worktree
+asMechBudgetStrikeWindow.ts                one hour	asMechBudgetStrikeWindow.ts          one hour
+setMechBudgetStrike.ts                     add one	setMechBudgetStrike.ts               add one
+execMechInvocation → MechInvocationOutcome                           [+]	execMechInvocation → MechInvocationOutcome             [+]
+asMechInvocationOutcomeOfWords                            [+]	asMechInvocationOutcomeOfWords                     [+]
+asMechInvocationOutcomeText              to its own	asMechInvocationOutcomeText       to its own
+delMechQuarantineOrdersOfGone                       [+]	delMechQuarantineOrdersOfGone                  [+]
+<invocation>/                    ended whole	<invocation>/             ended whole
+<invokee's invocation>/         a skill it called, with caps of its own	<invocation>/         of a skill it called, with caps of its own
+<box>.calls/<invocation>/            the skills	<box>.calls/<invocation>/     the skills
+execMechInvocation.offlinux.integration.test.ts         macOS	execMechInvocation.offlinux.integration.test.ts   macOS
+gate/gate.invoker.integration.test.ts              a case	gate/gate.invoker.integration.test.ts             a case
+daoMechQuarantineOrder/index.integration.test.ts                  an unparsable	daoMechQuarantineOrder/index.integration.test.ts             an unparsable
+├── run/        [+] gate	├── invocation/ [+] gate
+│       ├── run/	│       ├── invocation/
+one line of the invocation ledger, by its kind	one line of the mech ledger, by its kind
+the invocation ledger record	the mech ledger record
+one call of a skill, with MechInvoked, MechInvoker, and MechInvocationReport: what its invocation used	one time a skill was invoked, with MechInvoked, MechInvoker, and MechInvocationReport: what it used
+ran · a try spent · still	served · a try spent · still
+one of an entry that is gone → an invocation for each entry the unit names that fits it now	one of an entry that is gone → owed to each entry the unit names that fits it now
+any `unseen`: an invocation for each such one, `kept`	any `unseen`: owed to each such one, `kept`
+one that doesn't fit: that invocation goes, and the event with its last one	one that doesn't fit is let go at this entry, and the event with its last entry

@@ -1,8 +1,9 @@
 import { ConstraintError } from 'helpful-errors';
 
-import type { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
+import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 import { getAllRoleModNotsOfSkill } from '@src/domain.operations/mods/getAllRoleModNotsOfSkill';
 
+import { RUN_LACK_OPENERS } from './constants';
 import { discoverSkillExecutables } from './discoverSkillExecutables';
 
 /**
@@ -13,7 +14,7 @@ export const findUniqueSkillExecutable = (input: {
   slugRepo?: string;
   slugRole?: string;
   slugSkill: string;
-}): RoleSkillExecutable => {
+}): RoleSkillFound => {
   // discover skills with filters
   const matches = discoverSkillExecutables({
     repoPath: null,
@@ -31,7 +32,7 @@ export const findUniqueSkillExecutable = (input: {
     }).filter((not) => !input.slugRepo || not.target.repo === input.slugRepo);
     if (nots.length > 0)
       ConstraintError.throw(
-        `no skill "${input.slugSkill}" found — a mod in this repo nots it\n\n${nots
+        `${RUN_LACK_OPENERS.skill.none(input.slugSkill)} — a mod in this repo nots it\n\n${nots
           .map(
             (not) =>
               `  - ${not.modSpecPath} nots ${not.path} (of ${not.target.repo}/${not.target.role})`,
@@ -53,8 +54,8 @@ export const findUniqueSkillExecutable = (input: {
       .join(' ');
 
     const hint = filters
-      ? `no skill "${input.slugSkill}" found with ${filters}`
-      : `no skill "${input.slugSkill}" found in any linked role`;
+      ? `${RUN_LACK_OPENERS.skill.none(input.slugSkill)} with ${filters}`
+      : `${RUN_LACK_OPENERS.skill.none(input.slugSkill)} in any linked role`;
 
     // discover all available skills to show suggestions
     const allSkills = discoverSkillExecutables({
@@ -66,7 +67,7 @@ export const findUniqueSkillExecutable = (input: {
       allSkills.length > 0
         ? `\n\navailable skills:\n${allSkills
             .slice(0, 5)
-            .map((s) => `  - ${s.slug} (repo=${s.slugRepo} role=${s.slugRole})`)
+            .map((s) => `  - ${s.slug} (repo=${s.repo} role=${s.role})`)
             .join(
               '\n',
             )}${allSkills.length > 5 ? `\n  ... and ${allSkills.length - 5} more` : ''}`
@@ -80,11 +81,11 @@ export const findUniqueSkillExecutable = (input: {
   // handle multiple matches
   if (matches.length > 1) {
     const matchList = matches
-      .map((m) => `  - repo=${m.slugRepo} role=${m.slugRole}`)
+      .map((m) => `  - repo=${m.repo} role=${m.role}`)
       .join('\n');
 
     ConstraintError.throw(
-      `multiple skills found for "${input.slugSkill}":\n${matchList}\n\nuse --repo and/or --role to disambiguate`,
+      `${RUN_LACK_OPENERS.skill.many(input.slugSkill)}:\n${matchList}\n\nuse --repo and/or --role to disambiguate`,
       { input, matches },
     );
   }

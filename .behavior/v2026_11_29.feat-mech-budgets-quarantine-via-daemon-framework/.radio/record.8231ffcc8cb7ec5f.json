@@ -1,0 +1,19 @@
+{
+  "key": "8231ffcc8cb7ec5f",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-bhrowser"
+  },
+  "exid": null,
+  "title": "fix(skills): resolve playwright from the role's own package, never the consumer's cwd",
+  "description": "## .what\n\nevery bhrowser skill that reaches playwright through the consumer's cwd fails where the consumer's package manager nests playwright under `rhachet-roles-bhrowser` (pnpm does).\n\n- `browser.start.sh:297`: `npx playwright install chromium …` (the version lookup) finds no playwright from the consumer repo root, so the lookup is empty and `set -e` aborts the start (`💥 MalfunctionError: command failed … line 312`)\n- `browser.lib.sh`: each `node -e \"require('playwright')\"` resolves from the cwd, so it fails the same way\n\n## .repro\n\na pnpm consumer (ehmpathy/rhachet) with `rhachet-roles-bhrowser@0.3.0` as a devDependency:\n\n- `npm list playwright` shows it only under bhrowser\n- `node_modules/.bin/playwright` is absent at the root\n- `rhx browser.start --mode headless` fails at line 312\n\n## .fix (proven in ehmpathy/rhachet via a pnpm patch)\n\n- `browser.lib.sh`: walk up from the lib's real path (`readlink -f`) to the first `node_modules/playwright`, as node's resolver does; set `PLAYWRIGHT_CLI`, and prepend its `node_modules` to `NODE_PATH`, so the `node -e` requires find it\n- `browser.start.sh`: `node \"$PLAYWRIGHT_CLI\" install chromium …` in place of `npx playwright install chromium …`\n- the hints that say `npx playwright install …` name the same cli\n- clamp: an acceptance test from a pnpm consumer whose root lacks playwright",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": null,
+  "heldSeq": 6,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "65"
+}

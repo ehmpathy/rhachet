@@ -28,5 +28,6 @@ export const asBrainHookOfHookDispatchRule = (input: {
         ...(rule.when && { when: rule.when }),
       }),
     }),
+    form: rule.form,
   });
 };

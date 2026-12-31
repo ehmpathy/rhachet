@@ -1,0 +1,277 @@
+import type { ContextCli } from '@src/domain.objects/ContextCli';
+import {
+  MECH_BUDGET_KEYS_LISTED,
+  type MechBudgetKey,
+} from '@src/domain.objects/mech/MechBudgetKey';
+import type { MechBudgetLayers } from '@src/domain.objects/mech/MechBudgetLayers';
+import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
+import type { MechManifestPlaces } from '@src/domain.objects/mech/MechManifestPlaces';
+import type { RoleMechManifest } from '@src/domain.objects/mech/RoleMechManifest';
+import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
+import { ROLE_TRIGG_KINDS } from '@src/domain.objects/RoleTrigg';
+import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
+import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
+import { asMechBudgetOfManifestBudget } from '@src/domain.operations/mech/manifest/asMechBudgetOfManifestBudget';
+import { asRepoMechFileKept } from '@src/domain.operations/mech/manifest/asRepoMechFileKept';
+import { asRepoMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRepoMechManifestOfYaml';
+import { asRoleMechFileKept } from '@src/domain.operations/mech/manifest/asRoleMechFileKept';
+import { asRoleMechManifestModded } from '@src/domain.operations/mech/manifest/asRoleMechManifestModded';
+import { asRoleMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRoleMechManifestOfYaml';
+import { asRoleMechsOfManifest } from '@src/domain.operations/mech/manifest/asRoleMechsOfManifest';
+import { asTriggEntriesAllowed } from '@src/domain.operations/mech/manifest/asTriggEntriesAllowed';
+import {
+  getAllMechManifestsOfRepo,
+  getAllRoleRefsWithDir,
+} from '@src/domain.operations/mech/manifest/getAllMechManifestsOfRepo';
+import { getOneRoleMechFileReadFound } from '@src/domain.operations/mech/manifest/getOneRoleMechFileReadFound';
+import { getOneSkillOfInvoke } from '@src/domain.operations/mech/manifest/getOneSkillOfInvoke';
+
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { asMechBudgetLayersCoherent } from './asMechBudgetLayersCoherent';
+import { asMechDiskCapFaults } from './asMechDiskCapFaults';
+import { asRoleMechManifestCoherent } from './asRoleMechManifestCoherent';
+import { getAllMechBoxesChosen } from './getAllMechBoxesChosen';
+import {
+  getAllMechBudgetsChosen,
+  type MechBudgetChosen,
+  type RoleMechsOfRef,
+} from './getAllMechBudgetsChosen';
+import { getAllMechSources } from './getAllMechSources';
+import { getAllMechTextsLast } from './getAllMechTextsLast';
+
+/**
+ * .what = all that the manifests of a repo say
+ *
+ * .note = `sources` are the files it was read from, each as it was just before the read
+ * .note = `textsNext` are the words to keep, by file, for a later read that a fault hides
+ * .note = `roles` have no entry on a trigg that the repo forbids; `bans` says which those are
+ */
+export interface MechsOfRepo {
+  sources: ReturnType<typeof getAllMechSources>;
+  textsNext: Record<string, string>;
+  roles: RoleMechsOfRef[];
+  chosen: MechBudgetChosen[];
+  boxes: ReturnType<typeof getAllMechBoxesChosen>;
+  repoBudget: MechBudgetLayers;
+  bans: { source: string; reason: string }[];
+  faults: MechManifestFault[];
+}
+
+/**
+ * .what = every manifest here, read as one: what each role has, each limit, and each fault there was
+ * .why = the flat file and the hooks are two results of one read, so neither can differ from the other.
+ *   and what is sound comes back whatever else is not: a fault is in the list, never a throw (`[i020]`)
+ *
+ * .note = what a fault hides stays as it last was, from the words of that file as it was last whole
+ */
+export const getAllMechsOfRepo = async (
+  _input: Record<string, never>,
+  context: ContextCli,
+): Promise<MechsOfRepo> => {
+  const { gitroot } = context;
+
+  // stat each source, then read it: an edit between the two is then seen by the next start
+  const refsWithDir = getAllRoleRefsWithDir({ gitroot });
+  const sources = getAllMechSources({ gitroot, refs: refsWithDir });
+  const reads = getAllMechManifestsOfRepo({ gitroot });
+  const skills = discoverSkillExecutables({ repoPath: gitroot });
+  const faults: MechManifestFault[] = [
+    ...(await getAllFaultsOfTree({ refs: refsWithDir }, context)),
+    ...(reads.repo?.faults ?? []),
+    ...reads.faults,
+  ];
+
+  // each role's own words with its mod over them, and what a fault hides as it last was
+  const textsLast = getAllMechTextsLast({ gitroot });
+  const textsNext: Record<string, string> = {};
+  const roles = reads.roles.flatMap(({ ref, status }): RoleWordsHere[] => {
+    if (status.word === 'gone') return [];
+    if (status.word === 'none') return [{ ref, manifest: null, places: {} }];
+    const [own, mod] = Array.from([status.own, status.mod], (now) => {
+      if (!now) return { manifest: {}, places: {} };
+      const read = getOneRoleMechFileReadFound({
+        gitroot,
+        ref,
+        read: now,
+        skills,
+      });
+      faults.push(...read.faults);
+      const textLast = textsLast[read.file];
+      const textKept = read.lost === 'none' ? read.text : textLast;
+      if (typeof textKept === 'string') textsNext[read.file] = textKept;
+      return asRoleMechFileKept({
+        now: read,
+        last:
+          textLast === undefined
+            ? null
+            : asRoleMechManifestOfYaml({
+                text: textLast,
+                file: read.file,
+                owner: 'here',
+              }).manifest,
+      });
+    });
+    if (!own || !mod) return [];
+    const modded = asRoleMechManifestModded({ role: own, mod });
+    faults.push(...modded.faults);
+    return [{ ref, manifest: modded.manifest, places: modded.places }];
+  });
+
+  // the repo's own words, by the same rule
+  const repo = ((): ReturnType<typeof asRepoMechFileKept> => {
+    if (!reads.repo) return { manifest: {}, places: {} };
+    const { file, lost, text } = reads.repo;
+    const textLast = textsLast[file];
+    const textKept = lost === 'none' ? text : textLast;
+    if (typeof textKept === 'string') textsNext[file] = textKept;
+    return asRepoMechFileKept({
+      now: reads.repo,
+      last:
+        textLast === undefined
+          ? null
+          : asRepoMechManifestOfYaml({ text: textLast, file }).manifest,
+    });
+  })();
+  const repoLayers = asMechBudgetLayersCoherent({
+    budget: repo.manifest.budget ?? {},
+    places: repo.places,
+  });
+  const repoBudget = asRoleMechsOfManifest({
+    repo: '.this',
+    role: '',
+    manifest: { budget: repoLayers.budget },
+    skills: [],
+  }).budget;
+  const triggsOfRepo = ROLE_TRIGG_KINDS.flatMap(
+    (kind) => repo.manifest.triggs?.[kind] ?? [],
+  );
+  const caps = triggsOfRepo.flatMap(({ source, budget }) =>
+    budget
+      ? [{ trigg: source, budget: asMechBudgetOfManifestBudget({ budget }) }]
+      : [],
+  );
+  const bans = triggsOfRepo.flatMap(({ source, forbid }) =>
+    forbid ? [{ source, reason: forbid.reason }] : [],
+  );
+
+  // which skills are keepers, so an entry of one is known in any role
+  const keepers = roles.flatMap(({ ref, manifest }) =>
+    Object.entries(manifest?.skills ?? {}).flatMap(([name, skill]) =>
+      skill.keeper ? [asSkillAddress({ ...ref, skill: name })] : [],
+    ),
+  );
+  const isOfKeeper = (invoke: string): boolean => {
+    const { skill } = getOneSkillOfInvoke({ invoke, skills });
+    return (
+      !!skill &&
+      keepers.includes(asSkillAddress({ ...skill, skill: skill.slug }))
+    );
+  };
+
+  // what each role has, with no value that can't be kept
+  const faultsOfWhole: MechManifestFault[] = [...repoLayers.faults];
+  const mechsOfRoles: RoleMechsOfRef[] = Array.from(
+    roles,
+    ({ ref, manifest, places }) => {
+      const invokes = ROLE_TRIGG_KINDS.flatMap((kind) =>
+        (manifest?.triggs?.[kind] ?? []).flatMap((entry) => [entry.invoke]),
+      );
+      const coherent = manifest
+        ? asRoleMechManifestCoherent({
+            manifest,
+            places,
+            invokesOfKeepers: invokes.filter(isOfKeeper),
+          })
+        : null;
+      faultsOfWhole.push(...(coherent?.faults ?? []));
+      const mechs = asRoleMechsOfManifest({
+        ...ref,
+        manifest: coherent?.manifest ?? null,
+        skills,
+      });
+      const { allowed } = asTriggEntriesAllowed({
+        entries: mechs.triggs,
+        bans,
+      });
+      return { ref, mechs: { ...mechs, triggs: allowed } };
+    },
+  );
+
+  // the limits of each invocation, and of each box
+  const chosen = getAllMechBudgetsChosen({
+    roles: mechsOfRoles,
+    skills,
+    repo: repoBudget,
+    caps,
+  });
+  const boxes = getAllMechBoxesChosen({
+    roles: mechsOfRoles,
+    repo: repoBudget,
+  });
+  faultsOfWhole.push(
+    ...asMechDiskCapFaults({
+      files: [
+        { ref: null, places: repo.places },
+        ...Array.from(roles, ({ ref, places }) => ({ ref, places })),
+      ],
+      used: getAllDiskKeysUsed({ chosen }),
+    }),
+  );
+
+  // a value from last words has no line to name, and was told as it was read
+  faults.push(...faultsOfWhole.filter((fault) => fault.file !== ''));
+
+  return {
+    sources,
+    textsNext,
+    roles: mechsOfRoles,
+    chosen,
+    boxes,
+    repoBudget,
+    bans,
+    faults,
+  };
+};
+
+/**
+ * .what = what one role says of its mechs, its mod included; `manifest` is null where it says naught
+ */
+interface RoleWordsHere {
+  ref: RoleLinkRef;
+  manifest: RoleMechManifest | null;
+  places: MechManifestPlaces;
+}
+
+/**
+ * .what = the fault of an `actors.yml` that hides who carries each role; none where there is no such file
+ * .why = the budgets need no actor. it is told here since this is what each stop reads (F274)
+ */
+const getAllFaultsOfTree = async (
+  input: { refs: RoleLinkRef[] },
+  context: ContextCli,
+): Promise<MechManifestFault[]> => {
+  if (!existsSync(join(context.gitroot, '.agent', 'actors.yml'))) return [];
+  const { getAllRolesOfTree } = await import(
+    '@src/domain.operations/actor/manifest/getAllRolesOfTree'
+  );
+  const { fault } = await getAllRolesOfTree(input, context);
+  return fault ? [fault] : [];
+};
+
+/**
+ * .what = each disk key that a skill's invocations have, by the skill's role
+ */
+const getAllDiskKeysUsed = (input: {
+  chosen: ReturnType<typeof getAllMechBudgetsChosen>;
+}): { ref: RoleLinkRef; key: MechBudgetKey }[] =>
+  input.chosen.flatMap(({ mech: address, limits }) => {
+    const mech = asMechOfAddress({ address });
+    if (!mech) return [];
+    return MECH_BUDGET_KEYS_LISTED.flatMap((key) =>
+      key.startsWith('iron.disk.') && limits[key]
+        ? [{ ref: { repo: mech.repo, role: mech.role }, key }]
+        : [],
+    );
+  });

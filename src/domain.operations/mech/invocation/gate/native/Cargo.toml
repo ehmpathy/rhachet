@@ -1,0 +1,21 @@
+[package]
+name = "mech-gate"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "starts one invocation of a mech, watches it by kernel events, and ends it at its budget"
+
+[[bin]]
+name = "mech-gate"
+path = "src/main.rs"
+
+[dependencies]
+libc = "=0.2.177"
+
+# small, and one start of it is on the path of every hook
+[profile.release]
+opt-level = 2
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

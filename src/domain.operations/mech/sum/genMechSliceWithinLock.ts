@@ -1,0 +1,94 @@
+import { UnexpectedCodePathError } from 'helpful-errors';
+import { sleep } from 'iso-time';
+
+import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
+import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { setFileAtomic } from '@src/infra/setFileAtomic';
+import { execSystemctlUser } from '@src/infra/systemd/execSystemctlUser';
+import { getOneSystemdUserDir } from '@src/infra/systemd/getOneSystemdUserDir';
+
+import { join } from 'node:path';
+import { asMechSliceText, type MechSliceCaps } from './asMechSliceText';
+import { getAllMechSliceKeysUnkept } from './getAllMechSliceKeysUnkept';
+
+const MOUNT = '/sys/fs/cgroup';
+
+/** how often, and how many times, the kernel is asked whether it has a figure by now: a second in all */
+const LOOKS = { every: { milliseconds: 20 }, most: 50 };
+
+/**
+ * .what = `genMechSlice`, for whoever has that slice's lock already
+ *
+ * .note = the files are what counts, and systemd is told only of what it hasn't read. so a call that was cut
+ *   short after its write is finished by the next one
+ */
+export const genMechSliceWithinLock = async (
+  input: { tree: string; slice: string; words: string; caps: MechSliceCaps },
+  context: { path: string },
+): Promise<{ node: string; unkept: MechBudgetKey[] }> => {
+  const { slice, caps } = input;
+  const ask = (args: string[]): Promise<{ stdout: string }> =>
+    execSystemctlUser({
+      args,
+      path: context.path,
+      wait: MECH_BUILTIN_LIMITS.box.unitWait,
+    });
+
+  // its drop-in, as it is to be
+  const path = join(getOneSystemdUserDir(), `${slice}.d`, 'box.conf');
+  const text = asMechSliceText(input);
+  const isWritten = getFileContentOrNull({ path }) === text;
+  if (!isWritten) setFileAtomic({ path, content: text });
+
+  // what systemd, and the kernel by it, have of that
+  const found = await getOneSliceShown({ slice }, { ask });
+  const isRead =
+    isWritten &&
+    !found.isStale &&
+    (found.node === null ||
+      getAllMechSliceKeysUnkept({ node: found.node, caps }).length === 0);
+  if (isRead && found.node) return { node: found.node, unkept: [] };
+  if (!isRead) await ask(['daemon-reload']);
+  await ask(['start', slice]);
+  const { node } = await getOneSliceShown({ slice }, { ask });
+  if (node === null)
+    throw new UnexpectedCodePathError('a slice that started has no node', {
+      slice,
+    });
+
+  // the new figures bind once the kernel has them, and that is after systemd says that it is done
+  for (let looks = 1; ; looks++) {
+    const unkept = getAllMechSliceKeysUnkept({ node, caps });
+    if (unkept.length === 0 || looks >= LOOKS.most) return { node, unkept };
+    await sleep(LOOKS.every);
+  }
+};
+
+/**
+ * .what = a slice as systemd has it: its node, where it is up, and whether its files changed since
+ */
+const getOneSliceShown = async (
+  input: { slice: string },
+  context: { ask: (args: string[]) => Promise<{ stdout: string }> },
+): Promise<{ node: string | null; isStale: boolean }> => {
+  const { stdout } = await context.ask([
+    'show',
+    '-p',
+    'ActiveState,ControlGroup,NeedDaemonReload',
+    input.slice,
+  ]);
+  const shown = Object.fromEntries(
+    stdout.split('\n').flatMap((line) => {
+      const [name = '', ...rest] = line.split('=');
+      return [[name, rest.join('=')]];
+    }),
+  );
+  return {
+    node:
+      shown['ActiveState'] === 'active' && shown['ControlGroup']
+        ? join(MOUNT, shown['ControlGroup'])
+        : null,
+    isStale: shown['NeedDaemonReload'] === 'yes',
+  };
+};

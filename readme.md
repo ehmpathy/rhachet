@@ -48,7 +48,7 @@ rhachet provides multiple entry points for optimal load times:
 
 | entry point        | what                                | when to use                              |
 | ------------------ | ----------------------------------- | ---------------------------------------- |
-| `rhachet`          | full SDK                            | need stitchers, templates, full features |
+| `rhachet`          | full SDK                            | you want it all, from one import         |
 | `rhachet/brains`   | brain objects + operations          | brain discovery, context creation        |
 | `rhachet/actors`   | actor + role objects + operations   | actor creation, role operations          |
 
@@ -56,7 +56,7 @@ rhachet provides multiple entry points for optimal load times:
 
 ```ts
 // full SDK — loads all modules
-import { genActor, genContextBrain, Stitcher } from 'rhachet';
+import { genActor, genContextBrain, RoleRegistry } from 'rhachet';
 
 // brain-focused — loads only brain-related code
 import { genContextBrain, BrainAtom, BrainRepl } from 'rhachet/brains';
@@ -65,7 +65,7 @@ import { genContextBrain, BrainAtom, BrainRepl } from 'rhachet/brains';
 import { genActor, Actor, Role } from 'rhachet/actors';
 ```
 
-use the lightweight entry points when you only need a subset of rhachet functionality. this significantly improves import time for applications that don't need stitchers, templates, or weave composition.
+use the lightweight entry points when you only need a subset of rhachet. they import much faster than the full sdk.
 
 ---
 

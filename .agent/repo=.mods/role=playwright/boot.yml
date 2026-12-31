@@ -1,0 +1,5 @@
+of: bhrowser/playwright@0.3.1
+always:
+  skills:
+    say:
+      - skills/browser.share.sh

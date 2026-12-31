@@ -1,0 +1,21 @@
+name: set-user-manager
+description: start the runner's own systemd user manager, which hands over the cgroups that a budget is kept by
+
+runs:
+  using: composite
+  steps:
+    # a person who logs in has one already; a runner never logs in. root is ci's setup alone: rhachet asks no one for it
+    - name: start it, and wait till it answers
+      shell: bash
+      run: |
+        sudo loginctl enable-linger "$USER"
+        dir="/run/user/$(id -u)"
+        echo "XDG_RUNTIME_DIR=$dir" >> "$GITHUB_ENV"
+        echo "DBUS_SESSION_BUS_ADDRESS=unix:path=$dir/bus" >> "$GITHUB_ENV"
+        export XDG_RUNTIME_DIR="$dir" DBUS_SESSION_BUS_ADDRESS="unix:path=$dir/bus"
+        for _ in $(seq 50); do
+          systemd-run --user --scope --quiet true && break
+          sleep 0.2
+        done
+        systemd-run --user --scope --quiet cat /proc/self/cgroup
+        cat "/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers"

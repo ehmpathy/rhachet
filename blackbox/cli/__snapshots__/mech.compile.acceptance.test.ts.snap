@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`mech.compile.acceptance given: [case1] a repo with a budget, and a slip in two files when: [t0] compiled from a dir below its root then: each fault is told, with where it is and what binds 1`] = `
+"🪝 mech compile
+   ├─ .agent/.cache/repo=rhachet/skill=mech/budgets.tsv
+   └─ 2 faults
+      ├─ .agent/budget.mech.yml:2
+      │  ├─ flow map in block collection must be sufficiently indented and end with a }. mend that line
+      │  └─ meanwhile, what it last had, till it is fixed
+      └─ .agent/repo=.this/role=any/mech.yml:2
+         ├─ skills.use.testdbs
+         ├─ the role has no skill 'use.testdbs'. did you mean 'use.testdb'?
+         └─ meanwhile, what it last had, till it is fixed
+"
+`;
+
+exports[`mech.compile.acceptance given: [case3] a dir with no \`.agent\` in it when: [t0] compiled then: it says so, exits 0, and leaves no dir behind 1`] = `
+"🪝 mech compile
+   └─ no \`.agent\` dir here, so there is no mech
+"
+`;

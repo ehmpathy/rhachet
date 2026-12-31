@@ -63,6 +63,11 @@ if [ "$1" = "boot" ] || [ "$1" = "cost" ]; then
   exec "$SCRIPT_DIR/run" roles "$RHACHET_SUBCOMMAND" "$@"
 fi
 
+# short-circuit the roles group and get (top-level rhachet commands, not skills)
+if [ "$1" = "roles" ] || [ "$1" = "get" ]; then
+  exec "$SCRIPT_DIR/run" "$@"
+fi
+
 # short-circuit keyrack commands (via jit path, not bun binary)
 if [ "$1" = "keyrack" ]; then
   shift

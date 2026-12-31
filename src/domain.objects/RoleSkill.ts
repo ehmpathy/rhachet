@@ -1,50 +1,51 @@
 import { DomainEntity } from 'domain-objects';
 
-import type {
-  RoleSkillContextGetter,
-  RoleSkillThreadsGetter,
-} from './RoleSkillArgGetter';
-import type { GStitcher, Stitcher } from './Stitcher';
+import { MechBudget } from './mech/MechBudget';
 
 /**
- * .what = a skill is an action a role can perform; a route it can weave
- * .why =
- *   - defines a reusable skill you can ask a role to perform
- *   - usable for skill invocation, e.g., via the cli
+ * .what = a skill a role has: the work itself
+ * .why = one shape for each skill, named in a manifest or not
+ *
+ * .note = each key is always present; one with no value is null, never absent
  */
-export interface RoleSkill<TStitcher extends GStitcher> {
+export interface RoleSkill {
   /**
-   * .what = short, unique identifier
-   * .example = "summarize"
+   * .what = whose it is: the repo, or the package's own slug, `.this` among them
+   */
+  repo: string;
+  role: string;
+
+  /**
+   * .what = its file's name, less the extension
+   * .example = "init.bhuild", "git.worktree"
    */
   slug: string;
 
   /**
-   * .what = a full description of the skill
-   * .why = explains what can be expected, how to use it, and details of operation
-   * .note =
-   *   - the first two lines of the readme will be used as a description
+   * .what = where its file is
    */
-  readme: string;
+  path: string;
 
   /**
-   * .what = the route via which the skill is executable
+   * .what = it leaves a process alive on purpose, and why; null for any other
    */
-  route: Stitcher<TStitcher>;
+  keeper: {
+    reason: string;
+  } | null;
 
   /**
-   * .what = how to instantiate the threads for this skill
+   * .what = the limits on its invocations; null = the role's default, then the repo's
    */
-  threads: RoleSkillThreadsGetter<TStitcher['threads'], any>;
-
-  /**
-   * .what = how to instantiate the context for this skill
-   */
-  context: RoleSkillContextGetter<TStitcher['context'], any>;
+  budget: MechBudget | null;
 }
-export class RoleSkill<TStitcher extends GStitcher>
-  extends DomainEntity<RoleSkill<TStitcher>>
-  implements RoleSkill<TStitcher>
-{
-  public static unique = ['slug'] as const;
+export class RoleSkill extends DomainEntity<RoleSkill> implements RoleSkill {
+  public static unique = ['repo', 'role', 'slug'] as const;
+  public static nested = { budget: MechBudget };
 }
+
+/**
+ * .what = a skill as its file alone shows it
+ * .why = `rhx <skill>` finds a file and reads no manifest, so it can't say whether there is a keeper
+ *   or a budget. a null there would be a lie
+ */
+export type RoleSkillFound = Pick<RoleSkill, 'repo' | 'role' | 'slug' | 'path'>;

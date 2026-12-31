@@ -1,3 +1,5 @@
+import { getOneUserRuntimeDir } from '@src/infra/host/getOneUserRuntimeDir';
+
 import { readdirSync } from 'node:fs';
 import { getLoginSessionId } from './getLoginSessionId';
 
@@ -15,14 +17,9 @@ export const getAllKeyrackDaemonSocketPaths = (): {
   socketPath: string;
   owner: string | null;
 }[] => {
-  // guard: getuid only available on POSIX (linux)
-  if (typeof process.getuid !== 'function') {
-    return [];
-  }
-
-  // get runtime dir
-  const uid = process.getuid();
-  const runtimeDir = process.env['XDG_RUNTIME_DIR'] ?? `/run/user/${uid}`;
+  // guard: a runtime dir is by uid, which only POSIX (linux) has
+  const runtimeDir = getOneUserRuntimeDir();
+  if (runtimeDir === null) return [];
 
   // get session to match
   const sessionId = getLoginSessionId({ pid: process.pid });

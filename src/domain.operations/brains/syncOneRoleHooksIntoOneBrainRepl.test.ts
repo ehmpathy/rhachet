@@ -355,6 +355,83 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
     },
   );
 
+  given('[case5] a hook that moved from `hooks.onBrain` to `triggs`', () => {
+    const asRoleOf = (form: BrainHook['form']): HasRepo<Role> => ({
+      ...new Role({
+        slug: 'mechanic',
+        name: 'Mechanic',
+        purpose: 'test role',
+        readme: { uri: 'readme.md' },
+        traits: [],
+        skills: { dirs: { uri: 'skills' }, refs: [] },
+        briefs: { dirs: { uri: 'briefs' } },
+        hooks: {
+          onBrain: {
+            onTool: [
+              {
+                command: 'rhx tide.guard',
+                timeout: 'PT5S',
+                ...(form && { form }),
+              },
+            ],
+          },
+        },
+      }),
+      repo: 'test-registry',
+    });
+    const asFound = (form: BrainHook['form']) =>
+      new BrainHook({
+        author: 'repo=test-registry/role=mechanic',
+        event: 'onTool',
+        command: 'rhx tide.guard',
+        timeout: { seconds: 5 },
+        ...(form && { form }),
+      });
+    const CASES = [
+      {
+        description: 'the brain has it as of the other place',
+        declared: 'triggs',
+        found: 'onBrain',
+        updated: 1,
+      },
+      {
+        description: 'it moved back',
+        declared: undefined,
+        found: 'triggs',
+        updated: 1,
+      },
+      {
+        description: 'the brain has it as of that place',
+        declared: 'triggs',
+        found: 'triggs',
+        updated: 0,
+      },
+      {
+        description: 'the brain keeps no word of the place',
+        declared: 'triggs',
+        found: undefined,
+        updated: 0,
+      },
+    ] as const;
+    CASES.forEach((thisCase, index) =>
+      when(`[t${index}] ${thisCase.description}`, () => {
+        const result = useBeforeAll(async () =>
+          syncOneRoleHooksIntoOneBrainRepl({
+            role: asRoleOf(thisCase.declared),
+            adapter: createMockAdapter([asFound(thisCase.found)]),
+          }),
+        );
+
+        then(`it is ${thisCase.updated ? 'written anew' : 'left'}`, () => {
+          expect(result.hooks.updated).toHaveLength(thisCase.updated);
+          expect(result.hooks.unchanged).toHaveLength(1 - thisCase.updated);
+          expect(result.hooks.created).toEqual([]);
+          expect(result.hooks.deleted).toEqual([]);
+        });
+      }),
+    );
+  });
+
   given('[case4] role with onTalk hooks', () => {
     const role: HasRepo<Role> = {
       ...new Role({

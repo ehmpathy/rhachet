@@ -243,4 +243,30 @@ describe('invokeEnroll (integration)', () => {
       });
     });
   });
+
+  given('[case6] a skill whose disk key fences it in its own dir', () => {
+    const cwd = genTempDir({ slug: 'invokeEnroll-fence' });
+    seedLinkedRole({ cwd });
+
+    when('[t0] it enrolls a clone', () => {
+      const result = useBeforeAll(async () => {
+        process.env.RHACHET_MECH_GATE = '/run/user/1000/x.sock';
+        process.env.RHACHET_MECH_DIR = '.agent/.cache/skill=wax.board';
+        try {
+          return await driveEnroll({ cwd, argv: ['enroll', 'claude'] });
+        } finally {
+          delete process.env.RHACHET_MECH_GATE;
+          delete process.env.RHACHET_MECH_DIR;
+        }
+      });
+
+      then('it says why a clone can not live there, and what to do', () => {
+        expect(result.err).toMatchSnapshot();
+        expect(result.exitCode).toEqual(2);
+      });
+      then('it wrote no actor dir', () => {
+        expect(existsSync(join(cwd, '.agent', '.actors'))).toBe(false);
+      });
+    });
+  });
 });

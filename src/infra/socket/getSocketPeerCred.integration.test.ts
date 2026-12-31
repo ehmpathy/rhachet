@@ -9,6 +9,9 @@ import { createServer, type Server, type Socket } from 'node:net';
 import { join } from 'node:path';
 import { getSocketPeerCred } from './getSocketPeerCred';
 
+// it starts eight programs, one after the other, and a busy box may take a second for each
+jest.setTimeout(30_000);
+
 /**
  * .what = a unix socket whose client end is held by a child process
  * .why = the peer must be a different process than the reader, so a lookup that matched its

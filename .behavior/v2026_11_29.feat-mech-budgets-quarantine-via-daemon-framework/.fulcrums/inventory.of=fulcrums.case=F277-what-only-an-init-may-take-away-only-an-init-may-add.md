@@ -1,0 +1,21 @@
+# F277 — what only an init may take away, only an init may add
+
+- **amended by F285**: on a plain older checkout, the stop never asks for the init alone
+- **amended by F283**: `isMechEntryToAdd` is part of `asMechEntriesPlan` now
+- **fork**: F269 limits what an init takes away while git is midway, and not what it adds. so an entry that the branch took out is installed again in a paused rebase, and stays, `unseen`, once the checkout is back. one whose call and filter the branch edited both is installed beside its newer self, and an event runs by each
+  - (a) take such an entry away again after: no one can tell it from one that is out of view
+  - (b) such an init adds naught at all: then a clone enrolled to help with that very rebase has no sock, and no one can text it
+  - (c) it adds none of the tree's; a role that only a clone carries has its entries with its first carrier
+- **taken**: (c), and for an enroll and an exit on any checkout too, since they have the same gap
+  - `isMechEntryToAdd` alone decides, and the sync and the stop both ask it. so no stop asks for an init that would add naught
+  - a role that a unit names already has its entries. a second clone of it, on an older commit, adds none beside them
+- **the rung**: constrain, and one branch fewer: an enroll no longer has a hand in the tree's crons and socks
+- **what it costs**
+  - a worktree where no init ever ran has no crons till one does. its `prepare` is one, and each stop asks for it
+  - a cron pulled in since the last init is no longer installed by the next enroll. the stop asks for the init, as for one that a clone just wrote
+- **left as it is**: hooks. such an init writes them as that commit declares, by F269
+- **amends**: F47, F192, F203, F217, F269
+- **rework**: clean · **revoke**: two-way
+- **confidence**: 90%. it amends an approved line, that an enroll writes the tree's units, so the wisher is told
+- **where**: blueprint, contracts 5, 13 and 16, codepath f; usecase 9; matrix 8; `[i012]`
+- **verdict**: best-guessed 2026-12-30, from a peer review

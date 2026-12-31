@@ -1,0 +1,235 @@
+import { UnexpectedCodePathError } from 'helpful-errors';
+import type { IsoTimeStamp } from 'iso-time';
+
+import { daoMechNotice } from '@src/access/daos/daoMechNotice';
+import { asMechQuarantineDir } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
+import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike';
+import type {
+  MechInvocationRecord,
+  MechOverhead,
+} from '@src/domain.objects/mech/MechInvocationRecord';
+import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import {
+  type MechLedgerCheck,
+  setMechLedgerRecord,
+} from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
+import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
+import { setMechBudgetStrike } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
+import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
+import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { getHomeDir } from '@src/infra/getHomeDir';
+
+import { join } from 'node:path';
+import { asMechBreachOfInvocation } from './asMechBreachOfInvocation';
+import { asMechInvocationOfFile } from './asMechInvocationOfFile';
+import {
+  asMechInvocationOutcomeText,
+  type MechBreachTold,
+} from './asMechInvocationOutcomeText';
+import { asMechLossText } from './asMechLossText';
+import { asMechOverheadSum } from './genMechOverheadMeter';
+import type { MechTreeDir } from './genMechTreeDir';
+
+/**
+ * .what = pay all that is owed of one invocation, by its file: its strike, the marker where that is the
+ *   third, its line on the ledger; and what its caller is told
+ * .why = the gate that ended it has a millisecond, and these need a lock and a disk. that gate's file has all
+ *   it knew, so where it died, whoever is next can pay as well (`[i008]`)
+ *
+ * .note = twice is once: a strike goes by its record's name, and so does a reader of the ledger
+ * .note = a write that the disk won't take is told and noted as lost, and never tried without end: the cancel
+ *   itself has landed (`[i009]`). any other fault is thrown, and the file stays for the next try
+ */
+export const setMechInvocationSettled = async (
+  input: { slug: string; now: IsoTimeStamp },
+  context: { tree: MechTreeDir; getOverhead: () => MechOverhead },
+): Promise<{ text: string | null; check: MechLedgerCheck }> => {
+  const { slug, now } = input;
+  const { tree, dir } = context.tree;
+  const path = join(dir, 'invocations', slug);
+  const file = getFileContentOrNull({ path });
+
+  // a peer paid for it, and took its file away
+  if (file === null) return { text: null, check: 'not-due' };
+  const told = asMechInvocationOfFile({ text: file });
+  if (!told?.record)
+    throw new UnexpectedCodePathError('an invocation has no record to settle', {
+      path,
+    });
+  const { record } = told;
+  const { skill, trigg } = told;
+
+  // an event of one clone's strikes for that clone alone; any other, for all
+  const clone = trigg.startsWith('sock://') ? told.clone : null;
+
+  // the strike, and at the third the marker
+  const found = asMechBreachOfInvocation({ told });
+  const strike = found
+    ? await getStrikeSettled({
+        ...found,
+        spared: found.breach.kind !== 'orphan' && told.strikes === 'no',
+        settle: () =>
+          setMechBudgetStrike(
+            {
+              skill,
+              trigg,
+              clone,
+              now,
+              strike: asStrike({ ...found, record, left: told.left }),
+            },
+            context,
+          ),
+        dir: asMechQuarantineDir({ place: { kind: 'tree', tree } }),
+      })
+    : null;
+  const breach = found && strike ? { ...found, strike } : null;
+
+  // the records
+  const isStruck = strike?.kind === 'counted';
+  const own = setRecordOrLoss({
+    now,
+    record: {
+      ...record,
+      strike: isStruck && found ? found.breach : null,
+      overhead: asMechOverheadSum({
+        a: record.overhead,
+        b: context.getOverhead(),
+      }),
+    },
+  });
+  const order =
+    isStruck && strike.quarantine?.by === 'this'
+      ? strike.quarantine.order
+      : null;
+  const ofOrder = order
+    ? await setMechQuarantineRecorded(
+        { act: 'set', order, ...order.set, now },
+        context,
+      )
+    : null;
+  const lost = own.lost ?? ofOrder?.lost ?? null;
+
+  // what was lost is told at the next stop too, since a hook, a cron, or a sock has no one who reads this
+  const losses = [
+    ...(strike?.kind === 'lost'
+      ? [
+          asMechLossText({
+            skill,
+            what: 'strike',
+            dir: strike.dir,
+            cause: strike.cause,
+          }),
+        ]
+      : []),
+    ...(strike?.kind === 'counted' &&
+    strike.quarantine?.by === 'this' &&
+    strike.quarantine.marker.kind === 'unwritten'
+      ? [
+          asMechLossText({
+            skill,
+            what: 'quarantine',
+            dir: asMechQuarantineDir({ place: { kind: 'tree', tree } }),
+            cause: strike.quarantine.marker.cause,
+          }),
+        ]
+      : []),
+    ...(lost === null
+      ? []
+      : [
+          asMechLossText({
+            skill,
+            what: 'record',
+            dir: join(getHomeDir(), '.rhachet/ledger'),
+            cause: lost,
+          }),
+        ]),
+  ];
+  if (losses.length > 0)
+    daoMechNotice.set({
+      place: { tree, runtime: dir },
+      notice: {
+        kind: 'write-lost',
+        occurredAt: now,
+        skill,
+        text: losses.join(''),
+      },
+    });
+
+  const text = asMechInvocationOutcomeText({
+    skill,
+    trigg,
+    tree,
+    clone,
+    outcome: record.outcome,
+    report: record.report,
+    breach,
+    procs: told.procs,
+    home: getOneRoleHomeRepo({
+      ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
+      gitroot: tree,
+    }),
+  });
+  return {
+    text:
+      [
+        ...(text ? [text] : []),
+        ...(lost === null ? [] : losses.slice(-1)),
+      ].join('') || null,
+    check: own.check,
+  };
+};
+
+const asStrike = (
+  input: NonNullable<ReturnType<typeof asMechBreachOfInvocation>> & {
+    record: MechInvocationRecord;
+    left: string[];
+  },
+): MechBudgetStrike => {
+  const { record } = input;
+  const stamp = {
+    occurredAt: record.occurredAt,
+    by: record.invoker,
+    record: record.slug,
+  };
+  return input.breach.kind === 'orphan'
+    ? {
+        ...stamp,
+        ...input.breach,
+        left: record.report?.cleanup.left ?? input.left,
+      }
+    : {
+        ...stamp,
+        ...input.breach,
+        also: input.also,
+        slowed: record.report?.slowed ?? null,
+      };
+};
+
+/** a breach of an event that is tried again strikes no one, but a process that was left always does (F180, F193) */
+const getStrikeSettled = async (input: {
+  spared: boolean;
+  settle: () => ReturnType<typeof setMechBudgetStrike>;
+  dir: string;
+}): Promise<MechBreachTold['strike']> => {
+  if (input.spared) return { kind: 'spared' };
+  try {
+    return await input.settle();
+  } catch (error) {
+    const cause = asDiskRefusalOrNull({ error });
+    if (cause === null) throw error;
+    return { kind: 'lost', dir: input.dir, cause };
+  }
+};
+
+const setRecordOrLoss = (
+  input: Parameters<typeof setMechLedgerRecord>[0],
+): { check: MechLedgerCheck; lost: string | null } => {
+  try {
+    return { ...setMechLedgerRecord(input), lost: null };
+  } catch (error) {
+    const lost = asDiskRefusalOrNull({ error });
+    if (lost === null) throw error;
+    return { check: 'not-due', lost };
+  }
+};

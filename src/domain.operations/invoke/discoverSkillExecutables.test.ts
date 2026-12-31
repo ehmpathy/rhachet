@@ -83,8 +83,8 @@ describe('discoverSkillExecutables', () => {
         const result = discoverSkillExecutables({ repoPath: null });
         const initSkill = result.find((s) => s.slug === 'init');
         expect(initSkill).toBeDefined();
-        expect(initSkill?.slugRepo).toBe('.this');
-        expect(initSkill?.slugRole).toBe('any');
+        expect(initSkill?.repo).toBe('.this');
+        expect(initSkill?.role).toBe('any');
       });
 
       then('extracts slug from extensionless file', () => {
@@ -136,10 +136,7 @@ describe('discoverSkillExecutables', () => {
       then('finds skills from both repos', () => {
         const result = discoverSkillExecutables({ repoPath: null });
         expect(result).toHaveLength(2);
-        expect(result.map((s) => s.slugRepo).sort()).toEqual([
-          '.this',
-          'ehmpathy',
-        ]);
+        expect(result.map((s) => s.repo).sort()).toEqual(['.this', 'ehmpathy']);
       });
     });
 
@@ -150,7 +147,7 @@ describe('discoverSkillExecutables', () => {
           slugRepo: '.this',
         });
         expect(result).toHaveLength(1);
-        expect(result[0]?.slugRepo).toBe('.this');
+        expect(result[0]?.repo).toBe('.this');
         expect(result[0]?.slug).toBe('local');
       });
     });
@@ -181,7 +178,7 @@ describe('discoverSkillExecutables', () => {
       then('finds skills from both roles', () => {
         const result = discoverSkillExecutables({ repoPath: null });
         expect(result).toHaveLength(2);
-        expect(result.map((s) => s.slugRole).sort()).toEqual([
+        expect(result.map((s) => s.role).sort()).toEqual([
           'designer',
           'mechanic',
         ]);
@@ -195,7 +192,7 @@ describe('discoverSkillExecutables', () => {
           slugRole: 'mechanic',
         });
         expect(result).toHaveLength(1);
-        expect(result[0]?.slugRole).toBe('mechanic');
+        expect(result[0]?.role).toBe('mechanic');
         expect(result[0]?.slug).toBe('build');
       });
     });
@@ -262,8 +259,8 @@ describe('discoverSkillExecutables', () => {
       then('finds skill from external repo', () => {
         const result = discoverSkillExecutables({ repoPath: null });
         expect(result).toHaveLength(1);
-        expect(result[0]?.slugRepo).toBe('ehmpathy');
-        expect(result[0]?.slugRole).toBe('mechanic');
+        expect(result[0]?.repo).toBe('ehmpathy');
+        expect(result[0]?.role).toBe('mechanic');
         expect(result[0]?.slug).toBe('deploy');
       });
     });
@@ -320,7 +317,7 @@ describe('discoverSkillExecutables', () => {
         const result = discoverSkillExecutables({ repoPath: null });
         expect(result).toHaveLength(1);
         expect(result[0]?.slug).toBe('init.claude');
-        expect(result[0]?.slugRepo).toBe('ehmpathy');
+        expect(result[0]?.repo).toBe('ehmpathy');
       });
     });
 
@@ -460,8 +457,8 @@ describe('discoverSkillExecutables', () => {
           slugRole: 'mechanic',
         });
         expect(result).toHaveLength(1);
-        expect(result[0]?.slugRepo).toBe('.this');
-        expect(result[0]?.slugRole).toBe('mechanic');
+        expect(result[0]?.repo).toBe('.this');
+        expect(result[0]?.role).toBe('mechanic');
       });
     });
 
@@ -474,8 +471,8 @@ describe('discoverSkillExecutables', () => {
           slugSkill: 'init',
         });
         expect(result).toHaveLength(1);
-        expect(result[0]?.slugRepo).toBe('ehmpathy');
-        expect(result[0]?.slugRole).toBe('mechanic');
+        expect(result[0]?.repo).toBe('ehmpathy');
+        expect(result[0]?.role).toBe('mechanic');
         expect(result[0]?.slug).toBe('init');
       });
     });

@@ -48,14 +48,15 @@ load-bearing address as cosmetic. that is exactly the defect the 2026-08-12 disp
 label — a human-readable name for a decryptor (`'vlad@laptop'`), read by a human and by no
 machine. one word, one sense, kept apart from this one by the test above.
 
-## ⚠️ two exids sit near each other, and they are NOT one concept
+## ⚠️ three exids sit near each other, and they are NOT one concept
 
-both are correct. a reader who meets both deserves the note:
+each is correct. a reader who meets two deserves the note:
 
 | field | the external system | the value |
 |-------|--------------------|-----------|
 | `KeyrackKeyHost.exid` | the **vault** that stores the secret | a 1password item id, an aws.params path |
 | `KeyrackKeyReach.exid` | the **reach** the credential opens | `beav@ehmpathy.com`, `github://org=ehmpathy` |
+| a sock event's `exid` | the **publisher** that set the event | `gh:7f3e9a12`, a slack `channel:ts`; one already in the ledger for the same recipient reads `repeat` |
 
 they live on different objects and are **never compared**. the shared word is right — each is
 the id its own external system knows — but neither is a synonym of the other.

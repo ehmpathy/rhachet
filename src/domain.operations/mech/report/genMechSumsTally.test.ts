@@ -1,0 +1,177 @@
+import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
+import type {
+  MechInvocationReport,
+  MechSumUse,
+} from '@src/domain.objects/mech/MechInvocationRecord';
+import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
+import type { IsoQuant } from '@src/infra/quant/IsoQuant';
+
+import { genMechSumsTally } from './genMechSumsTally';
+
+const HERE = { tree: '/a/tree', tree8: '0a1b2c3d' };
+const SURFER = 'surfschool/surfer';
+
+const asSums = (input: {
+  now: IsoQuant<'B'>;
+  max: IsoQuant<'B'> | null;
+  node?: string;
+  tree8?: string;
+}): NonNullable<MechInvocationReport['around']['sums']> => {
+  const asUse = (of: string): MechSumUse => ({
+    of,
+    node: input.node ?? 'b007.1',
+    iron: {
+      cpu: { rate: 'CORE 0.5' },
+      ram: { size: { now: input.now, max: input.max } },
+    },
+    proc: { width: 'TASK 2' },
+  });
+  return {
+    tree8: input.tree8 ?? HERE.tree8,
+    role: asUse('surfschool.surfer'),
+    repo: asUse('*'),
+  };
+};
+
+const getNear = (input: {
+  records: MechLedgerRecord[];
+  of?: string;
+  tree?: typeof HERE | null;
+}) => {
+  const tally = genMechSumsTally({
+    tree: input.tree === undefined ? HERE : input.tree,
+  });
+  for (const record of input.records) tally.add(record);
+  const near = tally.get({
+    sums: [{ of: input.of ?? SURFER, values: { 'iron.ram.size': 'GiB 4' } }],
+  });
+  return Object.fromEntries(near.flatMap((one) => [[one.key, one]]));
+};
+
+describe('genMechSumsTally', () => {
+  test('the kernel’s own figure of the node, beside the sum', () => {
+    const near = getNear({
+      records: [
+        genSampleMechRecord({
+          at: '14:00',
+          sums: asSums({ now: 'GiB 1', max: 'GiB 3' }),
+        }),
+        genSampleMechRecord({
+          at: '14:01',
+          sums: asSums({ now: 'GiB 2', max: 'GiB 3' }),
+        }),
+      ],
+    });
+    expect(near['iron.ram.size']).toEqual({
+      of: SURFER,
+      key: 'iron.ram.size',
+      budget: 'GiB 4',
+      max: { seen: 'GiB 2', neverPast: 'GiB 3' },
+      sure: 'exact',
+    });
+    expect(near['iron.cpu.rate']).toMatchObject({
+      budget: null,
+      max: { seen: 'CORE 0.5' },
+      sure: 'least',
+    });
+    expect(near['proc.width']).toMatchObject({ max: { seen: 'TASK 2' } });
+  });
+
+  test('a key that no one had a figure of is there, with none', () => {
+    const near = getNear({ records: [] });
+    expect(Object.keys(near)).toEqual([
+      'iron.cpu.rate',
+      'iron.ram.size',
+      'iron.disk.size',
+      'iron.disk.rate',
+      'proc.width',
+    ]);
+    for (const one of Object.values(near)) expect(one.max).toEqual(null);
+  });
+
+  test('🔴 a node has the figure of its own worktree, whoever’s record has it', () => {
+    const ofPeer = genSampleMechRecord({
+      at: '14:00',
+      tree: '/a/peer',
+      sums: asSums({ now: 'GiB 2', max: null }),
+    });
+    const ofUsInPeer = genSampleMechRecord({
+      at: '14:01',
+      sums: asSums({ now: 'GiB 9', max: null, tree8: 'ffffffff' }),
+    });
+    const near = getNear({ records: [ofPeer, ofUsInPeer] });
+    expect(near['iron.ram.size']?.max?.seen).toEqual('GiB 2');
+  });
+
+  test('two worktrees at once: the higher, never a blend', () => {
+    const near = getNear({
+      tree: null,
+      records: [
+        genSampleMechRecord({
+          at: '14:00',
+          sums: asSums({ now: 'GiB 2', max: 'GiB 2' }),
+        }),
+        genSampleMechRecord({
+          at: '14:01',
+          sums: asSums({ now: 'GiB 3', max: 'GiB 3', tree8: 'ffffffff' }),
+        }),
+      ],
+    });
+    expect(near['iron.ram.size']?.max).toEqual({
+      seen: 'GiB 3',
+      neverPast: null,
+    });
+  });
+
+  test('🔴 what a skill of a peer role wrote is in its own role’s figure alone', () => {
+    const bundler = genSampleMechRecord({
+      at: '14:00',
+      invoked: {
+        skill: 'skill://repo=reef/role=diver/skill=bundle',
+        trigg: 'call',
+      },
+      sums: asSums({ now: 'GiB 1', max: null }),
+      disk: { size: 'GiB 6', rate: 'MiB/s 5' },
+      diskSums: {
+        role: { size: 'GiB 7', rate: 'MiB/s 5' },
+        repo: { size: 'GiB 8', rate: 'MiB/s 5' },
+      },
+    });
+    const surfer = getNear({ records: [bundler] });
+    expect(surfer['iron.ram.size']?.max?.seen).toEqual('GiB 1');
+    expect(surfer['iron.disk.size']?.max).toEqual(null);
+    const diver = getNear({ records: [bundler], of: 'reef/diver' });
+    expect(diver['iron.ram.size']?.max).toEqual(null);
+    expect(diver['iron.disk.size']?.max?.seen).toEqual('GiB 7');
+    expect(
+      getNear({ records: [bundler], of: '*' })['iron.disk.size']?.max?.seen,
+    ).toEqual('GiB 8');
+  });
+
+  test('who filled it: each skill in the node, the most ram first', () => {
+    const tally = genMechSumsTally({ tree: HERE });
+    const sums = asSums({ now: 'GiB 1', max: null });
+    const skill = 'skill://repo=reef/role=diver/skill=bundle';
+    for (const record of [
+      genSampleMechRecord({ at: '14:00', sums }),
+      genSampleMechRecord({ at: '14:01', sums, ram: { max: 'MiB 60' } }),
+      genSampleMechRecord({
+        at: '14:02',
+        sums,
+        ram: { max: 'MiB 900' },
+        invoked: { skill, trigg: 'call' },
+      }),
+    ])
+      tally.add(record);
+    const fills = tally.fills().filter((one) => one.of === SURFER);
+    expect(fills).toEqual([
+      { of: SURFER, skill, count: 1, ram: 900 * 1024 ** 2 },
+      {
+        of: SURFER,
+        skill: 'skill://repo=surfschool/role=surfer/skill=wax.board',
+        count: 2,
+        ram: 60 * 1024 ** 2,
+      },
+    ]);
+  });
+});

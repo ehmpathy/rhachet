@@ -5,6 +5,7 @@ import type { BrainRepl } from '@src/domain.objects/BrainRepl';
 import type { InvokeOpts } from '@src/domain.objects/InvokeOpts';
 import type { RoleHooksOnDispatch } from '@src/domain.objects/RoleHooksOnDispatch';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
+import { findActorRoleSkillBySlug } from '@src/domain.operations/actor/findActorRoleSkillBySlug';
 import { genActor } from '@src/domain.operations/actor/genActor';
 import { genCloneInmem } from '@src/domain.operations/clone.inmem/genCloneInmem';
 import type { ContextConfigOfUsage } from '@src/domain.operations/config/ContextConfigOfUsage';
@@ -45,11 +46,11 @@ const performActViaIsolatedThreads = async (input: {
         r.roles.map((rr) => rr.slug),
       ),
     });
-  const skill = role.skills.refs.find((s) => s.slug === input.opts.skill);
-  if (!skill)
-    ConstraintError.throw(
-      `unknown skill "${input.opts.skill}" under role "${input.opts.role}"`,
-    );
+  const skill = findActorRoleSkillBySlug({
+    slug: input.opts.skill,
+    role,
+    route: 'rigid',
+  });
 
   // validate rigid skill has output in schema.input
   assureRigidSkillHasOutputInput({ skill });
@@ -57,7 +58,6 @@ const performActViaIsolatedThreads = async (input: {
   // compose opts for isolated threads
   const optsForThreads: InvokeOpts<{
     config: string;
-    mode: 'stitch' | 'actor';
     role: string;
     skill: string;
     brain?: string;
@@ -65,7 +65,6 @@ const performActViaIsolatedThreads = async (input: {
   }> = {
     ...input.opts,
     config: input.config.path,
-    mode: 'actor',
   };
 
   // perform in isolated threads

@@ -1,0 +1,46 @@
+import type { TreeNode } from '@src/utils/asTreeNodeLines';
+
+import type { MechCure } from './getAllMechCures';
+
+/**
+ * .what = what still passes a guard that failed, by its files and its commands, for its denial
+ * .why = a clone that sees every call denied has no reason to try one more, so the denial says which ones
+ *   go through (F198)
+ *
+ * .note = in the order they are of use: a file that keeps an init from its work is before that init
+ */
+export const asMechCureLines = (input: {
+  cures: MechCure[];
+}): { text: string; below: TreeNode[] } => {
+  const isMendable = input.cures.some((cure) => cure.kind !== 'verb');
+  return {
+    text: isMendable
+      ? 'what still passes, each as a call by itself'
+      : 'what still passes, as a call by itself; it was set by hand, so naught in it is broken',
+    below: [
+      ...input.cures.flatMap((cure) =>
+        cure.kind === 'verb' ? [] : [asNodeOfCure({ cure })],
+      ),
+      'rhx roles mech quarantine get · del · snooze',
+      'rhx roles mech cost',
+    ],
+  };
+};
+
+const asNodeOfCure = (input: {
+  cure: Exclude<MechCure, { kind: 'verb' }>;
+}): TreeNode => {
+  const { cure } = input;
+  switch (cure.kind) {
+    case 'actors-file':
+      return "an edit of .agent/actors.yml, which can't be read as it is, so mend it first";
+    case 'install':
+      return `${cure.command}, which puts back a package that isn't installed`;
+    case 'init':
+      return 'rhx init, once the rest is in';
+    case 'read':
+      return { text: 'a read of a file in', below: cure.below };
+    case 'write':
+      return { text: 'an edit of a file in', below: cure.below };
+  }
+};

@@ -441,7 +441,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
    │  ├─ + .agent/repo=bhrain/role=reviewer/briefs
    │  └─ + .agent/repo=bhrain/role=reviewer/skills
    └─ stats
-      ├─ 26 brief(s)
+      ├─ 31 brief(s)
       └─ 4 skill(s)
 
 💡 tip
@@ -496,7 +496,7 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
    │  ├─ + .agent/repo=bhrain/role=reviewer/briefs
    │  └─ + .agent/repo=bhrain/role=reviewer/skills
    └─ stats
-      ├─ 26 brief(s)
+      ├─ 31 brief(s)
       └─ 4 skill(s)
 
 💡 tip

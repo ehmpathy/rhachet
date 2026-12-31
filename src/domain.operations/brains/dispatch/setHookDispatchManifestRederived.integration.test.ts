@@ -14,7 +14,7 @@ const SKILL_REL = '.agent/repo=test/role=tester/skills/guard.sh';
 /**
  * .what = a temp repo with one bash skill, and a manifest whose one row was derived from it
  */
-const genScene = async (input: { slug: string }) => {
+const genScene = async (input: { slug: string; form?: BrainHook['form'] }) => {
   const repoPath = genTempDir({ slug: input.slug });
   mkdirSync(join(repoPath, '.agent/repo=test/role=tester/skills'), {
     recursive: true,
@@ -26,6 +26,7 @@ const genScene = async (input: { slug: string }) => {
     command: './node_modules/.bin/rhx guard --mode hook',
     timeout: 'PT5S',
     filter: { what: 'Bash' },
+    form: input.form,
   });
   const manifestPath = join(repoPath, '.claude', 'hooks.dispatch.manifest');
   mkdirSync(join(repoPath, '.claude'), { recursive: true });
@@ -39,7 +40,7 @@ const genScene = async (input: { slug: string }) => {
 describe('setHookDispatchManifestRederived', () => {
   given('[case1] a manifest whose rows still match their files', () => {
     const scene = useBeforeAll(async () =>
-      genScene({ slug: 'dispatch-rederive-unchanged' }),
+      genScene({ slug: 'dispatch-rederive-unchanged', form: 'triggs' }),
     );
 
     when('[t0] the rules are derived again', () => {
@@ -61,6 +62,10 @@ describe('setHookDispatchManifestRederived', () => {
 
       then('the row reads as the bash skill it was synced as', () => {
         expect(result.rules?.map((rule) => rule.kind)).toEqual(['rhx-skill']);
+      });
+
+      then('it is still of the place it was declared in', () => {
+        expect(result.rules?.[0]?.form).toEqual('triggs');
       });
 
       then('the manifest is not rewritten', () => {

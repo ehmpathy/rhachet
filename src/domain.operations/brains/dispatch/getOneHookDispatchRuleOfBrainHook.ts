@@ -5,48 +5,19 @@ import {
   HookDispatchRule,
   type HookDispatchRuleKind,
 } from '@src/domain.objects/HookDispatchRule';
+import { asCallOfInvoke } from '@src/domain.operations/invoke/asCallOfInvoke';
 import { asRoleFileRunFrame } from '@src/domain.operations/invoke/asRoleFileRunFrame';
+import { asRunTargetFromArgs } from '@src/domain.operations/invoke/asRunTargetFromArgs';
+import { asWordsOfCommand } from '@src/domain.operations/invoke/asWordsOfCommand';
+import { getOneTailAfterBin } from '@src/domain.operations/invoke/getOneTailAfterBin';
+import { asShellAddressOfHook } from '@src/domain.operations/mech/address/asShellAddressOfHook';
 
 import { closeSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { asClaudeEventOfBrainHookEvent } from './asClaudeEventOfBrainHookEvent';
 import { asTimeoutSecondsOfBrainHook } from './asTimeoutSecondsOfBrainHook';
-import {
-  HOOK_DISPATCH_RHX_SHORT_CIRCUITS,
-  HOOK_DISPATCH_RUN_FLAGS,
-} from './constants';
 import { getAllRoleExecutablesBySlug } from './getAllRoleExecutablesBySlug';
 import { isHookMatcherPortable } from './isHookMatcherPortable';
-
-/**
- * .what = the words a shell reads as plain words: no quote, no expansion, no redirect
- * .why = only a command of plain words can be split here exactly as the shell split it; any
- *   other command runs as declared
- */
-const PLAIN_WORDS = /^[A-Za-z0-9_\-./:@=+, ]+$/;
-
-// the route tables of `rhachet run` and `bin/rhx`, each held to its owner by a parity test
-const RUN_FLAGS = new Set(HOOK_DISPATCH_RUN_FLAGS);
-const RHX_SHORT_CIRCUITS = new Set(HOOK_DISPATCH_RHX_SHORT_CIRCUITS);
-
-/**
- * .what = whether commander could read a word as a `rhachet run` flag, in any form it accepts:
- *   the flag alone (`--role`), a long flag with its value glued on (`--role=x`), or a short flag
- *   with its value glued on (`-rx`)
- * .why = such a word past the skill name may be read by rhx, not the skill; uncertain → foreign
- */
-const isRunFlagWord = (input: { word: string }): boolean => {
-  if (RUN_FLAGS.has(input.word)) return true;
-  const flagLong = input.word.startsWith('--')
-    ? input.word.split('=')[0]!
-    : null;
-  if (flagLong && input.word.includes('=') && RUN_FLAGS.has(flagLong))
-    return true;
-  const flagShort = /^-[A-Za-z]/.test(input.word)
-    ? input.word.slice(0, 2)
-    : null;
-  return !!flagShort && RUN_FLAGS.has(flagShort);
-};
 
 /**
  * .what = the dispatcher rule for one declared role hook: its kind, the file it runs, its args
@@ -56,6 +27,8 @@ const isRunFlagWord = (input: { word: string }): boolean => {
  * .note = rhx hands a skill every arg after `run`: `rhx X --mode hook` runs `X.sh --skill X
  *   --mode hook`, and `rhachet run --repo R --role L --init I` runs `I.sh --repo R --role L
  *   --init I`. the rule keeps those args exactly
+ * .note = a skill's call is read by the one reader that every trigg's call has, so a hook runs the same
+ *   skill whose budget binds it (F244)
  * .note = a command this cannot read for certain runs as declared (`foreign`): the same process
  *   claude ran, so its verdict cannot drift
  */
@@ -63,7 +36,7 @@ export const getOneHookDispatchRuleOfBrainHook = (input: {
   hook: BrainHook;
   repoPath: string;
 }): HookDispatchRule => {
-  const { hook } = input;
+  const { hook, repoPath } = input;
 
   // a matcher the dispatcher's bash would read otherwise than claude did is refused here, at sync
   const matcher = hook.filter?.what ?? '*';
@@ -79,6 +52,7 @@ export const getOneHookDispatchRuleOfBrainHook = (input: {
     );
 
   // the fields every kind shares, as the claude adapter would write them
+  const { call } = asCallOfInvoke({ invoke: hook.command });
   const shared = {
     event: asClaudeEventOfBrainHookEvent({ event: hook.event }),
     matcher,
@@ -86,23 +60,38 @@ export const getOneHookDispatchRuleOfBrainHook = (input: {
     author: hook.author,
     command: hook.command,
     when: hook.filter?.when ?? null,
+    form: hook.form ?? 'onBrain',
+    shell: call
+      ? null
+      : getOneShellAddressOfAuthor({
+          author: hook.author,
+          command: hook.command,
+          repoPath,
+        }),
   };
-  const ofKind = (body: {
-    kind: HookDispatchRuleKind;
-    path: string;
-    frame: string;
-    args: string[];
-  }): HookDispatchRule =>
-    asRuleRefusedOnRowBreaker({
+  const ofKind = (body: RuleBody): HookDispatchRule =>
+    asRuleRefusedOnLineBreaker({
       rule: new HookDispatchRule({ ...shared, ...body }),
     });
   const asForeign = () =>
     ofKind({ kind: 'foreign', path: '', frame: '', args: [] });
 
-  // only plain words split here exactly as the shell split them
-  const command = hook.command.trim();
-  if (!PLAIN_WORDS.test(command)) return asForeign();
-  const words = command.split(/ +/);
+  // a skill's call → the skill file rhx would find
+  if (call)
+    return getOneRuleOfRoleFile({
+      repoPath,
+      dir: 'skills',
+      slug: call.skill,
+      slugRepo: call.repo,
+      slugRole: call.role,
+      args: call.args,
+      ofKind,
+      asForeign,
+    });
+
+  // only a command that needs no shell can be split here exactly as the shell split it
+  const { words } = asWordsOfCommand({ command: hook.command });
+  if (!words) return asForeign();
 
   // `bash <path> [args]` → the file, run as bash ran it
   if (words[0] === 'bash' && words[1] && !words[1].startsWith('-'))
@@ -113,57 +102,60 @@ export const getOneHookDispatchRuleOfBrainHook = (input: {
       args: words.slice(2),
     });
 
-  // `rhx <skill> [args]` → the skill file rhx would find
-  const rhxTail = asTailAfterBin({ words, bin: 'rhx' });
-  if (rhxTail) {
-    const [slug, ...rest] = rhxTail;
-    if (!slug || slug.startsWith('-') || RHX_SHORT_CIRCUITS.has(slug))
-      return asForeign();
-    if (rest.some((word) => isRunFlagWord({ word }))) return asForeign();
+  // `rhachet run --init X [--repo R] [--role L] [args]` → the init file rhx would find
+  const [verb, ...args] = getOneTailAfterBin({ words, bin: 'rhachet' }) ?? [];
+  const target = verb === 'run' ? asRunTargetFromArgs({ args }) : null;
+  const isRefusedByRun = args.some((word) => word.startsWith('--attempts'));
+  if (target?.init && !isRefusedByRun)
     return getOneRuleOfRoleFile({
-      repoPath: input.repoPath,
-      dir: 'skills',
-      slug,
-      slugRepo: null,
-      slugRole: null,
-      args: ['--skill', slug, ...rest],
-      ofKind,
-      asForeign,
-    });
-  }
-
-  // `rhachet run --skill|--init X [--repo R] [--role L] [args]` → the file rhx would find
-  const rhachetTail = asTailAfterBin({ words, bin: 'rhachet' });
-  if (rhachetTail && rhachetTail[0] === 'run') {
-    const args = rhachetTail.slice(1);
-    const flags = asRunFlagsLead({ words: args });
-    if (!flags) return asForeign();
-    const isSkill = !!flags.skill && !flags.init;
-    const isInit = !!flags.init && !flags.skill;
-    if (!isSkill && !isInit) return asForeign();
-    return getOneRuleOfRoleFile({
-      repoPath: input.repoPath,
-      dir: isSkill ? 'skills' : 'inits',
-      slug: (isSkill ? flags.skill : flags.init)!,
-      slugRepo: flags.repo,
-      slugRole: flags.role,
+      repoPath,
+      dir: 'inits',
+      slug: target.init,
+      slugRepo: target.repo,
+      slugRole: target.role,
       args,
       ofKind,
       asForeign,
     });
-  }
 
   // any other command runs as declared
   return asForeign();
 };
 
 /**
- * .what = the rule as given, or a refusal when any of its fields holds a newline or a field
- *   separator
- * .why = every field lands in one manifest row; such a character would split the row, and the
- *   dispatcher would read a rule no role declared. refused here, at sync, for every field
+ * .what = the part of a rule that differs by its kind
  */
-const asRuleRefusedOnRowBreaker = (input: {
+type RuleBody = Pick<HookDispatchRule, 'path' | 'frame' | 'args'> & {
+  kind: HookDispatchRuleKind;
+};
+
+/**
+ * .what = the address of a plain command, by the role its author names; null where the author is no
+ *   role, so there is no dir to look in
+ */
+const getOneShellAddressOfAuthor = (input: {
+  author: string;
+  command: string;
+  repoPath: string;
+}): string | null => {
+  const [, repo, role] =
+    /^repo=([^/\s]+)\/role=([^/\s]+)$/.exec(input.author) ?? [];
+  if (!repo || !role) return null;
+  return asShellAddressOfHook({
+    repo,
+    role,
+    command: input.command,
+    repoPath: input.repoPath,
+  });
+};
+
+/**
+ * .what = the rule as given, or a refusal where any of its fields has a line's end or a field
+ *   separator in it
+ * .why = every field lands on one line of the manifest; such a character would split that line, and
+ *   the dispatcher would read a rule no role declared. refused here, at sync, for every field
+ */
+const asRuleRefusedOnLineBreaker = (input: {
   rule: HookDispatchRule;
 }): HookDispatchRule => {
   const { rule } = input;
@@ -174,13 +166,15 @@ const asRuleRefusedOnRowBreaker = (input: {
     path: rule.path,
     frame: rule.frame,
     when: rule.when ?? '',
-    ...Object.fromEntries(rule.args.map((arg, at) => [`args[${at}]`, arg])),
+    ...Object.fromEntries(
+      Array.from(rule.args, (arg, at) => [`args[${at}]`, arg]),
+    ),
   };
-  const fieldsBroken = Object.entries(fields)
-    .filter(([, value]) =>
-      ['\n', '\r', '\x1e', '\x1f'].some((char) => value.includes(char)),
-    )
-    .map(([name]) => name);
+  const fieldsBroken = Object.entries(fields).flatMap(([name, value]) =>
+    ['\n', '\r', '\x1e', '\x1f'].some((char) => value.includes(char))
+      ? [name]
+      : [],
+  );
   if (fieldsBroken.length)
     throw new ConstraintError('a role hook holds a line break', {
       author: rule.author,
@@ -189,80 +183,6 @@ const asRuleRefusedOnRowBreaker = (input: {
       hint: 'declare the hook on one line, in the role that authors it',
     });
   return rule;
-};
-
-/**
- * .what = the words after a bin name, reached as `<bin>`, `./node_modules/.bin/<bin>`, or `npx <bin>`
- */
-const asTailAfterBin = (input: {
-  words: string[];
-  bin: string;
-}): string[] | null => {
-  const [first, second] = input.words;
-  if (first === input.bin || first === `./node_modules/.bin/${input.bin}`)
-    return input.words.slice(1);
-  if (first === 'npx' && second === input.bin) return input.words.slice(2);
-  return null;
-};
-
-/**
- * .what = the run flags that lead a `rhachet run` tail, read as commander reads them; null when
- *   a run flag also shows up past the lead, where the read is no longer certain
- */
-const asRunFlagsLead = (input: {
-  words: string[];
-}): {
-  skill: string | null;
-  init: string | null;
-  repo: string | null;
-  role: string | null;
-} | null => {
-  const keyOf: Record<string, 'skill' | 'init' | 'repo' | 'role'> = {
-    '--skill': 'skill',
-    '-s': 'skill',
-    '--init': 'init',
-    '-i': 'init',
-    '--repo': 'repo',
-    '--role': 'role',
-    '-r': 'role',
-  };
-
-  // read the words two at a time, as commander reads flag pairs
-  const pairs = Array.from(
-    { length: Math.ceil(input.words.length / 2) },
-    (_, at) => ({
-      key: keyOf[input.words[at * 2]!],
-      value: input.words[at * 2 + 1],
-    }),
-  );
-
-  // the lead: each pair before the first that is not a run flag with a value
-  // .note = a deliberate local read: commander parses pairs until the first unknown word
-  const indexEnd = pairs.findIndex(
-    (pair) => !pair.key || !pair.value || pair.value.startsWith('-'),
-  );
-  const pairsLead = pairs
-    .slice(0, indexEnd < 0 ? pairs.length : indexEnd)
-    .flatMap((pair) =>
-      pair.key && pair.value ? [{ key: pair.key, value: pair.value }] : [],
-    );
-
-  // a flag given twice, or a run flag past the lead, is a read rhx may not make; uncertain → null
-  const keysLead = pairsLead.map((pair) => pair.key);
-  if (new Set(keysLead).size !== keysLead.length) return null;
-  const wordsPast = input.words.slice(pairsLead.length * 2);
-  if (wordsPast.some((word) => isRunFlagWord({ word }))) return null;
-
-  // the value of each run flag the lead names
-  const getValueOfFlag = (
-    key: 'skill' | 'init' | 'repo' | 'role',
-  ): string | null => pairsLead.find((pair) => pair.key === key)?.value ?? null;
-  return {
-    skill: getValueOfFlag('skill'),
-    init: getValueOfFlag('init'),
-    repo: getValueOfFlag('repo'),
-    role: getValueOfFlag('role'),
-  };
 };
 
 /**
@@ -275,12 +195,7 @@ const getOneRuleOfRoleFile = (input: {
   slugRepo: string | null;
   slugRole: string | null;
   args: string[];
-  ofKind: (body: {
-    kind: HookDispatchRuleKind;
-    path: string;
-    frame: string;
-    args: string[];
-  }) => HookDispatchRule;
+  ofKind: (body: RuleBody) => HookDispatchRule;
   asForeign: () => HookDispatchRule;
 }): HookDispatchRule => {
   // exactly one file, or rhx itself would refuse; that refusal stays rhx's own

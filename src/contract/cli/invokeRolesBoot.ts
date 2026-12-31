@@ -9,10 +9,17 @@ import { getOneBootSourceRequest } from './getOneBootSourceRequest';
 /**
  * .what = adds the "roles boot" subcommand to the CLI
  * .why = outputs role resources (briefs and skills) with stats for context load
- * .how = resolves repo and role via .agent/ scan, then delegates to bootRoleResources
+ * .how = finds repo and role via .agent/ scan, then delegates to bootRoleResources
+ *
+ * .note = answers its own command, for `roles boot cost` to nest below. each flag after `cost` is that
+ *   verb's own only where the program itself has `enablePositionalOptions`, as both entries do
  */
-export const invokeRolesBoot = ({ command }: { command: Command }): void => {
-  command
+export const invokeRolesBoot = ({
+  command,
+}: {
+  command: Command;
+}): { bootCommand: Command } => {
+  const bootCommand = command
     .command('boot')
     .description('boot context from role resources (briefs and skills)')
     .option('--repo <slug>', 'the repository slug for the role')
@@ -52,4 +59,5 @@ export const invokeRolesBoot = ({ command }: { command: Command }): void => {
         await bootRoleResources({ ...request, subjects });
       },
     );
+  return { bootCommand };
 };

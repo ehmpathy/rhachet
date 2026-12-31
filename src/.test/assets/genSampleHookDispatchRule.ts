@@ -18,5 +18,7 @@ export const genSampleHookDispatchRule = (
     args: [],
     command: 'echo hi',
     when: null,
+    form: 'onBrain',
+    shell: null,
     ...input,
   });

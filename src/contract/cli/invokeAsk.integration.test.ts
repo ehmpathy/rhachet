@@ -4,215 +4,148 @@ import { getError, given, then, when } from 'test-fns';
 import { TEST_FIXTURE_DIRECTORY } from '@src/.test/directory';
 import { EXAMPLE_REGISTRY } from '@src/.test/example.use.repo/example.echoRegistry';
 import { genMockContextConfigOfUsage } from '@src/.test/genMockContextConfigOfUsage';
+import { asLogLines } from '@src/.test/infra/asLogLines';
 import type { BrainRepl } from '@src/domain.objects/BrainRepl';
-import { Role } from '@src/domain.objects/Role';
+import type { RoleHooksOnDispatch } from '@src/domain.objects/RoleHooksOnDispatch';
 
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { invokeAsk } from './invokeAsk';
 
-describe('invokeAsk (integration)', () => {
-  // config path is required for nested attempts to be explicitly declared
-  const configPath = path.resolve(
-    TEST_FIXTURE_DIRECTORY,
-    './example.use.repo/example.rhachet.use.ts',
-  );
+const EXAMPLE_REPO = path.join(TEST_FIXTURE_DIRECTORY, 'example.use.repo');
 
-  given(
-    'a CLI program with invokeAsk registered, with EXAMPLE_REGISTRY (stitch-mode)',
-    () => {
-      const program = new Command();
-
-      // register with mock context for stitch-mode tests
-      const stitchContext = genMockContextConfigOfUsage({
-        isExplicit: true,
-        explicitPath: configPath,
-        registries: [EXAMPLE_REGISTRY],
-        brains: [],
-        hooks: null,
-      });
-      invokeAsk({ program }, stitchContext);
-
-      when('a valid echo skill is invoked with ask input', () => {
-        then('it should execute the skill successfully', async () => {
-          const args = [
-            'ask',
-            '--role',
-            'echoer',
-            '--skill',
-            'echo',
-            '--ask',
-            'hello',
-          ];
-          await program.parseAsync(args, { from: 'user' });
-        });
-      });
-
-      when('an invalid skill is provided', () => {
-        then('it should throw a bad request error', async () => {
-          const args = ['ask', '--role', 'echoer', '--skill', 'unknown', 'hi'];
-          const error = await getError(() =>
-            program.parseAsync(args, { from: 'user' }),
-          );
-          expect(error?.message).toContain('no skill named');
-        });
-      });
-
-      when('an invalid role is provided', () => {
-        then('it should throw a missing role error', async () => {
-          const args = ['ask', '--role', 'badrole', '--skill', 'echo', 'hi'];
-          const error = await getError(() =>
-            program.parseAsync(args, { from: 'user' }),
-          );
-          expect(error?.message).toContain('no role named');
-        });
-      });
-
-      when('a valid echo skill with attempts is invoked', () => {
-        then('it should execute the skill successfully', async () => {
-          const args = [
-            'ask',
-            '--role',
-            'echoer',
-            '--skill',
-            'echo',
-            '--ask',
-            'hello',
-            '--attempts',
-            '3',
-          ];
-          await program.parseAsync(args, { from: 'user' });
-        });
-      });
-    },
-  );
-
-  given(
-    'a CLI program with invokeAsk registered (actor mode, no --skill)',
-    () => {
-      // create a mock brain for testing
-      const mockBrain: BrainRepl = {
-        repo: 'mock',
-        slug: 'test-brain',
-        description: 'mock brain for testing',
-        ask: jest.fn().mockResolvedValue('mock response'),
-        act: jest.fn().mockResolvedValue({ result: 'mock result' }),
-      } as unknown as BrainRepl;
-
-      // create test role with proper structure
-      const testRole = new Role({
-        slug: 'tester',
-        name: 'Tester',
-        purpose: 'test role for integration tests',
-        readme: { uri: '.test/readme.md' }, // 'a role for testing invokeAsk',
-        traits: [],
-        skills: {
-          dirs: { uri: '.agent/repo=.this/role=tester/skills' },
-          refs: [],
-        },
-        briefs: { dirs: { uri: '.agent/repo=.this/role=tester/briefs' } },
-      });
-
-      const testRegistry = {
-        slug: '.this',
-        readme: { uri: '.test/readme.md' },
-        roles: [testRole],
-      };
-
-      // create .agent/ directory structure for tester role
-      const briefsDir = path.resolve(
-        process.cwd(),
-        '.agent/repo=.this/role=tester/briefs',
-      );
-
-      beforeAll(() => {
-        if (!existsSync(briefsDir)) {
-          mkdirSync(briefsDir, { recursive: true });
-          writeFileSync(
-            path.join(briefsDir, 'testing.brief.md'),
-            '# Testing Brief\n\nGuidelines for testing.\n',
-          );
-        }
-      });
-
-      afterAll(() => {
-        const agentDir = path.resolve(
-          process.cwd(),
-          '.agent/repo=.this/role=tester',
-        );
-        rmSync(agentDir, { recursive: true, force: true });
-      });
-
-      const program = new Command();
-      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-
-      beforeEach(() => {
-        logSpy.mockClear();
-        jest.clearAllMocks();
-      });
-
-      // register with mock context for actor-mode tests
-      const actorContext = genMockContextConfigOfUsage({
-        isExplicit: true,
-        explicitPath: configPath,
-        registries: [testRegistry],
-        brains: [mockBrain],
-        hooks: null,
-      });
-      invokeAsk({ program }, actorContext);
-
-      when('a valid role and prompt are provided (no --skill)', () => {
-        then('it should invoke actor.ask with the prompt', async () => {
-          const args = ['ask', '--role', 'tester', '--ask', 'hello world'];
-          await program.parseAsync(args, { from: 'user' });
-
-          expect(mockBrain.ask).toHaveBeenCalledTimes(1);
-          expect(logSpy).toHaveBeenCalledWith(
-            expect.stringContaining('ask fluid skill repo=.this/role=tester'),
-          );
-        });
-      });
-
-      when('an invalid role is provided (no --skill)', () => {
-        then('it should throw a missing role error', async () => {
-          const args = ['ask', '--role', 'badrole', '--ask', 'hi'];
-          const error = await getError(() =>
-            program.parseAsync(args, { from: 'user' }),
-          );
-          expect(error?.message).toContain('no role named');
-        });
-      });
-
-      when('no prompt is provided (no --skill)', () => {
-        then('it should throw requiring --ask', async () => {
-          const args = ['ask', '--role', 'tester'];
-          const error = await getError(() =>
-            program.parseAsync(args, { from: 'user' }),
-          );
-          expect(error?.message).toContain('--ask is required');
-        });
-      });
-    },
-  );
-
-  given('a CLI program with no brains (actor mode)', () => {
-    const program = new Command();
-
-    // register with mock context that has no brains
-    const noBrainsContext = genMockContextConfigOfUsage({
+/**
+ * .what = a program with `ask` alone, that throws where commander would exit
+ */
+const genProgram = (input: {
+  brains: BrainRepl[];
+  hooks?: RoleHooksOnDispatch;
+}): Command => {
+  const program = new Command();
+  invokeAsk(
+    { program },
+    genMockContextConfigOfUsage({
       isExplicit: true,
-      explicitPath: configPath,
+      explicitPath: path.join(EXAMPLE_REPO, 'example.rhachet.use.ts'),
       registries: [EXAMPLE_REGISTRY],
-      brains: [],
-      hooks: null,
-    });
-    invokeAsk({ program }, noBrainsContext);
+      brains: input.brains,
+      hooks: input.hooks ?? null,
+    }),
+  );
+  program.commands.forEach((command) =>
+    command.exitOverride().configureOutput({ writeErr: () => {} }),
+  );
+  return program;
+};
 
-    when('ask command is invoked without --skill', () => {
-      then('it should throw error about no brains', async () => {
-        const args = ['ask', '--role', 'echoer', '--ask', 'hello'];
+describe('invokeAsk (integration)', () => {
+  const brainAsk = jest.fn().mockResolvedValue('mock response');
+  const brain = {
+    repo: 'mock',
+    slug: 'test-brain',
+    description: 'mock brain for tests',
+    ask: brainAsk,
+    act: jest.fn(),
+  } as unknown as BrainRepl;
+
+  const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  beforeEach(() => {
+    logSpy.mockClear();
+    brainAsk.mockClear();
+  });
+
+  // the role's briefs are looked up from the cwd
+  const originalCwd = process.cwd();
+  beforeAll(() => process.chdir(EXAMPLE_REPO));
+  afterAll(() => process.chdir(originalCwd));
+
+  given('a program with a role and a brain', () => {
+    when('a valid role and prompt are given', () => {
+      then('the brain is asked, with the prompt', async () => {
+        await genProgram({ brains: [brain] }).parseAsync(
+          ['ask', '--role', 'echoer', '--ask', 'hello world'],
+          { from: 'user' },
+        );
+        expect(brainAsk).toHaveBeenCalledTimes(1);
+        expect(brainAsk.mock.calls[0]![0].prompt).toContain('hello world');
+        expect(asLogLines(logSpy).join('\n')).toContain(
+          '💧 ask fluid skill repo=echo/role=echoer',
+        );
+      });
+    });
+
+    when('the role is not in any registry', () => {
+      then('it is refused, by name', async () => {
         const error = await getError(() =>
-          program.parseAsync(args, { from: 'user' }),
+          genProgram({ brains: [brain] }).parseAsync(
+            ['ask', '--role', 'badrole', '--ask', 'hi'],
+            { from: 'user' },
+          ),
+        );
+        expect(error?.message).toContain('no role named');
+      });
+    });
+
+    when('no prompt is given', () => {
+      then('it is refused, and names --ask', async () => {
+        const error = await getError(() =>
+          genProgram({ brains: [brain] }).parseAsync(
+            ['ask', '--role', 'echoer'],
+            { from: 'user' },
+          ),
+        );
+        expect(error?.message).toContain('--ask is required');
+      });
+    });
+
+    // an ask names no skill; `act` does
+    for (const [flag, value] of [
+      ['--skill', 'echo'],
+      ['--attempts', '3'],
+      ['--concurrency', '2'],
+    ] as const) {
+      when(`${flag} is given`, () => {
+        then('it is refused as an unknown option', async () => {
+          const error = await getError(() =>
+            genProgram({ brains: [brain] }).parseAsync(
+              ['ask', '--role', 'echoer', '--ask', 'hi', flag, value],
+              { from: 'user' },
+            ),
+          );
+          expect(error?.message).toContain(`unknown option '${flag}'`);
+          expect(brainAsk).toHaveBeenCalledTimes(0);
+        });
+      });
+    }
+  });
+
+  given('a program with an onInvokeAskInput hook', () => {
+    when('a prompt is given', () => {
+      then('the brain is asked what the hook made of it', async () => {
+        await genProgram({
+          brains: [brain],
+          hooks: {
+            onInvokeAskInput: [
+              (input) => ({ ...input, ask: `${input.ask}, and be brief` }),
+            ],
+          },
+        }).parseAsync(['ask', '--role', 'echoer', '--ask', 'hello'], {
+          from: 'user',
+        });
+        expect(brainAsk.mock.calls[0]![0].prompt).toContain(
+          'hello, and be brief',
+        );
+      });
+    });
+  });
+
+  given('a program with no brains', () => {
+    when('a valid role and prompt are given', () => {
+      then('it is refused, since no brain is there', async () => {
+        const error = await getError(() =>
+          genProgram({ brains: [] }).parseAsync(
+            ['ask', '--role', 'echoer', '--ask', 'hello'],
+            { from: 'user' },
+          ),
         );
         expect(error?.message).toContain('no brains available');
       });

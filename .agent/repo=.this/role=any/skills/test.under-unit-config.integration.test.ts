@@ -264,6 +264,27 @@ describe('test.under-unit-config', () => {
     });
   });
 
+  given('[case9] a caller names a dir by --under', () => {
+    when('[t0] some integration tests are below it', () => {
+      const result = runSkill({ args: ['--under', 'src/infra/host'] });
+
+      then('each of them runs, and no unit test does', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('getOneUserRuntimeDir.integration.test.ts');
+        expect(result.stdout).not.toMatch(/PASS .*[^n]\.test\.ts/);
+      });
+    });
+
+    when('[t1] it is no dir', () => {
+      const result = runSkill({ args: ['--under', 'src/absent'] });
+
+      then('it refuses with exit 2, the class, and a pointer to help', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case8] a caller rewrites the snapshots of the files named', () => {
     when('[t0] --resnap is passed', () => {
       const result = runSkill({

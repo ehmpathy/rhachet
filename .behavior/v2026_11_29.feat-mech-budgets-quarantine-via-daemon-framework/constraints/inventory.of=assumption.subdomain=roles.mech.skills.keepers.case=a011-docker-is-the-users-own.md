@@ -1,0 +1,30 @@
+# a011 — docker is the user's own
+
+## .claim
+
+where a keeper starts a container, docker is rootless and uses systemd for its cgroups. so a container sits under the user's own
+systemd, and a slice of the user's can be named as its parent.
+
+## .evidence
+
+- every keeper probe ran on such a docker: `rhx mech.container.probe`, `rhx mech.keeper.count.probe`, `rhx mech.keeper.shut.probe`,
+  2026-12-29 (F112, F151)
+- a root docker puts its containers under the system's systemd, where the user can neither make a slice nor cap one
+
+## .strength
+
+medium: true of the commander's box; not of a stock ubuntu box, nor of a github runner, whose docker is root's
+
+## .blast radius
+
+the kept container has no limit, no strike, and no quarantine that shuts it. the keeper's own invocation is under its budget as ever, and so
+is a kept process that is no container
+
+## .on break
+
+surfaced: the invocation goes on, exit 0. it says that the container is outside its budget, and how to set up a rootless docker; the stop says so
+once per turn, as for a container that was up before (`case=19` [t5], F166)
+
+## .review-by
+
+2027-05-30

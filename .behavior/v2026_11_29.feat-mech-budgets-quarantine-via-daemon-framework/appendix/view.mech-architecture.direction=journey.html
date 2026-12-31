@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roles.mech, as a trace over time</title>
+<!--
+token plan
+  subject: a process trace (strace, journalctl) read left to right. the page is a printout of one.
+  color, each with one job:
+    ground #F3F5F6  cool printout grey
+    ink    #1E2B35  slate text and rules
+    os     #4A6A8C  what the os does (a timer, a socket unit)
+    rhx    #1F6B5C  a short rhachet run
+    skill  #8E5B12  the budgeted work: one run of a skill
+    keeper #5A4F8E  a skill whose process lives past its run
+    refuse #A8322F  a refusal, a cancel, a quarantine
+  type: the system sans for prose; monospace only for commands and ids, where fixed width carries sense.
+  layout: one trace per wake. lanes are the actors, top to bottom; columns are the order of steps.
+    +-------------+---+---+---+---+---+---+
+    | who         | 1 | 2 | 3 | 4 | 5 | 6 |
+    | keeper      |===========================|
+    | os          |   |[]|   |       |       |
+    | rhx         |   |  [==]|       |       |
+    | skill       |   |      [=====] | ///// |
+    +-------------+---+---+---+---+---+---+
+  principle: the hatched stretch, where no rhachet process lives, is the memorable element.
+-->
+<style>
+:root {
+  --ground: #F3F5F6; --ink: #1E2B35; --rule: #B9C3CA; --soft: #3D4C57;
+  --os: #4A6A8C; --os-fill: #DDE6EF;
+  --rhx: #1F6B5C; --rhx-fill: #D2EAE3;
+  --skill: #8E5B12; --skill-fill: #F4E1BD;
+  --keep: #5A4F8E; --keep-fill: #E4E1F0;
+  --refuse: #A8322F; --refuse-fill: #F4D6D4;
+  --hatch: linear-gradient(135deg, #DCE2E6 12%, transparent 12% 50%, #DCE2E6 50% 62%, transparent 62%) 0 0 / 12px 12px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+}
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--sans); }
+main { max-width: 76rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .5rem; font-weight: 700; }
+h2 { font-size: 1.3rem; margin: 2.75rem 0 .35rem; font-weight: 700; }
+p { max-width: 68ch; margin: .4rem 0; }
+code { font: .86em var(--mono); }
+.lede { font-size: 1.08rem; }
+.note { font-size: .92rem; color: var(--soft); }
+
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.25rem 0 0; padding: 0; list-style: none; font-size: .92rem; }
+.legend li { display: flex; align-items: center; gap: .45rem; }
+.chip { width: 1.6rem; height: .95rem; border: 2px solid; border-radius: 3px; }
+.chip.os { border-color: var(--os); background: var(--os-fill); }
+.chip.rhx { border-color: var(--rhx); background: var(--rhx-fill); }
+.chip.skill { border-color: var(--skill); background: var(--skill-fill); }
+.chip.keep { border-color: var(--keep); background: var(--keep-fill); }
+.chip.refuse { border-color: var(--refuse); background: var(--refuse-fill); }
+.chip.gap { border: 1px dashed var(--rule); background: var(--hatch); }
+
+.trace { margin: 1rem 0 0; border-top: 2px solid var(--ink); }
+.axis, .lane { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
+.axis { font-size: .8rem; color: var(--soft); }
+.who { padding: .55rem .6rem .55rem 0; font-size: .9rem; font-weight: 600; }
+.who code { display: block; font-weight: 400; font-size: .78rem; color: var(--soft); }
+.track { display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); gap: 0 3px; align-items: center; padding: .4rem 0; position: relative; }
+.axis .track { padding: .3rem 0; }
+.axis .track span { text-align: center; }
+
+.s { position: relative; min-height: 2.1rem; display: flex; align-items: center; padding: .2rem .4rem;
+     border: 2px solid; border-radius: 3px; font-size: .78rem; line-height: 1.25; overflow-wrap: break-word; cursor: default; }
+.s:focus-visible, .s:hover { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 3; }
+.s.os { border-color: var(--os); background: var(--os-fill); }
+.s.rhx { border-color: var(--rhx); background: var(--rhx-fill); }
+.s.skill { border-color: var(--skill); background: var(--skill-fill); }
+.s.keep { border-color: var(--keep); background: var(--keep-fill); }
+.s.refuse { border-color: var(--refuse); background: var(--refuse-fill); }
+.s.gap { border: 1px dashed var(--rule); color: var(--soft); justify-content: center; text-align: center; background: var(--hatch); }
+.s.ext { border: 1px solid var(--rule); background: #FFFFFF; }
+
+.s[data-src]:hover::after, .s[data-src]:focus-visible::after {
+  content: "source: " attr(data-src);
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 4; width: max-content; max-width: 26rem;
+  background: var(--ink); color: #FFFFFF; font: .74rem/1.35 var(--mono); padding: .35rem .5rem; border-radius: 3px;
+}
+
+.sources { margin-top: 3rem; font-size: .88rem; }
+.sources li { margin: .2rem 0; }
+
+@media (max-width: 720px) {
+  .trace { overflow-x: auto; }
+  .axis, .lane { min-width: 64rem; grid-template-columns: 8.5rem minmax(0, 1fr); }
+  h1 { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>roles.mech, as a trace over time</h1>
+<p class="lede">each wake is one short <code>rhx</code> run, woken by the os. no rhachet process lives
+just to wait for a trigg, so the hatched stretches below are empty on purpose.</p>
+<p class="note">columns are the order of steps, not a time scale. the source gives a cron's
+duration, and naught about how long a step takes.</p>
+
+<ul class="legend" aria-label="what each color marks">
+  <li><span class="chip os"></span>the os: a timer, a socket unit</li>
+  <li><span class="chip rhx"></span>a short rhachet run</li>
+  <li><span class="chip skill"></span>one run of a skill, under its budget</li>
+  <li><span class="chip keep"></span>a keeper: a skill whose process lives past its run</li>
+  <li><span class="chip refuse"></span>a refusal, a cancel, a quarantine</li>
+  <li><span class="chip gap"></span>no rhachet process waits here; the os does</li>
+</ul>
+
+<!-- ============ the github event ============ -->
+<section aria-labelledby="h-gh" data-trace="github">
+<h2 id="h-gh">a github event reaches its skill</h2>
+<p>a keeper skill leaves <code>gh webhook forward</code> open. each delivery becomes one event set into the
+tree's <code>github.events</code> sock, one for everyone; the os wakes a short <code>rhx</code> that checks it, keeps it
+in the ledger, and starts one run of <code>git.pull.on-event</code>. a redelivery of the same
+<code>exid</code> reads as a repeat, a success, and runs naught.</p>
+
+<div class="trace" style="--slots:12" role="group" aria-label="trace of a github event">
+  <div class="axis"><div class="who">step</div><div class="track">
+    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+  </div></div>
+
+  <div class="lane" data-lane="upstream"><div class="who">github<code>the upstream</code></div><div class="track">
+    <span class="s ext" tabindex="0" style="grid-column:1/2" data-src="howto.feed-a-sock.example=github.md">a delivery</span>
+    <span class="s ext" tabindex="0" style="grid-column:10/11" data-src="howto.feed-a-sock.example=github.md">a redelivery</span>
+  </div></div>
+
+  <div class="lane" data-lane="keeper"><div class="who">keeper<code>github.forward</code></div><div class="track">
+    <span class="s keep" tabindex="0" style="grid-column:1/13" data-src="domain=roles.mech.skills.keepers/define.keeper.md, howto.feed-a-sock.example=github.md">gh webhook forward stays open past every run; each delivery's body is one line, its exid the body's hash</span>
+  </div></div>
+
+  <div class="lane" data-lane="sender"><div class="who">sender<code>rhx set sock://github.events</code></div><div class="track">
+    <span class="s rhx" tabindex="0" style="grid-column:2/6" data-src="howto.feed-a-sock._.md">sets the event; waits until it is kept</span>
+    <span class="s rhx" tabindex="0" style="grid-column:10/12" data-src="howto.feed-a-sock._.md">reads repeat: success</span>
+  </div></div>
+
+  <div class="lane" data-lane="os"><div class="who">os<code>the stream's socket unit</code></div><div class="track">
+    <span class="s os" tabindex="0" style="grid-column:2/3" data-src="catalog.of=mech.kind=sock.md (.the install), F47">accepts; wakes rhx</span>
+    <span class="s gap" style="grid-column:6/10">no rhachet process</span>
+    <span class="s os" tabindex="0" style="grid-column:10/11" data-src="catalog.of=mech.kind=sock.md, F47">accepts; wakes rhx</span>
+  </div></div>
+
+  <div class="lane" data-lane="rhx"><div class="who">rhx<code>one short run</code></div><div class="track">
+    <span class="s rhx" tabindex="0" style="grid-column:3/4" data-src="catalog.of=mech.kind=sock.md (.the checks)">checks: well-formed, new, small, within rate, inert</span>
+    <span class="s rhx" tabindex="0" style="grid-column:4/6" data-src="catalog.of=mech.kind=sock.md (.the event line)">keeps it; replies kept</span>
+    <span class="s gap" style="grid-column:6/10">none</span>
+    <span class="s refuse" tabindex="0" style="grid-column:11/12" data-src="catalog.of=mech.kind=sock.md (.the checks)">exid in the ledger: repeat, exit 0</span>
+  </div></div>
+
+  <div class="lane" data-lane="ledger"><div class="who">ledger<code>github.events.ledger</code></div><div class="track">
+    <span class="s rhx" tabindex="0" style="grid-column:4/5" data-src="catalog.of=mech.kind=sock.md (.the ledger)">kept</span>
+    <span class="s rhx" tabindex="0" style="grid-column:6/7" data-src="catalog.of=mech.kind=sock.md (.the ledger)">ran</span>
+    <span class="s rhx" tabindex="0" style="grid-column:11/12" data-src="catalog.of=mech.kind=sock.md (.the ledger)">dedupe on exid</span>
+  </div></div>
+
+  <div class="lane" data-lane="skill"><div class="who">skill run<code>git.pull.on-event</code></div><div class="track">
+    <span class="s skill" tabindex="0" style="grid-column:5/7" data-src="catalog.of=mech.kind=sock.md, catalog.of=mech._.md (.what is measured)">one run, the event on stdin, under its budget; exits</span>
+    <span class="s gap" style="grid-column:7/13">no run: a repeat never runs twice</span>
+  </div></div>
+</div>
+</section>
+
+<!-- ============ a poison event ============ -->
+<section aria-labelledby="h-poison" data-trace="poison">
+<h2 id="h-poison">a poison event is quarantined apart</h2>
+<p>a run that is cancelled at its breach is retried, to three tries in all. the event then moves to
+the event quarantine; the next event still runs.</p>
+
+<div class="trace" style="--slots:9" role="group" aria-label="trace of a poison event">
+  <div class="axis"><div class="who">step</div><div class="track">
+    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+  </div></div>
+
+  <div class="lane" data-lane="skill"><div class="who">skill run<code>git.pull.on-event</code></div><div class="track">
+    <span class="s skill" tabindex="0" style="grid-column:1/2" data-src="catalog.of=mech.kind=sock.md (.the rules)">try 1</span>
+    <span class="s refuse" tabindex="0" style="grid-column:2/3" data-src="catalog.of=mech._.md (.what is measured)">cancelled: a breach</span>
+    <span class="s skill" tabindex="0" style="grid-column:3/4" data-src="catalog.of=mech.kind=sock.md (.the rules)">try 2</span>
+    <span class="s refuse" tabindex="0" style="grid-column:4/5" data-src="catalog.of=mech._.md (.what is measured)">cancelled</span>
+    <span class="s skill" tabindex="0" style="grid-column:5/6" data-src="catalog.of=mech.kind=sock.md (.the rules)">try 3</span>
+    <span class="s refuse" tabindex="0" style="grid-column:6/7" data-src="catalog.of=mech._.md (.what is measured)">cancelled</span>
+    <span class="s skill" tabindex="0" style="grid-column:8/10" data-src="catalog.of=mech.kind=sock.md (.the rules)">the next event runs</span>
+  </div></div>
+
+  <div class="lane" data-lane="ledger"><div class="who">ledger</div><div class="track">
+    <span class="s rhx" tabindex="0" style="grid-column:1/2" data-src="catalog.of=mech.kind=sock.md (.the ledger)">kept</span>
+    <span class="s refuse" tabindex="0" style="grid-column:7/8" data-src="catalog.of=mech.kind=sock.md (.the ledger)">quarantined: done, never retried</span>
+  </div></div>
+
+  <div class="lane" data-lane="quarantine"><div class="who">event quarantine</div><div class="track">
+    <span class="s refuse" tabindex="0" style="grid-column:7/8" data-src="catalog.of=mech.kind=sock.md (.the rules)">the event moves here; its recipient is told</span>
+  </div></div>
+</div>
+</section>
+
+<!-- ============ the cron ============ -->
+<section aria-labelledby="h-cron" data-trace="cron">
+<h2 id="h-cron">a cron tick, and a late tick skipped</h2>
+<p>an os timer wakes a short <code>rhx</code> at each tick of <code>cron://PT10M</code>. a tick that comes
+while the last run lives starts no run: the lock on disk is taken, so the tick is recorded skipped,
+unstruck.</p>
+
+<div class="trace" style="--slots:11" role="group" aria-label="trace of a cron">
+  <div class="axis"><div class="who">step</div><div class="track">
+    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span>
+  </div></div>
+
+  <div class="lane" data-lane="os"><div class="who">os<code>timer for cron://PT10M</code></div><div class="track">
+    <span class="s os" tabindex="0" style="grid-column:1/2" data-src="catalog.of=mech.kind=cron.md, F47">tick</span>
+    <span class="s os" tabindex="0" style="grid-column:4/5" data-src="catalog.of=mech.kind=cron.md">tick</span>
+    <span class="s os" tabindex="0" style="grid-column:9/10" data-src="catalog.of=mech.kind=cron.md">tick</span>
+  </div></div>
+
+  <div class="lane" data-lane="rhx"><div class="who">rhx<code>one short run per tick</code></div><div class="track">
+    <span class="s rhx" tabindex="0" style="grid-column:1/2" data-src="catalog.of=mech.kind=cron.md">wakes</span>
+    <span class="s refuse" tabindex="0" style="grid-column:4/5" data-src="catalog.of=mech.kind=cron.md (.the rules)">lock taken: skipped, unstruck</span>
+    <span class="s gap" style="grid-column:7/9">no rhachet process</span>
+    <span class="s rhx" tabindex="0" style="grid-column:9/10" data-src="catalog.of=mech.kind=cron.md">wakes</span>
+  </div></div>
+
+  <div class="lane" data-lane="lock"><div class="who">lock<code>on disk, per cron</code></div><div class="track">
+    <span class="s os" tabindex="0" style="grid-column:2/7" data-src="catalog.of=mech.kind=cron.md (.the rules), F47">taken by the run; released at its exit</span>
+    <span class="s os" tabindex="0" style="grid-column:10/12" data-src="catalog.of=mech.kind=cron.md, F47">taken; released</span>
+  </div></div>
+
+  <div class="lane" data-lane="skill"><div class="who">skill run<code>git.repo.bundle</code></div><div class="track">
+    <span class="s skill" tabindex="0" style="grid-column:2/7" data-src="catalog.of=mech.kind=cron.md (.budget)">one run, under its budget; outlasts the next tick</span>
+    <span class="s gap" style="grid-column:7/10">none</span>
+    <span class="s skill" tabindex="0" style="grid-column:10/12" data-src="catalog.of=mech.kind=cron.md (.budget)">one run; exits</span>
+  </div></div>
+</div>
+</section>
+
+<!-- ============ the debounce ============ -->
+<section aria-labelledby="h-db" data-trace="debounce">
+<h2 id="h-db">a debounce: every 3 minutes or 100 turns</h2>
+<p>a hook and a cron invoke one skill, <code>digest.tick</code>, under one lock. the hook only counts;
+the cron composes once 100 turns have passed or 180 seconds since the last compose. two calls at
+once wait on the lock, so a count is never lost.</p>
+
+<div class="trace" style="--slots:10" role="group" aria-label="trace of a debounce">
+  <div class="axis"><div class="who">step</div><div class="track">
+    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+  </div></div>
+
+  <div class="lane" data-lane="hook"><div class="who">hook<code>hook://brain.onStop, per brain turn</code></div><div class="track">
+    <span class="s ext" tabindex="0" style="grid-column:2/3" data-src="catalog.of=mech.kind=hook.md, howto.debounce-a-skill.md">turn 1</span>
+    <span class="s gap" style="grid-column:3/5">turns 2 to 99, drawn as one</span>
+    <span class="s ext" tabindex="0" style="grid-column:5/6" data-src="howto.debounce-a-skill.md">turn 100</span>
+  </div></div>
+
+  <div class="lane" data-lane="os"><div class="who">os<code>timer for cron://PT1M</code></div><div class="track">
+    <span class="s os" tabindex="0" style="grid-column:1/2" data-src="catalog.of=mech.kind=cron.md, howto.debounce-a-skill.md">tick</span>
+    <span class="s os" tabindex="0" style="grid-column:5/6" data-src="howto.debounce-a-skill.md">tick, same moment</span>
+  </div></div>
+
+  <div class="lane" data-lane="tick"><div class="who">skill run<code>digest.tick</code></div><div class="track">
+    <span class="s skill" tabindex="0" style="grid-column:1/2" data-src="howto.debounce-a-skill.md">--kind clock: not due</span>
+    <span class="s skill" tabindex="0" style="grid-column:2/3" data-src="howto.debounce-a-skill.md">--kind turn: count 1</span>
+    <span class="s skill" tabindex="0" style="grid-column:5/6" data-src="howto.debounce-a-skill.md">--kind turn: count 100</span>
+    <span class="s skill" tabindex="0" style="grid-column:6/10" data-src="howto.debounce-a-skill.md">--kind clock: due; runs digest.compose; resets the mark</span>
+  </div></div>
+
+  <div class="lane" data-lane="lock"><div class="who">lock<code>mark.json.lock</code></div><div class="track">
+    <span class="s os" tabindex="0" style="grid-column:1/2" data-src="howto.debounce-a-skill.md">taken</span>
+    <span class="s os" tabindex="0" style="grid-column:2/3" data-src="howto.debounce-a-skill.md">taken</span>
+    <span class="s os" tabindex="0" style="grid-column:5/6" data-src="howto.debounce-a-skill.md">taken by the turn; the clock waits</span>
+    <span class="s os" tabindex="0" style="grid-column:6/10" data-src="howto.debounce-a-skill.md">taken by the clock</span>
+  </div></div>
+
+  <div class="lane" data-lane="compose"><div class="who">skill run<code>digest.compose</code></div><div class="track">
+    <span class="s gap" style="grid-column:1/7">the hook never composes</span>
+    <span class="s skill" tabindex="0" style="grid-column:7/9" data-src="howto.debounce-a-skill.md">one compose, inside the clock's run</span>
+  </div></div>
+</div>
+</section>
+
+<section class="sources" aria-labelledby="h-src">
+<h2 id="h-src">sources</h2>
+<p>every span names its source on hover or focus. all paths sit under
+<code>.agent/repo=.this/role=any/briefs/behavior/</code>, save the fulcrum.</p>
+<ul>
+  <li><code>domain=roles.mech/catalog.of=mech._.md</code></li>
+  <li><code>domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md</code></li>
+  <li><code>domain=roles.mech.triggs.socks/howto.feed-a-sock._.md</code>, <code>howto.feed-a-sock.example=github.md</code></li>
+  <li><code>domain=roles.mech.triggs.crons/catalog.of=mech.kind=cron.md</code></li>
+  <li><code>domain=roles.mech.skills.keepers/define.keeper.md</code>, <code>domain=roles.mech.triggs.hooks/catalog.of=mech.kind=hook.md</code></li>
+  <li><code>domain=roles.mech.triggs/howto.debounce-a-skill.md</code></li>
+  <li>F47, the os wakes crons and socks; F121, one os socket per stream, for clones too: the route's <code>.fulcrums/</code></li>
+</ul>
+</section>
+
+</main>
+</body>
+</html>

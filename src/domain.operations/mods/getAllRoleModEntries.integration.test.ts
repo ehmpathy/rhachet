@@ -4,6 +4,7 @@ import { genTempDir, given, then, when } from 'test-fns';
 import { chmodSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getAllRoleModEntries } from './getAllRoleModEntries';
+import { isRoleModDirPresent } from './isRoleModDirPresent';
 
 /**
  * .what = a temp repo whose `.agent/repo=.mods/` holds the given entries
@@ -73,6 +74,35 @@ describe('getAllRoleModEntries', () => {
       then('the mods dir is named, for the caller to cite', () => {
         expect(modsDir).toEqual(join(cwd, '.agent', 'repo=.mods'));
       });
+    });
+  });
+
+  given('[case5] mods with a mech.yml, alone and beside a brief', () => {
+    const cwd = genRepoWithModsEntries({
+      slug: 'mod-entries-mech',
+      entries: [
+        'role=alone/',
+        'role=alone/briefs/',
+        'role=alone/mech.yml',
+        'role=alone/.DS_Store',
+        'role=both/briefs/',
+        'role=both/briefs/a.md',
+        'role=both/mech.yml',
+        'role=empty/',
+      ],
+    });
+
+    when('[t0] the entries are read', () => {
+      then(
+        'the one with a mech.yml alone mods no brief, so it is no entry',
+        () => {
+          const { slugs, strays } = getAllRoleModEntries({ cwd });
+          expect(slugs).toEqual(['both', 'empty']);
+          expect(strays).toEqual([]);
+          expect(isRoleModDirPresent({ cwd, role: 'alone' })).toEqual(false);
+          expect(isRoleModDirPresent({ cwd, role: 'both' })).toEqual(true);
+        },
+      );
     });
   });
 

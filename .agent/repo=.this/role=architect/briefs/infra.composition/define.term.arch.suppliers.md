@@ -20,7 +20,7 @@ each Role can declare `Role.hooks.{ onDispatch, onBrain }`:
 - **Role.hooks.onBrain** — middleware over brain actions (e.g., onBoot, onTool, onStop), applied via BrainHooksAdapters
 
 examples:
-- `rhachet-roles-ehmpathy` — supplies mechanic, designer, etc
+- `rhachet-roles-ehmpathy` — supplies mechanic, ergonomist, etc
 - `rhachet-roles-bhuild` — supplies behaver, etc
 
 ### brain suppliers

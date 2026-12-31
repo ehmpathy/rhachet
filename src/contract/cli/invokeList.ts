@@ -31,11 +31,14 @@ export const invokeList = (
 
         console.log(``);
         console.log(`📖 ${role.slug}`);
-        const skills = role.skills.refs;
-        for (let i = 0; i < skills.length; i++) {
-          const isLast = i === skills.length - 1;
+        const slugs = [
+          ...Object.keys(role.skills.solid ?? {}),
+          ...Object.keys(role.skills.rigid ?? {}),
+        ];
+        for (let i = 0; i < slugs.length; i++) {
+          const isLast = i === slugs.length - 1;
           const prefix = isLast ? '└── ' : '├── ';
-          console.log(`${prefix}${skills[i]!.slug}`);
+          console.log(`${prefix}${slugs[i]!}`);
         }
         console.log(``);
         return;

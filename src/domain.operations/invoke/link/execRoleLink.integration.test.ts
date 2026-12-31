@@ -5,7 +5,7 @@ import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleManifest } from '@src/domain.objects/RoleManifest';
 import type { RoleRegistryManifest } from '@src/domain.objects/RoleRegistryManifest';
 
-import { existsSync, lstatSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execRoleLink } from './execRoleLink';
 
@@ -141,12 +141,18 @@ describe('execRoleLink (integration)', () => {
         content: 'org: testorg\nenv.test:\n  - TEST_KEY\n',
         executable: false,
       });
+      setTestTempAsset({
+        dir: testDir.path,
+        name: 'mech.yml',
+        content: 'budget: { time: { wall: PT9M } }\n',
+        executable: false,
+      });
     });
 
     afterAll(() => testDir.teardown());
 
-    when('[t0] execRoleLink is called with boot and keyrack', () => {
-      then('symlinks boot.yml and keyrack.yml', () => {
+    when('[t0] execRoleLink is called with boot, keyrack, and mech', () => {
+      then('symlinks boot.yml, keyrack.yml, and mech.yml', () => {
         const role: RoleManifest = {
           slug: 'mechanic',
           readme: { uri: 'role-readme.md' },
@@ -154,6 +160,7 @@ describe('execRoleLink (integration)', () => {
           skills: { dirs: [{ uri: 'test-skills' }] },
           boot: { uri: 'boot.yml' },
           keyrack: { uri: 'keyrack.yml' },
+          mechFile: { uri: 'mech.yml' },
         };
 
         const repo: RoleRegistryManifest = {
@@ -192,6 +199,11 @@ describe('execRoleLink (integration)', () => {
         );
         expect(existsSync(keyrackPath)).toBe(true);
         expect(lstatSync(keyrackPath).isSymbolicLink()).toBe(true);
+
+        // verify mech.yml symlink exists, and leads to the package's own
+        const mechPath = `${testDir.path}/.agent/repo=ehmpathy/role=mechanic/mech.yml`;
+        expect(lstatSync(mechPath).isSymbolicLink()).toBe(true);
+        expect(readFileSync(mechPath, 'utf-8')).toContain('PT9M');
       });
     });
   });
@@ -277,6 +289,13 @@ describe('execRoleLink (integration)', () => {
           '.agent/repo=ehmpathy/role=mechanic/keyrack.yml',
         );
         expect(existsSync(keyrackPath)).toBe(false);
+
+        // verify mech.yml symlink does NOT exist
+        const mechPath = resolve(
+          testDir.path,
+          '.agent/repo=ehmpathy/role=mechanic/mech.yml',
+        );
+        expect(existsSync(mechPath)).toBe(false);
       });
     });
   });

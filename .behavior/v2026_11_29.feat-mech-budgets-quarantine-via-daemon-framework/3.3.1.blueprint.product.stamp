@@ -1,0 +1,88 @@
+🦉 the way speaks for itself
+
+🗿 route.stone.set
+   ├─ stone = 3.3.1.blueprint.product
+   ├─ passage = allowed
+   ├─ guard
+   │  ├─ artifacts
+   │  ├─ reviews
+   │  │   ├─ r1: repo-rules (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r001._.given.by_peer.repo-rules.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r001._.taken.by_self.repo-rules.md
+   │  │   ├─ r2: mech-failhides (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r002._.given.by_peer.mech-failhides.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r002._.taken.by_self.mech-failhides.md
+   │  │   ├─ r3: mech-decode-friction (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r003._.given.by_peer.mech-decode-friction.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r003._.taken.by_self.mech-decode-friction.md
+   │  │   ├─ r4: arch-opport-decomposition (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r004._.given.by_peer.arch-opport-decomposition.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r004._.taken.by_self.arch-opport-decomposition.md
+   │  │   ├─ r5: arch-smell-scopeleaks (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r005._.given.by_peer.arch-smell-scopeleaks.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r005._.taken.by_self.arch-smell-scopeleaks.md
+   │  │   ├─ r6: arch-hazards-maintenance (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r006._.given.by_peer.arch-hazards-maintenance.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r006._.taken.by_self.arch-hazards-maintenance.md
+   │  │   ├─ r7: arch-hazards-behavior (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r007._.given.by_peer.arch-hazards-behavior.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r007._.taken.by_self.arch-hazards-behavior.md
+   │  │   ├─ r8: arch-ambiguous-terms (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r008._.given.by_peer.arch-ambiguous-terms.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r008._.taken.by_self.arch-ambiguous-terms.md
+   │  │   ├─ r9: ergo-acceptance-journey-coverage (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r009._.given.by_peer.ergo-acceptance-journey-coverage.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r009._.taken.by_self.ergo-acceptance-journey-coverage.md
+   │  │   ├─ r10: ergo-snapshot-visual-blemishes (l1, 3/3)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 0 nitpicks ✓
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r010._.given.by_peer.ergo-snapshot-visual-blemishes.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i003.1f8905bae50b400072.r010._.taken.by_self.ergo-snapshot-visual-blemishes.md
+   │  │   ├─ r11: enroll-blueprint-arch-defects (l3, 40/40)
+   │  │   │   ├─ approved, cached
+   │  │   │   ├─ 0 blockers ✓
+   │  │   │   ├─ 4 nitpicks 🟠
+   │  │   │   ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i041.380d97ecbcf01cdb12.r011._.given.by_peer.enroll-blueprint-arch-defects.md
+   │  │   │   └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i041.380d97ecbcf01cdb12.r011._.taken.by_self.enroll-blueprint-arch-defects.md
+   │  │   └─ r12: enroll-blueprint-behavior-intent (l3, 14/14)
+   │  │       ├─ approved, cached
+   │  │       ├─ 0 blockers ✓
+   │  │       ├─ 4 nitpicks 🟠
+   │  │       ├─ given: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i014.401c16a36c442000dc.r012._.given.by_peer.enroll-blueprint-behavior-intent.md
+   │  │       └─ taken: .behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.reviews/peer/3.3.1.blueprint.product._.review.i014.401c16a36c442000dc.r012._.taken.by_self.enroll-blueprint-behavior-intent.md
+   │  └─ judges
+   │      ├─ j1: $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7
+   │      │   └─ finished 1.8s ✓
+   │      └─ j2: $rhachet run --repo bhrain --skill route.stone.judge --mechanism approved? --stone $stone --route $route
+   │          └─ finished 0.7s ✓
+   │
+   └─ the way continues, run
+      └─ rhx route.drive

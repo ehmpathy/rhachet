@@ -14,10 +14,12 @@ import {
   serializeRoleRegistryManifest,
 } from '@src/domain.operations/manifest/castIntoRoleRegistryManifest';
 import { findsertPackageJsonManifestConfig } from '@src/domain.operations/manifest/findsertPackageJsonManifestConfig';
+import { setMechFileOfRole } from '@src/domain.operations/mech/manifest/setMechFileOfRole';
+import { getOwnRhachetVersion } from '@src/domain.operations/upgrade/getOwnRhachetVersion';
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 
 /**
  * .what = adds the "repo introspect" command to the CLI
@@ -120,9 +122,17 @@ export const invokeRepoIntrospect = ({
         console.log(``);
         console.log(yaml);
       } else {
+        // write each role's `mech.yml` first, so the manifest never names a file that is not there
+        const rhachet = { version: getOwnRhachetVersion() };
+        const mechFiles = registry.roles.flatMap(
+          (role) => setMechFileOfRole({ role, rhachet }) ?? [],
+        );
+
         const outputPath = resolve(cwd, options.output);
         writeFileSync(outputPath, yaml, 'utf8');
         console.log(`   + ${options.output}`);
+        for (const mechFile of mechFiles)
+          console.log(`   + ${relative(gitRoot, mechFile.path)}`);
 
         // findsert manifest config into package.json
         const { changed, additions } = findsertPackageJsonManifestConfig({

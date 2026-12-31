@@ -3,7 +3,7 @@ import { given, then, when } from 'test-fns';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 
 import { withCapturedStreams } from '../../.test/assets/withCapturedStreams';
-import type { detectPackageManager } from './execNpmInstallLocal';
+import type { detectPackageManager } from './detectPackageManager';
 import { execNpmInstallLocal } from './execNpmInstallLocal';
 import type { spawnNpmInstall } from './spawnNpmInstall';
 

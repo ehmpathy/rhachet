@@ -68,6 +68,8 @@ describe('setHookDispatchersViaAdapter', () => {
           args: [],
           command: 'echo tool',
           when: null,
+          form: 'onBrain',
+          shell: null,
         });
         return { adapter, rule };
       });
@@ -145,6 +147,8 @@ describe('setHookDispatchersViaAdapter', () => {
       args: [],
       command: `echo ${input.event}`,
       when: null,
+      form: 'onBrain',
+      shell: null,
     });
   const RULES = [
     asRule({ event: 'SessionStart', matcher: '*' }),

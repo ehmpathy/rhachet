@@ -1,0 +1,72 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`a quarantine by hand given: [case2] words that would bind naught, or say naught when: it is set with a blank reason then: it is refused, and the fix is named 1`] = `
+"✋ ConstraintError: a quarantine by hand needs a reason
+
+{
+  "hint": "whoever it stops will read it: --reason '<why>'"
+}"
+`;
+
+exports[`a quarantine by hand given: [case2] words that would bind naught, or say naught when: it is set with a cron for one clone then: it is refused, and the fix is named 1`] = `
+"✋ ConstraintError: a cron serves no one clone
+
+{
+  "trigg": "cron://PT1H",
+  "clone": "c1",
+  "hint": "leave --clone out: that quarantine would refuse naught"
+}"
+`;
+
+exports[`a quarantine by hand given: [case2] words that would bind naught, or say naught when: it is set with neither a skill nor a trigg then: it is refused, and the fix is named 1`] = `
+"✋ ConstraintError: a quarantine is of a skill, a trigg, or both
+
+{
+  "hint": "name one: --skill <skill>, --trigg <trigg>"
+}"
+`;
+
+exports[`a quarantine by hand given: [case2] words that would bind naught, or say naught when: it is set with no reason then: it is refused, and the fix is named 1`] = `
+"✋ ConstraintError: a quarantine by hand needs a reason
+
+{
+  "hint": "whoever it stops will read it: --reason '<why>'"
+}"
+`;
+
+exports[`a quarantine by hand given: [case7] a reminder that is to be quiet when: [t2] it is asked for what it may not do then: each is refused, and the fix is named 1`] = `
+"✋ ConstraintError: a snooze needs a reason
+
+{
+  "hint": "say who is on it: --reason '<who is on it>'"
+}"
+`;
+
+exports[`a quarantine by hand given: [case7] a reminder that is to be quiet when: [t2] it is asked for what it may not do then: each is refused, and the fix is named 2`] = `
+"✋ ConstraintError: a snooze has a span, of 30m at the most
+
+{
+  "for": "PT31M",
+  "hint": "--for PT30M, and snooze it again later"
+}"
+`;
+
+exports[`a quarantine by hand given: [case7] a reminder that is to be quiet when: [t2] it is asked for what it may not do then: each is refused, and the fix is named 3`] = `
+"✋ ConstraintError: a snooze has a span, of 30m at the most
+
+{
+  "for": "PT0S",
+  "hint": "--for PT30M, and snooze it again later"
+}"
+`;
+
+exports[`a quarantine by hand given: [case7] a reminder that is to be quiet when: [t2] it is asked for what it may not do then: each is refused, and the fix is named 4`] = `
+"✋ ConstraintError: no such quarantine is here to snooze
+
+{
+  "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+  "trigg": null,
+  "clone": null,
+  "hint": "see which there are: rhx roles mech quarantine get"
+}"
+`;

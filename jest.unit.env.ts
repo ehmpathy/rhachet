@@ -1,3 +1,8 @@
+import { delMechNamesOfEnv } from './src/domain.operations/mech/invocation/delMechNamesOfEnv';
+
+// `rhx git.repo.test` is a skill, and what a skill is told is no part of what its tests test
+delMechNamesOfEnv({ env: process.env });
+
 /**
  * sanity check that unit tests are only run the 'test' environment
  *

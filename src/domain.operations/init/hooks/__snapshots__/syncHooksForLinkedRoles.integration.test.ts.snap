@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`given: [case8] roles whose packages could not be read when: [t0] sync is executed then: the tree names each fault, what was left alone, and the fix 1`] = `
+[
+  "💥 MalfunctionError: 4 hook discovery errors",
+  "   ├─ ✗ broken/surfer [load]: TypeError: genTemplate is not a function",
+  "   ├─ ✗ broken/diver [find]: TypeError: genTemplate is not a function",
+  "   ├─ ✗ gone/sailor [load]: TypeError: genTemplate is not a function",
+  "   ├─ ✗ .this/any [load]: TypeError: genTemplate is not a function",
+  "   ├─ hooks left as they were = broken/surfer",
+  "   └─ fix = rhx upgrade --roles broken/surfer",
+]
+`;

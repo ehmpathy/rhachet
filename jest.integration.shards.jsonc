@@ -1,4 +1,18 @@
 {
+  // each of these makes cgroups of its own, by the runner's user manager, and some burn a core or fill their ram.
+  //
+  // .why = they need a setup that no other test does, and a peer beside them would skew what they measure
+  "explicit": [
+    {
+      "patterns": [
+        "src/domain.operations/mech/invocation/",
+        "src/domain.operations/mech/sum/",
+        "src/domain.operations/brains/dispatch/hooks.dispatch.gates",
+        "src/infra/cgroup/",
+        "src/infra/systemd/"
+      ]
+    }
+  ],
   "dynamic": {
     "shards": 3
   }

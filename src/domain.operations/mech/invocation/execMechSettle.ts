@@ -1,0 +1,103 @@
+import { MalfunctionError } from 'helpful-errors';
+import { now as getNow } from 'iso-time';
+
+import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
+import { setMechQuarantineOrdersUnwritten } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrdersUnwritten';
+import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
+
+import { join } from 'node:path';
+import { asMechSettleJobs } from './asMechSettleJobs';
+import { genMechOverheadMeter } from './genMechOverheadMeter';
+import type { MechTreeDir } from './genMechTreeDir';
+import type { genMechTreePlaces } from './genMechTreePlaces';
+import { setMechInvocationSettled } from './setMechInvocationSettled';
+import { setMechInvocationUnwatchedOver } from './setMechInvocationUnwatchedOver';
+
+/**
+ * .what = do each job that a gate gave a settler, and say to that gate what its caller is told
+ * .why = a gate has a millisecond, and no lock and no yaml. what is rare is owed here, all at once (F306)
+ *
+ * .note = the words go out before the rest is done, so no look at the ledger can lose them
+ * .note = one job that fails keeps no other back. an invocation that wasn't settled is an exit 1, so that its
+ *   gate keeps its file for the next try. any other is tried again by itself, so it is only named
+ * .note = on a box with no runtime dir there is no gate either, so there it has only what ran unwatched to record
+ */
+export const execMechSettle = async (
+  input: { text: string },
+  context: {
+    places: ReturnType<typeof genMechTreePlaces>;
+
+    /** the caller's own words; asked once, and the last of them */
+    tell: (text: string) => void;
+
+    /** what went wrong here, for whoever runs it by hand */
+    warn: (text: string) => void;
+  },
+): Promise<{ exit: 0 | 1 }> => {
+  const { places } = context;
+  const tree: MechTreeDir | null =
+    places.runtime === null ? null : { ...places.tree, dir: places.runtime };
+  const { jobs, unknown } = asMechSettleJobs(input);
+  const getOverhead = genMechOverheadMeter();
+  const attempt = async (
+    of: string,
+    work: () => Promise<void>,
+  ): Promise<'done' | 'failed'> => {
+    try {
+      await work();
+      return 'done';
+    } catch (error) {
+      const why = error instanceof Error ? error.message : String(error);
+      context.warn(
+        `💥 MalfunctionError: ${of} was not settled\n   └─ ${why}\n`,
+      );
+      return 'failed';
+    }
+  };
+  for (const line of unknown)
+    context.warn(`🌙 a newer gate's job, passed over: ${line}\n`);
+
+  // what is owed of each invocation
+  const said: string[] = [];
+  let isDue = jobs.some((job) => job.kind === 'ledger');
+  let exit: 0 | 1 = 0;
+  for (const job of jobs) {
+    if (job.kind !== 'invocation') continue;
+    const did = await attempt(job.slug, async () => {
+      if (!tree)
+        throw new MalfunctionError('no runtime dir here, so none of its file', {
+          hint: 'a gate runs this one. it needs $XDG_RUNTIME_DIR',
+        });
+      const { text, check } = await setMechInvocationSettled(
+        { slug: job.slug, now: getNow() },
+        { tree, getOverhead },
+      );
+      if (text) said.push(text);
+      isDue = isDue || check === 'due';
+    });
+    if (did === 'failed') exit = 1;
+  }
+  context.tell(said.join(''));
+
+  // and what no caller waits on: a hook that no gate watched is over, and a stop tells of its notice
+  for (const job of jobs) {
+    if (job.kind !== 'unwatched') continue;
+    await attempt(job.skill, async () => {
+      const { check } = setMechInvocationUnwatchedOver(
+        { ...job, now: getNow() },
+        places,
+      );
+      isDue = isDue || check === 'due';
+    });
+  }
+  if (!tree) return { exit };
+  if (isDue)
+    await attempt('the ledger', async () => {
+      await setMechLedgerWithinCap({ now: getNow() }, { tree });
+    });
+  if (getFileStatOrNull({ path: join(tree.dir, 'unwritten') }))
+    await attempt('a marker that waits for its disk', async () => {
+      await setMechQuarantineOrdersUnwritten({}, { tree });
+    });
+  return { exit };
+};

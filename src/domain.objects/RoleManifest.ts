@@ -17,6 +17,13 @@ export interface RoleManifest {
   };
   boot?: { uri: string };
   keyrack?: { uri: string };
+
+  /**
+   * .what = where the role's `mech.yml` is; the key is `mech` in `rhachet.repo.yml`
+   * .note = `Role.mech` is the manifest itself, and a Role passes wherever this type is asked for,
+   *   so a path can't go by that name here
+   */
+  mechFile?: { uri: string };
 }
 export class RoleManifest
   extends DomainEntity<RoleManifest>

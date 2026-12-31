@@ -1,0 +1,32 @@
+# i014 — rhachet's own ledgers stay within their disk caps
+
+## .statement
+
+every ledger rhachet writes has a disk cap and never grows past it: the mech ledger of the box, each stream's event
+ledger, and the strikes and markers. at the cap it drops its oldest done records to make room, and never these:
+
+- a strike still inside its window
+- a live quarantine's marker
+- a kept event with no invocation yet
+
+## .baseline
+
+the mech ledger is at its cap, `'GiB 1'` (F124). the next invocation drops the oldest day's records, then appends its own.
+`rhx roles mech ledger` says how far back it now reaches.
+
+## .boundary cases
+
+- a quarantined hook refused on every tool call for a week: old refusals drop, and the skill stays quarantined
+- a flood that fills the cap inside one window: refusals drop first, so the third strike still quarantines
+- an event ledger full of events with no invocation yet: naught drops; the next set is refused (`[i018]`)
+- a ledger of many worktrees: one per box, so one cap; a stream's event ledger is one per tree, so one cap
+- a worktree that is gone: what it left in the runtime dir, its locks too, and among the kernel's nodes goes at the next init on the box, once naught of it is alive. one made again at that path just then loses naught (F317)
+
+## .break paths
+
+- an append that skips the size check · a drop that takes a strike the window still counts · a ledger added later with no
+  cap · a cap per worktree, so thirty worktrees make thirty caps of one ledger
+
+## .demo
+
+owed: a refusal storm against a capped mech ledger (F84)

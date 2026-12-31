@@ -17,7 +17,7 @@ rhachet uses subpath exports (`package.json` exports field) to enable tree-shake
 
 consumers import from subpaths to avoid bundle bloat:
 ```typescript
-// pulls only brain code, not stitchers/templates/etc
+// pulls only brain code, not actors, roles, or keyrack
 import { genContextBrain } from 'rhachet/brains';
 ```
 

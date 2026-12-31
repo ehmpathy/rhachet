@@ -4,6 +4,7 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
+import { setRhachetLinkedInto } from '@src/.test/infra/setRhachetLinkedInto';
 
 import { spawn, spawnSync } from 'node:child_process';
 import {
@@ -11,16 +12,10 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
-  symlinkSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-
-/**
- * .what = the repo root, whose `bin/` the fixture reaches through its node_modules
- */
-const REPO_ROOT = join(__dirname, '../..');
 
 /**
  * .what = the hook commands the fixture role declares (see the fixture's dist/index.js)
@@ -156,16 +151,6 @@ const asPayloadBash = (command: string): string =>
  */
 const asPayloadOfTool = (tool: string): string =>
   JSON.stringify({ session_id: 'abc', hook_event_name: 'PreToolUse', tool_name: tool, tool_input: {} });
-
-/**
- * .what = link the rhachet this repo builds into a fixture repo, as a consumer reaches it
- */
-const setRhachetLinkedInto = (input: { cwd: string }): void => {
-  mkdirSync(join(input.cwd, 'node_modules/.bin'), { recursive: true });
-  symlinkSync(join(REPO_ROOT, 'bin/rhx'), join(input.cwd, 'node_modules/.bin/rhx'));
-  symlinkSync(join(REPO_ROOT, 'bin/run'), join(input.cwd, 'node_modules/.bin/rhachet'));
-  symlinkSync(REPO_ROOT, join(input.cwd, 'node_modules/rhachet'));
-};
 
 /**
  * .what = a v1 manifest of `foreign` rows, each a declared command the dispatcher runs as claude ran it
@@ -2406,7 +2391,7 @@ const getRoleRegistry = () => ({
       inits: { dirs: { uri: 'roles/tester/inits' } },
       hooks: {
         onBrain: {
-          onTool: [{ command: 'echo "slow guard ran"', timeout: 'PT90S', filter: { what: 'Bash' } }],
+          onTool: [{ command: 'echo "slow guard ran"', timeout: 'PT900S', filter: { what: 'Bash' } }],
         },
       },
     },
@@ -2444,10 +2429,10 @@ module.exports = { getRoleRegistry };
           ]),
         );
         expect(timeoutsByEvent).toEqual({
-          SessionStart: [[65]],
-          PreToolUse: [[95]],
-          UserPromptSubmit: [[65]],
-          Stop: [[65]],
+          SessionStart: [[605]],
+          PreToolUse: [[905]],
+          UserPromptSubmit: [[605]],
+          Stop: [[605]],
         });
       });
 

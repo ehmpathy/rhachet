@@ -1,0 +1,5 @@
+# brain = the brain the driver runs on for this stone; every stone drives on opus 5.6
+brain: claude-opus-5-6[1m]
+
+# carries only the brain: a stone with no guard inherits the last brain a guard switched to.
+# no reviews and no judges, so the stone passes once its artifact is present.

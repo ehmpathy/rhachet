@@ -57,19 +57,20 @@ describe('invokeReadme (integration)', () => {
         });
       });
 
-      when('invoked with --role and --skill', () => {
-        then('it should print the skill readme', async () => {
-          await program.parseAsync(
-            ['readme', '--role', 'echoer', '--skill', 'echo'],
-            { from: 'user' },
+      when('invoked with --skill', () => {
+        then('it is refused as an unknown option', async () => {
+          const strict = new Command().exitOverride();
+          invokeReadme({ program: strict }, mockContext);
+          strict.commands.forEach((command) =>
+            command.exitOverride().configureOutput({ writeErr: () => {} }),
           );
-
-          expect(logSpy).toHaveBeenCalledWith('📜 echoer.echo.readme');
-          expect(logSpy).toHaveBeenCalledWith(
-            expect.stringContaining(
-              EXAMPLE_REGISTRY.roles[0]!.skills.refs[0]!.readme.split('\n')[0]!,
+          const error = await getError(() =>
+            strict.parseAsync(
+              ['readme', '--role', 'echoer', '--skill', 'echo'],
+              { from: 'user' },
             ),
           );
+          expect(error?.message).toContain(`unknown option '--skill'`);
         });
       });
 
@@ -83,21 +84,6 @@ describe('invokeReadme (integration)', () => {
 
           expect(error?.message).toContain(
             `no role named "notreal" found in any registry`,
-          );
-        });
-      });
-
-      when('invoked with an unknown skill', () => {
-        then('it should throw a missing skill error', async () => {
-          const error = await getError(() =>
-            program.parseAsync(
-              ['readme', '--role', 'echoer', '--skill', 'notreal'],
-              { from: 'user' },
-            ),
-          );
-
-          expect(error?.message).toContain(
-            'no skill "notreal" in role "echoer"',
           );
         });
       });

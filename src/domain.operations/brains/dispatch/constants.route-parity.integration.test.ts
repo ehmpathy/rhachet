@@ -1,14 +1,16 @@
 import { given, then, when } from 'test-fns';
 
+import {
+  RUN_FLAGS_ALONE,
+  RUN_FLAGS_WITH_VALUE,
+} from '@src/domain.operations/invoke/asCallOfInvoke';
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  HOOK_DISPATCH_RHX_SHORT_CIRCUITS,
-  HOOK_DISPATCH_RUN_FLAGS,
-} from './constants';
+import { HOOK_DISPATCH_RHX_SHORT_CIRCUITS } from './constants';
 
 /**
- * .what = the repo root, whose `bin/rhx` and `invokeRun.ts` own the tables the sync copies
+ * .what = the repo root, whose `bin/rhx` and `invokeRun.ts` own the tables a call is read by
  */
 const REPO_ROOT = join(__dirname, '../../../..');
 
@@ -42,7 +44,7 @@ describe('hook dispatch route tables, against the files that own them', () => {
             match[1]!.split(/[ ,]+/).filter((word) => word.startsWith('-')),
         );
         expect([...new Set(declared)].sort()).toEqual(
-          [...HOOK_DISPATCH_RUN_FLAGS].sort(),
+          [...RUN_FLAGS_WITH_VALUE, ...RUN_FLAGS_ALONE].sort(),
         );
       });
     });

@@ -61,7 +61,7 @@ specialization pairs the right role with the right brain for the task.
 
 | dimension | specialization axis                        |
 | --------- | ------------------------------------------ |
-| role      | mechanic, designer, reviewer, etc          |
+| role      | mechanic, ergonomist, reviewer, etc          |
 | brain     | claude, gpt, gemini, local model, etc      |
 
 specialization enables efficiency:

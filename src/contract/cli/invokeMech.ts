@@ -1,0 +1,194 @@
+import type { Command } from 'commander';
+import { ConstraintError } from 'helpful-errors';
+import { now as getNow } from 'iso-time';
+
+import { ContextCli, genContextCli } from '@src/domain.objects/ContextCli';
+import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
+
+import { closeSync, existsSync, readFileSync, writeSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+/**
+ * .what = adds `mech compile`: every manifest here → the flat file that the gate reads; and `mech settle`:
+ *   the strikes, markers, and records that a gate left owed; `mech admit` and `mech cures`: may a hook run,
+ *   and does a denial of ours stand
+ * .why = the gate has a millisecond, and reads no yaml and takes no lock. so it asks for the first where a
+ *   source has changed, and for the second where an invocation broke a rule. the hook dispatcher is bash, and
+ *   asks the other two where it has a marker, or a guard that broke
+ *
+ * .note = rhachet's own, so no help lists it: an edit binds the next invocation with no command at all
+ * .note = a fault in a manifest never fails it (`[i020]`): what is sound is written, each fault is told
+ * .note = what it does is loaded as it runs, so a boot, by this same binary, loads none of it
+ */
+export const invokeMech = ({ program }: { program: Command }): void => {
+  const mechCommand = program
+    .command('mech', { hidden: true })
+    .description("rhachet's own steps for the mechs of a repo");
+
+  mechCommand
+    .command('compile')
+    .description('write the budgets of this repo anew, for the gate')
+    .action(async () => {
+      const context = await genContextCli({ cwd: process.cwd() });
+
+      // a dir with no roles has no mechs, and gets no cache of them
+      if (!existsSync(join(context.gitroot, '.agent'))) {
+        console.log('🪝 mech compile');
+        console.log('   └─ no `.agent` dir here, so there is no mech');
+        return;
+      }
+      const { setMechBudgetsFile } = await import(
+        '@src/domain.operations/mech/budget/setMechBudgetsFile'
+      );
+      const { asMechFaultsTree } = await import(
+        '@src/domain.operations/mech/manifest/asMechFaultsTree'
+      );
+      const { path, faults } = await setMechBudgetsFile({}, context);
+      console.log('🪝 mech compile');
+      for (const line of [
+        `   ${faults.length ? '├' : '└'}─ ${relative(context.gitroot, path)}`,
+        ...asMechFaultsTree({ faults }),
+      ])
+        console.log(line);
+    });
+
+  // no walk up to a git root here: a gate starts it in the worktree itself, which may be gone from git by then
+  mechCommand
+    .command('settle')
+    .description('pay what a gate left owed, a job per line of stdin')
+    .action(async () => {
+      const { genMechTreePlaces } = await import(
+        '@src/domain.operations/mech/invocation/genMechTreePlaces'
+      );
+      const { execMechSettle } = await import(
+        '@src/domain.operations/mech/invocation/execMechSettle'
+      );
+      const { exit } = await execMechSettle(
+        { text: readFileSync(0, 'utf8') },
+        {
+          places: genMechTreePlaces({ gitroot: process.cwd() }),
+          tell: tellAtOnce,
+          warn: (text) => process.stderr.write(text),
+        },
+      );
+      process.exitCode = exit;
+    });
+
+  // the hook dispatcher asks these two, in the worktree itself, and waits 3 s on either at most
+  mechCommand
+    .command('admit')
+    .description('may this hook run? asked where no gate can say')
+    .requiredOption('--skill <address>', 'the address of what it runs')
+    .requiredOption('--trigg <address>', 'the event it is on')
+    .requiredOption('--invoke <command>', 'its command, as its role wrote it')
+    .requiredOption('--role <repo/role>', 'the role that wrote it')
+    .option('--clone <serial>', 'the clone it is of')
+    .action(
+      async (options: {
+        skill: string;
+        trigg: string;
+        invoke: string;
+        role: string;
+        clone?: string;
+      }) => {
+        const { genMechTreePlaces } = await import(
+          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+        );
+        const { setMechInvocationTurnedAway } = await import(
+          '@src/domain.operations/mech/invocation/setMechInvocationTurnedAway'
+        );
+        const { asRoleRefOfSlashed } = await import(
+          '@src/domain.operations/mech/address/asRoleRefOfSlashed'
+        );
+        const role = asRoleRefOfSlashed({ slashed: options.role });
+        const event = /^hook:\/\/(.+)$/.exec(options.trigg)?.[1];
+        if (!role || !event)
+          throw new ConstraintError('it answers for a hook of a role alone', {
+            role: options.role,
+            trigg: options.trigg,
+            hint: '--role <repo>/<role> --trigg hook://brain.<event>',
+          });
+        const turned = setMechInvocationTurnedAway(
+          {
+            skill: options.skill,
+            trigg: {
+              kind: 'hook',
+              address: `hook://${event}`,
+              invoke: options.invoke,
+              role,
+              hook: 'guard',
+              timeout: null,
+              within: null,
+              dir: null,
+            },
+            clone: options.clone ?? null,
+            now: getNow(),
+          },
+          genMechTreePlaces({ gitroot: process.cwd() }),
+        );
+        if (!turned) return;
+        tellAtOnce(turned.said);
+        process.exitCode = 2;
+      },
+    );
+
+  mechCommand
+    .command('cures')
+    .description(
+      'does a tool call only mend the guards that failed? exit 0 = it does, 2 = it does not. the call is on stdin',
+    )
+    .requiredOption('--trigg <address>', 'the event they are on')
+    .requiredOption(
+      '--guard <address=went...>',
+      'each guard that failed, and how it went: `<address>=broke`, `<address>=refused quarantined`',
+    )
+    .option('--clone <serial>', 'the clone whose call it is')
+    .action(
+      async (options: { trigg: string; guard: string[]; clone?: string }) => {
+        const { genMechTreePlaces } = await import(
+          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+        );
+        const { getOneMechCureAnswer } = await import(
+          '@src/domain.operations/mech/quarantine/getOneMechCureAnswer'
+        );
+        const gitroot = process.cwd();
+        const answer = await getOneMechCureAnswer(
+          {
+            json: readFileSync(0, 'utf8'),
+
+            // an address has a `=` of its own, and how it went has none
+            guards: options.guard.flatMap((text) => {
+              const [, skill, went] = /^(.*)=([^=]*)$/.exec(text) ?? [];
+              return skill && went ? [{ skill, went }] : [];
+            }),
+            trigg: options.trigg,
+            clone: options.clone ?? null,
+          },
+          {
+            cli: new ContextCli({ cwd: gitroot, gitroot }),
+            runtime: genMechTreePlaces({ gitroot }).runtime,
+          },
+        );
+        if (answer.denial === 'lifted') return;
+        tellAtOnce(answer.text);
+        process.exitCode = 2;
+      },
+    );
+};
+
+/**
+ * .what = the whole of what stdout is told, and its end: whoever reads it waits no longer
+ *
+ * .note = a reader that has gone takes no word. what is owed is paid all the same
+ */
+const tellAtOnce = (text: string): void => {
+  try {
+    const bytes = Buffer.from(text, 'utf8');
+    let written = 0;
+    while (written < bytes.length)
+      written += writeSync(1, bytes.subarray(written));
+    closeSync(1);
+  } catch (error) {
+    if (asErrnoCode({ error }) !== 'EPIPE') throw error;
+  }
+};

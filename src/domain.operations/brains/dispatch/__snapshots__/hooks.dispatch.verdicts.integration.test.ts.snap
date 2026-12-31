@@ -1,0 +1,17 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hooks.dispatch/verdicts.sh given: [case3] a guard that is an rhx call, so its frame is printed when: [t2] it says no then: its frame, and its own words after 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: not on main
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t0] a budget cancelled a guard then: that goes ahead of our denial 1`] = `
+"✋ ConstraintError: strike 1 of 3
+✋ ConstraintError: guard gave no verdict, so this call is denied (\`npx rhx guard\`)
+   └─ why = it went past its budget, \`time.wall\`
+"
+`;

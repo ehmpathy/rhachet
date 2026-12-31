@@ -1,33 +1,36 @@
+import { ConstraintError } from 'helpful-errors';
 import { genArtifactGitFile } from 'rhachet-artifact-git';
+import { getError, given, then, when } from 'test-fns';
 
-import { genThread } from '@src/domain.operations/thread/genThread';
+import { useTemplate } from './useTemplate';
 
-import { genTemplate } from './genTemplate';
+describe('useTemplate', () => {
+  given('a template file with two variables, one of them nested', () => {
+    const ref = { uri: __dirname + '/.temp/useTemplate.example1.md' };
+    beforeAll(async () => {
+      await genArtifactGitFile(ref).set({
+        content: 'Hello $.rhachet{name} — today is $.rhachet{meta.day}',
+      });
+    });
 
-test('hydrates a real template using thread-derived variables', async () => {
-  const ref = { uri: __dirname + '/.temp/useTemplate.example1.md' };
+    when('each variable is given', () => {
+      then('each is put in its place', async () => {
+        const result = await useTemplate({
+          ref,
+          variables: { name: 'Casey', meta: { day: 'Monday' } },
+        });
+        expect(result).toBe('Hello Casey — today is Monday');
+      });
+    });
 
-  await genArtifactGitFile(ref).set({
-    content: 'Hello $.rhachet{name} — today is $.rhachet{meta.day}',
+    when('a variable is left out', () => {
+      then('it is refused, by name', async () => {
+        const error = await getError(
+          useTemplate({ ref, variables: { name: 'Casey' } }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain('$.rhachet{meta.day}');
+      });
+    });
   });
-
-  const threads = {
-    person: genThread({
-      role: 'person',
-      name: 'Casey',
-      meta: { day: 'Monday' },
-    }),
-  };
-
-  const template = genTemplate({
-    ref,
-    getVariables: (input: { threads: typeof threads }) => ({
-      name: input.threads.person.context.name,
-      meta: input.threads.person.context.meta,
-    }),
-  });
-
-  const result = await template.use({ threads });
-
-  expect(result).toBe('Hello Casey — today is Monday');
 });

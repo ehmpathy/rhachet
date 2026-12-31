@@ -48,6 +48,22 @@ describe('getOneRoleModSpec', () => {
     });
   });
 
+  given('[case3] a mod dir with a boot.yml, a brief, and a mech.yml', () => {
+    when('[t0] its spec is read', () => {
+      then('the mech.yml is no file the mod ships into a view', () => {
+        const cwd = genRepoWithModDir({
+          files: [
+            { rel: 'boot.yml', content: 'of: surfer\n' },
+            { rel: 'mech.yml', content: 'budget: { time: { wall: PT9M } }\n' },
+            { rel: 'briefs/rule.require.surf-wax.md', content: 'wax' },
+          ],
+        });
+        const { filesMod } = getOneRoleModSpec({ cwd, role: 'surfer' });
+        expect(filesMod).toEqual(['briefs/rule.require.surf-wax.md']);
+      });
+    });
+  });
+
   given('[case2] a mod dir with a boot.yml and a brief', () => {
     when('[t0] its spec is read', () => {
       then(

@@ -1,17 +1,17 @@
 import { getError } from 'test-fns';
 import { z } from 'zod';
 
+import { genSampleRoleSkillFound } from '@src/.test/assets/genSampleRoleSkillFound';
 import { ActorRoleSkill } from '@src/domain.objects/ActorRoleSkill';
-import { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
 
 import { assureRigidSkillHasOutputInput } from './assureRigidSkillHasOutputInput';
 
 describe('assureRigidSkillHasOutputInput', () => {
-  const exampleExecutable = new RoleSkillExecutable({
+  const exampleExecutable = genSampleRoleSkillFound({
     slug: 'test-skill',
     path: '/path/to/skill.sh',
-    slugRepo: 'test-repo',
-    slugRole: 'test-role',
+    repo: 'test-repo',
+    role: 'test-role',
   });
 
   describe('given a rigid skill with output in schema.input', () => {

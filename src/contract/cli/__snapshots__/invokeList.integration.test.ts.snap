@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeList (integration) given: a role with solid and rigid skills when: list --role is asked then: it lists both kinds, solid first 1`] = `
+"
+📖 surfer
+├── paddle
+└── wave.pick
+"
+`;

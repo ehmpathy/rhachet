@@ -3,6 +3,11 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import util from 'util';
 
+import { delMechNamesOfEnv } from './src/domain.operations/mech/invocation/delMechNamesOfEnv';
+
+// `rhx git.repo.test` is a skill, and what a skill is told is no part of what its tests test
+delMechNamesOfEnv({ env: process.env });
+
 // eslint-disable-next-line no-undef
 jest.setTimeout(180000); // since we call downstream apis w/ retries
 

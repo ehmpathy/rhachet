@@ -3,15 +3,21 @@ import { MalfunctionError } from 'helpful-errors';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
+import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import { toRolePackageFromRepo } from '@src/domain.objects/RoleSupplierSlug';
 import { isRolesBootCommand } from '@src/domain.operations/boot/isRolesBootCommand';
+import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { getAllRepoDirsOfKind } from '@src/domain.operations/role/getAllRepoDirsOfKind';
 import { importPackageExports } from '@src/infra/importEsmSafe/importPackageExports';
 
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { getAllRepoThisRolesWithHooks } from './getAllRepoThisRolesWithHooks';
+import { asRoleWithTriggHooks } from './asRoleWithTriggHooks';
+import {
+  asRepoThisRole,
+  getAllRepoThisRolesWithHooks,
+} from './getAllRepoThisRolesWithHooks';
 
 /**
  * .what = a role with each `rhachet roles boot` onBoot hook dropped
@@ -57,13 +63,18 @@ export const getLinkedRolesWithHooks = async (
   errors: Array<{
     repoSlug: string;
     roleSlug: string;
-    phase: 'load' | 'use';
+
+    /**
+     * the layer that faulted: `load`, its package won't import · `use`, its registry can't be
+     *   read · `find`, the registry was read, and names no such role
+     */
+    phase: 'load' | 'use' | 'find';
     error: Error;
   }>;
 }> => {
   const agentDir = join(context.gitroot, '.agent');
   const rolesHeld = input.rolesHeld ? new Set(input.rolesHeld) : null;
-  const isHeld = (roleSlug: string): boolean =>
+  const isWanted = (roleSlug: string): boolean =>
     !rolesHeld || rolesHeld.has(roleSlug);
 
   // check if .agent/ exists
@@ -82,9 +93,26 @@ export const getLinkedRolesWithHooks = async (
   const errors: Array<{
     repoSlug: string;
     roleSlug: string;
-    phase: 'load' | 'use';
+    phase: 'load' | 'use' | 'find';
     error: Error;
   }> = [];
+
+  // what each role's `mech.yml` declares, and what this repo forbids. a fault there is in its own list,
+  //   which the stop tells, so none is an error here
+  const mechs = await getAllMechsOfRepo({}, context);
+  const asRoleOfBothPlaces = <TRole extends Role>(one: {
+    role: TRole;
+    ref: RoleLinkRef;
+    bans: { source: string }[];
+  }): TRole =>
+    asRoleWithTriggHooks({
+      ...one,
+      triggs:
+        mechs.roles.find(
+          ({ ref }) => ref.repo === one.ref.repo && ref.role === one.ref.role,
+        )?.mechs.triggs ?? [],
+      chosen: mechs.chosen,
+    });
 
   for (const repoDir of repoDirs) {
     const repoSlug = repoDir.replace('repo=', '');
@@ -93,7 +121,7 @@ export const getLinkedRolesWithHooks = async (
     // scan for the held role=* directories within this repo; a repo with none is never imported
     const roleDirs = readdirSync(repoPath)
       .filter((name) => name.startsWith('role='))
-      .filter((name) => isHeld(name.replace('role=', '')))
+      .filter((name) => isWanted(name.replace('role=', '')))
       .sort();
     if (roleDirs.length === 0) continue;
 
@@ -154,11 +182,11 @@ export const getLinkedRolesWithHooks = async (
         const role = registry.roles.find((r) => r.slug === roleSlug);
 
         if (!role) {
-          // use-phase: the registry loaded fine, but this role is absent from it
+          // find-phase: the registry was read fine, and this role is absent from it
           errors.push({
             repoSlug,
             roleSlug,
-            phase: 'use',
+            phase: 'find',
             error: new Error(
               `role ${roleSlug} not found in registry ${repoSlug}`,
             ),
@@ -166,13 +194,18 @@ export const getLinkedRolesWithHooks = async (
           continue;
         }
 
-        // only include roles that have hooks.onBrain declared
-        if (!role.hooks?.onBrain) continue;
+        // its hooks from both places; a role with none in either is no part of the list
+        const roleWhole = asRoleOfBothPlaces({
+          role,
+          ref: { repo: repoSlug, role: roleSlug },
+          bans: mechs.bans,
+        });
+        if (!roleWhole.hooks?.onBrain) continue;
 
         // drop each role boot hook; the brain dir boot.md supersedes it. the role stays in
         // the list, so the per-author reconcile deletes its extant role boot hooks
         roles.push({
-          ...asRoleWithoutRolesBootHooks({ role }),
+          ...asRoleWithoutRolesBootHooks({ role: roleWhole }),
           repo: registry.slug,
         });
       }
@@ -188,15 +221,36 @@ export const getLinkedRolesWithHooks = async (
   //   seat that holds no carrier role must still be pestered at its stop. a sweep a `.this` budget
   //   alone arms rides the actors that hold its carrier, as the budget is that role's own
   const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
-  roles.push(
-    ...repoThis.roles.filter(
-      (role) =>
-        repoThis.isCloned || repoThis.isArmedByMods || isHeld(role.slug),
-    ),
+  const carriers = repoThis.roles.filter(
+    (role) =>
+      repoThis.isCloned || repoThis.isArmedByMods || isWanted(role.slug),
   );
+  const rolesThisBare = mechs.roles.flatMap(({ ref }) =>
+    ref.repo === '.this' && !carriers.some((one) => one.slug === ref.role)
+      ? [
+          asRepoThisRole({
+            roleSlug: ref.role,
+            roleDir: join(agentDir, 'repo=.this', `role=${ref.role}`),
+            onBrain: null,
+          }),
+        ]
+      : [],
+  );
+
+  // with what each one's own `mech.yml` declares; a ban leaves the sweep be, since no role declared it
+  for (const role of [...carriers, ...rolesThisBare]) {
+    const roleWhole = isWanted(role.slug)
+      ? asRoleOfBothPlaces({
+          role,
+          ref: { repo: '.this', role: role.slug },
+          bans: [],
+        })
+      : role;
+    if (roleWhole.hooks?.onBrain) roles.push(roleWhole);
+  }
   errors.push(
     ...repoThis.errors
-      .filter((one) => isHeld(one.roleSlug))
+      .filter((one) => isWanted(one.roleSlug))
       .map((one) => ({ ...one, phase: 'load' as const })),
   );
 

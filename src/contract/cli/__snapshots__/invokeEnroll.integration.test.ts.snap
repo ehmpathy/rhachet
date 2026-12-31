@@ -17,3 +17,17 @@ exports[`invokeEnroll (integration) given: [case5] a brain cli below the version
 
 "
 `;
+
+exports[`invokeEnroll (integration) given: [case6] a skill whose disk key fences it in its own dir when: [t0] it enrolls a clone then: it says why a clone can not live there, and what to do 1`] = `
+"
+✋ ConstraintError: this skill may write in its own dir alone, by its iron.disk key, and a clone needs more
+
+{
+  "hint": "enroll it before, or from a skill with no disk key",
+  "dir": ".agent/.cache/skill=wax.board"
+}
+
+[args] enroll,claude
+
+"
+`;

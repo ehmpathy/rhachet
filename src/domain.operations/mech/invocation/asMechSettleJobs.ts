@@ -1,0 +1,122 @@
+import type { IsoDuration } from 'iso-time';
+
+import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
+import { asRoleRefOfSlashed } from '@src/domain.operations/mech/address/asRoleRefOfSlashed';
+
+import { asMechLineFields } from './asMechLineFields';
+import type { MechUnwatchedCause } from './asMechUnwatchedText';
+import type { MechGateTrigg } from './gate/asMechGateArgs';
+
+/**
+ * .what = one job that a settler is given
+ *
+ * .note = `invocation`: pay all that is owed of that one. `ledger`: the day's file is new, or grew by one
+ *   more part, so see that the ledger is within its size. `unwatched`: a hook that ran with no gate, so no
+ *   one but its dispatcher knows of it
+ */
+export type MechSettleJob =
+  | { kind: 'invocation'; slug: string }
+  | { kind: 'ledger' }
+  | {
+      kind: 'unwatched';
+      skill: string;
+      trigg: Extract<MechGateTrigg, { kind: 'hook' }>;
+      clone: string | null;
+      cause: MechUnwatchedCause;
+      outcome: MechInvocationOutcome;
+      wall: IsoDuration;
+    };
+
+/** a name of ours: 8 of the boot's own name, ns since boot, and the gate's pid. so it leads to no other dir */
+const SLUG = /^[0-9a-f]{8}-\d+-\d+$/;
+
+const CAUSES: MechUnwatchedCause[] = [
+  'arch',
+  'absent',
+  'silent',
+  'flags',
+  'no-node',
+  'no-runtime-dir',
+  'no-start',
+];
+
+/**
+ * .what = a settler's stdin → its jobs, one per line, a word first; and each line that is none
+ * .why = the gate has one start of bun to spend, so all that is owed goes in at once (F306)
+ *
+ * .note = a word it doesn't know is a newer gate's. it is told of, and the other jobs are done
+ */
+export const asMechSettleJobs = (input: {
+  text: string;
+}): { jobs: MechSettleJob[]; unknown: string[] } => {
+  const jobs: MechSettleJob[] = [];
+  const unknown: string[] = [];
+  for (const line of input.text.split('\n')) {
+    if (line === '') continue;
+    const job = asJobOrNull({ line });
+    if (job) jobs.push(job);
+    if (!job) unknown.push(line);
+  }
+  return { jobs, unknown };
+};
+
+const asJobOrNull = (input: { line: string }): MechSettleJob | null => {
+  const [word = '', ...fields] = asMechLineFields(input);
+  const [slug = ''] = fields;
+  if (word === 'invocation' && SLUG.test(slug))
+    return { kind: 'invocation', slug };
+  if (word === 'ledger') return { kind: 'ledger' };
+  if (word === 'unwatched') return asUnwatchedOrNull({ fields });
+  return null;
+};
+
+/**
+ * .what = `<skill> <trigg> <invoke> <role> <clone> <cause> <exit> <wall in ms>`, as `gates.sh` writes it
+ *
+ * .note = a clone of none is an empty field. an exit is a number, or `timedout`
+ */
+const asUnwatchedOrNull = (input: {
+  fields: string[];
+}): MechSettleJob | null => {
+  const [
+    skill = '',
+    trigg = '',
+    invoke = '',
+    slashed = '',
+    clone = '',
+    word = '',
+    exit = '',
+    wall = '',
+  ] = input.fields;
+  const role = asRoleRefOfSlashed({ slashed });
+  const cause = CAUSES.find((one) => one === word);
+  const event = /^hook:\/\/(.+)$/.exec(trigg)?.[1];
+  const isSound = /^(\d+|timedout)$/.test(exit) && /^\d+$/.test(wall);
+  if (!skill || !event || !role || !cause || !isSound) return null;
+  return {
+    kind: 'unwatched',
+    skill,
+    trigg: {
+      kind: 'hook',
+      address: `hook://${event}`,
+      invoke,
+      role,
+      hook: 'guard',
+      timeout: null,
+      within: null,
+      dir: null,
+    },
+    clone: clone || null,
+    cause,
+    outcome:
+      exit === 'timedout'
+        ? { watch: 'unwatched', how: 'timedout' }
+        : {
+            watch: 'unwatched',
+            how: 'ended',
+            exit: Number(exit),
+            loss: null,
+          },
+    wall: `PT${Number(wall) / 1000}S` as const,
+  };
+};

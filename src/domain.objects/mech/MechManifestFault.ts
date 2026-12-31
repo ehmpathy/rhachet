@@ -1,0 +1,36 @@
+/**
+ * .what = one mistake in a manifest: a mech.yml, a mod, or the repo's budget file; or in the
+ *   `.agent/actors.yml` that says who carries a role
+ * .why = a parser gives back what is sound beside these, and never throws. who called decides what
+ *   a fault does: an init names it and goes on, a package's build fails on any
+ */
+export interface MechManifestFault {
+  /**
+   * .what = what an init does with it: drop one value, lower one value, skip one entry, or skip the file
+   */
+  answer: 'ignored' | 'lowered' | 'skipped' | 'unread';
+  file: string;
+  line: number | null;
+
+  /**
+   * .what = where in the file, as `skills.git.crew.poll.budget.time.cpu`; empty for a file that won't parse
+   * .note = an entry of a list is named by its source and its call, never by its number in the list
+   */
+  place: string;
+
+  /**
+   * .what = what is wrong, and a value that would fit
+   * .note = no line number, since `line` has it
+   */
+  what: string;
+
+  /**
+   * .what = what applies until it is fixed
+   */
+  binds: string;
+
+  /**
+   * .what = who can fix it: this repo, or the package the file came from
+   */
+  owner: 'here' | 'package';
+}

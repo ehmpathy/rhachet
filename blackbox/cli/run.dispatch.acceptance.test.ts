@@ -69,7 +69,7 @@ describe('shell dispatch', () => {
       then('it is the BUN entry that answered, not a jit fallthrough', () => {
         // the bun roles entry (`invoke.bun.entry.roles.ts`) describes one command; jit, the whole cli
         expect(result.stdout).toContain('roles cost');
-        expect(result.stdout).not.toContain('weave threads');
+        expect(result.stdout).not.toContain('enroll brains');
       });
 
       then('the help render matches its snapshot', () => {
@@ -90,7 +90,7 @@ describe('shell dispatch', () => {
       then('it serves the command from the bun entry', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toContain('roles boot');
-        expect(result.stdout).not.toContain('weave threads');
+        expect(result.stdout).not.toContain('enroll brains');
       });
 
       then('it lists every option a caller may pass', () => {

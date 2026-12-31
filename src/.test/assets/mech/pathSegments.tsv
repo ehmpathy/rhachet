@@ -1,0 +1,16 @@
+git.repo.test	git.repo.test
+hook://brain.onTool	hook%3A%2F%2Fbrain.onTool
+cron://PT1H	cron%3A%2F%2FPT1H
+sock://github.events	sock%3A%2F%2Fgithub.events
+skill://repo=.this/role=any/skill=say-hello_2	skill%3A%2F%2Frepo%3D.this%2Frole%3Dany%2Fskill%3Dsay-hello_2
+all	%61ll
+all.	all.
+call	call
+.	%2E
+..	%2E.
+100%	100%25
+%61ll	%2561ll
+a~b	a%7Eb
+a b	a%20b
+été	%C3%A9t%C3%A9
+🐢	%F0%9F%90%A2

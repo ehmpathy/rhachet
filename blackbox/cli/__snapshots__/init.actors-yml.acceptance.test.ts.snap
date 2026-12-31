@@ -2,8 +2,10 @@
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest with a repo actor and a peer extension when: [t0] \`init\` with no --roles then: the brain dir header names the repo actor, \`brain://slug=crew\` 1`] = `
 "🧠 brain://slug=crew
-   └─ linked
-      └─ .claude → .agent/.actors/actor.via.slug=crew/brain/.claude"
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.slug=crew/brain/.claude
+   └─ boot.md
+      └─ created — 2 roles"
 `;
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest with a repo actor and a peer extension when: [t0] \`init\` with no --roles then: the report block holds its shape 1`] = `
@@ -14,10 +16,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
 `;
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest with a repo actor and a peer extension when: [t0] \`init\` with no --roles then: the whole init frame holds its shape — block order and blank lines included 1`] = `
-"🧠 brain://slug=crew
-   └─ linked
-      └─ .claude → .agent/.actors/actor.via.slug=crew/brain/.claude
-
+"
 🔧 init 3 role(s)...
 
 📚 link role repo=ehmpathy/role=mechanic
@@ -33,8 +32,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ + .agent/repo=ehmpathy/role=mechanic/skills
    │  └─ + .agent/repo=ehmpathy/role=mechanic/inits
    └─ stats
-      ├─ 348 brief(s)
-      ├─ 140 skill(s)
+      ├─ 346 brief(s)
+      ├─ 139 skill(s)
       └─ 54 init(s)
 
 💪 init role repo=ehmpathy/role=mechanic
@@ -95,6 +94,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    └─ in sync
 
 🧠 brain://slug=crew
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.slug=crew/brain/.claude
    └─ boot.md
       └─ created — 2 roles
 
@@ -118,8 +119,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    │  ├─ ↻ .agent/repo=ehmpathy/role=mechanic/skills (updated)
    │  └─ ↻ .agent/repo=ehmpathy/role=mechanic/inits (updated)
    └─ stats
-      ├─ 348 brief(s)
-      ├─ 140 skill(s)
+      ├─ 346 brief(s)
+      ├─ 139 skill(s)
       └─ 54 init(s)
 
 💪 init role repo=ehmpathy/role=mechanic
@@ -180,8 +181,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case2] a role lin
 "🧠 brain://slug=solo
    ├─ carried
    │  └─ .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json → .agent/.actors/actor.via.slug=solo/brain/.claude/settings.of.repo.json
-   └─ linked
-      └─ .claude → .agent/.actors/actor.via.slug=solo/brain/.claude"
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.slug=solo/brain/.claude
+   └─ boot.md
+      └─ created — 1 role"
 `;
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case2] a role linked by hand, then a manifest that omits it when: [t0] \`init\` with no --roles then: the report block holds its shape 1`] = `
@@ -538,6 +541,13 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case9] two declar
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case10] a manifest, linked, then \`init --hooks\` — the \`prepare:rhachet\` journey when: [t0] \`init --hooks\`, as \`prepare:rhachet\` runs it then: the hook sync segment holds its shape, \`🔭\` through \`🧢\` 1`] = `
 "🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ bhrain/librarian [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ hooks left as they were = bhrain/librarian
+   └─ fix = rhx upgrade --roles bhrain/librarian
+
+🔭 found the hooks of the rest
    ├─ bhuild/behaver
    └─ ehmpathy/mechanic
 

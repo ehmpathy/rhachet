@@ -17,6 +17,7 @@
 ## .what is allowed
 
 - the wisher amends an entry — by name, in the entry, with the date
+- a requirement may be carried by a constraint, cited by id, in place of an entry file
 - an entry stays `owed` while its clamp and proof are built; owed is visible, never silent
 
 ## .why

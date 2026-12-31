@@ -148,6 +148,17 @@ export const execRoleLink = (
     linkResults.push({ path: relativeTargetPath, status });
   }
 
+  // symlink .agent/repo=$repo/role=$role/mech.yml if present
+  if (input.role.mechFile?.uri) {
+    const targetPath = `${repoRoleDir}/mech.yml`;
+    const relativeTargetPath = relative(process.cwd(), targetPath);
+    const { status } = symlinkFile({
+      sourcePath: input.role.mechFile.uri,
+      targetPath,
+    });
+    linkResults.push({ path: relativeTargetPath, status });
+  }
+
   // link briefs
   const briefs = symlinkResourceDirectories(
     {

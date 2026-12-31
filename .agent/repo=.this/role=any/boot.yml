@@ -29,6 +29,17 @@ skills:
   not:
     - skills/__snapshots__/**
     - skills/*.test.ts
+    # one-off measures the mech budgets route cites by path; no session reaches for one unprompted
+    - skills/mech.*.probe.*
+    # what claude does with a hook's kinds and words: measured once, cited from the dispatcher's briefs
+    - skills/hooks.dispatch.kinds.probe.sh
+    - skills/hooks.stop.words.probe.sh
+    # proves xpra can serve a bhrowser display; browser.share absorbs it once it moves to xpra
+    - skills/xpra.share.probe.sh
+    # remaps constraint ids in one pass; a route reindex reaches for it by path, never at boot
+    - skills/constraints.reindex.sh
+    # tallies matches per file for a sweep; reached for by name in `rhx list`, never at boot
+    - skills/grep.tally.sh
 
 briefs:
   # the ref roster is the payload's single largest line item, not the resident docs.
@@ -45,6 +56,12 @@ briefs:
     # the requirement cases: the inventory root rides at ref and links each case by path, so a
     # case is one read away from its row (rule.always.boot-an-oversized-subdomain-as-its-catalog)
     - briefs/behavior/inventory.of=requirements.case=*.md
+    # the mech domain boots as its catalog root, which links each brief, so a path line per file
+    # adds naught a reader can act on: the root's define and howto briefs, and each subdomain
+    - briefs/behavior/domain=roles.mech/[dh]*.md
+    - briefs/behavior/domain=roles.mech.*/**
+    # linked from domain=roles.mech/catalog.of=mech._.md and rule.forbid.mech.pollers
+    - briefs/define.clone.lifecycle.streams.md
 
   say:
     # core identity - always boot these
@@ -67,12 +84,17 @@ briefs:
     # `prepare:rhachet` removal clamp, lost in `v2026_07_07.fix-rhx-init`). the inventory it
     # guards rides at ref: the rule names it as the read owed before a surface changes
     - briefs/rule.forbid.dropped-behavioral-requirements.md
+    # enrollment is never blocked. said, because "refused at `rhx init`" is typed while a design
+    # is drawn, before any brief is looked up
+    - briefs/rule.forbid.blocks-on-enrollment.md
     # actively used patterns. howto.test-local-rhachet rides at ref: its cue fires via
     # rule.forbid.node-modules-bin-rhx, and the howto is the detail behind it
     - briefs/rule.forbid.node-modules-bin-rhx.md
     - briefs/bin.dispatcher.pattern.md
     - briefs/run.executable.lookup.pattern.md
     - briefs/rule.require.thinnest-import-path.md
+    # contract shape: a flag is typed while a signature is drawn, before any brief is looked up
+    - briefs/rule.forbid.boolean-flags-across-contracts.md
     # test patterns (frequently referenced)
     - briefs/code.test.accept.blackbox.md
     - briefs/rule.require.shared-test-fixtures.md

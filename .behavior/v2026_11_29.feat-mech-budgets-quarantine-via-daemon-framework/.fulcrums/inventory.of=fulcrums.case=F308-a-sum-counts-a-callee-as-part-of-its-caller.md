@@ -1,0 +1,22 @@
+# F308 — a sum counts a callee as part of its caller
+
+- **amended by F312**: `caller.c` gives the role's node too, and that says whose sum it is, for the node, the place, and the record alike
+- **amended by F314**: the same where the callee is of another worktree, and `caller.c` gives the worktree too
+- **sharpened 2026-12-30**: one operation says which run called this one, `caller.c`. it takes a pid: the gate's caller, for `join` the process it joins, and from inside a fence the one the kernel put on the message. it gives the nearest run, the root, and whether each is over. the lane is no part of it: an `rhx` inside a hook's shell line is in that hook's (F246)
+- **fork**: a run and the skill it calls each took a place in the role's and the repo's `budget.sum`. the caller can't end before the callee does. seven hooks fill a sum of seven, each calls a skill, and each of those waits for a place that only its own caller could leave: seven denials on an idle box
+  - (a) leave it, and say to write a wider sum: no width is wide enough for certain
+  - (b) a callee takes no place in a sum where a run above it has one: none in the repo's, and one in its own role's where no run above it is of that role
+  - (c) a callee takes no place in any sum
+- **taken**: (c). a sum's width counts root tasks, as `[i005]` had it in words
+  - (b) keeps a circle: two roles, each with its sum full of runs that call a skill of the other, wait for each other's places
+  - (c) is what F134 has for ram and cpu already: a task counts in the sums of the role that called
+  - its own skill's width counts it, as a call
+  - "a run above it" is one that isn't over, as its node's path and that run's file say. so what a process left by a run that is over calls takes a place in each, as a person's call does
+  - its file says `place <whose> -`, so the count of runs with no place leaves it out
+- **the rung**: eliminate a place that no one needed
+- **what it costs**: a role's sum doesn't count what other roles' skills call of it. no sum's width bounds a skill that calls itself: its own width does, and the sums' ram and cpu
+- **amends**: F133, F134, F304
+- **rework**: clean · **revoke**: two-way
+- **confidence**: 94%
+- **where**: blueprint, contract 20, codepath a, the tree of nodes; usecase 5; `[i005]`
+- **verdict**: best-guessed 2026-12-30, from a peer review

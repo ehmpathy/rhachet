@@ -1,7 +1,7 @@
 import { DomainLiteral } from 'domain-objects';
 
 import type { RoleSkillSchema } from './Role';
-import type { RoleSkillExecutable } from './RoleSkillExecutable';
+import type { RoleSkillFound } from './RoleSkill';
 
 /**
  * .what = a role skill that has been resolved and can be acted upon
@@ -43,7 +43,7 @@ export interface ActorRoleSkill<TOutput = unknown> {
    * .what = the executable file for this skill
    * .note = required; skill cannot be acted upon without an executable
    */
-  executable: RoleSkillExecutable;
+  executable: RoleSkillFound;
 }
 export class ActorRoleSkill
   extends DomainLiteral<ActorRoleSkill>

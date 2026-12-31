@@ -148,13 +148,13 @@ describe('asHookDispatchersOfRules', () => {
       const [dispatcher] = asHookDispatchersOfRules({
         rules: [
           genRule({ event: 'SessionStart', timeoutSeconds: 10 }),
-          genRule({ event: 'SessionStart', timeoutSeconds: 90 }),
+          genRule({ event: 'SessionStart', timeoutSeconds: 900 }),
           genRule({ event: 'SessionStart', timeoutSeconds: 30 }),
         ],
         manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatcher!.timeoutSeconds).toEqual(
-        90 + HOOK_DISPATCH.timeoutMarginSeconds,
+        900 + HOOK_DISPATCH.timeoutMarginSeconds,
       );
     });
 
@@ -162,7 +162,7 @@ describe('asHookDispatchersOfRules', () => {
       const dispatchers = asHookDispatchersOfRules({
         rules: [
           genRule({ event: 'Stop', timeoutSeconds: 10 }),
-          genRule({ event: 'SessionStart', timeoutSeconds: 120 }),
+          genRule({ event: 'SessionStart', timeoutSeconds: 1200 }),
         ],
         manifestPathRel: MANIFEST_PATH,
       });
@@ -174,7 +174,7 @@ describe('asHookDispatchersOfRules', () => {
       ).toEqual([
         {
           event: 'SessionStart',
-          timeoutSeconds: 120 + HOOK_DISPATCH.timeoutMarginSeconds,
+          timeoutSeconds: 1200 + HOOK_DISPATCH.timeoutMarginSeconds,
         },
         {
           event: 'PreToolUse',

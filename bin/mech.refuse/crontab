@@ -1,0 +1,9 @@
+#!/bin/sh
+# .what = stand in for crontab inside an invocation: a read passes, a change is refused
+# .why  = see ../mech.refuse.sh
+. "${0%/*}/../mech.refuse.sh"
+
+for word in "$@"; do
+  [ "$word" = '-l' ] && mech_pass crontab "$@"
+done
+mech_refuse crontab

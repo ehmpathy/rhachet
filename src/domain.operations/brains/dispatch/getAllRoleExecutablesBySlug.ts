@@ -25,7 +25,10 @@ export const getAllRoleExecutablesBySlug = (input: {
   };
   const found =
     input.dir === 'skills'
-      ? discoverSkillExecutables({ ...filter, slugSkill: input.slug })
+      ? Array.from(
+          discoverSkillExecutables({ ...filter, slugSkill: input.slug }),
+          ({ path, repo, role }) => ({ path, slugRepo: repo, slugRole: role }),
+        )
       : discoverInitExecutables({ ...filter, slugInit: input.slug });
   return found.map((executable) => ({
     path: relative(input.repoPath, executable.path),

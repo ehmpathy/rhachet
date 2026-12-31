@@ -1,0 +1,356 @@
+import { asIsoTimeStamp } from 'iso-time';
+import { getError, given, then, when } from 'test-fns';
+
+import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
+import { daoMechLedger } from '@src/access/daos/daoMechLedger';
+import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
+import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { delMechQuarantineOrder } from './delMechQuarantineOrder';
+import { delMechQuarantineOrdersOfGone } from './delMechQuarantineOrdersOfGone';
+import { getAllMechQuarantineOrdersInReach } from './getAllMechQuarantineOrdersInReach';
+import { setMechQuarantineOrder } from './setMechQuarantineOrder';
+import { setMechQuarantineSnoozed } from './setMechQuarantineSnoozed';
+
+const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
+const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
+const HOOK = 'hook://brain.onStop';
+const BY = { actor: null, clone: 'c1' };
+const PEER = { actor: 'foreman', clone: 'c2' };
+const timeAt = (at: string) => asIsoTimeStamp(`2026-12-29T${at}:00.000Z`);
+
+interface Reach {
+  skill: string | null;
+  trigg: string | null;
+  clone: string | null;
+}
+const reachOf = (of: Partial<Reach>): Reach => ({
+  skill: null,
+  trigg: null,
+  clone: null,
+  ...of,
+});
+
+describe('a quarantine by hand', () => {
+  const { genTree } = useSampleMechTrees({ slug: 'by-hand' });
+  const set = (
+    tree: MechTreeDir,
+    of: Partial<Reach>,
+    more: Partial<{
+      scope: 'tree' | 'grove';
+      reason: string | null;
+      at: string;
+      by: typeof PEER | typeof BY;
+    }> = {},
+  ) =>
+    setMechQuarantineOrder(
+      {
+        reach: reachOf(of),
+        scope: more.scope ?? 'tree',
+        reason: more.reason === undefined ? 'it eats the disk' : more.reason,
+        by: more.by ?? BY,
+        now: timeAt(more.at ?? '14:00'),
+      },
+      { tree },
+    );
+  const del = (
+    tree: MechTreeDir,
+    of: Partial<Reach>,
+    scope: 'tree' | 'grove' = 'tree',
+  ) =>
+    delMechQuarantineOrder(
+      { pick: reachOf(of), scope, by: PEER, now: timeAt('15:00') },
+      { tree },
+    );
+  const getAllRefusals = (
+    tree: MechTreeDir,
+    of: { skill: string; trigg?: string; clone?: string },
+  ) =>
+    getAllMechQuarantineOrdersInReach(
+      { skill: of.skill, trigg: of.trigg ?? 'call', clone: of.clone ?? null },
+      { tree: tree.tree, runtime: tree.dir },
+    ).flatMap((marker) => [[marker.place.kind, marker.reach]]);
+
+  /** each act on a quarantine that is on record for this worktree */
+  const getAllActs = async (tree: MechTreeDir) => {
+    const acts: unknown[] = [];
+    await daoMechLedger.get.all(
+      {
+        since: timeAt('00:00'),
+        until: timeAt('23:00'),
+        tree: { path: tree.tree, tree8: tree.tree8 },
+      },
+      (record) => {
+        if (record.kind === 'quarantine')
+          acts.push([record.act, record.order.skill, record.by.clone]);
+      },
+    );
+    return acts;
+  };
+
+  given('[case1] a skill, on each trigg', () => {
+    const tree = genTree('set');
+    const peer = genTree('set-peer');
+    when('[t0] it is set for this worktree', () => {
+      then('it binds here on every trigg, and nowhere else', async () => {
+        const { order, marker, lost } = await set(tree, { skill: HELLO });
+        expect(marker.kind).toEqual('written');
+        expect(lost).toEqual(null);
+        expect(order).toMatchObject({
+          tree: tree.tree,
+          grounds: { reason: 'it eats the disk' },
+          set: { occurredAt: timeAt('14:00'), by: BY },
+        });
+        for (const trigg of ['call', HOOK])
+          expect(getAllRefusals(tree, { skill: HELLO, trigg })).toHaveLength(1);
+        expect(getAllRefusals(tree, { skill: WAX })).toEqual([]);
+        expect(getAllRefusals(peer, { skill: HELLO })).toEqual([]);
+      });
+      then('git sees none of it', () => {
+        expect(existsSync(`${tree.tree}/.agent/.cache/.gitignore`)).toEqual(
+          true,
+        );
+      });
+    });
+    when('[t1] it is set once more, by a peer', () => {
+      then('who set it first stays, the reason is the last', async () => {
+        const { order } = await set(
+          tree,
+          { skill: HELLO },
+          { reason: 'and the net', at: '14:30', by: PEER },
+        );
+        expect(order).toMatchObject({
+          grounds: { reason: 'and the net' },
+          set: { occurredAt: timeAt('14:00'), by: BY },
+        });
+        expect(await getAllActs(tree)).toEqual([['set', HELLO, 'c1']]);
+      });
+    });
+    when('[t2] it is lifted, twice', () => {
+      then('the first lifts it, and that is on record once', async () => {
+        expect((await del(tree, { skill: HELLO })).lifted).toHaveLength(1);
+        expect(await del(tree, { skill: HELLO })).toEqual({
+          lifted: [],
+          wider: [],
+          lost: null,
+        });
+        expect(getAllRefusals(tree, { skill: HELLO })).toEqual([]);
+        expect(await getAllActs(tree)).toEqual([
+          ['set', HELLO, 'c1'],
+          ['lifted', HELLO, 'c2'],
+        ]);
+      });
+    });
+  });
+
+  given('[case2] words that would bind naught, or say naught', () => {
+    const tree = genTree('refused');
+    for (const [title, of, reason] of [
+      ['neither a skill nor a trigg', {}, 'why'],
+      ['no reason', { skill: HELLO }, null],
+      ['a blank reason', { skill: HELLO }, '  '],
+      ['a cron for one clone', { trigg: 'cron://PT1H', clone: 'c1' }, 'why'],
+    ] as const)
+      when(`it is set with ${title}`, () => {
+        then('it is refused, and the fix is named', async () => {
+          const error = await getError(set(tree, of, { reason }));
+          expect(error.constructor.name).toEqual('ConstraintError');
+          expect(error.message).toMatchSnapshot();
+        });
+      });
+  });
+
+  given('[case3] one for the whole box', () => {
+    const tree = genTree('grove');
+    const peer = genTree('grove-peer');
+    when('[t0] it is set from one worktree', () => {
+      then('a peer is refused too, and lifts it from there', async () => {
+        await set(tree, { skill: WAX }, { scope: 'grove' });
+        for (const one of [tree, peer])
+          expect(getAllRefusals(one, { skill: WAX })).toEqual([
+            ['grove', reachOf({ skill: WAX })],
+          ]);
+
+        // a lift of the worktree's own leaves it, and says so
+        const own = await del(peer, { skill: WAX });
+        expect(own.lifted).toEqual([]);
+        expect(own.wider).toHaveLength(1);
+        expect((await del(peer, { skill: WAX }, 'grove')).lifted).toMatchObject(
+          [{ of: 'grove' }],
+        );
+        expect(getAllRefusals(tree, { skill: WAX })).toEqual([]);
+      });
+    });
+    when('[t1] a peer worktree has one of its own', () => {
+      then('a pick across the box finds it, by its link', async () => {
+        await set(peer, { skill: HELLO, trigg: 'call' });
+        expect((await del(tree, { skill: HELLO })).lifted).toEqual([]);
+        const { lifted } = await del(tree, { skill: HELLO }, 'grove');
+        expect(lifted).toMatchObject([
+          { of: 'tree', tree: { tree: peer.tree } },
+        ]);
+        expect(getAllRefusals(peer, { skill: HELLO })).toEqual([]);
+      });
+    });
+  });
+
+  given('[case4] a narrow one inside wider ones', () => {
+    const tree = genTree('wider');
+    when('[t0] a call is judged', () => {
+      then('each that refuses it is found, the narrowest first', async () => {
+        await set(tree, { trigg: HOOK });
+        await set(tree, { skill: HELLO });
+        await set(tree, { skill: HELLO, trigg: HOOK });
+        await set(tree, { skill: HELLO, trigg: HOOK, clone: 'c1' });
+        const own = { skill: HELLO, trigg: HOOK, clone: 'c1' };
+        expect(getAllRefusals(tree, own)).toEqual([
+          ['tree', reachOf(own)],
+          ['tree', reachOf({ skill: HELLO, trigg: HOOK })],
+          ['tree', reachOf({ skill: HELLO })],
+          ['tree', reachOf({ trigg: HOOK })],
+        ]);
+      });
+    });
+    when('[t1] that skill is lifted on that trigg', () => {
+      then('the wider ones stand, and are named', async () => {
+        const { lifted, wider } = await del(tree, {
+          skill: HELLO,
+          trigg: HOOK,
+        });
+        expect(lifted).toHaveLength(2);
+        const reaches = wider.flatMap((one) => [one.reach]);
+        expect(reaches).toHaveLength(2);
+        expect(reaches).toContainEqual(reachOf({ skill: HELLO }));
+        expect(reaches).toContainEqual(reachOf({ trigg: HOOK }));
+      });
+    });
+  });
+
+  given('[case5] a marker that no one can read', () => {
+    const tree = genTree('torn');
+    when('[t0] its text is cut short', () => {
+      then('it binds still, and a del lifts it', async () => {
+        const { marker } = await set(tree, { skill: HELLO });
+        writeFileSync(marker.path, '{"skill"');
+        expect(getAllRefusals(tree, { skill: HELLO })).toHaveLength(1);
+        expect((await del(tree, { skill: HELLO })).lifted).toHaveLength(1);
+        expect(existsSync(marker.path)).toEqual(false);
+      });
+    });
+  });
+
+  given('[case6] a clone that is gone', () => {
+    const tree = genTree('gone');
+    const peer = genTree('gone-peer');
+    when('[t0] what was set for it is swept', () => {
+      then('that alone goes, in each worktree', async () => {
+        await set(tree, { skill: HELLO, clone: 'c1' });
+        await set(peer, { trigg: HOOK, clone: 'c1' });
+        await set(tree, { skill: WAX });
+        const { lifted } = await delMechQuarantineOrdersOfGone(
+          { clones: ['c1', 'c9'], now: timeAt('16:00') },
+          { tree },
+        );
+        expect(lifted).toHaveLength(2);
+        expect(getAllRefusals(tree, { skill: WAX })).toHaveLength(1);
+        expect(await getAllActs(tree)).toContainEqual(['lifted', HELLO, 'c1']);
+      });
+    });
+    when('[t1] a worktree with a quarantine is removed', () => {
+      then('its link goes at the next sweep', async () => {
+        rmSync(peer.tree, { recursive: true });
+        await delMechQuarantineOrdersOfGone(
+          { clones: [], now: timeAt('16:00') },
+          { tree },
+        );
+        expect(daoMechQuarantineOrder.trees.all()).not.toContain(peer.tree);
+        expect(daoMechQuarantineOrder.trees.all()).toContain(tree.tree);
+      });
+    });
+  });
+
+  given('[case7] a reminder that is to be quiet', () => {
+    const tree = genTree('snooze');
+    const snooze = (
+      of: Partial<Reach>,
+      more: { span?: 'PT30M' | 'PT31M' | 'PT0S'; reason?: string } = {},
+    ) =>
+      setMechQuarantineSnoozed(
+        {
+          pick: reachOf(of),
+          span: more.span ?? null,
+          reason: more.reason ?? 'kai is on it',
+          by: BY,
+          now: timeAt('14:00'),
+        },
+        { tree },
+      );
+    when('[t0] it is snoozed with no span', () => {
+      then('it is for 15 minutes, and the quarantine stands', async () => {
+        await set(tree, { skill: HELLO });
+        await set(tree, { skill: HELLO, trigg: HOOK }, { scope: 'grove' });
+        const done = snooze({ skill: HELLO });
+        expect(done.snooze.range).toEqual({
+          since: timeAt('14:00'),
+          until: timeAt('14:15'),
+        });
+        expect(done.snoozed).toHaveLength(2);
+        expect(
+          daoMechQuarantineOrder.snooze.get({
+            tree: tree.tree,
+            of: 'grove',
+            reach: reachOf({ skill: HELLO, trigg: HOOK }),
+          })?.reason,
+        ).toEqual('kai is on it');
+        expect(getAllRefusals(tree, { skill: HELLO })).toHaveLength(1);
+        expect(
+          snooze({ skill: HELLO }, { span: 'PT30M' }).snooze.range.until,
+        ).toEqual(timeAt('14:30'));
+      });
+    });
+    when('[t1] the quarantine is lifted, and set again', () => {
+      then('the new one is not quiet', async () => {
+        await del(tree, { skill: HELLO });
+        await set(tree, { skill: HELLO });
+        expect(
+          daoMechQuarantineOrder.snooze.get({
+            tree: tree.tree,
+            of: 'tree',
+            reach: reachOf({ skill: HELLO }),
+          }),
+        ).toEqual(null);
+      });
+    });
+    when('[t2] it is asked for what it may not do', () => {
+      then('each is refused, and the fix is named', async () => {
+        for (const ask of [
+          () => snooze({ skill: HELLO }, { reason: ' ' }),
+          () => snooze({ skill: HELLO }, { span: 'PT31M' }),
+          () => snooze({ skill: HELLO }, { span: 'PT0S' }),
+          () => snooze({ skill: WAX }),
+        ]) {
+          const error = await getError(async () => ask());
+          expect(error.constructor.name).toEqual('ConstraintError');
+          expect(error.message).toMatchSnapshot();
+        }
+      });
+    });
+  });
+
+  given('[case8] two that lift one at the same instant', () => {
+    const tree = genTree('race');
+    when('[t0] both are done', () => {
+      then('one did it, and it is on record once', async () => {
+        await set(tree, { skill: HELLO });
+        const both = await Promise.all([
+          del(tree, { skill: HELLO }),
+          del(tree, { skill: HELLO }),
+        ]);
+        expect(both.flatMap((one) => one.lifted)).toHaveLength(1);
+        expect(await getAllActs(tree)).toHaveLength(2);
+        expect(getAllRefusals(tree, { skill: HELLO })).toEqual([]);
+      });
+    });
+  });
+});

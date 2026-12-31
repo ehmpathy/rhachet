@@ -4,19 +4,25 @@ import type { ActorOndisk } from '@src/domain.objects/ActorOndisk';
 import type { BrainSpecifier } from '@src/domain.objects/BrainSpecifier';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { getAllActorsOndisk } from '@src/domain.operations/actor/enrolled/getAllActorsOndisk';
-import { withRepoBrainDirShield } from '@src/domain.operations/actor/enrolled/withRepoBrainDirShield';
+import { withBrainDirSettingsShield } from '@src/domain.operations/actor/enrolled/withBrainDirSettingsShield';
 import { getActorsManifest } from '@src/domain.operations/actor/manifest/getActorsManifest';
 import { getBrainsDetectedAndSupplied } from '@src/domain.operations/brains/getBrainsDetectedAndSupplied';
 import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
 import { isBrainClaudeCode } from '@src/domain.operations/brains/isBrainClaudeCode';
 import { setActorSettingsDerived } from '@src/domain.operations/enroll/setActorSettingsDerived';
+import { asRepoSlugKind } from '@src/domain.operations/role/asRepoSlugKind';
+import { isRoleWantedHere } from '@src/domain.operations/role/isRoleWantedHere';
+import { getHomeDir } from '@src/infra/getHomeDir';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
 import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 
+import { lstatSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
 import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
 import { asHookChangeSummary } from './asHookChangeSummary';
 import { asHookChangeTally } from './asHookChangeTally';
+import { asHookDiscoveryFaultLines } from './asHookDiscoveryFaultLines';
 import { asHookDispatchRepairLines } from './asHookDispatchRepairLines';
 import { asHookDispatchSwapLines } from './asHookDispatchSwapLines';
 import { asHookFaultFieldLines } from './asHookFaultFieldLines';
@@ -50,7 +56,16 @@ export const syncHooksForLinkedRoles = async (
   input: { brains?: BrainSpecifier[] },
   context: ContextCli,
 ): Promise<{
+  /**
+   * each fault that may have cost a hook, so a caller fails over any
+   */
   errors: Array<{ source: string; error: Error }>;
+
+  /**
+   * each role whose package won't load, and whose installed hooks were left as they were. it is
+   *   named in the output, and a caller fails over none
+   */
+  spared: Array<{ source: string; error: Error }>;
 }> => {
   const { brains } = input;
 
@@ -69,27 +84,31 @@ export const syncHooksForLinkedRoles = async (
     context,
   );
 
-  // report discover errors loud and proud
+  // part the roles whose package is broken for now from the rest
   //
-  // 🚨 the TALLY is a qualified header and each ROW carries its own class. a sweep that could
-  //   not finish is ours to repair, exit 1, so the tally reads `💥 MalfunctionError:`
-  //   (`rule.require.qualified-error-headers`); each row reads its class off its own error
+  // 🔴 a package that won't load says naught of its roles' hooks, so the hooks of each one this
+  //   repo still asks for stay as they were: a prune there would drop a guard over a bad release
+  const faultsSpared = discoverErrors.filter((one) =>
+    isRoleHooksSpared({ fault: one, gitroot: context.gitroot }),
+  );
+  const spared = faultsSpared.map((one) => ({
+    source: `discover:${one.repoSlug}/${one.roleSlug}`,
+    error: one.error,
+  }));
+
+  // report discover errors loud and proud
   if (discoverErrors.length > 0) {
     console.log('');
-    console.log(
-      `💥 MalfunctionError: ${discoverErrors.length} hook discovery ${discoverErrors.length === 1 ? 'error' : 'errors'}:`,
-    );
-    for (const err of discoverErrors) {
-      // surface the phase tag (load vs use) so the operator sees the true layer that faulted —
-      // getLinkedRolesWithHooks computes it precisely so the caller can point at the right layer
-      console.log(
-        `   └─ ${err.repoSlug}/${err.roleSlug} [${err.phase}]: ${asErrorClassText({ error: err.error })}`,
-      );
-      errors.push({
-        source: `discover:${err.repoSlug}/${err.roleSlug}`,
-        error: err.error,
-      });
-    }
+    asHookDiscoveryFaultLines({
+      faults: discoverErrors,
+      spared: faultsSpared,
+    }).forEach((line) => console.log(line));
+    for (const one of discoverErrors)
+      if (!faultsSpared.includes(one))
+        errors.push({
+          source: `discover:${one.repoSlug}/${one.roleSlug}`,
+          error: one.error,
+        });
   }
 
   // the brains the root pass targets, by detection unless named
@@ -149,19 +168,24 @@ export const syncHooksForLinkedRoles = async (
       errors.push({ source: 'sync:root', error });
     if (settled.faults.length > 0)
       console.log(asHookSyncFailureHeader({ count: errors.length }));
-    return { errors };
+    return { errors, spared };
   }
 
-  // report found roles with tree structure
+  // report found roles with tree structure, under a header of its own where a fault tree came first
+  if (discoverErrors.length > 0) {
+    console.log('');
+    console.log('🔭 found the hooks of the rest');
+  }
   asTreeBranchLines({
     rows: roles.map((role) => `${role.repo}/${role.slug}`),
     indent: '   ',
   }).forEach((line) => console.log(line));
 
-  // build set of linked authors for orphan detection
-  const authorsDesired = new Set(
-    roles.map((role) => `repo=${role.repo}/role=${role.slug}`),
-  );
+  // build set of linked authors for orphan detection; a role whose hooks stay is no orphan
+  const authorsDesired = new Set([
+    ...roles.map((role) => `repo=${role.repo}/role=${role.slug}`),
+    ...faultsSpared.map((one) => `repo=${one.repoSlug}/role=${one.roleSlug}`),
+  ]);
 
   console.log('');
   console.log('🪝 apply hooks to brains...');
@@ -343,7 +367,25 @@ export const syncHooksForLinkedRoles = async (
   if (errors.length > 0)
     console.log(asHookSyncFailureHeader({ count: errors.length }));
 
-  return { errors };
+  return { errors, spared };
+};
+
+/**
+ * .what = whether a role that discovery could not read has its installed hooks left alone
+ * .why = only a package that could not be read, of a role still wanted here, leaves open what
+ *   that role declares. a role absent from a registry that was read has its answer: it is gone
+ */
+const isRoleHooksSpared = (input: {
+  fault: Awaited<ReturnType<typeof getLinkedRolesWithHooks>>['errors'][number];
+  gitroot: string;
+}): boolean => {
+  const { repoSlug, roleSlug, phase } = input.fault;
+  if (phase === 'find') return false;
+  if (asRepoSlugKind({ slug: repoSlug }) !== 'package') return false;
+  return isRoleWantedHere({
+    ref: { repo: repoSlug, role: roleSlug },
+    gitroot: input.gitroot,
+  });
 };
 
 /**
@@ -397,6 +439,46 @@ const getOneEnrolledActorSettingsOutcome = async (input: {
 };
 
 /**
+ * .what = run logic inside the settings shield of the brain dir `<repo>/.claude` reaches,
+ *         when that dir is in the layout; else run it bare
+ * .why = the arrow is the only way an adapter's write by name can reach the grove
+ */
+const withRepoBrainDirShield = async <T>(
+  input: { repoPath: string },
+  logic: () => Promise<T>,
+): Promise<T> => {
+  // resolve `<repo>/.claude` once, then probe and shield that one dir — so a swap of the
+  //   reach path between the probe and the shield cannot point them at two different dirs
+  const brainDir = getRealpathOrNull({
+    path: join(input.repoPath, '.claude'),
+  });
+  // 🔴 the layout reach path is the signal, never the grove arrow: a box with no
+  //   `~/.claude/settings.json` has no arrow, and there an old adapter's write by name
+  //   would land in a real `settings.json` the clone never reads
+  const isLayoutReach =
+    isSymlinkAt({ path: join(input.repoPath, '.claude') }) ||
+    (!!brainDir && isSymlinkAt({ path: join(brainDir, 'settings.json') }));
+  if (!brainDir || !isLayoutReach) return logic();
+  return withBrainDirSettingsShield(
+    { repoPath: input.repoPath, brainDir, home: getHomeDir() },
+    logic,
+  );
+};
+
+/**
+ * .what = a path's realpath, or null when it is absent
+ * .note = only ENOENT means absent; every other errno surfaces (failhide)
+ */
+const getRealpathOrNull = (input: { path: string }): string | null => {
+  try {
+    return realpathSync(input.path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return null;
+    throw error;
+  }
+};
+
+/**
  * .what = the `hint` a HelpfulError carries, or null
  * .why = an actor row names the fault's class; the hint beneath it names the fix
  */
@@ -405,3 +487,9 @@ const asErrorHintOrNull = (input: { error: Error | null }): string | null => {
   const hint: unknown = input.error.metadata?.hint;
   return typeof hint === 'string' ? hint : null;
 };
+
+/**
+ * .what = whether a symlink sits at a path (absent reads as no)
+ */
+const isSymlinkAt = (input: { path: string }): boolean =>
+  !!lstatSync(input.path, { throwIfNoEntry: false })?.isSymbolicLink();

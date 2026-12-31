@@ -133,3 +133,4 @@ weaves make thought visible. visible thought can be analyzed, compared, and impr
 - `define.term.skill.thought-routes.md` — skill perspective terms (🪨 solid, 🔩 rigid, 💧 fluid)
 - `define.term.brain.episodes.md` — brain perspective terms
 - `define.perspectives.brain_vs_weave_vs_skill.md` — the three perspectives
+- `define.term.weave.stitcher-v0.tombstone.md` — the harness that once ran these as code, and is gone. the words here name only what a run was seen to do

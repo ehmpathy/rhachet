@@ -1,0 +1,12 @@
+# file names that said `run` or `caller` for an invocation or its invoker (F342). read by `rhx constraints.reindex`, applied once
+case=6.cron-run-under-an-os-timer	case=6.cron-invocation-under-an-os-timer
+case=15.two-callers-one-keeper	case=15.two-invokers-one-keeper
+a012-the-journal-keeps-what-a-run-writes	a012-the-journal-keeps-what-an-invocation-writes
+a004-the-kernel-confines-and-counts-a-runs-writes	a004-the-kernel-confines-and-counts-an-invocations-writes
+a010-the-invoker-lives-through-its-run	a010-the-invoker-lives-through-its-invocation
+g006-a-cron-runs-its-skill-once-per-tick-one-run-at-a-time	g006-a-cron-runs-its-skill-once-per-tick-one-invocation-at-a-time
+i003-a-run-is-capped-only-where-someone-wrote-a-cap	i003-an-invocation-is-capped-only-where-someone-wrote-a-cap
+i005-live-runs-fit-every-cap-above-them	i005-live-invocations-fit-every-cap-above-them
+i013-one-run-ledger-record-per-run-and-refusal	i013-one-mech-ledger-record-per-invocation
+i007-a-breach-cancels-the-run	i007-a-breach-cancels-the-invocation
+i010-naught-a-run-starts-outlives-it-unless-its-skill-is-a-keeper	i010-naught-an-invocation-starts-outlives-it-unless-its-skill-is-a-keeper

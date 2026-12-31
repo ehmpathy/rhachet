@@ -3,7 +3,7 @@ import type { Command } from 'commander';
 import type { ContextConfigOfUsage } from '@src/domain.operations/config/ContextConfigOfUsage';
 
 import { invokeRolesBoot } from './invokeRolesBoot';
-import { invokeRolesCost } from './invokeRolesCost';
+import { invokeRolesBootCost, invokeRolesCost } from './invokeRolesCost';
 import { invokeRolesInit } from './invokeRolesInit';
 import { invokeRolesLink } from './invokeRolesLink';
 
@@ -14,6 +14,8 @@ import { invokeRolesLink } from './invokeRolesLink';
  *
  * .note = link/init subcommands use implicit registries (from packages)
  * .note = boot/cost subcommands work directly from .agent/ filesystem
+ * .note = `skills`, `triggs`, and `mech` are added by the entry, which loads each only where it is called
+ *   (`getAllRolesVerbLoaders`)
  */
 export const invokeRoles = (
   { program }: { program: Command },
@@ -21,10 +23,13 @@ export const invokeRoles = (
 ): void => {
   const rolesCommand = program
     .command('roles')
-    .description('manage role resources (link, init, boot, cost)');
+    .description(
+      'manage what each role here has (link, init, boot, cost, skills, triggs, mech)',
+    );
 
   invokeRolesLink({ command: rolesCommand }, context);
   invokeRolesInit({ command: rolesCommand }, context);
-  invokeRolesBoot({ command: rolesCommand });
+  const { bootCommand } = invokeRolesBoot({ command: rolesCommand });
+  invokeRolesBootCost({ bootCommand });
   invokeRolesCost({ command: rolesCommand });
 };

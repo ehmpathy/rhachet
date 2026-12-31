@@ -14,21 +14,18 @@ export const setFileAtomic = (
   options?: { mode?: number },
 ): void => {
   // the temp file sits beside the target, so the rename never crosses a filesystem
+  // its name has the first part of the target's alone: a name stops at 255 bytes, and the target's may be near that
   const dir = dirname(input.path);
   mkdirSync(dir, { recursive: true });
   const pathTemp = join(
     dir,
-    `.${basename(input.path)}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`,
+    `.${basename(input.path).slice(0, 100)}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`,
   );
 
-  // write the temp, then swap it in; drop the temp if the write or the swap fails, so a
-  //   partial temp (perhaps of a credential) never stays on disk
+  // write the temp, then swap it in; drop the temp if either fails, as where the disk is full
   // an absent mode falls to node's default (0o666, less the umask)
   try {
-    writeFileSync(pathTemp, input.content, {
-      encoding: 'utf8',
-      mode: options?.mode,
-    });
+    writeFileSync(pathTemp, input.content, { mode: options?.mode });
     renameSync(pathTemp, input.path);
   } catch (error) {
     rmSync(pathTemp, { force: true });

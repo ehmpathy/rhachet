@@ -1,0 +1,179 @@
+import { asMechLedgerRecordOfLine } from '@src/access/daos/daoMechLedger/asMechLedgerRecordOfLine';
+import {
+  MECH_BUDGET_KEYS_LISTED,
+  type MechBudgetFrom,
+  type MechBudgetKey,
+} from '@src/domain.objects/mech/MechBudgetKey';
+import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
+
+import { asMechLineFields } from './asMechLineFields';
+
+/**
+ * .what = a process that an invocation left, as its gate read it before it ended it
+ *
+ * .note = its whole command is for the person who called, and goes on no record
+ */
+export interface MechProcLeft {
+  pid: number;
+  ageMs: number;
+  command: string;
+
+  /** `unix <path>`, or `port <n>` */
+  listens: string[];
+}
+
+/**
+ * .what = how far along an invocation is
+ *
+ * .note = `unbegun`: its gate never said that it began, so its invoker runs it with no gate
+ */
+export type MechInvocationStage = 'unbegun' | 'at-work' | 'on-way-out' | 'over';
+
+/**
+ * .what = all that an invocation's file tells
+ */
+export interface MechInvocationOfFile {
+  slug: string;
+  skill: string;
+  trigg: string;
+  invoke: string;
+  entry: string | null;
+  clone: string | null;
+  actor: string | null;
+
+  /** whether a key it breaks strikes: an event's invocation may be tried again */
+  strikes: 'yes' | 'no';
+
+  /** whether any budget reaches it. one that none does is watched, and naught of it is ended */
+  reach: 'reached' | 'unreached';
+  stage: MechInvocationStage;
+
+  /** what binds it, in the count of its key: ms, bytes, tasks, or thousandths of a core */
+  limits: Partial<
+    Record<MechBudgetKey, { count: number; from: MechBudgetFrom }>
+  >;
+  places: { whose: string; n: number | null }[];
+
+  /** how it ended, or `refused`, and the cause where that has one */
+  verdict: { how: string; cause: string | null } | null;
+  unkept: MechBudgetKey[];
+
+  /** by name; the first that a name was given stands */
+  figures: Record<string, number>;
+  left: string[];
+  procs: MechProcLeft[];
+
+  /** its line for the ledger, where a settler is to write that */
+  record: MechInvocationRecord | null;
+
+  /** how often a settler was tried */
+  settles: number;
+}
+
+const FROMS: MechBudgetFrom[] = [
+  'entry',
+  'skill',
+  'role.per.default',
+  'repo.per.default',
+  'role.per.maximum',
+  'repo.per.maximum',
+  'repo.trigg',
+];
+
+/**
+ * .what = the text of an invocation's file (contract 20) → what it tells; null where it names no invocation
+ * .why = the gate writes it as it goes, so that whoever outlives the gate can still say how it ended, and
+ *   strike for it (`[i008]`)
+ *
+ * .note = `life.rs` reads it too, and one text judges the two
+ * .note = a word it doesn't know is a newer gate's, and is passed over. a last line with no end was cut
+ *   short by a crash, and is no line
+ */
+export const asMechInvocationOfFile = (input: {
+  text: string;
+}): MechInvocationOfFile | null => {
+  const lines = input.text.split('\n').slice(0, -1);
+  const all = Array.from(lines, (line) => asMechLineFields({ line }));
+  const of = (word: string): string[][] =>
+    all.filter(([first]) => first === word);
+  const [birth] = of('invocation');
+  if (!birth) return null;
+  const at = (place: number): string => birth[place] ?? '';
+  const end = all
+    .filter(([word]) => word === 'verdict' || word === 'refused')
+    .at(-1);
+
+  // the last value of a key counts: an init may have given it a wall since
+  const limits: MechInvocationOfFile['limits'] = {};
+  for (const [, name, count, layer] of of('value')) {
+    const key = MECH_BUDGET_KEYS_LISTED.find((one) => one === name);
+    const from = FROMS.find((one) => one === layer);
+    const read = asCountOrNull(count);
+    if (!key) continue;
+    if (read === null || !from) delete limits[key];
+    else limits[key] = { count: read, from };
+  }
+
+  const figures: Record<string, number> = {};
+  for (const [, name = '', count] of of('figure')) {
+    const read = asCountOrNull(count);
+    if (read !== null && !(name in figures)) figures[name] = read;
+  }
+
+  const [, line = ''] = of('record').at(-1) ?? [];
+  const record = asMechLedgerRecordOfLine({ line });
+  return {
+    slug: at(1),
+    skill: at(2),
+    trigg: at(3),
+    invoke: at(4),
+    entry: asTextOrNull(at(5)),
+    clone: asTextOrNull(at(6)),
+    actor: asTextOrNull(at(7)),
+    strikes: at(10) === 'no' ? 'no' : 'yes',
+    reach: of('unreached').length > 0 ? 'unreached' : 'reached',
+    stage:
+      of('over').length > 0
+        ? 'over'
+        : end
+          ? 'on-way-out'
+          : of('began').length > 0
+            ? 'at-work'
+            : 'unbegun',
+    limits,
+    places: of('place').flatMap(([, whose = '', n]) => [
+      { whose, n: asCountOrNull(n) },
+    ]),
+    verdict: end ? asVerdict({ fields: end }) : null,
+    unkept: of('unkept').flatMap(([, name]) =>
+      MECH_BUDGET_KEYS_LISTED.filter((key) => key === name),
+    ),
+    figures,
+    left: of('left').flatMap(([, brief = '']) => [brief]),
+    procs: of('proc').flatMap(([, pid, age, command = '', ...listens]) => [
+      {
+        pid: Number(pid),
+        ageMs: Number(age),
+        command,
+        listens,
+      },
+    ]),
+    record: record?.kind === 'invocation' ? record : null,
+    settles: of('settle').length,
+  };
+};
+
+const asVerdict = (input: {
+  fields: string[];
+}): { how: string; cause: string | null } => {
+  const [word = '', first = '', second = '-'] = input.fields;
+  return word === 'refused'
+    ? { how: 'refused', cause: asTextOrNull(first) }
+    : { how: first, cause: asTextOrNull(second) };
+};
+
+const asTextOrNull = (text: string): string | null =>
+  text === '-' ? null : text;
+
+const asCountOrNull = (text: string | undefined): number | null =>
+  text !== undefined && /^\d+$/.test(text) ? Number(text) : null;

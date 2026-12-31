@@ -6,6 +6,8 @@ import { TEST_FIXTURE_DIRECTORY } from '@src/.test/directory';
 import path from 'node:path';
 import { performInIsolatedThreads } from './performInIsolatedThreads';
 
+const EXAMPLE_REPO = path.join(TEST_FIXTURE_DIRECTORY, 'example.use.repo');
+
 describe('performInIsolatedThreads', () => {
   // observe stdout
   let stdoutObserved = '';
@@ -20,71 +22,66 @@ describe('performInIsolatedThreads', () => {
     (process.stdout.write as any) = originalWrite;
   });
 
-  given('a simple echo demo', () => {
-    // declare the demo config via path
-    const configPath = path.resolve(
-      TEST_FIXTURE_DIRECTORY,
-      './example.use.repo/example.rhachet.use.ts',
-    );
+  // the skill's file is looked up from the cwd
+  const originalCwd = process.cwd();
+  beforeAll(() => process.chdir(EXAMPLE_REPO));
+  afterAll(() => process.chdir(originalCwd));
 
-    when('asked to perform a skill registered in the config 3 times', () => {
-      const opts = {
-        config: configPath,
-        mode: 'stitch' as const,
-        role: 'echoer',
-        skill: 'echo',
-        attempts: 3,
-        ask: 'do it',
-      };
+  // it sets the exit code of the process it runs in; a case that fails on purpose must not fail jest
+  const exitCodeBefore = process.exitCode;
+  afterEach(() => {
+    process.exitCode = exitCodeBefore;
+  });
 
-      then('it should successfully execute do so', async () => {
-        await performInIsolatedThreads({ opts });
-      });
-      then('it should have logged with observable prefixes', async () => {
+  given('a skill with no output asked for', () => {
+    const optsBase = {
+      config: path.join(EXAMPLE_REPO, 'example.rhachet.use.ts'),
+      role: 'echoer',
+      skill: 'echo',
+      ask: 'do it',
+    };
+
+    when('asked to perform it 3 times', () => {
+      then('each attempt succeeds, with its own prefix', async () => {
+        await performInIsolatedThreads({ opts: { ...optsBase, attempts: 3 } });
+        expect(process.exitCode).toEqual(0);
         expect(stdoutObserved).toContain('○ i1 ›');
-        expect(stdoutObserved).toContain(`🫡  on it!`);
+        expect(stdoutObserved).toContain('○ i2 ›');
+        expect(stdoutObserved).toContain('○ i3 ›');
+      });
+    });
+
+    when('asked to perform a skill the role does not have', () => {
+      then('it is told as failed, by exit code', async () => {
+        await performInIsolatedThreads({
+          opts: { ...optsBase, skill: 'notreal', attempts: 1 },
+        });
+        expect(process.exitCode).toEqual(1);
       });
     });
   });
 
-  given('a simple file write', () => {
-    // declare the demo config via path
-    const configPath = path.resolve(
-      TEST_FIXTURE_DIRECTORY,
-      './example.use.repo/example.rhachet.use.ts',
-    );
+  given('a skill with an output asked for', () => {
+    const opts = {
+      config: path.join(EXAMPLE_REPO, 'example.rhachet.use.ts'),
+      output:
+        TEST_FIXTURE_DIRECTORY +
+        `/example.use.repo/.temp/performInIsolatedThreads/${Date.now()}.demo.md`,
+      role: 'echoer',
+      skill: 'echo',
+      attempts: 3,
+      ask: 'do it',
+    };
 
-    when('asked to perform a skill registered in the config 3 times', () => {
-      const opts = {
-        config: configPath,
-        mode: 'stitch' as const,
-        output:
-          TEST_FIXTURE_DIRECTORY +
-          `/example.use.repo/.tmp/performInIsolatedThreads/${Date.now()}.demo.md`,
-        role: 'echoer',
-        skill: 'write',
-        attempts: 3,
-        ask: 'do it',
-      };
-
-      then('it should successfully execute do so', async () => {
+    when('asked to perform it 3 times', () => {
+      then('each attempt writes a file of its own', async () => {
         await performInIsolatedThreads({ opts });
-      });
-      then('it should have logged with observable prefixes', async () => {
-        expect(stdoutObserved).toContain('○ i1 ›');
-        expect(stdoutObserved).toContain(`🫡  on it!`);
-      });
-      then('it should written files to the expected paths', async () => {
-        const artifactsExpected = [
-          genArtifactGitFile({ uri: opts.output.replace(/\.md$/, '.i1.md') }),
-          genArtifactGitFile({ uri: opts.output.replace(/\.md$/, '.i2.md') }),
-          genArtifactGitFile({ uri: opts.output.replace(/\.md$/, '.i3.md') }),
-        ];
-        await Promise.all(
-          artifactsExpected.map(async (art) =>
-            expect((await art.get())?.content).toEqual(opts.ask),
-          ),
-        );
+        for (const attempt of [1, 2, 3]) {
+          const artifact = genArtifactGitFile({
+            uri: opts.output.replace(/\.md$/, `.i${attempt}.md`),
+          });
+          expect((await artifact.get())?.content).toEqual(opts.ask);
+        }
       });
     });
   });

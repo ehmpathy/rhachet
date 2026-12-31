@@ -1,0 +1,39 @@
+# each figure sits where its key is in a budget (F347); two clocks for one fact (F348); a worktree's quarantines are in it (F349); a snooze is a range, with a reason. applied once
+the invocation files of the worktree whose sums they are	the invocation files of the worktree whose sums they are
+an unwatched invocation, whose wall alone we know	an unwatched invocation, whose `time.wall` alone we know
+its `tasks` alone, where the kernel	its `proc.depth` alone, where the kernel
+| `used.cpu` · `used.ram.most` · `used.depth` |	| `used.time.cpu` · `used.iron.ram.size.max` · `used.proc.depth.max` |
+| `used.ram.cache` |	| `used.iron.ram.size.cache` |
+| `used.width` |	| `used.proc.width` |
+| `around.disk` | the counts of its own dir and of the two disk sums that dir is in (contract 15):	| `used.iron.disk` · `around.disk` | the counts of its own dir, and of the two disk sums that dir is in (contract 15):
+`memory.current`, and `memory.peak` for its most.	`memory.current` for its `now`, and `memory.peak` for its `max`.
+asBoxNodeMost	asBoxNodeMax
+asMechNodeMost	asMechNodeMax
+asBoxCpuRateMost	asBoxCpuRateMax
+snoozeMost	snoozeMax
+its lowest and its highest `ramMost` in the span differ	its lowest and its highest `max` in the span differ
+"never past `<ramMost>`"	"never past `<max>`"
+`ramMost` rose within the span: that; it didn't: the most seen	its `max` rose within the span: that; it didn't: the most seen
+its `at` is when it was read, and its `by.strike.value` has	its `observedAt` is when it was read, and its `occurredAt` is
+each `.refused` → what	each `.refused` → what
+with what each freed: the sum	with what each freed: the sum
+since when, till when, by whom, and why.	its range, by whom, and the reason.
+it counts only while its `until` is ahead and its marker is no newer than it is	it counts only while the end of its range is ahead, and its marker is no newer than it is
+- **`.snoozed.<tree8>` is one json line,	- **`.snoozed` is one json line,
+`<tree8>` is the worktree it quiets, so a quarantine of the whole grove is snoozed here alone.	it is in the worktree it quiets, so a quarantine of the whole grove is snoozed here alone.
+for PT15M --why '<who is on it>'	for PT15M --reason '<who is on it>'
+with "snoozed till `<time>` by `<who>`: `<why>`"	with "snoozed till `<time>` by `<who>`: `<reason>`"
+so do no `--why`,	so do no `--reason`,
+31 minutes; no `--why`;	31 minutes; no `--reason`;
+and the `until` of its last snooze here	and the end of its last snooze here
+a boot names it with who, till when, and why, and each call	a boot names it with who, till when, and the reason, and each call
+- `<trigg>`, `<tree>`, and what `shell=` has are percent-encoded;	- `<trigg>`, and what `shell=` has, are percent-encoded;
+- an invocation looks for 16 marker paths: skill or all × trigg or all × this tree or all × this clone or all, by a file check each	- an invocation looks for 16 marker paths: skill or all × trigg or all × this clone or all, in each of the two places, by a file check each
+the dispatcher looks for a `*.json` under that skill's dir and	the dispatcher looks, in each of the two places, for a `*.json` under that skill's dir and
+quarantine costs two globs, and no boot of bun	quarantine costs four globs, and no boot of bun
+a segment past 200 bytes is cut there and	a segment past 200 bytes is cut there and
+since a file name stops at 255 and a deep worktree can pass that	since a file name stops at 255 and a plain command's path can pass that
+tree  <segment>  <tree8>                               # this worktree, as marker paths and as the runtime dir write it	tree  <tree8>                                          # this worktree, as the runtime dir writes it
+a worktree that is gone; a clone that exited, for what was set for it alone. each a recorded lift; a gone worktree's strikes, last lifts, and snoozes go with it	a clone that exited: what was set for it alone, each a recorded lift; and the links of `~/.rhachet/quarantine/trees/` that lead nowhere (F349)
+| a worktree gone; a clone's exit, by `/exit` and by `kill -9` then an init: each lift recorded | a clone that is alive: left as it is |	| a clone's exit, by `/exit` and by `kill -9` then an init: each lift recorded; 🔴 a worktree deleted with a quarantine in it (F349): no file of it is left anywhere, `get --scope grove` lists it no more, and its link is gone once that has run, with no init | a clone that is alive: left as it is; a link to a worktree that is there: left |
+asContainerCreateInBox → docker	asContainerCreateInBox → docker

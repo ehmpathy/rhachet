@@ -2,9 +2,10 @@
 
 exports[`test.under-unit-config given: [case1] a caller asks for help when: [t0] --help is passed then: it exits 0 and renders the usage 1`] = `
 "rhx test.under-unit-config — run test files under the unit jest config
-   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--force-exit] [--resnap]
+   ├─ usage = rhx test.under-unit-config --file <path>|--under <dir> [...] [--name '<regex>'] [--force-exit] [--resnap]
    ├─ options
    │  ├─ --file <path>   a test file to run, relative to the repo root (repeatable)
+   │  ├─ --under <dir>   each integration test file below a dir, relative to the repo root (repeatable)
    │  ├─ --name <regex>  run only the tests whose name matches (jest -t)
    │  ├─ --force-exit    exit once the tests report, even if a handle is still open
    │  ├─ --resnap        rewrite the snapshots of the files named (jest -u)
@@ -25,7 +26,7 @@ exports[`test.under-unit-config given: [case1b] a caller goes through the real \
 `;
 
 exports[`test.under-unit-config given: [case2] a caller makes a fixable mistake when: [t0] no --file is passed then: it refuses with exit 2, the class, and a pointer to help 1`] = `
-"✋ ConstraintError: at least one --file is required
+"✋ ConstraintError: at least one --file is required, or an --under that has some
    ├─ ran = rhx test.under-unit-config
    └─ see = rhx test.under-unit-config --help
 "
@@ -113,4 +114,11 @@ exports[`test.under-unit-config given: [case8] a caller rewrites the snapshots o
 Tests:       3 passed, 3 total
 Snapshots:   0 total
 Ran all test suites."
+`;
+
+exports[`test.under-unit-config given: [case9] a caller names a dir by --under when: [t1] it is no dir then: it refuses with exit 2, the class, and a pointer to help 1`] = `
+"✋ ConstraintError: --under takes a dir, relative to the repo root: src/absent
+   ├─ ran = rhx test.under-unit-config --under src/absent
+   └─ see = rhx test.under-unit-config --help
+"
 `;

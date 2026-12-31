@@ -5,7 +5,7 @@
 
 ## .what
 
-one file per requirement (`inventory.of=requirements.case=<n>.<slug>.md`). each entry names:
+one file per requirement (`inventory.of=requirements.case=<n>.<slug>.md`), save those that a constraint carries (see `.carried by constraints`). each entry names:
 
 - **the requirement** — the observable behavior, in the words a human would check it by
 - **the clamp** — the code that enforces it, by path
@@ -44,10 +44,10 @@ reviewer checks a change against it.
 | 15 | [a typo in a mod is refused, never read as an add or a quiet no-op](./inventory.of=requirements.case=15.mod-typo-is-refused-never-an-add.md) | proven |
 | 16 | [a clone of a modded role sees a notice, and a tag on each modded resource](./inventory.of=requirements.case=16.modded-role-boots-with-notice-and-tags.md) | proven |
 | 17 | [a pinned mod pesters at the upgrade, the boot, and the stop once its role moves off the pin](./inventory.of=requirements.case=17.mod-version-pester-at-upgrade-and-boot.md) | proven 2026-11-17, as amended (F23 reversed to (a)) |
-| 18 | [a stale modded view fails the boot loud and names `rhx init --hooks`](./inventory.of=requirements.case=18.stale-modded-view-fails-the-boot.md) | proven 2026-11-09, as amended (F23 (b)) |
+| 18 | [a boot skips a stale modded view, and names `rhx init --hooks`](./inventory.of=requirements.case=18.stale-modded-view-fails-the-boot.md) — amended 2026-12-29 | proven on main (#846) |
 | 19 | [a `not` of a skill a role hook invokes is refused at render](./inventory.of=requirements.case=19.mod-not-of-a-hook-skill-is-refused.md) | proven |
 | 20 | [a mod out of scope is refused — its files, its mode, and its `of:`](./inventory.of=requirements.case=20.mod-out-of-scope-is-refused.md) | proven |
-| 21 | [a refused mod fails only the actors that carry its role](./inventory.of=requirements.case=21.refused-mod-fails-only-its-actors.md) | proven |
+| 21 | [a refused mod is skipped, and fails no actor](./inventory.of=requirements.case=21.refused-mod-fails-only-its-actors.md) — amended 2026-12-29 | proven on main (#846) |
 | 22 | [a `.md.min` rides with its `.md` in a mod](./inventory.of=requirements.case=22.mod-min-rides-with-its-md.md) | proven |
 | 23 | [`.agent/repo=.mods` is a reserved slug — no supplier, no role, no scan](./inventory.of=requirements.case=23.mods-dir-is-no-supplier.md) | proven |
 | 24 | [a deleted mod returns the role to its published layout](./inventory.of=requirements.case=24.deleted-mod-returns-the-published-role.md) | proven |
@@ -56,6 +56,29 @@ reviewer checks a change against it.
 | 27 | [an enrolled clone sees the human's keybindings](./inventory.of=requirements.case=27.clone-sees-the-humans-keybindings.md) | proven (integration, acceptance, live haiku) |
 | 28 | [a plain `claude` at the repo root loads the repo actor's settings](./inventory.of=requirements.case=28.plain-claude-loads-repo-settings.md) | proven 2026-10-16 · real-claude rerun owed |
 | 29 | [the home `CLAUDE.md` never loads in a repo session, plain or enrolled](./inventory.of=requirements.case=29.home-claude-md-never-loads-in-a-repo.md) | proven 2026-10-16 · real-claude rerun owed |
+
+## .carried by constraints
+
+requirements 28 to 45 are the constraints of `roles.mech`. each has a single home there, and each one's proof test cites its number. so each is a pointer here, and no file. the constraints are in `.behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/constraints/`.
+
+| # | requirement | carried by | status |
+|---|---|---|---|
+| 28 | a budget caps an invocation's disk use | `g001`, `i008`, `a004` | owed |
+| 29 | every trigg declares in one frame | `i015` | owed |
+| 30 | a sock filters the events of its source | `i019` | owed |
+| 31, 45 | a keeper is a skill, and its process lives on in one box that needs no line from its author | `i010` | owed |
+| 32 | a role's cost reads whole, or as its boot and its mechs apart | `g004` | owed |
+| 33 | a role of `repo=.this` declares its own hooks, crons, socks, and keepers | `i015`, `g001` | owed |
+| 34 | a budget has a sum, a default, and a maximum | `i003`, `i004`, `i005` | owed |
+| 35 | a sock's source is the command that gets its events | `g007` | owed |
+| 36 | the keyrack daemon stays as it is | `i010` | owed |
+| 37 | what fails a role package's build | `g008` | owed |
+| 38, 40 | a quarantine is picked by skill, trigg, and clone, and any actor lifts it with one `del` | `i009`, `g003`, `g004` | owed |
+| 39 | 🔴 enrollment is never blocked: `rhx init`, `rhx enroll`, or a brain's boot | `i020` | owed; mods proven on main (#846) |
+| 41 | 🔴 a fault blocks only the one who can fix it | `i021` | owed; a boot over budget proven |
+| 42 | every skill and every trigg has one address | `i002` | owed |
+| 43 | no limit unless someone wrote one | `i003`, `i013` | owed |
+| 44 | what can't be capped is warned about, and a lift is always allowed | `a001`, `i001`, `i016` | owed |
 
 ## .how to add an entry
 

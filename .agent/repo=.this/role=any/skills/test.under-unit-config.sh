@@ -41,9 +41,10 @@ INVOCATION="rhx test.under-unit-config${TYPED[*]:+ ${TYPED[*]}}"
 say_help() {
   cat <<'HELP'
 rhx test.under-unit-config — run test files under the unit jest config
-   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--force-exit] [--resnap]
+   ├─ usage = rhx test.under-unit-config --file <path>|--under <dir> [...] [--name '<regex>'] [--force-exit] [--resnap]
    ├─ options
    │  ├─ --file <path>   a test file to run, relative to the repo root (repeatable)
+   │  ├─ --under <dir>   each integration test file below a dir, relative to the repo root (repeatable)
    │  ├─ --name <regex>  run only the tests whose name matches (jest -t)
    │  ├─ --force-exit    exit once the tests report, even if a handle is still open
    │  ├─ --resnap        rewrite the snapshots of the files named (jest -u)
@@ -72,6 +73,13 @@ while [[ $# -gt 0 ]]; do
       if [[ "$1" == "--file" ]]; then FILES+=("$2"); else NAME="$2"; fi
       shift 2
       ;;
+    --under)
+      [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || refuse "$1 needs a value"
+      [[ "$2" != /* && -d "$REPO_ROOT/$2" ]] || refuse "--under takes a dir, relative to the repo root: $2"
+      while IFS= read -r FOUND; do FILES+=("${FOUND#"$REPO_ROOT"/}"); done \
+        < <(find "$REPO_ROOT/${2%/}" -name '*.integration.test.ts' -not -path '*/node_modules/*' | sort)
+      shift 2
+      ;;
     --force-exit) FORCE_EXIT="true"; shift ;;
     --resnap) RESNAP="true"; shift ;;
     # the dispatcher's own args, passed through by `rhx`
@@ -84,7 +92,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ ${#FILES[@]} -gt 0 ]] || refuse "at least one --file is required"
+[[ ${#FILES[@]} -gt 0 ]] || refuse "at least one --file is required, or an --under that has some"
 
 ARGS=(-c "$REPO_ROOT/jest.unit.config.ts" --rootDir "$REPO_ROOT" --testMatch)
 for FILE in "${FILES[@]}"; do

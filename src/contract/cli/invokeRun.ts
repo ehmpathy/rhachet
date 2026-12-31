@@ -1,7 +1,9 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
+import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 import { asRoleFileRunFrame } from '@src/domain.operations/invoke/asRoleFileRunFrame';
+import { asRunTargetFromArgs } from '@src/domain.operations/invoke/asRunTargetFromArgs';
 import {
   executeInit,
   InitExecutionError,
@@ -12,8 +14,8 @@ import {
 } from '@src/domain.operations/invoke/executeSkill';
 import { findUniqueInitExecutable } from '@src/domain.operations/invoke/findUniqueInitExecutable';
 import { findUniqueSkillExecutable } from '@src/domain.operations/invoke/findUniqueSkillExecutable';
+import { MECH_ENV_KEYS } from '@src/utils/mechEnvKeys';
 
-import { asRunTargetFromArgs } from './asRunTargetFromArgs';
 import { invokeRunList } from './invokeRunList';
 
 /**
@@ -44,6 +46,39 @@ const getRawArgsAfterRunOf = (input: { program: Command }): string[] => {
 };
 
 /**
+ * .what = the header line of a skill's run
+ * .why = printed before the run, and once more on stderr where it failed
+ */
+const asSkillRunFrame = (input: { skill: RoleSkillFound }): string =>
+  asRoleFileRunFrame({
+    dir: 'skills',
+    slugRepo: input.skill.repo,
+    slugRole: input.skill.role,
+    slug: input.skill.slug,
+  });
+
+/**
+ * .what = the header of a run, on stdout; none inside a hook
+ * .why = a hook's stdout is its verdict, and claude reads a json there only where naught is ahead of it. its
+ *   dispatcher has named the hook by then (F253)
+ *
+ * .note = what says whether it is in a hook is loaded only where the name is set: each `rhx` pays for the rest
+ */
+const emitRunFrame = (input: { frame: string }): void => {
+  if (process.env[MECH_ENV_KEYS.hook] && isInsideHook()) return;
+  console.log(``);
+  console.log(input.frame);
+  console.log(``);
+};
+
+const isInsideHook = (): boolean => {
+  const { getOneHookOfInvoker } =
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    require('@src/domain.operations/mech/invocation/getOneHookOfInvoker') as typeof import('@src/domain.operations/mech/invocation/getOneHookOfInvoker');
+  return getOneHookOfInvoker().hook !== null;
+};
+
+/**
  * .what = performs run via init-mode (execute init from .agent/)
  * .why = discovers and executes init scripts from .agent/ directories
  */
@@ -58,9 +93,7 @@ const performRunViaInitMode = (input: {
   });
 
   // log which init will run
-  console.log(``);
-  console.log(asRoleFileRunFrame({ ...init, dir: 'inits' }));
-  console.log(``);
+  emitRunFrame({ frame: asRoleFileRunFrame({ ...init, dir: 'inits' }) });
 
   // get all args after 'run' for passthrough
   const rawArgs = getRawArgsAfterRun();
@@ -84,9 +117,7 @@ const performRunViaCommandMode = (input: {
   });
 
   // log which skill will run
-  console.log(``);
-  console.log(asRoleFileRunFrame({ ...skill, dir: 'skills' }));
-  console.log(``);
+  emitRunFrame({ frame: asSkillRunFrame({ skill }) });
 
   // get all args after 'run' for passthrough
   const rawArgs = getRawArgsAfterRun();
@@ -104,6 +135,12 @@ const emitHelpOutput = (): void => {
   console.log(`   ├─ commands`);
   console.log(`   │  ├─ [skill]     run a skill (default)`);
   console.log(`   │  ├─ list        show available skills`);
+  console.log(
+    `   │  ├─ get         what runs at an address, and what stops it`,
+  );
+  console.log(
+    `   │  ├─ roles       what each role has, what it costs, and what runs it`,
+  );
   console.log(`   │  ├─ keyrack     manage credentials`);
   console.log(
     `   │  ├─ enroll      enroll a brain cli as a managed, addressable clone`,
@@ -168,7 +205,7 @@ export const invokeRun = ({ program }: { program: Command }): void => {
         // validate --attempts is not used with run
         if (opts.attempts)
           ConstraintError.throw(
-            '--attempts is not supported for "run" (solid skills are deterministic). use "ask --skill --attempts" for stitch-mode or "act --skill --attempts" for actor-mode.',
+            '--attempts is not supported for "run" (solid skills are deterministic). use "act --skill --attempts" for a rigid skill.',
             { attempts: opts.attempts },
           );
 
@@ -216,20 +253,25 @@ export const invokeRun = ({ program }: { program: Command }): void => {
             // handle skill failures cleanly without stack trace
             if (error instanceof SkillExecutionError) {
               // print header + status to stderr (so it shows when stdout hidden)
-              const skill = findUniqueSkillExecutable({
-                slugRepo: opts.repo,
-                slugRole: opts.role,
-                slugSkill: opts.skill!,
-              });
-              console.error(``);
-              console.error(asRoleFileRunFrame({ ...skill, dir: 'skills' }));
-              if (error.exitCode === 2) {
-                console.error(`   └─ ✋ blocked by constraints`);
-              } else {
-                console.error(`   └─ 💥 failed with an error`);
+              if (error.how === 'ended') {
+                const skill = findUniqueSkillExecutable({
+                  slugRepo: opts.repo,
+                  slugRole: opts.role,
+                  slugSkill: opts.skill!,
+                });
+                console.error(``);
+                console.error(asSkillRunFrame({ skill }));
+                if (error.exitCode === 2) {
+                  console.error(`   └─ ✋ blocked by constraints`);
+                } else {
+                  console.error(`   └─ 💥 failed with an error`);
+                }
+                console.error(``);
               }
-              console.error(``);
               if (error.stderr) console.error(error.stderr);
+
+              // one that rhachet stopped or refused did not fail by itself, so its own words come last and lead with why
+              if (error.said) process.stderr.write(error.said);
               process.exit(error.exitCode);
             }
             throw error;

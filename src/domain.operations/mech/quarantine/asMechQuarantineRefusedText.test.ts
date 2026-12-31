@@ -1,0 +1,103 @@
+import { asIsoTimeStamp } from 'iso-time';
+import { given, then, when } from 'test-fns';
+
+import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
+import type { MechQuarantineMarker } from '@src/access/daos/daoMechQuarantineOrder';
+import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
+
+import { asMechQuarantineRefusedText } from './asMechQuarantineRefusedText';
+
+const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
+const CLONE = '1a2b3c4d-0000-4000-8000-000000000001';
+const REACH = { skill: HELLO, trigg: 'call', clone: null };
+const strikes = [
+  genSampleMechStrike({ at: '14:00' }),
+  {
+    ...genSampleMechStrike({ at: '14:01' }),
+    kind: 'orphan' as const,
+    left: ['sleep 30'],
+  },
+  genSampleMechStrike({ at: '14:02', used: 'PT2S' }),
+];
+
+const getText = (input: {
+  of: 'tree' | 'grove';
+  reach?: Partial<NonNullable<MechQuarantineMarker['reach']>>;
+  grounds: MechQuarantineOrder['grounds'] | null;
+  by?: string;
+}): string => {
+  const reach = { ...REACH, ...input.reach };
+  const tree = input.of === 'tree' ? '/a/tree' : null;
+  return asMechQuarantineRefusedText({
+    skill: HELLO,
+    trigg: 'call',
+    tree: '/a/tree',
+    marker: {
+      path: '/a/tree/.agent/.cache/mech/quarantine/x.json',
+      place: tree === null ? { kind: 'grove' } : { kind: 'tree', tree },
+      reach: input.grounds ? reach : null,
+      order:
+        input.grounds &&
+        new MechQuarantineOrder({
+          ...reach,
+          tree,
+          set: {
+            occurredAt: asIsoTimeStamp('2026-12-29T14:02:00.000Z'),
+            by: { actor: null, clone: input.by ?? null },
+          },
+          grounds: input.grounds,
+          liftedBefore: null,
+        }),
+    },
+  });
+};
+
+describe('asMechQuarantineRefusedText', () => {
+  given('[case1] a call that a quarantine turned away', () => {
+    for (const [title, input] of [
+      ['three strikes', { of: 'tree', grounds: { strikes } }],
+      [
+        'a clone, by hand, for each skill on this trigg',
+        {
+          of: 'tree',
+          reach: { skill: null },
+          grounds: { reason: 'the net is down' },
+          by: CLONE,
+        },
+      ],
+      [
+        'a person, for the whole box, on every trigg',
+        {
+          of: 'grove',
+          reach: { trigg: null },
+          grounds: { reason: 'it eats the disk' },
+        },
+      ],
+      [
+        'hand, for one clone alone',
+        {
+          of: 'tree',
+          reach: { clone: CLONE },
+          grounds: { reason: 'it loops' },
+        },
+      ],
+      ['a marker that no one can read', { of: 'tree', grounds: null }],
+    ] as const)
+      when(`it was set by ${title}`, () => {
+        then('it says who, since when, why, and how to lift it', () => {
+          expect(
+            getText({
+              ...input,
+              grounds:
+                input.grounds && 'strikes' in input.grounds
+                  ? { strikes: [...input.grounds.strikes] }
+                  : input.grounds,
+            })
+
+              // which minute it was is told by the strikes' own order; no clock is kept in a file (husky)
+              .replace(/T\d\d:(\d\d):\d\dZ/g, 'T[time, minute $1]'),
+          ).toMatchSnapshot();
+        });
+      });
+  });
+});

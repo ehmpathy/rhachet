@@ -1,0 +1,173 @@
+# what the word sweep left in the vision, its cases, the criteria, and the matrix (F342). applied once, to those files alone
+# titles of others, back to their own words
+keep an invocation ledger, and bench	keep a run ledger, and bench
+read the invocation ledger"	read the run ledger"
+# the record, in json and in prose
+"called": {	"invoked": {
+"called": null	"invoked": null
+"run": {	"report": {
+"run": null	"report": null
+called.skill	invoked.skill
+called.trigg	invoked.trigg
+called.invoke	invoked.invoke
+its `run` says what	its `report` says what
+# the mech glyph
+🪝 roles mech	⚡ roles mech
+🪝 roles skills	⚡ roles skills
+🪝 roles triggs	⚡ roles triggs
+🪝 keepers, alive	⚡ keepers, alive
+🪝 1 keeper up	⚡ 1 keeper up
+🪝 1 run blocks its own cron	⚡ 1 invocation blocks its own cron
+🪝 1 run unwatched since	⚡ 1 invocation unwatched since
+🪝 1 quarantined	⚡ 1 quarantined
+🪝 2 quarantined	⚡ 2 quarantined
+🪝 1 trigg is declared	⚡ 1 trigg is declared
+🪝 1 event failed	⚡ 1 event failed
+🪝 events that	⚡ events that
+🪝 git.pull.watch.server is a keeper	⚡ git.pull.watch.server is a keeper
+🪝 use.testdb uses a container	⚡ use.testdb uses a container
+🪝 crew.raise	crew.raise
+# the ledger
+invocation ledger	mech ledger
+the invocation ledger: one record per invocation and refusal, one ledger per box	the mech ledger: one record per invocation, a refused one too, one ledger per box
+the mech's cost ledger	the mech ledger
+one cost-ledger record	one mech ledger record
+no cpu spent, no ledger cost record — one	no cpu spent, and its one ledger
+refusal record, so the human can count refusals later	record says that it was refused, so the human can count refusals later
+each invocation and each refusal prints as it lands	each invocation prints as it lands, a refused one too
+a refusal prints too, as event refused	a refused one prints too, and says why
+# status of an event, and how an invocation ended
+· ran · [time 5]	· served · [time 5]
+· ran · [time 4]	· served · [time 4]
+· ran · [time 6]	· served · [time 6]
+kept · ran · failed	kept · served · failed
+it reads kept, ran, failed, or absent	it reads kept, served, failed, or absent
+it reads ran as that	it reads served as that
+it reads ran, and no one is told	it reads served, and no one is told
+it reads ran, and the next stop	it reads served, and the next stop
+reads ran, and runs no more	reads served, and runs no more
+the other 999 ran, and	the other 999 are served, and
+· ran · 1.2s wall	· ended · 1.2s wall
+· ran · 0.1s wall	· ended · 0.1s wall
+· ran · 0.4s wall	· ended · 0.4s wall
+ended = ran · exit 0	ended = exit 0
+├─ ran · exit 1	├─ ended · exit 1
+# identifiers
+case=<id>-<slug>	case=<number>-<slug>
+each old id went	each old number went
+under one id, and	under one exid, and
+# the noun
+└─ runs	└─ entries
+├─ runs = 3	├─ invocations = 3
+wakes one short `rhx git.repo.bundle` run, which	wakes one short invocation of `rhx git.repo.bundle`, which
+its [time 3] run	its [time 3] invocation
+whose [time 3] run	whose [time 3] invocation
+one rhx run passes	one rhx invocation passes
+1 run ended, past	1 invocation ended, past
+1 run ends by itself	1 invocation ends by itself
+run is measured, and that is all	invocation is measured, and that is all
+unbudgeted run	unbudgeted invocation
+one-run-at-a-time	one-invocation-at-a-time
+its next runs	its next invocations
+the next runs are	the next invocations are
+the 65th fork refused by the kernel; run cancelled	the 65th fork refused by the kernel; invocation cancelled
+every director run alive	every director invocation alive
+inside another run counts	inside another invocation counts
+the role's runs	the role's invocations
+its role\'s runs, the invocations of other roles	its role\'s invocations, those of other roles
+the crashed run	the crashed invocation
+the largest run	the largest invocation
+4 runs live, its budget for live invocations	4 invocations live, as many as its budget allows
+22 runs live, past its budget for live invocations	22 invocations live, more than its budget allows
+(runs since [time 1]	(alive since [time 1]
+to see which runs fill	to see which invocations fill
+`git.crew.poll` runs under the new budget	`git.crew.poll` invocations under the new budget
+the kernel ends runs, the largest first	the kernel ends invocations, the largest first
+binds the 40: runs are ended	binds the 40: invocations are ended
+3104 runs	3104 invocations
+212 runs	212 invocations
+41 runs	41 invocations
+the next rhachet run	the next invocation
+next rhachet run reads	next invocation reads
+every github run	every github invocation
+run with a full budget, never part	invocation with a full budget, never part
+the mechanic's run	the mechanic's invocation
+the mechanic\'s run	the mechanic\'s invocation
+the daily run	the daily invocation
+one short digest.tick --kind turn run counts	one short invocation, digest.tick --kind turn, counts
+214 runs	214 invocations
+each `crew.*` run	each `crew.*` invocation
+the tree run	the tree's invocation
+`feed.review` run. it reads	invocation of `feed.review`. it reads
+run: it isn't ended with it	invocation: it isn't ended with it
+zero runs from crews	zero invocations from crews
+a few runs	a few invocations
+run of `git.crew.poll` takes	invocation of `git.crew.poll` takes
+the triage run	the triage invocation
+11 runs	11 invocations
+the [time 2] run	the [time 2] invocation
+that [time 2] run	that [time 2] invocation
+an invocation by an invoker or a trigg	an invocation, by a call or a trigg
+run of the role. so a role's tasks	invocation of the role. so a role's tasks
+rhachet counts runs at start	rhachet counts invocations at start
+`run` (what a skill	`invocation` (what a skill
+`run + kept` (what	`invocation + kept` (what
+| run |	| invocation |
+| run + kept |	| invocation + kept |
+the slow run passed	the slow invocation passed
+never cut mid-run	never cut once it is under way
+across runs	across invocations
+run vs budget	invocation vs budget
+per-run	per-invocation
+a supervisor's run	a supervisor's invocation
+one `rhx` run; it ends	one `rhx` invocation; it ends
+the invoker run-start check	the invocation-start check
+left alive at run end	left alive as its invocation ends
+led.run	led.invocation
+0 runs	0 invocations
+the unit's run finds	the unit's wake finds
+the waited run is struck	the invocation that waited is struck
+in runs a tenth as large	in invocations a tenth as large
+one budgeted run of	one budgeted invocation of
+one-shot runs	one-shot invocations
+one short `rhx` run	one short `rhx` invocation
+run, like any other. it checks	invocation, like any other. it checks
+runs plus a hook plus	invocations plus a hook plus
+role → mech → run	role → mech → invocation
+a cap written while runs are	a cap written while invocations are
+50 runs then 200	50 invocations, then 200
+two reads for most runs	two reads for most invocations
+per file write). runs that	per file write). invocations that
+run, of every kind, under or over	invocation, of every kind, under or over
+run on stdin only, never	invocation on stdin only, never
+a mech run	a mech's invocation
+peak depth, runs, strikes	peak depth, invocations, strikes
+each one's status and runs, per entry that matched it, and	each one's status, per entry that matched it, with its invocations, and
+a role's own runs	a role's own invocations
+runs go on	invocations go on
+os-woken runs	os-woken invocations
+1412 runs	1412 invocations
+604 runs	604 invocations
+388 runs	388 invocations
+230 runs	230 invocations
+24 runs	24 invocations
+3 runs ended	3 invocations ended
+ended = 3 runs	ended = 3 invocations
+hook runs, that is	hook invocations, that is
+from real runs	from real invocations
+a confined run	a confined invocation
+100 runs an hour	100 invocations an hour
+4 invokers\' runs	4 invokers\' invocations
+4 runs were alive	4 invocations were alive
+2 of the 8 runs	2 of the 8 invocations
+runs never pile up	invocations never pile up
+those smaller runs	those smaller invocations
+behind a thousand runs	behind a thousand invocations
+in as few runs as ever	in as few invocations as ever
+runs that could not be measured	invocations that could not be measured
+with no runs yet	with no invocations yet
+and fleet.asks each invocation three times	and fleet.asks are each called three times
+ind: runs here	ind: invocations here
+lowered as runs were alive	lowered as invocations were alive
+(F201). a clone that a	(F201). a clone that an
+run enrolls with `--async`	invocation enrolls with `--async`

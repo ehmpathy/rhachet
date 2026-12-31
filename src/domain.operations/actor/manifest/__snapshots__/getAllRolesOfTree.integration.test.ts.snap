@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllRolesOfTree a fault, and never an empty list: it takes an actor of a package that is not installed 1`] = `
+".agent/actors.yml:- · it names a published actor whose package is not installed: @waveschool/crew. run \`pnpm install\`, or add rhachet-roles-waveschool to this repo
+meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"
+`;
+
+exports[`getAllRolesOfTree a fault, and never an empty list: it won't parse 1`] = `
+".agent/actors.yml:2 · it has invalid yaml. fix the yaml at the line the error names
+meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"
+`;
+
+exports[`getAllRolesOfTree a fault, and never an empty list: its ambient actor is not declared 1`] = `
+".agent/actors.yml:- · it declares no actor. add an \`actor:\` list of \`{ slug, brain, roles }\` entries
+meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"
+`;

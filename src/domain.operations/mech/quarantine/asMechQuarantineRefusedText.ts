@@ -1,0 +1,133 @@
+import { asDurationInWords } from 'iso-time';
+
+import type { MechQuarantineMarker } from '@src/access/daos/daoMechQuarantineOrder';
+import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike';
+import type { MechStamp } from '@src/domain.objects/mech/MechStamp';
+import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
+import { asMechName } from '@src/domain.operations/mech/address/asMechName';
+import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
+import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
+
+import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
+
+/**
+ * .what = what an invocation is told that a quarantine turned away: by whom, since when, why, and how to
+ *   lift it
+ * .why = it never started, so naught it might have printed would say so
+ *
+ * .note = a marker that can't be read binds all the same, and says which file it is (`[i009]`)
+ */
+export const asMechQuarantineRefusedText = (input: {
+  skill: string;
+  trigg: string;
+  tree: string;
+  marker: MechQuarantineMarker;
+}): string => {
+  const { skill, trigg, tree, marker } = input;
+  const name = asMechName({ address: skill });
+  const wide = marker.place.kind === 'grove';
+  const reach = {
+    ...(marker.reach ?? { skill, trigg, clone: null }),
+    tree: wide ? null : tree,
+  };
+  const whose: TreeNode[] = [
+    `skill = ${skill}`,
+    `trigg = ${trigg}`,
+    wide ? 'scope = grove, every worktree on this box' : `tree = ${tree}`,
+    ...(reach.skill === null ? ['reach = every skill on this trigg'] : []),
+    ...(reach.clone === null
+      ? []
+      : [
+          `reach = ${asCloneAddressHuman({ slug: null, serial: reach.clone })} alone`,
+        ]),
+  ];
+  const lift = asMechQuarantineDelCall({ reach });
+  const { order } = marker;
+  const lines = order
+    ? {
+        head: `✋ ConstraintError: ${name} is quarantined`,
+        nodes: [
+          ...whose,
+          `quarantined by = ${asSetByText({ order })}`,
+          'refused by = rhx (this invocation never started)',
+          ...asWhyNodes({
+            grounds: order.grounds,
+            trigg: order.trigg ?? trigg,
+          }),
+          {
+            text:
+              'strikes' in order.grounds
+                ? 'fix: cut the cost, then del with'
+                : 'fix: cure what it says, then del with',
+            below: [lift],
+          },
+        ],
+      }
+    : {
+        head: `✋ ConstraintError: ${name} has a marker that cannot be read, so it stays quarantined`,
+        nodes: [
+          ...whose,
+          `marker = ${marker.path}`,
+          'refused by = rhx (this invocation never started)',
+          { text: 'fix: lift it with', below: [lift] },
+        ],
+      };
+  return [
+    lines.head,
+    ...asTreeNodeLines({ nodes: lines.nodes, indent: '   ' }),
+    '',
+  ].join('\n');
+};
+
+const asSetByText = (input: {
+  order: {
+    set: MechStamp;
+    grounds: { strikes: MechBudgetStrike[] } | { reason: string };
+  };
+}): string => {
+  const { set, grounds } = input.order;
+  const since = `since ${set.occurredAt}`;
+  if ('strikes' in grounds) return `the roles mech quarantine, ${since}`;
+  const who =
+    set.by.clone === null
+      ? 'a person'
+      : asCloneAddressHuman({ slug: null, serial: set.by.clone });
+  return `${who}, by hand, ${since}`;
+};
+
+const asWhyNodes = (input: {
+  grounds: { strikes: MechBudgetStrike[] } | { reason: string };
+  trigg: string;
+}): TreeNode[] => {
+  if ('reason' in input.grounds) return [`why = ${input.grounds.reason}`];
+  const { strikes } = input.grounds;
+  const window = asDurationInWords(asMechBudgetStrikeWindow(input));
+  return [
+    {
+      text: `why = ${strikes.length} strikes in ${window}`,
+      below: Array.from(
+        strikes,
+        (strike) => `${strike.occurredAt} · ${asMechStrikeText({ strike })}`,
+      ),
+    },
+  ];
+};
+
+/**
+ * .what = one strike in a few words: which key, how much, and of how much
+ */
+export const asMechStrikeText = (input: {
+  strike: MechBudgetStrike;
+}): string => {
+  const { strike } = input;
+  if (strike.kind === 'orphan')
+    return `it left ${strike.left.join(', ') || 'a process'} alive`;
+  const limit = `${strike.key} ${strike.limit.value}`;
+  if ('killed' in strike)
+    return `what it keeps up broke its box's ${limit}, and the kernel ended ${strike.killed} of it`;
+  const used = asMechFigureText({ figure: strike.used });
+  return strike.kind === 'box'
+    ? `what it keeps up reached ${used} of its box's ${limit}`
+    : `${used} of ${limit}`;
+};

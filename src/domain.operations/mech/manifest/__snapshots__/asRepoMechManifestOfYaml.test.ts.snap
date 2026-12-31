@@ -1,0 +1,42 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRepoMechManifestOfYaml each fault as its author reads it 1`] = `
+"skipped · line 5 · triggs.hook[hook://brain.onTalk]
+  its \`forbid\` has no reason. write one, as \`forbid: { reason: 'the lifecycle events do this' }\`
+
+skipped · line 7 · triggs.hook[hook://brain.onTalk]
+  it has both \`budget\` and \`forbid\`, and a trigg that is forbidden runs naught to cap. keep one
+
+skipped · line 5 · triggs.hook[hook://brain.onTalk]
+  it says naught of that trigg. give it a \`budget\`, to cap each invocation there, or a \`forbid: { reason }\`, to have none
+
+skipped · line 5 · triggs.hook[hook://brain.onTalks]
+  'hook://brain.onTalks' is no event of the brain. did you mean 'hook://brain.onTalk'?
+
+skipped · line 5 · triggs.hook[cron://PT1H]
+  'cron://PT1H' is no hook, though it is under \`hook\`. one there is 'hook://brain.onTool'
+
+skipped · line 5 · triggs.hook[call]
+  'call' is no hook, though it is under \`hook\`. one there is 'hook://brain.onTool'
+
+skipped · line 4 · triggs.cron[rhx get cron://P1D --output echo]
+  'rhx get cron://P1D --output echo' is no trigg's address. one is 'hook://brain.onTool', 'cron://PT1H', or 'sock://github.events'
+
+skipped · line 4 · triggs.cron[cron://PT1H]
+  'cron://PT1H' has an entry above this one. keep one of the two
+
+skipped · line 4 · triggs.cron[cron://P1D]
+  \`invoke\` is no key of an entry of the repo's file. it takes \`source\`, \`budget\`, \`forbid\`
+
+ignored · line 6 · triggs.cron[cron://PT1H].budget.sum
+  a cap is over each invocation on a trigg, never all of them together. take \`sum\` out, or write it under the \`budget:\` of the whole file
+
+ignored · line 7 · triggs.cron[cron://PT1H].budget.per.default
+  a cap fills in naught, it is one more maximum. take \`per.default\` out, or write its keys with no layer in front
+
+ignored · line 6 · triggs.cron[cron://PT1H].budget.proc.width
+  it counts a skill's invocations on one trigg, so it is the skill's to set. take it out
+
+skipped · line 4 · skills
+  \`skills\` is no key of this file. it takes \`budget\`, \`triggs\`"
+`;

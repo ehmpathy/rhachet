@@ -98,9 +98,7 @@ describe('asRepoSlugKind, across every scanner of `.agent/`', () => {
 
         then('the native skill is found, and no skill of the mod dir', () => {
           expect(found.skills.map((one) => one.slug)).toEqual(['lifeguard.go']);
-          expect(found.skills.map((one) => one.slugRepo)).not.toContain(
-            '.mods',
-          );
+          for (const one of found.skills) expect(one.repo).not.toEqual('.mods');
         });
       });
 

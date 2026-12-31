@@ -82,6 +82,7 @@ import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugs
 import { asSettingsReplacedOfLayout } from '@src/domain.operations/init/boots/asSettingsReplacedOfLayout';
 import { setRepoActorDirFromLegacy } from '@src/domain.operations/init/boots/setRepoActorDirFromLegacy';
 import { setRepoBrainDirSymlink } from '@src/domain.operations/init/boots/setRepoBrainDirSymlink';
+import { delMechNamesOfEnv } from '@src/domain.operations/mech/invocation/delMechNamesOfEnv';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
 import { syncRoleModdedViews } from '@src/domain.operations/mods/syncRoleModdedViews';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
@@ -95,6 +96,7 @@ import { asCloneSpawnDepth } from '@src/domain.operations/spawn/asCloneSpawnDept
 import { assertCloneSpawnAllowed } from '@src/domain.operations/spawn/assertCloneSpawnAllowed';
 import { isCloneSpawnCallerLeaf } from '@src/domain.operations/spawn/isCloneSpawnCallerLeaf';
 import { isCloneSpawnChildLeaf } from '@src/domain.operations/spawn/isCloneSpawnChildLeaf';
+import { setProcOutOfCgroup } from '@src/infra/cgroup/setProcOutOfCgroup';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
@@ -103,6 +105,7 @@ import {
   CLONE_ENV_KEYS,
   CLONE_ENV_KEYS_HANDOFF,
 } from '@src/utils/cloneEnvKeys';
+import { MECH_ENV_KEYS } from '@src/utils/mechEnvKeys';
 
 import { existsSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -414,6 +417,19 @@ const performEnroll = async (input: {
       hint: 'run `rhachet roles link` first to initialize',
     });
 
+  // a skill inside a disk fence can write in its own dir alone, and so could a clone of its
+  if (process.env[MECH_ENV_KEYS.gate] !== undefined)
+    throw new ConstraintError(
+      'this skill may write in its own dir alone, by its iron.disk key, and a clone needs more',
+      {
+        dir: process.env[MECH_ENV_KEYS.dir] ?? null,
+        hint: 'enroll it before, or from a skill with no disk key',
+      },
+    );
+
+  // whatever skill or hook this is in, the clone is no part of it
+  delMechNamesOfEnv({ env: process.env });
+
   // each modded view is put in step with its mod before the render reads it (F13); a mod
   //   fault never refuses the enroll: its role boots as published, and names the fault
   const contextRepo = new ContextCli({ cwd: repoPath, gitroot: repoPath });
@@ -648,6 +664,19 @@ const performEnroll = async (input: {
       if (error.code === 'EPIPE') return;
       throw error;
     });
+
+  // it outlives whoever enrolled it, so it leaves that skill's invocation while its caller still waits.
+  //   where it can't, the clone boots all the same, and the caller is told when it will end
+  if (isDetachedHost) {
+    const left = setProcOutOfCgroup({
+      under: ['rhachet'],
+      into: 'rhachet.clones',
+    });
+    if (left.place === 'stuck')
+      console.error(
+        `⚠️ this clone is still part of the skill that enrolled it, so it ends when that skill does\n   └─ why = ${left.cause instanceof Error ? left.cause.message : String(left.cause)}\n`,
+      );
+  }
 
   // 🔴 the caller's half of an `--async` enroll: stand up a host, report the address
   //   it gives back, and exit. a mere `return` here would NOT detach — the pty master

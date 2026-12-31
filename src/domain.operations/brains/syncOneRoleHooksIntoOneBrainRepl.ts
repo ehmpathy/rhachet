@@ -104,6 +104,7 @@ const extractDeclaredHooks = (input: {
         command: h.command,
         timeout: h.timeout,
         filter: h.filter,
+        ...(h.form && { form: h.form }),
       }),
     );
   }
@@ -117,6 +118,7 @@ const extractDeclaredHooks = (input: {
         command: h.command,
         timeout: h.timeout,
         filter: h.filter,
+        ...(h.form && { form: h.form }),
       }),
     );
   }
@@ -130,6 +132,7 @@ const extractDeclaredHooks = (input: {
         command: h.command,
         timeout: h.timeout,
         filter: h.filter,
+        ...(h.form && { form: h.form }),
       }),
     );
   }
@@ -143,6 +146,7 @@ const extractDeclaredHooks = (input: {
         command: h.command,
         timeout: h.timeout,
         filter: h.filter,
+        ...(h.form && { form: h.form }),
       }),
     );
   }
@@ -162,6 +166,21 @@ const isHookBodyEqual = (input: {
 }): boolean => asHookComparable(input.left) === asHookComparable(input.right);
 
 /**
+ * .what = whether a hook is installed as of the other of the two places a role may declare one in
+ * .why = what a guard's exit code says differs by that place, so a hook that moved from one to the
+ *   other is a change, though all else of it is the same (F245)
+ *
+ * .note = a brain that keeps no form says none, and is asked for no change by it, or each sync would
+ *   write that hook anew
+ */
+const isHookFormOther = (input: {
+  declared: BrainHook;
+  found: BrainHook;
+}): boolean =>
+  input.found.form !== undefined &&
+  input.found.form !== (input.declared.form ?? 'onBrain');
+
+/**
  * .what = a hook serialized with its timeout as milliseconds, and its default filter.when
  *   dropped
  * .why = `when: 'before'` is the default an onTool hook fires at, so a brain that stores no
@@ -175,6 +194,7 @@ const asHookComparable = (hook: BrainHook): string => {
   const hasFilter = Object.keys(filter).length > 0;
   return serialize({
     ...hook,
+    form: undefined,
     timeout: asTimeoutComparable({ timeout: hook.timeout }),
     filter: hasFilter ? filter : undefined,
   });
@@ -230,7 +250,10 @@ const computeHookDiff = (input: {
     if (!hookFound) {
       // not found → add
       toAdd.push(declaredHook);
-    } else if (!isHookBodyEqual({ left: hookFound, right: declaredHook })) {
+    } else if (
+      !isHookBodyEqual({ left: hookFound, right: declaredHook }) ||
+      isHookFormOther({ declared: declaredHook, found: hookFound })
+    ) {
       // found but different → update
       toUpdate.push(declaredHook);
     } else {

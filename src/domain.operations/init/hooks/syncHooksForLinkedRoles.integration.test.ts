@@ -451,6 +451,88 @@ given('[case7] the ROOT prune lands, then the ROOT sync THROWS', () => {
 });
 
 /**
+ * .what = a role whose package could not be read keeps the hooks it had, where the repo still
+ *   asks for it, and loses them where it does not
+ * .why = a prune over a bad release drops the guards of every role in that package
+ */
+given('[case8] roles whose packages could not be read', () => {
+  const scene = useBeforeAll(async () => {
+    const dir = genTempDir({ slug: 'sync-hooks-spared' });
+
+    // each role has its dir here; package.json still asks for `broken`, and no more for `gone`
+    for (const [repo, role] of [
+      ['broken', 'surfer'],
+      ['broken', 'diver'],
+      ['gone', 'sailor'],
+    ])
+      mkdirSync(join(dir, '.agent', `repo=${repo}`, `role=${role}`), {
+        recursive: true,
+      });
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ devDependencies: { 'rhachet-roles-broken': '1.0.0' } }),
+    );
+
+    const error = new TypeError('genTemplate is not a function');
+    mockGetLinkedRolesWithHooks.mockResolvedValue({
+      roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
+      errors: [
+        { repoSlug: 'broken', roleSlug: 'surfer', phase: 'load', error },
+        { repoSlug: 'broken', roleSlug: 'diver', phase: 'find', error },
+        { repoSlug: 'gone', roleSlug: 'sailor', phase: 'load', error },
+        { repoSlug: '.this', roleSlug: 'any', phase: 'load', error },
+      ],
+    });
+    mockGetAllActorsOndisk.mockReturnValue([]);
+    mockPruneOrphanedRoleHooksFromAllBrains.mockClear();
+    mockPruneOrphanedRoleHooksFromAllBrains.mockResolvedValue({ removed: [] });
+    mockSyncAllRoleHooksIntoEachBrainRepl.mockResolvedValue({
+      applied: [],
+      errors: [],
+    });
+
+    const context = new ContextCli({ cwd: dir, gitroot: dir });
+    const { output, result } = await captureConsoleOutput({
+      logic: () => syncHooksForLinkedRoles({}, context),
+    });
+    return {
+      output,
+      result,
+      authorsDesired: Array.from(
+        mockPruneOrphanedRoleHooksFromAllBrains.mock.calls[0][0].authorsDesired,
+      ),
+    };
+  });
+
+  when('[t0] sync is executed', () => {
+    then('only the wanted role whose package is unread is spared', () => {
+      expect(scene.authorsDesired).toEqual([
+        'repo=ehmpathy/role=mechanic',
+        'repo=broken/role=surfer',
+      ]);
+      expect(scene.result.spared.flatMap((one) => one.source)).toEqual([
+        'discover:broken/surfer',
+      ]);
+    });
+
+    then('every other fault is an error, so the caller still fails', () => {
+      expect(scene.result.errors.flatMap((one) => one.source)).toEqual([
+        'discover:broken/diver',
+        'discover:gone/sailor',
+        'discover:.this/any',
+      ]);
+    });
+
+    then('the tree names each fault, what was left alone, and the fix', () => {
+      const lines = scene.output.split('\n');
+      const at = lines.indexOf('💥 MalfunctionError: 4 hook discovery errors');
+      expect(at).toBeGreaterThan(-1);
+      expect(lines.slice(at, at + 7)).toMatchSnapshot();
+    });
+  });
+});
+
+/**
  * .what = the manifest gate of the root hook pass reads the git root, never the cwd
  * .why = an init run from a subdir must see the same manifest every other read of that run
  *        sees; a read from the cwd missed it, so the root pass wrote the whole union into the

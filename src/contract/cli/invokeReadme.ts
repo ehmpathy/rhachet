@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 
 /**
  * .what = main entrypoint for `readme` CLI command
- * .why = allows devs to introspect registry, role, or skill documentation from the CLI
+ * .why = allows devs to introspect registry or role documentation from the CLI
  *
  * .note = requires explicit config (rhachet.use.ts)
  */
@@ -19,11 +19,10 @@ export const invokeReadme = (
 ): void => {
   program
     .command('readme')
-    .description('print documentation for the registry, a role, or a skill')
+    .description('print documentation for the registry or a role')
     .option('--repo <slug>', 'which repo to inspect')
     .option('--role <slug>', 'which role to inspect')
-    .option('--skill <slug>', 'which skill to inspect')
-    .action(async (opts: { repo?: string; role?: string; skill?: string }) => {
+    .action(async (opts: { repo?: string; role?: string }) => {
       // load registries just-in-time
       const registries = (await context.config.usage.get.registries.explicit())
         .registries;
@@ -58,30 +57,17 @@ export const invokeReadme = (
         );
 
       // role-level readme
-      if (!opts.skill) {
-        const roleReadmeContent = readFileSync(
-          resolve(process.cwd(), role.readme.uri),
-          'utf-8',
-        );
-        return printReadme(`${role.slug}`, roleReadmeContent);
-      }
-
-      // resolve skill
-      const skill = role.skills.refs.find((s) => s.slug === opts.skill);
-      if (!skill)
-        ConstraintError.throw(
-          `no skill "${opts.skill}" in role "${opts.role}"`,
-          { skills: role.skills.refs.map((thisSkill) => thisSkill.slug) },
-        );
-
-      // skill-level readme
-      return printReadme(`${role.slug}.${skill.slug}`, skill.readme);
+      const roleReadmeContent = readFileSync(
+        resolve(process.cwd(), role.readme.uri),
+        'utf-8',
+      );
+      return printReadme(`${role.slug}`, roleReadmeContent);
     });
 };
 
 /**
  * .what = logs a formatted markdown readme block with label
- * .why = standardizes output for registry/role/skill readmes in CLI
+ * .why = standardizes output for registry/role readmes in CLI
  */
 const printReadme = (slug: string, markdown: string) => {
   console.log('');

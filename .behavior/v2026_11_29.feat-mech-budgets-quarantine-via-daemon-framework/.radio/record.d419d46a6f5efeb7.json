@@ -1,0 +1,20 @@
+{
+  "key": "d419d46a6f5efeb7",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "mechanic: a pnpm repo is told to npm ci, and has no paved deps sync",
+  "description": "## the gap\n\nin a pnpm repo (`packageManager: pnpm@…`), the mechanic permissions hook blocks `pnpm install --frozen-lockfile`, and names `npm ci` as its paved alternative. `npm ci` is the wrong tool there: it reads `package-lock.json`, which a pnpm repo has none of, and it would install another tree.\n\nthere is no paved skill to put `node_modules` and the build back in step after a rebase or a pull moves the lockfile.\n\n## the shape of the fix\n\n- the hint reads `packageManager`, or the lockfile that exists, and names the frozen install that fits: `pnpm install --frozen-lockfile`, `npm ci`, `yarn install --immutable`\n- a skill, say `rhx deps.sync [--mode plan|apply]`: plan says whether the install and the build are stale; apply runs the frozen install where the lockfile is newer than `node_modules/.modules.yaml`, then the build. each step is skipped where fresh\n- first seen, and paved locally, in `ehmpathy/rhachet` at `.agent/repo=.this/role=any/skills/deps.sync.sh`",
+  "status": null,
+  "via": "gh.issues",
+  "auth": null,
+  "idem": null,
+  "promise": "task-to-public-repo-is-anonymized",
+  "heldSeq": 31,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1970"
+}

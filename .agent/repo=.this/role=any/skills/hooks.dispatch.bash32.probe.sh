@@ -56,6 +56,7 @@ manifest "$ALLOW" "$BLOCK" > "$DIR/block.manifest"
 manifest "$ALLOW" "$ASK" > "$DIR/ask.manifest"
 manifest "$HANG" > "$DIR/hang.manifest"
 cp "$REPO/bin/hooks.dispatch.sh" "$DIR/hooks.dispatch.sh"
+cp -R "$REPO/bin/hooks.dispatch" "$DIR/hooks.dispatch"
 PAYLOAD='{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"pwd"}}'
 
 # run one case on one bash: the host's, or the image's

@@ -1,0 +1,67 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`isMechCureCall given: [case1] a guard of this repo's own that broke when: [t2] its denial says what passes then: it names each 1`] = `
+"└─ what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost"
+`;
+
+exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t0] its files are asked for then: its denial names each 1`] = `
+"└─ what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=surfschool/role=surfer
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost"
+`;
+
+exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t2] that package is gone then: this repo's own install passes, and no other 1`] = `
+"└─ what still passes, each as a call by itself
+   ├─ pnpm install, which puts back a package that isn't installed
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=surfschool/role=surfer
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost"
+`;
+
+exports[`isMechCureCall given: [case3] an \`actors.yml\` in the middle of a rebase when: [t0] it has a conflict in it then: an edit of it passes, and is named first 1`] = `
+"└─ what still passes, each as a call by itself
+   ├─ an edit of .agent/actors.yml, which can't be read as it is, so mend it first
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost"
+`;
+
+exports[`isMechCureCall given: [case4] a guard that a quarantine turned away when: [t1] it was set by hand then: the verbs pass alone 1`] = `
+"└─ what still passes, as a call by itself; it was set by hand, so naught in it is broken
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost"
+`;

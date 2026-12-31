@@ -11,26 +11,18 @@ import { asBootCostSweepSubjectLines } from '@src/domain.operations/boot/asBootC
 import { asBootCostSweepSummary } from '@src/domain.operations/boot/asBootCostSweepSummary';
 import { asBootSubjectFlagSuffix } from '@src/domain.operations/boot/asBootSubjectFlagSuffix';
 import { asBootSweepOverBudgetReadout } from '@src/domain.operations/boot/asBootSweepOverBudgetReadout';
-import { asRoleContentDefectHookReadout } from '@src/domain.operations/boot/asRoleContentDefectHookReadout';
-import { asRoleContentDefectReceiptLines } from '@src/domain.operations/boot/asRoleContentDefectReceiptLines';
-import { asRoleContentDefectRowTag } from '@src/domain.operations/boot/asRoleContentDefectRowTag';
-import { asRoleDirRelOfSpec } from '@src/domain.operations/boot/asRoleDirRelOfSpec';
 import type { BootSource } from '@src/domain.operations/boot/BootSource';
 import { calcBootPayloadTokens } from '@src/domain.operations/boot/calcBootPayloadTokens';
 import { genBootPayload } from '@src/domain.operations/boot/genBootPayload';
 import { genOneRepoThisBootBudgetVerdict } from '@src/domain.operations/boot/genOneRepoThisBootBudgetVerdict';
 import { getAllCostRows } from '@src/domain.operations/boot/getAllCostRows';
-import { getAllLinkedRoleContentDefects } from '@src/domain.operations/boot/getAllLinkedRoleContentDefects';
 import type { BootSpecCost } from '@src/domain.operations/boot/getAllRepoBootSpecCosts';
 import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoBootSpecCosts';
-import { getAllRepoThisRoleContentDefects } from '@src/domain.operations/boot/getAllRepoThisRoleContentDefects';
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
-import { isRoleContentDefectOfConsumer } from '@src/domain.operations/boot/isRoleContentDefectOfConsumer';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
-import { isRepoStopSweepArmed } from '@src/domain.operations/brains/isRepoStopSweepArmed';
 import { setCloneBootDriftNoticeForStop } from '@src/domain.operations/clone/setCloneBootDriftNoticeForStop';
 import { asRoleModDriftHookReadout } from '@src/domain.operations/mods/asRoleModDriftHookReadout';
 import { asRoleModFaultsHookReadout } from '@src/domain.operations/mods/asRoleModFaultsHookReadout';
@@ -42,9 +34,9 @@ import { asTreesUnderOneRoot } from '@src/utils/asTreesUnderOneRoot';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 import { getOneTokensColumnWidth } from '@src/utils/getOneTokensColumnWidth';
 
-import { dirname } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { asFlagList } from './asFlagList';
-import { asHookNoticeReply } from './asHookNoticeReply';
 import { asSubjectFlagValues } from './asSubjectFlagValues';
 import {
   FLAGS_PER_PAYLOAD,
@@ -66,11 +58,17 @@ const getOneBootSourceForCost = (input: {
     what?: string;
     ifPresent?: boolean;
   };
-}): BootSource | null => {
+}): { source: BootSource; role: string | null } | null => {
   const request = getOneBootSourceRequest({ opts: input.opts });
   if (!request) return null;
 
-  return getOneBootSource({ ...request, cwd: process.cwd() });
+  const source = getOneBootSource({ ...request, cwd: process.cwd() });
+  if (!source) return null;
+  const { from } = request;
+  return {
+    source,
+    role: 'role' in from ? `${from.role.slugRepo}/${from.role.slugRole}` : null,
+  };
 };
 
 /**
@@ -131,41 +129,25 @@ const invokeRolesCostForHook = async (input: {
   //   kept, so the budget still runs
   const driftChecked = getOneDriftNoticeOrFault({ cwd });
 
-  // the four facts the sweep holds a stop for, each checked only where the repo declares it
-  //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, an owned role
-  //   whose content a birth set aside, a mod pin past its role, and a mod fault. an owned content
-  //   defect needs no declaration: a stop that runs at all checks it
-  //   (`rule.forbid.content-checks-that-halt-enroll`)
+  // the three facts the sweep holds a stop for, each checked only where the repo declares it
+  //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, a mod pin past
+  //   its role, and a mod fault
   const relevance = getOneStopSweepRelevance({ gitroot: cwd });
-  const { over, defects: defectsOfRepoThis } = relevance.isBudgeted
+  const { over } = relevance.isBudgeted
     ? await genOneRepoThisBootBudgetVerdict({ cwd })
-    : { over: [], defects: await getAllRepoThisRoleContentDefects({ cwd }) };
-
-  // a defect in a file a mod supplies is the consumer's own, so it holds as a `.this` one does; a
-  //   supplier's defect is never named here, since the consumer cannot repair it
-  //   (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
-  const defectsOfMods = relevance.isModded
-    ? (await getAllLinkedRoleContentDefects({}, context)).filter((defect) =>
-        isRoleContentDefectOfConsumer({ defect }),
-      )
-    : [];
-  const defects = [...defectsOfRepoThis, ...defectsOfMods];
+    : { over: [] };
   const { drifts } = relevance.isModded
     ? getAllRoleModDriftsOfRepo({}, context)
     : { drifts: [] };
   const isOver = over.length > 0;
-  const isDefected = defects.length > 0;
   const isDrifted = drifts.length > 0;
 
   // each readout is the human surface, and one stop names every fact at once under one echo of
-  //   the invocation. the budget, defect, and drift readouts print even when the fault sweep
-  //   throws, so a defect in the sweep never erases them
+  //   the invocation. the budget and drift readouts print even when the fault sweep throws, so a
+  //   defect in the sweep never erases them
   const readoutsHeld = [
     ...(isOver
       ? [asBootSweepOverBudgetReadout({ invocation, over, cwd })]
-      : []),
-    ...(isDefected
-      ? [asRoleContentDefectHookReadout({ invocation, defects })]
       : []),
     ...(isDrifted ? [asRoleModDriftHookReadout({ invocation, drifts })] : []),
   ];
@@ -181,16 +163,16 @@ const invokeRolesCostForHook = async (input: {
   const isFaulted = faults.length > 0;
 
   // a fault alone holds the first stop of a turn and names its fix; a stop claude already held
-  //   passes, so a fault the brain cannot cure pesters each turn and never loops the seat. an
-  //   owned content defect holds every stop, as a boot past its cap does: the clone can repair it
-  const isHoldOwed =
-    isOver || isDefected || isDrifted || (isFaulted && !input.isStopHeld);
+  //   passes, so a fault the brain cannot cure pesters each turn and never loops the seat
+  const isHoldOwed = isOver || isDrifted || (isFaulted && !input.isStopHeld);
 
   // no hold owed: the clone's boot drift notice (or its fault) is the whole answer
   if (!isHoldOwed) {
     if (driftChecked.fault) throw driftChecked.fault;
     if (driftChecked.notice)
-      console.log(asHookNoticeReply({ notices: [driftChecked.notice.lines] }));
+      console.log(
+        JSON.stringify({ systemMessage: driftChecked.notice.lines.join('\n') }),
+      );
     return;
   }
 
@@ -284,7 +266,6 @@ const isRoleModMarkApplied = (input: {
  */
 const invokeRolesCostForAll = async (): Promise<void> => {
   const cwd = process.cwd();
-  const context = new ContextCli({ cwd, gitroot: cwd });
   const { costs, globs } = await getAllRepoBootSpecCosts({
     cwd,
     globs: null,
@@ -301,7 +282,7 @@ const invokeRolesCostForAll = async (): Promise<void> => {
   //   a role the roster already priced is named by its row's mark, never a second time here
   const { lines: linesUncosted, withheld } = genRoleModsUncostedReadout(
     { roleDirsPriced: costs.map((one) => dirname(one.pathToSpec)) },
-    context,
+    new ContextCli({ cwd, gitroot: cwd }),
   );
   // the reach and ownership blocks each close on a blank line, so this one opens on none
   //   and closes on one, like its peers
@@ -310,27 +291,11 @@ const invokeRolesCostForAll = async (): Promise<void> => {
       (line) => console.log(line),
     );
 
-  // each content defect a boot sets aside, owned or linked, is marked and named; a report never
-  //   gates, so the arm still exits 0 (`rule.forbid.content-checks-that-halt-enroll`)
-  const defects = [
-    ...(await getAllRepoThisRoleContentDefects({ cwd })),
-    ...(await getAllLinkedRoleContentDefects({}, context)),
-  ];
-  const linesDefects = asRoleContentDefectReceiptLines(
-    { defects, for: 'human' },
-    { getIsSweepArmed: () => isRepoStopSweepArmed({ gitroot: cwd }) },
-  );
-  const printDefects = (): void =>
-    [...linesDefects, ...(linesDefects.length > 0 ? [''] : [])].forEach(
-      (line) => console.log(line),
-    );
-
   const over = getAllSpecsOverBudget({ costs });
   if (costs.length === 0) {
     console.log(asBootCostSweepSummary({ costs, over, withheld }));
     linesReach.forEach((line) => console.log(line));
     printUncosted();
-    printDefects();
     return;
   }
 
@@ -346,14 +311,8 @@ const invokeRolesCostForAll = async (): Promise<void> => {
     plan: getOneRoleModMarkForRoleDir({ roleDir: dirname(one.pathToSpec) }),
   }));
   marks.forEach(({ one, plan }) => {
-    // a modded role's row carries the mark of what its mod does; a defective one, a 👉 tag
-    const tagDefects = asRoleContentDefectRowTag({
-      defects,
-      roleDir: asRoleDirRelOfSpec({ pathToSpec: one.pathToSpec, cwd }),
-    });
-    console.log(
-      `${asBootCostSweepRow({ one, cwd, widthTokens, plan })}${tagDefects}`,
-    );
+    // a modded role's row carries the mark of what its mod does
+    console.log(asBootCostSweepRow({ one, cwd, widthTokens, plan }));
 
     // each declared subject, as the focus a seat may enroll at (`role::subject`)
     asBootCostSweepSubjectLines({ one, widthTokens }).forEach((line) =>
@@ -375,11 +334,88 @@ const invokeRolesCostForAll = async (): Promise<void> => {
   }).forEach((line) => console.log(line));
 
   printUncosted();
-  printDefects();
 };
 
 /**
- * .what = adds the "roles cost" subcommand to the CLI
+ * .what = the flags of a boot's cost
+ */
+interface BootCostOpts {
+  repo?: string;
+  role?: string;
+  what?: string;
+  subject?: string[];
+  top?: string;
+  all?: boolean;
+  ifPresent?: boolean;
+  when?: string;
+}
+
+/**
+ * .what = adds "roles cost": what each role costs, by its boot and by its skills
+ * .why = a role takes room in a context, and time and ram on a box. one question, so one command (F92)
+ *
+ * .note = the skills' half follows where a person asked of a role, or of all. what a spec by its path, one
+ *   subject, or a hook asks is of a boot alone
+ */
+export const invokeRolesCost = ({ command }: { command: Command }): void => {
+  const cost = addBootCostCommand({
+    command,
+    about: 'show what a role costs: its boot, and then its skills',
+  });
+  cost
+    .option(
+      '--since <span>',
+      'how far back to look at its skills, as PT1H or P30D (default: P7D)',
+    )
+    .action(async (opts: BootCostOpts & { since?: string }) => {
+      const ofBootAlone = [
+        ...(opts.what === undefined ? [] : ['--what']),
+        ...(opts.subject === undefined ? [] : ['--subject']),
+        ...(opts.when === undefined ? [] : ['--when']),
+      ];
+      if (opts.since !== undefined && ofBootAlone.length > 0)
+        ConstraintError.throw(
+          `--since cannot be used with ${ofBootAlone.join(' or ')}`,
+          {
+            since: opts.since,
+            hint: 'a boot has no span. drop --since, or ask of a role: roles cost --role <slug>',
+          },
+        );
+      const told = await emitBootCost({ opts });
+      if (!told || ofBootAlone.length > 0) return;
+
+      // a boot is read below the folder it is asked in; skills run in a worktree, so elsewhere the boot is all
+      const isAtRoot = existsSync(join(process.cwd(), '.git'));
+      if (!isAtRoot && opts.since === undefined) return;
+
+      // loaded once it is asked for: the hook that checks each boot at each stop needs none of it
+      const { emitMechCost } = await import('./invokeRolesMechCost');
+      console.log('');
+      await emitMechCost({
+        command,
+        flags: { role: told.role ?? undefined, since: opts.since },
+      });
+    });
+};
+
+/**
+ * .what = adds "roles boot cost": the boot's half alone
+ */
+export const invokeRolesBootCost = ({
+  bootCommand,
+}: {
+  bootCommand: Command;
+}): void => {
+  addBootCostCommand({
+    command: bootCommand,
+    about: 'show what a boot costs, and where the tokens go',
+  }).action(async (opts: BootCostOpts) => {
+    await emitBootCost({ opts });
+  });
+};
+
+/**
+ * .what = the "cost" subcommand, with the flags that a boot's cost has
  * .why = answers "what does this boot cost, and where does it go?" — for the payload the
  *        boot ACTUALLY emits, counted the way the budget gate counts it
  *
@@ -392,10 +428,13 @@ const invokeRolesCostForAll = async (): Promise<void> => {
  *   names a LIMIT, where the sweep renders a REPORT — and a human who types `roles cost` and
  *   a human who types `roles budget` ask one question, so they get one command.
  */
-export const invokeRolesCost = ({ command }: { command: Command }): void => {
-  command
+const addBootCostCommand = (input: {
+  command: Command;
+  about: string;
+}): Command =>
+  input.command
     .command('cost')
-    .description('show what a boot costs, and where the tokens go')
+    .description(input.about)
     .option('--repo <slug>', 'the repository slug for the role')
     .option('--role <slug>', 'the role to cost')
     // two flags, one option — `--what` primary, `--manifest` a live alias. the boot's own
@@ -420,124 +459,112 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
     .option(
       '--when <caller>',
       `who invoked this, with --all — one of ${WHEN_HOOK_VALUES.join(', ')}`,
-    )
-    .action(
-      async (opts: {
-        repo?: string;
-        role?: string;
-        what?: string;
-        subject?: string[];
-        top?: string;
-        all?: boolean;
-        ifPresent?: boolean;
-        when?: string;
-      }) => {
-        // a caller that names itself must name a declared hook event, and only the sweep
-        // has a hook arm — refuse loud rather than fall back to the hand-run voice
-        if (opts.when !== undefined) {
-          if (!isHookWhenValue({ value: opts.when }))
-            ConstraintError.throw(
-              `--when must be one of ${WHEN_HOOK_VALUES.join(', ')}`,
-              {
-                when: opts.when,
-                hint: 'pass a declared hook caller, or drop --when for a hand run',
-              },
-            );
-          if (!opts.all)
-            ConstraintError.throw('--when requires --all', {
-              when: opts.when,
-              hint: `run \`roles cost --all --when ${opts.when}\``,
-            });
-        }
-
-        if (opts.all) {
-          // the sweep picks its own sources and renders one ROW per spec, so it honors no
-          // per-payload flag at all. refuse rather than consume one silently
-          //
-          const flagsRefused = getAllFlagsRefusedBesideAll({ opts });
-          if (flagsRefused.length > 0)
-            ConstraintError.throw(
-              `--all cannot be used with ${asFlagList({ flags: FLAGS_PER_PAYLOAD })}`,
-              {
-                passed: flagsRefused,
-                hint: 'run `roles cost --all` alone, or drop --all to cost one spec',
-              },
-            );
-          // a hook caller gets the quiet `.this` check
-          if (opts.when)
-            return await invokeRolesCostForHook({
-              isStopHeld: isStopHeldOnce({ env: process.env }),
-            });
-
-          // a human gets the full roster
-          return await invokeRolesCostForAll();
-        }
-
-        // 🔴 the source contract is the BOOT's own, verbatim — that is what makes the two
-        //    commands cost one payload rather than two that must be kept in agreement
-        const sourceFound = getOneBootSourceForCost({ opts });
-        if (!sourceFound) {
-          console.log('🫧 role not present, skipped');
-          return;
-        }
-
-        // 🔴 the header quotes the `--subject` slice it measured, exactly as the boot halt
-        //    does. without it, a narrowed readout and the whole spec's readout head with one
-        //    line, and a reader cannot tell which payload a number belongs to
-        const subjects = getAllSubjectSlugs({ raw: opts.subject });
-        const source: BootSource = {
-          ...sourceFound,
-          coordinates:
-            sourceFound.coordinates + asBootSubjectFlagSuffix({ subjects }),
-        };
-
-        const payload = await genBootPayload({
-          source,
-          subjects: subjects ?? null,
-        });
-        if (!payload) {
-          console.log(`🧢 roles cost ${source.coordinates}`);
-          // .note = `🟡`, never `✋`. an empty universe is a LEGITIMATE state — a spec that
-          //   curates no resource costs zero, which is a true answer rather than a refusal —
-          //   and `✋` binds to `ConstraintError` and exit 2 by the pair law
-          //   (`rule.require.unabridged-error-prefix`). the peer `bootRoleResources` renders
-          //   this same pair, header and row, so one state reads one way on both commands
-          console.log('   └─ 🟡 no resources found — this boot emits naught');
-          return;
-        }
-
-        // the boundary is crossed ONCE, here, and the two counters below receive it —
-        // each is a pure compute op (`getOneBrainTokenCounter`). the repo's token memo backs
-        // it, so a repeat run over unchanged briefs never builds the encoder
-        const countTokens = await getOneBrainTokenCounter({
-          memo: { cwd: process.cwd() },
-        });
-        const counted = calcBootPayloadTokens({ of: payload }, { countTokens });
-        const rows = getAllCostRows(
-          { batches: payload.batches },
-          { countTokens },
-        );
-
-        for (const line of asBootCostReadout({
-          payload,
-          counted,
-          rows,
-          source,
-          limit: getOneRankLimit({ raw: opts.top, fallback: 10 }),
-        }))
-          console.log(line);
-
-        // name each content defect the render set aside, as the roster does; a report never
-        //   gates (`rule.forbid.content-checks-that-halt-enroll`). the report above already ends
-        //   on a blank line, so the receipt follows with no blank of its own, as on the roster
-        const linesDefects = asRoleContentDefectReceiptLines(
-          { defects: payload.defects, for: 'human' },
-          {
-            getIsSweepArmed: () =>
-              isRepoStopSweepArmed({ gitroot: process.cwd() }),
-          },
-        );
-        if (linesDefects.length > 0) console.log(linesDefects.join('\n'));
-      },
     );
+
+/**
+ * .what = prints what a boot costs; answers which role it was of, null for every one, or naught where it was
+ *   of none
+ */
+const emitBootCost = async ({
+  opts,
+}: {
+  opts: BootCostOpts;
+}): Promise<{ role: string | null } | null> => {
+  // a caller that names itself must name a declared hook event, and only the sweep
+  // has a hook arm — refuse loud rather than fall back to the hand-run voice
+  if (opts.when !== undefined) {
+    if (!isHookWhenValue({ value: opts.when }))
+      ConstraintError.throw(
+        `--when must be one of ${WHEN_HOOK_VALUES.join(', ')}`,
+        {
+          when: opts.when,
+          hint: 'pass a declared hook caller, or drop --when for a hand run',
+        },
+      );
+    if (!opts.all)
+      ConstraintError.throw('--when requires --all', {
+        when: opts.when,
+        hint: `run \`roles cost --all --when ${opts.when}\``,
+      });
+  }
+
+  if (opts.all) {
+    // the sweep picks its own sources and renders one ROW per spec, so it honors no
+    // per-payload flag at all. refuse rather than consume one silently
+    //
+    const flagsRefused = getAllFlagsRefusedBesideAll({ opts });
+    if (flagsRefused.length > 0)
+      ConstraintError.throw(
+        `--all cannot be used with ${asFlagList({ flags: FLAGS_PER_PAYLOAD })}`,
+        {
+          passed: flagsRefused,
+          hint: 'run `roles cost --all` alone, or drop --all to cost one spec',
+        },
+      );
+    // a hook caller gets the quiet `.this` check
+    if (opts.when) {
+      await invokeRolesCostForHook({
+        isStopHeld: isStopHeldOnce({ env: process.env }),
+      });
+      return null;
+    }
+
+    // a human gets the full roster
+    await invokeRolesCostForAll();
+    return { role: null };
+  }
+
+  // 🔴 the source contract is the BOOT's own, verbatim — that is what makes the two
+  //    commands cost one payload rather than two that must be kept in agreement
+  const found = getOneBootSourceForCost({ opts });
+  if (!found) {
+    console.log('🫧 role not present, skipped');
+    return null;
+  }
+  const { source: sourceFound, role } = found;
+  const told = role === null ? null : { role };
+
+  // 🔴 the header quotes the `--subject` slice it measured, exactly as the boot halt
+  //    does. without it, a narrowed readout and the whole spec's readout head with one
+  //    line, and a reader cannot tell which payload a number belongs to
+  const subjects = getAllSubjectSlugs({ raw: opts.subject });
+  const source: BootSource = {
+    ...sourceFound,
+    coordinates:
+      sourceFound.coordinates + asBootSubjectFlagSuffix({ subjects }),
+  };
+
+  const payload = await genBootPayload({
+    source,
+    subjects: subjects ?? null,
+  });
+  if (!payload) {
+    console.log(`🧢 roles cost ${source.coordinates}`);
+    // .note = `🟡`, never `✋`. an empty universe is a LEGITIMATE state — a spec that
+    //   curates no resource costs zero, which is a true answer rather than a refusal —
+    //   and `✋` binds to `ConstraintError` and exit 2 by the pair law
+    //   (`rule.require.unabridged-error-prefix`). the peer `bootRoleResources` renders
+    //   this same pair, header and row, so one state reads one way on both commands
+    console.log('   └─ 🟡 no resources found — this boot emits naught');
+    return told;
+  }
+
+  // the boundary is crossed ONCE, here, and the two counters below receive it —
+  // each is a pure compute op (`getOneBrainTokenCounter`). the repo's token memo backs
+  // it, so a repeat run over unchanged briefs never builds the encoder
+  const countTokens = await getOneBrainTokenCounter({
+    memo: { cwd: process.cwd() },
+  });
+  const counted = calcBootPayloadTokens({ of: payload }, { countTokens });
+  const rows = getAllCostRows({ batches: payload.batches }, { countTokens });
+
+  for (const line of asBootCostReadout({
+    payload,
+    counted,
+    rows,
+    source,
+    limit: getOneRankLimit({ raw: opts.top, fallback: 10 }),
+  }))
+    console.log(line);
+  return told;
 };

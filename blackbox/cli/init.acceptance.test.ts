@@ -101,8 +101,17 @@ describe('rhachet init', () => {
         }),
       );
 
-      then('exits with non-zero status (hook errors propagate)', () => {
-        expect(result.status).not.toEqual(0);
+      then('exits with status 0 (a package that will not load blocks no init)', () => {
+        expect(result.status).toEqual(0);
+      });
+
+      then('stdout says its hooks were left alone, and names the fix', () => {
+        expect(result.stdout).toContain(
+          'hooks left as they were = broken-import/broken',
+        );
+        expect(result.stdout).toContain(
+          'fix = rhx upgrade --roles broken-import/broken',
+        );
       });
 
       then('stdout reports hook discovery error loud and proud', () => {

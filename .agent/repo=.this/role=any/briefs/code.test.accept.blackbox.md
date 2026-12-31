@@ -111,7 +111,7 @@ to add a new fixture:
 
 - `genActor` - actor instantiation
 - `Role` / `RoleRegistry` - domain object exports
-- template and stitch utilities
+- template utilities
 
 ## .when to add
 

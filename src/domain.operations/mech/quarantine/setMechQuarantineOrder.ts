@@ -1,0 +1,82 @@
+import type { IsoTimeStamp } from 'iso-time';
+
+import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
+import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
+import {
+  MechQuarantineOrder,
+  type MechQuarantineReach,
+} from '@src/domain.objects/mech/MechQuarantineOrder';
+import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
+
+import { asMechQuarantineReasonChecked } from './asMechQuarantineReasonChecked';
+import {
+  type MechMarkerWritten,
+  setMechQuarantineMarkerWithinLock,
+} from './setMechQuarantineMarkerWithinLock';
+import { withMechSkillLock } from './withMechSkillLock';
+
+/**
+ * .what = quarantine a skill, a trigg, or a skill on a trigg, by hand
+ * .why = whoever sees it go wrong may stop it at once, for this worktree or for every one on the box
+ *
+ * .note = the same twice is one: its first date stays, and its last reason counts. so only the first is a
+ *   record of its own
+ */
+export const setMechQuarantineOrder = async (
+  input: {
+    reach: Omit<MechQuarantineReach, 'tree'>;
+    scope: 'tree' | 'grove';
+    reason: string | null;
+    by: MechInvoker;
+    now: IsoTimeStamp;
+  },
+  context: { tree: MechTreeDir },
+): Promise<{
+  order: MechQuarantineOrder;
+  marker: MechMarkerWritten;
+
+  /** what the ledger's disk said, where it would not take the record */
+  lost: string | null;
+}> => {
+  const { reach, scope, by, now } = input;
+  const { skill, trigg, clone } = reach;
+  const reason = asMechQuarantineReasonChecked(input);
+
+  const { tree, dir } = context.tree;
+  const place =
+    scope === 'grove'
+      ? ({ kind: 'grove' } as const)
+      : ({ kind: 'tree', tree } as const);
+  const set = await withMechSkillLock(
+    { skill, of: scope, tree: context.tree },
+    async () => {
+      const waits =
+        scope === 'tree'
+          ? daoMechQuarantineOrder.get.one({
+              place: { kind: 'unwritten', runtime: dir },
+              reach,
+            })
+          : null;
+      const older = daoMechQuarantineOrder.get.one({ place, reach }) ?? waits;
+      const order = new MechQuarantineOrder({
+        skill,
+        trigg,
+        clone,
+        tree: scope === 'grove' ? null : tree,
+        set: older?.order?.set ?? { occurredAt: now, by },
+        grounds: { reason },
+        liftedBefore: daoMechQuarantineOrder.lifted.get({ place, reach }),
+      });
+      const marker = setMechQuarantineMarkerWithinLock({ order }, context);
+      return { order, marker, isNew: older === null };
+    },
+  );
+  const { order, marker } = set;
+  if (!set.isNew) return { order, marker, lost: null };
+  const { lost } = await setMechQuarantineRecorded(
+    { act: 'set', order, by, occurredAt: now, now },
+    context,
+  );
+  return { order, marker, lost };
+};
