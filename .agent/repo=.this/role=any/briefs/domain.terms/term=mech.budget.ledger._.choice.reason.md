@@ -11,7 +11,7 @@ came with the code (#887). the class of its lines is `MechLedgerRecord`.
 ### dispute: `entry`, for one line of it — raised 2026-12-31 — status: RESOLVED (record)
 
 - claim = a book of accounts has entries
-- counter = `entry` also named a trigg, and the rest of rhachet says record: a sock's `SockEventRecord`, the passage record
+- counter = `entry` also named a trigg, and the rest of rhachet says record: a sock's `MechSockEventRecord`, the passage record
 - resolution = a ledger has records, in prose and in code (F394)
 
 ### dispute: `journal` — raised 2026-12-03 — status: RESOLVED (ledger)

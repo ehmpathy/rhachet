@@ -12,7 +12,7 @@
 - **taken**: (b). the box's line is written only where the box was empty as the run began, under the box's lock
 - **fork 2**: the box breaches its ram while the keeper's own run is still at work. who strikes?
   - (a) that run's gate, under the run's name; then the next gate sees the box's count higher, and strikes again under the kill's name
-  - (b) one operation, `setKeeperStrikes`, for every kill in a box, whenever it falls, always under the kill's own name
+  - (b) one operation, `setMechKeeperStrikes`, for every kill in a box, whenever it falls, always under the kill's own name
 - **taken**: (b). the run is ended, exit 124, and its own record has `struck: 0`; the strike is the kill's
 - **what stays the run's own**: `time.wall`, `time.cpu`, and `proc.width`
 - **in the ledger**: a kill has a record of its own, `event: struck` (F172), so `ledger` shows the three of a night, as `case=19` [t3] has them

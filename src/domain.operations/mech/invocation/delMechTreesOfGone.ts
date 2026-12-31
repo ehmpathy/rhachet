@@ -25,7 +25,7 @@ export interface MechTreeLeft {
 
   /**
    * `invocation`: one is alive yet. `process`: one is in its nodes, as a daemon that no budget reached.
-   * `box`: a keeper's box of it is there, which `delKeeperBoxesOfGone` ends first. `fault`: see `cause`
+   * `box`: a keeper's box of it is there, which `delMechKeeperBoxesOfGone` ends first. `fault`: see `cause`
    */
   why: 'invocation' | 'process' | 'box' | 'fault';
   cause: Error | null;

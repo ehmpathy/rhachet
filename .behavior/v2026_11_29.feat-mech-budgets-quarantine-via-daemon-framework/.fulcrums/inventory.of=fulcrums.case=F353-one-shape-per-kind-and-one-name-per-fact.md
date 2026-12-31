@@ -15,7 +15,7 @@ revoke: two-way
 - **why**: a ledger line outlives the code that wrote it, so a wrong shape there costs a reader for good (`rhachet-roles-ehmpathy#1960`)
 - **left as they are**
   - `report` is null on a refused record: that null has one sense, and the outcome says it
-  - `SockEventRecord` changes over its life, so by `rhachet-roles-ehmpathy#1963` it is no record. its name was ruled by the wisher (F338), and it stays (F354)
+  - `MechSockEventRecord` changes over its life, so by `rhachet-roles-ehmpathy#1963` it is no record. its name was ruled by the wisher (F338), and it stays (F354)
   - units, links, and pipes sit outside the worktree: the os reads them there. each has a sweep (contract 13)
 - **checked**: `tsc --strict` on the shapes of a breach, a strike, an invoked, an outcome, and a keeper's stop: what fits compiles, and five that shouldn't are refused
 - **amends**: F338, F339, F340, F352, by the shape

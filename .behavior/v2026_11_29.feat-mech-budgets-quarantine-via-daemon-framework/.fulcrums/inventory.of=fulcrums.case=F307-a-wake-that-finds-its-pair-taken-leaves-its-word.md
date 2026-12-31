@@ -13,5 +13,5 @@
 - **amends**: F234, F301
 - **rework**: clean · **revoke**: two-way
 - **confidence**: 94%
-- **where**: blueprint, contracts 12 and 19, codepath d, `asSockPairNext`; usecase 10; `[i018]`
+- **where**: blueprint, contracts 12 and 19, codepath d, `asMechSockPairNext`; usecase 10; `[i018]`
 - **verdict**: best-guessed 2026-12-30, from a peer review

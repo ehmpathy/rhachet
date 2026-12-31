@@ -1,9 +1,9 @@
-import type { CronTicksMissedRecord } from './CronTicksMissedRecord';
+import type { MechCronTicksMissedRecord } from './MechCronTicksMissedRecord';
 import type { MechInvocationRecord } from './MechInvocationRecord';
 import type { MechKeeperStopRecord } from './MechKeeperStopRecord';
 import type { MechQuarantineRecord } from './MechQuarantineRecord';
+import type { MechSockEventRefusedRecord } from './MechSockEventRefusedRecord';
 import type { MechUpkeepRecord } from './MechUpkeepRecord';
-import type { SockEventRefusedRecord } from './SockEventRefusedRecord';
 
 /**
  * .what = one line of this box's mech ledger, by its kind
@@ -15,5 +15,5 @@ export type MechLedgerRecord =
   | MechKeeperStopRecord
   | MechQuarantineRecord
   | MechUpkeepRecord
-  | CronTicksMissedRecord
-  | SockEventRefusedRecord;
+  | MechCronTicksMissedRecord
+  | MechSockEventRefusedRecord;

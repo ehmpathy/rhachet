@@ -42,14 +42,20 @@ import type { MechTreeDir } from './genMechTreeDir';
 export const setMechInvocationSettled = async (
   input: { slug: string; now: IsoTimeStamp },
   context: { tree: MechTreeDir; getOverhead: () => MechOverhead },
-): Promise<{ text: string | null; check: MechLedgerCheck }> => {
+): Promise<{
+  text: string | null;
+  check: MechLedgerCheck;
+
+  /** the skill that this one quarantined; null where it did not. a keeper's box is to be shut then */
+  quarantined: string | null;
+}> => {
   const { slug, now } = input;
   const { tree, dir } = context.tree;
   const path = join(dir, 'invocations', slug);
   const file = getFileContentOrNull({ path });
 
   // a peer paid for it, and took its file away
-  if (file === null) return { text: null, check: 'not-due' };
+  if (file === null) return { text: null, check: 'not-due', quarantined: null };
   const told = asMechInvocationOfFile({ text: file });
   if (!told?.record)
     throw new UnexpectedCodePathError('an invocation has no record to settle', {
@@ -176,6 +182,7 @@ export const setMechInvocationSettled = async (
         ...(lost === null ? [] : losses.slice(-1)),
       ].join('') || null,
     check: own.check,
+    quarantined: order ? skill : null,
   };
 };
 

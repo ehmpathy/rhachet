@@ -7,7 +7,7 @@
   - (a) run the call it read before the wait: an older call, against F284
   - (b) a bad try: it did no wrong
   - (c) as for an entry that was out of view when the wake began: `kept`, `unseen`, no try spent, and judged once it is back
-- **taken**: (c). `getOneSockPairBlock` has `unseen` among its answers, by `getOneMechEntrySight`, and is asked before each pick, so a long wake between two runs is covered too
+- **taken**: (c). `getOneMechSockPairBlock` has `unseen` among its answers, by `getOneMechEntrySight`, and is asked before each pick, so a long wake between two runs is covered too
 - **the rung**: reuse, of F266
 - **amends**: F288
 - **rework**: clean · **revoke**: two-way

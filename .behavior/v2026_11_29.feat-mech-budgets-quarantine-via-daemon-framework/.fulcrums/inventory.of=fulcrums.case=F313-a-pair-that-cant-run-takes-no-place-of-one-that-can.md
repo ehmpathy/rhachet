@@ -6,16 +6,16 @@
   - (b) mend these two, and walk every order the four processes can take
 - **taken**: (b)
   - **the lock is tried before a `why` is read.** a pair whose lock is taken gets a `room` mark, whatever its `why` says
-  - **what keeps a pair back is asked before it counts against the room**: `getOneSockPairBlock`
+  - **what keeps a pair back is asked before it counts against the room**: `getOneMechSockPairBlock`
   - **`last-run-alive` waits for that one run**, by a name of its own, `<entry8>.<run>`, and never for room
   - **a child that ends with no run, and not for want of room, gives its turn to the next pair**
-  - **a round says of each pair it passes over why.** the word `getOneSockPairBlock` gave is written as the `why` of its events that wait, under the pair's lock. an older `why` there would have the stop promise a wake that won't come
+  - **a round says of each pair it passes over why.** the word `getOneMechSockPairBlock` gave is written as the `why` of its events that wait, under the pair's lock. an older `why` there would have the stop promise a wake that won't come
   - **a wake looks again as it ends till there is no name with room**: each wake that systemd started, had it one pair or ten; a child wake doesn't look. "once" leaves an event behind, and so does "stop after a round with no run": the walk found both
   - **so no one tries twice.** an event's gate used to leave its name and try again, once per width, and a wake to look again at a run it waits for. the look at the end covers both, and the walk finds no order in which either was needed. both are gone
   - **the name is left where the count was short**, never where an older `why` says. by then that width may be free, while another is the full one, and the wake would go round for ever: the walk found that too
   - **room is judged by the gate alone**, for a start and for a wake: `mech.gate room` says what is free at each width, and changes naught
-  - what a round starts is one pure function, `asSockRoundPlan`
-  - a wake, a round, and a pair are an operation each: `execSockWake`, `execSockRound`, `execSockPairOwed`. as one operation it had a branch for a pair alone, which skipped the start of a round, and so never took the name away
+  - what a round starts is one pure function, `asMechSockRoundPlan`
+  - a wake, a round, and a pair are an operation each: `execMechSockWake`, `execMechSockRound`, `execMechSockPairOwed`. as one operation it had a branch for a pair alone, which skipped the start of a round, and so never took the name away
   - **the settler closes its words before it sends a line**, whichever jobs it has. so a struck hook costs its brain no wait either
 - **the rung**: eliminate, for the second tries and the "once"; reuse, for the count; constrain, for the order of a round
 - **what it costs**: one more mode of the gate, and one start of it per round that has a pair in wait. a wake may do several rounds as it ends, each of which had a place to fill

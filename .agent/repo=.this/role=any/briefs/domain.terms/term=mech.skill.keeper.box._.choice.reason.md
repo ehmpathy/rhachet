@@ -21,5 +21,5 @@ a box has a size, takes what is put in it, and can be shut. a keeper's budget do
 ### dispute: the machine is "the box" too — raised 2026-12-30 — status: RESOLVED (qualified)
 
 - claim = one word with two referents, in the same design
-- counter = in every contract it has its owner: `genKeeperBox`, `setKeeperBoxShut`. no contract calls the machine a box; its flag is `grove`
+- counter = in every contract it has its owner: `genMechKeeperBox`, `setMechKeeperBoxShut`. no contract calls the machine a box; its flag is `grove`
 - resolution = qualified in contracts; in prose, "a keeper's box" where the machine is near

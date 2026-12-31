@@ -15,7 +15,7 @@ revoke: two-way
   | a notice that is told once, written again between its read and its remove, is lost | the same kind, of the same skill, was told that very moment; a strike's mark has its invocation in its name, so none is lost |
   | the last good lines of a file at fault are in the cache alone | it takes a broken file and a lost cache at once. the hooks are in a tracked manifest, and each stop names the fault |
   | `cleanup.left` has 288 bytes in all | it has short names alone, some ten of them; the whole line of each goes to stderr |
-  | `SockEventRecord` is rewritten as its event is served | `SockEvent` would break the rule that an entity never ends in `Event`; `SockDelivery` would be one more word for a small gain |
+  | `MechSockEventRecord` is rewritten as its event is served | `SockEvent` would break the rule that an entity never ends in `Event`; `SockDelivery` would be one more word for a small gain |
 
 - **amends**: F339; keeps F338
 - **confidence**: 97%, ruled

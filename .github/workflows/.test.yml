@@ -246,6 +246,10 @@ jobs:
         if: matrix.shard.type == 'explicit'
         uses: ./.github/actions/set-user-manager
 
+      - name: set rootless docker
+        if: matrix.shard.type == 'explicit'
+        uses: ./.github/actions/set-rootless-docker
+
       # an explicit shard is one whose tests need a cgroup of their own, so jest itself runs below the user manager.
       # and one at a time: a test that burns its cores would skew the one beside it
       - name: test:integration (explicit ${{ matrix.shard.index }})
@@ -347,6 +351,10 @@ jobs:
       - name: set user manager
         if: matrix.shard.type == 'explicit'
         uses: ./.github/actions/set-user-manager
+
+      - name: set rootless docker
+        if: matrix.shard.type == 'explicit'
+        uses: ./.github/actions/set-rootless-docker
 
       - name: test:acceptance (explicit ${{ matrix.shard.index }})
         if: matrix.shard.type == 'explicit'

@@ -47,7 +47,7 @@
 | `case=F357-the-ask-hook-runs-on-the-brains-own-ask` | `onInvokeAskInput` runs on the brain's own `ask`, since the stitched one that ran it is gone | clean, two-way | open | 88% |
 | `case=F356-the-tree-is-put-in-step-by-a-paved-skill-that-never-cleans` | `rhx deps.sync` installs from the lockfile and builds where stale, with no clean step; the hint upstream is promoted | clean, two-way | open | 95% |
 | `case=F355-suites-grow-and-the-build-goes-on-before-ci-proves-the-runner` | a journey opens in the first phase that can run any of it; the two proofs on a runner are asked for first, and not waited on; the new dispatcher is swapped in by a skill that can undo itself | clean, two-way | open; amends the blueprint's "what must come first" | 91% |
-| `case=F354-a-report-counts-refusals-by-its-span` | `statistics` counts the refusals of its span, by the ledger; four smaller points are let be, `SockEventRecord` among them | clean, two-way | ruled by the wisher; amends F339 | 97% |
+| `case=F354-a-report-counts-refusals-by-its-span` | `statistics` counts the refusals of its span, by the ledger; four smaller points are let be, `MechSockEventRecord` among them | clean, two-way | ruled by the wisher; amends F339 | 97% |
 | `case=F353-one-shape-per-kind-and-one-name-per-fact` | a breach, a call, and a keeper's stop have one shape per kind; one name per fact; each program of ours leaves its cost on a record | clean, two-way | open; amends F338, F339, F340, F352 | 92% |
 | `case=F352-one-shape-per-kind-of-notice-and-order` | a notice and a quarantine have one shape per kind, and why an event waits is a word of a closed set | clean, two-way | open; amends F338, F340 | 91% |
 | `case=F351-docker-is-one-engine-behind-a-port` | what docker starts for a keeper is asked of an `engine`, by four questions; docker is its one adapter, and the core has no word of it | clean, two-way | ruled by the wisher, the name best-guessed; amends F112, F331, F333 | 94% |
@@ -111,7 +111,7 @@
 | `case=F293-an-entry-that-goes-out-of-view-as-its-event-waits-runs-naught` | `kept`, `unseen`, no try spent, judged once it is back | clean, two-way | best-guessed; amends F288 | 95% |
 | `case=F292-a-run-that-outlives-its-wake-is-never-run-beside` | a wake, a cron's or a sock's, asks for a run alive of its own entry too | clean, two-way | best-guessed; amends F177, F201, F278, F281 | 94% |
 | `case=F291-a-keeper-that-a-guard-also-calls-is-a-keeper-elsewhere` | the word is no fault; the guard's own runs alone don't read it | clean, two-way | best-guessed; amends F222, F287 | 95% |
-| `case=F290-one-pure-step-says-what-a-pair-does-next` | `asSockPairNext`: run these, settle these, or stop; the outage cases are a case list | clean, two-way | best-guessed | 94% |
+| `case=F290-one-pure-step-says-what-a-pair-does-next` | `asMechSockPairNext`: run these, settle these, or stop; the outage cases are a case list | clean, two-way | best-guessed | 94% |
 | `case=F289-each-kind-of-notice-is-declared-once-whole` | `MECH_NOTICE_KINDS`: five parts and one reader per kind | clean, two-way | best-guessed | 94% |
 | `case=F288-an-event-keeps-its-place-as-it-asks-anew` | the gate asks `mech still` with the place in hand; with no place for a minute, its wake asks all afresh | clean, two-way | best-guessed; amends F185, F284 | 93% |
 | `case=F287-where-a-guard-runs-no-keeper-word-is-read` | the dispatcher gives a guard's gate `--guard`, so no denial goes by the journal, wherever that guard is declared | clean, two-way | best-guessed; amends F208, F222 | 95% |

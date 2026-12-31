@@ -9,7 +9,7 @@ revoke: two-way
 
   | was | is | why |
   |---|---|---|
-  | `SockEventEntry` | `SockEventRecord` | an entry is what registers a skill on a trigg; this is a record in a ledger |
+  | `SockEventEntry` | `MechSockEventRecord` | an entry is what registers a skill on a trigg; this is a record in a ledger |
   | `MechRunRecord`, `MechRunOutcome` | `MechInvocationRecord`, `MechInvocationOutcome` | a refused call has a record, and never ran |
   | `MechRunWhy`, the field `why` | `MechInvocationOutcomeCause`, `cause` | a noun, as its peers are |
   | `MechFault` | `MechManifestFault` | it is of what was written, never of a run |

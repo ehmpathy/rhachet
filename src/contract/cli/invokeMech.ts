@@ -5,13 +5,14 @@ import { now as getNow } from 'iso-time';
 import { ContextCli, genContextCli } from '@src/domain.objects/ContextCli';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 
+import { once } from 'node:events';
 import { closeSync, existsSync, readFileSync, writeSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 /**
  * .what = adds `mech compile`: every manifest here → the flat file that the gate reads; and `mech settle`:
  *   the strikes, markers, and records that a gate left owed; `mech admit` and `mech cures`: may a hook run,
- *   and does a denial of ours stand
+ *   and does a denial of ours stand; `mech slice` and `mech relay`: the nodes that systemd keeps, for a keeper
  * .why = the gate has a millisecond, and reads no yaml and takes no lock. so it asks for the first where a
  *   source has changed, and for the second where an invocation broke a rule. the hook dispatcher is bash, and
  *   asks the other two where it has a marker, or a guard that broke
@@ -73,6 +74,78 @@ export const invokeMech = ({ program }: { program: Command }): void => {
       );
       process.exitCode = exit;
     });
+
+  // a gate asks these two, where a role has a keeper: systemd keeps the nodes there, and the gate asks it naught
+  mechCommand
+    .command('slice')
+    .description('have slices of the sums here up, with their caps')
+    .requiredOption('--slice <name...>', 'each slice, by its name')
+    .action(async (options: { slice: string[] }) => {
+      const { setMechSumSlices } = await import(
+        '@src/domain.operations/mech/sum/setMechSumSlices'
+      );
+      const { asPathWithoutMechRefuse } = await import(
+        '@src/domain.operations/mech/invocation/asPathWithoutMechRefuse'
+      );
+      await setMechSumSlices(
+        { gitroot: process.cwd(), slices: options.slice },
+        { path: asPathWithoutMechRefuse({ path: process.env['PATH'] ?? '' }) },
+      );
+    });
+  mechCommand
+    .command('relay')
+    .description(
+      'beside one invocation of a keeper: its box, and what stands in for each engine. it is over as stdin is',
+    )
+    .requiredOption('--skill <address>', 'the keeper')
+    .requiredOption('--trigg <address>', 'what it was invoked by')
+    .option('--clone <serial>', 'the clone it is of')
+    .option('--slice <name...>', 'each slice of its sums that is to be made')
+    .action(
+      async (options: {
+        skill: string;
+        trigg: string;
+        clone?: string;
+        slice?: string[];
+      }) => {
+        const { genContextMechKeeper } = await import(
+          '@src/domain.operations/mech/keepers/genContextMechKeeper'
+        );
+        const { execMechKeeperRelay } = await import(
+          '@src/domain.operations/mech/keepers/execMechKeeperRelay'
+        );
+        const { asMechKeeperRelayLine } = await import(
+          '@src/domain.operations/mech/keepers/asMechKeeperRelayLine'
+        );
+        const { MECH_KEEPER_ENGINES } = await import(
+          '@src/domain.operations/mech/keepers/engines/MECH_KEEPER_ENGINES'
+        );
+        const over = once(process.stdin.resume(), 'end').then(() => getNow());
+        const keeper = genContextMechKeeper({ gitroot: process.cwd() });
+        if (!keeper)
+          throw new ConstraintError('no box can be made here', {
+            hint: 'it needs $XDG_RUNTIME_DIR, and a systemd of this person’s own',
+          });
+        await execMechKeeperRelay(
+          {
+            skill: options.skill,
+            trigg: options.trigg,
+            clone: options.clone ?? null,
+            sums: options.slice ?? [],
+            now: getNow(),
+          },
+          {
+            keeper,
+            engines: MECH_KEEPER_ENGINES,
+            tell: (said) => writeSync(1, asMechKeeperRelayLine({ said })),
+            over,
+          },
+        );
+
+        // an engine that never answered would keep this process up
+        process.exit(0);
+      },
+    );
 
   // the hook dispatcher asks these two, in the worktree itself, and waits 3 s on either at most
   mechCommand

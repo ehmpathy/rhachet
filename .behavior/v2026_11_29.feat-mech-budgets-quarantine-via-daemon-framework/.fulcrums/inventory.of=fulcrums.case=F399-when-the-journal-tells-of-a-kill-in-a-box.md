@@ -11,5 +11,5 @@ revoke: two-way
 - **with it:** the box's line keeps when it was last read, so a line that comes late is not counted again, and how often a cap inside the box was met. that is two fields more than contract 14 had.
 - **amends:** F132, F327
 - **confidence:** 93%
-- **where:** `src/domain.operations/mech/keepers/{getOneKeeperBoxTrace,asKeeperBreaches}.ts`, `src/access/daos/daoKeeperBox`
+- **where:** `src/domain.operations/mech/keepers/{getOneMechKeeperBoxTrace,asMechKeeperBreaches}.ts`, `src/access/daos/daoMechKeeperBox`
 - **verdict:** null

@@ -14,5 +14,5 @@ revoke: two-way
 - **why:** what two entries are told apart by has to be one text for one fact. to turn `PT60M` into `PT1H` unasked would print an address that no file here has
 - **what it costs:** an author who writes `PT60M` is told once, with the text to write
 - **confidence:** 94%. some would rather have it cast for them
-- **where:** `src/domain.operations/mech/address/`, `mech/triggs/crons/asCronPeriod.ts`; the blueprint's tree
+- **where:** `src/domain.operations/mech/address/`, `mech/triggs/crons/asMechCronPeriod.ts`; the blueprint's tree
 - **verdict:** null

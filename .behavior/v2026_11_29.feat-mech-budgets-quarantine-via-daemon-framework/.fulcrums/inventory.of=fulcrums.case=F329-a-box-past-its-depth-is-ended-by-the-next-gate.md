@@ -4,7 +4,7 @@ revoke: two-way
 ---
 # F329 — a box past its depth is ended by the next gate, and struck on the trigg that filled it
 
-- **amended by i038**: the strike, the shut, and the open are one part, `setKeeperBoxSettledWithinLock`, under one take of the box's lock. as three operations that each take it, the second would have waited on the first
+- **amended by i038**: the strike, the shut, and the open are one part, `setMechKeeperBoxSettledWithinLock`, under one take of the box's lock. as three operations that each take it, the second would have waited on the first
 - **amended by i037**: the box is shut and opened again, by the two operations a quarantine and its `del` have. a plain stop leaves the node there where docker starts a container again meanwhile. probed, `rhx mech.box.anew.probe`, 2026-12-30: two `restart: always` containers, one slow to stop: after a stop the same node, its figure still there; masked first, gone after 2.2 s, and both back by themselves in a new one
 - **amended by i036**: the slice is stopped as soon as the breach is on record, not at the next fill. so the figure goes with its node, and no later start reads that breach again. it is judged by `pids.max` as the kernel has it, never by the file
 - **fork 1**: a kept server fills its box with tasks at night. the kernel refuses each new process and ends none. by day a call comes, and can start naught. whose breach is it?
@@ -21,7 +21,7 @@ revoke: two-way
   - (b) the most tasks the box ever had, `pids.peak`, with the kernel's cap one above the budget: full to the last is no breach, one more is
 - **taken**: (b)
 - **probed**, `rhx mech.box.depth.probe`, 2026-12-30, kernel 6.8: 16 tasks under a budget of 16: peak 16. 30 asked for: peak 17, 13 refused, the box's own count 0. the figure outlives all in the box, and is 0 once the slice is stopped and started
-- **the rung**: reuse, of `setKeeperStrikes`, and of a figure the kernel has
+- **the rung**: reuse, of `setMechKeeperStrikes`, and of a figure the kernel has
 - **what it costs**: one task more than the budget is let in, and a box is made again after such a breach. a depth lowered below what is up waits for the next fill, `unkept`
 - **amends**: F114, F132, F170, F305
 - **confidence**: 91%

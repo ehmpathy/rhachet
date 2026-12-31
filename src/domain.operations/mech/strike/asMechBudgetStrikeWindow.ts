@@ -1,7 +1,7 @@
 import { type IsoDuration, toMilliseconds } from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import { asCronPeriod } from '@src/domain.operations/mech/triggs/crons/asCronPeriod';
+import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
 import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 
 /**
@@ -17,7 +17,7 @@ export const asMechBudgetStrikeWindow = (input: {
   const { strikeWindow, strikeWindowTicks } = MECH_BUILTIN_LIMITS.strikes;
   const [scheme, duration = ''] = input.trigg.split('://');
   if (scheme !== 'cron') return strikeWindow;
-  const { period } = asCronPeriod({ duration });
+  const { period } = asMechCronPeriod({ duration });
   if (!period) return strikeWindow;
   const ticks = toMilliseconds(period) * strikeWindowTicks;
   return ticks > toMilliseconds(strikeWindow)

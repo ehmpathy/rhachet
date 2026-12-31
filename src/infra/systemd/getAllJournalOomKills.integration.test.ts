@@ -1,7 +1,7 @@
 import { now, sleep, toMillisecondsSinceEpoch } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
-import { genSampleKeeperBox } from '@src/.test/infra/genSampleKeeperBox';
+import { genSampleMechKeeperBox } from '@src/.test/infra/genSampleMechKeeperBox';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { getOneCgroupOoms } from '@src/infra/cgroup/getOneCgroupOoms';
 import { setCgroupEnded } from '@src/infra/cgroup/setCgroupEnded';
@@ -12,7 +12,7 @@ import { getAllJournalOomKills } from './getAllJournalOomKills';
 jest.setTimeout(90_000);
 
 describe('getAllJournalOomKills', () => {
-  const sample = genSampleKeeperBox({
+  const sample = genSampleMechKeeperBox({
     slug: 'journal-kills',
     budget: { ram: 'MiB 32', depth: 'TASK 64' },
   });

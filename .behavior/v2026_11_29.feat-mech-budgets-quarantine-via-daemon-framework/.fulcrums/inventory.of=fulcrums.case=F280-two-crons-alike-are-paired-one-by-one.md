@@ -6,7 +6,7 @@
 - **taken**: (b). a cron owes no event, only its tick. each of those two is declared here, for that very skill and period, so whichever of them an id runs is right to run
   - with one installed and two declared: the installed one runs the first, and the other isn't installed till an init, as any new one
   - a sock's entry stays as F279 has it, since what it owes was meant for one call
-- **the rung**: eliminate. the wait, the take-over of a tick, and its place in `daoCronTick` are gone
+- **the rung**: eliminate. the wait, the take-over of a tick, and its place in `daoMechCronTick` are gone
 - **what it costs**
   - the second of the two has its first tick after the init, as any new cron
   - two alike, both edited between their two wakes of one tick: one call may run twice at that tick, and the other not. once

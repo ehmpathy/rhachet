@@ -12,7 +12,7 @@ verdict: null
 - reachable: yes. the two acts are apart, by one settler's few ms
 - rational: no. a `del` is run by whoever read of the quarantine, and the text that tells of it goes out after the box is shut (codepath c)
 - relevant: no. it breaks no promise: "it starts fresh" is said of the next run, and that run opens the box. codepath e: "a `del`, or a run on a trigg that
-  is not quarantined → `setKeeperBoxOpen` → unmask"
+  is not quarantined → `setMechKeeperBoxOpen` → unmask"
 - baseless: no. read in contract 14 and codepaths c and e
 - reckless: no. what was in the box is ended either way, since the third strike ends it
 - orphaned: no. none: no rule misled the reviewer. the race is real, and the text did not say that it heals

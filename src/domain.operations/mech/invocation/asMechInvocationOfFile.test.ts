@@ -189,14 +189,15 @@ describe('asMechSettleJobs', () => {
       then('each of ours is a job, and the rest is told of', () => {
         expect(
           asMechSettleJobs({
-            text: 'invocation\t0a1b2c3d-123-42\nmoon\tfull\ninvocation\t../../etc\nledger\n\n',
+            text: 'invocation\t0a1b2c3d-123-42\nmoon\tfull\ninvocation\t../../etc\nledger\nkills\tskill://repo=a/role=b/skill=c\nkills\n\n',
           }),
         ).toEqual({
           jobs: [
             { kind: 'invocation', slug: '0a1b2c3d-123-42' },
             { kind: 'ledger' },
+            { kind: 'kills', skill: 'skill://repo=a/role=b/skill=c' },
           ],
-          unknown: ['moon\tfull', 'invocation\t../../etc'],
+          unknown: ['moon\tfull', 'invocation\t../../etc', 'kills'],
         });
       });
     });

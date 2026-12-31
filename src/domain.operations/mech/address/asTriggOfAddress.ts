@@ -2,7 +2,7 @@ import {
   ROLE_TRIGG_HOOK_SOURCES,
   type RoleTriggKind,
 } from '@src/domain.objects/RoleTrigg';
-import { asCronPeriod } from '@src/domain.operations/mech/triggs/crons/asCronPeriod';
+import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
 import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditDistance';
 
 const HOOK_ADDRESSES: string[] = [...ROLE_TRIGG_HOOK_SOURCES];
@@ -49,7 +49,7 @@ export const asTriggOfAddress = (input: {
     );
   }
   if (scheme === 'cron') {
-    const { lack } = asCronPeriod({ duration: name });
+    const { lack } = asMechCronPeriod({ duration: name });
     return lack === null ? asTrigg('cron') : asLack(lack);
   }
   if (scheme === 'sock') {

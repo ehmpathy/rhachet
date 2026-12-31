@@ -11,12 +11,14 @@ import type { MechGateTrigg } from './gate/asMechGateArgs';
  * .what = one job that a settler is given
  *
  * .note = `invocation`: pay all that is owed of that one. `ledger`: the day's file is new, or grew by one
- *   more part, so see that the ledger is within its size. `unwatched`: a hook that ran with no gate, so no
- *   one but its dispatcher knows of it
+ *   more part, so see that the ledger is within its size. `kills`: a keeper's box broke a cap since it was last
+ *   read, or is to be shut and isn't. `unwatched`: a hook that ran with no gate, so no one but its dispatcher
+ *   knows of it
  */
 export type MechSettleJob =
   | { kind: 'invocation'; slug: string }
   | { kind: 'ledger' }
+  | { kind: 'kills'; skill: string }
   | {
       kind: 'unwatched';
       skill: string;
@@ -62,10 +64,12 @@ export const asMechSettleJobs = (input: {
 
 const asJobOrNull = (input: { line: string }): MechSettleJob | null => {
   const [word = '', ...fields] = asMechLineFields(input);
-  const [slug = ''] = fields;
-  if (word === 'invocation' && SLUG.test(slug))
-    return { kind: 'invocation', slug };
+  const [first = ''] = fields;
+  if (word === 'invocation' && SLUG.test(first))
+    return { kind: 'invocation', slug: first };
   if (word === 'ledger') return { kind: 'ledger' };
+  if (word === 'kills' && first.startsWith('skill://'))
+    return { kind: 'kills', skill: first };
   if (word === 'unwatched') return asUnwatchedOrNull({ fields });
   return null;
 };

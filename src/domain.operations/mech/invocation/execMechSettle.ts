@@ -59,6 +59,9 @@ export const execMechSettle = async (
 
   // what is owed of each invocation
   const said: string[] = [];
+  const keepers = new Set(
+    jobs.flatMap((job) => (job.kind === 'kills' ? [job.skill] : [])),
+  );
   let isDue = jobs.some((job) => job.kind === 'ledger');
   let exit: 0 | 1 = 0;
   for (const job of jobs) {
@@ -68,11 +71,14 @@ export const execMechSettle = async (
         throw new MalfunctionError('no runtime dir here, so none of its file', {
           hint: 'a gate runs this one. it needs $XDG_RUNTIME_DIR',
         });
-      const { text, check } = await setMechInvocationSettled(
+      const { text, check, quarantined } = await setMechInvocationSettled(
         { slug: job.slug, now: getNow() },
         { tree, getOverhead },
       );
       if (text) said.push(text);
+
+      // what it keeps up, if it is a keeper, ends with it. that is asked once no lock of the skill is had
+      if (quarantined) keepers.add(quarantined);
       isDue = isDue || check === 'due';
     });
     if (did === 'failed') exit = 1;
@@ -91,6 +97,25 @@ export const execMechSettle = async (
     });
   }
   if (!tree) return { exit };
+
+  // a box is read once no caller waits, since a shut may take seconds
+  for (const skill of keepers)
+    await attempt(`the box of ${skill}`, async () => {
+      const { genContextMechKeeper } = await import(
+        '@src/domain.operations/mech/keepers/genContextMechKeeper'
+      );
+      const { setMechKeeperStrikes } = await import(
+        '@src/domain.operations/mech/keepers/setMechKeeperStrikes'
+      );
+      const keeper = genContextMechKeeper({ gitroot: tree.tree, getOverhead });
+      if (!keeper) return;
+      const settled = await setMechKeeperStrikes(
+        { skill, now: getNow() },
+        keeper,
+      );
+      for (const fault of settled?.faults ?? []) context.warn(`🌙 ${fault}\n`);
+      isDue = isDue || (settled?.breaches.length ?? 0) > 0;
+    });
   if (isDue)
     await attempt('the ledger', async () => {
       await setMechLedgerWithinCap({ now: getNow() }, { tree });

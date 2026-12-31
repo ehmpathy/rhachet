@@ -8,7 +8,7 @@ revoke: two-way
   - (a) yes: an event is judged once. a word tells one that never was from one that was (F316)
   - (b) judge again only what the init's plan calls `rewrite: filter`
   - (c) no: judge each owed event as it is picked, by the filter that is installed then
-- **taken**: (c). `setSockEventsJudged` does it, under the recipient's lock, for all a pair owes
+- **taken**: (c). `setMechSockEventsJudged` does it, under the recipient's lock, for all a pair owes
   - it fits: it is run, with the tries and the last run it had
   - it doesn't: that run is taken out, and with its last one the event, as one that was `filtered`. it is no `failed`, and no one is told
   - its entry is out of view: left as it is, `unseen`, no try spent. so the word `unjudged` is gone
