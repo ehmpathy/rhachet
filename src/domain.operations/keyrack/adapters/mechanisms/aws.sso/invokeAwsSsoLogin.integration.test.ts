@@ -21,7 +21,6 @@ import { hostname } from 'node:os';
 import { join, resolve } from 'node:path';
 import { invokeAwsSsoLogin } from './invokeAwsSsoLogin';
 import { getOneAwsSsoLoginSlot } from './invokeAwsSsoLogin/getOneAwsSsoLoginSlot';
-import { isPidAlive } from './invokeAwsSsoLogin/isPidAlive';
 
 /**
  * .what = integration tests for the one shared aws sso login op
@@ -384,61 +383,6 @@ describe('invokeAwsSsoLogin', () => {
         expect((run.result as { output: string }).output).toContain(
           'QUIET-OWL',
         );
-      });
-    });
-  });
-
-  given('[case4b] a robot whose code is never approved', () => {
-    const fake = genFakeAwsCli({
-      slug: 'selfend',
-      script: SCRIPT_DEVICE_CODE_UNAPPROVED,
-    });
-    afterAll(() => killFakePollers(fake));
-
-    when('[t0] the login detaches, then its bound passes', () => {
-      const run = useThen('the poller ends by itself', async () => {
-        const result = await withScene({
-          path: `${fake.binDir}:${PATH_BASE}`,
-          runtimeDir: fake.runtimeDir,
-          isTTY: false,
-          body: async () =>
-            invokeAwsSsoLogin(
-              { profileName: 'acme.prod', configFile: null },
-              { timeoutMs: 1_500 },
-            ),
-        });
-        const [recordFile] = getInflightFiles(fake).filter((file) =>
-          file.endsWith('.json'),
-        );
-        const record = JSON.parse(
-          readFileSync(join(getInflightDir(fake), recordFile!), 'utf-8'),
-        ) as { pid: number };
-        const [cliPid] = readFileSync(fake.pidsPath, 'utf-8')
-          .trim()
-          .split('\n');
-        const isAliveAtDetach = isPidAlive({ pid: record.pid });
-
-        // no caller waits and no re-run comes; only the bound may end it
-        await new Promise((accept) => setTimeout(accept, 3_500));
-        return {
-          ...result,
-          isAliveAtDetach,
-          isSupervisorAliveAfter: isPidAlive({ pid: record.pid }),
-          isCliAliveAfter: isPidAlive({ pid: Number(cliPid) }),
-        };
-      });
-
-      then('it detached with the poller alive', () => {
-        expect(run.result).toMatchObject({ status: 'detached' });
-        expect(run.isAliveAtDetach).toBe(true);
-      });
-
-      then('the aws cli poller ended at the bound', () => {
-        expect(run.isCliAliveAfter).toBe(false);
-      });
-
-      then('the supervisor that ran it ended too, so naught is left', () => {
-        expect(run.isSupervisorAliveAfter).toBe(false);
       });
     });
   });

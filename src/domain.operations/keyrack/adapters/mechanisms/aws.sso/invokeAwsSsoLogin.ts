@@ -59,15 +59,7 @@ export const invokeAwsSsoLogin = async (
   const paths = daoAwsSsoLoginInflight.getOnePaths(slot);
   // pick the flow by what this box can do (F1), once: the spawn and any fault message agree
   const flow = isBrowserOpenable() ? 'browser' : 'device-code';
-  // the poller ends by itself at the same bound, so one left behind for a robot never outlives
-  // the code it waits on
-  const login = await genAwsSsoLoginWatched({
-    ...input,
-    slot,
-    flow,
-    boundMs: timeoutMs,
-    indent,
-  });
+  const login = await genAwsSsoLoginWatched({ ...input, slot, flow, indent });
   const loginRecord = { pid: login.pid, startedAt: login.startedAt };
   const isSpawnedHere = login.child !== null;
   // .note = deliberate mutation: the child's exit event fills this in, and the watch reads it
@@ -102,8 +94,7 @@ export const invokeAwsSsoLogin = async (
     indent,
   });
 
-  // no live reader: the poller stays alive to receive the token once the human approves, and
-  // ends by itself at the bound if no approval comes
+  // no live reader: the poller stays alive to receive the token once the human approves
   if (watched.end === 'detached') {
     login.child?.unref();
     return {

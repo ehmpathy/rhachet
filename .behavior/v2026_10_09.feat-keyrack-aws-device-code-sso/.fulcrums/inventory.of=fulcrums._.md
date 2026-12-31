@@ -38,6 +38,6 @@ axis: `case` — one entry per call best-guessed mid-drive. sorted by rework, di
 | F32 | the unit tests that stub the login seam stay unit tests; the integration suites carry the real boundary | clean | open — disputes 5.3 r009 blocker.2–6, nitpick.1–4 | 75% |
 | F33 | the 5.3 i002 asks that name no shipped harm wait; the dropped owner in the re-run is repaired | clean | open — disputes 5.3 i002 r001–r008 save ergo-contract-snapshots b1 | 70% |
 | F34 | a no-reader caller keeps watch a 1s grace after the prompt is out, so a login that ends at once reports its true end | clean | open — found on pr #917 ci | 80% |
-| F35 | a robot's unlock keeps one poller, bounded at the code's ten-minute life; the poller-free path would lose an approval past ten minutes | clean | ruled — pr #917 poller thread, by the shepherd's test | 90% |
+| F35 | a robot's unlock keeps one poller, the aws cli alone, which ends by its own bound; the poller-free path would lose an approval past ten minutes (#979) | clean | ruled — pr #917 poller thread | 90% |
 
 entries: `inventory.of=fulcrums.case=F$n-$slug.md`, one per row.
