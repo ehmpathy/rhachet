@@ -1,6 +1,10 @@
 import { execSync } from 'child_process';
 import { Command } from 'commander';
+import { ConstraintError } from 'helpful-errors';
 import { getError, given, then, useThen, when } from 'test-fns';
+
+import type { RoleContentDefectKind } from '@src/domain.objects/RoleContentDefect';
+import { BOOT_CACHE_BOUNDARY_LINE } from '@src/domain.operations/boot/getOneBootCacheBoundary';
 
 import {
   chmodSync,
@@ -691,6 +695,103 @@ exports.getRoleRegistry = () => registry;
         // the build is still refusable — a manifest written first would ship the overage
         expect(refusal.manifestLanded).toBe(false);
       });
+    });
+
+    /**
+     * .what = one supplier sin per content kind, each written into the role before introspect
+     * .why = a consumer cannot repair a supplier file, so its stop never holds on one; publish is
+     *        the one gate that can refuse it. the record is keyed by kind, so a new kind with no
+     *        case here fails to compile
+     */
+    const SUPPLIER_SINS: Record<
+      RoleContentDefectKind,
+      { files: Record<string, string>; pathNamed: string }
+    > = {
+      'orphan-min': {
+        files: { 'briefs/gone.md.min': '# gone\n' },
+        pathNamed: 'src/roles/mechanic/briefs/gone.md.min (orphan-min)',
+      },
+      'boundary-literal': {
+        files: {
+          'boot.yml': "briefs:\n  say: ['briefs/core.md']\n",
+          'briefs/core.md': `# core\n${BOOT_CACHE_BOUNDARY_LINE}\n`,
+        },
+        pathNamed: 'src/roles/mechanic/briefs/core.md (boundary-literal)',
+      },
+      'spec-unparsed': {
+        files: { 'boot.yml': 'briefs:\n  say: [briefs/core.md\n' },
+        pathNamed: 'src/roles/mechanic/boot.yml (spec-unparsed)',
+      },
+    };
+
+    for (const [kind, sin] of Object.entries(SUPPLIER_SINS)) {
+      when(`[t16.${kind}] a role ships a ${kind} content defect`, () => {
+        const dirRole = resolve(testDir, 'src/roles/mechanic');
+
+        beforeEach(() => {
+          for (const [pathRel, content] of Object.entries(sin.files))
+            writeFileSync(resolve(dirRole, pathRel), content);
+        });
+
+        afterEach(() => {
+          for (const pathRel of Object.keys(sin.files))
+            rmSync(resolve(dirRole, pathRel), { force: true });
+        });
+
+        const refusal = useThen('it refuses the build', async () => {
+          const error = await getError(
+            program.parseAsync(['repo', 'introspect'], { from: 'user' }),
+          );
+          return {
+            error,
+            manifestLanded: existsSync(resolve(testDir, 'rhachet.repo.yml')),
+          };
+        });
+
+        then(
+          'the refusal is a ConstraintError that names the file and its kind',
+          () => {
+            expect(refusal.error).toBeInstanceOf(ConstraintError);
+            expect(refusal.error.message).toContain(
+              'role content defect would ship to every consumer',
+            );
+            expect(JSON.stringify(refusal.error)).toContain(sin.pathNamed);
+          },
+        );
+
+        then('it refuses BEFORE it writes the manifest', () => {
+          expect(refusal.manifestLanded).toBe(false);
+        });
+      });
+    }
+
+    when('[t17] a ref-only brief quotes the cache boundary literal', () => {
+      const dirRole = resolve(testDir, 'src/roles/mechanic');
+
+      beforeEach(() => {
+        writeFileSync(
+          resolve(dirRole, 'boot.yml'),
+          "briefs:\n  say: ['briefs/core.md']\n  ref: ['briefs/quote.md']\n",
+        );
+        writeFileSync(resolve(dirRole, 'briefs/core.md'), '# core\n');
+        writeFileSync(
+          resolve(dirRole, 'briefs/quote.md'),
+          `# quote\n${BOOT_CACHE_BOUNDARY_LINE}\n`,
+        );
+      });
+
+      afterEach(() => {
+        for (const pathRel of ['boot.yml', 'briefs/core.md', 'briefs/quote.md'])
+          rmSync(resolve(dirRole, pathRel), { force: true });
+      });
+
+      then(
+        'the build passes: only a said body can split the cache',
+        async () => {
+          await program.parseAsync(['repo', 'introspect'], { from: 'user' });
+          expect(existsSync(resolve(testDir, 'rhachet.repo.yml'))).toBe(true);
+        },
+      );
     });
 
     when('[t14] skills dir with only .ts/.md files', () => {

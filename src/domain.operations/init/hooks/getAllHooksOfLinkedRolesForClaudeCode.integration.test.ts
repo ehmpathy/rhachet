@@ -10,7 +10,7 @@ import {
 
 import { genSampleFileTree } from '@src/.test/assets/genSampleFileTree';
 import { genBrainHooksAdapterForClaudeCode } from '@src/_topublish/rhachet-brains-anthropic/src/hooks/genBrainHooksAdapterForClaudeCode';
-import { REPO_THIS_BUDGET_HOOK_COMMAND } from '@src/domain.operations/brains/getAllRepoThisRolesWithHooks';
+import { REPO_THIS_BUDGET_HOOK_COMMAND } from '@src/domain.operations/brains/asRepoThisSweepCarrierRole';
 
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';

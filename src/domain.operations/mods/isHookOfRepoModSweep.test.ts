@@ -1,6 +1,6 @@
 import { given, then } from 'test-fns';
 
-import { REPO_THIS_BUDGET_HOOK_ARGS } from '@src/domain.operations/brains/getAllRepoThisRolesWithHooks';
+import { REPO_THIS_BUDGET_HOOK_ARGS } from '@src/domain.operations/brains/asRepoThisSweepCarrierRole';
 
 import { isHookOfRepoModSweep } from './isHookOfRepoModSweep';
 

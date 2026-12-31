@@ -68,8 +68,7 @@ export const setBrainDirBoot = async (
     Promise.all(local.map(renderOne)),
   ]);
 
-  // join the corpus around the boundary line, before any write; a role body that holds the
-  //   literal is refused here
+  // join the corpus around the boundary line, before any write
   const corpusOfRoles = asBootCorpusWithCacheBoundary({
     published: contentsPublished,
     local: contentsLocal,
@@ -136,5 +135,8 @@ export const setBrainDirBoot = async (
     bootMdCreated,
     bootMdChanged,
     drift,
+    defects: [...contentsPublished, ...contentsLocal].flatMap(
+      (one) => one.defects,
+    ),
   };
 };

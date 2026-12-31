@@ -114,15 +114,12 @@ fix: run \`chmod +x <path>\` for each file, or ensure git preserves execute bits
 
 exports[`rhachet repo introspect given: [case6] rhachet-roles package with orphan .md.min in briefs when: [t0] repo introspect then: error output matches snapshot 1`] = `
 "
-✋ ConstraintError: orphan .md.min file(s) detected without .md source:
-  - <testDir>/roles/mechanic/briefs/orphan.md.min
-
-each .md.min file must have a matched .md source file.
+✋ ConstraintError: 1 role content defect would ship to every consumer
 
 {
-  "hint": "a .md.min is derived from its .md source — restore the absent .md, or delete the orphan .md.min",
-  "orphanPaths": [
-    "<testDir>/roles/mechanic/briefs/orphan.md.min"
+  "hint": "solve each file named: restore or delete an orphan .md.min, remove the cache boundary literal from a said file, repair the boot.yml",
+  "defects": [
+    "roles/mechanic/briefs/orphan.md.min (orphan-min)"
   ]
 }
 
