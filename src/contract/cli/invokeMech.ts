@@ -12,7 +12,8 @@ import { join, relative } from 'node:path';
 /**
  * .what = adds `mech compile`: every manifest here → the flat file that the gate reads; and `mech settle`:
  *   the strikes, markers, and records that a gate left owed; `mech admit` and `mech cures`: may a hook run,
- *   and does a denial of ours stand; `mech slice` and `mech relay`: the nodes that systemd keeps, for a keeper
+ *   and does a denial of ours stand; `mech slice` and `mech relay`: the nodes that systemd keeps, for a keeper;
+ *   and `mech wake`: a timer of a cron came round
  * .why = the gate has a millisecond, and reads no yaml and takes no lock. so it asks for the first where a
  *   source has changed, and for the second where an invocation broke a rule. the hook dispatcher is bash, and
  *   asks the other two where it has a marker, or a guard that broke
@@ -74,6 +75,30 @@ export const invokeMech = ({ program }: { program: Command }): void => {
       );
       process.exitCode = exit;
     });
+
+  // systemd asks this one. what a skill of it prints, and what we say of it, are the journal's
+  mechCommand
+    .command('wake')
+    .description('meet a tick of a cron')
+    .requiredOption('--trigg <address>', 'the cron, as `cron://PT1H`')
+    .option('--trigg8 <name>', 'which one on that address')
+    .requiredOption('--tree <path>', 'the worktree it is of')
+    .action(
+      async (options: { trigg: string; trigg8?: string; tree: string }) => {
+        const { execMechWake } = await import(
+          '@src/domain.operations/mech/triggs/execMechWake'
+        );
+        const { said } = await execMechWake(
+          {
+            trigg: options.trigg,
+            trigg8: options.trigg8 ?? null,
+            tree: options.tree,
+          },
+          { getNow },
+        );
+        process.stderr.write(said);
+      },
+    );
 
   // a gate asks these two, where a role has a keeper: systemd keeps the nodes there, and the gate asks it naught
   mechCommand

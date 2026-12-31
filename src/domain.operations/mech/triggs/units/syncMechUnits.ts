@@ -1,5 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
+import type { IsoTimeStamp } from 'iso-time';
 
+import { daoMechCronTick } from '@src/access/daos/daoMechCronTick';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type {
@@ -11,6 +13,8 @@ import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLoc
 import { asPathWithoutMechRefuse } from '@src/domain.operations/mech/invocation/asPathWithoutMechRefuse';
 import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTriggMarks';
+import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
+import { asMechCronTick } from '@src/domain.operations/mech/triggs/crons/asMechCronTick';
 import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { isProgramOnPath } from '@src/infra/host/isProgramOnPath';
@@ -62,6 +66,7 @@ export const syncMechUnits = async (
 
     /** the kinds that were asked for by name, and no other is touched; none → all of them */
     named: MechUnitKind[];
+    now: IsoTimeStamp;
   },
   context: ContextCli & { path: string },
 ): Promise<MechUnitsSynced> => {
@@ -115,8 +120,28 @@ export const syncMechUnits = async (
     done.reach = reach.word;
     done.lack = reach.why;
     if (reach.word === 'none') return;
+
+    // a new cron waits for its first tick, so its last one is there before its timer is
+    for (const { kind, trigg, triggs } of units) {
+      const [first] = triggs;
+      const { period } = asMechCronPeriod({
+        duration: trigg.replace(/^cron:\/\//, ''),
+      });
+      if (kind !== 'cron' || !first || !period) continue;
+      daoMechCronTick.set.findsert({
+        tree: tree.tree,
+        trigg8: first.trigg8,
+        tick: asMechCronTick({ period, at: input.now }),
+      });
+    }
     await setAllSystemdUnits({ units: texts }, ask);
     await delAllSystemdUnits({ names: goes }, ask);
+    for (const step of done.steps)
+      if (step.word === 'go')
+        daoMechCronTick.del({
+          tree: tree.tree,
+          trigg8: step.installed.trigg8,
+        });
   };
 
   // one at a time here, each by what the last one left. with no runtime dir there is no systemd to ask either

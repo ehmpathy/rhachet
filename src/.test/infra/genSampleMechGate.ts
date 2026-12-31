@@ -6,6 +6,7 @@ import {
   type SAMPLE_MECH_FILES,
 } from '@src/.test/assets/genSampleRepoWithMechs';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
+import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import { setMechBudgetsFile } from '@src/domain.operations/mech/budget/setMechBudgetsFile';
 import {
@@ -166,6 +167,13 @@ export const genSampleMechGate = async (input: {
     mkdirSync(join(home, '.config/systemd'), { recursive: true });
     symlinkSync(units, join(home, '.config/systemd/user'));
   }
+  const getAllLedgerRecords = (): MechLedgerRecord[] =>
+    getAllNamesIn(ledger)
+      .sort()
+      .flatMap((name) => readFileSync(join(ledger, name), 'utf8').split('\n'))
+      .filter((line) => line.length > 0)
+      .flatMap((line) => [JSON.parse(line)])
+      .filter((record) => record.kind !== 'seed');
   const getAllNodesHere = (): string[] => [
     ...getAllNodesIn(nodes),
     ...getAllNodesIn(nodesOfSlices),
@@ -366,12 +374,12 @@ export const genSampleMechGate = async (input: {
 
     /** each record of an invocation in the ledger, the oldest first */
     getAllRecords: (): MechInvocationRecord[] =>
-      getAllNamesIn(ledger)
-        .sort()
-        .flatMap((name) => readFileSync(join(ledger, name), 'utf8').split('\n'))
-        .filter((line) => line.length > 0)
-        .flatMap((line) => [JSON.parse(line)])
-        .filter((record) => record.kind === 'invocation'),
+      getAllLedgerRecords().flatMap((record) =>
+        record.kind === 'invocation' ? [record] : [],
+      ),
+
+    /** each record there of any kind, the oldest first */
+    getAllLedgerRecords,
 
     /** the line that the gate left for a settler to write */
     getAllRecordsOwed: (): MechInvocationRecord[] =>

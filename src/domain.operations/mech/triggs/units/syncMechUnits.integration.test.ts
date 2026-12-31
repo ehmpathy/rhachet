@@ -1,3 +1,4 @@
+import { now } from 'iso-time';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -67,7 +68,7 @@ const useRepo = (slug: string) => {
     of: { named?: ('cron' | 'sock')[]; path?: string } = {},
   ) =>
     syncMechUnits(
-      { by, named: of.named ?? [] },
+      { by, named: of.named ?? [], now: now() },
       { ...made.repo.context, path: of.path ?? made.systemd.path },
     );
   return { made, sync };
