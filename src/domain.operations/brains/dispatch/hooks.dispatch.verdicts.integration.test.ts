@@ -209,12 +209,16 @@ describe('hooks.dispatch/verdicts.sh', () => {
     stopped?: string;
     frame?: string;
     told?: string;
+
+    /** by what its words come back: a keeper's go through the journal */
+    by?: 'pipe' | 'journal';
   }) => {
     calls += 1;
     const base = join(scene.dir, `${calls}.`);
     writeFileSync(`${base}0.out`, of.stdout ?? '');
     writeFileSync(`${base}0.err`, of.stderr ?? '');
     mkdirSync(`${base}0.d`);
+    if (of.by === 'journal') writeFileSync(`${base}0.keeps`, '');
     if (of.stopped) writeFileSync(`${base}0.d/stopped`, `${of.stopped}\n`);
     const said = spawnSync('bash', ['-c', DRIVER, 'driver', VERDICTS], {
       env: {
@@ -370,6 +374,39 @@ describe('hooks.dispatch/verdicts.sh', () => {
           told: '✋ ConstraintError: strike 1 of 3\n',
         });
         expect(verdict.stderr).toEqual('✋ ConstraintError: strike 1 of 3\n');
+      });
+    });
+  });
+
+  given('[case5] a stop hook that is a keeper, and refuses', () => {
+    const REFUSAL = {
+      event: 'Stop',
+      form: 'triggs',
+      went: 'ended',
+      code: 2,
+      by: 'journal',
+    } as const;
+    const LOST = 'its reason may have been lost (`npx rhx guard`)';
+
+    when('[t0] the journal gave back no word of it', () => {
+      for (const frame of ['', FRAME])
+        then(`it is refused, and says so, ${frame ? 'framed' : 'bare'}`, () => {
+          const verdict = verdictOf({ ...REFUSAL, stderr: ' \n', frame });
+          expect(verdict).toMatchObject({ code: 2, ours: '', noise: '' });
+          expect(verdict.stderr).toContain(LOST);
+        });
+    });
+    when('[t1] its reason came back', () => {
+      then('that is what it says', () => {
+        const stderr = '✋ ConstraintError: wax the board\n';
+        const verdict = verdictOf({ ...REFUSAL, stderr });
+        expect(verdict).toMatchObject({ code: 2, stderr });
+      });
+    });
+    when('[t2] it allows, or it is no keeper', () => {
+      then('no word is said of a reason', () => {
+        for (const other of [{ code: 0 }, { by: 'pipe' as const }])
+          expect(verdictOf({ ...REFUSAL, ...other }).stderr).toEqual('');
       });
     });
   });

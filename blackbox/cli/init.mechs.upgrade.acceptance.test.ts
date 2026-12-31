@@ -12,7 +12,14 @@ import {
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 jest.setTimeout(420_000);
@@ -143,7 +150,8 @@ const setPackageInstalled = (input: {
   }
   const place = join(input.repo.gitroot, 'node_modules', PACKAGE);
   mkdirSync(join(place, '..'), { recursive: true });
-  rmSync(place, { force: true });
+  // the last one stays beside it, so the teardown finds its readonly dirs too
+  if (existsSync(place)) renameSync(place, `${place}.before-${input.builtBy}`);
   symlinkSync(built.path, place);
 };
 

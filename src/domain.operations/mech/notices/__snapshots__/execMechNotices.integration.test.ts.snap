@@ -55,7 +55,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
 `;
 
 exports[`execMechNotices given: [case2] marks that no one has told yet when: [t0] a hook struck, and no invoker saw it then: one stop is refused with it, a later one too 1`] = `
-"⚡ 1 mech went past a budget, with no one there to hear of it
+"⚡ 1 mech went past a budget
    └─ wax.board on hook://brain.onTool · 1 strike
       ├─ 2026-12-29T[time, minute 01] · 1m ago · 1.18s of time.cpu PT1S
       └─ fix: cut its cost in rhachet-roles-surfschool; see rhx roles mech cost --skill wax.board

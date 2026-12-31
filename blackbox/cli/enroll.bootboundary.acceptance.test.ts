@@ -47,6 +47,17 @@ describe('a role whose brief quotes the boot boundary (acceptance)', () => {
       setupEnrollFixture({ dir });
       const stubPath = setupRichStubBrainPath({ dir });
 
+      // an init installs hooks for the brains that the repo declares
+      const packagePath = join(dir, 'package.json');
+      const packageJson = JSON.parse(readFileSync(packagePath, 'utf8'));
+      writeFileSync(
+        packagePath,
+        JSON.stringify({
+          ...packageJson,
+          devDependencies: { 'rhachet-brains-anthropic': '*' },
+        }),
+      );
+
       // a repo brief that quotes the literal, fenced, as a doc about the boot would
       const roleDir = join(dir, '.agent', 'repo=.this', 'role=any');
       const briefPath = join(roleDir, 'briefs', 'about-the-boot.md');

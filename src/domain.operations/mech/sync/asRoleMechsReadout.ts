@@ -24,6 +24,7 @@ export const asRoleMechsReadout = (input: {
   const { kinds, units, faults, git } = synced;
   const nodes: TreeNode[] = [
     ...asUnitNodes({ units, leftOut: kinds.leftOut, git }),
+    ...asMidwayNodes(synced),
     ...asLeftOutNodes({ units, leftOut: kinds.leftOut }),
     ...asLackNodes({ units }),
     ...(kinds.hooks === 'kept-though-asked-out'
@@ -73,7 +74,9 @@ const asUnitNodes = (input: {
       return text === null ? [] : [{ of: asTriggOfStep(step), text }];
     });
   const addresses = [...new Set(told.flatMap(({ of }) => [of.trigg]))];
-  const stayed = units.steps.filter(({ word }) => word === 'stay').length;
+  const stayed = units.steps.filter(
+    (step) => step.word === 'stay' && !(git && isOutOfView(step)),
+  ).length;
   return [
     ...addresses.flatMap((address) => [
       {
@@ -114,7 +117,7 @@ const asStepTextOrNull = (input: {
       : 'taken away, since its role declares it no more';
   if (step.word === 'wait')
     return git
-      ? `not installed yet, since git is amid a ${git} · run rhx init once that is over`
+      ? `not installed yet, since git is amid a ${git}`
       : 'not installed yet, since .agent/actors.yml cannot be read';
   return null;
 };
@@ -123,6 +126,35 @@ const ANEW_TEXTS = {
   filter: 'its filter changed',
   call: 'its call changed',
   carrier: 'who has its role changed',
+};
+
+/** a trigg that is installed, and that this commit hasn't */
+const isOutOfView = (step: MechTriggStep): boolean =>
+  step.word === 'stay' &&
+  step.sight.word === 'unseen' &&
+  step.sight.cause === 'absent';
+
+/** what git, midway, only has out of view: naught of it was taken away or added, and an init later settles it */
+const asMidwayNodes = (
+  input: Pick<RoleMechsSynced, 'git' | 'units' | 'boxesOfGone'>,
+): TreeNode[] => {
+  const steps = input.units?.steps ?? [];
+  const left =
+    steps.filter(isOutOfView).length + input.boxesOfGone.spared.length;
+  const waits = steps.filter(({ word }) => word === 'wait').length;
+  if (!input.git || left + waits === 0) return [];
+  return [
+    [
+      `git is amid a ${input.git}`,
+      ...(left > 0
+        ? [
+            `${left} that this commit has not ${left === 1 ? 'is left as it is' : 'are left as they are'}`,
+          ]
+        : []),
+      ...(waits > 0 ? [`${waits} not installed yet`] : []),
+      'once it is over, rhx init takes away what was meant to go, and installs the rest',
+    ].join(' · '),
+  ];
 };
 
 /** each kind that no init installs, till one names it */

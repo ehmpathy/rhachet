@@ -56,7 +56,7 @@ export interface MechBoxOfGoneLeft extends MechBoxOfGone {
  * .note = of this worktree, a box is gone where its flat file, just compiled, has it no more. what a fault
  *   hides keeps its last line there, so a role that can't be read for now loses naught (F230)
  * .note = `among: 'trees'` leaves this worktree's own alone, as amid a rebase, which takes files away for a
- *   while
+ *   while. each of those that would be gone else is in `spared`
  * .note = no fault of one is ever thrown: an init calls this
  */
 export const delMechKeeperBoxesOfGone = async (
@@ -64,9 +64,19 @@ export const delMechKeeperBoxesOfGone = async (
   context: Pick<ContextMechKeeper, 'tree' | 'root' | 'path'> & {
     engines: Pick<MechKeeperEngine, 'getAllKeptOfBoxes'>[];
   },
-): Promise<{ gone: MechBoxOfGone[]; left: MechBoxOfGoneLeft[] }> => {
-  const found = getAllFound(input, context);
-  if (found.length === 0) return { gone: [], left: [] };
+): Promise<{
+  gone: MechBoxOfGone[];
+  left: MechBoxOfGoneLeft[];
+  spared: MechBoxOfGone[];
+}> => {
+  const all = getAllFound(context);
+  const isSpared = (tree: MechTreeDir): boolean =>
+    input.among === 'trees' && tree.tree8 === context.tree.tree8;
+  const found = all.filter(({ tree }) => !isSpared(tree));
+  const spared = all
+    .filter(({ tree }) => isSpared(tree))
+    .flatMap(({ box, tree }) => [{ tree: tree.tree, slice: box.slice }]);
+  if (found.length === 0) return { gone: [], left: [], spared };
 
   // end what is up in each, and keep it down
   const faultsOf: Record<string, string[]> = {};
@@ -123,14 +133,13 @@ export const delMechKeeperBoxesOfGone = async (
       path: context.path,
       wait: MECH_BUILTIN_LIMITS.box.unitWait,
     }).catch(asFaults);
-  return { gone, left };
+  return { gone, left, spared };
 };
 
 /**
  * .what = each box with a drop-in whose keeper is gone
  */
 const getAllFound = (
-  input: { among: 'trees' | 'trees-and-roles' },
   context: Pick<ContextMechKeeper, 'tree'>,
 ): { box: MechBoxRef; tree: MechTreeDir; isGone: () => boolean }[] => {
   const own = context.tree;
@@ -147,9 +156,7 @@ const getAllFound = (
   return getAllMechTreesFound().flatMap(({ tree, tree8, dir, boxes }) => {
     const isOwn = tree8 === own.tree8;
     const isGoneOf = (slice: string): boolean =>
-      isOwn
-        ? input.among === 'trees-and-roles' && isOwnGone(slice)
-        : isMechTreeGone({ tree });
+      isOwn ? isOwnGone(slice) : isMechTreeGone({ tree });
     return boxes.filter(isGoneOf).flatMap((slice) => [
       {
         box: { slice, node: asMechNodeOfSlice({ slice }) },

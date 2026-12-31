@@ -1,4 +1,4 @@
-import { now } from 'iso-time';
+import { addDuration, type IsoTimeStamp, now } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -28,6 +28,7 @@ import { execMechSockWake } from './execMechSockWake';
 jest.setTimeout(120_000);
 
 const SOCK = 'sock://github.events';
+const TESTDB = 'skill://repo=.this/role=any/skill=use.testdb';
 const TRIGG8 = 'aaaaaaaa';
 const envWas = { ...process.env };
 const cwdWas = process.cwd();
@@ -37,8 +38,11 @@ const asFile = (of: {
   limit?: number;
   filter?: string;
   budget?: string;
+  sum?: string;
 }): string[] => [
+  ...(of.sum ? [`budget: { sum: ${of.sum} }`] : []),
   ...(of.budget ? ['skills:', '  say.hello:', `    budget: ${of.budget}`] : []),
+  ...(of.budget && of.sum ? [`  use.testdb: { budget: ${of.budget} }`] : []),
   'triggs:',
   '  sock:',
   `    - source: ${asSource(of)}`,
@@ -98,7 +102,13 @@ const useSock = (slug: string, of: Parameters<typeof asFile>[0] = {}) => {
         '#!/usr/bin/env bash',
         'all=$(cat)',
         `printf '%s\\n' "$all" | grep -o '"exid":"[^"]*"' | cut -d'"' -f4 | paste -sd' ' >> said`,
-        'case "$all" in *never*) exit 2 ;; *bad*) [ -e mended ] || exit 1 ;; esac',
+        'case "$all" in',
+        '  *never*) exit 2 ;;',
+        '  *bad*) [ -e mended ] || exit 1 ;;',
+        '  *slow*) sleep 5 ;;',
+        '  *huge*) head -c 200M /dev/zero | tail -c 200M > /dev/null ;;',
+        '  *write*) dd if=/dev/zero of="$RHACHET_MECH_DIR/own" bs=64k count=16 status=none ;;',
+        'esac',
         '',
       ].join('\n'),
     );
@@ -116,17 +126,22 @@ const useSock = (slug: string, of: Parameters<typeof asFile>[0] = {}) => {
     gate.teardown();
   });
 
-  /** one wake, by one line → its reply */
-  const wake = async (line: string): Promise<string | null> => {
+  /** one wake, by one line → its reply. `cut-short`: the power goes once it has replied, before any run */
+  const wake = async (
+    line: string,
+    by: { at?: IsoTimeStamp; end?: 'whole' | 'cut-short' } = {},
+  ): Promise<string | null> => {
     const heard: string[] = [];
     const context = {
       cli: gate.repo.context,
       places: placesOf(),
-      getNow: now,
+      getNow: () => by.at ?? now(),
       tell: () => {},
     };
-    const run = (pair: Parameters<typeof execMechSockPairOwed>[0]) =>
-      execMechSockPairOwed(pair, context);
+    const run = async (pair: Parameters<typeof execMechSockPairOwed>[0]) =>
+      by.end === 'cut-short'
+        ? ('neither' as const)
+        : execMechSockPairOwed(pair, context);
     await execMechSockWake(
       { trigg: SOCK },
       {
@@ -164,6 +179,12 @@ const useSock = (slug: string, of: Parameters<typeof asFile>[0] = {}) => {
       return at ? `${at.status} ${at.tries} ${at.cause ?? '-'}` : null;
     },
     countOpen: () => daoMechSockEvent.get.open(ref()).events.length,
+
+    /** what each invocation so far was struck for, the oldest first; null where it wasn't */
+    strikes: (): (string | null)[] =>
+      [...gate.getAllRecords(), ...gate.getAllRecordsOwed()].flatMap(
+        ({ strike }) => [strike && 'key' in strike ? strike.key : null],
+      ),
     refused: () =>
       gate
         .getAllLedgerRecords()
@@ -395,6 +416,160 @@ describe('execMechSockWake', () => {
         await said;
         await sock.wake(`room ${TRIGG8}`);
         expect(sock.statusOf('gh:1')).toEqual('served 0 -');
+      });
+    });
+  });
+
+  given('[case5] more events than a sock takes', () => {
+    const sock = useSock('sock-most', { limit: 100 });
+
+    // out of view, its skill has none of them, and each waits
+    beforeAll(() => sock.gate.repo.put('own', null));
+
+    when('[t0] 120 have come this minute', () => {
+      then(
+        'one more is refused, no one is struck, and it may come a minute later',
+        async () => {
+          const at = now();
+          for (let n = 0; n < 120; n++)
+            expect(await sock.wake(asEvent(`gh:${n}`), { at })).toEqual(
+              `{"kept":"gh:${n}"}`,
+            );
+          expect(await sock.wake(asEvent('gh:more'), { at })).toEqual(
+            '{"refused":"too-many"}',
+          );
+          expect(sock.refused()).toEqual(['too-many']);
+          expect(sock.strikes()).toEqual([]);
+          expect(sock.statusOf('gh:more')).toEqual(null);
+          expect(sock.countOpen()).toEqual(120);
+          const later = addDuration(at, 'PT1M');
+          expect(await sock.wake(asEvent('gh:more'), { at: later })).toEqual(
+            '{"kept":"gh:more"}',
+          );
+        },
+      );
+    });
+
+    when('[t1] those that wait have all the size there is', () => {
+      then('one more is refused, and none that was kept is lost', async () => {
+        const countBefore = sock.countOpen();
+        const body = 'x'.repeat(250 * 1024);
+        const kept: string[] = [];
+        let reply: string | null = null;
+        while (kept.length < 60) {
+          const exid = `gh:large-${kept.length}`;
+          reply = await sock.wake(asEvent(exid, { body }), {
+            at: addDuration(now(), 'PT10M'),
+          });
+          if (reply !== `{"kept":"${exid}"}`) break;
+          kept.push(exid);
+        }
+        expect(reply).toEqual('{"refused":"sock-full"}');
+        expect(kept.length).toBeGreaterThan(30);
+        expect(sock.refused().at(-1)).toEqual('sock-full');
+        expect(sock.countOpen()).toEqual(countBefore + kept.length);
+        for (const exid of kept)
+          expect(sock.statusOf(exid)).toEqual('kept 0 unseen');
+
+        // a small one still fits, so what is full is the size, and not the sock for good
+        expect(await sock.wake(asEvent('gh:small'))).toEqual(
+          '{"kept":"gh:small"}',
+        );
+      });
+    });
+  });
+
+  given('[case6] an event whose record went by its age', () => {
+    const sock = useSock('sock-aged');
+
+    when('[t0] it is sent again', () => {
+      then('it is new, and runs', async () => {
+        await sock.wake(asEvent('gh:1'));
+        expect(sock.statusOf('gh:1')).toEqual('served 0 -');
+        const at = addDuration(now(), 'P31D');
+        await sock.wake(asEvent('gh:2'), { at });
+        expect(sock.statusOf('gh:1')).toEqual(null);
+        expect(await sock.wake(asEvent('gh:1'), { at })).toEqual(
+          '{"kept":"gh:1"}',
+        );
+        expect(sock.said()).toEqual(['gh:1', 'gh:2', 'gh:1']);
+      });
+    });
+  });
+
+  given('[case7] an event whose wake is cut short after its reply', () => {
+    const sock = useSock('sock-cut-short');
+
+    when('[t0] the box is back, and an init asks its sock', () => {
+      then('it runs, once', async () => {
+        const said = await sock.wake(asEvent('gh:1'), { end: 'cut-short' });
+        expect(said).toEqual('{"kept":"gh:1"}');
+        expect(sock.said()).toEqual([]);
+        expect(sock.statusOf('gh:1')).toEqual('kept 0 -');
+
+        // no runtime dir outlives a boot
+        rmSync(sock.gate.runtimeOfTree, { recursive: true, force: true });
+        await sock.wake('');
+        expect(sock.said()).toEqual(['gh:1']);
+        expect(sock.statusOf('gh:1')).toEqual('served 0 -');
+      });
+    });
+  });
+
+  given('[case8] an event whose invocation breaks its own budget', () => {
+    const sock = useSock('sock-budget', { budget: '{ time: { wall: PT1S } }' });
+
+    when('[t0] it does so at each try', () => {
+      then('it has three, and the last alone strikes', async () => {
+        await sock.wake(asEvent('gh:slow'));
+        expect(sock.statusOf('gh:slow')).toEqual('kept 1 time.wall');
+        await sock.wake('');
+        expect(sock.statusOf('gh:slow')).toEqual('kept 2 time.wall');
+        expect(sock.strikes()).toEqual([null, null]);
+        await sock.wake('');
+        expect(sock.statusOf('gh:slow')).toEqual('failed 3 time.wall');
+        expect(sock.strikes()).toEqual([null, null, 'time.wall']);
+      });
+    });
+  });
+
+  given('[case9] an event whose invocation is ended by a full role', () => {
+    const sock = useSock('sock-sum', {
+      budget: "{ iron: { disk: { size: 'MiB 4' } } }",
+      sum: "{ iron: { ram: { size: 'MiB 64' }, disk: { size: 'MiB 4' } } }",
+    });
+
+    when('[t0] others had filled it', () => {
+      then(
+        'it waits with all its tries, and runs once there is room',
+        async () => {
+          const { gate } = sock;
+          const peer = await gate.invoke({
+            skill: TESTDB,
+            does: 'dd if=/dev/zero of="$RHACHET_MECH_DIR/peer" bs=64k count=60 status=none',
+          });
+          expect(peer.verdicts).toEqual(['began', 'ended']);
+          await sock.wake(asEvent('gh:write'));
+          expect(sock.statusOf('gh:write')).toEqual('kept 0 role-spent');
+          rmSync(
+            join(
+              gate.repo.gitroot,
+              '.agent/.cache/repo=.this/role=any/skill=use.testdb/peer',
+            ),
+          );
+          await sock.wake('');
+          expect(sock.statusOf('gh:write')).toEqual('served 0 -');
+        },
+      );
+    });
+
+    when('[t1] it alone had more than half of it', () => {
+      then('it has three tries, and no one is struck', async () => {
+        for (const word of ['kept 1', 'kept 2', 'failed 3']) {
+          await sock.wake(word === 'kept 1' ? asEvent('gh:huge') : '');
+          expect(sock.statusOf('gh:huge')).toEqual(`${word} role-spent`);
+        }
+        expect(sock.strikes().filter((key) => key !== null)).toEqual([]);
       });
     });
   });

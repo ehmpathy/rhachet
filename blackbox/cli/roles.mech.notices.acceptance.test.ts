@@ -4,9 +4,11 @@ import {
   type CliSaid,
   genTestRepoOfMechs,
 } from '@/blackbox/.test/infra/genTestRepoOfMechs';
+import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -217,16 +219,24 @@ describe('roles.mech.notices.acceptance', () => {
 
     when('[t6] the shell of the clone leaves a process alive', () => {
       then('the person is told, with its kill, and the stop goes on', async () => {
-        repo.env[CLONE_ENV_KEYS.serial] = SESSION;
+        const { serial } = await genSampleCloneOndisk({
+          repoPath: repo.gitroot,
+          serial: randomUUID(),
+          slug: null,
+          socketEligible: false,
+        });
+        repo.env[CLONE_ENV_KEYS.serial] = serial;
         const shell = spawnSync(
           'bash',
           ['-c', 'nohup sleep 307 < /dev/null > /dev/null 2>&1 & echo $!'],
           { cwd: repo.gitroot, env: repo.env },
         );
         const pid = Number(shell.stdout.toString('utf8').trim());
-        const told = await stop(repo, 'first');
-        expect(process.kill(pid, 0)).toEqual(true);
-        process.kill(pid, 'SIGKILL');
+
+        // it is ended here whatever comes of the stop, and a stop never ends it: the kill throws where it is gone
+        const told = await stop(repo, 'first').finally(() =>
+          process.kill(pid, 'SIGKILL'),
+        );
         const next = await stop(repo, 'first');
         delete repo.env[CLONE_ENV_KEYS.serial];
 

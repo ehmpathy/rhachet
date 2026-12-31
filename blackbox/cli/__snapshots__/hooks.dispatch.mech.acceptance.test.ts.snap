@@ -437,10 +437,34 @@ exports[`hooks.dispatch.mech.acceptance given: [case4] a guard that answers by j
 "
 `;
 
-exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, answer by json, and hang when: [t0] two refuse, one by json, beside a word of ours then: one json has each text whole 1`] = `"{"decision":"block","reason":"\\n🪨 run solid skill repo=.this/role=any/skill=note.fins\\n   └─ ✋ blocked by constraints\\n\\nmind the fins\\n⚡ 1 quarantined by the roles mech quarantine\\n   └─ skill://repo=.this/role=any/skill=wax.board\\n      ├─ why = the wax is off\\n      ├─ set by = a person, by hand\\n      ├─ on every trigg · in <tree>\\n      ├─ refused by = rhx, and brain.hooks.dispatch for a hook\\n      ├─ since __TIMESTAMP__ · <age> ago\\n      └─ lift it only once that is no longer so, with\\n         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wax.board --mode apply\\n🪝 hooks.dispatch Stop blocked by .agent/repo=.this/role=any/skills/note.fins.sh\\n🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch\\n\\nwax the board","systemMessage":"the tide is out"}"`;
+exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, answer by json, and hang when: [t0] two refuse, one by json, beside a word of ours then: one json has each text whole 1`] = `
+"[decision]
+block
+[reason]
+
+🪨 run solid skill repo=.this/role=any/skill=note.fins
+   └─ ✋ blocked by constraints
+
+mind the fins
+⚡ 1 quarantined by the roles mech quarantine
+   └─ skill://repo=.this/role=any/skill=wax.board
+      ├─ why = the wax is off
+      ├─ set by = a person, by hand
+      ├─ on every trigg · in <tree>
+      ├─ refused by = rhx, and brain.hooks.dispatch for a hook
+      ├─ since __TIMESTAMP__ · <age> ago
+      └─ lift it only once that is no longer so, with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wax.board --mode apply
+🪝 hooks.dispatch Stop blocked by .agent/repo=.this/role=any/skills/note.fins.sh
+🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+
+wax the board
+[systemMessage]
+the tide is out"
+`;
 
 exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, answer by json, and hang when: [t1] one hangs at three stops then: each stop tells it, and the third has it quarantined 1`] = `
-"⚡ 1 mech went past a budget, with no one there to hear of it
+"⚡ 1 mech went past a budget
    └─ note.slow on hook://brain.onStop · 1 strike
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT4S
       └─ fix: have it end sooner; see rhx roles mech cost --skill note.slow
@@ -499,7 +523,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
 `;
 
 exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, and leaves a daemon when: [t0] one turn stops three times then: the first is refused, with the way to keep it up 1`] = `
-"⚡ 1 mech went past a budget, with no one there to hear of it
+"⚡ 1 mech went past a budget
    └─ dock.check on hook://brain.onStop · 1 strike
       ├─ __TIMESTAMP__ · <age> ago · it left sleep 300 alive
       └─ fix: end what it starts, before it ends itself
@@ -509,7 +533,38 @@ exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, 
 "
 `;
 
-exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, and leaves a daemon when: [t2] the hook goes past its wall as the keeper is up then: the clone is told of the one, and the person of the other 1`] = `"{"decision":"block","reason":"⚡ 1 mech went past a budget, with no one there to hear of it\\n   └─ dock.check on hook://brain.onStop · 1 strike\\n      ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S\\n      └─ fix: have it end sooner; see rhx roles mech cost --skill dock.check\\n         └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason\\n🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch","systemMessage":"\\n🪨 run solid skill repo=.this/role=any/skill=dock.check\\n   └─ 💥 failed with an error\\n\\n✋ ConstraintError: dock.check was cancelled at its budget\\n   ├─ skill = skill://repo=.this/role=any/skill=dock.check\\n   ├─ trigg = hook://brain.onStop\\n   ├─ key = time.wall PT2S · measured <span>\\n   ├─ killed = <count> at once, processes and threads\\n   ├─ strike = 1 of 3 in 1h\\n   ├─ cpu share = <how it was paced>"`;
+exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, and leaves a daemon when: [t2] the hook goes past its wall as the keeper is up then: the clone is told of the one, and the person of the other 1`] = `
+"[decision]
+block
+[reason]
+⚡ 1 mech went past a budget
+   └─ dock.check on hook://brain.onStop · 1 strike
+      ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
+      └─ fix: have it end sooner; see rhx roles mech cost --skill dock.check
+         └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+[systemMessage]
+
+🪨 run solid skill repo=.this/role=any/skill=dock.check
+   └─ 💥 failed with an error
+
+✋ ConstraintError: dock.check was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=dock.check
+   ├─ trigg = hook://brain.onStop
+   ├─ key = time.wall PT2S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill dock.check
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+
+🪝 1 keeper up
+   └─ skill://repo=.this/role=any/skill=dock.up
+      ├─ reason = boats tie up at it
+      ├─ box = <box>.slice · up <age> · by call
+      ├─ against its caps = <figures>
+      └─ end it with rhx roles skills keepers del --skill dock.up"
+`;
 
 exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards are of the older words when: [t2] that one goes past its wall, and its line hides it then: the call is denied all the same 1`] = `
 "✋ ConstraintError: the command 3edddeea was cancelled at its budget
@@ -591,6 +646,24 @@ the tide table is torn
 "
 `;
 
-exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 1`] = `"{"systemMessage":"🪝 1 fault in the manifests of the roles here\\n   └─ .agent/repo=surfschool/role=surfer/mech.yml:1\\n      ├─ budgit\\n      ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?\\n      ├─ meanwhile, what it last had, till it is fixed\\n      └─ then run rhx init\\n"}"`;
+exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 1`] = `
+"[systemMessage]
+🪝 1 fault in the manifests of the roles here
+   └─ .agent/repo=surfschool/role=surfer/mech.yml:1
+      ├─ budgit
+      ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
+      ├─ meanwhile, what it last had, till it is fixed
+      └─ then run rhx init
+"
+`;
 
-exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 2`] = `"{"systemMessage":"🪝 1 fault in the manifests of the roles here\\n   └─ .agent/repo=surfschool/role=surfer/mech.yml:1\\n      ├─ budgit\\n      ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?\\n      ├─ meanwhile, what it last had, till it is fixed\\n      └─ then run rhx init\\n"}"`;
+exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 2`] = `
+"[systemMessage]
+🪝 1 fault in the manifests of the roles here
+   └─ .agent/repo=surfschool/role=surfer/mech.yml:1
+      ├─ budgit
+      ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
+      ├─ meanwhile, what it last had, till it is fixed
+      └─ then run rhx init
+"
+`;

@@ -5,7 +5,7 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 ✋ ConstraintError: no socket of github.events is bound in this tree
 
 {
-  "hint": "install the role's socks in this tree: rhx init",
+  "hint": "install the role's socks in this tree: rhx init --mechs socks",
   "sock": "sock://github.events",
   "exid": "gh:0",
   "tree": "<tree>",

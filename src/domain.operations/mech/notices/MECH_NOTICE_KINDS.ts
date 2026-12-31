@@ -67,7 +67,7 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   struck: {
     read: getAllMechNoticesOfStrikes,
     head: ({ count }) =>
-      `⚡ ${asCountText({ count, of: 'mech' })} went past a budget, with no one there to hear of it`,
+      `⚡ ${asCountText({ count, of: 'mech' })} went past a budget`,
     often: 'once',
   },
   fault: {

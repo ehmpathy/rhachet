@@ -87,6 +87,14 @@ const stop = (repo: Repo, at: 'first' | 'later'): Promise<CliSaid> =>
 /** what an event said, on either stream */
 const asWords = (said: CliSaid): string => `${said.stdout}${said.stderr}`;
 
+/** a stop's one json as a person reads it: its words in lines, by whom they are for */
+const asJsonLines = (said: CliSaid): string => {
+  const json: Record<string, unknown> = JSON.parse(said.stdout);
+  return Object.entries(json)
+    .flatMap(([key, words]) => [`[${key}]`, String(words)])
+    .join('\n');
+};
+
 /** whether that stop was refused, in either of the two forms claude reads */
 const isRefused = (said: CliSaid): boolean =>
   said.exit === 2 || said.stdout.includes('"decision":"block"');
@@ -581,7 +589,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
         for (const word of ['wax the board', 'mind the fins', 'the wax is off'])
           expect(json['reason']).toContain(word);
         expect(json['systemMessage']).toContain('the tide is out');
-        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+        expect(repo.asPlain(asJsonLines(said))).toMatchSnapshot();
       });
     });
 
@@ -707,7 +715,12 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(json['reason']).toContain('time.wall');
         expect(json['systemMessage']).toContain('boats tie up at it');
         expect(isAlive(getDockPid())).toEqual(true);
-        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+
+        // what the keeper uses at that moment is another figure each time
+        const plain = repo
+          .asPlain(asJsonLines(said))
+          .replace(/against its caps = .*/, 'against its caps = <figures>');
+        expect(plain).toMatchSnapshot();
       });
     });
   });
@@ -967,7 +980,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
           const json: Record<string, unknown> = JSON.parse(said.stdout);
           expect(Object.keys(json)).toEqual(['systemMessage']);
           expect(json['systemMessage']).toContain('budgit');
-          expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+          expect(repo.asPlain(asJsonLines(said))).toMatchSnapshot();
         }
       });
     });

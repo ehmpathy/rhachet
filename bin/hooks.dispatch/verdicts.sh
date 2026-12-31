@@ -103,7 +103,11 @@ __rhx_dispatch_verdict() {
 }
 
 # .what = a rule that ended by itself: its own word, save a guard that crashed, whose denial is ours
+# .note = a keeper's words come by way of the journal, which may drop some. no reason at all may be one it dropped (F249)
 __rhx_dispatch_verdict_ended() {
+  if (( __rhx_dispatch_c == 2 )) && [[ -z "${__rhx_dispatch_e//[[:space:]]/}" && -f "${__rhx_dispatch_base}${__rhx_dispatch_i}.keeps" ]]; then
+    __rhx_dispatch_e="✋ ConstraintError: a keeper refused, and its reason may have been lost (${__rhx_dispatch_nm})"$'\n'"   └─ why = no word of it came back from the journal"$'\n'
+  fi
   [[ "$__rhx_dispatch_event" == PreToolUse ]] || return 0
   (( __rhx_dispatch_c == 0 )) && return 0
 

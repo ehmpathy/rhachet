@@ -50,7 +50,7 @@ export const asMechSockRefusedError = (input: {
     case 'no-sock':
       return asError({
         lack: `no socket of ${trigg.replace(/^sock:\/\//, '')} is bound in this tree`,
-        fix: "install the role's socks in this tree: rhx init",
+        fix: "install the role's socks in this tree: rhx init --mechs socks",
         more: { tree },
       });
     case 'no-body':
@@ -98,7 +98,7 @@ export const asMechSockRefusedError = (input: {
     case 'trigg-gone':
       return asError({
         lack: 'the skill that was to have it is gone from this sock',
-        fix: "install the role's socks in this tree: rhx init",
+        fix: "install the role's socks in this tree: rhx init --mechs socks",
         more: { tree },
       });
     case 'quarantined': {

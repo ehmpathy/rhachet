@@ -7,8 +7,9 @@ import {
   genTestRepoOfMechs,
 } from '@/blackbox/.test/infra/genTestRepoOfMechs';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
+import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
 
-import { rmSync } from 'node:fs';
+import { chmodSync, existsSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 jest.setTimeout(420_000);
@@ -446,6 +447,27 @@ describe('roles.triggs.socks.acceptance', () => {
         expect(sock.getAllReviewed()).toHaveLength(4);
       });
     });
+
+    when('[t3] the skill of one is quarantined on it', () => {
+      then('an event is kept, that one is named, and its peer runs', async () => {
+        const set = await repo.rhx([
+          ...['roles', 'mech', 'quarantine', 'set', '--skill', 'sail.log'],
+          ...['--trigg', SOCK, '--reason', 'it floods the log'],
+          ...['--mode', 'apply'],
+        ]);
+        expect(set.exit).toEqual(0);
+        const said = await sock.send('gh:4');
+        expect(said.exit).toEqual(0);
+        expect(JSON.parse(said.stdout)).toEqual({
+          kept: 'gh:4',
+          skipped: ['skill://repo=.this/role=crew/skill=sail.log'],
+        });
+        expect(said.stderr).toContain('kept, and not for sail.log');
+        await sock.untilIt('gh:4', 'served');
+        expect(sock.getAllReviewed()).toHaveLength(5);
+        expect(countSailed()).toEqual(4);
+      });
+    });
   });
 
   given('[case4] two clones that both read the sock', () => {
@@ -529,6 +551,232 @@ describe('roles.triggs.socks.acceptance', () => {
       then('the sock goes on for its peer', async () => {
         await sock.send('gh:after', { flags: ['--for-clone', '@:kai'] });
         await sock.untilIt('gh:after', 'served');
+      });
+    });
+  });
+
+  given('[case5] a skill with no wall, that hangs on an event', () => {
+    // `hang` never ends by itself, till a file `cured` is there
+    const HANGS = [
+      GIT_REVIEW,
+      'case "$all" in',
+      '  *hang*) [ -e cured ] || { sleep 3000 & echo $! > child; wait; } ;;',
+      'esac',
+    ].join('\n');
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-socks-hang',
+        skills: { 'git.review': HANGS },
+        mech: asMech({}),
+      });
+      expect((await made.rhx(['init'])).exit).toEqual(0);
+      return made;
+    });
+    afterAll(() => repo.teardown());
+    const sock = asSockOf(() => repo);
+
+    when('[t0] a wall is written, and an init runs once it is past it', () => {
+      const said = useBeforeAll(async () => {
+        await sock.send('gh:hang');
+        await getUntilSoWithin(() => repo.read('child').trim() !== '');
+        const since = Date.now();
+        const behind = await sock.send('gh:behind');
+        const waits = await sock.statusOf('gh:behind');
+        await getUntilSoWithin(() => Date.now() - since > 6_000);
+        repo.put('cured', []);
+        repo.putMech([
+          'skills:',
+          '  git.review: { budget: { time: { wall: PT5S } } }',
+          ...asMech({}),
+        ]);
+        const init = await repo.rhx(['init']);
+        return { behind, waits, init };
+      });
+
+      then('the one behind it was kept, and waited', () => {
+        expect(said.behind.stdout.trim()).toEqual('{"kept":"gh:behind"}');
+        expect(said.waits).toContain('kept');
+      });
+      then('the init ends it, with all it started', async () => {
+        expect(said.init.exit).toEqual(0);
+        expect(said.init.stdout).toContain(
+          '1 invocation ended, past the time.wall',
+        );
+        const pid = repo.read('child').trim();
+        expect(pid).toMatch(/^\d+$/);
+        await getUntilSoWithin(() => !existsSync(`/proc/${pid}`));
+      });
+      then('it and the one behind are served, with no new event', async () => {
+        await sock.untilIt('gh:hang', 'served');
+        await sock.untilIt('gh:behind', 'served');
+        const runs = repo
+          .getAllRecords()
+          .filter(({ kind }) => kind === 'invocation');
+        expect(runs).toMatchObject([
+          { outcome: { how: 'cancelled', cause: 'interrupted' }, strike: null },
+          { outcome: { how: 'ended', exit: 0 }, strike: null },
+          { outcome: { how: 'ended', exit: 0 }, strike: null },
+        ]);
+      });
+      then('its event has used up no try', async () => {
+        const { stdout } = await repo.rhx([
+          ...['get', SOCK, '--exid', 'gh:hang', '--output', 'json'],
+        ]);
+        expect(stdout).toMatch(/"tries":\s*0\b/);
+      });
+    });
+  });
+
+  given('[case6] a sock that is taken out as events wait', () => {
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-socks-out',
+        skills: { 'git.review': GIT_REVIEW },
+        mech: asMech({}),
+      });
+      expect((await made.rhx(['init'])).exit).toEqual(0);
+      return made;
+    });
+    afterAll(() => repo.teardown());
+    const sock = asSockOf(() => repo);
+
+    /** what the first stop of a turn says, on either stream */
+    const getStopWords = async (session: string): Promise<string> => {
+      const said = await repo.fire('Stop', {
+        session_id: `e1a7c0de-0000-4000-8000-${session}`,
+        stop_hook_active: false,
+      });
+      return `${said.stdout}${said.stderr}`;
+    };
+    const expectRefused = async (exid: string): Promise<void> => {
+      const since = performance.now();
+      const said = await sock.send(exid);
+      expect(said.exit).toEqual(2);
+      expect(said.stdout).toContain('"refused":"no-sock"');
+
+      // a sender waits 10 s for a sock that may be on its way, and this one isn't
+      expect(performance.now() - since).toBeLessThan(9_000);
+    };
+
+    when('[t0] an init leaves socks out', () => {
+      then('each reads failed, is told, and a new one is refused', async () => {
+        const peer = await sock.takePlace();
+        for (const exid of ['gh:1', 'gh:2'])
+          expect((await sock.send(exid)).exit).toEqual(0);
+        await sock.untilIt('gh:1', 'role-full');
+        const init = await repo.rhx(['init', '--mechs', '-socks']);
+        expect(init.exit).toEqual(0);
+        for (const exid of ['gh:1', 'gh:2'])
+          expect(await sock.statusOf(exid)).toMatch(/^failed .*trigg-gone/);
+        const words = await getStopWords('000000000011');
+        expect(words).toContain('2 events failed');
+        expect(words).toContain(`rhx del ${SOCK} --status failed`);
+        await expectRefused('gh:new');
+        await peer.letGo();
+      });
+      then('a del settles one', async () => {
+        const del = await repo.rhx(['del', SOCK, '--exid', 'gh:1']);
+        expect(del).toMatchObject({ exit: 0, stderr: '' });
+        expect(await getStopWords('000000000012')).toContain('1 event failed');
+      });
+      then('an `--again` the other, once socks are named', async () => {
+        const again = ['set', SOCK, '--exid', 'gh:2', '--again'];
+        expect((await repo.rhx(again)).exit).toEqual(2);
+        const init = await repo.rhx(['init', '--mechs', 'socks']);
+        expect(init.exit).toEqual(0);
+        expect((await repo.rhx(again)).exit).toEqual(0);
+        await sock.untilIt('gh:2', 'served');
+        expect(await getStopWords('000000000013')).not.toContain('failed');
+
+        // the one by hand, and then that one alone
+        expect(sock.getAllReviewed()).toHaveLength(2);
+      });
+    });
+
+    when('[t1] the repo forbids it', () => {
+      const BAN = '.agent/budget.mech.yml';
+
+      then('one it owed reads failed, and a new one is refused', async () => {
+        const peer = await sock.takePlace();
+        await sock.send('gh:3');
+        await sock.untilIt('gh:3', 'role-full');
+        repo.put(BAN, [
+          'triggs:',
+          '  sock:',
+          `    - source: ${SOCK}`,
+          '      forbid: { reason: the lagoon is closed }',
+        ]);
+        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        expect(await sock.statusOf('gh:3')).toMatch(/^failed .*trigg-gone/);
+        expect(await getStopWords('000000000014')).toContain('1 event failed');
+        await expectRefused('gh:new');
+        await peer.letGo();
+      });
+      then('once it is allowed again, that one can be served', async () => {
+        rmSync(join(repo.gitroot, BAN));
+        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        const again = ['set', SOCK, '--exid', 'gh:3', '--again'];
+        expect((await repo.rhx(again)).exit).toEqual(0);
+        await sock.untilIt('gh:3', 'served');
+      });
+    });
+  });
+
+  given('[case7] a sock that can’t say `kept`', () => {
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-socks-unkept',
+        skills: { 'git.review': GIT_REVIEW },
+        mech: asMech({}),
+      });
+      expect((await made.rhx(['init'])).exit).toEqual(0);
+      return made;
+    });
+    afterAll(() => repo.teardown());
+    const sock = asSockOf(() => repo);
+    const expectUnkept = (said: CliSaid): void => {
+      expect(said).toMatchObject({ exit: 1, stdout: '' });
+      expect(said.stderr).toContain('not known to be kept');
+      expect(said.stderr).toContain('send it again');
+    };
+
+    when('[t0] its event can’t be written to disk', () => {
+      then('its sender is told to send it again, and none runs', async () => {
+        await sock.send('gh:1');
+        await sock.untilIt('gh:1', 'served');
+        const events = join(
+          repo.gitroot,
+          '.agent/.socks/github.events.ledger/tree',
+        );
+        chmodSync(events, 0o500);
+        try {
+          expectUnkept(await sock.send('gh:2'));
+          expect(await sock.statusOf('gh:2')).toEqual('absent');
+          expect(sock.getAllReviewed()).toHaveLength(1);
+        } finally {
+          chmodSync(events, 0o700);
+        }
+        expect((await sock.send('gh:3')).exit).toEqual(0);
+        await sock.untilIt('gh:3', 'served');
+      });
+    });
+
+    when('[t1] no one takes it, as when it has all the wakes it may', () => {
+      then('its sender tries for 10 s, and is told so', async () => {
+        const peer = await genSampleSockPeer({ onLine: () => 'close' });
+        const link = join(repo.gitroot, '.agent/.socks/github.events.sock');
+        rmSync(link);
+        symlinkSync(peer.path, link);
+        expectUnkept(await sock.send('gh:4'));
+        expect(peer.heard.length).toBeGreaterThan(10);
+        await peer.teardown();
+
+        // an init has the link lead to its own socket again
+        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        expect((await sock.send('gh:4')).stdout.trim()).toEqual(
+          '{"kept":"gh:4"}',
+        );
+        await sock.untilIt('gh:4', 'served');
       });
     });
   });

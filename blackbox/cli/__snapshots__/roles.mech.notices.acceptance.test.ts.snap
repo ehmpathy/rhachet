@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t1] a hook on a tool call goes past its wall then: the next stop is refused with it 1`] = `
-"⚡ 1 mech went past a budget, with no one there to hear of it
+"⚡ 1 mech went past a budget
    └─ note.tool on hook://brain.onTool · 1 strike
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
       └─ fix: have it end sooner; see rhx roles mech cost --skill note.tool
@@ -47,4 +47,4 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 "
 `;
 
-exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t6] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"\\n💥 MalfunctionError: the clone env serial names no on-disk clone\\n\\n{\\n  \\"hint\\": \\"the clone record is gone; enroll a fresh clone with \`rhx enroll\`, or list clones with \`rhx clone list\`\\",\\n  \\"serial\\": \\"__SERIAL__\\"\\n}\\n\\n[args] roles,cost,--all,--when,hook.onStop\\n\\n🪝 2 left alive by the shell of this clone, with no budget on them\\n   ├─ sleep 307\\n   │  └─ if it is not to be there, end it with kill 3267328\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>"}"`;
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t6] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"🪝 1 left alive by the shell of this clone, with no budget on it\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>\\n"}"`;

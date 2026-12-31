@@ -195,6 +195,31 @@ describe('rhx set | get | del sock://', () => {
         expect(said.join('\n\n')).toMatchSnapshot();
       });
     });
+
+    when('[t3] its sock is full, or no one takes it in time', () => {
+      then('past a rate or a size, it is told which', async () => {
+        const words = { 'too-many': 'EVENT/min 120', 'sock-full': 'MiB 10' };
+        for (const [cause, limit] of Object.entries(words)) {
+          at.made.says.reply = `{"refused":"${cause}"}`;
+          const said = await at.exec(['set', SOCK, '--what', EVENT]);
+          expect(said).toMatchObject({
+            ...{ status: 2, stdout: `{"refused":"${cause}"}` },
+          });
+          expect(said.stderr).toContain(limit);
+          expect(said.stderr).toContain('keep it');
+          expect(said.stderr).toContain('not kept');
+        }
+      });
+      then('with no reply, it is told to send it again', async () => {
+        at.made.says.reply = 'close';
+        const count = at.made.peer.heard.length;
+        const said = await at.exec(['set', SOCK, '--what', EVENT]);
+        expect(said).toMatchObject({ status: 1, stdout: '' });
+        expect(said.stderr).toContain('not known to be kept');
+        expect(said.stderr).toContain('send it again');
+        expect(at.made.peer.heard.length).toBeGreaterThan(count + 10);
+      });
+    });
   });
 
   given('[case2] a skill that is quarantined as an event waits for it', () => {

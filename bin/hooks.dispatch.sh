@@ -270,7 +270,11 @@ for (( __rhx_dispatch_i = 0; __rhx_dispatch_i < __rhx_dispatch_n; __rhx_dispatch
         go) ;;
         fence) __rhx_dispatch_by=("$__rhx_dispatch_gate" fence --by "$__rhx_dispatch_f" --) ;;
         # a keeper's server may write on long after this event, so its output goes where no one waits for its end
-        keep) __rhx_dispatch_by=("$__rhx_dispatch_gate" keep --as "$__rhx_dispatch_f" --) ;;
+        #   and the verdict must know that its words came that way
+        keep)
+          __rhx_dispatch_by=("$__rhx_dispatch_gate" keep --as "$__rhx_dispatch_f" --)
+          { : > "${__rhx_dispatch_base}${__rhx_dispatch_i}.keeps"; } 2> /dev/null
+          ;;
         *) exit 1 ;;
       esac
     fi

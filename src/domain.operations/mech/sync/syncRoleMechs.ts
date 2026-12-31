@@ -65,8 +65,12 @@ export interface RoleMechsSynced {
   /** the keepers' boxes here that a look shut */
   boxes: MechKeeperBoxesOfReach;
 
-  /** the keepers' boxes whose keeper is gone */
-  boxesOfGone: { gone: MechBoxOfGone[]; left: MechBoxOfGoneLeft[] };
+  /** the keepers' boxes whose keeper is gone; `spared` is each that git, midway, only has out of view */
+  boxesOfGone: {
+    gone: MechBoxOfGone[];
+    left: MechBoxOfGoneLeft[];
+    spared: MechBoxOfGone[];
+  };
 
   /** the quarantines that were for a clone alone, and that clone is gone */
   lifted: MechQuarantineFound[];
@@ -99,7 +103,7 @@ export const syncRoleMechs = async (
     walled: [],
     units: null,
     boxes: { changed: [], faults: [] },
-    boxesOfGone: { gone: [], left: [] },
+    boxesOfGone: { gone: [], left: [], spared: [] },
     lifted: [],
     broke: [],
   };

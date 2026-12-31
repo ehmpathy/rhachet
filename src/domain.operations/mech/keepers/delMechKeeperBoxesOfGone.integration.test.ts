@@ -55,7 +55,7 @@ const sweep = async (
     name: 'testdb-postgres',
     cure: 'docker rm -f testdb-postgres',
   };
-  const { gone, left } = await delMechKeeperBoxesOfGone(
+  const { gone, left, spared } = await delMechKeeperBoxesOfGone(
     { among: input.among },
     {
       tree,
@@ -77,6 +77,7 @@ const sweep = async (
   return {
     gone: gone.filter((one) => one.slice === box.slice),
     left: left.filter((one) => one.slice === box.slice),
+    spared: spared.filter((one) => one.slice === box.slice),
   };
 };
 const isUp = (sample: Sample): boolean =>
@@ -109,7 +110,7 @@ describe('delMechKeeperBoxesOfGone', () => {
               among: 'trees-and-roles',
               answer: 'none',
             }),
-          ).toEqual({ gone: [], left: [] });
+          ).toEqual({ gone: [], left: [], spared: [] });
         expect(isUp(sample)).toEqual(true);
       });
     });
@@ -126,7 +127,7 @@ describe('delMechKeeperBoxesOfGone', () => {
             among: 'trees-and-roles',
             answer: 'none',
           }),
-        ).toEqual({ gone: [], left: [] });
+        ).toEqual({ gone: [], left: [], spared: [] });
         renameSync(`${path}.aside`, path);
         expect(isUp(sample)).toEqual(true);
       });
@@ -141,7 +142,10 @@ describe('delMechKeeperBoxesOfGone', () => {
             among: 'trees',
             answer: 'none',
           }),
-        ).toEqual({ gone: [], left: [] });
+        ).toMatchObject({
+          ...{ gone: [], left: [] },
+          spared: [{ tree: sample.repo.gitroot }],
+        });
         expect(isUp(sample)).toEqual(true);
 
         const done = await sweep(sample, {

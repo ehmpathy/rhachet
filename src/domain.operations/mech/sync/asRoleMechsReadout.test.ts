@@ -32,7 +32,7 @@ const genSynced = (of: Partial<RoleMechsSynced>): RoleMechsSynced => ({
   walled: [],
   units: units({}),
   boxes: { changed: [], faults: [] },
-  boxesOfGone: { gone: [], left: [] },
+  boxesOfGone: { gone: [], left: [], spared: [] },
   lifted: [],
   broke: [],
   ...of,
@@ -74,10 +74,29 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
     },
   },
   {
-    description: 'amid a rebase',
+    description: 'amid a rebase that has one not installed yet',
     of: {
       git: 'rebase',
       units: units({ steps: [{ word: 'wait', declared: cron }] }),
+    },
+  },
+  {
+    description: 'amid a merge that has a cron and a keeper out of view',
+    of: {
+      git: 'merge',
+      units: units({
+        steps: [
+          {
+            ...{ word: 'stay', installed: ofCron },
+            sight: { word: 'unseen', cause: 'absent' },
+          },
+          { word: 'stay', installed: ofSock, sight: { word: 'seen' } },
+        ],
+      }),
+      boxesOfGone: {
+        ...{ gone: [], left: [] },
+        spared: [{ tree: '/tree', slice: 'a.slice' }],
+      },
     },
   },
   {
@@ -129,6 +148,7 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
         faults: [],
       },
       boxesOfGone: {
+        spared: [],
         gone: [{ tree: '/tree', slice: 'b.slice' }],
         left: [
           {
@@ -203,6 +223,10 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
 describe('asRoleMechsReadout', () => {
   test('naught to tell: no line', () => {
     expect(asRoleMechsReadout({ synced: genSynced({}) })).toEqual([]);
+  });
+  test('amid a rebase that hides naught: no line', () => {
+    const synced = genSynced({ git: 'rebase' });
+    expect(asRoleMechsReadout({ synced })).toEqual([]);
   });
   for (const { description, of } of CASES)
     test(description, () => {
