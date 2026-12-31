@@ -13,6 +13,7 @@ use crate::sys;
 
 const MOUNT: &str = "/sys/fs/cgroup";
 const CONTROLLERS: [&str; 3] = ["cpu", "memory", "pids"];
+const TRIES: usize = 4;
 
 /// where a process is in that tree; none where it is gone, or the kernel has no such tree
 pub fn path_of(pid: i32) -> Option<PathBuf> {
@@ -51,8 +52,19 @@ impl Node {
         self.0.is_dir()
     }
 
-    /// this node and each one above it that isn't there, down from `base`, each able to count and cap what is below it
+    /// this node and each one above it that isn't there, down from `base`, each able to count and cap what is below it. a peer
+    /// that is over may take an empty one away as we go through it, so it is tried again
     pub fn make_below(&self, base: &Path) -> io::Result<()> {
+        for _ in 1..TRIES {
+            match self.make_each_below(base) {
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                done => return done,
+            }
+        }
+        self.make_each_below(base)
+    }
+
+    fn make_each_below(&self, base: &Path) -> io::Result<()> {
         let rest = self
             .0
             .strip_prefix(base)

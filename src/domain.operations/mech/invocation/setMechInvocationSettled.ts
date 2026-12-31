@@ -9,11 +9,15 @@ import type {
   MechOverhead,
 } from '@src/domain.objects/mech/MechInvocationRecord';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { asMechKeeperOutsideText } from '@src/domain.operations/mech/keepers/asMechKeeperOutsideText';
+import { asMechKeeperShutText } from '@src/domain.operations/mech/keepers/asMechKeeperShutText';
+import { setMechKeeperOutsideNotice } from '@src/domain.operations/mech/keepers/setMechKeeperOutsideNotice';
 import {
   type MechLedgerCheck,
   setMechLedgerRecord,
 } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
+import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 import { setMechBudgetStrike } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
@@ -174,11 +178,40 @@ export const setMechInvocationSettled = async (
           report,
           procs: told.procs,
         })
-      : asMechOutcomeText({ skill, trigg, outcome, report });
+      : told.box === 'shut' && told.verdict?.cause === 'interrupted'
+        ? asMechKeeperShutText({
+            skill,
+            trigg,
+            marker:
+              getAllMechQuarantineOrdersInReach(
+                { skill, trigg, clone: told.clone },
+                { tree, runtime: dir },
+              )[0] ?? null,
+          })
+        : asMechOutcomeText({ skill, trigg, outcome, report });
+
+  // what a keeper left where no box binds it is for the next stop too, till it is ended
+  const outside = asMechKeeperOutsideText({
+    skill,
+    outside: Array.from(told.outside, ({ pid, brief }) => ({
+      box: null,
+      noun: 'process',
+      name: brief,
+      cure: `kill ${pid}`,
+    })),
+  });
+  if (outside)
+    setMechKeeperOutsideNotice({
+      place: { tree, runtime: dir },
+      skill,
+      text: outside,
+      occurredAt: now,
+    });
   return {
     text:
       [
         ...(text ? [text] : []),
+        ...(outside ? [outside] : []),
         ...(lost === null ? [] : losses.slice(-1)),
       ].join('') || null,
     check: own.check,

@@ -7,6 +7,7 @@ use std::fs::{self, File};
 use std::path::Path;
 
 use crate::ask;
+use crate::boxes::box_around;
 use crate::cgroup::{base_of, path_of, Node};
 use crate::invoker::{Invoker, Sums};
 use crate::life::{all_dead, remove_nodes, Dead, Life, Stage};
@@ -145,6 +146,7 @@ fn clear(dead: &Dead, dir: &TreeDir, node: Option<&Node>) {
 fn line_of(dead: &Dead, dir: &TreeDir, base: &Path, node: Option<&Node>) -> String {
     let own = node.and_then(|node| Some(node.below("own")));
     let sums = node.and_then(|node| Sums::of(&node.0, base));
+    let around = node.and_then(box_around);
     let report = own.as_ref().and_then(|own| {
         let seen = Seen {
             slug: &dead.slug,
@@ -155,6 +157,7 @@ fn line_of(dead: &Dead, dir: &TreeDir, base: &Path, node: Option<&Node>) -> Stri
             before: None,
             disk: None,
             away: None,
+            kept: around.as_ref(),
         };
         Some(seen.report())
     });

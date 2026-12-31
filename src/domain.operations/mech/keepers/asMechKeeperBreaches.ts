@@ -131,7 +131,10 @@ export const asMechKeeperBreaches = (input: {
       readAt: now,
       killed: trace.ram?.killed ?? 0,
       met: trace.ram?.met ?? NONE_MET,
-      breachAt: ram.breachAt,
+
+      // a box past its depth ends with this read, so no later leak there is part of an older one by this time.
+      // and whoever was at work in it knows by this that it broke
+      breachAt: depth.breaches.length > 0 ? now : ram.breachAt,
     },
   };
 };

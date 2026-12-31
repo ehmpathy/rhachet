@@ -13,6 +13,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
 use crate::args::Ask;
+use crate::boxes::Keeps;
 use crate::first::{begin, Program};
 use crate::output::Outs;
 use crate::reap::let_go_of;
@@ -57,7 +58,8 @@ pub fn call_out(
 ) -> Result<i32, Unable> {
     let unable = |_| Unable::NoNode;
     let message = message_of(args).ok_or(Unable::NoNode)?;
-    let outs = Outs::of(ask, "").map_err(unable)?;
+    // a keeper is turned away out there, before aught of it begins
+    let outs = Outs::of(ask, "", Keeps::Naught).map_err(unable)?;
     let program = Program {
         stdout: outs.stdout,
         stderr: outs.stderr,

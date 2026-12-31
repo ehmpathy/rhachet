@@ -99,6 +99,8 @@ pub enum Go<'a> {
     Go,
     /// go, by `mech.gate fence --by` that path: it has a disk key, and no one but itself can put its fence on
     Fenced(&'a Path),
+    /// go, by `mech.gate keep --as` that text: what it leaves up is to have none of the dispatcher's files open
+    Kept(&'a str),
     No,
 }
 
@@ -109,6 +111,7 @@ pub fn tell(pipe: &Path, word: Go) -> io::Result<File> {
     let word = match word {
         Go::Go => b"go\n".to_vec(),
         Go::Fenced(by) => [b"fence ", by.as_os_str().as_bytes(), b"\n"].concat(),
+        Go::Kept(by) => format!("keep {by}\n").into_bytes(),
         Go::No => b"no\n".to_vec(),
     };
     pipe.write_all(&word)?;
@@ -141,16 +144,7 @@ pub fn begin(gate: i32, program: &Program) -> Infallible {
     if !sys::end_with_parent(gate) {
         sys::end_now(1);
     }
-    for signal in [libc::SIGPIPE, libc::SIGTTOU, libc::SIGTTIN] {
-        sys::heed(signal);
-    }
-    for signal in HEARD
-        .iter()
-        .filter(|signal| !program.ignored.contains(signal))
-    {
-        sys::heed(*signal);
-    }
-    sys::unblock_all();
+    heed_as_new(&program.ignored);
     for (out, at) in [(&program.stdout, 1), (&program.stderr, 2)] {
         if let Some(out) = out {
             sys::put_at(out, at);
@@ -161,6 +155,17 @@ pub fn begin(gate: i32, program: &Program) -> Infallible {
         let _ = fence.enter();
     }
     run_as(&program.command, &program.env)
+}
+
+/// each signal is to this process as to any that begins, but for those that are to stay ignored
+pub fn heed_as_new(ignored: &[i32]) {
+    for signal in [libc::SIGPIPE, libc::SIGTTOU, libc::SIGTTIN] {
+        sys::heed(signal);
+    }
+    for signal in HEARD.iter().filter(|signal| !ignored.contains(signal)) {
+        sys::heed(*signal);
+    }
+    sys::unblock_all();
 }
 
 /// become that command. where it isn't there, this ends as a shell would

@@ -64,6 +64,12 @@ export interface MechInvocationOfFile {
   left: string[];
   procs: MechProcLeft[];
 
+  /** each process that a keeper left up with no box around it */
+  outside: { pid: number; brief: string }[];
+
+  /** whether its box was shut with it in there, by an order and for no breach */
+  box: 'as-it-was' | 'shut';
+
   /** its line for the ledger, where a settler is to write that */
   record: MechInvocationRecord | null;
 
@@ -149,6 +155,10 @@ export const asMechInvocationOfFile = (input: {
         listens,
       },
     ]),
+    outside: of('outside').flatMap(([, pid, brief = '']) => [
+      { pid: Number(pid), brief },
+    ]),
+    box: of('shut').length > 0 ? 'shut' : 'as-it-was',
     record: record?.kind === 'invocation' ? record : null,
     settles: of('settle').length,
   };

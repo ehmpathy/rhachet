@@ -87,6 +87,31 @@ describe('asMechInvocationOfFile', () => {
       });
     });
   });
+
+  given('[case5] a keeper', () => {
+    when('[t0] it left a process with no box around it', () => {
+      then('that is told apart from one that was left by mistake', () => {
+        expect(
+          asMechInvocationOfFile({
+            text: `${BIRTH}keeps\noutside\t42\tpostgres -D\nverdict\tended\t-\n`,
+          }),
+        ).toMatchObject({
+          outside: [{ pid: 42, brief: 'postgres -D' }],
+          left: [],
+          box: 'as-it-was',
+        });
+      });
+    });
+    when('[t1] its box was shut with it in there', () => {
+      then('it says so', () => {
+        expect(
+          asMechInvocationOfFile({
+            text: `${BIRTH}keeps\nshut\tbox\nverdict\tcancelled\tinterrupted\n`,
+          }),
+        ).toMatchObject({ box: 'shut', outside: [] });
+      });
+    });
+  });
 });
 
 describe('asMechBreachOfInvocation', () => {

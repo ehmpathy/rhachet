@@ -12,6 +12,8 @@ use std::time::Duration;
 use crate::admit::{Admission, Admitted, Door, Turned, Whence};
 use crate::args::{Ask, How as Way, WordsTo};
 use crate::ask::{self, env_with};
+use crate::boxes::{self, Keeps};
+use crate::budgets::{Key, Limits};
 use crate::cgroup::{base_of, path_of, Node};
 use crate::disk::{Disk, FenceOf, Whose};
 use crate::fence::{self, Fence};
@@ -19,11 +21,15 @@ use crate::first::{exit_told, tell, turn_away, First, Go, Kin, Program, HEARD};
 use crate::hook::Under;
 use crate::inside::{call_out, exit_told_by, Caller};
 use crate::invoker::Invoker;
-use crate::life::{remove_nodes, slug_of_now, Birth, Life, Reach};
-use crate::output::Outs;
+use crate::life::{remove_nodes, slug_of_now, Birth, BoxNow, Life, Reach};
+use crate::marker::Marker;
+use crate::output::{kept_text, read_back, Back, Handed, Outs, Stream};
 use crate::place::TreeDir;
+use crate::ready::{keeps_of, ready, Ready};
 use crate::reap::{let_go_of, put_on_record, reap, Owed};
 use crate::record::{Before, By, Line, Seen};
+use crate::relay::{Relay, Wards};
+use crate::settle::settle_unwaited;
 use crate::sums::{keep_caps, Children};
 use crate::sys::{self, KernelText};
 use crate::text::{path_segment, Mech, TriggKind};
@@ -119,6 +125,21 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
             Whence::Open
         },
     };
+    let turn_away = |turned: Turned, words: &mut Words| {
+        // calls are the lane that a skill's own width is for
+        let owed = if turned.cause == Refused::SkillFull && ask.kind == TriggKind::Call {
+            Owed::Settler
+        } else {
+            Owed::Record
+        };
+        if let Some(under) = &under {
+            under.note_stopped(&format!("refused {}", turned.cause.word()));
+        }
+        words.refused(turned.cause);
+        leave_unrun(&way);
+        words.say(&put_refused_on_record(ask, &dir, &turned, owed));
+        Ok(CODE_REFUSED)
+    };
     let Admitted {
         budgets,
         spot,
@@ -127,37 +148,52 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         waited_us,
     } = match door.admit(ask.within)? {
         Admission::In(admitted) => admitted,
-        admission @ (Admission::Refused(_) | Admission::Gone(_)) => {
-            let (turned, owed) = match admission {
-                // calls are the lane that a skill's own width is for, and whoever gave up has asked for naught
-                Admission::Refused(turned)
-                    if turned.cause == Refused::SkillFull && ask.kind == TriggKind::Call =>
-                {
-                    (turned, Owed::Settler)
-                }
-                Admission::Refused(turned) | Admission::Gone(turned) => (turned, Owed::Record),
-                Admission::In(_) => return Err(Unable::NoStart),
-            };
-            if let Some(under) = &under {
-                under.note_stopped(&format!("refused {}", turned.cause.word()));
-            }
-            words.refused(turned.cause);
-            leave_unrun(&way);
-            words.say(&put_refused_on_record(ask, &dir, &turned, owed));
-            return Ok(CODE_REFUSED);
-        }
+        Admission::Refused(turned) | Admission::Gone(turned) => return turn_away(turned, words),
     };
+    // what broke in a box as no one looked is struck for by whoever comes by, and no one waits on that
+    let broken = boxes::all_owed(&budgets, &dir.tree, &base, &ask.mech);
+    if !broken.is_empty() {
+        settle_unwaited(&dir, &base, &broken);
+    }
+    let wards = Wards {
+        signals: &signals,
+        invoker: invoker_over.as_ref(),
+    };
+    let Some(ready) = ready(ask, &dir, &base, &budgets, spot, &wards) else {
+        if let Some(marker) = Marker::of(ask, &dir) {
+            marker.count_refused();
+        }
+        let turned = Turned {
+            cause: Refused::Quarantined,
+            waited_us,
+            limits: Limits::default(),
+            at_work: None,
+        };
+        return turn_away(turned, words);
+    };
+    let Ready {
+        spot,
+        limits,
+        kept,
+        mut relay,
+        unkept,
+        env: env_of_engines,
+        mut said,
+        early,
+    } = ready;
+    let keeps = keeps_of(ask, &budgets);
     let slug = slug_of_now();
     let node = spot.above.below(&slug);
     let own = node.below("own");
-    let limits = budgets.of_invocation(ask);
-    let reach = if limits.has_any() || spot.sums.reaches() {
+    // a box may have no cap, and be shut all the same
+    let reach = if limits.has_any() || spot.sums.reaches() || kept.is_some() {
         Reach::Reached
     } else {
         Reach::Unreached
     };
     own.make_below(&base).map_err(|_| Unable::NoNode)?;
-    let mut unkept = own.cap(&limits);
+    let mut unkept: Vec<Key> = unkept;
+    unkept.extend(own.cap(&limits));
     unkept.extend(keep_caps(&spot.sums, &mut children));
     let own_dir = own_dir_of(&ask.mech, &dir);
     let mut disk = None;
@@ -192,6 +228,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         node: Some(&node),
         limits: &limits,
         reach,
+        keeps,
         places: &places,
     };
     let life = Life::begin(&dir, &birth).map_err(|_| {
@@ -224,7 +261,8 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         Way::Start(_) => Kin::Child,
         Way::Join { .. } | Way::Over(_) => Kin::Peer,
     };
-    let outs = Outs::of(ask, &slug).map_err(|_| undo(Unable::NoStart))?;
+    let outs = Outs::of(ask, &slug, keeps).map_err(|_| undo(Unable::NoStart))?;
+    let mut handed = None;
     let before = Before::of(&spot.sums.at, widths);
     let begun = match way {
         Way::Start(command) => {
@@ -247,6 +285,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
                     &own_dir,
                     temp.as_deref(),
                     calls.as_ref().and_then(|calls| Some(calls.path.as_path())),
+                    &env_of_engines,
                 ),
                 ignored: kept_ignored,
                 stdout: outs.stdout,
@@ -272,8 +311,13 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
             words.began();
             // its file says so after the word: with no such line, no one was told, and that shell is the dispatcher's to run
             life.note(&["began"]);
-            let word = match (&disk, &calls) {
-                (Some(_), Some(calls)) => Go::Fenced(&calls.path),
+            let by_name = kept_text(&slug, &env_of_engines);
+            let word = match (&disk, &calls, keeps) {
+                (Some(_), Some(calls), _) => Go::Fenced(&calls.path),
+                (_, _, Keeps::Up) => {
+                    handed = Some(Handed::of(pid));
+                    Go::Kept(&by_name)
+                }
                 _ => Go::Go,
             };
             tell(&go, word).and_then(|go| Ok((first, Some(go))))
@@ -296,6 +340,10 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         // a gate may outlive its invoker, and `$(rhx a)` waits till each end of its stdout is closed
         let _ = let_go_of(&[0, 1]);
     }
+    // whoever pressed a key as we waited meant this one, which was no process yet. from us, it is passed on
+    for signal in early {
+        sys::signal_to(sys::own_pid(), signal);
+    }
 
     // what its event has left goes by the gate's own start, so the wait for room is in it
     let within = ask.within.and_then(|span| {
@@ -308,6 +356,8 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         limits,
         reach,
         life,
+        keeps,
+        kept,
         sums: &spot.sums,
         span,
         shell: ask.shell.as_deref(),
@@ -328,6 +378,17 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         return Ok(CODE_UNABLE);
     };
     drop(go);
+    if let Some(relay) = &mut relay {
+        relay.tell_over();
+    }
+    if let Some(kept) = &subject.kept {
+        if outcome.how != How::Ended {
+            kept.calls(&slug).kill();
+        }
+        if outcome.how == How::BoxKill {
+            settle_unwaited(&dir, &base, &[kept.job()]);
+        }
+    }
     let on_disk = eyes.disk.take().and_then(|disk| {
         if disk.fence() == FenceOf::On {
             return Some(disk.seen(outcome.wall_us));
@@ -349,10 +410,17 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         before: Some(&before),
         disk: on_disk.as_ref(),
         away: outcome.away,
+        kept: subject.kept.as_ref().and_then(|kept| Some(&kept.node)),
     }
     .report();
     subject.life.note(&["over"]);
     remove_nodes(&subject.node);
+    if let Some(kept) = &subject.kept {
+        kept.calls(&slug).remove();
+    }
+    if let Some(handed) = handed {
+        handed.give_back(&slug);
+    }
     if let Some(temp) = temp {
         let _ = fs::remove_dir_all(temp);
     }
@@ -365,6 +433,9 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     words.over(outcome.how);
     if let Some(tail) = eyes.stderr.take() {
         words.err(&tail.last());
+    }
+    if outs.back == Back::Yes && outcome.code != 0 {
+        words.err(&read_back(&slug, Stream::Stderr));
     }
     let exit = match (kin, outcome.how) {
         (Kin::Peer, How::Ended) => match ask.words {
@@ -385,12 +456,19 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         by: By::Gate,
     }
     .text();
-    let owed = match (outcome.how, outcome.left, reach) {
-        (How::Ended, Left::Some, Reach::Reached) => Owed::Settler,
-        (How::Ended | How::Interrupted | How::TimedOut, _, _) => Owed::Record,
+    // what a keeper left outside of any box is told of; and why its box was shut
+    let is_told = reach == Reach::Reached || keeps == Keeps::Up;
+    let owed = match (outcome.how, outcome.left) {
+        (How::Ended, Left::Some) if is_told => Owed::Settler,
+        (How::Interrupted, _) if told.box_now == BoxNow::Shut => Owed::Settler,
+        (How::Ended | How::Interrupted | How::TimedOut, _) => Owed::Record,
         _ => Owed::Settler,
     };
     let wanted = door.wanted_after(&slug, &spot);
+    said.extend(relay.map_or_else(Vec::new, Relay::last_said));
+    for text in said {
+        words.say(&text);
+    }
     words.say(&put_on_record(
         subject.life,
         &slug,
@@ -415,6 +493,7 @@ fn put_refused_on_record(ask: &Ask, dir: &TreeDir, turned: &Turned, owed: Owed) 
             node: None,
             limits: &turned.limits,
             reach: Reach::Reached,
+            keeps: Keeps::Naught,
             places: &[],
         },
     );
@@ -502,7 +581,13 @@ fn temp_dir_in(own_dir: &Path, slug: &str) -> Option<PathBuf> {
 }
 
 /// the env it was called with, its own dir, and our stand-ins ahead on the `PATH`
-fn env_of(own_dir: &Path, temp: Option<&Path>, calls: Option<&Path>) -> Vec<KernelText> {
+/// and what a keeper's engines are to be found by
+fn env_of(
+    own_dir: &Path,
+    temp: Option<&Path>,
+    calls: Option<&Path>,
+    engines: &[(String, String)],
+) -> Vec<KernelText> {
     let refuse = std::env::current_exe()
         .ok()
         .and_then(|gate| Some(gate.parent()?.join("mech.refuse")))
@@ -517,10 +602,13 @@ fn env_of(own_dir: &Path, temp: Option<&Path>, calls: Option<&Path>) -> Vec<Kern
             path.as_deref().and_then(|path| Some(Path::new(path))),
         ),
     ];
-    let named: Vec<(&str, &Path)> = named
+    let mut named: Vec<(&str, &Path)> = named
         .into_iter()
         .filter_map(|(name, value)| Some((name, value?)))
         .collect();
+    for (name, value) in engines {
+        named.push((name, Path::new(value)));
+    }
     env_with(sys::own_env(), &named)
 }
 

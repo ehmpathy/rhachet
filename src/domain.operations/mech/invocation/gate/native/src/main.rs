@@ -9,6 +9,7 @@ mod admit;
 mod args;
 mod ask;
 mod away;
+mod boxes;
 mod budgets;
 mod cgroup;
 mod count;
@@ -25,9 +26,12 @@ mod marker;
 mod output;
 mod place;
 mod procs;
+mod ready;
 mod reap;
 mod record;
+mod relay;
 mod settle;
+mod slices;
 mod sources;
 mod start;
 mod sums;
@@ -50,6 +54,7 @@ fn run() -> i32 {
         "start" => start::run(args::of_start(rest), rest),
         "join" => start::run(args::of_join(rest), rest),
         "fence" => ask::become_fenced(rest),
+        "keep" => output::become_kept(rest),
         "pipes" => pipes(rest),
         "room" => width::room(rest),
         "procs" => procs::procs(rest),

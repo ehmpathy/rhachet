@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use crate::args::{Ask, Strikes};
+use crate::boxes::{calls_beside, Keeps};
 use crate::budgets::{Key, Limits};
 use crate::cgroup::Node;
 use crate::place::TreeDir;
@@ -48,6 +49,7 @@ pub struct Birth<'a> {
     pub node: Option<&'a Node>,
     pub limits: &'a Limits,
     pub reach: Reach,
+    pub keeps: Keeps,
     pub places: &'a [Place],
 }
 
@@ -103,6 +105,9 @@ impl Life {
         }
         if birth.reach == Reach::Unreached {
             text.push_str("unreached\n");
+        }
+        if birth.keeps == Keeps::Up {
+            text.push_str("keeps\n");
         }
         let mut file = sys::file_unnamed_in(&dir.invocations())?;
         if !sys::try_lock(&file) {
@@ -200,8 +205,18 @@ pub struct Told {
     pub places: Vec<(String, Option<u64>)>,
     pub stage: Stage,
     pub reach: Option<Reach>,
+    pub keeps: Keeps,
+    pub box_now: BoxNow,
     /// how often a settler was tried
     pub settles: u64,
+}
+
+/// was its box shut with it in there, by an order?
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BoxNow {
+    #[default]
+    AsItWas,
+    Shut,
 }
 
 /// how far along it is
@@ -247,6 +262,8 @@ impl Told {
                     told.reach.get_or_insert(Reach::Reached);
                 }
                 "unreached" => told.reach = Some(Reach::Unreached),
+                "keeps" => told.keeps = Keeps::Up,
+                "shut" => told.box_now = BoxNow::Shut,
                 "value" => told
                     .values
                     .extend(Key::of(&at(1)).zip(Some(at(2).parse().ok()))),
@@ -336,12 +353,23 @@ impl Dead {
         node.starts_with(base).then(|| Node(node.clone()))
     }
 
-    /// end what its gate would have
+    /// end what its gate would have. what is there still of a keeper that ended by itself, or by a ctrl-c, is what it keeps up
     pub fn end(&self, node: &Node) {
         let is_ours = self.told.reach == Some(Reach::Reached) && self.told.stage > Stage::Unbegun;
-        if is_ours && node.is_there() {
+        if !is_ours {
+            return;
+        }
+        let is_left_on_purpose = self.told.keeps == Keeps::Up
+            && matches!(
+                &self.told.verdict,
+                Some((how, cause)) if how == "ended" || cause.as_deref() == Some("interrupted")
+            );
+        if !is_left_on_purpose && node.is_there() {
             node.kill();
             node.wait_empty(Duration::from_secs(1));
+        }
+        if let (Some(calls), false) = (calls_beside(node), is_left_on_purpose) {
+            calls.below(&self.slug).kill();
         }
     }
 }

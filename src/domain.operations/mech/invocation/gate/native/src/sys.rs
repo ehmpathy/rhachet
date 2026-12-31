@@ -317,6 +317,11 @@ pub fn end_with_parent(parent: i32) -> bool {
     parent_pid() == parent
 }
 
+/// from here on no terminal is ours, so no key pressed there reaches us
+pub fn leave_terminal() {
+    unsafe { libc::setsid() };
+}
+
 // ---- signals ----
 
 fn set_of(signals: &[i32]) -> libc::sigset_t {

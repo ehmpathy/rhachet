@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use crate::ask::Door;
 use crate::away::{AwayUse, Lookout, Stuck, Then};
+use crate::boxes::{met_by, Keeps, Kept};
 use crate::budgets::{Key, Limits};
 use crate::cgroup::{Node, Watch};
 use crate::disk::{Disk, Full, OnFull};
@@ -36,6 +37,10 @@ pub struct Subject<'a> {
     pub limits: Limits,
     pub reach: Reach,
     pub life: Life,
+    /// does it leave aught up, on purpose?
+    pub keeps: Keeps,
+    /// the box it is in, where it is a keeper that got one
+    pub kept: Option<Kept>,
     pub sums: &'a SumCaps,
     /// a hook's own time, by what it declared or by what its event has left
     pub span: Option<Duration>,
@@ -66,10 +71,6 @@ impl SumCaps {
     pub fn reaches(&self) -> bool {
         self.role.has_any_but_disk() || self.repo.has_any_but_disk()
     }
-}
-
-fn met_by(node: &Node) -> u64 {
-    node.figure_of("memory.events.local", "oom").unwrap_or(0)
 }
 
 /// what the gate has open for as long as it watches
@@ -195,6 +196,15 @@ pub enum Left {
 struct WayOut {
     how: How,
     code: i32,
+    cut: Cut,
+}
+
+/// what goes with it, where it won't end by itself
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Cut {
+    Whole,
+    /// its first process alone: whoever pressed ctrl-c on a keeper wants no more of the call, and its server is no part of that
+    First,
 }
 
 struct Clocks {
@@ -301,10 +311,14 @@ enum Within {
 pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
     let mut clocks = Clocks::start(subject)?;
     let ram = Watch::of(&subject.own, "memory.events");
-    let depth = subject
-        .limits
-        .get(Key::Depth)
-        .and_then(|_| Watch::of(&subject.own, "pids.events"));
+    // the kernel counts a fork that its box refused at its own node too
+    let depth = (subject.limits.get(Key::Depth).is_some() || subject.kept.is_some())
+        .then(|| Watch::of(&subject.own, "pids.events"))
+        .flatten();
+    let box_ram = subject
+        .kept
+        .as_ref()
+        .and_then(|kept| Watch::of(&kept.node, "memory.events"));
     let fd_of = |watch: &Option<Watch>| watch.as_ref().map_or(-1, |watch| watch.as_raw_fd());
     let mut invoker = eyes.invoker.as_ref().map_or(-1, |fd| fd.as_raw_fd());
     let mut shell = eyes.under.map_or(-1, |under| under.shell_fd());
@@ -344,6 +358,7 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
             (pause, sys::READABLE),
             (eyes.door.as_ref().map_or(-1, Door::fd), sys::READABLE),
             (lookout.timer_fd(), sys::READABLE),
+            (unless_known(fd_of(&box_ram)), sys::CHANGED),
         ];
         on.extend(
             lookout
@@ -352,7 +367,7 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
                 .zip(std::iter::repeat(sys::CHANGED)),
         );
         let due = sys::wait_any(&on, None);
-        let [signal, first, stderr, invoker_gone, shell_gone, span, wall, cpu, grace, ram_met, depth_met, asked, scanned, paid, called, look, ref moved @ ..] =
+        let [signal, first, stderr, invoker_gone, shell_gone, span, wall, cpu, grace, ram_met, depth_met, asked, scanned, paid, called, look, box_met, ref moved @ ..] =
             due[..]
         else {
             continue;
@@ -395,6 +410,7 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
                         way_out = Some(WayOut {
                             how: How::Interrupted,
                             code: 128 + signal,
+                            cut: cut_by_invoker(subject),
                         });
                         clocks.grace.set(limits::SIGNAL_WAIT.span());
                     }
@@ -447,7 +463,18 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
         // its shell is the invoker too, more often than not, and why that one went says more than that it did
         if invoker_gone && !hook_timed_out {
             if subject.reach == Reach::Reached {
-                way_out = Some(cut_short(subject, How::Interrupted, 128 + libc::SIGHUP));
+                way_out = Some(match cut_by_invoker(subject) {
+                    Cut::Whole => cut_short(subject, How::Interrupted, 128 + libc::SIGHUP),
+                    // what it keeps up is freed by no one here
+                    Cut::First => {
+                        subject.life.verdict(How::Interrupted);
+                        WayOut {
+                            how: How::Interrupted,
+                            code: 128 + libc::SIGHUP,
+                            cut: Cut::First,
+                        }
+                    }
+                });
                 break false;
             }
             invoker = -1;
@@ -497,18 +524,29 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
                 }
             }
         }
-        if depth_met && is_past_depth(subject) {
-            way_out = Some(cut_short(subject, How::Broke(Key::Depth), 0));
+        if box_met && subject.kept.as_ref().is_some_and(Kept::is_past_ram) {
+            // the box lost a process: this one's, or what it is at work on. either way its work there is lost
+            way_out = Some(cut_short(subject, How::BoxKill, 0));
+            break false;
+        }
+        if let (true, Some(how)) = (depth_met, past_depth(subject)) {
+            way_out = Some(cut_short(subject, how, 0));
             break false;
         }
     };
 
     // it is still there: the kernel ends it, and all else in its node, at once
+    let cut = way_out.as_ref().map_or(Cut::Whole, |out| out.cut);
     if !exit {
         // and whatever was moved since the last look, wherever that is
         lookout.look(&subject.node, &subject.own, eyes.first.pid);
-        subject.node.kill();
-        lookout.kill();
+        match cut {
+            Cut::Whole => {
+                subject.node.kill();
+                lookout.kill();
+            }
+            Cut::First => sys::signal_to(eyes.first.pid, libc::SIGKILL),
+        }
     }
     let ended = eyes.first.exit();
     let (wall_us, ended_ns) = (clocks.used_ns() / 1000, sys::wall_ns());
@@ -539,8 +577,11 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
     if how == How::Ended {
         subject.life.verdict(how);
     }
+    // what a keeper leaves up is what it is for, where it ended by itself, or by whoever called
+    let stays_up = subject.keeps == Keeps::Up
+        && (how == How::Ended || (how == How::Interrupted && (exit || cut == Cut::First)));
     // where we chose to end it, by an init's wall, all of it goes, budget or none
-    if subject.reach == Reach::Reached || !exit {
+    if !stays_up && (subject.reach == Reach::Reached || !exit) {
         if how == How::Interrupted && subject.node.has_process() {
             note_freed(subject);
         }
@@ -577,7 +618,19 @@ fn note_unbound(subject: &Subject, stuck: &mut Stuck) {
 
 fn cut_short(subject: &Subject, how: How, code: i32) -> WayOut {
     conclude(subject, how);
-    WayOut { how, code }
+    WayOut {
+        how,
+        code,
+        cut: Cut::Whole,
+    }
+}
+
+/// what goes where whoever called wants no more of it
+fn cut_by_invoker(subject: &Subject) -> Cut {
+    match subject.keeps {
+        Keeps::Up => Cut::First,
+        Keeps::Naught => Cut::Whole,
+    }
 }
 
 /// a verdict and its figures are written before the kill: a gate that dies between the two leaves the strike for a peer to write
@@ -630,6 +683,16 @@ pub fn cache_of(node: &Node) -> u64 {
 fn judge(subject: &Subject, eyes: &Eyes, ended: Option<Exit>, heard: bool) -> How {
     // of a peer, no one here knows whether a signal ended it, so it is asked of each
     if !matches!(ended, Some(Exit::Code(_))) {
+        // its box was ended with it in there: for a breach that a peer read first, or by an order that is no breach of anyone's
+        if let Some(kept) = subject.kept.as_ref().filter(|kept| kept.is_shut()) {
+            if kept.has_broken() {
+                conclude(subject, How::BoxKill);
+                return How::BoxKill;
+            }
+            subject.life.note(&["shut", "box"]);
+            subject.life.verdict(How::Interrupted);
+            return How::Interrupted;
+        }
         // whoever ends an invocation above says so in its file first, and that one kill ended this one too
         if heard || is_cut_above(&subject.node.0) || is_over_now(eyes) {
             subject.life.verdict(How::Interrupted);
@@ -642,9 +705,9 @@ fn judge(subject: &Subject, eyes: &Eyes, ended: Option<Exit>, heard: bool) -> Ho
             return how;
         }
     }
-    if subject.limits.get(Key::Depth).is_some() && is_past_depth(subject) {
-        conclude(subject, How::Broke(Key::Depth));
-        return How::Broke(Key::Depth);
+    if let Some(how) = past_depth(subject) {
+        conclude(subject, how);
+        return how;
     }
     How::Ended
 }
@@ -680,6 +743,9 @@ fn ram_spent(subject: &Subject) -> Option<How> {
     if rose(0, &subject.own) {
         return Some(How::Broke(Key::Ram));
     }
+    if subject.kept.as_ref().is_some_and(Kept::is_past_ram) {
+        return Some(How::BoxKill);
+    }
     let by = |limits: &Limits| {
         let peak = subject.node.figure("memory.peak").unwrap_or(0);
         match limits.count(Key::Ram) {
@@ -693,18 +759,30 @@ fn ram_spent(subject: &Subject) -> Option<How> {
     rose(2, &sums.at.tree).then(|| How::RepoSpent(by(&sums.repo)))
 }
 
-/// the kernel counts a refused fork at whoever forked, whichever cap above refused it. so its own is asked for its most too
-fn is_past_depth(subject: &Subject) -> bool {
-    let refused = subject.own.figure_of("pids.events", "max").unwrap_or(0) > 0;
-    let most = subject.own.figure("pids.peak");
-    refused
-        && most
-            .zip(subject.limits.count(Key::Depth))
-            .is_none_or(|(most, limit)| most >= limit)
+/// the kernel counts a refused fork at whoever forked, whichever cap above refused it. so each cap is asked for its most too
+fn past_depth(subject: &Subject) -> Option<How> {
+    if subject.own.figure_of("pids.events", "max").unwrap_or(0) == 0 {
+        return None;
+    }
+    if let Some(limit) = subject.limits.count(Key::Depth) {
+        let most = subject.own.figure("pids.peak");
+        if most.is_none_or(|most| most >= limit) {
+            return Some(How::Broke(Key::Depth));
+        }
+    }
+    subject
+        .kept
+        .as_ref()
+        .is_some_and(Kept::is_past_depth)
+        .then_some(How::BoxKill)
 }
 
 /// what it left alive as it ended by itself, read before anyone ends that. a child that is about to end too has a moment for it
 fn note_left(subject: &Subject, eyes: &mut Eyes, lookout: &mut Lookout) -> Left {
+    // in its box, what a keeper leaves is that box's
+    if subject.kept.is_some() {
+        return Left::None;
+    }
     let is_out = !subject.node.has_process() || is_out_within(subject, eyes, LAST_OUT_WAIT);
     lookout.read();
     let mut all = lookout.procs();
@@ -712,6 +790,14 @@ fn note_left(subject: &Subject, eyes: &mut Eyes, lookout: &mut Lookout) -> Left 
         return Left::None;
     }
     all.extend(Proc::all_in(&subject.node));
+    if subject.keeps == Keeps::Up {
+        // it had no box to go in, so no limit but its own binds what stays
+        for one in &all {
+            let (pid, brief) = (one.pid.to_string(), one.brief());
+            subject.life.note(&["outside", &pid, &brief]);
+        }
+        return Left::Some;
+    }
     let mut briefs: Vec<String> = all.iter().flat_map(|one| [one.brief()]).collect();
     briefs.sort_unstable();
     briefs.dedup();

@@ -21,9 +21,11 @@ import {
   readdirSync,
   readFileSync,
   rmdirSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import type { genSampleSystemdUser } from './genSampleSystemdUser';
 
 /** a skill of the sample repo that says naught of a budget */
 export const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
@@ -90,7 +92,11 @@ export interface MechHookJoined {
 export const genSampleMechGate = async (input: {
   slug: string;
   files: Partial<Record<keyof typeof SAMPLE_MECH_FILES, string[]>>;
+
+  /** this person's own systemd, where the repo has a keeper or a sum. without it, the gate finds none here */
+  systemd?: ReturnType<typeof genSampleSystemdUser>;
 }) => {
+  const { systemd } = input;
   const repo = genSampleRepoWithMechs(input);
   const dir = genTempDir({ slug: `${input.slug}-gate` });
   const gate = join(dir, 'mech.gate');
@@ -131,11 +137,34 @@ export const genSampleMechGate = async (input: {
   };
   await compile();
 
-  const runtime = genTempDir({ slug: `${input.slug}-run` });
+  const runtime =
+    systemd?.runtime ?? genTempDir({ slug: `${input.slug}-run` });
   const tree8 = asMechTreeHash({ path: repo.gitroot });
   const runtimeOfTree = join(runtime, 'rhachet', tree8);
   const nodes = join(getOneNodeOfUser(), 'rhachet', tree8);
-  const envOfOwn = { ...process.env, XDG_RUNTIME_DIR: runtime, HOME: home };
+  const nodesOfSlices = join(
+    getOneNodeOfUser(),
+    'rhachet.slice',
+    `rhachet-${tree8}.slice`,
+  );
+  const envOfOwn = {
+    ...process.env,
+    XDG_RUNTIME_DIR: runtime,
+    HOME: home,
+    ...(systemd ? { PATH: systemd.path } : {}),
+  };
+
+  // a drop-in is of use only where this person's systemd looks for it
+  if (systemd) {
+    const units = join(process.env.HOME ?? '', '.config/systemd/user');
+    mkdirSync(units, { recursive: true });
+    mkdirSync(join(home, '.config/systemd'), { recursive: true });
+    symlinkSync(units, join(home, '.config/systemd/user'));
+  }
+  const getAllNodesHere = (): string[] => [
+    ...getAllNodesIn(nodes),
+    ...getAllNodesIn(nodesOfSlices),
+  ];
 
   /** the whole command of one, for whoever is to start it */
   const asCommandOf = (
@@ -208,7 +237,7 @@ export const genSampleMechGate = async (input: {
       'bash',
       [
         '-c',
-        'read -r word by < "$0"; case "$word" in go) eval "$1" ;; fence) exec "$2" fence --by "$by" -- bash -c "$1" ;; esac',
+        'read -r word by < "$0"; case "$word" in go) eval "$1" ;; fence) exec "$2" fence --by "$by" -- bash -c "$1" ;; keep) exec "$2" keep --as "$by" -- bash -c "$1" ;; esac',
         go,
         ask.does,
         gate,
@@ -356,11 +385,11 @@ export const genSampleMechGate = async (input: {
 
     /** the nodes of invocations that are there still */
     getAllNodes: (): string[] =>
-      getAllNodesIn(nodes).filter((node) => /\/[0-9a-f]{8}-\d+-\d+$/.test(node)),
+      getAllNodesHere().filter((node) => /\/[0-9a-f]{8}-\d+-\d+$/.test(node)),
 
     /** the pids in any node of this repo */
     getAllPids: (): number[] =>
-      getAllNodesIn(nodes).flatMap((node) =>
+      getAllNodesHere().flatMap((node) =>
         Array.from(
           readFileSync(join(node, 'cgroup.procs'), 'utf8')
             .split('\n')
@@ -369,10 +398,15 @@ export const genSampleMechGate = async (input: {
         ),
       ),
     nodes,
+    nodesOfSlices,
+    tree8,
     runtimeOfTree,
 
     /** end what is left, and take its nodes away */
     teardown: (): void => {
+      if (existsSync(nodesOfSlices))
+        writeFileSync(join(nodesOfSlices, 'cgroup.kill'), '1');
+      systemd?.teardown([tree8]);
       if (!existsSync(nodes)) return;
       writeFileSync(join(nodes, 'cgroup.kill'), '1');
       const all = getAllNodesIn(nodes).reverse();

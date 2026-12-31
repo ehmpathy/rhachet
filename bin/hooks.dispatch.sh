@@ -256,7 +256,7 @@ for (( __rhx_dispatch_i = 0; __rhx_dispatch_i < __rhx_dispatch_n; __rhx_dispatch
       { printf '%s\n' "${BASHPID} ${__rhx_dispatch_argv[19]}" > "$__rhx_dispatch_d/shell" && : > "$__rhx_dispatch_d/timedout"; } 2> /dev/null || __rhx_dispatch_d=''
     fi
 
-    # its gate's word: go, or go behind a disk fence. a dispatcher that is gone says naught, so the sleep has an end
+    # its gate's word: go, or go behind a disk fence, or as a keeper. a dispatcher that is gone says naught, so the sleep has an end
     __rhx_dispatch_by=()
     if [[ "${__rhx_dispatch_gated[__rhx_dispatch_i]:-}" == 1 ]]; then
       __rhx_dispatch_word=''
@@ -265,6 +265,8 @@ for (( __rhx_dispatch_i = 0; __rhx_dispatch_i < __rhx_dispatch_n; __rhx_dispatch
       case "$__rhx_dispatch_word" in
         go) ;;
         fence) __rhx_dispatch_by=("$__rhx_dispatch_gate" fence --by "$__rhx_dispatch_f" --) ;;
+        # a keeper's server may write on long after this event, so its output goes where no one waits for its end
+        keep) __rhx_dispatch_by=("$__rhx_dispatch_gate" keep --as "$__rhx_dispatch_f" --) ;;
         *) exit 1 ;;
       esac
     fi
@@ -294,7 +296,7 @@ for (( __rhx_dispatch_i = 0; __rhx_dispatch_i < __rhx_dispatch_n; __rhx_dispatch
     # a file with a shebang other than bash runs as its own process, as rhx ran it
     [[ "$__rhx_dispatch_k" == exec ]] && exec "${__rhx_dispatch_by[@]}" "$@"
 
-    # bash < 5: no BASH_ARGV0, so the rule runs as `bash <path>`; a fence, too, is around a process of its own
+    # bash < 5: no BASH_ARGV0, so the rule runs as `bash <path>`; a fence, or a keeper's output, is around a process of its own too
     [[ "$__rhx_dispatch_sourced" == 0 || "${#__rhx_dispatch_by[@]}" != 0 ]] && exec "${__rhx_dispatch_by[@]}" bash "$@"
 
     # bash ≥ 5: source the rule with $0 set to its path, as its own process would see it, once this

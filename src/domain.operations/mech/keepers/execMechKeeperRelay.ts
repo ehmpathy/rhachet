@@ -1,7 +1,6 @@
 import { MalfunctionError } from 'helpful-errors';
 import { type IsoDuration, type IsoTimeStamp, toMilliseconds } from 'iso-time';
 
-import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
 import type {
@@ -17,6 +16,7 @@ import {
 } from './asMechKeeperOutsideText';
 import type { ContextMechKeeper } from './genContextMechKeeper';
 import { genMechKeeperBox } from './genMechKeeperBox';
+import { setMechKeeperOutsideNotice } from './setMechKeeperOutsideNotice';
 
 /**
  * .what = one word of the relay's to the gate it is beside
@@ -64,19 +64,18 @@ export const execMechKeeperRelay = async (
   const { skill } = input;
   const { keeper, engines, tell } = context;
 
-  // each engine is asked at once with the box, so none adds to its wait
-  const [made, reached] = await Promise.all([
-    getMadeOrWhyNot(input, keeper),
-    Promise.all(
-      Array.from(engines, async (engine) => ({
-        engine,
-        reach: await withinEngineWait<MechKeeperEngineReach>({
-          work: engine.getOneReach(),
-          late: 'mute',
-        }),
-      })),
-    ),
-  ]);
+  // each engine is asked at once with the box. that one is told of first: the gate gives a slow engine more time,
+  // and a slow systemd none
+  const reachedSoon = Promise.all(
+    Array.from(engines, async (engine) => ({
+      engine,
+      reach: await withinEngineWait<MechKeeperEngineReach>({
+        work: engine.getOneReach(),
+        late: 'mute',
+      }),
+    })),
+  );
+  const made = await getMadeOrWhyNot(input, keeper);
   if (made?.kind === 'quarantined') {
     tell({ word: 'quarantined' });
     return tell({ word: 'ready' });
@@ -92,7 +91,7 @@ export const execMechKeeperRelay = async (
 
   // a stand-in for each whose processes can be put in there
   const standIns: MechKeeperEngineStandIn[] = [];
-  for (const { engine, reach } of reached) {
+  for (const { engine, reach } of await reachedSoon) {
     const standIn =
       reach === 'boxable'
         ? await withinEngineWait({
@@ -124,7 +123,12 @@ export const execMechKeeperRelay = async (
   );
   const text = asMechKeeperOutsideText({ skill, outside: outside.flat() });
   if (text) tell({ word: 'said', text });
-  setNoticeOfOutside({ skill, text, occurredAt }, keeper);
+  setMechKeeperOutsideNotice({
+    place: { tree: keeper.tree.tree, runtime: keeper.tree.dir },
+    skill,
+    text,
+    occurredAt,
+  });
   await Promise.all(Array.from(standIns, (one) => one.close()));
 };
 
@@ -146,29 +150,6 @@ const getMadeOrWhyNot = async (
     if (!(error instanceof MalfunctionError)) throw error;
     return { kind: 'unmade', why: error.message };
   }
-};
-
-/** one notice per keeper: the newest, or none once naught is outside */
-const setNoticeOfOutside = (
-  input: { skill: string; text: string | null; occurredAt: IsoTimeStamp },
-  context: ContextMechKeeper,
-): void => {
-  const { skill, text, occurredAt } = input;
-  const place = { tree: context.tree.tree, runtime: context.tree.dir };
-  const older = daoMechNotice.get
-    .all({ place })
-    .filter(
-      ({ notice }) =>
-        notice.kind === 'process-outside' && notice.skill === skill,
-    );
-  if (older.length === 0 && !text) return;
-  const path = text
-    ? daoMechNotice.set({
-        place,
-        notice: { kind: 'process-outside', occurredAt, skill, text },
-      }).path
-    : null;
-  for (const one of older) if (one.path !== path) daoMechNotice.del(one);
 };
 
 /** what an engine answers, or `late` where it takes longer than any of them may, or fails */

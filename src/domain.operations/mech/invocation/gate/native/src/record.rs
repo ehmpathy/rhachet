@@ -62,6 +62,8 @@ pub struct Seen<'a> {
     pub disk: Option<&'a DiskSeen>,
     /// what it used where a tool of the box moved it; none where naught of it was moved
     pub away: Option<AwayUse>,
+    /// a keeper's box, where it was in one
+    pub kept: Option<&'a Node>,
 }
 
 fn disk_use(of: &DiskUse) -> String {
@@ -209,9 +211,34 @@ impl Seen<'_> {
         object(&[
             ("load1", or_null(load)),
             ("sums", or_null(sums)),
-            ("box", or_null(None)),
+            ("box", or_null(self.kept.and_then(|node| self.of_box(node)))),
             ("disk", or_null(disk)),
         ])
+    }
+
+    /// how full its box is, as `getOneMechBoxUse` has it too; none where that is gone by now
+    fn of_box(&self, node: &Node) -> Option<String> {
+        let ram = object(&[
+            ("now", bytes_of(node.figure("memory.current"))),
+            ("max", bytes_of(node.figure("memory.peak"))),
+            ("cache", bytes_of(Some(cache_of(node)))),
+        ]);
+        let depth = object(&[
+            ("now", tasks_of(node.figure("pids.current"))),
+            ("max", tasks_of(node.figure("pids.peak"))),
+        ]);
+        let cpu = cpu_us_of(node).and_then(|us| Some(span(us, Grain::Ms)));
+        let mut by_budget = Vec::new();
+        if let Some(us) = node.figure_of("cpu.stat", "throttled_usec") {
+            by_budget.push((Key::CpuRate.name(), span(us, Grain::Ms)));
+        }
+        Some(object(&[
+            ("node", name_of(node, self.slug)?),
+            ("time", object(&[("cpu", or_null(cpu))])),
+            ("iron", object(&[("ram", object(&[("size", ram)]))])),
+            ("proc", object(&[("depth", depth)])),
+            ("slowed", object(&[("byBudget", object(&by_budget))])),
+        ]))
     }
 
     fn sum(&self, node: &Node, of: &str, before_us: Option<u64>, width: Option<u64>) -> String {
@@ -603,47 +630,53 @@ mod tests {
             bytes: Some(widest),
             rate: Some(widest),
         };
-        let seen = Seen {
-            slug,
-            told: &told,
-            own: &own,
-            sums: Some(&sums),
-            wall_us: Some(widest),
-            before: Some(&Before {
-                widths: Widths {
-                    skill: widest,
-                    role: widest,
-                    repo: widest,
-                },
-                role_us: Some(0),
-                repo_us: Some(0),
-            }),
-            disk: Some(&DiskSeen {
-                own: used,
-                role: used,
-                repo: used,
-                slowed_us: Some(widest),
-            }),
-            // each figure is told as one sum, so it is no wider with this
-            away: None,
+        let before = Before {
+            widths: Widths {
+                skill: widest,
+                role: widest,
+                repo: widest,
+            },
+            role_us: Some(0),
+            repo_us: Some(0),
         };
-        let line = Line {
-            slug,
-            dir: &dir_of(&format!("/{}", "t".repeat(383))),
-            told: &told,
-            ended_ns: None,
-            exit: None,
-            loss: Loss::HostKill,
-            waited_us: Some(widest),
-            report: Some(seen.report()),
-            by: By::Gate,
+        let on_disk = DiskSeen {
+            own: used,
+            role: used,
+            repo: used,
+            slowed_us: Some(widest),
+        };
+        // one in a box has no disk key, so no record has both
+        for (disk, kept) in [(Some(&on_disk), None), (None, Some(&sum))] {
+            let seen = Seen {
+                slug,
+                told: &told,
+                own: &own,
+                sums: Some(&sums),
+                wall_us: Some(widest),
+                before: Some(&before),
+                disk,
+                // each figure is told as one sum, so it is no wider with this
+                away: None,
+                kept,
+            };
+            let line = Line {
+                slug,
+                dir: &dir_of(&format!("/{}", "t".repeat(383))),
+                told: &told,
+                ended_ns: None,
+                exit: None,
+                loss: Loss::HostKill,
+                waited_us: Some(widest),
+                report: Some(seen.report()),
+                by: By::Gate,
+            }
+            .text();
+            // a settler may add a strike to it, of 160 bytes at its widest
+            let most = limits::RECORD_SIZE.count as usize - 160;
+            assert!(line.len() < most, "{} bytes: {line}", line.len());
+            assert!(line.contains("tttt"));
         }
-        .text();
         fs::remove_dir_all(&dir).expect("gone");
-        // a settler may add a strike to it, of 160 bytes at its widest
-        let most = limits::RECORD_SIZE.count as usize - 160;
-        assert!(line.len() < most, "{} bytes: {line}", line.len());
-        assert!(line.contains("tttt"));
     }
 
     #[test]

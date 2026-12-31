@@ -210,12 +210,18 @@ impl Budgets {
     }
 
     pub fn box_of(&self, skill: &str) -> Option<BoxOfMech> {
-        let line = self
-            .of_word("box")
-            .find(|line| line.get(1).is_some_and(|one| one == skill))?;
-        Some(BoxOfMech {
-            slice: line.get(2)?.clone(),
-            limits: self.limits_in(&line[3..]),
+        let (_, one) = self.boxes().find(|(address, _)| *address == skill)?;
+        Some(one)
+    }
+
+    /// each keeper here, by its address
+    pub fn boxes(&self) -> impl Iterator<Item = (&str, BoxOfMech)> + '_ {
+        self.of_word("box").filter_map(|line| {
+            let one = BoxOfMech {
+                slice: line.get(2)?.clone(),
+                limits: self.limits_in(&line[3..]),
+            };
+            Some((line[1].as_str(), one))
         })
     }
 

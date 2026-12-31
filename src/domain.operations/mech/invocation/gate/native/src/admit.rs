@@ -9,12 +9,14 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use crate::args::Ask;
+use crate::boxes::{calls_beside, Keeps};
 use crate::budgets::{Budgets, Limits};
 use crate::cgroup::Node;
 use crate::invoker::{Invoker, InvokerNow, Sums};
 use crate::limits;
 use crate::marker::Marker;
 use crate::place::TreeDir;
+use crate::ready::keeps_of;
 use crate::record::Widths;
 use crate::settle::{settle, Job};
 use crate::sources::budgets_now;
@@ -28,6 +30,8 @@ use crate::words::{Refused, Unable};
 
 /// how long till a call looks again, where a peer that only tried a place had it for an instant
 const INSTANT: Duration = Duration::from_millis(5);
+/// beside a box: what is called by a process that a keeper keeps up, its own invocation long over
+const CALLED_BY_KEPT: &str = "kept";
 
 /// who asks, and where
 pub struct Door<'a> {
@@ -241,27 +245,34 @@ pub struct Spot {
 impl Spot {
     fn of(door: &Door, budgets: &Budgets) -> Option<Spot> {
         let Door { ask, dir, base, .. } = door;
+        let mut in_sums = Takes::Place;
         if let Some(invoker) = &door.invoker {
-            // what is left of a task that is over is no task to be part of, in a worktree that isn't even this one
-            match invoker.now() {
-                InvokerNow::Alive => {
-                    let sums = caps_of(invoker.sums.clone(), budgets, dir, base);
-                    return Some(Spot {
-                        above: invoker.node.clone(),
-                        sums,
-                        in_sums: Takes::None,
-                    });
+            let now = invoker.now();
+            let beside = calls_beside(&invoker.node);
+            if keeps_of(ask, budgets) == Keeps::Up {
+                // what it leaves up outlives whoever called, so it is in its own role's sums. its place is that one's all the same
+                if now == InvokerNow::Alive {
+                    in_sums = Takes::None;
                 }
-                InvokerNow::Over if invoker.sums.tree8 == dir.tree8 => {
-                    let above = invoker.sums.role.below(&ask.mech.own);
-                    let sums = caps_of(invoker.sums.clone(), budgets, dir, base);
-                    return Some(Spot {
-                        above,
-                        sums,
-                        in_sums: Takes::Place,
-                    });
-                }
-                InvokerNow::Over => {}
+            } else if now == InvokerNow::Alive {
+                let sums = caps_of(invoker.sums.clone(), budgets, dir, base);
+                return Some(Spot {
+                    above: beside
+                        .map_or_else(|| invoker.node.clone(), |calls| calls.below(&invoker.slug)),
+                    sums,
+                    in_sums: Takes::None,
+                });
+            } else if invoker.sums.tree8 == dir.tree8 {
+                // what is left of a task that is over is no task to be part of, in a worktree that isn't even this one
+                let sums = caps_of(invoker.sums.clone(), budgets, dir, base);
+                return Some(Spot {
+                    above: beside.map_or_else(
+                        || invoker.sums.role.below(&ask.mech.own),
+                        |calls| calls.below(CALLED_BY_KEPT),
+                    ),
+                    sums,
+                    in_sums: Takes::Place,
+                });
             }
         }
         let node = match budgets.node_of(&ask.mech.role_address()) {
@@ -279,7 +290,7 @@ impl Spot {
         Some(Spot {
             above: Node(node.join(&ask.mech.own)),
             sums,
-            in_sums: Takes::Place,
+            in_sums,
         })
     }
 }
