@@ -120,8 +120,9 @@ describe('mech.gate, what it costs beside what it saves', () => {
         then('with the watch, all of it counted in, less cpu is used', () => {
           const { watchMs, skillMs } = seen.ours;
 
-          // some 8 s against 0.6 s for the first, and 13 s against 2.2 s for the second
-          expect(watchMs + skillMs).toBeLessThan(seen.bare.cpuMs / 2);
+          // on a busy box some 8 s against 0.6 s for the first, and 13 s against 2.2 s for the second. on github's,
+          // where that loop is cheap, 0.78 s against 0.47 s. what is left alive costs more each second; the watch doesn't
+          expect(watchMs + skillMs).toBeLessThan(seen.bare.cpuMs);
         });
         then('and none of it is left alive', () => {
           expect(seen.bare.left).toBeGreaterThan(0);
