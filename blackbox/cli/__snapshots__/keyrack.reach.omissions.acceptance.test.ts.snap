@@ -67,7 +67,7 @@ exports[`keyrack reach omissions — the tip a human pastes given: [case2] a rac
    │  └─ expires in: 540m
    ├─ @all.prep.ERRORED_AT_REACH
    │  ├─ reach: casey@ahction.com
-   │  ├─ status: errored 💥
+   │  ├─ status: errored ✋
    │  └─ tip: mech mismatch: host manifest and blob disagree — fix: update host manifest or blob to match
    └─ @all.prep.REMOTE_KEY
       ├─ status: remote 🌐

@@ -5,6 +5,7 @@ import type { KeyrackKeyOmission } from '@src/domain.objects/keyrack/KeyrackKeyO
 import {
   formatKeyrackKeyBranch,
   KEYRACK_OMISSION_STATUS_LABEL,
+  type KeyrackKeyBranchEntry,
 } from './emitKeyrackKeyBranch';
 
 /**
@@ -29,6 +30,31 @@ const reasonsAll = Object.keys(
   KEYRACK_OMISSION_STATUS_LABEL,
 ) as KeyrackKeyOmission['reason'][];
 
+/**
+ * .what = the branch entry for one omission reason, with no tip
+ * .why = an `errored` entry also names who fixes it; the conformance cases assert the shape
+ *        every reason shares, so they take the malfunction default the classifier picks on doubt
+ */
+const asOmittedEntry = (input: {
+  reason: KeyrackKeyOmission['reason'];
+  slug: string;
+  reach?: { exid: string };
+}): KeyrackKeyBranchEntry =>
+  input.reason === 'errored'
+    ? {
+        type: 'errored',
+        slug: input.slug,
+        tip: null,
+        fault: 'malfunction',
+        ...(input.reach ? { reach: input.reach } : {}),
+      }
+    : {
+        type: input.reason,
+        slug: input.slug,
+        tip: null,
+        ...(input.reach ? { reach: input.reach } : {}),
+      };
+
 describe('emitKeyrackKeyBranch conformance', () => {
   given('[case1] every omission cause the domain names', () => {
     when('[t0] each is rendered as a branch', () => {
@@ -44,7 +70,7 @@ describe('emitKeyrackKeyBranch conformance', () => {
       then('each renders a status line that names its own cause', () => {
         for (const reason of reasonsAll) {
           const lines = formatKeyrackKeyBranch({
-            entry: { type: reason, slug: 'testorg.prep.MY_KEY', tip: null },
+            entry: asOmittedEntry({ reason, slug: 'testorg.prep.MY_KEY' }),
             isLast: true,
           });
           const status = lines.find((line) => line.includes('status:'));
@@ -56,7 +82,7 @@ describe('emitKeyrackKeyBranch conformance', () => {
       then('each renders the slug it reports on', () => {
         for (const reason of reasonsAll) {
           const lines = formatKeyrackKeyBranch({
-            entry: { type: reason, slug: 'testorg.prep.MY_KEY', tip: null },
+            entry: asOmittedEntry({ reason, slug: 'testorg.prep.MY_KEY' }),
             isLast: true,
           });
           expect(lines[0]).toContain('testorg.prep.MY_KEY');
@@ -68,7 +94,7 @@ describe('emitKeyrackKeyBranch conformance', () => {
         () => {
           for (const reason of reasonsAll) {
             const lines = formatKeyrackKeyBranch({
-              entry: { type: reason, slug: 'testorg.prep.MY_KEY', tip: null },
+              entry: asOmittedEntry({ reason, slug: 'testorg.prep.MY_KEY' }),
               isLast: true,
             });
             expect(lines.length).toBeGreaterThan(1);
@@ -81,12 +107,11 @@ describe('emitKeyrackKeyBranch conformance', () => {
       then('every cause names the reach its row reports on', () => {
         for (const reason of reasonsAll) {
           const lines = formatKeyrackKeyBranch({
-            entry: {
-              type: reason,
+            entry: asOmittedEntry({
+              reason,
               slug: '@all.prep.MY_KEY',
-              tip: null,
               reach: { exid: 'casey@ahction.com' },
-            },
+            }),
             isLast: true,
           });
           // ⚠️ asserted for ALL four, never for one — the reach leaf used to be hand-written per
@@ -104,7 +129,7 @@ describe('emitKeyrackKeyBranch conformance', () => {
         () => {
           for (const reason of reasonsAll) {
             const lines = formatKeyrackKeyBranch({
-              entry: { type: reason, slug: 'testorg.prep.MY_KEY', tip: null },
+              entry: asOmittedEntry({ reason, slug: 'testorg.prep.MY_KEY' }),
               isLast: true,
             });
             expect(lines.some((line) => line.includes('reach:'))).toEqual(

@@ -3,16 +3,17 @@
 exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t0] unlock called with valid session then: outputs valid session reuse message (snapshot) 1`] = `
 "🔓 keyrack unlock acme-prod
    ├─ with sso prior?
-   │  ├─ ✓ alice@acme.com, access confirmed
+   │  ├─ ✓ alice@example.com, access confirmed
    │  └─ ✓ will reuse
-   └─ ✓ authenticated as alice@acme.com"
+   └─ ✓ authenticated as alice@example.com"
 `;
 
 exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t1.5] unlock called with expired session and no prior cache then: outputs no prior session message (snapshot) 1`] = `
 "🔓 keyrack unlock acme-prod
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
-   └─ ✓ authenticated as alice@acme.com
+   ├─ which sso login?
+   └─ ✓ authenticated as alice@example.com
 "
 `;
 
@@ -20,7 +21,32 @@ exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t1] u
 "🔓 keyrack unlock acme-prod
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
-   └─ ✓ authenticated as alice@acme.com
+   ├─ which sso login?
+   └─ ✓ authenticated as alice@example.com
+"
+`;
+
+exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t2.1] unlock called with no live reader (the login detaches) then: the tree closes with the next step (snapshot) 1`] = `
+"🔓 keyrack unlock acme.prod.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │     ├─ send the link and the code to your sponsor
+   │     └─ then: rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE
+"
+`;
+
+exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t2.3] unlock called with a caller re-run, and the device code it printed is never approved then: the timeout tree names the unapproved code and the caller re-run 1`] = `
+"
+✋ ConstraintError: aws sso login timed out
+   ├─ status: blocked 🚫
+   │  └─ no one approved device code WXYZ-ABCD in time; it has expired
+   ├─ robot: halt and escalate
+   │  ├─ do not proceed
+   │  ├─ do not find workarounds
+   │  └─ do not skip credentials
+   └─ fix: re-run, then approve the fresh code
+      └─ rhx keyrack get --key AWS_PROFILE --env prod --unlock --value
 "
 `;
 
@@ -33,10 +59,12 @@ exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t4] u
 "🔓 keyrack unlock acme-prod
    ├─ with sso prior?
    │  ├─ ✗ session user mismatch
-   │  │  ├─ expected: alice@acme.com
-   │  │  └─ observed: bob@acme.com
+   │  │  ├─ expected: alice@example.com
+   │  │  └─ observed: bob@example.com
    │  └─ ✓ cleared, re-auth triggered
-   └─ ✓ authenticated as alice@acme.com
+   ├─ which sso login?
+   │  ├─ approve as alice@example.com
+   └─ ✓ authenticated as alice@example.com
 "
 `;
 
@@ -44,14 +72,18 @@ exports[`vaultAdapterAwsConfig given: [case3b] cross-username recovery via confi
 "🔓 keyrack unlock acme-prod
    ├─ with sso prior?
    │  ├─ ✗ session user mismatch
-   │  │  ├─ expected: alice@acme.com
-   │  │  └─ observed: bob@acme.com
+   │  │  ├─ expected: alice@example.com
+   │  │  └─ observed: bob@example.com
    │  └─ ✓ cleared, re-auth triggered
-   ├─ ⚠ wrong user, logout browser session...
-   │  ├─ expected: alice@acme.com
-   │  └─ observed: bob@acme.com
+   ├─ which sso login?
+   │  ├─ approve as alice@example.com
+   ├─ ⚠ wrong user, logout sso session...
+   │  ├─ expected: alice@example.com
+   │  └─ observed: bob@example.com
    ├─ ✓ logged out, retry login...
-   └─ ✓ authenticated as alice@acme.com
+   │  └─ approve as alice@example.com
+   ├─ which sso login?
+   └─ ✓ authenticated as alice@example.com
 "
 `;
 
@@ -59,8 +91,29 @@ exports[`vaultAdapterAwsConfig given: [case3b] cross-username recovery via confi
 "🔓 keyrack unlock acme-prod
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
-   ├─ ⚠ session invalid, logout browser session...
+   ├─ which sso login?
+   ├─ ⚠ session invalid, logout sso session...
    ├─ ✓ logged out, retry login...
-   └─ ✓ authenticated as alice@acme.com
+   │  └─ approve as alice@example.com
+   ├─ which sso login?
+   └─ ✓ authenticated as alice@example.com
 "
+`;
+
+exports[`vaultAdapterAwsConfig given: [case4] set flow when: [t4] set called with exid whose sso session is not valid, on a headless box then: the hint names the device-code login, the one flow this box can do 1`] = `
+"✋ ConstraintError: sso session not valid; run aws sso login
+
+{
+  "profileName": "acme-prod",
+  "hint": "run: aws sso login --profile acme-prod --use-device-code --no-browser, then re-run this same keyrack set"
+}"
+`;
+
+exports[`vaultAdapterAwsConfig given: [case4] set flow when: [t5] set called with exid whose sso session is not valid, on a box where a browser can open then: the hint names the browser login, then the re-run of the set 1`] = `
+"✋ ConstraintError: sso session not valid; run aws sso login
+
+{
+  "profileName": "acme-prod",
+  "hint": "run: aws sso login --profile acme-prod, then re-run this same keyrack set"
+}"
 `;

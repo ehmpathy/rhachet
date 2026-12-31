@@ -195,7 +195,12 @@ exports[`keyrack status: sso renew given: [case1] an sso key held by the daemon,
 🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
-   └─ ✓ authenticated as alice@acme.com
+   ├─ which sso login?
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@example.com
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -359,7 +364,12 @@ exports[`keyrack status: sso renew given: [case1] an sso key held by the daemon,
 🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
-   └─ ✓ authenticated as alice@acme.com
+   ├─ which sso login?
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@example.com
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE

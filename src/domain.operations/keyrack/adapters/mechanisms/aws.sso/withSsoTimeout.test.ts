@@ -29,6 +29,16 @@ describe('withSsoTimeout', () => {
       });
     });
 
+    when('[t2.1] the device code expired before approval', () => {
+      then('returns true', () => {
+        expect(
+          isSsoTimeout(
+            'An error occurred (ExpiredTokenException) when calling the CreateToken operation: Device code has expired',
+          ),
+        ).toBe(true);
+      });
+    });
+
     when('[t3] output does not match timeout patterns', () => {
       then('returns false', () => {
         expect(isSsoTimeout('network error')).toBe(false);
@@ -51,9 +61,7 @@ describe('withSsoTimeout', () => {
 
           // verify error type and content
           expect(error).toBeInstanceOf(ConstraintError);
-          expect(error.message).toContain(
-            'aws sso login timed out: human did not respond to browser sso prompt',
-          );
+          expect(error.message).toContain('aws sso login timed out');
           expect(error.message).toContain('run: rhx keyrack unlock');
 
           // verify treestruct stderr output
@@ -84,6 +92,62 @@ describe('withSsoTimeout', () => {
             (error as unknown as { metadata: { exitCode: number } }).metadata
               .exitCode,
           ).toBe(255);
+        } finally {
+          console.error = originalStderr;
+        }
+      });
+    });
+
+    when('[t3] called with a rerun', () => {
+      then('the fix and the hint name that exact command', () => {
+        const stderrChunks: string[] = [];
+        const originalStderr = console.error;
+        console.error = (msg: string) => stderrChunks.push(msg);
+
+        try {
+          const error = createSsoTimeoutError({
+            rerun: 'rhx keyrack unlock --owner sponsor --env prod',
+          });
+
+          expect(error.message).toContain(
+            'run: rhx keyrack unlock --owner sponsor --env prod',
+          );
+          expect(stderrChunks.join('\n')).toContain(
+            'fix: re-run, then approve the fresh code',
+          );
+          // the command sits alone on its own line, under the fix
+          expect(stderrChunks.join('\n')).toContain(
+            '      └─ rhx keyrack unlock --owner sponsor --env prod\n',
+          );
+        } finally {
+          console.error = originalStderr;
+        }
+      });
+    });
+
+    when('[t4] called with the output of a device-code login', () => {
+      then('the status line names the code that expired', () => {
+        const stderrChunks: string[] = [];
+        const originalStderr = console.error;
+        console.error = (msg: string) => stderrChunks.push(msg);
+
+        try {
+          createSsoTimeoutError({
+            output: [
+              'Browser will not be automatically opened.',
+              'Please visit the following URL:',
+              '',
+              'https://device.sso.us-east-1.amazonaws.com/',
+              '',
+              'Then enter the code:',
+              '',
+              'BPPH-FGHL',
+              '',
+            ].join('\n'),
+          });
+          expect(stderrChunks.join('\n')).toContain(
+            'no one approved device code BPPH-FGHL in time; it has expired',
+          );
         } finally {
           console.error = originalStderr;
         }

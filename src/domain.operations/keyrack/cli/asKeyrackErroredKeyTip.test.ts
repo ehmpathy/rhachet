@@ -171,4 +171,27 @@ describe('asKeyrackErroredKeyTip', () => {
       );
     });
   });
+
+  // a fault that already printed its fix in the tree above (an sso login that awaits approval, or
+  // one that timed out) opts in, so its result entry points up and never repeats the tree
+  given(
+    '[case6] a ConstraintError whose fix the tree above already shows',
+    () => {
+      when('[t0] the tip is cast', () => {
+        then('it renders the bare message and points up, with no fix', () => {
+          const tip = asKeyrackErroredKeyTip({
+            cause: new ConstraintError('sso login awaits approval', {
+              hint: 'send the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE',
+              isHintShownAbove: true,
+            }),
+            slug: 'ahbode.test.AWS_PROFILE',
+            orgDefault: 'ahbode',
+            owner: null,
+          });
+          expect(tip).toEqual('sso login awaits approval — see above');
+          expect(tip).not.toContain('rhx keyrack unlock');
+        });
+      });
+    },
+  );
 });
