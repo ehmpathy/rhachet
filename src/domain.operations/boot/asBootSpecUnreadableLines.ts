@@ -8,7 +8,7 @@ import { relative } from 'node:path';
  * .note = it renders to STDERR at its call site, beside the rows a caller piped for
  *   (`rule.require.skill-terminator-for-verdicts`).
  *
- * 🔴 .note = the header glyph is `🟡`, never `✋`: naught is thrown and the report exits 0, and
+ * 🔴 .note = the header glyph is `👉`, the warn glyph (`rule.require.pointer-glyph-for-warns`), never `✋`: naught is thrown and the report exits 0, and
  *   `✋` binds to `ConstraintError` and exit 2 (`rule.require.unabridged-error-prefix`). the
  *   `fault =` row quotes the error's own first line, glyph and class included.
  */
@@ -26,7 +26,7 @@ export const asBootSpecUnreadableLines = (input: {
   //   sends the reader to the fault, never to the spec alone
   return [
     '',
-    '🟡 a boot spec could not be costed — it is absent from the roster below',
+    '👉 a boot spec could not be costed — it is absent from the roster below',
     `   ├─ spec  = ${relative(input.cwd, input.pathToSpec)}`,
     `   ├─ fault = ${fault}`,
     '   └─ hint  = repair what the fault names, or report it upstream where it is a linked role',

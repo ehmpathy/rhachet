@@ -17,34 +17,47 @@ const WORDS_BY_READER = {
     tail: 'the clone still boots; each row names how to solve it',
     unarmedWhere: 'for this clone',
     unarmed: 'this receipt is the one notice',
+    unarmedOwned: 'this receipt is the one notice',
     armedHold: 'a stop holds this clone until each owned row is repaired',
   },
   human: {
     tail: 'each role still boots; each row names how to solve it',
     unarmedWhere: 'in this repo',
     unarmed: 'no stop will hold on what it names',
+    unarmedOwned:
+      'the next clone born here relays it, and that clone stops until each owned row is repaired',
     armedHold: 'a stop holds until each owned row is repaired',
   },
 } as const;
 
 /**
  * .what = the last branch of a receipt: what a stop will do with the rows above it
- * .why = a stop holds on owned defects only (F2). where no sweep is armed, no stop names them;
- *        where one is armed, the row says whether a stop will hold, so the reader neither waits
- *        for a hold that will not come nor meets one unannounced
+ * .why = a stop holds on owned defects only (F2). where one is armed, the row says whether a
+ *        stop will hold, so the reader neither waits for a hold that will not come nor meets one
+ *        unannounced
+ *
+ * .note = where no sweep is armed yet, a human's owned defect still meets a stop: the next clone
+ *   born here relays the clone arm (`setRepoStopSweepArmForCloneBirth`). a supplier's file never
+ *   does, so its line says no stop will hold. a clone that reads "unarmed" is one the relay could
+ *   not reach, so its receipt stays the one notice
  */
 const asReceiptNoteLines = (input: {
   defects: RoleContentDefect[];
   isSweepArmed: boolean;
-  words: { unarmedWhere: string; unarmed: string; armedHold: string };
+  words: {
+    unarmedWhere: string;
+    unarmed: string;
+    unarmedOwned: string;
+    armedHold: string;
+  };
 }): string[] => {
-  if (!input.isSweepArmed)
-    return [
-      `   └─ no stop sweep is armed ${input.words.unarmedWhere}, so ${input.words.unarmed}`,
-    ];
   const isAnyOwned = input.defects.some((defect) =>
     isRoleContentDefectOfConsumer({ defect }),
   );
+  if (!input.isSweepArmed)
+    return [
+      `   └─ no stop sweep is armed ${input.words.unarmedWhere}, so ${isAnyOwned ? input.words.unarmedOwned : input.words.unarmed}`,
+    ];
   if (isAnyOwned) return [`   └─ ${input.words.armedHold}`];
   return [
     "   └─ each row is a supplier's file, so no stop holds on them; the supplier's publish refuses them",

@@ -346,7 +346,7 @@ const invokeRolesCostForAll = async (): Promise<void> => {
     plan: getOneRoleModMarkForRoleDir({ roleDir: dirname(one.pathToSpec) }),
   }));
   marks.forEach(({ one, plan }) => {
-    // a modded role's row carries the mark of what its mod does; a defective one, a 🟡 tag
+    // a modded role's row carries the mark of what its mod does; a defective one, a 👉 tag
     const tagDefects = asRoleContentDefectRowTag({
       defects,
       roleDir: asRoleDirRelOfSpec({ pathToSpec: one.pathToSpec, cwd }),

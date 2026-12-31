@@ -853,10 +853,11 @@ describe('rhachet roles cost', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('a manifest is no role, so the sweep says its fault on stderr, as a 🟡 warn', () => {
+      then('a manifest is no role, so the sweep says its fault on stderr, as a 👉 warn', () => {
         expect(result.stderr).toContain('could not be costed');
         expect(result.stderr).toContain('.behavior/v2026_01_01.route/boot.yml');
-        expect(result.stderr).toContain('🟡');
+        expect(result.stderr).toContain('👉 a boot spec could not be costed');
+        expect(result.stderr).not.toContain('🟡');
         expect(result.stdout).not.toContain('👉 boot set aside');
       });
 

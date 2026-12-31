@@ -13,7 +13,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
 "👉 boot set aside 1 role content defect — each role still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=any/briefs/lost.md.min
    │  └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
-   └─ no stop sweep is armed in this repo, so no stop will hold on what it names"
+   └─ no stop sweep is armed in this repo, so the next clone born here relays it, and that clone stops until each owned row is repaired"
 `;
 
 exports[`rhx roles, content defects are held at the stop and never refuse (acceptance) given: [case2] a .this role with one boundary-literal defect when: [t0] the onStop sweep runs then: the hold a clone reads is locked 1`] = `
@@ -29,7 +29,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
 "👉 boot set aside 1 role content defect — each role still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=any/briefs/core.md
    │  └─ holds the cache boundary literal, defanged — name it another way, e.g. "the system prompt boundary line"
-   └─ no stop sweep is armed in this repo, so no stop will hold on what it names"
+   └─ no stop sweep is armed in this repo, so the next clone born here relays it, and that clone stops until each owned row is repaired"
 `;
 
 exports[`rhx roles, content defects are held at the stop and never refuse (acceptance) given: [case3] a .this role with one spec-unparsed defect when: [t0] the onStop sweep runs then: the hold a clone reads is locked 1`] = `
@@ -94,7 +94,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
 👉 boot set aside 1 role content defect — each role still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=any/briefs/lost.md.min
    │  └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
-   └─ no stop sweep is armed in this repo, so no stop will hold on what it names"
+   └─ no stop sweep is armed in this repo, so the next clone born here relays it, and that clone stops until each owned row is repaired"
 `;
 
 exports[`rhx roles, content defects are held at the stop and never refuse (acceptance) given: [case6] a .this role that a mod also names (an identity refusal, F18) when: [t0] a human runs the roster then: the row and receipt a human reads are locked 1`] = `

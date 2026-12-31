@@ -217,27 +217,49 @@ describe('asRoleContentDefectReceiptLines', () => {
   );
 
   given('[case4] a receipt a human reads, at the roster', () => {
-    when('[t0] the receipt renders in a repo that arms no stop sweep', () => {
+    when('[t0] owned defects render in a repo that arms no stop sweep', () => {
       const lines = asRoleContentDefectReceiptLines(
         { defects: DEFECTS_OWNED, for: 'human' },
         UNARMED,
       );
 
-      then('it names no clone and no birth, since a human asked', () => {
+      then('its header names no clone, since a human asked', () => {
         expect(lines[0]).toEqual(
           '👉 boot set aside 3 role content defects — each role still boots; each row names how to solve it',
         );
-        expect(lines.join('\n')).not.toContain('clone');
       });
 
       then(
-        'the unarmed note says no stop will hold on what the receipt names',
+        'the unarmed note says the next clone born here relays the arm and stops on them',
         () => {
+          expect(lines.join('\n')).not.toContain(
+            'no stop will hold on what it names',
+          );
           expect(lines[lines.length - 1]).toEqual(
-            '   └─ no stop sweep is armed in this repo, so no stop will hold on what it names',
+            '   └─ no stop sweep is armed in this repo, so the next clone born here relays it, and that clone stops until each owned row is repaired',
           );
         },
       );
     });
+
+    when(
+      "[t1] only a supplier's files render in a repo that arms no stop sweep",
+      () => {
+        const lines = asRoleContentDefectReceiptLines(
+          { defects: DEFECTS_LINKED, for: 'human' },
+          UNARMED,
+        );
+
+        then(
+          'the unarmed note says no stop will hold on what the receipt names',
+          () => {
+            expect(lines.join('\n')).not.toContain('clone');
+            expect(lines[lines.length - 1]).toEqual(
+              '   └─ no stop sweep is armed in this repo, so no stop will hold on what it names',
+            );
+          },
+        );
+      },
+    );
   });
 });
