@@ -1,16 +1,16 @@
 # rule.forbid.consumers-who-suffer-for-supplier-sins
 
 > **a check pesters only the party who can repair what it found. a defect in a supplier's file is
-> never held, warned, or named at a consumer's stop.**
+> never held, warned, or named at a consumer's stop or at a clone's birth.**
 
 a **consumer** is the repo that links a role. a **supplier** is the package that publishes it. a
 defect belongs to whoever wrote the file:
 
-| the file | owner | at the consumer's stop |
+| the file | owner | at the consumer's birth and stop |
 |---|---|---|
-| a `.this` role | consumer | held, every stop, until solved |
-| a file a mod supplies, under `.agent/repo=.mods` | consumer | held, every stop, until solved |
-| a published file of an upstream role | supplier | silent |
+| a `.this` role | consumer | named at birth; held, every stop, until solved |
+| a file a mod supplies, under `.agent/repo=.mods` | consumer | named at birth; held, every stop, until solved |
+| a published file of an upstream role | supplier | silent. `rhx roles cost --all` names it to a human who asks |
 
 ## .why
 
@@ -31,12 +31,12 @@ yes → hold or warn here · no → this is the wrong gate; move the check to th
 | a stop, hook, or receipt names a defect | ask whose file it is first |
 | a defect sits under a mod view (`.agent/repo=<pkg>/role=<role>/`) | 🔴 read its realpath: under `.agent/repo=.mods`, it is the consumer's (`getAllRoleContentDefectsAtSource`) |
 | a supplier's defect seems worth a notice | the notice belongs at the supplier's publish, never at each consumer |
-| a birth renders past a supplier's defect | the one-time receipt may name its levers (upgrade, mod, report); the stop never repeats it |
 
 ## .enforcement
 
 - a consumer's stop held on a supplier's file = **blocker**
 - a consumer's stop that warns on a supplier's file = **blocker**
+- a birth receipt that names a supplier's file = **blocker**
 - a consumer's own defect (a `.this` role, a mod file) left unheld at an armed stop = **blocker**
 
 ## .see also

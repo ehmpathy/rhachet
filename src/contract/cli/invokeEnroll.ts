@@ -31,6 +31,7 @@ import { asRoleSlugsOfSpecDefects } from '@src/domain.operations/boot/asRoleSlug
 import { assertRoleFociDeclared } from '@src/domain.operations/boot/assertRoleFociDeclared';
 import { getAllRolesAtFocusAlwaysShed } from '@src/domain.operations/boot/getAllRolesAtFocusAlwaysShed';
 import { getOneCloneBootHash } from '@src/domain.operations/boot/getOneCloneBootHash';
+import { isRoleContentDefectOfConsumer } from '@src/domain.operations/boot/isRoleContentDefectOfConsumer';
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
 import { asBrainAuthAbsentLine } from '@src/domain.operations/brain/auth/asBrainAuthAbsentLine';
 import { asBrainAuthState } from '@src/domain.operations/brain/auth/asBrainAuthState';
@@ -75,6 +76,7 @@ import { isBrainCliPrintMode } from '@src/domain.operations/enroll/isBrainCliPri
 import { isBrainCliSpawnArgsResume } from '@src/domain.operations/enroll/isBrainCliSpawnArgsResume';
 import { isEnrollBareRoleDelta } from '@src/domain.operations/enroll/isEnrollBareRoleDelta';
 import { parseBrainCliEnrollmentSpec } from '@src/domain.operations/enroll/parseBrainCliEnrollmentSpec';
+import { setRepoStopSweepArmForCloneBirth } from '@src/domain.operations/enroll/setRepoStopSweepArmForCloneBirth';
 import { asRoleRefsForEnrolledSlugs } from '@src/domain.operations/init/boots/asRoleRefsForEnrolledSlugs';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
 import { asSettingsReplacedOfLayout } from '@src/domain.operations/init/boots/asSettingsReplacedOfLayout';
@@ -763,18 +765,41 @@ const performEnroll = async (input: {
   for (const line of asBootDriftFaultLines({ faults: drift?.faults ?? [] }))
     console.error(line);
 
+  // the birth names the repo's own defects only: a supplier's file is the supplier's to repair,
+  //   so its row would hand this clone a debt it cannot pay. `rhx roles cost --all` still names it
+  //   (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
+  const defectsOfConsumer = defects.filter((defect) =>
+    isRoleContentDefectOfConsumer({ defect }),
+  );
+
+  // a consumer's defect owes a stop hold, so relay the clone arm's carrier before the settings
+  //   copy below; the first clone of an unarmed repo would else boot with no stop hook. a write
+  //   the brain refuses is named, and the clone is still born
+  const relay =
+    defectsOfConsumer.length > 0
+      ? await setRepoStopSweepArmForCloneBirth({
+          repoPath,
+          brain: enrollment.brain,
+        })
+      : { isArmed: false, fault: null };
+  if (relay.fault)
+    console.error(
+      `💥 MalfunctionError: the stop sweep could not be relayed to this clone: ${relay.fault.message}`,
+    );
+
   // name each content defect the render set aside; the clone is still born, so it can repair
   //   them (`rule.forbid.content-checks-that-halt-enroll`). stderr, as every enroll receipt is.
   //   the arm is read for THIS clone: a clone whose roles drop the carrier's hook gets no hold
   //   .note = the receipt ends on a blank line, as its peer receipts do, so the next block stands apart
   const linesDefects = asRoleContentDefectReceiptLines(
-    { defects, for: 'clone' },
+    { defects: defectsOfConsumer, for: 'clone' },
     {
       getIsSweepArmed: () =>
         isCloneStopSweepArmed({
           gitroot: repoPath,
           roles: enrollment.roles,
           isRepoActor: exid === getOneRepoActorExid({ repoPath }),
+          isCarrierRelayed: relay.isArmed,
         }),
     },
   );
@@ -783,8 +808,8 @@ const performEnroll = async (input: {
   // the same defects, for a machine caller: the json handoff carries them, so a supervisor of an
   //   `--output json` or `--async` clone learns the clone boots degraded with no stderr parse
   const factsDefects =
-    defects.length > 0
-      ? { defects: asRoleContentDefectLabels({ defects }) }
+    defectsOfConsumer.length > 0
+      ? { defects: asRoleContentDefectLabels({ defects: defectsOfConsumer }) }
       : {};
 
   // observe the shared login every clone reads, to say plainly when there is none (D13)

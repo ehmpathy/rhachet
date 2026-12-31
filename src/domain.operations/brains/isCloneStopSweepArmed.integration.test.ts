@@ -33,6 +33,7 @@ describe('isCloneStopSweepArmed', () => {
               gitroot: scene.gitroot,
               roles: ['mechanic'],
               isRepoActor: true,
+              isCarrierRelayed: false,
             }),
           ).toEqual(true);
         },
@@ -46,6 +47,7 @@ describe('isCloneStopSweepArmed', () => {
             gitroot: scene.gitroot,
             roles: ['mechanic', 'any'],
             isRepoActor: false,
+            isCarrierRelayed: false,
           }),
         ).toEqual(true);
       });
@@ -58,6 +60,7 @@ describe('isCloneStopSweepArmed', () => {
             gitroot: scene.gitroot,
             roles: ['mechanic'],
             isRepoActor: false,
+            isCarrierRelayed: false,
           }),
         ).toEqual(false);
       });
@@ -81,6 +84,39 @@ describe('isCloneStopSweepArmed', () => {
             gitroot: scene.gitroot,
             roles: ['any'],
             isRepoActor: true,
+            isCarrierRelayed: false,
+          }),
+        ).toEqual(false);
+      });
+    });
+
+    when(
+      '[t1] the repo actor asks, after the birth relayed the clone arm',
+      () => {
+        then(
+          'the sweep is armed: the clone dir about to be made arms it',
+          () => {
+            expect(
+              isCloneStopSweepArmed({
+                gitroot: scene.gitroot,
+                roles: ['any'],
+                isRepoActor: true,
+                isCarrierRelayed: true,
+              }),
+            ).toEqual(true);
+          },
+        );
+      },
+    );
+
+    when('[t2] an actor that omits role=any asks, after the relay', () => {
+      then('the sweep is not armed for it: its settings drop the hook', () => {
+        expect(
+          isCloneStopSweepArmed({
+            gitroot: scene.gitroot,
+            roles: ['mechanic'],
+            isRepoActor: false,
+            isCarrierRelayed: true,
           }),
         ).toEqual(false);
       });

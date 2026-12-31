@@ -7,7 +7,7 @@
 | F3 | enroll prints a 🟡 row per defect, beyond the stop warn | clean | best-guessed | 80% |
 | F4 | a boundary literal in a brief renders defanged, not refused | clean | best-guessed | 70% |
 | F5 | an unparseable boot.yml renders its role refs-only | clean | best-guessed | 65% |
-| F6 | the content check rides inside the sweep; it does not arm the hook | clean | best-guessed | 80% |
+| F6 | the content check rides inside the sweep; it does not arm the hook | clean | ruled: the birth relays the clone arm | 80% |
 | F7 | the `.husky` worktree changes stay out of this pr | clean | best-guessed | 95% |
 | F8 | the vision keeps its `## pushback footnote` | clean | best-guessed | 90% |
 | F9 | the owned scan sets an identity refusal aside, and names it naught | clean | best-guessed | 80% |

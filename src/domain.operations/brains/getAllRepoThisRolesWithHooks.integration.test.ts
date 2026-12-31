@@ -12,10 +12,8 @@ import { getAllRepoThisRoleContentDefects } from '@src/domain.operations/boot/ge
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  getAllRepoThisRolesWithHooks,
-  REPO_THIS_BUDGET_HOOK_COMMAND,
-} from './getAllRepoThisRolesWithHooks';
+import { REPO_THIS_BUDGET_HOOK_COMMAND } from './asRepoThisSweepCarrierRole';
+import { getAllRepoThisRolesWithHooks } from './getAllRepoThisRolesWithHooks';
 
 /**
  * .what = a temp repo with one boot.yml per `.agent/repo=.this/role=$slug` given

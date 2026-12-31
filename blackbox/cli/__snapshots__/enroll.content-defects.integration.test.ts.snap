@@ -37,15 +37,6 @@ the render splits the prompt at this line:
 
 exports[`rhx enroll, content defects never halt a clone birth (integration) given: [case5] an unparseable boot.yml, at the boot corpus when: [t0] the corpus is read then: the refs-only lines the brain reads are locked 1`] = `"<brief.ref path=".agent/repo=.this/role=any/briefs/core.md"/>"`;
 
-exports[`rhx enroll, content defects never halt a clone birth (integration) given: [case6] a linked package role with an orphan .md.min when: [t0] a clone is enrolled then: the receipt a human reads is locked 1`] = `
-"👉 boot set aside 1 role content defect — the clone still boots; each row names how to solve it
-   ├─ .agent/repo=fixturepkg/role=lint/briefs/gone.md.min
-   │  ├─ an orphan .md.min, skipped — upgrade via rhx upgrade
-   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init --hooks
-   │  └─ or report orphan-min in repo=fixturepkg/role=lint to the owner of the rhachet-roles-fixturepkg package
-   └─ no stop sweep is armed for this clone, so this receipt is the one notice"
-`;
-
 exports[`rhx enroll, content defects never halt a clone birth (integration) given: [case7.1] an armed repo, and a clone whose roles drop the carrier (vision row 20.1) when: [t0] a clone is enrolled with \`--roles -any\` then: the receipt a clone without the carrier reads is locked 1`] = `
 "👉 boot set aside 1 role content defect — the clone still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=side/briefs/lost.md.min
@@ -81,11 +72,7 @@ exports[`rhx enroll, content defects never halt a clone birth (integration) give
 `;
 
 exports[`rhx enroll, content defects never halt a clone birth (integration) given: [case12] mixed defects: a linked orphan, an owned orphan, and an owned spec that will not parse beside an orphan (vision case 6) when: [t0] a clone is enrolled then: the mixed receipt a clone reads is locked 1`] = `
-"👉 boot set aside 4 role content defects — the clone still boots; each row names how to solve it
-   ├─ .agent/repo=fixturepkg/role=lint/briefs/gone.md.min
-   │  ├─ an orphan .md.min, skipped — upgrade via rhx upgrade
-   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init --hooks
-   │  └─ or report orphan-min in repo=fixturepkg/role=lint to the owner of the rhachet-roles-fixturepkg package
+"👉 boot set aside 3 role content defects — the clone still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=any/briefs/lost.md.min
    │  └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
    ├─ .agent/repo=.this/role=side/briefs/lost.md.min

@@ -29,6 +29,10 @@ import {
 import { join } from 'node:path';
 
 const PATH_BOOT_MD = '.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md';
+const PATH_SETTINGS_OF_REPO_ACTOR =
+  '.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json';
+const PATH_DISPATCH_MANIFEST_OF_REPO_ACTOR =
+  '.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest';
 
 /**
  * .what = a defect repo, with a stub brain on PATH so a clone can be born
@@ -85,7 +89,7 @@ const enrollOnce = (input: {
 /**
  * .what = clamps that no boot-time content check halts a clone birth
  * .why = a clone that cannot be born cannot repair the defect that refused it. each content
- *        defect is set aside at birth with a 🟡 receipt; the stop clamp is its acceptance peer
+ *        defect is set aside at birth with a 👉 receipt; the stop clamp is its acceptance peer
  *        (`roles.content-defects.acceptance.test.ts`)
  *
  * .note = red without the fix: each kind once refused `rhx enroll` with exit 2
@@ -232,28 +236,37 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
         expect(run.stdout).toContain('got:poke linked');
       });
 
-      then('the receipt names the linked defect with the levers this repo holds', () => {
-        expect(run.stderr).toContain(
+      then("the birth is silent on the supplier's defect: no receipt, no row", () => {
+        expect(run.stderr).not.toContain(
           '.agent/repo=fixturepkg/role=lint/briefs/gone.md.min',
         );
-        expect(run.stderr).toContain('upgrade via rhx upgrade');
-        expect(run.stderr).toContain(
-          'mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md',
-        );
-        expect(run.stderr).toContain(
-          'plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init --hooks',
-        );
-        expect(run.stderr).toContain(
-          'to the owner of the rhachet-roles-fixturepkg package',
-        );
-        expect(run.stderr).not.toContain('radio.task.push');
+        expect(run.stderr).not.toContain('👉 boot set aside');
+        expect(run.stderr).not.toContain('role content defect');
+        expect(run.stderr).not.toContain('rhx upgrade');
         expect(run.stderr).not.toContain('ConstraintError');
       });
+    });
 
-      then('the receipt a human reads is locked', () => {
-        expect(
-          asSnapshotSafe(asRoleContentDefectReceiptBlock({ output: run.stderr })),
-        ).toMatchSnapshot();
+    when('[t1] a human runs the roster', () => {
+      const run = useThen('it returns', () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'cost', '--all'],
+          cwd: scene.dir,
+          env: scene.env,
+          logOnError: false,
+          timeoutMs: 60_000,
+        }),
+      );
+
+      then("the roster still names the supplier's defect, with the levers this repo holds", () => {
+        const output = `${run.stdout}\n${run.stderr}`;
+        expect(output).toContain(
+          '.agent/repo=fixturepkg/role=lint/briefs/gone.md.min',
+        );
+        expect(output).toContain('upgrade via rhx upgrade');
+        expect(output).toContain(
+          'to the owner of the rhachet-roles-fixturepkg package',
+        );
       });
     });
   });
@@ -483,16 +496,15 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
         expect(run.stderr).not.toContain('ConstraintError');
       });
 
-      then('one receipt names every defect, owned and linked', () => {
+      then("one receipt names every owned defect, and never the supplier's", () => {
         expect(asCountOfOccurrences({ text: run.stderr, needle: '👉 boot set aside' })).toEqual(1);
-        expect(run.stderr).toContain('.agent/repo=fixturepkg/role=lint/briefs/gone.md.min');
+        expect(run.stderr).not.toContain('.agent/repo=fixturepkg/role=lint/briefs/gone.md.min');
         expect(run.stderr).toContain('.agent/repo=.this/role=any/briefs/lost.md.min');
-        expect(run.stderr).toContain('👉 boot set aside 4 role content defects');
+        expect(run.stderr).toContain('👉 boot set aside 3 role content defects');
       });
 
-      then('each defect is named once, linked before owned, the orphan beside its broken spec too', () => {
+      then('each owned defect is named once, the orphan beside its broken spec too', () => {
         const paths = [
-          '.agent/repo=fixturepkg/role=lint/briefs/gone.md.min',
           '.agent/repo=.this/role=any/briefs/lost.md.min',
           '.agent/repo=.this/role=side/briefs/lost.md.min',
           '.agent/repo=.this/role=side/boot.yml',
@@ -532,6 +544,97 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
         expect(run.stdout).toContain('got:poke clean');
         expect(run.stderr).not.toContain('👉 boot set aside');
         expect(run.stderr).not.toContain('role content defect');
+      });
+    });
+  });
+
+  given('[case13] a repo with no budget and no mod, one orphan in .this, one enrolled clone (the clone arm)', () => {
+    // no budget and no mod: the one arm left is the clone the enroll itself makes. the repo
+    //   declares the claude brain package, as a consumer repo does, so a hook can land at all
+    const scene = useBeforeAll(async () => {
+      const repo = genSceneWithStubBrain(
+        genRepoWithRoleContentDefect({ kind: 'orphan-min' }),
+      );
+      const pathPackageJson = join(repo.dir, 'package.json');
+      const packageJson = JSON.parse(readFileSync(pathPackageJson, 'utf8'));
+      writeFileSync(
+        pathPackageJson,
+        `${JSON.stringify(
+          {
+            ...packageJson,
+            dependencies: {
+              ...packageJson.dependencies,
+              'rhachet-brains-anthropic': '*',
+            },
+          },
+          null,
+          2,
+        )}\n`,
+      );
+      return repo;
+    });
+    const pathNamed = FIXTURE_BY_KIND['orphan-min'].pathNamed;
+    const invokeStop = () =>
+      invokeRhachetCliBinary({
+        args: ['roles', 'cost', '--all', '--when', 'hook.onStop'],
+        cwd: scene.dir,
+        env: scene.env,
+        logOnError: false,
+        timeoutMs: 60_000,
+      });
+
+    when('[t0] a clone is enrolled', () => {
+      const run = useThen('it returns', () =>
+        enrollOnce({ ...scene, prompt: 'poke armed' }),
+      );
+
+      then('the clone is born', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('got:poke armed');
+      });
+
+      then("the clone's own settings wire the stop to the sweep", () => {
+        const settings = readFileSync(
+          join(scene.dir, PATH_SETTINGS_OF_REPO_ACTOR),
+          'utf8',
+        );
+        const manifest = readFileSync(
+          join(scene.dir, PATH_DISPATCH_MANIFEST_OF_REPO_ACTOR),
+          'utf8',
+        );
+        expect(settings).toContain('hooks.dispatch.manifest Stop');
+        expect(manifest).toContain('roles cost --all --when hook.onStop');
+      });
+
+      then('the receipt never says that no stop follows', () => {
+        expect(run.stderr).toContain(pathNamed);
+        expect(run.stderr).not.toContain('no stop sweep is armed');
+        expect(run.stderr).not.toContain('the one notice');
+        expect(run.stderr).toContain(
+          'a stop holds this clone until each owned row is repaired',
+        );
+      });
+    });
+
+    when('[t1] the clone stops for the first time', () => {
+      const run = useThen('it returns', () => invokeStop());
+
+      then('the first stop holds, exit 2, and names the orphan', () => {
+        expect(run.status).toEqual(2);
+        expect(run.stderr).toContain(pathNamed);
+      });
+    });
+
+    when('[t2] the clone cures the orphan and stops again', () => {
+      const run = useThen('it returns', () => {
+        rmSync(join(scene.dir, pathNamed));
+        return invokeStop();
+      });
+
+      then('the stop is quiet: exit 0, and naught said', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stdout.trim()).toEqual('');
+        expect(run.stderr).not.toContain(pathNamed);
       });
     });
   });

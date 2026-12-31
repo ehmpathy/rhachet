@@ -20,7 +20,7 @@ test: **could a clone born past this defect open the file and repair it?** yes �
 
 1. it reports a `RoleContentDefect` of one declared kind (`src/domain.objects/RoleContentDefect.ts`), returned beside the render body, never thrown
 2. the render sets the defect aside in a form that harms naught: skip it, defang it, or render the role refs-only
-3. the birth prints one 👉 receipt on stderr that names each defect and how to solve it — a clean render prints naught. where the repo arms no stop sweep, the receipt says it is the one notice
+3. the birth prints one 👉 receipt on stderr that names each of the consumer's defects and how to solve it — a clean render, or one whose only defects are a supplier's, prints naught. a birth that finds a consumer's defect relays the clone arm's stop hook before the clone's settings are copied, so its first stop holds. the receipt says it is the one notice only where no hook can land (no claude hooks adapter, or a clone whose roles drop the carrier)
 4. the stop sweep (`roles cost --all --when hook.onStop`) holds every stop on the consumer's defect (exit 2): a `.this` role, or a file a mod supplies. the clone that was born repairs it. a supplier's defect is never named at the stop; its publish refuses it (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
 5. a hand `roles cost --all` names each defect on stdout and tags its spec row 👉; it exits 0, since a report never gates
 
