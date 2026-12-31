@@ -1,11 +1,10 @@
 import type { IsoDuration } from 'iso-time';
 
-import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 
-import { join } from 'node:path';
+import { getTextOfCgroup } from './getTextOfCgroup';
 
 /**
  * .what = what the kernel counts of one node, with all that is below it
@@ -49,7 +48,7 @@ export const getOneCgroupUsage = (input: {
   const stat = getFileStatOrNull({ path: input.node });
   if (!stat?.isDirectory()) return null;
   const textOf = (file: string): string =>
-    getTextOfNode({ path: join(input.node, file) });
+    getTextOfCgroup({ node: input.node, file });
   const [cpu, ram] = [textOf('cpu.stat'), textOf('memory.stat')];
   const [file, shmem] = [
     getOneFigure({ text: ram, name: 'file' }),
@@ -74,16 +73,6 @@ export const getOneCgroupUsage = (input: {
       max: asQuant('TASK', asCount(textOf('pids.peak'))),
     },
   };
-};
-
-/** empty where this kernel has no such file, or the node was taken away as we read it (`ENODEV`) */
-const getTextOfNode = (input: { path: string }): string => {
-  try {
-    return getFileContentOrNull(input) ?? '';
-  } catch (error) {
-    if (asErrnoCode({ error }) === 'ENODEV') return '';
-    throw error;
-  }
 };
 
 /** a file with one figure per line, each after its name */

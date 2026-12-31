@@ -1,4 +1,8 @@
-import type { IsoDuration, IsoTimeStamp } from 'iso-time';
+import {
+  type IsoDuration,
+  type IsoTimeStamp,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 
 import { daoMechBudgetStrikes } from '@src/access/daos/daoMechBudgetStrikes';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
@@ -43,8 +47,8 @@ export type MechStrikeSettled =
  *
  * .note = one per invocation, however often that is settled (`[i008]`). the third is looked for each time, so
  *   a settler that died between the strike and the marker is finished by the next
- * .note = whoever called a skill saw its strike. no one sees one on a hook, a cron, or a sock, so that leaves
- *   a mark, and the next stop tells it. a pair has one mark, which takes over what the last one had untold (F240)
+ * .note = whoever called a skill saw its strike. no one sees one on a hook, a cron, or a sock, nor one of a
+ *   box, whoever filled it. so that leaves a mark, and the next stop tells it. a pair has one mark, which takes over what the last one had untold (F240)
  */
 export const setMechBudgetStrike = async (
   input: {
@@ -68,7 +72,11 @@ export const setMechBudgetStrike = async (
     async () => {
       // a lift forgives all that was before it
       const lifted = daoMechQuarantineOrder.lifted.get({ place, reach });
-      if (lifted && strike.occurredAt <= lifted.occurredAt)
+      if (
+        lifted &&
+        toMillisecondsSinceEpoch(strike.occurredAt) <=
+          toMillisecondsSinceEpoch(lifted.occurredAt)
+      )
         return { kind: 'lifted' };
 
       const strikes = daoMechBudgetStrikes.append({
@@ -109,7 +117,7 @@ export const setMechBudgetStrike = async (
         return { by: 'this', order, marker };
       })();
 
-      if (trigg !== 'call')
+      if (trigg !== 'call' || strike.kind === 'box')
         setMarkOfStrike({
           place: { tree, runtime: dir },
           skill,

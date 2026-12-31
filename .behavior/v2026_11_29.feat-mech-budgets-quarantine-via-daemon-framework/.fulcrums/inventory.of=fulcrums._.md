@@ -2,6 +2,9 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F399-when-the-journal-tells-of-a-kill-in-a-box` | the journal has a kill's time once the box is empty; till then the kernel's count makes one breach per read | clean, two-way | open; amends F132, F327 | 93% |
+| `case=F398-which-container-outside-a-box-is-that-keepers` | the ones that the keeper's own calls named, through its stand-in | clean, two-way | open | 88% |
+| `case=F397-one-relay-beside-a-keepers-invocation` | one child of the gate's makes the box and stands in for engines | clean, two-way | open | 91% |
 | `case=F396-which-shoehorns-went-and-which-stay` | ten shapes that put a fact where it does not belong are gone; four stay, each with why | clean, two-way | open | 90% |
 | `case=F395-each-constraint-stands-beside-its-domains-briefs` | the constraints live in `.agent/repo=.this`, each in its part's dir | clean, two-way | open | 92% |
 | `case=F394-trigg-and-record-in-place-of-entry` | `entry` goes: a role declares a trigg, and a ledger has records | clean, two-way | open; the route's docs keep the older word | 91% |

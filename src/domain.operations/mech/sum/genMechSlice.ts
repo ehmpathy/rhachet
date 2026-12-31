@@ -1,13 +1,11 @@
 import { MalfunctionError } from 'helpful-errors';
 
-import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
-import { withFileLock } from '@src/infra/lock/withFileLock';
 
 import type { MechSliceCaps } from './asMechSliceText';
 import { genMechSliceWithinLock } from './genMechSliceWithinLock';
+import { withMechSliceLock } from './withMechSliceLock';
 
 /**
  * .what = a slice of a worktree's, a sum's or a keeper's box, up and with these caps: made, or capped anew
@@ -24,8 +22,8 @@ export const genMechSlice = async (
   context: { path: string },
 ): Promise<{ node: string; unkept: MechBudgetKey[] }> => {
   const { slice, words, caps } = input;
-  const dir = genMechTreeDir(input);
-  if (!dir)
+  const tree = genMechTreeDir(input);
+  if (!tree)
     return MalfunctionError.throw(
       'a slice needs a runtime dir, and none is here',
       {
@@ -33,15 +31,7 @@ export const genMechSlice = async (
         hint: 'log in to the box itself, so that systemd makes /run/user/<uid>',
       },
     );
-  return withFileLock(
-    {
-      path: asMechLockPath({
-        dir: dir.dir,
-        of: { kind: 'slice', name: slice },
-      }),
-      wait: MECH_BUILTIN_LIMITS.box.lockWait,
-    },
-    () =>
-      genMechSliceWithinLock({ tree: dir.tree, slice, words, caps }, context),
+  return withMechSliceLock({ slice, tree }, () =>
+    genMechSliceWithinLock({ tree: tree.tree, slice, words, caps }, context),
   );
 };

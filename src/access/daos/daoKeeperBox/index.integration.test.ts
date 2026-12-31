@@ -1,0 +1,98 @@
+import { UnexpectedCodePathError } from 'helpful-errors';
+import { asIsoTimeStamp } from 'iso-time';
+import { genTempDir, getError, given, then, when } from 'test-fns';
+
+import { KeeperBox } from '@src/domain.objects/mech/KeeperBox';
+
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { asKeeperBoxPath, daoKeeperBox } from '.';
+
+const SKILL = 'skill://repo=.this/role=any/skill=use.testdb';
+const BOX = new KeeperBox({
+  skill: SKILL,
+  boot: 'b0',
+  node: 42,
+  since: asIsoTimeStamp('2026-12-31T14:00:00Z'),
+  trigg: 'hook://brain.onStop',
+  clone: null,
+  readAt: asIsoTimeStamp('2026-12-31T14:05:00.123Z'),
+  killed: 3,
+  breachAt: null,
+  met: { own: 3, role: 2, repo: 1, below: 4 },
+});
+
+describe('daoKeeperBox', () => {
+  given('[case1] a worktree with no box', () => {
+    const tree = genTempDir({ slug: 'dao-box' });
+    when('[t0] one is written, read, and taken away', () => {
+      then('it is the same, whole, and then it is gone', () => {
+        expect(daoKeeperBox.get({ tree, skill: SKILL })).toEqual(null);
+        for (const box of [
+          BOX,
+          { ...BOX, clone: 'c1', breachAt: BOX.since, trigg: 'odd\t%09\n one' },
+        ]) {
+          daoKeeperBox.set({ tree, box });
+          expect(daoKeeperBox.get({ tree, skill: SKILL })).toEqual(box);
+        }
+        const path = asKeeperBoxPath({ tree, skill: SKILL });
+        expect(path).toEqual(
+          join(
+            tree,
+            '.agent/.cache/repo=rhachet/skill=mech/boxes/.this.any.use.testdb',
+          ),
+        );
+        expect(readFileSync(path, 'utf8').split('\n')).toHaveLength(2);
+        expect(statSync(path).mode & 0o777).toEqual(0o600);
+        daoKeeperBox.del({ tree, skill: SKILL });
+        daoKeeperBox.del({ tree, skill: SKILL });
+        expect(daoKeeperBox.get({ tree, skill: SKILL })).toEqual(null);
+      });
+    });
+    when('[t1] a mech that is no skill is asked for', () => {
+      then('that is a fault of ours, and is said', async () => {
+        const error = await getError(async () =>
+          daoKeeperBox.get({ tree, skill: 'shell://repo=a/role=b/file=c' }),
+        );
+        expect(error).toBeInstanceOf(UnexpectedCodePathError);
+      });
+    });
+  });
+
+  given('[case2] each line of the list that the gate is judged by too', () => {
+    const tree = genTempDir({ slug: 'dao-box-lines' });
+    const path = asKeeperBoxPath({ tree, skill: SKILL });
+    mkdirSync(dirname(path), { recursive: true });
+    const cases = readFileSync(
+      join(process.cwd(), 'src/.test/assets/mech/keeperBoxLines.tsv'),
+      'utf8',
+    )
+      .split('\n')
+      .filter((line) => line.length > 0 && !line.startsWith('#'))
+      .flatMap((line) => {
+        const [name = '', text = '', wanted = ''] = line.split('\t');
+        return [
+          {
+            name,
+            text: text
+              .split('<tab>')
+              .join('\t')
+              .split('<time>')
+              .join(BOX.readAt),
+            wanted,
+          },
+        ];
+      });
+    expect(cases.length).toBeGreaterThan(5);
+    for (const one of cases)
+      when(`[t0] ${one.name}`, () => {
+        then(`it reads as ${one.wanted}`, () => {
+          writeFileSync(path, `${one.text}\n`);
+          const box = daoKeeperBox.get({ tree, skill: SKILL });
+          expect(
+            box ? `${box.boot} ${box.node} ${box.trigg} ${box.killed}` : 'none',
+          ).toEqual(one.wanted);
+        });
+      });
+  });
+});

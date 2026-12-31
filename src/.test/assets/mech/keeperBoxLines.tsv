@@ -1,0 +1,9 @@
+# a line of a keeper's box, as its file has it · what a reader is to have of it: boot, node, trigg, kills; or `none`
+# the typescript reader and the gate's are each judged by this one list. a tab within a field is written <tab>, and a time <time>
+a whole one	1<tab>b0<tab>42<tab><time><tab>call<tab>-<tab><time><tab>3<tab>-<tab>3<tab>0<tab>0<tab>0	b0 42 call 3
+by a clone, with a breach	1<tab>b0<tab>42<tab><time><tab>hook://brain.onStop<tab>c1<tab><time><tab>0<tab><time><tab>0<tab>1<tab>0<tab>2	b0 42 hook://brain.onStop 0
+one field more, by a newer rhachet	1<tab>b0<tab>42<tab><time><tab>call<tab>-<tab><time><tab>3<tab>-<tab>3<tab>0<tab>0<tab>0<tab>new	b0 42 call 3
+another version	2<tab>b0<tab>42<tab><time><tab>call<tab>-<tab><time><tab>3<tab>-<tab>3<tab>0<tab>0<tab>0	none
+cut short	1<tab>b0<tab>42<tab><time><tab>call	none
+a count that is no number	1<tab>b0<tab>42<tab><time><tab>call<tab>-<tab><time><tab>many<tab>-<tab>3<tab>0<tab>0<tab>0	none
+an empty file		none

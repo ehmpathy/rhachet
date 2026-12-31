@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { daoMechBudgetStrikes } from '.';
+import { isMechBudgetStrike } from './isMechBudgetStrike';
 
 const SKILL = 'skill://repo=ehmpathy/role=prioritizer/skill=eco.burn';
 const FILE =
@@ -131,6 +132,34 @@ describe('daoMechBudgetStrikes', () => {
       });
     });
   });
+
+  given(
+    '[case5] two within one second, one of them on the whole second',
+    () => {
+      const of = genOf();
+      when('[t0] both are added', () => {
+        then('they are in the order they came', () => {
+          const strike = genSampleMechStrike({ at: '14:00' });
+          const day = strike.occurredAt.slice(0, 10);
+          const [whole, later] = [
+            { ...strike, record: 'whole', occurredAt: `${day}T14:00:00Z` },
+            { ...strike, record: 'later', occurredAt: `${day}T14:00:00.500Z` },
+          ].flatMap((one) => (isMechBudgetStrike(one) ? [one] : []));
+          if (!whole || !later) throw new Error('neither is a strike');
+          daoMechBudgetStrikes.append({ ...of, strike: later, window: 'PT1H' });
+          const kept = daoMechBudgetStrikes.append({
+            ...of,
+            strike: whole,
+            window: 'PT1H',
+          });
+          expect(kept.flatMap((one) => [one.record])).toEqual([
+            'whole',
+            'later',
+          ]);
+        });
+      });
+    },
+  );
 
   given('[case4] a file that others wrote in too', () => {
     const of = genOf();

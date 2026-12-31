@@ -1,5 +1,6 @@
 import { asMechLedgerRecordOfLine } from '@src/access/daos/daoMechLedger/asMechLedgerRecordOfLine';
 import {
+  MECH_BUDGET_FROMS,
   MECH_BUDGET_KEYS_LISTED,
   type MechBudgetFrom,
   type MechBudgetKey,
@@ -70,16 +71,6 @@ export interface MechInvocationOfFile {
   settles: number;
 }
 
-const FROMS: MechBudgetFrom[] = [
-  'trigg',
-  'skill',
-  'role.per.default',
-  'repo.per.default',
-  'role.per.maximum',
-  'repo.per.maximum',
-  'repo.trigg',
-];
-
 /**
  * .what = the text of an invocation's file (contract 20) → what it tells; null where it names no invocation
  * .why = the gate writes it as it goes, so that whoever outlives the gate can still say how it ended, and
@@ -107,7 +98,7 @@ export const asMechInvocationOfFile = (input: {
   const limits: MechInvocationOfFile['limits'] = {};
   for (const [, name, count, layer] of of('value')) {
     const key = MECH_BUDGET_KEYS_LISTED.find((one) => one === name);
-    const from = FROMS.find((one) => one === layer);
+    const from = MECH_BUDGET_FROMS.find((one) => one === layer);
     const read = asCountOrNull(count);
     if (!key) continue;
     if (read === null || !from) delete limits[key];

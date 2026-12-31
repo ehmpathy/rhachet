@@ -1,9 +1,9 @@
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import { delCgroupNodesPlain } from '@src/infra/cgroup/delCgroupNodesPlain';
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
+import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
-import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { isFileLocked } from '@src/infra/lock/isFileLocked';
 import { execSystemctlUser } from '@src/infra/systemd/execSystemctlUser';
 import { getOneSystemdUserDir } from '@src/infra/systemd/getOneSystemdUserDir';
@@ -99,7 +99,7 @@ const delOneMechTree = async (
   if (wasGone) {
     if (found.boxes.length > 0) return 'box';
     if (dir && hasInvocation(dir)) return 'invocation';
-    if (nodes.some(hasProcess)) return 'process';
+    if (nodes.some((node) => isCgroupPopulated({ node }))) return 'process';
     await options?.atStep?.('found');
 
     // set it aside, then look once more: from here on no one new can get into that one
@@ -163,11 +163,6 @@ const getAllNodesOf = (input: { tree8: string }): string[] => {
     join(root, 'rhachet.slice', `rhachet-${input.tree8}.slice`),
   ];
 };
-
-const hasProcess = (node: string): boolean =>
-  /^populated 1$/m.test(
-    getFileContentOrNull({ path: join(node, 'cgroup.events') }) ?? '',
-  );
 
 /** null where a peer's init has it by now */
 const setAside = (input: { dir: string }): string | null => {

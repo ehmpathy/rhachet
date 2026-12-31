@@ -1,4 +1,8 @@
-import { type IsoDuration, subDuration } from 'iso-time';
+import {
+  type IsoDuration,
+  subDuration,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 
 import { asMechQuarantineOrderPath } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
 import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike';
@@ -52,8 +56,12 @@ export const daoMechBudgetStrikes = {
       ? found
       : [...found, input.strike].sort(byTime);
     const newest = all.at(-1) ?? input.strike;
-    const since = subDuration(newest.occurredAt, input.window);
-    const kept = all.filter((one) => one.occurredAt >= since);
+    const since = toMillisecondsSinceEpoch(
+      subDuration(newest.occurredAt, input.window),
+    );
+    const kept = all.filter(
+      (one) => toMillisecondsSinceEpoch(one.occurredAt) >= since,
+    );
     setFileAtomic(
       {
         path: asPath(input),
@@ -77,6 +85,7 @@ const asPath = (input: MechStrikesOf): string =>
     file: 'strikes',
   });
 
-/** every one is in utc, to the millisecond, so text sorts as time does */
+/** by the moment, never by its text: one on a whole second has no milliseconds, and sorts after the rest of it */
 const byTime = (a: MechBudgetStrike, b: MechBudgetStrike): number =>
-  a.occurredAt < b.occurredAt ? -1 : a.occurredAt > b.occurredAt ? 1 : 0;
+  toMillisecondsSinceEpoch(a.occurredAt) -
+  toMillisecondsSinceEpoch(b.occurredAt);

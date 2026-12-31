@@ -171,11 +171,13 @@ export type MechBoxBreachKey = {
  *
  * .note = `repo.trigg` is the repo's cap of the trigg the invocation is on
  */
-export type MechBudgetFrom =
-  | 'trigg'
-  | 'skill'
-  | 'role.per.default'
-  | 'repo.per.default'
-  | 'role.per.maximum'
-  | 'repo.per.maximum'
-  | 'repo.trigg';
+export type MechBudgetFrom = (typeof MECH_BUDGET_FROMS)[number];
+export const MECH_BUDGET_FROMS = [
+  'trigg',
+  'skill',
+  'role.per.default',
+  'repo.per.default',
+  'role.per.maximum',
+  'repo.per.maximum',
+  'repo.trigg',
+] as const;
