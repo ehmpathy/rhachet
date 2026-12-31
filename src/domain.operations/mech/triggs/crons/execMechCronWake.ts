@@ -4,8 +4,6 @@ import { toMillisecondsSinceEpoch } from 'iso-time';
 import { daoMechCronTick } from '@src/access/daos/daoMechCronTick';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechCronTicksMissedRecord } from '@src/domain.objects/mech/MechCronTicksMissedRecord';
-import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
-import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import {
   execMechInvocation,
   type MechInvocationRan,
@@ -14,11 +12,7 @@ import type { genMechTreePlaces } from '@src/domain.operations/mech/invocation/g
 import { getAllMechInvocationsAlive } from '@src/domain.operations/mech/invocation/getAllMechInvocationsAlive';
 import type { MechLedgerCheck } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import { setMechLedgerRecord } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
-import { getOneSkillOfInvoke } from '@src/domain.operations/mech/manifest/getOneSkillOfInvoke';
-import { asMechTriggsPaired } from '@src/domain.operations/mech/triggs/asMechTriggsPaired';
-import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
-import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
-import { getOneMechTriggSight } from '@src/domain.operations/mech/triggs/units/getOneMechTriggSight';
+import { getAllMechTriggsSighted } from '@src/domain.operations/mech/triggs/getAllMechTriggsSighted';
 
 import { asMechCronPeriod } from './asMechCronPeriod';
 import { asMechCronTick, getMechCronTicksBetween } from './asMechCronTick';
@@ -59,28 +53,17 @@ export const execMechCronWake = async (
     ({ word, ran: null, check: 'not-due' }) as const;
 
   // which one it is, and what its role says of it by now
-  const all = getAllMechUnitsInstalled(places.tree).flatMap(
-    ({ triggs }) => triggs,
+  const { triggs } = await getAllMechTriggsSighted(places, cli);
+  const found = triggs.find(
+    ({ installed: { trigg8 } }) => trigg8 === input.trigg8,
   );
-  const installed = all.find(({ trigg8 }) => trigg8 === input.trigg8);
-  if (installed?.kind !== 'cron') return asEnd('unseen');
-  const mechs = await getAllMechsOfRepo({}, cli);
-  const view = await getOneMechTriggsView({ mechs }, cli);
-  const declared =
-    asMechTriggsPaired({
-      installed: all,
-      declared: view.declared,
-    }).pairs.find((pair) => pair.installed === installed)?.declared ?? null;
-  const sight = getOneMechTriggSight({ installed, declared, view });
-  if (!declared || sight.word !== 'seen') return asEnd('unseen');
-  const { skill, call } = getOneSkillOfInvoke({
-    invoke: declared.invoke,
-    skills: discoverSkillExecutables({ repoPath: cli.gitroot }),
-  });
+  if (found?.sight !== 'seen' || found.installed.kind !== 'cron')
+    return asEnd('unseen');
+  const { installed, declared, skill, args } = found;
   const { period } = asMechCronPeriod({
     duration: installed.trigg.replace(/^cron:\/\//, ''),
   });
-  if (!skill || !period) return asEnd('unseen');
+  if (!period) return asEnd('unseen');
 
   // was this tick met?
   const ref = { tree: places.tree.tree, trigg8: installed.trigg8 };
@@ -134,7 +117,7 @@ export const execMechCronWake = async (
       one.trigg8 === installed.trigg8 ||
       (one.skill === installed.skill &&
         one.trigg.startsWith('cron://') &&
-        !all.some(({ trigg8 }) => trigg8 === one.trigg8)),
+        !triggs.some((peer) => peer.installed.trigg8 === one.trigg8)),
   );
   if (isAlive) {
     setMissed({ missed: passed, cause: 'last-invocation-alive' });
@@ -145,7 +128,7 @@ export const execMechCronWake = async (
   // the tick is its stdin, as `rhx get cron://… --output echo` would print it
   const ran = execMechInvocation({
     skill,
-    args: call.args,
+    args,
     trigg: {
       kind: 'cron',
       address,

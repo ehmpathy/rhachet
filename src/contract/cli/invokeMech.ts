@@ -79,24 +79,64 @@ export const invokeMech = ({ program }: { program: Command }): void => {
   // systemd asks this one. what a skill of it prints, and what we say of it, are the journal's
   mechCommand
     .command('wake')
-    .description('meet a tick of a cron')
-    .requiredOption('--trigg <address>', 'the cron, as `cron://PT1H`')
+    .description(
+      'meet a tick of a cron, or answer whoever sent to a sock, and run what is owed',
+    )
+    .requiredOption(
+      '--trigg <address>',
+      'the cron or the sock, as `cron://PT1H`',
+    )
     .option('--trigg8 <name>', 'which one on that address')
     .requiredOption('--tree <path>', 'the worktree it is of')
+    .option(
+      '--for <recipient>',
+      'one pair of a sock alone: a clone by its serial, or `tree`',
+    )
+    .option('--sent <word>', 'why that pair is looked at', 'event')
     .action(
-      async (options: { trigg: string; trigg8?: string; tree: string }) => {
+      async (options: {
+        trigg: string;
+        trigg8?: string;
+        tree: string;
+        for?: string;
+        sent: string;
+      }) => {
         const { execMechWake } = await import(
           '@src/domain.operations/mech/triggs/execMechWake'
         );
-        const { said } = await execMechWake(
+        const { genLineConnOfStdin } = await import(
+          '@src/infra/socket/genLineConnOfStdin'
+        );
+        const { MECH_BUILTIN_LIMITS } = await import(
+          '@src/domain.objects/mech/MECH_BUILTIN_LIMITS'
+        );
+        const { asQuantCount } = await import('@src/infra/quant/asQuantCount');
+        const { sockReplyWait, sockEventSize } = MECH_BUILTIN_LIMITS.socks;
+        const { exit } = await execMechWake(
           {
             trigg: options.trigg,
             trigg8: options.trigg8 ?? null,
             tree: options.tree,
+            pair:
+              options.for === undefined
+                ? null
+                : { for: options.for, sent: options.sent },
           },
-          { getNow },
+          {
+            getNow,
+            genConn: () =>
+              genLineConnOfStdin({
+                wait: sockReplyWait,
+
+                // `for <serial> ` may come before it
+                sizeMost: asQuantCount({ quant: sockEventSize }) + 100,
+              }),
+            tell: (said) => writeSync(2, said),
+          },
         );
-        process.stderr.write(said);
+
+        // a sender that never sent its line would keep this process up
+        process.exit(exit);
       },
     );
 

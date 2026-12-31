@@ -15,9 +15,19 @@ export const asMechLockPath = (input: {
 
   /**
    * `skill`: all of one skill's strikes, markers, and lifts, by its address, or `*` for a quarantine of a trigg alone.
-   * `units`: each cron and sock that is installed, all by the one name `*`
+   * `units`: each cron and sock that is installed, all by the one name `*`. `sock-recipient`: the events of one
+   * sock for one recipient. `sock-pair`: who runs those of one trigg for that recipient. of both, the pair's first
    */
-  of: { kind: 'slice' | 'skill' | 'ledger' | 'units'; name: string };
+  of: {
+    kind:
+      | 'slice'
+      | 'skill'
+      | 'ledger'
+      | 'units'
+      | 'sock-recipient'
+      | 'sock-pair';
+    name: string;
+  };
 }): string =>
   join(
     input.dir,
