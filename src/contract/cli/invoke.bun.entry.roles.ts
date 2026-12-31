@@ -1,5 +1,5 @@
 /**
- * .what = minimal entrypoint for `rhachet get`, and for each verb of `rhachet roles` but link and init
+ * .what = minimal entrypoint for `rhachet get`, `set`, and `del`, and for each verb of `rhachet roles` but link and init
  * .why = fast startup via skip of registry load; reads from the filesystem directly
  *
  * .note = all but boot and cost are loaded where they are called alone, so a boot pays for none of them
@@ -41,6 +41,8 @@ const _invoke = async (): Promise<void> => {
   invokeMech({ program });
   await setRolesVerbsIntoProgram({ program, args });
   if (args[0] === 'get') (await import('./invokeGet')).invokeGet({ program });
+  if (args[0] === 'set') (await import('./invokeSet')).invokeSet({ program });
+  if (args[0] === 'del') (await import('./invokeDel')).invokeDel({ program });
 
   // 🔴 `parseAsync`, never `parse`. every action here is async, and `parse` returns before
   //    they settle — so a rejected action escaped as an UNHANDLED REJECTION the last handler

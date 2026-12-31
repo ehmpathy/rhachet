@@ -28,6 +28,7 @@ import { throwCloneSayFailure } from '@src/domain.operations/clone/socket/throwC
 import { writeCloneSayDebugLog } from '@src/domain.operations/clone/socket/writeCloneSayDebugLog';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
+import { getAllOfStdin } from '@src/infra/stdin/getAllOfStdin';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { asCliOutputMode } from './asCliOutputMode';
@@ -35,23 +36,6 @@ import { asCloneSayReachFault } from './asCloneSayReachFault';
 import { getCliInvocationArgs } from './getCliInvocationArgs';
 import { renderCliOutput } from './renderCliOutput';
 import { withCliOutputErrors } from './withCliOutputErrors';
-
-/**
- * .what = read the whole stdin as one utf8 string
- * .why = `--what @stdin` lets a payload-heavy or multi-line message arrive on a
- *   pipe, the same clean cli path `git.commit.set -m @stdin` uses
- * .note = WET twin of invokeEnroll's readStdin — that one trims (a motive), this
- *   one preserves the message verbatim (whitespace at the tail can be meaningful).
- *   rule-of-three tripwire: a THIRD invoker that reads @stdin earns a shared
- *   readStdinString({ trim }) transformer; until then the two-site WET is deliberate
- */
-const readStdin = async (): Promise<string> => {
-  // .note = deliberate mutation — a bounded accumulator local to this read; the
-  //   array never escapes readStdin, so no external reader observes the mutation
-  const chunks: Buffer[] = [];
-  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-  return Buffer.concat(chunks).toString('utf8');
-};
 
 /**
  * .what = register `rhx clone say @:<slug|serial> --what <message>` on the clone
@@ -128,7 +112,7 @@ export const invokeCloneSay = ({ clone }: { clone: Command }): void => {
                 'ℹ awaiting the message on stdin — pipe it in, or pass --what <message>',
               );
             const message =
-              opts.what === '@stdin' ? await readStdin() : opts.what;
+              opts.what === '@stdin' ? await getAllOfStdin() : opts.what;
 
             // a multi-line message IS supported: asCloneDispatchFrame wraps it in the
             // bracketed-paste markers, so its interior newlines land in the input box as

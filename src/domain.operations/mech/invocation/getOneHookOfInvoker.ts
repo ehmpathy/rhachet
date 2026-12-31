@@ -6,6 +6,7 @@ import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMIT
 import { asBrainHookEventOfClaudeEvent } from '@src/domain.operations/brains/dispatch/asBrainHookEventOfClaudeEvent';
 import { asHookDispatchRulesFromManifestText } from '@src/domain.operations/brains/dispatch/asHookDispatchRulesFromManifestText';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { getHostUptimeMsOrNull } from '@src/infra/host/getHostUptimeMsOrNull';
 import { getOneProcStartTicks } from '@src/infra/proc/getOneProcStartTicks';
 import { MECH_ENV_KEYS } from '@src/utils/mechEnvKeys';
 
@@ -97,11 +98,12 @@ const isPastTime = (input: {
   began: number;
   rule: Pick<HookDispatchRule, 'timeoutSeconds'>;
 }): boolean => {
-  const text = getFileContentOrNull({ path: '/proc/uptime' });
-  const uptime = Number(text?.split(' ')[0]);
-  const span = Math.max(
-    input.rule.timeoutSeconds,
-    toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookFloor) / 1000,
+  const uptimeMs = getHostUptimeMsOrNull();
+  if (uptimeMs === null) return true;
+  const ageMs = uptimeMs - input.began * 1000;
+  const spanMs = Math.max(
+    input.rule.timeoutSeconds * 1000,
+    toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookFloor),
   );
-  return !(uptime >= input.began && uptime - input.began <= span);
+  return ageMs < 0 || ageMs > spanMs;
 };

@@ -16,6 +16,7 @@ import { getAllMechTriggsSighted } from '@src/domain.operations/mech/triggs/getA
 
 import { asMechCronPeriod } from './asMechCronPeriod';
 import { asMechCronTick, getMechCronTicksBetween } from './asMechCronTick';
+import { asMechCronTickLine } from './asMechCronTickLine';
 
 /**
  * .what = what one wake of a cron came to
@@ -137,9 +138,7 @@ export const execMechCronWake = async (
       trigg8: installed.trigg8,
     },
     clone: null,
-    stdin: {
-      text: `${JSON.stringify({ exid: tick, kind: 'tick', body: null })}\n`,
-    },
+    stdin: { text: `${asMechCronTickLine({ tick })}\n` },
     stdout: 'inherit',
   });
 

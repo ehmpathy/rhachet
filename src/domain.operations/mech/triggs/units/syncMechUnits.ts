@@ -2,7 +2,6 @@ import { MalfunctionError } from 'helpful-errors';
 import type { IsoTimeStamp } from 'iso-time';
 
 import { daoMechCronTick } from '@src/access/daos/daoMechCronTick';
-import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechSockEventRecord } from '@src/domain.objects/mech/MechSockEventRecord';
@@ -18,6 +17,7 @@ import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTrigg
 import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
 import { asMechCronTick } from '@src/domain.operations/mech/triggs/crons/asMechCronTick';
 import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
+import { getAllMechSocksOwed } from '@src/domain.operations/mech/triggs/socks/getAllMechSocksOwed';
 import { setMechSockEventsOfGone } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsOfGone';
 import { setMechSocksAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksAsked';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
@@ -167,15 +167,8 @@ export const syncMechUnits = async (
     if (done.lack !== null || !isOfThis({ kind: 'sock' })) return { toAsk: [] };
     const { toAsk } = await setMechSockEventsOfGone({}, socks);
     if (input.by === 'exit') return { toAsk };
-    const open = daoMechSockEvent.get.recipientsOpen({
-      tree: tree.tree,
-      trigg: null,
-    });
-    const installed = getAllMechUnitsInstalled(tree);
     return {
-      toAsk: open.flatMap(({ trigg }) =>
-        installed.some((unit) => unit.trigg === trigg) ? [trigg] : [],
-      ),
+      toAsk: getAllMechSocksOwed({ tree }).flatMap(({ trigg }) => [trigg]),
     };
   };
 

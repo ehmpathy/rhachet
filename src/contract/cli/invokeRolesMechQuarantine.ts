@@ -23,6 +23,7 @@ import {
 import { getAllMechQuarantinesSeen } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
+import { setMechSocksOfLiftedAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksOfLiftedAsked';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditDistance';
 
@@ -202,6 +203,9 @@ export const invokeRolesMechQuarantine = (input: {
             ? await delAllMechQuarantineOrders({ found: picked, by, now })
             : null;
         const reaches = asReaches(done?.lifted ?? picked);
+        const { unheard } = await setMechSocksOfLiftedAsked({
+          lifted: done ? reaches : [],
+        });
         return {
           head: `⚡ roles mech quarantine del --mode ${mode}`,
           nodes: [
@@ -221,7 +225,13 @@ export const invokeRolesMechQuarantine = (input: {
                 ]
               : []),
             ...(done
-              ? [...asFaultNodes(done), ...asLostNodes(done)]
+              ? [
+                  ...asFaultNodes(done),
+                  ...unheard.flatMap(({ trigg, tree: where }) => [
+                    `no one answered at ${trigg} of ${where}, so what waits there runs with its next event · rhx init binds it anew`,
+                  ]),
+                  ...asLostNodes(done),
+                ]
               : ['to lift it, use --mode apply']),
           ],
           data: { mode, lifted: reaches, wider: widerReaches },

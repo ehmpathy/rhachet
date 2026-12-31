@@ -100,6 +100,7 @@ import { setProcOutOfCgroup } from '@src/infra/cgroup/setProcOutOfCgroup';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
+import { getAllOfStdin } from '@src/infra/stdin/getAllOfStdin';
 import { CLONE_ACCRUAL_THRESHOLD } from '@src/utils/cloneAccrualThreshold';
 import {
   CLONE_ENV_KEYS,
@@ -164,31 +165,14 @@ const asActorFormSlugOrNull = (input: {
 };
 
 /**
- * .what = read all of stdin as one string (for `--reason @stdin`)
- * .why = a payload-heavy or multi-line motive has a clean CLI path, the same as
- *   `say --what @stdin`
- * .note = WET twin of invokeCloneSay's readStdin — this one trims (a motive reads
- *   cleaner without stray edge whitespace), that one preserves a message verbatim.
- *   rule-of-three tripwire: a THIRD invoker that reads @stdin earns a shared
- *   readStdinString({ trim }) transformer; until then the two-site WET is deliberate
- */
-const readStdin = async (): Promise<string> => {
-  // .note = deliberate mutation — a bounded accumulator local to this read; the
-  //   array never escapes readStdin, so no external reader observes the mutation
-  const chunks: Buffer[] = [];
-  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-  return Buffer.concat(chunks).toString('utf-8').trim();
-};
-
-/**
- * .what = the enroll motive: read off stdin for `@stdin`, null when absent, else the text
+ * .what = the enroll motive: read off stdin for `@stdin`, with no space at its edges; null when absent, else the text
  * .note = a one-word reason shaped like a remove delta (`--reason -hotfix`) arrives
  *   sentinel-encoded from the argv preprocess, so it is decoded back
  */
 const getOneEnrollReasonOrNull = async (input: {
   raw: string | undefined;
 }): Promise<string | null> => {
-  if (input.raw === '@stdin') return readStdin();
+  if (input.raw === '@stdin') return (await getAllOfStdin()).trim();
   if (input.raw === undefined) return null;
   return getDecodedRoleDeltaToken({ token: input.raw });
 };

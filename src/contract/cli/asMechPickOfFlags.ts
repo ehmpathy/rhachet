@@ -44,18 +44,30 @@ export const asMechPickOfFlags = (
       : asRefusal('--trigg', read.lack);
   })();
 
-  // a whole serial is taken by its letters: a quarantine may outlive the clone it is of
-  const clone = ((): string | null => {
-    if (input.clone === undefined) return null;
-    const ref = asCloneRef({ raw: input.clone });
-    if (ref.by === 'serial') return ref.serial;
-    return (
-      getOneCloneByRef({ repoPath: gitroot, ref })?.serial ??
-      asRefusal(
-        '--clone',
-        `no clone here is '${input.clone}'. \`rhx clone list\` shows each one`,
-      )
-    );
-  })();
+  const clone = asCloneSerialOfFlag(
+    { flag: '--clone', raw: input.clone },
+    context,
+  );
   return { skill, trigg, clone };
+};
+
+/**
+ * .what = a flag that names one clone → its full serial; null where it was left out
+ *
+ * .note = a whole serial is taken by its letters: a quarantine, or an event, may outlive the clone it is of
+ */
+export const asCloneSerialOfFlag = (
+  input: { flag: `--${string}`; raw: string | undefined },
+  context: { gitroot: string },
+): string | null => {
+  const { flag, raw } = input;
+  if (raw === undefined) return null;
+  const ref = asCloneRef({ raw });
+  if (ref.by === 'serial') return ref.serial;
+  const found = getOneCloneByRef({ repoPath: context.gitroot, ref });
+  if (found) return found.serial;
+  throw new ConstraintError(
+    `no clone here is '${raw}'. \`rhx clone list\` shows each one`,
+    { flag, hint: `mend ${flag}, or leave it out` },
+  );
 };

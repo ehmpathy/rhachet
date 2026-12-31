@@ -6,8 +6,8 @@
 # architecture:
 #   run           → run.bun.rhachet-run.bc
 #   roles …       → run.bun.rhachet-roles.bc, but for link and init
-#   get …         → run.bun.rhachet-roles.bc
-#   mech …      → run.bun.rhachet-roles.bc, rhachet's own steps
+#   get, set, del → run.bun.rhachet-roles.bc
+#   mech …        → run.bun.rhachet-roles.bc, rhachet's own steps
 #
 # .note = bin/run handles dispatch to here vs run.jit
 ######################################################################
@@ -19,7 +19,7 @@ case "$1" in
   run)
     exec "$SCRIPT_DIR/run.bun.rhachet-run.bc" "$@"
     ;;
-  roles | get | mech)
+  roles | get | set | del | mech)
     exec "$SCRIPT_DIR/run.bun.rhachet-roles.bc" "$@"
     ;;
   *)

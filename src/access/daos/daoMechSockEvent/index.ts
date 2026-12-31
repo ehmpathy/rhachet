@@ -22,6 +22,7 @@ export const MECH_SOCKS_DIR = '.agent/.socks';
 const FOR_TREE = 'tree';
 const LEDGER = '.ledger';
 const OPEN = '.open';
+const COUNT = '.count';
 const DOC = '.json';
 const CLOCK_SLACK_MS = 1000;
 
@@ -83,6 +84,37 @@ export const daoMechSockEvent = {
         const found = getOneOfFile({ path });
         return found ? [found] : [];
       }),
+
+    /** the ones that were written last and are wanted, the latest first, so no more are read than it takes */
+    latest: (
+      input: Of &
+        MechSockRecipientRef & {
+          most: number;
+          isWanted: (event: MechSockEventRecord) => boolean;
+        },
+    ): { event: MechSockEventRecord; writtenAtMs: number }[] => {
+      const found: { event: MechSockEventRecord; writtenAtMs: number }[] = [];
+      const files = daoMechSockEvent.get
+        .files(input)
+        .sort((a, b) => b.writtenAtMs - a.writtenAtMs);
+      for (const { path, writtenAtMs } of files) {
+        if (found.length >= input.most) break;
+        const event = getOneOfFile({ path });
+        if (event && input.isWanted(event)) found.push({ event, writtenAtMs });
+      }
+      return found;
+    },
+
+    /** whom a sock has any event for, done or not */
+    recipients: (
+      input: Of & Pick<MechSockRecipientRef, 'trigg'>,
+    ): MechSockRecipientRef[] => {
+      const { trigg } = input;
+      const dir = join(input.tree, MECH_SOCKS_DIR, asLedgerName({ trigg }));
+      return getAllDirEntriesOrNone({ dir })
+        .filter((name) => !name.endsWith(OPEN) && !name.endsWith(COUNT))
+        .flatMap((name) => [{ trigg, clone: name === FOR_TREE ? null : name }]);
+    },
 
     /** each one that isn't done, and the names in `.open/` that no such event is behind */
     open: (
@@ -252,7 +284,7 @@ const asRecipientDir = (input: Of & MechSockRecipientRef): string =>
     input.clone === null ? FOR_TREE : asPathSegmentOfUri({ uri: input.clone }),
   );
 const asCountPath = (input: Of & MechSockRecipientRef): string =>
-  `${asRecipientDir(input)}.count`;
+  `${asRecipientDir(input)}${COUNT}`;
 const asEventPath = (
   input: Of & MechSockRecipientRef & { exid: string },
 ): string =>

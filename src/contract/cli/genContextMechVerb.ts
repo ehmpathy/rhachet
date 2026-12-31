@@ -10,10 +10,12 @@ import {
   type MechTreeDir,
 } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { getOneActorOfClone } from '@src/domain.operations/mech/invocation/getOneActorOfClone';
+import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 import { getGitRepoRootOrNull } from '@src/infra/git/getGitRepoRootOrNull';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { realpathSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
 
 /**
  * .what = where a mech verb is asked, of how much, by whom, and when
@@ -40,10 +42,14 @@ export interface ContextMechVerb {
  */
 export const genContextMechVerb = async (input: {
   scopeRaw: string | undefined;
+
+  /** `--for-tree`: the worktree that is asked of; none → the one someone stands in */
+  treeRaw?: string;
   cwd: string;
   env: NodeJS.ProcessEnv;
 }): Promise<ContextMechVerb> => {
-  const { scopeRaw, cwd, env } = input;
+  const { scopeRaw, treeRaw, env } = input;
+  const cwd = asTreeOfFlag({ raw: treeRaw, cwd: input.cwd });
   if (scopeRaw !== undefined && scopeRaw !== 'tree' && scopeRaw !== 'grove')
     throw new ConstraintError(`unknown --scope "${scopeRaw}"`, {
       hint: 'use --scope tree, this worktree and the default, or --scope grove, every one on this box',
@@ -57,14 +63,35 @@ export const genContextMechVerb = async (input: {
   const gitroot = realpathSync(root ?? cwd);
   const clone = env[CLONE_ENV_KEYS.serial] || null;
   const tree = { tree: gitroot, tree8: asMechTreeHash({ path: gitroot }) };
+
+  // whoever asks is of the worktree they stand in, whichever one they ask of
+  const rootOfAsker =
+    treeRaw === undefined
+      ? gitroot
+      : ((await getGitRepoRootOrNull({ from: input.cwd })) ?? gitroot);
   return {
     cli: new ContextCli({ cwd, gitroot }),
     scope: scopeRaw === 'grove' ? { kind: 'grove' } : { kind: 'tree', ...tree },
     repo: root === null ? 'none' : 'here',
     tree,
-    by: { actor: getOneActorOfClone({ clone, tree: gitroot }), clone },
+    by: { actor: getOneActorOfClone({ clone, tree: rootOfAsker }), clone },
     now: getNow(),
   };
+};
+
+/** a dir that isn't there would read as no repo, and the hint for that names no flag */
+const asTreeOfFlag = (input: {
+  raw: string | undefined;
+  cwd: string;
+}): string => {
+  const { raw, cwd } = input;
+  if (raw === undefined) return cwd;
+  const path = isAbsolute(raw) ? raw : join(cwd, raw);
+  if (getFileStatOrNull({ path })?.isDirectory()) return path;
+  throw new ConstraintError(`no worktree is at ${raw}`, {
+    flag: '--for-tree',
+    hint: 'name the dir of a worktree on this box, or leave --for-tree out for this one',
+  });
 };
 
 /**

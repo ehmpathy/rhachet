@@ -1,0 +1,230 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t0] it is kept then: one it was skipped for is told apart, on stderr 1`] = `"🌙 kept, and not for say.hello, since that is quarantined here · rhx get sock://github.events says why"`;
+
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t1] it is turned away then: one with no body is never sent 1`] = `
+"
+✋ ConstraintError: this event has no body
+
+{
+  "hint": "send all of it on one line, as {\\"exid\\":\\"gh:82c4\\",\\"kind\\":\\"review\\",\\"body\\":{\\"pr\\":42}}; body may be null, and may not be absent",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "your event": "not kept"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:1"}
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t1] it is turned away then: the reply says why, and a person is told the fix 1`] = `
+"
+✋ ConstraintError: say.hello is quarantined on sock://github.events
+
+{
+  "hint": "cut the cost, then del with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg sock://github.events --mode apply",
+  "sock": "sock://github.events",
+  "exid": "gh:9",
+  "skill": [
+    "skill://repo=.this/role=any/skill=say.hello"
+  ],
+  "why": "rhx get sock://github.events",
+  "your event": "not kept"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null}
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t2] it is asked in a way that fits no event then: each is refused, with the way out 1`] = `
+"$ rhx set cron://PT1H --what {"exid":"gh:9","kind":"review","body":null}
+
+✋ ConstraintError: 'cron://PT1H' is no sock's address, and this takes no other
+
+{
+  "hint": "see each one here with: rhx roles triggs socks get"
+}
+
+[args] node,rhachet,set,cron://PT1H,--what,{"exid":"gh:9","kind":"review","body":null}
+
+
+$ rhx set sock://github.events
+
+✋ ConstraintError: what is to be sent?
+
+{
+  "hint": "use one of the two: --what @stdin, or --exid <exid> --again"
+}
+
+[args] node,rhachet,set,sock://github.events
+
+
+$ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null} --again
+
+✋ ConstraintError: --what sends an event, and --again has an old one run once more
+
+{
+  "hint": "use one of the two: --what @stdin, or --exid <exid> --again"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null},--again
+
+
+$ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null} --exid gh:9
+
+✋ ConstraintError: an event that is sent has its own exid
+
+{
+  "hint": "leave --exid and --status out: they are for --again"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null},--exid,gh:9
+
+
+$ rhx set sock://github.events --again
+
+✋ ConstraintError: which events are meant?
+
+{
+  "hint": "use --exid <exid> for one, or --status failed for each that failed"
+}
+
+[args] node,rhachet,set,sock://github.events,--again
+
+
+$ rhx del sock://github.events
+
+✋ ConstraintError: which events are meant?
+
+{
+  "hint": "use --exid <exid> for one, or --status failed for each that failed"
+}
+
+[args] node,rhachet,del,sock://github.events
+
+
+$ rhx del sock://github.events --status kept
+
+✋ ConstraintError: --status takes failed alone, and not "kept"
+
+{
+  "hint": "use --status failed, or --exid <exid> for one event"
+}
+
+[args] node,rhachet,del,sock://github.events,--status,kept
+
+
+$ rhx get cron://PT1H --exid gh:9
+
+✋ ConstraintError: --exid is for a sock:// address alone
+
+{
+  "hint": "leave --exid out",
+  "address": "cron://PT1H"
+}
+
+[args] node,rhachet,get,cron://PT1H,--exid,gh:9
+
+
+$ rhx get sock://github.events --limit 0
+
+✋ ConstraintError: --limit takes a count, and "0" is none
+
+{
+  "hint": "write a whole number, one at least, as --limit 20"
+}
+
+[args] node,rhachet,get,sock://github.events,--limit,0
+
+
+$ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null} --for-clone @:nobody
+
+✋ ConstraintError: no clone here is '@:nobody'. \`rhx clone list\` shows each one
+
+{
+  "hint": "mend --for-clone, or leave it out",
+  "flag": "--for-clone"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null},--for-clone,@:nobody
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: each event is there, by either form, and by field 1`] = `
+"🔭 get sock://github.events
+   ├─ socket = .agent/.socks/github.events.sock
+   ├─ triggs
+   │  └─ skill://repo=.this/role=any/skill=say.hello · no invocation in the last 7 days
+   └─ events
+      ├─ for the tree · 5 events, 1 kept, 3 failed · kept = B 293 of MiB 10
+      ├─ gh:bad3 · for the tree · failed · 3 tries · exit 1
+      ├─ gh:bad2 · for the tree · failed · 3 tries · exit 1
+      ├─ gh:bad1 · for the tree · failed · 3 tries · exit 1
+      │  └─ what the last one printed = rhx roles mech ledger --invocation a-1-1
+      ├─ gh:owed · for the tree · kept · unseen
+      └─ gh:ok · for the tree · served"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t1] one that failed is asked for again then: it is owed with all its tries, and its sock is asked 1`] = `
+"🔌 set sock://github.events --again
+   └─ gh:bad1 · owed once more, with all its tries"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t1] one that failed is asked for again then: one that is owed, that ran well, or is not there: why 1`] = `
+"
+✋ ConstraintError: gh:owed is owed already, and runs by itself
+
+{
+  "hint": "see what it waits for: rhx get sock://github.events --exid gh:owed",
+  "sock": "sock://github.events"
+}
+
+[args] node,rhachet,set,sock://github.events,--exid,gh:owed,--again
+
+
+
+✋ ConstraintError: gh:ok ran well, so there is naught to run once more
+
+{
+  "hint": "see it: rhx get sock://github.events --exid gh:ok",
+  "sock": "sock://github.events"
+}
+
+[args] node,rhachet,set,sock://github.events,--exid,gh:ok,--again
+
+
+
+✋ ConstraintError: no event gh:none is on this sock
+
+{
+  "hint": "see the ones there are: rhx get sock://github.events",
+  "sock": "sock://github.events"
+}
+
+[args] node,rhachet,set,sock://github.events,--exid,gh:none,--again
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t2] one that failed is dropped then: it is told of no more, and twice is once 1`] = `
+"🔌 del sock://github.events
+   └─ gh:bad2 · dropped, and no stop tells of it any more"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t2] one that failed is dropped then: one that a skill has yet to run is not 1`] = `
+"
+✋ ConstraintError: gh:owed is owed to a skill yet, so it is not dropped
+
+{
+  "hint": "see what it waits for: rhx get sock://github.events --exid gh:owed",
+  "sock": "sock://github.events"
+}
+
+[args] node,rhachet,del,sock://github.events,--exid,gh:owed
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t3] each that failed is asked for again, with no one there then: the rest are owed, and it says the sock is silent 1`] = `
+"🔌 set sock://github.events --again
+   ├─ gh:bad3 · owed once more, with all its tries
+   └─ no one answered at this sock, so it runs with the next event · rhx init binds it anew"
+`;

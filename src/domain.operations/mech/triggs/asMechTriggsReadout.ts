@@ -23,7 +23,7 @@ export const asMechTriggsReadout = (input: {
   const nameOf = ({ run }: MechTriggSeen): string =>
     run.skill === address ? run.trigg : (run.skill ?? run.invoke ?? run.trigg);
   return seen.flatMap((one): TreeNode[] => {
-    const { last, quarantines } = one;
+    const { last, alive, quarantines } = one;
     const { invoke } = one.run;
     const name = nameOf(one);
     const isTwin = seen.filter((peer) => nameOf(peer) === name).length > 1;
@@ -36,7 +36,11 @@ export const asMechTriggsReadout = (input: {
             : []),
           ...(one.kind === 'gone' ? ['no role here declares it now'] : []),
           ...(quarantines.length > 0 ? ['quarantined'] : []),
-          last ? asLastText({ last, now }) : 'no invocation in the last 7 days',
+          ...asAliveTexts({ alive, now }),
+          ...(last ? [asLastText({ last, now })] : []),
+          ...(last || alive.length > 0
+            ? []
+            : ['no invocation in the last 7 days']),
         ].join(' · '),
         below: [
           ...(isTwin && invoke ? [`its call = ${invoke}`] : []),
@@ -56,6 +60,26 @@ export const asMechTriggsReadout = (input: {
       },
     ];
   });
+};
+
+/** `alive since <when>, 3h 12m`, of the oldest where there are more */
+const asAliveTexts = (input: {
+  alive: MechTriggSeen['alive'];
+  now: IsoTimeStamp;
+}): string[] => {
+  const { alive, now } = input;
+  const [first] = alive;
+  if (!first) return [];
+  const { since } = first;
+  const age = since && getDuration({ of: { range: { since, until: now } } });
+  return [
+    [
+      alive.length > 1 ? `${alive.length} alive, the oldest` : 'alive',
+      ...(since && age
+        ? [`since ${since}, ${asMechFigureText({ figure: age })}`]
+        : ['now']),
+    ].join(' '),
+  ];
 };
 
 const asLastText = (input: {

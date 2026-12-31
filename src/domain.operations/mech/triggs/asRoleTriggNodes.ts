@@ -38,6 +38,9 @@ export const asRoleTriggTexts = (input: {
  */
 export const asRoleTriggNodes = (input: {
   triggs: RoleTriggFound[];
+
+  /** what else there is to say of an address, above its skills: its ticks, or its socket */
+  asNotes: (address: string) => string[];
 }): TreeNode[] => {
   const { triggs } = input;
   const addresses = [...new Set(triggs.flatMap((one) => [one.trigg]))];
@@ -46,22 +49,27 @@ export const asRoleTriggNodes = (input: {
     return [
       {
         text: address,
-        below: own.flatMap((found): TreeNode[] => {
-          const { skill, lack, invoke } = found;
-          const text = [skill ?? invoke, ...asRoleTriggTexts({ found })].join(
-            ' · ',
-          );
-          const twins = own.filter((one) => one.skill === skill);
-          return [
-            {
-              text,
-              below: [
-                ...(skill && twins.length > 1 ? [`its call = ${invoke}`] : []),
-                ...(lack ? [lack] : []),
-              ],
-            },
-          ];
-        }),
+        below: [
+          ...input.asNotes(address),
+          ...own.flatMap((found): TreeNode[] => {
+            const { skill, lack, invoke } = found;
+            const text = [skill ?? invoke, ...asRoleTriggTexts({ found })].join(
+              ' · ',
+            );
+            const twins = own.filter((one) => one.skill === skill);
+            return [
+              {
+                text,
+                below: [
+                  ...(skill && twins.length > 1
+                    ? [`its call = ${invoke}`]
+                    : []),
+                  ...(lack ? [lack] : []),
+                ],
+              },
+            ];
+          }),
+        ],
       },
     ];
   });

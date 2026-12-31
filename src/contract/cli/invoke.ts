@@ -43,6 +43,8 @@ const COMMAND_REGISTRARS: Record<
   ],
   roles: [async () => (await import('./invokeRoles')).invokeRoles],
   get: [async () => (await import('./invokeGet')).invokeGet],
+  set: [async () => (await import('./invokeSet')).invokeSet],
+  del: [async () => (await import('./invokeDel')).invokeDel],
   list: [async () => (await import('./invokeList')).invokeList],
   readme: [async () => (await import('./invokeReadme')).invokeReadme],
   run: [async () => (await import('./invokeRun')).invokeRun],

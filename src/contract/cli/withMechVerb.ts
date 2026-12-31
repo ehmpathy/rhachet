@@ -15,7 +15,10 @@ import { withCliOutputErrors } from './withCliOutputErrors';
  * .note = a verb that prints as it goes answers null, and the frame prints no more
  */
 export const withMechVerb = async (
-  input: { command: Command; flags: { scope?: string; output?: string } },
+  input: {
+    command: Command;
+    flags: { scope?: string; output?: string; forTree?: string };
+  },
   run: (context: ContextMechVerb) => Promise<{
     /** its first line, whole: `⚡ roles mech cost` */
     head: string;
@@ -31,6 +34,7 @@ export const withMechVerb = async (
       const answer = await run(
         await genContextMechVerb({
           scopeRaw: input.flags.scope,
+          treeRaw: input.flags.forTree,
           cwd: process.cwd(),
           env: process.env,
         }),

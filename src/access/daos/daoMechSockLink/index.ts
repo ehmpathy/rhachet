@@ -49,6 +49,10 @@ export const daoMechSockLink = {
 
 const asLinkName = (input: { trigg: string }): string =>
   `${asPathSegmentOfUri({ uri: input.trigg.replace(/^sock:\/\//, '') })}${LINK}`;
+
+/** where a sock's link is, from its worktree on: what a report prints, and what a feeder connects by */
+export const asMechSockLinkPlace = (input: { trigg: string }): string =>
+  join(MECH_SOCKS_DIR, asLinkName(input));
 const asLinkPath = (input: { tree: string; trigg: string }): string =>
   join(input.tree, MECH_SOCKS_DIR, asLinkName(input));
 

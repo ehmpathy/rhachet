@@ -42,6 +42,9 @@ export interface MechInvocationOfFile {
   clone: string | null;
   actor: string | null;
 
+  /** when its gate had it, in ms since this box booted, as `/proc/uptime` counts */
+  bornAtMs: number;
+
   /** whether a key it breaks strikes: an event's invocation may be tried again */
   strikes: 'yes' | 'no';
 
@@ -127,6 +130,7 @@ export const asMechInvocationOfFile = (input: {
     trigg8: asTextOrNull(at(5)),
     clone: asTextOrNull(at(6)),
     actor: asTextOrNull(at(7)),
+    bornAtMs: Number(at(8)) / 1e6,
     strikes: at(10) === 'no' ? 'no' : 'yes',
     reach: of('unreached').length > 0 ? 'unreached' : 'reached',
     stage:
