@@ -1450,6 +1450,69 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
       },
     );
 
+    when(
+      '[t2.1b] unlock called with no live reader on a box where a browser opens',
+      () => {
+        beforeEach(() => {
+          // mock fromSSO to fail (triggers login)
+          const credentialsError = new Error(
+            'The SSO session associated with this profile has expired',
+          );
+          credentialsError.name = 'CredentialsProviderError';
+          mockFromSSO.mockRejectedValue(credentialsError);
+
+          // the browser flow detached: no code, and a link that returns to this box
+          loginMock.mockResolvedValue(
+            genSampleAwsSsoLoginResult({ status: 'detached', flow: 'browser' }),
+          );
+        });
+
+        then(
+          'the hint asks the sponsor to approve in the tab on this box, not to take a code',
+          async () => {
+            const error = await getError(
+              vaultAdapterAwsConfig.unlock({
+                identity: null,
+                exid: 'acme-prod',
+                meta: { awsSsoUsername: 'alice@example.com' },
+                slug: 'acme.prod.AWS_PROFILE',
+                owner: 'ehmpath',
+              }),
+            );
+            expect(error.message).toContain(
+              'ask your sponsor to approve in the browser tab that opened on this box; once approved, run:',
+            );
+            expect(error.message).not.toContain('the code');
+          },
+        );
+
+        then('the tree names the tab on this box', async () => {
+          const consoleLogs: string[] = [];
+          const originalLog = console.log;
+          console.log = (...args: unknown[]) =>
+            consoleLogs.push(args.join(' '));
+          try {
+            await getError(
+              vaultAdapterAwsConfig.unlock({
+                identity: null,
+                exid: 'acme-prod',
+                meta: { awsSsoUsername: 'alice@example.com' },
+                slug: 'acme.prod.AWS_PROFILE',
+                owner: 'ehmpath',
+              }),
+            );
+          } finally {
+            console.log = originalLog;
+          }
+          const output = consoleLogs.join('\n');
+          expect(output).toContain(
+            'ask your sponsor to approve in the browser tab that opened on this box; the link works only on this box',
+          );
+          expect(output).not.toContain('pass the link and the code');
+        });
+      },
+    );
+
     when('[t2.2] unlock called and the code is never approved', () => {
       beforeEach(() => {
         // mock fromSSO to fail (triggers login)

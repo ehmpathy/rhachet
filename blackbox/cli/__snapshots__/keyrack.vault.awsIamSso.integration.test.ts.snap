@@ -762,13 +762,13 @@ exports[`keyrack vault aws.config given: [case21] unlock on a box where a browse
    │  ├─ authorize in the browser tab that opened
    │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✋ not yet approved — no live reader, so keyrack will not block
-   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them
+   │     ├─ ask your sponsor to approve in the browser tab that opened on this box; the link works only on this box, and keyrack does not notify them
    │     └─ next: once approved, run \`rhx keyrack unlock --env test --key AWS_PROFILE\` again
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: sso login awaits approval — fix: pass the link and the code to your sponsor; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
+      └─ [2mtip: sso login awaits approval — fix: ask your sponsor to approve in the browser tab that opened on this box; once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE[0m
 
 "
 `;

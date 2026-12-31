@@ -9,7 +9,7 @@ describe('asAwsSsoLoginPromptLines', () => {
         indent: '   │  ',
         prompt: {
           flow: 'device-code',
-          url: 'https://d-90660aa711.awsapps.com/start/#/device?user_code=BPPH-FGHL',
+          url: 'https://d-12345abcde.awsapps.com/start/#/device?user_code=BPPH-FGHL',
           code: 'BPPH-FGHL',
           viaAutofill: true,
         },
@@ -28,7 +28,7 @@ describe('asAwsSsoLoginPromptLines', () => {
             'approve only if you expected this code from grove-7',
           );
           expect(text).toContain(
-            '🔗 https://d-90660aa711.awsapps.com/start/#/device?user_code=BPPH-FGHL',
+            '🔗 https://d-12345abcde.awsapps.com/start/#/device?user_code=BPPH-FGHL',
           );
           expect(text).toContain('🔑 BPPH-FGHL');
         },

@@ -42,6 +42,7 @@ export const invokeAwsSsoLogin = async (
   },
 ): Promise<{
   status: 'approved' | 'detached' | 'timedout' | 'failed';
+  flow: 'browser' | 'device-code';
   exitCode: number | null;
   output: string;
 }> => {
@@ -58,7 +59,15 @@ export const invokeAwsSsoLogin = async (
   const paths = daoAwsSsoLoginInflight.getOnePaths(slot);
   // pick the flow by what this box can do (F1), once: the spawn and any fault message agree
   const flow = isBrowserOpenable() ? 'browser' : 'device-code';
-  const login = await genAwsSsoLoginWatched({ ...input, slot, flow, indent });
+  // the poller ends by itself at the same bound, so one left behind for a robot never outlives
+  // the code it waits on
+  const login = await genAwsSsoLoginWatched({
+    ...input,
+    slot,
+    flow,
+    boundMs: timeoutMs,
+    indent,
+  });
   const loginRecord = { pid: login.pid, startedAt: login.startedAt };
   const isSpawnedHere = login.child !== null;
   // .note = deliberate mutation: the child's exit event fills this in, and the watch reads it
@@ -93,10 +102,16 @@ export const invokeAwsSsoLogin = async (
     indent,
   });
 
-  // no live reader: the poller stays alive to receive the token once the human approves
+  // no live reader: the poller stays alive to receive the token once the human approves, and
+  // ends by itself at the bound if no approval comes
   if (watched.end === 'detached') {
     login.child?.unref();
-    return { status: 'detached', exitCode: null, output: watched.output };
+    return {
+      status: 'detached',
+      flow,
+      exitCode: null,
+      output: watched.output,
+    };
   }
 
   // a live reader's bound passed
@@ -112,7 +127,12 @@ export const invokeAwsSsoLogin = async (
       }
       daoAwsSsoLoginInflight.del({ ...slot, expect: loginRecord });
     }
-    return { status: 'timedout', exitCode: null, output: watched.output };
+    return {
+      status: 'timedout',
+      flow,
+      exitCode: null,
+      output: watched.output,
+    };
   }
 
   // the poller ended: read its last words
@@ -157,9 +177,9 @@ export const invokeAwsSsoLogin = async (
   // report how it ended
   if (isApproved) {
     console.log(`${indent}└─ ✓ approved`);
-    return { status: 'approved', exitCode: exit.code ?? 0, output };
+    return { status: 'approved', flow, exitCode: exit.code ?? 0, output };
   }
   if (isSsoTimeout(output))
-    return { status: 'timedout', exitCode: exit.code, output };
-  return { status: 'failed', exitCode: exit.code, output };
+    return { status: 'timedout', flow, exitCode: exit.code, output };
+  return { status: 'failed', flow, exitCode: exit.code, output };
 };

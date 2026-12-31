@@ -5,7 +5,7 @@ exports[`asAwsSsoLoginPromptLines given: [case1] a device-code prompt when: [t0]
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: grove-7 (this box), just now
    │  │  ├─ approve only if you expected this code from grove-7
-   │  │  ├─ 🔗 https://d-90660aa711.awsapps.com/start/#/device?user_code=BPPH-FGHL
+   │  │  ├─ 🔗 https://d-12345abcde.awsapps.com/start/#/device?user_code=BPPH-FGHL
    │  │  └─ 🔑 BPPH-FGHL"
 `;
 

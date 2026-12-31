@@ -7,7 +7,7 @@ const DEVICE_CODE_PLAIN = [
   'Browser will not be automatically opened.',
   'Please visit the following URL:',
   '',
-  'https://d-90660aa711.awsapps.com/start/#/device',
+  'https://d-12345abcde.awsapps.com/start/#/device',
   '',
   'Then enter the code:',
   '',
@@ -16,7 +16,7 @@ const DEVICE_CODE_PLAIN = [
 ].join('\n');
 const DEVICE_CODE_AUTOFILL_LINE = [
   'Alternatively, you may visit the following URL which will autofill the code upon loading:',
-  'https://d-90660aa711.awsapps.com/start/#/device?user_code=BPPH-FGHL',
+  'https://d-12345abcde.awsapps.com/start/#/device?user_code=BPPH-FGHL',
   '',
 ].join('\n');
 
@@ -38,7 +38,7 @@ const TEST_CASES = [
     given: { output: DEVICE_CODE_PLAIN },
     expect: {
       flow: 'device-code',
-      url: 'https://d-90660aa711.awsapps.com/start/#/device',
+      url: 'https://d-12345abcde.awsapps.com/start/#/device',
       code: 'BPPH-FGHL',
       viaAutofill: false,
     },
@@ -49,7 +49,7 @@ const TEST_CASES = [
     given: { output: DEVICE_CODE_PLAIN + DEVICE_CODE_AUTOFILL_LINE },
     expect: {
       flow: 'device-code',
-      url: 'https://d-90660aa711.awsapps.com/start/#/device?user_code=BPPH-FGHL',
+      url: 'https://d-12345abcde.awsapps.com/start/#/device?user_code=BPPH-FGHL',
       code: 'BPPH-FGHL',
       viaAutofill: true,
     },
@@ -60,7 +60,7 @@ const TEST_CASES = [
     given: { output: DEVICE_CODE_AUTOFILL_LINE },
     expect: {
       flow: 'device-code',
-      url: 'https://d-90660aa711.awsapps.com/start/#/device?user_code=BPPH-FGHL',
+      url: 'https://d-12345abcde.awsapps.com/start/#/device?user_code=BPPH-FGHL',
       code: 'BPPH-FGHL',
       viaAutofill: true,
     },

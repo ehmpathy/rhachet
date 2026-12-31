@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { closeSync, constants, openSync, rmSync } from 'node:fs';
 import { asAwsSsoLoginArgv } from './asAwsSsoLoginArgv';
+import { AWS_SSO_LOGIN_POLLER_SUPERVISOR } from './awsSsoLoginPollerSupervisor';
 
 /**
  * .what = spawn the aws cli poller, detached, with its output in a log file
@@ -8,12 +9,15 @@ import { asAwsSsoLoginArgv } from './asAwsSsoLoginArgv';
  *        - `detached` puts it in its own session, so a caller's process-group reap misses it
  *        - its output goes to a FILE, never a pipe: a pipe loses its reader when keyrack exits,
  *          and the cli's final write would die on SIGPIPE before the token lands
+ *        - it runs under a supervisor that stops it at `boundMs`, so a poller no caller waits on
+ *          still ends by itself, at most the life of the code it waits on
  */
 export const spawnAwsSsoLoginPoller = async (input: {
   profileName: string;
   configFile: string | null;
   logPath: string;
   flow: 'browser' | 'device-code';
+  boundMs: number;
 }): Promise<
   { child: ChildProcess; pid: number } | { child: null; error: Error }
 > => {
@@ -42,13 +46,17 @@ export const spawnAwsSsoLoginPoller = async (input: {
         constants.O_NOFOLLOW,
       0o600,
     );
-    child = spawn('aws', argv, {
-      detached: true,
-      stdio: ['ignore', logFd, logFd],
-      env: input.configFile
-        ? { ...process.env, AWS_CONFIG_FILE: input.configFile }
-        : process.env,
-    });
+    child = spawn(
+      process.execPath,
+      ['-e', AWS_SSO_LOGIN_POLLER_SUPERVISOR, String(input.boundMs), ...argv],
+      {
+        detached: true,
+        stdio: ['ignore', logFd, logFd],
+        env: input.configFile
+          ? { ...process.env, AWS_CONFIG_FILE: input.configFile }
+          : process.env,
+      },
+    );
   } catch (error) {
     if (!(error instanceof Error)) throw error;
     return { child: null, error };

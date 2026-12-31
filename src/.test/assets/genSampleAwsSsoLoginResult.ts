@@ -12,10 +12,12 @@ type AwsSsoLoginResult = Awaited<ReturnType<typeof invokeAwsSsoLogin>>;
  */
 export const genSampleAwsSsoLoginResult = (input: {
   status: AwsSsoLoginResult['status'];
+  flow?: AwsSsoLoginResult['flow'];
   exitCode?: number | null;
   output?: string;
 }): AwsSsoLoginResult => ({
   status: input.status,
+  flow: input.flow ?? 'device-code',
   exitCode:
     input.exitCode !== undefined
       ? input.exitCode

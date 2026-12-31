@@ -2307,6 +2307,13 @@ describe('keyrack vault aws.config', () => {
         expect(result.stdout).not.toContain('MOCK-CODE');
       });
 
+      then('output asks the sponsor to approve in the tab on this box, never to take a code', () => {
+        expect(result.stdout).toContain(
+          'ask your sponsor to approve in the browser tab that opened on this box',
+        );
+        expect(result.stdout).not.toContain('pass the link and the code');
+      });
+
       then('stdout matches snapshot', () => {
         expect(asHostSnapshotSafe(result.stdout)).toMatchSnapshot();
       });

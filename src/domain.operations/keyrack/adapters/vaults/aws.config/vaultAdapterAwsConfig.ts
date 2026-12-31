@@ -31,6 +31,7 @@ import {
   isSsoTimeout,
 } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/withSsoTimeout';
 import { asSsoLoginRefusalLine } from '@src/domain.operations/keyrack/adapters/vaults/aws.config/asSsoLoginRefusalLine';
+import { asSsoLoginSponsorAsk } from '@src/domain.operations/keyrack/adapters/vaults/aws.config/asSsoLoginSponsorAsk';
 import { asKeyrackSlugParts } from '@src/domain.operations/keyrack/asKeyrackSlugParts';
 import { inferKeyGrade } from '@src/domain.operations/keyrack/grades/inferKeyGrade';
 import { inferKeyrackMechForSet } from '@src/domain.operations/keyrack/inferKeyrackMechForSet';
@@ -250,19 +251,18 @@ const awaitSsoLoginApproval = async (input: {
   // no live reader: the poller waits for the human; the caller re-runs once approved
   // .note = the next steps close the tree under the op's `✋ not yet approved` line, so a reader
   //         of the tree alone (a robot relays it) has the ask and the re-run without the hint
-  // .note = keyrack notifies no one: the sponsor learns of the code only when the caller passes
-  //         it on, so the tree and the hint both say so
+  // .note = keyrack notifies no one: the sponsor learns of the login only when the caller asks,
+  //         so the tree and the hint both say what to ask for
   if (login.status === 'detached') {
-    console.log(
-      '   │     ├─ pass the link and the code to your sponsor, who approves on any device; keyrack does not notify them',
-    );
+    const ask = asSsoLoginSponsorAsk({ flow: login.flow });
+    console.log(`   │     ├─ ${ask.tree}`);
     console.log(
       `   │     └─ next: once approved, run \`${input.rerun}\` again`,
     );
     // the code marks this halt, so a caller re-runs only a key that waits on an approval
     throw new ConstraintError('sso login awaits approval', {
       profileName,
-      hint: `pass the link and the code to your sponsor; once approved, run: ${input.rerun}`,
+      hint: `${ask.hint}; once approved, run: ${input.rerun}`,
       code: { slug: KEYRACK_UNLOCK_AWAITS_APPROVAL },
     });
   }
