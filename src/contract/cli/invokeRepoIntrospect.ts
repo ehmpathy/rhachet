@@ -4,7 +4,7 @@ import { getGitRepoRoot } from 'rhachet-artifact-git';
 
 import type { RoleRegistry } from '@src/domain.objects';
 import { getActorsPublishedOfRegistry } from '@src/domain.operations/actor/manifest/getActorsPublishedOfRegistry';
-import { assertRegistryHasNoOrphanBriefs } from '@src/domain.operations/manifest/assertRegistryHasNoOrphanBriefs';
+import { assertRegistryHasNoContentDefects } from '@src/domain.operations/manifest/assertRegistryHasNoContentDefects';
 import { assertRegistryHooksNoNpx } from '@src/domain.operations/manifest/assertRegistryHooksNoNpx';
 import { assertRegistryHooksNoRoleBoot } from '@src/domain.operations/manifest/assertRegistryHooksNoRoleBoot';
 import { assertRegistrySkillsExecutable } from '@src/domain.operations/manifest/assertRegistrySkillsExecutable';
@@ -90,8 +90,9 @@ export const invokeRepoIntrospect = ({
       // fail fast if any role boots itself from a hook; boot.md renders every linked role
       assertRegistryHooksNoRoleBoot({ registry });
 
-      // fail fast if any role has orphan .md.min briefs
-      assertRegistryHasNoOrphanBriefs({ registry });
+      // fail fast if any role would ship a content defect: a consumer cannot repair it, so the
+      //   supplier's build is the one place it is caught
+      await assertRegistryHasNoContentDefects({ registry, dirRepo: gitRoot });
 
       // fail fast if any role's boot payload exceeds the budget it declares
       //

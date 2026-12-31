@@ -11,12 +11,12 @@ const TEST_CASES = [
     given: {
       notices: [
         ['🌙 boot drift', '   └─ reboot to take it'],
-        ['🟡 1 role content defect', '   └─ upgrade via rhx upgrade'],
+        ['👉 1 role content defect', '   └─ upgrade via rhx upgrade'],
       ],
     },
     expect: {
       systemMessage:
-        '🌙 boot drift\n   └─ reboot to take it\n\n🟡 1 role content defect\n   └─ upgrade via rhx upgrade',
+        '🌙 boot drift\n   └─ reboot to take it\n\n👉 1 role content defect\n   └─ upgrade via rhx upgrade',
     },
   },
 ];

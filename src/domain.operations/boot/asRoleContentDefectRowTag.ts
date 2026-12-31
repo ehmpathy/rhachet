@@ -16,5 +16,5 @@ export const asRoleContentDefectRowTag = (input: {
     one.pathToFile.startsWith(`${input.roleDir}/`),
   ).length;
   if (count === 0) return '';
-  return `  🟡 ${count} role content defect${count === 1 ? '' : 's'} set aside`;
+  return `  👉 ${count} role content defect${count === 1 ? '' : 's'} set aside`;
 };

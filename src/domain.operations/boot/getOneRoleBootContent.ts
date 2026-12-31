@@ -13,6 +13,7 @@ import {
   type BootSayResource,
   getAllBootSayResources,
 } from '@src/domain.operations/boot/getAllBootSayResources';
+import { getAllRoleContentDefectsAtSource } from '@src/domain.operations/boot/getAllRoleContentDefectsAtSource';
 import { getAllRoleFilesToRead } from '@src/domain.operations/boot/getAllRoleFilesToRead';
 import { assertRoleModdedViewFresh } from '@src/domain.operations/mods/assertRoleModdedViewFresh';
 import { assertRoleModSparesNativeRole } from '@src/domain.operations/mods/assertRoleModSparesNativeRole';
@@ -196,10 +197,14 @@ export const getOneRoleBootContent = async (input: {
   return {
     body,
     stats,
-    defects: [
-      ...defectsOfOrphans,
-      ...(defectOfSpec ? [defectOfSpec] : []),
-      ...defectsOfBoundary,
-    ],
+    // a defect in a file a mod supplies is named at its source, so its owner reads true
+    defects: getAllRoleContentDefectsAtSource({
+      defects: [
+        ...defectsOfOrphans,
+        ...(defectOfSpec ? [defectOfSpec] : []),
+        ...defectsOfBoundary,
+      ],
+      cwd: input.cwd,
+    }),
   };
 };

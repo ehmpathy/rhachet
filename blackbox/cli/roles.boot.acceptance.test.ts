@@ -315,7 +315,7 @@ describe('rhachet roles boot', () => {
       then('stderr names the orphan on a 🟡 receipt, beside the payload', () => {
         // the set-aside is still said aloud (`rule.forbid.failhide`): on stderr, since stdout is
         //   the payload a brain reads
-        expect(result.stderr).toContain('🟡 boot set aside 1 role content defect');
+        expect(result.stderr).toContain('👉 boot set aside 1 role content defect');
         expect(result.stderr).toContain('orphan.md.min');
         expect(result.stderr).toContain('restore its .md source, or delete the .md.min');
       });

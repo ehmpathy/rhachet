@@ -26,13 +26,13 @@ const TEST_CASES = [
   {
     description: 'a role with one defect is tagged in the singular',
     given: { roleDir: '.agent/repo=.this/role=anyway' },
-    expect: '  🟡 1 role content defect set aside',
+    expect: '  👉 1 role content defect set aside',
   },
   {
     description:
       'a role with two defects counts both, never a peer whose slug it prefixes',
     given: { roleDir: '.agent/repo=.this/role=any' },
-    expect: '  🟡 2 role content defects set aside',
+    expect: '  👉 2 role content defects set aside',
   },
 ];
 

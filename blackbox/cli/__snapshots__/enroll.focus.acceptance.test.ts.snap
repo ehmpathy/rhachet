@@ -140,7 +140,7 @@ exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case6] a nati
 `;
 
 exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case6] a native role whose small subject opts out of always when: [t1] the subject misspells the key as \`inherits\` (K2) then: the receipt matches its snapshot 1`] = `
-"🟡 boot set aside 1 role content defect — the clone still boots; each row names its fix
+"👉 boot set aside 1 role content defect — the clone still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=lean/boot.yml
    │  ├─ refused as a boot spec, so the role boots refs-only — repair what the row below names
    │  └─ boot.yml declares an \`always\` inheritance under a key no render reads — a render would ignore it, so the subject would boot \`always\` — rename \`inherits\` to \`inherit\`

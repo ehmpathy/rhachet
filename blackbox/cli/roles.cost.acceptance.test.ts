@@ -481,7 +481,7 @@ describe('rhachet roles cost', () => {
 
       then('the orphan is absent from the costed rows, and named on a 🟡 receipt below them', () => {
         // the set-aside is still said aloud (`rule.forbid.failhide`); only where moved
-        const [rowsCosted, receipt] = result.stdout.split('🟡 boot set aside');
+        const [rowsCosted, receipt] = result.stdout.split('👉 boot set aside');
         expect(rowsCosted).not.toContain('orphan.md.min');
         expect(receipt).toContain('orphan.md.min');
         expect(receipt).toContain('restore its .md source, or delete the .md.min');
@@ -780,8 +780,8 @@ describe('rhachet roles cost', () => {
 
       then('the fault wears `🟡`, never the caller-fault `✋`', () => {
         // `✋` binds to a refusal at exit 2 (`rule.require.unabridged-error-prefix`); this exits 0
-        const [, block] = result.stdout.split('🟡 boot set aside');
-        expect(result.stdout).toContain('🟡 boot set aside');
+        const [, block] = result.stdout.split('👉 boot set aside');
+        expect(result.stdout).toContain('👉 boot set aside');
         expect(block).toContain('role=broken');
         expect(block).not.toContain('✋');
         expect(result.stderr).not.toContain('✋');
@@ -797,7 +797,7 @@ describe('rhachet roles cost', () => {
         // the 🟡 defect block names the broken spec on purpose. so the stdout is split at that
         //   block: all above it (the summary, every row, the reach) must never name the broken
         //   spec, and the block itself is the one place that does
-        const [roster, block] = result.stdout.split('🟡 boot set aside');
+        const [roster, block] = result.stdout.split('👉 boot set aside');
         expect(roster).not.toContain('role=broken');
         expect(block).toContain('role=broken');
       });
@@ -805,7 +805,7 @@ describe('rhachet roles cost', () => {
       then('the broken spec is named on a 🟡 content defect block, exit 0 still', () => {
         // a report never gates; it names what a boot sets aside
         // (`rule.forbid.content-checks-that-halt-enroll`)
-        expect(result.stdout).toContain('🟡 boot set aside 1 role content defect');
+        expect(result.stdout).toContain('👉 boot set aside 1 role content defect');
         expect(result.stdout).toContain('.agent/repo=.this/role=broken/boot.yml');
       });
 
@@ -857,7 +857,7 @@ describe('rhachet roles cost', () => {
         expect(result.stderr).toContain('could not be costed');
         expect(result.stderr).toContain('.behavior/v2026_01_01.route/boot.yml');
         expect(result.stderr).toContain('🟡');
-        expect(result.stdout).not.toContain('🟡 boot set aside');
+        expect(result.stdout).not.toContain('👉 boot set aside');
       });
 
       then('the stderr notice is locked', () => {

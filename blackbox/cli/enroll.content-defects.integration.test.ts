@@ -119,7 +119,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
           });
 
           then('stderr names the defect on a 🟡 receipt', () => {
-            expect(run.stderr).toContain('🟡 boot set aside');
+            expect(run.stderr).toContain('👉 boot set aside');
             expect(run.stderr).toContain(pathNamed);
             expect(run.stderr).not.toContain('ConstraintError');
           });
@@ -281,7 +281,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
       });
 
       then('the receipt says a stop will hold, never that it is the one notice', () => {
-        expect(run.stderr).toContain('🟡 boot set aside');
+        expect(run.stderr).toContain('👉 boot set aside');
         expect(run.stderr).not.toContain('the one notice');
         expect(run.stderr).toContain(
           'a stop holds this clone until each owned row is repaired',
@@ -438,7 +438,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
       });
 
       then('the caller still reads the 🟡 receipt that names the defect', () => {
-        expect(run.stderr).toContain('🟡 boot set aside 1 role content defect');
+        expect(run.stderr).toContain('👉 boot set aside 1 role content defect');
         expect(run.stderr).toContain(
           '.agent/repo=.this/role=any/briefs/lost.md.min',
         );
@@ -484,10 +484,10 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
       });
 
       then('one receipt names every defect, owned and linked', () => {
-        expect(asCountOfOccurrences({ text: run.stderr, needle: '🟡 boot set aside' })).toEqual(1);
+        expect(asCountOfOccurrences({ text: run.stderr, needle: '👉 boot set aside' })).toEqual(1);
         expect(run.stderr).toContain('.agent/repo=fixturepkg/role=lint/briefs/gone.md.min');
         expect(run.stderr).toContain('.agent/repo=.this/role=any/briefs/lost.md.min');
-        expect(run.stderr).toContain('🟡 boot set aside 4 role content defects');
+        expect(run.stderr).toContain('👉 boot set aside 4 role content defects');
       });
 
       then('each defect is named once, linked before owned, the orphan beside its broken spec too', () => {
@@ -530,7 +530,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
       then('the clone is born, and no receipt is printed', () => {
         expect(run.status).toEqual(0);
         expect(run.stdout).toContain('got:poke clean');
-        expect(run.stderr).not.toContain('🟡 boot set aside');
+        expect(run.stderr).not.toContain('👉 boot set aside');
         expect(run.stderr).not.toContain('role content defect');
       });
     });

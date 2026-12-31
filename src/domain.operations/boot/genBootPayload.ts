@@ -10,7 +10,10 @@ import type { BootPayloadMeasurable } from '@src/domain.operations/boot/BootPayl
 import type { BootSource } from '@src/domain.operations/boot/BootSource';
 import { calcBootSayChars } from '@src/domain.operations/boot/calcBootSayChars';
 import { computeBootPlan } from '@src/domain.operations/boot/computeBootPlan';
-import { getAllBootSayResources } from '@src/domain.operations/boot/getAllBootSayResources';
+import {
+  type BootSayResource,
+  getAllBootSayResources,
+} from '@src/domain.operations/boot/getAllBootSayResources';
 import { getAllBriefCandidateFiles } from '@src/domain.operations/boot/getAllBriefCandidateFiles';
 import { getAllDeclaredSubjectSlugs } from '@src/domain.operations/boot/getAllDeclaredSubjectSlugs';
 import { getAllFilesOncePerRealPath } from '@src/domain.operations/boot/getAllFilesOncePerRealPath';
@@ -121,6 +124,15 @@ export interface BootPayload extends BootPayloadMeasurable {
    *   `repo=`/`role=` to report under; the stop sweep walks roles, never manifests
    */
   defects: RoleContentDefect[];
+
+  /**
+   * the said resources, as the one read in this operation produced them
+   *
+   * .why = the publish gate checks said content for the cache boundary literal with the same
+   *   detector a birth runs (`asBootSayResourcesDefanged`), so the two never disagree on which
+   *   file is a holder
+   */
+  said: BootSayResource[];
 }
 
 /**
@@ -397,6 +409,8 @@ export const genBootPayload = async (input: {
     subjects: getOneSubjectRoster(),
 
     defects,
+
+    said: resourcesSay,
 
     genStatsLines,
   };

@@ -267,7 +267,7 @@ describe('syncAndReportBrainDirBoots', () => {
           'the receipt names the shared defect once, never once per actor',
           () => {
             expect(stderr.text).toContain(
-              '🟡 boot set aside 1 role content defect',
+              '👉 boot set aside 1 role content defect',
             );
             expect(
               stderr.text.split(

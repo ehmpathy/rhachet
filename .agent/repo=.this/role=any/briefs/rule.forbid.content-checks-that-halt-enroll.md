@@ -10,7 +10,7 @@ hand, in a repo they may not know, to get back a clone that knew how.
 
 | the check is about | examples | at birth |
 |---|---|---|
-| **content** — a file the clone can edit | an orphan `.md.min`, a copy of the cache boundary literal, a `boot.yml` that will not parse | set aside, 🟡 receipt, born |
+| **content** — a file the clone can edit | an orphan `.md.min`, a copy of the cache boundary literal, a `boot.yml` that will not parse | set aside, 👉 receipt, born |
 | **identity** — which actor to birth | a role not linked, a focus the role does not declare, a mod stale or aimed at a native role | halt (a render past it births a different actor) |
 | **malfunction** — the render's own fault | boot.md not delivered, a file vanished mid-read, the boundary placed a wrong number of times | halt (a render past it births a corrupt one) |
 
@@ -20,9 +20,9 @@ test: **could a clone born past this defect open the file and repair it?** yes �
 
 1. it reports a `RoleContentDefect` of one declared kind (`src/domain.objects/RoleContentDefect.ts`), returned beside the render body, never thrown
 2. the render sets the defect aside in a form that harms naught: skip it, defang it, or render the role refs-only
-3. the birth prints one 🟡 receipt on stderr that names each defect and its fix — a clean render prints naught. where the repo arms no stop sweep, the receipt says it is the one notice
-4. the stop sweep (`roles cost --all --when hook.onStop`) holds the stop on an owned defect (exit 2), so the clone that was born repairs it; a linked defect warns through a json `systemMessage` and never holds
-5. a hand `roles cost --all` names each defect on stdout and tags its spec row 🟡; it exits 0, since a report never gates
+3. the birth prints one 👉 receipt on stderr that names each defect and how to solve it — a clean render prints naught. where the repo arms no stop sweep, the receipt says it is the one notice
+4. the stop sweep (`roles cost --all --when hook.onStop`) holds every stop on the consumer's defect (exit 2): a `.this` role, or a file a mod supplies. the clone that was born repairs it. a supplier's defect is never named at the stop; its publish refuses it (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
+5. a hand `roles cost --all` names each defect on stdout and tags its spec row 👉; it exits 0, since a report never gates
 
 a new kind joins the `RoleContentDefectKind` union. the shared clamp fixture
 (`blackbox/.test/infra/genRepoWithRoleContentDefect.ts`) keys its fixtures by every kind, so a kind with
@@ -41,9 +41,10 @@ a stub brain) and the stop, roster, and rerender (`roles.content-defects.accepta
 
 every path that renders a boot corpus for a clone, and every read that path makes before the render:
 `rhx enroll` (focused or whole), `rhx init`, `rhx upgrade`, `roles link`, declared actors. `roles boot`
-is a hook read, not a birth: it skips an orphan and names it on a 🟡 receipt on stderr (stdout is the
+is a hook read, not a birth: it skips an orphan and names it on a 👉 receipt on stderr (stdout is the
 payload), and its spec and budget checks stand. publish
-(`repo introspect`) is a supplier's own gate, and may refuse.
+(`repo introspect`) is a supplier's own gate, and must refuse every kind
+(`rule.forbid.suppliers-unhalted-at-introspection`).
 
 ## .enforcement
 
@@ -53,5 +54,7 @@ payload), and its spec and budget checks stand. publish
 
 ## .see also
 
+- `rule.forbid.consumers-who-suffer-for-supplier-sins` — whose defect the stop holds on
+- `rule.forbid.suppliers-unhalted-at-introspection` — where a supplier's defect halts
 - `rule.forbid.framework-owned-hooks` — why the stop sweep is the one hook that may hold
 - `catalog.of=actor-clone-design._.md` — the actor a birth renders

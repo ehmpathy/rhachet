@@ -249,7 +249,7 @@ exports[`rhachet roles cost given: [case6] a role dir with an orphan .md.min whe
    .note = the column plus chrome is the total. chrome is the renderer's own floor —
            no edit to a say or ref entry reaches it.
 
-🟡 boot set aside 1 role content defect — each role still boots; each row names its fix
+👉 boot set aside 1 role content defect — each role still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=any/briefs/orphan.md.min
    │  └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
    └─ no stop sweep is armed in this repo, so no stop will hold on what it names
@@ -381,7 +381,7 @@ exports[`rhachet roles cost given: [case10] a repo where one spec cannot be pars
    .note = a spec outside these paths is not swept. name it directly to cost it —
            \`roles cost --what <path>\`.
 
-🟡 boot set aside 1 role content defect — each role still boots; each row names its fix
+👉 boot set aside 1 role content defect — each role still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=broken/boot.yml
    │  ├─ refused as a boot spec, so the role boots refs-only — repair what the row below names
    │  └─ boot.yml has invalid yaml — Block collections are not allowed within flow collections at line 12, column 10

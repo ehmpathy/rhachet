@@ -12,7 +12,6 @@ import { asBootCostSweepSummary } from '@src/domain.operations/boot/asBootCostSw
 import { asBootSubjectFlagSuffix } from '@src/domain.operations/boot/asBootSubjectFlagSuffix';
 import { asBootSweepOverBudgetReadout } from '@src/domain.operations/boot/asBootSweepOverBudgetReadout';
 import { asRoleContentDefectHookReadout } from '@src/domain.operations/boot/asRoleContentDefectHookReadout';
-import { asRoleContentDefectHookWarnLines } from '@src/domain.operations/boot/asRoleContentDefectHookWarnLines';
 import { asRoleContentDefectReceiptLines } from '@src/domain.operations/boot/asRoleContentDefectReceiptLines';
 import { asRoleContentDefectRowTag } from '@src/domain.operations/boot/asRoleContentDefectRowTag';
 import { asRoleDirRelOfSpec } from '@src/domain.operations/boot/asRoleDirRelOfSpec';
@@ -27,6 +26,7 @@ import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoB
 import { getAllRepoThisRoleContentDefects } from '@src/domain.operations/boot/getAllRepoThisRoleContentDefects';
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
+import { isRoleContentDefectOfConsumer } from '@src/domain.operations/boot/isRoleContentDefectOfConsumer';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getOneStopSweepRelevance } from '@src/domain.operations/brains/getOneStopSweepRelevance';
@@ -137,9 +137,19 @@ const invokeRolesCostForHook = async (input: {
   //   defect needs no declaration: a stop that runs at all checks it
   //   (`rule.forbid.content-checks-that-halt-enroll`)
   const relevance = getOneStopSweepRelevance({ gitroot: cwd });
-  const { over, defects } = relevance.isBudgeted
+  const { over, defects: defectsOfRepoThis } = relevance.isBudgeted
     ? await genOneRepoThisBootBudgetVerdict({ cwd })
     : { over: [], defects: await getAllRepoThisRoleContentDefects({ cwd }) };
+
+  // a defect in a file a mod supplies is the consumer's own, so it holds as a `.this` one does; a
+  //   supplier's defect is never named here, since the consumer cannot repair it
+  //   (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
+  const defectsOfMods = relevance.isModded
+    ? (await getAllLinkedRoleContentDefects({}, context)).filter((defect) =>
+        isRoleContentDefectOfConsumer({ defect }),
+      )
+    : [];
+  const defects = [...defectsOfRepoThis, ...defectsOfMods];
   const { drifts } = relevance.isModded
     ? getAllRoleModDriftsOfRepo({}, context)
     : { drifts: [] };
@@ -176,23 +186,11 @@ const invokeRolesCostForHook = async (input: {
   const isHoldOwed =
     isOver || isDefected || isDrifted || (isFaulted && !input.isStopHeld);
 
-  // no hold owed: the clone's boot drift notice (or its fault), and a linked role's content
-  //   defect, are the whole answer. a linked defect is its supplier's, so it warns and never holds
+  // no hold owed: the clone's boot drift notice (or its fault) is the whole answer
   if (!isHoldOwed) {
     if (driftChecked.fault) throw driftChecked.fault;
-    const defectsLinked = await getAllLinkedRoleContentDefects({}, context);
-    const notices = [
-      ...(driftChecked.notice ? [driftChecked.notice.lines] : []),
-      ...(defectsLinked.length > 0
-        ? [
-            asRoleContentDefectHookWarnLines({
-              invocation,
-              defects: defectsLinked,
-            }),
-          ]
-        : []),
-    ];
-    if (notices.length > 0) console.log(asHookNoticeReply({ notices }));
+    if (driftChecked.notice)
+      console.log(asHookNoticeReply({ notices: [driftChecked.notice.lines] }));
     return;
   }
 

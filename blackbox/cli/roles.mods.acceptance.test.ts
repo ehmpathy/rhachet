@@ -5,6 +5,7 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { asAmbientBrainPath } from '@/blackbox/.test/infra/asAmbientBrainPath';
 import { asModsPath } from '@/blackbox/.test/infra/asModsPath';
+import { BOUNDARY_LITERAL } from '@/blackbox/.test/infra/genRepoWithRoleContentDefect';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -25,6 +26,7 @@ const invoke = (
   });
 
 const ARGS_BOOT = ['roles', 'boot', '--repo', 'test', '--role', 'surfer'];
+const ARGS_STOP = ['roles', 'cost', '--all', '--when', 'hook.onStop'];
 
 /**
  * .what = the published skill of `surfer` that case13's mod nots
@@ -917,6 +919,59 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
           stdout: asSnapshotSafe(result.stdout),
           stderr: asSnapshotSafe(result.stderr),
         }).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case9.3] a mod whose said brief holds the cache boundary literal', () => {
+    // the mod file is this repo's own write, so its defect is the consumer's sin: the stop holds
+    //   on it, named at its source (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
+    const pathNamed = '.agent/repo=.mods/role=surfer/briefs/rule.require.reef-etiquette.md';
+    const repo = useBeforeAll(async () => {
+      const one = await genTestTempRepo({ fixture: 'with-mods' });
+      await fs.writeFile(
+        asModPath({ repo: one.path, rel: 'briefs/rule.require.reef-etiquette.md' }),
+        `# reef etiquette\n\n${BOUNDARY_LITERAL}\n`,
+      );
+      await invoke({
+        args: ['init', '--roles', 'surfer'],
+        cwd: one.path,
+        logOnError: false,
+      });
+      return one;
+    });
+
+    when('[t0] the onStop sweep runs', () => {
+      const result = useThen('it returns', () =>
+        invoke({ args: ARGS_STOP, cwd: repo.path, logOnError: false }),
+      );
+
+      then('the stop is held, exit 2, and the mod file is named at its source', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('role content defect');
+        expect(result.stderr).toContain(pathNamed);
+      });
+
+      then('the hold names one solution, never an upgrade', () => {
+        expect(result.stderr).not.toContain('rhx upgrade');
+      });
+    });
+
+    when('[t1] the mod is solved, rerendered, and the stop runs again', () => {
+      const result = useThen('it returns', async () => {
+        await fs.writeFile(
+          asModPath({ repo: repo.path, rel: 'briefs/rule.require.reef-etiquette.md' }),
+          '# reef etiquette\n',
+        );
+        await invoke({ args: ['init', '--roles', 'surfer'], cwd: repo.path, logOnError: false });
+        return invoke({ args: ARGS_STOP, cwd: repo.path, logOnError: false });
+      });
+
+      // the fixture pins `of: test/surfer@0.9.0` beside 1.0.0 installed, so the stop still holds
+      //   on that pin; the content hold alone is what the repair must lift
+      then('the content hold is lifted, and the file is named no more', () => {
+        expect(result.stderr).not.toContain(pathNamed);
+        expect(result.stderr).not.toContain('role content defect');
       });
     });
   });

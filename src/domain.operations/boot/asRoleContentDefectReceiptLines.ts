@@ -1,12 +1,12 @@
 import type { RoleContentDefect } from '@src/domain.objects/RoleContentDefect';
-import { asRepoSlugKind } from '@src/domain.operations/role/asRepoSlugKind';
 
 import { asRoleContentDefectLines } from './asRoleContentDefectLines';
+import { isRoleContentDefectOfConsumer } from './isRoleContentDefectOfConsumer';
 
 /**
  * .what = the words each reader needs
  * .why = a human at the roster asked for a report, so its receipt names no clone. the tail
- *        promises no repair: an owned defect's row names its fix, a linked one's names the
+ *        promises no repair: an owned defect's row names how to solve it, a linked one's names the
  *        levers this repo holds, so the tail defers to the rows and reads true for both
  *
  * .note = a clone's arm is its own: a repo may arm the sweep while a clone's roles drop the
@@ -14,13 +14,13 @@ import { asRoleContentDefectLines } from './asRoleContentDefectLines';
  */
 const WORDS_BY_READER = {
   clone: {
-    tail: 'the clone still boots; each row names its fix',
+    tail: 'the clone still boots; each row names how to solve it',
     unarmedWhere: 'for this clone',
     unarmed: 'this receipt is the one notice',
     armedHold: 'a stop holds this clone until each owned row is repaired',
   },
   human: {
-    tail: 'each role still boots; each row names its fix',
+    tail: 'each role still boots; each row names how to solve it',
     unarmedWhere: 'in this repo',
     unarmed: 'no stop will hold on what it names',
     armedHold: 'a stop holds until each owned row is repaired',
@@ -42,18 +42,18 @@ const asReceiptNoteLines = (input: {
     return [
       `   └─ no stop sweep is armed ${input.words.unarmedWhere}, so ${input.words.unarmed}`,
     ];
-  const isAnyOwned = input.defects.some(
-    (defect) => asRepoSlugKind({ slug: defect.ref.repo }) !== 'package',
+  const isAnyOwned = input.defects.some((defect) =>
+    isRoleContentDefectOfConsumer({ defect }),
   );
   if (isAnyOwned) return [`   └─ ${input.words.armedHold}`];
   return [
-    '   └─ each row is a linked role, so a stop names them and holds on none',
+    "   └─ each row is a supplier's file, so no stop holds on them; the supplier's publish refuses them",
   ];
 };
 
 /**
  * .what = the receipt a render prints where it set content defects aside
- * .why = a set-aside with no notice is a failhide; the receipt names each defect and its fix,
+ * .why = a set-aside with no notice is a failhide; the receipt names each defect and how to solve it,
  *        so the clone that was born can repair what would once have refused its birth
  *
  * .note = a clean render prints naught — the receipt is actionable, never census noise
@@ -81,7 +81,7 @@ export const asRoleContentDefectReceiptLines = (
     words,
   });
   return [
-    `🟡 boot set aside ${input.defects.length} ${noun} — ${words.tail}`,
+    `👉 boot set aside ${input.defects.length} ${noun} — ${words.tail}`,
     ...asRoleContentDefectLines({
       defects: input.defects,
       indent: '   ',

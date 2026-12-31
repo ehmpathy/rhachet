@@ -38,18 +38,18 @@ describe('asRoleContentDefectReceiptLines', () => {
         ARMED,
       );
 
-      then('it opens on a 🟡 line that counts the defects', () => {
-        expect(lines[0]).toContain('🟡 boot set aside 3 role content defects');
+      then('it opens on a 👉 line that counts the defects', () => {
+        expect(lines[0]).toContain('👉 boot set aside 3 role content defects');
       });
 
-      then('each file is named, with its fix', () => {
+      then('each file is named, with how to solve it', () => {
         expect(lines.join('\n')).toContain('restore its .md source');
         expect(lines.join('\n')).toContain('name it another way');
         expect(lines.join('\n')).toContain('repair what the row below names');
       });
 
       then('the tail promises no repair a row does not name', () => {
-        expect(lines[0]).toContain('each row names its fix');
+        expect(lines[0]).toContain('each row names how to solve it');
       });
 
       then('the receipt matches its snapshot', () => {
@@ -99,7 +99,7 @@ describe('asRoleContentDefectReceiptLines', () => {
       );
 
       then(
-        'the fix names each lever this repo holds: upgrade, mod, report to the owner',
+        'the note names each lever this repo holds: upgrade, mod, report to the owner',
         () => {
           const text = lines.join('\n');
           expect(text).toContain('upgrade via rhx upgrade');
@@ -158,11 +158,14 @@ describe('asRoleContentDefectReceiptLines', () => {
           ARMED,
         );
 
-        then('the last branch says a stop names them and holds on none', () => {
-          expect(lines[lines.length - 1]).toEqual(
-            '   └─ each row is a linked role, so a stop names them and holds on none',
-          );
-        });
+        then(
+          'the last branch says no stop holds on them, since the supplier owns them',
+          () => {
+            expect(lines[lines.length - 1]).toEqual(
+              "   └─ each row is a supplier's file, so no stop holds on them; the supplier's publish refuses them",
+            );
+          },
+        );
 
         then('the armed, linked-only receipt is locked', () => {
           expect(lines.join('\n')).toMatchSnapshot();
@@ -176,10 +179,38 @@ describe('asRoleContentDefectReceiptLines', () => {
         );
 
         then('the last branch says a stop holds on the owned rows', () => {
-          expect(lines.join('\n')).not.toContain('holds on none');
+          expect(lines.join('\n')).not.toContain('no stop holds on them');
           expect(lines[lines.length - 1]).toEqual(
             '   └─ a stop holds this clone until each owned row is repaired',
           );
+        });
+      });
+
+      when('[t2] a linked role defect sits in a file a mod supplies', () => {
+        const lines = asRoleContentDefectReceiptLines(
+          {
+            defects: [
+              {
+                kind: 'orphan-min',
+                ref: { repo: 'ehmpathy', role: 'mechanic' },
+                pathToFile:
+                  '.agent/repo=.mods/role=mechanic/briefs/gone.md.min',
+                detail: null,
+              },
+            ],
+            for: 'clone',
+          },
+          ARMED,
+        );
+
+        then('the mod file is the consumer own, so a stop holds on it', () => {
+          expect(lines[lines.length - 1]).toEqual(
+            '   └─ a stop holds this clone until each owned row is repaired',
+          );
+        });
+
+        then('the row names one solution, never an upgrade', () => {
+          expect(lines.join('\n')).not.toContain('rhx upgrade');
         });
       });
     },
@@ -194,7 +225,7 @@ describe('asRoleContentDefectReceiptLines', () => {
 
       then('it names no clone and no birth, since a human asked', () => {
         expect(lines[0]).toEqual(
-          '🟡 boot set aside 3 role content defects — each role still boots; each row names its fix',
+          '👉 boot set aside 3 role content defects — each role still boots; each row names how to solve it',
         );
         expect(lines.join('\n')).not.toContain('clone');
       });

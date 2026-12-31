@@ -60,7 +60,7 @@ describeBrainLiveOnDemand('rhx enroll, a real brain is born past a content defec
       });
 
       then('the receipt names the orphan the boot set aside', () => {
-        expect(run.stderr).toContain('🟡 boot set aside 1 role content defect');
+        expect(run.stderr).toContain('👉 boot set aside 1 role content defect');
         expect(run.stderr).toContain('.agent/repo=.this/role=any/briefs/lost.md.min');
         expect(run.stderr).not.toContain('ConstraintError');
       });

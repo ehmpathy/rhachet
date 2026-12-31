@@ -2,28 +2,29 @@ import type {
   RoleContentDefect,
   RoleContentDefectKind,
 } from '@src/domain.objects/RoleContentDefect';
-import { asRepoSlugKind } from '@src/domain.operations/role/asRepoSlugKind';
+
+import { isRoleContentDefectOfConsumer } from './isRoleContentDefectOfConsumer';
 
 /**
- * .what = what the render did with each kind of defect, and the fix that clears it
+ * .what = what the render did with each kind of defect, and how to solve it
  * .why = one sentence per kind, keyed by every kind, so a new kind with no note fails the type
  *        check and every surface (birth receipt, stop readout, stop warn) reads one way
  */
 const NOTE_BY_KIND: {
   [K in RoleContentDefectKind]: {
     setAside: string;
-    fix: string;
+    solve: string;
     isModLever: boolean;
   };
 } = {
   'orphan-min': {
     setAside: 'an orphan .md.min, skipped',
-    fix: 'restore its .md source, or delete the .md.min',
+    solve: 'restore its .md source, or delete the .md.min',
     isModLever: true, // a mod can add the absent .md beside it
   },
   'boundary-literal': {
     setAside: 'holds the cache boundary literal, defanged',
-    fix: 'name it another way, e.g. "the system prompt boundary line"',
+    solve: 'name it another way, e.g. "the system prompt boundary line"',
     isModLever: true, // a mod can shadow the brief
   },
   'spec-unparsed': {
@@ -31,7 +32,7 @@ const NOTE_BY_KIND: {
     //   and a schema refusal, so the note names neither; the detail row names which. the focus
     //   receipt says when a focus on the role takes effect (`asRoleFocusReceiptLines`)
     setAside: 'refused as a boot spec, so the role boots refs-only',
-    fix: 'repair what the row below names',
+    solve: 'repair what the row below names',
     isModLever: false, // a mod's own boot.yml never shadows the published one
   },
 };
@@ -54,12 +55,12 @@ const asModPathForDefect = (input: { defect: RoleContentDefect }): string => {
 };
 
 /**
- * .what = the note rows for a defect — what was set aside, then each fix
- * .why = a set-aside that names no fix is a failhide; a linked role's file is its supplier's,
+ * .what = the note rows for a defect — what was set aside, then each way to solve it
+ * .why = a set-aside that names no solution is a failhide; a linked role's file is its supplier's,
  *        so its note names each lever this repo holds: upgrade, a mod where one can reach the
  *        file, a report to the owner (`1.vision.experience.case=2`)
  *
- * .note = an owned defect is one row: the set-aside and its one fix. a linked defect is one row
+ * .note = an owned defect is one row: the set-aside and its one solution. a linked defect is one row
  *   per lever, so each lever scans on its own line rather than inside one run-on
  * .note = a role repo ships as the package `rhachet-roles-<repo>`, so the report names that package
  */
@@ -67,8 +68,8 @@ export const asRoleContentDefectNote = (input: {
   defect: RoleContentDefect;
 }): string[] => {
   const note = NOTE_BY_KIND[input.defect.kind];
-  const isOwned = asRepoSlugKind({ slug: input.defect.ref.repo }) !== 'package';
-  if (isOwned) return [`${note.setAside} — ${note.fix}`];
+  const isOwned = isRoleContentDefectOfConsumer({ defect: input.defect });
+  if (isOwned) return [`${note.setAside} — ${note.solve}`];
 
   // a mod is whole only with its boot.yml: `of:` names the role, and an add must be said
   //   (`howto.mod-a-role`); a lone file is refused at the next birth

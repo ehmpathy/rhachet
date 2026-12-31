@@ -1,7 +1,6 @@
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { asCountOfOccurrences } from '@/blackbox/.test/infra/asCountOfOccurrences';
-import { asHookWarnReply } from '@/blackbox/.test/infra/asHookWarnReply';
 import { asRoleContentDefectReceiptBlock } from '@/blackbox/.test/infra/asRoleContentDefectReceiptBlock';
 import {
   genRepoWithLinkedRoleContent,
@@ -94,8 +93,8 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
             expect(run.status).toEqual(0);
           });
 
-          then('the roster names the defect on a 🟡 receipt', () => {
-            expect(run.stdout).toContain('🟡 boot set aside');
+          then('the roster names the defect on a 👉 receipt', () => {
+            expect(run.stdout).toContain('👉 boot set aside');
             expect(run.stdout).toContain(pathNamed);
           });
 
@@ -138,27 +137,12 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         invokeIn({ scene, args: ARGS_STOP }),
       );
 
-      then('the stop is never held on a defect this repo cannot repair', () => {
+      // a supplier's sin is the supplier's to solve, at its publish; the consumer is never pestered
+      //   (`rule.forbid.consumers-who-suffer-for-supplier-sins`)
+      then('the stop is never held, warned, or named on a supplier defect', () => {
         expect(run.status).toEqual(0);
-      });
-
-      then('it warns via a json systemMessage that names the defect', () => {
-        const reply = asHookWarnReply({ stdout: run.stdout });
-        expect(reply.systemMessage).toContain(
-          '.agent/repo=fixturepkg/role=lint/briefs/gone.md.min',
-        );
-        expect(reply.systemMessage).toContain('upgrade via rhx upgrade');
-        expect(reply.systemMessage).toContain(
-          'mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md',
-        );
-      });
-
-      then('the warn the brain-cli reads is one json line, its message locked', () => {
-        // the reply is one line the brain-cli parses; the snap holds the message it shows
-        expect(run.stdout.trim().split('\n')).toHaveLength(1);
-        expect(
-          asSnapshotSafe(asHookWarnReply({ stdout: run.stdout }).systemMessage),
-        ).toMatchSnapshot();
+        expect(run.stdout.trim()).toEqual('');
+        expect(run.stderr).not.toContain('gone.md.min');
       });
     });
 
@@ -225,17 +209,10 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         invokeIn({ scene, args: ARGS_STOP }),
       );
 
-      then('the stop is never held, and its json warn names the literal', () => {
+      then('the stop is never held, warned, or named on a supplier defect', () => {
         expect(run.status).toEqual(0);
-        expect(asHookWarnReply({ stdout: run.stdout }).systemMessage).toContain(pathNamed);
-      });
-
-      then('the warn the brain-cli reads is one json line, its message locked', () => {
-        // the reply is one line the brain-cli parses; the snap holds the message it shows
-        expect(run.stdout.trim().split('\n')).toHaveLength(1);
-        expect(
-          asSnapshotSafe(asHookWarnReply({ stdout: run.stdout }).systemMessage),
-        ).toMatchSnapshot();
+        expect(run.stdout.trim()).toEqual('');
+        expect(run.stderr).not.toContain(pathNamed);
       });
     });
 
@@ -244,7 +221,7 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         invokeIn({ scene, args: ARGS_ROSTER }),
       );
 
-      then('a report never gates, and the 🟡 receipt names the literal', () => {
+      then('a report never gates, and the 👉 receipt names the literal', () => {
         expect(run.status).toEqual(0);
         expect(asRoleContentDefectReceiptBlock({ output: run.stdout })).toContain(pathNamed);
       });
@@ -274,17 +251,10 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         invokeIn({ scene, args: ARGS_STOP }),
       );
 
-      then('the stop is never held, and its json warn names the spec', () => {
+      then('the stop is never held, warned, or named on a supplier defect', () => {
         expect(run.status).toEqual(0);
-        expect(asHookWarnReply({ stdout: run.stdout }).systemMessage).toContain(pathNamed);
-      });
-
-      then('the warn the brain-cli reads is one json line, its message locked', () => {
-        // the reply is one line the brain-cli parses; the snap holds the message it shows
-        expect(run.stdout.trim().split('\n')).toHaveLength(1);
-        expect(
-          asSnapshotSafe(asHookWarnReply({ stdout: run.stdout }).systemMessage),
-        ).toMatchSnapshot();
+        expect(run.stdout.trim()).toEqual('');
+        expect(run.stderr).not.toContain(pathNamed);
       });
     });
 
@@ -293,7 +263,7 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         invokeIn({ scene, args: ARGS_ROSTER }),
       );
 
-      then('a report never gates, and the 🟡 receipt names the spec', () => {
+      then('a report never gates, and the 👉 receipt names the spec', () => {
         expect(run.status).toEqual(0);
         expect(asRoleContentDefectReceiptBlock({ output: run.stdout })).toContain(pathNamed);
       });
@@ -324,13 +294,13 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         invokeIn({ scene, args: ARGS_ROSTER }),
       );
 
-      then("the linked role's row carries the 🟡 defect tag", () => {
+      then("the linked role's row carries the 👉 defect tag", () => {
         const row = run.stdout
           .split('\n')
           .find((line: string) =>
             line.includes('.agent/repo=fixturepkg/role=lint/boot.yml'),
           );
-        expect(row).toContain('🟡 1 role content defect set aside');
+        expect(row).toContain('👉 1 role content defect set aside');
         expect(run.stdout).toContain(pathNamed);
       });
     });
@@ -346,13 +316,13 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         invokeIn({ scene, args: ARGS_ROSTER }),
       );
 
-      then("the role's row carries the 🟡 defect tag", () => {
+      then("the role's row carries the 👉 defect tag", () => {
         const row = run.stdout
           .split('\n')
           .find((line: string) =>
             line.includes('.agent/repo=.this/role=any/boot.yml'),
           );
-        expect(row).toContain('🟡 1 role content defect set aside');
+        expect(row).toContain('👉 1 role content defect set aside');
       });
 
       then('the tagged row and its receipt are locked', () => {
@@ -462,7 +432,7 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
 
       then('no defect is named: only a booted body can split the prefix', () => {
         expect(run.status).toEqual(0);
-        expect(run.stderr).not.toContain('🟡 boot set aside');
+        expect(run.stderr).not.toContain('👉 boot set aside');
         expect(run.stderr).not.toContain('.agent/repo=.this/role=any/briefs/core.md');
       });
     });
@@ -475,7 +445,7 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
       then('the stop holds on naught: exit 0, no defect named', () => {
         expect(run.status).toEqual(0);
         expect(run.stderr).not.toContain('boundary');
-        expect(run.stdout).not.toContain('🟡 boot set aside');
+        expect(run.stdout).not.toContain('👉 boot set aside');
       });
     });
   });
@@ -535,8 +505,8 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
           expect(run.status).toEqual(0);
         });
 
-        then('stderr names the defect once on the 🟡 receipt, never a refusal', () => {
-          expect(run.stderr).toContain('🟡 boot set aside 1 role content defect');
+        then('stderr names the defect once on the 👉 receipt, never a refusal', () => {
+          expect(run.stderr).toContain('👉 boot set aside 1 role content defect');
           expect(
             asCountOfOccurrences({ text: run.stderr, needle: pathNamed }),
           ).toEqual(1);
