@@ -7,6 +7,10 @@ exports[`invokeClone (integration) given: [case12] a clone whose boot drifted pa
    ├─ 1 brief differs from the boot it booted on (1 added)
    ├─ the drift file is 252 lines, over the 200 line threshold
    ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, compact it
+   │  ├─ \`rhx clone say @:reviewer --what /compact\`, from any shell
+   │  ├─ \`/compact\`, in its session
+   │  └─ \`rhx clone say @self --what /compact\`, from inside it
    └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
@@ -35,6 +39,21 @@ exports[`invokeClone (integration) given: [case12] a clone whose boot drifted pa
 
 [args] clone,boot,drift
 
+"
+`;
+
+exports[`invokeClone (integration) given: [case12] a clone whose boot drifted past the threshold since it booted when: [t3d] a peer clone runs \`clone boot drift --of @:reviewer\` then: the supervisor tree matches snapshot 1`] = `
+"😶 boot drift of @:reviewer
+   ├─ booted on = 37d6bf88434c7048
+   ├─ drift = f28e9d479982932e
+   ├─ 1 brief differs from the boot it booted on (1 added)
+   ├─ the drift file is 252 lines, over the 200 line threshold
+   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, compact it
+   │  ├─ \`rhx clone say @:reviewer --what /compact\`, from any shell
+   │  ├─ \`/compact\`, in its session
+   │  └─ \`rhx clone say @self --what /compact\`, from inside it
+   └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
 
@@ -80,6 +99,10 @@ exports[`invokeClone (integration) given: [case17] a clone whose boot drifted, b
    ├─ 1 brief differs from the boot it booted on (1 changed)
    ├─ the drift file is 13 lines, under the 200 line threshold
    ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, compact it
+   │  ├─ \`rhx clone say @:small --what /compact\`, from any shell
+   │  ├─ \`/compact\`, in its session
+   │  └─ \`rhx clone say @self --what /compact\`, from inside it
    └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again
 "
 `;
@@ -115,6 +138,186 @@ exports[`invokeClone (integration) given: [case19] \`--of @self\` on the clone b
 }
 
 [args] clone,boot,drift,--of,@self
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t0] \`clone say @self --what hi\` runs outside any clone then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`@:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,say,@self,--what,hi
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t1] \`clone say @:self --what hi\` runs outside any clone then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`@:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,say,@:self,--what,hi
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t2] \`clone get @self\` runs outside any clone then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`@:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,get,@self
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t3] \`clone say @me --what hi\` runs then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: '@me' is not an address; the clone this process runs in is '@self'
+
+{
+  "hint": "use '@self'",
+  "raw": "@me"
+}
+
+[args] clone,say,@me,--what,hi
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t4] \`clone say @self\` runs under an env serial that names no clone on disk then: the error matches snapshot 1`] = `
+"
+💥 MalfunctionError: the clone env serial names no on-disk clone
+
+{
+  "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`",
+  "serial": "0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e"
+}
+
+[args] clone,say,@self,--what,hi
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t5] \`clone boot drift\`, with no --of, runs under an env serial that names no clone on disk then: the error matches snapshot 1`] = `
+"
+💥 MalfunctionError: the clone env serial names no on-disk clone
+
+{
+  "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`",
+  "serial": "0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e"
+}
+
+[args] clone,boot,drift
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t6] \`clone whoami\` runs under an env serial that names no clone on disk then: --output json carries the same hint and serial 1`] = `
+"{
+  "class": "MalfunctionError",
+  "message": "the clone env serial names no on-disk clone",
+  "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`",
+  "reachState": null,
+  "reachCause": null,
+  "metadata": {
+    "serial": "0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e",
+    "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`"
+  }
+}
+"
+`;
+
+exports[`invokeClone (integration) given: [case20] \`@self\` on the talk verbs when: [t6] \`clone whoami\` runs under an env serial that names no clone on disk then: the error matches snapshot 1`] = `
+"
+💥 MalfunctionError: the clone env serial names no on-disk clone
+
+{
+  "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`",
+  "serial": "0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e"
+}
+
+[args] clone,whoami
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case21] each refusal the one parser and self lookup raise, per verb when: [t0] \`say @\` runs then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: '@' names no clone — a clone is addressed with '@:' and a body.
+
+{
+  "hint": "name a clone after the @: sigil, e.g. '@:driver' or '@:reviewer'",
+  "raw": "@"
+}
+
+[args] clone,say,@,--what,hi
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case21] each refusal the one parser and self lookup raise, per verb when: [t1] \`get actor://\` runs then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: 'actor://' names no clone — a clone is addressed with '@:' and a body.
+
+{
+  "hint": "name a clone after the @: sigil, e.g. '@:driver' or '@:reviewer'",
+  "raw": "actor://"
+}
+
+[args] clone,get,actor://
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case21] each refusal the one parser and self lookup raise, per verb when: [t2] \`get @me\` runs then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: '@me' is not an address; the clone this process runs in is '@self'
+
+{
+  "hint": "use '@self'",
+  "raw": "@me"
+}
+
+[args] clone,get,@me
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case21] each refusal the one parser and self lookup raise, per verb when: [t3] \`boot drift --of self\` runs then: the error matches snapshot 1`] = `
+"
+✋ ConstraintError: 'self' is not an address; the clone this process runs in is '@self'
+
+{
+  "hint": "use '@self'",
+  "raw": "self"
+}
+
+[args] clone,boot,drift,--of,self
+
+"
+`;
+
+exports[`invokeClone (integration) given: [case21] each refusal the one parser and self lookup raise, per verb when: [t4] \`boot version, no --of, under a pruned serial\` runs then: the error matches snapshot 1`] = `
+"
+💥 MalfunctionError: the clone env serial names no on-disk clone
+
+{
+  "hint": "the clone record is not found under this directory; run from the clone repo root, or if the clone was pruned, enroll a fresh one with \`rhx enroll\`; list clones with \`rhx clone list\`",
+  "serial": "0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e"
+}
+
+[args] clone,boot,version
 
 "
 `;

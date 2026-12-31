@@ -165,6 +165,35 @@ describe('genCloneOndisk.integration', () => {
     });
   });
 
+  given('[case1b] a bake with a slug no address reads back', () => {
+    const SLUGS = ['self', '0b9d4e17-2a6c-4f3b-8e5d-6c7a8b9c0d1e', '../x'];
+    SLUGS.forEach((slug, index) =>
+      when(`[t${index}] genCloneOndisk runs with slug '${slug}'`, () => {
+        // the temp dir is named by index: a slug like '../x' is no safe dir name
+        const repoPath = genTempDir({
+          slug: `genclone-unaddressable-${index}`,
+        });
+        const scene = useBeforeAll(async () => ({
+          error: await getError(() => genCloneVia(repoPath, { slug })),
+        }));
+
+        then('it refuses as a ConstraintError that names a plain slug', () => {
+          expect(scene.error).toBeInstanceOf(ConstraintError);
+          expect(scene.error.message).toContain(
+            `slug '${slug}' cannot name a clone`,
+          );
+          expect((scene.error as ConstraintError).metadata?.['hint']).toContain(
+            '--as @:reviewer',
+          );
+        });
+
+        then('it mints no actor dir', () => {
+          expect(existsSync(join(repoPath, '.agent', '.actors'))).toBe(false);
+        });
+      }),
+    );
+  });
+
   given('[case2] a bake with an --as slug', () => {
     const scene = useBeforeAll(async () => {
       const repoPath = genTempDir({ slug: `genclone-named-${Date.now()}` });

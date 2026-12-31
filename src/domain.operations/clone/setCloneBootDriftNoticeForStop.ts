@@ -1,12 +1,10 @@
-import { MalfunctionError } from 'helpful-errors';
-
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
 import { asBootDriftHookFault } from './asBootDriftHookFault';
 import { asCloneAddressHuman } from './asCloneAddressHuman';
 import { getCloneDir } from './getCloneDir';
-import { getOneCloneByRef } from './getOneCloneByRef';
+import { getOneCloneSelf } from './getOneCloneSelf';
 import { setCloneBootDriftNudgeTold } from './setCloneBootDriftNudgeTold';
 
 /**
@@ -30,18 +28,11 @@ export const setCloneBootDriftNoticeForStop = (input: {
 
   try {
     // this clone, by its serial
-    const self = getOneCloneByRef({
+    const self = getOneCloneSelf({
       repoPath: getOneRepoPath({ from: input.cwd }),
-      ref: { by: 'serial', serial },
+      serial,
+      hintOutside: 'the stop sweep runs only inside a clone',
     });
-    if (self === null)
-      throw new MalfunctionError(
-        'the clone env serial names no on-disk clone',
-        {
-          serial,
-          hint: 'the clone record is gone; enroll a fresh clone with `rhx enroll`, or list clones with `rhx clone list`',
-        },
-      );
 
     // silent unless a notice is owed; the op latches it as told before it returns
     const actorDir = getActorOndiskDir({

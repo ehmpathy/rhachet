@@ -193,6 +193,90 @@ describe('invokeEnroll (integration)', () => {
     });
   });
 
+  given('[case4b] an `--as` that names the self address', () => {
+    const cwd = genTempDir({ slug: 'invokeEnroll-as-self' });
+    seedLinkedRole({ cwd });
+
+    when('[t0] `enroll claude --as @:self` runs', () => {
+      const result = useBeforeAll(async () =>
+        driveEnroll({
+          cwd,
+          argv: ['enroll', 'claude', '--as', '@:self'],
+        }),
+      );
+
+      then(
+        'it fails loud: `@:self` addresses the clone a command runs in',
+        () => {
+          expect(result.err).toContain(
+            "'@:self' cannot name a clone; it addresses the clone a command runs in",
+          );
+          expect(result.err).toContain('--as @:reviewer');
+        },
+      );
+
+      then('it exits 2 (caller fault)', () => {
+        expect(result.exitCode).toEqual(2);
+      });
+
+      then('the full refusal frame matches the snapshot', () => {
+        // mask the temp dir, so the frame is stable across runs
+        expect(result.err.split(cwd).join('<CWD>')).toMatchSnapshot();
+      });
+
+      then('it writes no actor dir — the refusal precedes every write', () => {
+        expect(existsSync(join(cwd, '.agent', '.actors'))).toBe(false);
+      });
+    });
+
+    when('[t1] `enroll claude --as @self` runs', () => {
+      const result = useBeforeAll(async () =>
+        driveEnroll({
+          cwd,
+          argv: ['enroll', 'claude', '--as', '@self'],
+        }),
+      );
+
+      then('the same refusal, never a did-you-mean of `@:self`', () => {
+        expect(result.err).toContain(
+          "'@self' cannot name a clone; it addresses the clone a command runs in",
+        );
+        expect(result.err).not.toContain('did you mean');
+        expect(result.exitCode).toEqual(2);
+      });
+
+      then('the full refusal frame matches the snapshot', () => {
+        expect(result.err.split(cwd).join('<CWD>')).toMatchSnapshot();
+      });
+    });
+
+    // the guesses at self: refused as a reserved slug, never a hint to `@self` that
+    // enroll would refuse next
+    ['@me', 'self'].forEach((guess, index) =>
+      when(`[t${index + 2}] \`enroll claude --as ${guess}\` runs`, () => {
+        const result = useBeforeAll(async () =>
+          driveEnroll({
+            cwd,
+            argv: ['enroll', 'claude', '--as', guess],
+          }),
+        );
+
+        then('it names the reserved refusal and a slug that works', () => {
+          expect(result.err).toContain(
+            `'${guess}' cannot name a clone; it is no address, and the clone a command runs in is '@self'`,
+          );
+          expect(result.err).toContain('--as @:reviewer');
+          expect(result.err).not.toContain("use '@self'");
+          expect(result.exitCode).toEqual(2);
+        });
+
+        then('the full refusal frame matches the snapshot', () => {
+          expect(result.err.split(cwd).join('<CWD>')).toMatchSnapshot();
+        });
+      }),
+    );
+  });
+
   given('[case5] a brain cli below the version floor', () => {
     const cwd = genTempDir({ slug: 'invokeEnroll-floor' });
     seedLinkedRole({ cwd });

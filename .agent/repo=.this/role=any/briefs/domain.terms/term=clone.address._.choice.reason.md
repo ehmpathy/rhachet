@@ -62,6 +62,18 @@ that already darkens its own review lanes.
   one concept, two words, is the shape it forbids (`rule.forbid.domain-term-inconsistency`)
 - resolution = keep `address`; record `handle` as a forbidden synonym
 
+### dispute: the self word — `@self` or `@me`? — raised 2026-12-01 — status: RESOLVED (`@self`)
+
+- raised.by = the fix-clone-say-self route (#907), against an eco contract for `clone make --of`
+  (#542) that named the caller's own clone `@me`
+- claim = `@me` reads shorter, and #542's draft already used it for `clone make --of`
+- counter = `clone boot --of @self` had shipped, and `@me` had not: no verb accepted `@me` and
+  `clone make` had no `--of`. a second self word means one verb accepts what another refuses.
+  `@self` also reads at both grains: `@:self` is its clone-grain peer, where `@:me` reads as a slug
+- resolution = `@self` (with `@:self`, `clone://self`) on every verb that names one clone, through
+  the one parser; `@me` is refused with a hint that names `@self`. #542 adopts `@self`, caught as
+  the reseed dream `v2026_12_01.reseed.clone-make-of-takes-at-self`
+
 ## .evidence
 
 ### the sweep that forced the term into existence

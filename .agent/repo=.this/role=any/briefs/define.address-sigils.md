@@ -35,6 +35,19 @@ instance when `driver` is that serial's `--as` handle. the parse is unambiguous:
 the serial (primary), any other is the slug (unique), so `@:` never needs a second marker to tell the
 two apart.
 
+### a clone addresses itself — `@self`
+
+`@self` names the clone the command runs in, read from the serial its spawn injected
+(`RHACHET_CLONE_SERIAL`). `@:self` and `clone://self` are the same address in the clone-grain form.
+`say`, `get`, and `boot --of` read all three through one parser, so no verb accepts a self address
+another refuses.
+
+- outside a clone, each refuses: this process runs in none
+- `@me` and a bare `self` are no address; each is refused with a hint to `@self`
+- `self` is no clone slug: `--as @:self` is refused at enroll
+- `@self` is relative: a readout another reader may paste names the concrete `@:<slug|serial>` first,
+  and `@self` only scoped "from inside it"
+
 ## .who mints what — actors are declared, clones are assigned
 
 these two grains are born in **different places**, and that is the crux:
@@ -98,8 +111,9 @@ one family. this also **converges with distilisys** — see below.
 - **`@<slug>` = the unmarked actor.** an actor is the durable, primary, default resource — the thing
   you name and reach for by default — so it earns the **bare** `@`, no extra glyph.
 - **`@:<serial>` = the marked clone.** a clone is one of the many live, ephemeral instances an actor
-  spawns (`clone → actor` is many-to-one), so it carries the **`:` grain-marker**. there is no
-  bare-`@` clone form; a clone always wears its `:`.
+  spawns (`clone → actor` is many-to-one), so it carries the **`:` grain-marker**. one bare-`@`
+  clone form exists: `@self`, the relative address of the caller's own clone; its rule-true twin
+  `@:self` parses the same.
 
 the asymmetry is the point: it encodes **base vs instance**. `@mechanic` is the recipe; `@:bert` is a
 run of it. you never confuse the two, because only the instance is marked.

@@ -1,5 +1,61 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`invokeEnroll (integration) given: [case4b] an \`--as\` that names the self address when: [t0] \`enroll claude --as @:self\` runs then: the full refusal frame matches the snapshot 1`] = `
+"
+✋ ConstraintError: '@:self' cannot name a clone; it addresses the clone a command runs in
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "@:self"
+}
+
+[args] enroll,claude,--as,@:self
+
+"
+`;
+
+exports[`invokeEnroll (integration) given: [case4b] an \`--as\` that names the self address when: [t1] \`enroll claude --as @self\` runs then: the full refusal frame matches the snapshot 1`] = `
+"
+✋ ConstraintError: '@self' cannot name a clone; it addresses the clone a command runs in
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "@self"
+}
+
+[args] enroll,claude,--as,@self
+
+"
+`;
+
+exports[`invokeEnroll (integration) given: [case4b] an \`--as\` that names the self address when: [t2] \`enroll claude --as @me\` runs then: the full refusal frame matches the snapshot 1`] = `
+"
+✋ ConstraintError: '@me' cannot name a clone; it is no address, and the clone a command runs in is '@self'
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "@me"
+}
+
+[args] enroll,claude,--as,@me
+
+"
+`;
+
+exports[`invokeEnroll (integration) given: [case4b] an \`--as\` that names the self address when: [t3] \`enroll claude --as self\` runs then: the full refusal frame matches the snapshot 1`] = `
+"
+✋ ConstraintError: 'self' cannot name a clone; it is no address, and the clone a command runs in is '@self'
+
+{
+  "hint": "pick another slug, e.g. '--as @:reviewer'",
+  "as": "self"
+}
+
+[args] enroll,claude,--as,self
+
+"
+`;
+
 exports[`invokeEnroll (integration) given: [case5] a brain cli below the version floor when: [t0] \`enroll claude\` runs then: the full refusal frame matches the snapshot 1`] = `
 "
 ✋ ConstraintError: brain-cli 'claude' is 2.1.276 at <BIN_DIR>/claude, below the floor 2.1.280

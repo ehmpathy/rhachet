@@ -40,8 +40,9 @@ Commands:
   list [options] [actor]   list clones (all, or scoped to one actor by
                            @<exid-prefix>, e.g. @repo=ambient or @hash=9c1e)
   say [options] <address>  dispatch a message into a live clone (by
-                           @:<slug|serial>)
-  get [options] <address>  observe a clone's recent output (by @:<slug|serial>)
+                           @:<slug|serial>, or @self for the clone it runs in)
+  get [options] <address>  observe a clone's recent output (by @:<slug|serial>,
+                           or @self for the clone it runs in)
   whoami [options]         show THIS clone's own address (run from within a
                            clone)
   prune [options] [actor]  reap dead clones (all, or scoped to one actor by
@@ -69,7 +70,8 @@ Options:
 exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t4] clone say --help then: the help text is locked (visual spot-check) 1`] = `
 "Usage: rhachet clone say [options] <address>
 
-dispatch a message into a live clone (by @:<slug|serial>)
+dispatch a message into a live clone (by @:<slug|serial>, or @self for the clone
+it runs in)
 
 Options:
   --what <message>  the message to dispatch (or @stdin)
@@ -99,7 +101,8 @@ Options:
 exports[`rhx actor/clone --help (acceptance) given: [case1] a repo where the commands are registered when: [t5] clone get --help then: the help text is locked (visual spot-check) 1`] = `
 "Usage: rhachet clone get [options] <address>
 
-observe a clone's recent output (by @:<slug|serial>)
+observe a clone's recent output (by @:<slug|serial>, or @self for the clone it
+runs in)
 
 Options:
   --what <surface>  which surface to read: story (default, the transcript —

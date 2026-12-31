@@ -6,22 +6,28 @@ import type { CloneBootDrift } from './CloneBootDrift';
 import { isBootDriftOverThreshold } from './isBootDriftOverThreshold';
 
 /**
- * .what = the tree a human reads for one clone's boot drift
+ * .what = the tree a human or a clone reads for one clone's boot drift
  * .why = one shape for the inspector (`--of`) and the onStop notice, so the two read alike
  *
  * .note = `for = nudge` is the onStop notice: it reaches the human who watches the clone's
- *         session (a hook `systemMessage`), never the clone itself, which cannot reliably compact
- *         itself. `for = inspect` speaks to an editor or an enroller. both name one cure: a reboot
- *         (`REBOOT_LINE`)
+ *         session (a hook `systemMessage`), never the clone itself, so its reader is always
+ *         another. `for = inspect` speaks to whoever ran it: the inspected clone (`self`), or an
+ *         editor, an enroller, or a supervisor clone (`other`)
+ * .note = where a compaction loads a brief, the copy names a compaction above the reboot: the
+ *         inspected clone reads `@self` bare; any other reader reads the concrete address first,
+ *         and `@self` only scoped "from inside it", since `@self` pasted by another reader would
+ *         compact that reader. where a compaction loads none of the change (capped, outside-only,
+ *         unrecorded), the reboot is the one cure
  * .note = each line says a fact and its consequence in plain words; no line asks the reader to
  *         decode a term the readout never defined
  * .note = the copy never says the drift loaded: it reads disk, and cannot see the clone's memory
  */
-export const asCloneBootDriftLines = (input: {
-  for: 'nudge' | 'inspect';
-  address: string;
-  drift: CloneBootDrift;
-}): string[] => {
+export const asCloneBootDriftLines = (
+  input: ({ for: 'nudge' } | { for: 'inspect'; reader: 'self' | 'other' }) & {
+    address: string;
+    drift: CloneBootDrift;
+  },
+): string[] => {
   const header = `😶 boot drift of ${input.address}`;
 
   // no copy of its boot: say why, and what that means for it
@@ -67,8 +73,13 @@ export const asCloneBootDriftLines = (input: {
           '   ├─ the boot also changed outside the briefs; the drift file cannot carry that part',
         ]
       : [];
-  const compactLine =
-    '   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs';
+  // a compaction loads the drift file only where a brief differs; a whitespace-only drift carries none
+  const compactLines =
+    briefs > 0
+      ? [
+          '   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs',
+        ]
+      : [];
 
   // past the cap, the drift file carries no brief: a compaction loads none of it
   const capLine = `the drift is over the ${BOOT_DRIFT_CARRY_LINES_MAX} line cap, so the drift file has no brief and a compaction loads none of it`;
@@ -105,18 +116,24 @@ export const asCloneBootDriftLines = (input: {
       REBOOT_LINE,
     ];
 
-  // the notice: to the human who watches the clone, with its one cure
+  // a compaction cure, by reader, only where a brief differs and so a compaction loads one
+  const reader = input.for === 'inspect' ? input.reader : 'other';
+  const compactCureLines =
+    briefs > 0 ? asCompactCureLines({ reader, address: input.address }) : [];
+
+  // the notice: to the human who watches the clone
   if (input.for === 'nudge')
     return [
       header,
       `   ├─ ${briefsLine}`,
       `   ├─ ${sizeLine}`,
       ...outsideLines,
-      compactLine,
+      ...compactLines,
+      ...compactCureLines,
       REBOOT_LINE,
     ];
 
-  // the inspector: to an editor or an enroller, with its one cure
+  // the inspector: to the clone itself, an editor, an enroller, or a supervisor
   return [
     header,
     bootedLine,
@@ -124,8 +141,30 @@ export const asCloneBootDriftLines = (input: {
     `   ├─ ${briefsLine}`,
     `   ├─ ${sizeLine}`,
     ...outsideLines,
-    compactLine,
+    ...compactLines,
+    ...compactCureLines,
     REBOOT_LINE,
+  ];
+};
+
+/**
+ * .what = the cure a compaction offers, worded for its reader
+ * .why = `@self` names the reader's own clone: bare only to the inspected clone; to any other
+ *   reader the concrete address leads, so a paste compacts the right clone
+ */
+const asCompactCureLines = (input: {
+  reader: 'self' | 'other';
+  address: string;
+}): string[] => {
+  if (input.reader === 'self')
+    return [
+      '   ├─ to take it now, this clone runs `rhx clone say @self --what /compact`',
+    ];
+  return [
+    '   ├─ to take it now, compact it',
+    `   │  ├─ \`rhx clone say ${input.address} --what /compact\`, from any shell`,
+    '   │  ├─ `/compact`, in its session',
+    '   │  └─ `rhx clone say @self --what /compact`, from inside it',
   ];
 };
 

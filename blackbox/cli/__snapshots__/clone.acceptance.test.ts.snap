@@ -50,6 +50,11 @@ exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled thro
 "
 `;
 
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t3b] the clone says to ITS OWN address (a self-say LANDS) then: 🔴 \`@:self\` spells the same clone, and the tree names its absolute address 1`] = `
+"😶🎙️ said to @:driver
+"
+`;
+
 exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t3b] the clone says to ITS OWN address (a self-say LANDS) then: 🔴 \`--await release\` clamps to enqueue, and says so 1`] = `
 "ℹ a self-say awaits \`enqueue\`, never \`release\` — your own queue cannot drain while this say runs
 "
@@ -226,6 +231,141 @@ exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled thro
 }
 
 [args] clone,get,@:ghostclone
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10c] a plain shell says to \`@self\` then: it exits 2 and names the fix 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`@:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,say,@self,--what,anyone home?
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10c2] a plain shell gets \`@self\` then: it exits 2 and names the fix 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`@:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,get,@self
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10c3] a plain shell says to \`@:self\` then: it exits 2, the same refusal as \`@self\` 1`] = `
+"
+✋ ConstraintError: @self names the clone this process runs in, and this process runs in none
+
+{
+  "hint": "name one with \`@:<slug|serial>\`; list clones with \`rhx clone list\`"
+}
+
+[args] clone,say,@:self,--what,anyone home?
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10c4] a plain shell says to an unsafe handle then: it exits 2 and names the charset 1`] = `
+"
+✋ ConstraintError: '@:Bad Handle!' is not a safe handle; a slug is lowercase letters, digits, and - . _
+
+{
+  "hint": "use lowercase letters, digits, and - . _ after the @: sigil, e.g. '@:driver'",
+  "raw": "@:Bad Handle!"
+}
+
+[args] clone,say,@:Bad Handle!,--what,anyone home?
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10d] the clone reads its OWN thread with \`get @self\` then: the self-read tree is locked (visual spot-check) 1`] = `
+"😶🎧 talk of @:driver  ·  tail 1
+   │
+   └─ 🎧
+      ├─
+      │
+      │  ack:__NONCE__
+      │
+      └─
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10e] a plain shell types an actor-grain address or a self guess then: \`get actor://\` exits 2 with its own refusal 1`] = `
+"
+✋ ConstraintError: 'actor://' names no clone — a clone is addressed with '@:' and a body.
+
+{
+  "hint": "name a clone after the @: sigil, e.g. '@:driver' or '@:reviewer'",
+  "raw": "actor://"
+}
+
+[args] clone,get,actor://
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10e] a plain shell types an actor-grain address or a self guess then: \`get self\` exits 2 with its own refusal 1`] = `
+"
+✋ ConstraintError: 'self' is not an address; the clone this process runs in is '@self'
+
+{
+  "hint": "use '@self'",
+  "raw": "self"
+}
+
+[args] clone,get,self
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10e] a plain shell types an actor-grain address or a self guess then: \`say @\` exits 2 with its own refusal 1`] = `
+"
+✋ ConstraintError: '@' names no clone — a clone is addressed with '@:' and a body.
+
+{
+  "hint": "name a clone after the @: sigil, e.g. '@:driver' or '@:reviewer'",
+  "raw": "@"
+}
+
+[args] clone,say,@,--what,anyone home?
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10e] a plain shell types an actor-grain address or a self guess then: \`say @Driver\` exits 2 with its own refusal 1`] = `
+"
+✋ ConstraintError: '@Driver' is an ACTOR address; a clone is addressed with '@:' and a safe handle, which is lowercase letters, digits, and - . _
+
+{
+  "hint": "use lowercase letters, digits, and - . _ after the @: sigil, e.g. '@:driver'",
+  "raw": "@Driver"
+}
+
+[args] clone,say,@Driver,--what,anyone home?
+
+"
+`;
+
+exports[`rhx clone reach (acceptance) given: [case1] a named clone enrolled through a real pty when: [t10e] a plain shell types an actor-grain address or a self guess then: \`say @me\` exits 2 with its own refusal 1`] = `
+"
+✋ ConstraintError: '@me' is not an address; the clone this process runs in is '@self'
+
+{
+  "hint": "use '@self'",
+  "raw": "@me"
+}
+
+[args] clone,say,@me,--what,anyone home?
 
 "
 `;

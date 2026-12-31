@@ -83,8 +83,28 @@ describe('rhx clone boot drift (acceptance)', () => {
       then('it exits 2 and refuses the address shape, never a lookup', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain('ConstraintError');
-        expect(result.stderr).toContain('@:');
+        expect(result.stderr).toContain("did you mean '@:driver'");
         expect(result.stderr).not.toContain('no clone answers to that address');
+      });
+
+      then('the error matches snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t1c] the readout is asked for `--of @self` from a process that is no clone', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['clone', 'boot', 'drift', '--of', '@self'],
+          cwd: repo.path,
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 2 and names that no clone is the caller', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('ConstraintError');
+        expect(result.stderr).toContain('@self');
       });
 
       then('the error matches snapshot', () => {
@@ -118,6 +138,27 @@ describe('rhx clone boot drift (acceptance)', () => {
       );
 
       then('it exits 1, a malfunction, which never blocks a stop', () => {
+        expect(result.status).toEqual(1);
+        expect(result.stderr).toContain('MalfunctionError');
+        expect(result.stderr).toContain('names no on-disk clone');
+      });
+
+      then('the error matches snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t3b] `clone whoami` runs with a serial that names no on-disk clone', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['clone', 'whoami'],
+          cwd: repo.path,
+          env: { RHACHET_CLONE_SERIAL: '00000000-0000-0000-0000-000000000000' },
+          logOnError: false,
+        }),
+      );
+
+      then('it exits 1, a malfunction that names the stale serial', () => {
         expect(result.status).toEqual(1);
         expect(result.stderr).toContain('MalfunctionError');
         expect(result.stderr).toContain('names no on-disk clone');
@@ -225,13 +266,18 @@ describe('rhx clone boot drift (acceptance)', () => {
         }),
       );
 
-      then('it exits 0, names the drift, and names a reboot as the one cure', () => {
+      then('it exits 0, names the drift, a compaction to take it now, and the reboot last', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toMatch(/drift = [0-9a-f]{16}/);
         expect(result.stdout).toContain('1 brief differs from the boot it booted on');
         expect(result.stdout).toContain('over the 200 line threshold');
         expect(result.stdout).toContain('reboot the clone: exit its session, then `rhx enroll` again');
-        expect(result.stdout).not.toContain('/compact');
+      });
+
+      then('its reader is no clone, so the paste-able leaf names @:reviewer first', () => {
+        expect(result.stdout).toContain('`rhx clone say @:reviewer --what /compact`, from any shell');
+        expect(result.stdout).toContain('`rhx clone say @self --what /compact`, from inside it');
+        expect(result.stdout).not.toContain('this clone runs');
       });
 
       then('the tree matches snapshot', () => {
@@ -267,6 +313,28 @@ describe('rhx clone boot drift (acceptance)', () => {
       });
     });
 
+    when('[t0c] the clone inspects itself: `clone boot drift`, inside it', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['clone', 'boot', 'drift'],
+          cwd: scene.repoPath,
+          env: { RHACHET_CLONE_SERIAL: scene.serial },
+        }),
+      );
+
+      then('it names `@self` bare, as its own route, above the reboot', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain(
+          'to take it now, this clone runs `rhx clone say @self --what /compact`',
+        );
+        expect(result.stdout).not.toContain('from any shell');
+      });
+
+      then('the tree matches snapshot', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+      });
+    });
+
     when('[t1] the stop sweep runs inside the clone, twice', () => {
       const result = useBeforeAll(async () => {
         const env = { RHACHET_CLONE_SERIAL: scene.serial };
@@ -291,7 +359,12 @@ describe('rhx clone boot drift (acceptance)', () => {
           expect(systemMessage).toContain(
             'reboot the clone: exit its session, then `rhx enroll` again',
           );
-          expect(systemMessage).not.toContain('/compact');
+          // the nudge's reader is the human who watches the clone, even though the hook runs
+          // with the clone's own serial: the concrete address leads, never a bare @self
+          expect(systemMessage).toContain(
+            '`rhx clone say @:reviewer --what /compact`, from any shell',
+          );
+          expect(systemMessage).not.toContain('this clone runs');
         },
       );
 

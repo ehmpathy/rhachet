@@ -17,7 +17,7 @@ import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhache
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
 import { getCloneSubmittedCount } from '@src/domain.operations/clone/getCloneSubmittedCount';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { computeCloneInputState } from '@src/domain.operations/clone/screen/computeCloneInputState';
 import {
   asBrightOnlyRow,
@@ -341,9 +341,10 @@ describeBrainLiveOnDemand('screen dogfood — a real brain-cli renders its input
       const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
 
       const repoPath = getOneRepoPath({ from: dir });
-      const clone = getOneCloneByRef({
+      const clone = getOneCloneByAddress({
         repoPath,
         ref: asCloneRef({ raw: enrolled.address }),
+        self: { serial: null, hintOutside: 'this test names its clone by address' },
       });
       if (clone === null)
         throw new MalfunctionError('the enrolled clone was not found on disk', {
@@ -782,9 +783,10 @@ describeBrainLiveOnDemand('screen dogfood — a real brain-cli renders its input
       const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
 
       const repoPath = getOneRepoPath({ from: dir });
-      const clone = getOneCloneByRef({
+      const clone = getOneCloneByAddress({
         repoPath,
         ref: asCloneRef({ raw: enrolled.address }),
+        self: { serial: null, hintOutside: 'this test names its clone by address' },
       });
       if (clone === null)
         throw new MalfunctionError('the enrolled clone was not found on disk', {

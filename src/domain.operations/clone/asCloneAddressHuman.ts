@@ -1,4 +1,5 @@
 import { asCloneSerialHuman } from './asCloneSerialHuman';
+import { isCloneSlugAddressable } from './isCloneSlugAddressable';
 
 /**
  * .what = the address a HUMAN reads for one clone — `@:<slug>` when it was named, else
@@ -32,4 +33,12 @@ export const asCloneAddressHuman = (input: {
    * the abbreviation is this file's decision, so this file's rows clamp it.
    */
   serial: string;
-}): string => `@:${input.slug ?? asCloneSerialHuman({ serial: input.serial })}`;
+}): string => {
+  // a slug no address reads back (`self`, a uuid shape) is no handle: fall back to the serial
+  const isNamed =
+    input.slug !== null && isCloneSlugAddressable({ slug: input.slug });
+  const body = isNamed
+    ? input.slug
+    : asCloneSerialHuman({ serial: input.serial });
+  return `@:${body}`;
+};

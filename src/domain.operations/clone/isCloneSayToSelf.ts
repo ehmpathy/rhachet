@@ -1,3 +1,5 @@
+import { isCloneTheCaller } from './isCloneTheCaller';
+
 /**
  * .what = whether a say dispatch names the very clone that issues it
  * .why = a self-say is DISPATCHED like any other, and exactly ONE of its knobs is
@@ -48,4 +50,7 @@ export const isCloneSayToSelf = (input: {
    */
   callerSerial: string | null;
 }): boolean =>
-  input.callerSerial !== null && input.callerSerial === input.targetSerial;
+  isCloneTheCaller({
+    callerSerial: input.callerSerial,
+    cloneSerial: input.targetSerial,
+  });

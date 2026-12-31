@@ -5,5 +5,9 @@ exports[`setCloneBootDriftNoticeForStop given: [case1] a clone whose boot drifte
    ├─ 1 brief differs from the boot it booted on (1 added)
    ├─ the drift file is 252 lines, over the 200 line threshold
    ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs
+   ├─ to take it now, compact it
+   │  ├─ \`rhx clone say @:$CLONE --what /compact\`, from any shell
+   │  ├─ \`/compact\`, in its session
+   │  └─ \`rhx clone say @self --what /compact\`, from inside it
    └─ to load the current boot, reboot the clone: exit its session, then \`rhx enroll\` again"
 `;

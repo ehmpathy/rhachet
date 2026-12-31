@@ -18,7 +18,7 @@ import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
 import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
 import { getCloneSubmittedCount } from '@src/domain.operations/clone/getCloneSubmittedCount';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getCloneInputStateOrBlind } from '@src/domain.operations/clone/socket/getCloneInputStateOrBlind';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 
@@ -230,9 +230,10 @@ describeBrainLiveOnDemand('A1 refuted — a brain-cli writes a QUEUED message to
       const enrolled = await enrollRealClaudeAndWaitReach({ dir, env });
 
       const repoPath = getOneRepoPath({ from: dir });
-      const clone = getOneCloneByRef({
+      const clone = getOneCloneByAddress({
         repoPath,
         ref: asCloneRef({ raw: enrolled.address }),
+        self: { serial: null, hintOutside: 'this test names its clone by address' },
       });
       if (clone === null)
         throw new MalfunctionError('the enrolled clone was not found on disk', {

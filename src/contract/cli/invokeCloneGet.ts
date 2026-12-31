@@ -7,6 +7,7 @@ import { getOneActorOndiskByExid } from '@src/domain.operations/actor/enrolled/g
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asCloneReachError } from '@src/domain.operations/clone/asCloneReachError';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
+import { CLONE_SELF_HINT_OUTSIDE } from '@src/domain.operations/clone/CLONE_SELF_HINT_OUTSIDE';
 import type { CloneConversationFormat } from '@src/domain.operations/clone/cli/asCloneConversationText';
 import { asCloneConversationText } from '@src/domain.operations/clone/cli/asCloneConversationText';
 import {
@@ -20,8 +21,9 @@ import { getCloneBrainDir } from '@src/domain.operations/clone/getCloneBrainDir'
 import { getCloneDir } from '@src/domain.operations/clone/getCloneDir';
 import { getCloneOutput } from '@src/domain.operations/clone/getCloneOutput';
 import { getCloneReachState } from '@src/domain.operations/clone/getCloneReachState';
+import { getCloneSerialOfCaller } from '@src/domain.operations/clone/getCloneSerialOfCaller';
 import { getCloneSocketPath } from '@src/domain.operations/clone/getCloneSocketPath';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
+import { getOneCloneByAddress } from '@src/domain.operations/clone/getOneCloneByAddress';
 import { getCloneInputStateOrBlind } from '@src/domain.operations/clone/socket/getCloneInputStateOrBlind';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
@@ -92,7 +94,9 @@ const asFormat = (input: { raw: string }): CloneConversationFormat => {
 export const invokeCloneGet = ({ clone }: { clone: Command }): void => {
   clone
     .command('get <address>')
-    .description("observe a clone's recent output (by @:<slug|serial>)")
+    .description(
+      "observe a clone's recent output (by @:<slug|serial>, or @self for the clone it runs in)",
+    )
     .option(
       '--what <surface>',
       'which surface to read: story (default, the transcript — works on a dead clone) | buffer (the live input box) | queue (submitted but unreleased)',
@@ -126,9 +130,13 @@ export const invokeCloneGet = ({ clone }: { clone: Command }): void => {
             const repoPath = getOneRepoPath({ from: process.cwd() });
 
             // find the clone this address names — unknown = fail loud
-            const cloneFound = getOneCloneByRef({
+            const cloneFound = getOneCloneByAddress({
               repoPath,
               ref: asCloneRef({ raw: address }),
+              self: {
+                serial: getCloneSerialOfCaller(),
+                hintOutside: CLONE_SELF_HINT_OUTSIDE,
+              },
             });
             if (cloneFound === null)
               throw new ConstraintError(`no clone answers to '${address}'`, {

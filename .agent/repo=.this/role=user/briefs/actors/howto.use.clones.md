@@ -20,6 +20,7 @@ rhx actor list                              # actors on disk (the identities)
 rhx clone list [@<slug>]                   # clones (all, or scoped to one actor) + state
 rhx clone say @:<slug|serial> --what <m>    # dispatch a message into a live clone
 rhx clone get @:<slug|serial> --tail 40     # observe the clone's recent output
+rhx clone say @self --what /compact         # from inside a clone: address the clone itself
 ```
 
 `say` dispatches into the clone's input (its socket); `get` reads its recent output (from the brain-cli

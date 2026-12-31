@@ -13,6 +13,7 @@ describe('asCloneBootDriftLines', () => {
     when('[t0] it is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
+        reader: 'other',
         address: '@:reviewer',
         drift: {
           kind: 'current',
@@ -45,6 +46,7 @@ describe('asCloneBootDriftLines', () => {
       when('[t0] it is inspected', () => {
         const lines = asCloneBootDriftLines({
           for: 'inspect',
+          reader: 'other',
           address: '@:back',
           drift: { kind: 'unrecorded' },
         });
@@ -108,6 +110,7 @@ describe('asCloneBootDriftLines', () => {
     when('[t1] the clone is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
+        reader: 'other',
         address: '@:reviewer',
         drift,
       });
@@ -128,6 +131,7 @@ describe('asCloneBootDriftLines', () => {
     when('[t0] the clone is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
+        reader: 'other',
         address: '@:reviewer',
         drift: {
           kind: 'drifted',
@@ -146,6 +150,15 @@ describe('asCloneBootDriftLines', () => {
         );
         expect(lines.join('\n')).not.toContain('outside the briefs');
       });
+
+      then(
+        'it offers no /compact: with no brief differs, a compaction loads none',
+        () => {
+          expect(lines.join('\n')).not.toContain('/compact');
+          expect(lines.join('\n')).not.toContain('loads the drift file');
+          expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
+        },
+      );
     });
   });
 
@@ -165,6 +178,7 @@ describe('asCloneBootDriftLines', () => {
       when('[t0] the clone is inspected', () => {
         const lines = asCloneBootDriftLines({
           for: 'inspect',
+          reader: 'other',
           address: '@:reviewer',
           drift,
         });
@@ -187,7 +201,7 @@ describe('asCloneBootDriftLines', () => {
           drift,
         });
 
-        then('it names both, then the reboot as its one cure', () => {
+        then('it names both, then the reboot last', () => {
           expect(lines).toContain(
             '   ├─ 2 briefs differ from the boot it booted on (1 changed, 1 added)',
           );
@@ -201,18 +215,117 @@ describe('asCloneBootDriftLines', () => {
         then(
           'it says what a compaction loads, and that the system prompt stays old',
           () => {
-            expect(lines.join('\n')).not.toContain('/compact');
             expect(lines).toContain(
               '   ├─ at its next compaction the clone loads the drift file; its system prompt still has the old briefs',
             );
             expect(lines.join('\n')).not.toContain('you ');
           },
         );
+
+        then(
+          'it names a compaction to take it now, the concrete address first, `@self` scoped last',
+          () => {
+            expect(lines).toContain('   ├─ to take it now, compact it');
+            const leaves = lines.filter((line) => line.startsWith('   │  '));
+            expect(leaves).toEqual([
+              '   │  ├─ `rhx clone say @:reviewer --what /compact`, from any shell',
+              '   │  ├─ `/compact`, in its session',
+              '   │  └─ `rhx clone say @self --what /compact`, from inside it',
+            ]);
+          },
+        );
       });
     },
   );
 
-  given('[case3b] a drift past the carry cap', () => {
+  given(
+    '[case3b] a drift whose briefs a compaction carries, under the cap',
+    () => {
+      const drift = {
+        kind: 'drifted' as const,
+        booted: '0123456789abcdef',
+        drift: 'fedcba9876543210',
+        lines: 252,
+        counts: { changed: 0, added: 1, removed: 0 },
+        outside: false,
+        capped: false,
+      };
+
+      when('[t0] the clone inspects itself', () => {
+        const lines = asCloneBootDriftLines({
+          for: 'inspect',
+          reader: 'self',
+          address: '@:reviewer',
+          drift,
+        });
+
+        then(
+          'it names `@self` bare, as its own route, above the reboot',
+          () => {
+            expect(lines.at(-2)).toEqual(
+              '   ├─ to take it now, this clone runs `rhx clone say @self --what /compact`',
+            );
+            expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
+            expect(lines.join('\n')).not.toContain('from any shell');
+          },
+        );
+
+        then('the tree matches snapshot', () => {
+          expect(lines).toMatchSnapshot();
+        });
+      });
+
+      when('[t1] another reader inspects it', () => {
+        const lines = asCloneBootDriftLines({
+          for: 'inspect',
+          reader: 'other',
+          address: '@:worker',
+          drift,
+        });
+
+        then(
+          'its first paste-able leaf names the inspected clone, never `@self`',
+          () => {
+            expect(lines).toContain(
+              '   │  ├─ `rhx clone say @:worker --what /compact`, from any shell',
+            );
+            expect(lines.filter((line) => line.includes('@self'))).toEqual([
+              '   │  └─ `rhx clone say @self --what /compact`, from inside it',
+            ]);
+          },
+        );
+
+        then('the tree matches snapshot', () => {
+          expect(lines).toMatchSnapshot();
+        });
+      });
+
+      when('[t2] the clone is nudged', () => {
+        const lines = asCloneBootDriftLines({
+          for: 'nudge',
+          address: '@:reviewer',
+          drift,
+        });
+
+        then(
+          'its reader is another, so it names the concrete address first',
+          () => {
+            expect(lines).toContain('   ├─ to take it now, compact it');
+            expect(lines).toContain(
+              '   │  ├─ `rhx clone say @:reviewer --what /compact`, from any shell',
+            );
+            expect(lines.at(-1)).toEqual(REBOOT_LINE_EXPECTED);
+          },
+        );
+
+        then('the tree matches snapshot', () => {
+          expect(lines).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given('[case3c] a drift past the carry cap', () => {
     const drift = {
       kind: 'drifted' as const,
       booted: '0123456789abcdef',
@@ -243,6 +356,7 @@ describe('asCloneBootDriftLines', () => {
     when('[t1] the clone is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
+        reader: 'other',
         address: '@:reviewer',
         drift,
       });
@@ -259,6 +373,7 @@ describe('asCloneBootDriftLines', () => {
     when('[t0] the clone is inspected', () => {
       const lines = asCloneBootDriftLines({
         for: 'inspect',
+        reader: 'other',
         address: '@:reviewer',
         drift: {
           kind: 'drifted',
