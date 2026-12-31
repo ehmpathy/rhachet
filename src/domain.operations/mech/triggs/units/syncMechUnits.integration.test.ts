@@ -1,12 +1,15 @@
 import { now } from 'iso-time';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import {
   genSampleRepoWithMechs,
   SAMPLE_MECH_FILES,
 } from '@src/.test/assets/genSampleRepoWithMechs';
 import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
 import { daoMechKindsLeftOut } from '@src/access/daos/daoMechKindsLeftOut';
+import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
+import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import { delAllSystemdUnits } from '@src/infra/systemd/delAllSystemdUnits';
 import { getAllSystemdUnits } from '@src/infra/systemd/getAllSystemdUnits';
@@ -16,6 +19,7 @@ import {
   mkdirSync,
   renameSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -42,10 +46,17 @@ const useRepo = (slug: string) => {
   const made = useBeforeAll(async () => {
     const systemd = genSampleSystemdUser({ slug });
     systemd.setRuntime();
+
+    // a ledger of the test's own, and not this person's
+    const homeWas = process.env.HOME;
+    const home = genTempDir({ slug: `${slug}-home` });
+    systemd.linkUnitsInto(home);
+    process.env.HOME = home;
     const repo = genSampleRepoWithMechs({ slug, files: {} });
     mkdirSync(join(repo.gitroot, '.git'));
     return {
       systemd,
+      homeWas,
       repo,
       tree8: asMechTreeHash({ path: repo.gitroot }),
       put: (crons: string[], socks: string[]): void =>
@@ -62,14 +73,19 @@ const useRepo = (slug: string) => {
       { path: made.systemd.path, wait: 'PT30S' },
     );
     made.systemd.teardown([]);
+    process.env.HOME = made.homeWas;
   });
   const sync = (
-    by: 'init' | 'clone',
+    by: 'init' | 'enroll' | 'exit',
     of: { named?: ('cron' | 'sock')[]; path?: string } = {},
   ) =>
     syncMechUnits(
-      { by, named: of.named ?? [], now: now() },
-      { ...made.repo.context, path: of.path ?? made.systemd.path },
+      { by, named: of.named ?? [] },
+      {
+        ...made.repo.context,
+        path: of.path ?? made.systemd.path,
+        getNow: now,
+      },
     );
   return { made, sync };
 };
@@ -83,6 +99,9 @@ const getAllTriggs = (tree8: string) =>
 const wordsOf = ({ steps }: { steps: { word: string }[] }): string[] =>
   steps.flatMap(({ word }) => [word]);
 
+const linkOf = ({ gitroot }: { gitroot: string }): string | null =>
+  daoMechSockLink.get.one({ tree: gitroot, trigg: 'sock://github.events' });
+
 describe('syncMechUnits', () => {
   given('[case1] a role with a cron and a sock', () => {
     const { made, sync } = useRepo('units-sync');
@@ -91,7 +110,7 @@ describe('syncMechUnits', () => {
       then('they wait for one, and systemd isn’t asked', async () => {
         made.put(CRON(), SOCK());
         made.systemd.takeCalls();
-        const synced = await sync('clone');
+        const synced = await sync('enroll');
         expect(wordsOf(synced)).toEqual(['wait', 'wait']);
         expect(synced).toMatchObject({ reach: null, lack: null });
         expect(made.systemd.takeCalls()).toEqual([]);
@@ -111,6 +130,10 @@ describe('syncMechUnits', () => {
           expect(
             made.systemd.ask(['show', '-p', 'ActiveState', '--value', file]),
           ).toEqual('active\n');
+      });
+      then('its sock is found by its source, and is live', async () => {
+        const path = linkOf(made.repo);
+        expect(path && statSync(path).isSocket()).toEqual(true);
       });
     });
 
@@ -139,7 +162,7 @@ describe('syncMechUnits', () => {
       then('an enroll lets them be, and an init writes both anew', async () => {
         const before = getAllTriggs(made.tree8);
         made.put(CRON(' --loud'), SOCK('{ what: review }'));
-        expect(wordsOf(await sync('clone'))).toEqual(['stay', 'stay']);
+        expect(wordsOf(await sync('enroll'))).toEqual(['stay', 'stay']);
         expect(getAllTriggs(made.tree8)).toEqual(before);
 
         // each is the same one still, by its name
@@ -162,6 +185,7 @@ describe('syncMechUnits', () => {
         rmSync(midway, { recursive: true });
         expect(wordsOf(await sync('init'))).toEqual(['go', 'go']);
         expect(getAllNames(made.tree8)).toEqual([]);
+        expect(linkOf(made.repo)).toEqual(null);
       });
     });
   });
@@ -174,7 +198,7 @@ describe('syncMechUnits', () => {
         made.put(CRON(), SOCK());
         await sync('init');
         daoMechKindsLeftOut.set({ tree: made.repo.gitroot, kinds: ['cron'] });
-        await sync('clone');
+        await sync('enroll');
         expect(getAllTriggs(made.tree8)).toMatchObject([{ kind: 'sock' }]);
         await sync('init');
         expect(getAllTriggs(made.tree8)).toMatchObject([{ kind: 'sock' }]);
@@ -265,6 +289,47 @@ describe('syncMechUnits', () => {
         expect(existsSync(link)).toEqual(false);
         expect(wordsOf(await sync('init'))).toEqual(['stay']);
         expect(getAllTriggs(made.tree8)).toHaveLength(1);
+      });
+    });
+  });
+
+  given('[case6] events that a sock still owes', () => {
+    const { made, sync } = useRepo('units-owed');
+    const put = (exid: string, trigg8: string): void => {
+      const event = genSampleMechSockEvent({ exid, trigg8, status: 'kept' });
+      daoMechSockEvent.genDraft({ tree: made.repo.gitroot, event }).land();
+    };
+    const get = (exid: string) =>
+      daoMechSockEvent.get.one({
+        ...{ tree: made.repo.gitroot, clone: null, exid },
+        trigg: 'sock://github.events',
+      });
+
+    when('[t0] one is owed to a trigg that no unit names', () => {
+      then('a clone’s exit gives it up, by its cause', async () => {
+        made.put([], SOCK());
+        await sync('init');
+        put('gh:gone', 'aaaaaaaa');
+        expect(await sync('exit')).toMatchObject({ lack: null, unheard: [] });
+        expect(get('gh:gone')?.triggs).toMatchObject({
+          aaaaaaaa: { status: 'failed', cause: 'trigg-gone' },
+        });
+      });
+    });
+
+    when('[t1] one is owed to a trigg that is there', () => {
+      then('an exit leaves it be, and an enroll asks its sock', async () => {
+        const [sock] = getAllTriggs(made.tree8);
+        const trigg8 = sock?.trigg8 ?? '';
+        put('gh:owed', trigg8);
+        expect(await sync('exit')).toMatchObject({ lack: null, unheard: [] });
+
+        // this repo has no rhachet of its own, so no one is there to answer
+        expect(await sync('enroll')).toMatchObject({
+          lack: null,
+          unheard: ['sock://github.events'],
+        });
+        expect(get('gh:owed')?.triggs[trigg8]?.status).toEqual('kept');
       });
     });
   });

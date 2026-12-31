@@ -23,7 +23,6 @@ import {
   readdirSync,
   readFileSync,
   rmdirSync,
-  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
@@ -161,12 +160,7 @@ export const genSampleMechGate = async (input: {
   };
 
   // a drop-in is of use only where this person's systemd looks for it
-  if (systemd) {
-    const units = join(process.env.HOME ?? '', '.config/systemd/user');
-    mkdirSync(units, { recursive: true });
-    mkdirSync(join(home, '.config/systemd'), { recursive: true });
-    symlinkSync(units, join(home, '.config/systemd/user'));
-  }
+  systemd?.linkUnitsInto(home);
   const getAllLedgerRecords = (): MechLedgerRecord[] =>
     getAllNamesIn(ledger)
       .sort()

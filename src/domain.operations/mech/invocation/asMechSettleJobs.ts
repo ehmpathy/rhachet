@@ -13,12 +13,14 @@ import type { MechGateTrigg } from './gate/asMechGateArgs';
  * .note = `invocation`: pay all that is owed of that one. `ledger`: the day's file is new, or grew by one
  *   more part, so see that the ledger is within its size. `kills`: a keeper's box broke a cap since it was last
  *   read, or is to be shut and isn't. `unwatched`: a hook that ran with no gate, so no one but its dispatcher
- *   knows of it
+ *   knows of it. `awake`: at each of these widths a place is free by now, or an invocation is over, and a sock's
+ *   event waits there for that
  */
 export type MechSettleJob =
   | { kind: 'invocation'; slug: string }
   | { kind: 'ledger' }
   | { kind: 'kills'; skill: string }
+  | { kind: 'awake'; widths: string[] }
   | {
       kind: 'unwatched';
       skill: string;
@@ -70,6 +72,8 @@ const asJobOrNull = (input: { line: string }): MechSettleJob | null => {
   if (word === 'ledger') return { kind: 'ledger' };
   if (word === 'kills' && first.startsWith('skill://'))
     return { kind: 'kills', skill: first };
+  if (word === 'awake' && first !== '')
+    return { kind: 'awake', widths: fields };
   if (word === 'unwatched') return asUnwatchedOrNull({ fields });
   return null;
 };

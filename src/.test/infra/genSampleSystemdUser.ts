@@ -62,6 +62,14 @@ export const genSampleSystemdUser = (input: { slug: string }) => {
       process.env['XDG_RUNTIME_DIR'] = runtime;
     },
 
+    /** a home of a test's own, whose units are the ones that this person's systemd looks at */
+    linkUnitsInto: (home: string): void => {
+      const units = getOneSystemdUserDir();
+      mkdirSync(units, { recursive: true });
+      mkdirSync(join(home, '.config', 'systemd'), { recursive: true });
+      symlinkSync(units, join(home, '.config', 'systemd', 'user'));
+    },
+
     /** a `PATH` whose systemctl notes each call */
     path: `${dir}:${pathReal}`,
 

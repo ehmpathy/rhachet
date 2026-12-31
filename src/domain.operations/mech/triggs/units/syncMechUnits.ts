@@ -2,8 +2,10 @@ import { MalfunctionError } from 'helpful-errors';
 import type { IsoTimeStamp } from 'iso-time';
 
 import { daoMechCronTick } from '@src/access/daos/daoMechCronTick';
+import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
+import type { MechSockEventRecord } from '@src/domain.objects/mech/MechSockEventRecord';
 import type {
   MechTriggInstalled,
   MechUnitKind,
@@ -16,6 +18,8 @@ import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTrigg
 import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
 import { asMechCronTick } from '@src/domain.operations/mech/triggs/crons/asMechCronTick';
 import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
+import { setMechSockEventsOfGone } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsOfGone';
+import { setMechSocksAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksAsked';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { isProgramOnPath } from '@src/infra/host/isProgramOnPath';
 import { withFileLock } from '@src/infra/lock/withFileLock';
@@ -35,6 +39,7 @@ import {
   getAllMechUnitsInstalled,
   type MechUnitInstalled,
 } from './getAllMechUnitsInstalled';
+import { setMechSockLinks } from './setMechSockLinks';
 
 /**
  * .what = what a sync of a worktree's crons and socks came to
@@ -48,6 +53,9 @@ export interface MechUnitsSynced {
 
   /** why it isn't all done; null where it is */
   lack: string | null;
+
+  /** each sock that was asked to run what it owes, and that no one answered at */
+  unheard: MechSockEventRecord['trigg'][];
 }
 
 /**
@@ -59,19 +67,25 @@ export interface MechUnitsSynced {
  *   call to systemd has its bound, and one past it ends this sync, and the next one goes on from there (F229)
  * .note = a unit whose `PATH` alone differs is left as it is, or two shells would write each other's again at
  *   each init. it is written again where its own leads to no node, or its kind was asked for by name (F188)
+ * .note = each sock that owes an event is then asked to run it, since a wake may have been cut off midway. an exit asks for
+ *   no more tries, as it only takes away (F128)
  */
 export const syncMechUnits = async (
   input: {
-    by: 'init' | 'clone';
+    /** an exit is of one clone, once it is over */
+    by: 'init' | 'enroll' | 'exit';
 
     /** the kinds that were asked for by name, and no other is touched; none → all of them */
     named: MechUnitKind[];
-    now: IsoTimeStamp;
   },
-  context: ContextCli & { path: string },
+  context: ContextCli & { path: string; getNow: () => IsoTimeStamp },
 ): Promise<MechUnitsSynced> => {
-  const { tree, runtime } = genMechTreePlaces(context);
-  const done: MechUnitsSynced = { steps: [], reach: null, lack: null };
+  const places = genMechTreePlaces(context);
+  const { tree, runtime } = places;
+  const done: MechUnitsSynced = {
+    ...{ steps: [], reach: null },
+    ...{ lack: null, unheard: [] },
+  };
   const ask = {
     path: asPathWithoutMechRefuse(context),
     wait: MECH_BUILTIN_LIMITS.box.unitWait,
@@ -79,7 +93,7 @@ export const syncMechUnits = async (
   const isOfThis = ({ kind }: { kind: MechUnitKind }): boolean =>
     input.named.length === 0 || input.named.includes(kind);
 
-  const sync = async (): Promise<void> => {
+  const syncUnits = async (): Promise<void> => {
     // what is installed, and what is to be done with each
     const installed = getAllMechUnitsInstalled(tree);
     const view = await getOneMechTriggsView(
@@ -89,7 +103,7 @@ export const syncMechUnits = async (
     const plan = asMechTriggsPlan({
       installed: installed.flatMap(({ triggs }) => triggs),
       view,
-      by: input.by,
+      by: input.by === 'init' ? 'init' : 'clone',
     });
     done.steps = plan.filter((step) =>
       isOfThis('declared' in step ? step.declared : step.installed),
@@ -131,11 +145,13 @@ export const syncMechUnits = async (
       daoMechCronTick.set.findsert({
         tree: tree.tree,
         trigg8: first.trigg8,
-        tick: asMechCronTick({ period, at: input.now }),
+        tick: asMechCronTick({ period, at: context.getNow() }),
       });
     }
     await setAllSystemdUnits({ units: texts }, ask);
     await delAllSystemdUnits({ names: goes }, ask);
+    if (isOfThis({ kind: 'sock' }))
+      await setMechSockLinks({ units }, { tree, ...ask });
     for (const step of done.steps)
       if (step.word === 'go')
         daoMechCronTick.del({
@@ -144,9 +160,28 @@ export const syncMechUnits = async (
         });
   };
 
+  // with its units as they are to be, what no one will serve is given up on, and what is owed may run
+  const socks = { cli: context, places, getNow: context.getNow };
+  const sync = async (): Promise<{ toAsk: MechUnitsSynced['unheard'] }> => {
+    await syncUnits();
+    if (done.lack !== null || !isOfThis({ kind: 'sock' })) return { toAsk: [] };
+    const { toAsk } = await setMechSockEventsOfGone({}, socks);
+    if (input.by === 'exit') return { toAsk };
+    const open = daoMechSockEvent.get.recipientsOpen({
+      tree: tree.tree,
+      trigg: null,
+    });
+    const installed = getAllMechUnitsInstalled(tree);
+    return {
+      toAsk: open.flatMap(({ trigg }) =>
+        installed.some((unit) => unit.trigg === trigg) ? [trigg] : [],
+      ),
+    };
+  };
+
   // one at a time here, each by what the last one left. with no runtime dir there is no systemd to ask either
   try {
-    await (runtime === null
+    const { toAsk } = await (runtime === null
       ? sync()
       : withFileLock(
           {
@@ -158,6 +193,10 @@ export const syncMechUnits = async (
           },
           sync,
         ));
+
+    // a sock starts bun to answer, so it is asked once the next sync may go on
+    const { unheard } = await setMechSocksAsked({ triggs: toAsk }, socks);
+    done.unheard = unheard;
   } catch (error) {
     const isDisk = asDiskRefusalOrNull({ error }) !== null;
     if (!(error instanceof Error)) throw error;

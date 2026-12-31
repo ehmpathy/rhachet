@@ -1,27 +1,14 @@
-import { asIsoTimeStamp } from 'iso-time';
 import { genTempDir, given, then, when } from 'test-fns';
 
-import { MechSockEventRecord } from '@src/domain.objects/mech/MechSockEventRecord';
+import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { daoMechSockEvent, MECH_SOCKS_DIR } from './index';
 
 const ref = { trigg: 'sock://github.events' as const, clone: null };
-const genEvent = (
-  exid: string,
-  status: 'kept' | 'served' | 'failed',
-): MechSockEventRecord =>
-  new MechSockEventRecord({
-    ...ref,
-    exid,
-    kind: null,
-    line: JSON.stringify({ exid, body: null }),
-    occurredAt: asIsoTimeStamp('2026-12-31T06:00:00Z'),
-    observedAt: asIsoTimeStamp('2026-12-31T06:00:00Z'),
-    triggs: { aaaaaaaa: { status, tries: 0, cause: null, invocation: null } },
-    dropped: null,
-  });
+const genEvent = (exid: string, status: 'kept' | 'served' | 'failed') =>
+  genSampleMechSockEvent({ exid, trigg8: 'aaaaaaaa', status });
 
 describe('daoMechSockEvent', () => {
   given('[case1] a worktree with a sock', () => {

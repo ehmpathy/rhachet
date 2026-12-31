@@ -124,5 +124,17 @@ export const execMechSettle = async (
     await attempt('a marker that waits for its disk', async () => {
       await setMechQuarantineOrdersUnwritten({}, { tree });
     });
+
+  // a place is free, or an invocation is over: last, so that a wake finds all of it settled
+  const widths = jobs.flatMap((job) =>
+    job.kind === 'awake' ? job.widths : [],
+  );
+  if (widths.length > 0)
+    await attempt('an event that waits for a place', async () => {
+      const { setMechSocksWantedAwake } = await import(
+        '@src/domain.operations/mech/triggs/socks/setMechSocksWantedAwake'
+      );
+      await setMechSocksWantedAwake({ widths }, { tree });
+    });
   return { exit };
 };

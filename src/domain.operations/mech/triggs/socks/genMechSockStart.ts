@@ -43,7 +43,7 @@ export const genMechSockStart = (
           ...['--for', recipient.clone ?? MECH_SOCK_FOR_TREE],
           ...['--sent', word],
         ],
-        { stdio: ['ignore', 'inherit', 'inherit'] },
+        { env: process.env, stdio: ['ignore', 'inherit', 'inherit'] },
       );
       child.once('error', (error) => {
         context.tell(
