@@ -111,8 +111,16 @@ export const asMechKeeperBreaches = (input: {
   const killsAt = trace.killsAt.filter(
     (time) => toMillisecondsSinceEpoch(time) > readAt,
   );
+
+  // a breach from before it was filled is on the line for whoever was in it then. no later leak is part of it
+  const isOfThisFill =
+    box.breachAt !== null &&
+    toMillisecondsSinceEpoch(box.breachAt) >
+      toMillisecondsSinceEpoch(box.since);
   const asked: TraceAsked = {
-    read: isSame ? box : null,
+    read: isSame
+      ? { ...box, breachAt: isOfThisFill ? box.breachAt : null }
+      : null,
     trace: { ...trace, killsAt },
     now,
   };
@@ -134,7 +142,10 @@ export const asMechKeeperBreaches = (input: {
 
       // a box past its depth ends with this read, so no later leak there is part of an older one by this time.
       // and whoever was at work in it knows by this that it broke
-      breachAt: depth.breaches.length > 0 ? now : ram.breachAt,
+      breachAt:
+        depth.breaches.length > 0
+          ? now
+          : (ram.breachAt ?? (isSame ? box.breachAt : null)),
     },
   };
 };

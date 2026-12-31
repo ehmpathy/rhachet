@@ -12,7 +12,7 @@ const NOW = asIsoTimeStamp('2026-10-10T14:00:00.000Z');
 const BOOT = '5f0c1d2e-aaaa-4bbb-8ccc-1234567890ab';
 const NONE = { own: 0, role: 0, repo: 0, below: 0 };
 
-/** so many milliseconds after the box was filled */
+/** so many milliseconds after a second in which the box was filled */
 const at = (milliseconds: number): IsoTimeStamp =>
   asIsoTimeStamp(addDuration(BEGUN, { milliseconds }));
 
@@ -21,7 +21,7 @@ const genBox = (over: Partial<MechKeeperBox> = {}): MechKeeperBox =>
     skill: 'skill://repo=ehmpathy/role=tester/skill=use.testdb',
     boot: BOOT,
     node: 4021,
-    since: BEGUN,
+    since: asIsoTimeStamp('2026-10-10T07:59:59.000Z'),
     trigg: 'call',
     clone: null,
     readAt: asIsoTimeStamp('2026-10-10T07:59:59.000Z'),
@@ -130,6 +130,29 @@ const TEST_CASES: {
       trace: { ram: { killed: 2, met: own(2) }, killsAt: [at(0), at(30_000)] },
     },
     expect: { breaches: [], breachAt: at(0) },
+  },
+  {
+    description:
+      'a kill within a minute of a breach from before the box was filled anew: its own',
+    given: {
+      box: { since: at(10_000), breachAt: at(10_000), readAt: at(10_000) },
+      trace: { ram: { killed: 1, met: own(1) }, killsAt: [at(0), at(30_000)] },
+    },
+    expect: {
+      breaches: [
+        `strike ram ${at(30_000)} TASK 1 5f0c1d2e.4021.ram.${at(30_000)}`,
+      ],
+      breachAt: at(30_000),
+    },
+  },
+  {
+    description:
+      'a box filled anew that did not break since: its older breach is on the line still',
+    given: {
+      box: { since: at(10_000), breachAt: at(10_000), readAt: at(10_000) },
+      trace: {},
+    },
+    expect: { breaches: [], breachAt: at(10_000) },
   },
   {
     description:

@@ -218,8 +218,10 @@ describe('roles.skills.keepers.acceptance', () => {
         await repo.rhx(['say.hello']);
         await getUntilSo(() => getStops().length > 1);
 
-        // up again, in the same box, by docker or by this
+        // filled anew by this call, never by docker: its leak is one more, though a minute isn't over
+        await keepers('del', '--skill', 'use.testdb');
         await repo.rhx(['use.testdb']);
+        await getUntilSo(() => getPid() !== '');
         rmSync(sea('leaked'), { force: true });
         tell('leak');
         await getUntilSo(() => existsSync(sea('leaked')));
