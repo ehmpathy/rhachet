@@ -130,6 +130,7 @@ describe('cli thin import path', () => {
           'roles',
           'list',
           'readme',
+          'get',
           'run',
           'enroll',
           'actor',

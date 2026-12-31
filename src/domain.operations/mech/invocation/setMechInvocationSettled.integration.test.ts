@@ -194,7 +194,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
           does: 'sleep 9',
         });
         expect(said.say).toContain(
-          'strike = none (its events are tried again; the last try strikes)\n',
+          'strike = none, since its events are tried again; the last try strikes\n',
         );
         expect(strikesOf(null)).toEqual(0);
         expect(gate.getAllRecords().at(-1)?.strike).toEqual(null);

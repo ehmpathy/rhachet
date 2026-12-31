@@ -7,7 +7,7 @@ exports[`asMechBreachText given: [case1] a breach when: it is its first strike, 
    ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 1 of 3 in 1h
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
@@ -21,8 +21,8 @@ exports[`asMechBreachText given: [case1] a breach when: it is its third on a hoo
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
    ├─ every run of it on hook://brain.onStop from this worktree is now refused by rhx; a peer worktree is untouched
-   ├─ its marker waits in memory, at /run/m.json: the disk would not take it (ENOSPC: no space)
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ its marker waits in memory, at /run/m.json, since the disk would not take it: ENOSPC: no space
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    ├─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
@@ -38,7 +38,7 @@ exports[`asMechBreachText given: [case1] a breach when: it is its third then: it
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
    ├─ every call of it from this worktree is now refused by rhx; a peer worktree is untouched
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    ├─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
@@ -52,8 +52,8 @@ exports[`asMechBreachText given: [case1] a breach when: it is one from before a 
    ├─ trigg = call
    ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
    ├─ killed = 9 at once, processes and threads
-   ├─ strike = none (it is from before the last lift)
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ strike = none, since it is from before the last lift
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
@@ -66,7 +66,7 @@ exports[`asMechBreachText given: [case1] a breach when: it is one more after the
    ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 4 in 1h · it was quarantined before
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    ├─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
@@ -80,8 +80,8 @@ exports[`asMechBreachText given: [case1] a breach when: it is one of an event th
    ├─ trigg = sock://github.events
    ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
    ├─ killed = 9 at once, processes and threads
-   ├─ strike = none (its events are tried again; the last try strikes)
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ strike = none, since its events are tried again; the last try strikes
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
@@ -96,7 +96,7 @@ exports[`asMechBreachText given: [case1] a breach when: it is one that the disk 
    ├─ dir = /a/tree/.agent/.cache/mech/quarantine
    ├─ cause = ENOSPC: no space left on device, write
    ├─ to cure that: clear space on that disk, and the next strike lands as usual
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
@@ -107,20 +107,20 @@ exports[`asMechBreachText given: [case1] a breach when: it is two keys at once, 
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ trigg = call
    ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
-   ├─ key = iron.ram.size MiB 50, from its role's budget.per.default (it has no budget of its own) · measured MiB 51 at 4s of wall
+   ├─ key = iron.ram.size MiB 50, from its role's budget.per.default, since it has no budget of its own · measured MiB 51 at 4s of wall
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 2 of 3 in 1h
-   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate (the invocation worked; it did not wait)
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ fix: cut its cost; see rhx roles mech cost --skill say.hello
       └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
 
 exports[`asMechBreachText given: [case2] a limit of each layer when: it is set by repo.per.default then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S, from this repo's budget.per.default (it has no budget of its own) · measured 3.1s at 4s of wall
+"   ├─ key = time.cpu PT3S, from this repo's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
    └─ fix: cut its cost; see rhx roles mech cost --skill say.hello
       └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   ├─ key = time.cpu PT3S, from this repo's budget.per.default (it has no budget of its own) · measured 3.1s at 4s of wall
+   ├─ key = time.cpu PT3S, from this repo's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
    └─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
       └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason"
 `;
@@ -144,10 +144,10 @@ exports[`asMechBreachText given: [case2] a limit of each layer when: it is set b
 `;
 
 exports[`asMechBreachText given: [case2] a limit of each layer when: it is set by role.per.default then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S, from its role's budget.per.default (it has no budget of its own) · measured 3.1s at 4s of wall
+"   ├─ key = time.cpu PT3S, from its role's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
    └─ fix: cut its cost; see rhx roles mech cost --skill say.hello
       └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   ├─ key = time.cpu PT3S, from its role's budget.per.default (it has no budget of its own) · measured 3.1s at 4s of wall
+   ├─ key = time.cpu PT3S, from its role's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
    └─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
       └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason"
 `;

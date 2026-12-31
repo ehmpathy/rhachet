@@ -1,0 +1,79 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one that may hang, and a stop hook when: [t0] \`rhx init --hooks\` is run then: it exits 0, and \`rhx get\` lists what runs on that event 1`] = `
+"🔭 get hook://brain.onTool
+   └─ triggs
+      ├─ skill://repo=.this/role=any/skill=guard.tide · on Bash, before · no invocation in the last 7 days
+      └─ skill://repo=.this/role=any/skill=guard.reef · on Bash, before · no invocation in the last 7 days
+"
+`;
+
+exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one that may hang, and a stop hook when: [t3] one guard hangs, three times then: the third says it is quarantined 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard.reef was cancelled at its budget, and is now quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT2S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
+   ├─ every run of it on hook://brain.onTool from this worktree is now refused by rhx; a peer worktree is untouched
+   ├─ cpu share = <how it was paced>
+   ├─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one that may hang, and a stop hook when: [t4] it is quarantined then: a call is denied, with the command that lifts it 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it is quarantined
+✋ ConstraintError: guard.reef is quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ tree = <tree>
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ refused by = rhx · this invocation never started
+   ├─ why = 3 strikes in 1h
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+   │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
+   └─ fix: cut the cost, then del with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+"
+`;

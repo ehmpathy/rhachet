@@ -117,9 +117,9 @@ const asLayerText = (input: { from: MechBudgetFrom; trigg: string }): string =>
     trigg: '',
     skill: '',
     'role.per.default':
-      ", from its role's budget.per.default (it has no budget of its own)",
+      ", from its role's budget.per.default, since it has no budget of its own",
     'repo.per.default':
-      ", from this repo's budget.per.default (it has no budget of its own)",
+      ", from this repo's budget.per.default, since it has no budget of its own",
     'role.per.maximum': ", its role's maximum",
     'repo.per.maximum': ", this repo's maximum",
     'repo.trigg': `, this repo's cap on ${input.trigg}`,
@@ -175,9 +175,11 @@ const asNodesOfStrike = (input: {
 }): TreeNode[] => {
   const { strike, trigg } = input;
   if (strike.kind === 'spared')
-    return ['strike = none (its events are tried again; the last try strikes)'];
+    return [
+      'strike = none, since its events are tried again; the last try strikes',
+    ];
   if (strike.kind === 'lifted')
-    return ['strike = none (it is from before the last lift)'];
+    return ['strike = none, since it is from before the last lift'];
   if (strike.kind === 'lost')
     return [
       `dir = ${strike.dir}`,
@@ -198,7 +200,7 @@ const asNodesOfStrike = (input: {
     `every ${each} from this worktree is now refused by rhx; a peer worktree is untouched`,
     ...(quarantine.marker.kind === 'unwritten'
       ? [
-          `its marker waits in memory, at ${quarantine.marker.path}: the disk would not take it (${quarantine.marker.cause})`,
+          `its marker waits in memory, at ${quarantine.marker.path}, since the disk would not take it: ${quarantine.marker.cause}`,
         ]
       : []),
   ];
@@ -233,6 +235,7 @@ const asNodesOfPace = (input: {
           ? [`slowed ${asMechFigureText({ figure: span })} by its own ${key}`]
           : [],
       ),
-    ].join(' · ') + ` (${why})`,
+      why,
+    ].join(' · '),
   ];
 };

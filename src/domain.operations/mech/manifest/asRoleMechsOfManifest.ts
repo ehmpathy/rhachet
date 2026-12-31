@@ -48,9 +48,11 @@ export const asRoleMechsOfManifest = (input: {
   const { repo, role } = input;
   const manifest = input.manifest ?? {};
   const named = Object.entries(manifest.skills ?? {});
-  const skillsOfRole = input.skills.filter(
-    (one) => one.repo === repo && one.role === role,
-  );
+
+  // by name, since a dir is read in whatever order its disk has
+  const skillsOfRole = input.skills
+    .filter((one) => one.repo === repo && one.role === role)
+    .sort((a, b) => a.slug.localeCompare(b.slug));
 
   // each skill of its dir, with what is said of it
   const skills = Array.from(skillsOfRole, (found) => {

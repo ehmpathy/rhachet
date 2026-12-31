@@ -50,7 +50,7 @@ export const asMechQuarantineRefusedText = (input: {
         nodes: [
           ...whose,
           `quarantined by = ${asSetByText({ order })}`,
-          'refused by = rhx (this invocation never started)',
+          'refused by = rhx · this invocation never started',
           ...asWhyNodes({
             grounds: order.grounds,
             trigg: order.trigg ?? trigg,
@@ -69,7 +69,7 @@ export const asMechQuarantineRefusedText = (input: {
         nodes: [
           ...whose,
           `marker = ${marker.path}`,
-          'refused by = rhx (this invocation never started)',
+          'refused by = rhx · this invocation never started',
           { text: 'fix: lift it with', below: [lift] },
         ],
       };

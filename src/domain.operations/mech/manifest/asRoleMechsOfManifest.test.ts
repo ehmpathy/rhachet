@@ -111,10 +111,10 @@ describe('asRoleMechsOfManifest', () => {
     expect(mechs.namesUnfound).toEqual([]);
   });
 
-  test('no manifest: each skill of the dir, with no word on it, and no trigg', () => {
+  test('no manifest: each skill of the dir, by name, with no word on it, and no trigg', () => {
     const mechs = asRoleMechsOfManifest({
       ...ROLE,
-      skills: [asFound('a'), asFound('b')],
+      skills: [asFound('b'), asFound('a')],
       manifest: null,
     });
     expect(mechs.skills).toEqual([

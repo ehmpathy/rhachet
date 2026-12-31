@@ -1,0 +1,113 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t1] a skill sleeps on then: the message says what, whose limit, and what to do 1`] = `
+"✋ ConstraintError: nap.long was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=nap.long
+   ├─ trigg = call
+   ├─ key = time.wall PT1S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill nap.long
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t2] a skill burns cpu then: the message says what, whose limit, and what to do 1`] = `
+"✋ ConstraintError: burn.cpu was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=burn.cpu
+   ├─ trigg = call
+   ├─ key = time.cpu PT1S · measured <span> at <span> of wall
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: cut its cost; see rhx roles mech cost --skill burn.cpu
+      └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t3] a skill takes ram then: the message says what, whose limit, and what to do 1`] = `
+"✋ ConstraintError: eat.ram was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=eat.ram
+   ├─ trigg = call
+   ├─ key = iron.ram.size MiB 64 · measured <size> at <span> of wall
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: have less in memory at once: stream a file, never read it whole; see rhx roles mech cost --skill eat.ram
+      └─ raise iron.ram.size in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t4] a skill forks on then: the message says what, whose limit, and what to do 1`] = `
+"✋ ConstraintError: fork.many was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=fork.many
+   ├─ trigg = call
+   ├─ key = proc.depth TASK 16 · measured TASK 16 at <span> of wall
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: start fewer processes at once; see rhx roles mech cost --skill fork.many
+      └─ raise proc.depth in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t5] a skill writes on then: the message says what, whose limit, and what to do 1`] = `
+"✋ ConstraintError: fill.disk was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=fill.disk
+   ├─ trigg = call
+   ├─ key = iron.disk.size MiB 1 · measured <size> at <span> of wall
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: write less, or delete what it is done with; see rhx roles mech cost --skill fill.disk
+      └─ raise iron.disk.size in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t6] a skill is named nowhere, so its role's default binds, and sleeps on then: the message says what, whose limit, and what to do 1`] = `
+"✋ ConstraintError: nap.unnamed was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=nap.unnamed
+   ├─ trigg = call
+   ├─ key = time.wall PT2S, from its role's budget.per.default, since it has no budget of its own · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill nap.unnamed
+      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t7] a skill leaves a process behind it then: that one is ended, and the skill is told and struck 1`] = `
+"✋ ConstraintError: leave.child left a process alive after it ended
+   ├─ skill = skill://repo=.this/role=any/skill=leave.child
+   ├─ trigg = call
+   ├─ orphan = pid <pid> · left-child-77 60
+   ├─ killed = 1 process
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: end what it starts, before it ends itself
+      ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
+      └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
+         └─ skills: { leave.child: { keeper: { reason: '<why it must live on>' } } }
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t8] a skill of width one is called twice at once then: one runs, and the other is refused before it starts 1`] = `
+"✋ ConstraintError: nap.short has 1 invocation live, as many as its budget allows
+   ├─ skill = skill://repo=.this/role=any/skill=nap.short
+   ├─ trigg = call
+   ├─ key = proc.width TASK 1 · at work TASK 1
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: call it once and share the result; see rhx roles mech cost --skill nap.short
+      └─ raise proc.width in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t9] the repo writes a budget of its own, with no init then: it caps the very next call 1`] = `
+"✋ ConstraintError: nap.short was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=nap.short
+   ├─ trigg = call
+   ├─ key = time.wall PT1S, this repo's maximum · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 2 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill nap.short
+      └─ this repo's own cap on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+"
+`;

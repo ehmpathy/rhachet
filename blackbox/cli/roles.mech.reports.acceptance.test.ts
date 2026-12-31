@@ -1,0 +1,176 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
+import { genTestRepoOfMechs } from '@/blackbox/.test/infra/genTestRepoOfMechs';
+import { getUntilSo } from '@src/.test/infra/getUntilSo';
+
+import { spawn } from 'node:child_process';
+import { join } from 'node:path';
+
+jest.setTimeout(180_000);
+
+/** a real invocation costs what it costs, so each figure goes, and so does each word that rests on one */
+const asFigureless = (text: string): string =>
+  text
+    .replace(/ · 👀.*/g, '')
+    .replace(/(?:[KMG]iB|CORE|TASK) [\d.]+/g, '<quant>')
+    .replace(/\b[\d.]+m?s\b/g, '<span>')
+    .replace(/under [\d.]+%/g, 'under <share>');
+
+/**
+ * .what = a person asks what their skills cost, from the first call on
+ */
+describe('roles.mech.reports.acceptance', () => {
+  given('[case1] a worktree where no skill was called yet', () => {
+    const repo = useBeforeAll(async () =>
+      genTestRepoOfMechs({
+        slug: 'mech-reports',
+        skills: {
+          'say.hello': 'echo hello',
+          'wax.board': 'for i in {1..20000}; do :; done',
+          'nap.long': 'sleep 60',
+        },
+        mech: [
+          'skills:',
+          '  say.hello: { budget: { time: { wall: PT30S, cpu: PT20S } } }',
+          '  nap.long: { budget: { time: { wall: PT0.5S } } }',
+          'triggs:',
+          '  hook:',
+          '    - source: hook://brain.onStop',
+          '      filter: null',
+          '      invoke: rhx say.hello',
+          '  cron:',
+          '    - source: rhx get cron://PT1H --output echo',
+          '      invoke: rhx wax.board',
+          '  sock:',
+          '    - source: rhx get sock://tide.events --output echo',
+          '      filter: { what: high }',
+          '      invoke: rhx say.hello',
+        ],
+      }),
+    );
+    afterAll(() => repo.teardown());
+
+    when('[t0] each report is asked for', () => {
+      then('each says there is none yet, and exits 0', async () => {
+        for (const verb of ['cost', 'statistics', 'ledger']) {
+          const said = await repo.rhx(['roles', 'mech', verb]);
+          expect(said.exit).toEqual(0);
+          expect(said.stdout).toContain('no invocation is on record here');
+          expect(repo.asPlain(said.stdout)).toMatchSnapshot(verb);
+        }
+      });
+    });
+
+    when('[t1] skills are called, as one follows the ledger', () => {
+      const seen = useBeforeAll(async () => {
+        const lines: Buffer[] = [];
+        const reader = spawn(
+          join(repo.gitroot, 'node_modules/.bin/rhx'),
+          ['roles', 'mech', 'ledger', '--follow'],
+          { cwd: repo.gitroot, env: { ...process.env, HOME: repo.home } },
+        );
+        reader.stdout.on('data', (part: Buffer) => lines.push(part));
+        const asText = (): string => Buffer.concat(lines).toString('utf8');
+        await getUntilSo(() => asText().includes('ledger'));
+        await repo.rhx(['say.hello']);
+        await repo.rhx(['say.hello']);
+        await repo.rhx(['wax.board']);
+        await repo.rhx(['nap.long']);
+        await getUntilSo(() => asText().includes('skill=nap.long'));
+        const over = new Promise((done) => reader.once('close', done));
+        reader.kill('SIGINT');
+        await over;
+        return { text: asText() };
+      });
+
+      then('each is printed as it lands', () => {
+        const count = (slug: string): number =>
+          seen.text.split(`skill=${slug}`).length - 1;
+        expect(count('say.hello')).toEqual(2);
+        expect(count('wax.board')).toEqual(1);
+        expect(count('nap.long')).toEqual(1);
+      });
+    });
+
+    when('[t2] cost is asked', () => {
+      then('each skill has its figures beside its budget, or none', async () => {
+        const said = await repo.rhx(['roles', 'mech', 'cost']);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toContain(
+          'skill=say.hello · call · 2 invocations',
+        );
+        expect(said.stdout).toContain('budget PT30S');
+        expect(said.stdout).toContain(
+          'skill=wax.board · call · 1 invocation · no budget',
+        );
+        expect(asFigureless(repo.asPlain(said.stdout))).toMatchSnapshot();
+      });
+      then('a machine reads the same by field', async () => {
+        const said = await repo.rhx([
+          ...['roles', 'mech', 'cost', '--output', 'json'],
+        ]);
+        const { mechs }: { mechs: { skill: string; invocations: number }[] } =
+          JSON.parse(said.stdout.slice(said.stdout.indexOf('{')));
+        const counts = Object.fromEntries(
+          mechs.flatMap((one) => [
+            [one.skill.split('skill=')[1], one.invocations],
+          ]),
+        );
+        expect(counts).toEqual({
+          'say.hello': 2,
+          'wax.board': 1,
+          'nap.long': 1,
+        });
+      });
+    });
+
+    when('[t3] statistics is asked', () => {
+      then('who used the most, and what the watch itself did', async () => {
+        const said = await repo.rhx(['roles', 'mech', 'statistics']);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).not.toContain('quarantined');
+        expect(said.stdout).toContain('the watch itself');
+        expect(said.stdout).toContain('it ended 1 invocation');
+        const byClone = await repo.rhx([
+          ...['roles', 'mech', 'statistics', '--by', 'clone'],
+        ]);
+        expect(byClone.stdout).toContain('no clone');
+      });
+    });
+
+    when('[t4] the ledger is asked', () => {
+      then('a line per call, and it is picked by skill', async () => {
+        const said = await repo.rhx(['roles', 'mech', 'ledger']);
+        expect(said.stdout).toContain('4 records');
+        expect(said.stdout).toContain('cancelled, time.wall');
+        expect(asFigureless(repo.asPlain(said.stdout))).toMatchSnapshot();
+        const one = await repo.rhx([
+          ...['roles', 'mech', 'ledger', '--skill', 'wax.board'],
+        ]);
+        expect(one.stdout).toContain('1 record');
+      });
+    });
+
+    when('[t5] it is asked what is there, and what sets it to work', () => {
+      then('each skill, by its role', async () => {
+        const said = await repo.rhx(['roles', 'skills', 'get']);
+        expect(said.exit).toEqual(0);
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+      });
+      then('each trigg, by its address, or one kind alone', async () => {
+        const init = await repo.rhx(['init', '--hooks']);
+        expect(init.exit).toEqual(0);
+        const said = await repo.rhx(['roles', 'triggs', 'get']);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toContain('hook://brain.onStop');
+        expect(said.stdout).toContain('cron://PT1H');
+        expect(said.stdout).toContain('sock://tide.events');
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+        const crons = await repo.rhx(['roles', 'triggs', 'crons', 'get']);
+        expect(crons.exit).toEqual(0);
+        expect(crons.stdout).toContain('cron://PT1H');
+        expect(crons.stdout).not.toContain('sock://tide.events');
+      });
+    });
+  });
+});

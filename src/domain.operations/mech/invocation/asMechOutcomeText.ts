@@ -44,7 +44,7 @@ export const asMechOutcomeText = (input: {
     });
   if (outcome.how === 'timedout')
     return asConstraint(`${name} ran past the time this hook has`, [
-      'strike = none (it broke no budget)',
+      'strike = none, since it broke no budget',
       'fix: have it end sooner, or give it a time.wall of its own in mech.yml',
     ]);
   if (outcome.how === 'refused') {
@@ -65,7 +65,7 @@ export const asMechOutcomeText = (input: {
           : 'this repo';
     return asConstraint(
       `${whose} has as many invocations live as its budget allows, so this one never started`,
-      ['strike = none (it is not at fault)', retry],
+      ['strike = none, since it is not at fault', retry],
     );
   }
   if (outcome.cause === 'interrupted')
@@ -74,7 +74,7 @@ export const asMechOutcomeText = (input: {
     return asConstraint(
       `${name} stopped, since the box of what it keeps up broke its budget`,
       [
-        'strike = none here (the box has its own)',
+        'strike = none here, since the box has its own',
         'fix: see what is up, and how near its caps, with rhx roles skills keepers get',
       ],
     );
@@ -102,7 +102,7 @@ export const asMechOutcomeText = (input: {
           `${name} had more than half of the ram that ${of}'s live invocations may have together, so it was stopped`,
           [
             ...figures,
-            'strike = none (it broke no budget of its own)',
+            'strike = none, since it broke no budget of its own',
             'fix: have less in memory at once, and give it an iron.ram.size of its own in mech.yml',
           ],
         )
@@ -110,7 +110,7 @@ export const asMechOutcomeText = (input: {
           `${of}'s live invocations passed their ram budget, so this invocation stopped`,
           [
             ...figures,
-            `strike = none (${of}'s share of the box was full; this skill was not at fault)`,
+            `strike = none, since ${of}'s share of the box was full; this skill was not at fault`,
             retry,
           ],
         );

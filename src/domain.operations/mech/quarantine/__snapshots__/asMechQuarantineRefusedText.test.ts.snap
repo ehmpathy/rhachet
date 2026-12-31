@@ -7,7 +7,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ tree = /a/tree
    ├─ reach = every skill on this trigg
    ├─ quarantined by = @:1a2b3c4d, by hand, since 2026-12-29T[time, minute 02]
-   ├─ refused by = rhx (this invocation never started)
+   ├─ refused by = rhx · this invocation never started
    ├─ why = the net is down
    └─ fix: cure what it says, then del with
       └─ rhx roles mech quarantine del --trigg call --mode apply
@@ -20,7 +20,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ trigg = call
    ├─ tree = /a/tree
    ├─ marker = /a/tree/.agent/.cache/mech/quarantine/x.json
-   ├─ refused by = rhx (this invocation never started)
+   ├─ refused by = rhx · this invocation never started
    └─ fix: lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
@@ -32,7 +32,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ trigg = call
    ├─ scope = grove, every worktree on this box
    ├─ quarantined by = a person, by hand, since 2026-12-29T[time, minute 02]
-   ├─ refused by = rhx (this invocation never started)
+   ├─ refused by = rhx · this invocation never started
    ├─ why = it eats the disk
    └─ fix: cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
@@ -46,7 +46,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ tree = /a/tree
    ├─ reach = @:1a2b3c4d alone
    ├─ quarantined by = a person, by hand, since 2026-12-29T[time, minute 02]
-   ├─ refused by = rhx (this invocation never started)
+   ├─ refused by = rhx · this invocation never started
    ├─ why = it loops
    └─ fix: cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --clone @:1a2b3c4d-0000-4000-8000-000000000001 --mode apply
@@ -59,7 +59,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ trigg = call
    ├─ tree = /a/tree
    ├─ quarantined by = the roles mech quarantine, since 2026-12-29T[time, minute 02]
-   ├─ refused by = rhx (this invocation never started)
+   ├─ refused by = rhx · this invocation never started
    ├─ why = 3 strikes in 1h
    │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
    │  ├─ 2026-12-29T[time, minute 01] · it left sleep 30 alive

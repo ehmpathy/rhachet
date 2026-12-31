@@ -1,0 +1,103 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t0] each report is asked for then: each says there is none yet, and exits 0: cost 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t0] each report is asked for then: each says there is none yet, and exits 0: ledger 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 1h, since __TIMESTAMP__
+   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t0] each report is asked for then: each says there is none yet, and exits 0: statistics 1`] = `
+"⚡ roles mech statistics --by skill
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 24h, since __TIMESTAMP__
+   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t2] cost is asked then: each skill has its figures beside its budget, or none 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ skill://repo=.this/role=any/skill=nap.long · call · 1 invocation · 1 strike
+   │  ├─ time.wall     = budget PT0.5S · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ skill://repo=.this/role=any/skill=say.hello · call · 2 invocations · 0 strikes
+   │  ├─ time.wall     = budget PT30S · p95 <span> · max <span>
+   │  ├─ time.cpu      = budget PT20S · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ skill://repo=.this/role=any/skill=wax.board · call · 1 invocation · no budget · 0 strikes
+   │  ├─ time.wall     = no budget · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ role .this/any, all of its skills at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   ├─ this repo, all at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t4] the ledger is asked then: a line per call, and it is picked by skill 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 1h, since __TIMESTAMP__
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wax.board · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=nap.long · call · cancelled, time.wall · struck, on time.wall · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   └─ 4 records
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: each skill, by its role 1`] = `
+"🔭 roles skills get
+   ├─ 3 skills
+   └─ repo=.this/role=any
+      ├─ nap.long
+      ├─ say.hello
+      └─ wax.board
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: each trigg, by its address, or one kind alone 1`] = `
+"🔭 roles triggs get
+   ├─ hooks = as installed for this repo
+   ├─ hook://brain.onStop
+   │  └─ skill://repo=.this/role=any/skill=say.hello
+   ├─ cron://PT1H
+   │  └─ skill://repo=.this/role=any/skill=wax.board
+   └─ sock://tide.events
+      └─ skill://repo=.this/role=any/skill=say.hello · on high
+"
+`;
