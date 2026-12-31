@@ -1,0 +1,143 @@
+import {
+  type IsoTimeStamp,
+  toMilliseconds,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
+
+import { daoMechKeeperBox } from '@src/access/daos/daoMechKeeperBox';
+import type { MechKeeperBox } from '@src/domain.objects/mech/MechKeeperBox';
+import type { MechBoxCompiled } from '@src/domain.operations/mech/budget/asMechSlicesOfBudgetsText';
+import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/getAllMechSlicesCompiled';
+import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
+import type { MechKeeperFound } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
+import { getOneMechBoxUse } from '@src/domain.operations/mech/report/getOneMechBoxUse';
+import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
+import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
+import type { IsoQuant } from '@src/infra/quant/IsoQuant';
+import { isSystemdUnitMasked } from '@src/infra/systemd/isSystemdUnitMasked';
+
+import { join } from 'node:path';
+import { asCloneOfReach } from './asCloneOfReach';
+import { asMechKeeperCallsNode } from './asMechKeeperCallsNode';
+import type { ContextMechKeeper } from './genContextMechKeeper';
+
+/**
+ * .what = one key of a keeper's box: what is in use, beside its cap
+ */
+export interface MechKeeperUse {
+  key: keyof MechBoxCompiled['limits'];
+
+  /** null where this kernel has no such figure, or it was up too briefly for a rate */
+  used: IsoQuant | null;
+
+  /** null where no budget caps it */
+  cap: IsoQuant | null;
+}
+
+/**
+ * .what = a keeper of this worktree, and how its box is now
+ */
+export interface MechKeeperSeen extends MechKeeperFound {
+  box: /** no box was ever made for it, or it is there with no process in it */
+    | { kind: 'empty' }
+    /** `filled` is null where its line can't be read */
+    | {
+        kind: 'up';
+        slice: string;
+        filled: Pick<MechKeeperBox, 'since' | 'trigg' | 'clone'> | null;
+        uses: MechKeeperUse[];
+      }
+    /** masked, so that no one starts a process in it. by a quarantine, that is there yet, or by a `del` */
+    | { kind: 'shut'; slice: string; by: 'quarantine' | 'del' };
+}
+
+/** a rate over less than this is a rate of its start alone */
+const SPAN_LEAST_MS = toMilliseconds('PT1M');
+
+/**
+ * .what = each keeper asked for, with what it keeps up and what that uses against its caps
+ * .why = `keepers get`, a boot, and a stop tell the same of it
+ *
+ * .note = it only looks: no lock, no call to systemd, and naught is struck for
+ * .note = the rate is its mean since the box was filled, never the one of this moment
+ */
+export const getAllMechKeepers = (
+  input: { keepers: MechKeeperFound[]; now: IsoTimeStamp },
+  context: ContextMechKeeper,
+): MechKeeperSeen[] => {
+  const { boxes } = getAllMechSlicesCompiled({ gitroot: context.tree.tree });
+  return Array.from(input.keepers, (keeper) => {
+    const box = boxes.find((one) => one.skill === keeper.skill);
+    return {
+      ...keeper,
+      box: box
+        ? asBoxSeen({ box, now: input.now }, context)
+        : { kind: 'empty' as const },
+    };
+  });
+};
+
+const asBoxSeen = (
+  input: { box: MechBoxCompiled; now: IsoTimeStamp },
+  context: ContextMechKeeper,
+): MechKeeperSeen['box'] => {
+  const { box, now } = input;
+  const { skill, slice, node, limits } = box;
+  const { tree, dir } = context.tree;
+  const line = daoMechKeeperBox.get({ tree, skill });
+  const isUp = [node, asMechKeeperCallsNode({ node })].some((one) =>
+    isCgroupPopulated({ node: join(context.root, one) }),
+  );
+  if (!isUp && isSystemdUnitMasked({ unit: slice })) {
+    const orders = line
+      ? getAllMechQuarantineOrdersInReach(
+          { skill, trigg: line.trigg, clone: asCloneOfReach(line) },
+          { tree, runtime: dir },
+        )
+      : [];
+    return {
+      kind: 'shut',
+      slice,
+      by: orders.length > 0 ? 'quarantine' : 'del',
+    };
+  }
+  if (!isUp) return { kind: 'empty' };
+
+  const use = getOneMechBoxUse({ node: join(context.root, node) });
+  const spanMs = line
+    ? toMillisecondsSinceEpoch(now) - toMillisecondsSinceEpoch(line.since)
+    : 0;
+  const cpu = use?.time.cpu ?? null;
+  return {
+    kind: 'up',
+    slice,
+    filled: line && {
+      since: line.since,
+      trigg: line.trigg,
+      clone: line.clone,
+    },
+    uses: [
+      {
+        key: 'iron.cpu.rate',
+        used:
+          cpu !== null && spanMs >= SPAN_LEAST_MS
+            ? asIsoQuantOfCount({
+                count: toMilliseconds(cpu) / spanMs,
+                family: 'CORE',
+              })
+            : null,
+        cap: limits['iron.cpu.rate']?.value ?? null,
+      },
+      {
+        key: 'iron.ram.size',
+        used: use?.iron.ram.size.now ?? null,
+        cap: limits['iron.ram.size']?.value ?? null,
+      },
+      {
+        key: 'proc.depth',
+        used: use?.proc.depth.now ?? null,
+        cap: limits['proc.depth']?.value ?? null,
+      },
+    ],
+  };
+};

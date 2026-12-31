@@ -1,0 +1,38 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechKeeperReadout one that is just up, with no cap on its ram 1`] = `
+"   └─ skill://repo=ehmpathy/role=tester/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = rhachet-0a1b2c3d-4e5f6071-8293a4b5.slice · up
+      ├─ against its caps = cpu not known yet, of CORE 1 · ram MiB 212 with no cap
+      └─ end it with rhx roles skills keepers del --skill use.testdb"
+`;
+
+exports[`asMechKeeperReadout one that is quarantined 1`] = `
+"   └─ skill://repo=ehmpathy/role=tester/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = rhachet-0a1b2c3d-4e5f6071-8293a4b5.slice · shut, and no process lives in it
+      └─ it is quarantined, see rhx roles mech quarantine get --skill use.testdb"
+`;
+
+exports[`asMechKeeperReadout one that is up, filled by a call of a clone 1`] = `
+"   └─ skill://repo=ehmpathy/role=tester/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = rhachet-0a1b2c3d-4e5f6071-8293a4b5.slice · up 6h · by call, of @:5be5fc17
+      ├─ against its caps = cpu CORE 0.04 of 1 · ram MiB 212 of GiB 1 · depth TASK 14 of 256
+      └─ end it with rhx roles skills keepers del --skill use.testdb"
+`;
+
+exports[`asMechKeeperReadout one that keeps naught up 1`] = `
+"   └─ skill://repo=ehmpathy/role=tester/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = empty, since naught of it is up
+      └─ rhx use.testdb starts it"
+`;
+
+exports[`asMechKeeperReadout one that was shut by hand 1`] = `
+"   └─ skill://repo=ehmpathy/role=tester/skill=use.testdb
+      ├─ reason = tests in later turns share one postgres
+      ├─ box = rhachet-0a1b2c3d-4e5f6071-8293a4b5.slice · shut, and no process lives in it
+      └─ rhx use.testdb opens it, and naught else does"
+`;

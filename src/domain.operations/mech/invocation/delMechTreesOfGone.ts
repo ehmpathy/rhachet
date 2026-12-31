@@ -9,12 +9,13 @@ import { execSystemctlUser } from '@src/infra/systemd/execSystemctlUser';
 import { getOneSystemdUserDir } from '@src/infra/systemd/getOneSystemdUserDir';
 
 import { randomBytes } from 'node:crypto';
-import { renameSync, rmSync, statSync } from 'node:fs';
+import { renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   getAllMechTreesFound,
   type MechTreeFound,
 } from './getAllMechTreesFound';
+import { isMechTreeGone } from './isMechTreeGone';
 
 /**
  * .what = a worktree that is gone, and what of it was let be, for the next init
@@ -94,7 +95,7 @@ const delOneMechTree = async (
   const { tree, tree8, dir } = found;
   const nodes = getAllNodesOf({ tree8 });
   const aside = [...found.aside];
-  const wasGone = isGone(tree);
+  const wasGone = isMechTreeGone({ tree });
   if (!wasGone && aside.length === 0) return 'there';
   if (wasGone) {
     if (found.boxes.length > 0) return 'box';
@@ -107,7 +108,7 @@ const delOneMechTree = async (
     if (own) aside.unshift(own);
     await options?.atStep?.('aside');
   }
-  const isBack = !isGone(tree);
+  const isBack = !isMechTreeGone({ tree });
   const alive = aside.filter(hasInvocation);
   if (isBack || alive.length > 0) {
     for (const one of aside) putBack({ aside: one, tree8 });
@@ -132,18 +133,6 @@ const delOneMechTree = async (
   }
   for (const one of aside) rmSync(one, { recursive: true, force: true });
   return 'gone';
-};
-
-/**
- * .what = is there no worktree at that path? only the disk's own "no such" counts
- */
-const isGone = (tree: string): boolean => {
-  try {
-    statSync(tree);
-    return false;
-  } catch (error) {
-    return ['ENOENT', 'ENOTDIR'].includes(asErrnoCode({ error }) ?? '');
-  }
 };
 
 /** the gate of each invocation has a lock on its file, for as long as that one isn't settled */

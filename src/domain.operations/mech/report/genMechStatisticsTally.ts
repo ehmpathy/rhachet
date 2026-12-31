@@ -10,6 +10,7 @@ import { asQuantCount } from '@src/infra/quant/asQuantCount';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
 import { asBoxCpuRise } from './asBoxCpuRise';
+import type { MechBoxLookOf } from './getAllMechBoxLooks';
 import type { MechKeeperFound } from './getAllMechKeepersOfRoles';
 import { getAllMechRatesSlowed } from './getAllMechRatesSlowed';
 
@@ -68,6 +69,7 @@ export const genMechStatisticsTally = (input: {
   keepers: MechKeeperFound[];
 }): {
   add: (record: MechLedgerRecord) => void;
+  addLook: (one: Pick<MechBoxLookOf, 'skill' | 'look'>) => void;
   get: () => {
     ranked: MechStatisticsOf[];
     keptUp: { skill: string; cpuMs: number }[];
@@ -104,6 +106,9 @@ export const genMechStatisticsTally = (input: {
       const part = one.parts.get({ skill, trigg });
       for (const totals of [one.totals, part.totals])
         setTotalsAdded({ totals, record });
+    },
+    addLook: ({ skill, look }) => {
+      boxes.get(skill).looks.push(look);
     },
     get: () => ({
       ranked: tallies

@@ -3,6 +3,10 @@ import type { IsoTimeStamp } from 'iso-time';
 import { daoMechBudgetStrikes } from '@src/access/daos/daoMechBudgetStrikes';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
+import {
+  type MechKeeperBoxesOfReach,
+  setMechKeeperBoxesOfReach,
+} from '@src/domain.operations/mech/keepers/setMechKeeperBoxesOfReach';
 import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
@@ -21,7 +25,10 @@ export const setMechQuarantineLifted = async (input: {
   found: MechQuarantineFound;
   by: MechInvoker;
   now: IsoTimeStamp;
-}): Promise<{ act: 'lifted'; lost: string | null } | { act: 'gone' }> => {
+}): Promise<
+  | { act: 'lifted'; lost: string | null; keepers: MechKeeperBoxesOfReach }
+  | { act: 'gone' }
+> => {
   const { found, by, now } = input;
   const { reach } = found;
   const { tree, dir } = found.tree;
@@ -65,5 +72,12 @@ export const setMechQuarantineLifted = async (input: {
     { act, order: reach, by, occurredAt: now, now },
     { tree: found.tree },
   );
-  return { act, lost };
+
+  // what a keeper keeps up may be there again, now that no lock of the skill is had
+  const keepers = await setMechKeeperBoxesOfReach({
+    reach,
+    act: 'lifted',
+    now,
+  });
+  return { act, lost, keepers };
 };

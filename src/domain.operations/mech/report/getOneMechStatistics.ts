@@ -1,3 +1,5 @@
+import type { IsoTimeStamp } from 'iso-time';
+
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { isMechRecordInScope } from '@src/access/daos/daoMechLedger/isMechRecordInScope';
 import type { MechScope } from '@src/domain.objects/mech/MechScope';
@@ -10,6 +12,7 @@ import {
 } from './genMechStatisticsTally';
 import { genMechSumsTally, type MechSumFilled } from './genMechSumsTally';
 import { genMechWatchTally } from './genMechWatchTally';
+import { getAllMechBoxLooks } from './getAllMechBoxLooks';
 import type { MechKeeperFound } from './getAllMechKeepersOfRoles';
 import type { MechReportSpan } from './getOneMechReportSpan';
 
@@ -31,6 +34,7 @@ export const getOneMechStatistics = async (input: {
   by: MechStatisticsBy;
   span: MechReportSpan;
   scope: MechScope;
+  now: IsoTimeStamp;
 
   /** each one here, to mark it as one */
   keepers: MechKeeperFound[];
@@ -38,7 +42,7 @@ export const getOneMechStatistics = async (input: {
   /** how many cpus this box has */
   cores: number;
 }): Promise<MechStatistics> => {
-  const { by, span, scope, keepers, cores } = input;
+  const { by, span, scope, now, keepers, cores } = input;
   const statistics = genMechStatisticsTally({ by, keepers });
   const sums = genMechSumsTally({ scope });
   const watch = genMechWatchTally();
@@ -56,6 +60,7 @@ export const getOneMechStatistics = async (input: {
       watch.add(record);
     },
   );
+  for (const one of getAllMechBoxLooks({ scope, now })) statistics.addLook(one);
   return {
     ...statistics.get(),
     filled: sums.filled(),

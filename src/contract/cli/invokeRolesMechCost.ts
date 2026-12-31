@@ -81,7 +81,10 @@ export const emitMechCost = async ({
         }) ?? 'P7D',
       now,
     });
-    const cost = await getOneMechCost({ span, pick, scope }, { gitroot, repo });
+    const cost = await getOneMechCost(
+      { span, pick, scope, now },
+      { gitroot, repo },
+    );
     return {
       head: '⚡ roles mech cost',
       nodes: [

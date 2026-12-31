@@ -12,10 +12,13 @@ import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
+import { delAllMechQuarantineOrders } from '@src/domain.operations/mech/quarantine/delAllMechQuarantineOrders';
+import { getAllMechQuarantineOrdersPicked } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersPicked';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { getOneCgroupOoms } from '@src/infra/cgroup/getOneCgroupOoms';
 import { getTextOfCgroup } from '@src/infra/cgroup/getTextOfCgroup';
 import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
+import { getAllJournalOomKills } from '@src/infra/systemd/getAllJournalOomKills';
 import { isSystemdUnitMasked } from '@src/infra/systemd/isSystemdUnitMasked';
 
 import { existsSync } from 'node:fs';
@@ -176,16 +179,21 @@ describe('setMechKeeperStrikes', () => {
   given('[case4] its third strike', () => {
     when('[t0] it is read', () => {
       then('the marker is there, and the box is shut for good', async () => {
+        const unit = sample.get().box.slice;
+        const countTold = (): number =>
+          getAllJournalOomKills({ unit, most: 99 }).length;
+        const toldBefore = countTold();
         await sample.make();
         sample.note(HOOK);
         await sample.start('leak', HOG);
         await getUntilSo(
           () => (getOneCgroupOoms({ node: sample.nodeOf() })?.killed ?? 0) > 0,
         );
+
+        // it was all there was in the box, so the journal tells when; on a full host, a while later
+        await getUntilSo(() => countTold() > toldBefore);
         const settled = await look();
         expect(settled).toMatchObject({ box: 'shut', faults: [] });
-
-        // it was all there was in the box, so the journal tells when
         expect(settled?.breaches[0]?.slug).toMatch(/\.ram\.\d{4}-\d\d-\d\dT/);
         const { tree } = sample.get().context.tree;
         expect(
@@ -210,24 +218,27 @@ describe('setMechKeeperStrikes', () => {
         expect(isMasked()).toEqual(true);
       });
     });
-    when('[t1] it is opened', () => {
-      then(
-        'it may be filled again, and only the first ask does it',
-        async () => {
-          const { context } = sample.get();
-          expect(
-            await setMechKeeperBoxOpen({ skill: TESTDB }, context),
-          ).toEqual({
-            box: 'opened',
-          });
-          expect(isMasked()).toEqual(false);
-          expect(
-            await setMechKeeperBoxOpen({ skill: TESTDB }, context),
-          ).toEqual({
-            box: 'as-it-was',
-          });
-        },
-      );
+    when('[t1] it is opened with its marker there, then that is lifted', () => {
+      then('it stays shut, and then may be filled again', async () => {
+        const { context } = sample.get();
+        const open = () => setMechKeeperBoxOpen({ skill: TESTDB }, context);
+        expect(await open()).toEqual({ box: 'as-it-was' });
+        expect(isMasked()).toEqual(true);
+
+        const { picked } = getAllMechQuarantineOrdersPicked(
+          { pick: reach, among: 'tree' },
+          context,
+        );
+        const { lifted, faults } = await delAllMechQuarantineOrders({
+          found: picked,
+          by: { actor: null, clone: null },
+          now: now(),
+        });
+        expect(lifted).toHaveLength(1);
+        expect(faults).toEqual([]);
+        expect(isMasked()).toEqual(false);
+        expect(await open()).toEqual({ box: 'as-it-was' });
+      });
     });
   });
 
@@ -252,25 +263,34 @@ describe('setMechKeeperStrikes', () => {
   });
 
   given('[case6] a quarantine by hand, of the trigg that filled it', () => {
-    when('[t0] it is read', () => {
-      then('it is shut, with no strike', async () => {
+    when('[t0] it is set, twice', () => {
+      then('the first shuts the box, with no strike', async () => {
         const { context } = sample.get();
         await setMechKeeperBoxOpen({ skill: TESTDB }, context);
         await sample.make();
         sample.note('call');
         await sample.start('kept', 'sleep 300');
-        await setMechQuarantineOrder(
-          {
-            reach: { skill: TESTDB, trigg: 'call', clone: null },
-            scope: 'tree',
-            reason: 'its port is taken',
-            by: { actor: null, clone: null },
-            now: now(),
-          },
-          context,
-        );
-        expect(await look()).toMatchObject({ box: 'shut', breaches: [] });
         const { tree } = context.tree;
+        const set = () =>
+          setMechQuarantineOrder(
+            {
+              // by its trigg alone, so whoever asks knows of no keeper in it
+              reach: { skill: null, trigg: 'call', clone: null },
+              scope: 'tree',
+              reason: 'its port is taken',
+              by: { actor: null, clone: null },
+              now: now(),
+            },
+            context,
+          );
+        expect((await set()).keepers).toEqual({
+          changed: [{ tree, skill: TESTDB, slice: sample.get().box.slice }],
+          faults: [],
+        });
+        expect(existsSync(sample.nodeOf())).toEqual(false);
+        expect(isMasked()).toEqual(true);
+        expect((await set()).keepers).toEqual({ changed: [], faults: [] });
+        expect(await look()).toMatchObject({ box: 'as-it-was', breaches: [] });
         expect(
           daoMechBudgetStrikes.get({
             tree,

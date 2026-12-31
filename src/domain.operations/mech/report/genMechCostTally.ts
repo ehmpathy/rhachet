@@ -12,6 +12,7 @@ import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord
 import { asMechBudgetAmount } from '@src/domain.operations/mech/budget/asMechBudgetAmount';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
+import type { MechBoxLookOf } from './getAllMechBoxLooks';
 import { getAllMechRatesSlowed } from './getAllMechRatesSlowed';
 import { MECH_KEY_FIGURES } from './MECH_KEY_FIGURES';
 
@@ -44,8 +45,11 @@ export interface MechCostTallied {
   left: Record<string, number>;
   leftIn: number;
 
-  /** the looks at its keeper's box */
+  /** the looks at its keeper's box, on record and as the report is made */
   looks: MechBoxLook[];
+
+  /** of those, the ones made just now: one per worktree whose box is there */
+  looksNow: MechBoxLook[];
 }
 
 /**
@@ -59,6 +63,7 @@ export interface MechCostTallied {
  */
 export const genMechCostTally = (): {
   add: (record: MechLedgerRecord) => void;
+  addLook: (one: MechBoxLookOf) => void;
   get: () => MechCostTallied[];
 } => {
   const tallies = genLookupMade({
@@ -84,6 +89,7 @@ export const genMechCostTally = (): {
       left: {},
       leftIn: 0,
       looks: [],
+      looksNow: [],
     }),
   });
   return {
@@ -96,6 +102,11 @@ export const genMechCostTally = (): {
       if ('strike' in record) tally.strikes++;
       if (record.box)
         tally.looks.push({ observedAt: record.occurredAt, box: record.box });
+    },
+    addLook: ({ skill, trigg, look }) => {
+      const tally = tallies.get({ skill, trigg });
+      tally.looks.push(look);
+      tally.looksNow.push(look);
     },
     get: () => tallies.all(),
   };

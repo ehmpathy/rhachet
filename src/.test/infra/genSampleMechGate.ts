@@ -12,6 +12,7 @@ import {
   asMechGatePieces,
   type MechGatePieces,
 } from '@src/domain.operations/mech/invocation/gate/asMechGatePieces';
+import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import {
@@ -151,7 +152,11 @@ export const genSampleMechGate = async (input: {
     ...process.env,
     XDG_RUNTIME_DIR: runtime,
     HOME: home,
-    ...(systemd ? { PATH: systemd.path } : {}),
+
+    // systemctl finds this person's systemd by that address too, whatever the runtime dir has
+    ...(systemd
+      ? { PATH: systemd.path }
+      : { DBUS_SESSION_BUS_ADDRESS: undefined }),
   };
 
   // a drop-in is of use only where this person's systemd looks for it
@@ -391,7 +396,8 @@ export const genSampleMechGate = async (input: {
     getAllPids: (): number[] =>
       getAllNodesHere().flatMap((node) =>
         Array.from(
-          readFileSync(join(node, 'cgroup.procs'), 'utf8')
+          // a gate may take a node away between the two
+          (getFileContentOrNull({ path: join(node, 'cgroup.procs') }) ?? '')
             .split('\n')
             .filter((line) => line.length > 0),
           Number,

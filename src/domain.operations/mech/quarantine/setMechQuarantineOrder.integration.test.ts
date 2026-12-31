@@ -142,6 +142,7 @@ describe('a quarantine by hand', () => {
           lifted: [],
           wider: [],
           lost: null,
+          faults: [],
         });
         expect(getAllRefusals(tree, { skill: HELLO })).toEqual([]);
         expect(await getAllActs(tree)).toEqual([

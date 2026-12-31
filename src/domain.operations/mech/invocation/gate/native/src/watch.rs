@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use crate::ask::Door;
 use crate::away::{AwayUse, Lookout, Stuck, Then};
-use crate::boxes::{met_by, Keeps, Kept};
+use crate::boxes::{met_by, refused_by, Keeps, Kept};
 use crate::budgets::{Key, Limits};
 use crate::cgroup::{Node, Watch};
 use crate::disk::{Disk, Full, OnFull};
@@ -311,14 +311,15 @@ enum Within {
 pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
     let mut clocks = Clocks::start(subject)?;
     let ram = Watch::of(&subject.own, "memory.events");
-    // the kernel counts a fork that its box refused at its own node too
+    // a fork that its box refused is counted at its own node, or at the box, by the kernel's age: `refused_by`
     let depth = (subject.limits.get(Key::Depth).is_some() || subject.kept.is_some())
         .then(|| Watch::of(&subject.own, "pids.events"))
         .flatten();
-    let box_ram = subject
-        .kept
-        .as_ref()
-        .and_then(|kept| Watch::of(&kept.node, "memory.events"));
+    let of_box = |file: &str| {
+        let kept = subject.kept.as_ref();
+        kept.and_then(|kept| Watch::of(&kept.node, file))
+    };
+    let (box_ram, box_depth) = (of_box("memory.events"), of_box("pids.events"));
     let fd_of = |watch: &Option<Watch>| watch.as_ref().map_or(-1, |watch| watch.as_raw_fd());
     let mut invoker = eyes.invoker.as_ref().map_or(-1, |fd| fd.as_raw_fd());
     let mut shell = eyes.under.map_or(-1, |under| under.shell_fd());
@@ -359,6 +360,7 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
             (eyes.door.as_ref().map_or(-1, Door::fd), sys::READABLE),
             (lookout.timer_fd(), sys::READABLE),
             (unless_known(fd_of(&box_ram)), sys::CHANGED),
+            (unless_known(fd_of(&box_depth)), sys::CHANGED),
         ];
         on.extend(
             lookout
@@ -367,7 +369,7 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
                 .zip(std::iter::repeat(sys::CHANGED)),
         );
         let due = sys::wait_any(&on, None);
-        let [signal, first, stderr, invoker_gone, shell_gone, span, wall, cpu, grace, ram_met, depth_met, asked, scanned, paid, called, look, box_met, ref moved @ ..] =
+        let [signal, first, stderr, invoker_gone, shell_gone, span, wall, cpu, grace, ram_met, depth_met, asked, scanned, paid, called, look, box_met, box_full, ref moved @ ..] =
             due[..]
         else {
             continue;
@@ -529,9 +531,11 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
             way_out = Some(cut_short(subject, How::BoxKill, 0));
             break false;
         }
-        if let (true, Some(how)) = (depth_met, past_depth(subject)) {
-            way_out = Some(cut_short(subject, how, 0));
-            break false;
+        if depth_met || box_full {
+            if let Some(how) = past_depth(subject) {
+                way_out = Some(cut_short(subject, how, 0));
+                break false;
+            }
         }
     };
 
@@ -759,21 +763,17 @@ fn ram_spent(subject: &Subject) -> Option<How> {
     rose(2, &sums.at.tree).then(|| How::RepoSpent(by(&sums.repo)))
 }
 
-/// the kernel counts a refused fork at whoever forked, whichever cap above refused it. so each cap is asked for its most too
+/// a kernel up to 6.10 counts a refused fork at whoever forked, whichever cap above refused it. so each cap is asked for its most too
 fn past_depth(subject: &Subject) -> Option<How> {
-    if subject.own.figure_of("pids.events", "max").unwrap_or(0) == 0 {
-        return None;
-    }
-    if let Some(limit) = subject.limits.count(Key::Depth) {
+    let of_own = refused_by(&subject.own);
+    if let (true, Some(limit)) = (of_own > 0, subject.limits.count(Key::Depth)) {
         let most = subject.own.figure("pids.peak");
         if most.is_none_or(|most| most >= limit) {
             return Some(How::Broke(Key::Depth));
         }
     }
-    subject
-        .kept
-        .as_ref()
-        .is_some_and(Kept::is_past_depth)
+    let kept = subject.kept.as_ref();
+    kept.is_some_and(|kept| kept.is_past_depth(of_own))
         .then_some(How::BoxKill)
 }
 

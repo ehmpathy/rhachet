@@ -5,10 +5,11 @@ import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMech
 import { asCountText } from '@src/utils/asCountText';
 
 import { asRoleRefOfFlag } from './asRoleRefOfFlag';
+import { invokeRolesSkillsKeepers } from './invokeRolesSkillsKeepers';
 import { withMechVerb } from './withMechVerb';
 
 /**
- * .what = adds `roles skills get`: each skill that the roles here have
+ * .what = adds `roles skills get`: each skill that the roles here have; and `roles skills keepers`
  * .why = the tree a reader types is the tree there is: skills sit beside the triggs that run them (F58)
  *
  * .note = `rhx list` shows the same skills, cut short per role. this one shows each, and says which are keepers
@@ -16,7 +17,7 @@ import { withMechVerb } from './withMechVerb';
 export const invokeRolesSkills = (input: { command: Command }): void => {
   const command = input.command
     .command('skills')
-    .description('the skills that the roles here have');
+    .description('the skills that the roles here have, and what they keep up');
   command
     .command('get')
     .description('each skill, by role, and which of them are keepers')
@@ -67,4 +68,5 @@ export const invokeRolesSkills = (input: { command: Command }): void => {
         };
       }),
     );
+  invokeRolesSkillsKeepers({ skillsCommand: command });
 };

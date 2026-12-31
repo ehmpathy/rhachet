@@ -253,8 +253,10 @@ describe('mech.gate, a keeper', () => {
           does: `setsid bash -c 'until [ -e ${go} ]; do sleep 0.05; done; ${hog(200)}; sleep 312' > /dev/null 2>&1 &`,
         });
         expect((await said).verdicts).toEqual(['began', 'ended']);
-        await gate.invoke({ skill: WAX, does: `echo > '${go}'` });
-        await getUntilSo(() => getAllUp(gate).includes('sleep 312'));
+        expect(
+          await gate.invoke({ skill: WAX, does: `echo > '${go}'` }),
+        ).toMatchObject({ exit: 0 });
+        await expectUp(gate, ['sleep 312']);
         expect(await gate.invoke({ skill: WAX, does: 'exit 0' })).toMatchObject(
           { exit: 0, verdicts: ['began', 'ended'] },
         );

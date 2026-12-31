@@ -143,6 +143,19 @@ export const invokeRolesMechQuarantine = (input: {
             nodes: done
               ? [
                   ...(seen ? [asMechQuarantineReadout({ seen, now })] : []),
+                  ...(done.keepers.changed.length > 0
+                    ? [
+                        {
+                          text: 'ended with it = all that these keepers kept up',
+                          below: done.keepers.changed.flatMap((one) => [
+                            one.tree === context.tree.tree
+                              ? one.skill
+                              : `${one.skill}, in ${one.tree}`,
+                          ]),
+                        },
+                      ]
+                    : []),
+                  ...asFaultNodes(done.keepers),
                   ...asLostNodes(done),
                 ]
               : [
@@ -152,7 +165,13 @@ export const invokeRolesMechQuarantine = (input: {
                   },
                   'to set it, use --mode apply',
                 ],
-            data: { mode, reach, reason, order: done?.order ?? null },
+            data: {
+              mode,
+              reach,
+              reason,
+              order: done?.order ?? null,
+              keepersEnded: done?.keepers.changed ?? [],
+            },
           };
         }),
     );
@@ -201,7 +220,9 @@ export const invokeRolesMechQuarantine = (input: {
                   },
                 ]
               : []),
-            ...(done ? asLostNodes(done) : ['to lift it, use --mode apply']),
+            ...(done
+              ? [...asFaultNodes(done), ...asLostNodes(done)]
+              : ['to lift it, use --mode apply']),
           ],
           data: { mode, lifted: reaches, wider: widerReaches },
         };
@@ -268,6 +289,17 @@ const asReachNodesWithDel = (reach: MechQuarantineReach): TreeNode[] => [
 /** a record that the ledger's disk would not take: the act is done, and that is told */
 const asLostNodes = (input: { lost: string | null }): TreeNode[] =>
   input.lost ? [`not on record, since the disk said ${input.lost}`] : [];
+
+/** a keeper's box that systemd did not shut, or open, for now */
+const asFaultNodes = (input: { faults: string[] }): TreeNode[] =>
+  input.faults.length > 0
+    ? [
+        {
+          text: "🌙 a keeper's box is not as it is to be yet, and its next call sees to it",
+          below: input.faults,
+        },
+      ]
+    : [];
 
 const asScopeText = ({ scope }: { scope: MechScope }): string =>
   scope.kind === 'grove'

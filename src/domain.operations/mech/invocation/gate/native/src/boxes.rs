@@ -118,6 +118,8 @@ pub struct Kept {
     mech: Mech,
     /// how often it had met its cap of ram as this began
     met: u64,
+    /// and how many forks it had refused, where the kernel counts those at the box
+    refused: u64,
     number: Option<u64>,
     breach_at: Option<String>,
 }
@@ -126,6 +128,7 @@ impl Kept {
     pub fn of(node: Node, slice: &str, tree: &Path, mech: &Mech) -> Kept {
         Kept {
             met: met_by(&node),
+            refused: refused_by(&node),
             number: number_of(&node),
             breach_at: BoxLine::of(tree, mech).and_then(|line| Some(line.breach_at)),
             node,
@@ -140,8 +143,9 @@ impl Kept {
         met_by(&self.node) > self.met
     }
 
-    pub fn is_past_depth(&self) -> bool {
-        is_full_of_tasks(&self.node)
+    /// was a fork refused by its cap of tasks since? `of_own` is how many were counted at the invocation's own node
+    pub fn is_past_depth(&self, of_own: u64) -> bool {
+        (of_own > 0 || refused_by(&self.node) > self.refused) && is_full_of_tasks(&self.node)
     }
 
     /// all in it was ended, by someone's order
@@ -184,6 +188,11 @@ impl Kept {
 
 pub fn met_by(node: &Node) -> u64 {
     node.figure_of("memory.events.local", "oom").unwrap_or(0)
+}
+
+/// up to linux 6.10 a refused fork is counted at the node that forked; since 6.11, at the node whose cap refused it, and above that
+pub fn refused_by(node: &Node) -> u64 {
+    node.figure_of("pids.events", "max").unwrap_or(0)
 }
 
 /// a job for each keeper here in whose box aught broke that no one has read, or that is shut and full still. the one that is about

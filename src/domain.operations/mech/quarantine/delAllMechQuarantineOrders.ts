@@ -20,15 +20,20 @@ export const delAllMechQuarantineOrders = async (input: {
 
   /** what the ledger's disk said, where it would not take a record */
   lost: string | null;
+
+  /** what systemd did not do for the box of a keeper among them, in words */
+  faults: string[];
 }> => {
   const { found, by, now } = input;
   const lifted: MechQuarantineFound[] = [];
+  const faults: string[] = [];
   let lost: string | null = null;
   for (const one of found) {
     const done = await setMechQuarantineLifted({ found: one, by, now });
     if (done.act === 'gone') continue;
     lifted.push(one);
+    faults.push(...done.keepers.faults);
     lost = lost ?? done.lost;
   }
-  return { lifted, lost };
+  return { lifted, lost, faults };
 };

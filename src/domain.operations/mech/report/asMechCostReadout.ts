@@ -57,6 +57,9 @@ const asNodeOfMech = (
     ].join(' · '),
     below: [
       ...(mech.keeper ? [`keeper, since ${mech.keeper.reason}`] : []),
+      ...(mech.looksNow.length > 0
+        ? ['each figure of its box is with what is up now']
+        : []),
       ...keys.flatMap((one) => [
         `${asNameOfKey(one).padEnd(wide)} = ${asTextOfKey(one)}`,
       ]),

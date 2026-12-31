@@ -61,6 +61,7 @@ export interface MechCostOfMech
     | 'unmeasured'
     | 'strikes'
     | 'leftIn'
+    | 'looksNow'
   > {
   /** why it is a keeper; null where it is none */
   keeper: { reason: string } | null;
@@ -120,6 +121,7 @@ export const asMechCostReport = (input: {
       unmeasured: tally.unmeasured,
       strikes: tally.strikes,
       leftIn: tally.leftIn,
+      looksNow: tally.looksNow,
       keeper: keeper ? { reason: keeper.reason } : null,
       left: Object.entries(tally.left)
         .flatMap(([program, count]) => [{ program, count }])

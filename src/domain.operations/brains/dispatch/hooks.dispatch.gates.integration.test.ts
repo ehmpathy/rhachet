@@ -518,7 +518,10 @@ describe('hooks.dispatch, each rule under its gate', () => {
       const amid = scene.amid.fire({ rules: rulesOf(scene.amid) });
       const early = scene.early.fire({ rules: rulesOf(scene.early) });
       await getUntilSo(() => existsSync(pathOfBegan(scene.amid)));
-      for (const pid of getAllGatesOf(scene.amid)) process.kill(pid, 'SIGSTOP');
+
+      // its gate alone: the guard's may be at work still, and one stopped there would deny naught
+      for (const pid of getAllGatesOf(scene.amid, HELLO))
+        process.kill(pid, 'SIGSTOP');
       return { amid: await amid, early: await early };
     });
 
@@ -650,14 +653,18 @@ describe('hooks.dispatch, each rule under its gate', () => {
   });
 });
 
-/** each gate that is alive for this repo, by the worktree on its command line */
-const getAllGatesOf = (scene: Scene): number[] =>
+/** each gate that is alive for this repo, by the worktree on its command line; or those of one skill alone */
+const getAllGatesOf = (scene: Scene, skill?: string): number[] =>
   readdirSync('/proc')
     .filter((name) => /^\d+$/.test(name))
     .filter((pid) => {
       const words = (
         getFileContentOrNull({ path: `/proc/${pid}/cmdline` }) ?? ''
       ).split('\0');
-      return words[1] === 'join' && words.includes(scene.gitroot);
+      return (
+        words[1] === 'join' &&
+        words.includes(scene.gitroot) &&
+        (skill === undefined || words.includes(skill))
+      );
     })
     .flatMap((pid) => [Number(pid)]);

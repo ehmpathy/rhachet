@@ -7,6 +7,10 @@ import {
   type MechQuarantineReach,
 } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import {
+  type MechKeeperBoxesOfReach,
+  setMechKeeperBoxesOfReach,
+} from '@src/domain.operations/mech/keepers/setMechKeeperBoxesOfReach';
 import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
 
 import { asMechQuarantineReasonChecked } from './asMechQuarantineReasonChecked';
@@ -38,6 +42,9 @@ export const setMechQuarantineOrder = async (
 
   /** what the ledger's disk said, where it would not take the record */
   lost: string | null;
+
+  /** each keeper that it reaches, whose box it shut */
+  keepers: MechKeeperBoxesOfReach;
 }> => {
   const { reach, scope, by, now } = input;
   const { skill, trigg, clone } = reach;
@@ -73,10 +80,19 @@ export const setMechQuarantineOrder = async (
     },
   );
   const { order, marker } = set;
-  if (!set.isNew) return { order, marker, lost: null };
-  const { lost } = await setMechQuarantineRecorded(
-    { act: 'set', order, by, occurredAt: now, now },
-    context,
-  );
-  return { order, marker, lost };
+  const { lost } = set.isNew
+    ? await setMechQuarantineRecorded(
+        { act: 'set', order, by, occurredAt: now, now },
+        context,
+      )
+    : { lost: null };
+
+  // what a keeper keeps up ends too, now that no lock of the skill is had. one that was cut short here, by a
+  // second set
+  const keepers = await setMechKeeperBoxesOfReach({
+    reach: order,
+    act: 'set',
+    now,
+  });
+  return { order, marker, lost, keepers };
 };

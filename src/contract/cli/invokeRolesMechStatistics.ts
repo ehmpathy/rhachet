@@ -66,6 +66,7 @@ export const invokeRolesMechStatistics = (input: {
             by,
             span,
             scope,
+            now,
             keepers: getAllMechKeepersOfRoles({ roles }),
             cores: availableParallelism(),
           });
