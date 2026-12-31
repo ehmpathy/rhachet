@@ -3,9 +3,10 @@ import { getOneTailAfterBin } from '@src/domain.operations/invoke/getOneTailAfte
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
+import { isPathOutsideDir } from '@src/utils/isPathOutsideDir';
 
 import { realpathSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, sep } from 'node:path';
 import type { MechCureAsk } from './asMechCureAsk';
 import type { MechCure } from './getAllMechCures';
 
@@ -46,8 +47,8 @@ export const isMechCureCall = (
       return path === join(gitroot, '.agent/actors.yml');
     if (cure.kind !== ask.kind) return false;
     return cure.below.some((below) =>
-      getAllRootsOf({ below, gitroot, of: cure.kind }).some((root) =>
-        isWithin({ path, root }),
+      getAllRootsOf({ below, gitroot, of: cure.kind }).some(
+        (dir) => !isPathOutsideDir({ path, dir }),
       ),
     );
   });
@@ -70,7 +71,7 @@ const isCommandOfCure = (input: {
     getOneTailAfterBin({ words, bin: 'rhx' }) ??
     getOneTailAfterBin({ words, bin: 'rhachet' });
   if (!tail) return false;
-  const isHere = isWithin({ path: cwd, root: gitroot });
+  const isHere = !isPathOutsideDir({ path: cwd, dir: gitroot });
   if (cure.kind === 'init')
     return isHere && ['init', 'init --hooks'].includes(tail.join(' '));
   if (cure.kind !== 'verb') return false;
@@ -107,11 +108,6 @@ const getAllRootsOf = (input: {
       (name) => asPathRealOrNull({ path: join(own, name) }) ?? [],
     ),
   ];
-};
-
-const isWithin = (input: { path: string; root: string }): boolean => {
-  const from = relative(input.root, input.path);
-  return from === '' || (from !== '..' && !from.startsWith(`..${sep}`));
 };
 
 /**

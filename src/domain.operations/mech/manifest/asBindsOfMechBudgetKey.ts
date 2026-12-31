@@ -3,6 +3,7 @@ import {
   type MechBudgetKey,
   type MechBudgetValues,
 } from '@src/domain.objects/mech/MechBudgetKey';
+import { asMechBudgetValueQuoted } from '@src/domain.operations/mech/budget/asMechBudgetValueQuoted';
 
 import type { MechBudgetLayersValues } from './asMechManifestBudgetLayersOfYamlNode';
 
@@ -25,7 +26,7 @@ export const asBindsOfMechBudgetKey = (input: {
   const { key, skill, layers } = input;
   const ofSkill = skill?.values[key];
   if (skill && ofSkill)
-    return `skills.${skill.name}.budget.${key} = '${asWords(ofSkill)}'`;
+    return `skills.${skill.name}.budget.${key} = ${asMechBudgetValueQuoted({ value: ofSkill })}`;
 
   // a key that a skill alone may give has no other layer
   if (MECH_BUDGET_KEYS[key].givenBy === 'skill-alone') return 'no limit of it';
@@ -33,12 +34,9 @@ export const asBindsOfMechBudgetKey = (input: {
   // the role's own layers, then the repo's
   const ofDefault = layers.default[key];
   if (ofDefault)
-    return `budget.per.default.${key} = '${asWords(ofDefault)}' (the role's own)`;
+    return `budget.per.default.${key} = ${asMechBudgetValueQuoted({ value: ofDefault })} (the role's own)`;
   const ofMaximum = layers.maximum[key];
   if (ofMaximum)
-    return `budget.per.maximum.${key} = '${asWords(ofMaximum)}' (the role's own), or the repo's default, where it has one`;
+    return `budget.per.maximum.${key} = ${asMechBudgetValueQuoted({ value: ofMaximum })} (the role's own), or the repo's default, where it has one`;
   return "the repo's own, where .agent/budget.mech.yml has one";
 };
-
-const asWords = (value: string | object): string =>
-  typeof value === 'string' ? value : JSON.stringify(value);

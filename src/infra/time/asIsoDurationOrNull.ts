@@ -11,6 +11,8 @@ export const asIsoDurationOrNull = (input: {
   value: unknown;
 }): IsoDuration | null => {
   if (typeof input.value !== 'string') return null;
+
+  // a cast, since `iso-time` has none from plain text. it judges the text on the next line
   const words = input.value as IsoDuration;
   try {
     toMilliseconds(words);

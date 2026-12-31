@@ -8,10 +8,8 @@ import type {
   MechInvoked,
 } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechNotice } from '@src/domain.objects/mech/MechNotice';
-import {
-  asMechRecordText,
-  asMechRecordTree,
-} from '@src/domain.operations/mech/ledger/asMechRecordText';
+import { asMechRecordText } from '@src/domain.operations/mech/ledger/asMechRecordText';
+import { asMechRecordTree } from '@src/domain.operations/mech/ledger/asMechRecordTree';
 import {
   type MechLedgerCheck,
   setMechLedgerRecord,

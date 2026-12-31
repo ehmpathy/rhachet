@@ -55,6 +55,8 @@ describe('mech.refuse', () => {
         'systemctl start --user x.service',
         'systemctl --user enable --now x.timer',
         'systemctl --quiet --user restart x.service',
+        'systemctl --user --job-mode replace start x.service',
+        'systemctl -t service --user start x.service',
       ])
         then(`refused: ${line}`, () => {
           const said = call({ line, path });
@@ -85,6 +87,7 @@ describe('mech.refuse', () => {
         'systemctl --user status x.service',
         'systemctl --user stop x.service',
         'systemctl --user show -p "Main PID" start',
+        'systemctl --user -t start list-units',
         'systemctl is-active x.service',
       ])
         then(`the real one has it, args and exit: ${line}`, () => {

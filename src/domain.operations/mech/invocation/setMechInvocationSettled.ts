@@ -2,7 +2,7 @@ import { UnexpectedCodePathError } from 'helpful-errors';
 import type { IsoTimeStamp } from 'iso-time';
 
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
-import { asMechQuarantineDir } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
+import { asMechQuarantineDir } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineDir';
 import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike';
 import type {
   MechInvocationRecord,
@@ -24,13 +24,15 @@ import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getHomeDir } from '@src/infra/getHomeDir';
 
+import { release } from 'node:os';
 import { join } from 'node:path';
 import { asMechBreachOfInvocation } from './asMechBreachOfInvocation';
 import { asMechBreachText, type MechBreachTold } from './asMechBreachText';
 import { asMechInvocationOfFile } from './asMechInvocationOfFile';
+import { asMechKeysUnkeptText } from './asMechKeysUnkeptText';
 import { asMechLossText } from './asMechLossText';
 import { asMechOutcomeText } from './asMechOutcomeText';
-import { asMechOverheadSum } from './genMechOverheadMeter';
+import { asMechOverheadSum } from './asMechOverheadSum';
 import type { MechTreeDir } from './genMechTreeDir';
 
 /**
@@ -207,11 +209,31 @@ export const setMechInvocationSettled = async (
       text: outside,
       occurredAt: now,
     });
+
+  // a limit that this box did not keep. one in the fence of its invoker lacks naught: its writes count there
+  const unkept = asMechKeysUnkeptText({
+    skill,
+    trigg,
+    keys: told.unkept.flatMap(({ key, by }) => (by === 'box' ? [key] : [])),
+    kernel: release(),
+  });
+  if (unkept)
+    daoMechNotice.set({
+      place: { tree, runtime: dir },
+      notice: {
+        kind: 'invocation-unwatched',
+        occurredAt: now,
+        skill,
+        clone: told.clone,
+        text: unkept,
+      },
+    });
   return {
     text:
       [
         ...(text ? [text] : []),
         ...(outside ? [outside] : []),
+        ...(unkept ? [unkept] : []),
         ...(lost === null ? [] : losses.slice(-1)),
       ].join('') || null,
     check: own.check,

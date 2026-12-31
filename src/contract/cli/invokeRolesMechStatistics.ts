@@ -5,10 +5,8 @@ import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMech
 import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { getAllMechQuarantinesSeen } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
-import {
-  asMechReportHeadNodes,
-  asMechReportNoneNodes,
-} from '@src/domain.operations/mech/report/asMechReportHeadNodes';
+import { asMechReportHeadNodes } from '@src/domain.operations/mech/report/asMechReportHeadNodes';
+import { asMechReportNoneNodes } from '@src/domain.operations/mech/report/asMechReportNoneNodes';
 import { asMechStatisticsReadout } from '@src/domain.operations/mech/report/asMechStatisticsReadout';
 import {
   MECH_STATISTICS_BY,

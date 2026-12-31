@@ -182,7 +182,7 @@ describe('asMechBreachText', () => {
   });
 
   given('[case3] what it left', () => {
-    const PROC = { pid: 42, ageMs: 900, command: 'sleep 30', listens: [] };
+    const PROC = { pid: 42, command: 'sleep 30', listens: [] };
     const told: MechBreachTold = {
       breach: { kind: 'orphan' },
       also: [],

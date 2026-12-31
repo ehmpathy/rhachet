@@ -1,14 +1,14 @@
 import { asDurationInWords, getDuration, type IsoTimeStamp } from 'iso-time';
 
-import type { MechQuarantineSnooze } from '@src/domain.objects/mech/MechQuarantineSnooze';
 import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
+import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
 import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechInvokerText } from './asMechInvokerText';
 import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
-import { asMechStrikeText } from './asMechQuarantineRefusedText';
+import { asMechQuarantineSnoozeNodes } from './asMechQuarantineSnoozeNodes';
 import { asMechReachText } from './asMechReachText';
 import type {
   MechQuarantineNamed,
@@ -55,24 +55,12 @@ export const asMechQuarantineReadout = (input: {
             `lifted before = at ${liftedBefore.occurredAt}, by ${asMechInvokerText(liftedBefore)}`,
           ]
         : []),
-      ...(snooze ? asSnoozeNodes({ snooze }) : []),
+      ...(snooze ? asMechQuarantineSnoozeNodes({ snooze }) : []),
       ...(home?.kind === 'package' ? [`fix in = ${home.from}`] : []),
       { text: 'del with', below: [asMechQuarantineDelCall({ reach })] },
     ],
   };
 };
-
-/**
- * .what = till when a reminder is quiet, by whom, and why
- */
-export const asSnoozeNodes = (input: {
-  snooze: MechQuarantineSnooze;
-}): TreeNode[] => [
-  {
-    text: `snoozed till ${input.snooze.range.until}, by ${asMechInvokerText(input.snooze)}`,
-    below: [`why = ${input.snooze.reason}`],
-  },
-];
 
 const asSinceText = (input: {
   since: IsoTimeStamp;

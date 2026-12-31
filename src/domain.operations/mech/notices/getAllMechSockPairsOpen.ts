@@ -6,8 +6,6 @@ import type {
   MechSockRecipientRef,
 } from '@src/domain.objects/mech/MechSockEventRecord';
 import type { MechTriggInstalled } from '@src/domain.objects/mech/MechTriggInstalled';
-import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechSockRecipientText } from '@src/domain.operations/mech/triggs/socks/asMechSockEventsReadout';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
 import type { MechNoticeLook } from './genMechNoticeLook';
@@ -67,25 +65,3 @@ export const getAllMechSockPairsOpen = (
   }
   return pairs.all();
 };
-
-/** the same letters for as long as that pair is there */
-export const asAboutOfPair = (pair: MechSockPairOpen): string =>
-  [pair.recipient.trigg, pair.trigg8, pair.recipient.clone ?? 'tree'].join(' ');
-
-/** `sock://github.events · say.hello · for the tree` */
-export const asTextOfPair = (pair: MechSockPairOpen): string =>
-  [
-    pair.recipient.trigg,
-    pair.installed
-      ? asMechName({ address: pair.installed.skill })
-      : 'a trigg that is gone',
-    asMechSockRecipientText(pair.recipient),
-  ].join(' · ');
-
-/** what the last invocation of an event wrote, by the command that prints it */
-export const asPrintedNodesOfAt = (at: MechSockEventAtTrigg): string[] =>
-  at.invocation === null
-    ? []
-    : [
-        `what its last one printed = rhx roles mech ledger --invocation ${at.invocation}`,
-      ];

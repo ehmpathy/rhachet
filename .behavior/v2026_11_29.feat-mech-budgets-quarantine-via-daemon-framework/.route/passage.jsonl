@@ -636,3 +636,14 @@
 {"stone":"4.1.roadmap","status":"passed"}
 {"stone":"4.1.roadmap","status":"arrived","reason":"entered guard reviews"}
 {"stone":"4.1.roadmap","status":"passed"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.self","reason":"review.self required: has-pruned-yagni"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"promised","reason":"promised review.self: has-pruned-yagni"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.self","reason":"review.self required: has-pruned-backcompat"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"promised","reason":"promised review.self: has-pruned-backcompat"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.self","reason":"review.self required: has-consistent-mechanisms"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"promised","reason":"promised review.self: has-consistent-mechanisms"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.self","reason":"review.self required: has-consistent-conventions"}

@@ -6,7 +6,8 @@ import { MechKeeperBox } from '@src/domain.objects/mech/MechKeeperBox';
 
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { asMechKeeperBoxPath, daoMechKeeperBox } from '.';
+import { daoMechKeeperBox } from '.';
+import { asMechKeeperBoxPath } from './asMechKeeperBoxPath';
 
 const SKILL = 'skill://repo=.this/role=any/skill=use.testdb';
 const BOX = new MechKeeperBox({

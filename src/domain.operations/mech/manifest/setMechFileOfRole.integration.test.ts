@@ -43,6 +43,7 @@ describe('setMechFileOfRole', () => {
       text,
       file: 'mech.yml',
       owner: 'package',
+      by: 'role',
     });
     expect(faults).toEqual([]);
     expect(manifest).toEqual(MECH);

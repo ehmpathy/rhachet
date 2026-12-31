@@ -20,14 +20,14 @@ import {
 import { isFileLocked } from '@src/infra/lock/isFileLocked';
 import { asCountText } from '@src/utils/asCountText';
 
+import { asMechSockPairAbout } from './asMechSockPairAbout';
+import { asMechSockPairText } from './asMechSockPairText';
+import { asMechSockPrintedNodes } from './asMechSockPrintedNodes';
 import type {
   MechInvocationAliveSeen,
   MechNoticeLook,
 } from './genMechNoticeLook';
 import {
-  asAboutOfPair,
-  asPrintedNodesOfAt,
-  asTextOfPair,
   getAllMechSockPairsOpen,
   type MechSockPairOpen,
 } from './getAllMechSockPairsOpen';
@@ -61,7 +61,7 @@ export const getAllMechNoticesOfEventsWait = (
       clone !== null && look.view.clones.some(({ serial }) => serial === clone);
     return [
       {
-        about: asAboutOfPair(pair),
+        about: asMechSockPairAbout({ pair }),
         ...{ mark: null, to: 'brain', files: [] },
         whose: isCloneHere ? { kind: 'clone', clone } : { kind: 'everyone' },
         stand:
@@ -71,11 +71,11 @@ export const getAllMechNoticesOfEventsWait = (
         said: {
           kind: 'node',
           node: {
-            text: `${asTextOfPair(pair)} · ${asCountText({ count: late.length, of: 'event' })} not served`,
+            text: `${asMechSockPairText({ pair })} · ${asCountText({ count: late.length, of: 'event' })} not served`,
             below: [
               `the oldest came at ${first.event.observedAt}`,
               `the last one's why = ${last.at.cause ?? 'no wake has had it'}`,
-              ...asPrintedNodesOfAt(last.at),
+              ...asMechSockPrintedNodes({ at: last.at }),
               ...asCure({ pair, cause: last.at.cause }, look),
             ],
           },

@@ -1,11 +1,9 @@
 import { now } from 'iso-time';
 
 import type { ContextCli } from '@src/domain.objects/ContextCli';
-import {
-  execInitStep,
-  type InitStepFault,
-  sayInitStepBroke,
-} from '@src/domain.operations/init/execInitStep';
+import { execInitStep } from '@src/domain.operations/init/execInitStep';
+import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
+import { sayInitStepBroke } from '@src/domain.operations/init/sayInitStepBroke';
 import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 
 import type { MechKindsAsked } from './asMechKindsOfFlag';

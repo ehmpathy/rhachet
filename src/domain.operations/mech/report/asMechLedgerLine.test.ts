@@ -3,8 +3,9 @@ import { asIsoTimeStamp } from 'iso-time';
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 
-import { asMechLedgerLine, isWordsKept } from './asMechLedgerLine';
+import { asMechLedgerLine } from './asMechLedgerLine';
 import { asMechRecordCauses } from './asMechRecordCauses';
+import { isMechRecordWordsKept } from './isMechRecordWordsKept';
 
 const SKILL = 'skill://repo=surfschool/role=surfer/skill=wax.board';
 const at = asIsoTimeStamp('2026-12-29T14:02:00.000Z');
@@ -204,11 +205,11 @@ describe('asMechLedgerLine', () => {
         trigg8: '5c1f09aa',
       },
     });
-    expect(isWordsKept({ record: tick })).toEqual(true);
+    expect(isMechRecordWordsKept({ record: tick })).toEqual(true);
     expect(asMechLedgerLine({ record: tick })).toMatch(/ · 0a1b2c3d-1402-1$/);
-    expect(isWordsKept({ record: genSampleMechRecord({ at: '14:02' }) })).toBe(
-      false,
-    );
+    expect(
+      isMechRecordWordsKept({ record: genSampleMechRecord({ at: '14:02' }) }),
+    ).toBe(false);
   });
 });
 

@@ -9,10 +9,8 @@ import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantin
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
 import { asMechLedgerLine } from '@src/domain.operations/mech/report/asMechLedgerLine';
 import { asMechRecordCauses } from '@src/domain.operations/mech/report/asMechRecordCauses';
-import {
-  asMechReportHeadNodes,
-  asMechReportNoneNodes,
-} from '@src/domain.operations/mech/report/asMechReportHeadNodes';
+import { asMechReportHeadNodes } from '@src/domain.operations/mech/report/asMechReportHeadNodes';
+import { asMechReportNoneNodes } from '@src/domain.operations/mech/report/asMechReportNoneNodes';
 import {
   getOneMechInvocationSeen,
   type MechWords,

@@ -158,7 +158,11 @@ skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
   meanwhile: what it last had, till it is fixed
 
 skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
-  its \`when\` is "amid". it is \`before\`, \`after\`, or left out for both
+  its \`when\` is "amid". it is \`before\`, \`after\`, or left out, which is \`before\`
+  meanwhile: what it last had, till it is fixed
+
+skipped · line 7 · triggs.hook[hook://brain.onBoot · rhx eco.lint]
+  its pattern 'startup' names no boot, so it would never run. a boot is \`SessionStart\`, \`PreCompact\`, \`PostCompact\`, as \`filter: { what: 'PostCompact' }\`, or \`filter: null\` for every one
   meanwhile: what it last had, till it is fixed
 
 skipped · line 6 · triggs.hook[hook://brain.onTools · rhx eco.lint]

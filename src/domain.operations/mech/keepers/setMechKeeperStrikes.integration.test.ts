@@ -16,7 +16,7 @@ import { delAllMechQuarantineOrders } from '@src/domain.operations/mech/quaranti
 import { getAllMechQuarantineOrdersPicked } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersPicked';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { getOneCgroupOoms } from '@src/infra/cgroup/getOneCgroupOoms';
-import { getTextOfCgroup } from '@src/infra/cgroup/getTextOfCgroup';
+import { getOneCgroupText } from '@src/infra/cgroup/getOneCgroupText';
 import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
 import { getAllJournalOomKills } from '@src/infra/systemd/getAllJournalOomKills';
 import { isSystemdUnitMasked } from '@src/infra/systemd/isSystemdUnitMasked';
@@ -158,7 +158,7 @@ describe('setMechKeeperStrikes', () => {
           await getUntilSo(
             () =>
               Number(
-                getTextOfCgroup({ node: sample.nodeOf(), file: 'pids.peak' }),
+                getOneCgroupText({ node: sample.nodeOf(), file: 'pids.peak' }),
               ) >= 9,
           );
           const settled = await look();

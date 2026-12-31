@@ -194,6 +194,8 @@ pub struct Told {
     pub verdict: Option<(String, Option<String>)>,
     /// each key that no one could bind it by
     pub unkept: Vec<String>,
+    /// why: the box, where it is so of any one of them. none where each key was kept
+    pub unkept_by: Option<UnkeptBy>,
     /// each process it left alive, by its program and first word
     pub left: Vec<String>,
     /// by name. the first one that a name was given stands
@@ -209,6 +211,14 @@ pub struct Told {
     pub box_now: BoxNow,
     /// how often a settler was tried
     pub settles: u64,
+}
+
+/// why a key binds it not
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum UnkeptBy {
+    /// it is in its invoker's fence, and its writes are that one's
+    Fence,
+    Box,
 }
 
 /// was its box shut with it in there, by an order?
@@ -277,7 +287,14 @@ impl Told {
                     told.verdict = Some((at(1), some_at(2)));
                     told.stage = told.stage.max(Stage::OnWayOut);
                 }
-                "unkept" => told.unkept.push(at(1)),
+                "unkept" => {
+                    told.unkept.push(at(1));
+                    let by = match at(2).as_str() {
+                        "fence" => UnkeptBy::Fence,
+                        _ => UnkeptBy::Box,
+                    };
+                    told.unkept_by = told.unkept_by.max(Some(by));
+                }
                 "left" => told.left.push(at(1)),
                 "figure" => {
                     if let Ok(count) = at(2).parse() {

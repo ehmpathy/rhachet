@@ -2,7 +2,8 @@ import { asIsoTimeStamp, type IsoDuration } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
 import { asMechCronCalendar } from './asMechCronCalendar';
-import { asMechCronTick, getMechCronTicksBetween } from './asMechCronTick';
+import { asMechCronTick } from './asMechCronTick';
+import { getOneMechCronTickCount } from './getOneMechCronTickCount';
 
 const CALENDARS: [IsoDuration, string][] = [
   ['PT1M', '*-*-* *:*:00 UTC'],
@@ -90,7 +91,7 @@ describe('asMechCronTick', () => {
     when('[t1] a box slept through some of them', () => {
       then('how many there were is known, with the last one', () => {
         const between = (after: string, until: string): number =>
-          getMechCronTicksBetween({
+          getOneMechCronTickCount({
             period: 'PT1H',
             after: asIsoTimeStamp(after),
             until: asIsoTimeStamp(until),

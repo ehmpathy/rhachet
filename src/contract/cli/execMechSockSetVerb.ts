@@ -18,12 +18,10 @@ import { setMechSockEventsAgain } from '@src/domain.operations/mech/triggs/socks
 import { setMechSocksAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksAsked';
 import { getAllOfStdin } from '@src/infra/stdin/getAllOfStdin';
 
-import {
-  asMechSockEventsPickOfFlags,
-  asMechSockOfWord,
-  asMechSockRecipientOfFlag,
-  type MechSockEventFlags,
-} from './asMechSockEventFlags';
+import { asMechSockEventsPickOfFlags } from './asMechSockEventsPickOfFlags';
+import { asMechSockOfWord } from './asMechSockOfWord';
+import { asMechSockRecipientOfFlag } from './asMechSockRecipientOfFlag';
+import type { MechSockEventFlags } from './setMechSockEventFlagsInto';
 import { withMechVerb } from './withMechVerb';
 
 export interface MechSockSetFlags extends MechSockEventFlags {
@@ -108,22 +106,36 @@ const setOneEventSent = async (
   throw asMechSockRefusedError({
     ...{ recipient, line, reply },
     tree: tree.tree,
-    takers:
-      reply.cause === 'no-recipient'
-        ? await getAllTakers({ trigg }, context)
-        : [],
+    ...(CAUSES_OF_WHO.includes(reply.cause)
+      ? await getWhoIsOnSock({ recipient }, context)
+      : { takers: [], filters: [] }),
   });
 };
 
-/** the clones that could take it */
-const getAllTakers = async (
-  input: Pick<MechSockRecipientRef, 'trigg'>,
+/** the causes whose fix is told by who is on the sock. no other pays for that look, a flood past the rate least */
+const CAUSES_OF_WHO: string[] = ['no-recipient', 'no-sock', 'no-kind'];
+
+/**
+ * .what = the clones that could take an event that this recipient can't, and what the triggs on its sock want
+ *
+ * .note = none for a tree whose own role reads the sock: then its unit is what lacks, for each clone too
+ */
+const getWhoIsOnSock = async (
+  input: { recipient: MechSockRecipientRef },
   context: Pick<ContextMechSock, 'cli'>,
-): Promise<string[]> => {
+): Promise<{ takers: string[]; filters: string[] }> => {
+  const { trigg, clone } = input.recipient;
   const mechs = await getAllMechsOfRepo({}, context.cli);
   const view = await getOneMechTriggsView({ mechs }, context.cli);
-  const { clones } = getAllMechSockClones({ ...input, view }, context.cli);
-  return clones.flatMap(({ address }) => [address]);
+  const on = getAllMechSockClones({ trigg, view }, context.cli);
+  const clones = clone === null && on.tree === 'on' ? [] : on.clones;
+  const filters = view.declared.flatMap((one) =>
+    one.trigg === trigg && one.filter !== null ? [one.filter] : [],
+  );
+  return {
+    takers: clones.flatMap(({ address }) => [address]),
+    filters: [...new Set(filters)],
+  };
 };
 
 const setEventsAgain = async (

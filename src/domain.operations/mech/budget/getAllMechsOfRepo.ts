@@ -19,10 +19,8 @@ import { asRoleMechManifestModded } from '@src/domain.operations/mech/manifest/a
 import { asRoleMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRoleMechManifestOfYaml';
 import { asRoleMechsOfManifest } from '@src/domain.operations/mech/manifest/asRoleMechsOfManifest';
 import { asTriggsAllowed } from '@src/domain.operations/mech/manifest/asTriggsAllowed';
-import {
-  getAllMechManifestsOfRepo,
-  getAllRoleRefsWithDir,
-} from '@src/domain.operations/mech/manifest/getAllMechManifestsOfRepo';
+import { getAllMechManifestsOfRepo } from '@src/domain.operations/mech/manifest/getAllMechManifestsOfRepo';
+import { getAllRoleRefsWithDir } from '@src/domain.operations/mech/manifest/getAllRoleRefsWithDir';
 import { getOneRoleMechFileReadFound } from '@src/domain.operations/mech/manifest/getOneRoleMechFileReadFound';
 import { getOneSkillOfInvoke } from '@src/domain.operations/mech/manifest/getOneSkillOfInvoke';
 
@@ -112,6 +110,7 @@ export const getAllMechsOfRepo = async (
                 text: textLast,
                 file: read.file,
                 owner: 'here',
+                by: now === status.mod ? 'mod' : 'role',
               }).manifest,
       });
       return { ...kept, lost: read.lost };

@@ -2,11 +2,11 @@ import { getDuration, type IsoTimeStamp } from 'iso-time';
 
 import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
-import { isWordsKept } from '@src/domain.operations/mech/report/asMechLedgerLine';
 import { asMechOutcomeWords } from '@src/domain.operations/mech/report/asMechOutcomeWords';
+import { isMechRecordWordsKept } from '@src/domain.operations/mech/report/isMechRecordWordsKept';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
-import { asRoleTriggTexts } from './asRoleTriggNodes';
+import { asRoleTriggTexts } from './asRoleTriggTexts';
 import type { MechTriggSeen } from './getAllMechTriggsSeen';
 
 /**
@@ -45,7 +45,7 @@ export const asMechTriggsReadout = (input: {
         below: [
           ...(isTwin && invoke ? [`its call = ${invoke}`] : []),
           ...(one.kind === 'declared' && one.run.lack ? [one.run.lack] : []),
-          ...(last && isWordsKept({ record: last })
+          ...(last && isMechRecordWordsKept({ record: last })
             ? [
                 `what it wrote = rhx roles mech ledger --invocation ${last.slug}`,
               ]

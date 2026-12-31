@@ -4,7 +4,7 @@ import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 
-import { getTextOfCgroup } from './getTextOfCgroup';
+import { getOneCgroupText } from './getOneCgroupText';
 
 /**
  * .what = what the kernel counts of one node, with all that is below it
@@ -48,7 +48,7 @@ export const getOneCgroupUsage = (input: {
   const stat = getFileStatOrNull({ path: input.node });
   if (!stat?.isDirectory()) return null;
   const textOf = (file: string): string =>
-    getTextOfCgroup({ node: input.node, file });
+    getOneCgroupText({ node: input.node, file });
   const [cpu, ram] = [textOf('cpu.stat'), textOf('memory.stat')];
   const [file, shmem] = [
     getOneFigure({ text: ram, name: 'file' }),

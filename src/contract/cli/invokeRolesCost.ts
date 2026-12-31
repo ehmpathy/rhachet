@@ -379,7 +379,7 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
 
       // loaded once it is asked for: the hook that checks each boot at each stop needs none of it
       // .note = each readout of the boot ends blank, so no line is owed between the two halves
-      const { emitMechCost } = await import('./invokeRolesMechCost');
+      const { emitMechCost } = await import('./emitMechCost');
       await emitMechCost({
         command,
         flags: {

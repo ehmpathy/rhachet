@@ -1,7 +1,7 @@
 import type { IsoDuration } from 'iso-time';
 
-import { MECH_SOCKS_DIR } from '@src/access/daos/daoMechSockEvent';
 import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
+import { MECH_SOCKS_DIR } from '@src/domain.objects/mech/MECH_SOCKS_DIR';
 import type { MechUnit } from '@src/domain.objects/mech/MechUnit';
 import { findsertAgentEphemeralGitignore } from '@src/domain.operations/invoke/link/findsertAgentEphemeralGitignore';
 import { execSystemctlUser } from '@src/infra/systemd/execSystemctlUser';

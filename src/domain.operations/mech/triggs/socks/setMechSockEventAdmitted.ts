@@ -1,12 +1,12 @@
-import { toMillisecondsSinceEpoch } from 'iso-time';
+import { asIsoTimeStamp, toMillisecondsSinceEpoch } from 'iso-time';
 
 import {
   daoMechSockEvent,
-  MECH_SOCKS_DIR,
   type MechSockCount,
 } from '@src/access/daos/daoMechSockEvent';
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
+import { MECH_SOCKS_DIR } from '@src/domain.objects/mech/MECH_SOCKS_DIR';
 import { MechSockEventRecord } from '@src/domain.objects/mech/MechSockEventRecord';
 import { findsertAgentEphemeralGitignore } from '@src/domain.operations/invoke/link/findsertAgentEphemeralGitignore';
 import type { MechLedgerCheck } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
@@ -144,7 +144,7 @@ const getCountOfDir = (
     Math.floor(toMillisecondsSinceEpoch(observedAt) / 60_000) === minute;
   const recent = daoMechSockEvent.get.writtenSince({
     ...ref,
-    sinceMs: minute * 60_000,
+    since: asIsoTimeStamp(new Date(minute * 60_000)),
   });
   const { events } = daoMechSockEvent.get.open(ref);
   return {

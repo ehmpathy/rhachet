@@ -2,7 +2,7 @@ import { ConstraintError } from 'helpful-errors';
 
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import { asRoleRefOfSlashed } from '@src/domain.operations/mech/address/asRoleRefOfSlashed';
-import { getAllRoleRefsWithDir } from '@src/domain.operations/mech/manifest/getAllMechManifestsOfRepo';
+import { getAllRoleRefsWithDir } from '@src/domain.operations/mech/manifest/getAllRoleRefsWithDir';
 import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditDistance';
 
 /**

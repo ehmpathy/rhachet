@@ -1,6 +1,8 @@
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
+import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asMechQuarantineRefusedText } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefusedText';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
+import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 
 import { asMechOutcomeText } from './asMechOutcomeText';
 
@@ -27,7 +29,13 @@ export const asMechInvocationToldText = (
   const [marker] = isQuarantined
     ? getAllMechQuarantineOrdersInReach(input, context)
     : [];
-  if (marker)
-    return asMechQuarantineRefusedText({ skill, trigg, tree, marker });
+  if (marker) {
+    const mech = asMechOfAddress({ address: skill });
+    const home = getOneRoleHomeRepo({
+      ref: { repo: mech?.repo ?? '.this' },
+      gitroot: tree,
+    });
+    return asMechQuarantineRefusedText({ skill, trigg, tree, marker, home });
+  }
   return asMechOutcomeText({ skill, trigg, outcome, report: null });
 };

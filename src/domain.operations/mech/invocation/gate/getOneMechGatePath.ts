@@ -1,6 +1,5 @@
 import { getAllBinPathsOf } from '@src/infra/bin/getAllBinPathsOf';
-
-import { accessSync, constants } from 'node:fs';
+import { isProgram } from '@src/infra/host/isProgram';
 
 /**
  * .what = why no gate can be used here
@@ -30,19 +29,6 @@ export const getOneMechGatePath = (
 ): { path: string; lack: null } | { path: null; lack: MechGateLack } => {
   if (options.platform !== 'linux' || options.arch !== 'x64')
     return { path: null, lack: 'arch' };
-  const path = options.paths.find(isProgram);
+  const path = options.paths.find((one) => isProgram({ path: one }));
   return path ? { path, lack: null } : { path: null, lack: 'absent' };
-};
-
-/**
- * .what = may this person run it?
- */
-const isProgram = (path: string): boolean => {
-  try {
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    // whatever keeps us from it, it is no program of ours to run
-    return false;
-  }
 };

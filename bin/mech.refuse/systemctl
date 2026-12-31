@@ -3,12 +3,21 @@
 # .why  = see ../mech.refuse.sh
 . "${0%/*}/../mech.refuse.sh"
 
-# the verb is the first word that is no flag, wherever `--user` stands
+# the verb is the first word that is no flag, nor the value of one, wherever `--user` stands
 whose=''
 verb=''
+is_value=''
 for word in "$@"; do
+  if [ -n "$is_value" ]; then
+    is_value=''
+    continue
+  fi
   case "$word" in
     --user) whose='user' ;;
+    -[tpPsnoHM] | --type | --state | --property | --signal | --lines | --output | --host | --machine | --root | --image | \
+      --job-mode | --kill-whom | --kill-value | --what | --timestamp | --message | --preset-mode | --check-inhibitors)
+      is_value='yes'
+      ;;
     -*) ;;
     *) [ -z "$verb" ] && verb="$word" ;;
   esac

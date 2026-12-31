@@ -30,7 +30,7 @@ a marker that will not parse reads as quarantined, since a marker that cannot be
 
 ## .3 a full event ledger
 
-`rhx set sock://github.events` exits 2 with `ledger full of unrun events`. the ledger keeps each unrun event, and
+`rhx set sock://github.events` exits 2, and says that the events that wait there have `MiB 10`, all that they may. the ledger keeps each unrun event, and
 evicts only events that are done. so each is owed an invocation.
 
 1. see what waits: `rhx get sock://github.events`; each unrun event shows `kept`
@@ -47,8 +47,8 @@ the cap is rhachet's own, `'MiB 10'` per stream, the same for every sock. a role
 ## .4 an unwatched box
 
 a box with no delegated cgroup (ci, a container, an ssh login) cannot cap an invocation. each invocation goes on with no limit,
-and its record says `unwatched`. where a budget reaches the invocation, one stderr line names the cause, and the stop names it once per
-turn; where none does, naught is said. a quarantine marker still refuses there.
+and its record says `unwatched`. where a budget reaches the invocation, one stderr line names the cause, and the next stop, or a boot before
+it, names it once more; where none does, naught is said. a quarantine marker still refuses there.
 
 1. see where the shell sits: `cat /proc/self/cgroup`. an invocation is capped only under `user@<uid>.service`; an ssh login sits
    beside it, in `session-<n>.scope`
@@ -57,7 +57,7 @@ turn; where none does, naught is said. a quarantine marker still refuses there.
    install there; `rhx init --mechs crons` exits 0 and names the skip
 
 on any other box, one cap may be beyond its kernel (a disk key on an old one). the skill runs, its other caps bind, its
-record names that key, and the stop names it once per turn. drop the key, or accept it.
+record names that key, and the next stop, or a boot before it, names it once. drop the key, or accept it.
 
 ⇒ see also: `howto.declare-a-mech.md`, and `../domain=roles.mech.skills.keepers/define.keeper.md` for a process that
 lands outside its keeper's box.

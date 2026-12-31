@@ -6,7 +6,7 @@ import {
 } from '@src/.test/assets/genSampleMechTriggs';
 import { asMechTreeOfUnitText } from '@src/domain.operations/mech/sum/asMechTreeOfUnitText';
 
-import { asMechTriggsOfUnitText } from './asMechTriggLine';
+import { asMechTriggsOfUnitText } from './asMechTriggsOfUnitText';
 import { asMechUnitsOfTriggs } from './asMechUnitsOfTriggs';
 import { asMechUnitTexts } from './asMechUnitTexts';
 

@@ -266,6 +266,9 @@ describe('mech.gate, a skill called from inside a disk fence', () => {
         const known = join(gate.runtimeOfTree, '..', 'disk');
         expect(readFileSync(known, 'utf8')).toEqual('kept\n');
         writeFileSync(known, 'unkept\n');
+
+        // a settler tells of it, and writes its record too
+        gate.setPeerReal();
         const said = await gate.joinHook({ does: 'echo plain' }).said;
         writeFileSync(known, 'kept\n');
         expect(said.stdout).toEqual('plain\n');

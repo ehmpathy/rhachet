@@ -3,6 +3,7 @@ import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFau
 import type { RoleMechManifest } from '@src/domain.objects/mech/RoleMechManifest';
 
 import { asMechFileLost } from './asMechFileLost';
+import { asRoleMechFileUnread } from './asRoleMechFileUnread';
 import { asRoleMechManifestOfYaml } from './asRoleMechManifestOfYaml';
 import { getOneMechFileText } from './getOneMechFileText';
 
@@ -13,37 +14,12 @@ export const getOneRoleMechFileRead = (input: {
   gitroot: string;
   file: string;
   owner: MechManifestFault['owner'];
+  by: 'role' | 'mod';
 }): MechFileRead<RoleMechManifest> | null => {
-  const { file, owner } = input;
+  const { file, owner, by } = input;
   const { text, lack } = getOneMechFileText(input);
   if (lack !== null) return asRoleMechFileUnread({ file, owner, what: lack });
   if (text === null) return null;
-  const read = asRoleMechManifestOfYaml({ text, file, owner });
+  const read = asRoleMechManifestOfYaml({ text, file, owner, by });
   return { file, text, ...read, lost: asMechFileLost(read) };
 };
-
-/**
- * .what = a role's file that is owed and can't be read, with why
- */
-export const asRoleMechFileUnread = (input: {
-  file: string;
-  owner: MechManifestFault['owner'];
-  what: string;
-}): MechFileRead<RoleMechManifest> => ({
-  file: input.file,
-  text: null,
-  manifest: {},
-  places: {},
-  faults: [
-    {
-      answer: 'unread',
-      file: input.file,
-      line: null,
-      place: '',
-      what: input.what,
-      binds: 'what it last had, till it is fixed',
-      owner: input.owner,
-    },
-  ],
-  lost: 'whole',
-});

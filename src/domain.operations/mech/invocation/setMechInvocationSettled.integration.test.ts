@@ -12,7 +12,13 @@ import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 
-import { chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 type Gate = Awaited<ReturnType<typeof genSampleMechGate>>;
@@ -210,6 +216,50 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
         });
         expect([strikesOf(clone), strikesOf(null)]).toEqual([1, 0]);
       });
+    });
+  });
+
+  given('[case7] a disk key, on a box known to keep none', () => {
+    const gate = useBeforeAll(async () => {
+      const made = await genSampleMechGate({
+        slug: 'settle-unkept',
+        files: {
+          own: [
+            "skills: { say.hello: { budget: { iron: { disk: { size: 'MiB 1' } } } } }",
+          ],
+          mod: [],
+        },
+      });
+      made.setPeerReal();
+      return made;
+    });
+    afterAll(() => gate.teardown());
+    when('[t0] it is called', () => {
+      then(
+        'it runs, unstruck, and which key was off is told now and at the stop',
+        async () => {
+          const known = join(gate.runtimeOfTree, '..', 'disk');
+          await gate.invoke({ does: 'exit 0' });
+          writeFileSync(known, 'unkept\n');
+          const said = await gate.invoke({ does: 'exit 0' });
+          writeFileSync(known, 'kept\n');
+          expect(said).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });
+          expect(said.say).toContain(
+            '⚠️ rhx say.hello ran without iron.disk.size, since this box did not keep it\n',
+          );
+          expect(gate.getAllRecords()).toMatchObject([
+            { report: { unkept: [] }, strike: null },
+            { report: { unkept: ['iron.disk.size'] }, strike: null },
+          ]);
+          expect(
+            daoMechNotice.get.all({
+              place: { tree: gate.repo.gitroot, runtime: gate.runtimeOfTree },
+            }),
+          ).toMatchObject([
+            { notice: { kind: 'invocation-unwatched', text: said.say } },
+          ]);
+        },
+      );
     });
   });
 

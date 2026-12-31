@@ -1,7 +1,9 @@
-import { isAlias, isMap, isNode, isScalar, isSeq, type Node } from 'yaml';
+import { isMap, isScalar, type Node } from 'yaml';
 
+import { asMechYamlNodeMeant } from './asMechYamlNodeMeant';
 import { asMechYamlNodeWords } from './asMechYamlNodeWords';
 import type { MechYaml } from './asMechYamlOfText';
+import { getOneMechYamlNodeLine } from './getOneMechYamlNodeLine';
 
 /**
  * .what = one key of a group, or one trigg of a list, with the line it is on
@@ -32,58 +34,9 @@ export const getAllMechYamlPairs = (input: {
   return {
     pairs: Array.from(node.items, ({ key, value }) => ({
       key: isScalar(key) ? String(key.value) : String(key),
-      node: asNodeMeant({ node: value, yaml }),
-      line: getOneLineOfNode({ node: key, yaml }),
+      node: asMechYamlNodeMeant({ node: value, yaml }),
+      line: getOneMechYamlNodeLine({ node: key, yaml }),
     })),
     lack: null,
   };
-};
-
-/**
- * .what = the items of a list, or why it is none; a blank one has no items
- */
-export const getAllMechYamlItems = (input: {
-  node: Node | null;
-  yaml: MechYaml;
-}):
-  | { items: Omit<MechYamlPair, 'key'>[]; lack: null }
-  | { items: null; lack: string } => {
-  const { node, yaml } = input;
-  if (!node) return { items: [], lack: null };
-  if (!isSeq(node))
-    return {
-      items: null,
-      lack: `it is ${asMechYamlNodeWords({ node })}, where a list goes. start each trigg with \`- source:\``,
-    };
-  return {
-    items: Array.from(node.items, (item) => ({
-      node: asNodeMeant({ node: item, yaml }),
-      line: getOneLineOfNode({ node: item, yaml }),
-    })),
-    lack: null,
-  };
-};
-
-/**
- * .what = the node that is meant: what an alias names, and null for a blank
- */
-const asNodeMeant = (input: { node: unknown; yaml: MechYaml }): Node | null => {
-  if (!isNode(input.node)) return null;
-  const { node: named } = input;
-  const node = isAlias(named)
-    ? input.yaml.aliases.find((one) => one.alias === named)?.node
-    : named;
-  if (!node || (isScalar(node) && node.value === null)) return null;
-  return node;
-};
-
-/**
- * .what = the line a node starts on
- */
-const getOneLineOfNode = (input: {
-  node: unknown;
-  yaml: MechYaml;
-}): number | null => {
-  if (!isNode(input.node) || !input.node.range) return null;
-  return input.yaml.lines.linePos(input.node.range[0]).line || null;
 };

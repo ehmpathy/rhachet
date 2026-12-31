@@ -79,10 +79,24 @@ describe('asMechInvocationOfFile', () => {
         ).toEqual([
           {
             pid: 42,
-            ageMs: 900,
             command: 'a\tb 5% %41',
             listens: ['port 80', 'unix /x'],
           },
+        ]);
+      });
+    });
+  });
+
+  given('[case7] keys that did not bind it', () => {
+    when('[t0] one is of its invoker’s fence, and one of the box', () => {
+      then('each says why', () => {
+        expect(
+          asMechInvocationOfFile({
+            text: `${BIRTH}unkept\tiron.ram.size\nunkept\tiron.disk.size\tfence\nunkept\tmoon.phase\n`,
+          })?.unkept,
+        ).toEqual([
+          { key: 'iron.ram.size', by: 'box' },
+          { key: 'iron.disk.size', by: 'fence' },
         ]);
       });
     });

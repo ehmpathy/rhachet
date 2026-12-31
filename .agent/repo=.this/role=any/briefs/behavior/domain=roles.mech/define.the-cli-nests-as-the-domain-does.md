@@ -58,8 +58,9 @@ naught. on the cli it names only what spans them.
   ```
   🔭 get hook://brain.onStop
      └─ triggs
-        ├─ skill://repo=bhrain/role=driver/skill=route.drive · ended · 0.4s wall
-        └─ skill://repo=ehmpathy/role=mechanic/skill=git.release · quarantined 2h
+        ├─ skill://repo=bhrain/role=driver/skill=route.drive · last ended, 3m ago · wall 0.4s
+        └─ skill://repo=ehmpathy/role=mechanic/skill=tide.watch · quarantined · last ended, 2h ago · wall 2s
+           └─ quarantined          # below it: where, since when, why, by whom, and the `del` that lifts it
   ```
 
 - `--since` takes an `IsoDuration`: `--since PT24H`, `--since P7D`. `statistics --by skill|trigg|clone|role`

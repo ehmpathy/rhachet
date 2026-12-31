@@ -27,12 +27,12 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { asMechQuarantineOrderOfText } from './asMechQuarantineOrderOfText';
 import {
   asMechQuarantineDir,
-  asMechQuarantineOrderPath,
   type MechQuarantinePlace,
-} from './asMechQuarantineOrderPath';
+} from './asMechQuarantineDir';
+import { asMechQuarantineOrderOfText } from './asMechQuarantineOrderOfText';
+import { asMechQuarantineOrderPath } from './asMechQuarantineOrderPath';
 import { asMechQuarantineReachOfPath } from './asMechQuarantineReachOfPath';
 
 /**

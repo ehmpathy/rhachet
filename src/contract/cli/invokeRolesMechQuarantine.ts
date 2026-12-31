@@ -9,11 +9,9 @@ import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddre
 import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/quarantine/asMechQuarantineDelCall';
-import {
-  asMechQuarantineReadout,
-  asSnoozeNodes,
-} from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
+import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { asMechQuarantineReasonChecked } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonChecked';
+import { asMechQuarantineSnoozeNodes } from '@src/domain.operations/mech/quarantine/asMechQuarantineSnoozeNodes';
 import { asMechReachText } from '@src/domain.operations/mech/quarantine/asMechReachText';
 import { delAllMechQuarantineOrders } from '@src/domain.operations/mech/quarantine/delAllMechQuarantineOrders';
 import {
@@ -30,10 +28,8 @@ import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditD
 import { asCliActMode } from './asCliActMode';
 import { asIsoDurationOfFlag } from './asIsoDurationOfFlag';
 import { asMechPickOfFlags } from './asMechPickOfFlags';
-import {
-  type ContextMechVerb,
-  getOneMechTreeDirOfVerb,
-} from './genContextMechVerb';
+import type { ContextMechVerb } from './genContextMechVerb';
+import { getOneMechTreeDirOfVerb } from './getOneMechTreeDirOfVerb';
 import { withMechVerb } from './withMechVerb';
 
 /** what each of its verbs picks by, and how it answers */
@@ -266,7 +262,7 @@ export const invokeRolesMechQuarantine = (input: {
           return {
             head: '⚡ roles mech quarantine snooze',
             nodes: [
-              ...asSnoozeNodes({ snooze }),
+              ...asMechQuarantineSnoozeNodes({ snooze }),
               {
                 text: 'quiet at each stop in this worktree, and still refused',
                 below: reaches.flatMap(asReachNodes),

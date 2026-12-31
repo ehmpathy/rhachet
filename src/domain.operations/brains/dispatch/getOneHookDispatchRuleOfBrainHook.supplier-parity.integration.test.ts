@@ -14,6 +14,9 @@ import { getOneHookDispatchRuleOfBrainHook } from './getOneHookDispatchRuleOfBra
  *   supplier once placed each hook. the two must agree, or a role hook fires under another event
  *   than it did before the dispatcher. this suite goes red the day the supplier places a shape
  *   differently (e.g. `when: 'after'` under PostToolUse), so core follows it in the same change
+ *
+ * .note = a boot with a filter is left out on purpose: the supplier puts `PostCompact` where claude has
+ *   `compact`, so such a hook never ran. core's own matcher is proven in the unit test
  */
 const HOOK_SHAPES: Array<{ description: string; hook: BrainHook }> = [
   {
@@ -23,17 +26,6 @@ const HOOK_SHAPES: Array<{ description: string; hook: BrainHook }> = [
       event: 'onBoot',
       command: 'echo boot',
       timeout: 'PT5S',
-    }),
-  },
-  {
-    description:
-      'an onBoot hook keyed on a session source (`PostCompact`), as a live role declares',
-    hook: new BrainHook({
-      author: 'repo=test/role=tester',
-      event: 'onBoot',
-      command: 'echo postcompact',
-      timeout: 'PT5S',
-      filter: { what: 'PostCompact' },
     }),
   },
   {

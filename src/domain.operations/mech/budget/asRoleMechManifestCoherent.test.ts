@@ -4,11 +4,16 @@ import { asRoleMechManifestOfYaml } from '@src/domain.operations/mech/manifest/a
 
 import { asRoleMechManifestCoherent } from './asRoleMechManifestCoherent';
 
-const asRead = (lines: string[], owner: 'here' | 'package' = 'here') =>
+const asRead = (
+  lines: string[],
+  owner: 'here' | 'package' = 'here',
+  by: 'role' | 'mod' = 'role',
+) =>
   asRoleMechManifestOfYaml({
     text: lines.join('\n'),
     file: owner === 'here' ? 'mine.yml' : 'theirs.yml',
     owner,
+    by,
   });
 
 const asCoherent = (input: {
@@ -18,7 +23,7 @@ const asCoherent = (input: {
 }) => {
   const role = asRead(input.role, input.mod ? 'package' : 'here');
   const { manifest, places } = input.mod
-    ? asRoleMechManifestModded({ role, mod: asRead(input.mod) })
+    ? asRoleMechManifestModded({ role, mod: asRead(input.mod, 'here', 'mod') })
     : role;
   return asRoleMechManifestCoherent({
     manifest,

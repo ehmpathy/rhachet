@@ -32,7 +32,7 @@ with no `--output`, the same command shows the schedule to a person:
    ├─ last tick = 2026-12-29T[time 2]
    ├─ next tick = 2026-12-29T[time 3]
    └─ triggs
-      └─ skill://repo=ehmpathy/role=mechanic/skill=git.repo.bundle · ended · 1.2s wall
+      └─ skill://repo=ehmpathy/role=mechanic/skill=git.repo.bundle · last ended, 12m ago · wall 1.2s
 ```
 
 ## .when to choose it
@@ -75,7 +75,7 @@ checks an upstream for change is a poller; subscribe a sock to that upstream's s
 
 ## .the address
 
-`cron://<IsoDuration>`, one duration, counted from one fixed Monday, [time 1] UTC.
+`cron://<IsoDuration>`, one duration, counted from one fixed Monday, 1970-01-05 at midnight UTC.
 
 | you want | write |
 |---|---|
@@ -88,6 +88,7 @@ checks an upstream for change is a poller; subscribe a sock to that upstream's s
 - the count starts from that one Monday everywhere, so `P2D` or `PT7H` stays its true length across a week's end, and every
   box agrees on each tick
 - `P1M` and `P1Y` are refused: a month and a year vary in length
+- a period is whole minutes, one at least, so `PT30S` is refused. it is written one way: `PT60M` is refused, and `PT1H` named
 - a tick at a set hour of your own timezone has no address yet
 
 ## .its budget

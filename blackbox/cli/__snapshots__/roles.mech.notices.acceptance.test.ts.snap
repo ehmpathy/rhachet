@@ -47,4 +47,4 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 "
 `;
 
-exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t6] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"🪝 1 left alive by the shell of this clone, with no budget on it\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>\\n"}"`;
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t6] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"⚡ 1 left alive by the shell of this clone, with no budget on it\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>\\n"}"`;

@@ -1,7 +1,4 @@
-import { toMilliseconds } from 'iso-time';
-
 import type { MechOverhead } from '@src/domain.objects/mech/MechInvocationRecord';
-import { asQuantCount } from '@src/infra/quant/asQuantCount';
 
 /**
  * .what = what this process used since it was last asked, for the record it is about to write
@@ -21,25 +18,5 @@ export const genMechOverheadMeter = (): (() => MechOverhead) => {
       time: { cpu: `PT${tenths / 10_000}S` as const },
       iron: { ram: { size: { max: `B ${maxRSS * 1024}` } } },
     };
-  };
-};
-
-/**
- * .what = the cost of two programs that worked on one record: their cpu together, and the larger one's ram
- */
-export const asMechOverheadSum = (input: {
-  a: MechOverhead | null;
-  b: MechOverhead;
-}): MechOverhead => {
-  const { a, b } = input;
-  if (!a) return b;
-  const ms = toMilliseconds(a.time.cpu) + toMilliseconds(b.time.cpu);
-  const ram = Math.max(
-    asQuantCount({ quant: a.iron.ram.size.max }),
-    asQuantCount({ quant: b.iron.ram.size.max }),
-  );
-  return {
-    time: { cpu: `PT${Math.round(ms * 10) / 10_000}S` as const },
-    iron: { ram: { size: { max: `B ${ram}` } } },
   };
 };

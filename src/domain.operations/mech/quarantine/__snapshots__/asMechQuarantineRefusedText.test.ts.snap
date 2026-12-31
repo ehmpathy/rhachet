@@ -63,7 +63,9 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ box = shut with it · all that it kept up was ended
    ├─ why = 1 strikes in 1h
    │  └─ 2026-12-29T[time, minute 01] · what it keeps up reached TASK 41 of its box's proc.depth TASK 40
-   └─ fix: cut the cost, then del with
+   ├─ fix: start fewer processes at once; see rhx roles mech cost --skill say.hello
+   │  └─ raise proc.depth in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
 `;
@@ -79,7 +81,9 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
    │  ├─ 2026-12-29T[time, minute 01] · it left sleep 30 alive
    │  └─ 2026-12-29T[time, minute 02] · 2s of time.cpu PT1S
-   └─ fix: cut the cost, then del with
+   ├─ fix: cut its cost; see rhx roles mech cost --skill say.hello
+   │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
 `;

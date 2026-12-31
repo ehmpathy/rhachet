@@ -9,7 +9,7 @@ import { join } from 'node:path';
  *
  * .note = a node may be taken away as it is read, which is `ENODEV`, and is the same
  */
-export const getTextOfCgroup = (input: {
+export const getOneCgroupText = (input: {
   node: string;
   file: string;
 }): string => {

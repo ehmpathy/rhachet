@@ -94,6 +94,24 @@ export const HOOK_DISPATCH = {
 export const HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
 
 /**
+ * .what = the boots a role may name in an `onBoot` hook's `filter.what`
+ */
+export const HOOK_DISPATCH_BOOT_WORDS = [
+  'SessionStart',
+  'PreCompact',
+  'PostCompact',
+] as const;
+
+/**
+ * .what = what a boot hook's matcher has after the role's own words, so that it fits claude's `source`
+ * .note = `SessionStart` is every boot, one after a compaction too, whatever sources claude adds later
+ */
+export const HOOK_DISPATCH_BOOT_SUFFIXES = {
+  SessionStart: '|.*',
+  PostCompact: '|compact',
+} as const;
+
+/**
  * .what = the first words `bin/rhx` sends to a command of its own, never to a skill
  * .note = a copy of a table another file owns; `constants.route-parity.integration.test.ts`
  *   goes red the day the two differ

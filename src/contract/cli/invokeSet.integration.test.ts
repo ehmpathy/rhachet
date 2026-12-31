@@ -32,12 +32,17 @@ const OWN = [
   '      invoke: rhx say.hello',
 ];
 const EVENT = '{"exid":"gh:9","kind":"review","body":null}';
+const KINDS = {
+  'gh:k1': 'review',
+  'gh:k2': 'review_comment',
+  'gh:k3': 'check',
+};
 const envWas = { ...process.env };
 
 /** a repo whose sock is installed, with someone at it who answers as the test says */
-const useRepo = (slug: string) => {
+const useRepo = (slug: string, own = OWN) => {
   const made = useBeforeAll(async () => {
-    const gate = await genSampleMechGate({ slug, files: { own: OWN } });
+    const gate = await genSampleMechGate({ slug, files: { own } });
     const { gitroot } = gate.repo;
     mkdirSync(join(gitroot, '.git'));
     process.env = { ...envWas, ...gate.env };
@@ -266,7 +271,24 @@ describe('rhx set | get | del sock://', () => {
         expect(short.stdout).toMatchSnapshot();
         expect(await at.exec(LONG.get)).toEqual(short);
         const { stdout } = await at.exec(['get', SOCK, '--output', 'json']);
-        expect(JSON.parse(stdout).events).toHaveLength(5);
+        const { events, recipients } = JSON.parse(stdout);
+        expect(events).toHaveLength(5);
+        expect(
+          events.find(({ exid }: { exid: string }) => exid === 'gh:bad1'),
+        ).toMatchObject({ status: 'failed', cause: 'exit 1', tries: 3 });
+
+        // its room is counted by the line alone, as the cap is
+        const owed = '{"exid":"gh:owed","body":null}';
+        expect(recipients[0].bytes).toEqual(owed.length);
+      });
+      then('one that is not there is absent by field too', async () => {
+        const { status, stdout } = await at.exec([
+          ...['get', SOCK, '--output', 'json', '--exid', 'gh:none'],
+        ]);
+        expect(status).toEqual(0);
+        expect(JSON.parse(stdout).events).toEqual([
+          { exid: 'gh:none', status: 'absent' },
+        ]);
       });
       then('one, or those that failed, can be asked for alone', async () => {
         const failed = await at.exec(['get', SOCK, '--status', 'failed']);
@@ -282,6 +304,41 @@ describe('rhx set | get | del sock://', () => {
         ]);
         expect(said.stdout).toEqual('{"exid":"gh:owed","body":null}');
         expect(at.statusOf('gh:owed')).toEqual('kept 0 -');
+      });
+      then('echo of one that is not there says so, exit 2', async () => {
+        const said = await at.exec([
+          ...['get', SOCK, '--output', 'echo'],
+          ...['--exid', 'gh:none'],
+        ]);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toContain('gh:none');
+        expect(said.stderr).toMatchSnapshot();
+      });
+      then('a kind is a regex over the whole of it', async () => {
+        const ofKind = async (kind: string): Promise<string[]> => {
+          const args = ['get', SOCK, '--output', 'json', '--kind', kind];
+          const said = await at.exec(args);
+          expect(said.stderr).toEqual('');
+          const { events } = JSON.parse(said.stdout);
+          return events.flatMap(({ exid }: { exid: string }) => [exid]).sort();
+        };
+        for (const [exid, kind] of Object.entries(KINDS))
+          daoMechSockEvent.set.upsert({
+            tree: at.made.gitroot,
+            event: genSampleMechSockEvent({
+              ...{ exid, trigg8: TRIGG8, status: 'served', of: { kind } },
+            }),
+          });
+        expect(await ofKind('review')).toEqual(['gh:k1']);
+        expect(await ofKind('review|check')).toEqual(['gh:k1', 'gh:k3']);
+        expect(await ofKind('review.*')).toEqual(['gh:k1', 'gh:k2']);
+        const said = await at.exec(['get', SOCK, '--kind', 'review(']);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toMatchSnapshot();
+        for (const exid of Object.keys(KINDS))
+          daoMechSockEvent.del({
+            ...{ tree: at.made.gitroot, trigg: SOCK, clone: null, exid },
+          });
       });
       then('it reads the same from another worktree', async () => {
         const here = await at.exec(['get', SOCK]);
@@ -354,6 +411,23 @@ describe('rhx set | get | del sock://', () => {
         expect(said.stdout).toMatchSnapshot();
         expect(at.statusOf('gh:bad3')).toEqual('kept 0 -');
         expect(at.statusOf('gh:bad2')).toEqual('failed 3 dropped');
+      });
+    });
+  });
+
+  given('[case4] a sock whose one trigg has a filter', () => {
+    const at = useRepo(
+      'verb-kind',
+      Array.from(OWN, (line) => line.replace('null', "{ what: 'review|qa' }")),
+    );
+
+    when('[t0] an event with no kind is turned away', () => {
+      then('the filter is named to whoever sent it', async () => {
+        at.made.says.reply = '{"refused":"no-kind"}';
+        const what = '{"exid":"gh:9","body":null}';
+        const said = await at.exec(['set', SOCK, '--what', what]);
+        expect(said.status).toEqual(2);
+        expect(said.stderr).toContain('review|qa');
       });
     });
   });

@@ -36,7 +36,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
 
       // a dir with no roles has no mechs, and gets no cache of them
       if (!existsSync(join(context.gitroot, '.agent'))) {
-        console.log('🪝 mech compile');
+        console.log('⚡ mech compile');
         console.log('   └─ no `.agent` dir here, so there is no mech');
         return;
       }
@@ -47,7 +47,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
         '@src/domain.operations/mech/manifest/asMechFaultsTree'
       );
       const { path, faults } = await setMechBudgetsFile({}, context);
-      console.log('🪝 mech compile');
+      console.log('⚡ mech compile');
       for (const line of [
         `   ${faults.length ? '├' : '└'}─ ${relative(context.gitroot, path)}`,
         ...asMechFaultsTree({ faults }),

@@ -27,12 +27,12 @@ triggs: {
   ],
   cron: [
     {
-      source: 'rhx get cron://PT30S --output echo',
+      source: 'rhx get cron://PT1M --output echo',
       invoke: 'rhx github.events.drain',
-      // under the 30s tick, so ticks never overlap
+      // under the 60s tick, so no tick is missed. a minute is the shortest period there is
       budget: {
         time: {
-          wall: 'PT28S',
+          wall: 'PT50S',
         },
       },
     },

@@ -424,6 +424,9 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
         expect(readFileSync(known, 'utf8')).toEqual('kept\n');
         mkdirSync(join(known, '..'), { recursive: true });
         writeFileSync(known, 'unkept\n');
+
+        // a settler tells of it, and writes its record too
+        gate.setPeerReal();
         const before = gate.getAllRecords().length;
         expect(await gate.invoke({ does: fill('c', 3) })).toMatchObject(ENDED);
         expect(gate.getAllRecords()[before]?.report?.unkept).toEqual([

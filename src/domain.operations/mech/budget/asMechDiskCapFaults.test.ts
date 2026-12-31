@@ -96,6 +96,7 @@ const getFaults = (thisCase: (typeof CASES)[number]) => {
           text: thisCase.text,
           file: 'role.yml',
           owner: 'here',
+          by: 'role',
         });
   expect(faults).toEqual([]);
   return asMechDiskCapFaults({

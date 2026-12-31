@@ -57,7 +57,8 @@ one per recipient: one text may go to two clones under one `exid`, and `repeat` 
 - an event that fits only skills that are quarantined, with a peer's trigg out of view: refused, never `kept`, so its sender has it still (F273)
 - a trigg that goes, or a clone that exits, while an invocation is at one of its events: that event stays `kept` till the invocation ends, so no one is told that it failed, and an `--again` of it is refused. an exit 0 is `served`; any other end is `failed`, and told then (F281)
 - socks left out on purpose by `rhx init --mechs -socks`, with events owed: the same, `failed`, `cause: trigg-gone`, and told; a `del` settles each, or an `--again` once socks are back (F225)
-- a ledger full of events not yet run: the next set is refused, exit 2, until one completes (F55)
+- a recipient whose events not yet run fill its byte cap: its next set is refused, exit 2, until one completes, and no peer's is (F55)
+- a clone that ended, whose served events no new event of its own would age out: the first event of a minute for any recipient of that sock lets go of them too
 
 ## .break paths
 

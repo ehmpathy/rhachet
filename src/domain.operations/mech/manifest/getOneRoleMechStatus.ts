@@ -11,11 +11,9 @@ import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { asRoleMechFileUnread } from './asRoleMechFileUnread';
 import type { MechMod } from './getAllMechModsOfRepo';
-import {
-  asRoleMechFileUnread,
-  getOneRoleMechFileRead,
-} from './getOneRoleMechFileRead';
+import { getOneRoleMechFileRead } from './getOneRoleMechFileRead';
 
 /**
  * .what = whether what a role says of its mechs can be read here, and what it says
@@ -59,7 +57,7 @@ export const getOneRoleMechStatus = (input: {
     `role=${ref.role}`,
     'mech.yml',
   );
-  const found = getOneRoleMechFileRead({ gitroot, file, owner });
+  const found = getOneRoleMechFileRead({ gitroot, file, owner, by: 'role' });
   const what = found
     ? null
     : getOneLackOfFileOwed({ ref, gitroot, file, rolePackage });
@@ -74,7 +72,12 @@ export const getOneRoleMechStatus = (input: {
     (one) => one.ref.repo === ref.repo && one.ref.role === ref.role,
   )?.file;
   const mod = fileOfMod
-    ? getOneRoleMechFileRead({ gitroot, file: fileOfMod, owner: 'here' })
+    ? getOneRoleMechFileRead({
+        gitroot,
+        file: fileOfMod,
+        owner: 'here',
+        by: 'mod',
+      })
     : null;
   if (!own && !mod) return { word: 'none' };
   const isWhole = [own, mod].every((one) => !one || one.lost === 'none');

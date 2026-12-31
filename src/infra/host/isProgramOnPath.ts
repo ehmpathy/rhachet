@@ -1,5 +1,5 @@
-import { accessSync, constants } from 'node:fs';
 import { join } from 'node:path';
+import { isProgram } from './isProgram';
 
 /**
  * .what = does this `PATH` lead to a program of that name?
@@ -9,13 +9,6 @@ export const isProgramOnPath = (input: {
   program: string;
   path: string;
 }): boolean =>
-  input.path.split(':').some((dir) => {
-    if (dir === '') return false;
-    try {
-      accessSync(join(dir, input.program), constants.X_OK);
-      return true;
-    } catch {
-      // not there, or not ours to run: the next dir may have it
-      return false;
-    }
-  });
+  input.path
+    .split(':')
+    .some((dir) => dir !== '' && isProgram({ path: join(dir, input.program) }));

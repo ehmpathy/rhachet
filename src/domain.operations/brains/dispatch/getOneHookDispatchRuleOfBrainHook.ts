@@ -15,6 +15,7 @@ import { asShellAddressOfHook } from '@src/domain.operations/mech/address/asShel
 import { closeSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { asClaudeEventOfBrainHookEvent } from './asClaudeEventOfBrainHookEvent';
+import { asHookDispatchMatcherOfHook } from './asHookDispatchMatcherOfHook';
 import { asTimeoutSecondsOfBrainHook } from './asTimeoutSecondsOfBrainHook';
 import { getAllRoleExecutablesBySlug } from './getAllRoleExecutablesBySlug';
 import { isHookMatcherPortable } from './isHookMatcherPortable';
@@ -39,7 +40,7 @@ export const getOneHookDispatchRuleOfBrainHook = (input: {
   const { hook, repoPath } = input;
 
   // a matcher the dispatcher's bash would read otherwise than claude did is refused here, at sync
-  const matcher = hook.filter?.what ?? '*';
+  const matcher = asHookDispatchMatcherOfHook({ hook });
   if (!isHookMatcherPortable({ matcher }))
     throw new ConstraintError(
       'a role hook matcher uses regex syntax that bash and claude would match differently',

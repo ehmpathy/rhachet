@@ -78,6 +78,7 @@ import { setRepoActorDirFromLegacy } from '@src/domain.operations/init/boots/set
 import { setRepoBrainDirSymlink } from '@src/domain.operations/init/boots/setRepoBrainDirSymlink';
 import { asHookFaultFieldLines } from '@src/domain.operations/init/hooks/asHookFaultFieldLines';
 import { delMechNamesOfEnv } from '@src/domain.operations/mech/invocation/delMechNamesOfEnv';
+import { setProcOutOfMechInvocation } from '@src/domain.operations/mech/invocation/setProcOutOfMechInvocation';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
 import { syncRoleModdedViews } from '@src/domain.operations/mods/syncRoleModdedViews';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
@@ -91,7 +92,6 @@ import { asCloneSpawnDepth } from '@src/domain.operations/spawn/asCloneSpawnDept
 import { assertCloneSpawnAllowed } from '@src/domain.operations/spawn/assertCloneSpawnAllowed';
 import { isCloneSpawnCallerLeaf } from '@src/domain.operations/spawn/isCloneSpawnCallerLeaf';
 import { isCloneSpawnChildLeaf } from '@src/domain.operations/spawn/isCloneSpawnChildLeaf';
-import { setProcOutOfCgroup } from '@src/infra/cgroup/setProcOutOfCgroup';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
@@ -649,10 +649,7 @@ const performEnroll = async (input: {
   // it outlives whoever enrolled it, so it leaves that skill's invocation while its caller still waits.
   //   where it can't, the clone boots all the same, and the caller is told when it will end
   if (isDetachedHost) {
-    const left = setProcOutOfCgroup({
-      under: ['rhachet'],
-      into: 'rhachet.clones',
-    });
+    const left = setProcOutOfMechInvocation({ into: 'rhachet.clones' });
     if (left.place === 'stuck')
       console.error(
         `⚠️ this clone is still part of the skill that enrolled it, so it ends when that skill does\n   └─ why = ${left.cause instanceof Error ? left.cause.message : String(left.cause)}\n`,

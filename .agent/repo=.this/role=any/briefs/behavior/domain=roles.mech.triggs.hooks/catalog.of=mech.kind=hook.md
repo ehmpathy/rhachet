@@ -22,6 +22,9 @@ each actor's brain dir; the brain-cli fires it through `brain.hooks.dispatch`.
   | `hook://brain.onStop` | —, so `filter: null` | — |
   | `hook://brain.onTalk` | —, so `filter: null` | — |
 
+  `SessionStart` is every boot, one after a compaction too, and `PostCompact` is that one alone; a `what` that names no boot is a fault. a `when` left out is `before`.
+  two of these wait on a release of `rhachet-brains-anthropic`: till then an `after` hook runs before its call, and a hook on `PreCompact` alone never runs
+
 - `invoke`: one `rhx` call of a skill of the role, as typed in a terminal; never a shell line. plain words, `'…'`, and `"…"` are read as typed, and `--repo` and
   `--role` wherever they stand. a `$`, a pipe, `&&`, or a glob outside quotes makes the trigg a fault, since no shell reads it
 - `budget`: optional, for this trigg only

@@ -1,3 +1,5 @@
+import { toMilliseconds } from 'iso-time';
+
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import type { MechBoxUse } from '@src/domain.objects/mech/MechInvocationRecord';
 
@@ -6,6 +8,7 @@ import {
   MECH_STATISTICS_BY,
   type MechStatisticsBy,
   type MechStatisticsWhose,
+  type MechTotals,
 } from './genMechStatisticsTally';
 
 const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
@@ -35,6 +38,9 @@ const getAll = (by: MechStatisticsBy, records = RECORDS) => {
   return tally.get();
 };
 
+const asCpuMs = (totals: Pick<MechTotals, 'time'>): number =>
+  toMilliseconds(totals.time.cpu);
+
 describe('genMechStatisticsTally', () => {
   const EXPECTED: Record<MechStatisticsBy, [MechStatisticsWhose, number][]> = {
     skill: [
@@ -62,12 +68,12 @@ describe('genMechStatisticsTally', () => {
     test(`by ${by}: the most cpu first, and the parts add up to the whole`, () => {
       const { ranked } = getAll(by);
       expect(
-        ranked.flatMap(({ whose, totals }) => [[whose, totals.cpuMs]]),
+        ranked.flatMap(({ whose, totals }) => [[whose, asCpuMs(totals)]]),
       ).toEqual(EXPECTED[by]);
       for (const { totals, parts } of ranked) {
-        expect(parts.reduce((sum, one) => sum + one.totals.cpuMs, 0)).toEqual(
-          totals.cpuMs,
-        );
+        expect(
+          parts.reduce((sum, one) => sum + asCpuMs(one.totals), 0),
+        ).toEqual(asCpuMs(totals));
         expect(
           parts.reduce((sum, one) => sum + one.totals.invocations, 0),
         ).toEqual(totals.invocations);
@@ -99,8 +105,8 @@ describe('genMechStatisticsTally', () => {
     ];
     for (const by of MECH_STATISTICS_BY) {
       const { ranked, keptUp } = getAll(by, records);
-      expect(ranked[0]?.totals.cpuMs).toEqual(200);
-      expect(keptUp).toEqual([{ skill: WAX, cpuMs: 10_000 }]);
+      expect(ranked[0]?.totals.time.cpu).toEqual('PT0.2S');
+      expect(keptUp).toEqual([{ skill: WAX, time: { cpu: 'PT10S' } }]);
     }
   });
 });

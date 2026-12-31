@@ -1,3 +1,4 @@
+import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
 import type { MechLedgerCheck } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
@@ -54,7 +55,11 @@ export const execMechSockWake = async (
     checks.push(...said.checks);
     if (ledger === 'due') {
       conn.close();
-      await delMechSockEventsAged({ recipient }, context);
+
+      // each recipient's, since a clone that ended is sent no event that would age its own
+      const { tree } = context.places.tree;
+      for (const one of daoMechSockEvent.get.recipients({ tree, trigg }))
+        await delMechSockEventsAged({ recipient: one }, context);
     }
     return reply.word === 'kept' ? 'go-on' : 'end';
   };

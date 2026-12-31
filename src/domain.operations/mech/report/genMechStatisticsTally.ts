@@ -1,4 +1,4 @@
-import { toMilliseconds } from 'iso-time';
+import { type IsoDuration, toMilliseconds } from 'iso-time';
 
 import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
 import type { MechRateKey } from '@src/domain.objects/mech/MechBudgetKey';
@@ -7,6 +7,7 @@ import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
+import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
 import { asBoxCpuRise } from './asBoxCpuRise';
@@ -21,17 +22,25 @@ export const MECH_STATISTICS_BY = ['skill', 'trigg', 'clone', 'role'] as const;
 export type MechStatisticsBy = (typeof MECH_STATISTICS_BY)[number];
 
 /**
- * .what = what some invocations add up to, in bare numbers
+ * .what = what some invocations add up to
  */
 export interface MechTotals {
   invocations: number;
   refused: number;
   unmeasured: number;
   strikes: number;
-  cpuMs: number;
-  wallMs: number;
+  time: { cpu: IsoDuration; wall: IsoDuration };
   depthMost: number;
-  slowedMs: Partial<Record<MechRateKey, number>>;
+  slowed: { byBudget: Partial<Record<MechRateKey, IsoDuration>> };
+}
+
+/** the same while it is still added to, its spans in ms */
+interface MechTotalsCounted extends Omit<MechTotals, 'time' | 'slowed'> {
+  ms: {
+    cpu: number;
+    wall: number;
+    slowed: Partial<Record<MechRateKey, number>>;
+  };
 }
 
 /**
@@ -72,7 +81,7 @@ export const genMechStatisticsTally = (input: {
   addLook: (one: Pick<MechBoxLookOf, 'skill' | 'look'>) => void;
   get: () => {
     ranked: MechStatisticsOf[];
-    keptUp: { skill: string; cpuMs: number }[];
+    keptUp: { skill: string; time: { cpu: IsoDuration } }[];
   };
 } => {
   const tallies = genLookupMade({
@@ -113,36 +122,63 @@ export const genMechStatisticsTally = (input: {
     get: () => ({
       ranked: tallies
         .all()
+        .sort(asMoreFirst)
         .flatMap(({ whose, totals, parts }) => [
-          { whose, totals, parts: parts.all().sort(asMoreFirst) },
-        ])
-        .sort(asMoreFirst),
+          {
+            whose,
+            totals: asTotals({ counted: totals }),
+            parts: parts
+              .all()
+              .sort(asMoreFirst)
+              .flatMap((part) => [
+                { ...part, totals: asTotals({ counted: part.totals }) },
+              ]),
+          },
+        ]),
       keptUp: boxes
         .all()
         .flatMap(({ skill, looks }) => [
-          { skill, cpuMs: asBoxCpuRise({ looks }).cpuMs },
+          { skill, time: { cpu: asBoxCpuRise({ looks }).cpu } },
         ])
-        .sort((a, b) => b.cpuMs - a.cpuMs),
+        .sort(
+          (a, b) => toMilliseconds(b.time.cpu) - toMilliseconds(a.time.cpu),
+        ),
     }),
   };
 };
 
-const genTotals = (): MechTotals => ({
+const genTotals = (): MechTotalsCounted => ({
   invocations: 0,
   refused: 0,
   unmeasured: 0,
   strikes: 0,
-  cpuMs: 0,
-  wallMs: 0,
   depthMost: 0,
-  slowedMs: {},
+  ms: { cpu: 0, wall: 0, slowed: {} },
 });
 
+const asTotals = (input: { counted: MechTotalsCounted }): MechTotals => {
+  const { ms, ...counts } = input.counted;
+  const { 'iron.cpu.rate': cpu, 'iron.disk.rate': disk } = ms.slowed;
+  return {
+    ...counts,
+    time: {
+      cpu: asIsoDurationOfMs({ ms: ms.cpu }),
+      wall: asIsoDurationOfMs({ ms: ms.wall }),
+    },
+    slowed: {
+      byBudget: {
+        ...(cpu && { 'iron.cpu.rate': asIsoDurationOfMs({ ms: cpu }) }),
+        ...(disk && { 'iron.disk.rate': asIsoDurationOfMs({ ms: disk }) }),
+      },
+    },
+  };
+};
+
 const asMoreFirst = (
-  a: { totals: MechTotals },
-  b: { totals: MechTotals },
+  a: { totals: MechTotalsCounted },
+  b: { totals: MechTotalsCounted },
 ): number =>
-  b.totals.cpuMs - a.totals.cpuMs ||
+  b.totals.ms.cpu - a.totals.ms.cpu ||
   b.totals.invocations - a.totals.invocations;
 
 const asWhose = (input: {
@@ -164,7 +200,7 @@ const asWhose = (input: {
 
 /** .note = deliberate mutation: these totals are one tally's alone */
 const setTotalsAdded = (input: {
-  totals: MechTotals;
+  totals: MechTotalsCounted;
   record: MechInvocationRecord;
 }): void => {
   const { totals, record } = input;
@@ -176,8 +212,9 @@ const setTotalsAdded = (input: {
   if (!report) return;
   const { cpu, wall } = report.used.time;
   const depth = report.used.proc.depth.max;
-  if (cpu !== null) totals.cpuMs += toMilliseconds(cpu);
-  if (wall !== null) totals.wallMs += toMilliseconds(wall);
+  const { ms } = totals;
+  if (cpu !== null) ms.cpu += toMilliseconds(cpu);
+  if (wall !== null) ms.wall += toMilliseconds(wall);
   if (depth !== null)
     totals.depthMost = Math.max(
       totals.depthMost,
@@ -186,5 +223,5 @@ const setTotalsAdded = (input: {
   for (const [key, span] of getAllMechRatesSlowed({
     by: report.slowed.byBudget,
   }))
-    totals.slowedMs[key] = (totals.slowedMs[key] ?? 0) + toMilliseconds(span);
+    ms.slowed[key] = (ms.slowed[key] ?? 0) + toMilliseconds(span);
 };

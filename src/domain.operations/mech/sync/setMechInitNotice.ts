@@ -5,8 +5,8 @@ import {
   daoMechNotice,
   type MechNoticesPlace,
 } from '@src/access/daos/daoMechNotice';
-import type { InitStepFault } from '@src/domain.operations/init/execInitStep';
 import { asHookFaultFieldLines } from '@src/domain.operations/init/hooks/asHookFaultFieldLines';
+import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
@@ -26,7 +26,7 @@ export const setMechInitNotice = (input: {
       ({ error }) => !(error instanceof ConstraintError),
     );
     const text = [
-      '🪝 the last rhx init went on without a step that broke',
+      '⚡ the last rhx init went on without a step that broke',
       ...asTreeNodeLines({
         nodes: [
           ...broke.flatMap(({ step, error }) => [

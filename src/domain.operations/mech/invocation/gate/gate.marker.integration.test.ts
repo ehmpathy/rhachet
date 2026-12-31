@@ -6,10 +6,8 @@ import {
   type MechGateAsk,
   WAX,
 } from '@src/.test/infra/genSampleMechGate';
-import {
-  asMechQuarantineOrderPath,
-  type MechQuarantinePlace,
-} from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
+import type { MechQuarantinePlace } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineDir';
+import { asMechQuarantineOrderPath } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 
 import {

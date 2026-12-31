@@ -4,6 +4,6 @@ exports[`setMechInitNotice given: [case1] an init that broke, and then one that 
 "{
   "occurredAt": "2026-05-04T[time, minute 00]",
   "kind": "init-failed",
-  "text": "🪝 the last rhx init went on without a step that broke\\n   ├─ the keepers\\n   │  └─ Error: no such dir\\n   └─ run rhx init again; if it recurs, it is a flaw of rhachet, so report it"
+  "text": "⚡ the last rhx init went on without a step that broke\\n   ├─ the keepers\\n   │  └─ Error: no such dir\\n   └─ run rhx init again; if it recurs, it is a flaw of rhachet, so report it"
 }"
 `;

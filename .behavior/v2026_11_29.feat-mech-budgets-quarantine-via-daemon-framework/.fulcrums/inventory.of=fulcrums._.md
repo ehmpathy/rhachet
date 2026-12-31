@@ -2,6 +2,14 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F443-a-key-the-box-did-not-keep-is-told-by-the-settler` | a limit that this box did not keep is told by the settler | clean, two-way | open | 85% |
+| `case=F442-a-cpu-total-past-its-cap-is-a-breach-though-the-skill-is-over` | a cpu total past its cap is a breach, though the skill is over | clean, two-way | open | 88% |
+| `case=F441-a-socks-byte-cap-counts-per-recipient` | a sock's cap of bytes counts per recipient, and its events age together | clean, two-way | open | 85% |
+| `case=F440-the-json-of-a-socks-events-is-flat` | the json of a sock's events is flat, one record per event and trigg | clean, two-way | open | 90% |
+| `case=F439-a-flood-within-a-day-drops-that-days-oldest-parts` | a flood within one day drops that day's oldest closed parts | clean, two-way | open; amends i014 | 88% |
+| `case=F438-a-mod-finds-a-trigg-by-source-and-invoke` | a mod sets a trigg's budget, and finds it by `source` and `invoke` | clean, two-way | open | 93% |
+| `case=F437-a-boot-hooks-filter-names-the-three-boots` | a boot hook's filter names rhachet's three boots | clean, two-way | open | 88% |
+| `case=F436-a-hooks-filter-is-read-as-claude-reads-its-matchers` | a hook's filter is read as claude reads its own matchers; a sock's is matched whole | clean, two-way | open; amends g001 | 90% |
 | `case=F435-only-a-typed-focus-is-refused-at-an-enroll` | only a typed focus is refused at an enroll | clean, two-way | open | 92% |
 | `case=F431-a-replayed-focus-its-role-dropped-stops-no-init` | a focus of the `prepare:rhachet` replay that its role dropped stops no init | clean, two-way | open | 88% |
 | `case=F430-a-keyrack-fault-stops-no-init` | a fault of `--keys` stops no init | clean, two-way | open | 85% |

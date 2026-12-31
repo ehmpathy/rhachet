@@ -1,4 +1,4 @@
-import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { getOneProcStartTicks } from '@src/infra/proc/getOneProcStartTicks';
 
 import { getHostUptimeMsOrNull } from './getHostUptimeMsOrNull';
 
@@ -13,11 +13,7 @@ export const getProcessAgeMsOrNull = (input: {
   pid: number;
 }): number | null => {
   const uptimeMs = getHostUptimeMsOrNull();
-  const text = getFileContentOrNull({ path: `/proc/${input.pid}/stat` });
-  if (uptimeMs === null || text === null) return null;
-
-  // a program's name may have spaces and brackets, so the fields are counted from its last bracket on
-  const fields = text.slice(text.lastIndexOf(')') + 2).split(' ');
-  const ticks = Number(fields[19]);
-  return Number.isFinite(ticks) ? uptimeMs - ticks * MS_PER_TICK : null;
+  const ticks = getOneProcStartTicks({ pid: input.pid });
+  if (uptimeMs === null || ticks === null) return null;
+  return uptimeMs - ticks * MS_PER_TICK;
 };

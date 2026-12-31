@@ -4,6 +4,7 @@ import { given, then, when } from 'test-fns';
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import type { MechQuarantineMarker } from '@src/access/daos/daoMechQuarantineOrder';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
+import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 
 import { asMechQuarantineRefusedText } from './asMechQuarantineRefusedText';
 
@@ -34,6 +35,7 @@ const getText = (input: {
   reach?: Partial<NonNullable<MechQuarantineMarker['reach']>>;
   grounds: MechQuarantineOrder['grounds'] | null;
   by?: string;
+  home?: RoleHomeRepo;
 }): string => {
   const reach = { ...REACH, ...input.reach };
   const tree = input.of === 'tree' ? '/a/tree' : null;
@@ -41,6 +43,7 @@ const getText = (input: {
     skill: HELLO,
     trigg: 'call',
     tree: '/a/tree',
+    home: input.home ?? { kind: 'here' },
     marker: {
       path: '/a/tree/.agent/.cache/mech/quarantine/x.json',
       place: tree === null ? { kind: 'grove' } : { kind: 'tree', tree },
@@ -112,5 +115,39 @@ describe('asMechQuarantineRefusedText', () => {
           ).toMatchSnapshot();
         });
       });
+  });
+
+  given('[case2] a quarantine that strikes set, of a package’s skill', () => {
+    const text = getText({
+      of: 'tree',
+      home: { kind: 'package', from: 'surfschool/roles' },
+      grounds: {
+        strikes: strikesOfBox.flatMap((one) => [
+          {
+            ...one,
+            limit: { ...one.limit, from: 'role.per.maximum' as const },
+          },
+        ]),
+      },
+    });
+    when('the call is refused', () => {
+      then('[g003] it leads with the cost, then the repo, then the del', () => {
+        const [cost, repo, del] = [
+          'see rhx roles mech cost --skill say.hello',
+          'surfschool/roles',
+          'rhx roles mech quarantine del --skill',
+        ].flatMap((words) => [text.indexOf(words)]);
+        expect(repo).toBeGreaterThan(0);
+        expect(cost).toBeGreaterThan(repo ?? 0);
+        expect(del).toBeGreaterThan(cost ?? 0);
+      });
+
+      then('[g003] at its role’s maximum, it names no raise here', () => {
+        expect(text).toContain(
+          "at its role's maximum already, and that is set in surfschool/roles",
+        );
+        expect(text).not.toContain('raise');
+      });
+    });
   });
 });

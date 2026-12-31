@@ -10,7 +10,7 @@ import { getOneMechGatePath } from './gate/getOneMechGatePath';
  *
  * .note = null at a width with no limit. none at all where there is no gate here: then no width binds either
  */
-export const getMechRoomLeft = (
+export const getAllMechRoomLeft = (
   input: { skill: string; trigg: string; role: RoleLinkRef },
   context: { tree: string },
 ): { width: string; free: number | null }[] => {

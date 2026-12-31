@@ -1,5 +1,6 @@
 import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike';
-import type { MechFixAbout } from '@src/domain.operations/mech/invocation/asMechFixLines';
+
+import type { MechFixAbout } from './asMechFixLines';
 
 /**
  * .what = a strike → what its cure is about

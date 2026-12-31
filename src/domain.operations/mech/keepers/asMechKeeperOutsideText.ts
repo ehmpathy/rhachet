@@ -1,8 +1,4 @@
-import type {
-  MechKeeperEngine,
-  MechKeeperEngineKept,
-  MechKeeperEngineReach,
-} from '@src/domain.objects/mech/MechKeeperEngine';
+import type { MechKeeperEngineKept } from '@src/domain.objects/mech/MechKeeperEngine';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
@@ -33,24 +29,4 @@ export const asMechKeeperOutsideText = (input: {
     }),
     '',
   ].join('\n');
-};
-
-/**
- * .what = the one line that is told of an engine whose processes no box of ours can have; null where all is well
- */
-export const asMechKeeperEngineText = (input: {
-  skill: string;
-  engine: Pick<MechKeeperEngine, 'slug'>;
-  reach: MechKeeperEngineReach;
-}): string | null => {
-  const { engine, reach } = input;
-  const why = {
-    absent: null,
-    boxable: null,
-    mute: `${engine.slug} gave no answer`,
-    unboxable: `${engine.slug} here runs outside your own processes`,
-  }[reach];
-  return why === null
-    ? null
-    : `🌙 what ${asMechName({ address: input.skill })} starts by ${engine.slug} has no limit, since ${why}\n`;
 };

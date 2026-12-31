@@ -5,11 +5,9 @@ import {
 
 import { mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  getAllMechManifestsOfRepo,
-  getAllRoleRefsWithDir,
-} from './getAllMechManifestsOfRepo';
+import { getAllMechManifestsOfRepo } from './getAllMechManifestsOfRepo';
 import { getAllMechModsOfRepo } from './getAllMechModsOfRepo';
+import { getAllRoleRefsWithDir } from './getAllRoleRefsWithDir';
 
 type Repo = ReturnType<typeof genSampleRepoWithMechs>;
 type Files = Parameters<typeof genSampleRepoWithMechs>[0]['files'];

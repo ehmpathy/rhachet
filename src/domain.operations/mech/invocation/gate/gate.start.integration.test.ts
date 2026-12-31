@@ -157,6 +157,19 @@ describe('mech.gate start', () => {
           });
         expect(gate.getAllPids()).toEqual([]);
       });
+      then(
+        '[i007] one that is over before its gate wakes is judged',
+        async () => {
+          // its gate sleeps from before the breach till after the end, as on a box with no core to spare
+          const said = await gate.invoke({
+            does: '(sleep 2.5; kill -CONT $PPID) & kill -STOP $PPID; timeout 1 sh -c "while :; do :; done"; exit 0',
+          });
+          expect(said).toMatchObject({
+            exit: 201,
+            verdicts: ['began', 'cancelled time.cpu'],
+          });
+        },
+      );
       then('one that only sleeps is never ended by it', async () => {
         const said = await gate.invoke({ does: 'sleep 0.6' });
         expect(said).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });

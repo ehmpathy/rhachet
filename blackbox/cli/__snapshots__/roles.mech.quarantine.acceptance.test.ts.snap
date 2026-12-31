@@ -27,7 +27,9 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
-   └─ fix: cut the cost, then del with
+   ├─ fix: have it end sooner; see rhx roles mech cost --skill nap.long
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
 "
 `;

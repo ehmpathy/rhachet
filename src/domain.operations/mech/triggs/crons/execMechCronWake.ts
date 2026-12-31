@@ -15,8 +15,9 @@ import { setMechLedgerRecord } from '@src/domain.operations/mech/ledger/setMechL
 import { getAllMechTriggsSighted } from '@src/domain.operations/mech/triggs/getAllMechTriggsSighted';
 
 import { asMechCronPeriod } from './asMechCronPeriod';
-import { asMechCronTick, getMechCronTicksBetween } from './asMechCronTick';
+import { asMechCronTick } from './asMechCronTick';
 import { asMechCronTickLine } from './asMechCronTickLine';
+import { getOneMechCronTickCount } from './getOneMechCronTickCount';
 
 /**
  * .what = what one wake of a cron came to
@@ -102,7 +103,7 @@ export const execMechCronWake = async (
   const asCheck = (): MechLedgerCheck =>
     checks.includes('due') ? 'due' : 'not-due';
   const passed = tickLast
-    ? getMechCronTicksBetween({ period, after: tickLast, until: tick })
+    ? getOneMechCronTickCount({ period, after: tickLast, until: tick })
     : 1;
   daoMechCronTick.set.upsert({ ...ref, tick });
 
@@ -146,7 +147,7 @@ export const execMechCronWake = async (
   const tickNow = asMechCronTick({ period, at: getNow() });
   daoMechCronTick.set.upsert({ ...ref, tick: tickNow });
   setMissed({
-    missed: getMechCronTicksBetween({ period, after: tick, until: tickNow }),
+    missed: getOneMechCronTickCount({ period, after: tick, until: tickNow }),
     cause: 'last-invocation-alive',
   });
   return { word: 'ran', ran, check: asCheck() };

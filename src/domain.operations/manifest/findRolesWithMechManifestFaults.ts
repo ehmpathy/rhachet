@@ -53,6 +53,7 @@ export const findRolesWithMechManifestFaults = (input: {
       }),
       file: 'mech.yml',
       owner: 'here',
+      by: 'role',
     }),
   }));
 

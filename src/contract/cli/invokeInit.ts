@@ -382,7 +382,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
         //   (rule.require.thinnest-import-path)
         //   .note = a `repo=.this` role counts with no `boot.yml` too: it may have skills and a `mech.yml`
         const { getAllRoleRefsWithDir } = await import(
-          '@src/domain.operations/mech/manifest/getAllMechManifestsOfRepo'
+          '@src/domain.operations/mech/manifest/getAllRoleRefsWithDir'
         );
         const isRoleHere =
           !isForConfigAlone &&

@@ -134,7 +134,7 @@ sets or dels a trigg at runtime; quarantine is its only brake.
 | | hook | sock trigg |
 |---|---|---|
 | declared in | the role's build | the role's build |
-| registered by | `rhx init`, into each actor's `hooks.dispatch.manifest` | `rhx init`, into each actor's `mech.manifest` |
+| registered by | `rhx init`, into each actor's `hooks.dispatch.manifest` | `rhx init`, as one os unit per sock of the tree, which names each trigg on it |
 | run by | the brain-cli, when its event fires | the os, when an event is set |
 
 - **the os binds every sock.** a stream has one socket and one ledger per tree, relative to the gitroot:
@@ -179,8 +179,8 @@ an event says whom it is for:
 - `--for-tree` picks which worktree, and naught else. an invocation that wants each clone told sets one event per clone
 - each event wakes one short `rhx` process, for a clone too. it checks that the clone is LIVE and that its actor has a trigg on
   the stream. if not, the set is refused, exit 2, and names the clones that could take it
-- `exid` is one per recipient: one text may go to two clones under one `exid`. the rate limit counts per recipient. the byte cap
-  is the ledger's, so one per stream per tree
+- `exid` is one per recipient: one text may go to two clones under one `exid`. the rate limit and the byte cap count
+  per recipient, so one clone's flood takes no room from a peer or the tree
 - the short form of `rhx roles triggs socks event set --into-sock <source>`, and `rhx get sock://…` and `rhx del sock://…` for `… event get`
   and `… event del`, each with `--from-sock <source>`, flag for flag
 - rhachet knows no convention for where trees live on a box and keeps no registry: `--for-tree` is a dir the sender brings
@@ -261,10 +261,11 @@ the stream's ledger records each event it keeps, once, with a status per trigg. 
   | an event that is… | serves | evicted |
   |---|---|---|
   | kept, not yet run (owed an invocation or a retry) | reliability | never |
-  | done: served, or failed | observability | past either threshold, oldest first: `'MiB 10'` or `'P30D'` per stream, rhachet's own values, the same for every sock |
+  | failed, and no one has dropped it | whoever is told of it | never, till an `--again` or a `del` settles it |
+  | done: served, or failed and dropped | observability | past either threshold, oldest first: `'MiB 10'` or `'P30D'` per recipient, rhachet's own values, the same for every sock. the first event a recipient is sent in a minute has each recipient of that sock looked at |
 
-- a ledger at its byte cap with no done event to evict refuses the next `set`, exit 2, `ledger full of unrun events`, with the
-  sock named; the sender keeps its event and retries
+- a recipient whose events not yet run are at `'MiB 10'` has the next `set` refused, exit 2, `sock-full`, with the
+  sock named; the sender keeps its event and retries. those that are done, or failed, take none of that room
 - the dedupe reaches back only as far as the ledger: an `exid` evicted and then redelivered runs again, so a skill whose act
   must never repeat checks for itself
 - a body may carry private content (a message, a comment): it stays local, behind mode 0600, and leaves only through `get`,

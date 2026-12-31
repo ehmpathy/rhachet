@@ -12,6 +12,7 @@ const asRead = (lines: string[]) =>
     text: lines.join('\n'),
     file: FILE,
     owner: 'here',
+    by: 'role',
   });
 
 /** what binds, by the kind of fault */
@@ -718,7 +719,23 @@ const CASES_OF_TRIGGS: typeof CASES_OF_BUDGETS = [
       place: PLACE_HOOK,
       binds: LAST,
       what: 'its `when` is "amid"',
-      fit: '`before`, `after`, or left out for both',
+      fit: '`before`, `after`, or left out, which is `before`',
+      manifest: PEER_READ,
+    },
+  },
+  {
+    description: 'a boot that is none, so it would never run',
+    given: asHookWith({
+      source: 'hook://brain.onBoot',
+      filter: ['      filter: { what: startup }'],
+    }),
+    expect: {
+      answer: 'skipped',
+      line: 7,
+      place: 'triggs.hook[hook://brain.onBoot · rhx eco.lint]',
+      binds: LAST,
+      what: "its pattern 'startup' names no boot",
+      fit: 'a boot is `SessionStart`, `PreCompact`, `PostCompact`',
       manifest: PEER_READ,
     },
   },
@@ -829,6 +846,7 @@ describe('asRoleMechManifestOfYaml', () => {
       ),
       file: FILE,
       owner: 'here',
+      by: 'role',
     });
     expect(faults).toEqual([]);
     expect(manifest.triggs?.sock).toHaveLength(2);
@@ -940,6 +958,7 @@ describe('asRoleMechManifestOfYaml', () => {
       ].join('\n'),
       file: FILE,
       owner: 'package',
+      by: 'role',
     });
     expect(faults.flatMap((one) => [`${one.line} ${one.owner}`])).toEqual([
       '1 package',

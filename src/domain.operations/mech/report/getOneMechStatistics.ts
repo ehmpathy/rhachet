@@ -1,4 +1,4 @@
-import type { IsoTimeStamp } from 'iso-time';
+import type { IsoDuration, IsoTimeStamp } from 'iso-time';
 
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { isMechRecordInScope } from '@src/access/daos/daoMechLedger/isMechRecordInScope';
@@ -21,7 +21,7 @@ import type { MechReportSpan } from './getOneMechReportSpan';
  */
 export interface MechStatistics {
   ranked: MechStatisticsOf[];
-  keptUp: { skill: string; cpuMs: number }[];
+  keptUp: { skill: string; time: { cpu: IsoDuration } }[];
   filled: MechSumFilled[];
   watch: MechWatchCost;
 }

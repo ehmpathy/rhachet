@@ -70,7 +70,9 @@ exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one 
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
-   └─ fix: cut the cost, then del with
+   ├─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
@@ -558,7 +560,7 @@ block
    └─ fix: have it end sooner; see rhx roles mech cost --skill dock.check
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 
-🪝 1 keeper up
+⚡ 1 keeper up
    └─ skill://repo=.this/role=any/skill=dock.up
       ├─ reason = boats tie up at it
       ├─ box = <box>.slice · up <age> · by call
@@ -606,7 +608,9 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT5S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT5S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT5S
-   └─ fix: cut the cost, then del with
+   ├─ fix: have it end sooner in rhachet-roles-surfschool; see rhx roles mech cost --skill shell://repo=surfschool/role=surfer/file=skills/guard.reef.sh
+   │  └─ this repo's own cap on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/file=skills/guard.reef.sh --trigg hook://brain.onTool --mode apply
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
@@ -648,7 +652,7 @@ the tide table is torn
 
 exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 1`] = `
 "[systemMessage]
-🪝 1 fault in the manifests of the roles here
+⚡ 1 fault in the manifests of the roles here
    └─ .agent/repo=surfschool/role=surfer/mech.yml:1
       ├─ budgit
       ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
@@ -659,7 +663,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard th
 
 exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 2`] = `
 "[systemMessage]
-🪝 1 fault in the manifests of the roles here
+⚡ 1 fault in the manifests of the roles here
    └─ .agent/repo=surfschool/role=surfer/mech.yml:1
       ├─ budgit
       ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?

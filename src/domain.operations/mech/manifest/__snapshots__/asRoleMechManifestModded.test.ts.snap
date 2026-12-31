@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`asRoleMechManifestModded a trigg in a mod is ignored, and named by its line; the role keeps its own 1`] = `
+exports[`asRoleMechManifestModded a trigg no role wrote is ignored, and named by its line beside those there are; the role keeps its own 1`] = `
 [
   {
     "answer": "ignored",
@@ -9,7 +9,7 @@ exports[`asRoleMechManifestModded a trigg in a mod is ignored, and named by its 
     "line": 3,
     "owner": "here",
     "place": "triggs.cron[cron://P1D · rhx b]",
-    "what": "a mod sets a budget or a \`keeper\`, and adds no trigg. write the trigg in the \`mech.yml\` of a role of this repo, as \`.agent/repo=.this/role=any/mech.yml\`",
+    "what": "the role has no such trigg, and a mod adds none: it has triggs.cron[cron://PT1H · rhx a]. mend its \`source\` or \`invoke\`, or write a new one in the \`mech.yml\` of a role of this repo, as \`.agent/repo=.this/role=any/mech.yml\`",
   },
 ]
 `;

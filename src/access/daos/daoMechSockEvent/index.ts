@@ -1,3 +1,6 @@
+import { type IsoTimeStamp, toMillisecondsSinceEpoch } from 'iso-time';
+
+import { MECH_SOCKS_DIR } from '@src/domain.objects/mech/MECH_SOCKS_DIR';
 import {
   MechSockEventRecord,
   type MechSockRecipientRef,
@@ -15,9 +18,6 @@ import { setFileAtomic } from '@src/infra/setFileAtomic';
 
 import { join } from 'node:path';
 import { isMechSockEventRecord } from './isMechSockEventRecord';
-
-/** where a worktree has all that its socks were sent */
-export const MECH_SOCKS_DIR = '.agent/.socks';
 
 const FOR_TREE = 'tree';
 const LEDGER = '.ledger';
@@ -45,7 +45,7 @@ export interface MechSockEventFile {
   path: string;
   bytes: number;
 
-  /** when it was last written, in ms */
+  /** when it was last written, as the disk's `mtimeMs`: two within one ms still have an order, which a stamp would lose */
   writtenAtMs: number;
   status: 'open' | 'done';
 }
@@ -76,14 +76,17 @@ export const daoMechSockEvent = {
 
     /** each one whose file was written since, by the dir alone, so the rest are never read */
     writtenSince: (
-      input: Of & MechSockRecipientRef & { sinceMs: number },
-    ): MechSockEventRecord[] =>
-      daoMechSockEvent.get.files(input).flatMap(({ path, writtenAtMs }) => {
-        // a file's time is by the kernel's coarser clock, a little behind ours
-        if (writtenAtMs < input.sinceMs - CLOCK_SLACK_MS) return [];
-        const found = getOneOfFile({ path });
-        return found ? [found] : [];
-      }),
+      input: Of & MechSockRecipientRef & { since: IsoTimeStamp },
+    ): MechSockEventRecord[] => {
+      // a file's time is by the kernel's coarser clock, a little behind ours
+      const sinceMs = toMillisecondsSinceEpoch(input.since) - CLOCK_SLACK_MS;
+      return daoMechSockEvent.get
+        .files(input)
+        .flatMap(({ path, writtenAtMs }) => {
+          const found = writtenAtMs < sinceMs ? null : getOneOfFile({ path });
+          return found ? [found] : [];
+        });
+    },
 
     /** the ones that were written last and are wanted, the latest first, so no more are read than it takes */
     latest: (

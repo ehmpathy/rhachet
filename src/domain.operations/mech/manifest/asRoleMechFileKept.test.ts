@@ -12,7 +12,12 @@ const FILE = 'mech.yml';
 
 const asRoleRead = (lines: string[]): MechFileRead<RoleMechManifest> => {
   const text = lines.join('\n');
-  const read = asRoleMechManifestOfYaml({ text, file: FILE, owner: 'here' });
+  const read = asRoleMechManifestOfYaml({
+    text,
+    file: FILE,
+    owner: 'here',
+    by: 'role',
+  });
   return { file: FILE, text, ...read, lost: asMechFileLost(read) };
 };
 const asRepoRead = (lines: string[]): MechFileRead<RepoMechManifest> => {

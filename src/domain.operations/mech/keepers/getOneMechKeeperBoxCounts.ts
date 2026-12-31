@@ -1,6 +1,6 @@
 import type { MechBoxCompiled } from '@src/domain.operations/mech/budget/asMechSlicesOfBudgetsText';
 import { getOneCgroupOoms } from '@src/infra/cgroup/getOneCgroupOoms';
-import { getTextOfCgroup } from '@src/infra/cgroup/getTextOfCgroup';
+import { getOneCgroupText } from '@src/infra/cgroup/getOneCgroupText';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 
@@ -24,7 +24,7 @@ export const getOneMechKeeperBoxCounts = (
 
   // `max` is no count: it has no cap
   const countOf = (file: string): number | null => {
-    const text = getTextOfCgroup({ node: at, file }).trim();
+    const text = getOneCgroupText({ node: at, file }).trim();
     return /^\d+$/.test(text) ? Number(text) : null;
   };
   return {

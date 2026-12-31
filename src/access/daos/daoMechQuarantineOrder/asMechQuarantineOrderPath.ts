@@ -1,22 +1,12 @@
-import { ConstraintError } from 'helpful-errors';
-
-import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { asPathSegmentOfUri } from '@src/infra/filesystem/asPathSegmentOfUri';
-import { getHomeDir } from '@src/infra/getHomeDir';
 
 import { join } from 'node:path';
-
-/**
- * .what = the dir that one layout of quarantines is in
- *
- * .note = `unwritten` is where a marker waits that its worktree's disk would not take: in that worktree's
- *   runtime dir, which is in ram
- */
-export type MechQuarantinePlace =
-  | { kind: 'tree'; tree: string }
-  | { kind: 'grove' }
-  | { kind: 'unwritten'; runtime: string };
+import {
+  asMechQuarantineDir,
+  type MechQuarantinePlace,
+} from './asMechQuarantineDir';
+import { asMechQuarantineSegmentsOfSkill } from './asMechQuarantineSegmentsOfSkill';
 
 /**
  * .what = each file that a quarantine may have, by what it says
@@ -30,9 +20,6 @@ export type MechQuarantineFile =
   | 'refused'
   | 'snoozed'
   | 'snoozed.grove';
-
-const ADDRESS =
-  /^(?:skill|shell):\/\/repo=([^/]+)\/role=([^/]+)\/(skill|file|call)=(.+)$/;
 
 /**
  * .what = where one file of a quarantine is
@@ -53,41 +40,6 @@ export const asMechQuarantineOrderPath = (input: {
     `trigg=${asSegmentOrAll({ one: reach.trigg })}`,
     `clone=${asSegmentOrAll({ one: reach.clone })}.${file}`,
   );
-};
-
-/**
- * .what = the dir at the root of one such layout
- */
-export const asMechQuarantineDir = (input: {
-  place: MechQuarantinePlace;
-}): string => {
-  const { place } = input;
-  if (place.kind === 'grove') return join(getHomeDir(), '.rhachet/quarantine');
-  if (place.kind === 'unwritten') return join(place.runtime, 'unwritten');
-  return join(place.tree, MECH_CACHE_DIR, 'quarantine');
-};
-
-/**
- * .what = the part of that path that is of the skill, dir by dir; `null` is every skill
- */
-export const asMechQuarantineSegmentsOfSkill = (input: {
-  skill: string | null;
-}): string[] => {
-  if (input.skill === null) return ['repo=all', 'role=all', 'skill=all'];
-  const [, repo, role, kind, name] = ADDRESS.exec(input.skill) ?? [];
-  if (!repo || !role || !name)
-    throw new ConstraintError('a quarantine is of a skill by its address', {
-      skill: input.skill,
-      hint: 'skill://repo=<repo>/role=<role>/skill=<skill>',
-    });
-
-  // a call's hash is eight hex, which no path has a use to encode
-  const own = kind === 'call' ? name : asPathSegmentOfUri({ uri: name });
-  return [
-    `repo=${asPathSegmentOfUri({ uri: repo })}`,
-    `role=${asPathSegmentOfUri({ uri: role })}`,
-    `${kind === 'skill' ? 'skill' : 'shell'}=${own}`,
-  ];
 };
 
 const asSegmentOrAll = (input: { one: string | null }): string =>

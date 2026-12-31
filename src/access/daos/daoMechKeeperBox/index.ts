@@ -1,9 +1,6 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
 import { z } from 'zod';
 
-import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 import { MechKeeperBox } from '@src/domain.objects/mech/MechKeeperBox';
-import { asPathSegmentOfUri } from '@src/infra/filesystem/asPathSegmentOfUri';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
@@ -11,10 +8,9 @@ import { schemaOfIsoTimeStamp } from '@src/infra/time/schemaOfIsoTimeStamp';
 import { asFieldsOfTsvLine } from '@src/infra/tsv/asFieldsOfTsvLine';
 import { asTsvLine } from '@src/infra/tsv/asTsvLine';
 
-import { join } from 'node:path';
+import { asMechKeeperBoxPath } from './asMechKeeperBoxPath';
 
 const FORM = '1';
-const ADDRESS = /^skill:\/\/repo=([^/]+)\/role=([^/]+)\/skill=([^/]+)$/;
 
 /**
  * .what = the one line there is of each keeper's box, in its worktree's cache
@@ -43,26 +39,6 @@ export const daoMechKeeperBox = {
   },
   del: (input: { tree: string; skill: string }): void =>
     delFileSync({ path: asMechKeeperBoxPath(input) }),
-};
-
-/**
- * .what = where the line of one keeper's box is
- */
-export const asMechKeeperBoxPath = (input: {
-  tree: string;
-  skill: string;
-}): string => {
-  const [, repo, role, skill] = ADDRESS.exec(input.skill) ?? [];
-  if (!repo || !role || !skill)
-    throw new UnexpectedCodePathError('a box is of a skill by its address', {
-      skill: input.skill,
-    });
-  return join(
-    input.tree,
-    MECH_CACHE_DIR,
-    'boxes',
-    asPathSegmentOfUri({ uri: `${repo}.${role}.${skill}` }),
-  );
 };
 
 const asLineOfMechKeeperBox = (input: { box: MechKeeperBox }): string => {

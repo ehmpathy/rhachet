@@ -41,16 +41,13 @@ const linkSourceToTarget = (
 
   // a dir of links gives way by a swap; aught else by a rename
   mkdirSync(dirname(path), { recursive: true });
-  const link = {
-    target: relative(dirname(path), source),
-    kind: 'dir' as const,
-  };
+  const target = relative(dirname(path), source);
   const status = ((): LinkResult['status'] => {
-    if (!isDirItself({ path })) return setLinkInPlace({ path, ...link }).status;
+    if (!isDirItself({ path })) return setLinkInPlace({ path, target }).status;
     setRoleKindDirSwapped({
       kindDir: path,
       build: ({ dir }) => {
-        setLinkInPlace({ path: dir, ...link });
+        setLinkInPlace({ path: dir, target });
       },
     });
     return 'updated';
@@ -89,7 +86,6 @@ const linkSourcesWithinTarget = (
           setLinkInPlace({
             path: join(dir, basename(source)),
             target: relative(targetDir, source),
-            kind: 'dir',
           });
       },
     });

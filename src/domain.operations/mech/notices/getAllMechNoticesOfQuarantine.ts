@@ -4,6 +4,7 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
+import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/invocation/asMechFixAboutOfStrike';
 import { asMechFixLines } from '@src/domain.operations/mech/invocation/asMechFixLines';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import type {
@@ -12,7 +13,6 @@ import type {
 } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
-import { asMechFixAboutOfStrike } from './asMechFixAboutOfStrike';
 import { asMechNoticeWhoseOfSkill } from './asMechNoticeWhoseOfSkill';
 import type { MechNoticeLook } from './genMechNoticeLook';
 

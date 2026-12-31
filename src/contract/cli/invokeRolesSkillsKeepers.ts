@@ -18,10 +18,8 @@ import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechPickOfFlags } from './asMechPickOfFlags';
-import {
-  type ContextMechVerb,
-  getOneMechTreeDirOfVerb,
-} from './genContextMechVerb';
+import type { ContextMechVerb } from './genContextMechVerb';
+import { getOneMechTreeDirOfVerb } from './getOneMechTreeDirOfVerb';
 import { withMechVerb } from './withMechVerb';
 
 interface KeepersFlags {

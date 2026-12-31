@@ -7,11 +7,13 @@ const asModded = (input: { role: string[]; mod: string[] }) =>
       text: input.role.join('\n'),
       file: 'theirs.yml',
       owner: 'package',
+      by: 'role',
     }),
     mod: asRoleMechManifestOfYaml({
       text: input.mod.join('\n'),
       file: 'mine.yml',
       owner: 'here',
+      by: 'mod',
     }),
   });
 
@@ -35,6 +37,7 @@ describe('asRoleMechManifestModded', () => {
         text: ROLE.join('\n'),
         file: 'theirs.yml',
         owner: 'package',
+        by: 'role',
       }).manifest,
     );
   });
@@ -74,7 +77,74 @@ describe('asRoleMechManifestModded', () => {
     });
   });
 
-  test('a trigg in a mod is ignored, and named by its line; the role keeps its own', () => {
+  test("[i004] a trigg the role wrote takes the mod's budget, key by key, found by its source and invoke with no filter to write", () => {
+    const { manifest, places, faults } = asModded({
+      role: [
+        'triggs:',
+        '  hook:',
+        '    - source: hook://brain.onTool',
+        "      filter: { what: 'Write', when: before }",
+        '      invoke: rhx a',
+        "      budget: { time: { wall: PT1S, cpu: PT1S }, reason: 'p95 is 0.4 s' }",
+        '    - { source: hook://brain.onStop, filter: null, invoke: rhx a }',
+      ],
+      mod: [
+        'triggs:',
+        '  hook:',
+        '    - source: hook://brain.onTool',
+        '      invoke: rhx a',
+        "      budget: { time: { wall: PT3S }, reason: 'p95 is 2.1 s here' }",
+      ],
+    });
+    expect(faults).toEqual([]);
+    expect(manifest.triggs?.hook).toEqual([
+      {
+        source: 'hook://brain.onTool',
+        filter: { what: 'Write', when: 'before' },
+        invoke: 'rhx a',
+        budget: {
+          time: { wall: 'PT3S', cpu: 'PT1S' },
+          reason: 'p95 is 2.1 s here',
+        },
+      },
+      { source: 'hook://brain.onStop', filter: null, invoke: 'rhx a' },
+    ]);
+    const place = 'triggs.hook[hook://brain.onTool · rhx a].budget.time';
+    expect(places[`${place}.wall`]?.file).toEqual('mine.yml');
+    expect(places[`${place}.cpu`]?.file).toEqual('theirs.yml');
+  });
+
+  test("a mod's `filter` is ignored alone, and named: its budget still binds, and the role's filter stays", () => {
+    const { faults, manifest } = asRoleMechManifestOfYaml({
+      text: [
+        'triggs:',
+        '  hook:',
+        '    - source: hook://brain.onTool',
+        "      filter: { what: 'Edit', when: before }",
+        '      invoke: rhx a',
+        '      budget: { time: { wall: PT3S } }',
+      ].join('\n'),
+      file: 'mine.yml',
+      owner: 'here',
+      by: 'mod',
+    });
+    expect(manifest.triggs?.hook?.[0]?.budget).toEqual({
+      time: { wall: 'PT3S' },
+    });
+    expect(faults).toEqual([
+      {
+        answer: 'ignored',
+        file: 'mine.yml',
+        line: 4,
+        place: 'triggs.hook[hook://brain.onTool · rhx a].filter',
+        what: "a mod changes a trigg's `budget` alone, so its `filter` says naught here. take it out",
+        binds: 'the `filter` its role wrote',
+        owner: 'here',
+      },
+    ]);
+  });
+
+  test('a trigg no role wrote is ignored, and named by its line beside those there are; the role keeps its own', () => {
     const { manifest, faults } = asModded({
       role: ROLE,
       mod: [

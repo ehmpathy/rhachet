@@ -21,7 +21,7 @@ use crate::first::{exit_told, tell, turn_away, First, Go, Kin, Program, HEARD};
 use crate::hook::Under;
 use crate::inside::{call_out, exit_told_by, Caller};
 use crate::invoker::Invoker;
-use crate::life::{remove_nodes, slug_of_now, Birth, BoxNow, Life, Reach};
+use crate::life::{remove_nodes, slug_of_now, Birth, BoxNow, Life, Reach, UnkeptBy};
 use crate::marker::Marker;
 use crate::output::{kept_text, read_back, Back, Handed, Outs, Stream};
 use crate::place::TreeDir;
@@ -217,8 +217,12 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         disk = Disk::of(&whose, &limits, handed).ok();
         calls = ask::Door::open(&dir, &slug).ok();
     }
+    let mut unkept_by_fence = Vec::new();
     if disk.is_none() {
-        unkept.extend(limits.disk_keys());
+        match caller {
+            Some(_) => unkept_by_fence.extend(limits.disk_keys()),
+            None => unkept.extend(limits.disk_keys()),
+        }
     }
     let actor = actor_of(ask, &dir);
     let birth = Birth {
@@ -237,6 +241,9 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     })?;
     for key in unkept {
         life.note(&["unkept", key.name()]);
+    }
+    for key in unkept_by_fence {
+        life.note(&["unkept", key.name(), "fence"]);
     }
     let undo = |cause: Unable| {
         remove_nodes(&node);
@@ -461,6 +468,8 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     let owed = match (outcome.how, outcome.left) {
         (How::Ended, Left::Some) if is_told => Owed::Settler,
         (How::Interrupted, _) if told.box_now == BoxNow::Shut => Owed::Settler,
+        // whoever wrote that key counts on it, so a person is told that this box did not keep it
+        _ if told.unkept_by == Some(UnkeptBy::Box) => Owed::Settler,
         (How::Ended | How::Interrupted | How::TimedOut, _) => Owed::Record,
         _ => Owed::Settler,
     };

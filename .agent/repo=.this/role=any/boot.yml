@@ -34,10 +34,6 @@ skills:
     # what claude does with a hook's kinds and words: measured once, cited from the dispatcher's briefs
     - skills/hooks.dispatch.kinds.probe.sh
     - skills/hooks.stop.words.probe.sh
-    # proves xpra can serve a bhrowser display; browser.share absorbs it once it moves to xpra
-    - skills/xpra.share.probe.sh
-    # remaps constraint ids in one pass; a route reindex reaches for it by path, never at boot
-    - skills/constraints.reindex.sh
     # tallies matches per file for a sweep; reached for by name in `rhx list`, never at boot
     - skills/grep.tally.sh
 

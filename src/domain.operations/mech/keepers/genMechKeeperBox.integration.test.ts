@@ -9,7 +9,7 @@ import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { daoMechBudgetStrikes } from '@src/access/daos/daoMechBudgetStrikes';
 import { daoMechKeeperBox } from '@src/access/daos/daoMechKeeperBox';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
-import { getTextOfCgroup } from '@src/infra/cgroup/getTextOfCgroup';
+import { getOneCgroupText } from '@src/infra/cgroup/getOneCgroupText';
 import { setCgroupEnded } from '@src/infra/cgroup/setCgroupEnded';
 import { isSystemdUnitMasked } from '@src/infra/systemd/isSystemdUnitMasked';
 
@@ -41,13 +41,13 @@ describe('genMechKeeperBox', () => {
       skill: TESTDB,
     });
   const readCap = (file: string): string =>
-    getTextOfCgroup({ node: sample.nodeOf(), file }).trim();
+    getOneCgroupText({ node: sample.nodeOf(), file }).trim();
   const isMasked = (): boolean =>
     isSystemdUnitMasked({ unit: sample.get().box.slice });
   const endAll = async (): Promise<void> => {
     setCgroupEnded({ node: sample.nodeOf('kept') });
     await getUntilSo(() =>
-      getTextOfCgroup({
+      getOneCgroupText({
         node: sample.nodeOf(),
         file: 'cgroup.events',
       }).includes('populated 0'),

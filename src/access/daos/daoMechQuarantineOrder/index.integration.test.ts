@@ -17,10 +17,8 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { daoMechQuarantineOrder } from '.';
-import {
-  asMechQuarantineOrderPath,
-  type MechQuarantinePlace,
-} from './asMechQuarantineOrderPath';
+import type { MechQuarantinePlace } from './asMechQuarantineDir';
+import { asMechQuarantineOrderPath } from './asMechQuarantineOrderPath';
 
 const SKILL = 'skill://repo=ehmpathy/role=prioritizer/skill=eco.burn';
 const OF_CALL = { skill: SKILL, trigg: 'call', clone: null };

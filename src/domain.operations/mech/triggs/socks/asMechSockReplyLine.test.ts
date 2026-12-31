@@ -1,9 +1,7 @@
 import type { MechSockReply } from '@src/domain.objects/mech/MechSockReply';
 
-import {
-  asMechSockReplyLine,
-  asMechSockReplyOfLine,
-} from './asMechSockReplyLine';
+import { asMechSockReplyLine } from './asMechSockReplyLine';
+import { asMechSockReplyOfLine } from './asMechSockReplyOfLine';
 
 const CASES: { reply: MechSockReply; line: string }[] = [
   { reply: { word: 'heard' }, line: 'heard' },

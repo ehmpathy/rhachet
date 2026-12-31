@@ -3,6 +3,7 @@ import { given, then, when } from 'test-fns';
 
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
+import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
 
 import {
   closeSync,
@@ -105,14 +106,28 @@ describe('setMechLedgerWithinCap', () => {
       });
     });
     when('[t1] all of it is of today', () => {
-      then('none goes: a strike may point there', async () => {
+      then('[i014] its oldest parts go, and never the open one', async () => {
         for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9])
           setSized(`2026-12-29.${n}.jsonl`, 128);
+        setSized('2026-12-29.jsonl', 1);
         expect(await setMechLedgerWithinCap({ now }, { tree })).toEqual({
           closed: [],
-          dropped: [],
+          dropped: ['2026-12-29'],
         });
-        expect(getAllNames()).toHaveLength(9);
+        expect(getAllNames()).toEqual([
+          ...[3, 4, 5, 6, 7, 8, 9].flatMap((n) => [`2026-12-29.${n}.jsonl`]),
+          '2026-12-29.jsonl',
+        ]);
+      });
+      then('a report says that the day is there in part', () => {
+        for (const n of [3, 4]) setSized(`2026-12-29.${n}.jsonl`, 1);
+        const span = getOneMechReportSpan({ span: 'PT1H', now });
+        expect(span.shortFrom).toEqual('2026-12-29');
+      });
+      then('a report of a day that is whole says naught', () => {
+        for (const n of [1, 2]) setSized(`2026-12-29.${n}.jsonl`, 1);
+        const span = getOneMechReportSpan({ span: 'PT1H', now });
+        expect(span.shortFrom).toEqual(null);
       });
     });
   });

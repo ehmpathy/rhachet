@@ -22,6 +22,7 @@ import { asHookFaultRows } from './asHookFaultRows';
 import { asHookSyncRowLines } from './asHookSyncRowLines';
 import { asHookSyncTotalRows } from './asHookSyncTotalRows';
 import { asHooksForbiddenLines } from './asHooksForbiddenLines';
+import { asHooksOffTheirMomentLines } from './asHooksOffTheirMomentLines';
 import { getAllActorsWithHookRules } from './getAllActorsWithHookRules';
 import { getBrainsOfRootHookPass } from './getBrainsOfRootHookPass';
 import { getOneHookChangeTally } from './getOneHookChangeTally';
@@ -113,6 +114,13 @@ export const syncHooksForLinkedRoles = async (
   if (linesOfBans.length > 0) {
     console.log('');
     linesOfBans.forEach((line) => console.log(line));
+  }
+
+  // and which run at another moment than they ask for, or never
+  const linesOfMoments = asHooksOffTheirMomentLines({ roles });
+  if (linesOfMoments.length > 0) {
+    console.log('');
+    linesOfMoments.forEach((line) => console.log(line));
   }
 
   // the brains the root pass targets, by detection unless named

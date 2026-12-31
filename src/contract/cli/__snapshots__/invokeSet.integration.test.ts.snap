@@ -150,19 +150,45 @@ $ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null
 "
 `;
 
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: a kind is a regex over the whole of it 1`] = `
+"
+✋ ConstraintError: --kind takes a regex, and 'review(' is none
+
+{
+  "hint": "write it as a sock's filter is, as --kind 'review|check'",
+  "lack": "Invalid regular expression: /review(/: Unterminated group"
+}
+
+[args] node,rhachet,get,sock://github.events,--kind,review(
+"
+`;
+
 exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: each event is there, by either form, and by field 1`] = `
 "🔭 get sock://github.events
    ├─ socket = .agent/.socks/github.events.sock
    ├─ triggs
    │  └─ skill://repo=.this/role=any/skill=say.hello · no invocation in the last 7 days
    └─ events
-      ├─ for the tree · 5 events, 1 kept, 3 failed · kept = B 293 of MiB 10
+      ├─ for the tree · 5 events, 1 kept, 3 failed · kept = B 30 of MiB 10
       ├─ gh:bad3 · for the tree · failed · 3 tries · exit 1
       ├─ gh:bad2 · for the tree · failed · 3 tries · exit 1
       ├─ gh:bad1 · for the tree · failed · 3 tries · exit 1
       │  └─ what the last one printed = rhx roles mech ledger --invocation a-1-1
       ├─ gh:owed · for the tree · kept · unseen
       └─ gh:ok · for the tree · served"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: echo of one that is not there says so, exit 2 1`] = `
+"
+✋ ConstraintError: no event here is 'gh:none'
+
+{
+  "hint": "see the latest ones: rhx get sock://github.events",
+  "address": "sock://github.events"
+}
+
+[args] node,rhachet,get,sock://github.events,--output,echo,--exid,gh:none
+"
 `;
 
 exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t1] one that failed is asked for again then: it is owed with all its tries, and its sock is asked 1`] = `

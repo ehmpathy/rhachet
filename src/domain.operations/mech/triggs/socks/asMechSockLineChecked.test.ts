@@ -1,5 +1,6 @@
 import { asMechSockLineChecked } from './asMechSockLineChecked';
-import { asMechSockSentLine, asMechSockWakeSent } from './asMechSockWakeSent';
+import { asMechSockSentLine } from './asMechSockSentLine';
+import { asMechSockWakeSent } from './asMechSockWakeSent';
 import { isMechSockTriggMatched } from './isMechSockTriggMatched';
 
 const asLineOf = (bytes: number): string => {
@@ -101,5 +102,15 @@ describe('isMechSockTriggMatched', () => {
     expect(fits(null, 'push')).toEqual(false);
     expect(fits('check_run', '^(push|check_run)$')).toEqual(true);
     expect(fits('check_runs', '^(push|check_run)$')).toEqual(false);
+  });
+  it('should fit the whole of a kind, never a part of one', () => {
+    const fits = (kind: string, filter: string) =>
+      isMechSockTriggMatched({ kind, filter });
+    expect(fits('review', 'review')).toEqual(true);
+    expect(fits('review_comment', 'review')).toEqual(false);
+    expect(fits('pull.review', 'review')).toEqual(false);
+    expect(fits('check', 'review|check')).toEqual(true);
+    expect(fits('check_run', 'review|check')).toEqual(false);
+    expect(fits('check_run', 'check.*')).toEqual(true);
   });
 });

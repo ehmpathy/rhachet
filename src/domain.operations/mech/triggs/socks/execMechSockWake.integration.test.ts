@@ -1,6 +1,7 @@
 import { addDuration, type IsoTimeStamp, now } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import {
   genSampleMechTriggDeclared,
   genSampleMechTriggInstalled,
@@ -493,6 +494,28 @@ describe('execMechSockWake', () => {
           '{"kept":"gh:1"}',
         );
         expect(sock.said()).toEqual(['gh:1', 'gh:2', 'gh:1']);
+      });
+    });
+
+    when('[t1] it was for a clone that is sent no more', () => {
+      then('the wake of a peer lets go of it, and of none owed', async () => {
+        const clone = 'c1c1c1c1-0000-4000-8000-000000000000';
+        const { tree, trigg } = sock.ref();
+        for (const [exid, status] of [
+          ['gh:done', 'served'],
+          ['gh:owed', 'kept'],
+        ] as const)
+          daoMechSockEvent.set.upsert({
+            tree,
+            event: genSampleMechSockEvent({
+              ...{ exid, status, trigg8: TRIGG8, of: { clone } },
+            }),
+          });
+        await sock.wake(asEvent('gh:3'), { at: addDuration(now(), 'P33D') });
+        const exids = daoMechSockEvent.get
+          .all({ tree, trigg, clone })
+          .flatMap(({ exid }) => [exid]);
+        expect(exids).toEqual(['gh:owed']);
       });
     });
   });

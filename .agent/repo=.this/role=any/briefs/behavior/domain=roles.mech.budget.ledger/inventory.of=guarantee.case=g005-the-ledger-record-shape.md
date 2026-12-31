@@ -3,11 +3,12 @@
 ## .promise
 
 `rhx roles mech ledger --output json` emits one json object per record of the mech ledger of the box (`[i013]`), those of this worktree, or of every worktree with
-`--scope grove`. each has, whatever its kind:
+`--scope grove`. one kind is on record and never emitted: `upkeep`, which no one invoked. `rhx roles mech statistics` totals it (F387).
+each record has, whatever its kind:
 
 | field | says |
 |---|---|
-| `kind` | `invocation` · `keeper-stop` · `quarantine` · `upkeep` · `ticks-missed` · `event-refused`, as `[i013]` lists. it says which of the fields below are there (F340) |
+| `kind` | `invocation` · `keeper-stop` · `quarantine` · `ticks-missed` · `event-refused`, as `[i013]` lists. it says which of the fields below are there (F340) |
 | `occurredAt` · `observedAt` | when it was so, for an invocation as it ended; and when rhachet learned of it, and wrote this. the two are apart where a fact is found late, as a kill of the night that is read by day; and alike where no one can say when it was so (F348) |
 | `tree` | the worktree it was in |
 
@@ -16,17 +17,17 @@
 | field | says |
 |---|---|
 | `slug` | the invocation's own name, so it is counted once. one that was refused has it too |
-| `invoked.skill` · `.trigg` · `.invoke` · `.trigg8` | what was invoked, on what (an address, or `call`), by which trigg, and that trigg's own slug, `<trigg8>`: 8 characters, so two triggs of one skill are told apart. the last two are null for a direct call, and the last for a hook |
+| `invoked.skill` · `.trigg` · `.invoke` · `.trigg8` | what was invoked, on what (an address, or `call`), by which trigg, and that trigg's own slug, `<trigg8>`: 8 characters, so two triggs of one skill are told apart. a direct call has neither of the last two, and a hook has no `.trigg8` |
 | `invoker.actor` · `.clone` | who invoked it; both null for a human |
 | `outcome.how` | `ended` · `cancelled` · `refused` · `timedout` · `lost` (its watch died) |
 | `outcome.watch` | `watched`, or `unwatched` where no cap could be set |
 | `outcome.exit` · `.loss` | of one that `ended`: the skill's own code; and `host-kill` where the kernel ended a process of it at no cap of ours, else null |
-| `outcome.by` · `.spentBy` | of one that was `cancelled`: the budget key it broke, or, in one word of a closed list, what else ended it: `role-spent`, `box-kill`, `interrupted`. for a full sum, whether it was spent by itself or by its peers |
+| `outcome.cause` · `.spentBy` | of one that was `cancelled`: the budget key it broke, or, in one word of a closed list, what else ended it: `role-spent`, `repo-spent`, `box-kill`, `interrupted`. `.spentBy` is there for a full sum alone: whether it was spent by itself or by its peers |
 | `outcome.cause` | of one that was `refused`: why, in one word of a closed list, such as `quarantined` or `skill-full` |
-| `strike.key` · `.value` | the strike it left, with the measured value; `strike` is null where it left none |
+| `strike.kind` | the strike it left: `invocation`, with the `key` it broke, what it `used`, and the `limit`; or `orphan`, for processes it left alive, which `report.cleanup.left` names. `strike` is null where it left none |
 | `waited` | how long it stood in line for a place in a width or a sum, before it ran or was refused |
 | `report` | null where it never began. else the fields below |
-| `overhead.time.cpu` · `.iron.ram.size.max` | what the watch itself used for this record, its ram the most at once. null for an unwatched invocation (F339) |
+| `overhead.time.cpu` · `.iron.ram.size.max` | what the watch itself used for this record, its ram the most at once. null where no part of the watch worked on it, as for an unwatched call. an unwatched hook still has its settler's (F339) |
 
 its `report`:
 
@@ -46,9 +47,8 @@ its `report`:
 
 | kind | has |
 |---|---|
-| `keeper-stop` | `slug`, the breach's own name · `invoked`, the skill and the trigg that filled its box · `by.strike`, for a breach of its own, or `by.cause`, for one that was not its own: a full sum, or `host-kill` · `box`, as above · `freed` · `overhead` |
+| `keeper-stop` | `slug`, the breach's own name · `invoked`, the skill and the trigg that filled its box · `strike`, for a breach of its own, or `cause`, for one that was not its own: a full sum, or `host-kill` · `box`, as above · `freed` · `overhead` |
 | `quarantine` | `act`, `set` or `lifted` · `order`, whom it refuses: `skill`, `trigg`, `tree`, `clone`, null for every one · `by`, whoever did it |
-| `upkeep` | `task`, `notices` or `compile` · `overhead` |
 | `ticks-missed` | `invoked`, the skill the ticks were for · `missed`, how many ticks · `cause`, `last-invocation-alive` or `no-wake` |
 | `event-refused` | `trigg`, the sock · `invoked`, the trigg it was kept for, null where none had matched · `cause`, in one word of a closed list, such as `no-exid` |
 
@@ -89,5 +89,5 @@ a kind, a field, or a word of a closed list may be added in a minor; none is ren
 
 ## .proof
 
-an acceptance test that brings about one record of each kind, with an `invocation` on each kind of trigg and by a direct call, and parses each against the
+an acceptance test that brings about one record of each kind above, with an `invocation` on each kind of trigg and by a direct call, and parses each against the
 field list of its kind

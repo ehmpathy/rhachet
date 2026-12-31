@@ -1,4 +1,4 @@
-import { asMechUnitFieldOfText } from './asMechUnitField';
+import { asMechUnitFieldOfText } from './asMechUnitFieldOfText';
 
 /**
  * .what = a unit's text → the worktree it is of; null where it names none, or one that can't be read

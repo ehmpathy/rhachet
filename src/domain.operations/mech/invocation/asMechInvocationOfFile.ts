@@ -16,7 +16,6 @@ import { asMechLineFields } from './asMechLineFields';
  */
 export interface MechProcLeft {
   pid: number;
-  ageMs: number;
   command: string;
 
   /** `unix <path>`, or `port <n>` */
@@ -42,7 +41,10 @@ export interface MechInvocationOfFile {
   clone: string | null;
   actor: string | null;
 
-  /** when its gate had it, in ms since this box booted, as `/proc/uptime` counts */
+  /**
+   * .what = when its gate had it, in ms since this box booted, as `/proc/uptime` counts
+   * .note = a count and no stamp: the box's clock may be set anew, and two within one ms still have an order
+   */
   bornAtMs: number;
 
   /** whether a key it breaks strikes: an event's invocation may be tried again */
@@ -63,7 +65,12 @@ export interface MechInvocationOfFile {
 
   /** how it ended, or `refused`, and the cause where that has one */
   verdict: { how: string; cause: string | null } | null;
-  unkept: MechBudgetKey[];
+
+  /**
+   * .what = each key that did not bind it, and why: this box could not keep it, or it is in the fence of its
+   *   invoker, whose writes its own are
+   */
+  unkept: { key: MechBudgetKey; by: 'box' | 'fence' }[];
 
   /** by name; the first that a name was given stands */
   figures: Record<string, number>;
@@ -159,18 +166,14 @@ export const asMechInvocationOfFile = (input: {
       { whose, n: asCountOrNull(n) },
     ]),
     verdict: end ? asVerdict({ fields: end }) : null,
-    unkept: of('unkept').flatMap(([, name]) =>
-      MECH_BUDGET_KEYS_LISTED.filter((key) => key === name),
-    ),
+    unkept: of('unkept').flatMap(([, name, by]) => {
+      const key = MECH_BUDGET_KEYS_LISTED.find((one) => one === name);
+      return key ? [{ key, by: by === 'fence' ? 'fence' : 'box' }] : [];
+    }),
     figures,
     left: of('left').flatMap(([, brief = '']) => [brief]),
-    procs: of('proc').flatMap(([, pid, age, command = '', ...listens]) => [
-      {
-        pid: Number(pid),
-        ageMs: Number(age),
-        command,
-        listens,
-      },
+    procs: of('proc').flatMap(([, pid, , command = '', ...listens]) => [
+      { pid: Number(pid), command, listens },
     ]),
     outside: of('outside').flatMap(([, pid, brief = '']) => [
       { pid: Number(pid), brief },

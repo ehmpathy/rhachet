@@ -5,6 +5,7 @@ import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMech
 import { asCountText } from '@src/utils/asCountText';
 
 import { asMechOutcomeWords } from './asMechOutcomeWords';
+import { isMechRecordWordsKept } from './isMechRecordWordsKept';
 
 /**
  * .what = one record as one line that a person reads: when, what, who, how it went, and what it used
@@ -82,16 +83,6 @@ const asPartsOfInvocation = (input: {
       : []),
     ...(ram === null ? [] : [`ram ${asMechFigureText({ figure: ram })}`]),
     ...(depth === null ? [] : [`depth ${asMechFigureText({ figure: depth })}`]),
-    ...(isWordsKept({ record }) ? [record.slug] : []),
+    ...(isMechRecordWordsKept({ record }) ? [record.slug] : []),
   ];
 };
-
-/**
- * .what = whether an invocation wrote to the journal, by its own name
- *
- * .note = the words of a call and of a plain hook went to whoever ran it
- */
-export const isWordsKept = (input: { record: MechInvocationRecord }): boolean =>
-  input.record.report !== null &&
-  (/^(cron|sock):\/\//.test(input.record.invoked.trigg) ||
-    input.record.report.around.box !== null);

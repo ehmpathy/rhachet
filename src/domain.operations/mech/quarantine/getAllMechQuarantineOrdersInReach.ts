@@ -2,7 +2,7 @@ import {
   daoMechQuarantineOrder,
   type MechQuarantineMarker,
 } from '@src/access/daos/daoMechQuarantineOrder';
-import type { MechQuarantinePlace } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
+import type { MechQuarantinePlace } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineDir';
 
 /**
  * .what = each quarantine that refuses one invocation, the narrowest first: of its skill or all, its trigg or

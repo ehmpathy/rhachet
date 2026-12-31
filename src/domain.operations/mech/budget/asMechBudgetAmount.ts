@@ -1,11 +1,8 @@
 import { type IsoDuration, toMilliseconds } from 'iso-time';
 
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
-import { ISO_QUANT_UNITS, type IsoQuant } from '@src/infra/quant/IsoQuant';
-
-const UNITS = Object.values(ISO_QUANT_UNITS).flatMap((units) =>
-  Object.keys(units),
-);
+import type { IsoQuant } from '@src/infra/quant/IsoQuant';
+import { isIsoQuant } from '@src/infra/quant/isIsoQuant';
 
 /**
  * .what = a budget value → a bare number: milliseconds of a duration, or base units of an amount
@@ -21,6 +18,3 @@ export const asMechBudgetAmount = (input: {
     ? asQuantCount({ quant: value })
     : toMilliseconds(value);
 };
-
-const isIsoQuant = (value: IsoDuration | IsoQuant): value is IsoQuant =>
-  typeof value === 'string' && UNITS.includes(value.split(' ')[0] ?? '');

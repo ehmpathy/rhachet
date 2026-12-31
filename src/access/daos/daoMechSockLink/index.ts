@@ -1,13 +1,14 @@
-import { MECH_SOCKS_DIR } from '@src/access/daos/daoMechSockEvent';
+import { MECH_SOCKS_DIR } from '@src/domain.objects/mech/MECH_SOCKS_DIR';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
-import { asPathSegmentOfUri } from '@src/infra/filesystem/asPathSegmentOfUri';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
 
 import { mkdirSync, readlinkSync, renameSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
-
-const LINK = '.sock';
+import { basename, join } from 'node:path';
+import {
+  asMechSockLinkPlace,
+  MECH_SOCK_LINK_SUFFIX,
+} from './asMechSockLinkPlace';
 
 /**
  * .what = beside the events of each sock, a link to the socket that takes them: `.agent/.socks/<source>.sock`
@@ -39,22 +40,18 @@ export const daoMechSockLink = {
     /** each link of a sock that isn't among these */
     allBut: (input: { tree: string; triggs: string[] }): void => {
       const dir = join(input.tree, MECH_SOCKS_DIR);
-      const kept = input.triggs.flatMap((trigg) => [asLinkName({ trigg })]);
+      const kept = input.triggs.flatMap((trigg) => [
+        basename(asMechSockLinkPlace({ trigg })),
+      ]);
       for (const name of getAllDirEntriesOrNone({ dir }))
-        if (name.endsWith(LINK) && !kept.includes(name))
+        if (name.endsWith(MECH_SOCK_LINK_SUFFIX) && !kept.includes(name))
           delFileSync({ path: join(dir, name) });
     },
   },
 };
 
-const asLinkName = (input: { trigg: string }): string =>
-  `${asPathSegmentOfUri({ uri: input.trigg.replace(/^sock:\/\//, '') })}${LINK}`;
-
-/** where a sock's link is, from its worktree on: what a report prints, and what a feeder connects by */
-export const asMechSockLinkPlace = (input: { trigg: string }): string =>
-  join(MECH_SOCKS_DIR, asLinkName(input));
 const asLinkPath = (input: { tree: string; trigg: string }): string =>
-  join(input.tree, MECH_SOCKS_DIR, asLinkName(input));
+  join(input.tree, asMechSockLinkPlace(input));
 
 const getOneTargetOrNull = (input: { path: string }): string | null => {
   try {

@@ -8,8 +8,8 @@ the repo's own opt-in `.agent/budget.mech.yml` read the same way in every minor 
 - **the headers**: `budget.sum`, `budget.per.default`, `budget.per.maximum`; `skills:`; `triggs:`, with `hook`, `cron`, and
   `sock` under it, each a list of triggs. a budget key with no header in front is `budget.per.maximum`'s (F295)
 - **a skill**: its `budget`, and, for a keeper, its `keeper` with one key, `reason`
-- **a trigg**: the five keys of `[i015]`. `filter.what` is a regex matched whole over what the event names, as
-  `1.vision.domain.object=RoleTrigg.md` lists; `when: before` on `hook://brain.onTool` makes the hook a guard
+- **a trigg**: the five keys of `[i015]`. `filter.what` is a regex over what the event names, as `catalog.of=mech.kind=hook`
+  lists. a sock's is matched whole; a hook's as claude reads its own matchers: a list, `Write|Edit`, whole, and any other regex anywhere (F436). `when: before` on `hook://brain.onTool` makes the hook a guard
 - **any budget**: a `reason`, why a key of it sits above the default
 - **the budget keys**, each with its unit (`[i004]`):
 
@@ -24,7 +24,7 @@ the repo's own opt-in `.agent/budget.mech.yml` read the same way in every minor 
 - **a value's words** (`'CORE 2'`, `'MiB 256'`, `'PT90S'`) parse the same, also once rhachet swaps its local `IsoQuant` for
   the `iso-quant` package
 - **which file lists what**: a role's file lists every trigg its build declares, and each skill with a budget or a `keeper`.
-  a mod is sparse: it finds a trigg by its `source` and `invoke`, and changes its `budget` alone; of a skill it may set the `budget`, and say
+  a mod is sparse: it finds a trigg by its `source` and `invoke`, and changes its `budget` alone, with no `filter` to write; of the role it may set the `budget`, key by key; of a skill it may set the `budget`, and say
   `keeper: { reason }`, never take one away (F208). the repo's own file names no mech; under
   `triggs:` it names a trigg by its address, to cap it with a `budget` or take it away with `forbid: { reason }` (F296, F297)
 - **how layers combine**: `[i003]`, `[i005]`

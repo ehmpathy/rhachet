@@ -12,7 +12,7 @@ import {
   genContextMechKeeper,
 } from '@src/domain.operations/mech/keepers/genContextMechKeeper';
 import { genMechSlice } from '@src/domain.operations/mech/sum/genMechSlice';
-import { getTextOfCgroup } from '@src/infra/cgroup/getTextOfCgroup';
+import { getOneCgroupText } from '@src/infra/cgroup/getOneCgroupText';
 import { setCgroupEnded } from '@src/infra/cgroup/setCgroupEnded';
 
 import { type ChildProcess, spawn } from 'node:child_process';
@@ -159,7 +159,7 @@ export const genSampleMechKeeperBox = (input: {
         () =>
           child.exitCode !== null ||
           child.signalCode !== null ||
-          getTextOfCgroup({ node, file: 'cgroup.procs' }).includes(
+          getOneCgroupText({ node, file: 'cgroup.procs' }).includes(
             String(child.pid),
           ),
       );

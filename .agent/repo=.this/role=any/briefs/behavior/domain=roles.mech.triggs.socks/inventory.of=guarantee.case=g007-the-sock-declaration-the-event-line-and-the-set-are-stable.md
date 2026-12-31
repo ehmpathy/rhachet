@@ -17,7 +17,7 @@
   `review|check` matches both. a trigg with `filter: null` runs for every event of its
   sock; one with the key left out is refused where authored, both choices named
 - an event line is one json object: an `exid` and a `body`, both required, and a `kind`, required where an
-  trigg on its sock has a filter; the `body` is opaque (`[i017]`). an `occurredAt`, when it happened upstream, may be there, as an iso stamp; one that is no stamp is refused, exit 2 (F348)
+  trigg on its sock has a filter; the `body` is opaque (`[i017]`). an `occurredAt`, when it happened upstream, may be there, as an iso stamp with its zone; one that is no such stamp is refused, exit 2 (F348)
 - the reply is one line: `{ "kept": "<exid>" }`, `{ "repeat": "<exid>" }`, `{ "filtered": "<exid>" }` where no
   trigg's filter matched, or `{ "refused": "<reason>" }`. a skill skipped for its quarantine is named beside
   `kept`
@@ -42,8 +42,9 @@
   skips the sock and names it, exit 0
 - `rhx get sock://<source> [--for-tree] [--for-clone] [--exid <exid>] [--kind <regex>] [--limit <n>] [--output
   tree|json|echo]` reads the latest events, or one by its `exid`:
-  - `tree`, the default, and `json`: each event's `{ exid, skill, status, occurredAt, observedAt, tries, invocation }` per trigg that kept it,
-    status `kept | served | failed`, with `cause` beside `failed`, newest first. an `exid` never kept, or dropped from the event
+  - `json`: under `events`, one flat `{ exid, skill, status, occurredAt, observedAt, tries, invocation }` per event and trigg that kept it,
+    status `kept | served | failed`, with `cause` beside `failed`, newest first. `tree`, the default, tells a person the same in short, with an age
+    in place of the stamps. an `exid` never kept, or dropped from the event
     ledger, reads `absent`, exit 0 (`[i018]`)
   - `echo`: the event line itself, once each, oldest first, as a skill reads it on stdin; an `exid` not in the
     ledger prints naught, exit 2, the `exid` named on stderr

@@ -8,8 +8,8 @@ import { getOneLineReplyOfSocket } from '@src/infra/socket/getOneLineReplyOfSock
 
 import { randomInt } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { asMechSockReplyOfLine } from './asMechSockReplyLine';
-import { asMechSockSentLine } from './asMechSockWakeSent';
+import { asMechSockReplyOfLine } from './asMechSockReplyOfLine';
+import { asMechSockSentLine } from './asMechSockSentLine';
 
 /** how long till a sender tries again, in ms: not all at the same moment, or the same ones would lose each time */
 const AGAIN = { least: 50, most: 150 };

@@ -6,12 +6,12 @@ import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/invocation/asMechFixAboutOfStrike';
 import { asMechFixLines } from '@src/domain.operations/mech/invocation/asMechFixLines';
-import { asMechStrikeText } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefusedText';
+import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import { asCountText } from '@src/utils/asCountText';
 
-import { asMechFixAboutOfStrike } from './asMechFixAboutOfStrike';
 import { asMechNoticeWhoseOfSkill } from './asMechNoticeWhoseOfSkill';
 import type { MechNoticeLook } from './genMechNoticeLook';
 

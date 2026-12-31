@@ -6,7 +6,7 @@ import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
 import type { MechSockWord } from '@src/domain.objects/mech/MechSockWakeSent';
 import { getAllMechInvocationsAlive } from '@src/domain.operations/mech/invocation/getAllMechInvocationsAlive';
-import { getMechRoomLeft } from '@src/domain.operations/mech/invocation/getMechRoomLeft';
+import { getAllMechRoomLeft } from '@src/domain.operations/mech/invocation/getAllMechRoomLeft';
 
 import {
   asMechSockRoundPlan,
@@ -103,7 +103,7 @@ export const execMechSockRound = async (
     const since: IsoTimeStamp | undefined = events[0]?.observedAt;
     if (since === undefined) continue;
     const { skill, role } = found.installed;
-    const room = getMechRoomLeft({ skill, trigg, role }, tree);
+    const room = getAllMechRoomLeft({ skill, trigg, role }, tree);
     for (const { width, free: left } of room) free[width] = left;
     const isWaiter = events.every(({ triggs }) => {
       const at = triggs[trigg8];

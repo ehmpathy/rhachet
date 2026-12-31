@@ -10,7 +10,7 @@ export interface MechReportSpan {
   until: IsoTimeStamp;
   span: IsoDuration;
 
-  /** the first day the ledger has, `2026-12-29`, where it lacks an earlier part of the span; else null */
+  /** the first day the ledger has, `2026-12-29`, where it lacks, or may lack, an earlier part of the span; else null */
   shortFrom: string | null;
 }
 
@@ -26,11 +26,12 @@ export const getOneMechReportSpan = (input: {
 }): MechReportSpan => {
   const { span, now } = input;
   const since = subDuration(now, span);
-  const first = daoMechLedger.parts.get.all()[0]?.day ?? null;
-  return {
-    since,
-    until: now,
-    span,
-    shortFrom: first !== null && first > since.slice(0, 10) ? first : null,
-  };
+  const [first] = daoMechLedger.parts.get.all();
+  const sinceDay = since.slice(0, 10);
+
+  // a day whose first part is gone is there in part alone
+  const isInPart = !!first && first.n !== null && first.n > 1;
+  const isShort =
+    !!first && (first.day > sinceDay || (isInPart && first.day === sinceDay));
+  return { since, until: now, span, shortFrom: isShort ? first.day : null };
 };

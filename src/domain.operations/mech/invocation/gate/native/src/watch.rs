@@ -270,11 +270,11 @@ impl Clocks {
         let Some(limit_ms) = subject.limits.count(Key::Cpu) else {
             return Within::Budget;
         };
-        let used_us = subject.own.figure_of("cpu.stat", "usage_usec").unwrap_or(0);
-        let left_us = (limit_ms * 1000).saturating_sub(used_us);
-        if left_us == 0 {
+        let used_us = cpu_used_us(subject);
+        if cpu_within(used_us, limit_ms) == Within::Past {
             return Within::Past;
         }
+        let left_us = limit_ms.saturating_mul(1000).saturating_sub(used_us);
         let of_box = sys::cores() * 1000;
         let rate = subject
             .limits
@@ -301,10 +301,22 @@ impl Clocks {
     }
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 enum Within {
     Budget,
     Past,
+}
+
+fn cpu_used_us(subject: &Subject) -> u64 {
+    subject.own.figure_of("cpu.stat", "usage_usec").unwrap_or(0)
+}
+
+/// one that is right at the value is within it
+fn cpu_within(used_us: u64, limit_ms: u64) -> Within {
+    match used_us > limit_ms.saturating_mul(1000) {
+        true => Within::Past,
+        false => Within::Budget,
+    }
 }
 
 /// watch it to its end. what is left in its node is ended here, and the node is empty as this returns, where a budget reaches it
@@ -714,6 +726,14 @@ fn judge(subject: &Subject, eyes: &Eyes, ended: Option<Exit>, heard: bool) -> Ho
         conclude(subject, how);
         return how;
     }
+    // on a box with no core to spare, its timer and its end may be heard at once. the kernel's count is exact, and a wall read
+    // here is not: that would count how late we woke
+    let cpu_limit = subject.limits.count(Key::Cpu);
+    if cpu_limit.is_some_and(|ms| cpu_within(cpu_used_us(subject), ms) == Within::Past) {
+        let how = How::Broke(Key::Cpu);
+        conclude(subject, how);
+        return how;
+    }
     How::Ended
 }
 
@@ -854,5 +874,17 @@ fn drain(subject: &Subject, eyes: &mut Eyes) {
             return;
         }
         tail.take();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cpu_total_right_at_its_value_is_within_it() {
+        assert_eq!(cpu_within(299_999, 300), Within::Budget);
+        assert_eq!(cpu_within(300_000, 300), Within::Budget);
+        assert_eq!(cpu_within(300_001, 300), Within::Past);
     }
 }

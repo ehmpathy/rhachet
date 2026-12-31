@@ -7,7 +7,7 @@ import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/quarantine/asMechQuarantineDelCall';
 import { asJsonParsedOrNull } from '@src/infra/json/asJsonParsedOrNull';
 
-import { asMechSockRecipientText } from './asMechSockEventsReadout';
+import { asMechSockRecipientText } from './asMechSockRecipientText';
 
 const { sockEventSize, sockLedgerSize, sockRate } = MECH_BUILTIN_LIMITS.socks;
 
@@ -21,10 +21,13 @@ export const asMechSockRefusedError = (input: {
   reply: Extract<MechSockReply, { word: 'refused' }>;
   tree: string;
 
-  /** each clone that could take it, as a person addresses it; asked where the one that was named can't */
+  /** each clone that could take it, as a person addresses it */
   takers: string[];
+
+  /** what the triggs on this sock want, each once */
+  filters: string[];
 }): ConstraintError => {
-  const { recipient, line, reply, tree, takers } = input;
+  const { recipient, line, reply, tree, takers, filters } = input;
   const { trigg } = recipient;
   const read = asJsonParsedOrNull({ content: line.trim() });
   const exid =
@@ -48,6 +51,13 @@ export const asMechSockRefusedError = (input: {
 
   switch (reply.cause) {
     case 'no-sock':
+      // a clone's own role may read it where no role of the tree does. then no init of socks is the cure
+      if (recipient.clone === null && takers.length > 0)
+        return asError({
+          lack: `no role of the tree itself reads ${trigg}, and a role of a clone does`,
+          fix: `send it to a clone that could take it, as --for-clone ${takers[0]}, or give the tree that role by rhx init`,
+          more: { tree, 'could take it': takers },
+        });
       return asError({
         lack: `no socket of ${trigg.replace(/^sock:\/\//, '')} is bound in this tree`,
         fix: "install the role's socks in this tree: rhx init --mechs socks",
@@ -67,6 +77,7 @@ export const asMechSockRefusedError = (input: {
       return asError({
         lack: 'this event has no kind, and a trigg here filters this sock by kind',
         fix: 'give it a kind, a word that says what happened, as "kind":"review"',
+        more: { filter: filters },
       });
     case 'bad-time':
       return asError({

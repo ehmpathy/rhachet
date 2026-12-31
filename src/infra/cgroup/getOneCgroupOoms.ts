@@ -1,4 +1,4 @@
-import { getTextOfCgroup } from './getTextOfCgroup';
+import { getOneCgroupText } from './getOneCgroupText';
 
 /**
  * .what = how often ram ran out in one node, since it was made
@@ -22,8 +22,8 @@ export const getOneCgroupOoms = (input: {
   node: string;
 }): CgroupOoms | null => {
   const { node } = input;
-  const whole = getTextOfCgroup({ node, file: 'memory.events' });
-  const local = getTextOfCgroup({ node, file: 'memory.events.local' });
+  const whole = getOneCgroupText({ node, file: 'memory.events' });
+  const local = getOneCgroupText({ node, file: 'memory.events.local' });
   const killed = getOneCount({ text: whole, name: 'oom_kill' });
   const met = getOneCount({ text: whole, name: 'oom' });
   const own = getOneCount({ text: local, name: 'oom' });

@@ -73,31 +73,31 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   fault: {
     read: getAllMechNoticesOfFaults,
     head: ({ count }) =>
-      `🪝 ${asCountText({ count, of: 'fault' })} in the manifests of the roles here`,
+      `⚡ ${asCountText({ count, of: 'fault' })} in the manifests of the roles here`,
     often: 'each-turn',
   },
   'trigg-not-installed': {
     read: getAllMechNoticesOfTriggsNotInstalled,
     head: ({ count }) =>
-      `🪝 ${asCountText({ count, of: 'trigg' })} not installed as declared`,
+      `⚡ ${asCountText({ count, of: 'trigg' })} not installed as declared`,
     often: 'each-turn',
   },
   'invocation-hangs': {
     read: getAllMechNoticesOfHangs,
     head: ({ count }) =>
-      `🪝 ${asCountText({ count, of: 'invocation' })} with no end in sight`,
+      `⚡ ${asCountText({ count, of: 'invocation' })} with no end in sight`,
     often: 'each-turn',
   },
   'events-failed': {
     read: getAllMechNoticesOfEventsFailed,
     head: ({ count }) =>
-      `🪝 ${asCountText({ count, of: 'sock' })} with events that failed`,
+      `⚡ ${asCountText({ count, of: 'sock' })} with events that failed`,
     often: 'each-turn',
   },
   'events-wait': {
     read: getAllMechNoticesOfEventsWait,
     head: ({ count }) =>
-      `🪝 ${asCountText({ count, of: 'sock' })} with events that no one has served`,
+      `⚡ ${asCountText({ count, of: 'sock' })} with events that no one has served`,
     often: 'each-turn',
   },
   'init-failed': {
@@ -111,12 +111,12 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   },
   'box-cannot-wake': {
     read: getAllMechNoticesOfBox,
-    head: () => '🪝 this box and its triggs',
+    head: () => '⚡ this box and its triggs',
     often: 'each-turn',
   },
   'keeper-up': {
     read: getAllMechNoticesOfKeepers,
-    head: ({ count }) => `🪝 ${asCountText({ count, of: 'keeper' })} up`,
+    head: ({ count }) => `⚡ ${asCountText({ count, of: 'keeper' })} up`,
     often: 'each-turn',
   },
   'keeper-ended': {
@@ -140,7 +140,7 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   'process-left': {
     read: getAllMechNoticesOfProcsLeft,
     head: ({ count }) =>
-      `🪝 ${count} left alive by the shell of this clone, with no budget on ${count === 1 ? 'it' : 'them'}`,
+      `⚡ ${count} left alive by the shell of this clone, with no budget on ${count === 1 ? 'it' : 'them'}`,
     often: 'each-turn',
   },
   'invocation-unwatched': {

@@ -1,5 +1,6 @@
 import type { MechUnit } from '@src/domain.objects/mech/MechUnit';
-import { asFnv64Hex } from '@src/infra/hash/asFnv64Hex';
+
+import { asMechSockHash } from './asMechSockHash';
 
 /**
  * .what = a unit's name, less what follows its last dot: a cron's by its trigg, a sock's by its address
@@ -17,9 +18,3 @@ export const asMechUnitName = (input: {
     unit.kind === 'cron' ? unit.triggs[0]?.trigg8 : asMechSockHash(unit);
   return `rhachet-${tree8}-${own}`;
 };
-
-/**
- * .what = the eight letters that name a sock, wherever its address won't fit
- */
-export const asMechSockHash = (input: { trigg: string }): string =>
-  asFnv64Hex({ text: input.trigg }).slice(0, 8);

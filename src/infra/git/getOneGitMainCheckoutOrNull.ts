@@ -1,8 +1,5 @@
-import { withAbsentAsNull } from '@src/infra/withAbsentAsNull';
-
-import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { asGitdirOfMarkerOrNull } from './asGitdirOfMarkerOrNull';
+import { getOneGitDirOrNull } from './getOneGitDirOrNull';
 
 /**
  * .what = the main checkout of a git repo root — itself for a standard repo, the main
@@ -16,27 +13,15 @@ import { asGitdirOfMarkerOrNull } from './asGitdirOfMarkerOrNull';
  *   so the main checkout is read from that line, with no child process
  * .note = a `.git` file of another shape (a submodule's `gitdir: …/.git/modules/…`) yields
  *   null — no main checkout to name
- * .note = a `.git` that vanishes between the stat and the read yields null, as if absent
  */
 export const getOneGitMainCheckoutOrNull = (input: {
   repoRoot: string;
 }): string | null => {
-  const marker = join(input.repoRoot, '.git');
-  const stat = withAbsentAsNull({ read: () => statSync(marker) });
+  const gitdir = getOneGitDirOrNull(input);
+  if (gitdir === null) return null;
 
-  // no marker → not a git root
-  if (!stat) return null;
-
-  // a `.git` dir → a standard repo, which is its own main checkout
-  if (stat.isDirectory()) return input.repoRoot;
-
-  // a `.git` file → a worktree; its gitdir names the main checkout
-  const content = withAbsentAsNull({
-    read: () => readFileSync(marker, 'utf8'),
-  });
-  if (content === null) return null;
-  const gitdir = asGitdirOfMarkerOrNull({ content });
-  if (!gitdir) return null;
+  // a standard repo is its own main checkout; a worktree's gitdir names it
+  if (gitdir === join(input.repoRoot, '.git')) return input.repoRoot;
   return asMainCheckoutFromGitdirOrNull({ gitdir });
 };
 

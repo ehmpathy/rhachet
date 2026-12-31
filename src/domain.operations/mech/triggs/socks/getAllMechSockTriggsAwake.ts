@@ -2,7 +2,7 @@ import { daoMechRoomWanted } from '@src/access/daos/daoMechRoomWanted';
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
 import { getAllMechInvocationsAlive } from '@src/domain.operations/mech/invocation/getAllMechInvocationsAlive';
-import { getMechRoomLeft } from '@src/domain.operations/mech/invocation/getMechRoomLeft';
+import { getAllMechRoomLeft } from '@src/domain.operations/mech/invocation/getAllMechRoomLeft';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 import { asPathSegmentOfUri } from '@src/infra/filesystem/asPathSegmentOfUri';
 
@@ -35,7 +35,7 @@ export const getAllMechSockTriggsAwake = (
           invocation !== null && !alive.some(({ slug }) => slug === invocation),
       );
       if (isOver) return true;
-      const open = getMechRoomLeft({ skill, trigg, role }, tree).flatMap(
+      const open = getAllMechRoomLeft({ skill, trigg, role }, tree).flatMap(
         ({ width, free }) =>
           free === 0 ? [] : [asPathSegmentOfUri({ uri: width })],
       );

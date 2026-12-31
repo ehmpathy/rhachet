@@ -1,6 +1,11 @@
-import { toMilliseconds, toMillisecondsSinceEpoch } from 'iso-time';
+import {
+  type IsoDuration,
+  toMilliseconds,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 
 import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
+import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 
 /**
  * .what = how much cpu a keeper's box burned between the looks at it, in all, and its highest mean
@@ -12,7 +17,7 @@ import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
  */
 export const asBoxCpuRise = (input: {
   looks: MechBoxLook[];
-}): { cpuMs: number; cores: number | null } => {
+}): { cpu: IsoDuration; cores: number | null } => {
   const names = [...new Set(input.looks.flatMap(({ box }) => [box.node]))];
   const rises = names.flatMap((node) => {
     const points = input.looks
@@ -30,13 +35,18 @@ export const asBoxCpuRise = (input: {
     const [first] = points;
     const last = points.at(-1);
     if (!first || !last) return [];
-    return [{ span: last.at - first.at, cpuMs: last.cpu - first.cpu }];
+
+    // a box's clock that was set back puts a later look first. a server never burned less than naught
+    const cpu = Math.max(0, last.cpu - first.cpu);
+    return [{ span: last.at - first.at, cpu }];
   });
-  const rates = rises.flatMap(({ span, cpuMs }) =>
-    span >= SPAN_LEAST_MS ? [cpuMs / span] : [],
+  const rates = rises.flatMap(({ span, cpu }) =>
+    span >= SPAN_LEAST_MS ? [cpu / span] : [],
   );
   return {
-    cpuMs: rises.reduce((sum, one) => sum + one.cpuMs, 0),
+    cpu: asIsoDurationOfMs({
+      ms: rises.reduce((sum, one) => sum + one.cpu, 0),
+    }),
     cores: rates.length > 0 ? Math.max(...rates) : null,
   };
 };

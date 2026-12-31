@@ -1,7 +1,8 @@
 /**
  * .what = does an event fit a trigg, by that trigg's filter?
  *
- * .note = a filter is a regex over the event's kind, and with none each event fits. so one with no kind fits no filter
+ * .note = a filter is a regex over the whole of the event's kind, so `review` never fits `review_comment`. with none,
+ *   each event fits; and one with no kind fits no filter
  */
 export const isMechSockTriggMatched = (input: {
   kind: string | null;
@@ -9,5 +10,5 @@ export const isMechSockTriggMatched = (input: {
 }): boolean => {
   const { kind, filter } = input;
   if (filter === null) return true;
-  return kind !== null && new RegExp(filter).test(kind);
+  return kind !== null && new RegExp(`^(?:${filter})$`).test(kind);
 };

@@ -13,7 +13,7 @@ is of this worktree, unless `--scope grove` asks for every one. each kind of rec
 | `quarantine` | a quarantine was set, or lifted, and by whom |
 | `ticks-missed` | ticks of a cron passed with its skill never invoked, as its last invocation was alive (`[i005]`), or no wake came. one record for all of them, which says how many (F67) |
 | `event-refused` | a sock turned an event away, or gave up one it had kept, with no skill invoked (F126) |
-| `upkeep` | work of the watch's own that is no one invocation's: the notices at a boot or a stop, or a budget file read anew. it says what that used, so no cost of the watch is out of sight (F339) |
+| `upkeep` | work of the watch's own that is no one invocation's: the notices at a boot or a stop, a budget file read anew, a wake, or what a gate had node do for it. it says what that used, so no cost of the watch is out of sight (F339). `statistics` totals it, and `ledger` leaves it out (F387) |
 
 where an invocation did not start, or did not end by itself, one word of a closed list says why (F172). the fields: `g005`. a stream's event ledger is another ledger, with a record per event (`[i018]`). a `repeat` and a
 `filtered` event are not refusals, so neither leaves a record here.

@@ -1,12 +1,12 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
-import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
 import { asSkillOfAddress } from '@src/domain.operations/mech/address/asSkillOfAddress';
 import { asTriggOfAddress } from '@src/domain.operations/mech/address/asTriggOfAddress';
+
+import { asCloneSerialOfFlag } from './asCloneSerialOfFlag';
 
 /**
  * .what = `--skill`, `--trigg`, and `--clone` → whom they pick; one left out is null, for each
@@ -49,25 +49,4 @@ export const asMechPickOfFlags = (
     context,
   );
   return { skill, trigg, clone };
-};
-
-/**
- * .what = a flag that names one clone → its full serial; null where it was left out
- *
- * .note = a whole serial is taken by its letters: a quarantine, or an event, may outlive the clone it is of
- */
-export const asCloneSerialOfFlag = (
-  input: { flag: `--${string}`; raw: string | undefined },
-  context: { gitroot: string },
-): string | null => {
-  const { flag, raw } = input;
-  if (raw === undefined) return null;
-  const ref = asCloneRef({ raw });
-  if (ref.by === 'serial') return ref.serial;
-  const found = getOneCloneByRef({ repoPath: context.gitroot, ref });
-  if (found) return found.serial;
-  throw new ConstraintError(
-    `no clone here is '${raw}'. \`rhx clone list\` shows each one`,
-    { flag, hint: `mend ${flag}, or leave it out` },
-  );
 };

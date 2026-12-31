@@ -7,7 +7,8 @@ import { asMechTreeLine } from '@src/domain.operations/mech/sum/asMechTreeLine';
 import { asMechUnitField } from '@src/domain.operations/mech/sum/asMechUnitField';
 import { asMechCronCalendar } from '@src/domain.operations/mech/triggs/crons/asMechCronCalendar';
 import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
-import { asSystemdText, asSystemdWord } from '@src/infra/systemd/asSystemdWord';
+import { asSystemdText } from '@src/infra/systemd/asSystemdText';
+import { asSystemdWord } from '@src/infra/systemd/asSystemdWord';
 
 import { join } from 'node:path';
 import { asMechTriggLine } from './asMechTriggLine';

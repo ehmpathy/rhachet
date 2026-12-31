@@ -28,8 +28,8 @@ package's build fails on it, so it is never released. it never blocks an init, a
 - a key with no layer in front (`budget.time.wall`): the maximum. the same key under `per.maximum` as well: the lower binds, and it is named (F295)
 - a unit of another family (`iron.ram.size: 'CORE 2'`), or a short form (`cron://1h`): the fix names the right form
 - a count has a unit too, the noun it counts: `TASK`, `EVENT`
-- a retired key (`pute`, `proc.births`, `proc.pids`, `proc.live`, `iron.cores`, `breach`): ignored, and the fix names
-  what took its place
+- a word that is no key (`iron.cores`, `proc.width.max`): ignored, and the fix names the key that is near it, or lists those that may
+  stand there
 - what `rhx roles mech` prints has a unit on each figure, in a short form a person reads: `cpu 418 s`
 - a flag inside a sock's `source` (`--limit 100`) is part of a command, not a quantity
 

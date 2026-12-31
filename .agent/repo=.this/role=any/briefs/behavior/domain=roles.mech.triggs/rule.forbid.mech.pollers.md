@@ -12,6 +12,8 @@ is a subscription away:
 | whether a clone went still | its idleness stream |
 | what an upstream did (github, slack, sqs) | its publisher's sock (`../domain=roles.mech.triggs.socks/howto.feed-a-sock._.md`) |
 
+the three of a clone are declared, and rhachet doesn't publish them yet (`../../define.clone.lifecycle.streams.md`).
+
 a poller pays on every tick, learns late, and multiplies with the sources it watches. a
 subscription pays only when the source changes, and with no change costs naught.
 

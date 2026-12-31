@@ -11,6 +11,8 @@ import type {
 } from '@src/domain.objects/mech/MechSockEventRecord';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 
+import { isMechSockTriggMatched } from './isMechSockTriggMatched';
+
 /**
  * .what = an event, and what each of its triggs has made of it
  */
@@ -60,6 +62,8 @@ export const getAllMechSockEventsSeen = async (
     recipient: MechSockRecipientRef | null;
     pick: {
       exid: string | null;
+
+      /** a regex, read as a trigg's filter is */
       kind: string | null;
       status: 'failed' | null;
     };
@@ -80,7 +84,7 @@ export const getAllMechSockEventsSeen = async (
   // the ones that are asked for
   const isWanted = (event: MechSockEventRecord): boolean =>
     (pick.exid === null || event.exid === pick.exid) &&
-    (pick.kind === null || event.kind === pick.kind) &&
+    isMechSockTriggMatched({ kind: event.kind, filter: pick.kind }) &&
     (pick.status === null || isFailed(event));
   const found = refs
     .flatMap((ref) => {
@@ -152,8 +156,10 @@ const getOneRecipientSeen = (
     events: daoMechSockEvent.get.files(of).length,
     kept: kept.length,
     failed: open.length - kept.length,
+
+    // by its line alone, as the cap counts it when an event is let in
     bytes: kept.reduce(
-      (sum, event) => sum + Buffer.byteLength(JSON.stringify(event)) + 1,
+      (sum, { line }) => sum + Buffer.byteLength(line, 'utf8'),
       0,
     ),
   };

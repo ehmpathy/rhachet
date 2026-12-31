@@ -20,7 +20,7 @@ a torn quarantine record, or an interleaved mech ledger record
 ## .on break
 
 absorbed: a quarantine record that cannot be read counts as quarantined (`[i009]`); a ledger record
-that cannot be read is skipped by every reader and counted in `statistics` as `unreadable`
+that cannot be read is passed over by every reader, and one that is whole behind a cut one is read. no reader counts those it passed over
 
 ## .review-by
 

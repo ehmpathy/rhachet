@@ -65,7 +65,8 @@ export const delMechTreesOfGone = async (
       if (outcome !== 'gone' && outcome !== 'there')
         left.push({ tree, tree8, why: outcome, cause: null });
     } catch (error) {
-      // an init must go on, and says this one's name
+      // an init must go on, and says this one's name. the cast is since a fault of node's own `fs` is of another
+      // realm in jest, so `instanceof` can't narrow it: its code says what it is
       if (asErrnoCode({ error }) === null && !(error instanceof Error))
         throw error;
       left.push({ tree, tree8, why: 'fault', cause: error as Error });

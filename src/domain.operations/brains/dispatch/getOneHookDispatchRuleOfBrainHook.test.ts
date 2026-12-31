@@ -6,6 +6,7 @@ import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 import { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
 import { asBrainHookOfHookDispatchRule } from './asBrainHookOfHookDispatchRule';
+import { HOOK_DISPATCH_MATCHER_LIST } from './constants';
 import { getOneHookDispatchRuleOfBrainHook } from './getOneHookDispatchRuleOfBrainHook';
 
 // .note = only the branches that read no file: the repo path below is empty, so a command
@@ -177,6 +178,37 @@ describe('getOneHookDispatchRuleOfBrainHook', () => {
       expect(back.command).toEqual(hook.command);
       expect(back.timeout).toEqual({ seconds: 30 });
       expect({ ...back.filter }).toEqual({ what: 'Bash', when: 'after' });
+    });
+  });
+
+  // .note = the dispatcher reads a list as whole words, and all else as a regex that may match anywhere
+  describe('a boot, as a role names it, fits what claude says in `source`', () => {
+    const ALL = ['startup', 'resume', 'clear', 'compact'];
+    const isFit = (matcher: string, source: string): boolean =>
+      HOOK_DISPATCH_MATCHER_LIST.test(matcher)
+        ? matcher.split(/[|,]/).includes(source)
+        : new RegExp(matcher).test(source);
+    test.each<{ what: string; fits: string[] }>([
+      { what: 'SessionStart', fits: ALL },
+      { what: 'PostCompact', fits: ['compact'] },
+      { what: 'SessionStart|PostCompact', fits: ALL },
+      { what: 'Post.*', fits: ['compact'] },
+      { what: 'PreCompact|PostCompact', fits: ['compact'] },
+      { what: 'PreCompact', fits: [] },
+      { what: 'startup', fits: ['startup'] },
+      { what: 'startup|compact', fits: ['startup', 'compact'] },
+    ])('$what → $fits, and reads back as declared', ({ what, fits }) => {
+      const rule = getOneHookDispatchRuleOfBrainHook({
+        hook: genHook({
+          event: 'onBoot',
+          filter: new BrainHookFilter({ what }),
+        }),
+        repoPath: REPO_PATH,
+      });
+      expect(ALL.filter((source) => isFit(rule.matcher, source))).toEqual(fits);
+      expect({
+        ...asBrainHookOfHookDispatchRule({ rule }).filter,
+      }).toEqual({ what });
     });
   });
 

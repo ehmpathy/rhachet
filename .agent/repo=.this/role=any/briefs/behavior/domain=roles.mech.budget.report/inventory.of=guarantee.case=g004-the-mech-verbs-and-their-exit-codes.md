@@ -6,14 +6,15 @@ under `rhx roles mech`:
 
 | verb | flags |
 |---|---|
-| `cost` | `--skill`, to see one alone; `--scope tree\|grove` |
+| `cost` | `--role`, `--skill`, `--trigg`, to see one alone; `--since <IsoDuration>`, `P7D` where left out; `--scope tree\|grove` |
 | `quarantine get` | `--skill`, `--trigg`, `--clone`, in any mix; one left out means all. `--scope tree\|grove`: this worktree, the default, or every one on the box |
-| `quarantine set` | the same, with `--skill` or `--trigg` required, and `--reason '<why>'` |
-| `quarantine del` | as `quarantine get` |
+| `quarantine set` | the same, with `--skill` or `--trigg` required, `--reason '<why>'`, and `--mode plan\|apply` |
+| `quarantine del` | as `quarantine get`, and `--mode plan\|apply` |
 | `quarantine snooze` | `--skill`, `--trigg`, at least one; `--for <IsoDuration>`, `PT15M` where left out, `PT30M` at most; `--reason '<who is on it>'`, required |
-| `statistics` | `--by skill\|trigg\|clone\|role`, `--since <IsoDuration>`, `--scope tree\|grove` |
-| `ledger` | `--since <IsoDuration>`, `--follow`, `--output json`, `--scope tree\|grove`; or `--invocation <invocation>`, with `--output json` at most |
+| `statistics` | `--by skill\|trigg\|clone\|role`, `skill` where left out; `--since <IsoDuration>`, `PT24H` where left out; `--scope tree\|grove` |
+| `ledger` | `--skill`, `--trigg`, `--clone`, `--cause <word>`, in any mix; `--since <IsoDuration>`, `PT1H` where left out; `--follow`; `--scope tree\|grove`. or `--invocation <invocation>`, with none of the picks beside it: exit 2 |
 
+- each verb takes `--output tree\|json`, `tree` where left out
 - `--trigg` takes an address, or `call`; `--clone` takes `@:<clone>`
 - `cost`, `statistics`, and `ledger` read this worktree; `--scope grove` reads every worktree on the box. in a fresh
   worktree `cost` says it has no figures, and names `--scope grove`

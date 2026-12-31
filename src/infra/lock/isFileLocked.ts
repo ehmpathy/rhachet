@@ -4,9 +4,7 @@ import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
 
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-
-/** what `flock` exits with where a peer has the lock */
-const CODE_PEER_HAS_IT = 75;
+import { FLOCK_CODE_PEER_HAS_IT } from './constants';
 
 /**
  * .what = has a peer the kernel's lock on this very file? a file that isn't there has none
@@ -27,11 +25,16 @@ export const isFileLocked = (input: { path: string }): boolean => {
   try {
     const { status, error } = spawnSync(
       'flock',
-      ['--nonblock', '--conflict-exit-code', String(CODE_PEER_HAS_IT), '3'],
+      [
+        '--nonblock',
+        '--conflict-exit-code',
+        String(FLOCK_CODE_PEER_HAS_IT),
+        '3',
+      ],
       { stdio: ['ignore', 'ignore', 'ignore', file] },
     );
     if (status === 0) return false;
-    if (status === CODE_PEER_HAS_IT) return true;
+    if (status === FLOCK_CODE_PEER_HAS_IT) return true;
     return MalfunctionError.throw('a file could not be asked for its lock', {
       path: input.path,
       status,

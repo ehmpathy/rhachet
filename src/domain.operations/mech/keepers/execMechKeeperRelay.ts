@@ -10,10 +10,8 @@ import type {
 } from '@src/domain.objects/mech/MechKeeperEngine';
 import { setMechSumSlices } from '@src/domain.operations/mech/sum/setMechSumSlices';
 
-import {
-  asMechKeeperEngineText,
-  asMechKeeperOutsideText,
-} from './asMechKeeperOutsideText';
+import { asMechKeeperEngineText } from './asMechKeeperEngineText';
+import { asMechKeeperOutsideText } from './asMechKeeperOutsideText';
 import type { ContextMechKeeper } from './genContextMechKeeper';
 import { genMechKeeperBox } from './genMechKeeperBox';
 import { setMechKeeperOutsideNotice } from './setMechKeeperOutsideNotice';

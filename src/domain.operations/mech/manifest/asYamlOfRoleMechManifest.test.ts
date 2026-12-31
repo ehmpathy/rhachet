@@ -13,6 +13,7 @@ const asReadOf = (text: string) => {
     text,
     file: 'mech.yml',
     owner: 'package',
+    by: 'role',
   });
   return { manifest, faults };
 };

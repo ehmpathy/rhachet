@@ -45,6 +45,25 @@ describe('getOneGitMainCheckoutOrNull', () => {
     },
   );
 
+  given(
+    '[case5] a worktree whose `.git` file has a path that begins at itself',
+    () => {
+      when('[t0] the main checkout is read', () => {
+        then('it is a whole path, as claude keys trust by one', () => {
+          const root = realpathSync(genTempDir({ slug: 'git-main-near' }));
+          mkdirSync(join(root, 'tree'));
+          writeFileSync(
+            join(root, 'tree/.git'),
+            'gitdir: ../main/.git/worktrees/tree\n',
+          );
+          expect(
+            getOneGitMainCheckoutOrNull({ repoRoot: join(root, 'tree') }),
+          ).toEqual(join(root, 'main'));
+        });
+      });
+    },
+  );
+
   given('[case3] a submodule, whose `.git` file points into modules', () => {
     const scene = useBeforeAll(async () => {
       const repoRoot = realpathSync(genTempDir({ slug: 'git-main-submodule' }));

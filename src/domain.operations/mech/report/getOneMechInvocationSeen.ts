@@ -2,7 +2,7 @@ import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import { getAllJournalLines } from '@src/infra/systemd/getAllJournalLines';
 
-import { isWordsKept } from './asMechLedgerLine';
+import { isMechRecordWordsKept } from './isMechRecordWordsKept';
 
 /** how many lines of its words are read back, the last ones */
 const WORDS_MOST = 1000;
@@ -30,7 +30,8 @@ export const getOneMechInvocationSeen = async (input: {
 const getWords = (input: { record: MechInvocationRecord }): MechWords => {
   const { record } = input;
   if (record.report === null) return { kind: 'none', why: 'never-began' };
-  if (!isWordsKept({ record })) return { kind: 'none', why: 'not-kept' };
+  if (!isMechRecordWordsKept({ record }))
+    return { kind: 'none', why: 'not-kept' };
   const asked = getAllJournalLines({
     identifier: `rhachet-${record.slug}`,
     most: WORDS_MOST,

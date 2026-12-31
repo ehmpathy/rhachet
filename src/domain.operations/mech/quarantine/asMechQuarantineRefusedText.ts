@@ -5,8 +5,11 @@ import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike
 import type { MechStamp } from '@src/domain.objects/mech/MechStamp';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/invocation/asMechFixAboutOfStrike';
+import { asMechFixLines } from '@src/domain.operations/mech/invocation/asMechFixLines';
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
+import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
+import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
@@ -23,8 +26,11 @@ export const asMechQuarantineRefusedText = (input: {
   trigg: string;
   tree: string;
   marker: MechQuarantineMarker;
+
+  /** the repo its skill is mended in */
+  home: RoleHomeRepo;
 }): string => {
-  const { skill, trigg, tree, marker } = input;
+  const { skill, trigg, tree, marker, home } = input;
   const name = asMechName({ address: skill });
   const wide = marker.place.kind === 'grove';
   const reach = {
@@ -44,6 +50,10 @@ export const asMechQuarantineRefusedText = (input: {
   ];
   const lift = asMechQuarantineDelCall({ reach });
   const { order } = marker;
+
+  // the cost to cut comes first, by the last strike, as each other message of a quarantine has it (`[g003]`)
+  const strike =
+    order && 'strikes' in order.grounds ? order.grounds.strikes.at(-1) : null;
   const lines = order
     ? {
         head: `✋ ConstraintError: ${name} is quarantined`,
@@ -61,13 +71,17 @@ export const asMechQuarantineRefusedText = (input: {
             grounds: order.grounds,
             trigg: order.trigg ?? trigg,
           }),
-          {
-            text:
-              'strikes' in order.grounds
-                ? 'fix: cut the cost, then del with'
-                : 'fix: cure what it says, then del with',
-            below: [lift],
-          },
+          ...(strike
+            ? asMechFixLines({
+                ...{ skill, trigg, home, reach },
+                about: asMechFixAboutOfStrike({ strike }),
+              })
+            : [
+                {
+                  text: 'fix: cure what it says, then del with',
+                  below: [lift],
+                },
+              ]),
         ],
       }
     : {
@@ -118,22 +132,4 @@ const asWhyNodes = (input: {
       ),
     },
   ];
-};
-
-/**
- * .what = one strike in a few words: which key, how much, and of how much
- */
-export const asMechStrikeText = (input: {
-  strike: MechBudgetStrike;
-}): string => {
-  const { strike } = input;
-  if (strike.kind === 'orphan')
-    return `it left ${strike.left.join(', ') || 'a process'} alive`;
-  const limit = `${strike.key} ${strike.limit.value}`;
-  if ('killed' in strike)
-    return `what it keeps up broke its box's ${limit}, and the kernel ended ${strike.killed} of it`;
-  const used = asMechFigureText({ figure: strike.used });
-  return strike.kind === 'box'
-    ? `what it keeps up reached ${used} of its box's ${limit}`
-    : `${used} of ${limit}`;
 };

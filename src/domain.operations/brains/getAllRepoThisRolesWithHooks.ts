@@ -53,7 +53,7 @@ export const asRepoThisRole = (input: {
   purpose: `the repo's own ${input.roleSlug} role`,
   readme: { uri: join(input.roleDir, 'readme.md') },
   traits: [],
-  skills: { dirs: [], refs: [] },
+  skills: { dirs: [] },
   briefs: { dirs: [] },
   ...(input.onBrain && { hooks: { onBrain: input.onBrain } }),
   repo: '.this',

@@ -1,13 +1,11 @@
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import { asCountText } from '@src/utils/asCountText';
 
+import { asMechSockPairAbout } from './asMechSockPairAbout';
+import { asMechSockPairText } from './asMechSockPairText';
+import { asMechSockPrintedNodes } from './asMechSockPrintedNodes';
 import type { MechNoticeLook } from './genMechNoticeLook';
-import {
-  asAboutOfPair,
-  asPrintedNodesOfAt,
-  asTextOfPair,
-  getAllMechSockPairsOpen,
-} from './getAllMechSockPairsOpen';
+import { getAllMechSockPairsOpen } from './getAllMechSockPairsOpen';
 
 /** how many are named one by one */
 const EXIDS_MOST = 3;
@@ -41,7 +39,7 @@ export const getAllMechNoticesOfEventsFailed = (
     };
     return [
       {
-        about: asAboutOfPair(pair),
+        about: asMechSockPairAbout({ pair }),
         mark: pair.ask,
         whose:
           clone === null || isCloneGone
@@ -51,10 +49,10 @@ export const getAllMechNoticesOfEventsFailed = (
         said: {
           kind: 'node',
           node: {
-            text: `${asTextOfPair(pair)} · ${asCountText({ count: failed.length, of: 'event' })} failed`,
+            text: `${asMechSockPairText({ pair })} · ${asCountText({ count: failed.length, of: 'event' })} failed`,
             below: [
               `the last one's why = ${last.at.cause ?? 'not known'}`,
-              ...asPrintedNodesOfAt(last.at),
+              ...asMechSockPrintedNodes({ at: last.at }),
               `events = ${named.join(', ')}${more > 0 ? `, and ${more} more` : ''}`,
               ...(isCloneGone
                 ? ['the clone they were for is gone, so no one can have them']

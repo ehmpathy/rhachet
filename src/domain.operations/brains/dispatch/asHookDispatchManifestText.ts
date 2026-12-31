@@ -1,4 +1,4 @@
-import { asMechQuarantineSegmentsOfSkill } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
+import { asMechQuarantineSegmentsOfSkill } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineSegmentsOfSkill';
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
 /**

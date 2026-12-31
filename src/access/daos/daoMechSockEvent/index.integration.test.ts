@@ -1,10 +1,11 @@
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
+import { MECH_SOCKS_DIR } from '@src/domain.objects/mech/MECH_SOCKS_DIR';
 
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { daoMechSockEvent, MECH_SOCKS_DIR } from './index';
+import { daoMechSockEvent } from './index';
 
 const ref = { trigg: 'sock://github.events' as const, clone: null };
 const genEvent = (exid: string, status: 'kept' | 'served' | 'failed') =>

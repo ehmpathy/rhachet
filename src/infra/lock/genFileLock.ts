@@ -4,6 +4,7 @@ import { type IsoDuration, toMilliseconds } from 'iso-time';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { FLOCK_CODE_PEER_HAS_IT } from './constants';
 
 /**
  * .what = a lock that is ours, till it is let go or this process ends
@@ -11,9 +12,6 @@ import { dirname } from 'node:path';
 export interface FileLock {
   letGo: () => Promise<void>;
 }
-
-/** what `flock` exits with where a peer has the lock */
-const CODE_PEER_HAS_IT = 75;
 
 /**
  * .what = take the kernel's own lock on a file, by `flock(1)`; null where a peer has it till the wait is over
@@ -41,7 +39,7 @@ export const genFileLock = async (input: {
     [
       ...wait,
       '--conflict-exit-code',
-      String(CODE_PEER_HAS_IT),
+      String(FLOCK_CODE_PEER_HAS_IT),
       input.path,
       'sh',
       '-c',
@@ -63,7 +61,7 @@ export const genFileLock = async (input: {
   const first = await Promise.race([ours, over]).catch((error: unknown) =>
     MalfunctionError.throw('a file lock needs `flock`, and it did not start', {
       path: input.path,
-      hint: 'it is part of util-linux: sudo apt install util-linux',
+      hint: 'it is part of util-linux, which each stock ubuntu has: see that `flock` is on this PATH',
       cause: error instanceof Error ? error : undefined,
     }),
   );
@@ -74,7 +72,7 @@ export const genFileLock = async (input: {
         await over;
       },
     };
-  if (first === CODE_PEER_HAS_IT) return null;
+  if (first === FLOCK_CODE_PEER_HAS_IT) return null;
   return MalfunctionError.throw('a file could not be locked', {
     path: input.path,
     code: first,

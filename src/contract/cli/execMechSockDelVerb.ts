@@ -5,12 +5,10 @@ import { now as getNow } from 'iso-time';
 import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { setMechSockEventsDropped } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsDropped';
 
-import {
-  asMechSockEventsPickOfFlags,
-  asMechSockOfWord,
-  asMechSockRecipientOfFlag,
-  type MechSockEventFlags,
-} from './asMechSockEventFlags';
+import { asMechSockEventsPickOfFlags } from './asMechSockEventsPickOfFlags';
+import { asMechSockOfWord } from './asMechSockOfWord';
+import { asMechSockRecipientOfFlag } from './asMechSockRecipientOfFlag';
+import type { MechSockEventFlags } from './setMechSockEventFlagsInto';
 import { withMechVerb } from './withMechVerb';
 
 /**

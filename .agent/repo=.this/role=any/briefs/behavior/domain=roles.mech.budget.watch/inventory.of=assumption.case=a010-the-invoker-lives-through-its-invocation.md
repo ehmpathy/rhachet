@@ -29,8 +29,9 @@ invocation, so it does not count toward a quarantine
 
 ## .on break
 
-surfaced: the next start of that skill finds the dead invocation's node, records it in the mech ledger with
-`watch: lost`, and names the lost verdict on stderr, and once at the first stop or boot after it. no enroll and no boot blocks over it
+surfaced: an `rhx` that outlives its watch says at once that the invocation is lost, exit 1. the next start in that worktree ends what is
+left in the dead one's node, and records it in the mech ledger with `how: lost`, where `statistics` counts it. where its verdict was
+written before the watch died, that start pays its strike too (`[i008]`). no stop tells of a lost one, and no enroll and no boot blocks over it
 
 ## .limit
 

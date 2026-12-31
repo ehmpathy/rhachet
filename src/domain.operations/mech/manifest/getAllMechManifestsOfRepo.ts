@@ -1,14 +1,12 @@
-import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechFileRead } from '@src/domain.objects/mech/MechFileRead';
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { RepoMechManifest } from '@src/domain.objects/mech/RepoMechManifest';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import { discoverLinkedRoles } from '@src/domain.operations/role/discoverLinkedRoles';
-import { getNativeRoleSlugs } from '@src/domain.operations/role/getNativeRoleSlugs';
 
 import { asMechFileLost } from './asMechFileLost';
 import { asRepoMechManifestOfYaml } from './asRepoMechManifestOfYaml';
 import { getAllMechModsOfRepo } from './getAllMechModsOfRepo';
+import { getAllRoleRefsWithDir } from './getAllRoleRefsWithDir';
 import { getOneMechFileText } from './getOneMechFileText';
 import {
   getOneRoleMechStatus,
@@ -45,28 +43,6 @@ export const getAllMechManifestsOfRepo = (input: {
     repo: getOneRepoMechFileRead({ gitroot }),
     faults,
   };
-};
-
-/**
- * .what = each role that has a dir under `.agent/`, this repo's own first, in one order on any disk
- */
-export const getAllRoleRefsWithDir = (input: {
-  gitroot: string;
-}): RoleLinkRef[] => {
-  const context = new ContextCli({
-    cwd: input.gitroot,
-    gitroot: input.gitroot,
-  });
-  const asOrder = (ref: RoleLinkRef): string => `${ref.repo}/${ref.role}`;
-  return [
-    ...Array.from(getNativeRoleSlugs({}, context).sort(), (role) => ({
-      repo: '.this',
-      role,
-    })),
-    ...discoverLinkedRoles({}, context).sort((a, b) =>
-      asOrder(a) < asOrder(b) ? -1 : 1,
-    ),
-  ];
 };
 
 /**

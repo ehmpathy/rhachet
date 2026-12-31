@@ -26,14 +26,3 @@ export const asMechReportHeadNodes = (input: {
         ]),
   ];
 };
-
-/**
- * .what = what a report says where it found no invocation
- */
-export const asMechReportNoneNodes = (input: {
-  scope: MechScope;
-}): TreeNode[] => [
-  input.scope.kind === 'grove'
-    ? 'no invocation is on record in that span · --since P30D looks further back'
-    : 'no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back',
-];

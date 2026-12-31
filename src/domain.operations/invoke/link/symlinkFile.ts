@@ -16,6 +16,5 @@ export const symlinkFile = (input: {
   return setLinkInPlace({
     path,
     target: relative(dirname(path), resolve(input.sourcePath)),
-    kind: 'file',
   });
 };

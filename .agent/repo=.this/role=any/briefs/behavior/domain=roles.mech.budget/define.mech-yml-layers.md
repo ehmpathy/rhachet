@@ -10,7 +10,7 @@
 | the role's build, in its `mech` | the role's author, in a package | every hook, cron, and sock in one shape; under `skills:`, a skill with a budget or a `keeper` |
 | the role's `mech.yml` | generated from the build, never by hand | under `triggs:`, every hook, cron, and sock, in full; under `skills:`, a skill only where it carries a budget or a `keeper` |
 | a `repo=.this` role's `mech.yml` | the repo, by hand, beside its `boot.yml` | the same shape. such a role has no build, so this file is the source |
-| a mod, `.agent/repo=.mods/role=<role>/mech.yml` | the consumer | only what it changes: a skill's or a trigg's `budget`, and a skill's `keeper`. sparse |
+| a mod, `.agent/repo=.mods/role=<role>/mech.yml` | the consumer | only what it changes: the role's, a skill's, or a trigg's `budget`, and a skill's `keeper`. sparse |
 | the repo's `.agent/budget.mech.yml` | the consumer, opt-in | no mech by name. under `budget:`, a sum, a default, and a maximum over each role in the repo, those with no `mech.yml` too. under `triggs:`, a trigg by its address, to cap it or forbid it |
 
 - a skill's file (`skills/<name>.sh`) declares the skill; no list does. the build names it only to give it a budget or a
@@ -20,7 +20,8 @@
   | of | it may | it may not |
   |---|---|---|
   | a skill | set or raise its `budget`; say `keeper: { reason }` | take a `keeper` away |
-  | a trigg, found by the `source` and `invoke` its role wrote | set or raise its `budget` | add one, remove one, or change its `source`, `filter`, or `invoke` |
+  | a trigg, found by the `source` and `invoke` its role wrote | set or raise its `budget` | add one, remove one, or change its `source`, `filter`, or `invoke`. a `filter` there is ignored, and named |
+  | the role itself | set or raise its `budget`: a sum, a default, a maximum, key by key | — |
   | a quarantine | — | lift it |
 
   `keeper` is there for a package's skill that leaves a process on purpose and doesn't say so yet

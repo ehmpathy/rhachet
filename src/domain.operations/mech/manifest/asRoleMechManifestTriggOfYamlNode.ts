@@ -9,6 +9,8 @@ import {
   type RoleTriggFilter,
   type RoleTriggKind,
 } from '@src/domain.objects/RoleTrigg';
+import { HOOK_DISPATCH_BOOT_WORDS } from '@src/domain.operations/brains/dispatch/constants';
+import { getAllBootWordsOfHookFilter } from '@src/domain.operations/brains/dispatch/getAllBootWordsOfHookFilter';
 import { isHookMatcherPortable } from '@src/domain.operations/brains/dispatch/isHookMatcherPortable';
 import { asCallOfInvoke } from '@src/domain.operations/invoke/asCallOfInvoke';
 import { asTriggOfSource } from '@src/domain.operations/mech/address/asTriggOfSource';
@@ -42,6 +44,11 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
   line: number | null;
   kind: RoleTriggKind;
   yaml: MechYaml;
+
+  /**
+   * .what = whose words these are. a mod finds a trigg by its `source` and `invoke`, so it writes no `filter`
+   */
+  by: 'role' | 'mod';
   layers: MechBudgetLayersValues;
 
   /**
@@ -70,12 +77,16 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
   });
 
   // each lack of it, the shape's own first
-  const filterRead = asFilterRead({
-    kind,
-    address: trigg?.trigg?.address ?? null,
-    pair: pairs.find((one) => one.key === 'filter') ?? null,
-    yaml,
-  });
+  const pairOfFilter = pairs.find((one) => one.key === 'filter') ?? null;
+  const filterRead: ReturnType<typeof asFilterRead> =
+    input.by === 'mod'
+      ? { filter: null, lack: null }
+      : asFilterRead({
+          kind,
+          address: trigg?.trigg?.address ?? null,
+          pair: pairOfFilter,
+          yaml,
+        });
   const lacks: { what: string; line: number | null }[] = [
     ...(groups.lack !== null
       ? [
@@ -174,7 +185,22 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
       },
       ...budget.places,
     },
-    faults: budget.faults,
+    faults: [
+      ...(input.by === 'mod' && pairOfFilter
+        ? [
+            {
+              answer: 'ignored' as const,
+              file: yaml.file,
+              line: pairOfFilter.line,
+              place: `${place}.filter`,
+              what: "a mod changes a trigg's `budget` alone, so its `filter` says naught here. take it out",
+              binds: 'the `filter` its role wrote',
+              owner: yaml.owner,
+            },
+          ]
+        : []),
+      ...budget.faults,
+    ],
   };
 };
 
@@ -286,7 +312,7 @@ const asFilterRead = (input: {
     kind === 'sock'
       ? "`filter: { what: 'review' }`"
       : address === 'hook://brain.onBoot'
-        ? "`filter: { what: 'startup' }`"
+        ? "`filter: { what: 'PostCompact' }`"
         : "`filter: { what: 'Write|Edit', when: after }`";
   const kindless =
     address === 'hook://brain.onStop' || address === 'hook://brain.onTalk';
@@ -329,13 +355,20 @@ const asFilterRead = (input: {
     );
   const lackOfPattern = getOneLackOfPattern({ kind, what });
   if (lackOfPattern) return asLack(lackOfPattern);
+  if (
+    address === 'hook://brain.onBoot' &&
+    getAllBootWordsOfHookFilter({ what }).length === 0
+  )
+    return asLack(
+      `its pattern '${what}' names no boot, so it would never run. a boot is \`${HOOK_DISPATCH_BOOT_WORDS.join('`, `')}\`, as ${sample}, or \`filter: null\` for every one`,
+    );
 
   // the side of a tool's call
   const nodeWhen = pairs.find((one) => one.key === 'when')?.node ?? null;
   const when = isScalar(nodeWhen) ? nodeWhen.value : nodeWhen;
   if (when !== null && when !== 'before' && when !== 'after')
     return asLack(
-      `its \`when\` is ${asMechYamlNodeWords({ node: nodeWhen })}. it is \`before\`, \`after\`, or left out for both`,
+      `its \`when\` is ${asMechYamlNodeWords({ node: nodeWhen })}. it is \`before\`, \`after\`, or left out, which is \`before\``,
     );
   return { filter: { what, when }, lack: null };
 };

@@ -7,7 +7,7 @@ exports[`asMechNoticesText given: [case1] facts of more than one kind when: [t0]
    │  └─ cure
    └─ eco.burn
 
-🪝 1 fault in the manifests of the roles here
+⚡ 1 fault in the manifests of the roles here
    └─ a typo
 
 ✋ a sum was full
@@ -19,15 +19,15 @@ exports[`asMechNoticesText given: [case1] facts of more than one kind when: [t1]
 "quarantine-by-strikes · each-turn · ⚡ 1 quarantined by the roles mech quarantine | ⚡ 2 quarantined by the roles mech quarantine
 quarantine-by-hand · once-per-clone · ⚡ 1 quarantined by the roles mech quarantine | ⚡ 2 quarantined by the roles mech quarantine
 quarantine-unwritten · each-turn · ⚡ 1 quarantined till this box restarts, since its disk would not take the marker | ⚡ 2 quarantined till this box restarts, since its disk would not take the marker
-fault · each-turn · 🪝 1 fault in the manifests of the roles here | 🪝 2 faults in the manifests of the roles here
-box-cannot-wake · each-turn · 🪝 this box and its triggs | 🪝 this box and its triggs
-trigg-not-installed · each-turn · 🪝 1 trigg not installed as declared | 🪝 2 triggs not installed as declared
-invocation-hangs · each-turn · 🪝 1 invocation with no end in sight | 🪝 2 invocations with no end in sight
-events-failed · each-turn · 🪝 1 sock with events that failed | 🪝 2 socks with events that failed
-events-wait · each-turn · 🪝 1 sock with events that no one has served | 🪝 2 socks with events that no one has served
-keeper-up · each-turn · 🪝 1 keeper up | 🪝 2 keepers up
+fault · each-turn · ⚡ 1 fault in the manifests of the roles here | ⚡ 2 faults in the manifests of the roles here
+box-cannot-wake · each-turn · ⚡ this box and its triggs | ⚡ this box and its triggs
+trigg-not-installed · each-turn · ⚡ 1 trigg not installed as declared | ⚡ 2 triggs not installed as declared
+invocation-hangs · each-turn · ⚡ 1 invocation with no end in sight | ⚡ 2 invocations with no end in sight
+events-failed · each-turn · ⚡ 1 sock with events that failed | ⚡ 2 socks with events that failed
+events-wait · each-turn · ⚡ 1 sock with events that no one has served | ⚡ 2 socks with events that no one has served
+keeper-up · each-turn · ⚡ 1 keeper up | ⚡ 2 keepers up
 process-outside · each-turn · its own
-process-left · each-turn · 🪝 1 left alive by the shell of this clone, with no budget on it | 🪝 2 left alive by the shell of this clone, with no budget on them
+process-left · each-turn · ⚡ 1 left alive by the shell of this clone, with no budget on it | ⚡ 2 left alive by the shell of this clone, with no budget on them
 struck · once · ⚡ 1 mech went past a budget | ⚡ 2 mechs went past a budget
 keeper-ended · once · its own
 write-lost · once · its own

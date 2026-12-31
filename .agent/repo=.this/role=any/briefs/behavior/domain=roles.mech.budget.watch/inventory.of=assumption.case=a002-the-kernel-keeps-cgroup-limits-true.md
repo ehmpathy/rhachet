@@ -25,8 +25,8 @@ a limit the kernel failed to keep would let an invocation past its budget unseen
 
 ## .on break
 
-surfaced: the probe runs in the acceptance suite, so a kernel or distro that breaks a claim turns
-the suite red before a release
+surfaced: the gate's integration tests (`gate.start`, `gate.sums`, `gate.life`, `gate.keeper`) hang each limit on the real kernel, so one
+that breaks a claim turns the suite red before a release
 
 ## .review-by
 

@@ -1,28 +1,18 @@
 import { getDuration, type IsoTimeStamp } from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
+import { asMechSockRecipientText } from './asMechSockRecipientText';
 import type {
   MechSockEventSeen,
   MechSockRecipientSeen,
 } from './getAllMechSockEventsSeen';
 
 const { sockTries, sockLedgerSize } = MECH_BUILTIN_LIMITS.socks;
-
-/**
- * .what = whom an event is for, as a person reads it
- */
-export const asMechSockRecipientText = (input: {
-  clone: string | null;
-}): string =>
-  input.clone === null
-    ? 'for the tree'
-    : `for ${asCloneAddressHuman({ slug: null, serial: input.clone })}`;
 
 /**
  * .what = the events of a sock → how many each recipient has, and a line for each that is listed

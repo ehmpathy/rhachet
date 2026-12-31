@@ -1,4 +1,3 @@
-import type { IsoDuration } from 'iso-time';
 import type { Node } from 'yaml';
 
 import type {
@@ -9,7 +8,7 @@ import type { MechManifestBudgetLayers } from '@src/domain.objects/mech/MechMani
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { MechManifestPlaces } from '@src/domain.objects/mech/MechManifestPlaces';
 import { asMechBudgetAmount } from '@src/domain.operations/mech/budget/asMechBudgetAmount';
-import type { IsoQuant } from '@src/infra/quant/IsoQuant';
+import { asMechBudgetValueQuoted } from '@src/domain.operations/mech/budget/asMechBudgetValueQuoted';
 
 import { asLackOfMechYamlKey } from './asLackOfMechYamlKey';
 import { asMechManifestBudgetOfValues } from './asMechManifestBudgetOfValues';
@@ -254,13 +253,14 @@ const asMaximumOfForms = (input: {
         ? [sideBare, sideLong]
         : [sideLong, sideBare];
     setPlace(key, kept);
+    const saidKept = asMechBudgetValueQuoted(kept);
     faults.push({
       answer: 'lowered',
       file: yaml.file,
       line: passed.line,
       place: passed.place,
-      what: `it is said twice: ${asQuoted(passed.value)} here, and ${asQuoted(kept.value)} at \`${kept.place}\`, which is the same key. the lower one counts. write it once`,
-      binds: `${kept.place} = ${asQuoted(kept.value)}`,
+      what: `it is said twice: ${asMechBudgetValueQuoted(passed)} here, and ${saidKept} at \`${kept.place}\`, which is the same key. the lower one counts. write it once`,
+      binds: `${kept.place} = ${saidKept}`,
       owner: yaml.owner,
     });
     return kept.value;
@@ -277,8 +277,5 @@ const asMaximumOfForms = (input: {
   };
   return { values, places, faults };
 };
-
-const asQuoted = (value: IsoDuration | IsoQuant): string =>
-  `'${typeof value === 'string' ? value : JSON.stringify(value)}'`;
 
 const hasKeys = (group: object): boolean => Object.keys(group).length > 0;

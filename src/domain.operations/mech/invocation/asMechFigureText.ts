@@ -7,6 +7,7 @@ import {
   type IsoQuant,
   type IsoQuantFamily,
 } from '@src/infra/quant/IsoQuant';
+import { isIsoQuant } from '@src/infra/quant/isIsoQuant';
 
 /**
  * .what = a figure that was measured, as a person reads one: `PT1.18S` → `1.18s`, `B 1688207360` → `MiB 1610`
@@ -35,10 +36,6 @@ const MIB = asQuantCount({ quant: 'MiB 1' });
 const FAMILIES: IsoQuantFamily[] = Object.keys(ISO_QUANT_UNITS).filter(
   (family): family is IsoQuantFamily => family in ISO_QUANT_UNITS,
 );
-
-/** a duration in letters begins with a `P`, and no unit does */
-const isIsoQuant = (figure: IsoDuration | IsoQuant): figure is IsoQuant =>
-  typeof figure === 'string' && !figure.startsWith('P');
 
 /** to the hundredth of a second; past a minute to the second, and past an hour to the minute */
 const asSpanText = (input: { span: IsoDuration }): string => {

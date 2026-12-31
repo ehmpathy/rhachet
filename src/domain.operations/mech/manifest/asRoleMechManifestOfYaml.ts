@@ -26,6 +26,9 @@ export const asRoleMechManifestOfYaml = (input: {
   text: string;
   file: string;
   owner: MechManifestFault['owner'];
+
+  /** whose words these are: the role's own, or those of a repo that uses it */
+  by: 'role' | 'mod';
 }): {
   manifest: RoleMechManifest;
   places: MechManifestPlaces;
@@ -69,6 +72,7 @@ export const asRoleMechManifestOfYaml = (input: {
     ...asRoleMechManifestTriggOfYamlNode({
       ...trigg,
       yaml,
+      by: input.by,
       layers: budget.values,
       skills: values,
     }),

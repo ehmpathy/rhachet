@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
-import { asMechSockLinkPlace } from '@src/access/daos/daoMechSockLink';
+import { asMechSockLinkPlace } from '@src/access/daos/daoMechSockLink/asMechSockLinkPlace';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
 import { asTriggOfAddress } from '@src/domain.operations/mech/address/asTriggOfAddress';
@@ -18,18 +18,17 @@ import { getOneMechCronSeen } from '@src/domain.operations/mech/triggs/crons/get
 import { getAllMechTriggsSeen } from '@src/domain.operations/mech/triggs/getAllMechTriggsSeen';
 import { getAllRoleTriggsOfRepo } from '@src/domain.operations/mech/triggs/getAllRoleTriggsOfRepo';
 import { asMechSockAddress } from '@src/domain.operations/mech/triggs/socks/asMechSockAddress';
+import { asMechSockEventsData } from '@src/domain.operations/mech/triggs/socks/asMechSockEventsData';
 import { asMechSockEventsReadout } from '@src/domain.operations/mech/triggs/socks/asMechSockEventsReadout';
 import { getAllMechSockEventsSeen } from '@src/domain.operations/mech/triggs/socks/getAllMechSockEventsSeen';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechPickOfFlags } from './asMechPickOfFlags';
-import {
-  asMechSockEventStatusOfFlag,
-  asMechSockRecipientOfFlag,
-  type MechSockEventFlags,
-} from './asMechSockEventFlags';
+import { asMechSockEventStatusOfFlag } from './asMechSockEventStatusOfFlag';
+import { asMechSockRecipientOfFlag } from './asMechSockRecipientOfFlag';
 import type { ContextMechVerb } from './genContextMechVerb';
+import type { MechSockEventFlags } from './setMechSockEventFlagsInto';
 import { withMechVerb } from './withMechVerb';
 
 /** how many events a list has where no one said */
@@ -77,6 +76,13 @@ export const execMechGetVerb = async (input: {
             '--output echo is for a cron:// or a sock:// address',
             { address, hint: 'use --output tree, or --output json' },
           );
+
+        // a skill that is piped naught would look as if it had run on that event
+        if (events?.seen.events.length === 0 && flags.exid !== undefined)
+          throw new ConstraintError(`no event here is '${flags.exid}'`, {
+            address,
+            hint: `see the latest ones: rhx get ${address}`,
+          });
         const lines = events
           ? events.seen.events.flatMap(({ event }) => [event.line]).reverse()
           : cron
@@ -125,7 +131,16 @@ export const execMechGetVerb = async (input: {
           keeper,
           triggs: seen,
           ...(cron ? { ticks: cron.ticks, timer: cron.timer } : {}),
-          ...(events ? { socket: events.socket, ...events.seen } : {}),
+          ...(events
+            ? {
+                socket: events.socket,
+                events: asMechSockEventsData({
+                  events: events.seen.events,
+                  exid: flags.exid ?? null,
+                }),
+                recipients: events.seen.recipients,
+              }
+            : {}),
         },
       };
     },
@@ -210,7 +225,7 @@ const getAllEventsOfFlags = async (
           : asMechSockRecipientOfFlag({ trigg, flags }, cli),
       pick: {
         exid,
-        kind: flags.kind ?? null,
+        kind: asKindOfFlag({ raw: flags.kind }),
         status: asMechSockEventStatusOfFlag({ raw: flags.status }),
       },
       most,
@@ -243,6 +258,21 @@ const getAllEventsOfFlags = async (
       },
     ],
   };
+};
+
+const asKindOfFlag = (input: { raw: string | undefined }): string | null => {
+  const { raw } = input;
+  if (raw === undefined) return null;
+  try {
+    new RegExp(raw);
+    return raw;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new ConstraintError(`--kind takes a regex, and '${raw}' is none`, {
+      lack: error.message,
+      hint: "write it as a sock's filter is, as --kind 'review|check'",
+    });
+  }
 };
 
 const asCountOfLimit = (input: { raw: string | undefined }): number => {

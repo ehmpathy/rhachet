@@ -5,10 +5,6 @@ import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
-import {
-  genMechTreeDir,
-  type MechTreeDir,
-} from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { getOneActorOfClone } from '@src/domain.operations/mech/invocation/getOneActorOfClone';
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 import { getGitRepoRootOrNull } from '@src/infra/git/getGitRepoRootOrNull';
@@ -91,20 +87,5 @@ const asTreeOfFlag = (input: {
   throw new ConstraintError(`no worktree is at ${raw}`, {
     flag: '--for-tree',
     hint: 'name the dir of a worktree on this box, or leave --for-tree out for this one',
-  });
-};
-
-/**
- * .what = that worktree's own dir in the runtime dir, for a verb that has to lock, set, or lift
- * .why = a box with none has no budgets, crons, or socks, so whoever asks is told that, and what to do
- */
-export const getOneMechTreeDirOfVerb = (
-  context: Pick<ContextMechVerb, 'tree'>,
-): MechTreeDir => {
-  const dir = genMechTreeDir({ gitroot: context.tree.tree });
-  if (dir) return dir;
-  throw new ConstraintError('budgets, crons, and socks need ubuntu', {
-    lack: 'a runtime dir of your own, as systemd makes one at each login',
-    hint: 'on ubuntu, make one that stays with: loginctl enable-linger',
   });
 };

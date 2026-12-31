@@ -2,7 +2,6 @@ import type { MechWatchCost } from '@src/domain.objects/mech/MechWatchCost';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
-import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
@@ -42,8 +41,8 @@ export const asMechStatisticsReadout = (input: {
       ? [
           {
             text: 'kept up by keepers, in none of the above',
-            below: keptUp.flatMap(({ skill, cpuMs }) => [
-              `${skill} · cpu ${asSpan(cpuMs)}`,
+            below: keptUp.flatMap(({ skill, time }) => [
+              `${skill} · cpu ${asMechFigureText({ figure: time.cpu })}`,
             ]),
           },
         ]
@@ -109,28 +108,12 @@ const asNodeOfRanked = (input: { one: MechStatisticsOf }): TreeNode => {
   };
 };
 
-const asSpan = (ms: number): string =>
-  asMechFigureText({ figure: asIsoDurationOfMs({ ms }) });
-
 const asTotalsTexts = (input: { totals: MechTotals }): string[] => {
   const { totals } = input;
-  const slowed = getAllMechRatesSlowed({
-    by: {
-      ...(totals.slowedMs['iron.cpu.rate'] && {
-        'iron.cpu.rate': asIsoDurationOfMs({
-          ms: totals.slowedMs['iron.cpu.rate'],
-        }),
-      }),
-      ...(totals.slowedMs['iron.disk.rate'] && {
-        'iron.disk.rate': asIsoDurationOfMs({
-          ms: totals.slowedMs['iron.disk.rate'],
-        }),
-      }),
-    },
-  });
+  const slowed = getAllMechRatesSlowed({ by: totals.slowed.byBudget });
   return [
-    `cpu ${asSpan(totals.cpuMs)}`,
-    `wall ${asSpan(totals.wallMs)}`,
+    `cpu ${asMechFigureText({ figure: totals.time.cpu })}`,
+    `wall ${asMechFigureText({ figure: totals.time.wall })}`,
     asCountText({ count: totals.invocations, of: 'invocation' }),
     ...(totals.depthMost > 0 ? [`depth TASK ${totals.depthMost}`] : []),
     ...(totals.strikes > 0

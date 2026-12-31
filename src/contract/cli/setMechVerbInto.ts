@@ -1,8 +1,8 @@
 import type { Command } from 'commander';
 
-import { setMechSockEventFlagsInto } from './asMechSockEventFlags';
 import type { MechGetFlags } from './execMechGetVerb';
 import type { MechSockSetFlags } from './execMechSockSetVerb';
+import { setMechSockEventFlagsInto } from './setMechSockEventFlagsInto';
 
 /**
  * .what = the flags and the act of `get`, `set`, or `del`, onto a command that has the address already
@@ -17,7 +17,7 @@ export const setMechVerbInto = {
     asRaw: (args: unknown[]) => string;
   }): Command =>
     setMechSockEventFlagsInto(input)
-      .option('--kind <kind>', 'the events of one kind')
+      .option('--kind <regex>', 'the events whose whole kind it fits')
       .option('--limit <n>', 'how many events, the latest first')
       .option(
         '--output <tree|json|echo>',

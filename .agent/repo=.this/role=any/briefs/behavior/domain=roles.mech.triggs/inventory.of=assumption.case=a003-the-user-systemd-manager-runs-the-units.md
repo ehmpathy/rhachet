@@ -28,7 +28,7 @@ last logout
 
 surfaced: a bare `rhx init` installs hooks, skips crons and socks, and reports the reason and fix,
 exit 0; an explicit ask for crons or socks does the same, exit 0, and the reply names the
-absent manager or the absent linger, and the fix (`loginctl enable-linger $USER`) (F59). a manager that is
+absent manager or the absent linger, and the fix (`loginctl enable-linger`) (F59). a manager that is
 there and doesn't answer: the init ends soon after, exit 0, and names what is not installed (F229). never a
 fallback to a rhachet process (`[i011]`)
 

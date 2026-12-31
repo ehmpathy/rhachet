@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 import type { IsoTimeStamp } from 'iso-time';
 
-import { asMechSockLinkPlace } from '@src/access/daos/daoMechSockLink';
+import { asMechSockLinkPlace } from '@src/access/daos/daoMechSockLink/asMechSockLinkPlace';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleTriggKind } from '@src/domain.objects/RoleTrigg';
 import {
@@ -19,7 +19,7 @@ import { asMechSockAddress } from '@src/domain.operations/mech/triggs/socks/asMe
 import { getAllMechSockClones } from '@src/domain.operations/mech/triggs/socks/getAllMechSockClones';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 
-import { asMechSockOfWord } from './asMechSockEventFlags';
+import { asMechSockOfWord } from './asMechSockOfWord';
 import { asRoleRefOfFlag } from './asRoleRefOfFlag';
 import { setMechVerbInto } from './setMechVerbInto';
 import { withMechVerb } from './withMechVerb';

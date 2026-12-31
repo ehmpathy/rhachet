@@ -5,10 +5,8 @@ import type { RoleTriggKind } from '@src/domain.objects/RoleTrigg';
 
 import { asLackOfMechYamlKey } from './asLackOfMechYamlKey';
 import type { MechYaml } from './asMechYamlOfText';
-import {
-  getAllMechYamlItems,
-  getAllMechYamlPairs,
-} from './getAllMechYamlPairs';
+import { getAllMechYamlItems } from './getAllMechYamlItems';
+import { getAllMechYamlPairs } from './getAllMechYamlPairs';
 
 const KINDS: RoleTriggKind[] = ['hook', 'cron', 'sock'];
 

@@ -1,8 +1,8 @@
 import type { MechUnit } from '@src/domain.objects/mech/MechUnit';
-import { asMechUnitFieldOfText } from '@src/domain.operations/mech/sum/asMechUnitField';
+import { asMechUnitFieldOfText } from '@src/domain.operations/mech/sum/asMechUnitFieldOfText';
 import { getAllSystemdUnits } from '@src/infra/systemd/getAllSystemdUnits';
 
-import { asMechTriggsOfUnitText } from './asMechTriggLine';
+import { asMechTriggsOfUnitText } from './asMechTriggsOfUnitText';
 
 /**
  * .what = a cron's or a sock's unit, as its file is on this box
