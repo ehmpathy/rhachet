@@ -56,7 +56,10 @@ export const execDockerRelay = async (input: {
         socketPath: real,
         method: ask.method,
         path: ask.url,
-        headers: ask.headers,
+
+        // told to close, docker may hang up once it has its answer, ahead of the last of our body: that
+        //   write then fails, and the answer is lost. so the line is ours to end, and `agent: false` does it
+        headers: { ...ask.headers, connection: 'keep-alive' },
         agent: false,
       },
       (back) => {

@@ -383,7 +383,14 @@ export const genTestRepoOfMechs = (input: {
         systemctl('kill', '--signal=KILL', `${prefix}-*.service`);
         systemctl('stop', `${prefix}-*.service`);
       }
-      rmSync(tree.dir, { recursive: true, force: true });
+
+      // a gate or a settler on its way out may still write here, so it is tried again for a while
+      rmSync(tree.dir, {
+        recursive: true,
+        force: true,
+        maxRetries: 10,
+        retryDelay: 100,
+      });
       if (files.length === 0) return;
       systemctl('kill', '--signal=KILL', `${prefix}.slice`);
       systemctl('stop', `${prefix}.slice`);

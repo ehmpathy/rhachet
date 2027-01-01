@@ -8,4 +8,4 @@
 - **rework**: clean · **revoke**: one-way once released, a word programs match on
 - **confidence**: 90%
 - **where**: blueprint, contract 12; `[i014]`, `[i018]`, `[g007]`; the sock catalog
-- **verdict**: best-guessed 2026-12-30, from a peer review
+- **verdict**: best-guessed from a peer review; it stands, ruled by the shepherd of the plan (S196)

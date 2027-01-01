@@ -229,7 +229,11 @@ describe('roles.mech.budget.acceptance', () => {
         const terminal = scene.terminals.one;
         terminal.type('./node_modules/.bin/rhx nap.work');
         await terminal.untilShown('at work');
-        expect(getAllPidsThatSay('nap-work-79').length).toBeGreaterThan(0);
+
+        // the skill's words may be there an instant before its child has its own name
+        await getUntilSoWithin(
+          () => getAllPidsThatSay('nap-work-79').length > 0,
+        );
         terminal.press('ctrl-c');
         terminal.type('echo "it said $?"');
         await terminal.untilShown('it said 130');
@@ -643,7 +647,8 @@ describe('roles.mech.budget.acceptance', () => {
       const said = useBeforeAll(async () => {
         clear('go');
 
-        // two are full before the third begins. where all three grow in one instant, the kernel may end two
+        // two are full before the third begins. the kernel ends one of them, and at times a second, where the first one's ram is not
+        // free yet as the third asks for more
         const two = [repo.rhx(['soak.board']), repo.rhx(['soak.board'])];
         await getUntilSoWithin(
           () =>
@@ -659,12 +664,22 @@ describe('roles.mech.budget.acceptance', () => {
       then('one is ended, and told that it was not at fault', () => {
         expect(said.first.exit).toEqual(201);
         expect(said.first.stderr).toContain('this skill was not at fault');
-        expect(said.first.stderr).toContain('2 have that room');
-        expect(asPlainOfSum(said.first.stderr)).toMatchSnapshot();
+        expect(said.first.stderr).toMatch(
+          /(one has|2 have) that room.*\n.*skill=soak\.board · call · alive since \d{4}-/,
+        );
+        expect(
+          asPlainOfSum(said.first.stderr).replace(
+            /(one has|2 have) that room.*\n( {3}│ {2}.*\n)+/,
+            '<who has that room>\n',
+          ),
+        ).toMatchSnapshot();
       });
-      then('the other two go on, and end well', () => {
+      then('the rest go on, and end well', () => {
         const exits = said.all.flatMap((one) => [one.exit]).sort();
-        expect(exits).toEqual([0, 0, 201]);
+        expect([
+          [0, 0, 201],
+          [0, 201, 201],
+        ]).toContainEqual(exits);
         for (const one of said.all.filter(({ exit }) => exit === 0)) {
           expect(one.stdout).toContain('soaked\n');
           expect(one.stderr).toEqual('');
@@ -675,9 +690,13 @@ describe('roles.mech.budget.acceptance', () => {
         expect(runs).toMatchObject([1, 2, 3].flatMap(() => [{ strike: null }]));
         expect(
           runs.filter((one) => JSON.stringify(one).includes('"cancelled"')),
-        ).toMatchObject([
-          { outcome: { cause: 'role-spent', spentBy: 'peers' } },
-        ]);
+        ).toMatchObject(
+          said.all
+            .filter(({ exit }) => exit === 201)
+            .flatMap(() => [
+              { outcome: { cause: 'role-spent', spentBy: 'peers' } },
+            ]),
+        );
       });
     });
   });

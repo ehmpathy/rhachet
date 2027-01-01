@@ -19,4 +19,4 @@
 - **rework**: clean · **revoke**: one-way once released, for the flag
 - **confidence**: 92% for the rule, 85% for the flag
 - **where**: blueprint, contracts 12, 16, and codepath d; usecases 10 and 14; `[i008]`, `[i018]`, `[g007]`; F99, F131, F171
-- **verdict**: best-guessed 2026-12-30, from a peer review
+- **verdict**: best-guessed from a peer review; it stands, ruled by the shepherd of the plan (S196)

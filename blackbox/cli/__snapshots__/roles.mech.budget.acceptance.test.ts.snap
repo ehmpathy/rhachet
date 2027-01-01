@@ -155,9 +155,7 @@ exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, wi
    ├─ trigg = call
    ├─ budget = the any role's budget.sum of iron.ram.size · the most it ever had at once MiB 64
    ├─ of that, this invocation had <size>
-   ├─ 2 have that room, the oldest first
-   │  ├─ skill://repo=.this/role=any/skill=soak.board · call · alive since <when>, <age>
-   │  └─ skill://repo=.this/role=any/skill=soak.board · call · alive since <when>, <age>
+   ├─ <who has that room>
    ├─ strike = none, since the any role's share of the box was full; this skill was not at fault
    └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
 "

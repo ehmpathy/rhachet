@@ -2,6 +2,7 @@
 
 | case | settles | landed in |
 |---|---|---|
+| `S196-four-points-of-the-first-pass-over-the-pull` | main is taken now; the grove link is back; the playwright mods leave; bhrain#971 is cited; F182, F187, F190 stand | the pull; F182, F187, F190, F474 |
 | `S195-the-helmet-brief-gets-its-mech-lines-here` | #969's helmet brief names what main has; this pull adds its lines on crons, socks, budgets, the ledger, and the quarantine | owed, once main is taken |
 | `S194-keeper-cron-and-sock-carry-the-mech-prefix` | each name of a keeper, a cron, or a sock has `Mech` in it; what a person types is as it was | `src/**/mech/`; blueprint and roadmap, by name |
 | `S193-no-shoehorns-one-word-each-and-the-constraints-move` | a fact belongs on the part it is of; a ledger has records; the constraints are the repo's | F394, F395, F396 |

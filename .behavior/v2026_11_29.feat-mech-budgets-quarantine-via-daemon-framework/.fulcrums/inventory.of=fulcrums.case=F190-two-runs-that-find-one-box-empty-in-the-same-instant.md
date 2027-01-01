@@ -1,7 +1,7 @@
 ---
 disputes: enroll-blueprint-arch-defects/i003/nitpick.2
 confidence: 85%
-verdict: null
+verdict: it stands, ruled by the shepherd of the plan (S196)
 ---
 
 # F190 — two runs that find one box empty in the same instant
