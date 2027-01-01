@@ -1,4 +1,5 @@
-import { genTempDir, given, then, when } from 'test-fns';
+import { ConstraintError } from 'helpful-errors';
+import { genTempDir, getError, given, then, when } from 'test-fns';
 import { parse as parseYaml } from 'yaml';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -149,6 +150,30 @@ describe('setBrainDirAmbientAgent', () => {
           hasRoles: false,
         });
         expect(readSettings({ brainDir })).toEqual({ agent: 'my-reviewer' });
+      });
+    });
+  });
+
+  given('[case5] a settings file whose permissions value has the wrong shape', () => {
+    const { repoPath, brainDir } = genBrainDir({
+      slug: 'ambient-agent-case5',
+      settings: { permissions: { deny: 'Bash(rm:*)' } },
+    });
+
+    when('[t0] the agent is set', () => {
+      then('it refuses, and the settings file is left as the human wrote it', async () => {
+        const error = await getError(
+          setBrainDirAmbientAgent({
+            repoPath,
+            brainDir,
+            body: 'BOOT BODY\n',
+            hasRoles: true,
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(readSettings({ brainDir })).toEqual({
+          permissions: { deny: 'Bash(rm:*)' },
+        });
       });
     });
   });

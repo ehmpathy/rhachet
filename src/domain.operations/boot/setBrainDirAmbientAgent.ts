@@ -1,3 +1,5 @@
+import { ConstraintError } from 'helpful-errors';
+
 import {
   CLAUDE_SETTINGS_FILENAMES,
   readClaudeCodeSettings,
@@ -61,7 +63,10 @@ export const setBrainDirAmbientAgent = async (input: {
     withRepoMutex(
       { repoPath: input.repoPath, path: settingsPath },
       async () => {
-        const before = (await readClaudeCodeSettings({ from })) as Settings;
+        const before = asSettingsRecord({
+          value: await readClaudeCodeSettings({ from }),
+          at: 'settings.of.repo.json',
+        });
         const after = asAfter(before);
         if (!isDeepStrictEqual(before, after))
           await writeClaudeCodeSettings({ settings: after, to: from });
@@ -131,13 +136,48 @@ export const asAmbientAgentFileContent = (input: { body: string }): string =>
   ].join('\n');
 
 /**
+ * .what = a settings value narrowed to a record, or a loud refusal
+ * .why = a settings file is json a human may edit; a value of the wrong shape is refused, never
+ *        dropped or overwritten, so the human's own entries are never lost
+ */
+const asSettingsRecord = (input: { value: unknown; at: string }): Settings => {
+  if (
+    typeof input.value !== 'object' ||
+    input.value === null ||
+    Array.isArray(input.value)
+  )
+    throw new ConstraintError('settings value is not an object', {
+      at: input.at,
+      hint: 'fix the value in the settings file, then run `rhx init` again',
+    });
+  return Object.fromEntries(Object.entries(input.value));
+};
+
+/**
+ * .what = a `permissions.deny` value narrowed to a list of strings, or a loud refusal
+ */
+const asDenyList = (input: { value: unknown }): string[] => {
+  if (
+    !Array.isArray(input.value) ||
+    !input.value.every((entry) => typeof entry === 'string')
+  )
+    throw new ConstraintError('permissions.deny is not a list of strings', {
+      hint: 'fix the value in the settings file, then run `rhx init` again',
+    });
+  return [...input.value];
+};
+
+/**
  * .what = the settings with the `agent` key and the subagent deny set
  */
 export const asSettingsWithAmbientKeys = (input: {
   settings: Settings;
 }): Settings => {
-  const permissions = (input.settings.permissions ?? {}) as Settings;
-  const deny = (permissions.deny ?? []) as string[];
+  const permissions = asSettingsRecord({
+    value: input.settings.permissions ?? {},
+    at: 'permissions',
+  });
+  const deny = asDenyList({ value: permissions.deny ?? [] });
   return {
     ...input.settings,
     agent: BRAIN_DIR_AMBIENT_AGENT.name,
@@ -166,8 +206,11 @@ export const asSettingsWithoutAmbientKeys = (input: {
 
   // the deny entry goes; the rest of `permissions` stays, and an empty one is dropped
   if (permissions === undefined) return { ...rest, ...agentKept };
-  const { deny, ...permissionsRest } = permissions as Settings;
-  const denyKept = ((deny ?? []) as string[]).filter(
+  const { deny, ...permissionsRest } = asSettingsRecord({
+    value: permissions,
+    at: 'permissions',
+  });
+  const denyKept = asDenyList({ value: deny ?? [] }).filter(
     (entry) => entry !== BRAIN_DIR_AMBIENT_AGENT.denyEntry,
   );
   const permissionsAfter = {
