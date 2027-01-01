@@ -59,4 +59,4 @@ two-way.
 
 ## .verdict
 
-null
+(a), confirmed by the wisher on #966, 2027-01-01: the new case of the same-slug suite is the owed acceptance proof for the two entries, and ci proves the tiers that need the absent keys. the snapshots of `init.full` and `enroll.acceptance` are read and resnapped at 5.3.

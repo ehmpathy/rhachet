@@ -29,7 +29,8 @@ whole statement of the ambient roles, as before.
 |---|---|---|
 | unit | `asRoleRefsOfActorExpanded.test.ts` [case1] [t1] — of the native roles, `any` alone; [t2] — no `any` linked, no native role; [case1b] — a manifest makes a native role ambient; [case1c] — a manifest that lists `.this/any` beside package roles gives those roles alone, the third test of #966 | ✅ green |
 | unit | `asRoleSlugsOfRefsPinned.test.ts` [case2] — a shared slug is pinned; [case1] and [case3] — the rest stay bare | ✅ green |
-| acceptance | a bare enroll and `rhx init` in a repo with a native role beside `any` boot `any` alone | 🟡 owed — 5.3.verification |
+| integration | `blackbox/cli/enroll.same-slug-roles.integration.test.ts` [case4] — `rhx init` and a bare enroll boot `.this/any` and not an unnamed native role; `--roles +side` boots it | 🟡 written; the tier needs two absent keys, so ci runs it |
+| acceptance | a bare enroll and `rhx init` in a repo with a native role beside `any` boot `any` alone, with snapped stdout | 🟡 owed — 5.3.verification |
 
 ## .source
 

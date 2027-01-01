@@ -97,7 +97,11 @@ const getAllActorBootMds = async (input: { repo: string }): Promise<string> => {
     names.flatMap((name) => [
       fs
         .readFile(path.join(dirActors, name, 'brain', '.claude', 'boot.md'), 'utf-8')
-        .catch(() => ''),
+        .catch((error: NodeJS.ErrnoException) => {
+          // an entry that is no actor dir has no boot.md; any other fault fails loud
+          if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return '';
+          throw error;
+        }),
     ]),
   );
   return boots.join('\n');
