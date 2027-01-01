@@ -237,7 +237,8 @@ describe('mech.gate, at a terminal', () => {
 
       then('it ends, and what it detached goes on, as today', async () => {
         const { pty } = await typeCall(gate, {
-          does: 'setsid sleep 61 > /dev/null 2>&1 & echo at work; sleep 60',
+          // at work once that one is detached: till then, its terminal's end is its own too
+          does: 'setsid sleep 61 > /dev/null 2>&1 & until read -r name < /proc/$!/comm && [ "$name" = sleep ]; do :; done; echo at work; sleep 60',
         });
         pty.kill('SIGHUP');
         const record = await getOneRecordOnce(gate);

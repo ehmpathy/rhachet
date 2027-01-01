@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
@@ -68,6 +69,16 @@ describe('mech.gate, on a box at twice its cores', () => {
           expect(said.wallMs).toBeLessThan(5000);
           expect(gate.getAllPids()).toEqual([]);
         });
+        if (key === 'time.cpu')
+          then('within a second of cpu past its line', async () => {
+            // where its settler fails, its record is left here to read
+            gate.setPeer('exit 1');
+            await gate.invoke({ does: past });
+            const cpu = gate.getAllRecordsOwed()[0]?.report?.used.time.cpu;
+            const cpuMs = cpu ? toMilliseconds(cpu) : Number.NaN;
+            expect(cpuMs).toBeGreaterThanOrEqual(400);
+            expect(cpuMs).toBeLessThan(1400);
+          });
       });
       when('[t1] one stays within it', () => {
         then('it is let be', async () => {

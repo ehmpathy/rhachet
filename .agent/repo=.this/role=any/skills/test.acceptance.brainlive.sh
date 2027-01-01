@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ######################################################################
-# .what = run gated live-brain acceptance suites, scoped, on demand
+# .what = run gated live-brain suites, scoped, on demand: acceptance, or integration
 #
 # .why  = a live-brain suite is skipped unless BRAIN_LIVE_SCOPE=all
 #         (describeBrainLiveOnDemand), and an env-prefixed command is
@@ -10,14 +10,16 @@
 # usage:
 #   rhx test.acceptance.brainlive --scope 'path://roles.mods.realbrain'
 #   rhx test.acceptance.brainlive --scope 'path://brain-dir-boot' --resnap
+#   rhx test.acceptance.brainlive --what integration --scope 'path://actorAsk'
 #
 # options:
 #   --scope    the git.repo.test scope for the suites to run (required)
+#   --what     acceptance | integration (default: acceptance)
 #   --resnap   write snapshots (default: verify only)
 #
 # guarantee:
 #   - exports BRAIN_LIVE_SCOPE=all, then delegates to
-#     `rhx git.repo.test --what acceptance --against local --env test`
+#     `rhx git.repo.test --what <what> --env test`
 #     (which unlocks the keyrack, logs, and summarizes)
 #   - a scope is required: a live-brain run spends real money, so it is
 #     never a whole-tier sweep (rule.forbid.local-full-test-sweeps)
@@ -26,10 +28,12 @@
 set -euo pipefail
 
 SCOPE=""
+WHAT="acceptance"
 RESNAP=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --scope) SCOPE="$2"; shift 2 ;;
+    --what) WHAT="$2"; shift 2 ;;
     --resnap) RESNAP=(--resnap); shift ;;
     --help|-h) awk 'NR > 2 && /^#/ { sub(/^# ?/, ""); print } /^set -euo/ { exit }' "$0" | grep -v '^#*$' || :; exit 0 ;;
     --skill|--repo|--role) shift 2 ;;
@@ -38,5 +42,11 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$SCOPE" ]] || { echo "✋ ConstraintError: --scope is required" >&2; exit 2; }
 
+case "$WHAT" in
+  acceptance) AGAINST=(--against local) ;;
+  integration) AGAINST=() ;;
+  *) echo "✋ ConstraintError: --what is acceptance or integration, not: $WHAT" >&2; exit 2 ;;
+esac
+
 export BRAIN_LIVE_SCOPE=all
-exec rhx git.repo.test --what acceptance --against local --env test --scope "$SCOPE" --mode apply "${RESNAP[@]}"
+exec rhx git.repo.test --what "$WHAT" "${AGAINST[@]}" --env test --scope "$SCOPE" --mode apply "${RESNAP[@]}"
