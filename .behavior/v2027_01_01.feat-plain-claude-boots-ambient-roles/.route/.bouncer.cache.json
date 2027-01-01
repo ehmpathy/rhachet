@@ -1,0 +1,11 @@
+{
+  "protections": [
+    {
+      "glob": "src/**/*",
+      "stone": "3.3.1.blueprint.product",
+      "guard": ".behavior/v2027_01_01.feat-plain-claude-boots-ambient-roles/3.3.1.blueprint.product.guard",
+      "route": ".behavior/v2027_01_01.feat-plain-claude-boots-ambient-roles",
+      "passed": false
+    }
+  ]
+}
