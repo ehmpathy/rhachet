@@ -4,7 +4,7 @@ import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrai
 import { getAllCloneSerialsWithBoot } from '@src/domain.operations/boot/getAllCloneSerialsWithBoot';
 import { BRAIN_CLI_BOOT_FLAG } from '@src/domain.operations/enroll/asBrainCliSpawnArgs';
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { genCloneBootForEnroll } from './genCloneBootForEnroll';
 import { getCloneDir } from './getCloneDir';
@@ -52,6 +52,47 @@ describe('genCloneBootForEnroll', () => {
         'no boot is recorded of it, so its drift reads as unrecorded',
         () => {
           expect(getAllCloneSerialsWithBoot(scene)).toEqual([]);
+        },
+      );
+    });
+  });
+
+  given('[case2] a boot dir that neither takes a write nor lets go', () => {
+    const scene = useBeforeAll(async () => {
+      const actorDir = join(genTempDir({ slug: 'clone-boot-left' }), 'actor');
+      const brainDir = getBrainOndiskDir({ actorDir });
+      mkdirSync(brainDir, { recursive: true });
+      const bootMdPath = join(brainDir, 'boot.md');
+      writeFileSync(bootMdPath, 'paddle out at dawn\n');
+      const cloneDir = getCloneDir({ actorDir, serial: SERIAL });
+      const bootDir = join(cloneDir, 'boot');
+      mkdirSync(bootDir, { recursive: true });
+      writeFileSync(join(bootDir, 'boot.md'), 'a boot from before');
+      chmodSync(bootDir, 0o555);
+
+      const errors = jest.spyOn(console, 'error').mockReturnValue(undefined);
+      const args = [BRAIN_CLI_BOOT_FLAG, bootMdPath];
+      const result = genCloneBootForEnroll({
+        actorDir,
+        serial: SERIAL,
+        cloneDir,
+        args,
+      });
+      const told = errors.mock.calls.flat().join('\n');
+      errors.mockRestore();
+      chmodSync(bootDir, 0o755);
+      return { args, result, told };
+    });
+
+    when('[t0] a clone enrolls', () => {
+      then(
+        'it boots all the same, and is told that its drift can’t be trusted',
+        () => {
+          expect(scene.result.args).toEqual(scene.args);
+          expect(scene.told).toContain(
+            'put no trust in rhx clone boot drift for it',
+          );
+          expect(scene.told).not.toContain('can say naught of it');
         },
       );
     });

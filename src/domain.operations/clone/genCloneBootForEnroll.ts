@@ -61,14 +61,16 @@ export const genCloneBootForEnroll = (input: {
     }
 
     // a disk fault costs the clone its own copy alone: it boots on its actor's boot, as given
-    delCloneBootPartial({ actorDir: input.actorDir, serial: input.serial });
+    const { left } = delCloneBootPartial(input);
     console.error(
       [
         `🟡 this clone boots on its actor's boot, since its own copy could not be written`,
         ...asTreeNodeLines({
           nodes: [
             asErrorClassText({ error: cause }),
-            'so rhx clone boot drift can say naught of it',
+            left === null
+              ? 'so rhx clone boot drift can say naught of it'
+              : `what was written of it is there yet, so put no trust in rhx clone boot drift for it, since ${asErrorClassText({ error: left })}`,
           ],
           indent: '   ',
         }),
@@ -81,15 +83,19 @@ export const genCloneBootForEnroll = (input: {
 /**
  * .what = take away what was written of a clone's own boot, as far as the disk lets us
  * .why = a boot dir with a meta reads as the boot this clone runs on, and it is not
+ *
+ * .note = the disk that refused the write may refuse this too. `left` is why, for the caller to tell
  */
 const delCloneBootPartial = (input: {
   actorDir: string;
   serial: string;
-}): void => {
+}): { left: Error | null } => {
   try {
     rmSync(getCloneBootPaths(input).dir, { recursive: true, force: true });
+    return { left: null };
   } catch (error) {
-    // the disk that refused the write may refuse this too; the fault is told already
-    if (asBootDriftFaultCause({ error }) === null) throw error;
+    const left = asBootDriftFaultCause({ error });
+    if (left === null) throw error;
+    return { left };
   }
 };

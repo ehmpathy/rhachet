@@ -11,6 +11,7 @@ import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord
 import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { setMechBudgetsFile } from '@src/domain.operations/mech/budget/setMechBudgetsFile';
 import { asMechGatePieces } from '@src/domain.operations/mech/invocation/gate/asMechGatePieces';
+import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
@@ -414,7 +415,11 @@ export const genSampleMechGate = async (input: {
           try {
             rmdirSync(node);
             break;
-          } catch {
+          } catch (error) {
+            const code = asErrnoCode({ error });
+            if (code === 'ENOENT') break;
+            if (code !== 'EBUSY') throw error;
+
             // the kernel is at its last process still
             Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
           }

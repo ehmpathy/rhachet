@@ -92,7 +92,7 @@ export const execMechInvocation = (
   const inside = hookText ? loadHookOfInvoker().getOneHookOfInvoker() : null;
   const trigg = (input.trigg.kind === 'call' && inside?.hook) || input.trigg;
   const lackOfHook = inside?.lack
-    ? `⚠️ rhx ${input.skill.slug} ran as a call of its own: ${inside.lack}, so whose hook it is in isn't known\n`
+    ? `🟡 rhx ${input.skill.slug} ran as a call of its own: ${inside.lack}, so whose hook it is in isn't known\n`
     : '';
 
   // by the gate, where it can

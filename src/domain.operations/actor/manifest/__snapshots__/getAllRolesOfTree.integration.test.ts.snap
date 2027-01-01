@@ -1,5 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`getAllRolesOfTree a fault of a package it takes an actor from names that package’s file 1`] = `"published actors yml declares no actor. add an \`actor:\` list of \`{ slug, brain, roles }\` entries"`;
+
 exports[`getAllRolesOfTree a fault, and never an empty list: it takes an actor of a package that is not installed 1`] = `
 ".agent/actors.yml:- · it names a published actor whose package is not installed: @waveschool/crew. run \`pnpm install\`, or add rhachet-roles-waveschool to this repo
 meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"

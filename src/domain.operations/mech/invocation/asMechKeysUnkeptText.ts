@@ -52,7 +52,7 @@ export const asMechKeysUnkeptText = (input: {
       : []),
   ];
   return asMechToldText({
-    head: `⚠️ rhx ${asMechName({ address: input.skill })} ran without ${keys.length === 1 ? first : `${keys.length} of its limits`}, since this box did not keep ${keys.length === 1 ? 'it' : 'them'}`,
+    head: `🟡 rhx ${asMechName({ address: input.skill })} ran without ${keys.length === 1 ? first : `${keys.length} of its limits`}, since this box did not keep ${keys.length === 1 ? 'it' : 'them'}`,
     skill: input.skill,
     trigg: input.trigg,
     nodes: [

@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`asMechUnwatchedText a gate that never came up: why, and what to do 1`] = `
-"⚠️ rhx wax.board ran unwatched: its gate could not start, so no limit binds it
+"🟡 rhx wax.board ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ cause = not known, since it said no word of why
    └─ fix: run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
@@ -9,7 +9,7 @@ exports[`asMechUnwatchedText a gate that never came up: why, and what to do 1`] 
 `;
 
 exports[`asMechUnwatchedText a gate that was built for another kind of cpu: why, and what to do 1`] = `
-"⚠️ rhx wax.board ran unwatched: its gate is built for another kind of cpu than this box has, so no limit binds it
+"🟡 rhx wax.board ran unwatched: its gate is built for another kind of cpu than this box has, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ needed = a gate for x64
    └─ fix: take node_modules away, and install it on this box. a copy from another box has the gate of that one
@@ -17,21 +17,21 @@ exports[`asMechUnwatchedText a gate that was built for another kind of cpu: why,
 `;
 
 exports[`asMechUnwatchedText a kernel with no such tree: why, and what to do 1`] = `
-"⚠️ rhx wax.board ran unwatched: this kernel has no cgroup v2 tree, so no limit binds it
+"🟡 rhx wax.board ran unwatched: this kernel has no cgroup v2 tree, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    └─ needed = ubuntu 22.04 or later, with cgroup v2
 "
 `;
 
 exports[`asMechUnwatchedText a kind of box that no gate is built for: why, and what to do 1`] = `
-"⚠️ rhx wax.board ran unwatched: rhachet has no gate for this kind of box, so no limit binds it
+"🟡 rhx wax.board ran unwatched: rhachet has no gate for this kind of box, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    └─ needed = linux on x64
 "
 `;
 
 exports[`asMechUnwatchedText a seat that is outside of its own tree: why, and what to do 1`] = `
-"⚠️ rhx wax.board ran unwatched: this seat is outside the user's delegated cgroup tree, so no limit binds it
+"🟡 rhx wax.board ran unwatched: this seat is outside the user's delegated cgroup tree, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ seat cgroup = /system.slice/ssh.service
    ├─ needed = /user.slice/user-1000.slice/user@1000.service/…
@@ -40,14 +40,14 @@ exports[`asMechUnwatchedText a seat that is outside of its own tree: why, and wh
 `;
 
 exports[`asMechUnwatchedText an install with no gate in it: why, and what to do 1`] = `
-"⚠️ rhx wax.board ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
+"🟡 rhx wax.board ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    └─ fix: install rhachet anew
 "
 `;
 
 exports[`asMechUnwatchedText no runtime dir: why, and what to do 1`] = `
-"⚠️ rhx wax.board ran unwatched: there is no runtime dir that it may write in, so no limit binds it
+"🟡 rhx wax.board ran unwatched: there is no runtime dir that it may write in, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ needed = $XDG_RUNTIME_DIR, or /run/user/1000
    └─ fix: start the seat from a login of its own user, as by ssh

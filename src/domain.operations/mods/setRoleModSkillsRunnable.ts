@@ -28,6 +28,10 @@ export const setRoleModSkillsRunnable = (input: {
   }
 };
 
+/**
+ * .what = whether a skill file is one that is run, and not a table or a part that a skill reads
+ * .why = the run bit belongs on a program alone
+ */
 const isProgram = (input: { file: string }): boolean =>
   input.file.endsWith('.sh') ||
   readFileSync(input.file, 'utf-8').startsWith('#!');

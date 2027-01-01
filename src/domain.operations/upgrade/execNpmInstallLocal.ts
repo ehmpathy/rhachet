@@ -36,10 +36,7 @@ export const execNpmInstallLocal = (
   options?: {
     /**
      * .what = the lockfile read this operation composes
-     * .why = a REAL `existsSync` is a filesystem boundary, so a unit row that drives it must
-     *   either cross that boundary or `jest.mock('node:fs')` — and the second is the mock
-     *   antipattern (`rule.forbid.unit.remote-boundaries`). the seam lets the composition be
-     *   proven with a typed fake, while the real read is exercised at the integration tier.
+     * .why = it reads the disk, and a unit test crosses no such boundary
      */
     detect?: typeof detectPackageManager;
 

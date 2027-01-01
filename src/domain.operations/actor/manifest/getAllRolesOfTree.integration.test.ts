@@ -1,5 +1,7 @@
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 
+import { chmodSync } from 'node:fs';
+import { join } from 'node:path';
 import { getAllRolesOfTree } from './getAllRolesOfTree';
 
 const REFS = [
@@ -98,4 +100,40 @@ describe('getAllRolesOfTree', () => {
       ).toMatchSnapshot();
     }),
   );
+
+  test('a fault of a package it takes an actor from names that package’s file', async () => {
+    const { context } = genSampleRepoWithMechs({
+      slug: 'roles-of-tree',
+      files: {
+        actors: asActors("'@surfschool/crew'"),
+        packageManifest: [
+          'slug: surfschool',
+          'readme: readme.md',
+          'roles:',
+          '  - slug: surfer',
+          '    readme: dist/surfer/readme.md',
+          '    briefs: { dirs: dist/surfer/briefs }',
+          '    skills: { dirs: dist/surfer/skills }',
+          'actors: 7',
+        ],
+      },
+    });
+    const { fault } = await getAllRolesOfTree({ refs: REFS }, context);
+    expect(fault?.file).toEqual(
+      'node_modules/rhachet-roles-surfschool/rhachet.repo.yml',
+    );
+    expect(fault?.what).toMatchSnapshot();
+  });
+
+  test('a file the disk won’t give is named, with why', async () => {
+    const { context } = genSampleRepoWithMechs({
+      slug: 'roles-of-tree',
+      files: { actors: asActors('surfschool/surfer') },
+    });
+    chmodSync(join(context.gitroot, '.agent/actors.yml'), 0o000);
+    const { roles, fault } = await getAllRolesOfTree({ refs: REFS }, context);
+    expect(roles).toBeNull();
+    expect(fault?.file).toEqual('.agent/actors.yml');
+    expect(fault?.what).toContain('EACCES');
+  });
 });

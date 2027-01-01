@@ -245,7 +245,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
           writeFileSync(known, 'kept\n');
           expect(said).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });
           expect(said.say).toContain(
-            '⚠️ rhx say.hello ran without iron.disk.size, since this box did not keep it\n',
+            '🟡 rhx say.hello ran without iron.disk.size, since this box did not keep it\n',
           );
           expect(gate.getAllRecords()).toMatchObject([
             { report: { unkept: [] }, strike: null },

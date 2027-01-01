@@ -2,6 +2,11 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F473-what-a-record-says-of-the-watch-is-judged-by-the-kernel` | what a record says of the watch is judged by the kernel | clean, two-way | open | 85% |
+| `case=F472-a-boot-takes-any-fault-of-one-role-and-names-it` | a boot takes any fault of one role, and names it | clean, two-way | open | 90% |
+| `case=F470-a-union-with-arms-to-explain-has-a-name` | a union with arms to explain has a name | clean, two-way | open | 82% |
+| `case=F469-a-long-body-that-reads-in-order-stays-whole` | a long body that reads in order stays whole | clean, two-way | open | 82% |
+| `case=F468-a-report-that-finds-naught-changes-no-code` | a report that finds naught changes no code | clean, two-way | open | 93% |
 | `case=F467-the-verbs-pass-whichever-guard-failed` | the verbs pass whichever guard failed, and a read fault is told | clean, two-way | open | 90% |
 | `case=F466-a-note-with-no-defect-in-it-changes-no-code` | a note with no defect in it changes no code | clean, two-way | open | 91% |
 | `case=F465-a-part-with-one-user-is-not-taken-out-of-it` | a part with one user is not taken out of it | clean, two-way | open | 87% |

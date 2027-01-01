@@ -32,7 +32,7 @@ export const asMechUnwatchedText = (input: {
 }): string => {
   const { why, nodes } = asToldOf(input);
   return [
-    `⚠️ rhx ${asMechName({ address: input.skill })} ran unwatched: ${why}, so no limit binds it`,
+    `🟡 rhx ${asMechName({ address: input.skill })} ran unwatched: ${why}, so no limit binds it`,
     ...asTreeNodeLines({
       nodes: [`skill = ${input.skill}`, ...asMechCallLines(input), ...nodes],
       indent: '   ',

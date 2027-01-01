@@ -6,6 +6,8 @@ import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import { detectPackageManager } from '@src/domain.operations/upgrade/detectPackageManager';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 
+import { relative } from 'node:path';
+import { isNativeError } from 'node:util/types';
 import { asRoleRefsOfTokens } from './asRoleRefsOfTokens';
 import { getOneActorExpandedOfRepo } from './getOneActorExpandedOfRepo';
 
@@ -43,20 +45,22 @@ export const getAllRolesOfTree = async (
       fault: null,
     };
   } catch (error) {
-    // each refusal of that file is a constraint, and any other fault with a code is of the disk
+    // each refusal of a manifest is a constraint, and any other fault with a code is of the disk.
+    //   `isNativeError`, since a fault of `fs` may be of another realm, where `instanceof` is false of it
     const isKnown =
       error instanceof ConstraintError || asErrnoCode({ error }) !== null;
-    if (!isKnown || !(error instanceof Error)) throw error;
-    return { roles: null, ...asFaultOfActorsFile({ error, context }) };
+    if (!isKnown || !isNativeError(error)) throw error;
+    return { roles: null, ...asFaultOfActorsRead({ error, context }) };
   }
 };
 
 /**
- * .what = a refusal of `.agent/actors.yml` → a fault, with its one cure
+ * .what = a refusal met on the way to who carries each role → a fault of the file it is of, with its one cure
  *
+ * .note = that is `.agent/actors.yml`, unless the refusal names another: a package's own manifest, as one
  * .note = no cure is `rhx init`, since an init would meet the same refusal
  */
-const asFaultOfActorsFile = (input: {
+const asFaultOfActorsRead = (input: {
   error: Error;
   context: ContextCli;
 }): { fault: MechManifestFault; packageAbsent: string | null } => {
@@ -66,6 +70,14 @@ const asFaultOfActorsFile = (input: {
     const value: unknown = metadata?.[key];
     return typeof value === 'string' ? value : null;
   };
+
+  // the file it names, as the disk or the manifest's reader has it
+  const pathOfDisk: unknown = 'path' in input.error ? input.error.path : null;
+  const path =
+    wordOf('path') ?? (typeof pathOfDisk === 'string' ? pathOfDisk : null);
+  const file = path
+    ? relative(input.context.gitroot, path)
+    : '.agent/actors.yml';
 
   // its first line, less the class in front; the fault names the file already
   const headline = (input.error.message.split('\n')[0] ?? '')
@@ -85,7 +97,7 @@ const asFaultOfActorsFile = (input: {
     packageAbsent,
     fault: {
       answer: 'unread',
-      file: '.agent/actors.yml',
+      file,
       line: line ? Number(line) : null,
       place: '',
       what: `${headline}. ${cure}`,

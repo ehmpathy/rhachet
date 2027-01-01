@@ -8,11 +8,7 @@ import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 import { asEnrolledActorsHookSyncLines } from './asEnrolledActorsHookSyncLines';
 import { asHookChangeSummary } from './asHookChangeSummary';
 import { asHookChangeTally } from './asHookChangeTally';
-
-/**
- * .what = one fault of a hook sync, and where it was
- */
-type HookSyncFault = { source: string; error: Error };
+import type { HookSyncFault } from './HookSyncFault';
 
 /**
  * .what = derive every given actor's settings.of.repo.json from the repo actor's, narrowed to THAT

@@ -30,6 +30,7 @@ import { getAllActorsWithHookRules } from './getAllActorsWithHookRules';
 import { getBrainsOfRootHookPass } from './getBrainsOfRootHookPass';
 import { getOneHookChangeTally } from './getOneHookChangeTally';
 import { getOneHookOrphanCount } from './getOneHookOrphanCount';
+import type { HookSyncFault } from './HookSyncFault';
 import { isRoleHooksSpared } from './isRoleHooksSpared';
 import { syncHookDispatchersIntoTarget } from './syncHookDispatchersIntoTarget';
 import { syncHooksOfEnrolledActors } from './syncHooksOfEnrolledActors';
@@ -70,13 +71,13 @@ export const syncHooksForLinkedRoles = async (
   /**
    * each fault that may have cost a hook, so a caller fails over any
    */
-  errors: Array<{ source: string; error: Error }>;
+  errors: HookSyncFault[];
 
   /**
    * each role whose package won't load, and whose installed hooks were left as they were. it is
    *   named in the output, and a caller fails over none
    */
-  spared: Array<{ source: string; error: Error }>;
+  spared: HookSyncFault[];
 
   /**
    * each place whose hooks could not be written at all, told here already, for the next stop to tell too. a
@@ -93,7 +94,7 @@ export const syncHooksForLinkedRoles = async (
   // 🟡 .note = DELIBERATE MUTATION — `errors` grows by `push` across each phase below
   //   (discover, per-brain sync, per-actor sync). a fault in one phase never stops the next,
   //   so the list collects across them all and is returned once at the end
-  const errors: Array<{ source: string; error: Error }> = [];
+  const errors: HookSyncFault[] = [];
 
   // get linked roles with hooks
   const {

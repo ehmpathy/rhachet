@@ -11,6 +11,7 @@ import { getOneSystemdUserDir } from '@src/infra/systemd/getOneSystemdUserDir';
 import { randomBytes } from 'node:crypto';
 import { renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { isNativeError } from 'node:util/types';
 import {
   getAllMechTreesFound,
   type MechTreeFound,
@@ -65,11 +66,10 @@ export const delMechTreesOfGone = async (
       if (outcome !== 'gone' && outcome !== 'there')
         left.push({ tree, tree8, why: outcome, cause: null });
     } catch (error) {
-      // an init must go on, and says this one's name. the cast is since a fault of node's own `fs` is of another
-      // realm in jest, so `instanceof` can't narrow it: its code says what it is
-      if (asErrnoCode({ error }) === null && !(error instanceof Error))
-        throw error;
-      left.push({ tree, tree8, why: 'fault', cause: error as Error });
+      // an init must go on, and says this one's name. `isNativeError`, since a fault of `fs` may be of another
+      // realm, where `instanceof` is false of it
+      if (!isNativeError(error)) throw error;
+      left.push({ tree, tree8, why: 'fault', cause: error });
     }
   }
   const unread = gone.some(({ sums }) => sums.length > 0)

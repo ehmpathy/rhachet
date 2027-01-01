@@ -50,14 +50,14 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t3] a qu
 `;
 
 exports[`execMechInvocation given: [case3] a box where no gate can take it when: [t0] this install has none then: it says that no limit bound it, and so does a notice 1`] = `
-"⚠️ rhx say.hello ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
+"🟡 rhx say.hello ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    └─ fix: install rhachet anew
 "
 `;
 
 exports[`execMechInvocation given: [case3] a box where no gate can take it when: [t2] the gate is of some other version, and says a word we lack then: it runs, once 1`] = `
-"⚠️ rhx say.hello ran unwatched: its gate could not start, so no limit binds it
+"🟡 rhx say.hello ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ cause = it could not read what it was asked to do
    └─ fix: run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
@@ -65,6 +65,6 @@ exports[`execMechInvocation given: [case3] a box where no gate can take it when:
 `;
 
 exports[`execMechInvocation given: [case6] a call from inside a hook that is a plain command when: [t3] the name that says whose it is can not be read then: it is a call, and says so 1`] = `
-"⚠️ rhx say.hello ran as a call of its own: RHACHET_MECH_HOOK can't be read, so whose hook it is in isn't known
+"🟡 rhx say.hello ran as a call of its own: RHACHET_MECH_HOOK can't be read, so whose hook it is in isn't known
 "
 `;
