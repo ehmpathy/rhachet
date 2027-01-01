@@ -17,6 +17,7 @@ import {
   chmodSync,
   existsSync,
   lstatSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   readlinkSync,
@@ -154,6 +155,17 @@ const asRunOutcome = (input: {
 });
 
 /**
+ * .what = this build of rhachet in a repo's `node_modules`, as an install would leave it
+ * .why = claude runs each hook from `./node_modules/rhachet/bin`, so with no install no hook can fire
+ */
+const setRhachetInstalled = (input: { repo: string }): void => {
+  const installed = join(input.repo, 'node_modules', 'rhachet');
+  rmSync(installed, { recursive: true, force: true });
+  mkdirSync(join(input.repo, 'node_modules'), { recursive: true });
+  symlinkSync(join(__dirname, '..', '..'), installed);
+};
+
+/**
  * .what = a temp repo whose layout `rhx init` built, under an isolated HOME with a grove
  */
 const genBrainConfigScene = async (input: {
@@ -174,6 +186,7 @@ const genBrainConfigScene = async (input: {
   // the temp repo; its tester role inits the repo allow and boots the marker hook
   const repoFound = await genTestTempRepo({ fixture: 'with-roles-full' });
   const repo = realpathSync(repoFound.path);
+  setRhachetInstalled({ repo });
   const rolesPkg = join(repo, 'node_modules', 'rhachet-roles-test');
   const initPath = join(rolesPkg, 'roles', 'tester', 'inits', 'setup.init.sh');
   writeFileSync(initPath, PERMISSION_INIT_SCRIPT);
@@ -960,6 +973,8 @@ describe('brain config: auth, grove, repo (real claude)', () => {
         throw new MalfunctionError('git worktree add failed in the worktree scene', {
           stderr: added.stderr.toString(),
         });
+
+      setRhachetInstalled({ repo: worktree });
 
       // the isolated home trusts the worktree too, so no trust menu stands before the prompt
       const configJsonPath = join(base.home, '.claude.json');

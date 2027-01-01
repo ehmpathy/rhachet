@@ -31,9 +31,7 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
             {
               "author": "rhachet/hooks.dispatch",
               "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest PreToolUse",
-              "timeout": {
-                "seconds": 605,
-              },
+              "timeout": 605,
               "type": "command",
             },
           ],
@@ -46,9 +44,7 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
             {
               "author": "rhachet/hooks.dispatch",
               "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest SessionStart",
-              "timeout": {
-                "seconds": 605,
-              },
+              "timeout": 605,
               "type": "command",
             },
           ],
@@ -61,9 +57,7 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
             {
               "author": "rhachet/hooks.dispatch",
               "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest Stop",
-              "timeout": {
-                "seconds": 605,
-              },
+              "timeout": 605,
               "type": "command",
             },
           ],
@@ -76,9 +70,7 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
             {
               "author": "rhachet/hooks.dispatch",
               "command": "bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest UserPromptSubmit",
-              "timeout": {
-                "seconds": 605,
-              },
+              "timeout": 605,
               "type": "command",
             },
           ],
@@ -119,6 +111,7 @@ exports[`brain config: auth, grove, repo (real claude) given: [case2] a plain cl
     "AGENTS.md (file)",
     "CLAUDE.md → AGENTS.md",
     "boot.md (file)",
+    "hooks.dispatch.manifest (file)",
     "settings.json → settings.of.grove.json",
     "settings.local.json → settings.of.repo.json",
     "settings.of.grove.json → .home/.claude/settings.json",

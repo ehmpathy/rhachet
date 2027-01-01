@@ -13,9 +13,10 @@
 #   rhx test.acceptance.brainlive --what integration --scope 'path://actorAsk'
 #
 # options:
-#   --scope    the git.repo.test scope for the suites to run (required)
+#   --scope    the git.repo.test scope for the suites to run (required). more than one stacks: a path and a name
 #   --what     acceptance | integration (default: acceptance)
-#   --resnap   write snapshots (default: verify only)
+#   --resnap   write snapshots (default: verify only). refused beside a name:// scope, since jest then cuts each
+#              snapshot that the name leaves out (rule.forbid.name-scoped-resnap)
 #
 # guarantee:
 #   - exports BRAIN_LIVE_SCOPE=all, then delegates to
@@ -27,12 +28,12 @@
 ######################################################################
 set -euo pipefail
 
-SCOPE=""
+SCOPES=()
 WHAT="acceptance"
 RESNAP=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --scope) SCOPE="$2"; shift 2 ;;
+    --scope) SCOPES+=(--scope "$2"); shift 2 ;;
     --what) WHAT="$2"; shift 2 ;;
     --resnap) RESNAP=(--resnap); shift ;;
     --help|-h) awk 'NR > 2 && /^#/ { sub(/^# ?/, ""); print } /^set -euo/ { exit }' "$0" | grep -v '^#*$' || :; exit 0 ;;
@@ -40,7 +41,12 @@ while [[ $# -gt 0 ]]; do
     *) echo "✋ ConstraintError: unknown option: $1" >&2; exit 2 ;;
   esac
 done
-[[ -n "$SCOPE" ]] || { echo "✋ ConstraintError: --scope is required" >&2; exit 2; }
+[[ ${#SCOPES[@]} -gt 0 ]] || { echo "✋ ConstraintError: --scope is required" >&2; exit 2; }
+if [[ ${#RESNAP[@]} -gt 0 && "${SCOPES[*]}" == *name://* ]]; then
+  echo "✋ ConstraintError: --resnap takes no name:// scope, since it would cut each snapshot that the name leaves out" >&2
+  echo "   └─ scope by file: --scope 'path://<suite>' --resnap" >&2
+  exit 2
+fi
 
 case "$WHAT" in
   acceptance) AGAINST=(--against local) ;;
@@ -49,4 +55,4 @@ case "$WHAT" in
 esac
 
 export BRAIN_LIVE_SCOPE=all
-exec rhx git.repo.test --what "$WHAT" "${AGAINST[@]}" --env test --scope "$SCOPE" --mode apply "${RESNAP[@]}"
+exec rhx git.repo.test --what "$WHAT" "${AGAINST[@]}" --env test "${SCOPES[@]}" --mode apply "${RESNAP[@]}"
