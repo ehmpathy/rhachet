@@ -243,18 +243,34 @@ export const genTestRepoOfMechs = (input: {
       });
   };
 
-  /** each process that has this worktree in its words, by those words */
-  const getAllProcesses = (): string[] =>
+  /** each process that has this worktree in its words */
+  const getAllAlive = (): { pid: number; words: string }[] =>
     readdirSync('/proc').flatMap((pid) => {
       if (!/^\d+$/.test(pid)) return [];
       try {
         const words = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
-        return words.includes(gitroot) ? [words.split('\0').join(' ')] : [];
+        return words.includes(gitroot)
+          ? [{ pid: Number(pid), words: words.split('\0').join(' ') }]
+          : [];
       } catch {
         // it ended between the two reads
         return [];
       }
     });
+
+  /** each of those, by its words */
+  const getAllProcesses = (): string[] =>
+    getAllAlive().flatMap(({ words }) => [words]);
+
+  /** end each of those; no one else has the path of this temp dir */
+  const endAllAlive = (): void => {
+    for (const { pid } of getAllAlive())
+      try {
+        if (pid !== process.pid) process.kill(pid, 'SIGKILL');
+      } catch {
+        // it ended by itself
+      }
+  };
 
   /** call it as a person does: `rhx <args>` */
   const rhx = (args: string[], stdin = ''): Promise<CliSaid> => {
@@ -345,7 +361,11 @@ export const genTestRepoOfMechs = (input: {
         .replace(/rhachet(-[0-9a-f]{8})+\.slice/g, '<box>.slice')
         .replace(/· up \d[\dhms. ]*(?= ·)/g, '· up <age>')
         .replace(/cpu CORE [\d.]+ of/g, 'cpu CORE <rate> of')
+
+        // a cap is told with no unit where what is used has the same one, so how much is used would change the words
+        .replace(/ram ([KMG]iB) [\d.]+ of (?=\d)/g, 'ram <size> of $1 ')
         .replace(/ram [KMG]iB [\d.]+ of/g, 'ram <size> of')
+        .replace(/kept = ([KM]iB) [\d.]+ of (?=\d)/g, 'kept = <size> of $1 ')
         .replace(/depth TASK \d+ of/g, 'depth TASK <count> of')
         .replace(/([·,]) [\dhms. ]+ ago/g, '$1 <age> ago')
         .replace(/alive since [^,\n]+, \d[\dhms. ]*/g, 'alive since <when>, <age>')
@@ -384,7 +404,12 @@ export const genTestRepoOfMechs = (input: {
         systemctl('stop', `${prefix}-*.service`);
       }
 
-      // a gate or a settler on its way out may still write here, so it is tried again for a while
+      // whoever is alive here would write into the dir as it goes, so they end first
+      systemctl('kill', '--signal=KILL', `${prefix}.slice`);
+      systemctl('stop', `${prefix}.slice`);
+      endAllAlive();
+
+      // one that was ended a moment ago may have a write of its own on its way still
       rmSync(tree.dir, {
         recursive: true,
         force: true,
@@ -392,8 +417,6 @@ export const genTestRepoOfMechs = (input: {
         retryDelay: 100,
       });
       if (files.length === 0) return;
-      systemctl('kill', '--signal=KILL', `${prefix}.slice`);
-      systemctl('stop', `${prefix}.slice`);
       const stamps = join(homeReal, '.local', 'share', 'systemd', 'timers');
       for (const name of files) {
         rmSync(join(units, name), { recursive: true, force: true });

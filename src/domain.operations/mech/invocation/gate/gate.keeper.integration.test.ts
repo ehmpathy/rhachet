@@ -302,10 +302,10 @@ describe('mech.gate, a keeper', () => {
           const big = join(gate.repo.gitroot, 'big');
           const { gate: child, said } = gate.start({
             skill: TESTDB,
-            does: `head -c 96M /dev/zero > '${big}'; rm '${big}'; echo > '${up}'; sleep 4`,
+            does: `truncate -s 96M '${big}'; cat '${big}' > /dev/null; rm '${big}'; echo > '${up}'; sleep 4`,
           });
-          // a write past the box's ram goes as fast as the disk takes it
-          await getUntilSo(() => existsSync(up), 'PT60S');
+          // a file with naught in it is all cache as it is read, and the disk has no part in how long that takes
+          await getUntilSo(() => existsSync(up));
           const before = cpuOf(child.pid);
           await new Promise((done) => setTimeout(done, 2000));
           const used = cpuOf(child.pid) - before;
