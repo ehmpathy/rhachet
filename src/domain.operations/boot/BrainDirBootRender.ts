@@ -28,6 +28,8 @@ export type BrainDirBootRender = {
   ambientAgent: {
     agentPath: string;
     kind: 'CREATED' | 'UPGRADED' | 'UNCHANGED' | 'DROPPED' | 'ABSENT';
+    /** the `agent` value of a human's that the render replaced, else null */
+    agentReplaced: string | null;
   };
   /**
    * .what = true where this render WROTE boot.md for the first time

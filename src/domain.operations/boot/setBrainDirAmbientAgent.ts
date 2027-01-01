@@ -13,6 +13,9 @@ import { BRAIN_DIR_AMBIENT_AGENT } from './constants';
 
 type Settings = Record<string, unknown>;
 
+const AMBIENT_AGENT_DESCRIPTION =
+  "the main session's own boot (rendered by rhx init). never delegate to it. for an agent of your own, one session: claude --agent <yours>";
+
 /**
  * .what = the file a brain dir has so a plain `claude` boots from the corpus: `agents/ambient.md`
  *         with the boot as its prompt, plus the settings that make it the default agent
@@ -42,6 +45,8 @@ export const setBrainDirAmbientAgent = async (input: {
 }): Promise<{
   agentPath: string;
   kind: 'CREATED' | 'UPGRADED' | 'UNCHANGED' | 'DROPPED' | 'ABSENT';
+  /** the `agent` value of a human's that this write replaced, else null */
+  agentReplaced: string | null;
 }> => {
   const agentPath = join(
     input.brainDir,
@@ -50,7 +55,9 @@ export const setBrainDirAmbientAgent = async (input: {
   );
   const settingsPath = join(input.brainDir, CLAUDE_SETTINGS_FILENAMES.repo);
   const from = dirname(input.brainDir);
-  const setSettingsVia = async (asAfter: (before: Settings) => Settings) =>
+  const setSettingsVia = async (
+    asAfter: (before: Settings) => Settings,
+  ): Promise<Settings> =>
     withRepoMutex(
       { repoPath: input.repoPath, path: settingsPath },
       async () => {
@@ -58,6 +65,7 @@ export const setBrainDirAmbientAgent = async (input: {
         const after = asAfter(before);
         if (!isDeepStrictEqual(before, after))
           await writeClaudeCodeSettings({ settings: after, to: from });
+        return before;
       },
     );
 
@@ -68,7 +76,11 @@ export const setBrainDirAmbientAgent = async (input: {
     );
     const wasPresent = existsSync(agentPath);
     rmSync(agentPath, { force: true });
-    return { agentPath, kind: wasPresent ? 'DROPPED' : 'ABSENT' };
+    return {
+      agentPath,
+      kind: wasPresent ? 'DROPPED' : 'ABSENT',
+      agentReplaced: null,
+    };
   }
 
   // the file first, then the keys: a key never lands before its file
@@ -78,12 +90,21 @@ export const setBrainDirAmbientAgent = async (input: {
     : null;
   mkdirSync(dirname(agentPath), { recursive: true });
   if (content !== contentBefore) setFileAtomic({ path: agentPath, content });
-  await setSettingsVia((before) =>
+  const settingsBefore = await setSettingsVia((before) =>
     asSettingsWithAmbientKeys({ settings: before }),
   );
 
+  // an `agent` value of a human's is replaced while roles exist; the report names it
+  const agentBefore = settingsBefore.agent;
+  const agentReplaced =
+    typeof agentBefore === 'string' &&
+    agentBefore !== BRAIN_DIR_AMBIENT_AGENT.name
+      ? agentBefore
+      : null;
+
   return {
     agentPath,
+    agentReplaced,
     kind:
       contentBefore === null
         ? 'CREATED'
@@ -103,7 +124,8 @@ export const asAmbientAgentFileContent = (input: { body: string }): string =>
   [
     '---',
     `name: ${BRAIN_DIR_AMBIENT_AGENT.name}`,
-    "description: the main session's own boot (rendered by rhx init). never delegate to it. for an agent of your own, one session: claude --agent <yours>",
+    // a colon and a space inside a plain yaml value is invalid, so the value is a json string (valid yaml)
+    `description: ${JSON.stringify(AMBIENT_AGENT_DESCRIPTION)}`,
     '---',
     input.body,
   ].join('\n');

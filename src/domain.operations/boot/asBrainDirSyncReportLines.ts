@@ -99,14 +99,25 @@ export const asBrainDirSyncReportLines = (input: {
       return 'upgraded';
     return null;
   })();
-  if (ambientAgentLine)
+  // an `agent` value of a human's that the render replaced is never silent: the human learns
+  //   it here, with the flag that brings it back for one session
+  const agentReplaced = render.ambientAgent.agentReplaced;
+  const agentReplacedLine =
+    agentReplaced === null
+      ? null
+      : `agent = ${agentReplaced} — replaced by ${BRAIN_DIR_AMBIENT_AGENT.name}; rhachet owns the agent key while roles exist; for yours, one session: claude --agent ${agentReplaced}`;
+  const ambientAgentLines = [ambientAgentLine, agentReplacedLine].filter(
+    (line): line is string => line !== null,
+  );
+  if (ambientAgentLines.length)
     groups.push({
       label: `${BRAIN_DIR_AMBIENT_AGENT.dir}/${BRAIN_DIR_AMBIENT_AGENT.file}`,
-      rows: [ambientAgentLine],
+      rows: ambientAgentLines,
     });
   const isNewsOfAmbientAgent =
     render.ambientAgent.kind === 'CREATED' ||
-    render.ambientAgent.kind === 'DROPPED';
+    render.ambientAgent.kind === 'DROPPED' ||
+    agentReplaced !== null;
 
   // a reset is never silent (S11): the human's hand edits were dropped, and they learn
   //   it here rather than by a later diff

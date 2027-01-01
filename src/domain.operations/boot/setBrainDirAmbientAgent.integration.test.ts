@@ -1,4 +1,5 @@
 import { genTempDir, given, then, when } from 'test-fns';
+import { parse as parseYaml } from 'yaml';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,6 +44,15 @@ describe('setBrainDirAmbientAgent', () => {
         expect(file.endsWith('---\nBOOT BODY\n')).toEqual(true);
         // no `tools` line: the agent inherits every tool a plain session has
         expect(file).not.toContain('tools:');
+      });
+
+      then('the frontmatter is valid yaml, and the description keeps its colon', () => {
+        const file = readFileSync(join(brainDir, 'agents', 'ambient.md'), 'utf8');
+        const [, frontmatter] = file.split('---\n');
+        const parsed = parseYaml(frontmatter!) as Record<string, unknown>;
+        expect(parsed.name).toEqual('ambient');
+        expect(parsed.description).toContain('one session: claude --agent <yours>');
+        expect(Object.keys(parsed).sort()).toEqual(['description', 'name']);
       });
 
       then('the keys land beside it, and the settings of a human stay', () => {
@@ -139,6 +149,38 @@ describe('setBrainDirAmbientAgent', () => {
           hasRoles: false,
         });
         expect(readSettings({ brainDir })).toEqual({ agent: 'my-reviewer' });
+      });
+    });
+  });
+
+  given('[case4] a settings file where a human set an agent of their own, and roles exist', () => {
+    const { repoPath, brainDir } = genBrainDir({
+      slug: 'ambient-agent-case4',
+      settings: { agent: 'my-reviewer' },
+    });
+
+    when('[t0] the agent is set', () => {
+      then('the human value is replaced, and the result names it', async () => {
+        const result = await setBrainDirAmbientAgent({
+          repoPath,
+          brainDir,
+          body: 'BOOT BODY\n',
+          hasRoles: true,
+        });
+        expect(result.agentReplaced).toEqual('my-reviewer');
+        expect(readSettings({ brainDir }).agent).toEqual('ambient');
+      });
+    });
+
+    when('[t1] the agent is set again', () => {
+      then('no value is replaced, so the report is silent', async () => {
+        const result = await setBrainDirAmbientAgent({
+          repoPath,
+          brainDir,
+          body: 'BOOT BODY\n',
+          hasRoles: true,
+        });
+        expect(result.agentReplaced).toEqual(null);
       });
     });
   });
