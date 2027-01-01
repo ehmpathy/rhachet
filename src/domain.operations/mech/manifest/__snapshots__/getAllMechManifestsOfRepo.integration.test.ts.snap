@@ -21,7 +21,7 @@ its package is not installed, and is asked for: unread
   .agent/repo=surfschool/role=surfer/mech.yml:- · its package, rhachet-roles-surfschool, is not installed. run \`pnpm install\`
   meanwhile: what it last had, till it is fixed
 
-a dir where its file goes: unread
+a dir where its file goes: unread, and ours to take out
   .agent/repo=surfschool/role=surfer/mech.yml:- · it is a dir, where a file goes. take the dir out
   meanwhile: what it last had, till it is fixed
 

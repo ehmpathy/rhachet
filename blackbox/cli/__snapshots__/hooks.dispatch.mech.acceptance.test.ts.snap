@@ -627,7 +627,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard th
       ├─ budgit
       ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
       ├─ meanwhile, what it last had, till it is fixed
-      └─ then run rhx init
+      └─ its package has to mend that, and an upgrade of it has the fix
 "
 `;
 
@@ -638,7 +638,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard th
       ├─ budgit
       ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
       ├─ meanwhile, what it last had, till it is fixed
-      └─ then run rhx init
+      └─ its package has to mend that, and an upgrade of it has the fix
 "
 `;
 

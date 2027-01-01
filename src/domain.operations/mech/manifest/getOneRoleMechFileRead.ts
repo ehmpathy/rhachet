@@ -18,7 +18,10 @@ export const getOneRoleMechFileRead = (input: {
 }): MechFileRead<RoleMechManifest> | null => {
   const { file, owner, by } = input;
   const { text, lack } = getOneMechFileText(input);
-  if (lack !== null) return asRoleMechFileUnread({ file, owner, what: lack });
+
+  // what keeps a file from a read is of this box, whoever wrote it
+  if (lack !== null)
+    return asRoleMechFileUnread({ file, owner: 'here', what: lack });
   if (text === null) return null;
   const read = asRoleMechManifestOfYaml({ text, file, owner, by });
   return { file, text, ...read, lost: asMechFileLost(read) };

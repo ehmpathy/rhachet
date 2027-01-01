@@ -128,13 +128,13 @@ const CASES: {
     expect: { word: 'gone', files: [], owners: [] },
   },
   {
-    description: 'a dir where its file goes: unread',
+    description: 'a dir where its file goes: unread, and ours to take out',
     files: {},
     edit: (repo) => mkdirSync(join(repo.gitroot, SAMPLE_MECH_FILES.link)),
     expect: {
       word: 'unread',
       files: [SAMPLE_MECH_FILES.link],
-      owners: ['package'],
+      owners: ['here'],
     },
   },
 ];
