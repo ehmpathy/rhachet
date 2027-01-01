@@ -1,20 +1,22 @@
 ---
-rework: dirty
+rework: clean
 revoke: two-way
 ---
-# F004 — scene registry proxy over pnpm `minimumReleaseAge`
+# F004 — pnpm's `minimumReleaseAge` over a scene registry proxy
 
 **fork.**
-1. a local proxy registry (`genFakeNpmRegistry`) whose `mature` mode rewrites `latest` to the newest version older than one day
-2. set pnpm's `minimumReleaseAge` in the fixture env, so pnpm skips a release too young
+1. a local proxy registry whose `mature` mode rewrites `latest` to the newest version older than one day
+2. set pnpm's `minimumReleaseAge` in the acceptance env, so pnpm skips a release too young
 3. declare `rhachet` as `link:` to the repo in each fixture, so `upgrade` skips it (`getLocalRefDependencies`)
 
-**taken.** 1. the wish's done-when needs a scene that serves the 404 anyway; the same proxy cures the suites. it does not rest on the pnpm version: the docs that say 2 falls back to an older version read as pnpm 11, and the repo pins pnpm 10.24, where the `@latest` fallback is unmeasured. 3 stops the suites from a test of the upgrade of rhachet itself, and leaves peer role releases exposed.
+**taken.** 2, by measure. on pnpm 10.24.0 with `npm_config_minimum_release_age=1440`, `rhachet@latest` and bare `rhachet` landed 1.55.3, the newest release past the age, while `latest` named the 1244-minute-old 1.56.0 (vision § 2). one line in `jest.acceptance.globalSetup.ts`, no new infra. 3 would stop the suites from a test of the upgrade of rhachet itself, and leave peer role releases exposed.
 
-**rework, dirty.** the upgrade suites (three files) get wired to the proxy; a switch to 2 later unwires them.
+**rework, clean.** one env line; a switch back to 1 would add infra, not unwire any.
 
 **revoke, two-way.** test infra only.
 
-**confidence 75%, why low.** 2 may be one line, if pnpm 10.24 falls back on `@latest`. not measured. a measure at execution may flip this.
+**confidence 95%, why not 100%.** the fallback is pnpm's behavior, not ours; a pnpm upgrade could change it. it would then fail loud with `ERR_PNPM_NO_MATCHING_VERSION`, never pass in silence.
 
-**where.** `blackbox/.test/infra/`, `blackbox/cli/upgrade*.acceptance.test.ts`, `blackbox/cli/rhx.acceptance.test.ts`.
+**verdict.** ruled by the wisher: measure first, build the proxy only on a no. the measure said yes.
+
+**where.** `jest.acceptance.globalSetup.ts`.

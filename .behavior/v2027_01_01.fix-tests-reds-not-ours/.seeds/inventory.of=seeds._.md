@@ -7,3 +7,4 @@
 | S003 | move no test, cure the writer | vision § 1, F002, F008, CL002, CL003 |
 | S004 | the slowbox red is the same writer; its cure goes first | vision § 1, the skill, the ci lock |
 | S005 | the vision is granted; measure Q8 before one line of the proxy | vision Q table, fulcrums, the probe skill |
+| S006 | the probe leaves the tree once it has answered | vision § 2, F004 |
