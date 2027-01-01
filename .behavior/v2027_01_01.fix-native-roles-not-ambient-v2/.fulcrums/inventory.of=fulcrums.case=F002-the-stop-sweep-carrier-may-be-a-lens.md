@@ -40,4 +40,4 @@ read, not run: execution adds a test with a budgeted `.this/alpha` and a `-drive
 
 ## .verdict
 
-null
+(a), ruled by the wisher on #966, 2027-01-01. the carrier rule stays; execution still adds its test.

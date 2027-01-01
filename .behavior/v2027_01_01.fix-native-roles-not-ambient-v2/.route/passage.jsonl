@@ -21,3 +21,4 @@
 {"stone":"1.vision","status":"blocked","blocker":"approval","reason":"wait for human approval"}
 {"stone":"1.vision","status":"arrived","reason":"entered guard reviews"}
 {"stone":"1.vision","status":"blocked","blocker":"approval","reason":"wait for human approval"}
+{"stone":"1.vision","status":"approved"}

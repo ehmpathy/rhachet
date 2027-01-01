@@ -37,4 +37,6 @@ repo whose lens is a daily tool sees only a count change.
 
 ## .verdict
 
-null
+(a), ruled by the wisher on #966, 2027-01-01. no new init line. the pull and the release commit name the
+loss: a repo with no manifest boots fewer roles, and a role comes back by `--roles +<role>` or by the
+`ambient:` list.

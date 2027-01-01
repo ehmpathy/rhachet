@@ -49,4 +49,4 @@ every reader of a delta actor's slugs accepts a `repo/role` token is [research] 
 
 ## .verdict
 
-null
+(a), ruled by the wisher on #966, 2027-01-01. the cast pins a shared slug as `repo/role`.

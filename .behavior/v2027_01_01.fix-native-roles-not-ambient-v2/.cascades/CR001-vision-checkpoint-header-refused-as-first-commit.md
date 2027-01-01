@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet-roles-bhuild
-task: null
+task: dropped. the section leaves the stones in bhuild #887
 ---
 # what is owed
 

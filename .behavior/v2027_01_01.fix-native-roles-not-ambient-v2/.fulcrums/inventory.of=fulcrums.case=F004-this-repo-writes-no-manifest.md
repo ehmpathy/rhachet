@@ -36,4 +36,4 @@ daily. those sessions now name the lens: `rhx enroll claude --roles +keyrack`.
 
 ## .verdict
 
-null
+(a), ruled by the wisher on #966, 2027-01-01. no `actors.yml` here.
