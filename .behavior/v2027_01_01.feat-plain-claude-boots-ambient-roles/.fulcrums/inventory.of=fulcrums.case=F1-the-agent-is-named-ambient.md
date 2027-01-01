@@ -11,3 +11,5 @@
 **confidence 80%:** the wisher may prefer a name that reads clearer to a human who has never met the term.
 
 **where:** 1.vision.
+
+**verdict:** ruled — `ambient` stands, as the repo's own word (seed S1).
