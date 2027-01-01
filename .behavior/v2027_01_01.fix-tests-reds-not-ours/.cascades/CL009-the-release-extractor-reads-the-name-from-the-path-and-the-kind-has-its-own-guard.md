@@ -1,7 +1,7 @@
 ---
 from: enroll-impl-arch-defects/i005/nitpick.1
 repo: ehmpathy/rhachet
-task: null
+task: dropped. only a rare package name meets it, and the kind is right there too
 hazardous: no
 pointless: no
 bothersome: no

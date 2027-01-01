@@ -61,7 +61,8 @@ exports[`test.acceptance.credfree given: [case4] a --what that names no tier whe
 exports[`test.acceptance.credfree given: [case5] --what integration, scoped to one fast integration suite when: [t0] the skill runs it then: the summary frame reads the same as its snapshot 1`] = `
 "🧮 test.acceptance.credfree --scope 'bun\\.compiled\\.lookup\\.probe\\.integration'
    ├─ build
-   │  └─ skipped, since a test suite runs this skill and reads the dist/ it has; from a shell that only descends from jest, run unset JEST_WORKER_ID first to build
+   │  ├─ skipped, since a test suite runs this skill and reads the dist/ it has
+   │  └─ to build from a shell that descends from jest, run unset JEST_WORKER_ID first
    │
    ├─ totals
    │  ├─ Test Suites: 1 passed, 1 total
