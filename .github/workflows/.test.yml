@@ -232,6 +232,13 @@ jobs:
         env:
           SECRETS_JSON: ${{ toJSON(secrets) }}
 
+      - name: lock dist/ # the suites read dist/; a test that writes it fails at its own line (#980)
+        run: |
+          chmod -R a-w dist
+          # a lock that did not take (a root runner ignores it) fails here, loud, not in a peer's test
+          test ! -w dist || { echo "dist/ is still writable after the lock" >&2; exit 1; }
+          echo "dist/ is read-only for the suite. a test that writes it is the defect (#980)"
+
       - name: test:integration (explicit ${{ matrix.shard.index }})
         if: matrix.shard.type == 'explicit'
         run: |

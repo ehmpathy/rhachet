@@ -29,6 +29,12 @@
 #
 # guarantee:
 #   - builds when stale, then runs jest with the acceptance config
+#   - never builds when a test suite runs it. that suite reads the dist/ it
+#     has, and a build mid-run hands every other reader a half-built file
+#     (#980). a suite is known by JEST_WORKER_ID, which jest sets in each of
+#     its workers and a child inherits. a shell that descends from a jest
+#     process, such as an ide test terminal, inherits it too, and builds
+#     only after `unset JEST_WORKER_ID`
 #   - runs with CLAUDE_CONFIG_DIR unset, as ci does, so a clone's env
 #     never reaches a snapshot
 #   - never unlocks the keyrack; a suite that truly reads a key fails
@@ -109,15 +115,40 @@ command -v pnpm > /dev/null || {
   exit 2
 }
 
-# resnap writes snapshots (the package command reads RESNAP); the default verifies them under
-#   CI=true, which jest reads as --ci, so an unwritten snapshot fails as it does in ci
+# build when stale, unless a test suite runs this skill: the suite reads the dist/ it has, and
+#   a rebuild under it hands each cli it spawns a file tsc wrote and tsc-alias has not yet
+#   rewritten, `Cannot find module '@src/…'` (#980)
+#   .note = the two halves of `test:acceptance:locally` (build:ifstale, then jest), split so the
+#   build half can be skipped alone
+if [[ -n "${JEST_WORKER_ID:-}" ]]; then
+  BUILD="skipped, since a test suite runs this skill and reads the dist/ it has"
+  BUILD_FIX="to build from a shell that descends from jest, run unset JEST_WORKER_ID first"
+  : > "$LOG_PATH"
+else
+  BUILD="ran when stale"
+  set +e
+  pnpm run build:ifstale > "$LOG_PATH" 2>&1
+  BUILD_STATUS=$?
+  set -e
+  if [[ "$BUILD_STATUS" -ne 0 ]]; then
+    echo "✋ ConstraintError: build:ifstale failed, so no suite ran" >&2
+    echo "   ├─ cmd  = pnpm run build:ifstale" >&2
+    echo "   ├─ log  = $LOG_PATH" >&2
+    echo "   └─ hint = read the log, repair the build error in your change, then run this again" >&2
+    exit 2
+  fi
+fi
+
+# resnap writes snapshots; the default verifies them under CI=true, which jest reads as --ci,
+#   so an unwritten snapshot fails as it does in ci
 #   .note = FORCE_COLOR=0, since a caller that sets FORCE_COLOR (a jest worker, some ci) outranks
 #   jest's own --no-colors, and a colored totals line is one the summary below cannot read
+JEST_ARGS=(-c ./jest.acceptance.config.ts --forceExit --verbose --no-colors --passWithNoTests "$SCOPE" ${MATCH[@]+"${MATCH[@]}"})
 set +e
 if [[ -n "$RESNAP" ]]; then
-  FORCE_COLOR=0 RESNAP=true pnpm run test:acceptance:locally "$SCOPE" ${MATCH[@]+"${MATCH[@]}"} > "$LOG_PATH" 2>&1
+  FORCE_COLOR=0 LOCALLY=true pnpm exec jest "${JEST_ARGS[@]}" --updateSnapshot >> "$LOG_PATH" 2>&1
 else
-  FORCE_COLOR=0 CI=true pnpm run test:acceptance:locally "$SCOPE" ${MATCH[@]+"${MATCH[@]}"} > "$LOG_PATH" 2>&1
+  FORCE_COLOR=0 LOCALLY=true CI=true pnpm exec jest "${JEST_ARGS[@]}" >> "$LOG_PATH" 2>&1
 fi
 STATUS=$?
 set -e
@@ -141,6 +172,14 @@ print_leaves() {
 }
 
 echo "🧮 test.acceptance.credfree --scope '$SCOPE'"
+echo "   ├─ build"
+if [[ -n "${BUILD_FIX:-}" ]]; then
+  echo "   │  ├─ $BUILD"
+  echo "   │  └─ $BUILD_FIX"
+else
+  echo "   │  └─ $BUILD"
+fi
+echo "   │"
 if [[ -n "$FAILED" ]]; then
   echo "   ├─ failed"
   print_leaves "$FAILED"

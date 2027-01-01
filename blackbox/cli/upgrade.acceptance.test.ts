@@ -6,6 +6,11 @@ import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { asBrainDirReportSnapshot } from '@/blackbox/.test/infra/asBrainDirReportSnapshot';
+import {
+  maskInstallOutput,
+  maskNodeVersion,
+  stripAnsiCodes,
+} from '@/blackbox/.test/infra/asUpgradeSnapshotMasks';
 import { genHomeWithGroveState } from '@/blackbox/.test/infra/genHomeWithGroveState';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
@@ -157,34 +162,6 @@ const isSummaryLine = (input: { lines: string[]; index: number }): boolean => {
 };
 
 /**
- * .what = drops ansi color escape sequences from a string
- * .why = a raw node error dump carries ansi color codes (e.g. `\u001b[33m`),
- *        which render as garbled `[33m` noise in a snapshot. strip them so the
- *        snapshot stays human-legible (rule.forbid.snapshot-visual-blemishes)
- */
-const stripAnsiCodes = (input: string): string =>
-  // eslint-disable-next-line no-control-regex
-  input.replace(/\u001b\[[0-9;]*m/g, '');
-
-/**
- * .what = masks the node runtime version line to a stable token
- * .why = a raw node crash dump ends with `Node.js vX.Y.Z`, a per-host value
- *        that would make the snapshot non-deterministic across environments
- */
-const maskNodeVersion = (input: string): string =>
-  input.replace(/Node\.js v\d+\.\d+\.\d+/g, 'Node.js $NODE_VERSION');
-
-/**
- * .what = masks the value of the install error's `output` field to a stable token
- *
- * .why  = `metadata.output` carries the package manager's captured log — a live registry
- *   response this repo does not own, with json-escaped ansi codes `stripAnsiCodes` cannot reach
- * .note = the value is masked and the key kept, so the snapshot still pins the field
- */
-const maskInstallOutput = (input: string): string =>
-  input.replace(/("output": ")(?:\\.|[^"\\])*(")/g, '$1$OUTPUT_MASKED$2');
-
-/**
  * .what = reads the installed version of a package from package.json
  * .why = verifies upgrade actually changed the version
  */
@@ -203,6 +180,16 @@ const getInstalledVersion = (input: {
 };
 
 describe('rhachet upgrade', () => {
+  // the suites cure of #978: the acceptance globalSetup sets a one-day release age before it forks
+  //   the workers, so the `pnpm` each case spawns skips a release npm names before it serves
+  given('[case0] the acceptance run sets a one-day release age', () => {
+    when('[t0] a worker reads its env', () => {
+      then('the release age is one day, for each cli it spawns', () => {
+        expect(process.env.npm_config_minimum_release_age).toEqual('1440');
+      });
+    });
+  });
+
   given('[case1] discoverability: user runs "update"', () => {
     const repo = useBeforeAll(async () =>
       await genTestTempRepo({ fixture: 'minimal' }),

@@ -26,6 +26,12 @@ options:
              setup would halt
 guarantee:
   - builds when stale, then runs jest with the acceptance config
+  - never builds when a test suite runs it. that suite reads the dist/ it
+    has, and a build mid-run hands every other reader a half-built file
+    (#980). a suite is known by JEST_WORKER_ID, which jest sets in each of
+    its workers and a child inherits. a shell that descends from a jest
+    process, such as an ide test terminal, inherits it too, and builds
+    only after \`unset JEST_WORKER_ID\`
   - runs with CLAUDE_CONFIG_DIR unset, as ci does, so a clone's env
     never reaches a snapshot
   - never unlocks the keyrack; a suite that truly reads a key fails
@@ -49,5 +55,44 @@ exports[`test.acceptance.credfree given: [case2] no --scope when: [t0] the skill
 exports[`test.acceptance.credfree given: [case4] a --what that names no tier when: [t0] the skill runs with --what unit then: the refusal holds its shape 1`] = `
 "✋ ConstraintError: --what must be acceptance or integration
    └─ what = unit
+"
+`;
+
+exports[`test.acceptance.credfree given: [case5] --what integration, scoped to one fast integration suite when: [t0] the skill runs it then: the summary frame reads the same as its snapshot 1`] = `
+"🧮 test.acceptance.credfree --scope 'bun\\.compiled\\.lookup\\.probe\\.integration'
+   ├─ build
+   │  ├─ skipped, since a test suite runs this skill and reads the dist/ it has
+   │  └─ to build from a shell that descends from jest, run unset JEST_WORKER_ID first
+   │
+   ├─ totals
+   │  ├─ Test Suites: 1 passed, 1 total
+   │  ├─ Tests:       <counts>
+   │  └─ Snapshots:   <counts>
+   │
+   └─ log
+      └─ .log/role=any/skill=test.acceptance.credfree/<time>.log
+"
+`;
+
+exports[`test.acceptance.credfree given: [case6] no test suite runs the skill, and a pnpm stub answers when: [t0] the build step passes then: the summary frame reads the same as its snapshot 1`] = `
+"🧮 test.acceptance.credfree --scope 'bun\\.compiled\\.lookup\\.probe\\.integration'
+   ├─ build
+   │  └─ ran when stale
+   │
+   ├─ totals
+   │  ├─ Test Suites: 1 passed, 1 total
+   │  ├─ Tests:       <counts>
+   │  └─ Snapshots:   <counts>
+   │
+   └─ log
+      └─ .log/role=any/skill=test.acceptance.credfree/<time>.log
+"
+`;
+
+exports[`test.acceptance.credfree given: [case6] no test suite runs the skill, and a pnpm stub answers when: [t1] the build step fails then: the refusal reads the same as its snapshot 1`] = `
+"✋ ConstraintError: build:ifstale failed, so no suite ran
+   ├─ cmd  = pnpm run build:ifstale
+   ├─ log  = .log/role=any/skill=test.acceptance.credfree/<time>.log
+   └─ hint = read the log, repair the build error in your change, then run this again
 "
 `;

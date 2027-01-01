@@ -2,6 +2,7 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { NpmInstallFailureKind } from './asNpmInstallFailureKind';
 import type { NpmInstallShellPresence } from './asNpmInstallShellPresence';
+import { asReleaseFromTarball404 } from './asReleaseFromTarball404';
 import { INSTALL_TIMEOUT_MS, type NpmInstallTarget } from './execNpmInstall';
 
 /**
@@ -40,6 +41,7 @@ const asInstallExitWords = (exitCode: number | null): string =>
  *   |--------------------|-------------|------|-----------|
  *   | permission-denied  | constraint  | 2    | caller — elevate, or own the prefix |
  *   | package-absent     | constraint  | 2    | caller — correct the slug |
+ *   | release-unserved   | malfunction | 1    | retry — npm serves the file in minutes |
  *   | timed-out          | malfunction | 1    | retry — it may be transient |
  *   | unclassified       | malfunction | 1    | us        |
  *   | build-gate-blocked | (unreachable here) | — | nobody — it is not a failure |
@@ -143,6 +145,26 @@ export const asNpmInstallFailureError = (input: {
         packages: input.packages,
         output: asOutputTail(input.output),
         hint,
+      },
+    );
+  }
+
+  // a release in flight: the caller did no wrong and a retry cures it, so a malfunction (exit 1)
+  if (input.kind === 'release-unserved') {
+    // the classifier read this same line, so a release is named; one shape serves the drift case too
+    const release = asReleaseFromTarball404({ output: input.output });
+    const retry =
+      input.target === 'global' ? 'rhx upgrade --which global' : 'rhx upgrade';
+
+    return new MalfunctionError(
+      `${input.packageManager} ${where} failed ${asInstallExitWords(input.exitCode)} — ${release ?? 'a release'} is published, and npm does not serve its file yet`,
+      {
+        kind: input.kind,
+        release,
+        installExitCode: input.exitCode,
+        packages: input.packages,
+        output: asOutputTail(input.output),
+        hint: `a release minutes old is not yet on every npm mirror — retry \`${retry}\` in fifteen minutes; if it fails again, read the release page on npm`,
       },
     );
   }

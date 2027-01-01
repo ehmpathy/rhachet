@@ -30,6 +30,9 @@ export default async (globalConfig: {
   );
   await setAutopruneForRun({ globalConfig });
 
+  // a one-day release age makes pnpm skip a release npm names before it serves (#978); set before the fork
+  process.env.npm_config_minimum_release_age = '1440';
+
   // source api keys into process.env
   const { keyrack } = await import('rhachet/keyrack');
   keyrack.source({ env: 'test', owner: 'ehmpath', mode: 'lenient' });

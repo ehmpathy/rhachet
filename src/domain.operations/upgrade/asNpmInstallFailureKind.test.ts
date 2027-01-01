@@ -494,4 +494,88 @@ describe('asNpmInstallFailureKind', () => {
       });
     },
   );
+
+  // 🚨 a release npm names as `latest` minutes before it serves its file. its tarball 404s,
+  //   where a typo 404s on the packument. the same code, two causes, two opposite cures:
+  //   "retry later" for one, "check the slug" for the other. the cases below take the
+  //   lines of run 53004349761 as given (107 reds, each one this line)
+  given('[case8] output that names a release npm does not yet serve', () => {
+    when('[t0] pnpm reports a tarball 404, as in run 53004349761', () => {
+      then('it classifies as release-unserved, never package-absent', () => {
+        expect(
+          asNpmInstallFailureKind({
+            output:
+              'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404',
+          }),
+        ).toEqual('release-unserved');
+      });
+    });
+
+    when('[t1] npm reports a tarball 404', () => {
+      then('it classifies as release-unserved, behind either banner', () => {
+        expect(
+          asNpmInstallFailureKind({
+            output: [
+              'npm ERR! code E404',
+              'npm ERR! 404 Not Found - GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz',
+            ].join('\n'),
+          }),
+        ).toEqual('release-unserved');
+        expect(
+          asNpmInstallFailureKind({
+            output: [
+              'npm error code E404',
+              'npm error 404 Not Found - GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz',
+            ].join('\n'),
+          }),
+        ).toEqual('release-unserved');
+      });
+    });
+
+    when('[t2] a scoped package tarball 404s', () => {
+      then('it classifies as release-unserved', () => {
+        expect(
+          asNpmInstallFailureKind({
+            output:
+              'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/@ehmpathy/roles/-/roles-2.0.0.tgz: Not Found - 404',
+          }),
+        ).toEqual('release-unserved');
+      });
+    });
+
+    when('[t3] a packument 404 names no tarball', () => {
+      then('it stays package-absent — the typo boundary', () => {
+        expect(
+          asNpmInstallFailureKind({
+            output:
+              'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet-roles-bhrian: Not Found - 404',
+          }),
+        ).toEqual('package-absent');
+      });
+    });
+
+    when('[t4] a tarball 404 rides with a second cause', () => {
+      then('it is unclassified — two events, so retry cures only one', () => {
+        expect(
+          asNpmInstallFailureKind({
+            output: [
+              'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404',
+              'ENOTFOUND registry.npmjs.org',
+            ].join('\n'),
+          }),
+        ).toEqual('unclassified');
+      });
+    });
+
+    when('[t5] a tarball url is only quoted by a nested tool', () => {
+      then('it does not decide release-unserved', () => {
+        expect(
+          asNpmInstallFailureKind({
+            output:
+              'build step said: see https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz for the file',
+          }),
+        ).toEqual('unclassified');
+      });
+    });
+  });
 });

@@ -1,5 +1,7 @@
 import { matchesAnyMarker } from '@src/utils/matchesAnyMarker';
 
+import { asReleaseFromTarball404 } from './asReleaseFromTarball404';
+
 /**
  * .what = the first pnpm major that reports a gated build hook through a NONZERO exit
  *
@@ -30,6 +32,7 @@ export const PNPM_MAJOR_NONZERO_ON_BUILD_GATE = 11;
 export const NPM_INSTALL_FAILURE_KINDS = [
   'permission-denied',
   'package-absent',
+  'release-unserved',
   'build-gate-blocked',
   'timed-out',
   'unclassified',
@@ -302,8 +305,16 @@ export const asNpmInstallFailureKind = (input: {
     return 'permission-denied';
   }
 
+  // a release in flight: its tarball 404s, where a typo 404s on the packument; read before package-absent
+  if (asReleaseFromTarball404({ output: input.output }) !== null) {
+    const causesOther = getAllCausesBeyondAbsence({ output: input.output });
+    if (causesOther.length > 0) return 'unclassified';
+
+    return 'release-unserved';
+  }
+
   // a package the registry says does not exist — overwhelmingly a typo in a slug.
-  // .note = read AFTER the permission row on purpose: a wall that hides a package is
+  // .note = read AFTER the permission check on purpose: a wall that hides a package is
   //   still a wall, and `[case6] [t1]` pins that a 404 beside EACCES is two events
   if (isPackageAbsentReport({ output: input.output })) {
     const causesOther = getAllCausesBeyondAbsence({ output: input.output });
