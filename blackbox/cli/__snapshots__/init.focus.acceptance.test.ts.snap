@@ -62,8 +62,13 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case5] the repo
 "✗ ehmpathy/mechanic is left out of boot.md
    ├─ ✋ ConstraintError: role 'mechanic' declares no subject 'gone'
    ├─ role = mechanic
-   ├─ focus = ["gone"]
-   ├─ declared = ["code.prod","code.test","arch","flow"]
+   ├─ focus
+   │  └─ gone
+   ├─ declared
+   │  ├─ code.prod
+   │  ├─ code.test
+   │  ├─ arch
+   │  └─ flow
    ├─ hint = the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\`, and add \`--prep\` where \`prepare:rhachet\` names it too; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>
    └─ the brain boots without it, in
       └─ brain://repo=ambient
@@ -74,8 +79,13 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case6] the \`pr
 "✗ ehmpathy/mechanic is left out of boot.md
    ├─ ✋ ConstraintError: role 'mechanic' declares no subject 'gone'
    ├─ role = mechanic
-   ├─ focus = ["gone"]
-   ├─ declared = ["code.prod","code.test","arch","flow"]
+   ├─ focus
+   │  └─ gone
+   ├─ declared
+   │  ├─ code.prod
+   │  ├─ code.test
+   │  ├─ arch
+   │  └─ flow
    ├─ hint = the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\`, and add \`--prep\` where \`prepare:rhachet\` names it too; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>
    └─ the brain boots without it, in
       └─ brain://repo=ambient

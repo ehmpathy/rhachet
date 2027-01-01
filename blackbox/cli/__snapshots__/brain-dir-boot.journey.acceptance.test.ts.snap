@@ -194,6 +194,7 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    └─ ✗ hash=fddbc072: Error: EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.hash=fddbc072/brain/.claude/.hooks.dispatch.manifest.__PID__.__HEX__.tmp'
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+
 🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "

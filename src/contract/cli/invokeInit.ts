@@ -424,12 +424,15 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             ? await execInitStep({
                 step: 'the hooks',
                 run: async () => {
-                  const { broke } = await (
+                  const { errors, broke } = await (
                     await import(
                       '@src/domain.operations/init/hooks/syncHooksForLinkedRoles'
                     )
                   ).syncHooksForLinkedRoles({ brains }, context);
                   faultsInPart.push(...broke);
+
+                  // its last line is the header of its faults, where it has any; part it from what comes next
+                  if (errors.length > 0) console.log('');
                 },
               })
             : [];

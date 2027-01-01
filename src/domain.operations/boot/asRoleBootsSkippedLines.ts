@@ -1,7 +1,7 @@
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
-import { asHookFaultFieldLines } from '../init/hooks/asHookFaultFieldLines';
+import { asBootFaultFieldNodes } from './asBootFaultFieldNodes';
 import { asBrainDirBootScopeLabel } from './asBrainDirBootScopeLabel';
 import type { BrainDirBootRender } from './BrainDirBootRender';
 
@@ -35,7 +35,7 @@ export const asRoleBootsSkippedLines = (input: {
     ...asTreeNodeLines({
       nodes: [
         text,
-        ...asHookFaultFieldLines({ error }),
+        ...asBootFaultFieldNodes({ error }),
         {
           text: 'the brain boots without it, in',
           below: all.flatMap((one) =>
