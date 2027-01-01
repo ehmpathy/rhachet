@@ -171,8 +171,42 @@ describe('setBrainDirAmbientAgent', () => {
           }),
         );
         expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain('permissions.deny is not a list of strings');
+        expect((error as ConstraintError).metadata).toEqual({
+          at: 'permissions.deny',
+          hint: 'fix the value in the settings file, then run `rhx init` again',
+        });
         expect(readSettings({ brainDir })).toEqual({
           permissions: { deny: 'Bash(rm:*)' },
+        });
+      });
+    });
+  });
+
+  given('[case6] a settings file whose permissions value is not an object', () => {
+    const { repoPath, brainDir } = genBrainDir({
+      slug: 'ambient-agent-case6',
+      settings: { permissions: ['Bash(rm:*)'] },
+    });
+
+    when('[t0] the agent is set', () => {
+      then('it refuses, names where and the fix, and leaves the file as written', async () => {
+        const error = await getError(
+          setBrainDirAmbientAgent({
+            repoPath,
+            brainDir,
+            body: 'BOOT BODY\n',
+            hasRoles: true,
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain('settings value is not an object');
+        expect((error as ConstraintError).metadata).toEqual({
+          at: 'permissions',
+          hint: 'fix the value in the settings file, then run `rhx init` again',
+        });
+        expect(readSettings({ brainDir })).toEqual({
+          permissions: ['Bash(rm:*)'],
         });
       });
     });
