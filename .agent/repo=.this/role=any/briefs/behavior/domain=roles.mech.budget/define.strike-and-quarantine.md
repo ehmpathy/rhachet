@@ -122,7 +122,7 @@ a file, one per quarantine, in the worktree it is of:
 
 ## .the mech ledger
 
-one stream per box, with one disk cap: `~/.rhachet/ledger/<date>.jsonl`. every invocation appends one record, a refused one too,
+one stream per box, with one disk limit: `~/.rhachet/ledger/<date>.jsonl`. every invocation appends one record, a refused one too,
 under or over a budget, and under none at all. a ledger that cannot be written never stops an invocation.
 
 ```ts
@@ -172,6 +172,6 @@ under or over a budget, and under none at all. a ledger that cannot be written n
 - one that began has a `report` too: what it `used`, what `slowed` it, what the `cleanup` found, and how full it was `around` it. `overhead` is what the watch itself used
 - `cost`, `statistics`, and `ledger` read this worktree; `--scope grove` reads every worktree on the box. a fresh worktree has no
   figures: `cost` says so, and names `--scope grove`
-- at its disk cap the ledger drops its oldest records, unstruck
+- at its disk limit the ledger drops its oldest records, unstruck
 
 ⇒ see also: `define.mech-yml-layers.md` · `../domain=roles.mech/define.who-a-fault-blocks.md`

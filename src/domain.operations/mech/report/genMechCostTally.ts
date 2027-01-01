@@ -57,7 +57,7 @@ export interface MechCostTallied {
  * .why = a ledger may be a GiB, so no report ever has its records in ram: what a record says is added up,
  *   and the record let go
  *
- * .note = an invocation in a keeper's box has the box's own figure for each key that caps the box, never
+ * .note = an invocation in a keeper's box has the box's own figure for each key that binds the box, never
  *   its own: a small client in there says naught of the server that the budget is for (F330)
  * .note = one with no figure is counted apart, never read as zero cost
  */
@@ -130,7 +130,7 @@ const setInvocationAdded = (input: {
   const { box } = report.around;
   if (box) tally.looks.push({ observedAt: record.occurredAt, box });
   for (const key of MECH_BUDGET_KEYS_LISTED) {
-    if (box && MECH_BUDGET_KEYS[key].caps === 'box') continue;
+    if (box && MECH_BUDGET_KEYS[key].binds === 'box') continue;
     const figure = MECH_KEY_FIGURES[key].ofInvocation(report);
     if (figure !== null)
       tally.amounts[key].push(asMechBudgetAmount({ value: figure }));
@@ -149,7 +149,7 @@ const setInvocationAdded = (input: {
   for (const [key, span] of getAllMechRatesSlowed({
     by: report.slowed.byBudget,
   }))
-    if (!box || MECH_BUDGET_KEYS[key].caps !== 'box')
+    if (!box || MECH_BUDGET_KEYS[key].binds !== 'box')
       tally.slowedMs[key] = (tally.slowedMs[key] ?? 0) + toMilliseconds(span);
   const { left } = report.cleanup;
   if (left.length > 0) tally.leftIn++;

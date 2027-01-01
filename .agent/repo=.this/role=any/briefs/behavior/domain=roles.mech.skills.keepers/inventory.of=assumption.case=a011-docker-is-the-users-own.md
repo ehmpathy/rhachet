@@ -7,9 +7,9 @@ systemd, and a slice of the user's can be named as its parent.
 
 ## .evidence
 
-- `blackbox/cli/roles.skills.keepers.acceptance.test.ts` runs on such a docker: a container with `--restart always` is capped, struck, and kept shut
+- `blackbox/cli/roles.skills.keepers.acceptance.test.ts` runs on such a docker: a container with `--restart always` is limited, struck, and kept shut
   once it is quarantined (F112, F151)
-- a root docker puts its containers under the system's systemd, where the user can neither make a slice nor cap one
+- a root docker puts its containers under the system's systemd, where the user can neither make a slice nor limit one
 
 ## .strength
 

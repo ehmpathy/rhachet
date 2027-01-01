@@ -88,7 +88,7 @@ export const asMechQuarantineRefusedText = (input: {
               })
             : [
                 {
-                  text: 'fix: cure what it says, then del with',
+                  text: 'fix = cure what it says, then del with',
                   below: [lift],
                 },
               ]),
@@ -100,7 +100,7 @@ export const asMechQuarantineRefusedText = (input: {
           ...whose,
           `marker = ${marker.path}`,
           refused,
-          { text: 'fix: lift it with', below: [lift] },
+          { text: 'fix = lift it with', below: [lift] },
         ],
       };
   return [

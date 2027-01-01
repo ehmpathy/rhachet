@@ -41,26 +41,26 @@ pub struct Subject<'a> {
     pub keeps: Keeps,
     /// the box it is in, where it is a keeper that got one
     pub kept: Option<Kept>,
-    pub sums: &'a SumCaps,
+    pub sums: &'a SumLimits,
     /// a hook's own time, by what it declared or by what its event has left
     pub span: Option<Duration>,
     /// the private dir of a hook that is a plain command, which an `rhx` inside it asks whether that time ran out
     pub shell: Option<&'a Path>,
 }
 
-/// what two sums allow of ram, and how often each node had met its cap as this began
-pub struct SumCaps {
+/// what two sums allow of ram, and how often each node had met its limit as this began
+pub struct SumLimits {
     pub at: Sums,
     pub role: Limits,
     pub repo: Limits,
     met: [u64; 3],
 }
 
-impl SumCaps {
-    pub fn of(at: Sums, role: Limits, repo: Limits) -> SumCaps {
+impl SumLimits {
+    pub fn of(at: Sums, role: Limits, repo: Limits) -> SumLimits {
         // its own node is new, so that one has met none
         let met = [0, met_by(&at.role), met_by(&at.tree)];
-        SumCaps {
+        SumLimits {
             at,
             role,
             repo,
@@ -164,7 +164,7 @@ impl Tail {
     }
 }
 
-/// did the kernel end a process of it at no cap of ours?
+/// did the kernel end a process of it at no limit of ours?
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Loss {
     None,
@@ -757,7 +757,7 @@ fn killed_since(subject: &Subject) -> u64 {
         .unwrap_or(0)
 }
 
-/// whose cap was met, asked of the kernel: the first node, up from its own, whose own count rose. none: the host itself ran out
+/// whose limit was met, asked of the kernel: the first node, up from its own, whose own count rose. none: the host itself ran out
 fn ram_spent(subject: &Subject) -> Option<How> {
     let sums = &subject.sums;
     let rose = |at: usize, node: &Node| met_by(node) > sums.met[at];
@@ -780,7 +780,7 @@ fn ram_spent(subject: &Subject) -> Option<How> {
     rose(2, &sums.at.tree).then(|| How::RepoSpent(by(&sums.repo)))
 }
 
-/// a kernel up to 6.10 counts a refused fork at whoever forked, whichever cap above refused it. so each cap is asked for its most too
+/// a kernel up to 6.10 counts a refused fork at whoever forked, whichever limit above refused it. so each limit is asked for its most too
 fn past_depth(subject: &Subject, of_own: u64) -> Option<How> {
     if let (true, Some(limit)) = (of_own > 0, subject.limits.count(Key::Depth)) {
         let most = subject.own.figure("pids.peak");

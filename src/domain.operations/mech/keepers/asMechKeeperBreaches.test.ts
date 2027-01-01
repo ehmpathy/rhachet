@@ -223,7 +223,7 @@ const TEST_CASES: {
     expect: { breaches: [], breachAt: '2026-10-10T13:59:30Z' },
   },
   {
-    description: 'its own cap and a sum, both met: one strike, its own',
+    description: 'its own limit and a sum, both met: one strike, its own',
     given: {
       trace: {
         ram: { killed: 2, met: { ...NONE, own: 1, role: 1 } },
@@ -260,14 +260,14 @@ const TEST_CASES: {
     },
   },
   {
-    description: 'no cap of ours met: the host ran out',
+    description: 'no limit of ours met: the host ran out',
     given: { trace: { ram: { killed: 1, met: NONE }, killsAt: [at(0)] } },
     expect: {
       breaches: [`spared host-kill ${at(0)} 5f0c1d2e.4021.ram.${at(0)}`],
     },
   },
   {
-    description: 'a cap inside the box alone, one that an engine set: none',
+    description: 'a limit inside the box alone, one that an engine set: none',
     given: {
       trace: {
         ram: { killed: 1, met: { ...NONE, below: 1 } },
@@ -277,7 +277,7 @@ const TEST_CASES: {
     expect: { breaches: [], breachAt: at(0) },
   },
   {
-    description: 'a cap inside that was met before says naught of a kill now',
+    description: 'a limit inside that was met before says naught of a kill now',
     given: {
       box: { killed: 1, met: { ...NONE, below: 1 }, breachAt: at(0) },
       trace: {
@@ -311,7 +311,7 @@ const TEST_CASES: {
     expect: { breaches: [], unkept: ['iron.ram.size', 'proc.depth'] },
   },
   {
-    description: 'a box with no cap on tasks has none to keep',
+    description: 'a box with no limit on tasks has none to keep',
     given: { trace: { tasks: { peak: null, most: null } } },
     expect: { breaches: [], unkept: [] },
   },

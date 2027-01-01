@@ -36,7 +36,7 @@ describe('MechBudgetKey', () => {
   });
 
   test("the keys a keeper's box may break are the ones that end it and bind the box", () => {
-    expect(getAllKeys({ answer: 'strike', caps: 'box' })).toEqual(
+    expect(getAllKeys({ answer: 'strike', binds: 'box' })).toEqual(
       Object.keys(KEYS_BOX_BREACH),
     );
   });

@@ -46,7 +46,7 @@ export interface MechBudgetChosen {
  * .why = a budget has up to seven layers, and a start may cost a millisecond. so each choice is made
  *   here, once, and the gate compares no two numbers (F296)
  *
- * .note = an address that the repo caps has its own limits ahead of the ones for any
+ * .note = an address that the repo limits has its own limits ahead of the ones for any
  * .note = each trigg a role declares has its own, whether or not it has a budget, so an invocation is told by who made it
  *   (F158)
  */
@@ -54,11 +54,11 @@ export const getAllMechBudgetsChosen = (input: {
   roles: RoleMechsOfRef[];
   skills: RoleSkillFound[];
   repo: MechBudgetLayers;
-  caps: { trigg: string; budget: MechBudget }[];
+  limits: { trigg: string; budget: MechBudget }[];
 }): MechBudgetChosen[] => {
-  const { roles, repo, caps } = input;
-  const capOf = (trigg: string): MechBudget | null =>
-    caps.find((cap) => cap.trigg === trigg)?.budget ?? null;
+  const { roles, repo, limits } = input;
+  const limitOf = (trigg: string): MechBudget | null =>
+    limits.find((limit) => limit.trigg === trigg)?.budget ?? null;
 
   // each trigg, by the skill its call leads to
   const ofTriggs = roles.flatMap(({ ref, mechs }) =>
@@ -84,22 +84,22 @@ export const getAllMechBudgetsChosen = (input: {
             skill: skillBudget ?? null,
             role: owner?.mechs.budget ?? null,
             repo,
-            cap: capOf(address),
+            limit: limitOf(address),
           }),
         },
       ];
     }),
   );
 
-  // whoever's call: at each capped address, then at any
+  // whoever's call: at each limited address, then at any
   const asOnAnyTrigg = (one: {
     mech: string;
     skill: MechBudget | null;
     role: MechBudgetLayers | null;
   }): MechBudgetChosen[] =>
-    Array.from([...caps, { trigg: '*', budget: null }], (cap) => ({
+    Array.from([...limits, { trigg: '*', budget: null }], (limit) => ({
       mech: one.mech,
-      trigg: cap.trigg,
+      trigg: limit.trigg,
       invoke: '*',
       role: '*',
       limits: getOneMechBudgetForInvocation({
@@ -107,7 +107,7 @@ export const getAllMechBudgetsChosen = (input: {
         skill: one.skill,
         role: one.role,
         repo,
-        cap: cap.budget,
+        limit: limit.budget,
       }),
     }));
   const ofSkills = roles.flatMap(({ mechs }) =>

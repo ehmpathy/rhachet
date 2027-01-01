@@ -12,7 +12,7 @@ const schemaOfList = z.array(z.object({ Id: z.string() }));
 /**
  * .what = each container, up or not, that names one of these boxes as its parent; null where docker gave no
  *   whole answer
- * .why = docker starts one again by itself, and has its slice made anew with no caps. so whoever takes a box
+ * .why = docker starts one again by itself, and has its slice made anew with no limits. so whoever takes a box
  *   away for good asks first whether any still names it
  *
  * .note = docker's list has no parent in it, so each is asked for by its id

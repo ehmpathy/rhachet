@@ -20,13 +20,13 @@ const BY_HAND = genSampleMechNotice({
   about: 'eco.burn',
 });
 const STRUCK = genSampleMechNotice({
-  ...{ kind: 'struck', about: 'tide.guard', files: ['/a/mark'] },
+  ...{ kind: 'struck', about: 'tide.guard', files: ['/a/lastAsk'] },
 });
 const KEEPER = genSampleMechNotice({
   ...{ kind: 'keeper-up', about: 'use.testdb', to: 'person' },
 });
-const failedOf = (mark: string | null): MechNoticeFound =>
-  genSampleMechNotice({ kind: 'events-failed', about: 'github', mark });
+const failedOf = (lastAsk: string | null): MechNoticeFound =>
+  genSampleMechNotice({ kind: 'events-failed', about: 'github', lastAsk });
 
 /** a clone, from one boot or stop to the next, each with what is so by then */
 const genTurns = () => {
@@ -111,7 +111,7 @@ describe('getAllMechNoticesUntold', () => {
   });
 
   given('[case4] what is told once', () => {
-    when('[t0] its mark is there', () => {
+    when('[t0] its lastAsk is there', () => {
       then('each stop tells it, whatever was told, and it has no line', () => {
         const all = getAllMechNoticesUntold(
           { found: [STRUCK], told: [], moment: 'turn-later' },

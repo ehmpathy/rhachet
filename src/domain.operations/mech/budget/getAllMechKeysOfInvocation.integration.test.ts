@@ -22,7 +22,7 @@ const FILES = {
     '  per: { default: { time: { wall: PT0.4S } } }',
   ],
 
-  // this one has a cap, and none on its wall
+  // this one has a limit, and none on its wall
   own: [
     "skills: { say.hello: { budget: { iron: { ram: { size: 'MiB 900' } } } } }",
   ],

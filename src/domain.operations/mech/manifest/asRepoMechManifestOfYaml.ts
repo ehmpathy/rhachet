@@ -36,7 +36,7 @@ export const asRepoMechManifestOfYaml = (input: {
     refused: { layers: {}, maximum: {} },
   });
 
-  // each trigg it caps or forbids, and one word of each alone
+  // each trigg it limits or forbids, and one word of each alone
   const listed = getAllMechYamlTriggNodes({
     node: headers.nodes.triggs ?? null,
     yaml,

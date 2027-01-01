@@ -43,7 +43,7 @@ and not the skill's. a skill that must stay warm between invocations is a keeper
 ## .its budget
 
 an invocation has a limit only where a budget was written, in the role's `mech.yml` or the repo's `.agent/budget.mech.yml`; the
-layers, the maximum, and what each key caps are in `../domain=roles.mech.budget/define.mech-yml-layers.md`. a skill no
+layers, the maximum, and what each key limits are in `../domain=roles.mech.budget/define.mech-yml-layers.md`. a skill no
 budget reaches is still measured, and never struck, cancelled, or auto-quarantined. a published role is refused at its build
 unless a budget of its role reaches each skill (`../domain=roles.mech/define.who-a-fault-blocks.md`).
 

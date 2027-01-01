@@ -661,7 +661,7 @@ const performEnroll = async (input: {
     const left = setProcOutOfMechInvocation({ into: 'rhachet.clones' });
     if (left.place === 'stuck')
       console.error(
-        `🟡 this clone is still part of the skill that enrolled it, so it ends when that skill does\n   └─ why = ${left.cause instanceof Error ? left.cause.message : String(left.cause)}\n`,
+        `👉 this clone is still part of the skill that enrolled it, so it ends when that skill does\n   └─ why = ${left.cause instanceof Error ? left.cause.message : String(left.cause)}\n`,
       );
   }
 
@@ -1168,7 +1168,7 @@ const getAllLinesOfUnitsSynced = async (input: {
     return lack === null
       ? []
       : [
-          `🟡 the crons and socks of this clone's roles were not ${by === 'enroll' ? 'installed' : 'all taken away'}, since ${lack}\n   └─ fix = rhx init`,
+          `👉 the crons and socks of this clone's roles were not ${by === 'enroll' ? 'installed' : 'all taken away'}, since ${lack}\n   └─ fix = rhx init`,
         ];
   } catch (error) {
     return [

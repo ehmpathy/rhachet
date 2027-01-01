@@ -27,7 +27,7 @@ skills:
           size: 'GiB 2'
 ```
 
-a key you leave out takes the role's `budget.per.default`, else the repo's. a maximum, the role's or the repo's, always caps it: a key right
+a key you leave out takes the role's `budget.per.default`, else the repo's. a maximum, the role's or the repo's, always limits it: a key right
 under a role's or the repo's own `budget:`, as `budget.time.wall`. it has no limit only where none of these sets it. a mistyped value is ignored alone, and the stop
 names it. a published role must have a budget that reaches each skill and trigg: `rhx repo introspect` refuses its release
 (the full list: `define.who-a-fault-blocks.md`). the layers in full: `../domain=roles.mech.budget/define.mech-yml-layers.md`.
@@ -73,7 +73,7 @@ where a want goes, when no sixth key takes it:
 | a name for it | nowhere: its skill's name, and what ran it |
 
 - a hook that is slow stalls the brain: give it a small `budget.time.wall` of its own, as `'PT0.8S'`
-- a repo may cap a trigg over every role on it, or forbid it, in its `.agent/budget.mech.yml` (`define.mech-yml-layers.md`, `.a trigg, for the whole repo`)
+- a repo may limit a trigg over every role on it, or forbid it, in its `.agent/budget.mech.yml` (`define.mech-yml-layers.md`, `.a trigg, for the whole repo`)
 
 ## .4 declare a keeper
 

@@ -83,18 +83,18 @@ const asChoice = (input: {
   before: MechNoticeTold | null;
 }): Choice => {
   const { fact, before } = input;
-  const { kind, about, mark } = fact;
+  const { kind, about, lastAsk } = fact;
   if (fact.stand === 'quiet')
     return { fact, word: 'quiet', line: before, before };
   if (!before) {
-    const line: MechNoticeTold = { kind, about, mark, asks: 'one' };
+    const line: MechNoticeTold = { kind, about, lastAsk, asks: 'one' };
     return { fact, word: 'tell', line, before };
   }
 
   // someone asked about it since, and it is so again. a third time in one turn is let be, or a retry that fails
   //   each time would have this turn go on for ever
-  if (before.mark === mark || before.asks === 'again')
+  if (before.lastAsk === lastAsk || before.asks === 'again')
     return { fact, word: 'quiet', line: before, before };
-  const line: MechNoticeTold = { kind, about, mark, asks: 'again' };
+  const line: MechNoticeTold = { kind, about, lastAsk, asks: 'again' };
   return { fact, word: 'tell', line, before };
 };

@@ -21,7 +21,7 @@ export const asMechKeeperOutsideText = (input: {
       nodes: [
         ...Array.from(outside, (kept) => `${kept.noun} = ${kept.name}`),
         {
-          text: `to cap ${one ? 'it, remove it and start it' : 'them, remove them and start them'} again`,
+          text: `to limit ${one ? 'it, remove it and start it' : 'them, remove them and start them'} again`,
           below: [...Array.from(outside, (kept) => kept.cure), `rhx ${name}`],
         },
       ],

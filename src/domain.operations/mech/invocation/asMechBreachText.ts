@@ -133,7 +133,7 @@ const asLayerText = (input: { from: MechBudgetFrom; trigg: string }): string =>
       ", from this repo's budget.per.default, since it has no budget of its own",
     'role.per.maximum': ", its role's maximum",
     'repo.per.maximum': ", this repo's maximum",
-    'repo.trigg': `, this repo's cap on ${input.trigg}`,
+    'repo.trigg': `, this repo's limit on ${input.trigg}`,
   })[input.from];
 
 const asLineOfKey = (input: {
@@ -202,7 +202,7 @@ const asNodesOfStrike = (input: {
   if (!quarantine) return [lead];
   if (quarantine.by === 'earlier')
     return [`${lead} · it was quarantined before`];
-  const each = trigg === 'call' ? 'call of it' : `run of it on ${trigg}`;
+  const each = trigg === 'call' ? 'call of it' : `invocation of it on ${trigg}`;
   return [
     `${lead} → quarantined by the roles mech quarantine`,
     `every ${each} from this worktree is now refused by ${asMechQuarantineRefuser({ trigg })}; a peer worktree is untouched`,

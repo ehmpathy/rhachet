@@ -7,10 +7,10 @@ the verdict on an invocation, as a role author observes it:
 - an invocation past a key of its own budget is cancelled while it runs (`[i007]`), and takes one strike (`[i008]`)
 - a call that was cancelled at a limit exits 201: it began. one that was refused exits 2, and naught of it ran (`[g003]`). a skill may exit
   either by itself, so where that matters, its record in the ledger says which (`[g005]`)
-- an invocation past an `iron.*.rate` is slowed, never cancelled or struck; a shared cap never strikes
+- an invocation past an `iron.*.rate` is slowed, never cancelled or struck; a shared limit never strikes
 - the third strike in the window quarantines the skill on that trigg (`[i009]`): one hour, or three ticks of the cron where
   longer. no key sets either, and both keep their sense outside a major
-- an invocation no cap reaches is measured, and never struck (`[i003]`)
+- an invocation no limit reaches is measured, and never struck (`[i003]`)
 
 ## .exclusions
 

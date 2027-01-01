@@ -8,7 +8,7 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t0] it i
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <share>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill say.hello
+   └─ fix = have it end sooner; see rhx roles mech cost --skill say.hello
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -20,7 +20,7 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t1] it l
    ├─ orphan = pid <pid> · sleep 60
    ├─ killed = 1 process
    ├─ strike = 2 of 3 in 1h
-   └─ fix: end what it starts, before it ends itself
+   └─ fix = end what it starts, before it ends itself
       ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
          └─ skills: { say.hello: { keeper: { reason: '<why it must live on>' } } }
@@ -32,7 +32,7 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t2] its 
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ trigg = call
    ├─ strike = none
-   └─ fix: run it again
+   └─ fix = run it again
 "
 `;
 
@@ -44,27 +44,27 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t3] a qu
    ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = rhx · this invocation never started
    ├─ why = it eats the disk
-   └─ fix: cure what it says, then del with
+   └─ fix = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
 `;
 
 exports[`execMechInvocation given: [case3] a box where no gate can take it when: [t0] this install has none then: it says that no limit bound it, and so does a notice 1`] = `
-"🟡 rhx say.hello ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
+"👉 rhx say.hello ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
-   └─ fix: install rhachet anew
+   └─ fix = install rhachet anew
 "
 `;
 
 exports[`execMechInvocation given: [case3] a box where no gate can take it when: [t2] the gate is of some other version, and says a word we lack then: it runs, once 1`] = `
-"🟡 rhx say.hello ran unwatched: its gate could not start, so no limit binds it
+"👉 rhx say.hello ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ cause = it could not read what it was asked to do
-   └─ fix: run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
+   └─ fix = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
 "
 `;
 
 exports[`execMechInvocation given: [case6] a call from inside a hook that is a plain command when: [t3] the name that says whose it is can not be read then: it is a call, and says so 1`] = `
-"🟡 rhx say.hello ran as a call of its own: RHACHET_MECH_HOOK can't be read, so whose hook it is in isn't known
+"👉 rhx say.hello ran as a call of its own: RHACHET_MECH_HOOK can't be read, so whose hook it is in isn't known
 "
 `;

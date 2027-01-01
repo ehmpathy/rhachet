@@ -40,7 +40,7 @@ export const getAllMechNoticesOfQuarantine = (
       return [
         {
           about: seen.marker,
-          mark: null,
+          lastAsk: null,
           to: 'brain',
           stand: 'tell',
           files: [],
@@ -65,7 +65,7 @@ export const getAllMechNoticesOfQuarantine = (
           order?.set.occurredAt ?? 'unread',
           ...(input.sort === 'strikes' ? asSnoozeEnds({ seen }, look) : []),
         ].join(' '),
-        mark: null,
+        lastAsk: null,
         to: 'brain',
         files: [],
         whose:

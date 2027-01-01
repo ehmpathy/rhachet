@@ -9,7 +9,7 @@ is of this worktree, unless `--scope grove` asks for every one. each kind of rec
 | kind | when |
 |---|---|
 | `invocation` | a skill was invoked. its `outcome` says how that ended: `ended`, `cancelled`, `timedout`, or `lost`; or `refused`, where a gate turned it away: a quarantine, a full `proc.width`, a full `budget.sum`, on any trigg, a cron's tick among them |
-| `keeper-stop` | what a keeper kept up was ended by no invocation of its own: a breach of its box, by any key that strikes and caps the box (`[i008]`, F170, F329), which has a strike; or a full `budget.sum`, or a host out of ram, which has none (F325, F327) |
+| `keeper-stop` | what a keeper kept up was ended by no invocation of its own: a breach of its box, by any key that strikes and limits the box (`[i008]`, F170, F329), which has a strike; or a full `budget.sum`, or a host out of ram, which has none (F325, F327) |
 | `quarantine` | a quarantine was set, or lifted, and by whom |
 | `ticks-missed` | ticks of a cron passed with its skill never invoked, as its last invocation was alive (`[i005]`), or no wake came. one record for all of them, which says how many (F67) |
 | `event-refused` | a sock turned an event away, or gave up one it had kept, with no skill invoked (F126) |
@@ -25,10 +25,10 @@ one `rhx git.crew.poll` from `@:driver` appends one record:
 
 ## .boundary cases
 
-- an invocation no cap reaches: one record with its figures, so its author can price it
+- an invocation no limit reaches: one record with its figures, so its author can price it
 - an invocation on a box with no delegated cgroup: one record that says `unwatched`
 - an event that waits for room: one `refused` record as it begins to wait, and one more only for a place it was given and lost to another. a place that frees for a peer leaves none for it (F311)
-- an invocation whose process the kernel ended with no cap of ours met: one record that says `ended`, with its own exit, and `host-kill` beside it (F327)
+- an invocation whose process the kernel ended with no limit of ours met: one record that says `ended`, with its own exit, and `host-kill` beside it (F327)
 - an event that fits two quarantined skills: one record for each, since each was invoked and refused
 - an invocation whose watch was killed: one record once recovered, never zero, that says `lost`
 - an append that fails (a full disk): the invocation is unaffected, and never stopped; stderr says the record was lost

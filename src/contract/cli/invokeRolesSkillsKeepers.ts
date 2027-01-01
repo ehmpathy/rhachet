@@ -53,7 +53,7 @@ export const invokeRolesSkillsKeepers = (input: {
 
   addVerb({
     name: 'get',
-    about: 'each keeper, why it is one, and what it uses against its caps',
+    about: 'each keeper, why it is one, and what it uses against its limits',
     sample: 'rhx roles skills keepers get',
   }).action(async (flags: KeepersFlags) =>
     withMechVerb({ command, flags }, async (context) => {
@@ -110,7 +110,7 @@ export const invokeRolesSkillsKeepers = (input: {
         ...(settled && settled.faults.length > 0
           ? [
               {
-                text: '🌙 it may come back, since not all was done',
+                text: '👉 it may come back, since not all was done',
                 below: settled.faults,
               },
             ]

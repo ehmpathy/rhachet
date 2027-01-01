@@ -9,7 +9,7 @@ import type { MechBudgetChosen } from './getAllMechBudgetsChosen';
 
 /**
  * .what = each disk key that a skill's invocations have, by the skill's role
- * .why = a cap on the disk caps naught where no skill below it has the key, and who wrote it is told so
+ * .why = a limit on the disk limits naught where no skill below it has the key, and who wrote it is told so
  */
 export const getAllMechDiskKeysUsed = (input: {
   chosen: MechBudgetChosen[];

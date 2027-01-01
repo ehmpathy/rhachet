@@ -26,7 +26,7 @@ export const getAllMechNoticesOfBox = async (
   return [
     {
       about: reach.word,
-      mark: null,
+      lastAsk: null,
       to: 'person',
       stand: 'tell',
       files: [],
@@ -43,12 +43,12 @@ export const getAllMechNoticesOfBox = async (
                 text: `${count} here cannot be woken, since systemd of this person's own does not answer`,
                 below: [
                   `it said = ${reach.why}`,
-                  'fix: have one up, with `loginctl enable-linger`, then run rhx init',
+                  'fix = have one up, with `loginctl enable-linger`, then run rhx init',
                 ],
               }
             : {
                 text: `${count} here run till this person's last logout, and not past it`,
-                below: ['fix: loginctl enable-linger'],
+                below: ['fix = loginctl enable-linger'],
               },
       },
     },

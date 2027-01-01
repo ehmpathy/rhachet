@@ -46,7 +46,7 @@ export const getAllMechNoticesOfEventsFailed = (
     return [
       {
         about: asMechSockPairAbout({ pair }),
-        mark: pair.ask,
+        lastAsk: pair.ask,
         whose:
           clone === null || isCloneGone
             ? { kind: 'everyone' }
@@ -105,6 +105,6 @@ const asFixText = (
     }[word],
   ];
   return steps.length === 0
-    ? 'fix: a trigg here can have them again. run them once more, with'
-    : `fix: ${steps.join(', then ')}, and only then run them once more, with`;
+    ? 'fix = a trigg here can have them again. run them once more, with'
+    : `fix = ${steps.join(', then ')}, and only then run them once more, with`;
 };

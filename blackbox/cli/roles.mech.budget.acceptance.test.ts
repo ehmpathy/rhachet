@@ -148,7 +148,7 @@ describe('roles.mech.budget.acceptance', () => {
     });
 
     when('[t9] the repo writes a budget of its own, with no init', () => {
-      then('it caps the very next call', async () => {
+      then('it limits the very next call', async () => {
         repo.put('.agent/budget.mech.yml', [
           'budget: { time: { wall: PT1S } }',
         ]);
@@ -517,7 +517,7 @@ describe('roles.mech.budget.acceptance', () => {
       });
     });
 
-    when('[t4] one called by hand and by a hook has a cap for each', () => {
+    when('[t4] one called by hand and by a hook has a limit for each', () => {
       const said = useBeforeAll(async () => {
         const byHand = scene.repo.rhx(['wax.board']);
         const up = join(
@@ -578,7 +578,7 @@ describe('roles.mech.budget.acceptance', () => {
     });
   });
 
-  given('[case7] a repo, and then a role, with a cap on all its ram', () => {
+  given('[case7] a repo, and then a role, with a limit on all its ram', () => {
     const SUM = "budget: { sum: { iron: { ram: { size: 'MiB 64' } } } }";
 
     // each ends by itself within a minute, whatever comes of its test
@@ -640,7 +640,7 @@ describe('roles.mech.budget.acceptance', () => {
           return { big, small: ended };
         });
 
-        then('it is ended, and told whose cap it was', () => {
+        then('it is ended, and told whose limit it was', () => {
           expect(said.big.exit).toEqual(201);
           expect(getAllRunsOf('eat.ram').at(-1)).toMatchObject({
             outcome: { how: 'cancelled', cause, spentBy: 'self' },

@@ -20,7 +20,7 @@ export type MechBudgetLimits = {
 
 /**
  * .what = the budget of one invocation
- * .why = per key: the first value set wins, then the lowest maximum caps it. where none is set, that
+ * .why = per key: the first value set wins, then the lowest maximum limits it. where none is set, that
  *   maximum is the value, for a key that any layer may give
  *
  * .note = a disk key is the skill's to give, by its own budget or its trigg's. it fences the skill in
@@ -36,9 +36,9 @@ export const getOneMechBudgetForInvocation = (input: {
   repo: MechBudgetLayers | null;
 
   /**
-   * .what = the repo's cap on whatever runs at that trigg's address; null where it has none
+   * .what = the repo's limit on whatever runs at that trigg's address; null where it has none
    */
-  cap: MechBudget | null;
+  limit: MechBudget | null;
 }): MechBudgetLimits => {
   const { role, repo } = input;
   const asLayer = (
@@ -56,10 +56,10 @@ export const getOneMechBudgetForInvocation = (input: {
   const maximums = [
     asLayer('role.per.maximum', role?.per.maximum),
     asLayer('repo.per.maximum', repo?.per.maximum),
-    asLayer('repo.trigg', input.cap),
+    asLayer('repo.trigg', input.limit),
   ];
 
-  // one key: what gives it a value, then what caps that
+  // one key: what gives it a value, then what limits that
   const asLimit = <TKey extends MechBudgetKey>(
     key: TKey,
   ): MechLimit<TKey> | null => {
@@ -68,10 +68,10 @@ export const getOneMechBudgetForInvocation = (input: {
       key,
       layers: isAnyLayers ? [...own, ...defaults] : own,
     });
-    const caps = getAllLimitsOfKey({ key, layers: maximums });
-    const [cap] = caps.sort((a, b) => asAmount(a) - asAmount(b));
-    if (!given) return isAnyLayers ? (cap ?? null) : null;
-    return cap && asAmount(cap) < asAmount(given) ? cap : given;
+    const limits = getAllLimitsOfKey({ key, layers: maximums });
+    const [limit] = limits.sort((a, b) => asAmount(a) - asAmount(b));
+    if (!given) return isAnyLayers ? (limit ?? null) : null;
+    return limit && asAmount(limit) < asAmount(given) ? limit : given;
   };
   return {
     'time.wall': asLimit('time.wall'),

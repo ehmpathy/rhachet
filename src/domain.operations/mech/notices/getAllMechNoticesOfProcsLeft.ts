@@ -23,7 +23,7 @@ export const getAllMechNoticesOfProcsLeft = (
       {
         // a pid is given to another in time, so it is told apart by when it started
         about: `${pid} ${startTicks}`,
-        mark: null,
+        lastAsk: null,
         whose: { kind: 'clone', clone },
         to: 'person',
         stand: 'tell',

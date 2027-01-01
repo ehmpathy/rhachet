@@ -56,7 +56,7 @@ describe('getAllMechKeepers', () => {
 
   given('[case2] a server that a call left up', () => {
     when('[t0] it is looked at', () => {
-      then('what it uses is there, beside each cap', async () => {
+      then('what it uses is there, beside each limit', async () => {
         await sample.make();
         sample.note('call');
         await sample.start('kept', 'sleep 300 & wait');
@@ -66,10 +66,10 @@ describe('getAllMechKeepers', () => {
         const [cpu, ram, depth] = seen.box.uses;
 
         // up for a moment, so a rate would be of its start alone
-        expect(cpu).toEqual({ key: 'iron.cpu.rate', used: null, cap: null });
-        expect(ram).toMatchObject({ key: 'iron.ram.size', cap: 'MiB 64' });
+        expect(cpu).toEqual({ key: 'iron.cpu.rate', used: null, limit: null });
+        expect(ram).toMatchObject({ key: 'iron.ram.size', limit: 'MiB 64' });
         expect(asQuantCount({ quant: ram?.used ?? 'B 0' })).toBeGreaterThan(0);
-        expect(depth).toMatchObject({ key: 'proc.depth', cap: 'TASK 16' });
+        expect(depth).toMatchObject({ key: 'proc.depth', limit: 'TASK 16' });
         expect(
           asQuantCount({ quant: depth?.used ?? 'TASK 0' }),
         ).toBeGreaterThan(0);

@@ -27,7 +27,7 @@ type MechModRead =
  * .what = each `mech.yml` under `.agent/repo=.mods/`, with the role it is over, and a fault for each
  *   that is over none that can be told
  * .why = a mod dir says a role's slug, and two repos may each ship one of that slug. a budget over the
- *   wrong one would cap what no one meant to
+ *   wrong one would limit what no one meant to
  *
  * .note = `of:` in the `boot.yml` beside it says which. with none, or one that can't be read, it is the
  *   one linked role of that slug, so a mod of budgets alone needs no `boot.yml` (F148)

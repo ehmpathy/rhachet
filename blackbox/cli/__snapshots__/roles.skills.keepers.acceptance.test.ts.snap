@@ -40,7 +40,7 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
    │  ├─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
    │  ├─ __TIMESTAMP__ · what it keeps up reached TASK 41 of its box's proc.depth TASK 40
    │  └─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
-   ├─ fix: have less in memory at once: stream a file, never read it whole; see rhx roles mech cost --skill use.testdb
+   ├─ fix = have less in memory at once: stream a file, never read it whole; see rhx roles mech cost --skill use.testdb
    │  └─ raise iron.ram.size in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --trigg call --mode apply

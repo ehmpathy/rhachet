@@ -20,8 +20,8 @@ each record has, whatever its kind:
 | `invoked.skill` · `.trigg` · `.invoke` · `.trigg8` | what was invoked, on what (an address, or `call`), by which trigg, and that trigg's own slug, `<trigg8>`: 8 characters, so two triggs of one skill are told apart. a direct call has neither of the last two, and a hook has no `.trigg8` |
 | `invoker.actor` · `.clone` | who invoked it; both null for a human |
 | `outcome.how` | `ended` · `cancelled` · `refused` · `timedout` · `lost` (its watch died) |
-| `outcome.watch` | `watched`, or `unwatched` where no cap could be set |
-| `outcome.exit` · `.loss` | of one that `ended`: the skill's own code; and `host-kill` where the kernel ended a process of it at no cap of ours, else null |
+| `outcome.watch` | `watched`, or `unwatched` where no limit could be set |
+| `outcome.exit` · `.loss` | of one that `ended`: the skill's own code; and `host-kill` where the kernel ended a process of it at no limit of ours, else null |
 | `outcome.cause` · `.spentBy` | of one that was `cancelled`: the budget key it broke, or, in one word of a closed list, what else ended it: `role-spent`, `repo-spent`, `box-kill`, `interrupted`. `.spentBy` is there for a full sum alone: whether it was spent by itself or by its peers |
 | `outcome.cause` | of one that was `refused`: why, in one word of a closed list, such as `quarantined` or `skill-full` |
 | `strike.kind` | the strike it left: `invocation`, with the `key` it broke, what it `used`, and the `limit`; or `orphan`, for processes it left alive, which `report.cleanup.left` names. `strike` is null where it left none |
@@ -38,7 +38,7 @@ its `report`:
 | `slowed.byBudget` · `.byBox` | how long it was slowed by its own rates, per key; and how long it wanted a cpu and had none: how loaded the box was |
 | `cleanup.left` · `.freed` | the program of each process it left; and the ram and tasks still in use at the moment the watch ended it, null where the watch ended naught |
 | `unkept` | each budget key this box could not keep |
-| `around.sums` | how full the role's and the repo's `budget.sum` were as the invocation ended, set or not: whose worktree's they are, another than `tree` where an invocation there invoked this one; whose sum each is, which of the kernel's nodes was read, the use of its ram, its cpu, and its width, null for one that was not measured, and the most ram that node ever had. a node is new after a reboot, so its most is compared with none but its own. all that is in that sum is counted, skills of other roles invoked there and what keepers keep up among it. null where no cap could be set |
+| `around.sums` | how full the role's and the repo's `budget.sum` were as the invocation ended, set or not: whose worktree's they are, another than `tree` where an invocation there invoked this one; whose sum each is, which of the kernel's nodes was read, the use of its ram, its cpu, and its width, null for one that was not measured, and the most ram that node ever had. a node is new after a reboot, so its most is compared with none but its own. all that is in that sum is counted, skills of other roles invoked there and what keepers keep up among it. null where no limit could be set |
 | `around.box` | the keeper's box it ran in, as the invocation ended, with all that is kept up there: which of the kernel's nodes, its ram and its processes, each as it was and the most since that node was made, how much of the ram was file cache, the cpu it has burned since then, and how long its cpu rate has slowed it. null for any other invocation |
 | `used.iron.disk` · `around.disk` | how full the skill's own dir was; and the two disk sums over it, each by size and by rate: always of that skill's role and repo, in `tree`, whoever invoked it. null for an invocation with no disk key of its own |
 | `around.load1` | the box's load, for a reader alone |

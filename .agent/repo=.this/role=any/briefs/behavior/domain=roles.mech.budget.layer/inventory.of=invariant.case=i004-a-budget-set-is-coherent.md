@@ -7,7 +7,7 @@ no incoherent value ever reaches an invocation. a value is coherent when:
 - **it names its unit.** a duration is iso 8601, every other quantity is `IsoQuant` words, and a bare number is never a
   quantity. any unit of the key's family is the same value (`'GiB 2'` = `'MiB 2048'`)
 - **its key is real, and sits where its sense is true.** a `time.*` key totals one invocation, so never on `budget.sum`;
-  `proc.depth` counts under one root, so never there either; `proc.width` is the skill's, so never on a trigg, nor on the repo's cap of a trigg, which takes no `sum` or `per.default` either; an empty
+  `proc.depth` counts under one root, so never there either; `proc.width` is the skill's, so never on a trigg, nor on the repo's limit of a trigg, which takes no `sum` or `per.default` either; an empty
   cell of the `iron` grid takes no value; no key sets the strike count or its window
 - **it fits its whole**, within one file: `budget.per.default` and each named mech ≤ `budget.per.maximum` ≤ `budget.sum`
 - **it names a mech that exists.** a mod for a trigg no role wrote is not applied

@@ -17,7 +17,7 @@ the repo's own opt-in `.agent/budget.mech.yml` read the same way in every minor 
   |---|---|
   | `time.wall` · `time.cpu` | `IsoDuration`, a total over an invocation |
   | `iron.cpu.rate` | `CORE` |
-  | `iron.ram.size` · `iron.disk.size` | a size; a disk size caps the bytes in a mech's dir, across every live invocation that shares it |
+  | `iron.ram.size` · `iron.disk.size` | a size; a disk size limits the bytes in a mech's dir, across every live invocation that shares it |
   | `iron.disk.rate` | a size per time, writes only. either disk key, in a skill's or a trigg's own budget, keeps that skill's writes in its own dir; a maximum lowers it and gives none; a `per.default` may not have one, nor may a keeper (F335); under a `sum`, each is the total of the skills that have one (F321, F322) |
   | `proc.width` · `proc.depth` | `TASK`: root tasks at once, per skill and trigg, and under a `sum` over them all · tasks under one root |
 
@@ -26,7 +26,7 @@ the repo's own opt-in `.agent/budget.mech.yml` read the same way in every minor 
 - **which file lists what**: a role's file lists every trigg its build declares, and each skill with a budget or a `keeper`.
   a mod is sparse: it finds a trigg by its `source` and `invoke`, and changes its `budget` alone, with no `filter` to write; of the role it may set the `budget`, key by key; of a skill it may set the `budget`, and say
   `keeper: { reason }`, never take one away (F208). the repo's own file names no mech; under
-  `triggs:` it names a trigg by its address, to cap it with a `budget` or take it away with `forbid: { reason }` (F296, F297)
+  `triggs:` it names a trigg by its address, to limit it with a `budget` or take it away with `forbid: { reason }` (F296, F297)
 - **how layers combine**: `[i003]`, `[i005]`
 - **a hook in its older form**, `{ command, timeout, filter? }`, still parses: `timeout` ends it, as it does today, and
   no `filter` reads as `null`

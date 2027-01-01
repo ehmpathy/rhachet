@@ -1,5 +1,5 @@
-//! .what = the caps of a role and of a repo, in the kernel as the flat file has them: compared at each start, written where they differ
-//! .why  = a node may be older than its cap. someone wrote one in a storm, and forty invocations are alive in it: the next start
+//! .what = the limits of a role and of a repo, in the kernel as the flat file has them: compared at each start, written where they differ
+//! .why  = a node may be older than its limit. someone wrote one in a storm, and forty invocations are alive in it: the next start
 //!   binds them all
 #![forbid(unsafe_code)]
 
@@ -8,12 +8,12 @@ use std::time::Duration;
 use crate::budgets::{Key, Limits};
 use crate::cgroup::{cpu_max_of, whole_pages_of, Node};
 use crate::sys;
-use crate::watch::SumCaps;
+use crate::watch::SumLimits;
 
 /// how long till the new figure is there to read, which is long before the kernel is done with it
 const READ_BACK_WAIT: Duration = Duration::from_millis(100);
 
-/// children at work on a cap that takes the kernel long to write. each is waited for as this goes, once all is said
+/// children at work on a limit that takes the kernel long to write. each is waited for as this goes, once all is said
 #[derive(Default)]
 pub struct Children(Vec<i32>);
 
@@ -32,7 +32,7 @@ impl Drop for Children {
 }
 
 /// bind both sums anew. each key that the kernel wouldn't take comes back, since it binds no one
-pub fn keep_caps(sums: &SumCaps, children: &mut Children) -> Vec<Key> {
+pub fn keep_limits(sums: &SumLimits, children: &mut Children) -> Vec<Key> {
     let mut unkept = Vec::new();
     for (node, limits) in [(&sums.at.tree, &sums.repo), (&sums.at.role, &sums.role)] {
         // systemd writes what a slice has, and would put back whatever we wrote there by hand
@@ -72,7 +72,7 @@ fn keep_ram(node: &Node, limits: &Limits, children: &mut Children) -> bool {
     if now == wanted && !is_past {
         return true;
     }
-    // with swap left on, the kernel would move them past the cap to disk rather than end one
+    // with swap left on, the kernel would move them past the limit to disk rather than end one
     let swap = if wanted.is_some() { "0" } else { "max" };
     if node.put("memory.swap.max", swap).is_err() && wanted.is_some() {
         return false;

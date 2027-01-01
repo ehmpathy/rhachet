@@ -49,7 +49,7 @@ export interface MechBoxOfGoneLeft extends MechBoxOfGone {
 /**
  * .what = end what a keeper left up whose role or worktree is gone, and take its box's files away
  * .why = no one is left to call it, so it would be up till a reboot, and an engine would start it after that
- *   too, with no caps
+ *   too, with no limits
  *
  * .note = each is masked first. its mask and its drop-in stay for as long as an engine has aught that names
  *   it: that engine would have the slice made anew, uncapped. the engines are asked once, for all of them
@@ -112,7 +112,7 @@ export const delMechKeeperBoxesOfGone = async (
       continue;
     }
     const faultsOfFiles = await withMechSliceLock({ slice, tree }, async () => {
-      // it may have a keeper again by now, whose first call opens it, by its own caps
+      // it may have a keeper again by now, whose first call opens it, by its own limits
       if (!isGone()) return [];
       await setMechKeeperBoxOpenWithinLock({ slice }, context);
       rmSync(join(getOneSystemdUserDir(), `${slice}.d`), {

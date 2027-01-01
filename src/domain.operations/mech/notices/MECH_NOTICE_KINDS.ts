@@ -11,7 +11,7 @@ import { getAllMechNoticesOfEventsWait } from './getAllMechNoticesOfEventsWait';
 import { getAllMechNoticesOfFaults } from './getAllMechNoticesOfFaults';
 import { getAllMechNoticesOfHangs } from './getAllMechNoticesOfHangs';
 import { getAllMechNoticesOfKeepers } from './getAllMechNoticesOfKeepers';
-import { getAllMechNoticesOfMarks } from './getAllMechNoticesOfMarks';
+import { getAllMechNoticesOfNotes } from './getAllMechNoticesOfNotes';
 import { getAllMechNoticesOfProcsLeft } from './getAllMechNoticesOfProcsLeft';
 import { getAllMechNoticesOfQuarantine } from './getAllMechNoticesOfQuarantine';
 import { getAllMechNoticesOfStrikes } from './getAllMechNoticesOfStrikes';
@@ -101,7 +101,7 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   },
   'init-failed': {
     read: (look) =>
-      getAllMechNoticesOfMarks(
+      getAllMechNoticesOfNotes(
         { kind: 'init-failed', to: 'brain', goes: 'never' },
         look,
       ),
@@ -120,7 +120,7 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   },
   'keeper-ended': {
     read: (look) =>
-      getAllMechNoticesOfMarks(
+      getAllMechNoticesOfNotes(
         { kind: 'keeper-ended', to: 'person', goes: 'once-told' },
         look,
       ),
@@ -129,7 +129,7 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   },
   'process-outside': {
     read: (look) =>
-      getAllMechNoticesOfMarks(
+      getAllMechNoticesOfNotes(
         { kind: 'process-outside', to: 'person', goes: 'never' },
         look,
       ),
@@ -144,7 +144,7 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   },
   'invocation-unwatched': {
     read: (look) =>
-      getAllMechNoticesOfMarks(
+      getAllMechNoticesOfNotes(
         { kind: 'invocation-unwatched', to: 'person', goes: 'once-told' },
         look,
       ),
@@ -153,7 +153,7 @@ export const MECH_NOTICE_KINDS: Record<MechNoticeKind, MechNoticeKindSpec> = {
   },
   'write-lost': {
     read: (look) =>
-      getAllMechNoticesOfMarks(
+      getAllMechNoticesOfNotes(
         { kind: 'write-lost', to: 'person', goes: 'once-told' },
         look,
       ),

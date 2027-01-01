@@ -122,7 +122,7 @@ example
 exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t4] rhx roles skills keepers get --help then: it is as snapped 1`] = `
 "Usage: rhx roles skills keepers get [options]
 
-each keeper, why it is one, and what it uses against its caps
+each keeper, why it is one, and what it uses against its limits
 
 Options:
   --skill <skill>       its bare name, or its whole address

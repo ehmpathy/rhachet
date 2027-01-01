@@ -4,7 +4,7 @@ import { asQuantCount } from '@src/infra/quant/asQuantCount';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 
 import { join } from 'node:path';
-import type { MechSliceCaps } from './asMechSliceText';
+import type { MechSliceLimits } from './asMechSliceText';
 
 /** the kernel keeps ram by whole pages */
 const PAGE = 4096;
@@ -13,16 +13,16 @@ const PAGE = 4096;
 const RATE_SLACK = 0.0001;
 
 /**
- * .what = the caps a slice is to have → each that the kernel has not
- * .why = systemd says yes to a cap that it then can't keep, so the kernel alone is asked whether it binds
+ * .what = the limits a slice is to have → each that the kernel has not
+ * .why = systemd says yes to a limit that it then can't keep, so the kernel alone is asked whether it binds
  *
- * .note = a cap that was lifted, and binds yet, is unkept too
+ * .note = a limit that was lifted, and binds yet, is unkept too
  */
 export const getAllMechSliceKeysUnkept = (input: {
   node: string;
-  caps: MechSliceCaps;
+  limits: MechSliceLimits;
 }): MechBudgetKey[] => {
-  const { caps } = input;
+  const { limits } = input;
   const textOf = (file: string): string | null =>
     getFileContentOrNull({ path: join(input.node, file) })?.trim() ?? null;
   const isFree = (text: string | null): boolean =>
@@ -31,9 +31,9 @@ export const getAllMechSliceKeysUnkept = (input: {
   const countOf = (quant: IsoQuant | undefined): number | null =>
     quant === undefined ? null : asQuantCount({ quant });
   const [ram, rate, depth] = [
-    countOf(caps['iron.ram.size']),
-    countOf(caps['iron.cpu.rate']),
-    countOf(caps['proc.depth']),
+    countOf(limits['iron.ram.size']),
+    countOf(limits['iron.cpu.rate']),
+    countOf(limits['proc.depth']),
   ];
   const [ramMax, rateMax, depthMax] = [
     textOf('memory.max'),
@@ -41,7 +41,7 @@ export const getAllMechSliceKeysUnkept = (input: {
     textOf('pids.max'),
   ];
   const [quota, period] = (rateMax ?? '').split(' ');
-  const kept: Record<keyof MechSliceCaps, boolean> = {
+  const kept: Record<keyof MechSliceLimits, boolean> = {
     'iron.ram.size':
       ram === null
         ? isFree(ramMax)

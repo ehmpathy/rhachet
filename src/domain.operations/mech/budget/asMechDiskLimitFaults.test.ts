@@ -1,9 +1,9 @@
 import { asRepoMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRepoMechManifestOfYaml';
 import { asRoleMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRoleMechManifestOfYaml';
 
-import { asMechDiskCapFaults } from './asMechDiskCapFaults';
+import { asMechDiskLimitFaults } from './asMechDiskLimitFaults';
 
-type Used = Parameters<typeof asMechDiskCapFaults>[0]['used'];
+type Used = Parameters<typeof asMechDiskLimitFaults>[0]['used'];
 
 const SURFER = { repo: 'surfschool', role: 'surfer' };
 const DIVER = { repo: 'surfschool', role: 'diver' };
@@ -66,14 +66,14 @@ const CASES: {
     line: null,
   },
   {
-    description: "a trigg's disk cap, and no skill with that key",
+    description: "a trigg's disk limit, and no skill with that key",
     of: 'repo',
     text: REPO_TRIGG,
     used: [],
     line: 4,
   },
   {
-    description: "a skill's own disk key is no cap",
+    description: "a skill's own disk key is no limit",
     of: 'surfer',
     text: "skills: { a: { budget: { iron: { disk: { size: 'GiB 1' } } } } }",
     used: [],
@@ -99,16 +99,16 @@ const getFaults = (thisCase: (typeof CASES)[number]) => {
           by: 'role',
         });
   expect(faults).toEqual([]);
-  return asMechDiskCapFaults({
+  return asMechDiskLimitFaults({
     files: [{ ref: thisCase.of === 'repo' ? null : SURFER, places }],
     used: thisCase.used,
     unkept: [],
   });
 };
 
-describe('asMechDiskCapFaults', () => {
+describe('asMechDiskLimitFaults', () => {
   CASES.forEach((thisCase) =>
-    test(`${thisCase.line === null ? 'sound' : 'caps none'}: ${thisCase.description}`, () => {
+    test(`${thisCase.line === null ? 'sound' : 'limits none'}: ${thisCase.description}`, () => {
       const lines = getFaults(thisCase).flatMap((fault) => [fault.line]);
       expect(lines).toEqual(thisCase.line === null ? [] : [thisCase.line]);
     }),
@@ -129,7 +129,7 @@ describe('asMechDiskCapFaults', () => {
       owner,
       by: 'role',
     });
-    const faults = asMechDiskCapFaults({
+    const faults = asMechDiskLimitFaults({
       files: [{ ref: SURFER, places }],
       used: [],
       unkept: [{ ref: by, key: 'iron.disk.size' }],

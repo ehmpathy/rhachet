@@ -16,14 +16,14 @@ import { asCoreOfCpuOverWall } from './asCoreOfCpuOverWall';
 import { asMechNodeMax } from './asMechNodeMax';
 
 /**
- * .what = where the figure is that a key's budget is judged by: of one invocation; for a key that caps a
+ * .what = where the figure is that a key's budget is judged by: of one invocation; for a key that binds a
  *   keeper's box, of that box; and for a key of a sum, of that sum as one invocation ended
  * .why = one per key of the key table, so a key that `cost` can't price won't compile (F310, F330)
  */
 export const MECH_KEY_FIGURES: {
   [K in MechBudgetKey]: {
     ofInvocation: (report: MechInvocationReport) => MechFigureOf<K> | null;
-    ofBox: (typeof MECH_BUDGET_KEYS)[K]['caps'] extends 'box'
+    ofBox: (typeof MECH_BUDGET_KEYS)[K]['binds'] extends 'box'
       ? (looks: MechBoxLook[]) => MechMaxOf<K> | null
       : null;
     ofSum: K extends MechSumKey

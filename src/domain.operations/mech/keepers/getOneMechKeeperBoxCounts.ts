@@ -22,7 +22,7 @@ export const getOneMechKeeperBoxCounts = (
   const metOwnOf = (one: string): number =>
     getOneCgroupOoms({ node: join(context.root, one) })?.met.own ?? 0;
 
-  // `max` is no count: it has no cap
+  // `max` is no count: it has no limit
   const countOf = (file: string): number | null => {
     const text = getOneCgroupText({ node: at, file }).trim();
     return /^\d+$/.test(text) ? Number(text) : null;

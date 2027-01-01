@@ -22,7 +22,7 @@ use crate::settle::{wake_unwaited, Job};
 use crate::sources::budgets_now;
 use crate::sys;
 use crate::text::TriggKind;
-use crate::watch::SumCaps;
+use crate::watch::SumLimits;
 use crate::width::{
     take_all, wait_for, wanted_now, widths_of, Crowd, FullBy, Place, Takes, Waited, Width,
 };
@@ -238,7 +238,7 @@ impl Door<'_> {
 /// where its node goes: below its invoker's, or in its own role's
 pub struct Spot {
     pub above: Node,
-    pub sums: SumCaps,
+    pub sums: SumLimits,
     /// does it take a place in the sums it is in?
     pub in_sums: Takes,
 }
@@ -256,7 +256,7 @@ impl Spot {
                     in_sums = Takes::None;
                 }
             } else if now == InvokerNow::Alive {
-                let sums = caps_of(invoker.sums.clone(), budgets, dir, base);
+                let sums = limits_of(invoker.sums.clone(), budgets, dir, base);
                 return Some(Spot {
                     above: beside
                         .map_or_else(|| invoker.node.clone(), |calls| calls.below(&invoker.slug)),
@@ -265,7 +265,7 @@ impl Spot {
                 });
             } else if invoker.sums.tree8 == dir.tree8 {
                 // what is left of a task that is over is no task to be part of, in a worktree that isn't even this one
-                let sums = caps_of(invoker.sums.clone(), budgets, dir, base);
+                let sums = limits_of(invoker.sums.clone(), budgets, dir, base);
                 return Some(Spot {
                     above: beside.map_or_else(
                         || invoker.sums.role.below(&ask.mech.own),
@@ -287,7 +287,7 @@ impl Spot {
                     .join(format!("{}.{}", ask.mech.repo, ask.mech.role))
             }
         };
-        let sums = caps_of(Sums::of(&node, base)?, budgets, dir, base);
+        let sums = limits_of(Sums::of(&node, base)?, budgets, dir, base);
         Some(Spot {
             above: Node(node.join(&ask.mech.own)),
             sums,
@@ -297,7 +297,7 @@ impl Spot {
 }
 
 /// what the two sums at that spot allow, by the flat file of the worktree they are of
-fn caps_of(at: Sums, budgets: &Budgets, dir: &TreeDir, base: &Path) -> SumCaps {
+fn limits_of(at: Sums, budgets: &Budgets, dir: &TreeDir, base: &Path) -> SumLimits {
     let read;
     let theirs = if at.tree8 == dir.tree8 {
         budgets
@@ -315,5 +315,5 @@ fn caps_of(at: Sums, budgets: &Budgets, dir: &TreeDir, base: &Path) -> SumCaps {
         .and_then(|node| theirs.role_at(node));
     let role = role.map_or_else(Default::default, |role| theirs.of_sum(role));
     let repo = theirs.of_sum("*");
-    SumCaps::of(at, role, repo)
+    SumLimits::of(at, role, repo)
 }

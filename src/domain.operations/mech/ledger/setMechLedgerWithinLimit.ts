@@ -18,15 +18,15 @@ const LEDGER_MOST = asQuantCount({
 
 /**
  * .what = the box's ledger within its size: a full part closed, and the oldest ones dropped past the whole
- * .why = every skill of every worktree writes to it, so with no cap it would fill the disk (`[i014]`)
+ * .why = every skill of every worktree writes to it, so with no limit it would fill the disk (`[i014]`)
  *
  * .note = one at a time: a peer at it does the same work. it looks at the sizes once it has the lock, so two
  *   that found one part full close it once
  * .note = no append waits on it, and none is lost: one that had the file open writes on in the closed part
- * .note = a flood may pass the cap within one day, so today's closed parts go too, and never the open one. a
+ * .note = a flood may pass the limit within one day, so today's closed parts go too, and never the open one. a
  *   strike and a marker are in files of their own, so none goes with them
  */
-export const setMechLedgerWithinCap = async (
+export const setMechLedgerWithinLimit = async (
   input: { now: IsoTimeStamp },
   context: { tree: Pick<MechTreeDir, 'dir'> },
 ): Promise<{ closed: string[]; dropped: string[] }> => {

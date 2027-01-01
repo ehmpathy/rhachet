@@ -19,7 +19,7 @@ export interface MechNoticeTold {
   about: string;
 
   /** the word of whoever had asked about it by then; null where no one had */
-  mark: string | null;
+  lastAsk: string | null;
 
   /** `again`: a second word came in this turn, and was told of. a third is not, or a stop could loop (F268) */
   asks: 'one' | 'again';
@@ -53,13 +53,13 @@ export const daoMechNoticesTold = {
         .split('\n')
         .slice(0, -1)
         .flatMap((line) => {
-          const [kind, about, mark, again] = asFieldsOfTsvLine({ line });
+          const [kind, about, lastAsk, again] = asFieldsOfTsvLine({ line });
           if (!kind || about === undefined) return [];
           return [
             {
               kind,
               about,
-              mark: mark ? mark : null,
+              lastAsk: lastAsk ? lastAsk : null,
               asks: again === 'again' ? ('again' as const) : ('one' as const),
             },
           ];
@@ -79,8 +79,8 @@ export const daoMechNoticesTold = {
         asToldDir(input),
         `.${asSegment(input)}.${input.of}.draft`,
       );
-      const lines = input.told.flatMap(({ kind, about, mark, asks }) => [
-        `${asTsvLine({ fields: [kind, about, mark ?? '', asks === 'again' ? 'again' : ''] })}\n`,
+      const lines = input.told.flatMap(({ kind, about, lastAsk, asks }) => [
+        `${asTsvLine({ fields: [kind, about, lastAsk ?? '', asks === 'again' ? 'again' : ''] })}\n`,
       ]);
       setFileAtomic({ path: draft, content: lines.join('') }, { mode: 0o600 });
       return { draft, place };

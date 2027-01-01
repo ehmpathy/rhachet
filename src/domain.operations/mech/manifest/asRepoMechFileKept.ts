@@ -7,7 +7,7 @@ import type {
 
 /**
  * .what = what the repo's file says, with what a fault hides of it as it last was
- * .why = else a slip in a storm would lift every cap of the repo at once (F296, F297)
+ * .why = else a slip in a storm would lift every limit of the repo at once (F296, F297)
  *
  * .note = the same rule as a role's file has, by `asRoleMechFileKept`
  */

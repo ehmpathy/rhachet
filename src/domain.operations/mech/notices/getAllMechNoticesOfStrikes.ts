@@ -23,13 +23,13 @@ import type { MechNoticeLook } from './genMechNoticeLook';
  * .why = claude shows a clone a hook's stderr only where that hook denies, and a cron's words are in the journal. so
  *   with no word here the first anyone hears of it is the quarantine (F238)
  *
- * .note = its mark says which, and the strikes themselves say what (F240). `covered` where a quarantine says it
- *   already, or where each of them is gone: then there is naught to say, and its mark goes
+ * .note = its note says which, and the strikes themselves say what (F240). `covered` where a quarantine says it
+ *   already, or where each of them is gone: then there is naught to say, and its note goes
  */
 export const getAllMechNoticesOfStrikes = (
   look: MechNoticeLook,
 ): MechNoticeFact[] =>
-  look.marks.flatMap(({ path, notice }): MechNoticeFact[] => {
+  look.notes.flatMap(({ path, notice }): MechNoticeFact[] => {
     if (notice.kind !== 'struck') return [];
     const { skill, trigg, invocations } = notice;
     const { tree } = look.places.tree;
@@ -60,7 +60,7 @@ export const getAllMechNoticesOfStrikes = (
     return [
       {
         about: `${skill} ${trigg}`,
-        mark: null,
+        lastAsk: null,
         to: 'brain',
         files: [path],
         whose: asMechNoticeWhoseOfSkill({ skill, ifNone: 'no-one' }),

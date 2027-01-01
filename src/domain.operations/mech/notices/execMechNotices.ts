@@ -35,7 +35,7 @@ const schemaOfPayload = z.object({
  *   in files, and so is what to do once they were printed: no notice goes, and none counts as told, before then (F233)
  *
  * .note = `<into>brain` and `<into>person` are the words, each only where there are any. at a boot all are the brain's
- * .note = `<into>after` has a line each, by tabs: `rm <whose> <path>`, for a mark that goes once its words were
+ * .note = `<into>after` has a line each, by tabs: `rm <whose> <path>`, for a note that goes once its words were
  *   printed, and `mv <whose> <draft> <place>`, for what this turn was told. there `whole` is where all was printed,
  *   and `brain` where the brain's part alone was
  * .note = whatever fails in here is told to the person, and fails no event (`[i020]`)
@@ -92,12 +92,12 @@ export const execMechNotices = async (
 
     // one that a peer told already has no words, and goes with whatever else does
     const covered = found.filter(({ stand }) => stand === 'covered');
-    const marks = [...untold, ...covered].flatMap((fact) =>
+    const notes = [...untold, ...covered].flatMap((fact) =>
       fact.files.flatMap((path) => [['rm', asPartOf({ fact, moment }), path]]),
     );
     put(
       'after',
-      [...marks, ...lines].flatMap((line) => [`${line.join('\t')}\n`]).join(''),
+      [...notes, ...lines].flatMap((line) => [`${line.join('\t')}\n`]).join(''),
     );
   } catch (error) {
     put(moment === 'boot' ? 'brain' : 'person', asFailedText({ error }));

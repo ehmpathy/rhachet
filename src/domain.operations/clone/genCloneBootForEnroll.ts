@@ -64,7 +64,7 @@ export const genCloneBootForEnroll = (input: {
     const { left } = delCloneBootPartial(input);
     console.error(
       [
-        `🟡 this clone boots on its actor's boot, since its own copy could not be written`,
+        `👉 this clone boots on its actor's boot, since its own copy could not be written`,
         ...asTreeNodeLines({
           nodes: [
             asErrorClassText({ error: cause }),

@@ -11,7 +11,7 @@ import { setFileAtomic } from '@src/infra/setFileAtomic';
  *   the pair's lock
  * .why = a wake that finds the lock taken ends. what it was sent for is then for the one at work to do (F307)
  */
-export const daoMechSockPairMark = {
+export const daoMechSockPairWord = {
   get: {
     all: (input: { lock: string }): MechSockWord[] =>
       MECH_SOCK_WORDS.filter(

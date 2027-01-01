@@ -20,15 +20,15 @@ const limits: MechBudgetLimits = {
   'proc.depth': { value: 'TASK 256', from: 'repo.per.default' },
 };
 
-const genSum = (caps: {
+const genSum = (limits: {
   ram: IsoQuant<'B'> | null;
   rate: IsoQuant<'CORE'> | null;
 }): MechBudget =>
   new MechBudget({
     time: { wall: null, cpu: null },
     iron: {
-      cpu: { rate: caps.rate },
-      ram: { size: caps.ram },
+      cpu: { rate: limits.rate },
+      ram: { size: limits.ram },
       disk: { size: null, rate: null },
     },
     proc: { width: null, depth: null },
@@ -59,7 +59,7 @@ const genText = (keepers: string[]): string =>
   });
 
 describe('asMechSlicesOfBudgetsText', () => {
-  test('a keeper: its box, and the sums above it, each by its slice and its caps', () => {
+  test('a keeper: its box, and the sums above it, each by its slice and its limits', () => {
     const { boxes, sums } = asMechSlicesOfBudgetsText({
       text: genText([skill]),
     });
@@ -79,13 +79,13 @@ describe('asMechSlicesOfBudgetsText', () => {
         owner: '*',
         slice: 'rhachet-0a1b2c3d.slice',
         node: box?.sums.repo,
-        caps: { 'iron.ram.size': 'GiB 8' },
+        limits: { 'iron.ram.size': 'GiB 8' },
       },
       {
         owner: 'repo=surf-school/role=sea-guard',
         slice: box?.sums.role.split('/').at(-1),
         node: box?.sums.role,
-        caps: { 'iron.cpu.rate': 'CORE 2' },
+        limits: { 'iron.cpu.rate': 'CORE 2' },
       },
     ]);
   });

@@ -57,7 +57,7 @@
 | an `.agent/actors.yml` that can't be read, or that takes an actor from a package that isn't installed | not a fault of the role | what each role had here stays, and the tree's crons and socks run naught; the stop is refused, with the one cure for it: an edit of that file, or this repo's own install. a broken guard lets that cure pass. `rhx init` and an enroll exit 2 with its fix before they write aught, as they did before mechs | the same |
 | a box with no timer or socket units (ci, a container) | not a fault of the role | crons and socks are not installed; hooks and skills are; `rhx init --mechs crons` exits 0 and names the skip | the same |
 | a box with no delegated cgroup (ci, a container, an ssh login) | not a fault of the role | invocations go on unwatched: the record says `unwatched`, and where a budget reaches the invocation, one stderr line names the fix, and the next stop, or a boot before it, names it once; a quarantine marker still refuses | the same |
-| a cap this box cannot keep (a disk key on an old kernel) | not a fault of the role | the skill runs, its other caps bind, its record names the key, and the next stop, or a boot before it, names it once | the same |
+| a limit this box cannot keep (a disk key on an old kernel) | not a fault of the role | the skill runs, its other limits bind, its record names the key, and the next stop, or a boot before it, names it once | the same |
 
 ## .the release gate
 

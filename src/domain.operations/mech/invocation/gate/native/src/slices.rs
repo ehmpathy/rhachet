@@ -13,12 +13,12 @@ use crate::invoker::Sums;
 use crate::limits;
 use crate::place::{dir_at, TreeDir};
 use crate::text::Mech;
-use crate::watch::SumCaps;
+use crate::watch::SumLimits;
 
 /// how far a rate may be off, in millionths of a core: systemd reads two decimals of a percent
 const RATE_SLACK: u64 = 100;
 
-/// each key that the kernel has otherwise than it is to be: `getAllMechSliceKeysUnkept`. a cap that was lifted, and binds yet, too
+/// each key that the kernel has otherwise than it is to be: `getAllMechSliceKeysUnkept`. a limit that was lifted, and binds yet, too
 fn unkept_in(node: &Node, wanted: &Limits) -> Vec<Key> {
     let is_free = |file: &str| {
         node.text(file)
@@ -68,7 +68,7 @@ enum Now {
     Gone,
 }
 
-fn all_off(sums: &SumCaps) -> Vec<Off> {
+fn all_off(sums: &SumLimits) -> Vec<Off> {
     let mut all = Vec::new();
     for (node, wanted) in [(&sums.at.tree, &sums.repo), (&sums.at.role, &sums.role)] {
         let Some(name) = node.0.file_name().filter(|_| node.is_slice()) else {
@@ -98,7 +98,7 @@ fn all_off(sums: &SumCaps) -> Vec<Off> {
 }
 
 /// the names to ask systemd for: each that is off, but for one that it would not do a moment ago
-pub fn all_wanted(sums: &SumCaps, dir: &TreeDir) -> Vec<String> {
+pub fn all_wanted(sums: &SumLimits, dir: &TreeDir) -> Vec<String> {
     all_off(sums)
         .into_iter()
         .flat_map(|off| [off.name])
@@ -107,7 +107,7 @@ pub fn all_wanted(sums: &SumCaps, dir: &TreeDir) -> Vec<String> {
 }
 
 /// systemd was asked, by whoever it was: how is it now? each key that is off still comes back, and none where all is as it is to be
-pub fn look_again(sums: &SumCaps, asked: &[String], dir: &TreeDir) -> Look {
+pub fn look_again(sums: &SumLimits, asked: &[String], dir: &TreeDir) -> Look {
     let off = all_off(sums);
     for name in asked {
         match off.iter().any(|off| off.name == *name) {

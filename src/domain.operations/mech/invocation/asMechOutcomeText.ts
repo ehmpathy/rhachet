@@ -45,36 +45,36 @@ export const asMechOutcomeText = (input: {
     });
   const file = asMechFileOfHome(input);
   const statistics = 'rhx roles mech statistics --by skill';
-  const retry = `fix: retry once fewer run, or read ${statistics} to see which fill it`;
+  const retry = `fix = retry once fewer run, or read ${statistics} to see which fill it`;
   if (outcome.how === 'ended') return null;
   if (outcome.how === 'lost')
     return asMechToldText({
       head: `💥 MalfunctionError: ${name} is lost: its watch ended before it did`,
       skill,
       trigg,
-      nodes: [...callLines, 'strike = none', 'fix: run it again'],
+      nodes: [...callLines, 'strike = none', 'fix = run it again'],
     });
   if (outcome.how === 'timedout')
     return asConstraint(`${name} ran past the time this hook has`, [
       'strike = none, since it broke no budget',
-      `fix: have it end sooner, or give it a time.wall of its own in ${file}`,
+      `fix = have it end sooner, or give it a time.wall of its own in ${file}`,
     ]);
   if (outcome.how === 'refused') {
     if (outcome.cause === 'quarantined')
       return asConstraint(`${name} is quarantined`, [
-        'fix: see why with rhx roles mech quarantine get',
+        'fix = see why with rhx roles mech quarantine get',
       ]);
     if (outcome.cause === 'keeper-in-fence')
       return asConstraint(
         `${name} keeps a process up, so it can't be called from inside a disk budget`,
-        ['strike = none', 'fix: start it ahead of that, by a call of its own'],
+        ['strike = none', 'fix = start it ahead of that, by a call of its own'],
       );
     if (outcome.cause === 'unknown')
       return asConstraint(
         `${name} was refused, and this rhachet has no word for why: its gate is of another version`,
         [
           'strike = none',
-          'fix: run it again. where that says the same, install rhachet anew',
+          'fix = run it again. where that says the same, install rhachet anew',
         ],
       );
     const whose =
@@ -95,7 +95,7 @@ export const asMechOutcomeText = (input: {
       `${name} stopped, since the box of what it keeps up broke its budget`,
       [
         'strike = none here, since the box has its own',
-        'fix: see what is up, and how near its caps, with rhx roles skills keepers get',
+        'fix = see what is up, and how near its limits, with rhx roles skills keepers get',
       ],
     );
   if (outcome.cause === 'role-spent' || outcome.cause === 'repo-spent') {
@@ -124,7 +124,7 @@ export const asMechOutcomeText = (input: {
             ...figures,
             'strike = none, since it broke no budget of its own',
             {
-              text: `fix: have less in memory at once; see ${statistics} for who fills it`,
+              text: `fix = have less in memory at once; see ${statistics} for who fills it`,
               below: [
                 `and give it an iron.ram.size of its own in ${file}, so that it ends by that and not by the sum`,
               ],
@@ -145,6 +145,6 @@ export const asMechOutcomeText = (input: {
   // a key it broke with no limit of its own on file: told by its name alone
   return asConstraint(`${name} was cancelled at its budget`, [
     `key = ${outcome.cause}`,
-    `fix: cut its cost; see rhx roles mech cost`,
+    `fix = cut its cost; see rhx roles mech cost`,
   ]);
 };

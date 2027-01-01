@@ -26,9 +26,9 @@ enum Field {
     Bytes = 1,
     /// up to when a sum's rate is spent, on the clock that stops while the box sleeps, in ns
     SpentTill,
-    /// the caps of a sum, as the last start had them. for a skill's own dir each invocation has its own, and none is here
-    SizeCap,
-    RateCap,
+    /// the limits of a sum, as the last start had them. for a skill's own dir each invocation has its own, and none is here
+    SizeLimit,
+    RateLimit,
     /// a hash of the dirs that the last scan totaled; 0 where there was none
     Scanned,
     /// all that was ever written, whether it is there still or not
@@ -36,7 +36,7 @@ enum Field {
 }
 const FIELDS: usize = 7;
 const FORM: u64 = 1;
-/// no cap: 0 is one, of a skill that may write naught
+/// no limit: 0 is one, of a skill that may write naught
 const NONE: u64 = u64::MAX;
 
 /// what a scan says where it made none: a peer's was there first, and there is room by it
@@ -83,25 +83,25 @@ impl Count {
         self.figures.read(field as usize)
     }
 
-    /// a sum's caps, as they are now: so a new one binds whoever is at work too
-    pub fn keep_caps(&self, limits: &Limits) {
+    /// a sum's limits, as they are now: so a new one binds whoever is at work too
+    pub fn keep_limits(&self, limits: &Limits) {
         for (field, key) in [
-            (Field::SizeCap, Key::DiskSize),
-            (Field::RateCap, Key::DiskRate),
+            (Field::SizeLimit, Key::DiskSize),
+            (Field::RateLimit, Key::DiskRate),
         ] {
-            let cap = limits.count(key).unwrap_or(NONE);
-            if self.read(field) != cap {
-                self.figures.put(field as usize, cap);
+            let limit = limits.count(key).unwrap_or(NONE);
+            if self.read(field) != limit {
+                self.figures.put(field as usize, limit);
             }
         }
     }
 
-    pub fn size_cap(&self) -> Option<u64> {
-        Some(self.read(Field::SizeCap)).filter(|cap| *cap != NONE)
+    pub fn size_limit(&self) -> Option<u64> {
+        Some(self.read(Field::SizeLimit)).filter(|limit| *limit != NONE)
     }
 
-    pub fn rate_cap(&self) -> Option<u64> {
-        Some(self.read(Field::RateCap)).filter(|cap| *cap != NONE)
+    pub fn rate_limit(&self) -> Option<u64> {
+        Some(self.read(Field::RateLimit)).filter(|limit| *limit != NONE)
     }
 
     /// was no scan ever made of these very dirs? then no write is judged by this figure yet
@@ -117,10 +117,10 @@ impl Count {
         self.read(Field::Written)
     }
 
-    /// take room for so many bytes, in one step; false where the cap leaves none
-    pub fn take(&self, bytes: u64, cap: Option<u64>) -> bool {
+    /// take room for so many bytes, in one step; false where the limit leaves none
+    pub fn take(&self, bytes: u64, limit: Option<u64>) -> bool {
         self.figures.change(Field::Bytes as usize, |now| {
-            let fits = cap.is_none_or(|cap| whole(now).saturating_add(bytes) <= cap);
+            let fits = limit.is_none_or(|limit| whole(now).saturating_add(bytes) <= limit);
             fits.then(|| now.wrapping_add(bytes))
         })
     }
@@ -146,12 +146,12 @@ impl Count {
     }
 
     /// set it right, by what is there, in a child: a dir may be large, and the gate has clocks to read. `needs` is what the
-    /// write that asks for it would add, by `cap`
-    pub fn scan(&self, needs: u64, cap: Option<u64>, nodes: &[Node]) -> io::Result<Scan> {
+    /// write that asks for it would add, by `limit`
+    pub fn scan(&self, needs: u64, limit: Option<u64>, nodes: &[Node]) -> io::Result<Scan> {
         let (from, into) = sys::pipe()?;
         let into = File::from(into);
         let pid = sys::fork_keeping(&[into.as_raw_fd()], || {
-            let found = self.scan_here(needs, cap, nodes);
+            let found = self.scan_here(needs, limit, nodes);
             let wrote = found.and_then(|found| (&into).write_all(&found.to_le_bytes()));
             i32::from(wrote.is_err())
         })?;
@@ -161,13 +161,13 @@ impl Count {
         })
     }
 
-    fn scan_here(&self, needs: u64, cap: Option<u64>, nodes: &[Node]) -> io::Result<u64> {
+    fn scan_here(&self, needs: u64, limit: Option<u64>, nodes: &[Node]) -> io::Result<u64> {
         // one at a time, over all gates: opened anew, since a lock is by who opened it
         let lock = lock_file_at(&self.path)?;
         if !sys::wait_lock(&lock) {
             return Err(io::Error::last_os_error());
         }
-        let has_room = cap.is_none_or(|cap| self.bytes().saturating_add(needs) <= cap);
+        let has_room = limit.is_none_or(|limit| self.bytes().saturating_add(needs) <= limit);
         if !self.owes_scan() && has_room {
             return Ok(LOOK_AGAIN);
         }
@@ -303,8 +303,8 @@ mod tests {
         dir
     }
 
-    fn found_by(count: &Count, needs: u64, cap: Option<u64>) -> Found {
-        count.scan(needs, cap, &[]).expect("a scan").found()
+    fn found_by(count: &Count, needs: u64, limit: Option<u64>) -> Found {
+        count.scan(needs, limit, &[]).expect("a scan").found()
     }
 
     #[test]
@@ -315,7 +315,7 @@ mod tests {
         let two = Count::at(dir.join("count"), own).expect("the same");
         let written = fs::read(dir.join("count")).expect("its bytes");
         assert_eq!(written[..8], u64::to_le_bytes(FORM));
-        assert!(one.owes_scan() && one.size_cap().is_none());
+        assert!(one.owes_scan() && one.size_limit().is_none());
         assert!(one.take(60, Some(100)));
         assert!(!two.take(60, Some(100)));
         assert!(two.take(40, Some(100)));
@@ -333,8 +333,8 @@ mod tests {
                 layer: "repo.sum".to_string(),
             }),
         );
-        one.keep_caps(&limits);
-        assert_eq!((two.size_cap(), two.rate_cap()), (Some(0), None));
+        one.keep_limits(&limits);
+        assert_eq!((two.size_limit(), two.rate_limit()), (Some(0), None));
         fs::remove_dir_all(&dir).expect("gone");
     }
 

@@ -12,8 +12,8 @@ import {
 } from './getOneMechBudgetForInvocation';
 
 /**
- * .what = the caps on each keeper's box
- * .why = a box is one for every trigg, so its own skill's budget caps it, its role's and the repo's
+ * .what = the binds on each keeper's box
+ * .why = a box is one for every trigg, so its own skill's budget binds it, its role's and the repo's
  *   after it, and no trigg's (F305)
  */
 export const getAllMechBoxesChosen = (input: {
@@ -28,12 +28,12 @@ export const getAllMechBoxesChosen = (input: {
         skill: budget,
         role: mechs.budget,
         repo: input.repo,
-        cap: null,
+        limit: null,
       });
 
       // the rest are of one invocation, by its `per` line. .note = deliberate mutation: it was made just above
       for (const key of MECH_BUDGET_KEYS_LISTED)
-        if (MECH_BUDGET_KEYS[key].caps !== 'box') limits[key] = null;
+        if (MECH_BUDGET_KEYS[key].binds !== 'box') limits[key] = null;
       return [{ address, limits }];
     }),
   );

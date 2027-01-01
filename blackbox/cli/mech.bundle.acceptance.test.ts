@@ -262,7 +262,7 @@ describe('mech.bundle.acceptance', () => {
       then('the skill runs all the same, and the fix is named', () => {
         expect(ran.exit).toEqual(0);
         expect(ran.stdout).toContain('hello\n');
-        expect(ran.stderr).toContain('fix: install rhachet anew');
+        expect(ran.stderr).toContain('fix = install rhachet anew');
         expect(asSnapshotSafe(ran.stderr)).toMatchSnapshot();
       });
     });

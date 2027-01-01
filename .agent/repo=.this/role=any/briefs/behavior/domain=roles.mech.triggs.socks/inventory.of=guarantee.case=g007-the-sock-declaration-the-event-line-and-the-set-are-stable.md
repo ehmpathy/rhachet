@@ -31,7 +31,7 @@
   matched trigg of the tree runs once, never once per live clone. with `--for-clone`, it is for that clone alone.
   `--for-tree` picks the worktree, and naught else. exit 0 on `kept`, `repeat`, and `filtered`; exit 2 on a refusal the
   sender must fix (a clone not live, or with no trigg on the stream, the clones that could take it named; every matched
-  skill quarantined, malformed, no `kind`, over cap, over rate); exit 1 on a malfunction, or where no one takes it within 10 seconds: the event is not known to be kept, and is
+  skill quarantined, malformed, no `kind`, over limit, over rate); exit 1 on a malfunction, or where no one takes it within 10 seconds: the event is not known to be kept, and is
   safe to send again
 - `kept` means that rhachet has the event from there: each trigg it fits runs for it, or someone is told. where a trigg on that sock can't be read for now, or isn't in this checkout, `kept` is
   said for it too, and whether it fits is judged once it is back. one that then fits no trigg is let go, as one that is `filtered`, and its `exid` reads `absent` (F266). so too one that waits as its trigg's filter is edited, and that the new one doesn't want (F318)

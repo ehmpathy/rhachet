@@ -9,11 +9,11 @@ the process that watches an invocation (`rhx`, the hook dispatcher) lives until 
 
 - the invoker is a short process with no work of its own besides the watch; it dies midway only to
   an outside kill (SIGKILL by a human, the oom killer)
-- the os, not the invoker, keeps the kernel caps (`iron.ram.size`, `iron.cpu.rate`, `proc.depth`;
+- the os, not the invoker, keeps the kernel limits (`iron.ram.size`, `iron.cpu.rate`, `proc.depth`;
   `a002`), so those keys stay true with or without it. the `iron.disk.*` keys rest on the write
   helper; with it gone, each write fails rather than lands uncounted (`a004`)
-- the invocation either ends with its invoker or has its `time.wall` cap kept by the os (`[i007]`, F70)
-- a kept process outlives its invocation and its invoker by design (`[i010]`). its caps are all the kernel's, since a keeper takes no disk key (F335),
+- the invocation either ends with its invoker or has its `time.wall` limit kept by the os (`[i007]`, F70)
+- a kept process outlives its invocation and its invoker by design (`[i010]`). its limits are all the kernel's, since a keeper takes no disk key (F335),
   so none of them rests on a process of ours
 
 ## .strength
@@ -23,7 +23,7 @@ of its own, but a human's SIGKILL of the wrong pid is plausible
 
 ## .blast radius
 
-an invocation whose invoker died is still bounded by its kernel caps and its `time.wall`; past a dead
+an invocation whose invoker died is still bounded by its kernel limits and its `time.wall`; past a dead
 invoker, its `time.cpu` total goes unjudged until the wall ends it. no strike is written for that
 invocation, so it does not count toward a quarantine
 

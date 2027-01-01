@@ -96,7 +96,7 @@ describe('asMechCostReport', () => {
       expect(one).toMatchObject({
         of: 'invocation',
         budget: null,
-        mark: null,
+        callout: null,
         max: { neverPast: null },
       });
   });
@@ -116,18 +116,18 @@ describe('asMechCostReport', () => {
 
   test('a budget twice the max is far above it; one nearly met is near', () => {
     const records = [genSampleMechRecord({ at: '14:00', cpu: 'PT1S' })];
-    const asMark = (budget: `PT${number}S`) =>
+    const asCallout = (budget: `PT${number}S`) =>
       getKey({
         key: 'time.cpu',
         records,
         chosen: [asChosen({ 'time.cpu': budget })],
-      }).own?.mark;
-    expect(asMark('PT2S')).toEqual({ kind: 'far-above', times: 2 });
-    expect(asMark('PT1.9S')).toEqual(null);
-    expect(asMark('PT1.25S')).toEqual({ kind: 'near', share: 0.8 });
+      }).own?.callout;
+    expect(asCallout('PT2S')).toEqual({ kind: 'far-above', times: 2 });
+    expect(asCallout('PT1.9S')).toEqual(null);
+    expect(asCallout('PT1.25S')).toEqual({ kind: 'near', share: 0.8 });
   });
 
-  test('🔴 a rate has no mark: how long it slowed them is told instead', () => {
+  test('🔴 a rate has no callout: how long it slowed them is told instead', () => {
     const { own } = getKey({
       key: 'iron.cpu.rate',
       records: [
@@ -142,7 +142,7 @@ describe('asMechCostReport', () => {
       ],
       chosen: [asChosen({ 'iron.cpu.rate': 'CORE 8' })],
     });
-    expect(own).toMatchObject({ mark: null, slowed: 'PT7S' });
+    expect(own).toMatchObject({ callout: null, slowed: 'PT7S' });
   });
 
   test('🔴 ram that is near by file cache alone is told apart from near', () => {
@@ -155,14 +155,14 @@ describe('asMechCostReport', () => {
         ],
         chosen,
       }).own;
-    expect(asKey('MiB 70')?.mark).toEqual({
+    expect(asKey('MiB 70')?.callout).toEqual({
       kind: 'near-by-cache',
       cache: 'MiB 70',
     });
-    expect(asKey('MiB 1')?.mark).toMatchObject({ kind: 'near' });
+    expect(asKey('MiB 1')?.callout).toMatchObject({ kind: 'near' });
   });
 
-  test('🔴 in a keeper’s box, the keys that cap it have the box’s figure alone', () => {
+  test('🔴 in a keeper’s box, the keys that limit it have the box’s figure alone', () => {
     const records = [
       genSampleMechRecord({ at: '14:00', box: asBox(), ram: { max: 'MiB 2' } }),
     ];
@@ -173,7 +173,7 @@ describe('asMechCostReport', () => {
     expect(ram.own).toEqual(null);
     expect(ram.box).toMatchObject({
       max: { seen: 'MiB 900', neverPast: 'MiB 950' },
-      mark: { kind: 'near' },
+      callout: { kind: 'near' },
     });
     expect(getKey({ key: 'proc.depth', records, chosen }).box?.max).toEqual({
       seen: 'TASK 30',
@@ -185,16 +185,16 @@ describe('asMechCostReport', () => {
     });
   });
 
-  test('🔴 this repo’s cap on a trigg is never told as the box’s, and is told not to bind it', () => {
+  test('🔴 this repo’s limit on a trigg is never told as the box’s, and is told not to bind it', () => {
     const records = [genSampleMechRecord({ at: '14:00', box: asBox() })];
     const { limits } = asChosen({ 'iron.ram.size': 'GiB 2' });
-    const capped = asChosen({});
+    const limited = asChosen({});
     const from = 'repo.trigg';
     const chosen = [
       {
-        ...capped,
+        ...limited,
         limits: {
-          ...capped.limits,
+          ...limited.limits,
           'iron.ram.size': { value: 'MiB 256', from },
           'time.wall': { value: 'PT9S', from },
         },
@@ -220,19 +220,19 @@ describe('asMechCostReport', () => {
   });
 
   test('one that may write naught is near only once it wrote', () => {
-    const asMark = (size: 'B 0' | 'B 9') =>
+    const asCallout = (size: 'B 0' | 'B 9') =>
       getKey({
         key: 'iron.disk.size',
         records: [
           genSampleMechRecord({ at: '14:00', disk: { size, rate: 'B/s 0' } }),
         ],
         chosen: [asChosen({ 'iron.disk.size': 'B 0' })],
-      }).own?.mark;
-    expect(asMark('B 0')).toEqual(null);
-    expect(asMark('B 9')).toEqual({ kind: 'near', share: 1 });
+      }).own?.callout;
+    expect(asCallout('B 0')).toEqual(null);
+    expect(asCallout('B 9')).toEqual({ kind: 'near', share: 1 });
   });
 
-  test('🔴 a keeper that ran out of a box too has both, and the mark goes by the higher', () => {
+  test('🔴 a keeper that ran out of a box too has both, and the callout goes by the higher', () => {
     const { own, box } = getKey({
       key: 'iron.ram.size',
       records: [
@@ -248,8 +248,8 @@ describe('asMechCostReport', () => {
       ],
       chosen: [asChosen({ 'iron.ram.size': 'GiB 1' })],
     });
-    expect(own?.mark).toMatchObject({ kind: 'near' });
-    expect(box?.mark).toEqual(null);
+    expect(own?.callout).toMatchObject({ kind: 'near' });
+    expect(box?.callout).toEqual(null);
   });
 
   test('two invocations of a keeper that end 10 ms apart say naught of its rate', () => {

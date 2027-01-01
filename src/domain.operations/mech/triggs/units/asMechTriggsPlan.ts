@@ -1,7 +1,7 @@
 import type { MechTriggDeclared } from '@src/domain.objects/mech/MechTriggDeclared';
 import type { MechTriggInstalled } from '@src/domain.objects/mech/MechTriggInstalled';
 import type { MechTriggsView } from '@src/domain.objects/mech/MechTriggsView';
-import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTriggMarks';
+import { asMechTriggHashes } from '@src/domain.operations/mech/triggs/asMechTriggHashes';
 import { asMechTriggsPaired } from '@src/domain.operations/mech/triggs/asMechTriggsPaired';
 import { getAllMechCarriersOfRole } from '@src/domain.operations/mech/triggs/getAllMechCarriersOfRole';
 
@@ -11,7 +11,7 @@ import {
 } from './getOneMechTriggSight';
 
 /** what a unit has of a trigg that may be edited since */
-type Mark = 'filter' | 'call' | 'carrier';
+type Hash = 'filter' | 'call' | 'carrier';
 
 /**
  * .what = what a sync does with one trigg
@@ -25,9 +25,9 @@ export type MechTriggStep =
       word: 'rewrite';
       installed: MechTriggInstalled;
 
-      /** what it reads from now on, and which of its marks are new */
+      /** what it reads from now on, and which of its hashes are new */
       next: MechTriggInstalled;
-      anew: Mark[];
+      anew: Hash[];
     }
   | { word: 'go'; installed: MechTriggInstalled; sight: MechTriggSight }
   | {
@@ -73,15 +73,15 @@ export const asMechTriggsPlan = (input: {
       return [{ word: 'go', installed: one, sight }];
     if (!declared) return [stays];
 
-    // it is declared here, so its marks are to be as it is now
+    // it is declared here, so its hashes are to be as it is now
     const { tree } = getAllMechCarriersOfRole({ role: one.role, view });
     const next: MechTriggInstalled = {
       ...one,
-      ...asMechTriggMarks({ declared }),
+      ...asMechTriggHashes({ declared }),
       carrier:
         tree === 'unread' ? one.carrier : tree === 'carries' ? 'tree' : 'clone',
     };
-    const anew: Mark[] = [
+    const anew: Hash[] = [
       ...(next.filter8 === one.filter8 ? [] : (['filter'] as const)),
       ...(next.call8 === one.call8 ? [] : (['call'] as const)),
       ...(next.carrier === one.carrier ? [] : (['carrier'] as const)),

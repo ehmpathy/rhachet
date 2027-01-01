@@ -137,7 +137,7 @@ describe('isMechCureCall', () => {
         symlinkSync(join(gitroot, 'src', 'x.ts'), join(gitroot, outside));
         symlinkSync(join(gitroot, 'src', 'y.ts'), join(gitroot, nowhere));
       });
-      then('what is of that role, or caps it, passes', async () => {
+      then('what is of that role, or limits it, passes', async () => {
         for (const path of [
           `${OWN}/skills/say.hello.sh`,
           join(gitroot, OWN, 'skills/say.hello.sh'),

@@ -7,14 +7,14 @@ import { asQuantCount } from '@src/infra/quant/asQuantCount';
  *
  * .note = `proc.depth` is on a keeper's box alone: it is never a sum
  */
-export type MechSliceCaps = Pick<
+export type MechSliceLimits = Pick<
   MechBudgetValues,
   'iron.ram.size' | 'iron.cpu.rate' | 'proc.depth'
 >;
 
 /**
- * .what = the drop-in of a slice: its caps, its words, and the worktree it is of
- * .why = systemd puts back what a slice's own files say, so a cap is written there and nowhere else. and
+ * .what = the drop-in of a slice: its limits, its words, and the worktree it is of
+ * .why = systemd puts back what a slice's own files say, so a limit is written there and nowhere else. and
  *   with no unit file, only this, a slice can still be shut by a mask
  *
  * .note = a box may have one task more than its key allows: that one is how a breach is seen (F329)
@@ -22,13 +22,13 @@ export type MechSliceCaps = Pick<
 export const asMechSliceText = (input: {
   tree: string;
   words: string;
-  caps: MechSliceCaps;
+  limits: MechSliceLimits;
 }): string => {
-  const { caps } = input;
+  const { limits } = input;
   const [ram, rate, depth] = [
-    caps['iron.ram.size'],
-    caps['iron.cpu.rate'],
-    caps['proc.depth'],
+    limits['iron.ram.size'],
+    limits['iron.cpu.rate'],
+    limits['proc.depth'],
   ];
   return [
     '[Unit]',
@@ -40,7 +40,7 @@ export const asMechSliceText = (input: {
     // the kernel once that is lifted, for as long as an invocation below has a rate of its own
     'CPUWeight=100',
 
-    // with swap left on, the kernel would move what is past the cap to disk, and the box would thrash
+    // with swap left on, the kernel would move what is past the limit to disk, and the box would thrash
     ...(ram
       ? [`MemoryMax=${asQuantCount({ quant: ram })}`, 'MemorySwapMax=0']
       : []),

@@ -34,7 +34,7 @@ exports[`roles.triggs.crons.acceptance given: [case5] a cron whose skill has no 
    └─ tide.log on cron://P1W · <slug>
       ├─ it runs since __TIMESTAMP__ · <age> so far, with no time.wall to end it
       ├─ 2 ticks went by with no invocation, the first at __TIMESTAMP__
-      └─ fix: give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too
+      └─ fix = give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;

@@ -9,7 +9,7 @@ export const genSampleMechNotice = (
 ): MechNoticeFound => ({
   kind: 'fault',
   about: 'a typo',
-  mark: null,
+  lastAsk: null,
   whose: { kind: 'everyone' },
   to: 'brain',
   stand: 'tell',

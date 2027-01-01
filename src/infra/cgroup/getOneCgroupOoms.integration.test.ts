@@ -19,7 +19,7 @@ const asEvents = (input: { oom: number; killed: number }): string =>
 
 describe('getOneCgroupOoms', () => {
   given('[case1] a node where ram ran out', () => {
-    when('[t0] it was by its own cap, and by one below it', () => {
+    when('[t0] it was by its own limit, and by one below it', () => {
       then('each is told apart', () => {
         const node = genNode({
           whole: asEvents({ oom: 5, killed: 3 }),

@@ -199,7 +199,7 @@ describe('asMechBreachText', () => {
           expect(
             texts
               .flatMap((text) => text.split('\n'))
-              .filter((line) => /key =|fix:|raise|budget of its/.test(line))
+              .filter((line) => /key =|fix =|raise|budget of its/.test(line))
               .join('\n'),
           ).toMatchSnapshot();
         });

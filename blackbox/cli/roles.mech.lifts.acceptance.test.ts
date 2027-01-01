@@ -604,7 +604,7 @@ describe('roles.mech.lifts.acceptance', () => {
     });
   });
 
-  given('[case7] a keeper on a hook that the repo caps lower', () => {
+  given('[case7] a keeper on a hook that the repo limits lower', () => {
     const DOCK = '.agent/repo=.this/role=dock';
     const REASON = 'boats tie up at it';
     const MECH = [
@@ -675,7 +675,7 @@ describe('roles.mech.lifts.acceptance', () => {
     };
 
     when('[t0] that hook had it start its server', () => {
-      then('the server is up with more ram than that cap', async () => {
+      then('the server is up with more ram than that limit', async () => {
         expect(isAlive(getDockPid(repo))).toEqual(true);
         const seen = await repo.rhx(['roles', 'skills', 'keepers', 'get']);
         expect(seen.exit).toEqual(0);
@@ -685,7 +685,7 @@ describe('roles.mech.lifts.acceptance', () => {
     });
 
     when('[t1] an invocation of it hangs on that hook', () => {
-      then("the cap's time ends it, and the server is up yet", async () => {
+      then("the limit's time ends it, and the server is up yet", async () => {
         const pid = getDockPid(repo);
         repo.put('hang', []);
         await repo.fire('Stop');

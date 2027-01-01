@@ -11,7 +11,7 @@ import { join } from 'node:path';
 describe('getOneCgroupDelegated', () => {
   given('[case1] a process of this person, below its own service', () => {
     when('[t0] it is asked', () => {
-      then('its root is there, may be written, and can cap', () => {
+      then('its root is there, may be written, and can limit', () => {
         const found = getOneCgroupDelegated({ pid: process.pid });
         if (found.root === null)
           throw new ConstraintError(

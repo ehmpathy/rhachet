@@ -3,7 +3,7 @@ import type { IsoTimeStamp } from 'iso-time';
 import type { MechOverhead } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechUpkeepRecord } from '@src/domain.objects/mech/MechUpkeepRecord';
 import { setMechLedgerRecord } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
-import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
+import { setMechLedgerWithinLimit } from '@src/domain.operations/mech/ledger/setMechLedgerWithinLimit';
 import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 
 import type { MechNoticeLook } from './genMechNoticeLook';
@@ -38,5 +38,5 @@ export const setMechUpkeepOfStop = async (
     }),
   );
   if (done?.check === 'due' && runtime !== null)
-    await setMechLedgerWithinCap({ now }, { tree: { dir: runtime } });
+    await setMechLedgerWithinLimit({ now }, { tree: { dir: runtime } });
 };

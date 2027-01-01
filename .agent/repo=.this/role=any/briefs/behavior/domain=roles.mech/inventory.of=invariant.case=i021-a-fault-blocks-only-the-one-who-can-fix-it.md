@@ -14,7 +14,7 @@ decides which check that is:
 a mod's fault is the repo's own, whoever's role it changes: the second line. the table of each fault, cell by cell, sits in
 `define.who-a-fault-blocks.md`. what the build refuses is `g008`; what never blocks an enrollment is `[i020]`.
 
-a box that cannot cap an invocation, or a cap it cannot keep, is no fault of the role: the invocation goes on, and the record and the stop
+a box that cannot limit an invocation, or a limit it cannot keep, is no fault of the role: the invocation goes on, and the record and the stop
 name it (`a001`, `[i001]`).
 
 ## .baseline
@@ -28,7 +28,7 @@ a trigg with no `filter`:
 ## .boundary cases
 
 - a broken budget value: the build refuses it; elsewhere it is ignored alone, and the next layer's value binds, with a
-  `budget.per.maximum` as the cap on all (`[i003]`)
+  `budget.per.maximum` as the limit on all (`[i003]`)
 - a budget value above its maximum: the build refuses it; elsewhere it is lowered to the maximum, and named
 - a keeper with no `reason`: the build refuses it; elsewhere only its `keeper` key is ignored, and the stop names the absent
   reason. what a new one leaves is an orphan; one read well here before stays a keeper till it is fixed (F230)

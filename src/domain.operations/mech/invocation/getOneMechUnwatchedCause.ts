@@ -3,8 +3,8 @@ import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { closeSync, openSync, readSync } from 'node:fs';
 import type { MechUnwatchedCause } from './asMechUnwatchedText';
 
-/** of a program's first bytes: the mark that it is an elf, and where its kind of cpu is */
-const ELF = { mark: '\x7fELF', cpuAt: 18, size: 20 } as const;
+/** of a program's first bytes: the magic that it is an elf, and where its kind of cpu is */
+const ELF = { magic: '\x7fELF', cpuAt: 18, size: 20 } as const;
 
 /** the one kind of cpu that we build a gate for, as an elf has it: x86-64 */
 const CPU_OF_OURS = 62;
@@ -43,6 +43,6 @@ const getOneCpuOfProgram = (input: { path: string }): number | null => {
     if (asErrnoCode({ error }) === null) throw error;
     return null;
   }
-  const mark = head.subarray(0, ELF.mark.length).toString('latin1');
-  return mark === ELF.mark ? head.readUInt16LE(ELF.cpuAt) : null;
+  const magic = head.subarray(0, ELF.magic.length).toString('latin1');
+  return magic === ELF.magic ? head.readUInt16LE(ELF.cpuAt) : null;
 };

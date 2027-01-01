@@ -223,7 +223,7 @@ describe('getAllMechNotices', () => {
       then('its cure is to end it, by the pid of its gate', async () => {
         const found = await find({ units, alive });
         const text = found.text('invocation-hangs');
-        expect(text).toContain('fix: kill 1, since free.dive');
+        expect(text).toContain('fix = kill 1, since free.dive');
         expect(text).not.toContain('mech.yml');
         expect(asClockTimesMasked(text)).toMatchSnapshot();
       });
@@ -268,10 +268,10 @@ describe('getAllMechNotices', () => {
     });
   });
 
-  given('[case4] a mark for one clone alone', () => {
-    const marks = [
+  given('[case4] a note for one clone alone', () => {
+    const notes = [
       {
-        path: '/a/mark',
+        path: '/a/note',
         notice: {
           kind: 'invocation-unwatched' as const,
           occurredAt: NOW,
@@ -283,8 +283,8 @@ describe('getAllMechNotices', () => {
     ];
     when('[t0] each of two clones stops', () => {
       then('it is told to the one that it is for', async () => {
-        const own = await find({ marks, clone: 'c1a0de00' });
-        const peer = await find({ marks, clone: 'c0ffee00' });
+        const own = await find({ notes, clone: 'c1a0de00' });
+        const peer = await find({ notes, clone: 'c0ffee00' });
         expect(own.of('invocation-unwatched')).toHaveLength(1);
         expect(peer.of('invocation-unwatched')).toEqual([]);
       });

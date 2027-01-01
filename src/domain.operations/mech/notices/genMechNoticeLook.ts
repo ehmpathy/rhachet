@@ -2,7 +2,7 @@ import type { IsoTimeStamp } from 'iso-time';
 
 import {
   daoMechNotice,
-  type MechNoticeFound as MechMarkFound,
+  type MechNoticeFound as MechNoteFound,
 } from '@src/access/daos/daoMechNotice';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechNoticeMoment } from '@src/domain.objects/mech/MechNoticeFact';
@@ -62,7 +62,7 @@ export interface MechNoticeLook {
   units: MechUnitInstalled[];
   alive: MechInvocationAliveSeen[];
   quarantines: MechQuarantineSeen[];
-  marks: MechMarkFound[];
+  notes: MechNoteFound[];
 }
 
 /**
@@ -110,6 +110,6 @@ export const genMechNoticeLook = async (
           { tree: treeDir },
         )
       : [],
-    marks: daoMechNotice.get.all({ place: { tree: tree.tree, runtime } }),
+    notes: daoMechNotice.get.all({ place: { tree: tree.tree, runtime } }),
   };
 };

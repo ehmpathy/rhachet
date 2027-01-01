@@ -13,7 +13,7 @@ import {
   type MechLedgerCheck,
   setMechLedgerRecord,
 } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
-import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
+import { setMechLedgerWithinLimit } from '@src/domain.operations/mech/ledger/setMechLedgerWithinLimit';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 import type { LineConn } from '@src/infra/socket/genLineConnOfStdin';
@@ -109,7 +109,10 @@ export const execMechWake = async (
     );
     const isDue = [...checks, done?.check].includes('due');
     if (isDue && places.runtime !== null)
-      await setMechLedgerWithinCap({ now }, { tree: { dir: places.runtime } });
+      await setMechLedgerWithinLimit(
+        { now },
+        { tree: { dir: places.runtime } },
+      );
   }
 };
 

@@ -93,7 +93,7 @@ exports[`init.mechs.faults.acceptance given: [case2] a cron whose fault is fixed
 "⚡ 1 trigg not installed as declared
    └─ cron://P1W · rhx tide.log
       ├─ it is declared, and not installed
-      └─ fix: run rhx init
+      └─ fix = run rhx init
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;

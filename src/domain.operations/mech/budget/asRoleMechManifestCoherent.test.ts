@@ -212,7 +212,7 @@ const CASES_FAULT: {
     },
   },
   {
-    description: "a trigg that caps a keeper's box",
+    description: "a trigg that limits a keeper's box",
     given: {
       role: [
         'triggs:',
@@ -297,7 +297,7 @@ const CASES_SOUND: {
     },
   },
   {
-    description: "a mod's `keeper` on a skill that a package's cron caps",
+    description: "a mod's `keeper` on a skill that a package's cron limits",
     given: {
       role: [
         'triggs:',

@@ -21,13 +21,13 @@ import { asMechBudgetValuesWithinWhole } from './asMechBudgetValuesWithinWhole';
 const DISK_OF_KEEPER =
   'keepers take no disk limit yet. take the key out, or the `keeper` word';
 const BOX_OF_TRIGG =
-  "it goes into its keeper's box, which is one for every trigg, so that skill's own budget caps it. write it at the skill";
+  "it goes into its keeper's box, which is one for every trigg, so that skill's own budget limits it. write it at the skill";
 
 /**
  * .what = a role's manifest, its mod already over it, with no value that can't be kept, and a fault for
  *   each that was there
  * .why = each part fits its whole within one file (`[i004]`), and a keeper's box is one for every trigg,
- *   so a trigg can't cap it
+ *   so a trigg can't limit it
  *
  * .note = what is above a maximum is named here, and lowered as an invocation's limits are chosen
  */
@@ -197,15 +197,15 @@ const asRefusedOf = (input: {
   what: string;
 }): { key: MechBudgetKey; what: string }[] =>
   MECH_BUDGET_KEYS_LISTED.flatMap((key) => {
-    const { givenBy, caps } = MECH_BUDGET_KEYS[key];
-    return givenBy === input.wanted || caps === input.wanted
+    const { givenBy, binds } = MECH_BUDGET_KEYS[key];
+    return givenBy === input.wanted || binds === input.wanted
       ? [{ key, what: input.what }]
       : [];
   });
 
 /**
  * .what = whether a trigg may deny a tool call
- * .why = a guard never goes into a box, so its own budget binds it by each key
+ * .why = a guard never goes into a box, so its own budget limits it by each key
  */
 const isGuard = (input: {
   kind: RoleTriggKind;

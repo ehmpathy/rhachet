@@ -30,6 +30,6 @@ ignored · mine.yml:2 · skills.a.budget.iron.disk.size
   meanwhile: each other key of it, as written
 
 ignored · mine.yml:7 · triggs.cron[cron://PT1H · rhx a].budget.iron.ram.size
-  it goes into its keeper's box, which is one for every trigg, so that skill's own budget caps it. write it at the skill
+  it goes into its keeper's box, which is one for every trigg, so that skill's own budget limits it. write it at the skill
   meanwhile: each other key of it, as written"
 `;

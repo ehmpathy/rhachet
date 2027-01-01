@@ -34,7 +34,7 @@ const getLimits = (given: Given) =>
     skill: null,
     role: null,
     repo: null,
-    cap: null,
+    limit: null,
     ...given,
   });
 
@@ -83,7 +83,7 @@ const CASES: {
       skill: asWall('PT6S'),
       role: asLayers({ maximum: asWall('PT1S') }),
       repo: asLayers({ maximum: asWall('PT2S') }),
-      cap: asWall('PT3S'),
+      limit: asWall('PT3S'),
     },
     expect: { value: 'PT1S', from: 'role.per.maximum' },
   },
@@ -93,17 +93,17 @@ const CASES: {
       skill: asWall('PT6S'),
       role: asLayers({ maximum: asWall('PT2S') }),
       repo: asLayers({ maximum: asWall('PT1S') }),
-      cap: asWall('PT3S'),
+      limit: asWall('PT3S'),
     },
     expect: { value: 'PT1S', from: 'repo.per.maximum' },
   },
   {
-    description: "the repo's cap of the trigg, the lowest of three",
+    description: "the repo's limit of the trigg, the lowest of three",
     given: {
       trigg: asWall('PT6S'),
       role: asLayers({ maximum: asWall('PT2S') }),
       repo: asLayers({ maximum: asWall('PT3S') }),
-      cap: asWall('PT1S'),
+      limit: asWall('PT1S'),
     },
     expect: { value: 'PT1S', from: 'repo.trigg' },
   },
@@ -113,8 +113,8 @@ const CASES: {
     expect: { value: 'PT5S', from: 'repo.per.maximum' },
   },
   {
-    description: "a trigg's cap alone is the value",
-    given: { cap: asWall('PT5S') },
+    description: "a trigg's limit alone is the value",
+    given: { limit: asWall('PT5S') },
     expect: { value: 'PT5S', from: 'repo.trigg' },
   },
   {
@@ -177,13 +177,13 @@ describe('getOneMechBudgetForInvocation', () => {
   test('a disk key of a skill is lowered by a maximum and by a trigg', () => {
     const skill = asBudget({ 'iron.disk.size': 'GiB 8' });
     const maximum = asBudget({ 'iron.disk.size': 'GiB 5' });
-    const cap = asBudget({ 'iron.disk.size': 'GiB 2' });
+    const limit = asBudget({ 'iron.disk.size': 'GiB 2' });
     const repo = asLayers({ maximum });
     expect(getLimits({ skill, repo })['iron.disk.size']).toEqual({
       value: 'GiB 5',
       from: 'repo.per.maximum',
     });
-    expect(getLimits({ skill, repo, cap })['iron.disk.size']).toEqual({
+    expect(getLimits({ skill, repo, limit })['iron.disk.size']).toEqual({
       value: 'GiB 2',
       from: 'repo.trigg',
     });

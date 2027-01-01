@@ -393,7 +393,7 @@ describe('execMechInvocation', () => {
           ).toMatchObject([{ notice: { kind: 'write-lost' } }]);
         });
       });
-      when('[t2] it begins a day, and a day before is past its cap', () => {
+      when('[t2] it begins a day, and a day before is past its limit', () => {
         then('that one is closed too, by a settler of its own', async () => {
           for (const day of readdirSync(gate.ledger))
             rmSync(join(gate.ledger, day));

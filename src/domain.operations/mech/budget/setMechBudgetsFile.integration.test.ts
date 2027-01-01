@@ -124,7 +124,7 @@ describe('setMechBudgetsFile', () => {
     when('[t0] compiled', () => {
       then('there is no fault', () => expect(read.faults).toEqual([]));
       then('each key binds by its layer, and the file says which', () => {
-        // the mod's 3 minutes, over its package's 90 s, capped by the repo's 2 minutes
+        // the mod's 3 minutes, over its package's 90 s, limited by the repo's 2 minutes
         expect(read.limitsOf(WAX)).toEqual({
           'time.wall': '120000:repo.per.maximum',
           'time.cpu': '5000:role.per.default',
@@ -133,7 +133,7 @@ describe('setMechBudgetsFile', () => {
           'iron.disk.size': `${64 * 1024 ** 2}:skill`,
         });
       });
-      then('a trigg that the repo caps has its own limits', () => {
+      then('a trigg that the repo limits has its own limits', () => {
         expect(read.limitsOf(TIDE, 'hook://brain.onTool')).toMatchObject({
           'time.wall': '1000:repo.trigg',
           'time.cpu': '5000:role.per.default',
@@ -235,7 +235,7 @@ describe('setMechBudgetsFile', () => {
     });
 
     when("[t2] the repo's own file is cut short", () => {
-      then('each cap is as it was', async () => {
+      then('each limit is as it was', async () => {
         const { repo, before } = await genRepo();
         repo.put('repo', ['budget: { time: {']);
         const after = await getCompiled(repo);
@@ -303,7 +303,7 @@ describe('setMechBudgetsFile', () => {
 
     when('[t0] that role then has a slip', () => {
       then(
-        'the sum still caps it, and the slip is the only fault',
+        'the sum still limits it, and the slip is the only fault',
         async () => {
           const repo = genSampleRepoWithMechs({
             slug: 'budgets-disk',
@@ -326,7 +326,7 @@ describe('setMechBudgetsFile', () => {
     });
 
     when('[t1] no skill has one', () => {
-      then('the sum caps none, and its author is told', async () => {
+      then('the sum limits none, and its author is told', async () => {
         const repo = genSampleRepoWithMechs({
           slug: 'budgets-disk-none',
           files: { repo: SUM },

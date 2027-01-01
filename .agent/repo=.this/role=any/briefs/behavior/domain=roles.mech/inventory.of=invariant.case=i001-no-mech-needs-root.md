@@ -3,14 +3,14 @@
 ## .statement
 
 naught in the mech framework needs root, at any time: not to install, not to set up a box once, not to start an invocation, not
-to keep a cap. a cap this box cannot keep without root is warned about, never refused, and no trigg is skipped for it: the skill runs, its other caps
-bind, and the record and the stop name the cap that is not kept.
+to keep a limit. a limit this box cannot keep without root is warned about, never refused, and no trigg is skipped for it: the skill runs, its other limits
+bind, and the record and the stop name the limit that is not kept.
 
 ## .baseline
 
-- a fresh ubuntu box, a user with no sudo: `rhx init` installs each hook, cron, and sock, and each cap this box can keep
+- a fresh ubuntu box, a user with no sudo: `rhx init` installs each hook, cron, and sock, and each limit this box can keep
   is kept
-- a disk key on a kernel too old for it: the skill runs without that one cap, and the stop names it
+- a disk key on a kernel too old for it: the skill runs without that one limit, and the stop names it
 
 ## .boundary cases
 
@@ -21,8 +21,8 @@ bind, and the record and the stop name the cap that is not kept.
 
 ## .break paths
 
-- a doc or an error that says `sudo` · a cap that is not kept, with no word of it
+- a doc or an error that says `sudo` · a limit that is not kept, with no word of it
 
 ## .demo
 
-owed: a cap this box cannot keep, named in the record and at the stop, while the skill runs
+owed: a limit this box cannot keep, named in the record and at the stop, while the skill runs

@@ -1,4 +1,4 @@
-import { daoMechSockPairMark } from '@src/access/daos/daoMechSockPairMark';
+import { daoMechSockPairWord } from '@src/access/daos/daoMechSockPairWord';
 import { asMechSockPairKey } from '@src/domain.objects/mech/asMechSockPairKey';
 import type { MechSockPairRef } from '@src/domain.objects/mech/MechSockPairRef';
 import {
@@ -32,15 +32,15 @@ export const withMechSockPairTurn = async <T>(
   });
   const attempt = (own: MechSockWord[]) =>
     withFileLockIfFree({ path: lock }, async () => {
-      const marks = daoMechSockPairMark.get.all({ lock });
-      for (const mark of marks) daoMechSockPairMark.del({ lock, word: mark });
-      const widest = asWidest([...own, ...marks]);
+      const words = daoMechSockPairWord.get.all({ lock });
+      for (const word of words) daoMechSockPairWord.del({ lock, word: word });
+      const widest = asWidest([...own, ...words]);
       return widest && { output: await logic(widest), word: widest };
     });
 
   // a peer is at it: our word is there before we look again, so one of the two sees it
   const first = await attempt([word]);
-  if (first.lock === 'peer') daoMechSockPairMark.set.upsert({ lock, word });
+  if (first.lock === 'peer') daoMechSockPairWord.set.upsert({ lock, word });
   let turn = first.lock === 'peer' ? await attempt([]) : first;
   if (turn.lock === 'peer') return { turn: 'peer' };
 
@@ -48,7 +48,7 @@ export const withMechSockPairTurn = async <T>(
   // that came, and never one for naught. a count of passes would leave the last peer's event to no one
   // .note = deliberate mutation: `turn` and `last` are of the pass before
   let last = turn.output;
-  while (daoMechSockPairMark.get.all({ lock }).length > 0) {
+  while (daoMechSockPairWord.get.all({ lock }).length > 0) {
     turn = await attempt([]);
     if (turn.lock === 'peer') break;
     if (!turn.output) continue;

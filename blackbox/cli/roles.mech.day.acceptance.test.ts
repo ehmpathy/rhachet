@@ -31,17 +31,17 @@ const DIRECTOR_WAKE = [
 /** worth a read, and no turn: a line each in the feed of that director */
 const FEED_ADD = 'cat >> "feed.${RHACHET_SOCK_FOR#@:}"';
 
-/** each feed past its mark: one digest where it has grown, and naught where it has not */
+/** each feed past its place: one digest where it has grown, and naught where it has not */
 const FEED_REVIEW = [
   'cat > /dev/null',
   'for feed in feed.*; do',
   '  [ -e "$feed" ] || exit 0',
   '  whom="${feed#feed.}"',
   '  all="$(wc -l < "$feed")"',
-  '  seen="$(cat "mark.$whom" 2> /dev/null || echo 0)"',
+  '  seen="$(cat "place.$whom" 2> /dev/null || echo 0)"',
   '  [ "$all" -gt "$seen" ] || continue',
   `  ${SAY} "@:$whom" --what "digest of $((all - seen))" >> said.log 2>&1 || exit 1`,
-  '  echo "$all" > "mark.$whom"',
+  '  echo "$all" > "place.$whom"',
   'done',
 ].join('\n');
 

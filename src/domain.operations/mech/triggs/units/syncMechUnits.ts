@@ -14,7 +14,7 @@ import { asPathWithoutMechRefuse } from '@src/domain.operations/mech/invocation/
 import { asMechLackText } from '@src/domain.operations/mech/text/asMechLackText';
 import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
-import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTriggMarks';
+import { asMechTriggHashes } from '@src/domain.operations/mech/triggs/asMechTriggHashes';
 import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
 import { asMechCronTick } from '@src/domain.operations/mech/triggs/crons/asMechCronTick';
 import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
@@ -221,7 +221,7 @@ const getAllTriggsNext = (step: MechTriggStep): MechTriggInstalled[] => {
       kind,
       role,
       skill,
-      ...asMechTriggMarks({ declared: step.declared }),
+      ...asMechTriggHashes({ declared: step.declared }),
       carrier: step.carrier,
     },
   ];

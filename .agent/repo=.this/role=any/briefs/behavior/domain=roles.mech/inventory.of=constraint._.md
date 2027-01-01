@@ -42,9 +42,9 @@ roles.mech                    true of skills, triggs, and budgets alike
 │
 └─ budget                     what an invocation may use
    ├─ layer                   where a limit is declared, and which one wins
-   │  ├─ i003  an invocation is capped only where someone wrote a cap
+   │  ├─ i003  an invocation is limited only where someone wrote a limit
    │  ├─ i004  a budget set is coherent
-   │  ├─ i005  live invocations fit every cap above them
+   │  ├─ i005  live invocations fit every limit above them
    │  ├─ i006  a cost lands on the skill and the trigg that ran it
    │  ├─ g001  mech.yml keys and units are stable
    │  └─ g008  what fails a role package's build
@@ -63,7 +63,7 @@ roles.mech                    true of skills, triggs, and budgets alike
    │  └─ g003  a quarantined skill is refused, and the refusal names the del
    ├─ ledger                  one record per invocation, and what it printed
    │  ├─ i013  one mech ledger record per invocation
-   │  ├─ i014  rhachet's own ledgers stay within their disk caps
+   │  ├─ i014  rhachet's own ledgers stay within their disk limits
    │  ├─ a012  the journal keeps what an invocation writes
    │  └─ g005  the ledger record's shape
    └─ report                  what a human reads of it

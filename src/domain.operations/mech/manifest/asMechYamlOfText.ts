@@ -145,12 +145,12 @@ const getAllAliasesOfDocument = (input: {
 /**
  * .what = what is wrong with a line that won't parse, and what to do
  * .why = the parser speaks of its own grammar: `implicit keys need to be on a single line` is a space
- *   that is not there, or the marks of a merge. the slips people make get plain words
+ *   that is not there, or the conflict lines of a merge. the slips people make get plain words
  */
 const asWordsOfError = (input: { error: YAMLError; words: string }): string => {
   const { error, words } = input;
   if (/^(<{7}|={7}|>{7})/.test(words))
-    return 'it has the marks of a merge that was not finished. pick a side, and take the marks out';
+    return 'it has the conflict lines of a merge that was not finished. pick a side, and take those lines out';
   if (error.code === 'TAB_AS_INDENT')
     return 'it starts with a tab. indent with spaces';
   if (error.code === 'DUPLICATE_KEY')

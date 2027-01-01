@@ -28,7 +28,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+   └─ fix = have it end sooner; see rhx roles mech cost --skill wave.count
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -42,7 +42,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
    ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
    ├─ every call of it from this worktree is now refused by rhx; a peer worktree is untouched
    ├─ cpu share = <how it was paced>
-   ├─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+   ├─ fix = have it end sooner; see rhx roles mech cost --skill wave.count
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
@@ -60,7 +60,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
-   ├─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+   ├─ fix = have it end sooner; see rhx roles mech cost --skill wave.count
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
@@ -78,7 +78,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
       ├─ refused = 1 call since
-      ├─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+      ├─ fix = have it end sooner; see rhx roles mech cost --skill wave.count
       │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
       ├─ then lift the quarantine with
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply

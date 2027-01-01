@@ -11,7 +11,7 @@ import { getOneMechSourceStat } from './getOneMechSourceStat';
 
 /**
  * .what = each file and dir that a budget here may come from, as it is now, there or not
- * .why = the gate compares these ahead of each start, so a cap written in a storm binds the very next
+ * .why = the gate compares these ahead of each start, so a limit written in a storm binds the very next
  *   invocation (F146). one that isn't there yet is named too, so it is seen as it appears
  *
  * .note = ask it before any of them is read: an edit that lands between the two then leaves the older

@@ -15,7 +15,7 @@ measured once, and tuned once for every role:
 | work on a clock | a cron: `source: 'rhx get cron://PT1H --output echo'` + `invoke` | an os timer wakes one short `rhx` process per tick; a late tick is skipped, never stacked |
 | work on events a local process sets | a sock: `source` + `filter` (or `null`, for every event) + `invoke` | an os socket accepts each event, for the tree or for a clone; rhachet checks it, records it in the ledger, runs each matched trigg's skill once per event, the event on stdin |
 | work on a brain event | a hook: the event + `filter` (or `null`) + `invoke` | the brain-cli fires it through `brain.hooks.dispatch` |
-| a process that stays warm | a keeper: a skill with `keeper: { reason }`, why it must stay up | rhachet makes its box, capped before the invocation; each process the invocation leaves lives inside it |
+| a process that stays warm | a keeper: a skill with `keeper: { reason }`, why it must stay up | rhachet makes its box, limited before the invocation; each process the invocation leaves lives inside it |
 
 the author writes the skill. the skill decides what a tick or an event means.
 
@@ -50,7 +50,7 @@ runs cheap and untouched. a budget pushes each author onto the paved path
 
 a keeper is for a process that must stay warm between invocations (a dev server, a browser session, a test
 database), or a publisher that keeps an upstream feed open into a sock. it is a skill with `keeper: { reason }`, why it
-must stay up. rhachet makes its box, capped before the invocation, and each process the invocation leaves lives inside it, under the
+must stay up. rhachet makes its box, limited before the invocation, and each process the invocation leaves lives inside it, under the
 keeper's one budget. a keeper never waits on a clock (a cron) or on local events (a sock)
 (`../domain=roles.mech.skills.keepers/define.keeper.md`).
 

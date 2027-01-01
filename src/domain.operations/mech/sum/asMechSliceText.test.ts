@@ -4,12 +4,12 @@ import { asMechTreeOfUnitText } from '@src/domain.operations/mech/tree/asMechTre
 import { asMechSliceText } from './asMechSliceText';
 
 describe('asMechSliceText', () => {
-  test('a box: its caps, with one task more than its key allows', () => {
+  test('a box: its limits, with one task more than its key allows', () => {
     expect(
       asMechSliceText({
         tree: '/home/kai/surf',
         words: 'rhachet: the box of use.testdb',
-        caps: {
+        limits: {
           'iron.ram.size': 'MiB 256',
           'iron.cpu.rate': 'CORE 1.5',
           'proc.depth': 'TASK 64',
@@ -32,8 +32,8 @@ describe('asMechSliceText', () => {
     ]);
   });
 
-  test('a sum with no cap has its weight alone, and its worktree still', () => {
-    const text = asMechSliceText({ tree: '/t', words: 'a', caps: {} });
+  test('a sum with no limit has its weight alone, and its worktree still', () => {
+    const text = asMechSliceText({ tree: '/t', words: 'a', limits: {} });
     expect(text).toContain('[Slice]\nCPUWeight=100\n\n[X-Rhachet]\nTree=/t\n');
   });
 
@@ -41,7 +41,7 @@ describe('asMechSliceText', () => {
     const text = asMechSliceText({
       tree: '/t',
       words: '100%\nMemoryMax=1\\',
-      caps: {},
+      limits: {},
     });
     expect(text).toContain('Description=100%% MemoryMax=1/\n');
   });
@@ -50,7 +50,7 @@ describe('asMechSliceText', () => {
     const text = asMechSliceText({
       tree: '/t',
       words: 'a',
-      caps: { 'iron.cpu.rate': 'CORE 0.00001' },
+      limits: { 'iron.cpu.rate': 'CORE 0.00001' },
     });
     expect(text).toContain('CPUQuota=0.01%\n');
   });

@@ -1,7 +1,7 @@
 import type { MechTriggDeclared } from '@src/domain.objects/mech/MechTriggDeclared';
 import type { MechTriggInstalled } from '@src/domain.objects/mech/MechTriggInstalled';
 import type { MechTriggsView } from '@src/domain.objects/mech/MechTriggsView';
-import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTriggMarks';
+import { asMechTriggHashes } from '@src/domain.operations/mech/triggs/asMechTriggHashes';
 import { getAllMechCarriersOfRole } from '@src/domain.operations/mech/triggs/getAllMechCarriersOfRole';
 
 /**
@@ -47,7 +47,7 @@ export const getOneMechTriggSight = (input: {
     return { word: 'uncarried' };
   const isFilterSame =
     declared !== null &&
-    asMechTriggMarks({ declared }).filter8 === installed.filter8;
+    asMechTriggHashes({ declared }).filter8 === installed.filter8;
   if (isFilterSame && isCarried) return { word: 'seen' };
   if (
     status === 'unread' ||

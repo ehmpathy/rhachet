@@ -62,7 +62,7 @@ the next invocation is under it, for a hook once `rhx init` has run: the process
 ## .the rules
 
 - each keeper is named at boot, at stop, and in `statistics`, with its reason
-- `rhx roles skills keepers get` lists each keeper, its reason, and what it uses against its caps;
+- `rhx roles skills keepers get` lists each keeper, its reason, and what it uses against its limits;
   `rhx roles skills keepers del --skill <keeper>` ends its kept process, and shuts its box till that keeper is run again. so a container with `restart: always` stays down, and a bare `docker start` of it is refused meanwhile
 - `rhx init` does the same for a role or a worktree that is gone, never for a role that can't be read for now, and prints the `docker rm -f` for each container that is left
 - a kept process that calls `rhx <skill>` starts an invocation of its own, with its own budget and strikes
@@ -77,14 +77,14 @@ the next invocation is under it, for a hook once `rhx init` has run: the process
 
 ## .its box
 
-rhachet makes one box (a systemd slice) per keeper, per worktree, with the same name each time. the box is capped before
+rhachet makes one box (a systemd slice) per keeper, per worktree, with the same name each time. the box is limited before
 the invocation starts. the invocation is inside it, and so is each process the invocation leaves.
 
 - params make no second box: `dev.server --app web` and `dev.server --app admin` share one
 - a call while the kept process lives runs the skill again, inside the same box
 - a ctrl-c ends that invocation, and never what the box keeps up, whether or not a budget reaches the skill. to end that, `rhx roles skills keepers del`
-- **the skill's own budget sizes it**, with its role's and the repo's defaults and maximums. a budget on one trigg, its own or the repo's cap, binds that invocation by its `time.*` alone, or a small
-  cap on one event would end what the others keep up. a trigg's other keys are ignored there, and named. a hook that can deny a call runs outside the box, so each key binds it
+- **the skill's own budget sizes it**, with its role's and the repo's defaults and maximums. a budget on one trigg, its own or the repo's limit, binds that invocation by its `time.*` alone, or a small
+  limit on one event would end what the others keep up. a trigg's other keys are ignored there, and named. a hook that can deny a call runs outside the box, so each key binds it
 
 ### a container lands in the box with no line from its author
 
@@ -106,7 +106,7 @@ of it.
 
 ### a breach after the invocation
 
-the kernel ends the kept process at once when the box passes a cap, and no rhachet process is alive to see it. the next
+the kernel ends the kept process at once when the box passes a limit, and no rhachet process is alive to see it. the next
 rhachet process reads the count off the box and writes the strike, on the keeper and on the trigg that found its box empty and filled it. the box outlives
 its last process, so the count does too, and the user's own journal has the time of each kill
 (`src/domain.operations/mech/keepers/setMechKeeperStrikes.integration.test.ts`).
@@ -126,17 +126,17 @@ its last process, so the count does too, and the user's own journal has the time
 
 a keeper has one budget, and no budget apart for its kept process.
 
-| key | caps |
+| key | limits |
 |---|---|
 | `time.*` | the invocation alone: it totals the invocation, and ends with it |
 | `iron.cpu.rate` · `iron.ram.size` | the invocation and the kept process, together |
 | `proc.depth` | the invocation and the kept process, together |
 | `proc.width` | invocations of the skill side by side on one trigg, as for any skill; a kept process is no invocation |
 
-- `rhx roles mech cost` prices each key by what it caps: `iron.cpu.rate`, `iron.ram.size`, and `proc.depth` by the box, what is up now counted in, and `time.*` by the invocation. `statistics` has the box on a line of its own, "kept up", and each invocation by itself
+- `rhx roles mech cost` prices each key by what it limits: `iron.cpu.rate`, `iron.ram.size`, and `proc.depth` by the box, what is up now counted in, and `time.*` by the invocation. `statistics` has the box on a line of its own, "kept up", and each invocation by itself
 - an invocation past `time.wall` is cancelled and struck, as any skill is
 - **a keeper takes no `iron.disk` key yet**: one is ignored, and the stop names it. so no budget stops a server that logs without end: have it rotate its own log
-- the layers and what each key caps: `../domain=roles.mech.budget/define.mech-yml-layers.md`
+- the layers and what each key limits: `../domain=roles.mech.budget/define.mech-yml-layers.md`
 
 ## .example
 

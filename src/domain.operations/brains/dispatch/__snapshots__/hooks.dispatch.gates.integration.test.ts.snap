@@ -12,7 +12,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <share>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill say.hello
+   └─ fix = have it end sooner; see rhx roles mech cost --skill say.hello
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ why = it went past its budget, \`time.wall\`
@@ -44,7 +44,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 2 of 3 in 1h
    ├─ cpu share = <share>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill say.hello
+   └─ fix = have it end sooner; see rhx roles mech cost --skill say.hello
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ why = it went past its budget, \`time.wall\`
@@ -108,7 +108,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
    ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ why = it eats the disk
-   └─ fix: cure what it says, then del with
+   └─ fix = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg hook://brain.onTool --mode apply
 🪝 what still passes, as a call by itself; it was set by hand, so naught in it is broken
    ├─ rhx roles mech quarantine get · del · snooze

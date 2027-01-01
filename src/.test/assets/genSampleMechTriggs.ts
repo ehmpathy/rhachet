@@ -1,7 +1,7 @@
 import type { MechTriggDeclared } from '@src/domain.objects/mech/MechTriggDeclared';
 import type { MechTriggInstalled } from '@src/domain.objects/mech/MechTriggInstalled';
 import type { MechTriggsView } from '@src/domain.objects/mech/MechTriggsView';
-import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTriggMarks';
+import { asMechTriggHashes } from '@src/domain.operations/mech/triggs/asMechTriggHashes';
 
 const ROLE = { repo: '.this', role: 'any' };
 
@@ -37,7 +37,7 @@ export const genSampleMechTriggInstalled = (
     kind,
     role,
     skill,
-    ...asMechTriggMarks({ declared }),
+    ...asMechTriggHashes({ declared }),
     carrier: 'tree',
     ...rest,
   };

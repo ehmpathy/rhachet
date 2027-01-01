@@ -120,10 +120,10 @@ describe('roles.mech.reports.acceptance', () => {
         const lineOf = (budget: string): string =>
           said.stdout.split('\n').find((line) => line.includes(budget)) ?? '';
         expect(lineOf('budget PT30S')).toMatch(
-          / · 👀 far above, at [\d.]+x the max$/,
+          / · 👉 far above, at [\d.]+x the max$/,
         );
         expect(lineOf('budget PT0.5S')).toMatch(
-          / · 👀 near, at \d+% of its budget$/,
+          / · 👉 near, at \d+% of its budget$/,
         );
         expect(asMechReportFigureless(repo.asPlain(said.stdout))).toMatchSnapshot();
       });

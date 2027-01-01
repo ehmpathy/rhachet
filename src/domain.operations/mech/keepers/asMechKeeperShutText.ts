@@ -29,8 +29,8 @@ export const asMechKeeperShutText = (input: {
         : []),
       'strike = none',
       marker
-        ? 'fix: see it with rhx roles mech quarantine get'
-        : `fix: run ${name} again, and it starts in a new box`,
+        ? 'fix = see it with rhx roles mech quarantine get'
+        : `fix = run ${name} again, and it starts in a new box`,
     ],
   });
 };

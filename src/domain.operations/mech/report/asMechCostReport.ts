@@ -41,7 +41,7 @@ export interface MechCostOfKey {
    *
    * .note = `near-by-cache`: file cache alone took it near, and more ram would only fill with it again
    */
-  mark:
+  callout:
     | { kind: 'far-above'; times: number }
     | { kind: 'near'; share: number }
     | { kind: 'near-by-cache'; cache: Figure }
@@ -71,7 +71,7 @@ export interface MechCostOfMech
 
   /**
    * .what = each key that was written and doesn't bind the keeper: a disk key of a package that knew of no
-   *   keeper (F335), or this repo's cap on a trigg, which no box has (F305)
+   *   keeper (F335), or this repo's limit on a trigg, which no box has (F305)
    */
   unkept: { key: MechBudgetKey; by: 'keeper' | 'box' }[];
 }
@@ -80,7 +80,7 @@ export interface MechCostOfMech
  * .what = what each skill used on each trigg, beside the budget that binds it now
  * .why = a budget is moved toward a figure, never by a guess (usecase 17)
  *
- * .note = a rate has no mark: its figure is a mean, so a busy hour in a calm day would read as a budget to
+ * .note = a rate has no callout: its figure is a mean, so a busy hour in a calm day would read as a budget to
  *   cut. how long it slowed them stands in its place (F330)
  */
 export const asMechCostReport = (input: {
@@ -115,16 +115,19 @@ export const asMechCostReport = (input: {
                 budget,
                 p95: null,
                 max: null,
-                mark: null,
+                callout: null,
                 slowed: null,
               },
             ]
           : [];
 
-      // one mark for the key, by the higher of the two
+      // one callout for the key, by the higher of the two
       const top = figures.reduce((a, b) => (asMostOf(b) > asMostOf(a) ? b : a));
       return figures.flatMap((one) => [
-        { ...one, mark: one === top ? asMarkOfKey({ one, tally }) : null },
+        {
+          ...one,
+          callout: one === top ? asCalloutOfKey({ one, tally }) : null,
+        },
       ]);
     });
     return {
@@ -149,7 +152,7 @@ export const asMechCostReport = (input: {
         ...MECH_BUDGET_KEYS_LISTED.flatMap((key) =>
           box &&
           looks.length > 0 &&
-          MECH_BUDGET_KEYS[key].caps === 'box' &&
+          MECH_BUDGET_KEYS[key].binds === 'box' &&
           limits?.[key]?.from === 'repo.trigg'
             ? [{ key, by: 'box' as const }]
             : [],
@@ -160,13 +163,13 @@ export const asMechCostReport = (input: {
     (a, b) => a.skill.localeCompare(b.skill) || b.invocations - a.invocations,
   );
 
-type KeyUnmarked = Omit<MechCostOfKey, 'mark'>;
+type KeyPlain = Omit<MechCostOfKey, 'callout'>;
 
 const asKeyOfInvocations = (input: {
   key: MechBudgetKey;
   budget: MechCostOfKey['budget'];
   tally: MechCostTallied;
-}): KeyUnmarked | null => {
+}): KeyPlain | null => {
   const { key, budget, tally } = input;
   const sorted = [...tally.amounts[key]].sort((a, b) => a - b);
   const most = sorted.at(-1);
@@ -193,7 +196,7 @@ const asKeyOfBox = (input: {
   key: MechBudgetKey;
   budget: MechCostOfKey['budget'];
   looks: MechBoxLook[];
-}): KeyUnmarked | null => {
+}): KeyPlain | null => {
   const { key, budget, looks } = input;
   const max = MECH_KEY_FIGURES[key].ofBox?.(looks) ?? null;
   if (!max) return null;
@@ -230,7 +233,7 @@ const asKeyOfBox = (input: {
 const asP95 = (input: { sorted: number[] }): number =>
   input.sorted[Math.ceil(input.sorted.length * 0.95) - 1] ?? 0;
 
-const asMostOf = (one: KeyUnmarked): number =>
+const asMostOf = (one: KeyPlain): number =>
   one.max
     ? asMechBudgetAmount({ value: one.max.neverPast ?? one.max.seen })
     : 0;
@@ -238,10 +241,10 @@ const asMostOf = (one: KeyUnmarked): number =>
 const FAR_TIMES = 2;
 const NEAR_SHARE = 0.8;
 
-const asMarkOfKey = (input: {
-  one: KeyUnmarked;
+const asCalloutOfKey = (input: {
+  one: KeyPlain;
   tally: MechCostTallied;
-}): MechCostOfKey['mark'] => {
+}): MechCostOfKey['callout'] => {
   const { one, tally } = input;
   const { key, budget, max } = one;
   if (!budget || !max || MECH_BUDGET_KEYS[key].answer === 'spread') return null;
@@ -267,7 +270,7 @@ const asMarkOfKey = (input: {
 
 /** the file cache in the most ram there was; 0 for every other key */
 const asCacheOfMost = (input: {
-  one: KeyUnmarked;
+  one: KeyPlain;
   tally: MechCostTallied;
 }): number => {
   const { one, tally } = input;

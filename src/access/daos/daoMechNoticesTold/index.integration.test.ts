@@ -15,10 +15,10 @@ const TOLD: MechNoticeTold[] = [
   {
     kind: 'fault',
     about: 'a\tb\nc \\ mech.yml',
-    ...{ mark: null, asks: 'one' },
+    ...{ lastAsk: null, asks: 'one' },
   },
-  { kind: 'events-failed', about: 'x', mark: 'w1', asks: 'one' },
-  { kind: 'events-failed', about: 'y', mark: 'w2', asks: 'again' },
+  { kind: 'events-failed', about: 'x', lastAsk: 'w1', asks: 'one' },
+  { kind: 'events-failed', about: 'y', lastAsk: 'w2', asks: 'again' },
 ];
 
 describe('daoMechNoticesTold', () => {
@@ -73,7 +73,7 @@ describe('daoMechNoticesTold', () => {
         mkdirSync(join(runtime, 'told'), { recursive: true });
         writeFileSync(join(runtime, 'told', 'a'), 'moon\nfault\tx\nfault\ty');
         expect(daoMechNoticesTold.get.one({ runtime, whose: 'a' })).toEqual([
-          { kind: 'fault', about: 'x', mark: null, asks: 'one' },
+          { kind: 'fault', about: 'x', lastAsk: null, asks: 'one' },
         ]);
       });
     });

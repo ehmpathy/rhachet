@@ -16,7 +16,7 @@ export interface MechReportSpan {
 
 /**
  * .what = back from now by a span, and whether the ledger goes back that far
- * .why = the oldest files are dropped at its cap, so a reader could take a part for the whole
+ * .why = the oldest files are dropped at its limit, so a reader could take a part for the whole
  *
  * .note = a ledger with no file at all is short of naught: that no invocation is on record is told instead
  */

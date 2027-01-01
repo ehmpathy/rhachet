@@ -5,7 +5,7 @@ import { withFileLock } from '@src/infra/lock/withFileLock';
 
 /**
  * .what = do a piece of work while one slice of a worktree, and the line of the box that is it, are ours
- * .why = whoever makes one, caps it, strikes for it, or shuts it takes turns with each other
+ * .why = whoever makes one, limits it, strikes for it, or shuts it takes turns with each other
  *
  * .note = never asked for from inside itself: what has it already calls a part named `…WithinLock`
  */

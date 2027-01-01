@@ -194,7 +194,7 @@ describe('delMechKeeperBoxesOfGone', () => {
         });
       });
       when('[t1] the engine gives no answer, and then says it has it', () => {
-        then('its mask and its caps stay, and its cure is told', async () => {
+        then('its mask and its limits stay, and its cure is told', async () => {
           expect(
             (await sweep(sample, { ...from, answer: 'mute' })).left,
           ).toMatchObject([{ why: 'mute', kept: [] }]);

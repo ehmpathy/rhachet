@@ -79,7 +79,7 @@ describe('setMechBudgetStrike', () => {
           order && 'strikes' in order.grounds ? order.grounds.strikes : [],
         ).toHaveLength(3);
       });
-      then('a call leaves no mark, since its caller saw it', () => {
+      then('a call leaves no note, since its caller saw it', () => {
         expect(getAllInvocationsTold(tree)).toEqual([]);
       });
     });
@@ -213,7 +213,7 @@ describe('setMechBudgetStrike', () => {
     const tree = genTree('hook');
     const trigg = 'hook://brain.onStop';
     when('[t0] two land, and the second is settled twice', () => {
-      then('one mark has both, each once', async () => {
+      then('one note has both, each once', async () => {
         await strikeAt(tree, '14:00', { trigg });
         await strikeAt(tree, '14:01', { trigg });
         await strikeAt(tree, '14:01', { trigg });

@@ -1,7 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 import { now as getNow } from 'iso-time';
 
-import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
+import { setMechLedgerWithinLimit } from '@src/domain.operations/mech/ledger/setMechLedgerWithinLimit';
 import { setMechQuarantineOrdersUnwritten } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrdersUnwritten';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import type { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
@@ -59,7 +59,7 @@ export const execMechSettle = async (
     }
   };
   for (const line of unknown)
-    context.warn(`🌙 a newer gate's job, passed over: ${line}\n`);
+    context.warn(`👉 a newer gate's job, passed over: ${line}\n`);
   for (const { line } of unread)
     context.warn(
       `💥 MalfunctionError: a job that can't be read was not settled\n   └─ ${line}\n`,
@@ -138,12 +138,12 @@ export const execMechSettle = async (
         { skill, now: getNow() },
         keeper,
       );
-      for (const fault of settled?.faults ?? []) context.warn(`🌙 ${fault}\n`);
+      for (const fault of settled?.faults ?? []) context.warn(`👉 ${fault}\n`);
       isDue = isDue || (settled?.breaches.length ?? 0) > 0;
     });
   if (isDue)
     await attempt({ of: 'the ledger' }, async () => {
-      await setMechLedgerWithinCap({ now: getNow() }, { tree });
+      await setMechLedgerWithinLimit({ now: getNow() }, { tree });
     });
   if (getFileStatOrNull({ path: join(tree.dir, 'unwritten') }))
     await attempt({ of: 'a marker that waits for its disk' }, async () => {

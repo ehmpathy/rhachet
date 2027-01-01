@@ -27,10 +27,10 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    ├─ span = 7d, since <time>
    ├─ the ledger goes back to <day> alone, so this is a part of that span
    ├─ skill://repo=.this/role=any/skill=say.hello · call · 3 invocations · 1 refused · 0 strikes
-   │  ├─ time.wall     = budget PT5S · p95 4.21s · max 4.21s · 👀 near, at 84% of its budget
-   │  ├─ time.cpu      = budget PT2S · p95 0.61s · max 0.61s · 👀 far above, at 3.3x the max
+   │  ├─ time.wall     = budget PT5S · p95 4.21s · max 4.21s · 👉 near, at 84% of its budget
+   │  ├─ time.cpu      = budget PT2S · p95 0.61s · max 0.61s · 👉 far above, at 3.3x the max
    │  ├─ iron.cpu.rate = no budget · p95 CORE 0.18 · max CORE 0.18, at least
-   │  ├─ iron.ram.size = budget MiB 512 from its role's budget.per.default · p95 MiB 40 · max MiB 40 · 👀 far above, at 12.8x the max
+   │  ├─ iron.ram.size = budget MiB 512 from its role's budget.per.default · p95 MiB 40 · max MiB 40 · 👉 far above, at 12.8x the max
    │  ├─ proc.width    = no budget · p95 TASK 1 · max TASK 1
    │  └─ proc.depth    = no budget · p95 TASK 3 · max TASK 3
    ├─ skill://repo=surfschool/role=surfer/skill=wax.board · call · 1 invocation · no budget · 0 strikes
@@ -40,7 +40,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    │  ├─ iron.ram.size = no budget · p95 MiB 40 · max MiB 40
    │  ├─ proc.width    = no budget · p95 TASK 1 · max TASK 1
    │  ├─ proc.depth    = no budget · p95 TASK 3 · max TASK 3
-   │  └─ 👀 left a process alive in 1 of 1 · bash tide.watch.sh (1)
+   │  └─ 👉 left a process alive in 1 of 1 · bash tide.watch.sh (1)
    │     ├─ once a budget reaches it, each is ended, and the skill struck
    │     ├─ if it isn't meant to live on, mend it in rhachet-roles-surfschool
    │     └─ to keep it, say so in .agent/repo=.mods/role=surfer/mech.yml
@@ -154,7 +154,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 ✋ ConstraintError: no invocation on record has that name
 
 {
-  "hint": "its record may be past the ledger's cap. see which there are: rhx roles mech ledger --since P7D --scope grove",
+  "hint": "its record may be past the ledger's limit. see which there are: rhx roles mech ledger --since P7D --scope grove",
   "invocation": "none-such"
 }
 
@@ -172,7 +172,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case4] a disk sum, an
    │  ├─ time.cpu       = no budget · p95 0.5s · max 0.5s
    │  ├─ iron.cpu.rate  = no budget · p95 CORE 0.25 · max CORE 0.25, at least
    │  ├─ iron.ram.size  = no budget · p95 MiB 40 · max MiB 40
-   │  ├─ iron.disk.size = budget MiB 64 · p95 MiB 60 · max MiB 60 · 👀 near, at 94% of its budget
+   │  ├─ iron.disk.size = budget MiB 64 · p95 MiB 60 · max MiB 60 · 👉 near, at 94% of its budget
    │  ├─ iron.disk.rate = no budget · p95 MiB/s 5 · max MiB/s 5, at least
    │  ├─ proc.width     = no budget · p95 TASK 1 · max TASK 1
    │  └─ proc.depth     = no budget · p95 TASK 3 · max TASK 3

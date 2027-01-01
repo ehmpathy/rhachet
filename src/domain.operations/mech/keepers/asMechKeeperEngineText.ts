@@ -22,5 +22,5 @@ export const asMechKeeperEngineText = (input: {
   }[reach];
   return why === null
     ? null
-    : `🌙 what ${asMechName({ address: input.skill })} starts by ${engine.slug} has no limit, since ${why}\n`;
+    : `👉 what ${asMechName({ address: input.skill })} starts by ${engine.slug} has no limit, since ${why}\n`;
 };

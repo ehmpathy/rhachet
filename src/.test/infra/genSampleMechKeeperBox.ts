@@ -115,7 +115,7 @@ export const genSampleMechKeeperBox = (input: {
       await setMechBudgetsFile({}, repo.context);
     },
 
-    /** its slice up and capped, with no process in it */
+    /** its slice up and limited, with no process in it */
     make: async (): Promise<void> => {
       const { box, context } = get();
       await genMechSlice(
@@ -123,7 +123,7 @@ export const genSampleMechKeeperBox = (input: {
           gitroot: repo.gitroot,
           slice: box.slice,
           words: 'rhachet: a keeper of the test',
-          caps: {
+          limits: {
             'iron.ram.size': box.limits['iron.ram.size']?.value,
             'proc.depth': box.limits['proc.depth']?.value,
           },

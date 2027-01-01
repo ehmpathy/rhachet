@@ -34,9 +34,9 @@ no fault ever blocks an enrollment (`[i020]`), and a fault blocks only the one w
 | `roles.mech` | `case=i002-every-skill-and-every-trigg-has-one-address` | owed |
 | `roles.mech` | `case=i020-no-fault-ever-blocks-an-enrollment` | owed |
 | `roles.mech` | `case=i021-a-fault-blocks-only-the-one-who-can-fix-it` | owed |
-| `roles.mech.budget.layer` | `case=i003-an-invocation-is-capped-only-where-someone-wrote-a-cap` | `case=1`, `case=11`, `case=12` |
+| `roles.mech.budget.layer` | `case=i003-an-invocation-is-limited-only-where-someone-wrote-a-limit` | `case=1`, `case=11`, `case=12` |
 | `roles.mech.budget.layer` | `case=i004-a-budget-set-is-coherent` | `case=8`, `case=10`, `case=12`, `case=13`, `case=14` |
-| `roles.mech.budget.layer` | `case=i005-live-invocations-fit-every-cap-above-them` | `case=10`, `case=11`, `case=14`, `case=15` |
+| `roles.mech.budget.layer` | `case=i005-live-invocations-fit-every-limit-above-them` | `case=10`, `case=11`, `case=14`, `case=15` |
 | `roles.mech.budget.layer` | `case=i006-a-cost-lands-on-the-skill-and-the-trigg-that-ran-it` | `case=14`, `case=15` |
 | `roles.mech.budget.watch` | `case=i007-a-breach-cancels-the-invocation` | `case=2`, `case=5`, `case=10` |
 | `roles.mech.budget.strike` | `case=i008-a-breach-of-its-own-budget-is-one-strike` | `case=1`, `case=2`, `case=3`, `case=11` |
@@ -45,7 +45,7 @@ no fault ever blocks an enrollment (`[i020]`), and a fault blocks only the one w
 | `roles.mech.triggs` | `case=i011-no-rhachet-process-lives-just-to-wait-for-a-trigg` | `case=14`, `case=15` |
 | `roles.mech.triggs` | `case=i012-a-trigg-exists-exactly-while-its-role-is-carried` | `case=14`, `case=15` |
 | `roles.mech.budget.ledger` | `case=i013-one-mech-ledger-record-per-invocation` | `case=1`, `case=13` |
-| `roles.mech.budget.ledger` | `case=i014-rhachets-own-ledgers-stay-within-their-disk-caps` | owed |
+| `roles.mech.budget.ledger` | `case=i014-rhachets-own-ledgers-stay-within-their-disk-limits` | owed |
 | `roles.mech.triggs` | `case=i015-every-trigg-has-one-closed-shape` | owed |
 | `roles.mech.triggs.hooks` | `case=i016-a-guard-fails-closed` | `case=5` |
 | `roles.mech.triggs.socks` | `case=i017-only-you-can-post-an-event-and-a-bad-one-never-runs` | `case=15` |

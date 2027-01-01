@@ -36,7 +36,7 @@ export type MechInvocationCutCause =
 /**
  * .what = what ended a process, with no act of ours in it
  *
- * .note = `host-kill` is the kernel, at no cap of ours
+ * .note = `host-kill` is the kernel, at no limit of ours
  */
 export type MechLossCause = 'host-kill';
 

@@ -120,7 +120,7 @@ const asStepTextOrNull = (input: {
   const { step, git, bans } = input;
   if (step.word === 'add') return 'installed';
   if (step.word === 'rewrite')
-    return `written anew, since ${step.anew.flatMap((mark) => [ANEW_TEXTS[mark]]).join(' and ')}`;
+    return `written anew, since ${step.anew.flatMap((hash) => [ANEW_TEXTS[hash]]).join(' and ')}`;
   if (step.word === 'go') {
     if (step.sight.word === 'uncarried')
       return 'taken away, since no one here has its role';

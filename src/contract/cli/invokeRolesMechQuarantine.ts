@@ -310,7 +310,7 @@ const asFaultNodes = (input: { faults: string[] }): TreeNode[] =>
   input.faults.length > 0
     ? [
         {
-          text: "🌙 a keeper's box is not as it is to be yet, and its next call sees to it",
+          text: "👉 a keeper's box is not as it is to be yet, and its next call sees to it",
           below: input.faults,
         },
       ]

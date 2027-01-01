@@ -3,7 +3,7 @@ import {
   MECH_BUDGET_KEYS_LISTED,
 } from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechLimit } from '@src/domain.objects/mech/MechLimit';
-import type { MechSliceCaps } from '@src/domain.operations/mech/sum/asMechSliceText';
+import type { MechSliceLimits } from '@src/domain.operations/mech/sum/asMechSliceText';
 import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
 import { asFieldsOfTsvLine } from '@src/infra/tsv/asFieldsOfTsvLine';
 
@@ -24,7 +24,7 @@ export interface MechBoxCompiled {
   sums: { role: string; repo: string };
 
   /** only the keys that have one */
-  limits: { [K in keyof MechSliceCaps]?: MechLimit<K> };
+  limits: { [K in keyof MechSliceLimits]?: MechLimit<K> };
 }
 
 /**
@@ -35,12 +35,12 @@ export interface MechSumCompiled {
   owner: string;
   slice: string;
   node: string;
-  caps: Omit<MechSliceCaps, 'proc.depth'>;
+  limits: Omit<MechSliceLimits, 'proc.depth'>;
 }
 
 /**
  * .what = the flat file → each slice it has: the boxes of keepers, and the sums above them
- * .why = whoever makes one, caps one, or strikes for one goes by what binds, which is that file, and reads
+ * .why = whoever makes one, limits one, or strikes for one goes by what binds, which is that file, and reads
  *   no yaml for it
  *
  * .note = a file of another form has none: a compile is due, and the gate asks for it
@@ -70,7 +70,7 @@ export const asMechSlicesOfBudgetsText = (input: {
           owner,
           slice,
           node,
-          caps: {
+          limits: {
             ...(ram && { 'iron.ram.size': asRam(ram) }),
             ...(rate && { 'iron.cpu.rate': asRate(rate) }),
           },
@@ -125,7 +125,7 @@ interface Count {
 /** each key has its own column, `<count>:<from>`, in the one order that keys have */
 const asCountOrNull = (input: {
   fields: string[];
-  key: keyof MechSliceCaps;
+  key: keyof MechSliceLimits;
 }): Count | null => {
   const field = input.fields[MECH_BUDGET_KEYS_LISTED.indexOf(input.key)] ?? '';
   const [, count, word] = /^(\d+):(.+)$/.exec(field) ?? [];

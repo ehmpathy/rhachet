@@ -197,7 +197,7 @@ const CASES_UNREAD: {
     expect: { line: 2, what: 'it has no space after the colon' },
   },
   {
-    description: 'the marks of a merge',
+    description: 'the conflict lines of a merge',
     given: [
       'skills:',
       '<<<<<<< HEAD',
@@ -205,7 +205,7 @@ const CASES_UNREAD: {
       '=======',
       '>>>>>>> b',
     ],
-    expect: { line: 2, what: 'it has the marks of a merge' },
+    expect: { line: 2, what: 'it has the conflict lines of a merge' },
   },
   {
     description: 'a quote left open',

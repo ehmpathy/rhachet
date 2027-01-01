@@ -1,5 +1,5 @@
 //! .what = the flat file as it should be now: compiled anew where a source of it has changed
-//! .why  = a cap written in a storm binds the very next invocation, with no command that anyone has to run
+//! .why  = a limit written in a storm binds the very next invocation, with no command that anyone has to run
 #![forbid(unsafe_code)]
 
 use std::path::Path;

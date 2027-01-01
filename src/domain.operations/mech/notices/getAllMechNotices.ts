@@ -38,7 +38,7 @@ const getAllOfKind = async (
       {
         kind,
         about: 'its reader failed',
-        mark: null,
+        lastAsk: null,
         whose: { kind: 'everyone' },
         to: 'person',
         stand: 'tell',

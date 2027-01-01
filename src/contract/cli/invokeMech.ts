@@ -144,7 +144,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
   // a gate asks these two, where a role has a keeper: systemd keeps the nodes there, and the gate asks it naught
   mechCommand
     .command('slice')
-    .description('have slices of the sums here up, with their caps')
+    .description('have slices of the sums here up, with their limits')
     .requiredOption('--slice <name...>', 'each slice, by its name')
     .action(async (options: { slice: string[] }) => {
       const { setMechSumSlices } = await import(

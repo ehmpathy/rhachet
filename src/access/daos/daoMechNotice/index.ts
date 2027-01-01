@@ -60,7 +60,7 @@ const schemaOfNotice = z.union([
  * .why = two that have one fact to tell write one file, whole. so there is no list to lock, and never a
  *   second notice of one fact
  *
- * .note = a `struck` mark alone needs its skill's lock, since a new one takes over what the older had not told
+ * .note = a `struck` note alone needs its skill's lock, since a new one takes over what the older had not told
  */
 export const daoMechNotice = {
   get: {
@@ -114,7 +114,7 @@ const getAllDirs = (input: {
 /**
  * .what = `<kind>.<what it is about>`, so one fact is one file
  *
- * .note = a `struck` mark ends in its newest invocation: a stop that takes away the one it told never takes
+ * .note = a `struck` note ends in its newest invocation: a stop that takes away the one it told never takes
  *   one that landed meanwhile (F240)
  * .note = a `process-outside` one ends in its time, for the same reason: two calls of one keeper may end at once
  */

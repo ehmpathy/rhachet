@@ -9,12 +9,12 @@ one per recipient: one text may go to two clones under one `exid`, and `repeat` 
   `failed`; so is one whose clone exited, `cause: no-recipient` (F187), the last to read that sock or not (F265), and any other whose trigg is gone, `cause: trigg-gone` (F211). none blocks the events behind it
 - **never waits in secret**: an event still `kept` 10 minutes after it was set, and that no invocation is at, is told of with why, whatever it waits for (F226)
 - **never run twice**: an `exid` the ledger records reads `repeat`, exit 0, and runs naught (F54), save an event that was kept and that no wake ever began: the repeat runs that one, once. the ledger drops only
-  done events, oldest first, past its byte cap or its age cap; an `exid` it has dropped is new again
+  done events, oldest first, past its byte limit or its age limit; an `exid` it has dropped is new again
 
 ## .baseline
 
 - the box loses power mid-burst: at the next wake, every kept event not yet run is served
-- a delivery set on monday and again on tuesday reads `repeat`. a replay six weeks later, once the cap has dropped
+- a delivery set on monday and again on tuesday reads `repeat`. a replay six weeks later, once the limit has dropped
   monday's record, reads `kept` and runs
 
 ## .boundary cases
@@ -57,7 +57,7 @@ one per recipient: one text may go to two clones under one `exid`, and `repeat` 
 - an event that fits only skills that are quarantined, with a peer's trigg out of view: refused, never `kept`, so its sender has it still (F273)
 - a trigg that goes, or a clone that exits, while an invocation is at one of its events: that event stays `kept` till the invocation ends, so no one is told that it failed, and an `--again` of it is refused. an exit 0 is `served`; any other end is `failed`, and told then (F281)
 - socks left out on purpose by `rhx init --mechs -socks`, with events owed: the same, `failed`, `cause: trigg-gone`, and told; a `del` settles each, or an `--again` once socks are back (F225)
-- a recipient whose events not yet run fill its byte cap: its next set is refused, exit 2, until one completes, and no peer's is (F55)
+- a recipient whose events not yet run fill its byte limit: its next set is refused, exit 2, until one completes, and no peer's is (F55)
 - a clone that ended, whose served events no new event of its own would age out: the first event of a minute for any recipient of that sock lets go of them too
 
 ## .break paths

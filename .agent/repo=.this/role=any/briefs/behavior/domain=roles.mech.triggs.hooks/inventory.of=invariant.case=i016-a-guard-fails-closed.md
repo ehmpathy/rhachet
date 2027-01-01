@@ -56,7 +56,7 @@ reason.
   its timeout too (F158)
 - a guard that is a plain command, past a budget someone wrote, or quarantined: denied, and what cures it passes, as for any guard (F304)
 - a guard whose watch died as it ran: denied, with `lost` as the reason (F160)
-- a guard whose watch never began, on a box that can't run it: the guard runs with no caps, and its own verdict is kept, so such a
+- a guard whose watch never began, on a box that can't run it: the guard runs with no limits, and its own verdict is kept, so such a
   box denies naught that the guard would allow (F167)
 - a hook with no budget that hangs, beside a guard that denied: the hook is ended first, and the denial stands (F168)
 - seven tool calls at once, on a guard with room for two: each waits its turn, all seven are judged (F157)

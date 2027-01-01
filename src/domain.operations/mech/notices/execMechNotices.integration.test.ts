@@ -254,9 +254,9 @@ describe('execMechNotices', () => {
     });
   });
 
-  given('[case2] marks that no one has told yet', () => {
-    const seat = useSeat({ slug: 'notices-marks' });
-    const getAllMarks = (): string[] =>
+  given('[case2] notes that no one has told yet', () => {
+    const seat = useSeat({ slug: 'notices-notes' });
+    const getAllNotes = (): string[] =>
       daoMechNotice.get
         .all({
           place: { tree: seat.made.tree.tree, runtime: seat.made.runtime },
@@ -270,7 +270,7 @@ describe('execMechNotices', () => {
         expect(brain).toContain('time.cpu');
         expect(brain).toContain(`${HOOK} · strike = 1 of 3 in 1h\n`);
         expect(asClockTimesMasked(brain)).toMatchSnapshot();
-        expect(getAllMarks()).toEqual([]);
+        expect(getAllNotes()).toEqual([]);
         expect((await seat.tell('14:03', 'later')).brain).toEqual('');
       });
       then('a second one is told alone, as the second of three', async () => {
@@ -280,13 +280,13 @@ describe('execMechNotices', () => {
         expect(brain.split('of time.cpu PT1S')).toHaveLength(2);
       });
       then(
-        'of the third, the quarantine speaks, and its mark goes',
+        'of the third, the quarantine speaks, and its note goes',
         async () => {
           await seat.strike(WAX, HOOK, '14:06');
           const { brain } = await seat.tell('14:07', 'later');
           expect(brain).toContain('⚡ 1 quarantined');
           expect(brain).not.toContain('mech struck');
-          expect(getAllMarks()).toEqual([]);
+          expect(getAllNotes()).toEqual([]);
         },
       );
     });
@@ -295,7 +295,7 @@ describe('execMechNotices', () => {
         await seat.strike(WAX, SOCK, '14:07', 'dead0000');
         const { brain } = await seat.tell('14:08', 'later');
         expect(brain).toContain(`${SOCK} · strike = 1 of 3 in 1h\n`);
-        expect(getAllMarks()).toEqual([]);
+        expect(getAllNotes()).toEqual([]);
       });
     });
     when('[t0c] a hook that its address names by a hash struck', () => {
@@ -331,7 +331,7 @@ describe('execMechNotices', () => {
       );
     });
     when('[t1] a record was lost to a full disk', () => {
-      const putMark = (): void => {
+      const putNote = (): void => {
         daoMechNotice.set({
           place: { tree: seat.made.tree.tree, runtime: seat.made.runtime },
           notice: {
@@ -341,21 +341,21 @@ describe('execMechNotices', () => {
         });
       };
       then('the person is told, and it goes only once printed', async () => {
-        putMark();
+        putNote();
         const waits = await seat.tell('14:09', 'first', 'brain');
         expect(waits.person).toContain('was lost');
         expect(waits.brain).not.toContain('was lost');
-        expect(getAllMarks()).toEqual(['write-lost']);
+        expect(getAllNotes()).toEqual(['write-lost']);
         const { person } = await seat.tell('14:10', 'later');
         expect(person).toContain('was lost');
-        expect(getAllMarks()).toEqual([]);
+        expect(getAllNotes()).toEqual([]);
       });
       then('a clone that boots hears it, and takes it away', async () => {
-        putMark();
+        putNote();
         const { brain, person } = await seat.tell('14:11', 'boot');
         expect(brain).toContain('was lost');
         expect(person).toEqual('');
-        expect(getAllMarks()).toEqual([]);
+        expect(getAllNotes()).toEqual([]);
       });
     });
     when('[t2] an init failed in our own code', () => {
@@ -369,7 +369,7 @@ describe('execMechNotices', () => {
         });
         for (const at of ['14:13', '14:14'])
           expect((await seat.tell(at, 'first')).brain).toContain('rhx init');
-        expect(getAllMarks()).toEqual(['init-failed']);
+        expect(getAllNotes()).toEqual(['init-failed']);
       });
     });
   });

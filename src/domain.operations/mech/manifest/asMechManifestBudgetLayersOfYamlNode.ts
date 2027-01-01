@@ -38,7 +38,7 @@ const DISK_FIX =
   'it would fence each skill here that has none. write it on the skill that fills the disk';
 
 /**
- * .what = a role's or a repo's `budget:`, or a cap of one trigg → its sum, its default, and its maximum
+ * .what = a role's or a repo's `budget:`, or a limit of one trigg → its sum, its default, and its maximum
  * .why = a key with no layer in front is the maximum. it goes there as it is read, so no other part
  *   knows of the short form
  *

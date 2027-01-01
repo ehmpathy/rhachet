@@ -115,7 +115,7 @@ export const getAllMechNoticesOfHangs = (
     return [
       {
         about: slug,
-        mark: null,
+        lastAsk: null,
         to: 'brain',
         stand: 'tell',
         files: [],
@@ -130,8 +130,8 @@ export const getAllMechNoticesOfHangs = (
               `it runs since ${since} · ${asMechFigureText({ figure: age })} so far, with no time.wall to end it`,
               blocked,
               isGone
-                ? `fix: kill ${slug.split('-').at(-1)}, since ${name} is here no more, and no budget can be put on it`
-                : `fix: give it a time.wall in ${asMechFileOfHome({ skill, home })}, then run rhx init, which puts this one under it too`,
+                ? `fix = kill ${slug.split('-').at(-1)}, since ${name} is here no more, and no budget can be put on it`
+                : `fix = give it a time.wall in ${asMechFileOfHome({ skill, home })}, then run rhx init, which puts this one under it too`,
             ],
           },
         },

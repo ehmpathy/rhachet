@@ -39,7 +39,7 @@ export const asMechBudgetValuesWithinWhole = (input: {
     if (asMechBudgetAmount({ value }) <= asMechBudgetAmount({ value: whole }))
       return value;
 
-    // a mod's cap over a package's own value is what the mod is for, and no one here can lower that value
+    // a mod's limit over a package's own value is what the mod is for, and no one here can lower that value
     const pathWhole = `${ofMaximum === undefined ? 'budget.sum' : 'budget.per.maximum'}.${key}`;
     const at = places[`${path}.${key}`];
     const bound = ofMaximum === undefined ? whole : value;

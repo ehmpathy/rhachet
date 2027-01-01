@@ -9,7 +9,7 @@ import { execSystemctlUser } from '@src/infra/systemd/execSystemctlUser';
 import { getOneSystemdUserDir } from '@src/infra/systemd/getOneSystemdUserDir';
 
 import { join } from 'node:path';
-import { asMechSliceText, type MechSliceCaps } from './asMechSliceText';
+import { asMechSliceText, type MechSliceLimits } from './asMechSliceText';
 import { getAllMechSliceKeysUnkept } from './getAllMechSliceKeysUnkept';
 
 const MOUNT = '/sys/fs/cgroup';
@@ -24,10 +24,15 @@ const LOOKS = { every: { milliseconds: 20 }, most: 50 };
  *   short after its write is finished by the next one
  */
 export const genMechSliceWithinLock = async (
-  input: { tree: string; slice: string; words: string; caps: MechSliceCaps },
+  input: {
+    tree: string;
+    slice: string;
+    words: string;
+    limits: MechSliceLimits;
+  },
   context: { path: string },
 ): Promise<{ node: string; unkept: MechBudgetKey[] }> => {
-  const { slice, caps } = input;
+  const { slice, limits } = input;
   const ask = (args: string[]): Promise<{ stdout: string }> =>
     execSystemctlUser({
       args,
@@ -46,7 +51,7 @@ export const genMechSliceWithinLock = async (
   if (
     found.node !== null &&
     !found.isStale &&
-    getAllMechSliceKeysUnkept({ node: found.node, caps }).length === 0
+    getAllMechSliceKeysUnkept({ node: found.node, limits }).length === 0
   )
     return { node: found.node, unkept: [] };
 
@@ -63,7 +68,7 @@ export const genMechSliceWithinLock = async (
 
   // the new figures bind once the kernel has them, and that is after systemd says that it is done
   for (let looks = 1; ; looks++) {
-    const unkept = getAllMechSliceKeysUnkept({ node, caps });
+    const unkept = getAllMechSliceKeysUnkept({ node, limits });
     if (unkept.length === 0 || looks >= LOOKS.most) return { node, unkept };
     await sleep(LOOKS.every);
   }

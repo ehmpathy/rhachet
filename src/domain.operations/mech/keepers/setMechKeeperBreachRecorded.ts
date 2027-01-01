@@ -8,7 +8,7 @@ import type { MechBoxCompiled } from '@src/domain.operations/mech/budget/asMechS
 import { getOneActorOfClone } from '@src/domain.operations/mech/invocation/getOneActorOfClone';
 import { asMechRecordText } from '@src/domain.operations/mech/ledger/asMechRecordText';
 import { asMechRecordTree } from '@src/domain.operations/mech/ledger/asMechRecordTree';
-import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
+import { setMechLedgerWithinLimit } from '@src/domain.operations/mech/ledger/setMechLedgerWithinLimit';
 import { getOneMechBoxUse } from '@src/domain.operations/mech/report/getOneMechBoxUse';
 import { setMechStrikeRecorded } from '@src/domain.operations/mech/strike/setMechStrikeRecorded';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
@@ -90,7 +90,7 @@ export const setMechKeeperBreachRecorded = async (
     context,
   );
 
-  // a strike has a mark of its own. what struck no one is told by this alone
+  // a strike has a note of its own. what struck no one is told by this alone
   if (breach.kind === 'spared')
     daoMechNotice.set({
       place: { tree, runtime: dir },
@@ -108,7 +108,7 @@ export const setMechKeeperBreachRecorded = async (
 
   // all of it is on record by now, so a disk that refuses this look loses naught: the next one that is due has it
   if (check === 'due')
-    await setMechLedgerWithinCap({ now }, context).catch((error: unknown) => {
+    await setMechLedgerWithinLimit({ now }, context).catch((error: unknown) => {
       if (asDiskRefusalOrNull({ error }) === null) throw error;
     });
 };

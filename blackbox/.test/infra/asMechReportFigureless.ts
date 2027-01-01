@@ -4,7 +4,7 @@
  */
 export const asMechReportFigureless = (text: string): string =>
   text
-    .replace(/ · 👀.*/g, '')
+    .replace(/ · 👉.*/g, '')
     .replace(/(?:[KMG]iB|CORE|TASK) [\d.]+/g, '<quant>')
     .replace(/\b[\d.]+m?s\b/g, '<span>')
     .replace(/(?:under )?[\d.]+%/g, '<share>');

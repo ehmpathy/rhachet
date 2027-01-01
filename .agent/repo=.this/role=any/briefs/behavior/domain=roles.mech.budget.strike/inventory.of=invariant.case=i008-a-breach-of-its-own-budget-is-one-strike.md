@@ -14,7 +14,7 @@ own fault never strikes. this is the one home of which acts strike:
 | a breach in a keeper's box, past its own ram or its own `proc.depth`, its own invocation at work or not, found by the next invocation of rhachet or by that one as it ends | one per breach, however many processes it cost: those ended less than a minute after its first are of that breach (F327), and for the depth it is one per time the box is ended (F329); on the keeper, at the time of each. that invocation's own record has no strike, so none counts twice (F170). where the box kept no times: one for the read, which says how many processes were ended (F132) |
 | the same box, ended by a full `budget.sum` above it, or by a host out of ram | none; recorded, and told once (F325, F327) |
 | a container's own limit, met inside the box | none: docker tells of it (F327) |
-| an invocation whose process the kernel ends since the host is out of ram, with no cap of ours met | none (F327) |
+| an invocation whose process the kernel ends since the host is out of ram, with no limit of ours met | none (F327) |
 | a hook ended at the `timeout` it declared, or just before the brain would end it, with no budget broken | none (F168) |
 | a sock event whose every try is cancelled at a budget | one, at its last try; none for each earlier try. an event set for a clone strikes for that clone alone |
 | a sock event whose invocation ends by itself with a bad exit | none, however many tries (F131) |
@@ -26,7 +26,7 @@ own fault never strikes. this is the one home of which acts strike:
 | a refused invokee | none on the invoker |
 | a flood past a stream's event rate | none: refused and recorded |
 | an invocation slowed by an `iron.*.rate` | none: a rate slows, always (F88) |
-| an invocation no cap reaches (`[i003]`) | none |
+| an invocation no limit reaches (`[i003]`) | none |
 
 ## .baseline
 
@@ -46,7 +46,7 @@ own fault never strikes. this is the one home of which acts strike:
 ## .break paths
 
 - two invokers that each strike one invocation · a retry of the write that appends twice · a slowed invocation read as a breach · a
-  shared cap, a full host, or a flood, that strikes · one leak that ends three workers, read as three breaches
+  shared limit, a full host, or a flood, that strikes · one leak that ends three workers, read as three breaches
 
 ## .demo
 

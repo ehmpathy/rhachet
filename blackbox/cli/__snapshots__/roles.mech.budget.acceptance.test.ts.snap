@@ -8,7 +8,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill nap.long
+   └─ fix = have it end sooner; see rhx roles mech cost --skill nap.long
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -21,7 +21,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix: cut its cost; see rhx roles mech cost --skill burn.cpu
+   └─ fix = cut its cost; see rhx roles mech cost --skill burn.cpu
       └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -32,7 +32,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ trigg = call
    ├─ key = iron.ram.size MiB 64 · measured <size> at <span> of wall
    ├─ strike = 1 of 3 in 1h
-   └─ fix: have less in memory at once: stream a file, never read it whole; see rhx roles mech cost --skill eat.ram
+   └─ fix = have less in memory at once: stream a file, never read it whole; see rhx roles mech cost --skill eat.ram
       └─ raise iron.ram.size in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -44,7 +44,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ key = proc.depth TASK 16 · measured TASK 16 at <span> of wall
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
-   └─ fix: start fewer processes at once; see rhx roles mech cost --skill fork.many
+   └─ fix = start fewer processes at once; see rhx roles mech cost --skill fork.many
       └─ raise proc.depth in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -56,7 +56,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ key = iron.disk.size MiB 1 · measured <size> at <span> of wall
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
-   └─ fix: write less, or delete what it is done with; see rhx roles mech cost --skill fill.disk
+   └─ fix = write less, or delete what it is done with; see rhx roles mech cost --skill fill.disk
       └─ raise iron.disk.size in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -69,7 +69,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill nap.unnamed
+   └─ fix = have it end sooner; see rhx roles mech cost --skill nap.unnamed
       └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -81,7 +81,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ orphan = pid <pid> · left-child-77 60
    ├─ killed = 1 process
    ├─ strike = 1 of 3 in 1h
-   └─ fix: end what it starts, before it ends itself
+   └─ fix = end what it starts, before it ends itself
       ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
          └─ skills: { leave.child: { keeper: { reason: '<why it must live on>' } } }
@@ -96,12 +96,12 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ one has that room
    │  └─ skill://repo=.this/role=any/skill=nap.short · call · alive since <when>, <age>
    ├─ strike = 1 of 3 in 1h
-   └─ fix: call it once and share the result; see rhx roles mech cost --skill nap.short
+   └─ fix = call it once and share the result; see rhx roles mech cost --skill nap.short
       └─ raise proc.width in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
 
-exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t9] the repo writes a budget of its own, with no init then: it caps the very next call 1`] = `
+exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for each of its skills when: [t9] the repo writes a budget of its own, with no init then: it limits the very next call 1`] = `
 "✋ ConstraintError: nap.short was cancelled at its budget
    ├─ skill = skill://repo=.this/role=any/skill=nap.short
    ├─ trigg = call
@@ -109,8 +109,8 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 2 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill nap.short
-      └─ this repo's own cap on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+   └─ fix = have it end sooner; see rhx roles mech cost --skill nap.short
+      └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
 "
 `;
 
@@ -121,35 +121,35 @@ exports[`roles.mech.budget.acceptance given: [case5] a role with room for one at
    ├─ one has that room
    │  └─ skill://repo=.this/role=any/skill=nap.till.go · call · alive since <when>, <age>
    ├─ strike = none, since it is not at fault
-   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+   └─ fix = retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
 "
 `;
 
-exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a cap on all its ram when: [t0] a skill uses up its repo's, beside a small one then: it is ended, and told whose cap it was 1`] = `
+exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a limit on all its ram when: [t0] a skill uses up its repo's, beside a small one then: it is ended, and told whose limit it was 1`] = `
 "✋ ConstraintError: eat.ram had more than half of the ram that this repo's live invocations may have together, so it was stopped
    ├─ skill = skill://repo=.this/role=any/skill=eat.ram
    ├─ trigg = call
    ├─ budget = this repo's budget.sum of iron.ram.size · the most it ever had at once MiB 64
    ├─ of that, this invocation had <size>
    ├─ strike = none, since it broke no budget of its own
-   └─ fix: have less in memory at once; see rhx roles mech statistics --by skill for who fills it
+   └─ fix = have less in memory at once; see rhx roles mech statistics --by skill for who fills it
       └─ and give it an iron.ram.size of its own in .agent/repo=.this/role=any/mech.yml, so that it ends by that and not by the sum
 "
 `;
 
-exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a cap on all its ram when: [t1] a skill uses up its role's, beside a small one then: it is ended, and told whose cap it was 1`] = `
+exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a limit on all its ram when: [t1] a skill uses up its role's, beside a small one then: it is ended, and told whose limit it was 1`] = `
 "✋ ConstraintError: eat.ram had more than half of the ram that the any role's live invocations may have together, so it was stopped
    ├─ skill = skill://repo=.this/role=any/skill=eat.ram
    ├─ trigg = call
    ├─ budget = the any role's budget.sum of iron.ram.size · the most it ever had at once MiB 64
    ├─ of that, this invocation had <size>
    ├─ strike = none, since it broke no budget of its own
-   └─ fix: have less in memory at once; see rhx roles mech statistics --by skill for who fills it
+   └─ fix = have less in memory at once; see rhx roles mech statistics --by skill for who fills it
       └─ and give it an iron.ram.size of its own in .agent/repo=.this/role=any/mech.yml, so that it ends by that and not by the sum
 "
 `;
 
-exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a cap on all its ram when: [t2] three fill up their role's together, each with a third then: one is ended, and told that it was not at fault 1`] = `
+exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a limit on all its ram when: [t2] three fill up their role's together, each with a third then: one is ended, and told that it was not at fault 1`] = `
 "✋ ConstraintError: the any role's live invocations passed their ram budget, so this invocation stopped
    ├─ skill = skill://repo=.this/role=any/skill=soak.board
    ├─ trigg = call
@@ -157,6 +157,6 @@ exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, wi
    ├─ of that, this invocation had <size>
    ├─ <who has that room>
    ├─ strike = none, since the any role's share of the box was full; this skill was not at fault
-   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+   └─ fix = retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
 "
 `;

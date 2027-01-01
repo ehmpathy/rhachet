@@ -1,7 +1,7 @@
 # howto.recover-when-rhachet-is-at-fault
 
 a mech fault is sometimes rhachet's own, or its box's: a strike the skill did not earn, a marker that will not read, a
-full event ledger, a box that cannot cap. each has a command. none of these faults ever blocks `rhx init`,
+full event ledger, a box that cannot limit. each has a command. none of these faults ever blocks `rhx init`,
 `rhx enroll`, or a brain's boot: those exit 0, skip what is broken, and name the fix.
 
 ## .1 a false strike
@@ -42,21 +42,21 @@ evicts only events that are done. so each is owed an invocation.
    with `rhx del sock://github.events --status failed`
 6. a sender keeps its event and retries: a `set` whose `exid` was kept reads `repeat`, so it runs once
 
-the cap is rhachet's own, `'MiB 10'` per stream, the same for every sock. a role that needs more reports it upstream.
+the limit is rhachet's own, `'MiB 10'` per stream, the same for every sock. a role that needs more reports it upstream.
 
 ## .4 an unwatched box
 
-a box with no delegated cgroup (ci, a container, an ssh login) cannot cap an invocation. each invocation goes on with no limit,
+a box with no delegated cgroup (ci, a container, an ssh login) cannot limit an invocation. each invocation goes on with no limit,
 and its record says `unwatched`. where a budget reaches the invocation, one stderr line names the cause, and the next stop, or a boot before
 it, names it once more; where none does, naught is said. a quarantine marker still refuses there.
 
-1. see where the shell sits: `cat /proc/self/cgroup`. an invocation is capped only under `user@<uid>.service`; an ssh login sits
+1. see where the shell sits: `cat /proc/self/cgroup`. an invocation is limited only under `user@<uid>.service`; an ssh login sits
    beside it, in `session-<n>.scope`
 2. move the seat, with no root: start it from tmux, or via `systemd-run --user --scope bash`
-3. in ci or a container, accept it: invocations are measured in the ledger, and no cap applies. no crons or tree socks
+3. in ci or a container, accept it: invocations are measured in the ledger, and no limit applies. no crons or tree socks
    install there; `rhx init --mechs crons` exits 0 and names the skip
 
-on any other box, one cap may be beyond its kernel (a disk key on an old one). the skill runs, its other caps bind, its
+on any other box, one limit may be beyond its kernel (a disk key on an old one). the skill runs, its other limits bind, its
 record names that key, and the next stop, or a boot before it, names it once. drop the key, or accept it.
 
 ⇒ see also: `howto.declare-a-mech.md`, and `../domain=roles.mech.skills.keepers/define.keeper.md` for a process that

@@ -96,7 +96,7 @@ describe('mech.gate, a keeper', () => {
     const gate = useGate('keeper-up', 'systemd');
 
     when('[t0] it is called', () => {
-      then('it returns, and the server is up in its box, capped', async () => {
+      then('it returns, and the server is up in its box, limited', async () => {
         const said = await gate.invoke({
           skill: TESTDB,
           does: 'setsid sleep 301 > /dev/null & echo up',

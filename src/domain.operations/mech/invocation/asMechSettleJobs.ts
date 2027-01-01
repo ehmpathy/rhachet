@@ -11,7 +11,7 @@ import type { MechGateTrigg } from './gate/asMechGateArgs';
  * .what = one job that a settler is given
  *
  * .note = `invocation`: pay all that is owed of that one. `ledger`: the day's file is new, or grew by one
- *   more part, so see that the ledger is within its size. `kills`: a keeper's box broke a cap since it was last
+ *   more part, so see that the ledger is within its size. `kills`: a keeper's box broke a limit since it was last
  *   read, or is to be shut and isn't. `unwatched`: a hook that ran with no gate, so no one but its dispatcher
  *   knows of it. `awake`: at each of these widths a place is free by now, or an invocation is over, and a sock's
  *   event waits there for that

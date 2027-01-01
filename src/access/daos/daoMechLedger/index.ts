@@ -109,7 +109,7 @@ export const daoMechLedger = {
       onRecord: (record: MechLedgerRecord) => void,
     ): Promise<void> => {
       const { scope, reach = 'own' } = input;
-      const marks =
+      const needles =
         scope.kind === 'tree'
           ? [
               ...[scope.tree, scope.tree8].flatMap((name) => [
@@ -142,7 +142,8 @@ export const daoMechLedger = {
         });
         for await (const line of lines) {
           // whose worktree it is of can be told before it is parsed, which is the slow part
-          if (marks && !marks.some((mark) => line.includes(mark))) continue;
+          if (needles && !needles.some((needle) => line.includes(needle)))
+            continue;
           const record = asMechLedgerRecordOfLine({ line });
           if (!record) continue;
           const at = toMillisecondsSinceEpoch(record.occurredAt);
@@ -163,7 +164,7 @@ export const daoMechLedger = {
      * .note = the newest file first, since who asks was most often told that name a moment ago
      */
     one: async (input: { slug: string }): Promise<MechLedgerRecord | null> => {
-      const mark = `"slug":${JSON.stringify(input.slug)}`;
+      const needle = `"slug":${JSON.stringify(input.slug)}`;
       for (const part of daoMechLedger.parts.get.all().reverse()) {
         const stream = createReadStream(join(asDir(), part.name), 'utf8');
         const lines = createInterface({
@@ -172,7 +173,7 @@ export const daoMechLedger = {
         });
         try {
           for await (const line of lines) {
-            if (!line.includes(mark)) continue;
+            if (!line.includes(needle)) continue;
             const record = asMechLedgerRecordOfLine({ line });
             if (record && 'slug' in record && record.slug === input.slug)
               return record;

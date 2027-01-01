@@ -1,5 +1,5 @@
 //! .what = the write counter of one invocation with a disk key: each write waits here till there is room for it, and its rate is paid
-//! .why  = the kernel has no cap on a dir that needs no root. so the gate is asked of each write before it lands, and answers from
+//! .why  = the kernel has no limit on a dir that needs no root. so the gate is asked of each write before it lands, and answers from
 //!   the loop it sleeps in anyway: its clocks and its signals go on, however long a scan takes
 #![forbid(unsafe_code)]
 
@@ -32,8 +32,8 @@ pub struct Disk {
     /// the skill's own, its role's, and its repo's: each write is for all three
     counts: [Count; 3],
     written_before: [u64; 3],
-    size_cap: Option<u64>,
-    rate_cap: Option<u64>,
+    size_limit: Option<u64>,
+    rate_limit: Option<u64>,
     /// each file that it was handed open, by its number. they are open here, so no new file ever has one of these
     handed: Vec<(u64, u64)>,
     handed_open: Vec<File>,
@@ -151,15 +151,15 @@ impl Disk {
             count(&role, all_of(&role))?,
             count("repo", all_of("*"))?,
         ];
-        counts[1].keep_caps(&whose.budgets.of_sum(&role));
-        counts[2].keep_caps(&whose.budgets.of_sum("*"));
+        counts[1].keep_limits(&whose.budgets.of_sum(&role));
+        counts[2].keep_limits(&whose.budgets.of_sum("*"));
 
         let ram = sys::file_in_ram().and_then(|file| file.metadata());
         Ok(Disk {
             written_before: [0, counts[1].written(), counts[2].written()],
             counts,
-            size_cap: limits.count(Key::DiskSize),
-            rate_cap: limits.count(Key::DiskRate),
+            size_limit: limits.count(Key::DiskSize),
+            rate_limit: limits.count(Key::DiskRate),
             handed: handed.iter().filter_map(number_of).collect(),
             handed_open: handed,
             ram: ram.ok().and_then(|stat| Some(stat.dev())),
@@ -278,7 +278,7 @@ impl Disk {
     /// room in each of the three, or in none; and then which one has none
     fn take(&self, bytes: u64) -> Result<(), usize> {
         for (at, count) in self.counts.iter().enumerate() {
-            if !count.take(bytes, self.size_cap_at(at)) {
+            if !count.take(bytes, self.size_limit_at(at)) {
                 for taken in &self.counts[..at] {
                     taken.give_back(bytes);
                 }
@@ -288,10 +288,10 @@ impl Disk {
         Ok(())
     }
 
-    fn size_cap_at(&self, at: usize) -> Option<u64> {
+    fn size_limit_at(&self, at: usize) -> Option<u64> {
         match at {
-            0 => self.size_cap,
-            _ => self.counts[at].size_cap(),
+            0 => self.size_limit,
+            _ => self.counts[at].size_limit(),
         }
     }
 
@@ -303,13 +303,13 @@ impl Disk {
         }
         let now = sys::awake_ns();
         let mut own = now;
-        if let Some(rate) = self.rate_cap {
+        if let Some(rate) = self.rate_limit {
             own = self.spent_till.max(now);
             self.spent_till = own + span_of(bytes, rate);
         }
         let mut sum = now;
         for count in &self.counts[1..] {
-            if let Some(rate) = count.rate_cap() {
+            if let Some(rate) = count.rate_limit() {
                 sum = sum.max(count.spend(bytes, rate));
             }
         }
@@ -376,7 +376,7 @@ impl Disk {
                 Till::Paid { .. } => None,
             });
             let Some((at, needs)) = next else { return };
-            match self.counts[at].scan(needs, self.size_cap_at(at), &self.nodes) {
+            match self.counts[at].scan(needs, self.size_limit_at(at), &self.nodes) {
                 Ok(scan) => self.scan = Some((at, scan)),
                 // no child could be made, so no one can say whether there is room
                 Err(_) => self.refuse_all_at(at),
@@ -411,7 +411,7 @@ impl Disk {
         let mut full = None;
         for waiter in self.waiters_that(|waiter| waiter.till == Till::Scanned(at)) {
             let with_it = there.saturating_add(self.growth_of(&waiter.asked, waiter.bytes));
-            if self.size_cap_at(at).is_none_or(|cap| with_it <= cap) {
+            if self.size_limit_at(at).is_none_or(|limit| with_it <= limit) {
                 self.pass_or_wait(waiter.asked, waiter.bytes);
                 continue;
             }
@@ -427,8 +427,8 @@ impl Disk {
     }
 
     fn full_at(&self, at: usize, bytes: u64) -> Full {
-        let by = match self.size_cap_at(at) {
-            Some(cap) if self.written > cap / 2 => SpentBy::Itself,
+        let by = match self.size_limit_at(at) {
+            Some(limit) if self.written > limit / 2 => SpentBy::Itself,
             _ => SpentBy::Peers,
         };
         let how = match at {
@@ -458,7 +458,7 @@ impl Disk {
             own: use_of(0),
             role: use_of(1),
             repo: use_of(2),
-            slowed_us: self.rate_cap.and(Some(slowed_ns / 1000)),
+            slowed_us: self.rate_limit.and(Some(slowed_ns / 1000)),
         }
     }
 
@@ -596,14 +596,14 @@ mod tests {
     use super::*;
     use std::io::{Read, Write};
 
-    /// a counter with no caps, over a dir of its own
+    /// a counter with no limits, over a dir of its own
     fn disk_in(dir: &Path) -> Disk {
         let count = |name: &str| Count::at(dir.join(name), Vec::new()).expect("a count");
         Disk {
             counts: [count("own"), count("role"), count("repo")],
             written_before: [0; 3],
-            size_cap: None,
-            rate_cap: None,
+            size_limit: None,
+            rate_limit: None,
             handed: Vec::new(),
             handed_open: Vec::new(),
             ram: None,

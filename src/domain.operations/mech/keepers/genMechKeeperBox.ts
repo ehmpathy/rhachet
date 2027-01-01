@@ -7,7 +7,7 @@ import { MechKeeperBox } from '@src/domain.objects/mech/MechKeeperBox';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import type { MechBoxCompiled } from '@src/domain.operations/mech/budget/asMechSlicesOfBudgetsText';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
-import type { MechSliceCaps } from '@src/domain.operations/mech/sum/asMechSliceText';
+import type { MechSliceLimits } from '@src/domain.operations/mech/sum/asMechSliceText';
 import { genMechSliceWithinLock } from '@src/domain.operations/mech/sum/genMechSliceWithinLock';
 import { getOneCgroupUsage } from '@src/infra/cgroup/getOneCgroupUsage';
 import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
@@ -32,7 +32,7 @@ export type MechKeeperBoxMade =
   | { kind: 'quarantined' };
 
 /**
- * .what = the box of a keeper, up and with its caps, for an invocation that is about to start in it; null where
+ * .what = the box of a keeper, up and with its limits, for an invocation that is about to start in it; null where
  *   the skill is no keeper
  * .why = what broke in it since the last read is struck for first, on whoever filled it then. only after that
  *   does this invocation's trigg go on its line, and only where it is this one that fills it (F170, F179)
@@ -91,8 +91,8 @@ export const genMechKeeperBox = (
     if (isEmpty) setLine();
     await setMechKeeperBoxOpenWithinLock(box, context);
 
-    // the caps as they are to be, less a depth that would read as a breach that never was
-    const wanted: MechSliceCaps = {
+    // the limits as they are to be, less a depth that would read as a breach that never was
+    const wanted: MechSliceLimits = {
       'iron.ram.size': box.limits['iron.ram.size']?.value,
       'iron.cpu.rate': box.limits['iron.cpu.rate']?.value,
       'proc.depth': box.limits['proc.depth']?.value,
@@ -103,7 +103,7 @@ export const genMechKeeperBox = (
         tree,
         slice: box.slice,
         words: `rhachet: what ${asMechName({ address: skill })} keeps up`,
-        caps: { ...wanted, 'proc.depth': depth.value },
+        limits: { ...wanted, 'proc.depth': depth.value },
       },
       context,
     );
@@ -124,17 +124,17 @@ export const genMechKeeperBox = (
 /**
  * .what = the depth that the box is given now: as asked, or the one it has, where it had more tasks than asked
  *   already
- * .why = the kernel's figure of the most it ever had never falls. a cap below that would strike a sound server,
- *   for what it did under the older one. so an empty box is made anew, and any other keeps its cap till then
+ * .why = the kernel's figure of the most it ever had never falls. a limit below that would strike a sound server,
+ *   for what it did under the older one. so an empty box is made anew, and any other keeps its limit till then
  */
 const getOneDepthThatFits = async (
   input: {
     box: MechBoxCompiled;
-    wanted: MechSliceCaps;
+    wanted: MechSliceLimits;
     isEmpty: boolean;
   },
   context: ContextMechKeeper,
-): Promise<{ value: MechSliceCaps['proc.depth']; fits: 'now' | 'later' }> => {
+): Promise<{ value: MechSliceLimits['proc.depth']; fits: 'now' | 'later' }> => {
   const { box, isEmpty } = input;
   const value = input.wanted['proc.depth'];
   const { peak, most } = getOneMechKeeperBoxCounts({ box }, context)?.tasks ?? {

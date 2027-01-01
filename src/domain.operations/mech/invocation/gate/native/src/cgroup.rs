@@ -1,4 +1,4 @@
-//! .what = a node of the kernel's own tree: made, capped, watched, read, ended whole, and taken away
+//! .what = a node of the kernel's own tree: made, limited, watched, read, ended whole, and taken away
 //! .why  = the kernel bounds and counts a node with all that is ever started in it, so no process of an invocation can slip out
 #![forbid(unsafe_code)]
 
@@ -52,7 +52,7 @@ impl Node {
         self.0.is_dir()
     }
 
-    /// this node and each one above it that isn't there, down from `base`, each able to count and cap what is below it. a peer
+    /// this node and each one above it that isn't there, down from `base`, each able to count and limit what is below it. a peer
     /// that is over may take an empty one away as we go through it, so it is tried again
     pub fn make_below(&self, base: &Path) -> io::Result<()> {
         for _ in 1..TRIES {
@@ -82,7 +82,7 @@ impl Node {
         crate::place::taken_is_fine(fs::create_dir(&self.0))
     }
 
-    /// what is below this node is counted and may be capped. it is written only where it isn't so yet
+    /// what is below this node is counted and may be limited. it is written only where it isn't so yet
     fn lets_be_counted(&self) -> io::Result<()> {
         let now = self.text("cgroup.subtree_control").unwrap_or_default();
         let mut lacks = Vec::new();
@@ -118,10 +118,10 @@ impl Node {
         figure_in(&self.text(file)?, name)
     }
 
-    /// the caps of an invocation: each that can't be written comes back, since it binds no one
-    pub fn cap(&self, limits: &Limits) -> Vec<Key> {
+    /// the limits of an invocation: each that can't be written comes back, since it binds no one
+    pub fn limit(&self, limits: &Limits) -> Vec<Key> {
         let mut unkept = Vec::new();
-        for (key, files) in caps_of(limits) {
+        for (key, files) in limits_of(limits) {
             if files
                 .iter()
                 .any(|(file, text)| self.put(file, text).is_err())
@@ -197,11 +197,11 @@ impl Node {
 }
 
 /// what the kernel is told for each key it can keep by itself
-fn caps_of(limits: &Limits) -> Vec<(Key, Vec<(&'static str, String)>)> {
-    let mut caps = Vec::new();
+fn limits_of(limits: &Limits) -> Vec<(Key, Vec<(&'static str, String)>)> {
+    let mut told = Vec::new();
     if let Some(bytes) = limits.count(Key::Ram) {
-        // with swap left on, the kernel would move an invocation past its cap to disk, and the box would thrash
-        caps.push((
+        // with swap left on, the kernel would move an invocation past its limit to disk, and the box would thrash
+        told.push((
             Key::Ram,
             vec![
                 ("memory.max", bytes.to_string()),
@@ -211,12 +211,12 @@ fn caps_of(limits: &Limits) -> Vec<(Key, Vec<(&'static str, String)>)> {
         ));
     }
     if let Some(tasks) = limits.count(Key::Depth) {
-        caps.push((Key::Depth, vec![("pids.max", tasks.to_string())]));
+        told.push((Key::Depth, vec![("pids.max", tasks.to_string())]));
     }
     if let Some(rate) = limits.count(Key::CpuRate) {
-        caps.push((Key::CpuRate, vec![("cpu.max", cpu_max_of(rate))]));
+        told.push((Key::CpuRate, vec![("cpu.max", cpu_max_of(rate))]));
     }
-    caps
+    told
 }
 
 /// a rate in thousandths of a core → a quota per period, in µs. the kernel takes no quota below 1 ms, so a small
@@ -226,7 +226,7 @@ pub fn cpu_max_of(rate: u64) -> String {
     format!("{} {period}", (rate * period / 1000).max(1000))
 }
 
-/// a cap of ram as the kernel keeps it, which is by whole pages
+/// a limit of ram as the kernel keeps it, which is by whole pages
 pub fn whole_pages_of(bytes: u64) -> u64 {
     const PAGE: u64 = 4096;
     bytes / PAGE * PAGE

@@ -4,10 +4,10 @@ import { getOneCgroupText } from './getOneCgroupText';
  * .what = how often ram ran out in one node, since it was made
  */
 export interface CgroupOoms {
-  /** how many processes the kernel ended in it, however deep, whichever cap or host that was for */
+  /** how many processes the kernel ended in it, however deep, whichever limit or host that was for */
   killed: number;
 
-  /** how often its own cap was met, and how often one below it was */
+  /** how often its own limit was met, and how often one below it was */
   met: { own: number; below: number };
 }
 
@@ -16,7 +16,7 @@ export interface CgroupOoms {
  * .why = that count outlives whoever was there to see it, so what broke in the night is read by day
  *
  * .note = `memory.events` has all below it, and `memory.events.local` the node alone. so the two apart tell
- *   whose cap it was
+ *   whose limit it was
  */
 export const getOneCgroupOoms = (input: {
   node: string;

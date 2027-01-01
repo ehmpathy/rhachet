@@ -2,7 +2,7 @@
 
 > a **mech** is a way into a role's work that rhachet runs and watches. each is a **skill** or a **trigg**. a skill is the
 > work. a trigg is what sets one to run: a hook, a cron, or a sock. a skill that leaves a process alive on purpose is a
-> **keeper**. every invocation is measured, and one that a budget reaches is capped, struck, and quarantined by it. each is
+> **keeper**. every invocation is measured, and one that a budget reaches is limited, struck, and quarantined by it. each is
 > recorded as its skill, on what ran it, never by the process it runs.
 >
 > note: not `keyrack.mech`, a credential transform. the two share only a word; a bare "mech" in prose means `roles.mech`.
@@ -110,7 +110,7 @@ every trigg has five keys: `kind`, `source`, `filter`, `invoke`, `budget`. it ha
 | `define.who-a-fault-blocks.md` | each fault by whose role it is: what blocks, and what only names it. enrollment never blocks |
 | `howto.recover-when-rhachet-is-at-fault.md` | a false strike, a corrupt marker, a full event ledger, an unwatched box, each with its command |
 | `define.the-cli-nests-as-the-domain-does.md` | the cli tree, `rhx get <address>`, the flags of each verb, and the glyphs |
-| `../domain=roles.mech.budget/define.mech-yml-layers.md` | the files, who writes each, which value wins, and what each key caps |
+| `../domain=roles.mech.budget/define.mech-yml-layers.md` | the files, who writes each, which value wins, and what each key limits |
 | `../domain=roles.mech.budget/define.strike-and-quarantine.md` | what strikes, the third strike, its reach, the lift, the marker, the mech ledger |
 | `../domain=roles.mech.budget/philosophy.a-budget-ratchets-practice.md` | why a budget nudges authors toward the paved path |
 | `../domain=roles.mech.skills/catalog.of=mech.kind=skill.md` | a skill: its invocation, its rules, its budget |

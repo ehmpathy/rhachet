@@ -91,7 +91,7 @@ pub fn compile(tree: &Path) -> Settled {
     run_peer(tree, &["mech", "compile"], "", limits::SETTLE_WALL.span())
 }
 
-/// have systemd make these slices of that worktree's sums, or cap them anew
+/// have systemd make these slices of that worktree's sums, or limit them anew
 pub fn slice(tree: &Path, names: &[String]) -> Settled {
     let mut words = vec!["mech", "slice", "--slice"];
     words.extend(names.iter().flat_map(|name| [name.as_str()]));

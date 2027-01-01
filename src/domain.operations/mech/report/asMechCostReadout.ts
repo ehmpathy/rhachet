@@ -68,14 +68,14 @@ const asNodeOfMech = (
       ...mech.unkept.flatMap(({ key, by }) => [
         by === 'keeper'
           ? `${key} of its package isn't kept, since keepers take no disk limit yet`
-          : `this repo's ${key} cap on ${mech.trigg} doesn't bind its box, which is one for every trigg`,
+          : `this repo's ${key} limit on ${mech.trigg} doesn't bind its box, which is one for every trigg`,
       ]),
       ...asNodesOfLeft({ mech }, context),
     ],
   };
 };
 
-/** one that is of the box says so: its caps bind all that is in there together */
+/** one that is of the box says so: its limits bind all that is in there together */
 const asNameOfKey = (one: MechCostOfKey): string =>
   one.of === 'box' ? `${one.key}, of its box` : one.key;
 
@@ -87,11 +87,11 @@ const LAYERS: Record<MechBudgetFrom, string> = {
   'repo.per.default': " from this repo's budget.per.default",
   'role.per.maximum': " from its role's budget.per.maximum",
   'repo.per.maximum': " from this repo's budget.per.maximum",
-  'repo.trigg': " from this repo's cap on that trigg",
+  'repo.trigg': " from this repo's limit on that trigg",
 };
 
 const asTextOfKey = (one: MechCostOfKey): string => {
-  const { budget, p95, max, mark, slowed, key } = one;
+  const { budget, p95, max, callout, slowed, key } = one;
   const isRate = MECH_BUDGET_KEYS[key].answer === 'spread';
   return [
     budget
@@ -107,19 +107,19 @@ const asTextOfKey = (one: MechCostOfKey): string => {
     ...(slowed !== null && toMilliseconds(slowed) > 0
       ? [`it slowed them for ${asMechFigureText({ figure: slowed })} in all`]
       : []),
-    ...(mark === null ? [] : [asTextOfMark({ mark })]),
+    ...(callout === null ? [] : [asTextOfCallout({ callout })]),
   ].join(' · ');
 };
 
-const asTextOfMark = (input: {
-  mark: NonNullable<MechCostOfKey['mark']>;
+const asTextOfCallout = (input: {
+  callout: NonNullable<MechCostOfKey['callout']>;
 }): string => {
-  const { mark } = input;
-  if (mark.kind === 'near-by-cache')
-    return `${asMechFigureText({ figure: mark.cache })} of it file cache, which more ram would only fill again`;
-  return mark.kind === 'near'
-    ? `👀 near, at ${Math.round(mark.share * 100)}% of its budget`
-    : `👀 far above, at ${Math.round(mark.times * 10) / 10}x the max`;
+  const { callout } = input;
+  if (callout.kind === 'near-by-cache')
+    return `${asMechFigureText({ figure: callout.cache })} of it file cache, which more ram would only fill again`;
+  return callout.kind === 'near'
+    ? `👉 near, at ${Math.round(callout.share * 100)}% of its budget`
+    : `👉 far above, at ${Math.round(callout.times * 10) / 10}x the max`;
 };
 
 /** a limit is told as its author wrote it */
@@ -151,7 +151,7 @@ const asNodesOfLeft = (
     : 'once a budget reaches it, each is ended, and the skill struck';
   return [
     {
-      text: `👀 left a process alive in ${leftIn} of ${invocations} · ${left
+      text: `👉 left a process alive in ${leftIn} of ${invocations} · ${left
         .flatMap(({ program, count }) => [`${program} (${count})`])
         .join(', ')}`,
       below: [
@@ -187,7 +187,7 @@ const asNodeOfSums = (input: MechCost['sums'][number]): TreeNode => {
         {
           text: `${one.key.padEnd(wide)} = ${asTextOfSum(one)}`,
 
-          // a cap on the disk is of some skills alone, so it says of which
+          // a limit on the disk is of some skills alone, so it says of which
           below:
             one.budget !== null && one.counts.what === 'dirs'
               ? one.counts.skills.flatMap((skill) => [`counts ${skill}`])

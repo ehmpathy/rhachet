@@ -135,7 +135,7 @@ describe('setMechKeeperStrikes', () => {
         expect((await look())?.breaches).toEqual([]);
         expect(getAllStrikes()).toHaveLength(1);
       });
-      then('the next stop is left a mark of it', () => {
+      then('the next stop is left a note of it', () => {
         const { tree, dir } = sample.get().context.tree;
         expect(
           daoMechNotice.get

@@ -102,7 +102,7 @@ impl Limits {
     }
 }
 
-/// a keeper's box: the slice it is, and the caps on it
+/// a keeper's box: the slice it is, and the limits on it
 pub struct BoxOfMech {
     pub slice: String,
     pub limits: Limits,
@@ -310,7 +310,7 @@ mod tests {
         let budgets = Budgets::of_text(TEXT);
         let limits = budgets.of_invocation(&ask("skill://repo=a/role=b/skill=c", "cron://PT1H"));
         assert_eq!(limits.count(Key::Ram), Some(64));
-        assert_eq!(limits.get(Key::Ram).expect("a cap").layer, "skill");
+        assert_eq!(limits.get(Key::Ram).expect("a limit").layer, "skill");
         // and this gate asks for a file of its own form
         assert!(!budgets.is_of_now(Path::new("/")));
     }

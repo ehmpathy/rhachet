@@ -35,7 +35,7 @@ export const asMechKeysUnkeptText = (input: {
             text: `${ofDisk.join(', ')} · kept only by a kernel that can fence and count what a skill writes`,
             below: [
               `kernel = ${input.kernel}`,
-              'fix: run it on linux 6.2 or later, on x64',
+              'fix = run it on linux 6.2 or later, on x64',
             ],
           },
         ]
@@ -45,14 +45,14 @@ export const asMechKeysUnkeptText = (input: {
           {
             text: `${ofRest.join(', ')} · not set by systemd, or what is up here is past it already`,
             below: [
-              'fix: run it again, since each start asks anew. where that says the same, see systemctl --user status',
+              'fix = run it again, since each start asks anew. where that says the same, see systemctl --user status',
             ],
           },
         ]
       : []),
   ];
   return asMechToldText({
-    head: `🟡 rhx ${asMechName({ address: input.skill })} ran without ${keys.length === 1 ? first : `${keys.length} of its limits`}, since this box did not keep ${keys.length === 1 ? 'it' : 'them'}`,
+    head: `👉 rhx ${asMechName({ address: input.skill })} ran without ${keys.length === 1 ? first : `${keys.length} of its limits`}, since this box did not keep ${keys.length === 1 ? 'it' : 'them'}`,
     skill: input.skill,
     trigg: input.trigg,
     nodes: [

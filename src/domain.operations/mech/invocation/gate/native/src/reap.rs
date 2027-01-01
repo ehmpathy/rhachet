@@ -236,7 +236,7 @@ fn unsettled_notice(told: &Told, now_ns: u64) -> String {
             "   ├─ cause = rhachet's own settler failed at it {} times\n",
             limits::SETTLE_TRIES.count
         ),
-        "   └─ fix: install rhachet anew. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues\n"
+        "   └─ fix = install rhachet anew. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues\n"
             .to_string(),
     ]
     .concat();

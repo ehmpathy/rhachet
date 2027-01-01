@@ -336,7 +336,7 @@ describe('asMechTriggsPlan', () => {
 
   given('[case3] an init has rewritten one', () => {
     when('[t0] it is asked again', () => {
-      then('each stays, by every mark it now has', () => {
+      then('each stays, by every hash it now has', () => {
         const view = genSampleMechTriggsView({
           declared: [{ ...reviewEdited, role: SURFER }],
           roles: read(SURFER),

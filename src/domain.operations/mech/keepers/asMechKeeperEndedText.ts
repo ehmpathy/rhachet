@@ -28,7 +28,7 @@ export const asMechKeeperEndedText = (input: {
     },
     'host-kill': {
       why: 'this box ran out of ram',
-      fix: `cap whatever fills the box by its own iron.ram.size, so the kernel ends that and not ${name}`,
+      fix: `limit whatever fills the box by its own iron.ram.size, so the kernel ends that and not ${name}`,
     },
   }[cause];
   return [
@@ -38,7 +38,7 @@ export const asMechKeeperEndedText = (input: {
         `skill = ${skill}`,
         `at = ${occurredAt}`,
         `strike = none, since ${name} was not at fault`,
-        `fix: ${fix}`,
+        `fix = ${fix}`,
       ],
       indent: '   ',
     }),

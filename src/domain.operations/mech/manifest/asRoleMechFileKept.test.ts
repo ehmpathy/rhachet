@@ -111,14 +111,14 @@ describe('asRepoMechFileKept', () => {
     '      forbid: { reason: it naps }',
   ]).manifest;
 
-  test('hidden whole: each cap and each ban as it was', () => {
+  test('hidden whole: each limit and each ban as it was', () => {
     const now = asRepoRead(['budget: { time: {']);
     expect(asRepoMechFileKept({ now, last: lastOfRepo }).manifest).toEqual(
       lastOfRepo,
     );
   });
 
-  test('a ban with a slip: it bans still, and a new cap binds', () => {
+  test('a ban with a slip: it bans still, and a new limit binds', () => {
     const now = asRepoRead([
       'budget: { time: { wall: PT9S } }',
       'triggs:',

@@ -11,7 +11,7 @@ const LAST = 'what it last had, till it is fixed';
 const asRead = (lines: string[]) =>
   asRepoMechManifestOfYaml({ text: lines.join('\n'), file: FILE });
 
-/** one sound cap, which has to be read whatever is wrong beside it; the next line is the fourth */
+/** one sound limit, which has to be read whatever is wrong beside it; the next line is the fourth */
 const PEER = [
   'triggs:',
   '  cron:',
@@ -166,7 +166,7 @@ const CASES_FAULT: {
     },
   },
   {
-    description: 'a sum in a cap',
+    description: 'a sum in a limit',
     given: [
       'triggs:',
       '  cron:',
@@ -180,12 +180,12 @@ const CASES_FAULT: {
       line: 6,
       place: 'triggs.cron[cron://PT1H].budget.sum',
       binds: 'each other key of it, as written',
-      what: 'a cap is over each invocation on a trigg',
+      what: 'a limit is over each invocation on a trigg',
       manifest: PEER_READ,
     },
   },
   {
-    description: 'a default in a cap, and its maximum in the long form',
+    description: 'a default in a limit, and its maximum in the long form',
     given: [
       'triggs:',
       '  cron:',
@@ -200,12 +200,12 @@ const CASES_FAULT: {
       line: 7,
       place: 'triggs.cron[cron://PT1H].budget.per.default',
       binds: 'each other key of it, as written',
-      what: 'a cap fills in naught',
+      what: 'a limit fills in naught',
       manifest: PEER_READ,
     },
   },
   {
-    description: 'a width in a cap',
+    description: 'a width in a limit',
     given: [
       'triggs:',
       '  cron:',
@@ -266,7 +266,7 @@ describe('asRepoMechManifestOfYaml', () => {
     expect(asRead([''])).toEqual({ manifest: {}, places: {}, faults: [] });
   });
 
-  test("each value's place, a cap's among them, as its author wrote it", () => {
+  test("each value's place, a limit's among them, as its author wrote it", () => {
     const { places } = asRead([
       'budget:',
       '  time: { wall: PT9M }',

@@ -6,7 +6,7 @@ import { withFileLock } from '@src/infra/lock/withFileLock';
 import { dirname } from 'node:path';
 
 /**
- * .what = change one skill's strikes, markers, lifts, or `struck` marks, with no peer at them
+ * .what = change one skill's strikes, markers, lifts, or `struck` notes, with no peer at them
  * .why = a strike, a `del`, and a late write of a marker each read before they write. so they take turns, by
  *   one lock per skill: a worktree's own, or the box's for what binds every worktree (contract 19)
  *

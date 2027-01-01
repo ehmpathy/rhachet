@@ -22,7 +22,7 @@ const SAMPLES: Record<RoleTriggKind, string> = {
 };
 
 /**
- * .what = one trigg of `triggs:` in the repo's file → a cap or a ban at one address, or why it is skipped
+ * .what = one trigg of `triggs:` in the repo's file → a limit or a ban at one address, or why it is skipped
  * .why = a ban takes triggs of every role away, so one that is part read must take none
  */
 export const asRepoMechManifestTriggOfYamlNode = (input: {
@@ -100,12 +100,12 @@ export const asRepoMechManifestTriggOfYamlNode = (input: {
   const pairForbid = pairOf('forbid');
   if (pairBudget && pairForbid)
     return asSkipped({
-      what: 'it has both `budget` and `forbid`, and a trigg that is forbidden runs naught to cap. keep one',
+      what: 'it has both `budget` and `forbid`, and a trigg that is forbidden runs naught to limit. keep one',
       line: pairForbid.line,
     });
   if (!pairBudget && !pairForbid)
     return asSkipped({
-      what: 'it says naught of that trigg. give it a `budget`, to cap each invocation there, or a `forbid: { reason }`, to have none',
+      what: 'it says naught of that trigg. give it a `budget`, to limit each invocation there, or a `forbid: { reason }`, to have none',
     });
 
   // a ban, with why
@@ -138,7 +138,7 @@ export const asRepoMechManifestTriggOfYamlNode = (input: {
     };
   }
 
-  // a cap, whose values may be at fault one by one
+  // a limit, whose values may be at fault one by one
   const budgetPairs = getAllMechYamlPairs({
     node: pairBudget?.node ?? null,
     yaml,
@@ -148,15 +148,15 @@ export const asRepoMechManifestTriggOfYamlNode = (input: {
       what: `its \`budget\` is ${asMechYamlNodeWords({ node: pairBudget?.node ?? null })}, where a group of keys goes, as \`time: { wall: 'PT2S' }\``,
       line: pairBudget?.line ?? null,
     });
-  const cap = asMechManifestBudgetLayersOfYamlNode({
+  const limit = asMechManifestBudgetLayersOfYamlNode({
     node: pairBudget?.node ?? null,
     place: `${place}.budget`,
     yaml,
     refused: {
       layers: {
-        sum: 'a cap is over each invocation on a trigg, never all of them together. take `sum` out, or write it under the `budget:` of the whole file',
+        sum: 'a limit is over each invocation on a trigg, never all of them together. take `sum` out, or write it under the `budget:` of the whole file',
         default:
-          'a cap fills in naught, it is one more maximum. take `per.default` out, or write its keys with no layer in front',
+          'a limit fills in naught, it is one more maximum. take `per.default` out, or write its keys with no layer in front',
       },
       maximum: {
         'proc.width':
@@ -165,9 +165,9 @@ export const asRepoMechManifestTriggOfYamlNode = (input: {
     },
   });
   return {
-    trigg: { source, budget: cap.budget.per?.maximum ?? {} },
+    trigg: { source, budget: limit.budget.per?.maximum ?? {} },
     place,
-    places: cap.places,
-    faults: cap.faults,
+    places: limit.places,
+    faults: limit.faults,
   };
 };

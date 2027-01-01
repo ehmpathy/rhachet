@@ -2,9 +2,9 @@ import { DomainEntity } from 'domain-objects';
 import type { IsoDuration, IsoTimeStamp } from 'iso-time';
 
 /**
- * .what = how often a cap was met, by whose cap it was, since each of those nodes was made
+ * .what = how often a limit was met, by whose limit it was, since each of those nodes was made
  */
-export interface MechKeeperCapsMet {
+export interface MechKeeperLimitsMet {
   /** the box's own */
   own: number;
 
@@ -41,8 +41,8 @@ export interface MechKeeperBox {
   /** when the last breach that was read began; null where none was */
   breachAt: IsoTimeStamp | null;
 
-  /** how often each cap was met, by the last read */
-  met: MechKeeperCapsMet;
+  /** how often each limit was met, by the last read */
+  met: MechKeeperLimitsMet;
 
   /**
    * the cpu time its node had used before it was filled: a node outlives what was in it, and counts on. null

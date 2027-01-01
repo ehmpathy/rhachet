@@ -46,7 +46,7 @@ describe("mech.gate, a role's sum and a repo's", () => {
     });
 
     when('[t0] one of it starts', () => {
-      then('the kernel has both caps', async () => {
+      then('the kernel has both limits', async () => {
         expect((await gate.invoke({ does: 'exit 0' })).verdicts).toEqual([
           'began',
           'ended',

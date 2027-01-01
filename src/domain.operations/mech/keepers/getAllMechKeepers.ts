@@ -21,7 +21,7 @@ import type { ContextMechKeeper } from './genContextMechKeeper';
 import { isMechKeeperUp } from './isMechKeeperUp';
 
 /**
- * .what = one key of a keeper's box: what is in use, beside its cap
+ * .what = one key of a keeper's box: what is in use, beside its limit
  */
 export interface MechKeeperUse {
   key: keyof MechBoxCompiled['limits'];
@@ -29,8 +29,8 @@ export interface MechKeeperUse {
   /** null where this kernel has no such figure, or it was up too briefly for a rate */
   used: IsoQuant | null;
 
-  /** null where no budget caps it */
-  cap: IsoQuant | null;
+  /** null where no budget limits it */
+  limit: IsoQuant | null;
 }
 
 /**
@@ -54,7 +54,7 @@ export interface MechKeeperSeen extends MechKeeperFound {
 const SPAN_LEAST_MS = toMilliseconds('PT1M');
 
 /**
- * .what = each keeper asked for, with what it keeps up and what that uses against its caps
+ * .what = each keeper asked for, with what it keeps up and what that uses against its limits
  * .why = `keepers get`, a boot, and a stop tell the same of it
  *
  * .note = it only looks: no lock, no call to systemd, and naught is struck for
@@ -113,7 +113,7 @@ const asBoxSeen = (
   };
 };
 
-/** what a box uses, each beside its cap. its cpu is a rate, over the span since this fill of it */
+/** what a box uses, each beside its limit. its cpu is a rate, over the span since this fill of it */
 const asUsesOfBox = (input: {
   use: ReturnType<typeof getOneMechBoxUse>;
   line: ReturnType<typeof daoMechKeeperBox.get>;
@@ -141,17 +141,17 @@ const asUsesOfBox = (input: {
               family: 'CORE',
             })
           : null,
-      cap: limits['iron.cpu.rate']?.value ?? null,
+      limit: limits['iron.cpu.rate']?.value ?? null,
     },
     {
       key: 'iron.ram.size',
       used: use?.iron.ram.size.now ?? null,
-      cap: limits['iron.ram.size']?.value ?? null,
+      limit: limits['iron.ram.size']?.value ?? null,
     },
     {
       key: 'proc.depth',
       used: use?.proc.depth.now ?? null,
-      cap: limits['proc.depth']?.value ?? null,
+      limit: limits['proc.depth']?.value ?? null,
     },
   ];
 };

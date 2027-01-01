@@ -298,7 +298,7 @@ describe('rhx set | get | del sock://', () => {
           events.find(({ exid }: { exid: string }) => exid === 'gh:bad1'),
         ).toMatchObject({ status: 'failed', cause: 'exit 1', tries: 3 });
 
-        // its room is counted by the line alone, as the cap is
+        // its room is counted by the line alone, as the limit is
         const owed = '{"exid":"gh:owed","body":null}';
         expect(recipients[0].bytes).toEqual(owed.length);
       });

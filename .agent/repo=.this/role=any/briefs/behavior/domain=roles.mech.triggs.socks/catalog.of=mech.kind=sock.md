@@ -179,7 +179,7 @@ an event says whom it is for:
 - `--for-tree` picks which worktree, and naught else. an invocation that wants each clone told sets one event per clone
 - each event wakes one short `rhx` process, for a clone too. it checks that the clone is LIVE and that its actor has a trigg on
   the stream. if not, the set is refused, exit 2, and names the clones that could take it
-- `exid` is one per recipient: one text may go to two clones under one `exid`. the rate limit and the byte cap count
+- `exid` is one per recipient: one text may go to two clones under one `exid`. the rate limit and the byte limit count
   per recipient, so one clone's flood takes no room from a peer or the tree
 - the short form of `rhx roles triggs socks event set --into-sock <source>`, and `rhx get sock://…` and `rhx del sock://…` for `… event get`
   and `… event del`, each with `--from-sock <source>`, flag for flag

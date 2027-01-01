@@ -267,8 +267,8 @@ describe('hooks.dispatch.mech.acceptance', () => {
       });
     });
 
-    when('[t6] the repo caps that event, with no init', () => {
-      then('it caps the hook, and not the same skill by hand', async () => {
+    when('[t6] the repo limits that event, with no init', () => {
+      then('it limits the hook, and not the same skill by hand', async () => {
         repo.put('.agent/budget.mech.yml', [
           'triggs:',
           '  hook:',
@@ -733,7 +733,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
         // what the keeper uses at that moment is another figure each time
         const plain = repo
           .asPlain(asJsonLines(said))
-          .replace(/against its caps = .*/, 'against its caps = <figures>');
+          .replace(/against its limits = .*/, 'against its limits = <figures>');
         expect(plain).toMatchSnapshot();
       });
     });

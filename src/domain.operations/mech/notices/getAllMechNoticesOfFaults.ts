@@ -20,7 +20,7 @@ export const getAllMechNoticesOfFaults = (
       {
         // never its line, and of a file that won't parse the file alone, since that text has a line in it (F264)
         about: answer === 'unread' ? file : [file, place, what].join('\n'),
-        mark: null,
+        lastAsk: null,
         stand: 'tell',
         files: [],
         whose: { kind: 'everyone' },

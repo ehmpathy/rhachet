@@ -13,9 +13,9 @@ every descendant inherits both, a detached one included, and none can win them b
 ## .evidence
 
 - `gate.disk.integration.test.ts`, on the real kernel in each run: a write outside the named dir is denied. `dd`, `cp`, node, many files, a
-  detached child, a file with a hole, `fallocate`, and a file deleted while open are each refused at the cap; git and `sed -i` under it pass
+  detached child, a file with a hole, `fallocate`, and a file deleted while open are each refused at the limit; git and `sed -i` under it pass
 - measured by hand, 2026-12-28, kernel 6.8: an append, a truncate, a remove, and a move outside were denied as well; the fence took under 0.1 ms per start;
-  a write by mmap was refused at the cap, and sqlite passed under it
+  a write by mmap was refused at the limit, and sqlite passed under it
 
 ## .strength
 
@@ -23,12 +23,12 @@ strong for kernel 6.2 and later on x86-64. ubuntu 22.04 on its stock 5.15 kernel
 
 ## .blast radius
 
-a skill with a disk key could write past its cap, or outside its dir, unseen
+a skill with a disk key could write past its limit, or outside its dir, unseen
 
 ## .on break
 
-surfaced: rhachet tries one capped write per box. where it lands past the cap, the skill runs without its disk caps, its
-record names them as not kept, and the stop names the kernel and the fix once per turn. its other caps still bind
+surfaced: rhachet tries one limited write per box. where it lands past the limit, the skill runs without its disk limits, its
+record names them as not kept, and the stop names the kernel and the fix once per turn. its other limits still bind
 
 ## .known gaps
 

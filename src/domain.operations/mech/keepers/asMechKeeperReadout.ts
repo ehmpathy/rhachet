@@ -52,7 +52,7 @@ export const asMechKeeperReadout = (input: {
             ]
           : ['up']),
       ].join(' · '),
-      `against its caps = ${box.uses.flatMap((use) => [asTextOfUse({ use })]).join(' · ')}`,
+      `against its limits = ${box.uses.flatMap((use) => [asTextOfUse({ use })]).join(' · ')}`,
       `end it with rhx roles skills keepers del --skill ${name}`,
     ];
   };
@@ -60,16 +60,16 @@ export const asMechKeeperReadout = (input: {
 };
 
 const asTextOfUse = (input: { use: MechKeeperUse }): string => {
-  const { key, used, cap } = input.use;
+  const { key, used, limit } = input.use;
   const [unit = '', count = ''] =
     used === null ? [] : asMechFigureText({ figure: used }).split(' ');
-  const [unitOfCap = '', countOfCap = ''] =
-    cap === null ? [] : asMechFigureText({ figure: cap }).split(' ');
+  const [unitOfLimit = '', countOfLimit = ''] =
+    limit === null ? [] : asMechFigureText({ figure: limit }).split(' ');
   return [
     NAMES[key],
     used === null ? 'not known yet,' : `${unit} ${count}`,
-    cap === null
-      ? 'with no cap'
-      : `of ${unit === unitOfCap ? countOfCap : `${unitOfCap} ${countOfCap}`}`,
+    limit === null
+      ? 'with no limit'
+      : `of ${unit === unitOfLimit ? countOfLimit : `${unitOfLimit} ${countOfLimit}`}`,
   ].join(' ');
 };

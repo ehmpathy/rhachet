@@ -3,7 +3,7 @@
 exports[`mech.refuse given: [case1] the stand-ins, ahead of the real ones when: [t0] a call would start aught that outlives the skill then: it says which skill, and what to do in its place 1`] = `
 "✋ ConstraintError: a skill can't call \`systemctl --user start\`, since no budget would bind what it starts
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
-   └─ fix: declare a cron in the mech.yml of its role, and run \`rhx init\`
+   └─ fix = declare a cron in the mech.yml of its role, and run \`rhx init\`
       ├─ triggs:
       │    cron:
       │      - { source: rhx get cron://PT1H --output echo, invoke: rhx <skill> }

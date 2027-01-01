@@ -54,15 +54,15 @@ const genSampleTell = async (input: {
   if (input.words) put('words.said', input.words);
   if (input.hangs) put('notices.hang', '');
 
-  // a mark of each part that says a word, told once, and the two drafts of what this turn was told
+  // a note of each part that says a word, told once, and the two drafts of what this turn was told
   const parts = Object.keys(input.says ?? {});
-  for (const part of parts) put(`mark.${part}`, '');
+  for (const part of parts) put(`note.${part}`, '');
   put('draft.brain', 'brain');
   put('draft.whole', 'whole');
   put(
     'notices.after',
     [
-      ...parts.flatMap((part) => [`rm\t${part}\t${at(`mark.${part}`)}`]),
+      ...parts.flatMap((part) => [`rm\t${part}\t${at(`note.${part}`)}`]),
       `mv\tbrain\t${at('draft.brain')}\t${at('told')}`,
       `mv\twhole\t${at('draft.whole')}\t${at('told')}`,
       '',
@@ -71,10 +71,10 @@ const genSampleTell = async (input: {
   return {
     ...repo,
 
-    /** which marks are left, and which draft counts as told */
+    /** which notes are left, and which draft counts as told */
     getAllDone: () => ({
-      marks: ['brain', 'person'].filter((part) =>
-        existsSync(at(`mark.${part}`)),
+      notes: ['brain', 'person'].filter((part) =>
+        existsSync(at(`note.${part}`)),
       ),
       told: existsSync(at('told')) ? readFileSync(at('told'), 'utf8') : null,
     }),
@@ -110,8 +110,8 @@ describe('hooks.dispatch/tell.sh', () => {
         expect(scene.said.stderr).toMatchSnapshot();
       });
 
-      then('its mark is gone, and this turn counts as told', () => {
-        expect(scene.done).toEqual({ marks: [], told: 'whole' });
+      then('its note is gone, and this turn counts as told', () => {
+        expect(scene.done).toEqual({ notes: [], told: 'whole' });
       });
 
       then('it asked for this clone, once, and joined no words', () => {
@@ -174,7 +174,7 @@ describe('hooks.dispatch/tell.sh', () => {
 
       then('it took no program to say it', () => {
         expect(scene.asked).not.toContain('mech words');
-        expect(scene.done).toEqual({ marks: [], told: 'whole' });
+        expect(scene.done).toEqual({ notes: [], told: 'whole' });
       });
     });
   });
@@ -208,8 +208,8 @@ describe('hooks.dispatch/tell.sh', () => {
         expect(scene.asked).toContain('--person');
       });
 
-      then('both marks are gone, and no file of the event is left', () => {
-        expect(scene.done).toEqual({ marks: [], told: 'whole' });
+      then('both notes are gone, and no file of the event is left', () => {
+        expect(scene.done).toEqual({ notes: [], told: 'whole' });
         expect(scene.left).toEqual([]);
       });
     });
@@ -230,7 +230,7 @@ describe('hooks.dispatch/tell.sh', () => {
       });
 
       then("the person's word waits, and is not counted as told", () => {
-        expect(scene.done).toEqual({ marks: ['person'], told: 'brain' });
+        expect(scene.done).toEqual({ notes: ['person'], told: 'brain' });
       });
     });
   });
@@ -329,7 +329,7 @@ describe('hooks.dispatch/tell.sh', () => {
       then('its json is whole, and ours waits for the first stop', () => {
         expect(scene.said.code).toEqual(0);
         expect(scene.said.stdout.trim()).toEqual('{"systemMessage":"aloha"}');
-        expect(scene.done).toEqual({ marks: ['brain'], told: null });
+        expect(scene.done).toEqual({ notes: ['brain'], told: null });
       });
     });
   });
@@ -390,7 +390,7 @@ describe('hooks.dispatch/tell.sh', () => {
       then('the stop goes on without them, and no notice is lost', () => {
         expect(scene.said).toMatchObject({ code: 0, stdout: 'fine\n' });
         expect(scene.said.wallMs).toBeLessThan(15_000);
-        expect(scene.done).toEqual({ marks: ['brain'], told: null });
+        expect(scene.done).toEqual({ notes: ['brain'], told: null });
         expect(scene.left).toEqual([]);
       });
     });

@@ -12,7 +12,7 @@ import type { IsoQuant, IsoQuantFamily } from '@src/infra/quant/IsoQuant';
  * .note = `answer` is what a breach meets: `strike` ends the invocation, `spread` slows it
  * .note = `sums` is what a `budget.sum` of it totals: `node`, all that is in the sum's node; `dirs`,
  *   the dirs of the skills that have the key; `none`, it is no sum
- * .note = `caps` is what its value binds where the invocation goes into a keeper's box: that one
+ * .note = `binds` is what its value binds where the invocation goes into a keeper's box: that one
  *   invocation, or the box
  * .note = `givenBy` is who may give an invocation a value for it: any layer, a default or a maximum
  *   among them; or the skill alone, by its own budget or its trigg's. every other layer then only
@@ -24,7 +24,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'above-zero',
     answer: 'strike',
     sums: 'none',
-    caps: 'invocation',
+    binds: 'invocation',
     givenBy: 'any-layer',
   },
   'time.cpu': {
@@ -32,7 +32,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'above-zero',
     answer: 'strike',
     sums: 'none',
-    caps: 'invocation',
+    binds: 'invocation',
     givenBy: 'any-layer',
   },
   'iron.cpu.rate': {
@@ -40,7 +40,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'above-zero',
     answer: 'spread',
     sums: 'node',
-    caps: 'box',
+    binds: 'box',
     givenBy: 'any-layer',
   },
   'iron.ram.size': {
@@ -48,7 +48,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'above-zero',
     answer: 'strike',
     sums: 'node',
-    caps: 'box',
+    binds: 'box',
     givenBy: 'any-layer',
   },
   'iron.disk.size': {
@@ -56,7 +56,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'zero',
     answer: 'strike',
     sums: 'dirs',
-    caps: 'invocation',
+    binds: 'invocation',
     givenBy: 'skill-alone',
   },
   'iron.disk.rate': {
@@ -64,7 +64,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'above-zero',
     answer: 'spread',
     sums: 'dirs',
-    caps: 'invocation',
+    binds: 'invocation',
     givenBy: 'skill-alone',
   },
   'proc.width': {
@@ -72,7 +72,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'above-zero',
     answer: 'strike',
     sums: 'node',
-    caps: 'invocation',
+    binds: 'invocation',
     givenBy: 'any-layer',
   },
   'proc.depth': {
@@ -80,7 +80,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'above-zero',
     answer: 'strike',
     sums: 'none',
-    caps: 'box',
+    binds: 'box',
     givenBy: 'any-layer',
   },
 } as const satisfies Record<
@@ -90,7 +90,7 @@ export const MECH_BUDGET_KEYS = {
     least: 'zero' | 'above-zero';
     answer: 'strike' | 'spread';
     sums: 'node' | 'dirs' | 'none';
-    caps: 'invocation' | 'box';
+    binds: 'invocation' | 'box';
     givenBy: 'any-layer' | 'skill-alone';
   }
 >;
@@ -160,7 +160,7 @@ export type MechSumKey = {
 export type MechBoxBreachKey = {
   [K in MechBudgetKey]: (typeof MECH_BUDGET_KEYS)[K] extends {
     answer: 'strike';
-    caps: 'box';
+    binds: 'box';
   }
     ? K
     : never;
@@ -169,7 +169,7 @@ export type MechBoxBreachKey = {
 /**
  * .what = the layer a value came from, by its path in the file it was written in
  *
- * .note = `repo.trigg` is the repo's cap of the trigg the invocation is on
+ * .note = `repo.trigg` is the repo's limit of the trigg the invocation is on
  */
 export type MechBudgetFrom = (typeof MECH_BUDGET_FROMS)[number];
 export const MECH_BUDGET_FROMS = [

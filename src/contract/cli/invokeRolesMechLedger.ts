@@ -115,7 +115,7 @@ const asOne = async (input: {
   if (!seen)
     throw new ConstraintError('no invocation on record has that name', {
       invocation,
-      hint: "its record may be past the ledger's cap. see which there are: rhx roles mech ledger --since P7D --scope grove",
+      hint: "its record may be past the ledger's limit. see which there are: rhx roles mech ledger --since P7D --scope grove",
     });
   const { record, words } = seen;
   const wrote: TreeNode =

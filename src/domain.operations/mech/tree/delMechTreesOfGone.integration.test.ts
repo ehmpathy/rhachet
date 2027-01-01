@@ -89,7 +89,7 @@ describe('delMechTreesOfGone', () => {
                 gitroot,
                 slice: `rhachet-${tree8}-0a1b2c3d.slice`,
                 words: 'a sum of the test',
-                caps: { 'iron.ram.size': 'MiB 64' },
+                limits: { 'iron.ram.size': 'MiB 64' },
               },
               context,
             );
@@ -144,7 +144,7 @@ describe('delMechTreesOfGone', () => {
         trees8.push(tree8);
         const slice = `rhachet-${tree8}-0a1b2c3d.slice`;
         await genMechSlice(
-          { gitroot, slice, words: 'a sum of the test', caps: {} },
+          { gitroot, slice, words: 'a sum of the test', limits: {} },
           context,
         );
         rmSync(join(systemd.runtime, 'rhachet', tree8), { recursive: true });

@@ -4,14 +4,14 @@
 
 every box that runs a rhachet mech is ubuntu, with cgroup v2 and its `cpu`, `memory`, and `pids` controllers delegated to
 the user; and every seat runs inside the tree systemd delegates to that user (`user@<uid>.service`). so rhachet can place
-an invocation under its caps with no root. no other host is supported.
+an invocation under its limits with no root. no other host is supported.
 
 ## .evidence
 
 - the wisher's scope for this behavior: ubuntu only (S11)
 - the commander's box and seat, measured 2026-11-30: kernel `6.8.0-146-generic`; the controllers of `user@1001.service`
   read `cpu memory pids`; the seat reads `…/user@1001.service/tmux-spawn-….scope`
-- the probe created, capped, entered, and removed 250 cgroups from that seat, with no root
+- the probe created, limited, entered, and removed 250 cgroups from that seat, with no root
 - linux enforces a socket file's mode on connect (`unix(7)`), so a socket of mode 0600 in a dir of mode 0700 takes only
   its owner (`[i017]`)
 

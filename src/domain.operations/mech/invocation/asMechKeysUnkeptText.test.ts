@@ -21,7 +21,7 @@ const TEST_CASES: { description: string; given: { keys: MechBudgetKey[] } }[] =
       given: { keys: ['iron.disk.size'] },
     },
     {
-      description: 'a cap that systemd was slow to set',
+      description: 'a limit that systemd was slow to set',
       given: { keys: ['iron.ram.size'] },
     },
     {

@@ -24,7 +24,7 @@ never on an invoker for its invokee's work, never on an invokee for its invoker'
 - two triggs on one sock that invoke one skill with other params: a budget each, one strike count and one quarantine
 - a skill that calls another through `rhx`: the invokee's node sits below the invoker's, so a cancel of the invoker ends
   both; a refused invokee is no strike on its invoker (F118)
-- a keeper's kept process past its caps: the strike is the keeper's, on the trigg that found its box empty and filled it; an invoker
+- a keeper's kept process past its limits: the strike is the keeper's, on the trigg that found its box empty and filled it; an invoker
   that found it up takes none (F170)
 - a keeper quarantined: each call of it is refused, exit 2, and the invoker goes on, unstruck
 - an invoker quarantined, its keeper not: the kept process stays alive

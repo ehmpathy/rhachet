@@ -34,7 +34,7 @@ export const getAllMechNoticesOfKeepers = (
       ? [
           {
             about: seen.skill,
-            mark: null,
+            lastAsk: null,
             to: 'person',
             stand: 'tell',
             files: [],
@@ -63,7 +63,7 @@ const getAllOfGone = (
     ({ slice, about }): MechNoticeFact[] => [
       {
         about: slice,
-        mark: null,
+        lastAsk: null,
         to: 'person',
         stand: 'tell',
         files: [],
@@ -72,7 +72,7 @@ const getAllOfGone = (
           kind: 'node',
           node: {
             text: `${about} · no role here has that keeper any more`,
-            below: [`box = ${slice} · up`, 'fix: rhx init, which ends it'],
+            below: [`box = ${slice} · up`, 'fix = rhx init, which ends it'],
           },
         },
       },

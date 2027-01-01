@@ -172,7 +172,7 @@ exports[`roles.triggs.socks.acceptance given: [case6] a sock that is taken out a
    └─ sock://github.events · a trigg that is gone · for the tree · 2 events failed
       ├─ the last one's why = its trigg is gone
       ├─ events = gh:1, gh:2
-      ├─ fix: run rhx init --mechs socks, and only then run them once more, with
+      ├─ fix = run rhx init --mechs socks, and only then run them once more, with
       │  └─ rhx set sock://github.events --status failed --again
       └─ be told of them no more, with
          └─ rhx del sock://github.events --status failed
@@ -247,7 +247,7 @@ exports[`roles.triggs.socks.acceptance given: [case8] events that wait for longe
    └─ git.review on sock://github.events · <slug>
       ├─ it runs since __TIMESTAMP__ · <age> so far, with no time.wall to end it
       ├─ 1 event behind it
-      └─ fix: give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too
+      └─ fix = give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too
 🪝 brain.hooks.dispatch skipped \`./node_modules/.bin/rhachet roles cost --all --when hook.onStop\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "

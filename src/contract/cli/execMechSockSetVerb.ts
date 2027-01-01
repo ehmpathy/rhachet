@@ -7,7 +7,7 @@ import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMIT
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
-import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
+import { setMechLedgerWithinLimit } from '@src/domain.operations/mech/ledger/setMechLedgerWithinLimit';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
 import { asMechSockRefusedError } from '@src/domain.operations/mech/triggs/socks/asMechSockRefusedError';
@@ -85,7 +85,7 @@ const setOneEventSent = async (
     { ...context, path: process.env.PATH ?? '' },
   );
   if (checks.includes('due') && runtime !== null)
-    await setMechLedgerWithinCap(
+    await setMechLedgerWithinLimit(
       { now: context.getNow() },
       { tree: { dir: runtime } },
     );
@@ -101,7 +101,7 @@ const setOneEventSent = async (
       asMechName({ address }),
     );
     console.error(
-      `🌙 kept, and not for ${names.join(', ')}, since that is quarantined here · rhx get ${trigg} says why`,
+      `👉 kept, and not for ${names.join(', ')}, since that is quarantined here · rhx get ${trigg} says why`,
     );
   }
   if (reply.word !== 'refused') return;

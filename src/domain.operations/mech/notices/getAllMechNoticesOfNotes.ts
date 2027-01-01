@@ -15,20 +15,20 @@ type MechNoticeOfText = Exclude<MechNotice, { kind: 'struck' }>;
  *
  * .note = `goes`: whether its file goes once it is told. else it stays till whoever wrote it finds it no longer so
  */
-export const getAllMechNoticesOfMarks = (
+export const getAllMechNoticesOfNotes = (
   input: {
     kind: MechNoticeOfText['kind'];
     to: MechNoticeFact['to'];
     goes: 'once-told' | 'never';
   },
-  look: Pick<MechNoticeLook, 'marks'>,
+  look: Pick<MechNoticeLook, 'notes'>,
 ): MechNoticeFact[] =>
-  look.marks.flatMap(({ path, notice }): MechNoticeFact[] => {
+  look.notes.flatMap(({ path, notice }): MechNoticeFact[] => {
     if (notice.kind === 'struck' || notice.kind !== input.kind) return [];
     return [
       {
         about: notice.kind === 'init-failed' ? 'init' : notice.skill,
-        mark: null,
+        lastAsk: null,
         to: input.to,
         stand: 'tell',
         whose: asWhose(notice),

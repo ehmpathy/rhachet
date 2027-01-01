@@ -2,7 +2,7 @@ import type { MechTriggDeclared } from '@src/domain.objects/mech/MechTriggDeclar
 import type { MechTriggInstalled } from '@src/domain.objects/mech/MechTriggInstalled';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
-import { asMechTriggMarks } from './asMechTriggMarks';
+import { asMechTriggHashes } from './asMechTriggHashes';
 
 /**
  * .what = an installed trigg, and the declared one that it is
@@ -45,7 +45,7 @@ export const asMechTriggsPaired = (input: {
   const pairs = groups.all().flatMap((group) => {
     const ofCall = asPairsOfSame({
       ...group,
-      isSame: (a, b) => a.call8 === asMechTriggMarks({ declared: b }).call8,
+      isSame: (a, b) => a.call8 === asMechTriggHashes({ declared: b }).call8,
     });
     const left = asGroupLeft({ group, pairs: ofCall });
     return [
@@ -84,7 +84,7 @@ const asPairsOfFilter = (group: Group): MechTriggPair[] =>
     const { filter8 } = installed;
     const peers = group.installed.filter((one) => one.filter8 === filter8);
     const [declared, ...others] = group.declared.filter(
-      (one) => asMechTriggMarks({ declared: one }).filter8 === filter8,
+      (one) => asMechTriggHashes({ declared: one }).filter8 === filter8,
     );
     return declared && others.length === 0 && peers.length === 1
       ? [{ installed, declared }]

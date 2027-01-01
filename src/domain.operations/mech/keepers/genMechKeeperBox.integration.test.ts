@@ -40,7 +40,7 @@ describe('genMechKeeperBox', () => {
       tree: sample.get().context.tree.tree,
       skill: TESTDB,
     });
-  const readCap = (file: string): string =>
+  const readLimit = (file: string): string =>
     getOneCgroupText({ node: sample.nodeOf(), file }).trim();
   const isMasked = (): boolean =>
     isSystemdUnitMasked({ unit: sample.get().box.slice });
@@ -72,15 +72,15 @@ describe('genMechKeeperBox', () => {
     });
     when('[t1] two of its invocations ask at once', () => {
       then(
-        'there is one box, capped, and one of them on its line',
+        'there is one box, limited, and one of them on its line',
         async () => {
           const made = await Promise.all([start(HOOK), start('call')]);
           for (const one of made)
             expect(one).toMatchObject({ kind: 'open', unkept: [] });
-          expect(readCap('memory.max')).toEqual(String(64 * 1024 * 1024));
+          expect(readLimit('memory.max')).toEqual(String(64 * 1024 * 1024));
 
           // one more than the budget, so that a fork past it is seen
-          expect(readCap('pids.max')).toEqual('17');
+          expect(readLimit('pids.max')).toEqual('17');
           expect(getLine()?.node).toEqual(statSync(sample.nodeOf()).ino);
           expect([HOOK, 'call']).toContain(getLine()?.trigg);
         },
@@ -110,15 +110,15 @@ describe('genMechKeeperBox', () => {
     const forks =
       'for i in 1 2 3 4 5 6 7 8; do sleep 300 & done 2>/dev/null; wait';
     when('[t0] an invocation comes by while it is up', () => {
-      then('it keeps the older cap, says so, and is not struck', async () => {
+      then('it keeps the older limit, says so, and is not struck', async () => {
         await sample.start('kept', forks);
-        await getUntilSo(() => Number(readCap('pids.peak')) >= 9);
+        await getUntilSo(() => Number(readLimit('pids.peak')) >= 9);
         await sample.setBudget({ ram: 'MiB 64', depth: 'TASK 4' });
         expect(await start('call')).toMatchObject({
           kind: 'open',
           unkept: ['proc.depth'],
         });
-        expect(readCap('pids.max')).toEqual('17');
+        expect(readLimit('pids.max')).toEqual('17');
         expect(
           daoMechBudgetStrikes.get({
             tree: sample.get().context.tree.tree,
@@ -128,11 +128,11 @@ describe('genMechKeeperBox', () => {
       });
     });
     when('[t1] all in it is over', () => {
-      then('the next one has the new cap', async () => {
+      then('the next one has the new limit', async () => {
         await endAll();
         expect(await start('call')).toMatchObject({ kind: 'open', unkept: [] });
-        expect(readCap('pids.max')).toEqual('5');
-        expect(Number(readCap('pids.peak'))).toBeLessThan(5);
+        expect(readLimit('pids.max')).toEqual('5');
+        expect(Number(readLimit('pids.peak'))).toBeLessThan(5);
         expect(getLine()?.node).toEqual(statSync(sample.nodeOf()).ino);
       });
     });
@@ -148,7 +148,7 @@ describe('genMechKeeperBox', () => {
         expect(isMasked()).toEqual(true);
         expect(await start('call')).toMatchObject({ kind: 'open', unkept: [] });
         expect(isMasked()).toEqual(false);
-        expect(readCap('pids.max')).toEqual('5');
+        expect(readLimit('pids.max')).toEqual('5');
       });
     });
   });

@@ -653,7 +653,7 @@ describe('roles.mech.walks.acceptance', () => {
         INIT_FINE,
         {
           ...INIT_FINE,
-          does: 'it caps every skill',
+          does: 'it limits every skill',
           first: puts(BUDGET_YML, [
             'budget:',
             '  per:',
@@ -676,7 +676,7 @@ describe('roles.mech.walks.acceptance', () => {
           ]),
           move: ENDS_ITS_TURN,
           exit: 2,
-          says: ['the lagoon is closed', 'fix: run rhx init'],
+          says: ['the lagoon is closed', 'fix = run rhx init'],
         },
         {
           does: 'they do as it says',

@@ -50,7 +50,7 @@ export type MechStrikeSettled =
  * .note = one that died after the marker may have left no record of it. so a strike that the marker rests on is
  *   `by: 'this'` each time: that record may be there twice, and is never lost
  * .note = whoever called a skill saw its strike. no one sees one on a hook, a cron, or a sock, nor one of a
- *   box, whoever filled it. so that leaves a mark, and the next stop tells it. a pair has one mark, which takes over what the last one had untold (F240)
+ *   box, whoever filled it. so that leaves a note, and the next stop tells it. a pair has one note, which takes over what the last one had untold (F240)
  */
 export const setMechBudgetStrike = async (
   input: {
@@ -126,7 +126,7 @@ export const setMechBudgetStrike = async (
       })();
 
       if (trigg !== 'call' || strike.kind === 'box')
-        setMarkOfStrike({
+        setNoteOfStrike({
           place: { tree, runtime: dir },
           ...reach,
           strike,
@@ -148,7 +148,7 @@ const isGroundOf = (input: {
   );
 
 /** the new one is there before the older goes, so a crash between the two tells one twice, and none never */
-const setMarkOfStrike = (input: {
+const setNoteOfStrike = (input: {
   place: { tree: string; runtime: string };
   skill: string;
   trigg: string;

@@ -48,7 +48,7 @@ export interface MechNoticeFact {
   about: string;
 
   /** the word of the last who asked about it, by an `--again` or a `del`; null where no one has, or none can (F268) */
-  mark: string | null;
+  lastAsk: string | null;
   whose: MechNoticeWhose;
 
   /** the brain can act on it, so its stop is refused; or only the person at the terminal can (F165) */

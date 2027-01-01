@@ -30,7 +30,7 @@ use crate::reap::{let_go_of, put_on_record, reap, Owed};
 use crate::record::{Before, By, Line, Seen};
 use crate::relay::{Relay, Wards};
 use crate::settle::settle_unwaited;
-use crate::sums::{keep_caps, Children};
+use crate::sums::{keep_limits, Children};
 use crate::sys::{self, KernelText};
 use crate::text::{path_segment, Mech, TriggKind};
 use crate::watch::{watch, Eyes, Left, Loss, Subject, Tail};
@@ -86,7 +86,7 @@ fn run_inside(
 
 fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i32, Unable> {
     let started = sys::awake_ns();
-    // whoever writes a cap beside us is waited for last, once all is said
+    // whoever writes a limit beside us is waited for last, once all is said
     let mut children = Children::default();
     // a call from inside a fence is by whoever connected, never by the gate that started us for it
     let caller = match &way {
@@ -186,7 +186,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     let slug = slug_of_now();
     let node = spot.above.below(&slug);
     let own = node.below("own");
-    // a box may have no cap, and be shut all the same
+    // a box may have no limit, and be shut all the same
     let reach = if limits.has_any() || spot.sums.reaches() || kept.is_some() {
         Reach::Reached
     } else {
@@ -194,8 +194,8 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     };
     own.make_below(&base).map_err(|_| Unable::NoNode)?;
     let mut unkept: Vec<Key> = unkept;
-    unkept.extend(own.cap(&limits));
-    unkept.extend(keep_caps(&spot.sums, &mut children));
+    unkept.extend(own.limit(&limits));
+    unkept.extend(keep_limits(&spot.sums, &mut children));
     let own_dir = own_dir_of(&ask.mech, &dir);
     // which files a hook was handed matters to a disk key, and to what a keeper's words are given back to
     if let Way::Join { pid, go } = &way {

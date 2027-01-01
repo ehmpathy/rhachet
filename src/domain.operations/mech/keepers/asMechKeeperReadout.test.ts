@@ -22,25 +22,25 @@ const TEST_CASES: {
         clone: '5be5fc17-0000-4000-8000-000000000000',
       },
       uses: [
-        { key: 'iron.cpu.rate', used: 'CORE 0.04', cap: 'CORE 1' },
-        { key: 'iron.ram.size', used: 'MiB 212', cap: 'GiB 1' },
-        { key: 'proc.depth', used: 'TASK 14', cap: 'TASK 256' },
+        { key: 'iron.cpu.rate', used: 'CORE 0.04', limit: 'CORE 1' },
+        { key: 'iron.ram.size', used: 'MiB 212', limit: 'GiB 1' },
+        { key: 'proc.depth', used: 'TASK 14', limit: 'TASK 256' },
       ],
     },
     says: 'cpu CORE 0.04 of 1 · ram MiB 212 of GiB 1 · depth TASK 14 of 256',
   },
   {
-    description: 'one that is just up, with no cap on its ram',
+    description: 'one that is just up, with no limit on its ram',
     box: {
       kind: 'up',
       slice,
       filled: null,
       uses: [
-        { key: 'iron.cpu.rate', used: null, cap: 'CORE 1' },
-        { key: 'iron.ram.size', used: 'MiB 212', cap: null },
+        { key: 'iron.cpu.rate', used: null, limit: 'CORE 1' },
+        { key: 'iron.ram.size', used: 'MiB 212', limit: null },
       ],
     },
-    says: 'cpu not known yet, of CORE 1 · ram MiB 212 with no cap',
+    says: 'cpu not known yet, of CORE 1 · ram MiB 212 with no limit',
   },
   {
     description: 'one that keeps naught up',

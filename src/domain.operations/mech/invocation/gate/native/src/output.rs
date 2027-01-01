@@ -1,6 +1,6 @@
 //! .what = where an invocation's own words go: to its invoker, to a pipe the gate reads, or into the person's journal
 //! .why  = no one is there to read what a tick or an event prints. a file of ours would be one that no one sees fill the
-//!   disk; the journal has a cap of its own, drops its oldest, and takes words after the gate is gone
+//!   disk; the journal has a limit of its own, drops its oldest, and takes words after the gate is gone
 //! .note = what a keeper leaves up has its streams open for as long as it is up. so those are the journal's too, and as the
 //!   keeper is over, its words are read back from there for whoever called
 #![forbid(unsafe_code)]

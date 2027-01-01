@@ -90,13 +90,13 @@ hooks that do the work of a count and a clock are shown in `../domain=roles.mech
 - a guard is no keeper. as a guard, a skill that says `keeper` only judges, and what it leaves is ended and strikes: a keeper's words may be lost, and a lost verdict would
   read as an allow. anywhere else it is the keeper it says. let the guard call the keeper instead
 - a hook under `triggs` that is declared and not installed is named at each turn's stop, with `rhx init` as the fix
-- on a box that can cap no invocation, a guard still runs and its own verdict is kept
+- on a box that can limit no invocation, a guard still runs and its own verdict is kept
 - the skill may not leave an orphan, save a keeper's kept process
 
 ## .its budget
 
 the skill's, per invocation. a hook's `time.wall` is small, as `'PT0.8S'`, since the brain waits on it. strikes count per skill and
-trigg, so one skill on `hook://brain.onBoot` and on `hook://brain.onStop` has a budget for each and strikes for each. a repo may cap an event over
+trigg, so one skill on `hook://brain.onBoot` and on `hook://brain.onStop` has a budget for each and strikes for each. a repo may limit an event over
 every hook on it, a plain command too, or forbid the event: then no role has a hook there once `rhx init` has run, a guard included. the
 layers: `../domain=roles.mech.budget/define.mech-yml-layers.md`.
 

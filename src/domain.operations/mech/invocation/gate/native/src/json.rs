@@ -43,7 +43,7 @@ pub fn texts_within(values: &[String], most: usize) -> String {
         whole += escaped.size + 3;
         all.push(escaped);
     }
-    // where they don't all fit, there has to be room for the mark that some were left out
+    // where they don't all fit, there has to be room for the note that some were left out
     let for_more = if whole > most + 1 { 3 + CUT.len() } else { 0 };
     let mut parts: Vec<String> = Vec::new();
     let mut used = 0;
@@ -232,7 +232,7 @@ mod tests {
     #[test]
     fn a_text_is_cut_between_letters() {
         assert_eq!(text("a\"b\\c\n\u{1}é"), "\"a\\\"b\\\\c\\n\\u0001é\"");
-        // the mark of a cut has three bytes of its own
+        // the note of a cut has three bytes of its own
         assert_eq!(text_within("ééé", 6), "\"ééé\"");
         assert_eq!(text_within("éééé", 6), "\"é…\"");
         assert_eq!(text_within("\n\n\n\n", 6), "\"\\n…\"");

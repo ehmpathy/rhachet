@@ -5,16 +5,16 @@
 
 ## .the claim
 
-a cap on a shared cost turns sprawl into a visible price. once the price is visible, the cheapest way
-under the cap is the best practice, and each author who meets the cap moves to it. the move latches:
-a cap only tightens by default, so the practice it pulled in never slips back out.
+a limit on a shared cost turns sprawl into a visible price. once the price is visible, the cheapest way
+under the limit is the best practice, and each author who meets the limit moves to it. the move latches:
+a limit only tightens by default, so the practice it pulled in never slips back out.
 
 the budget is the nudge. the practice is what the nudge buys: efficiency, reuse, and a shape that
 others can compose.
 
 ## .the precedent — boot budgets
 
-`boot.yml` caps a role's boot payload (`budget.tokens`). the cap fired on every stop that crossed it,
+`boot.yml` limits a role's boot payload (`budget.tokens`). the limit fired on every stop that crossed it,
 and each response to it was a best practice, adopted with no rule that demanded it:
 
 | the pressure | the practice it pulled in |
@@ -28,7 +28,7 @@ the boot cost stopped its sprawl, and the corpus got easier to read as it got ch
 
 ## .the same move — mech budgets
 
-a role's budgets cap what each mech may spend: cpu, wall, memory, processes, live clones. the cap
+a role's budgets limit what each mech may spend: cpu, wall, memory, processes, live clones. the limit
 pulls toward the same kind of practice:
 
 | the pressure | the practice it pulls in |
@@ -36,25 +36,25 @@ pulls toward the same kind of practice:
 | a daemon detached from a skill is killed as an orphan | a cron or a sock, which the os wakes for one budgeted skill invocation at a time |
 | two invokers of one daemon start two of it | one keeper: both invokers share its one box and one budget, so its skill finds what is up |
 | a slow skill breaches `time.wall` | the work is split, cached, or moved to a cron invocation that fits |
-| a skill near its cap on every invocation | the ledger shows the figure; the author tunes from it, with a `reason` |
+| a skill near its limit on every invocation | the ledger shows the figure; the author tunes from it, with a `reason` |
 
 ## .how to design a budget that ratchets
 
-- **no path goes unmeasured.** a cap applies only where someone wrote one, so an upgrade breaks no one. each
-  invocation with no cap still writes its cost to the ledger, so sprawl shows, and its author prices it from
+- **no path goes unmeasured.** a limit applies only where someone wrote one, so an upgrade breaks no one. each
+  invocation with no limit still writes its cost to the ledger, so sprawl shows, and its author prices it from
   figures. a role's release is where a budget is required
 - **the refusal names the better practice as its fix**, first, before any way around it
-- **the better practice is cheaper under the cap, not merely allowed.** a framework pass gets a
+- **the better practice is cheaper under the limit, not merely allowed.** a framework pass gets a
   budget per pass and a promise of one pass at a time; a keeper's process gets neither, and is named at every boot
 - **an escape is legal, declared, priced, and loud.** a keeper needs a `reason`; a key above
   the default needs a measured `reason`; each shows at boot. a hidden escape is a defect; a declared
   one is a cost the author chose
-- **a cap tightens by default.** to raise one is a reviewed choice with a measured figure behind it
-- **measure to move.** the ledger records what each invocation cost, so a cap is tuned from figures
+- **a limit tightens by default.** to raise one is a reviewed choice with a measured figure behind it
+- **measure to move.** the ledger records what each invocation cost, so a limit is tuned from figures
 
 ## .the bound
 
-a budget nudges conformed authors; it does not judge intent or chase deliberate evasion. a cap so
+a budget nudges conformed authors; it does not judge intent or chase deliberate evasion. a limit so
 tight that no practice fits it pushes authors to hide work, not to improve it — the cure is a
 declared escape and a measured raise, never a looser default.
 

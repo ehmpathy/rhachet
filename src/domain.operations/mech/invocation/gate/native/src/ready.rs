@@ -15,9 +15,9 @@ use crate::relay::{Relay, Wards, Whither};
 use crate::settle;
 use crate::slices::{self, Nodes};
 use crate::text::TriggKind;
-use crate::watch::SumCaps;
+use crate::watch::SumLimits;
 
-/// the keys that a box has a cap for
+/// the keys that a box has a limit for
 const OF_BOX: [Key; 3] = [Key::CpuRate, Key::Ram, Key::Depth];
 
 /// does it leave aught up, on purpose? a guard never does: a tool call waits on it, and its shell is to end
@@ -98,11 +98,11 @@ pub fn ready(
         let sums = &ready.spot.sums;
         let plain = slices::plain_sums(&sums.at, &ask.mech, base);
         ready.spot.above = plain.role.below(&ask.mech.own);
-        ready.spot.sums = SumCaps::of(plain, sums.role.clone(), sums.repo.clone());
+        ready.spot.sums = SumLimits::of(plain, sums.role.clone(), sums.repo.clone());
     }
     let Some(one) = one else { return Some(ready) };
 
-    // in its box, that box's caps bind it. in a plain node those same caps are its own, and what it starts elsewhere has none
+    // in its box, that box's limits bind it. in a plain node those same limits are its own, and what it starts elsewhere has none
     if let (Whither::Box(node), Nodes::There) = (whither, look.nodes) {
         ready.spot.above = Node(base.join(node));
         let kept = Kept::of(ready.spot.above.clone(), &one.slice, &dir.tree, &ask.mech);

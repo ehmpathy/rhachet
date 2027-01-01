@@ -20,12 +20,12 @@ excuses a cancel, and rhachet never raises a key.
 - an invocation that breaks a key and exits at once: the breach is still judged
 - a wall breach that is all sleep, or all queue wait: cancelled and struck
 - a pid reused by an unrelated process after the invocation's child died: never killed
-- an invoker that dies midway: no invocation outlives its watch. the invocation ends with its invoker, or the os keeps its wall cap
+- an invoker that dies midway: no invocation outlives its watch. the invocation ends with its invoker, or the os keeps its wall limit
   (`a010`, F70)
 
 ## .break paths
 
-- a verdict read only at exit · a child that escapes the cancel · a reused pid killed by mistake · a wall cap kept only in
+- a verdict read only at exit · a child that escapes the cancel · a reused pid killed by mistake · a wall limit kept only in
   the invoker's memory · an excuse branch for load or wait
 
 ## .demo

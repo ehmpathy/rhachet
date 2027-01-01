@@ -150,7 +150,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
   given('[case3] a hook that breaks its wall, with no one to read it', () => {
     const gate = useGate('settle-hook');
     when('[t0] it ran twice', () => {
-      then('one mark waits for the next stop, with both in it', async () => {
+      then('one note waits for the next stop, with both in it', async () => {
         for (const _n of [1, 2])
           await gate.invoke({ trigg: HOOK, does: 'sleep 9' });
         const notices = daoMechNotice.get.all({
@@ -248,7 +248,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
           writeFileSync(known, 'kept\n');
           expect(said).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });
           expect(said.say).toContain(
-            '🟡 rhx say.hello ran without iron.disk.size, since this box did not keep it\n',
+            '👉 rhx say.hello ran without iron.disk.size, since this box did not keep it\n',
           );
           expect(gate.getAllRecords()).toMatchObject([
             { report: { unkept: [] }, strike: null },

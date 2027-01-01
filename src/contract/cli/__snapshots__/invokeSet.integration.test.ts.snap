@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t0] it is kept then: one it was skipped for is told apart, on stderr 1`] = `"🌙 kept, and not for say.hello, since that is quarantined here · rhx get sock://github.events says why"`;
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t0] it is kept then: one it was skipped for is told apart, on stderr 1`] = `"👉 kept, and not for say.hello, since that is quarantined here · rhx get sock://github.events says why"`;
 
 exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t1] it is turned away then: one with no body is never sent 1`] = `
 "

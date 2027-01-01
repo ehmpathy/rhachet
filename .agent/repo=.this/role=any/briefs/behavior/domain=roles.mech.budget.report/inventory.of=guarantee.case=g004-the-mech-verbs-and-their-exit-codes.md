@@ -19,7 +19,7 @@ under `rhx roles mech`:
 - `cost`, `statistics`, and `ledger` read this worktree; `--scope grove` reads every worktree on the box. in a fresh
   worktree `cost` says it has no figures, and names `--scope grove`
 - `ledger --invocation <invocation>` prints one invocation's record, wherever on the box it ran, and then what it wrote; where none of its words were kept it says why that may be, exit 0. no such invocation: exit 2 (F221)
-- `rhx roles skills keepers get` lists each keeper, its reason, and what it uses against its caps; `del --skill <s>` ends
+- `rhx roles skills keepers get` lists each keeper, its reason, and what it uses against its limits; `del --skill <s>` ends
   its kept process
 - `quarantine set` and `quarantine del` plan by default, and act only with `--mode apply`. any actor may run either, a
   clone included. what a `del` does: `[i009]`

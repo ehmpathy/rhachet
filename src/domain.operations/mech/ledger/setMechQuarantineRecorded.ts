@@ -9,7 +9,7 @@ import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { asMechRecordText } from './asMechRecordText';
 import { asMechRecordTree } from './asMechRecordTree';
 import { setMechLedgerRecord } from './setMechLedgerRecord';
-import { setMechLedgerWithinCap } from './setMechLedgerWithinCap';
+import { setMechLedgerWithinLimit } from './setMechLedgerWithinLimit';
 
 /**
  * .what = a quarantine that was set, or lifted, put on record: of whom, by whom, and when
@@ -51,7 +51,7 @@ export const setMechQuarantineRecorded = async (
         },
       },
     });
-    if (check === 'due') await setMechLedgerWithinCap({ now }, context);
+    if (check === 'due') await setMechLedgerWithinLimit({ now }, context);
     return { lost: null };
   } catch (error) {
     const lost = asDiskRefusalOrNull({ error });

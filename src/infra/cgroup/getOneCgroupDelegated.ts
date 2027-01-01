@@ -6,7 +6,7 @@ const MOUNT = '/sys/fs/cgroup';
 
 /**
  * .what = the part of the kernel's tree that systemd handed over to this person whole, and what can be
- *   counted and capped in it
+ *   counted and limited in it
  */
 export type CgroupDelegated =
   | {

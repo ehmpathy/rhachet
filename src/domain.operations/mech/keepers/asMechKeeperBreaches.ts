@@ -8,7 +8,7 @@ import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMIT
 import type { MechBoxBreachKey } from '@src/domain.objects/mech/MechBudgetKey';
 import type {
   MechKeeperBox,
-  MechKeeperCapsMet,
+  MechKeeperLimitsMet,
 } from '@src/domain.objects/mech/MechKeeperBox';
 import type { MechKeeperStopRecord } from '@src/domain.objects/mech/MechKeeperStopRecord';
 import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
@@ -22,15 +22,15 @@ export interface MechKeeperBoxTrace {
   node: number;
 
   /** null where this kernel counts none of it */
-  ram: { killed: number; met: MechKeeperCapsMet } | null;
+  ram: { killed: number; met: MechKeeperLimitsMet } | null;
 
-  /** the most bytes it may have; null where it has no such cap */
+  /** the most bytes it may have; null where it has no such limit */
   ramMost: number | null;
   tasks: {
     /** the most there ever were; null where this kernel has no such figure */
     peak: number | null;
 
-    /** how many it may have, one above its budget; null where it has no such cap */
+    /** how many it may have, one above its budget; null where it has no such limit */
     most: number | null;
   };
 
@@ -151,7 +151,7 @@ export const asMechKeeperBreaches = (input: {
   };
 };
 
-const NONE_MET: MechKeeperCapsMet = { own: 0, role: 0, repo: 0, below: 0 };
+const NONE_MET: MechKeeperLimitsMet = { own: 0, role: 0, repo: 0, below: 0 };
 
 /**
  * .what = the hand that reads what is left of a breach, per key that a box may break
@@ -181,8 +181,8 @@ const MECH_BOX_TRACES: Record<
       occurredAt: leak.occurredAt,
     });
 
-    // whose cap it was, by whose own count rose
-    const isMet = (of: keyof MechKeeperCapsMet): boolean =>
+    // whose limit it was, by whose own count rose
+    const isMet = (of: keyof MechKeeperLimitsMet): boolean =>
       ram.met[of] > (read?.met[of] ?? 0);
     if (isMet('own') && trace.ramMost !== null) {
       const limit = asIsoQuantOfCount({ count: trace.ramMost, family: 'B' });
@@ -210,7 +210,7 @@ const MECH_BOX_TRACES: Record<
       if (isMet('role')) return 'role-spent';
       if (isMet('repo')) return 'repo-spent';
 
-      // a cap that an engine set inside the box is that engine's to tell of; its own, gone since, no one's
+      // a limit that an engine set inside the box is that engine's to tell of; its own, gone since, no one's
       return isMet('below') || isMet('own') ? null : 'host-kill';
     })();
     return {

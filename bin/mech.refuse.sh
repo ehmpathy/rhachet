@@ -12,7 +12,7 @@ mech_refuse() {
   {
     echo "✋ ConstraintError: a skill can't call \`$1\`, since no budget would bind what it starts"
     [ -n "$skill" ] && echo "   ├─ skill = skill://$skill"
-    echo "   └─ fix: declare a cron in the mech.yml of its role, and run \`rhx init\`"
+    echo "   └─ fix = declare a cron in the mech.yml of its role, and run \`rhx init\`"
     echo "      ├─ triggs:"
     echo "      │    cron:"
     echo "      │      - { source: rhx get cron://PT1H --output echo, invoke: rhx <skill> }"

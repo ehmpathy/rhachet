@@ -22,7 +22,7 @@ import { genMechSlice } from './genMechSlice';
 jest.setTimeout(90_000);
 
 const MIB = 1024 * 1024;
-const CAPS_OF_OWN = {
+const LIMITS_OF_OWN = {
   'memory.max': String(32 * MIB),
   'cpu.max': '50000 100000',
   'pids.max': '16',
@@ -50,7 +50,7 @@ describe('genMechSlice', () => {
   afterAll(() => systemd.teardown([tree8]));
 
   given('[case1] a slice that isn’t there', () => {
-    when('[t0] it is asked for with a cap of ram and of cores', () => {
+    when('[t0] it is asked for with a limit of ram and of cores', () => {
       then(
         'it is up where the flat file says its node is, the kernel has both, and naught else is read anew',
         async () => {
@@ -59,7 +59,10 @@ describe('genMechSlice', () => {
               gitroot,
               slice: role,
               words,
-              caps: { 'iron.ram.size': 'MiB 256', 'iron.cpu.rate': 'CORE 1.5' },
+              limits: {
+                'iron.ram.size': 'MiB 256',
+                'iron.cpu.rate': 'CORE 1.5',
+              },
             },
             context,
           );
@@ -83,7 +86,7 @@ describe('genMechSlice', () => {
             gitroot,
             slice: role,
             words,
-            caps: { 'iron.ram.size': 'MiB 256', 'iron.cpu.rate': 'CORE 1.5' },
+            limits: { 'iron.ram.size': 'MiB 256', 'iron.cpu.rate': 'CORE 1.5' },
           },
           context,
         );
@@ -100,7 +103,7 @@ describe('genMechSlice', () => {
     const child = spawn('sleep', ['60'], { stdio: 'ignore' });
     const own = join(run, 'own');
 
-    // as the gate makes one: each node above it lets it be capped, and it has caps of its own
+    // as the gate makes one: each node above it lets it be limited, and it has limits of its own
     beforeAll(() => {
       mkdirSync(run);
       for (const node of [
@@ -114,7 +117,7 @@ describe('genMechSlice', () => {
           '+cpu +memory +pids',
         );
       mkdirSync(own);
-      for (const [file, text] of Object.entries(CAPS_OF_OWN))
+      for (const [file, text] of Object.entries(LIMITS_OF_OWN))
         writeFileSync(join(own, file), text);
       writeFileSync(join(own, 'cgroup.procs'), String(child.pid));
     });
@@ -129,11 +132,11 @@ describe('genMechSlice', () => {
       expect(readFileSync(join(own, 'cgroup.procs'), 'utf8').trim()).toEqual(
         String(child.pid),
       );
-      for (const [file, text] of Object.entries(CAPS_OF_OWN))
+      for (const [file, text] of Object.entries(LIMITS_OF_OWN))
         expect(readFileSync(join(own, file), 'utf8').trim()).toEqual(text);
     };
 
-    when('[t0] two ask at once for another cap', () => {
+    when('[t0] two ask at once for another limit', () => {
       then(
         'it binds, systemd reads it once, and that one goes on',
         async () => {
@@ -142,7 +145,7 @@ describe('genMechSlice', () => {
             gitroot,
             slice: role,
             words,
-            caps: { 'iron.ram.size': 'MiB 128' },
+            limits: { 'iron.ram.size': 'MiB 128' },
           } as const;
           const both = await Promise.all([
             genMechSlice(ask, context),
@@ -164,7 +167,12 @@ describe('genMechSlice', () => {
       then('its own is put back', async () => {
         writeFileSync(join(nodeOfRole, 'memory.max'), String(64 * MIB));
         const { unkept } = await genMechSlice(
-          { gitroot, slice: role, words, caps: { 'iron.ram.size': 'MiB 128' } },
+          {
+            gitroot,
+            slice: role,
+            words,
+            limits: { 'iron.ram.size': 'MiB 128' },
+          },
           context,
         );
         expect(unkept).toEqual([]);
@@ -173,10 +181,10 @@ describe('genMechSlice', () => {
       });
     });
 
-    when('[t2] its caps are taken out', () => {
+    when('[t2] its limits are taken out', () => {
       then('they are lifted', async () => {
         const { unkept } = await genMechSlice(
-          { gitroot, slice: role, words, caps: {} },
+          { gitroot, slice: role, words, limits: {} },
           context,
         );
         expect(unkept).toEqual([]);
@@ -191,7 +199,7 @@ describe('genMechSlice', () => {
     when('[t0] it is asked for with a depth', () => {
       then('it may have one task more, and names its worktree', async () => {
         const made = await genMechSlice(
-          { gitroot, slice: box, words, caps: { 'proc.depth': 'TASK 32' } },
+          { gitroot, slice: box, words, limits: { 'proc.depth': 'TASK 32' } },
           context,
         );
         expect(made).toEqual({ node: join(nodeOfRole, box), unkept: [] });
@@ -207,12 +215,12 @@ describe('genMechSlice', () => {
 
   given('[case4] a drop-in that was written, and never read by systemd', () => {
     when('[t0] the next one asks for the same', () => {
-      then('systemd is told, and the cap binds', async () => {
+      then('systemd is told, and the limit binds', async () => {
         const ask = {
           gitroot,
           slice: role,
           words,
-          caps: { 'iron.ram.size': 'MiB 96' },
+          limits: { 'iron.ram.size': 'MiB 96' },
         } as const;
 
         // one that ends at its write: its systemctl never comes to an answer

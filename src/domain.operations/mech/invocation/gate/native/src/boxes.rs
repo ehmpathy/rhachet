@@ -121,7 +121,7 @@ pub struct Kept {
     /// changed till that same one is read, so a read by its path would leave it due for good, and the gate would spin
     ram: Option<Watch>,
     tasks: Option<Watch>,
-    /// how often it had met its cap of ram as this began
+    /// how often it had met its limit of ram as this began
     met: u64,
     /// and how many forks it had refused, where the kernel counts those at the box
     refused: u64,
@@ -131,7 +131,7 @@ pub struct Kept {
 
 impl Kept {
     pub fn of(node: Node, slice: &str, tree: &Path, mech: &Mech) -> Kept {
-        // the box's own count alone: a child that met a cap of its own is no breach of the box
+        // the box's own count alone: a child that met a limit of its own is no breach of the box
         let ram = Watch::of(&node, "memory.events.local");
         let tasks = Watch::of(&node, "pids.events");
         Kept {
@@ -153,12 +153,12 @@ impl Kept {
         [fd_of(self.ram.as_ref()), fd_of(self.tasks.as_ref())]
     }
 
-    /// has it met its cap of ram since? some process of it was ended then, whoever's that is
+    /// has it met its limit of ram since? some process of it was ended then, whoever's that is
     pub fn is_past_ram(&self) -> bool {
         met_in(self.ram.as_ref()) > self.met
     }
 
-    /// was a fork refused by its cap of tasks since? `of_own` is how many were counted at the invocation's own node
+    /// was a fork refused by its limit of tasks since? `of_own` is how many were counted at the invocation's own node
     pub fn is_past_depth(&self, of_own: u64) -> bool {
         // read each time, whatever `of_own` is, or it would stay due
         let of_box = refused_in(self.tasks.as_ref());
@@ -211,7 +211,7 @@ fn met_in(ram: Option<&Watch>) -> u64 {
     ram.and_then(|ram| ram.figure("oom")).unwrap_or(0)
 }
 
-/// of a node's `pids.events`. up to linux 6.10 a refused fork is counted at the node that forked; since 6.11, at the node whose cap
+/// of a node's `pids.events`. up to linux 6.10 a refused fork is counted at the node that forked; since 6.11, at the node whose limit
 /// refused it, and above that
 pub fn refused_in(tasks: Option<&Watch>) -> u64 {
     tasks.and_then(|tasks| tasks.figure("max")).unwrap_or(0)

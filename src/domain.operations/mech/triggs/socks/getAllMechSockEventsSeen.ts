@@ -156,7 +156,7 @@ const getOneRecipientSeen = (
     kept: kept.length,
     failed: open.length - kept.length,
 
-    // by its line alone, as the cap counts it when an event is let in
+    // by its line alone, as the limit counts it when an event is let in
     bytes: kept.reduce(
       (sum, { line }) => sum + Buffer.byteLength(line, 'utf8'),
       0,

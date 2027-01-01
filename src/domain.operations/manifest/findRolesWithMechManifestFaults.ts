@@ -7,7 +7,7 @@ import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import type { RoleReleaseFault } from '@src/domain.objects/RoleReleaseFault';
 import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 import { ROLE_TRIGG_KINDS } from '@src/domain.objects/RoleTrigg';
-import { asMechDiskCapFaults } from '@src/domain.operations/mech/budget/asMechDiskCapFaults';
+import { asMechDiskLimitFaults } from '@src/domain.operations/mech/budget/asMechDiskLimitFaults';
 import { asRoleMechManifestCoherent } from '@src/domain.operations/mech/budget/asRoleMechManifestCoherent';
 import { getAllMechBudgetsChosen } from '@src/domain.operations/mech/budget/getAllMechBudgetsChosen';
 import { getAllMechDiskKeysUsed } from '@src/domain.operations/mech/budget/getAllMechDiskKeysUsed';
@@ -101,7 +101,7 @@ export const findRolesWithMechManifestFaults = (input: {
         manifest: null,
         skills: [],
       }).budget,
-      caps: [],
+      limits: [],
     }),
   });
 
@@ -109,7 +109,7 @@ export const findRolesWithMechManifestFaults = (input: {
     const { role, mechs } = one;
     const faults = [
       ...one.faults,
-      ...asMechDiskCapFaults({
+      ...asMechDiskLimitFaults({
         files: [
           {
             ref: { repo: registry.slug, role: role.slug },
@@ -257,5 +257,5 @@ const isReached = (input: {
   role: MechBudgetLayers;
 }): boolean =>
   Object.values(
-    getOneMechBudgetForInvocation({ ...input, repo: null, cap: null }),
+    getOneMechBudgetForInvocation({ ...input, repo: null, limit: null }),
   ).some((limit) => limit !== null);

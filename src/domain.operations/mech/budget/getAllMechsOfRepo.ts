@@ -28,7 +28,7 @@ import { getOneSkillOfInvoke } from '@src/domain.operations/mech/manifest/getOne
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { asMechBudgetLayersCoherent } from './asMechBudgetLayersCoherent';
-import { asMechDiskCapFaults } from './asMechDiskCapFaults';
+import { asMechDiskLimitFaults } from './asMechDiskLimitFaults';
 import { asRoleMechManifestCoherent } from './asRoleMechManifestCoherent';
 import { getAllMechBoxesChosen } from './getAllMechBoxesChosen';
 import {
@@ -165,7 +165,7 @@ export const getAllMechsOfRepo = async (
   const triggsOfRepo = ROLE_TRIGG_KINDS.flatMap(
     (kind) => repo.manifest.triggs?.[kind] ?? [],
   );
-  const caps = triggsOfRepo.flatMap(({ source, budget }) =>
+  const limits = triggsOfRepo.flatMap(({ source, budget }) =>
     budget
       ? [{ trigg: source, budget: asMechBudgetOfManifestBudget({ budget }) }]
       : [],
@@ -240,14 +240,14 @@ export const getAllMechsOfRepo = async (
     roles: mechsOfRoles,
     skills,
     repo: repoBudget,
-    caps,
+    limits,
   });
   const boxes = getAllMechBoxesChosen({
     roles: mechsOfRoles,
     repo: repoBudget,
   });
   faultsOfWhole.push(
-    ...asMechDiskCapFaults({
+    ...asMechDiskLimitFaults({
       files: [
         { ref: null, places: repo.places },
         ...Array.from(roles, ({ ref, places }) => ({ ref, places })),
