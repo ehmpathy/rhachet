@@ -9,6 +9,12 @@ import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import {
+  getAllActorBootMds,
+  putNativeRoleAny,
+  putNativeRoleSide,
+  putNativeRoleSurfer,
+} from '@/blackbox/.test/infra/putNativeRoles';
 import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
 
 /**
@@ -30,82 +36,6 @@ const getActorBootMd = (input: { repo: string; hashDir: string }): Promise<strin
     path.join(input.repo, '.agent', '.actors', input.hashDir, 'brain', '.claude', 'boot.md'),
     'utf-8',
   );
-
-/**
- * .what = the native `.this/any` role beside the linked ones
- * .why = an enroll whose roleset equals the ambient set is a clone of the repo actor, never a
- *        hash actor; `.this/any` is the one ambient native role, so it makes `--roles surfer`
- *        its own hash actor
- */
-const putNativeRoleAny = async (input: { repo: string }): Promise<void> => {
-  const roleDir = path.join(input.repo, '.agent', 'repo=.this', 'role=any');
-  await fs.mkdir(path.join(roleDir, 'briefs'), { recursive: true });
-  await fs.writeFile(path.join(roleDir, 'readme.md'), '# any, native\n');
-  await fs.writeFile(
-    path.join(roleDir, 'boot.yml'),
-    'always:\n  briefs:\n    say:\n      - briefs/rule.require.whistle.md\n',
-  );
-  await fs.writeFile(
-    path.join(roleDir, 'briefs', 'rule.require.whistle.md'),
-    'native: blow the whistle\n',
-  );
-};
-
-/**
- * .what = a native `.this` role of the slug `surfer`, which a linked package also ships
- * .why = the rhachet architect shape: a `.this` role boots beside its same-slug package role
- */
-const putNativeRoleSurfer = async (input: { repo: string }): Promise<void> => {
-  const roleDir = path.join(input.repo, '.agent', 'repo=.this', 'role=surfer');
-  await fs.mkdir(path.join(roleDir, 'briefs'), { recursive: true });
-  await fs.writeFile(path.join(roleDir, 'readme.md'), '# surfer, native\n');
-  await fs.writeFile(
-    path.join(roleDir, 'boot.yml'),
-    'always:\n  briefs:\n    say:\n      - briefs/rule.require.local-break.md\n',
-  );
-  await fs.writeFile(
-    path.join(roleDir, 'briefs', 'rule.require.local-break.md'),
-    'native: surf the local break\n',
-  );
-};
-
-/**
- * .what = a native `.this` role no one names ambient: `side`
- * .why = with no manifest, of the native roles only `.this/any` is ambient (requirements case 30)
- */
-const putNativeRoleSide = async (input: { repo: string }): Promise<void> => {
-  const roleDir = path.join(input.repo, '.agent', 'repo=.this', 'role=side');
-  await fs.mkdir(path.join(roleDir, 'briefs'), { recursive: true });
-  await fs.writeFile(path.join(roleDir, 'readme.md'), '# side, native\n');
-  await fs.writeFile(
-    path.join(roleDir, 'boot.yml'),
-    'always:\n  briefs:\n    say:\n      - briefs/rule.require.sidestep.md\n',
-  );
-  await fs.writeFile(
-    path.join(roleDir, 'briefs', 'rule.require.sidestep.md'),
-    'native: sidestep the crowd\n',
-  );
-};
-
-/**
- * .what = every boot.md under every actor dir, joined
- */
-const getAllActorBootMds = async (input: { repo: string }): Promise<string> => {
-  const dirActors = path.join(input.repo, '.agent', '.actors');
-  const names = await fs.readdir(dirActors);
-  const boots = await Promise.all(
-    names.flatMap((name) => [
-      fs
-        .readFile(path.join(dirActors, name, 'brain', '.claude', 'boot.md'), 'utf-8')
-        .catch((error: NodeJS.ErrnoException) => {
-          // an entry that is no actor dir has no boot.md; any other fault fails loud
-          if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return '';
-          throw error;
-        }),
-    ]),
-  );
-  return boots.join('\n');
-};
 
 /**
  * .what = a cli result's stdout and stderr, with volatile bytes masked, for a snapshot

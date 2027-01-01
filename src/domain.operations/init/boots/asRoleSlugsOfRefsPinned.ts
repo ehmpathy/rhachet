@@ -5,8 +5,8 @@ import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
  *   that a linked ref outside the set also ships is pinned as `repo/role`
  * .why = a bare slug expands into every linked ref of that slug (F11). the ambient set is
  *   cast to slugs before a bare enroll and a delta re-derive, so a bare slug would re-admit a
- *   linked ref the ambient set left out: `.this/architect` beside `ehmpathy/architect`, with
- *   the package role ambient alone. the pin keeps the re-derive in step with the render
+ *   linked ref the ambient set left out: a `.this/<slug>` beside a package role of the same slug,
+ *   with the package role ambient alone. the pin keeps the re-derive in step with the render
  *
  * .note = a slug whose every linked ref is in the set stays bare, as `asRoleSlugsOfRefs` says it
  * .note = the pin is a `repo/role` token, which the slug expansion, the delta upsert, and the

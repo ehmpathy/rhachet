@@ -337,7 +337,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
       return repo;
     });
 
-    when('[t0] a clone is enrolled with `--roles -any`', () => {
+    when('[t0] a clone is enrolled with `--roles -any,+side`', () => {
       const run = useThen('it returns', () =>
         invokeRhachetCliBinary({
           args: [
