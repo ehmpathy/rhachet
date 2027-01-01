@@ -1,0 +1,56 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx init, ambient agent, settings variants given: [case1] the repo settings name an agent of the human own when: [t0] rhx init runs then: the init stdout matches its snapshot 1`] = `
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=ehmpathy/role=architect
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=ehmpathy/readme.md
+   │  ├─ + .agent/repo=ehmpathy/.gitignore
+   │  ├─ + .agent/repo=ehmpathy/role=architect/readme.md
+   │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
+   │  └─ + .agent/repo=ehmpathy/role=architect/briefs
+   └─ stats
+      └─ 249 brief(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🧠 brain://repo=ambient
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      ├─ created — a plain claude boots from this
+      ├─ agent reviewer replaced by ambient
+      ├─ rhachet owns the agent key while roles exist
+      ├─ to use yours for one session, run
+      └─ claude --agent reviewer
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`rhx init, ambient agent, settings variants given: [case2] permissions.deny is not a list when: [t0] rhx init runs then: the init stderr matches its snapshot 1`] = `
+"✗ brain://repo=ambient not synced
+   ├─ ✋ ConstraintError: permissions.deny is not a list of strings
+   ├─ at = permissions.deny
+   └─ hint = fix the value in the settings file, then run \`rhx init\` again
+"
+`;
+
+exports[`rhx init, ambient agent, settings variants given: [case3] permissions is not an object when: [t0] rhx init runs then: the init stderr matches its snapshot 1`] = `
+"✗ brain://repo=ambient not synced
+   ├─ ✋ ConstraintError: settings value is not an object
+   ├─ at = permissions
+   └─ hint = fix the value in the settings file, then run \`rhx init\` again
+"
+`;

@@ -1,0 +1,12 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`init with no ambient role given: [case1] a repo with no rhachet roles when: [t0] rhx init runs then: its stdout matches its snapshot, with no brain block 1`] = `
+"usage: rhachet init --roles <role...>
+
+no rhachet-roles-* packages found.
+
+to use roles from packages, install a rhachet-roles package:
+  npm install rhachet-roles-ehmpathy
+
+"
+`;

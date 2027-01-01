@@ -2,7 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
-import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import {
+  asSnapshotSafe,
+  invokeRhachetCliBinary,
+} from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 /**
@@ -33,6 +36,11 @@ describe('init with no ambient role', () => {
           ),
         );
         expect(found).toEqual(false);
+      });
+
+      then('its stdout matches its snapshot, with no brain block', () => {
+        expect(result.stdout).not.toContain('agents/ambient.md');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
 
       then('it writes no agent key into the repo settings', () => {

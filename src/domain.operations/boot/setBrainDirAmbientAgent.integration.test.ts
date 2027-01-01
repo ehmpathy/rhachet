@@ -212,6 +212,32 @@ describe('setBrainDirAmbientAgent', () => {
     });
   });
 
+  given('[case7] a settings file whose top-level value is not an object', () => {
+    const { repoPath, brainDir } = genBrainDir({
+      slug: 'ambient-agent-case7',
+      settings: ['not', 'an', 'object'],
+    });
+
+    when('[t0] the agent is set', () => {
+      then('it refuses, names the file and the fix, and leaves the file as written', async () => {
+        const error = await getError(
+          setBrainDirAmbientAgent({
+            repoPath,
+            brainDir,
+            body: 'BOOT BODY\n',
+            hasRoles: true,
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain('settings value is not an object');
+        expect((error as ConstraintError).metadata).toEqual({
+          at: 'settings.of.repo.json',
+          hint: 'fix the value in the settings file, then run `rhx init` again',
+        });
+      });
+    });
+  });
+
   given('[case4] a settings file where a human set an agent of their own, and roles exist', () => {
     const { repoPath, brainDir } = genBrainDir({
       slug: 'ambient-agent-case4',
