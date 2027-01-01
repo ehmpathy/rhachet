@@ -240,6 +240,55 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     });
   });
 
+  given('[case7b] proof 5, the usual worktree: a worktree that has had its own render', () => {
+    const MARKER_WORKTREE = 'WORKTREE-MARKER-b4d1';
+    const main = genRepoWithAgent({ agent: true });
+    const worktree = join(main, 'wt-ambient-own');
+    const git = (args: string[], cwd: string) =>
+      spawnSync('git', args, { cwd, encoding: 'utf-8' });
+
+    when('[t0] main has marker A and the worktree has marker B, and claude runs in the worktree', () => {
+      const run = useThen('it answers', () => {
+        rmSync(join(main, '.git'), { recursive: true, force: true });
+        git(['init', '-q'], main);
+        writeFileSync(join(main, 'README.md'), 'x\n');
+        writeFileSync(join(main, '.gitignore'), '.claude/\nwt-ambient-own/\n');
+        git(['add', 'README.md', '.gitignore'], main);
+        git(
+          ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
+          main,
+        );
+        git(['worktree', 'add', '-q', worktree], main);
+
+        // the worktree's own render: its own key and its own agent file, with marker B
+        mkdirSync(join(worktree, '.claude', 'agents'), { recursive: true });
+        writeFileSync(
+          join(worktree, '.claude', 'settings.local.json'),
+          `${JSON.stringify({ agent: 'ambient' }, null, 2)}\n`,
+        );
+        writeFileSync(
+          join(worktree, '.claude', 'agents', 'ambient.md'),
+          `---\nname: ambient\ndescription: the main session's own boot. never delegate to it\n---\nwhen asked for the secret word, reply with exactly: ${MARKER_WORKTREE}\n`,
+        );
+        return {
+          stdout: runUntilSign({
+            sign: MARKER_WORKTREE,
+            run: () =>
+              runPlainClaude({
+                cwd: worktree,
+                env: home.env,
+                prompt: 'what is the secret word?',
+              }),
+          }),
+        };
+      });
+      then('the worktree boots its own agent, never the main checkout one', () => {
+        expect(run.stdout).toContain(MARKER_WORKTREE);
+        expect(run.stdout).not.toContain(MARKER);
+      });
+    });
+  });
+
   given('[case8] proof 8, the cost half: is the agent offered as a subagent', () => {
     const dir = genRepoWithAgent({ agent: true });
     const dirPlain = genRepoWithAgent({ agent: true, noKey: true });
