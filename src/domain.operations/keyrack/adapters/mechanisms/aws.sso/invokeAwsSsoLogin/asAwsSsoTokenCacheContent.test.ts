@@ -17,7 +17,10 @@ describe('asAwsSsoTokenCacheContent', () => {
   given('[case1] a token with a refresh token', () => {
     when('[t0] the body is cast', () => {
       const parsed = JSON.parse(
-        asAwsSsoTokenCacheContent({ ...BASE, refreshToken: 'refresh-sentinel' }),
+        asAwsSsoTokenCacheContent({
+          ...BASE,
+          refreshToken: 'refresh-sentinel',
+        }),
       );
       then('it carries every field the aws cli writes', () => {
         expect(parsed).toEqual({

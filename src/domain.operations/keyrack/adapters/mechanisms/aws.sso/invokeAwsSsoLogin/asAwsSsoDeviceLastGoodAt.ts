@@ -14,6 +14,9 @@ import { AWS_SSO_DEVICE_LAST_GOOD_MARGIN } from './awsSsoLoginBounds';
 export const asAwsSsoDeviceLastGoodAt = (input: {
   expiresAt: IsoTimeStamp;
 }): IsoTimeStamp => {
-  const marginal = subDuration(input.expiresAt, AWS_SSO_DEVICE_LAST_GOOD_MARGIN);
+  const marginal = subDuration(
+    input.expiresAt,
+    AWS_SSO_DEVICE_LAST_GOOD_MARGIN,
+  );
   return asIsoTimeStamp(`${marginal.slice(0, 16)}:00Z`);
 };
