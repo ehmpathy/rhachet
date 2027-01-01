@@ -1,7 +1,7 @@
 ---
 rework: clean
 revoke: two-way
-disputes: 5.1.execution.from_vision/i002/r008.nitpick.2
+disputes: 5.1.execution.from_vision/i002/r008.nitpick.2, 5.1.execution.from_vision/i003/r001.blocker.1
 confidence: 85%
 verdict: null
 ---
@@ -52,4 +52,4 @@ two-way.
 
 ## .verdict
 
-null
+(a), confirmed by the wisher on #966, 2027-01-01: F008 stands as taken. the input never carries a focus, so no guard and no test is added.
