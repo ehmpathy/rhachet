@@ -90,9 +90,9 @@ exports[`test.acceptance.credfree given: [case6] no test suite runs the skill, a
 `;
 
 exports[`test.acceptance.credfree given: [case6] no test suite runs the skill, and a pnpm stub answers when: [t1] the build step fails then: the refusal reads the same as its snapshot 1`] = `
-"💥 MalfunctionError: build:ifstale failed, so no suite ran
-   ├─ cmd = pnpm run build:ifstale
-   ├─ log = .log/role=any/skill=test.acceptance.credfree/<time>.log
-   └─ fix = read the log, repair the build error in your change, then run this again
+"✋ ConstraintError: build:ifstale failed, so no suite ran
+   ├─ cmd  = pnpm run build:ifstale
+   ├─ log  = .log/role=any/skill=test.acceptance.credfree/<time>.log
+   └─ hint = read the log, repair the build error in your change, then run this again
 "
 `;

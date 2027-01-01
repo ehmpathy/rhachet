@@ -209,7 +209,7 @@ describe('test.acceptance.credfree', () => {
     });
 
     when('[t1] the build step fails', () => {
-      const run = useThen('exits 1', () =>
+      const run = useThen('exits 2', () =>
         runSkill({
           args: [
             '--what',
@@ -223,10 +223,10 @@ describe('test.acceptance.credfree', () => {
         }),
       );
 
-      then('it is a malfunction, and no suite ran', () => {
-        expect(run.status).toEqual(1);
+      then('it is a constraint the caller repairs, and no suite ran', () => {
+        expect(run.status).toEqual(2);
         expect(run.stderr).toContain(
-          'MalfunctionError: build:ifstale failed, so no suite ran',
+          'ConstraintError: build:ifstale failed, so no suite ran',
         );
       });
       then('the refusal reads the same as its snapshot', () => {
