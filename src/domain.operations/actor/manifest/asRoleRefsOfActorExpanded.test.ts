@@ -22,7 +22,7 @@ const asExpanded = (input: { roles: string[] }): ActorExpanded => ({
 describe('asRoleRefsOfActorExpanded', () => {
   given('[case1] no actor (no manifest)', () => {
     when('[t0] the refs are derived over package roles alone', () => {
-      then('every linked ref is the repo actor role set', () => {
+      then('every linked package ref is the repo actor role set', () => {
         expect(
           asRoleRefsOfActorExpanded({
             refsLinked: REFS_LINKED,
@@ -39,8 +39,7 @@ describe('asRoleRefsOfActorExpanded', () => {
         { repo: '.this', role: 'architect' },
         ...REFS_LINKED,
       ];
-      // inventory.of=requirements.case=30: with no manifest, of the native roles only `.this/any`
-      //   is ambient; every other native role stays linked, for a name to reach
+      // case=30: of the native roles only `.this/any` is ambient; the rest stay linked for a name
       then('of the native roles, `.this/any` alone is ambient', () => {
         expect(
           asRoleRefsOfActorExpanded({ refsLinked, expanded: null }),
@@ -83,8 +82,7 @@ describe('asRoleRefsOfActorExpanded', () => {
     '[case1c] an actor whose roles list `.this/any` beside package roles',
     () => {
       when('[t0] the refs are derived', () => {
-        // the third test of ehmpathy/rhachet#966: a manifest that lists `.this/any` gives today's
-        //   result, and no other native role joins it
+        // #966 third test: a manifest that lists `.this/any` gives today's result alone
         then('the listed roles are ambient, and no other native role', () => {
           const refsLinked: RoleLinkRef[] = [
             { repo: '.this', role: 'any' },

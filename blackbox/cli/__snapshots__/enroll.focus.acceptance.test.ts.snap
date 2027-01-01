@@ -135,7 +135,7 @@ exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case5] a repo
 
 exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case6] a native role whose small subject opts out of always when: [t0] \`enroll claude --roles +lean::tiny\` then: the shed receipt renders as snapshotted 1`] = `
 "🧢 focus
-   ├─ lean narrowed to ::tiny
+   ├─ lean focused at ::tiny
    └─ lean sheds its always block, as its focus declares — its always briefs and skills do not boot"
 `;
 

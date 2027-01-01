@@ -77,9 +77,18 @@ const enrollOnce = (input: {
   dir: string;
   env: Record<string, string>;
   prompt: string;
+  /** roles to add by name, for a native role no one names ambient */
+  rolesAdded?: string[];
 }) =>
   invokeRhachetCliBinary({
-    args: ['enroll', 'claude', '--await', '-p', input.prompt],
+    args: [
+      'enroll',
+      'claude',
+      ...(input.rolesAdded ? ['--roles', ...input.rolesAdded] : []),
+      '--await',
+      '-p',
+      input.prompt,
+    ],
     cwd: input.dir,
     env: input.env,
     logOnError: false,
@@ -331,7 +340,16 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
     when('[t0] a clone is enrolled with `--roles -any`', () => {
       const run = useThen('it returns', () =>
         invokeRhachetCliBinary({
-          args: ['enroll', 'claude', '--roles', '-any', '--await', '-p', 'poke carrier'],
+          args: [
+            'enroll',
+            'claude',
+            '--roles',
+            '-any',
+            '+side',
+            '--await',
+            '-p',
+            'poke carrier',
+          ],
           cwd: scene.dir,
           env: scene.env,
           logOnError: false,
@@ -487,7 +505,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
 
     when('[t0] a clone is enrolled', () => {
       const run = useThen('it returns', () =>
-        enrollOnce({ ...scene, prompt: 'poke mixed' }),
+        enrollOnce({ ...scene, prompt: 'poke mixed', rolesAdded: ['+side'] }),
       );
 
       then('🔴 the clone is born: enroll exits 0 and the brain answers', () => {

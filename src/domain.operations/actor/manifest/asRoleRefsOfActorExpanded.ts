@@ -1,6 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
+import { REPO_THIS_CARRIER_SLUG_FOR_MODS } from '@src/domain.operations/brains/asRepoThisSweepCarrierRole';
 import { isRoleSpecifierMatch } from '@src/domain.operations/roles/isRoleSpecifierMatch';
 
 import type { ActorExpanded } from './getActorExpanded';
@@ -8,7 +9,7 @@ import type { ActorExpanded } from './getActorExpanded';
 /**
  * .what = the linked refs an expanded actor declares — with no actor given, every package role
  *   and, of the native roles, `.this/any` alone
- * .why = the repo actor's roles are that default with no manifest, and the `ambient:`
+ * .why = the repo actor's roles are that ambient set with no manifest, and the `ambient:`
  *        actor's under one; one transformer says so for init and enroll alike. a native role
  *        other than `any` stays linked and enrollable by name; only a manifest makes it ambient
  *
@@ -24,7 +25,8 @@ export const asRoleRefsOfActorExpanded = (input: {
   // no manifest: every package role, and of the native roles, `any` alone
   if (!expanded)
     return input.refsLinked.filter(
-      (ref) => ref.repo !== '.this' || ref.role === 'any',
+      (ref) =>
+        ref.repo !== '.this' || ref.role === REPO_THIS_CARRIER_SLUG_FOR_MODS,
     );
 
   // every declared role must name a linked ref

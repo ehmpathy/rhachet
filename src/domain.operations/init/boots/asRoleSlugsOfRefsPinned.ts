@@ -17,6 +17,7 @@ export const asRoleSlugsOfRefsPinned = (input: {
   refs: RoleLinkRef[];
   refsLinked: RoleLinkRef[];
 }): string[] => {
+  // pin a slug that a linked ref outside the set also ships
   const tokens = input.refs.map((ref) => {
     const isSlugShared = input.refsLinked.some(
       (linked) =>
@@ -27,5 +28,7 @@ export const asRoleSlugsOfRefsPinned = (input: {
     );
     return isSlugShared ? `${ref.repo}/${ref.role}` : ref.role;
   });
+
+  // each token once, in the refs' order
   return [...new Set(tokens)];
 };

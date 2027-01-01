@@ -41,4 +41,4 @@ whether the wisher wants the convention named once.
 
 ## .verdict
 
-null
+taken (b-lite) on peer review i001: the filter imports `REPO_THIS_CARRIER_SLUG_FOR_MODS`, so `any` is named once. no rename and no new term: the constant's docblock already calls it the repo-wide role's slug. three reviewers raised the drift; the import is one line. the wisher may still rule for a renamed constant.
