@@ -102,7 +102,9 @@ export const setMechInvocationsWalled = async (
       uptimeMs === null ? null : Math.max(0, uptimeMs - one.bornAtMs);
     return [
       {
-        ...{ slug, skill, trigg },
+        slug,
+        skill,
+        trigg,
         wall: asIsoDurationOfMs({ ms: wall.ms }),
         time:
           ageMs === null

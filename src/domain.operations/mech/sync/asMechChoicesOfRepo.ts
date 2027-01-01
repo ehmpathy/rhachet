@@ -80,7 +80,8 @@ export const asMechChoicesOfRepo = (input: {
       return asMechBudgetAmount({ value: cpu.value }) > mostMs
         ? [
             {
-              ...{ skill: mech, trigg },
+              skill: mech,
+              trigg,
               cpu: asMechFigureText({ figure: cpu.value }),
               most: asMechFigureText({
                 figure: asIsoDurationOfMs({ ms: mostMs }),

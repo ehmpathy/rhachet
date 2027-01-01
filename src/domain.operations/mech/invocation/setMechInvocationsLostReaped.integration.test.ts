@@ -1,10 +1,10 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
+import { genTestMechTreeDir } from '@src/.test/infra/genTestMechTreeDir';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 
 import { spawn } from 'node:child_process';
-import { genMechTreeDir } from './genMechTreeDir';
 import { setMechInvocationsLostReaped } from './setMechInvocationsLostReaped';
 
 jest.setTimeout(60_000);
@@ -23,8 +23,7 @@ describe('setMechInvocationsLostReaped', () => {
   const reap = async () => {
     process.env.XDG_RUNTIME_DIR = gate.env.XDG_RUNTIME_DIR;
     process.env.HOME = gate.home;
-    const tree = genMechTreeDir({ gitroot: gate.repo.gitroot });
-    if (!tree) throw new Error('no runtime dir');
+    const tree = genTestMechTreeDir(gate.repo);
     return setMechInvocationsLostReaped(
       {},
       { tree },
@@ -76,8 +75,7 @@ describe('setMechInvocationsLostReaped', () => {
   given('[case3] a box with no gate', () => {
     when('[t0] a sweep comes by', () => {
       then('it says that it was unable', async () => {
-        const tree = genMechTreeDir({ gitroot: gate.repo.gitroot });
-        if (!tree) throw new Error('no runtime dir');
+        const tree = genTestMechTreeDir(gate.repo);
         expect(
           await setMechInvocationsLostReaped(
             {},

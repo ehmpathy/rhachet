@@ -136,7 +136,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
           },
         );
 
-        // a sender that never sent its line would keep this process up
+        // a sender that never sent its line would keep this process up. it is for bun: node waits for a read to end
         process.exit(exit);
       },
     );

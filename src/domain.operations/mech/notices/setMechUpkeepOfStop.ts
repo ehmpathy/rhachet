@@ -4,7 +4,7 @@ import type { MechOverhead } from '@src/domain.objects/mech/MechInvocationRecord
 import type { MechUpkeepRecord } from '@src/domain.objects/mech/MechUpkeepRecord';
 import { setMechLedgerRecord } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
-import { getDoneOrDiskRefused } from '@src/infra/filesystem/getDoneOrDiskRefused';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 
 import type { MechNoticeLook } from './genMechNoticeLook';
 
@@ -24,7 +24,7 @@ export const setMechUpkeepOfStop = async (
 ): Promise<void> => {
   const { task, overhead, now } = input;
   const { tree, runtime } = context.places;
-  const done = getDoneOrDiskRefused(() =>
+  const done = withDiskRefusalAsNull(() =>
     setMechLedgerRecord({
       record: {
         kind: 'upkeep',

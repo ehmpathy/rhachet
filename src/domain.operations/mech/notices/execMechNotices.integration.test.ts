@@ -5,6 +5,7 @@ import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
+import { genTestMechTreeDir } from '@src/.test/infra/genTestMechTreeDir';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
@@ -57,10 +58,8 @@ describe('execMechNotices', () => {
         slug: input.slug,
         files: input.own ? { own: input.own } : {},
       });
+      const { dir: runtime } = genTestMechTreeDir(repo);
       const places = genMechTreePlaces({ gitroot: repo.gitroot });
-      const { runtime } = places;
-      if (runtime === null)
-        throw new Error('this box has no runtime dir to test in');
 
       // a systemd that answers, and does naught
       const programs = genTempDir({ slug: `${input.slug}-bin` });

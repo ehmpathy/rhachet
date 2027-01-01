@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { now } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -327,7 +328,10 @@ describe('mech.gate, a keeper', () => {
         });
         try {
           const context = genContextMechKeeper(gate.repo);
-          if (!context) throw new Error('this box can have no keeper');
+          if (!context)
+            throw new ConstraintError('this box can have no keeper', {
+              hint: 'run it where `systemctl --user` answers: loginctl enable-linger',
+            });
           await setMechKeeperBoxShut({ skill: TESTDB, now: now() }, context);
         } finally {
           Object.assign(process.env, { HOME, XDG_RUNTIME_DIR });

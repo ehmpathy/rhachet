@@ -1,6 +1,6 @@
 import { daoMechSockPairAsk } from '@src/access/daos/daoMechSockPairAsk';
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
-import { getDoneOrDiskRefused } from '@src/infra/filesystem/getDoneOrDiskRefused';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 
 import { randomBytes } from 'node:crypto';
 
@@ -23,7 +23,7 @@ export const setMechSockPairsAsked = (
   const { runtime } = context.places;
   if (runtime === null) return;
   const word = randomBytes(4).toString('hex');
-  getDoneOrDiskRefused(() => {
+  withDiskRefusalAsNull(() => {
     for (const trigg8 of new Set(input.trigg8s))
       daoMechSockPairAsk.set.upsert({
         runtime,

@@ -226,6 +226,12 @@ pub fn cpu_max_of(rate: u64) -> String {
     format!("{} {period}", (rate * period / 1000).max(1000))
 }
 
+/// a cap of ram as the kernel keeps it, which is by whole pages
+pub fn whole_pages_of(bytes: u64) -> u64 {
+    const PAGE: u64 = 4096;
+    bytes / PAGE * PAGE
+}
+
 fn figure_in(text: &str, name: &str) -> Option<u64> {
     text.lines()
         .find_map(|line| line.strip_prefix(name)?.strip_prefix(' '))

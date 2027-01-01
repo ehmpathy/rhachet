@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
@@ -13,8 +14,12 @@ describe('getOneCgroupDelegated', () => {
       then('its root is there, may be written, and can cap', () => {
         const found = getOneCgroupDelegated({ pid: process.pid });
         if (found.root === null)
-          throw new Error(
-            `this test needs a user manager, and this process is below none: ${found.why}`,
+          throw new ConstraintError(
+            'this test needs a user manager, and this process is below none',
+            {
+              why: found.why,
+              hint: 'run it where `systemctl --user` answers: loginctl enable-linger',
+            },
           );
         expect(found.root).toMatch(
           new RegExp(`/user@${process.getuid!()}\\.service$`),

@@ -4,7 +4,7 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import type { MechLedgerCheck } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
-import { getDoneOrDiskRefused } from '@src/infra/filesystem/getDoneOrDiskRefused';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 
 import { asMechInvocationToldText } from './asMechInvocationToldText';
 import type { MechGateTrigg } from './gate/asMechGateArgs';
@@ -38,7 +38,7 @@ export const setMechInvocationTurnedAway = (
   if (!marker) return null;
 
   if (marker.reach)
-    getDoneOrDiskRefused(() =>
+    withDiskRefusalAsNull(() =>
       daoMechQuarantineOrder.refused.append({
         place: marker.place,
         reach: marker.reach ?? { skill, trigg, clone: null },

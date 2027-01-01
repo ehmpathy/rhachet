@@ -1,5 +1,5 @@
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
-import { getDoneOrDiskRefused } from '@src/infra/filesystem/getDoneOrDiskRefused';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 
 import { realpathSync } from 'node:fs';
 import { genMechTreeDir } from './genMechTreeDir';
@@ -11,7 +11,7 @@ import { genMechTreeDir } from './genMechTreeDir';
 export const genMechTreePlaces = (input: {
   gitroot: string;
 }): { tree: { tree: string; tree8: string }; runtime: string | null } => {
-  const made = getDoneOrDiskRefused(() => genMechTreeDir(input));
+  const made = withDiskRefusalAsNull(() => genMechTreeDir(input));
   if (made) return { tree: made, runtime: made.dir };
   const tree = realpathSync(input.gitroot);
   return {

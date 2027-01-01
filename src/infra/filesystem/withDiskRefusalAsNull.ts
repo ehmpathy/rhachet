@@ -6,7 +6,7 @@ import { asDiskRefusalOrNull } from './asDiskRefusalOrNull';
  *
  * .note = any other error is thrown on
  */
-export const getDoneOrDiskRefused = <T>(work: () => T): T | null => {
+export const withDiskRefusalAsNull = <T>(work: () => T): T | null => {
   try {
     return work();
   } catch (error) {

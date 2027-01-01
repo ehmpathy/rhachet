@@ -73,7 +73,10 @@ export const asMechQuarantineRefusedText = (input: {
           }),
           ...(strike
             ? asMechFixLines({
-                ...{ skill, trigg, home, reach },
+                skill,
+                trigg,
+                home,
+                reach,
                 about: asMechFixAboutOfStrike({ strike }),
               })
             : [

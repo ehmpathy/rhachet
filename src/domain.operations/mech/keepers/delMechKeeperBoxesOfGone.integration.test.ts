@@ -1,10 +1,10 @@
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { genSampleMechKeeperBox } from '@src/.test/infra/genSampleMechKeeperBox';
+import { genTestMechTreeDir } from '@src/.test/infra/genTestMechTreeDir';
 import type { MechKeeperEngineKept } from '@src/domain.objects/mech/MechKeeperEngine';
 import { asMechCachePath } from '@src/domain.operations/mech/budget/asMechCachePath';
 import { setMechBudgetsFile } from '@src/domain.operations/mech/budget/setMechBudgetsFile';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
 import { isSystemdUnitMasked } from '@src/infra/systemd/isSystemdUnitMasked';
 
@@ -47,8 +47,7 @@ const sweep = async (
   const tree =
     input.from === 'its-own'
       ? context.tree
-      : genMechTreeDir({ gitroot: genTempDir({ slug: 'gone-elsewhere' }) });
-  if (!tree) throw new Error('this box has a runtime dir');
+      : genTestMechTreeDir({ gitroot: genTempDir({ slug: 'gone-elsewhere' }) });
   const kept: MechKeeperEngineKept = {
     box: { slice: box.slice, node: box.node },
     noun: 'container',

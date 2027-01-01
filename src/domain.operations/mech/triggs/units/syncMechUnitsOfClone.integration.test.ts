@@ -5,12 +5,12 @@ import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
+import { genTestMechTreeDir } from '@src/.test/infra/genTestMechTreeDir';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import { setCloneIdentity } from '@src/domain.operations/clone/setCloneIdentity';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { delAllSystemdUnits } from '@src/infra/systemd/delAllSystemdUnits';
@@ -191,8 +191,7 @@ describe('syncMechUnitsOfClone', () => {
 
     when('[t1] it is over while a peer of it is alive', () => {
       then('they stay, and what was set for it alone is lifted', async () => {
-        const tree = genMechTreeDir(made.repo);
-        if (!tree) throw new Error('this box has no runtime dir');
+        const tree = genTestMechTreeDir(made.repo);
         for (const clone of ['c1', 'c2'])
           await setMechQuarantineOrder(
             {

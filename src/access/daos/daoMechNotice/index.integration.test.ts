@@ -108,6 +108,16 @@ describe('daoMechNotice', () => {
           }),
         ).toThrow('ENOTDIR');
       });
+      then('a fault of ours is thrown, and never put in ram', () => {
+        const tide = genPlace();
+        expect(() =>
+          daoMechNotice.set({
+            place: { ...tide, tree: `${tide.tree}\0` },
+            notice: OF_INIT,
+          }),
+        ).toThrow('null bytes');
+        expect(daoMechNotice.get.all({ place: tide })).toEqual([]);
+      });
     });
   });
 

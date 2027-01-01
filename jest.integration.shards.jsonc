@@ -15,6 +15,7 @@
         "src/contract/cli/invokeSet",
         "src/domain.operations/brains/dispatch/hooks.dispatch.gates",
         "src/infra/cgroup/",
+        "src/infra/socket/genLineConnOfStdin",
         "src/infra/systemd/"
       ]
     }

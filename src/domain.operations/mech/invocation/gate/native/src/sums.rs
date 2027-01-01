@@ -6,12 +6,10 @@
 use std::time::Duration;
 
 use crate::budgets::{Key, Limits};
-use crate::cgroup::{cpu_max_of, Node};
+use crate::cgroup::{cpu_max_of, whole_pages_of, Node};
 use crate::sys;
 use crate::watch::SumCaps;
 
-/// the kernel keeps ram by whole pages
-const PAGE: u64 = 4096;
 /// how long till the new figure is there to read, which is long before the kernel is done with it
 const READ_BACK_WAIT: Duration = Duration::from_millis(100);
 
@@ -66,7 +64,7 @@ fn keep_cpu(node: &Node, limits: &Limits) -> bool {
 fn keep_ram(node: &Node, limits: &Limits, children: &mut Children) -> bool {
     let wanted = limits
         .count(Key::Ram)
-        .and_then(|bytes| Some(bytes / PAGE * PAGE));
+        .and_then(|bytes| Some(whole_pages_of(bytes)));
     let (now, used) = (
         node.figure("memory.max"),
         node.figure("memory.current").unwrap_or(0),

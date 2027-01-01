@@ -7,6 +7,7 @@ import {
   HELLO,
   type SAMPLE_MECH_FILES_ASK,
 } from '@src/.test/infra/genSampleMechGate';
+import { genTestMechTreeDir } from '@src/.test/infra/genTestMechTreeDir';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
@@ -20,7 +21,6 @@ import { chmodSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execMechInvocation } from './execMechInvocation';
 import type { MechGateTrigg } from './gate/asMechGateArgs';
-import { genMechTreeDir } from './genMechTreeDir';
 
 jest.setTimeout(120_000);
 
@@ -496,8 +496,7 @@ const REACH = { skill: HELLO, trigg: 'call', clone: null };
 
 /** by hand, as a person would */
 const quarantine = async (gate: Gate, trigg = 'call'): Promise<void> => {
-  const tree = genMechTreeDir({ gitroot: gate.repo.gitroot });
-  if (!tree) throw new Error('no runtime dir');
+  const tree = genTestMechTreeDir(gate.repo);
   await setMechQuarantineOrder(
     {
       reach: { ...REACH, trigg },

@@ -39,7 +39,11 @@ export const getAllMechInvocationsAliveSince = (
     .sort((a, b) => a.bornAtMs - b.bornAtMs)
     .flatMap(({ bornAtMs, slug, skill, trigg, invoke, trigg8, clone }) => [
       {
-        ...{ slug, skill, trigg, trigg8, clone },
+        slug,
+        skill,
+        trigg,
+        trigg8,
+        clone,
         invoke: trigg === 'call' ? null : invoke,
         since:
           uptimeMs === null

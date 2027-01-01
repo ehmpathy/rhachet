@@ -8,15 +8,13 @@ use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 
 use crate::budgets::{Key, Limits};
-use crate::cgroup::Node;
+use crate::cgroup::{whole_pages_of, Node};
 use crate::invoker::Sums;
 use crate::limits;
 use crate::place::{dir_at, TreeDir};
 use crate::text::Mech;
 use crate::watch::SumCaps;
 
-/// the kernel keeps ram by whole pages
-const PAGE: u64 = 4096;
 /// how far a rate may be off, in millionths of a core: systemd reads two decimals of a percent
 const RATE_SLACK: u64 = 100;
 
@@ -29,7 +27,7 @@ fn unkept_in(node: &Node, wanted: &Limits) -> Vec<Key> {
     let mut unkept = Vec::new();
     let is_ram_kept = match wanted.count(Key::Ram) {
         Some(bytes) => {
-            node.figure("memory.max") == Some(bytes / PAGE * PAGE)
+            node.figure("memory.max") == Some(whole_pages_of(bytes))
                 && node.figure("memory.swap.max") == Some(0)
         }
         None => is_free("memory.max"),

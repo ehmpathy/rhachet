@@ -4,8 +4,8 @@ import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocat
 import { asMechDir } from '@src/domain.operations/mech/address/asMechDir';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { getAllBinPathsOf } from '@src/infra/bin/getAllBinPathsOf';
-import { getDoneOrDiskRefused } from '@src/infra/filesystem/getDoneOrDiskRefused';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 import { MECH_ENV_KEYS } from '@src/utils/mechEnvKeys';
 
 import { spawnSync } from 'node:child_process';
@@ -118,7 +118,7 @@ const genEnvOfSkill = (input: {
     ? null
     : asMechOfAddress({ address: input.skill });
   const dir = mech && join(input.tree, asMechDir({ mech }));
-  if (dir) getDoneOrDiskRefused(() => mkdirSync(dir, { recursive: true }));
+  if (dir) withDiskRefusalAsNull(() => mkdirSync(dir, { recursive: true }));
   const refuse = getAllBinPathsOf({ name: 'mech.refuse' }).find(existsSync);
   return {
     ...env,
@@ -144,7 +144,7 @@ const noteStoppedInHook = (input: {
   if (trigg.kind !== 'hook' || !trigg.dir || !('under' in trigg.dir)) return;
   const path = join(trigg.dir.under, 'stopped');
   try {
-    getDoneOrDiskRefused(() => appendFileSync(path, `${word}\n`));
+    withDiskRefusalAsNull(() => appendFileSync(path, `${word}\n`));
   } catch (error) {
     if (!isErrnoEnoent(error)) throw error;
   }
