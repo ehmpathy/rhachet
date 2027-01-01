@@ -700,7 +700,8 @@ exports[`keyrack vault aws.config given: [case20] unlock on a headless box with 
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -740,7 +741,8 @@ exports[`keyrack vault aws.config given: [case21] unlock on a box where a browse
    │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✋ not yet approved
    │     ├─ ask your sponsor to approve, in the tab open on this box
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -763,7 +765,8 @@ exports[`keyrack vault aws.config given: [case22] get --unlock --value on a head
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack get --key AWS_PROFILE --env test --unlock --output value
 
 
 🔐 keyrack
@@ -917,7 +920,8 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -948,7 +952,8 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -990,7 +995,8 @@ exports[`keyrack vault aws.config given: [case27] unlock --json on a headless bo
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE --json
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE --json
 
 "
 `;
@@ -1050,7 +1056,8 @@ exports[`keyrack vault aws.config given: [case31] unlock where a prior run left 
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
    ├─ which sso login?
-   │  ├─ ✗ the prior code expired; an approval of it is lost — a fresh one follows
+   │  ├─ ✗ the prior code expired
+   │  │  └─ an approval of it is lost; a fresh one follows
    │  ├─ mode: device-code, no browser on this box
    │  ├─ authorize on any device, within 1s
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
@@ -1059,7 +1066,8 @@ exports[`keyrack vault aws.config given: [case31] unlock where a prior run left 
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -1084,7 +1092,8 @@ exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold 
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -1105,7 +1114,8 @@ exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold 
    │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not
+   │        └─ rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -1127,7 +1137,8 @@ exports[`keyrack vault aws.config given: [case34] unlock at a terminal, and the 
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
    │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
    │  │  └─ 🔑 STUB-CODE
-   │  ├─ ✗ the prior code expired; an approval of it is lost — a fresh one follows
+   │  ├─ ✗ the prior code expired
+   │  │  └─ an approval of it is lost; a fresh one follows
    │  └─ ✓ approved
    └─ ✓ authenticated as alice@example.com
 

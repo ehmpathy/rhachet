@@ -32,7 +32,8 @@ exports[`vaultAdapterAwsConfig given: [case3] unlock flow with exid when: [t2.1]
    │  └─ ✗ clear, no prior session
    ├─ which sso login?
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE
+   │     └─ then
+   │        └─ rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE
 "
 `;
 

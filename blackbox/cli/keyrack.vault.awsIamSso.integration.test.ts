@@ -154,12 +154,33 @@ const envWithOidcStub = (input: {
 });
 
 /**
+ * .what = the lines of an output wider than the narrowest terminal it must fit
+ * .why = no line of an output may overflow a terminal; a url or a command may run long, and so
+ *        sits alone on its line, so a line whose content is only one of those is exempt
+ * .note = the width is read with colour codes stripped, since they take no column
+ */
+const TERMINAL_COLUMNS = 80;
+const getLinesOverTerminalWidth = (input: { stdout: string }): string[] =>
+  Array.from(input.stdout.split('\n'), (line) =>
+    line.replace(/\x1b\[[0-9;]*m/g, ''),
+  )
+    .filter((line) => line.length > TERMINAL_COLUMNS)
+    .filter((line) => {
+      const content = line.replace(/^[\s│├└─]*/, '');
+      const isUrlAlone = /^(?:🔗 )?https?:\/\/\S+$/.test(content);
+      const isCommandAlone = /^rhx \S.*$/.test(content);
+      return !isUrlAlone && !isCommandAlone;
+    });
+
+/**
  * .what = the re-run a detached run printed, as a robot would paste it, as argv for the cli
  * .why = proves the hint itself is the command that finishes the journey
  */
 const getRerunArgsFromStdout = (input: { stdout: string }): string[] => {
   const [, rerun] =
-    input.stdout.match(/└─ then(?:, at [^,\n]+, approved or not)?: (rhx [^\n]+)\n/) ?? [];
+    input.stdout.match(
+      /└─ then(?:, at [^,\n]+, approved or not)?\n[^\n]*└─ (rhx [^\n]+)\n/,
+    ) ?? [];
   if (!rerun)
     throw new MalfunctionError('the prior run printed no re-run hint', {
       stdout: input.stdout,
@@ -2353,7 +2374,7 @@ describe('keyrack vault aws.config', () => {
         expect(result.stdout).toContain(stub.sentinels.userCode);
         expect(result.stdout).toContain('not yet approved');
         expect(result.stdout).toMatch(
-          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
+          /└─ then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack unlock --env test --key AWS_PROFILE\n/,
         );
       });
 
@@ -2367,6 +2388,12 @@ describe('keyrack vault aws.config', () => {
         const output = result.stdout + result.stderr;
         expect(output).not.toContain(stub.sentinels.deviceCode);
         expect(output).not.toContain(stub.sentinels.clientSecret);
+      });
+
+      then('no line overflows a terminal, save a url or a command alone on its line', () => {
+        expect(
+          getLinesOverTerminalWidth({ stdout: asHostSnapshotSafe(result.stdout) }),
+        ).toEqual([]);
       });
 
       then('stdout matches snapshot', () => {
@@ -2506,7 +2533,7 @@ describe('keyrack vault aws.config', () => {
       then('stderr holds the code and the re-run of the get, for the human', () => {
         expect(result.stderr).toContain(stub.sentinels.userCode);
         expect(result.stderr).toMatch(
-          /then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value\n/,
+          /then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack get --key AWS_PROFILE --env test --unlock --output value\n/,
         );
       });
 
@@ -2576,7 +2603,7 @@ describe('keyrack vault aws.config', () => {
       then('stderr holds the code and the re-run, for the human', () => {
         expect(result.stderr).toContain(stub.sentinels.userCode);
         expect(result.stderr).toMatch(
-          /then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE --json\n/,
+          /then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack unlock --env test --key AWS_PROFILE --json\n/,
         );
       });
 
@@ -2789,7 +2816,7 @@ describe('keyrack vault aws.config', () => {
       then('the first code renders, and the run exits 2 with the re-run', () => {
         expect(resultFirst.stdout).toContain(stub.sentinels.userCode);
         expect(resultFirst.stdout).toMatch(
-          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
+          /└─ then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack unlock --env test --key AWS_PROFILE\n/,
         );
         expect(resultFirst.status).toEqual(2);
       });
@@ -2836,7 +2863,7 @@ describe('keyrack vault aws.config', () => {
 
       then('the run exits 2 with the re-run, so a human gates the second login', () => {
         expect(resultSecond.stdout).toMatch(
-          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
+          /└─ then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack unlock --env test --key AWS_PROFILE\n/,
         );
         expect(resultSecond.status).toEqual(2);
       });
@@ -3051,8 +3078,8 @@ describe('keyrack vault aws.config', () => {
 
     when('[t0] keyrack unlock re-runs past the death of the prior code', () => {
       then('it says the prior code expired, and that an approval of it is lost', () => {
-        expect(result.stdout).toContain(
-          '✗ the prior code expired; an approval of it is lost — a fresh one follows',
+        expect(result.stdout).toMatch(
+          /✗ the prior code expired\r?\n[^\n]*└─ an approval of it is lost; a fresh one follows\r?\n/,
         );
       });
 
@@ -3107,7 +3134,7 @@ describe('keyrack vault aws.config', () => {
         for (const result of results.racers) {
           expect(result.stdout).toContain(stub.sentinels.userCode);
           expect(result.stdout).toMatch(
-            /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
+            /└─ then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack unlock --env test --key AWS_PROFILE\n/,
           );
           expect(result.status).toEqual(2);
         }
@@ -3147,7 +3174,7 @@ describe('keyrack vault aws.config', () => {
     when('[t0] keyrack unlock --duration 2h, before the code is approved', () => {
       then('the re-run hint keeps the duration', () => {
         expect(result.stdout).toMatch(
-          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE --duration 2h\n/,
+          /└─ then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack unlock --env test --key AWS_PROFILE --duration 2h\n/,
         );
         expect(result.status).toEqual(2);
       });
@@ -3191,7 +3218,7 @@ describe('keyrack vault aws.config', () => {
       then('the re-run names the owner the first run read', () => {
         expect(result.stdout).toContain(stub.sentinels.userCode);
         expect(result.stdout).toMatch(
-          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --owner robo --env test --key AWS_PROFILE\n/,
+          /└─ then, at \d{2}:\d{2} UTC, approved or not\n[^\n]*└─ rhx keyrack unlock --owner robo --env test --key AWS_PROFILE\n/,
         );
       });
     });
@@ -3233,7 +3260,7 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('keyrack names the expiry, and a fresh code follows in the same wait', () => {
-        expect(result.stdout).toContain('✗ the prior code expired;');
+        expect(result.stdout).toMatch(/✗ the prior code expired\r?\n/);
         const starts = stub.calls.filter(
           (call) => call.path === '/device_authorization',
         );

@@ -1443,9 +1443,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           expect(output).toContain(
             '├─ send the link and the code to your sponsor\n',
           );
-          // the re-run sits alone on the last line, with naught after it
+          // the re-run sits alone on the last line, one branch under `then`, with naught after it
           expect(output).toContain(
-            '└─ then: rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE',
+            '└─ then\n   │        └─ rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE',
           );
           expect(output).toMatchSnapshot();
         });
@@ -1494,7 +1494,8 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
               'rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE';
             expect(consoleLogs.join('\n')).toMatch(
               new RegExp(
-                `└─ then, at \\d\\d:\\d\\d \\S+, approved or not: ${rerun}`,
+                `└─ then, at \\d\\d:\\d\\d \\S+, approved or not\\n.*└─ ${rerun}$`,
+                'm',
               ),
             );
             expect(error.message).toMatch(

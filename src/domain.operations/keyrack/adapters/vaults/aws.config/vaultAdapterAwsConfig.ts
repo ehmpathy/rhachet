@@ -265,7 +265,8 @@ const awaitSsoLoginApproval = async (input: {
         })}, approved or not`
       : 'then';
     console.log(`   │     ├─ ${ask}`);
-    console.log(`   │     └─ ${when}: ${input.rerun}`);
+    console.log(`   │     └─ ${when}`);
+    console.log(`   │        └─ ${input.rerun}`);
     // the code marks this halt, so a caller re-runs only a key that waits on an approval
     // .note = the hint keeps the ask and the re-run for a reader of the entry alone (--json);
     //         the human tip points up to the tree, which already says both

@@ -309,7 +309,7 @@ describe('invokeAwsSsoDeviceLogin', () => {
           await sleep(1_100);
           const rerun = await run({ answers: [] });
           expect(rerun.calls).toEqual({ register: 1, start: 1, token: 0 });
-          expect(rerun.stdout).toContain('the prior code expired;');
+          expect(rerun.stdout).toContain('the prior code expired\n');
         },
       );
     });
