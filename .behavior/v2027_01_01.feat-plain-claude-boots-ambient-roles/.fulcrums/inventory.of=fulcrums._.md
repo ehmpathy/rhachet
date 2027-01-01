@@ -11,5 +11,6 @@
 | F7 | the no-render journey is proved by the zero-roles init and a live plain claude | clean | ruled — stands | 70% |
 | F8 | the no-roles init message is extant output; its snapshot pins today's text | clean | open | 70% |
 | F9 | a snapshot that needs a funded key is proved by the next funded run | clean | open | 60% |
+| F10 | two test edits follow the feature; the stub fix has its own commit and reason | clean | open | 75% |
 
 entries: `inventory.of=fulcrums.case=F$n-$slug.md`, one per entry.
