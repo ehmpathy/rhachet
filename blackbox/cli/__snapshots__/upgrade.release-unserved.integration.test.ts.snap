@@ -6,7 +6,7 @@ exports[`rhachet upgrade, a release npm does not yet serve given: [case1] npm na
 💥 MalfunctionError: pnpm install failed with exit code 1 — rhachet@1.55.3 is published, and npm does not serve its file yet
 
 {
-  "hint": "a release minutes old is not yet on every npm mirror — retry \`rhx upgrade\` in fifteen minutes",
+  "hint": "a release minutes old is not yet on every npm mirror — retry \`rhx upgrade\` in fifteen minutes; if it fails again, read the release page on npm",
   "kind": "release-unserved",
   "release": "rhachet@1.55.3",
   "installExitCode": 1,

@@ -32,7 +32,9 @@
 #   - never builds when a test suite runs it. that suite reads the dist/ it
 #     has, and a build mid-run hands every other reader a half-built file
 #     (#980). a suite is known by JEST_WORKER_ID, which jest sets in each of
-#     its workers and a child inherits
+#     its workers and a child inherits. a shell that descends from a jest
+#     process, such as an ide test terminal, inherits it too, and builds
+#     only after `unset JEST_WORKER_ID`
 #   - runs with CLAUDE_CONFIG_DIR unset, as ci does, so a clone's env
 #     never reaches a snapshot
 #   - never unlocks the keyrack; a suite that truly reads a key fails
@@ -129,7 +131,8 @@ else
   set -e
   if [[ "$BUILD_STATUS" -ne 0 ]]; then
     echo "💥 MalfunctionError: build:ifstale failed, so no suite ran" >&2
-    echo "   └─ log = $LOG_PATH" >&2
+    echo "   ├─ log = $LOG_PATH" >&2
+    echo "   └─ fix = read the log, repair the build error in your change, then run this again" >&2
     exit 1
   fi
 fi

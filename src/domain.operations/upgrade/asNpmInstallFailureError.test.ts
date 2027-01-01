@@ -343,6 +343,29 @@ describe('asNpmInstallFailureError', () => {
       });
     });
 
+    when('[t2] the install that failed is the global one', () => {
+      const error = asNpmInstallFailureError({
+        kind: 'release-unserved',
+        target: 'global',
+        packageManager: 'pnpm',
+        exitCode: 1,
+        output:
+          'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404',
+        packages: ['rhachet'],
+        shellPresence: 'absent',
+      });
+
+      then(
+        'the hint names the global retry, and what to do if it fails again',
+        () => {
+          expect(asSentence(error)).toContain(
+            'retry `rhx upgrade --which global`',
+          );
+          expect(asSentence(error)).toContain('if it fails again');
+        },
+      );
+    });
+
     when('[t1] the kind arrives with output that names no release', () => {
       const error = asNpmInstallFailureError({
         kind: 'release-unserved',

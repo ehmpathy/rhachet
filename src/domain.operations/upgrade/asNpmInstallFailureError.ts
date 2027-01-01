@@ -153,6 +153,8 @@ export const asNpmInstallFailureError = (input: {
   if (input.kind === 'release-unserved') {
     // the classifier read this same line, so a release is named; one shape serves the drift case too
     const release = asReleaseFromTarball404({ output: input.output });
+    const retry =
+      input.target === 'global' ? 'rhx upgrade --which global' : 'rhx upgrade';
 
     return new MalfunctionError(
       `${input.packageManager} ${where} failed ${asInstallExitWords(input.exitCode)} — ${release ?? 'a release'} is published, and npm does not serve its file yet`,
@@ -162,7 +164,7 @@ export const asNpmInstallFailureError = (input: {
         installExitCode: input.exitCode,
         packages: input.packages,
         output: asOutputTail(input.output),
-        hint: 'a release minutes old is not yet on every npm mirror — retry `rhx upgrade` in fifteen minutes',
+        hint: `a release minutes old is not yet on every npm mirror — retry \`${retry}\` in fifteen minutes; if it fails again, read the release page on npm`,
       },
     );
   }
