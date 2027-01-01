@@ -10,8 +10,8 @@
 CLAUDE.md            -> AGENTS.md                  # the door claude reads
 AGENTS.md                                          # @boot.md
 boot.md                                            # REAL: this actor's roles, rendered
-agents/ambient.md                                  # REAL, only with roles: the boot as an agent; a plain claude boots from it
-settings.of.repo.json                                 # REAL: one dispatcher hook per event + permissions (+ `agent: ambient` and the `Agent(ambient)` deny, beside that file)
+agents/ambient.md                                  # REAL, with roles only
+settings.of.repo.json                                 # REAL: hooks + permissions + `agent`
 hooks.dispatch.manifest                               # REAL: this actor's roles' hook rules
 settings.json        -> settings.of.grove.json        # claude's fixed name → our clear name
 settings.of.grove.json  -> .home/.claude/settings.json            # the grove (the box); relative
@@ -70,7 +70,7 @@ no clone reads `settings.local.json`; only a plain `claude` does (`inventory.of=
   touches an extant one, and refuses a symlink or a dir at that name — in every actor dir. so a role init
   that adds a key (a permission allow) writes `settings.of.repo.json` by name and never creates it
   (`inventory.of=requirements.case=8`)
-- 🔴 `/model` or `/config` in a clone is NOT box-wide, and does not last (measured 2026-09-28). claude resolves `settings.json` one link, then renames a temp over `settings.of.grove.json` — a per-actor fork of the grove; the home file is untouched. it holds for that actor until the next layout findsert (`rhx init`, `rhx enroll`), which replaces the fork with the grove arrow. the choice is dropped, by design (wisher, 2026-09-28). in the repo actor's dir, `git status` shows it until then. ⇒ for a durable default, set it in `~/.claude/settings.json` (the box) or in a role's settings (the repo)
+- 🔴 `/model` or `/config` in a clone is NOT box-wide, and does not last (measured 2026-09-28). claude resolves `settings.json` one link, then renames a temp over `settings.of.grove.json` — a per-actor fork of the grove; the home file is untouched. it holds for that actor until the next layout findsert (`rhx init`, `rhx enroll`), which replaces the fork with the grove arrow. the choice is dropped, by design (wisher, 2026-09-28). ⇒ for a durable default, set it in `~/.claude/settings.json` (the box) or in a role's settings (the repo)
 
 ## .why one layout
 
