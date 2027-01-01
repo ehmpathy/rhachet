@@ -89,11 +89,7 @@ const addEventVerbs = (input: { command: Command }): void => {
     const command = event
       .command(word)
       .description(about)
-      .requiredOption(`${flag} <address>`, 'as sock://github.events')
-      .addHelpText(
-        'after',
-        `\nexample\n  $ rhx roles triggs socks event ${word} ${flag} sock://github.events ${sample}\n`,
-      );
+      .requiredOption(`${flag} <address>`, 'required, as sock://github.events');
     setMechVerbInto[word]({
       command,
       asRaw: () => {
@@ -104,6 +100,10 @@ const addEventVerbs = (input: { command: Command }): void => {
         return asMechSockOfWord({ raw: fromSock ?? intoSock ?? '' });
       },
     });
+    command.addHelpText(
+      'after',
+      `\nexample\n  $ rhx roles triggs socks event ${word} ${flag} sock://github.events ${sample}\n`,
+    );
   }
 };
 

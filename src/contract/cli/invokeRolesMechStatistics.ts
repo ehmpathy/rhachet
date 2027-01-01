@@ -34,7 +34,10 @@ export const invokeRolesMechStatistics = (input: {
     .description('who spent the most, and what the watch itself cost')
     .option('--by <skill|trigg|clone|role>', 'whom to rank', 'skill')
     .option('--since <span>', 'how far back, as PT1H or P30D', 'PT24H')
-    .option('--scope <tree|grove>', 'this worktree, or every one on the box')
+    .option(
+      '--scope <tree|grove>',
+      'this worktree, or every one on the box (default: "tree")',
+    )
     .option('--output <tree|json>', 'for a person, or for a machine', 'tree')
     .addHelpText(
       'after',

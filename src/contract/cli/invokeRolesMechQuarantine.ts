@@ -66,7 +66,7 @@ export const invokeRolesMechQuarantine = (input: {
       .option('--skill <skill>', 'its bare name, or its whole address')
       .option(
         '--trigg <trigg>',
-        'call, hook://brain.<event>, cron://<period>, or sock://<address>',
+        'call, hook://brain.<event>, cron://<period>, or sock://<stream>',
       )
       .option('--clone <@:clone>', 'one clone, by its slug or its serial')
       .option('--output <tree|json>', 'for a person, or for a machine', 'tree')
@@ -77,7 +77,10 @@ export const invokeRolesMechQuarantine = (input: {
     about: 'which are quarantined, why, since when, and how to lift each',
     sample: 'rhx roles mech quarantine get --skill git.commit.set',
   })
-    .option('--scope <tree|grove>', 'this worktree, or every one on the box')
+    .option(
+      '--scope <tree|grove>',
+      'this worktree, or every one on the box (default: "tree")',
+    )
     .action(async (flags: QuarantineFlags) =>
       withVerb({ command, flags }, async ({ context, tree }) => {
         const pick = asMechPickOfFlags(flags, context.cli);
@@ -104,8 +107,11 @@ export const invokeRolesMechQuarantine = (input: {
     sample:
       "rhx roles mech quarantine set --skill git.commit.set --trigg cron://PT1H --reason 'it thrashes the disk' --mode apply",
   })
-    .option('--reason <why>', 'whoever it stops will read it')
-    .option('--scope <tree|grove>', 'this worktree, or every one on the box')
+    .option('--reason <why>', 'required, since whoever it stops will read it')
+    .option(
+      '--scope <tree|grove>',
+      'this worktree, or every one on the box (default: "tree")',
+    )
     .option('--mode <plan|apply>', 'show what it would do, or do it', 'plan')
     .action(
       async (flags: QuarantineFlags & { reason?: string; mode?: string }) =>
@@ -176,11 +182,14 @@ export const invokeRolesMechQuarantine = (input: {
   addVerb({
     name: 'del',
     about:
-      'lift each that fits, and clear its strikes; one flag left out = all',
+      'lift each that fits the flags, and clear its strikes; with no flag, every one',
     sample:
       'rhx roles mech quarantine del --skill git.commit.set --trigg call --mode apply',
   })
-    .option('--scope <tree|grove>', 'this worktree, or every one on the box')
+    .option(
+      '--scope <tree|grove>',
+      'this worktree, or every one on the box (default: "tree")',
+    )
     .option('--mode <plan|apply>', 'show what it would do, or do it', 'plan')
     .action(async (flags: QuarantineFlags & { mode?: string }) =>
       withVerb({ command, flags }, async ({ context, tree }) => {
@@ -242,8 +251,8 @@ export const invokeRolesMechQuarantine = (input: {
     sample:
       "rhx roles mech quarantine snooze --skill git.commit.set --for PT15M --reason '@:driver is on it'",
   })
-    .option('--for <span>', 'how long, PT30M at the most; PT15M if left out')
-    .option('--reason <why>', 'who is on it')
+    .option('--for <span>', 'how long, PT30M at the most (default: "PT15M")')
+    .option('--reason <why>', 'required, and says who is on it')
     .action(
       async (flags: QuarantineFlags & { for?: string; reason?: string }) =>
         withVerb({ command, flags }, async ({ context, tree }) => {

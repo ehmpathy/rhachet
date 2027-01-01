@@ -28,7 +28,7 @@ events-wait · each-turn · ⚡ 1 sock with events that no one has served | ⚡ 
 keeper-up · each-turn · ⚡ 1 keeper up | ⚡ 2 keepers up
 process-outside · each-turn · its own
 process-left · each-turn · ⚡ 1 left alive by the shell of this clone, with no budget on it | ⚡ 2 left alive by the shell of this clone, with no budget on them
-struck · once · ⚡ 1 mech went past a budget | ⚡ 2 mechs went past a budget
+struck · once · ⚡ 1 mech struck | ⚡ 2 mechs struck
 keeper-ended · once · its own
 write-lost · once · its own
 invocation-unwatched · once · its own

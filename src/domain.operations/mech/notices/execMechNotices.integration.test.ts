@@ -285,7 +285,7 @@ describe('execMechNotices', () => {
           await seat.strike(WAX, HOOK, '14:06');
           const { brain } = await seat.tell('14:07', 'later');
           expect(brain).toContain('⚡ 1 quarantined');
-          expect(brain).not.toContain('went past a budget');
+          expect(brain).not.toContain('mech struck');
           expect(getAllMarks()).toEqual([]);
         },
       );

@@ -31,7 +31,7 @@ import type { ContextMechVerb } from './genContextMechVerb';
 import type { MechSockEventFlags } from './setMechSockEventFlagsInto';
 import { withMechVerb } from './withMechVerb';
 
-/** how many events a list has where no one said */
+/** how many events a list has where no one said. the help of `--limit` names it too */
 const EVENTS_MOST = 20;
 
 export interface MechGetFlags extends MechSockEventFlags {

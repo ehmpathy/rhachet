@@ -55,20 +55,23 @@ export const invokeRolesMechLedger = (input: {
     .option('--skill <skill>', 'its bare name, or its whole address')
     .option(
       '--trigg <trigg>',
-      'call, hook://brain.<event>, cron://<period>, or sock://<address>',
+      'call, hook://brain.<event>, cron://<period>, or sock://<stream>',
     )
     .option('--clone <@:clone>', 'one clone, by its slug or its serial')
     .option(
       '--cause <word>',
       'how it went, as refused, quarantined, struck, time.cpu, or lost',
     )
-    .option('--since <span>', 'how far back, as PT1H or P7D; PT1H if left out')
+    .option('--since <span>', 'how far back, as PT1H or P7D (default: "PT1H")')
     .option('--follow', 'print each new one as it lands, till you stop it')
     .option(
       '--invocation <invocation>',
       'one alone, by its name, and what it wrote',
     )
-    .option('--scope <tree|grove>', 'this worktree, or every one on the box')
+    .option(
+      '--scope <tree|grove>',
+      'this worktree, or every one on the box (default: "tree")',
+    )
     .option(
       '--output <tree|json>',
       'for a person, or for a machine, a record per line',

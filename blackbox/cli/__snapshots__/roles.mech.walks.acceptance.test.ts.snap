@@ -730,7 +730,7 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
 
 exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t3] it hangs at a later tick, and claude ends its turn then: it exits 2, and says what to do next 1`] = `
 "[claude ends its turn]
-⚡ 1 mech went past a budget
+⚡ 1 mech struck
    └─ tide.log on cron://PT1M · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
       ├─ what it printed = rhx roles mech ledger --invocation <slug>

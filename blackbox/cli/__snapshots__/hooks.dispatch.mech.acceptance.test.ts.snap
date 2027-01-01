@@ -462,7 +462,7 @@ the tide is out"
 `;
 
 exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, answer by json, and hang when: [t1] one hangs at three stops then: each stop tells it, and the third has it quarantined 1`] = `
-"⚡ 1 mech went past a budget
+"⚡ 1 mech struck
    └─ note.slow on hook://brain.onStop · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT4S
       └─ fix: have it end sooner; see rhx roles mech cost --skill note.slow
@@ -494,7 +494,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
 `;
 
 exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, and leaves a daemon when: [t0] one turn stops three times then: the first is refused, with the way to keep it up 1`] = `
-"⚡ 1 mech went past a budget
+"⚡ 1 mech struck
    └─ dock.check on hook://brain.onStop · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · it left sleep 300 alive
       └─ fix: end what it starts, before it ends itself
@@ -508,7 +508,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, 
 "[decision]
 block
 [reason]
-⚡ 1 mech went past a budget
+⚡ 1 mech struck
    └─ dock.check on hook://brain.onStop · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
       └─ fix: have it end sooner; see rhx roles mech cost --skill dock.check
