@@ -16,10 +16,8 @@ export const asRoleSlugsAmbientAtFocus = (input: {
   foci: Record<string, string[]>;
 }): string[] =>
   input.rolesLinked.flatMap((role) => {
-    // a `repo/role` pin reads the focus recorded under its role slug
-    const subjects =
-      input.foci[role] ??
-      input.foci[parseRoleSpecifier({ specifier: role }).role];
+    // the record keys by bare role slug, so a `repo/role` pin reads the focus under its slug
+    const subjects = input.foci[parseRoleSpecifier({ specifier: role }).role];
 
     // a role absent from the record is the whole role
     if (!subjects || subjects.length === 0) return [role];

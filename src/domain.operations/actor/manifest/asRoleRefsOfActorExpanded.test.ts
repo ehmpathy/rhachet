@@ -39,14 +39,13 @@ describe('asRoleRefsOfActorExpanded', () => {
         { repo: '.this', role: 'architect' },
         ...REFS_LINKED,
       ];
-      then(
-        'of the native roles, `.this/any` alone is ambient (requirements case=30)',
-        () => {
-          expect(
-            asRoleRefsOfActorExpanded({ refsLinked, expanded: null }),
-          ).toEqual([{ repo: '.this', role: 'any' }, ...REFS_LINKED]);
-        },
-      );
+      // inventory.of=requirements.case=30: with no manifest, of the native roles only `.this/any`
+      //   is ambient; every other native role stays linked, for a name to reach
+      then('of the native roles, `.this/any` alone is ambient', () => {
+        expect(
+          asRoleRefsOfActorExpanded({ refsLinked, expanded: null }),
+        ).toEqual([{ repo: '.this', role: 'any' }, ...REFS_LINKED]);
+      });
     });
 
     when('[t2] no `.this/any` is linked', () => {
@@ -79,6 +78,35 @@ describe('asRoleRefsOfActorExpanded', () => {
       });
     });
   });
+
+  given(
+    '[case1c] an actor whose roles list `.this/any` beside package roles',
+    () => {
+      when('[t0] the refs are derived', () => {
+        // the third test of ehmpathy/rhachet#966: a manifest that lists `.this/any` gives today's
+        //   result, and no other native role joins it
+        then('the listed roles are ambient, and no other native role', () => {
+          const refsLinked: RoleLinkRef[] = [
+            { repo: '.this', role: 'any' },
+            { repo: '.this', role: 'keyrack' },
+            ...REFS_LINKED,
+          ];
+          expect(
+            asRoleRefsOfActorExpanded({
+              refsLinked,
+              expanded: asExpanded({
+                roles: ['.this/any', 'ehmpathy/mechanic', 'bhrain/driver'],
+              }),
+            }),
+          ).toEqual([
+            { repo: '.this', role: 'any' },
+            { repo: 'ehmpathy', role: 'mechanic' },
+            { repo: 'bhrain', role: 'driver' },
+          ]);
+        });
+      });
+    },
+  );
 
   given('[case2] an actor whose every role is linked', () => {
     when('[t0] the refs are derived', () => {

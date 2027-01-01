@@ -29,7 +29,7 @@ describe('asRoleSlugsOfRefsPinned', () => {
   );
 
   given(
-    '[case2] a package role whose slug a `.this` lens also ships, the lens left out',
+    '[case2] a package role whose slug a `.this` role also ships, the `.this` role left out',
     () => {
       const refs: RoleLinkRef[] = [
         { repo: '.this', role: 'any' },
