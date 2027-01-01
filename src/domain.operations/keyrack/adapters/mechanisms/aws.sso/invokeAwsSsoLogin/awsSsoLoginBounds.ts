@@ -26,3 +26,10 @@ export const AWS_SSO_LOGIN_CLAIM_STALE_MS = 10_000;
 
 /** how long a caller waits for a held slot to come free before it refuses */
 export const AWS_SSO_LOGIN_SLOT_WAIT_MS = 20_000;
+
+/**
+ * how long before a device code dies the output tells the caller to re-run. a re-run costs a cold
+ * `rhx` start, one `CreateToken`, and one token write; two minutes covers that with room, so a
+ * caller who re-runs at the named minute redeems any approval made before it (seed S2)
+ */
+export const AWS_SSO_DEVICE_LAST_GOOD_MARGIN = { minutes: 2 } as const;

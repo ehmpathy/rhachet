@@ -30,7 +30,7 @@ contract.
 ## .confidence
 
 70%. the issue also says the builder "may find a better way", and (b) keeps the one behavior (a)
-loses. the wisher owns the trade: fewer processes, or no lost approval.
+loses. the trade is the shepherd's to rule: fewer processes, or no lost approval.
 
 ## .where
 
@@ -38,7 +38,7 @@ loses. the wisher owns the trade: fewer processes, or no lost approval.
 
 ## .verdict
 
-ruled (a), the re-run alone, by the wisher, 2027-01-01. a daemon that lives for one login is iron
+ruled (a), the re-run alone, by the shepherd, 2027-01-01. a daemon that lives for one login is iron
 spent, the cost the wish names. the lost approval (b) would have kept is closed another way: the
 output names the last good minute, a margin before the code dies, so a caller who re-runs as told
 never loses an approval made in time (seed S2).
