@@ -10,6 +10,19 @@ export const BRAIN_DIR_BOOT_FILENAMES = {
 } as const;
 
 /**
+ * .what = the agent a brain dir owns so a plain `claude` boots from the corpus
+ * .why = one source for the file path, the `agent` key value, and the subagent deny entry, so a
+ *        rename cannot leave one of the three behind
+ * .note = `denyEntry` is the vendor's `Agent(<name>)` permission form (`permissions.deny`)
+ */
+export const BRAIN_DIR_AMBIENT_AGENT = {
+  dir: 'agents',
+  file: 'ambient.md',
+  name: 'ambient',
+  denyEntry: 'Agent(ambient)',
+} as const;
+
+/**
  * .what = the name of a clone's clone boot dir, inside its clone dir: `clones/serial=<s>/boot/`
  * .why = one owner for the name, so the writer, the sweep, and the reader never disagree
  */

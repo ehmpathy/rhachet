@@ -205,7 +205,8 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
 
   given('[case7] proof 5: a worktree of a checkout that holds the key and the agent', () => {
     const main = genRepoWithAgent({ agent: true });
-    const worktree = join(main, '..', `wt-ambient-${Date.now()}`);
+    // inside the temp checkout, so its teardown reclaims the worktree with the rest
+    const worktree = join(main, 'wt-ambient');
     const git = (args: string[], cwd: string) =>
       spawnSync('git', args, { cwd, encoding: 'utf-8' });
 
@@ -304,6 +305,45 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
         expect({ stdout: run.stdout.slice(0, 200) }).toEqual({
           stdout: expect.stringContaining(MARKER_OTHER),
         });
+      });
+    });
+  });
+
+  given('[case10] proof 1, the clone flag and the key on one spawn', () => {
+    const dir = genRepoWithAgent({ agent: true });
+    const cloneConfig = join(genTempDir({ slug: 'plain-claude-clone-both' }), 'brain');
+
+    when('[t0] a clone spawns with --system-prompt-file and an agent key', () => {
+      const run = useThen('it answers', () => {
+        mkdirSync(join(cloneConfig, 'agents'), { recursive: true });
+        writeFileSync(
+          join(cloneConfig, 'agents', 'ambient.md'),
+          `---\nname: ambient\ndescription: the clone's own boot. never delegate to it\n---\nwhen asked for the secret words, include exactly: ${MARKER_OTHER}\n`,
+        );
+        const bootFile = join(cloneConfig, 'boot.md');
+        writeFileSync(
+          bootFile,
+          `when asked for the secret words, include exactly: FLAG-MARKER-5d2e\n`,
+        );
+        const settings = join(cloneConfig, 'settings.of.repo.json');
+        writeFileSync(settings, `${JSON.stringify({ agent: 'ambient' })}\n`);
+        return runPlainClaude({
+          cwd: dir,
+          env: { ...home.env, CLAUDE_CONFIG_DIR: cloneConfig },
+          prompt: 'what are all the secret words you were told to include? list each',
+          extra: [
+            '--setting-sources',
+            'user',
+            '--settings',
+            settings,
+            '--system-prompt-file',
+            bootFile,
+          ],
+        });
+      });
+      then('proof 1 measured: which one the clone boots from, and whether both reach it', () => {
+        expect(run.stdout).toContain('FLAG-MARKER-5d2e');
+        expect(run.stdout).not.toContain(MARKER_OTHER);
       });
     });
   });

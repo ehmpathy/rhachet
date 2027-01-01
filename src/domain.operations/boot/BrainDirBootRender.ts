@@ -22,6 +22,14 @@ export type BrainDirBootRender = {
   stats: BootStats;
   agentsMdReset: boolean;
   /**
+   * .what = what this render did to `agents/ambient.md`, the agent a plain `claude` boots from
+   * .why = the census line names it beside `boot.md`, so a human sees the agent land
+   */
+  ambientAgent: {
+    agentPath: string;
+    kind: 'CREATED' | 'UPGRADED' | 'UNCHANGED' | 'DROPPED' | 'ABSENT';
+  };
+  /**
    * .what = true where this render WROTE boot.md for the first time
    * .why = "created" and "upgraded" are different facts to a human: one says a brain
    *        dir is new, the other says a live one just changed under its clones. the

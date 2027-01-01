@@ -66,6 +66,55 @@ describe('setBrainDirBoot', () => {
       );
 
       then(
+        'the agent a plain claude boots from is the same corpus, and its keys land beside it',
+        async () => {
+          const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0c' });
+          const brainDir = join(repoPath, 'brain', '.claude');
+
+          const render = await setBrainDirBootOfRepo({
+            brainDir,
+            roles: ROLES,
+            repoPath,
+            scope: { kind: 'repo', actorExid: 'repo=ambient' },
+          });
+
+          const bootMd = readFileSync(render.bootMdPath, 'utf8');
+          const agent = readFileSync(
+            join(brainDir, 'agents', 'ambient.md'),
+            'utf8',
+          );
+          expect(render.ambientAgent.kind).toEqual('CREATED');
+          // the body after the frontmatter is the boot, byte for byte
+          expect(agent.endsWith(`---\n${bootMd}`)).toEqual(true);
+          expect(
+            JSON.parse(
+              readFileSync(join(brainDir, 'settings.of.repo.json'), 'utf8'),
+            ),
+          ).toEqual({
+            agent: 'ambient',
+            permissions: { deny: ['Agent(ambient)'] },
+          });
+        },
+      );
+
+      then(
+        'a render with no roles writes no agent file and no key',
+        async () => {
+          const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0d' });
+          const brainDir = join(repoPath, 'brain', '.claude');
+
+          const render = await setBrainDirBootOfRepo({
+            brainDir,
+            roles: [],
+            repoPath,
+            scope: { kind: 'repo', actorExid: 'repo=ambient' },
+          });
+
+          expect(render.ambientAgent.kind).toEqual('ABSENT');
+        },
+      );
+
+      then(
         'boot.md opens with the rhachet intro, ahead of every role',
         async () => {
           const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0b' });

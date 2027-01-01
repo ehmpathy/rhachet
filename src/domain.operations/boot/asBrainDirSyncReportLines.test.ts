@@ -18,6 +18,7 @@ const genRender = (
   bootMdPath: `/repo/${REPO_ACTOR_BRAIN_DIR_REL}/boot.md`,
   stats: { ...BOOT_STATS_ZERO, roles: 2, chars: 4096 },
   agentsMdReset: false,
+  ambientAgent: { agentPath: '/repo/agents/ambient.md', kind: 'UNCHANGED' },
   bootMdCreated: false,
   bootMdChanged: false,
   drift: null,

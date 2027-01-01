@@ -19,6 +19,7 @@ import type {
 } from './BrainDirBootRender';
 import { BRAIN_DIR_BOOT_FILENAMES } from './constants';
 import { getOneRoleBootContent } from './getOneRoleBootContent';
+import { setBrainDirAmbientAgent } from './setBrainDirAmbientAgent';
 import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';
 
 /**
@@ -112,6 +113,15 @@ export const setBrainDirBoot = async (
     brainDir: input.brainDir,
   });
 
+  // the same corpus, as the prompt of the agent a plain `claude` boots from; the keys that
+  //   name it land only beside the file, and go with it when no role is left
+  const ambientAgent = await setBrainDirAmbientAgent({
+    repoPath: input.repoPath,
+    brainDir: input.brainDir,
+    body: corpus.body,
+    hasRoles: input.roles.length > 0,
+  });
+
   // carry the new boot to every live clone of the actor, as the drift beside its clone boot.
   //   the sweep and its delta load here, on demand: a `--help` or a render-free call never
   //   reaches them (`rule.require.thinnest-import-path`)
@@ -132,6 +142,7 @@ export const setBrainDirBoot = async (
     bootMdPath,
     stats: corpus.stats,
     agentsMdReset,
+    ambientAgent,
     bootMdCreated,
     bootMdChanged,
     drift,
