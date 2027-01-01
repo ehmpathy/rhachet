@@ -311,7 +311,7 @@ describe('asNpmInstallFailureError', () => {
         shellPresence: 'absent',
       });
 
-      then('it is a MALFUNCTION, exit 1 — a retry cures it', () => {
+      then('it is a malfunction, exit 1 — a retry cures it', () => {
         expect(error).toBeInstanceOf(MalfunctionError);
         expect(asExitCode(error)).toEqual(1);
       });
@@ -341,6 +341,29 @@ describe('asNpmInstallFailureError', () => {
         expect(asMetadata(error).release).toEqual('rhachet@1.55.3');
         expect(asMetadata(error).output).toContain('ERR_PNPM_FETCH_404');
       });
+    });
+
+    when('[t1] the kind arrives with output that names no release', () => {
+      const error = asNpmInstallFailureError({
+        kind: 'release-unserved',
+        target: 'local',
+        packageManager: 'pnpm',
+        exitCode: 1,
+        output: 'some output with no tarball 404',
+        packages: ['rhachet'],
+        shellPresence: 'absent',
+      });
+
+      then(
+        'it fails loud as a malfunction, and never names a guessed release',
+        () => {
+          expect(error).toBeInstanceOf(MalfunctionError);
+          expect(asSentence(error)).toContain(
+            'no tarball 404 names its release',
+          );
+          expect(asMetadata(error).release).toBeUndefined();
+        },
+      );
     });
   });
 

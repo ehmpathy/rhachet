@@ -305,10 +305,7 @@ export const asNpmInstallFailureKind = (input: {
     return 'permission-denied';
   }
 
-  // a release npm names and does not yet serve: its TARBALL 404s, where a typo 404s on the
-  // packument. read BEFORE `package-absent`, which would call a real package absent and send
-  // a human to check a name that is spelt right. the same co-cause rule applies: a tarball
-  // 404 beside a second cause is two events, so "retry later" would cure only one of them
+  // a release in flight: its tarball 404s, where a typo 404s on the packument; read before package-absent
   if (asReleaseFromTarball404({ output: input.output }) !== null) {
     const causesOther = getAllCausesBeyondAbsence({ output: input.output });
     if (causesOther.length > 0) return 'unclassified';

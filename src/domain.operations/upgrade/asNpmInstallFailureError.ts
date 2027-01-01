@@ -149,13 +149,9 @@ export const asNpmInstallFailureError = (input: {
     );
   }
 
-  // a release npm names and does not yet serve: the package exists and its name is spelt
-  // right, so the fix is to wait, never to check a slug.
-  // .why malfunction = the caller did no wrong, and a retry cures it
-  //   (rule.require.exit-code-semantics)
+  // a release in flight: the caller did no wrong and a retry cures it, so a malfunction (exit 1)
   if (input.kind === 'release-unserved') {
-    // the classifier read this same line to place the kind, so it is present here. an absent
-    // release would be our defect, and fails loud rather than name a guess
+    // the classifier read this same line, so an absent release is our defect: fail loud, never guess
     const release = asReleaseFromTarball404({ output: input.output });
     if (release === null)
       return new MalfunctionError(
