@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import { asNpmInstallFailureKind } from '@src/domain.operations/upgrade/asNpmInstallFailureKind';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { genTarballOfPackage } from './infra/genTarballOfPackage';
 
@@ -127,15 +128,21 @@ describe('pnpm acts on npm_config_minimum_release_age (#978)', () => {
       });
     });
 
-    when('[t1] pnpm installs latest with no release age', () => {
+    when('[t1] pnpm installs latest with the release age off (0)', () => {
       const dir = genTempDir({ slug: 'pnpm-release-age-off' });
       const run = useBeforeAll(async () =>
-        runPnpmAdd({ registry: scene.url, dir, releaseAge: null }),
+        runPnpmAdd({ registry: scene.url, dir, releaseAge: '0' }),
       );
 
       then('it meets the 404, so the age is the lever', () => {
         expect(run.status).not.toEqual(0);
         expect(run.output).toContain('404');
+      });
+
+      then('the classifier reads the real output as a release not yet served', () => {
+        expect(asNpmInstallFailureKind({ output: run.output })).toEqual(
+          'release-unserved',
+        );
       });
     });
   });
