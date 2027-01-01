@@ -7,7 +7,8 @@
 | F3 | no notice at a session start | clean | ruled — (a) (S3) | 60% |
 | F4 | reviewer points kept as built | clean | ruled — stands | 70% |
 | F5 | a clone's agent keys may follow the repo actor, not its own render | clean | ruled — stands, the key in the repo actor alone | 80% |
-| F6 | live brain answers are asserted by a marker, not snapped; the suites run on a named flag | clean | open | 65% |
-| F7 | the no-render journey is proved by the zero-roles init and a live plain claude | clean | open | 70% |
+| F6 | live brain answers are asserted by a marker, not snapped; the suites run on a named flag | clean | ruled — stands | 65% |
+| F7 | the no-render journey is proved by the zero-roles init and a live plain claude | clean | ruled — stands | 70% |
+| F8 | the no-roles init message is extant output; its snapshot pins today's text | clean | open | 70% |
 
 entries: `inventory.of=fulcrums.case=F$n-$slug.md`, one per entry.

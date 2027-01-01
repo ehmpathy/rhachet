@@ -341,8 +341,11 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
       }));
       then('the deny removes it from the list', () => {
         // a positive list: the delegation targets still show, with ambient alone removed
-        expect(run.stdout).toContain('general-purpose');
-        expect(run.stdout).not.toContain('ambient');
+        const names = run.stdout
+          .split(/[\s,`'"]+/)
+          .filter((name: string) => name.length > 0);
+        expect(names).toContain('general-purpose');
+        expect(names).not.toContain('ambient');
       });
     });
   });
@@ -431,6 +434,40 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
         expect(run.status).toEqual(0);
         expect(run.stdout).toContain('PONG');
         expect(run.stdout).not.toContain(MARKER);
+      });
+    });
+  });
+
+  given('[case14] proof 8, the clone half: is the repo agent offered to a clone as a subagent', () => {
+    // the clone keeps no deny (its settings carry no ambient keys) and reads user sources only
+    const dir = genRepoWithAgent({ agent: true, noKey: true });
+    const cloneConfig = join(genTempDir({ slug: 'plain-claude-clone-offer' }), 'brain');
+
+    when('[t0] a clone with user-only sources lists its delegation targets', () => {
+      const run = useThen('it answers', () => {
+        mkdirSync(cloneConfig, { recursive: true });
+        const settings = join(cloneConfig, 'settings.of.repo.json');
+        writeFileSync(settings, `${JSON.stringify({})}\n`);
+        return {
+          stdout: runUntilSign({
+            sign: 'general-purpose',
+            run: () =>
+              runPlainClaude({
+                cwd: dir,
+                env: { ...home.env, CLAUDE_CONFIG_DIR: cloneConfig },
+                prompt:
+                  'list the exact subagent_type names you can delegate to with the Agent tool, comma separated, no other text',
+                extra: ['--setting-sources', 'user', '--settings', settings],
+              }),
+          }),
+        };
+      });
+      then('measured: the repo agent is not among the targets a clone is offered', () => {
+        const names = run.stdout
+          .split(/[\s,`'"]+/)
+          .filter((name: string) => name.length > 0);
+        expect(names).toContain('general-purpose');
+        expect(names).not.toContain('ambient');
       });
     });
   });

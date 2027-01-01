@@ -31,8 +31,12 @@ describeBrainLiveOnDemand('rhx init, then a plain claude boots the ambient roles
       const dir = genTempDir({ slug: 'init-plain-claude-repo' });
       setupEnrollFixture({ dir });
 
-      // the render
-      const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
+      // the render, run against the temp home so it reads and writes no host file
+      const init = invokeRhachetCliBinary({
+        args: ['init'],
+        cwd: dir,
+        env: envIsolated(home),
+      });
       // every inherited CLAUDE* var is dropped: a runner that is itself a claude leaks its session env
       const env = {
         ...Object.fromEntries(

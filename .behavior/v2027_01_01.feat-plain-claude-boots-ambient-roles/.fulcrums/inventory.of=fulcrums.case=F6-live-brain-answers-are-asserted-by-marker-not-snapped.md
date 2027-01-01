@@ -10,4 +10,4 @@
 
 **where:** 5.3.verification, round i001, lanes r2, r3, r4.
 
-**verdict:** open, taken as built above.
+**verdict:** stands, as taken (the shepherd).
