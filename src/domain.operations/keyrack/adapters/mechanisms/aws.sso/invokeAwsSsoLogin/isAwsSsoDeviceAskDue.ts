@@ -1,4 +1,4 @@
-import { addDuration, type IsoTimeStamp } from 'iso-time';
+import { addDuration, type IsoDuration, type IsoTimeStamp } from 'iso-time';
 
 /**
  * .what = decide whether a re-run may ask aws about the code again
@@ -10,10 +10,10 @@ import { addDuration, type IsoTimeStamp } from 'iso-time';
  */
 export const isAwsSsoDeviceAskDue = (input: {
   askedAt: IsoTimeStamp | null;
-  intervalSeconds: number;
+  interval: IsoDuration;
   until: IsoTimeStamp;
 }): boolean => {
   if (input.askedAt === null) return true;
-  const dueAt = addDuration(input.askedAt, { seconds: input.intervalSeconds });
+  const dueAt = addDuration(input.askedAt, input.interval);
   return new Date(input.until).getTime() >= new Date(dueAt).getTime();
 };

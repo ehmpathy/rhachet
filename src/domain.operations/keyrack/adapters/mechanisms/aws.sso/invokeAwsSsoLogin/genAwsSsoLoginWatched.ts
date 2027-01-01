@@ -27,7 +27,6 @@ export const genAwsSsoLoginWatched = async (input: {
   profileName: string;
   configFile: string | null;
   slot: { target: string; configFile: string | null };
-  flow: 'browser' | 'device-code';
   indent: string;
 }): Promise<{
   pid: number;
@@ -106,7 +105,6 @@ export const genAwsSsoLoginWatched = async (input: {
       profileName: input.profileName,
       configFile: input.configFile,
       logPath: paths.log,
-      flow: input.flow,
     });
     if (!spawned.child) {
       if (claimWrittenAtMs !== null)

@@ -25,8 +25,18 @@ const CONFIG = [
   '[profile acme.prodx]',
   'sso_session = other',
   '',
+  '[profile orphan]',
+  'sso_session = gone',
+  '',
+  '[profile legacy.noregion]',
+  'sso_start_url = https://legacy.awsapps.com/start',
+  '',
   '[sso-session acme]',
   'sso_start_url = https://acme.awsapps.com/start',
+  'sso_region = us-east-1',
+  '',
+  '[sso-session other]',
+  'sso_start_url = https://other.awsapps.com/start',
   'sso_region = us-east-1',
 ].join('\n');
 
@@ -66,6 +76,18 @@ const TEST_CASES = [
     description: 'a header that only shares a prefix is not the profile',
     given: { profileName: 'acme.prodx' },
     expected: 'sso-session:other',
+  },
+  {
+    description:
+      'a v2 profile whose sso-session the config lacks has no token file, so it is its own target',
+    given: { profileName: 'orphan' },
+    expected: 'profile:orphan',
+  },
+  {
+    description:
+      'a v1 profile with no sso_region has no token file, so it is its own target',
+    given: { profileName: 'legacy.noregion' },
+    expected: 'profile:legacy.noregion',
   },
 ] as const;
 

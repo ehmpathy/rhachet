@@ -1,4 +1,3 @@
-import { ConstraintError } from 'helpful-errors';
 import type { IsoTimeStamp } from 'iso-time';
 
 import { daoAwsSsoLoginInflight } from '@src/access/daos/daoAwsSsoLoginInflight';
@@ -13,7 +12,6 @@ import { genAwsSsoLoginWatched } from './invokeAwsSsoLogin/genAwsSsoLoginWatched
 import { getOneAwsSsoLoginLog } from './invokeAwsSsoLogin/getOneAwsSsoLoginLog';
 import { getOneAwsSsoLoginSlot } from './invokeAwsSsoLogin/getOneAwsSsoLoginSlot';
 import { invokeAwsSsoDeviceLogin } from './invokeAwsSsoLogin/invokeAwsSsoDeviceLogin';
-import { isAwsCliDeviceCodeFlagUnknown } from './invokeAwsSsoLogin/isAwsCliDeviceCodeFlagUnknown';
 import { isAwsSsoLoginApproved } from './invokeAwsSsoLogin/isAwsSsoLoginApproved';
 import { isAwsSsoLoginWatchedEnded } from './invokeAwsSsoLogin/isAwsSsoLoginWatchedEnded';
 import { isBrowserOpenable } from './invokeAwsSsoLogin/isBrowserOpenable';
@@ -48,6 +46,8 @@ export const invokeAwsSsoLogin = async (
   exitCode: number | null;
   output: string;
   lastGoodAt: IsoTimeStamp | null;
+  /** the device code a human approves; null on the browser flow, or once approved */
+  userCode: string | null;
 }> => {
   const indent = options?.indent ?? '   │  ';
   const timeoutMs = options?.timeoutMs ?? AWS_SSO_LOGIN_TIMEOUT_MS;
@@ -69,7 +69,8 @@ export const invokeAwsSsoLogin = async (
       profileName: input.profileName,
       slot,
       isLiveReader,
-      timeoutMs,
+      // the option counts in ms, as the poller's does; the device op takes a duration
+      timeout: { milliseconds: timeoutMs },
       indent,
     });
     return {
@@ -78,11 +79,12 @@ export const invokeAwsSsoLogin = async (
       exitCode: device.status === 'approved' ? 0 : null,
       output: '',
       lastGoodAt: device.lastGoodAt,
+      userCode: device.userCode,
     };
   }
 
   // browser: its callback needs a listener on this box, so the aws cli poller stays
-  const login = await genAwsSsoLoginWatched({ ...input, slot, flow, indent });
+  const login = await genAwsSsoLoginWatched({ ...input, slot, indent });
   const loginRecord = { pid: login.pid, startedAt: login.startedAt };
   const isSpawnedHere = login.child !== null;
   // .note = deliberate mutation: the child's exit event fills this in, and the watch reads it
@@ -126,6 +128,7 @@ export const invokeAwsSsoLogin = async (
       exitCode: null,
       output: watched.output,
       lastGoodAt: null,
+      userCode: null,
     };
   }
 
@@ -148,6 +151,7 @@ export const invokeAwsSsoLogin = async (
       exitCode: null,
       output: watched.output,
       lastGoodAt: null,
+      userCode: null,
     };
   }
 
@@ -159,17 +163,8 @@ export const invokeAwsSsoLogin = async (
   if (exit.fault)
     throw asAwsSsoLoginPollerFaultError({
       profileName: input.profileName,
-      flow,
       fault: exit.fault,
       output,
-    });
-
-  // an aws cli older than the device-code flag rejects it at once
-  if (isAwsCliDeviceCodeFlagUnknown({ output }))
-    throw new ConstraintError('aws cli too old for device-code login', {
-      profileName: input.profileName,
-      output,
-      hint: 'upgrade to v2.22+: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
     });
 
   // a prompt the watch never caught still prints
@@ -199,6 +194,7 @@ export const invokeAwsSsoLogin = async (
       exitCode: exit.code ?? 0,
       output,
       lastGoodAt: null,
+      userCode: null,
     };
   }
   if (isSsoTimeout(output))
@@ -208,6 +204,7 @@ export const invokeAwsSsoLogin = async (
       exitCode: exit.code,
       output,
       lastGoodAt: null,
+      userCode: null,
     };
   return {
     status: 'failed',
@@ -215,5 +212,6 @@ export const invokeAwsSsoLogin = async (
     exitCode: exit.code,
     output,
     lastGoodAt: null,
+    userCode: null,
   };
 };

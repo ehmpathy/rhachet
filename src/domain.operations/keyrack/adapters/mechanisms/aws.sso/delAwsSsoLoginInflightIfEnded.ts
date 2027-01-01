@@ -26,9 +26,11 @@ export const delAwsSsoLoginInflightIfEnded = (input: {
   daoAwsSsoLoginInflight.findsertDir();
 
   // a device record is spent once the session is valid, and it has a secret in it: drop it
-  // .note = a claim in flight (a start or a redeem) is left to its owner, who removes it itself
-  if (daoAwsSsoDeviceLogin.getOne(slot).status === 'found')
-    daoAwsSsoDeviceLogin.del(slot);
+  // .note = a claim in flight (a start or a redeem) is left to its owner, who removes it itself;
+  //         only the record read here goes, by its stamp, so a fresh one a peer writes since stays
+  const device = daoAwsSsoDeviceLogin.getOne(slot);
+  if (device.status === 'found')
+    daoAwsSsoDeviceLogin.delRecord({ slot, stamp: device.stamp });
 
   const found = daoAwsSsoLoginInflight.getOne({
     recordPath: daoAwsSsoLoginInflight.getOnePaths(slot).record,

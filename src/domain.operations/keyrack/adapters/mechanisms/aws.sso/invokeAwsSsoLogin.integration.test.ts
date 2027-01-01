@@ -1,8 +1,21 @@
 import { ConstraintError } from 'helpful-errors';
 import { now, subDuration } from 'iso-time';
-import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
+import {
+  genTempDir,
+  getError,
+  given,
+  then,
+  useBeforeAll,
+  useThen,
+  when,
+} from 'test-fns';
 
+import { genSampleAwsSsoOidcTokenApproved } from '@src/.test/assets/genSampleAwsSsoOidcTokenApproved';
 import { asSnapshotSafe } from '@src/.test/infra/asSnapshotSafe';
+import {
+  type AwsSsoOidcStubTokenAnswer,
+  genAwsSsoOidcStub,
+} from '@src/.test/infra/genAwsSsoOidcStub';
 import { daoAwsSsoLoginInflight } from '@src/access/daos/daoAwsSsoLoginInflight';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 
@@ -28,14 +41,19 @@ import { getOneAwsSsoLoginSlot } from './invokeAwsSsoLogin/getOneAwsSsoLoginSlot
  *        file, and the real watch loop are what run — never a mock of child_process
  *
  * .note = each case constructs its own precondition: its own fake cli, its own runtime dir,
- *         and an env with no display and no ssh vars unless the case sets them. no case reads
+ *         and an env of a box where a browser opens unless the case sets its own. no case reads
  *         the host, so every case runs the same everywhere
+ * .note = the browser flow spawns the fake cli; the device-code flow spawns no cli at all, and
+ *         runs against the sso-oidc stub ([case19])
  */
 
-/** a device-code prompt, then a long wait for a human who has not approved */
-const SCRIPT_DEVICE_CODE_UNAPPROVED = [
-  `printf 'Please visit the following URL:\\n\\nhttps://d-1.awsapps.com/start/#/device\\n\\nThen enter the code:\\n\\nLONG-WAIT\\n\\n'`,
-  `printf 'Alternatively, you may visit the following URL which will autofill the code upon loading:\\nhttps://d-1.awsapps.com/start/#/device?user_code=LONG-WAIT\\n'`,
+/** the authorize url a browser login opens, unique to the unapproved fake */
+const URL_BROWSER_UNAPPROVED =
+  'https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&code_challenge=LONG-WAIT';
+
+/** a browser-flow prompt, then a long wait for a human who has not approved */
+const SCRIPT_BROWSER_UNAPPROVED = [
+  `printf 'Attempting to automatically open the SSO authorization page in your default browser.\\nIf the browser does not open or you wish to use a different device to authorize this request, open the following URL:\\n\\n${URL_BROWSER_UNAPPROVED}\\n\\n'`,
   'sleep 30',
 ].join('\n');
 
@@ -48,12 +66,6 @@ const SCRIPT_UNKNOWN_WORDS = [
 
 /** a cli that runs and says naught */
 const SCRIPT_SILENT = 'sleep 30';
-
-/** an aws cli older than the device-code flag */
-const SCRIPT_OLD_CLI = [
-  `printf '\\naws: error: Unknown options: --use-device-code, --no-browser\\n' 1>&2`,
-  'exit 252',
-].join('\n');
 
 /** the default browser flow (pkce) */
 const SCRIPT_BROWSER_FLOW = [
@@ -287,10 +299,10 @@ describe('invokeAwsSsoLogin', () => {
     });
   });
 
-  given('[case4] a headless box with no live reader (a robot)', () => {
+  given('[case4] a browser login with no live reader (a robot)', () => {
     const fake = genFakeAwsCli({
       slug: 'detach',
-      script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+      script: SCRIPT_BROWSER_UNAPPROVED,
     });
     afterAll(() => killFakePollers(fake));
     const scene = {
@@ -319,7 +331,7 @@ describe('invokeAwsSsoLogin', () => {
         'the code renders, then the line that says it is not yet approved',
         () => {
           const text = run.lines.join('\n');
-          expect(text).toContain('🔑 LONG-WAIT');
+          expect(text).toContain(`🔗 ${URL_BROWSER_UNAPPROVED}`);
           expect(text).toContain('└─ ✋ not yet approved');
         },
       );
@@ -345,7 +357,7 @@ describe('invokeAwsSsoLogin', () => {
       );
 
       then('the same code re-renders', () => {
-        expect(run.lines.join('\n')).toContain('🔑 LONG-WAIT');
+        expect(run.lines.join('\n')).toContain(`🔗 ${URL_BROWSER_UNAPPROVED}`);
       });
 
       then('no second poller was spawned', () => {
@@ -386,7 +398,7 @@ describe('invokeAwsSsoLogin', () => {
   given('[case5] two keyrack processes race for one cold session', () => {
     const fake = genFakeAwsCli({
       slug: 'race',
-      script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+      script: SCRIPT_BROWSER_UNAPPROVED,
     });
     afterAll(() => killFakePollers(fake));
 
@@ -413,7 +425,9 @@ describe('invokeAwsSsoLogin', () => {
           expect.objectContaining({ status: 'detached' }),
           expect.objectContaining({ status: 'detached' }),
         ]);
-        const codes = run.lines.filter((line) => line.includes('🔑 LONG-WAIT'));
+        const codes = run.lines.filter((line) =>
+          line.includes(`🔗 ${URL_BROWSER_UNAPPROVED}`),
+        );
         expect(codes).toHaveLength(2);
       });
     });
@@ -422,7 +436,7 @@ describe('invokeAwsSsoLogin', () => {
   given('[case6] a live reader who never approves', () => {
     const fake = genFakeAwsCli({
       slug: 'bound',
-      script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+      script: SCRIPT_BROWSER_UNAPPROVED,
     });
     afterAll(() => killFakePollers(fake));
 
@@ -494,32 +508,6 @@ describe('invokeAwsSsoLogin', () => {
     });
   });
 
-  given('[case8] an aws cli older than the device-code flag', () => {
-    const fake = genFakeAwsCli({ slug: 'oldcli', script: SCRIPT_OLD_CLI });
-
-    when('[t0] the login runs', () => {
-      const run = useThen('it refuses', async () =>
-        withScene({
-          path: `${fake.binDir}:${PATH_BASE}`,
-          runtimeDir: fake.runtimeDir,
-          isTTY: true,
-          body: async () =>
-            getError(
-              invokeAwsSsoLogin({ profileName: 'acme.prod', configFile: null }),
-            ),
-        }),
-      );
-
-      then('it refuses with a ConstraintError that names the upgrade', () => {
-        expect(run.result).toBeInstanceOf(ConstraintError);
-        expect((run.result as Error).message).toContain(
-          'aws cli too old for device-code login',
-        );
-        expect((run.result as Error).message).toContain('v2.22');
-      });
-    });
-  });
-
   given('[case9] a box where a browser can open', () => {
     const fake = genFakeAwsCli({
       slug: 'browser',
@@ -562,7 +550,7 @@ describe('invokeAwsSsoLogin', () => {
   given('[case11] two profiles that share one sso session', () => {
     const fake = genFakeAwsCli({
       slug: 'session',
-      script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+      script: SCRIPT_BROWSER_UNAPPROVED,
     });
     afterAll(() => killFakePollers(fake));
     const configFile = join(fake.dir, 'aws.config');
@@ -605,7 +593,7 @@ describe('invokeAwsSsoLogin', () => {
             expect.objectContaining({ status: 'detached' }),
           ]);
           const codes = run.lines.filter((line) =>
-            line.includes('🔑 LONG-WAIT'),
+            line.includes(`🔗 ${URL_BROWSER_UNAPPROVED}`),
           );
           expect(codes).toHaveLength(2);
         });
@@ -618,7 +606,7 @@ describe('invokeAwsSsoLogin', () => {
     () => {
       const fake = genFakeAwsCli({
         slug: 'peer',
-        script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+        script: SCRIPT_BROWSER_UNAPPROVED,
       });
       afterAll(() => killFakePollers(fake));
       const scene = {
@@ -674,7 +662,9 @@ describe('invokeAwsSsoLogin', () => {
                     configFile: null,
                   }),
               });
-              expect(rerun.lines.join('\n')).toContain('🔑 LONG-WAIT');
+              expect(rerun.lines.join('\n')).toContain(
+                `🔗 ${URL_BROWSER_UNAPPROVED}`,
+              );
               expect(getArgvLines(fake)).toHaveLength(1);
             },
           );
@@ -688,7 +678,7 @@ describe('invokeAwsSsoLogin', () => {
     () => {
       const fake = genFakeAwsCli({
         slug: 'stale',
-        script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+        script: SCRIPT_BROWSER_UNAPPROVED,
       });
       afterAll(() => killFakePollers(fake));
 
@@ -733,7 +723,9 @@ describe('invokeAwsSsoLogin', () => {
         );
 
         then('the fresh code renders', () => {
-          expect(run.lines.join('\n')).toContain('🔑 LONG-WAIT');
+          expect(run.lines.join('\n')).toContain(
+            `🔗 ${URL_BROWSER_UNAPPROVED}`,
+          );
         });
       });
     },
@@ -744,7 +736,7 @@ describe('invokeAwsSsoLogin', () => {
     () => {
       const fake = genFakeAwsCli({
         slug: 'planted',
-        script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+        script: SCRIPT_BROWSER_UNAPPROVED,
       });
       afterAll(() => killFakePollers(fake));
 
@@ -781,7 +773,9 @@ describe('invokeAwsSsoLogin', () => {
 
         then('the login still runs, and its code renders', () => {
           expect(run.result).toMatchObject({ status: 'detached' });
-          expect(run.lines.join('\n')).toContain('🔑 LONG-WAIT');
+          expect(run.lines.join('\n')).toContain(
+            `🔗 ${URL_BROWSER_UNAPPROVED}`,
+          );
         });
       });
     },
@@ -792,7 +786,7 @@ describe('invokeAwsSsoLogin', () => {
     () => {
       const fake = genFakeAwsCli({
         slug: 'forged',
-        script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+        script: SCRIPT_BROWSER_UNAPPROVED,
       });
       afterAll(() => killFakePollers(fake));
 
@@ -943,7 +937,7 @@ describe('invokeAwsSsoLogin', () => {
     () => {
       const fake = genFakeAwsCli({
         slug: 'slotheld',
-        script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+        script: SCRIPT_BROWSER_UNAPPROVED,
       });
       afterAll(() => killFakePollers(fake));
 
@@ -1010,7 +1004,7 @@ describe('invokeAwsSsoLogin', () => {
     () => {
       const fake = genFakeAwsCli({
         slug: 'claimdead',
-        script: SCRIPT_DEVICE_CODE_UNAPPROVED,
+        script: SCRIPT_BROWSER_UNAPPROVED,
       });
       afterAll(() => killFakePollers(fake));
 
@@ -1065,6 +1059,84 @@ describe('invokeAwsSsoLogin', () => {
       );
     },
   );
+
+  given('[case19] a headless box with no live reader (a robot)', () => {
+    const fake = genFakeAwsCli({ slug: 'device', script: SCRIPT_SILENT });
+    afterAll(() => killFakePollers(fake));
+    const stub = useBeforeAll(async () => genAwsSsoOidcStub());
+    afterAll(async () => stub.close());
+
+    // a box with no display and no ssh: the device-code flow, against the sso-oidc stub
+    const runOnce = (input: { answers: AwsSsoOidcStubTokenAnswer[] }) => {
+      stub.setTokenAnswers({ answers: input.answers });
+      const configFile = join(fake.dir, 'aws.config');
+      writeFileSync(
+        configFile,
+        [
+          '[profile acme.prod]',
+          'sso_session = acme',
+          'sso_account_id = 123456789012',
+          'sso_role_name = prod',
+          '',
+          '[sso-session acme]',
+          'sso_start_url = https://acme.awsapps.com/start',
+          'sso_region = us-east-1',
+          '',
+        ].join('\n'),
+      );
+      return withScene({
+        path: `${fake.binDir}:${PATH_BASE}`,
+        runtimeDir: fake.runtimeDir,
+        isTTY: false,
+        env: {
+          HOME: fake.dir,
+          AWS_CONFIG_FILE: configFile,
+          AWS_ENDPOINT_URL_SSO_OIDC: stub.endpoint,
+        },
+        body: async () =>
+          invokeAwsSsoLogin({ profileName: 'acme.prod', configFile: null }),
+      });
+    };
+
+    when('[t0] the login runs, then re-runs once the sponsor approves', () => {
+      const first = useThen('it detaches', async () =>
+        runOnce({ answers: [] }),
+      );
+      const rerun = useThen('the re-run completes', async () =>
+        runOnce({ answers: [genSampleAwsSsoOidcTokenApproved()] }),
+      );
+
+      then('the first run detaches with the code, and no exit code', () => {
+        expect(first.result).toMatchObject({
+          status: 'detached',
+          flow: 'device-code',
+          exitCode: null,
+          output: '',
+          userCode: expect.any(String),
+        });
+      });
+
+      then('the re-run is approved, with exit 0 and no code left', () => {
+        expect(rerun.result).toMatchObject({
+          status: 'approved',
+          flow: 'device-code',
+          exitCode: 0,
+          output: '',
+          userCode: null,
+        });
+      });
+
+      then('no aws cli process ran for either', () => {
+        expect(getArgvLines(fake)).toEqual([]);
+      });
+
+      then('the token lands in the case home, never the host home', () => {
+        const names = readdirSync(join(fake.dir, '.aws', 'sso', 'cache'));
+        expect(names).toHaveLength(1);
+        expect(names[0]).toMatch(/^[0-9a-f]{40}\.json$/);
+      });
+    });
+  });
 
   given('[case10] the source tree', () => {
     when(

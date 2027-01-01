@@ -19,7 +19,7 @@ import {
 } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/getOneAwsSsoSessionProof';
 import { invokeAwsSsoLogin } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin';
 import { asAwsSsoDeviceLastGoodWords } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/asAwsSsoDeviceLastGoodWords';
-import { asAwsSsoLoginArgv } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/asAwsSsoLoginArgv';
+import { asAwsSsoLoginByHandArgv } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/asAwsSsoLoginByHandArgv';
 import { assertAwsCliOnPath } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/assertAwsCliOnPath';
 import { isBrowserOpenable } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/isBrowserOpenable';
 import { mechAdapterAwsSso } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/mechAdapterAwsSso';
@@ -38,6 +38,7 @@ import { inferKeyGrade } from '@src/domain.operations/keyrack/grades/inferKeyGra
 import { inferKeyrackMechForSet } from '@src/domain.operations/keyrack/inferKeyrackMechForSet';
 import { assertKeyrackReachAbsent } from '@src/domain.operations/keyrack/reach/assertKeyrackReachAbsent';
 import { KEYRACK_UNLOCK_AWAITS_APPROVAL } from '@src/domain.operations/keyrack/session/isKeyrackUnlockAwaitsApproval';
+import { getLocalTimeZone } from '@src/infra/getLocalTimeZone';
 
 import { exec } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
@@ -258,11 +259,14 @@ const awaitSsoLoginApproval = async (input: {
   if (login.status === 'detached') {
     const ask = asSsoLoginSponsorAsk({ flow: login.flow });
     // a device code names its last good minute: a re-run then redeems any approval made before it
-    const when = login.lastGoodAt
-      ? `then, at ${asAwsSsoDeviceLastGoodWords({
+    const lastGoodWords = login.lastGoodAt
+      ? asAwsSsoDeviceLastGoodWords({
           at: login.lastGoodAt,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        })}, approved or not`
+          timeZone: getLocalTimeZone(),
+        })
+      : null;
+    const when = lastGoodWords
+      ? `then, at ${lastGoodWords}, approved or not`
       : 'then';
     console.log(`   │     ├─ ${ask}`);
     console.log(`   │     └─ ${when}`);
@@ -272,8 +276,9 @@ const awaitSsoLoginApproval = async (input: {
     //         the human tip points up to the tree, which already says both
     throw new ConstraintError('sso login awaits approval', {
       profileName,
-      hint: login.lastGoodAt
-        ? `${ask}; ${when}, run: ${input.rerun}`
+      // .note = one shape for both flows: `once approved`, and the device code adds its latest minute
+      hint: lastGoodWords
+        ? `${ask}; once approved, or at ${lastGoodWords} at the latest, run: ${input.rerun}`
         : `${ask}; once approved, run: ${input.rerun}`,
       isHintShownAbove: true,
       code: { slug: KEYRACK_UNLOCK_AWAITS_APPROVAL },
@@ -287,6 +292,9 @@ const awaitSsoLoginApproval = async (input: {
       exitCode: login.exitCode,
       output: login.output,
       rerun: input.rerun,
+      // a device code outlives this wait: name it, so the fix asks for its approval
+      userCode: login.userCode,
+      lastGoodAt: login.lastGoodAt,
     });
 
   // any other failure
@@ -702,7 +710,7 @@ export const vaultAdapterAwsConfig: KeyrackHostVaultAdapter<
     });
     if (!stsResult.valid) {
       // the hint runs on this box, so it asks for the flow this box can do (F1)
-      const argv = asAwsSsoLoginArgv({
+      const argv = asAwsSsoLoginByHandArgv({
         profileName,
         flow: isBrowserOpenable() ? 'browser' : 'device-code',
       });

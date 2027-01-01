@@ -35,6 +35,13 @@ const TEST_CASES = [
       '   │  │  └─ a fresh one follows',
     ],
   },
+  {
+    cause: 'forgotten',
+    expected: [
+      '   │  ├─ ✗ aws no longer knows the prior code',
+      '   │  │  └─ an approval of it is lost; a fresh one follows',
+    ],
+  },
 ] as const;
 
 describe('asAwsSsoDevicePriorEndedLine', () => {

@@ -93,7 +93,7 @@ describe('invokeAwsSsoDeviceLogin, read by the real readers', () => {
   });
 
   given(
-    '[case1] a device-code login that keyrack ran to approval, with no aws cli login',
+    '[case1] [a001] a device-code login that keyrack ran to approval, with no aws cli login',
     () => {
       const envBefore = {
         HOME: process.env['HOME'],
@@ -138,19 +138,21 @@ describe('invokeAwsSsoDeviceLogin, read by the real readers', () => {
         });
 
         // keyrack's own login writes the token file: a live reader who approves at the first ask
-        oidc.setTokenAnswers([
-          {
-            accessToken: ACCESS_TOKEN,
-            expiresInSeconds: 28_800,
-            refreshToken: null,
-          },
-        ]);
+        oidc.setTokenAnswers({
+          answers: [
+            {
+              accessToken: ACCESS_TOKEN,
+              expiresIn: { hours: 8 },
+              refreshToken: null,
+            },
+          ],
+        });
         const spy = jest.spyOn(console, 'log').mockImplementation(() => {});
         const login = await invokeAwsSsoDeviceLogin({
           profileName: PROFILE,
           slot: getOneAwsSsoLoginSlot({ profileName: PROFILE, configFile }),
           isLiveReader: true,
-          timeoutMs: 30_000,
+          timeout: { seconds: 30 },
           indent: '   │  ',
         }).finally(() => spy.mockRestore());
 

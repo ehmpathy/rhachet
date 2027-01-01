@@ -10,7 +10,7 @@ const TEST_CASES = [
     description: 'a code never asked about yet',
     given: {
       askedAt: null,
-      intervalSeconds: 5,
+      interval: { seconds: 5 },
       until: asIsoTimeStamp('2027-01-01T10:00:01.000Z'),
     },
     expected: true,
@@ -19,7 +19,7 @@ const TEST_CASES = [
     description: 'a re-run one second after the last ask, inside a 5s interval',
     given: {
       askedAt: ASKED_AT,
-      intervalSeconds: 5,
+      interval: { seconds: 5 },
       until: asIsoTimeStamp('2027-01-01T10:03:01.000Z'),
     },
     expected: false,
@@ -28,7 +28,7 @@ const TEST_CASES = [
     description: 'a re-run at the interval exactly',
     given: {
       askedAt: ASKED_AT,
-      intervalSeconds: 5,
+      interval: { seconds: 5 },
       until: asIsoTimeStamp('2027-01-01T10:03:05.000Z'),
     },
     expected: true,
@@ -37,7 +37,7 @@ const TEST_CASES = [
     description: 'a slowed interval of 10s keeps a 7s re-run quiet',
     given: {
       askedAt: ASKED_AT,
-      intervalSeconds: 10,
+      interval: { seconds: 10 },
       until: asIsoTimeStamp('2027-01-01T10:03:07.000Z'),
     },
     expected: false,

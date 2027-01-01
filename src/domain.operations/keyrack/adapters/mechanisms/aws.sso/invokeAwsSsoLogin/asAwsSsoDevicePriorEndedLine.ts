@@ -5,7 +5,8 @@ export type AwsSsoDevicePriorEndedCause =
   | 'expired'
   | 'last-good-passed'
   | 'declined'
-  | 'unregistered';
+  | 'unregistered'
+  | 'forgotten';
 
 /**
  * .what = the words per cause: a head on the branch, and a tail on a sub-branch when the head
@@ -31,6 +32,10 @@ const WORDS_BY_CAUSE: Record<
   unregistered: {
     head: '✗ aws no longer knows the client of the prior code',
     tail: 'a fresh one follows',
+  },
+  forgotten: {
+    head: '✗ aws no longer knows the prior code',
+    tail: 'an approval of it is lost; a fresh one follows',
   },
 };
 

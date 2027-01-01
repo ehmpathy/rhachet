@@ -1,9 +1,26 @@
 import type { AwsSsoDeviceLogin } from './index';
 
+/** a string keyrack writes: never empty, since an empty code or url could not be used */
 const isString = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;
+
+/** an instant keyrack writes: a string `Date.parse` reads, so each time judgement can compare it */
 const isTime = (value: unknown): boolean =>
   isString(value) && !Number.isNaN(Date.parse(value));
+
+/** the interval keyrack writes: a whole count of seconds, above zero */
+const isInterval = (value: unknown): boolean => {
+  if (typeof value !== 'object' || value === null) return false;
+  // a boundary cast: json off disk is a non-null object here, and ts has no narrower that reads
+  // its keys as unknown; each key is checked below before use
+  const { seconds, ...rest } = value as Record<string, unknown>;
+  return (
+    Object.keys(rest).length === 0 &&
+    typeof seconds === 'number' &&
+    Number.isInteger(seconds) &&
+    seconds > 0
+  );
+};
 
 /**
  * .what = check that a parsed record has the shape the dao writes
@@ -14,13 +31,12 @@ export const isAwsSsoDeviceLogin = (
   value: unknown,
 ): value is AwsSsoDeviceLogin => {
   if (typeof value !== 'object' || value === null) return false;
+  // a boundary cast, as in `isInterval`: each key is checked below before the guard says yes
   const record = value as Record<string, unknown>;
   return (
     isTime(record.startedAt) &&
     isTime(record.expiresAt) &&
-    typeof record.intervalSeconds === 'number' &&
-    Number.isInteger(record.intervalSeconds) &&
-    record.intervalSeconds > 0 &&
+    isInterval(record.interval) &&
     (record.askedAt === null || isTime(record.askedAt)) &&
     isString(record.verificationUri) &&
     isString(record.verificationUriComplete) &&

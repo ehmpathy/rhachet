@@ -10,14 +10,10 @@ import { asAwsSsoLoginArgv } from './asAwsSsoLoginArgv';
  */
 export const asAwsSsoLoginPollerFaultError = (input: {
   profileName: string;
-  flow: 'browser' | 'device-code';
   fault: Error;
   output: string;
 }) => {
-  const argv = asAwsSsoLoginArgv({
-    profileName: input.profileName,
-    flow: input.flow,
-  });
+  const argv = asAwsSsoLoginArgv({ profileName: input.profileName });
   return new MalfunctionError('the aws cli poller faulted after it spawned', {
     profileName: input.profileName,
     reason: input.fault.message,

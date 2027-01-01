@@ -80,6 +80,8 @@ export const genAwsSsoPortalStub = async (input: {
   await new Promise<void>((accept) =>
     server.listen(0, '127.0.0.1', () => accept()),
   );
+  // a boundary cast: node types `address()` as `string | AddressInfo | null`, and a tcp server that
+  // listens on a port always yields an AddressInfo
   const { port } = server.address() as AddressInfo;
 
   return {

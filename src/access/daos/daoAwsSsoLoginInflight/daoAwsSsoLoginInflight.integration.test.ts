@@ -35,6 +35,8 @@ describe('daoAwsSsoLoginInflight', () => {
         expect(dirname(paths.log)).toEqual(dirOwn);
         expect(paths.record).toMatch(/keyrack\.sso-login\.[0-9a-f]{16}\.json$/);
         expect(paths.log).toMatch(/keyrack\.sso-login\.[0-9a-f]{16}\.log$/);
+        expect(paths.base).toMatch(/keyrack\.sso-login\.[0-9a-f]{16}$/);
+        expect(paths.record).toEqual(`${paths.base}.json`);
       });
 
       then('one target reads the same paths each time', () => {

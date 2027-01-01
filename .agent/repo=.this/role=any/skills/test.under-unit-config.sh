@@ -76,7 +76,8 @@ while [[ $# -gt 0 ]]; do
       if [[ "$1" == "--file" ]]; then FILES+=("$2"); fi
       if [[ "$1" == "--name" ]]; then NAME="$2"; fi
       if [[ "$1" == "--timeout" ]]; then
-        [[ "$2" =~ ^[0-9]+$ ]] || refuse "--timeout takes a whole count of ms, not: $2"
+        # a bound of 0 would fail every test at once, so the count starts at 1
+        [[ "$2" =~ ^[1-9][0-9]*$ ]] || refuse "--timeout takes a whole count of ms above 0, not: $2"
         TIMEOUT="$2"
       fi
       shift 2

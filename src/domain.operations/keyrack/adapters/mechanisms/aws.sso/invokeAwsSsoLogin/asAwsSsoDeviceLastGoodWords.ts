@@ -17,7 +17,7 @@ export const asAwsSsoDeviceLastGoodWords = (input: {
     timeZone: input.timeZone,
     timeZoneName: 'short',
   }).formatToParts(new Date(input.at));
-  const partOf = (kind: Intl.DateTimeFormatPartTypes): string =>
-    parts.find((part) => part.type === kind)?.value ?? '';
-  return `${partOf('hour')}:${partOf('minute')} ${partOf('timeZoneName')}`;
+  const partOf = (of: { kind: Intl.DateTimeFormatPartTypes }): string =>
+    parts.find((part) => part.type === of.kind)?.value ?? '';
+  return `${partOf({ kind: 'hour' })}:${partOf({ kind: 'minute' })} ${partOf({ kind: 'timeZoneName' })}`;
 };

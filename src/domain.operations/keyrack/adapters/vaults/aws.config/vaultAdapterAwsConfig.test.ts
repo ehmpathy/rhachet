@@ -1500,7 +1500,7 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
             );
             expect(error.message).toMatch(
               new RegExp(
-                `then, at \\d\\d:\\d\\d \\S+, approved or not, run: ${rerun}`,
+                `once approved, or at \\d\\d:\\d\\d \\S+ at the latest, run: ${rerun}`,
               ),
             );
           },
@@ -1676,6 +1676,80 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
                 '└─ rhx keyrack get --key AWS_PROFILE --env prod --unlock --value\n',
               );
               expect(tree).toMatchSnapshot();
+            } finally {
+              console.error = stderrOriginal;
+              console.log = logOriginal;
+            }
+          },
+        );
+      },
+    );
+
+    when(
+      '[t2.4] unlock called with a live reader whose wait passes, and the device code still lives',
+      () => {
+        // .note = unit-only at the cli grain, on purpose: a live reader waits the 10m login bound,
+        //         and no cli knob lowers it. the real loop that feeds this tree is driven and
+        //         snapped, unmocked, in invokeAwsSsoDeviceLogin.integration.test.ts [case20]
+        beforeEach(() => {
+          const credentialsError = new Error(
+            'The SSO session associated with this profile has expired',
+          );
+          credentialsError.name = 'CredentialsProviderError';
+          mockFromSSO.mockRejectedValue(credentialsError);
+
+          // the live reader's bound passed; the record stays, so the code is good to its last minute
+          loginMock.mockResolvedValue(
+            genSampleAwsSsoLoginResult({
+              status: 'timedout',
+              userCode: 'WXYZ-ABCD',
+              lastGoodAt: asIsoTimeStamp('2027-01-01T10:08:00.000Z'),
+            }),
+          );
+        });
+
+        then(
+          'the timeout tree names the code and its last good minute, never a fresh code',
+          async () => {
+            const stderrOriginal = console.error;
+            const logOriginal = console.log;
+            const stderrLines: string[] = [];
+            console.error = (...args: unknown[]) =>
+              stderrLines.push(args.join(' '));
+            console.log = () => undefined;
+            try {
+              const error = await getError(
+                vaultAdapterAwsConfig.unlock({
+                  identity: null,
+                  exid: 'acme-prod',
+                  meta: { awsSsoUsername: 'alice@example.com' },
+                  slug: 'acme.prod.AWS_PROFILE',
+                  owner: 'ehmpath',
+                }),
+              );
+              const rerun =
+                'rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE';
+              expect(error).toBeInstanceOf(ConstraintError);
+              expect(error.message).toMatch(
+                new RegExp(
+                  `approve code WXYZ-ABCD before \\d\\d:\\d\\d \\S+, then run: ${rerun}`,
+                ),
+              );
+              const tree = stderrLines.join('\n');
+              expect(tree).toContain(
+                'no one approved device code WXYZ-ABCD in time\n',
+              );
+              expect(tree).toMatch(
+                /└─ the code stays good until \d\d:\d\d \S+\n/,
+              );
+              expect(tree).toContain(
+                'fix: approve code WXYZ-ABCD before that minute, then re-run',
+              );
+              expect(tree).not.toContain('expired');
+              expect(tree).not.toContain('fresh code');
+              expect(
+                tree.replace(/\d\d:\d\d \S+$/m, '__LAST_GOOD__'),
+              ).toMatchSnapshot();
             } finally {
               console.error = stderrOriginal;
               console.log = logOriginal;

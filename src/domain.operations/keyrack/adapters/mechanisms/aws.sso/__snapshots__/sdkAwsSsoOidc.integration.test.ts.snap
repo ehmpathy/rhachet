@@ -1,0 +1,26 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`sdkAwsSsoOidc given: [case8] aws answers an ask with none of the fields it owes when: [t0] a device authorization is started, and aws sends no code then: it fails as a malfunction that names the ask 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: sso-oidc StartDeviceAuthorization answered with no code
+
+{
+  "region": "us-east-1",
+  "startUrl": "https://acme.awsapps.com/start",
+  "hint": "aws answered out of its contract; re-run, and report it if it repeats"
+}",
+}
+`;
+
+exports[`sdkAwsSsoOidc given: [case8] aws answers an ask with none of the fields it owes when: [t1] a token is redeemed, and aws sends no token then: it fails as a malfunction that names the ask 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: sso-oidc CreateToken answered with no token
+
+{
+  "region": "us-east-1",
+  "hint": "aws answered out of its contract; re-run, and report it if it repeats"
+}",
+}
+`;

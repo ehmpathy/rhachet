@@ -37,9 +37,60 @@ const TEST_CASES = [
     expected: 'unregistered',
   },
   {
+    description: 'a device code aws no longer knows, as real aws answers it',
+    error: asNamedError({ name: 'InvalidGrantException' }),
+    expected: 'forgotten',
+  },
+  {
+    description: 'a scope aws refuses for the client',
+    error: asNamedError({ name: 'InvalidScopeException' }),
+    expected: 'scope-refused',
+  },
+  {
+    description: 'an ask aws refuses as malformed',
+    error: asNamedError({ name: 'InvalidRequestException' }),
+    expected: 'request-refused',
+  },
+  {
     description: 'a service fault',
     error: asNamedError({ name: 'InternalServerException' }),
     expected: 'unreachable',
+  },
+  {
+    description:
+      'a tls handshake on a cert the box does not trust, as behind a tls proxy',
+    error: Object.assign(
+      asNamedError({ name: 'Error', code: 'SELF_SIGNED_CERT_IN_CHAIN' }),
+      {
+        $metadata: { attempts: 1 },
+      },
+    ),
+    expected: 'untrusted',
+  },
+  {
+    description: 'a tls handshake on a cert whose issuer the box lacks',
+    error: asNamedError({
+      name: 'Error',
+      code: 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+    }),
+    expected: 'untrusted',
+  },
+  {
+    description:
+      'the sdk wrapper of a tls error thrown across a realm, which keeps only its text',
+    error: Object.assign(
+      new Error(
+        'AWS SDK error wrapper for Error: unable to get local issuer certificate',
+      ),
+      { $metadata: { attempts: 1, totalRetryDelay: 0 } },
+    ),
+    expected: 'untrusted',
+  },
+  {
+    description:
+      'an error whose words name a cert, outside the sdk wrapper, never cast by its words',
+    error: new Error('the certificate has expired'),
+    expected: null,
   },
   {
     description: 'a refused connection',
@@ -61,7 +112,7 @@ const TEST_CASES = [
   },
   {
     description: 'an sdk client fault of a name it cannot cast',
-    error: Object.assign(asNamedError({ name: 'InvalidRequestException' }), {
+    error: Object.assign(asNamedError({ name: 'StubUnknownException' }), {
       $fault: 'client',
       $metadata: { httpStatusCode: 400 },
     }),

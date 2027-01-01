@@ -1,0 +1,255 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeAwsSsoDeviceLogin given: [case1] a box with no live reader, and a profile on an sso session when: [t2] a re-run inside the interval of the last ask then: it waits out the interval, asks once, and only then says not yet approved 1`] = `
+"   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), __AGE__
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
+   │  ├─ ⏳ asks aws again in 1s, at the pace aws set
+   │  └─ ✋ not yet approved"
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case4] aws cannot be reached on a re-run when: [t0] the re-run asks for the token then: it fails as a malfunction, and keeps the record 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: aws sso could not be reached to redeem the device code
+
+{
+  "profileName": "acme.dev",
+  "region": "us-east-1",
+  "hint": "check the network to aws, and any HTTPS_PROXY it needs; the same code stays good until it expires",
+  "hintAfterRetry": true
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case13] a record dir that other users may read when: [t0] the first run then: the refusal matches snapshot 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: the sso login dir is not this user's own; keyrack will not read it
+
+{
+  "dir": "__DIR__/keyrack.sso-login.__UID__",
+  "uid": "__UID__",
+  "owner": "__UID__",
+  "mode": "0755",
+  "hint": "if you made it, delete the dir __DIR__/keyrack.sso-login.__UID__ so keyrack can recreate it; if not, report it — another user may have planted it"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case16] aws cannot be reached on the first run when: [t0] the first run asks to start a login then: it fails as a malfunction that names the re-run 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: aws sso could not be reached to start a device login
+
+{
+  "profileName": "acme.dev",
+  "region": "us-east-1",
+  "startUrl": "https://acme.awsapps.com/start",
+  "hint": "check the network to aws, and any HTTPS_PROXY it needs",
+  "hintAfterRetry": true
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case18] an approved code whose token file cannot be written when: [t0] the re-run after the approval then: it refuses with a ConstraintError that names the path and the fix 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: the sso was approved, but its token file could not be written
+
+{
+  "profileName": "acme.dev",
+  "path": "__DIR__/.aws/sso/cache/293abb6b76d7791c0732cc517d38c4b5c734b87f.json",
+  "errno": "EACCES",
+  "hint": "make __DIR__/.aws/sso/cache/293abb6b76d7791c0732cc517d38c4b5c734b87f.json and its dir writable by this user, with room to write, then re-run; the approval is used, so a fresh code follows"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case19] a record dir made unsound after the slot claim, before the record write when: [t0] the start asks aws, then writes the record then: it refuses the dir as this box's fault, never as a refusal of aws 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: the sso login dir is not this user's own; keyrack will not read it
+
+{
+  "dir": "__DIR__/keyrack.sso-login.__UID__",
+  "uid": "__UID__",
+  "owner": "__UID__",
+  "mode": "0755",
+  "hint": "if you made it, delete the dir __DIR__/keyrack.sso-login.__UID__ so keyrack can recreate it; if not, report it — another user may have planted it"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case20] a live reader whose bound passes before the approval when: [t0] it waits two seconds, and the sponsor never approves then: stdout matches snapshot 1`] = `
+"   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), __AGE__
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
+   │  └─ ✋ not yet approved"
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case22] a slot a live peer keeps claimed past the slot wait when: [t0] a run waits for the slot then: the refusal matches snapshot 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: another sso login owns the slot for this sso session
+
+{
+  "profileName": "acme.dev",
+  "target": "sso-session:acme",
+  "recordPath": "__DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.json",
+  "redeemPath": "__DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.redeem.json",
+  "hint": "wait for it to finish, or, if no keyrack process runs, delete its two files: __DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.json and __DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.redeem.json"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case23] a profile with no sso session in the config when: [t0] a device-code login is asked of it then: the refusal matches snapshot 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: aws profile is not an sso profile; a device-code login needs one
+
+{
+  "profileName": "acme.static",
+  "configFile": "__DIR__/aws.config",
+  "hint": "give [profile acme.static] an sso_session, or an sso_start_url and sso_region"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case28] aws refuses to start the login when: [t0] the first run asks to start, and aws rejects the start url then: it refuses as a constraint that names what to check 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: aws sso refused to start a device login
+
+{
+  "profileName": "acme.dev",
+  "region": "us-east-1",
+  "startUrl": "https://acme.awsapps.com/start",
+  "hint": "check the sso_start_url and sso_region of the profile, then re-run"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case29] aws answers the register ask with no client when: [t0] the first run asks to start then: it fails as the malfunction the sdk guard names, never as a refusal 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: sso-oidc RegisterClient answered with no client
+
+{
+  "region": "us-east-1",
+  "hint": "aws answered out of its contract; re-run, and report it if it repeats"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case30] a record dir this user may not write when: [t0] the start asks aws, then writes the record then: it fails as a malfunction that names the path and the errno 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: the device login record could not be written
+
+{
+  "profileName": "acme.dev",
+  "recordPath": "__DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.json",
+  "errno": "EACCES",
+  "releaseErrno": "EACCES",
+  "hint": "check that the runtime dir has room and is this user's own, then re-run"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case31] a re-run meets an answer the outcome cast does not know when: [t0] aws answers the redeem with an unknown error then: the error surfaces as aws threw it, never cast 1`] = `
+{
+  "class": "SSOOIDCServiceException",
+  "message": "UnknownError",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case32] aws throttles the start of the login when: [t0] the first run asks to start, and aws asks it to slow down then: it fails as a malfunction a re-run may cure, never as a fault of the profile 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: aws sso throttled the start of a device login
+
+{
+  "profileName": "acme.dev",
+  "region": "us-east-1",
+  "startUrl": "https://acme.awsapps.com/start",
+  "hint": "wait a minute before the next re-run",
+  "hintAfterRetry": true
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case33] aws answers the start with a fault no cast knows when: [t0] the first run asks to start then: the error surfaces as aws threw it, never cast as a refusal 1`] = `
+{
+  "class": "SSOOIDCServiceException",
+  "message": "UnknownError",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case35] a re-run meets a refusal no re-run of the code can cure, malformed when: [t0] aws answers the redeem malformed then: it fails as a classified error that names the fix 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: aws sso refused the redeem as malformed
+
+{
+  "profileName": "acme.dev",
+  "region": "us-east-1",
+  "hint": "a keyrack defect: report it, with the sso settings of the profile; a re-run starts a fresh code",
+  "hintAfterRetry": true
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case35] a re-run meets a refusal no re-run of the code can cure, scoped when: [t0] aws answers the redeem scoped then: it fails as a classified error that names the fix 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: aws sso refused the scopes of the device login
+
+{
+  "profileName": "acme.dev",
+  "region": "us-east-1",
+  "startUrl": "https://acme.awsapps.com/start",
+  "hint": "check the sso_registration_scopes of the sso-session, then re-run for a fresh code"
+}",
+}
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case36] a start claim a killed run left 45s ago, that goes stale mid-wait when: [t0] a run meets the claim, waits, and outlasts it then: stdout matches snapshot 1`] = `
+"   │  ├─ ⏳ waits on a peer's claim to start a login, 15s left at most
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), __AGE__
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
+   │  └─ ✋ not yet approved"
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case37] a re-run three minutes after the code was asked for when: [t0] the sponsor has not approved yet then: stdout matches snapshot 1`] = `
+"   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 7m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), 3m ago
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
+   │  └─ ✋ not yet approved"
+`;
+
+exports[`invokeAwsSsoDeviceLogin given: [case38] a dead record beside a peer redeem claim: the run drops the one, then waits on the other when: [t0] one run meets both, in that order then: stdout matches snapshot 1`] = `
+"   │  ├─ ✗ the prior code expired
+   │  │  └─ an approval of it is lost; a fresh one follows
+   │  ├─ ⏳ waits on a peer's claim to redeem its code, __SECONDS__s left at most
+   │  ├─ mode: device-code, no browser on this box
+   │  ├─ authorize on any device, within 10m
+   │  │  ├─ asked by: __HOSTNAME__ (this box), __AGE__
+   │  │  ├─ approve only if you expected this code from __HOSTNAME__
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
+   │  └─ ✋ not yet approved"
+`;

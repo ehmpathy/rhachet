@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asAwsSsoDeviceClaimWaitLine given: [case1] a start claim a peer took just now when: [t0] the line is rendered then: output matches snapshot 1`] = `"   │  ├─ ⏳ waits on a peer's claim to start a login, 60s left at most"`;

@@ -1,3 +1,4 @@
+import { asIsoTimeStamp } from 'iso-time';
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { daoAwsSsoTokenCache } from '@src/access/daos/daoAwsSsoTokenCache';
@@ -7,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
@@ -62,6 +64,28 @@ describe('daoAwsSsoTokenCache', () => {
           expect(statSync(dir).mode & 0o777).toEqual(0o755);
         },
       );
+    });
+  });
+
+  given('[case3] the write time of a token file', () => {
+    const home = genTempDir({ slug: 'dao-sso-token-cache-c3' });
+    const path = join(home, '.aws', 'sso', 'cache', 'abc.json');
+
+    when('[t0] no token file is there', () => {
+      then('it is null', () => {
+        expect(daoAwsSsoTokenCache.getOneWrittenAt({ path })).toEqual(null);
+      });
+    });
+
+    when('[t1] a token file is there, with a known write time', () => {
+      then('it is that time, as an iso stamp', () => {
+        daoAwsSsoTokenCache.set({ path, content: '{}' });
+        const at = new Date('2027-01-01T10:00:00.000Z');
+        utimesSync(path, at, at);
+        expect(daoAwsSsoTokenCache.getOneWrittenAt({ path })).toEqual(
+          asIsoTimeStamp(at),
+        );
+      });
     });
   });
 });

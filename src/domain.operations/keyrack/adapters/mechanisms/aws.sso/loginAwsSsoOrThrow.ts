@@ -27,6 +27,9 @@ export const loginAwsSsoOrThrow = async (input: {
       exitCode: login.exitCode,
       output: login.output,
       rerun: 'rhx keyrack set --vault aws.config',
+      // a device code outlives this wait: name it, so the fix asks for its approval
+      userCode: login.userCode,
+      lastGoodAt: login.lastGoodAt,
     });
   throw createSsoLoginFailureError({
     profileName: input.profileName,

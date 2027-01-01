@@ -1,8 +1,10 @@
-import { now } from 'iso-time';
+import { toMilliseconds } from 'iso-time';
 
 import type { AwsSsoDeviceLogin } from '@src/access/daos/daoAwsSsoDeviceLogin';
+import { getClockNow } from '@src/infra/getClockNow';
 
 import { hostname } from 'node:os';
+import { asAwsSsoDeviceLeft } from './asAwsSsoDeviceLeft';
 import { asAwsSsoLoginAgeMs } from './asAwsSsoLoginAgeMs';
 import { asAwsSsoLoginAgeWords } from './asAwsSsoLoginAgeWords';
 import { asAwsSsoLoginPromptLines } from './asAwsSsoLoginPromptLines';
@@ -21,11 +23,11 @@ export const emitAwsSsoDevicePrompt = (input: {
   record: AwsSsoDeviceLogin;
   indent: string;
 }): void => {
-  const until = now();
-  const leftMs = Math.max(
-    0,
-    Date.parse(input.record.expiresAt) - Date.parse(until),
-  );
+  const until = getClockNow();
+  const left = asAwsSsoDeviceLeft({
+    expiresAt: input.record.expiresAt,
+    until,
+  });
   asAwsSsoLoginPromptLines({
     indent: input.indent,
     prompt: {
@@ -38,6 +40,6 @@ export const emitAwsSsoDevicePrompt = (input: {
     age: asAwsSsoLoginAgeWords({
       ageMs: asAwsSsoLoginAgeMs({ startedAt: input.record.startedAt, until }),
     }),
-    bound: asDurationWords({ ms: leftMs }),
+    bound: asDurationWords({ ms: toMilliseconds(left) }),
   }).forEach((line) => console.log(line));
 };

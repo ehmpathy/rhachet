@@ -34,4 +34,4 @@ would favor (b).
 
 ## .verdict
 
-open — best guess (a), for review at the end of the route.
+ruled (a), by the shepherd: a fresh client per login.

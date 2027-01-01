@@ -16,11 +16,6 @@ case "$1 $2" in
     if [[ -n "${MOCK_AWS_LOGIN_LOG:-}" ]]; then
       echo "sso login $*" >> "$MOCK_AWS_LOGIN_LOG"
     fi
-    # MOCK_AWS_SSO_LOGIN_OLD_CLI → an aws cli older than the device-code flag rejects it at once
-    if [[ -n "${MOCK_AWS_SSO_LOGIN_OLD_CLI:-}" && " $* " == *" --use-device-code "* ]]; then
-      printf '\naws: error: Unknown options: --use-device-code, --no-browser\n' 1>&2
-      exit 252
-    fi
     # MOCK_AWS_SSO_LOGIN_FAIL_PROFILE → the login for this one profile fails, as an unapproved or
     # refused login does; a login for any other profile succeeds
     if [[ -n "${MOCK_AWS_SSO_LOGIN_FAIL_PROFILE:-}" && " $* " == *" --profile ${MOCK_AWS_SSO_LOGIN_FAIL_PROFILE} "* ]]; then

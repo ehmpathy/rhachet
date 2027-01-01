@@ -293,6 +293,7 @@ describe('test.under-unit-config', () => {
           isRun: result.stdout.includes('Tests:'),
           stdout: result.stdout,
         }).toMatchObject({ status: 0, isRun: true });
+        expect(asReportEnvelope({ stdout: result.stdout })).toMatchSnapshot();
       });
     });
 
@@ -304,8 +305,24 @@ describe('test.under-unit-config', () => {
       then('it refuses with exit 2, and names the shape it wants', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain(
-          '✋ ConstraintError: --timeout takes a whole count of ms, not: 60s',
+          '✋ ConstraintError: --timeout takes a whole count of ms above 0, not: 60s',
         );
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] --timeout is passed 0', () => {
+      const result = runSkill({
+        args: ['--file', 'src/.test/assets/frozen-roster/frozen-roster.test.ts', '--timeout', '0'],
+      });
+
+      then('it refuses with exit 2, since a bound of 0 fails every test', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain(
+          '✋ ConstraintError: --timeout takes a whole count of ms above 0, not: 0',
+        );
+        expect(result.stdout).not.toContain('Tests:');
+        expect(result.stderr).toMatchSnapshot();
       });
     });
   });

@@ -1,19 +1,11 @@
 /**
- * .what = the `aws` argv for one login, by the flow this box can do
- * .why = a box that can open a browser keeps the cli's default flow (pkce); any other box asks
- *        for a device code a human approves elsewhere (F1)
+ * .what = the `aws` argv for one browser login
+ * .why = the aws cli poller runs only the browser flow (pkce), whose callback needs a listener on
+ *        this box; a device-code login is keyrack's own, and spawns no aws cli (#979)
  */
-export const asAwsSsoLoginArgv = (input: {
-  profileName: string;
-  flow: 'browser' | 'device-code';
-}): string[] =>
-  input.flow === 'browser'
-    ? ['sso', 'login', '--profile', input.profileName]
-    : [
-        'sso',
-        'login',
-        '--profile',
-        input.profileName,
-        '--use-device-code',
-        '--no-browser',
-      ];
+export const asAwsSsoLoginArgv = (input: { profileName: string }): string[] => [
+  'sso',
+  'login',
+  '--profile',
+  input.profileName,
+];

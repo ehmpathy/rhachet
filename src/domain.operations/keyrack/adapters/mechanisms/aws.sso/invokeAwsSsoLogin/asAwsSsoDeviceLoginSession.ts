@@ -1,6 +1,21 @@
 import { asAwsIniSection } from './asAwsIniSection';
 import { asAwsIniValue } from './asAwsIniValue';
 
+/** the scope `aws sso login` registers a session client with, when the session names none */
+const AWS_SSO_SCOPES_DEFAULT = ['sso:account:access'];
+
+/**
+ * .what = the sso session a profile signs into: where to log in, and the token file it fills
+ */
+export type AwsSsoDeviceLoginSession = {
+  startUrl: string;
+  region: string;
+  /** the `[sso-session <name>]` a v2 profile names; null for a v1 profile */
+  sessionName: string | null;
+  /** the scopes a v2 session registers its client with; null for a v1 profile, which sends none */
+  scopes: string[] | null;
+};
+
 /**
  * .what = the sso session a device-code login signs into, read from the profile's aws config
  * .why = keyrack makes the oidc calls itself, so it needs the start url and the sso region, and
@@ -8,38 +23,57 @@ import { asAwsIniValue } from './asAwsIniValue';
  *
  * .note = a v2 profile names its `[sso-session <name>]`; a v1 profile carries its start url and
  *         region inline, and its token file is keyed by the start url (`sessionName: null`)
+ * .note = a v2 session registers with its `sso_registration_scopes`, comma separated, as the aws
+ *         cli reads them; absent, the cli's own default
  * .returns null when the profile is not an sso profile, or names a session the config lacks
  */
 export const asAwsSsoDeviceLoginSession = (input: {
   configContent: string;
   profileName: string;
-}): { startUrl: string; region: string; sessionName: string | null } | null => {
+}): AwsSsoDeviceLoginSession | null => {
   const profile = asAwsIniSection({
     content: input.configContent,
     header: `[profile ${input.profileName}]`,
   });
   if (!profile) return null;
 
-  // v2: the start url and region live in the named sso-session
-  const sessionName = asAwsIniValue({ section: profile, key: 'sso_session' });
-  if (sessionName) {
-    const session = asAwsIniSection({
-      content: input.configContent,
-      header: `[sso-session ${sessionName}]`,
-    });
-    const startUrl = session
-      ? asAwsIniValue({ section: session, key: 'sso_start_url' })
-      : null;
-    const region = session
-      ? asAwsIniValue({ section: session, key: 'sso_region' })
-      : null;
-    if (!startUrl || !region) return null;
-    return { startUrl, region, sessionName };
-  }
+  // the start url and region live in the named sso-session (v2), or in the profile itself (v1)
+  const sessionName =
+    asAwsIniValue({ section: profile, key: 'sso_session' }) || null;
+  const ssoSection = sessionName
+    ? asAwsIniSection({
+        content: input.configContent,
+        header: `[sso-session ${sessionName}]`,
+      })
+    : profile;
+  if (!ssoSection) return null;
 
-  // v1: the start url and region live in the profile itself
-  const startUrl = asAwsIniValue({ section: profile, key: 'sso_start_url' });
-  const region = asAwsIniValue({ section: profile, key: 'sso_region' });
+  // both are owed; a profile or session that lacks either is no sso profile keyrack can log in
+  const startUrl = asAwsIniValue({ section: ssoSection, key: 'sso_start_url' });
+  const region = asAwsIniValue({ section: ssoSection, key: 'sso_region' });
   if (!startUrl || !region) return null;
-  return { startUrl, region, sessionName: null };
+
+  // a v1 profile registers with no scopes, as the aws cli does
+  const scopes = sessionName
+    ? asAwsSsoRegistrationScopes({
+        value: asAwsIniValue({
+          section: ssoSection,
+          key: 'sso_registration_scopes',
+        }),
+      })
+    : null;
+  return { startUrl, region, sessionName, scopes };
+};
+
+/**
+ * .what = the scopes a `sso_registration_scopes` value names, or the cli's default when it names none
+ */
+const asAwsSsoRegistrationScopes = (input: {
+  value: string | null;
+}): string[] => {
+  const scopes = (input.value ?? '')
+    .trim()
+    .split(/\s*,\s*/)
+    .filter((scope) => scope.length > 0);
+  return scopes.length > 0 ? scopes : AWS_SSO_SCOPES_DEFAULT;
 };

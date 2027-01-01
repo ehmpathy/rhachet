@@ -5,14 +5,11 @@ exports[`invokeAwsSsoLogin given: [case3] a cli whose prompt the scrape does not
    │  │  Go to your portal and type the words QUIET-OWL there."
 `;
 
-exports[`invokeAwsSsoLogin given: [case4] a headless box with no live reader (a robot) when: [t2] the poller ends unapproved, then the login re-runs then: the expired-then-fresh tree is snapped 1`] = `
+exports[`invokeAwsSsoLogin given: [case4] a browser login with no live reader (a robot) when: [t2] the poller ends unapproved, then the login re-runs then: the expired-then-fresh tree is snapped 1`] = `
 "   │  ├─ ✗ the prior code expired unapproved; a fresh one follows
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: <box> (this box), just now
-   │  │  ├─ approve only if you expected this code from <box>
-   │  │  ├─ 🔗 https://d-1.awsapps.com/start/#/device?user_code=LONG-WAIT
-   │  │  └─ 🔑 LONG-WAIT
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&code_challenge=LONG-WAIT
    │  └─ ✋ not yet approved"
 `;
 

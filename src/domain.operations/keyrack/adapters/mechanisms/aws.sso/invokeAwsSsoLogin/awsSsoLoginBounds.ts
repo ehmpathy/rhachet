@@ -30,7 +30,7 @@ export const AWS_SSO_LOGIN_SLOT_WAIT_MS = 20_000;
 /**
  * how long before a device code dies the output tells the caller to re-run. a re-run costs a cold
  * `rhx` start, one `CreateToken`, and one token write; two minutes covers that with room, so a
- * caller who re-runs at the named minute redeems any approval made before it (seed S2)
+ * caller who re-runs at the named minute redeems any approval made before it
  */
 export const AWS_SSO_DEVICE_LAST_GOOD_MARGIN = { minutes: 2 } as const;
 
@@ -48,3 +48,10 @@ export const AWS_SSO_OIDC_REQUEST_TIMEOUT_MS = 15_000;
 export const AWS_SSO_DEVICE_CLAIM_STALE_MS =
   2 * (AWS_SSO_OIDC_CONNECT_TIMEOUT_MS + AWS_SSO_OIDC_REQUEST_TIMEOUT_MS) +
   20_000;
+
+/**
+ * how long a device-code run waits on a slot a peer claimed: the claim stale bound, so a dead
+ * owner's claim is cleared within the wait, plus the slot wait a live peer gets to finish
+ */
+export const AWS_SSO_DEVICE_SLOT_WAIT_MS =
+  AWS_SSO_DEVICE_CLAIM_STALE_MS + AWS_SSO_LOGIN_SLOT_WAIT_MS;

@@ -1,15 +1,23 @@
 import { ConstraintError } from 'helpful-errors';
-import { addDuration, type IsoTimeStamp, sleep } from 'iso-time';
+import { type IsoDuration, type IsoTimeStamp, sleep } from 'iso-time';
 
+import type { AwsSsoDeviceLoginSlot } from '@src/access/daos/daoAwsSsoDeviceLogin';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { getClockNow } from '@src/infra/getClockNow';
 import { getHomeDir } from '@src/infra/getHomeDir';
 
+import { asAwsSsoDeviceAskWaitLine } from './asAwsSsoDeviceAskWaitLine';
 import { asAwsSsoDeviceLastGoodAt } from './asAwsSsoDeviceLastGoodAt';
+import { asAwsSsoDeviceLoginEventLine } from './asAwsSsoDeviceLoginEventLine';
 import { asAwsSsoDeviceLoginSession } from './asAwsSsoDeviceLoginSession';
+import { asAwsSsoDeviceTimedOut } from './asAwsSsoDeviceTimedOut';
+import { asAwsSsoDeviceWait } from './asAwsSsoDeviceWait';
 import { asAwsSsoTokenCachePath } from './asAwsSsoTokenCachePath';
 import { AWS_SSO_LOGIN_POLL_MS } from './awsSsoLoginBounds';
 import { emitAwsSsoDevicePrompt } from './emitAwsSsoDevicePrompt';
 import { genAwsSsoDeviceLogin } from './genAwsSsoDeviceLogin';
+import { isAwsSsoDeviceAnswerBeforeRun } from './isAwsSsoDeviceAnswerBeforeRun';
+import { isAwsSsoDeviceWaitBoundPassed } from './isAwsSsoDeviceWaitBoundPassed';
 
 /**
  * .what = a device-code login that keyrack runs itself, with no process left behind
@@ -20,16 +28,23 @@ import { genAwsSsoDeviceLogin } from './genAwsSsoDeviceLogin';
  *         approval, or until its bound passes; the wait ends when this call ends
  * .note = no live reader: the prompt renders, and the call returns `detached` with the last good
  *         minute to re-run; an approval made before it is redeemed by that re-run
+ * .note = a re-run never says "not yet approved" on an answer older than itself: inside the
+ *         interval aws set, it waits out the rest (seconds), then asks once. one ask per interval
+ *         stays true, since the redeem claim lets one ask through at a time
  */
 export const invokeAwsSsoDeviceLogin = async (input: {
   profileName: string;
-  slot: { target: string; configFile: string };
+  /** the device flow reads the profile's config, so its path is always known here */
+  slot: AwsSsoDeviceLoginSlot & { configFile: string };
   isLiveReader: boolean;
-  timeoutMs: number;
+  /** how long a live reader waits for the approval */
+  timeout: IsoDuration;
   indent: string;
 }): Promise<{
   status: 'approved' | 'detached' | 'timedout';
   lastGoodAt: IsoTimeStamp | null;
+  /** the code a human approves; null once approved */
+  userCode: string | null;
 }> => {
   // read the sso session the profile signs into
   const session = asAwsSsoDeviceLoginSession({
@@ -51,56 +66,95 @@ export const invokeAwsSsoDeviceLogin = async (input: {
     startUrl: session.startUrl,
   });
 
-  // .note = deliberate mutation: the code last shown, so each fresh code renders once
-  const shown: { userCode: string | null } = { userCode: null };
-  const sinceMs = Date.now();
+  // .note = deliberate mutation: the login last shown, so each fresh login renders once. keyed on
+  //         the device code, which is unique per login; two logins may share a user code
+  const shown: { deviceCode: string | null } = { deviceCode: null };
+  const since = getClockNow();
 
   // .note = deliberate loop: each pass redeems when due, then shows, detaches, or waits
   for (;;) {
-    const login = await genAwsSsoDeviceLogin({
+    // say each event as it is met: why a prior code ended, and a peer's claim waited on (which may
+    // stand up to a minute, as after a killed run), so the lines read in the order they occurred
+    const { end: login } = await genAwsSsoDeviceLogin({
       profileName: input.profileName,
       slot: input.slot,
       session,
       tokenPath,
-      sinceMs,
-      isLoginSeen: shown.userCode !== null,
+      since,
       isLiveReader: input.isLiveReader,
-      indent: input.indent,
+      onEvent: (event) =>
+        console.log(
+          asAwsSsoDeviceLoginEventLine({
+            event,
+            until: getClockNow(),
+            indent: input.indent,
+          }),
+        ),
     });
 
     // approved, by this call or a peer
     if (login.status === 'approved') {
       console.log(`${input.indent}└─ ✓ approved`);
-      return { status: 'approved', lastGoodAt: null };
+      return { status: 'approved', lastGoodAt: null, userCode: null };
     }
 
-    // show the code, once per code
-    if (shown.userCode !== login.record.userCode) {
+    // show the code, once per login
+    if (shown.deviceCode !== login.record.deviceCode) {
       emitAwsSsoDevicePrompt({ record: login.record, indent: input.indent });
-      shown.userCode = login.record.userCode;
+      shown.deviceCode = login.record.deviceCode;
     }
     const lastGoodAt = asAwsSsoDeviceLastGoodAt({
       expiresAt: login.record.expiresAt,
     });
 
+    // no live reader, and the last answer predates this run: the sponsor may have approved since, so
+    // wait out the interval aws set, then ask once, before the run says "not yet approved"
+    const isAnswerOld = isAwsSsoDeviceAnswerBeforeRun({
+      askedAt: login.record.askedAt,
+      since,
+    });
+    if (!input.isLiveReader && isAnswerOld) {
+      const wait = asAwsSsoDeviceWait({
+        record: login.record,
+        until: getClockNow(),
+        floor: { milliseconds: AWS_SSO_LOGIN_POLL_MS },
+      });
+      console.log(asAwsSsoDeviceAskWaitLine({ wait, indent: input.indent }));
+      await sleep(wait);
+      continue;
+    }
+
     // no live reader: exit, and let a re-run redeem
     if (!input.isLiveReader) {
       console.log(`${input.indent}└─ ✋ not yet approved`);
-      return { status: 'detached', lastGoodAt };
+      return {
+        status: 'detached',
+        lastGoodAt,
+        userCode: login.record.userCode,
+      };
     }
 
     // a live reader's bound passed: the record stays, so a re-run may still redeem
-    if (Date.now() - sinceMs >= input.timeoutMs) {
+    const isBoundPassed = isAwsSsoDeviceWaitBoundPassed({
+      since,
+      until: getClockNow(),
+      timeout: input.timeout,
+    });
+    if (isBoundPassed) {
       console.log(`${input.indent}└─ ✋ not yet approved`);
-      return { status: 'timedout', lastGoodAt };
+      return asAwsSsoDeviceTimedOut({
+        record: login.record,
+        lastGoodAt,
+        until: getClockNow(),
+      });
     }
 
     // a live reader: wait until the next ask is due
-    const dueAtMs = Date.parse(
-      addDuration(login.record.askedAt ?? login.record.startedAt, {
-        seconds: login.record.intervalSeconds,
-      }),
-    );
-    await sleep(Math.max(AWS_SSO_LOGIN_POLL_MS, dueAtMs - Date.now()));
+    const wait = asAwsSsoDeviceWait({
+      record: login.record,
+      until: getClockNow(),
+      floor: { milliseconds: AWS_SSO_LOGIN_POLL_MS },
+    });
+    await sleep(wait);
   }
 };
