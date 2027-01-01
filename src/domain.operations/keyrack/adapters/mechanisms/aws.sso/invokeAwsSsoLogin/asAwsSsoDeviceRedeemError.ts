@@ -60,7 +60,7 @@ export const asAwsSsoDeviceRedeemError = (input: {
     return new MalfunctionError('aws sso refused the redeem as malformed', {
       profileName: input.profileName,
       region: input.record.region,
-      hint: 'a keyrack defect: report it, with the sso settings of the profile; a re-run starts a fresh code',
+      hint: 'report it as a keyrack defect, with the sso settings of the profile; a re-run starts a fresh code',
       hintAfterRetry: true,
       cause,
     });

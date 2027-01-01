@@ -63,6 +63,7 @@ root; a rhachet tree roots on its domain glyph.
 | `✨` | status-leaf | success / freshly-minted / complete |
 | `🫧` | status-leaf | absent / empty |
 | `♻️` | status-leaf | an idempotent reuse (`♻️ reused`) |
+| `⏳` | status-leaf | a wait that ends on its own, with its bound named (`⏳ asks aws again in 4s`). registered on purpose: no leaf says *this pauses, and will go on without you*; `💤` names a run still in flight, and `👉` asks the reader to act. Wide (`U+23F3`), so it renders |
 | `🔭` | lookup | discover / read |
 | `🔐` | domain-root | keyrack (credentials) |
 | `🎭` | domain-root | **actor** (`🎭 actors`) — the performer / identity |

@@ -2609,6 +2609,19 @@ describe('keyrack vault aws.config', () => {
       then('stderr matches snapshot', () => {
         expect(asHostSnapshotSafe(result.stderr)).toMatchSnapshot();
       });
+
+      then('stdout, the json contract, matches snapshot', () => {
+        // the stack names host paths and lines, so the snapshot drops it; the minute is masked
+        const contract = JSON.parse(result.stdout, (key, value) =>
+          key === 'stack' ? '__STACK__' : value,
+        );
+        expect(
+          asHostSnapshotSafe(JSON.stringify(contract, null, 2)).replace(
+            /\d{2}:\d{2} UTC/g,
+            '__HH:MM__ UTC',
+          ),
+        ).toMatchSnapshot();
+      });
     });
   });
   // .note = [case23] (an aws cli older than its device-code flag) is retired: keyrack runs the
@@ -3002,7 +3015,7 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('keyrack waits for the approval, so no re-run is asked', () => {
-        expect(result.stdout).not.toContain('then: rhx');
+        expect(result.stdout).not.toMatch(/└─ then(, at [^\n]*)?\r?\n[^\n]*└─ rhx keyrack/);
         expect(result.stdout).not.toContain('not yet approved');
       });
 
@@ -4318,7 +4331,7 @@ describe('keyrack vault aws.config', () => {
         const output = result.stdout + result.stderr;
         expect(result.status).toEqual(1);
         expect(output).toContain('aws sso refused the redeem as malformed');
-        expect(output).toContain('a keyrack defect: report it');
+        expect(output).toContain('report it as a keyrack defect');
         expect(output).not.toContain('__STACK__');
         expect(output).not.toContain(stub.sentinels.deviceCode);
         expect(output).not.toContain(stub.sentinels.clientSecret);
@@ -4408,7 +4421,7 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('the wizard waits for each approval, so no re-run is asked', () => {
-        expect(result.stdout).not.toContain('then: rhx');
+        expect(result.stdout).not.toMatch(/└─ then(, at [^\n]*)?\r?\n[^\n]*└─ rhx keyrack/);
         // the portal login is asked twice, then approved; the profile's login, which main's wizard
         // has always run second, is approved on its first ask
         const asks = Array.from(
@@ -4439,6 +4452,82 @@ describe('keyrack vault aws.config', () => {
         expect(
           asPtySnapshotSafe(result.stdout).replace(/\(pid: \d+\)/g, '(pid: $PID)'),
         ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case53] two re-runs at once, after the sponsor approves the one code', () => {
+    // .why = two robots that re-run at the same instant must both end unlocked: one redeems the
+    //        code under the record's claim, the other finds the session live, and no one meets a
+    //        refusal of a code already redeemed
+    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
+    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
+
+    const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
+    const envUnlock = () => ({
+      ...envWithOidcStub({ home: repo.path, stub }),
+      MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
+      MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
+    });
+
+    const results = useBeforeAll(async () => {
+      const first = await invokeRhachetCliBinaryAsync({
+        args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
+        cwd: repo.path,
+        env: envUnlock(),
+      });
+
+      // the sponsor approves; both re-runs wait out the ask interval, as aws asks of a poller
+      stub.setTokenAnswers({ answers: [TOKEN_APPROVED] });
+      await new Promise((done) => setTimeout(done, 1_100));
+      const asksBefore = stub.calls.filter((call) => call.path === '/token').length;
+      const invoke = () =>
+        invokeRhachetCliBinaryAsync({
+          args: getRerunArgsFromStdout(first),
+          cwd: repo.path,
+          env: envUnlock(),
+        });
+      const racers = await Promise.all([invoke(), invoke()]);
+      const asksAfter = stub.calls.filter((call) => call.path === '/token').length;
+      return { first, racers, redeems: asksAfter - asksBefore };
+    });
+
+    when('[t0] both re-runs run at once', () => {
+      then('the first run exited 2 with the one code', () => {
+        expect(results.first.status).toEqual(2);
+        expect(results.first.stdout).toContain(stub.sentinels.userCode);
+      });
+
+      then('each re-run ends unlocked, and neither is refused', () => {
+        for (const result of results.racers) {
+          expect(result.stdout).toContain('testorg.test.AWS_PROFILE');
+          expect(result.stdout).toContain('✓ authenticated as alice@example.com');
+          expect(result.stdout).not.toContain('errored');
+          expect(result.status).toEqual(0);
+        }
+      });
+
+      then('aws is asked to redeem the code once, never twice', () => {
+        expect(results.redeems).toEqual(1);
+      });
+
+      then('the device code and client secret appear in no output', () => {
+        for (const result of results.racers) {
+          const output = result.stdout + result.stderr;
+          expect(output).not.toContain(stub.sentinels.deviceCode);
+          expect(output).not.toContain(stub.sentinels.clientSecret);
+        }
+      });
+
+      then('stdout of both re-runs matches snapshot', () => {
+        // which re-run redeems first varies per run; the pair, sorted, does not. whether the
+        // other reads the claim (and says it waits) is a race, so its wait line is dropped
+        const REDEEM_WAIT_LINE = /[^\n]*⏳ waits on a peer's claim to redeem its code[^\n]*\r?\n/;
+        const outputs = Array.from(results.racers, (result) =>
+          asHostSnapshotSafe(result.stdout).replace(REDEEM_WAIT_LINE, ''),
+        ).sort();
+        expect(outputs).toMatchSnapshot();
       });
     });
   });

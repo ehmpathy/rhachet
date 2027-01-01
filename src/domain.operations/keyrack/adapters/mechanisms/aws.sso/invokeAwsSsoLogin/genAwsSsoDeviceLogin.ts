@@ -161,7 +161,7 @@ export const genAwsSsoDeviceLogin = async (
       target: input.slot.target,
       recordPath: paths.record,
       redeemPath: paths.redeem,
-      hint: `wait for it to finish, or, if no keyrack process runs, delete its two files: ${paths.record} and ${paths.redeem}`,
+      hint: `wait for it to finish, or, if no keyrack process runs, delete its record and its redeem claim: ${paths.record} and ${paths.redeem}`,
     },
   );
 };

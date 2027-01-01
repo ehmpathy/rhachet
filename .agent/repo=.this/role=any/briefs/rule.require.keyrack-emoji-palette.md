@@ -71,6 +71,7 @@ a node that reads `✋ blocked:` has dropped the one token that names the owner
 | `👻` | status leaf | credential **lost** — the rack holds a record, but the vault no longer serves the value (omission reason `lost`). distinct from `🫧`: the record is present, the value is gone, so the remedy is to re-cut rather than to first register |
 | `🌐` | status leaf | credential **remote** — a write-only vault, whose `get` is null by construction (omission reason `remote`). not a fault at all: the value lives somewhere this host cannot read, so no local remedy applies |
 | `👌` | confirm leaf | input received / choice accepted |
+| `⏳` | status leaf | a wait that ends on its own, its most seconds named: the rest of the interval aws set before the next ask, or a peer's claim on the login slot. no remedy is asked; the run goes on |
 | `✓` / `✗` | status leaf | step succeeded / failed (shared with the generic spec) |
 | `├─` `└─` `│` | branches | tree structure (shared with the generic spec) |
 

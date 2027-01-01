@@ -36,12 +36,12 @@ exports[`invokeAwsSsoLogin given: [case14] an aws cli whose interpreter is absen
 exports[`invokeAwsSsoLogin given: [case15] a cli that runs and prints no code, with no live reader when: [t0] the login runs past the silence window then: the silent-cli detach tree is snapped 1`] = `"   │  └─ ✋ no code from the aws cli yet; a re-run shows it"`;
 
 exports[`invokeAwsSsoLogin given: [case16] a peer that holds a fresh claim and never writes its pid when: [t0] the login runs while the claim stays fresh then: the refusal a caller reads is snapped 1`] = `
-"✋ ConstraintError: another sso login holds the slot for this sso session
+"✋ ConstraintError: another sso login owns the slot for this sso session
 
 {
   "profileName": "acme.prod",
   "target": "profile:acme.prod",
   "recordPath": "$FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json",
-  "hint": "wait for it to finish, or, if no keyrack process runs, remove its record: rm $FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json"
+  "hint": "wait for it to finish, or, if no keyrack process runs, delete its record: $FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json"
 }"
 `;

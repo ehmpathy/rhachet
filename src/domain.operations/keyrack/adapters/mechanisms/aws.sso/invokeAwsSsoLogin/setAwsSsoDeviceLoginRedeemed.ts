@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 import { addDuration, asIsoTimeStamp, type IsoTimeStamp } from 'iso-time';
 
 import {
@@ -75,7 +75,7 @@ export const setAwsSsoDeviceLoginRedeemed = async (input: {
     });
     if (verdict.then.status === 'thrown') throw verdict.then.error;
     if (verdict.then.status === 'alive')
-      throw new UnexpectedCodePathError('a live code was judged to drop', {
+      throw new MalfunctionError('a live code was judged to drop', {
         outcome: verdict.outcome,
       });
     return verdict.then;
@@ -87,7 +87,7 @@ export const setAwsSsoDeviceLoginRedeemed = async (input: {
   });
   if (verdict.then.status === 'thrown') throw verdict.then.error;
   if (verdict.then.status !== 'alive')
-    throw new UnexpectedCodePathError('an ended code was judged to return', {
+    throw new MalfunctionError('an ended code was judged to return', {
       outcome: verdict.outcome,
     });
 

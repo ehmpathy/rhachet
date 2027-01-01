@@ -12,8 +12,8 @@ const CONFIG = [
   'sso_session=acme',
   'sso_account_id = 222222222222',
   '',
-  '[profile legacy]',
-  'sso_start_url = https://legacy.awsapps.com/start',
+  '[profile v1]',
+  'sso_start_url = https://v1.awsapps.com/start',
   'sso_region = us-east-1',
   '',
   '[profile plain]',
@@ -28,8 +28,8 @@ const CONFIG = [
   '[profile orphan]',
   'sso_session = gone',
   '',
-  '[profile legacy.noregion]',
-  'sso_start_url = https://legacy.awsapps.com/start',
+  '[profile v1.noregion]',
+  'sso_start_url = https://v1.awsapps.com/start',
   '',
   '[sso-session acme]',
   'sso_start_url = https://acme.awsapps.com/start',
@@ -53,8 +53,8 @@ const TEST_CASES = [
   },
   {
     description: 'a v1 profile keys by its inline start url',
-    given: { profileName: 'legacy' },
-    expected: 'sso-start-url:https://legacy.awsapps.com/start',
+    given: { profileName: 'v1' },
+    expected: 'sso-start-url:https://v1.awsapps.com/start',
   },
   {
     description: 'a profile with no sso keys is its own target',
@@ -86,8 +86,8 @@ const TEST_CASES = [
   {
     description:
       'a v1 profile with no sso_region has no token file, so it is its own target',
-    given: { profileName: 'legacy.noregion' },
-    expected: 'profile:legacy.noregion',
+    given: { profileName: 'v1.noregion' },
+    expected: 'profile:v1.noregion',
   },
 ] as const;
 

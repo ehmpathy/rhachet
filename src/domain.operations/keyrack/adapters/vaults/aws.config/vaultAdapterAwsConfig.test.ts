@@ -1689,8 +1689,9 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
       '[t2.4] unlock called with a live reader whose wait passes, and the device code still lives',
       () => {
         // .note = unit-only at the cli grain, on purpose: a live reader waits the 10m login bound,
-        //         and no cli knob lowers it. the real loop that feeds this tree is driven and
-        //         snapped, unmocked, in invokeAwsSsoDeviceLogin.integration.test.ts [case20]
+        //         and no cli knob lowers it. the loop that ends as timedout is driven, unmocked, in
+        //         invokeAwsSsoDeviceLogin.integration.test.ts [case20]; the tree it yields is
+        //         snapped, unmocked, in withSsoTimeout.test.ts [t5] and [t6]
         beforeEach(() => {
           const credentialsError = new Error(
             'The SSO session associated with this profile has expired',

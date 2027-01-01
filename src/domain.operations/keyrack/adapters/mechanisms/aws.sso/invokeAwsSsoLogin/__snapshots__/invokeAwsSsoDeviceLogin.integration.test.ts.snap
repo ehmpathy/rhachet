@@ -58,7 +58,7 @@ exports[`invokeAwsSsoDeviceLogin given: [case16] aws cannot be reached on the fi
 exports[`invokeAwsSsoDeviceLogin given: [case18] an approved code whose token file cannot be written when: [t0] the re-run after the approval then: it refuses with a ConstraintError that names the path and the fix 1`] = `
 {
   "class": "ConstraintError",
-  "message": "✋ ConstraintError: the sso was approved, but its token file could not be written
+  "message": "✋ ConstraintError: the sso login was approved, but its token file could not be written
 
 {
   "profileName": "acme.dev",
@@ -104,7 +104,7 @@ exports[`invokeAwsSsoDeviceLogin given: [case22] a slot a live peer keeps claime
   "target": "sso-session:acme",
   "recordPath": "__DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.json",
   "redeemPath": "__DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.redeem.json",
-  "hint": "wait for it to finish, or, if no keyrack process runs, delete its two files: __DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.json and __DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.redeem.json"
+  "hint": "wait for it to finish, or, if no keyrack process runs, delete its record and its redeem claim: __DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.json and __DIR__/keyrack.sso-login.__UID__/keyrack.sso-login.__HASH__.device.redeem.json"
 }",
 }
 `;
@@ -200,7 +200,7 @@ exports[`invokeAwsSsoDeviceLogin given: [case35] a re-run meets a refusal no re-
 {
   "profileName": "acme.dev",
   "region": "us-east-1",
-  "hint": "a keyrack defect: report it, with the sso settings of the profile; a re-run starts a fresh code",
+  "hint": "report it as a keyrack defect, with the sso settings of the profile; a re-run starts a fresh code",
   "hintAfterRetry": true
 }",
 }

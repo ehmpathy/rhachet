@@ -3,7 +3,7 @@
 exports[`asAwsSsoTokenWriteError the curable frame matches snapshot 1`] = `
 {
   "class": "ConstraintError",
-  "message": "✋ ConstraintError: the sso was approved, but its token file could not be written
+  "message": "✋ ConstraintError: the sso login was approved, but its token file could not be written
 
 {
   "profileName": "acme.dev",
@@ -17,7 +17,7 @@ exports[`asAwsSsoTokenWriteError the curable frame matches snapshot 1`] = `
 exports[`asAwsSsoTokenWriteError the malfunction frame, on an errno matches snapshot 1`] = `
 {
   "class": "MalfunctionError",
-  "message": "💥 MalfunctionError: the sso was approved, but the token write failed
+  "message": "💥 MalfunctionError: the sso login was approved, but the token write failed
 
 {
   "profileName": "acme.dev",
@@ -31,7 +31,7 @@ exports[`asAwsSsoTokenWriteError the malfunction frame, on an errno matches snap
 exports[`asAwsSsoTokenWriteError the malfunction frame, with no errno matches snapshot 1`] = `
 {
   "class": "MalfunctionError",
-  "message": "💥 MalfunctionError: the sso was approved, but the token write failed
+  "message": "💥 MalfunctionError: the sso login was approved, but the token write failed
 
 {
   "profileName": "acme.dev",

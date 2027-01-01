@@ -1,4 +1,4 @@
-import { UnexpectedCodePathError } from 'helpful-errors';
+import { MalfunctionError } from 'helpful-errors';
 
 import type { AwsSsoDeviceRedeemOutcome } from './asAwsSsoDeviceRedeemOutcome';
 
@@ -35,7 +35,7 @@ export const asAwsSsoDeviceRedeemDisposition = (input: {
 
     default: {
       const unknown: never = input.outcome;
-      throw new UnexpectedCodePathError('a redeem outcome has no disposition', {
+      throw new MalfunctionError('a redeem outcome has no disposition', {
         outcome: unknown,
       });
     }

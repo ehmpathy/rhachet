@@ -1001,6 +1001,27 @@ exports[`keyrack vault aws.config given: [case27] unlock --json on a headless bo
 "
 `;
 
+exports[`keyrack vault aws.config given: [case27] unlock --json on a headless box with no live reader when: [t0] keyrack unlock before the code is approved then: stdout, the json contract, matches snapshot 1`] = `
+"{
+  "unlocked": [],
+  "omitted": [
+    {
+      "slug": "testorg.test.AWS_PROFILE",
+      "reason": "errored",
+      "cause": {
+        "message": "✋ ConstraintError: sso login awaits approval\\n\\n{\\n  \\"profileName\\": \\"testorg.dev\\",\\n  \\"hint\\": \\"send the link and the code to your sponsor; once approved, or at __HH:MM__ UTC at the latest, run: rhx keyrack unlock --env test --key AWS_PROFILE --json\\",\\n  \\"isHintShownAbove\\": true\\n}",
+        "stack": "__STACK__",
+        "code": {
+          "http": 400,
+          "exit": 2,
+          "slug": "KEYRACK_UNLOCK_AWAITS_APPROVAL"
+        }
+      }
+    }
+  ]
+}"
+`;
+
 exports[`keyrack vault aws.config given: [case28] unlock on a box with no aws cli installed when: [t0] keyrack unlock then: stdout matches snapshot 1`] = `
 "
 🔓 keyrack unlock
@@ -1508,12 +1529,12 @@ exports[`keyrack vault aws.config given: [case48] a re-run, approved, where the 
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
    ├─ which sso login?
-   │  └─ ✋ the sso was approved, but its token file could not be written
+   │  └─ ✋ the sso login was approved, but its token file could not be written
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored ✋
-      └─ [2mtip: the sso was approved, but its token file could not be written — fix: make __REPO__/.aws/sso/cache/a91d6017fe3b6becb2ae71c7a633c0ad51e16708.json and its dir writable by this user, with room to write, then re-run; the approval is used, so a fresh code follows[0m
+      └─ [2mtip: the sso login was approved, but its token file could not be written — fix: make __REPO__/.aws/sso/cache/a91d6017fe3b6becb2ae71c7a633c0ad51e16708.json and its dir writable by this user, with room to write, then re-run; the approval is used, so a fresh code follows[0m
 
 ",
 }
@@ -1578,7 +1599,7 @@ exports[`keyrack vault aws.config given: [case51] a re-run where aws refuses the
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ status: errored 💥
-      └─ [2mtip: aws sso refused the redeem as malformed — retry: rhx keyrack unlock --env test --key AWS_PROFILE; if it recurs, a keyrack defect: report it, with the sso settings of the profile; a re-run starts a fresh code[0m
+      └─ [2mtip: aws sso refused the redeem as malformed — retry: rhx keyrack unlock --env test --key AWS_PROFILE; if it recurs, report it as a keyrack defect, with the sso settings of the profile; a re-run starts a fresh code[0m
 
 ",
 }
@@ -1654,4 +1675,41 @@ exports[`keyrack vault aws.config given: [case52] guided set at a terminal on a 
    └─ testorg.test.AWS_PROFILE
       ├─ mech: EPHEMERAL_VIA_AWS_SSO
       └─ vault: aws.config"
+`;
+
+exports[`keyrack vault aws.config given: [case53] two re-runs at once, after the sponsor approves the one code when: [t0] both re-runs run at once then: stdout of both re-runs matches snapshot 1`] = `
+[
+  "
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@example.com
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+",
+  "
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@example.com
+
+🔓 keyrack unlock
+   └─ testorg.test.AWS_PROFILE
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m
+
+",
+]
 `;

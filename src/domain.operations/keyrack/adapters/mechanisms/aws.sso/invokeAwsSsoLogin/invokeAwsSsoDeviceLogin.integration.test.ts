@@ -691,7 +691,7 @@ describe('invokeAwsSsoDeviceLogin', () => {
          * .mock = Date.now, pushed past the stale bound
          * .why = a claim's age is its ctime, which no call can set back; a real wait would cost
          *        AWS_SSO_DEVICE_CLAIM_STALE_MS (60s) per run. the file, the rename, and aws are real
-         * .real = isAwsSsoLoginClaimStale.test.ts proves the bound itself
+         * .real = isAwsSsoDeviceClaimStale.test.ts proves the bound itself
          */
         const nowReal = Date.now.bind(Date);
         const spyNow = jest
@@ -1577,7 +1577,7 @@ describe('invokeAwsSsoDeviceLogin', () => {
       slug: 'device-login-c35b',
       errorClass: MalfunctionError,
       message: 'aws sso refused the redeem as malformed',
-      hint: 'a keyrack defect: report it',
+      hint: 'report it as a keyrack defect',
     },
   ] as const;
 
@@ -1966,7 +1966,7 @@ describe('invokeAwsSsoDeviceLogin', () => {
       then('it names both files to remove, if no keyrack process runs', () => {
         const paths = daoAwsSsoDeviceLogin.getOnePaths(scene.slot);
         expect(attempt.error.message).toContain(
-          `delete its two files: ${paths.record} and ${paths.redeem}`,
+          `delete its record and its redeem claim: ${paths.record} and ${paths.redeem}`,
         );
       });
 

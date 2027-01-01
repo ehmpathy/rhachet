@@ -977,7 +977,7 @@ describe('invokeAwsSsoLogin', () => {
             expect(run.result).toBeInstanceOf(ConstraintError);
             const error = run.result as ConstraintError;
             expect(error.message).toContain(
-              'another sso login holds the slot for this sso session',
+              'another sso login owns the slot for this sso session',
             );
             expect(error.message).toContain('profile:acme.prod');
           },

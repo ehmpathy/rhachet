@@ -33,7 +33,7 @@ export const asAwsSsoTokenWriteError = (input: {
   const cause = input.error instanceof Error ? input.error : undefined;
   if (errno !== null && ERRNOS_CURABLE.has(errno))
     return new ConstraintError(
-      'the sso was approved, but its token file could not be written',
+      'the sso login was approved, but its token file could not be written',
       {
         profileName: input.profileName,
         path: input.path,
@@ -43,7 +43,7 @@ export const asAwsSsoTokenWriteError = (input: {
       },
     );
   return new MalfunctionError(
-    'the sso was approved, but the token write failed',
+    'the sso login was approved, but the token write failed',
     {
       profileName: input.profileName,
       path: input.path,
