@@ -1,7 +1,6 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
-import { REPO_THIS_CARRIER_SLUG_FOR_MODS } from '@src/domain.operations/brains/asRepoThisSweepCarrierRole';
 import { isRoleSpecifierMatch } from '@src/domain.operations/roles/isRoleSpecifierMatch';
 
 import type { ActorExpanded } from './getActorExpanded';
@@ -25,8 +24,7 @@ export const asRoleRefsOfActorExpanded = (input: {
   // no manifest: every package role, and of the native roles, `any` alone
   if (!expanded)
     return input.refsLinked.filter(
-      (ref) =>
-        ref.repo !== '.this' || ref.role === REPO_THIS_CARRIER_SLUG_FOR_MODS,
+      (ref) => ref.repo !== '.this' || ref.role === 'any',
     );
 
   // every declared role must name a linked ref
