@@ -1,75 +1,24 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { asNpmInstallFailureKind } from '@src/domain.operations/upgrade/asNpmInstallFailureKind';
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
-import { genTarballOfPackage } from './infra/genTarballOfPackage';
+import { genSceneRegistry } from './infra/genSceneRegistry';
 
 const PKG = 'scene-pkg';
 const RELEASE_AGE_MINUTES = '1440';
 
 /**
- * .what = a registry of one package with two releases; the newest is `latest`, a minute old, and its file is not served
- * .why = the lag window of #978, as a scene: the packument names a release whose tarball answers 404
+ * .what = the scene of #978: the newest release is `latest`, a minute old, and its file is not served
  */
-const genSceneRegistry = async (): Promise<{
-  server: Server;
-  url: string;
-}> => {
-  const older = genTarballOfPackage({ name: PKG, version: '1.0.0' });
-  const server = createServer((req, res) => {
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    if (req.url === `/${PKG}`) {
-      res.setHeader('content-type', 'application/json');
-      res.end(
-        JSON.stringify({
-          name: PKG,
-          'dist-tags': { latest: '1.1.0' },
-          time: {
-            created: '2020-01-01T00:00:00.000Z',
-            '1.0.0': '2020-01-01T00:00:00.000Z',
-            '1.1.0': new Date(Date.now() - 60 * 1000).toJSON(),
-          },
-          versions: {
-            '1.0.0': {
-              name: PKG,
-              version: '1.0.0',
-              dist: {
-                tarball: `${base}/${PKG}/-/${PKG}-1.0.0.tgz`,
-                integrity: older.integrity,
-              },
-            },
-            '1.1.0': {
-              name: PKG,
-              version: '1.1.0',
-              dist: {
-                tarball: `${base}/${PKG}/-/${PKG}-1.1.0.tgz`,
-                integrity: `sha512-${Buffer.alloc(64).toString('base64')}`,
-              },
-            },
-          },
-        }),
-      );
-      return;
-    }
-    if (req.url === `/${PKG}/-/${PKG}-1.0.0.tgz`) {
-      res.end(older.tarball);
-      return;
-    }
-    res.statusCode = 404;
-    res.end('not found');
+const genSceneOfTheLag = async () =>
+  genSceneRegistry({
+    name: PKG,
+    latest: { version: '1.1.0', ageMs: 60 * 1000 },
+    older: { version: '1.0.0' },
   });
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  return {
-    server,
-    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
-  };
-};
 
 /**
  * .what = one `pnpm add scene-pkg@latest` against the scene registry, in a fresh dir
@@ -114,7 +63,7 @@ const runPnpmAdd = async (input: {
 
 describe('pnpm acts on npm_config_minimum_release_age (#978)', () => {
   given('[case1] a registry whose latest release is a minute old and unserved', () => {
-    const scene = useBeforeAll(genSceneRegistry);
+    const scene = useBeforeAll(genSceneOfTheLag);
     afterAll(() => scene.server.close());
 
     when('[t0] pnpm installs latest with the release age of the suites', () => {

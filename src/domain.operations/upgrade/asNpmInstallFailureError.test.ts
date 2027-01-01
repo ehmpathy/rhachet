@@ -343,7 +343,7 @@ describe('asNpmInstallFailureError', () => {
       });
     });
 
-    when('[t2] the install that failed is the global one', () => {
+    when('[t1] the install that failed is the global one', () => {
       const error = asNpmInstallFailureError({
         kind: 'release-unserved',
         target: 'global',
@@ -366,7 +366,7 @@ describe('asNpmInstallFailureError', () => {
       );
     });
 
-    when('[t1] the kind arrives with output that names no release', () => {
+    when('[t2] the kind arrives with output that names no release', () => {
       const error = asNpmInstallFailureError({
         kind: 'release-unserved',
         target: 'local',

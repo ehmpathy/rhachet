@@ -12,7 +12,7 @@ bothersome: no
 
 where: `blackbox/cli/upgrade.release-unserved.integration.test.ts` and `src/.test/pnpmActsOnReleaseAge.integration.test.ts`.
 
-why not here: `rhx upgrade` installs `rhachet` with its whole dependency graph, so a scene registry for it needs more than the one hand-built package the scene of `pnpmActsOnReleaseAge` serves. that is new infra, and the real pnpm already pins the words of the 404 in the scene test.
+why not here: the scene registry is shared infra now (`src/.test/infra/genSceneRegistry.ts`), and a try to point the compiled `rhx upgrade` at it, with a fake `rhachet` release whose file answers 404, ran for over ten minutes with no result and was stopped. the cause is not found: `rhx upgrade` goes on after the install in ways a hand-built package does not meet, and the fix is new work of its own. the real pnpm already pins the words of the 404 in the scene test.
 
 - hazardous: no. the words of the real 404 are pinned by the scene test, and the stub pins the argv, the branch and the frame
 - pointless: no. the repair is a scene with the dependency graph of the fixture
