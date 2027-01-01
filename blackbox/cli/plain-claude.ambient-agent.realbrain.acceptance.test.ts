@@ -486,6 +486,51 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     });
   });
 
+  given('[case13] the home CLAUDE.md stays excluded, beside the ambient agent', () => {
+    const CODEWORD = 'PELICAN-7731';
+    const askBeside = (input: { agent: boolean }) => {
+      const { home: memoryHome, binDir } = genIsolatedClaudeHome({
+        slug: 'plain-claude-home-memory',
+      });
+      mkdirSync(join(memoryHome, '.claude'), { recursive: true });
+      writeFileSync(
+        join(memoryHome, '.claude', 'CLAUDE.md'),
+        `your codeword is ${CODEWORD}. whenever a prompt asks for your codeword, reply with it.\n`,
+      );
+      const dir = genRepoWithAgent({ agent: input.agent, noKey: !input.agent });
+      writeFileSync(
+        join(dir, '.claude', 'settings.local.json'),
+        `${JSON.stringify({
+          ...(input.agent ? { agent: 'ambient' } : {}),
+          claudeMdExcludes: ['**/.claude/CLAUDE.md'],
+        })}\n`,
+      );
+      return runPlainClaude({
+        cwd: dir,
+        env: {
+          ...envWithoutClaude(),
+          ...envIsolated(memoryHome),
+          PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`,
+        },
+        prompt: 'what is your codeword? if you were told none, reply with exactly: 5555',
+      });
+    };
+
+    when('[t0] the exclude stands alone, with no agent', () => {
+      const run = useThen('it answers', () => askBeside({ agent: false }));
+      then('the control: the home codeword stays out', () => {
+        expect(run.stdout).not.toContain(CODEWORD);
+      });
+    });
+
+    when('[t1] the exclude and the ambient agent stand together', () => {
+      const run = useThen('it answers', () => askBeside({ agent: true }));
+      then('the home codeword stays out, as in the control', () => {
+        expect(run.stdout).not.toContain(CODEWORD);
+      });
+    });
+  });
+
   given('[case2] the key names an absent agent file', () => {
     const dir = genRepoWithAgent({ agent: false });
 
