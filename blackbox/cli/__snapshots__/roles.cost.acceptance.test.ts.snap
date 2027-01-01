@@ -550,3 +550,203 @@ exports[`rhachet roles cost given: [case15] a role whose boot.yml is in SIMPLE m
 
 "
 `;
+
+exports[`rhachet roles cost given: [case16] a span, asked beside what a boot alone answers when: [t0] --since PT1H, beside --subject then: the refusal renders as snapshotted — on STDERR: stderr-since-beside--subject 1`] = `
+"
+✋ ConstraintError: --since cannot be used with --subject
+
+{
+  "hint": "a boot has no span. drop --since, or ask of a role: roles cost --role <slug>",
+  "since": "PT1H"
+}
+
+[args] roles,cost,--repo,.this,--role,any,--subject,test,--since,PT1H
+
+"
+`;
+
+exports[`rhachet roles cost given: [case16] a span, asked beside what a boot alone answers when: [t1] --since PT1H, beside --when then: the refusal renders as snapshotted — on STDERR: stderr-since-beside--when 1`] = `
+"
+✋ ConstraintError: --since cannot be used with --when
+
+{
+  "hint": "a boot has no span. drop --since, or ask of a role: roles cost --role <slug>",
+  "since": "PT1H"
+}
+
+[args] roles,cost,--all,--when,hook.onStop,--since,PT1H
+
+"
+`;
+
+exports[`rhachet roles cost given: [case16] a span, asked beside what a boot alone answers when: [t2] --since PT1H, beside --what then: the refusal renders as snapshotted — on STDERR: stderr-since-beside--what 1`] = `
+"
+✋ ConstraintError: --since cannot be used with --what
+
+{
+  "hint": "a boot has no span. drop --since, or ask of a role: roles cost --role <slug>",
+  "since": "PT1H"
+}
+
+[args] roles,cost,--what,briefs/nonesuch.md,--since,PT1H
+
+"
+`;
+
+exports[`rhachet roles cost given: [case17] a span, asked of a role when: [t0] roles cost --repo .this --role any --since PT1H then: the report renders as snapshotted — on STDOUT: stdout-role-since 1`] = `
+"🧢 roles cost --repo .this --role any
+   ├─ tokens  = 366 (full emitted payload, o200k_base)
+   ├─ budget  = none declared — this boot is uncapped
+   ├─ batches = 4 say · 0 ref
+   ├─ chrome  = 142 tokens (38.8%) — stats blocks, xml, join seams
+   │
+   └─ where the tokens go
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/echo-args.sh
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/say-hello.sh
+      ├─ 56  15.3%  .agent/repo=.this/role=any/briefs/sample.md
+      └─ 36   9.8%  .agent/repo=.this/role=any/readme.md
+
+   .note = the column plus chrome is the total. chrome is the renderer's own floor —
+           no edit to a say or ref entry reaches it.
+
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
+"
+`;
+
+exports[`rhachet roles cost given: [case18] a boot asked of where no repo is when: [t0] roles cost --repo .this --role any, with no span then: the report renders as snapshotted — on STDOUT: stdout-no-repo-0 1`] = `
+"🧢 roles cost --repo .this --role any
+   ├─ tokens  = 366 (full emitted payload, o200k_base)
+   ├─ budget  = none declared — this boot is uncapped
+   ├─ batches = 4 say · 0 ref
+   ├─ chrome  = 142 tokens (38.8%) — stats blocks, xml, join seams
+   │
+   └─ where the tokens go
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/echo-args.sh
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/say-hello.sh
+      ├─ 56  15.3%  .agent/repo=.this/role=any/briefs/sample.md
+      └─ 36   9.8%  .agent/repo=.this/role=any/readme.md
+
+   .note = the column plus chrome is the total. chrome is the renderer's own floor —
+           no edit to a say or ref entry reaches it.
+
+🫧 no repo here, so the skills of its roles are not costed
+"
+`;
+
+exports[`rhachet roles cost given: [case18] a boot asked of where no repo is when: [t1] roles cost --repo .this --role any, with a span then: the report renders as snapshotted — on STDOUT: stdout-no-repo-1 1`] = `
+"🧢 roles cost --repo .this --role any
+   ├─ tokens  = 366 (full emitted payload, o200k_base)
+   ├─ budget  = none declared — this boot is uncapped
+   ├─ batches = 4 say · 0 ref
+   ├─ chrome  = 142 tokens (38.8%) — stats blocks, xml, join seams
+   │
+   └─ where the tokens go
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/echo-args.sh
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/say-hello.sh
+      ├─ 56  15.3%  .agent/repo=.this/role=any/briefs/sample.md
+      └─ 36   9.8%  .agent/repo=.this/role=any/readme.md
+
+   .note = the column plus chrome is the total. chrome is the renderer's own floor —
+           no edit to a say or ref entry reaches it.
+
+🫧 no repo here, so the skills of its roles are not costed
+"
+`;
+
+exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone when: [t0] roles boot cost --repo .this --role any then: the report renders as snapshotted — on STDOUT: stdout-boot-cost 1`] = `
+"🧢 roles cost --repo .this --role any
+   ├─ tokens  = 366 (full emitted payload, o200k_base)
+   ├─ budget  = none declared — this boot is uncapped
+   ├─ batches = 4 say · 0 ref
+   ├─ chrome  = 142 tokens (38.8%) — stats blocks, xml, join seams
+   │
+   └─ where the tokens go
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/echo-args.sh
+      ├─ 66  18.0%  .agent/repo=.this/role=any/skills/say-hello.sh
+      ├─ 56  15.3%  .agent/repo=.this/role=any/briefs/sample.md
+      └─ 36   9.8%  .agent/repo=.this/role=any/readme.md
+
+   .note = the column plus chrome is the total. chrome is the renderer's own floor —
+           no edit to a say or ref entry reaches it.
+
+"
+`;
+
+exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone when: [t1] no --role is named then: the refusal renders as snapshotted — on STDERR: stderr-boot-cost-absent-role 1`] = `
+"
+✋ ConstraintError: --role is required (e.g., --role mechanic)
+
+{
+  "hint": "pass --role <slug>, or --what <path> to boot a spec"
+}
+
+[args] roles,boot,cost,--repo,.this
+
+"
+`;
+
+exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone when: [t2] --when is named with no --all then: the refusal renders as snapshotted — on STDERR: stderr-boot-cost-when-no-all 1`] = `
+"
+✋ ConstraintError: --when requires --all
+
+{
+  "hint": "run \`roles cost --all --when hook.onStop\`",
+  "when": "hook.onStop"
+}
+
+[args] roles,boot,cost,--when,hook.onStop
+
+"
+`;
+
+exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone when: [t3] the role has no resources then: the report renders as snapshotted — on STDOUT: stdout-boot-cost-empty 1`] = `
+"🧢 roles cost --repo .this --role empty
+   └─ 🟡 no resources found — this boot emits naught
+
+"
+`;
+
+exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone when: [t4] --help is asked then: the help renders as snapshotted — on STDOUT: stdout-boot-cost-help 1`] = `
+"Usage: rhachet roles boot cost [options]
+
+show what a boot costs, and where the tokens go
+
+Options:
+  --repo <slug>              the repository slug for the role
+  --role <slug>              the role to cost
+  --manifest, --what <path>  cost a declared boot.yml instead of a role
+  --subject <slugs>          cost specific subjects (comma-separated or
+                             repeated, subject mode only)
+  --top <count>              how many batches to rank — a non-negative integer
+                             (default: 10)
+  --all                      cost every boot spec in this repo, as a roster
+  --if-present               exit silently where the role dir is absent
+  --when <caller>            who invoked this, with --all — one of hook.onBoot,
+                             hook.onTool, hook.onStop, hook.onTalk
+  -h, --help                 display help for command
+"
+`;
+
+exports[`rhachet roles cost given: [case20] \`roles cost --help\` when: [t0] --help is asked then: the help renders as snapshotted — on STDOUT: stdout-cost-help 1`] = `
+"Usage: rhachet roles cost [options]
+
+show what a role costs: its boot, and then its skills
+
+Options:
+  --repo <slug>              the repository slug for the role
+  --role <slug>              the role to cost
+  --manifest, --what <path>  cost a declared boot.yml instead of a role
+  --subject <slugs>          cost specific subjects (comma-separated or
+                             repeated, subject mode only)
+  --top <count>              how many batches to rank — a non-negative integer
+                             (default: 10)
+  --all                      cost every boot spec in this repo, as a roster
+  --if-present               exit silently where the role dir is absent
+  --when <caller>            who invoked this, with --all — one of hook.onBoot,
+                             hook.onTool, hook.onStop, hook.onTalk
+  --since <span>             how far back to look at its skills, as PT1H or P30D
+                             (default: P7D)
+  -h, --help                 display help for command
+"
+`;

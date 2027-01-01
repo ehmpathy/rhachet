@@ -1,4 +1,5 @@
 ---
+disputes: mech-test-intent/i001/blocker.2, mech-test-intent/i001/blocker.5, mech-test-intent/i001/nitpick.5
 rework: clean
 revoke: two-way
 ---

@@ -532,7 +532,7 @@ describe('roles.mech.walks.acceptance', () => {
           },
           move: ENDS_ITS_TURN,
           exit: 2,
-          says: ['tide.log on cron://PT1M · strike = 1 of 3', 'fix:'],
+          says: ['tide.log on cron://PT1M · strike = 1 of 3', 'solve ='],
         },
         {
           does: 'claude ends its next turn',

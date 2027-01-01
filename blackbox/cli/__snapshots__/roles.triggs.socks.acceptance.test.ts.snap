@@ -17,6 +17,16 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 "
 `;
 
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t1] one comes after it then: it is kept, by one line on stdout 1`] = `
+"{"kept":"gh:1"}
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t1] one comes after it then: the same one again is a repeat, and runs naught 1`] = `
+"{"repeat":"gh:1"}
+"
+`;
+
 exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: each refusal says why, and is on record: bad-time 1`] = `
 "
 ✋ ConstraintError: the occurredAt of this event is no moment
@@ -97,6 +107,11 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 
 [args] set,sock://github.events,--what,@stdin
 
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: one of a different kind is let go 1`] = `
+"{"filtered":"gh:c"}
 "
 `;
 
@@ -250,5 +265,55 @@ exports[`roles.triggs.socks.acceptance given: [case8] events that wait for longe
       └─ solve = give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too
 🪝 brain.hooks.dispatch skipped \`./node_modules/.bin/rhachet roles cost --all --when hook.onStop\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case10] a sock past the room it has, or for a clone not there when: [t0] 120 events came this minute then: one more is refused, no one is struck, and it says when 1`] = `
+"
+✋ ConstraintError: this sock takes EVENT/min 120 for one recipient, and had as many this minute
+
+{
+  "hint": "keep it, and send it again a minute from now",
+  "sock": "sock://github.events",
+  "exid": "gh:more",
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case10] a sock past the room it has, or for a clone not there when: [t1] the events that wait have all the size there is then: one more is refused, and none that waits is lost 1`] = `
+"
+✋ ConstraintError: the events that wait here for the tree have MiB 10, all that they may
+
+{
+  "hint": "keep it, and see what they wait for: rhx get sock://github.events",
+  "sock": "sock://github.events",
+  "exid": "gh:more",
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case10] a sock past the room it has, or for a clone not there when: [t2] an event is sent for a clone that is not there then: it is refused, and told who could have it 1`] = `
+"
+✋ ConstraintError: the clone it is for is not alive, or has no role that reads this sock
+
+{
+  "hint": "send it to a clone that could take it, or leave --for-clone out: then it is for the tree",
+  "sock": "sock://github.events",
+  "exid": "gh:ghost",
+  "clone": "__SERIAL__",
+  "could take it": [],
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin,--for-clone,@:__SERIAL__
+
 "
 `;

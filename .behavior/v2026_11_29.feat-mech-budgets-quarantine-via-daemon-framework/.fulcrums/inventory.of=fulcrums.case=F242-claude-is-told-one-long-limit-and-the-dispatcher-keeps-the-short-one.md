@@ -1,3 +1,6 @@
+---
+disputes: mech-test-intent/i001/blocker.16
+---
 # F242 — claude is told one long limit, and the dispatcher keeps the short one
 
 - **fork**: F168 writes claude's timeout into the dispatcher's command as a third word. an enroll reads that command, and one of any rhachet before this one throws on a command that isn't four words. so a checkout with the new settings file and the

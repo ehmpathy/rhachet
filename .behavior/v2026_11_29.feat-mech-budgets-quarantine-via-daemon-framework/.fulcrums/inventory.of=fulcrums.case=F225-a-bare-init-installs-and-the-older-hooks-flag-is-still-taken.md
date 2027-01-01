@@ -1,3 +1,6 @@
+---
+disputes: mech-test-intent/i001/blocker.4, mech-test-intent/i001/blocker.9, mech-test-intent/i001/nitpick.3
+---
 # F225 — a bare init installs, and the older `--hooks` flag is still taken
 
 - **amended by F252**: it links its roles again too, before it installs

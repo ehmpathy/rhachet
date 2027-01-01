@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -77,6 +78,17 @@ const runOnBash32 = (input: { dir: string; manifest: string }): Verdict =>
 describe('hooks.dispatch under bash 3.2', () => {
   given('[case1] a fixture for each kind of verdict: allow, block, ask, hang', () => {
     const scene = useBeforeAll(async () => {
+      // a box that lacks the image pulls it here, since a run that pulls writes its progress on stderr
+      const pulled = spawnSync('docker', ['pull', '--quiet', IMAGE], {
+        timeout: 120_000,
+      });
+      if (pulled.status !== 0)
+        throw new MalfunctionError('docker could not pull the image', {
+          image: IMAGE,
+          stderr: pulled.stderr?.toString(),
+          hint: 'check that docker runs here: docker info',
+        });
+
       const dir = genTempDir({ slug: 'hooks-dispatch-bash32' });
       mkdirSync(join(dir, 'rules'));
       writeFileSync(

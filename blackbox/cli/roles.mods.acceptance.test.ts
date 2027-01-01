@@ -1169,7 +1169,7 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
           expect(output).toContain('the mod of role=surfer is refused');
           expect(output).toContain(thisCase.rel);
           expect(output).toContain('a kind a mod cannot change');
-          expect(output).toContain('fix =');
+          expect(output).toContain('solve =');
         });
 
         then('init stdout and stderr match their snapshot', () => {

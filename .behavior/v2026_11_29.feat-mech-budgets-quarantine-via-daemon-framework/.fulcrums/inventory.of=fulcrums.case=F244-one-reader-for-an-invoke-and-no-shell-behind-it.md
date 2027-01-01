@@ -1,3 +1,6 @@
+---
+disputes: mech-test-intent/i001/blocker.1
+---
 # F244 — one reader for an `invoke`, and no shell behind it
 
 - **amended 2026-12-30, by a peer review**: an `--attempts` is refused, as `rhx` itself refuses it, and a test has each flag of `invokeRun` read, refused, or `--help`

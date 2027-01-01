@@ -1,4 +1,5 @@
 ---
+disputes: mech-test-intent/i001/blocker.4, mech-test-intent/i001/blocker.10, mech-test-intent/i001/blocker.11
 rework: clean
 revoke: two-way
 ---

@@ -219,7 +219,7 @@ const CASES_FAULT: {
       },
     },
     place: 'mech.budget.per.maximum.iron.disk.size',
-    what: 'so it caps none',
+    what: 'so it limits none',
   },
 ];
 

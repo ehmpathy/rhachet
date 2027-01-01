@@ -2,6 +2,24 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F494-two-verbs-of-main-changed-beside-the-wish` | two verbs of main changed beside the wish, and are told in the pull, not in its catalog | clean, two-way | open | 75% |
+| `case=F493-the-mods-head-prints-once-per-step` | the mods head prints once per step of an init, as each step names its own work | clean, two-way | open | 55% |
+| `case=F492-the-dispatchers-tail-is-glued-to-every-notice` | the dispatcher's tail follows each notice with no blank, as it does for every rule | clean, two-way | open | 70% |
+| `case=F491-an-init-tells-a-defect-and-goes-on` | an init tells a defect or a cli below the floor, goes on with exit 0, and the next stop tells it | clean, two-way | open | 75% |
+| `case=F490-a-let-that-joins-when-blocks-keeps-the-snapshot-names` | a `let` that joins `when` blocks stays where a `useWhen` would rename each snapshot key | clean, two-way | open | 60% |
+| `case=F489-an-allcaps-constant-file-has-peers-on-main` | an allcaps constant file has peers on main | clean, two-way | open | 60% |
+| `case=F488-a-diagnostic-of-a-vendors-credential-is-no-probe-of-ours` | a diagnostic of a vendor's credential is no probe of ours | clean, two-way | open | 60% |
+| `case=F487-a-mock-of-main-is-not-ours-to-swap` | a mock of main is not ours to swap, and this change adds no mock of the kind | clean, two-way | open | 70% |
+| `case=F486-two-whens-share-one-act-in-a-beforeall` | two `when` blocks share one act in a `useBeforeAll` | clean, two-way | open | 60% |
+| `case=F485-the-parity-pin-is-there-already` | the parity pin of a filtered `onBoot` hook is there already | clean, two-way | open | 90% |
+| `case=F484-the-ledger-block-is-the-hosts-data-and-is-masked-whole` | the ledger block is the host's data, and is masked whole where a suite owns no ledger | clean, two-way | open | 65% |
+| `case=F483-a-local-bool-of-a-private-helper-is-no-contract` | a local bool of a private helper is no contract | clean, two-way | open | 60% |
+| `case=F482-the-dispatcher-test-stands-in-for-the-compiled-binary` | the dispatcher test stands in for the compiled binary, and says so | clean, two-way | open | 65% |
+| `case=F481-a-guard-probe-is-asked-at-each-condition` | a guard probe is asked at each condition of the tree, not once | clean, two-way | open | 70% |
+| `case=F480-a-packages-mech-fault-is-a-notice-to-the-person` | a package's mech fault is a notice to the person, and refuses no stop | clean, two-way | open | 72% |
+| `case=F479-a-real-brain-runs-only-on-the-named-flag` | a real brain runs only on the named flag, and a stub brain in a default run | clean, two-way | open | 80% |
+| `case=F478-a-unit-suite-is-a-describe-and-a-case-list` | a unit suite is a `describe` and a case list, and `given` / `when` / `then` stays for integration | clean, two-way | open | 65% |
+| `case=F477-a-test-runs-the-built-cli-by-its-node-modules-bin-path` | a test runs the built cli by its `node_modules/.bin` path, as a consumer's hook does | clean, two-way | open | 65% |
 | `case=F476-the-design-probes-leave-with-their-answers` | the design probes leave with their answers, and what we lean on is tested | clean, two-way | open | 90% |
 | `case=F475-a-full-sum-may-end-a-second-invocation` | a full sum may end a second invocation, told that it was not at fault | clean, two-way | open | 88% |
 | `case=F474-a-content-defect-and-a-role-left-out-are-two-kinds` | a fault in a file is set aside, as main does; a role that can't render at all is left out, as ours does | clean, two-way | open | 90% |

@@ -1,10 +1,63 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet ask given: [case0] --help is asked of ask when: [t0] ask --help then: the help matches its snapshot 1`] = `
+"Usage: rhachet ask [options]
+
+start a fluid conversation with an actor
+
+Options:
+  -r, --role <slug>    role to invoke
+  -a, --ask <ask>      your ask or prompt
+  -c, --config <path>  where to find the rhachet.use.ts config
+  -h, --help           display help for command
+"
+`;
+
 exports[`rhachet ask given: [case1] short flags on ask (\`-r\`/\`-a\`) after the enroll \`-r\` fix when: [t0] \`ask -r any -a "hi"\` (short-flag form) then: the short-flag stderr is locked to a snapshot 1`] = `
 "
 ✋ ConstraintError: no brains available. add getBrainRepls() to your rhachet.use.ts
 
 [args] ask,-r,any,-a,hi
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t0] ask, over an option that ask once had, \`--skill\` then: the refusal matches its snapshot 1`] = `
+"[commander error] error: unknown option '--skill'
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t1] ask, over an option that ask once had, \`--attempts\` then: the refusal matches its snapshot 1`] = `
+"[commander error] error: unknown option '--attempts'
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t2] ask, over an option that ask once had, \`--concurrency\` then: the refusal matches its snapshot 1`] = `
+"[commander error] error: unknown option '--concurrency'
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t3] ask, over a role that is in no registry then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: no role named "badrole" found in any registry
+
+{
+  "slug": "badrole"
+}
+
+[args] ask,--role,badrole,--ask,hi
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t4] ask, over no \`--ask\` then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: --ask is required (e.g., --ask "review my code")
+
+[args] ask,--role,any
 
 "
 `;

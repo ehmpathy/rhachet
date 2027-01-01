@@ -44,99 +44,96 @@ describe('assertRegistryRolesSound (integration)', () => {
     });
   });
 
-  given(
-    '[case2] a package with eleven faults in three of its four roles',
-    () => {
-      when('[t0] it is asked', () => {
-        const dir = genTempDir({ slug: 'roles-eleven-faults' });
-        const registry = genSampleRegistryOfPackage({
-          dir,
-          roles: [
-            genSampleRoleOfPackage({
-              dir,
-              slug: 'surfer',
-              files: {
-                'skills/tide.guard.sh': BASH,
-                'briefs/tide.md': '# t\n',
-              },
-              role: {
-                hooks: {
-                  onBrain: {
-                    onTool: [
-                      {
-                        command:
-                          'bash .agent/repo=surfschool/role=surfer/inits/wax.sh',
-                        timeout: 'PT5S',
-                      },
-                    ],
-                    onStop: [{ command: "node -e '0'", timeout: 'PT5S' }],
-                  },
+  given('[case2] a package with ten faults in three of its four roles', () => {
+    when('[t0] it is asked', () => {
+      const dir = genTempDir({ slug: 'roles-ten-faults' });
+      const registry = genSampleRegistryOfPackage({
+        dir,
+        roles: [
+          genSampleRoleOfPackage({
+            dir,
+            slug: 'surfer',
+            files: {
+              'skills/tide.guard.sh': BASH,
+              'briefs/tide.md': '# t\n',
+            },
+            role: {
+              hooks: {
+                onBrain: {
+                  onTool: [
+                    {
+                      command:
+                        'bash .agent/repo=surfschool/role=surfer/inits/wax.sh',
+                      timeout: 'PT5S',
+                    },
+                  ],
+                  onStop: [{ command: "node -e '0'", timeout: 'PT5S' }],
                 },
               },
-            }),
-            genSampleRoleOfPackage({
-              dir,
-              slug: 'coach',
-              files: {
-                'skills/say.hello.sh': BASH,
-                'boot.yml': 'always:\n  briefs:\n    say: []\n',
-              },
-              role: {
-                mech: {
-                  budget: { per: { default: { time: { wall: 'PT2M' } } } },
-                  skills: {
-                    'say.helo': { budget: { time: { wall: 'PT1M' } } },
-                    'say.hello': { keeper: { reason: '' } },
-                  },
-                  triggs: {
-                    hook: [
-                      {
-                        source: 'hook://brain.onTool',
-                        filter: { what: 'Write(', when: null },
-                        invoke: 'rhx say.hello',
-                      },
-                      {
-                        source: 'hook://brain.onStop',
-                        filter: null,
-                        invoke: 'rhachet run --init say.hello',
-                      },
-                    ],
-                  },
+            },
+          }),
+          genSampleRoleOfPackage({
+            dir,
+            slug: 'coach',
+            files: {
+              'skills/say.hello.sh': BASH,
+              'boot.yml': 'always:\n  briefs:\n    say: []\n',
+            },
+            role: {
+              mech: {
+                budget: { per: { default: { time: { wall: 'PT2M' } } } },
+                skills: {
+                  'say.helo': { budget: { time: { wall: 'PT1M' } } },
+                  'say.hello': { keeper: { reason: '' } },
+                },
+                triggs: {
+                  hook: [
+                    {
+                      source: 'hook://brain.onTool',
+                      filter: { what: 'Write(', when: null },
+                      invoke: 'rhx say.hello',
+                    },
+                    {
+                      source: 'hook://brain.onStop',
+                      filter: null,
+                      invoke: 'rhachet run --init say.hello',
+                    },
+                  ],
                 },
               },
-            }),
-            genSampleRoleOfPackage({
-              dir,
-              slug: 'scholar',
-              files: {},
-              role: {},
-            }),
-            genSampleRoleOfPackage({
-              dir,
-              slug: 'lifeguard',
-              files: {},
-              role: {
-                mech: {
-                  budget: { per: { default: { time: { wall: 'PT2M' } } } },
-                  triggs: {
-                    cron: [{ source: EVERY_HOUR, invoke: 'rhx reef.count' }],
-                  },
+            },
+          }),
+          genSampleRoleOfPackage({
+            dir,
+            slug: 'scholar',
+            files: {},
+            role: {},
+          }),
+          genSampleRoleOfPackage({
+            dir,
+            slug: 'lifeguard',
+            files: {},
+            role: {
+              mech: {
+                budget: { per: { default: { time: { wall: 'PT2M' } } } },
+                triggs: {
+                  cron: [{ source: EVERY_HOUR, invoke: 'rhx reef.count' }],
                 },
               },
-            }),
-          ],
-        });
-
-        then('all eleven are named at once, by role and by place', async () => {
-          const error = await getError(async () =>
-            assertRegistryRolesSound({ registry, rhachet }),
-          );
-          expect(error).toBeInstanceOf(ConstraintError);
-          expect(error.message).toContain('11 faults in 3 roles');
-          expect(error.message).not.toContain('scholar');
-          expect(error.message).toMatchSnapshot();
-        });
+            },
+          }),
+        ],
       });
-    },
-  );
+
+      then('all ten are named at once, by role and by place', async () => {
+        const error = await getError(async () =>
+          assertRegistryRolesSound({ registry, rhachet }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain('10 faults in 3 roles');
+        expect(error.message).not.toContain('scholar');
+        expect(error.message).toMatchSnapshot();
+      });
+    });
+  });
 });

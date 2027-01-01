@@ -1,3 +1,6 @@
+---
+disputes: mech-test-intent/i001/blocker.8, mech-test-intent/i001/blocker.9
+---
 # F252 — every init links its roles again
 
 - **amended by F275**: where the role's package isn't installed at all, the fix is this repo's own install, never an init

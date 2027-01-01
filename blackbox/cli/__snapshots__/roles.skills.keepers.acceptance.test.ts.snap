@@ -18,13 +18,38 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
 "
 `;
 
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t1] it is called, twice then: get says the same to a machine 1`] = `
+"{
+  "tree": "<tree>",
+  "keepers": [
+    {
+      "skill": "skill://repo=.this/role=any/skill=use.testdb",
+      "reason": "tests in later turns share one postgres",
+      "box": {
+        "kind": "empty"
+      }
+    }
+  ]
+}"
+`;
+
 exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t1] it is called, twice then: get says why it is up, and what it uses 1`] = `
 "⚡ roles skills keepers get
    └─ skill://repo=.this/role=any/skill=use.testdb
       ├─ reason = tests in later turns share one postgres
-      ├─ box = <box>.slice · up <age> · by call
-      ├─ against its limits = cpu not known yet, with no limit · ram <size> of MiB 64 · depth TASK <count> of 40
-      └─ end it with rhx roles skills keepers del --skill use.testdb
+      ├─ box = empty, since naught of it is up
+      └─ rhx use.testdb starts it
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t1] it is called, twice then: the skills of its role say which is a keeper 1`] = `
+"🔭 roles skills get
+   ├─ 4 skills
+   └─ repo=.this/role=any
+      ├─ say.hello
+      ├─ sea.check
+      ├─ test.all
+      └─ use.testdb · keeper = tests in later turns share one postgres
 "
 `;
 
@@ -59,7 +84,7 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
 exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t6] what it keeps up is ended by hand then: it is told what starts it again 1`] = `
 "⚡ roles skills keepers del
    └─ skill://repo=.this/role=any/skill=use.testdb
-      ├─ ended = all that it kept up
+      ├─ ended = none, since naught of it was up
       └─ naught else can start it meanwhile · rhx use.testdb does
 "
 `;
@@ -68,6 +93,64 @@ exports[`roles.skills.keepers.acceptance given: [case2] words that name no keepe
 "⚡ roles skills keepers get
    └─ no skill here is a keeper
 "
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t1] the skills are asked for, and none is a keeper then: a role that is not here has none, and the fix is named 1`] = `
+"
+✋ ConstraintError: no role here is nobody
+
+{
+  "hint": "\`rhx list\` shows each role that is linked here",
+  "near": []
+}
+
+[args] roles,skills,get,--role,nobody
+
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t1] the skills are asked for, and none is a keeper then: each is listed, for a person and for a machine 1`] = `
+"🔭 roles skills get
+   ├─ 1 skill
+   └─ repo=.this/role=any
+      └─ say.hello
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t1] the skills are asked for, and none is a keeper then: each is listed, for a person and for a machine 2`] = `
+"{
+  "tree": "<tree>",
+  "skills": [
+    {
+      "address": "skill://repo=.this/role=any/skill=say.hello",
+      "path": "<tree>/.agent/repo=.this/role=any/skills/say.hello.sh",
+      "keeper": null,
+      "budget": {
+        "time": {
+          "wall": "PT30S",
+          "cpu": null
+        },
+        "iron": {
+          "cpu": {
+            "rate": null
+          },
+          "ram": {
+            "size": null
+          },
+          "disk": {
+            "size": null,
+            "rate": null
+          }
+        },
+        "proc": {
+          "width": null,
+          "depth": null
+        },
+        "reason": null
+      }
+    }
+  ]
+}"
 `;
 
 exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t2] del has no name, or that of a plain skill then: each is refused, and the fix is named 1`] = `

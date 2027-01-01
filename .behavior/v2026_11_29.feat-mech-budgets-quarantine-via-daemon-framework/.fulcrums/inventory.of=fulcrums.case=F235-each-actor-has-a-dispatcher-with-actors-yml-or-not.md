@@ -1,3 +1,6 @@
+---
+disputes: mech-test-intent/i001/blocker.6
+---
 # F235 — each actor has a dispatcher, with an `actors.yml` or not
 
 - **amended by F247**: an actor's rules are changed by the same operation as the repo's, over what that actor has, so an `unread` role keeps its rules there too

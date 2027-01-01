@@ -1,0 +1,12 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx enroll, from inside a skill (integration) given: [case1] a skill with a budget, that enrolls a clone when: [t0] the skill is over then: it ended by itself, with not a word of what it left 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=crew.up
+
+{"outcome":"baked","serial":"__SERIAL__","slug":null,"socketEligible":true}
+up
+"
+`;
+
+exports[`rhx enroll, from inside a skill (integration) given: [case1] a skill with a budget, that enrolls a clone when: [t0] the skill is over then: it ended by itself, with not a word of what it left 2`] = `""`;

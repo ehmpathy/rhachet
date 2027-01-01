@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`assertRegistryRolesSound (integration) given: [case2] a package with eleven faults in three of its four roles when: [t0] it is asked then: all eleven are named at once, by role and by place 1`] = `
-"✋ ConstraintError: this package can't be released yet, by 11 faults in 3 roles
+exports[`assertRegistryRolesSound (integration) given: [case2] a package with ten faults in three of its four roles when: [t0] it is asked then: all ten are named at once, by role and by place 1`] = `
+"✋ ConstraintError: this package can't be released yet, by 10 faults in 3 roles
    ├─ inside a hook, \`rhx <skill>\` costs what \`bash <file>\` costs, since the same file is run either way. and a skill has a name, so its budget can ship with it
    ├─ surfer
    │  ├─ boot.yml
@@ -16,8 +16,7 @@ exports[`assertRegistryRolesSound (integration) given: [case2] a package with el
    │  ├─ boot.yml
    │  │  └─ it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth
    │  ├─ mech.triggs.hook[hook://brain.onStop · rhachet run --init say.hello]
-   │  │  ├─ \`rhachet run --init say.hello\` is no single \`rhx\` call of a skill, since it runs an init, and an init is no skill. move the init \`say.hello\` to \`skills/say.hello.sh\`, and have the hook call \`rhx say.hello\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
-   │  │  └─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it runs an init, and an init is no skill. what is more than that goes in the skill
+   │  │  └─ \`rhachet run --init say.hello\` is no single \`rhx\` call of a skill, since it runs an init, and an init is no skill. move the init \`say.hello\` to \`skills/say.hello.sh\`, and have the hook call \`rhx say.hello\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
    │  ├─ mech.skills.say.hello.keeper
    │  │  └─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
    │  ├─ mech.triggs.hook[hook://brain.onTool · rhx say.hello]

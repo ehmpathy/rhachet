@@ -259,9 +259,254 @@ exports[`rhachet repo introspect given: [case12] rhachet-roles package whose rol
 "
 `;
 
-exports[`rhachet repo introspect given: [case15] a package with eleven faults, in three of its four roles when: [t0] repo introspect then: the whole refusal matches its snapshot 1`] = `
+exports[`rhachet repo introspect given: [case13] a role package whose one role lacks naught when: [t0] repo introspect, then a pack then: its stdout names the manifest and the mech.yml, and matches its snapshot 1`] = `
 "
-✋ ConstraintError: this package can't be released yet, by 11 faults in 3 roles
+🔭 load getRoleRegistry from rhachet-roles-surfschool...
+
+✨ Generate manifest for "surfschool"...
+   + rhachet.repo.yml
+   + roles/surfer/mech.yml
+   + package.json:.files += "rhachet.repo.yml"
+
+🌊 Done, rhachet.repo.yml generated with 1 role(s)
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t0] repo introspect, over no boot.yml then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ boot.yml
+         └─ the role has none. write one beside its readme, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each, and name it in the build, by \`boot: { uri }\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t1] repo introspect, over a boot.yml with no token budget then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ boot.yml
+         └─ it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t2] repo introspect, over a skill that no budget reaches then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.budget
+         └─ no budget reaches the skill \`tide.guard\`. write one for each skill of the role, as \`budget: { per: { default: { time: { wall: 'PT2M' } } } }\`, or one for one, at \`mech.skills.<name>.budget\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t3] repo introspect, over a trigg that no budget reaches then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.triggs.cron[cron://PT1H · rhx git.bundle --repo ehmpathy]
+         └─ no budget of this role reaches it, and \`ehmpathy\` may give its skill none. write a \`budget\` at it, as \`{ time: { wall: 'PT2M' } }\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t4] repo introspect, over a hook by \`bash <file>\` then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   ├─ inside a hook, \`rhx <skill>\` costs what \`bash <file>\` costs, since the same file is run either way. and a skill has a name, so its budget can ship with it
+   └─ surfer
+      └─ hooks.onBrain.onTool[0]
+         └─ \`bash ./inits/wax.sh --fast\` is no single \`rhx\` call of a skill, since it is no \`rhx\` call. move \`./inits/wax.sh\` to \`skills/wax.sh\`, and have the hook call \`rhx wax --fast\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t5] repo introspect, over a hook by \`node -e\` then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   ├─ inside a hook, \`rhx <skill>\` costs what \`bash <file>\` costs, since the same file is run either way. and a skill has a name, so its budget can ship with it
+   └─ surfer
+      └─ hooks.onBrain.onStop[0]
+         └─ \`node -e '0'\` is no single \`rhx\` call of a skill, since it is no \`rhx\` call. put that line in a new \`skills/<name>.sh\`, and have the hook call \`rhx <name>\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t6] repo introspect, over a hook under \`triggs\`, by \`run --init\` then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   ├─ inside a hook, \`rhx <skill>\` costs what \`bash <file>\` costs, since the same file is run either way. and a skill has a name, so its budget can ship with it
+   └─ surfer
+      └─ mech.triggs.hook[hook://brain.onStop · rhachet run --init wax]
+         └─ \`rhachet run --init wax\` is no single \`rhx\` call of a skill, since it runs an init, and an init is no skill. move the init \`wax\` to \`skills/wax.sh\`, and have the hook call \`rhx wax\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t7] repo introspect, over a mech.yml written by hand then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.yml
+         └─ it was written by hand, and the build is what ships. move what it says into \`mech\` of the build, then delete the file
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t8] repo introspect, over a trigg with a key outside the five then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.triggs.cron[cron://PT1H · rhx tide.guard]
+         └─ \`retry\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`. rhachet 1.56.0 wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t9] repo introspect, over a hook with no \`filter\` then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.triggs.hook[hook://brain.onTool · rhx tide.guard]
+         └─ it has no \`filter\`. write \`filter: null\` for every event, or pick some, as \`filter: { what: 'Write|Edit', when: after }\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t10] repo introspect, over a trigg that repeats another then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.triggs.cron[cron://PT1H · rhx tide.guard]
+         └─ a trigg above it has the same \`source\` and \`invoke\`, so both would run for one event. widen the \`filter\` of the one above, and take this one out
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t11] repo introspect, over a pattern that will not compile then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.triggs.hook[hook://brain.onTool · rhx tide.guard]
+         └─ its pattern 'Write(' won't compile: Invalid regular expression: /Write(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t12] repo introspect, over an \`invoke\` with a pipe in it then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.triggs.cron[cron://PT1H · rhx tide.guard | head]
+         └─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t13] repo introspect, over an \`invoke\` of a skill the package has not then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.triggs.cron[cron://PT1H · rhx reef.count]
+         └─ no role here has a skill 'reef.count'. \`rhx list\` shows each one. if it is of another package, say which, by \`--repo\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t14] repo introspect, over a budget that is mistyped then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.skills.tide.guard.budget.tmie
+         └─ \`tmie\` is no key of a budget. it takes \`time\`, \`iron\`, \`proc\`, \`reason\`. rhachet 1.56.0 wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t15] repo introspect, over a budget with no unit then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.skills.tide.guard.budget.iron.ram.size
+         └─ 512 is no amount of B: it has no unit. write 'MiB 512'
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t16] repo introspect, over a budget where it may not be then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.budget.sum.time.idle
+         └─ \`idle\` is no key of \`time\`. it takes \`wall\`, \`cpu\`. rhachet 1.56.0 wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t17] repo introspect, over a budget above its maximum then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.skills.tide.guard.budget.time.wall
+         └─ 'PT5M' is above \`budget.per.maximum.time.wall\`, 'PT1M'. lower it to at most that, or raise the maximum
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case14] that package, with one lack when: [t18] repo introspect, over a keeper with no reason then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ surfer
+      └─ mech.skills.tide.guard.keeper
+         └─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+
+[args] repo,introspect
+
+"
+`;
+
+exports[`rhachet repo introspect given: [case15] a package with ten faults, in three of its four roles when: [t0] repo introspect then: the whole refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: this package can't be released yet, by 10 faults in 3 roles
    ├─ inside a hook, \`rhx <skill>\` costs what \`bash <file>\` costs, since the same file is run either way. and a skill has a name, so its budget can ship with it
    ├─ surfer
    │  ├─ boot.yml
@@ -276,8 +521,7 @@ exports[`rhachet repo introspect given: [case15] a package with eleven faults, i
    │  ├─ boot.yml
    │  │  └─ it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth
    │  ├─ mech.triggs.hook[hook://brain.onStop · rhachet run --init say.hello]
-   │  │  ├─ \`rhachet run --init say.hello\` is no single \`rhx\` call of a skill, since it runs an init, and an init is no skill. move the init \`say.hello\` to \`skills/say.hello.sh\`, and have the hook call \`rhx say.hello\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
-   │  │  └─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it runs an init, and an init is no skill. what is more than that goes in the skill
+   │  │  └─ \`rhachet run --init say.hello\` is no single \`rhx\` call of a skill, since it runs an init, and an init is no skill. move the init \`say.hello\` to \`skills/say.hello.sh\`, and have the hook call \`rhx say.hello\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
    │  ├─ mech.skills.say.hello.keeper
    │  │  └─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
    │  ├─ mech.triggs.hook[hook://brain.onTool · rhx say.hello]

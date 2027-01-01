@@ -45,6 +45,7 @@ export interface MechInvocationOfFile {
   /**
    * .what = when its gate had it, as how long this box had been up, as `/proc/uptime` counts
    * .note = a span and no stamp: the box's clock may be set anew, and two within one ms still have an order
+   * .note = a shape and no iso words, since those take no count below 0, as a test that ages one past the boot needs
    */
   born: IsoDuration;
 
@@ -153,7 +154,7 @@ export const asMechInvocationOfFile = (input: {
     trigg8: asTextOrNull(at(5)),
     clone: asTextOrNull(at(6)),
     actor: asTextOrNull(at(7)),
-    born: `PT${Number(at(8)) / 1e9}S` as const,
+    born: { milliseconds: Number(at(8)) / 1e6 },
     strikes: at(10) === 'no' ? 'no' : 'yes',
     reach: of('unreached').length > 0 ? 'unreached' : 'reached',
     stage:

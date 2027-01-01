@@ -30,6 +30,12 @@ export const invokeAsk = (
     .allowExcessArguments(true);
 
   askCommand.action(async (opts: { role: string; ask?: string }) => {
+    // a call with no prompt is refused ahead of all else, since no registry or brain could save it
+    if (!opts.ask)
+      throw new ConstraintError(
+        '--ask is required (e.g., --ask "review my code")',
+      );
+
     // load resources just-in-time
     const registries = (await context.config.usage.get.registries.explicit())
       .registries;
@@ -44,12 +50,6 @@ export const invokeAsk = (
     if (brains.length === 0)
       throw new ConstraintError(
         'no brains available. add getBrainRepls() to your rhachet.use.ts',
-      );
-
-    // validate prompt is provided
-    if (!opts.ask)
-      throw new ConstraintError(
-        '--ask is required (e.g., --ask "review my code")',
       );
 
     // apply the onInvokeAskInput hooks

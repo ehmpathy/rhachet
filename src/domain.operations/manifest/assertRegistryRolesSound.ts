@@ -1,6 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
+import { TRIGG_INVOKE_LACK_LEAD } from '@src/domain.operations/mech/manifest/asRoleMechManifestTriggOfYamlNode';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { findRolesWithBootFaults } from './findRolesWithBootFaults';
@@ -22,7 +23,17 @@ export const assertRegistryRolesSound = (input: {
   const faults = [
     ...findRolesWithBootFaults({ registry }),
     ...hooksPlain,
-    ...findRolesWithMechManifestFaults(input),
+    ...findRolesWithMechManifestFaults(input).flatMap((fault) => {
+      // a hook that is no single call is told once, by the check that says how to mend it
+      const isToldAlready = hooksPlain.some(
+        ({ role, place }) => role === fault.role && place === fault.place,
+      );
+      if (!isToldAlready) return [fault];
+      const whats = fault.what
+        .split('. and ')
+        .filter((what) => !what.startsWith(TRIGG_INVOKE_LACK_LEAD));
+      return whats.length ? [{ ...fault, what: whats.join('. and ') }] : [];
+    }),
   ];
   if (faults.length === 0) return;
 

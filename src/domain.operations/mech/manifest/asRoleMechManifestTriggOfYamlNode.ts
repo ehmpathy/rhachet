@@ -24,6 +24,10 @@ import type { MechYaml } from './asMechYamlOfText';
 import { asPlaceOfMechTrigg } from './asPlaceOfMechTrigg';
 import { getAllMechYamlPairs, type MechYamlPair } from './getAllMechYamlPairs';
 
+/** how what is said of an `invoke` that is no single call of a skill begins */
+export const TRIGG_INVOKE_LACK_LEAD =
+  '`invoke` is one `rhx` call of a skill, as `rhx git.repo.bundle`, and ';
+
 /** the five, and no other (`[i015]`) */
 const KEYS = ['kind', 'source', 'filter', 'invoke', 'budget'];
 
@@ -122,7 +126,7 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
     ...(call?.lack
       ? [
           {
-            what: `\`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and ${call.lack}. what is more than that goes in the skill`,
+            what: `${TRIGG_INVOKE_LACK_LEAD}${call.lack}. what is more than that goes in the skill`,
             line: invoke.line,
           },
         ]

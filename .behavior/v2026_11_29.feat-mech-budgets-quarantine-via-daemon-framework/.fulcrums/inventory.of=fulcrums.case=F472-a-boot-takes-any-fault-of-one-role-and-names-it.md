@@ -1,5 +1,5 @@
 ---
-disputes: arch-hazards-maintenance/i004/nitpick.3, arch-hazards-maintenance/i004/nitpick.4
+disputes: arch-hazards-maintenance/i004/nitpick.3, arch-hazards-maintenance/i004/nitpick.4, mech-test-intent/i001/blocker.12
 rework: clean
 revoke: two-way
 confidence: 90%

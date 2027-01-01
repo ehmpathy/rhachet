@@ -1,3 +1,6 @@
+---
+disputes: mech-test-intent/i001/blocker.8, mech-test-intent/i001/blocker.9
+---
 # F256 — no role is without its mod for a moment
 
 - **said less, since r011's i014**: the swap it reuses is two renames, so where a view changed there is an instant with no file, and a guard called just then denies once. what is promised is that the published form is never on in the mod's place
