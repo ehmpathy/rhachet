@@ -13,6 +13,7 @@ const BRAIN_DIR = '.agent/.actors/actor.via.repo=ambient/brain/.claude';
 
 /**
  * .what = a repo with a role, its repo settings seeded, then `rhx init` through the built cli
+ * .why = each variant of a human's settings file needs the same setup, run once per case
  */
 const initWithSettings = (input: { slug: string; settings: string }) => {
   const dir = genTempDir({ slug: input.slug });
@@ -69,7 +70,7 @@ describe('rhx init, ambient agent, settings variants', () => {
 
     when('[t0] rhx init runs', () => {
       then('it refuses, and the refusal names the field', () => {
-        expect(scene.result.status).not.toEqual(0);
+        expect(scene.result.status).toEqual(2);
         expect(scene.result.stderr).toContain('permissions.deny');
       });
 
@@ -89,7 +90,7 @@ describe('rhx init, ambient agent, settings variants', () => {
 
     when('[t0] rhx init runs', () => {
       then('it refuses, and the refusal names the field', () => {
-        expect(scene.result.status).not.toEqual(0);
+        expect(scene.result.status).toEqual(2);
         expect(scene.result.stderr).toContain('permissions');
       });
 

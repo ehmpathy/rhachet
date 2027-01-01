@@ -74,6 +74,7 @@ export const setBrainDirAmbientAgent = async (input: {
 
   /**
    * .what = write a planned settings change, only if it differs
+   * .why = an unchanged file is never rewritten, so a replay of init leaves no diff
    */
   const setSettingsPlan = async (inputPlan: {
     before: Record<string, unknown>;

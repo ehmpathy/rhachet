@@ -21,7 +21,7 @@ keybindings.json     -> .home/.claude/keybindings.json # while the home file rea
 .home/.claude/keybindings.json -> <home>/.claude/keybindings.json
 ```
 
-three real files carry content: `boot.md`, `settings.of.repo.json` and `hooks.dispatch.manifest`.
+four real files carry content: `boot.md`, `agents/ambient.md` (with roles only), `settings.of.repo.json` and `hooks.dispatch.manifest`.
 every other name is an arrow (`.home` is a real dir: no link walks into the home). one
 `bin/hooks.dispatch.sh` per event runs every manifest rule of that event.
 a clone reads `settings.of.repo.json` via `--settings`; a plain `claude` via the local arrow.
