@@ -516,4 +516,63 @@ describe('roles.triggs.crons.acceptance', () => {
       });
     });
   });
+
+  given('[case6] a cron that three strikes quarantined', () => {
+    const DAILY = 'cron://P1D';
+    const asMech = (cron: string): string[] => [
+      ...MECH.slice(0, MECH.indexOf('  hook:')),
+      '  cron:',
+      `    - source: rhx get ${cron} --output echo`,
+      '      invoke: rhx tide.log',
+    ];
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-crons-period',
+        skills: { 'tide.log': TIDE_LOG },
+        mech: asMech(CRON),
+      });
+      await made.rhx(['init']);
+      made.put('hang', []);
+      for (const _ of [1, 2, 3])
+        made.wakeWeekly({ weeks: 1, wait: 'till-it-ends' });
+      rmSync(join(made.gitroot, 'hang'));
+      return made;
+    });
+    afterAll(() => repo.teardown());
+
+    when('[t0] its period is edited, and an init runs', () => {
+      then('it runs on the new one, with no strike there', async () => {
+        repo.putMech(asMech(DAILY));
+        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        repo.wakeWeekly({ weeks: 1, wait: 'till-it-ends', period: 'P1D' });
+        expect(getAllRuns(repo, DAILY)).toMatchObject([
+          { outcome: { how: 'ended', exit: 0 }, strike: null },
+        ]);
+        const seen = await repo.rhx(['get', DAILY]);
+        expect(seen.stdout).not.toContain('quarantined');
+      });
+      then('the old one is listed, and no stop speaks of it', async () => {
+        const listed = await repo.rhx(['roles', 'mech', 'quarantine', 'get']);
+        expect(listed.stdout).toContain('1 quarantined');
+        expect(listed.stdout).toContain(CRON);
+        const said = await repo.fire('Stop', {
+          session_id: 'e1a7c0de-0000-4000-8000-000000000041',
+          stop_hook_active: false,
+        });
+        expect(said).toMatchObject({ exit: 0, stderr: '' });
+      });
+    });
+
+    when('[t1] the old period is back, with no del between', () => {
+      then('it is refused there still', async () => {
+        repo.putMech(asMech(CRON));
+        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        repo.wakeWeekly({ weeks: 1, wait: 'till-it-ends' });
+        expect(getAllRuns(repo, CRON).at(-1)).toMatchObject({
+          outcome: { how: 'refused', cause: 'quarantined' },
+          strike: null,
+        });
+      });
+    });
+  });
 });

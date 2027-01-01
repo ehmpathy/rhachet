@@ -1,4 +1,4 @@
-import { type IsoDuration, now, toMilliseconds } from 'iso-time';
+import { addDuration, type IsoDuration, now, toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -22,6 +22,7 @@ import {
   renameSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
@@ -532,6 +533,27 @@ describe('mech.gate record', () => {
           stdout: 'hi\n',
         });
         expect(gate.getAsked().at(-1)).toMatch(/^invocation\t/);
+      });
+    });
+    when('[t3] its disk is full', () => {
+      then('a settler is asked, and the skill ran as ever', async () => {
+        rmSync(gate.ledger, { force: true });
+        mkdirSync(gate.ledger);
+
+        // the kernel opens it, and answers each write with ENOSPC
+        for (const at of [now(), addDuration(now(), 'P1D')])
+          symlinkSync(
+            '/dev/full',
+            join(gate.ledger, `${at.slice(0, 10)}.jsonl`),
+          );
+        const asked = gate.getAsked().length;
+        expect(await gate.invoke({ does: 'echo hi; exit 4' })).toMatchObject({
+          exit: 4,
+          stdout: 'hi\n',
+        });
+        expect(gate.getAsked().slice(asked).join('\n')).toMatch(
+          /^invocation\t/m,
+        );
       });
     });
   });

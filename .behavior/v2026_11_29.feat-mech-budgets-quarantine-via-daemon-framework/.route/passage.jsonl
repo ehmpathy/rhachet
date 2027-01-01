@@ -850,3 +850,5 @@
 {"stone":"5.1.execution.phase0_to_phaseN","status":"conceded","reviewer":"arch-hazards-behavior","about":"nitpick.1","given":"5.1.execution.phase0_to_phaseN._.review.i004.4e92eebe41360febc6.r007._.given.by_peer.arch-hazards-behavior.md","severity":"better","reason":"conceded review.peer: arch-hazards-behavior nitpick.1 (better)"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"disputed","reviewer":"arch-hazards-behavior","about":"nitpick.2","given":"5.1.execution.phase0_to_phaseN._.review.i004.4e92eebe41360febc6.r007._.given.by_peer.arch-hazards-behavior.md","fulcrum":".behavior/v2026_11_29.feat-mech-budgets-quarantine-via-daemon-framework/.fulcrums/inventory.of=fulcrums.case=F473-what-a-record-says-of-the-watch-is-judged-by-the-kernel.md","reason":"disputed review.peer: arch-hazards-behavior nitpick.2"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: arch-hazards-behavior"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"passed"}

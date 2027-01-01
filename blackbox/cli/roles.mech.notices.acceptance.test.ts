@@ -5,11 +5,12 @@ import {
   genTestRepoOfMechs,
 } from '@/blackbox/.test/infra/genTestRepoOfMechs';
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
+import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { rmSync } from 'node:fs';
+import { chmodSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 jest.setTimeout(420_000);
@@ -327,6 +328,53 @@ describe('roles.mech.notices.acceptance', () => {
         const said = await stop(repo, 'first');
         expect(isRefused(said)).toEqual(true);
         expect(asWords(said)).toContain('quarantine del');
+      });
+    });
+  });
+
+  given('[case3] a disk that takes no write', () => {
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'mech-notices-disk',
+        skills: { 'tide.wait': SKILLS['tide.wait'] },
+        mech: MECH.slice(0, MECH.indexOf('triggs:')),
+      });
+      await made.rhx(['init']);
+      expect((await made.rhx(['tide.wait'])).exit).toEqual(0);
+      return made;
+    });
+    afterAll(() => repo.teardown());
+
+    when('[t0] a skill goes past its wall', () => {
+      const said = useBeforeAll(async () => {
+        repo.put('tide.wait.hangs', []);
+        const shut = [
+          join(repo.gitroot, MECH_CACHE_DIR),
+          join(repo.home, '.rhachet', 'ledger'),
+        ];
+        for (const dir of shut) chmodSync(dir, 0o500);
+        const files = readdirSync(shut[1] ?? '').flatMap((name) => [
+          join(shut[1] ?? '', name),
+        ]);
+        for (const file of files) chmodSync(file, 0o400);
+        const call = await repo.rhx(['tide.wait']);
+        for (const file of files) chmodSync(file, 0o600);
+        for (const dir of shut) chmodSync(dir, 0o700);
+        return {
+          call,
+          first: await stop(repo, 'first'),
+          next: await stop(repo, 'first'),
+        };
+      });
+
+      then('it is ended all the same, and names what was lost', () => {
+        expect(said.call.exit).toEqual(201);
+        expect(said.call.stderr).toContain('strike could not be written');
+        expect(repo.asPlain(said.call.stderr)).toMatchSnapshot();
+      });
+      then('the next stop tells of it, once', () => {
+        expect(asWords(said.first)).toContain('could not be written');
+        expect(asWords(said.next)).not.toContain('could not be written');
       });
     });
   });

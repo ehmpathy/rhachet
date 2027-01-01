@@ -144,3 +144,38 @@ exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs 
 
 "
 `;
+
+exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in the role of one when: [t2] \`actors.yml\` itself has a typo then: a stop names the file, and the one cure for it 1`] = `
+"⚡ 7 faults in the manifests of the roles here
+   ├─ .agent/actors.yml:2
+   │  ├─ it has invalid yaml. fix the yaml at the line the error names
+   │  └─ meanwhile, who carries each role is not known, so no cron and no sock of this tree runs
+   ├─ .agent/repo=.this/role=any/mech.yml:2
+   │  ├─ skills.tide.log.budget.time.wall
+   │  ├─ "soon" is no duration. write one as 'PT15S'
+   │  └─ meanwhile, the repo's own, where .agent/budget.mech.yml has one
+   ├─ .agent/repo=.this/role=any/mech.yml:3
+   │  ├─ skills.dock.up.keeper
+   │  ├─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+   │  └─ meanwhile, what it last had, till it is fixed
+   ├─ .agent/repo=.this/role=any/mech.yml:4
+   │  ├─ trigs
+   │  ├─ \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
+   │  ├─ meanwhile, what it last had, till it is fixed
+   │  └─ then run rhx init
+   ├─ .agent/repo=.this/role=any/mech.yml:8
+   │  ├─ triggs.hook[hook://brain.onTool · rhx guard.tide]
+   │  ├─ its pattern '(' won't compile: Invalid regular expression: missing ). write it as 'Write|Edit', or \`filter: null\` for every event
+   │  ├─ meanwhile, what it last had, till it is fixed
+   │  └─ then run rhx init
+   ├─ .agent/repo=.this/role=any/mech.yml:12
+   │  ├─ triggs.cron[cron://P1W · rhx tide.log | cat]
+   │  ├─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
+   │  ├─ meanwhile, what it last had, till it is fixed
+   │  └─ then run rhx init
+   └─ .agent/repo=.this/role=crew/mech.yml:2
+      ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+      └─ meanwhile, what it last had, till it is fixed
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;

@@ -137,20 +137,30 @@ describe('mech.gate, a keeper', () => {
         await expectUp(gate, ['sleep 301', 'sleep 302']);
       });
     });
-    when('[t3] a ctrl-c ends the call', () => {
+    when('[t3] a ctrl-c ends the call, and a closed terminal the next', () => {
       then('what it keeps up goes on', async () => {
-        const up = join(gate.repo.gitroot, 'at-work');
-        const { gate: child, said } = gate.start({
-          skill: TESTDB,
-          does: `setsid sleep 303 > /dev/null & echo > '${up}'; sleep 60`,
-        });
-        await getUntilSo(() => existsSync(up));
-        child.kill('SIGINT');
-        expect(await said).toMatchObject({
-          exit: 130,
-          verdicts: ['began', 'cancelled interrupted'],
-        });
-        await expectUp(gate, ['sleep 301', 'sleep 302', 'sleep 303']);
+        for (const { signal, exit, sleeps } of [
+          { signal: 'SIGINT', exit: 130, sleeps: 303 },
+          { signal: 'SIGHUP', exit: 129, sleeps: 304 },
+        ] as const) {
+          const up = join(gate.repo.gitroot, `at-work-${signal}`);
+          const { gate: child, said } = gate.start({
+            skill: TESTDB,
+            does: `setsid sleep ${sleeps} > /dev/null & echo > '${up}'; sleep 60`,
+          });
+          await getUntilSo(() => existsSync(up));
+          child.kill(signal);
+          expect(await said).toMatchObject({
+            exit,
+            verdicts: ['began', 'cancelled interrupted'],
+          });
+        }
+        await expectUp(gate, [
+          'sleep 301',
+          'sleep 302',
+          'sleep 303',
+          'sleep 304',
+        ]);
         expect(strikesOf(gate, 'call')).toEqual([]);
       });
     });

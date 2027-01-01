@@ -452,5 +452,24 @@ describe('init.mechs.faults.acceptance', () => {
         }
       });
     });
+
+    when('[t2] `actors.yml` itself has a typo', () => {
+      const said = useBeforeAll(async () => {
+        const units = repo.getAllUnits();
+        repo.put(join('.agent', 'actors.yml'), ['actor: [']);
+        return { units, first: await stop(repo, 'first') };
+      });
+
+      then('a stop names the file, and the one cure for it', () => {
+        expect(isRefused(said.first)).toEqual(true);
+        expect(asWords(said.first)).toContain('.agent/actors.yml');
+        expect(asWords(said.first)).toContain('rhx init');
+        expect(repo.asPlain(asWords(said.first))).toMatchSnapshot();
+      });
+      then('what was installed stays', () => {
+        expect(repo.getAllUnits()).toEqual(said.units);
+        expect(said.units.length).toBeGreaterThan(0);
+      });
+    });
   });
 });

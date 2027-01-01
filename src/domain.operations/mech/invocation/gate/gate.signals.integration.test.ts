@@ -196,6 +196,22 @@ describe('mech.gate, at a terminal', () => {
         expect(record.outcome).toMatchObject({ how: 'ended', exit: 0 });
       });
     });
+    when('[t4] its terminal is closed', () => {
+      const gate = useGateWith('signals-closed', '{ time: { wall: PT1M } }');
+
+      then('all of it is gone, and no one is struck', async () => {
+        const { pty } = await typeCall(gate, {
+          does: 'setsid sleep 60 & echo at work; sleep 60',
+        });
+        pty.kill('SIGHUP');
+        const record = await getOneRecordOnce(gate);
+        expect(record).toMatchObject({
+          outcome: { how: 'cancelled', cause: 'interrupted' },
+          strike: null,
+        });
+        expect(gate.getAllPids()).toEqual([]);
+      });
+    });
   });
 
   given('[case2] a skill that no budget reaches', () => {
@@ -213,6 +229,23 @@ describe('mech.gate, at a terminal', () => {
           cause: 'interrupted',
         });
         expect(record.report?.cleanup.left).toEqual(['sleep 60']);
+        expect(gate.getAllPids().length).toEqual(1);
+      });
+    });
+    when('[t1] its terminal is closed', () => {
+      const gate = useGateWith('signals-free-closed', null);
+
+      then('it ends, and what it detached goes on, as today', async () => {
+        const { pty } = await typeCall(gate, {
+          does: 'setsid sleep 61 > /dev/null 2>&1 & echo at work; sleep 60',
+        });
+        pty.kill('SIGHUP');
+        const record = await getOneRecordOnce(gate);
+        expect(record).toMatchObject({
+          outcome: { how: 'cancelled', cause: 'interrupted' },
+          strike: null,
+        });
+        expect(record.report?.cleanup.left).toEqual(['sleep 61']);
         expect(gate.getAllPids().length).toEqual(1);
       });
     });

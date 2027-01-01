@@ -11,7 +11,14 @@ import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 import { setMechInvocationAged } from '@/blackbox/.test/infra/setMechInvocationAged';
 import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
 
-import { chmodSync, existsSync, rmSync, symlinkSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 jest.setTimeout(420_000);
@@ -151,6 +158,22 @@ describe('roles.triggs.socks.acceptance', () => {
             strike: null,
           },
         ]);
+      });
+      then('no one else on the box, and no network, can reach it', () => {
+        const units = join(repo.home, '.config', 'systemd', 'user');
+        const [unit = '', ...others] = repo
+          .getAllUnits()
+          .filter((name) => name.endsWith('.socket'));
+        expect(others).toEqual([]);
+        const listens = readFileSync(join(units, unit), 'utf8')
+          .split('\n')
+          .flatMap((line) => /^Listen\w+=(.*)$/.exec(line)?.[1] ?? []);
+        const [at = '', ...more] = listens;
+        expect(more).toEqual([]);
+        const runtime = process.env['XDG_RUNTIME_DIR'] ?? '';
+        const stat = statSync(at.replace('%t', runtime));
+        expect(stat.isSocket()).toEqual(true);
+        expect(stat.mode & 0o777).toEqual(0o600);
       });
       then('the same one again is a repeat, and runs naught', async () => {
         const again = await sock.send('gh:1');
@@ -895,6 +918,54 @@ describe('roles.triggs.socks.acceptance', () => {
         await sock.untilIt('gh:behind', 'served');
         const said = await stop('000000000026');
         expect(said).toMatchObject({ exit: 0, stderr: '' });
+      });
+    });
+  });
+
+  given('[case9] a skill that is full, beside one that exits 2', () => {
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-socks-beside',
+        skills: { 'git.review': GIT_REVIEW },
+        mech: asMech({}),
+      });
+      made.putRole(CREW, {
+        skills: { 'sail.log': 'cat >> sailed\nexit 2' },
+        mech: [
+          'triggs:',
+          '  sock:',
+          `    - source: rhx get ${SOCK} --output echo`,
+          '      filter: null',
+          '      invoke: rhx sail.log',
+        ],
+      });
+      expect((await made.rhx(['init'])).exit).toEqual(0);
+      return made;
+    });
+    afterAll(() => repo.teardown());
+    const sock = asSockOf(() => repo);
+    const getEvent = async (): Promise<string> =>
+      (await repo.rhx(['get', SOCK, '--exid', 'gh:1'])).stdout;
+
+    when('[t0] each is due one event', () => {
+      then('one waits with no try used, and one reads failed', async () => {
+        const peer = await sock.takePlace();
+        expect((await sock.send('gh:1')).exit).toEqual(0);
+        await getUntilSoWithin(async () => {
+          const text = await getEvent();
+          return text.includes('exit 2') && text.includes('its role is full');
+        });
+        const said = await getEvent();
+
+        // a line per entry, below the event's own: `├─ sail.log · failed · 1 try · exit 2`
+        const lineOf = (skill: string): string =>
+          said.split('\n').find((line) => line.includes(`─ ${skill} · `)) ?? '';
+        expect(lineOf('sail.log')).toContain('failed · 1 try · exit 2');
+        expect(lineOf('git.review')).toContain('kept');
+        expect(lineOf('git.review')).not.toMatch(/\d (try|tries)/);
+        await peer.letGo();
+        await getUntilSoWithin(() => repo.read('reviewed').includes('gh:1'));
+        expect(repo.read('sailed').split('"exid"')).toHaveLength(2);
       });
     });
   });

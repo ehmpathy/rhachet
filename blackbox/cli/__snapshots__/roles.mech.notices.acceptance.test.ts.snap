@@ -72,3 +72,23 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 `;
 
 exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t6] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"⚡ 1 left alive by the shell of this clone, with no budget on it\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>\\n"}"`;
+
+exports[`roles.mech.notices.acceptance given: [case3] a disk that takes no write when: [t0] a skill goes past its wall then: it is ended all the same, and names what was lost 1`] = `
+"💥 MalfunctionError: tide.wait was cancelled at its budget, but its strike could not be written
+   ├─ skill = skill://repo=.this/role=any/skill=tide.wait
+   ├─ trigg = call
+   ├─ key = time.wall PT2S, from its role's budget.per.default, since it has no budget of its own · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ dir = <tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine
+   ├─ cause = EACCES: permission denied, mkdir '<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine'
+   ├─ to cure that: clear space on that disk, and the next strike lands as usual
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill tide.wait
+      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+💥 MalfunctionError: a record of tide.wait could not be written
+   ├─ skill = skill://repo=.this/role=any/skill=tide.wait
+   ├─ dir = <home>/.rhachet/ledger
+   ├─ cause = EACCES: permission denied, open '<home>/.rhachet/ledger/<day>.jsonl'
+   └─ fix: clear space on that disk; the next record lands as usual
+"
+`;

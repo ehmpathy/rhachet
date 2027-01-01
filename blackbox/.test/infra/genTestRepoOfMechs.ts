@@ -201,24 +201,27 @@ export const genTestRepoOfMechs = (input: {
   /**
    * a wake of a cron, by the very unit its timer starts, with its last tick so many periods ago
    *
-   * .note = for a `cron://P1W` alone: its own timer comes on a monday at midnight, and not as a test runs
+   * .note = for a long period alone: its own timer comes at a midnight, and not as a test runs
    */
   const wakeWeekly = (of: {
     weeks: number;
     wait: 'till-it-ends' | 'naught';
     skill?: string;
+
+    /** its period, `P1W` where left out */
+    period?: 'P1W' | 'P1D';
   }): void => {
     const timers = getAllUnits().filter((name) => {
       if (!name.endsWith('.timer')) return false;
       const text = readFileSync(join(units, name), 'utf8');
       return (
-        text.includes('\nAddress=cron://P1W\n') &&
+        text.includes(`\nAddress=cron://${of.period ?? 'P1W'}\n`) &&
         text.includes(`skill=${of.skill ?? ''}`)
       );
     });
     const [timer, ...others] = timers;
     if (!timer || others.length > 0)
-      throw new MalfunctionError('not one weekly cron is installed', {
+      throw new MalfunctionError('not one cron of that period is installed', {
         timers,
       });
     const unit = timer.replace(/\.timer$/, '');
@@ -348,6 +351,7 @@ export const genTestRepoOfMechs = (input: {
         .replace(/alive since [^,\n]+, \d[\dhms. ]*/g, 'alive since <when>, <age>')
         .replace(/\b[\d.]+s of time/g, '<span> of time')
         .replace(/back to \d{4}-\d\d-\d\d/g, 'back to <day>')
+        .replace(/ledger\/\d{4}-\d\d-\d\d\.jsonl/g, 'ledger/<day>.jsonl')
         .replace(/measured [\d.]+s/g, 'measured <span>')
         .replace(/measured [KMG]iB [\d.]+/g, 'measured <size>')
         .replace(/at [\d.]+s of wall/g, 'at <span> of wall')
