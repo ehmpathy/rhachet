@@ -129,6 +129,8 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
 ✨ hooks
    └─ 1 created
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 

@@ -172,11 +172,12 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
       );
 
       // the fixture plants a role dir with no package behind it, so the hook discovery that
-      //   follows the render cannot load `rhachet-roles-fixturepkg` and exits 1. a real linked
-      //   role has its package; the render and its receipt run before that discovery
+      //   follows the render cannot load `rhachet-roles-fixturepkg`: it says so, and the init goes on.
+      //   a real linked role has its package; the render and its receipt run before that discovery
       then('the rerender is never refused on the defect: its one fault is the fixture package', () => {
         expect(run.stderr).not.toContain('ConstraintError');
-        expect(run.stdout).toContain("Cannot find module 'rhachet-roles-fixturepkg'");
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('rhachet-roles-fixturepkg is not installed here');
         expect(run.stdout).toContain('✨ hooks');
       });
 

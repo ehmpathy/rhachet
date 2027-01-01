@@ -4,6 +4,9 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
 "📚 roles linked anew, to the packages installed now
    └─ test-repo/tester
 
+🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
 
 🔧 init 1 role(s)...
 
@@ -31,8 +34,6 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
@@ -112,6 +113,9 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
 "📚 roles linked anew, to the packages installed now
    └─ test-repo/norack
 
+🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
 
 🔧 init 1 role(s)...
 
@@ -136,8 +140,6 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
 
