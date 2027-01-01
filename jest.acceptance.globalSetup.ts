@@ -30,6 +30,13 @@ export default async (globalConfig: {
   );
   await setAutopruneForRun({ globalConfig });
 
+  // npm names a release as `latest` minutes before it serves the file (#978). a one-day release age
+  // makes pnpm skip a release that young, so `@latest` falls back to the newest settled one.
+  // set before the fork, so each worker and each cli a suite spawns inherits it. measured on pnpm
+  // 10.24.0: `rhachet@latest` landed the newest release past the age, and an exact pin to a younger
+  // one failed loud with ERR_PNPM_NO_MATCHING_VERSION
+  process.env.npm_config_minimum_release_age = '1440';
+
   // source api keys into process.env
   const { keyrack } = await import('rhachet/keyrack');
   keyrack.source({ env: 'test', owner: 'ehmpath', mode: 'lenient' });

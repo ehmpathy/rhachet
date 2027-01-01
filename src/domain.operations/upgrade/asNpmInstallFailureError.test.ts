@@ -296,6 +296,54 @@ describe('asNpmInstallFailureError', () => {
     });
   });
 
+  given('[case4b] a release npm names and does not yet serve', () => {
+    // 🚨 the false cure this replaces: *"a requested package does not exist — check how
+    //   rhachet is spelt"*, read by a human whose name is spelt right (run 53004349761)
+    when('[t0] the classifier named it release-unserved', () => {
+      const error = asNpmInstallFailureError({
+        kind: 'release-unserved',
+        target: 'local',
+        packageManager: 'pnpm',
+        exitCode: 1,
+        output:
+          'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404',
+        packages: ['rhachet', 'rhachet-roles-ehmpathy'],
+        shellPresence: 'absent',
+      });
+
+      then('it is a MALFUNCTION, exit 1 — a retry cures it', () => {
+        expect(error).toBeInstanceOf(MalfunctionError);
+        expect(asExitCode(error)).toEqual(1);
+      });
+
+      then('the sentence names the release, and what is true of it', () => {
+        expect(asSentence(error)).toContain(
+          'rhachet@1.55.3 is published, and npm does not serve its file yet',
+        );
+      });
+
+      then('the hint says to retry in fifteen minutes', () => {
+        expect(asSentence(error)).toContain(
+          'retry `rhx upgrade` in fifteen minutes',
+        );
+      });
+
+      then(
+        'it never claims the package is absent, nor asks to check a name',
+        () => {
+          expect(asSentence(error)).not.toContain('does not exist');
+          expect(asSentence(error)).not.toContain('is spelt');
+        },
+      );
+
+      then('the metadata carries the kind, the release and the log', () => {
+        expect(asMetadata(error).kind).toEqual('release-unserved');
+        expect(asMetadata(error).release).toEqual('rhachet@1.55.3');
+        expect(asMetadata(error).output).toContain('ERR_PNPM_FETCH_404');
+      });
+    });
+  });
+
   given('[case5] the two malfunction rows sit side by side', () => {
     when('[t0] a timeout and an unplaced exit are compared', () => {
       then('they carry the SAME exit code and DIFFERENT sentences', () => {
@@ -645,6 +693,16 @@ describe('asNpmInstallFailureError', () => {
         output:
           'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/…: Not Found',
         packages: ['rhachet-roles-bhrian@latest'],
+        shellPresence: 'absent',
+      }),
+      'release-unserved': asNpmInstallFailureError({
+        kind: 'release-unserved',
+        target: 'local',
+        packageManager: 'pnpm',
+        exitCode: 1,
+        output:
+          'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404',
+        packages: ['rhachet'],
         shellPresence: 'absent',
       }),
       'timed-out.shell-absent': asNpmInstallFailureError({

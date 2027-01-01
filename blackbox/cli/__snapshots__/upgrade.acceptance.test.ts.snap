@@ -35,6 +35,27 @@ exports[`rhachet upgrade given: [case2c] upgrade --roles mechanic::flow (a focus
 "
 `;
 
+exports[`rhachet upgrade given: [case2d] npm names a release whose tarball it does not yet serve when: [t0] rhachet upgrade meets the tarball 404 then: the failure a human reads is locked to a snapshot 1`] = `
+"ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404
+
+💥 MalfunctionError: pnpm install failed with exit code 1 — rhachet@1.55.3 is published, and npm does not serve its file yet
+
+{
+  "hint": "a release minutes old is not yet on every npm mirror — retry \`rhx upgrade\` in fifteen minutes",
+  "kind": "release-unserved",
+  "release": "rhachet@1.55.3",
+  "installExitCode": 1,
+  "packages": [
+    "rhachet"
+  ],
+  "output": "$OUTPUT_MASKED"
+}
+
+[args] upgrade
+
+"
+`;
+
 exports[`rhachet upgrade given: [case3] upgrade --help when: [t0] rhachet upgrade --help then: stdout matches snapshot 1`] = `
 "Usage: rhachet upgrade [options]
 

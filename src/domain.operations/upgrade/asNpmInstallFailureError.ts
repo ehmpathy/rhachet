@@ -2,6 +2,7 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
 import type { NpmInstallFailureKind } from './asNpmInstallFailureKind';
 import type { NpmInstallShellPresence } from './asNpmInstallShellPresence';
+import { asReleaseFromTarball404 } from './asReleaseFromTarball404';
 import { INSTALL_TIMEOUT_MS, type NpmInstallTarget } from './execNpmInstall';
 
 /**
@@ -40,6 +41,7 @@ const asInstallExitWords = (exitCode: number | null): string =>
  *   |--------------------|-------------|------|-----------|
  *   | permission-denied  | constraint  | 2    | caller — elevate, or own the prefix |
  *   | package-absent     | constraint  | 2    | caller — correct the slug |
+ *   | release-unserved   | malfunction | 1    | retry — npm serves the file in minutes |
  *   | timed-out          | malfunction | 1    | retry — it may be transient |
  *   | unclassified       | malfunction | 1    | us        |
  *   | build-gate-blocked | (unreachable here) | — | nobody — it is not a failure |
@@ -143,6 +145,33 @@ export const asNpmInstallFailureError = (input: {
         packages: input.packages,
         output: asOutputTail(input.output),
         hint,
+      },
+    );
+  }
+
+  // a release npm names and does not yet serve: the package exists and its name is spelt
+  // right, so the fix is to wait, never to check a slug.
+  // .why malfunction = the caller did no wrong, and a retry cures it
+  //   (rule.require.exit-code-semantics)
+  if (input.kind === 'release-unserved') {
+    // the classifier read this same line to place the kind, so it is present here. an absent
+    // release would be our defect, and fails loud rather than name a guess
+    const release = asReleaseFromTarball404({ output: input.output });
+    if (release === null)
+      return new MalfunctionError(
+        'release-unserved was classified, and no tarball 404 names its release',
+        { kind: input.kind, output: asOutputTail(input.output) },
+      );
+
+    return new MalfunctionError(
+      `${input.packageManager} ${where} failed ${asInstallExitWords(input.exitCode)} — ${release} is published, and npm does not serve its file yet`,
+      {
+        kind: input.kind,
+        release,
+        installExitCode: input.exitCode,
+        packages: input.packages,
+        output: asOutputTail(input.output),
+        hint: 'a release minutes old is not yet on every npm mirror — retry `rhx upgrade` in fifteen minutes',
       },
     );
   }
