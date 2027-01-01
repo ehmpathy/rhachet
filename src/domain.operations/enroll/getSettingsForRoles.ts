@@ -1,5 +1,5 @@
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
-import { isHookOfRepoModSweep } from '@src/domain.operations/mods/isHookOfRepoModSweep';
+import { isHookOfRepoSweep } from '@src/domain.operations/mods/isHookOfRepoSweep';
 
 import { isHookAuthorOfEnrolledRoles } from './isHookAuthorOfEnrolledRoles';
 
@@ -13,13 +13,12 @@ import { isHookAuthorOfEnrolledRoles } from './isHookAuthorOfEnrolledRoles';
  * .note = real hook structure: { matcher: "*", hooks: [{ author: "repo=X/role=Y", ... }] }
  * .note = inner hooks are matched by author field; entries with no match are dropped
  * .note = permissions and every non-hook key are retained via spread
- * .note = a mod-armed stop sweep rides every actor (`isHookOfRepoModSweep`): a mod fault is the
- *   repo's, so a seat that holds no `.this` role is told of it at its stop too
+ * .note = the stop sweep rides every actor (`isHookOfRepoSweep`): it is the repo's, whoever carries
+ *   it and whatever arms it, so a seat that enrolls no `.this` role is told of a fault at its stop too
  */
 export const getSettingsForRoles = (input: {
   settings: ClaudeCodeSettings;
   roles: string[];
-  isArmedByMods: boolean;
 }): ClaudeCodeSettings => {
   const { settings, roles } = input;
 
@@ -47,12 +46,8 @@ export const getSettingsForRoles = (input: {
           if (isHookAuthorOfEnrolledRoles({ author, roles }) === true)
             return true;
 
-          // a mod-armed stop sweep rides every actor, whatever its roles
-          return isHookOfRepoModSweep({
-            author,
-            command: hook.command,
-            isArmedByMods: input.isArmedByMods,
-          });
+          // the stop sweep rides every actor, whatever its roles
+          return isHookOfRepoSweep({ author, command: hook.command });
         });
 
         // drop the entry entirely when no inner hook survived

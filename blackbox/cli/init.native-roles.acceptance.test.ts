@@ -419,9 +419,7 @@ describe('rhachet init and enroll — a native role no one names (requirements c
           for (const args of [
             ['init', '--hooks', '--roles', 'alpha/surfer'],
             ['enroll', 'claude'],
-            // the test adapter writes a flat hook entry, which a second `--hooks` sync cannot
-            //   read back; the second init re-derives the actors with no hook sync
-            ['init', '--roles', 'alpha/surfer'],
+            ['init', '--hooks', '--roles', 'alpha/surfer'],
             ['enroll', 'claude'],
           ])
             runs.push(
@@ -479,6 +477,79 @@ describe('rhachet init and enroll — a native role no one names (requirements c
         });
       },
     ),
+  );
+
+  // .note = the control of [case7] and [case8]: the same repo, plus one hook of a native role no
+  //   enroll boots, which is no sweep. the check must refuse it, or a clean pass above proves naught
+  given(
+    '[case9] a repo with no manifest and a budgeted `.this/alpha`, plus a hook of the unenrolled `.this/side`',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
+        await putNativeRoleAny({ repo: one.path });
+        await putNativeRoleAlphaBudgeted({ repo: one.path });
+        await putNativeRoleSide({ repo: one.path });
+        await putBrainAdapterOfTest({ repo: one.path });
+        return { path: one.path, stubPath: setupStubBrainPath({ dir: one.path }) };
+      });
+
+      const result = useBeforeAll(async () => {
+        const init = await invoke({
+          args: ['init', '--hooks', '--roles', 'alpha/surfer'],
+          cwd: repo.path,
+        });
+        const pathSettings = path.join(
+          repo.path,
+          '.agent',
+          '.actors',
+          'actor.via.repo=ambient',
+          'brain',
+          '.claude',
+          'settings.of.repo.json',
+        );
+        const settings = JSON.parse(await fs.readFile(pathSettings, 'utf8')) as {
+          hooks: Record<string, unknown[]>;
+        };
+        settings.hooks.SessionStart = [
+          ...(settings.hooks.SessionStart ?? []),
+          {
+            matcher: '*',
+            hooks: [
+              {
+                type: 'command',
+                command: 'echo side-hook',
+                author: 'repo=.this/role=side',
+              },
+            ],
+          },
+        ];
+        await fs.writeFile(pathSettings, JSON.stringify(settings, null, 2));
+        const enrolled = await invoke({
+          args: ['enroll', 'claude'],
+          cwd: repo.path,
+          env: { PATH: repo.stubPath },
+        });
+        return { init, enrolled };
+      });
+
+      when('[t0] a bare enroll is run over the repo actor that names `.this/side` in a hook', () => {
+        then('init exits 0', () => {
+          expect(result.init.status).toEqual(0);
+        });
+
+        then('the enroll is refused, for the hook of a role it did not enroll', () => {
+          expect(result.enrolled.status).not.toEqual(0);
+          expect(result.enrolled.stderr).toContain(
+            'a clone would load hooks from roles it is not enrolled in',
+          );
+          expect(result.enrolled.stderr).toContain('repo=.this/role=side');
+        });
+
+        then('the refusal names the hook of `.this/side`, and never the sweep of `.this/alpha`', () => {
+          expect(result.enrolled.stderr).not.toContain('repo=.this/role=alpha');
+        });
+      });
+    },
   );
 
   // .note = the third test of the wish, through the cli: a manifest that names a native role

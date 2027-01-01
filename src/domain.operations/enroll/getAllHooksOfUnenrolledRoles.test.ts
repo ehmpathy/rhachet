@@ -52,7 +52,6 @@ describe('getAllHooksOfUnenrolledRoles', () => {
             getAllHooksOfUnenrolledRoles({
               settings,
               roles: ['mechanic', 'architect-ops'],
-              isArmedByMods: false,
             }),
           ).toEqual([
             { event: 'SessionStart', author: 'repo=bhrain/role=driver' },
@@ -71,7 +70,6 @@ describe('getAllHooksOfUnenrolledRoles', () => {
             getAllHooksOfUnenrolledRoles({
               settings,
               roles: ['driver', 'mechanic', 'architect'],
-              isArmedByMods: false,
             }),
           ).toEqual([
             { event: 'Stop', author: 'repo=ehmpathy/role=architect-ops' },
@@ -88,7 +86,6 @@ describe('getAllHooksOfUnenrolledRoles', () => {
           getAllHooksOfUnenrolledRoles({
             settings: {},
             roles: [],
-            isArmedByMods: false,
           }),
         ).toEqual([]);
       });
@@ -102,7 +99,6 @@ describe('getAllHooksOfUnenrolledRoles', () => {
           getAllHooksOfUnenrolledRoles({
             settings,
             roles: ['mechanic::flow', 'driver', 'architect-ops'],
-            isArmedByMods: false,
           }),
         ).toEqual([]);
       });
@@ -128,29 +124,42 @@ describe('getAllHooksOfUnenrolledRoles', () => {
       },
     };
 
-    when('[t0] a mod arms it, and the clone holds no `.this` role', () => {
+    when('[t0] the clone has no `.this` role', () => {
       then('🔴 it is no leak: the sweep rides every actor', () => {
         expect(
           getAllHooksOfUnenrolledRoles({
             settings: settingsSweep,
             roles: ['surfer'],
-            isArmedByMods: true,
           }),
         ).toEqual([]);
       });
     });
 
     when(
-      '[t1] only a budget arms it, and the clone holds no `.this` role',
+      '[t1] a `.this` hook that is no sweep, and the clone has no `.this` role',
       () => {
         then('it is reported, as any foreign role hook', () => {
           expect(
             getAllHooksOfUnenrolledRoles({
-              settings: settingsSweep,
+              settings: {
+                hooks: {
+                  Stop: [
+                    {
+                      matcher: '*',
+                      hooks: [
+                        {
+                          type: 'command',
+                          command: 'echo side-hook',
+                          author: 'repo=.this/role=side',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
               roles: ['surfer'],
-              isArmedByMods: false,
             }),
-          ).toEqual([{ event: 'Stop', author: 'repo=.this/role=any' }]);
+          ).toEqual([{ event: 'Stop', author: 'repo=.this/role=side' }]);
         });
       },
     );

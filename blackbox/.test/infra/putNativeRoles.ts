@@ -78,21 +78,17 @@ export const putNativeRoleSurfer = async (input: { repo: string }): Promise<void
   });
 
 /**
- * .what = the test brain adapter, so `rhx init --hooks` writes the roles' hooks into the repo actor
+ * .what = a test brain adapter that writes hooks in claude's real shape, so `rhx init --hooks`
+ *         writes the roles' hooks into the repo actor
  * .why = a fixture with no brain adapter writes no hook, and the stop sweep never lands. the adapter
- *        is the one the boot-guard fixture ships, copied beside the repo's package roles
+ *        of the boot-guard fixture writes flat entries, with no `hooks` array and no author on a
+ *        hook, so a check that reads `entry.hooks` and `hook.author` meets none of them. this one
+ *        nests each hook and names its author, as `rhachet-brains-anthropic` does
  */
 export const putBrainAdapterOfTest = async (input: {
   repo: string;
 }): Promise<void> => {
-  const dirSource = path.join(
-    __dirname,
-    '..',
-    'assets',
-    'with-boot-guard-custom',
-    'node_modules',
-    'rhachet-brains-test',
-  );
+  const dirSource = path.join(__dirname, '..', 'assets', 'brains-test-claude-shape');
   await fs.cp(
     dirSource,
     path.join(input.repo, 'node_modules', 'rhachet-brains-test'),

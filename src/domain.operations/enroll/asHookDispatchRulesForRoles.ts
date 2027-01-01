@@ -1,20 +1,19 @@
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
-import { isHookOfRepoModSweep } from '@src/domain.operations/mods/isHookOfRepoModSweep';
+import { isHookOfRepoSweep } from '@src/domain.operations/mods/isHookOfRepoSweep';
 
 import { isHookAuthorOfEnrolledRoles } from './isHookAuthorOfEnrolledRoles';
 
 /**
- * .what = the rules authored by the given enrolled roles, plus the mod-armed stop sweep
+ * .what = the rules authored by the given enrolled roles, plus the stop sweep
  * .why = an actor's dispatcher runs its own roles' rules alone — the narrow `getSettingsForRoles`
- *   applies to settings hooks, applied to manifest rows, through the same predicates
+ *   applies to settings hooks, applied to manifest entries, through the same predicates
  *
- * .note = a mod-armed sweep rides every actor (`isHookOfRepoModSweep`): a mod fault is the repo's,
- *   so a seat that holds no `.this` role is told of it at its stop too
+ * .note = the sweep rides every actor (`isHookOfRepoSweep`): it is the repo's, whoever carries it
+ *   and whatever arms it, so a seat that enrolls no `.this` role is told of a fault at its stop too
  */
 export const asHookDispatchRulesForRoles = (input: {
   rules: HookDispatchRule[];
   roles: string[];
-  isArmedByMods: boolean;
 }): HookDispatchRule[] =>
   input.rules.filter(
     (rule) =>
@@ -22,9 +21,5 @@ export const asHookDispatchRulesForRoles = (input: {
         author: rule.author,
         roles: input.roles,
       }) === true ||
-      isHookOfRepoModSweep({
-        author: rule.author,
-        command: rule.command,
-        isArmedByMods: input.isArmedByMods,
-      }),
+      isHookOfRepoSweep({ author: rule.author, command: rule.command }),
   );
