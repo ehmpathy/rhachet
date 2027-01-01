@@ -1,4 +1,5 @@
 import {
+  appendFileSync,
   chmodSync,
   existsSync,
   mkdirSync,
@@ -11,8 +12,7 @@ import {
 } from 'node:fs';
 import { hostname } from 'node:os';
 import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { spawn, spawnSync } from 'node:child_process';
 import { MalfunctionError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -25,7 +25,10 @@ import {
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 import { killKeyrackDaemonForTests } from '@/blackbox/.test/infra/killKeyrackDaemonForTests';
 import { maskKeyrackGrantVolatiles } from '@/blackbox/.test/infra/maskKeyrackGrantVolatiles';
-import { getOneAwsSsoLoginSlot } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/getOneAwsSsoLoginSlot';
+import {
+  type AwsSsoOidcStubTokenAnswer,
+  genAwsSsoOidcStub,
+} from '@src/.test/infra/genAwsSsoOidcStub';
 
 /**
  * .what = path to mock aws CLI executable
@@ -86,7 +89,150 @@ const envWithMockAws = (home: string) => ({
   WAYLAND_DISPLAY: undefined,
   BROWSER: undefined,
   SESSIONNAME: undefined,
+  // the last good minute prints in the box's zone; one zone keeps every snapshot alike
+  TZ: 'UTC',
+  // keyrack's own device-code login asks sso-oidc, which no mock cli can intercept; a closed local
+  //   port means no case reaches the real aws, and a case that needs a portal sets its own stub
+  AWS_ENDPOINT_URL_SSO_OIDC: 'http://127.0.0.1:1',
 });
+
+/**
+ * .what = the env of a case whose subject is what follows a login, not the login itself
+ * .why = on a box that can open a browser, the aws cli runs the login, and the mock cli approves
+ *        it at once; a headless box needs a human per device code, so no one run completes there
+ */
+const envWithMockAwsBrowser = (home: string) => ({
+  ...envWithMockAws(home),
+  SSH_CONNECTION: undefined,
+  SSH_TTY: undefined,
+  DISPLAY: ':99',
+  BROWSER: 'true',
+});
+
+/**
+ * .what = an approved sso token, as the stub issues it
+ */
+const TOKEN_APPROVED: AwsSsoOidcStubTokenAnswer = {
+  accessToken: 'stub-access-token-sentinel',
+  expiresInSeconds: 28_800,
+  refreshToken: null,
+};
+
+/**
+ * .what = a local sso-oidc portal for one case, whose each issued token moves the mock aws on
+ * .why = keyrack runs the device-code login itself, so the portal a headless case meets is this
+ *        stub; an issued token is the login the mock aws counts, so its sts reads the next stage
+ *
+ * .note = every cli call made while the stub lives must be async: a spawnSync freezes the event
+ *         loop the stub answers on, and the cli would wait on a portal that cannot reply
+ */
+const useOidcStub = (input: {
+  stateFile: () => string;
+  expiresInSeconds?: number;
+}) => {
+  const stub = useBeforeAll(async () =>
+    genAwsSsoOidcStub({
+      expiresInSeconds: input.expiresInSeconds,
+      onTokenIssued: () => appendFileSync(input.stateFile(), 'x'),
+    }),
+  );
+  afterAll(async () => stub.close());
+  return stub;
+};
+
+/**
+ * .what = the env of a headless case: the mock aws, and the stub as the sso-oidc endpoint
+ */
+const envWithOidcStub = (input: {
+  home: string;
+  stub: { endpoint: string };
+}) => ({
+  ...envWithMockAws(input.home),
+  AWS_ENDPOINT_URL_SSO_OIDC: input.stub.endpoint,
+  // the session is the token keyrack wrote: none cached reads as none, as the real cli reads it
+  MOCK_AWS_IDENTITY_NEEDS_TOKEN: '1',
+});
+
+/**
+ * .what = the re-run a detached run printed, as a robot would paste it, as argv for the cli
+ * .why = proves the hint itself is the command that finishes the journey
+ */
+const getRerunArgsFromStdout = (input: { stdout: string }): string[] => {
+  const [, rerun] =
+    input.stdout.match(/└─ then(?:, at [^,\n]+, approved or not)?: (rhx [^\n]+)\n/) ?? [];
+  if (!rerun)
+    throw new MalfunctionError('the prior run printed no re-run hint', {
+      stdout: input.stdout,
+    });
+  // drop only the `rhx` bin; the rest is the argv the cli receives
+  const [, ...args] = rerun.split(' ');
+  return args;
+};
+
+/**
+ * .what = spawn a command without a block of the event loop, as spawnSync would
+ * .why = the pty cases wait on the stub, which answers only while this loop turns
+ */
+const spawnAsync = (input: {
+  command: string;
+  args: string[];
+  cwd: string;
+  env: Record<string, string | undefined>;
+  timeoutMs: number;
+}): Promise<{ status: number | null; stdout: string; stderr: string }> =>
+  new Promise((done, fail) => {
+    const child = spawn(input.command, input.args, {
+      cwd: input.cwd,
+      env: input.env,
+      timeout: input.timeoutMs,
+      killSignal: 'SIGKILL',
+    });
+    // .note = deliberate mutation: a child streams its output over time
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString('utf-8')));
+    child.stderr.on('data', (chunk: Buffer) => (stderr += chunk.toString('utf-8')));
+    child.once('error', fail);
+    child.once('close', (status) => done({ status, stdout, stderr }));
+  });
+
+/**
+ * .what = the pids of every live login process a case's cli left: each process that carries the
+ *         case's stub endpoint in its env, save the keyrack daemon
+ * .why = the wish's invariant: once `keyrack unlock` exits, no process of its login is alive. the
+ *        env is the mark, since a child inherits it whatever its argv; the daemon is keyrack's
+ *        broker, which outlives every unlock by design, and is no part of the login
+ */
+const getPidsOfLoginAlive = (input: { endpoint: string }): number[] => {
+  const mark = `AWS_ENDPOINT_URL_SSO_OIDC=${input.endpoint}`;
+  const readOrNull = (path: string): string | null => {
+    try {
+      return readFileSync(path, 'utf-8');
+    } catch (error) {
+      // the process ended between the list and the read (ENOENT, ESRCH), or it is another
+      //   user's, which no cli of this case can have spawned (EACCES, EPERM)
+      const code = (error as NodeJS.ErrnoException).code ?? '';
+      if (['ENOENT', 'ESRCH', 'EACCES', 'EPERM'].includes(code))
+        return null;
+      throw error;
+    }
+  };
+  return Array.from(
+    readdirSync('/proc')
+      .filter((name) => /^\d+$/.test(name))
+      .filter((pid) => Number(pid) !== process.pid)
+      .filter((pid) => {
+        const environ = readOrNull(`/proc/${pid}/environ`);
+        const cmdline = readOrNull(`/proc/${pid}/cmdline`);
+        if (environ === null || cmdline === null) return false;
+        return (
+          environ.split('\0').includes(mark) &&
+          !cmdline.includes('startKeyrackDaemon')
+        );
+      }),
+    Number,
+  );
+};
 
 /**
  * .what = the dir keyrack caches aws exports in, under a given HOME
@@ -204,7 +350,9 @@ const asHostSnapshotSafe = (text: string): string =>
     .split(hostname())
     .join('__HOSTNAME__')
     // an iso stamp (a cached sso token's expiry) is masked, so no snapshot holds a clock value
-    .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, '__TIMESTAMP__');
+    .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, '__TIMESTAMP__')
+    // the last good minute of a device code moves with the clock
+    .replace(/at \d{2}:\d{2} UTC, approved or not/g, 'at __HH:MM__ UTC, approved or not');
 
 /**
  * .what = a temp repo whose AWS_PROFILE key points at an sso-session profile, set as alice
@@ -1227,9 +1375,10 @@ describe('keyrack vault aws.config', () => {
 
     /**
      * .what = env vars for mock aws PATH override (case-local alias)
-     * .why = all commands in this case need mock aws on PATH and isolated HOME
+     * .why = all commands in this case need mock aws on PATH and isolated HOME; the wizard's
+     *        login runs where the mock cli approves it at once, a box with a browser
      */
-    const envMockAws = () => envWithMockAws(repo.path);
+    const envMockAws = () => envWithMockAwsBrowser(repo.path);
 
     when('[t0] keyrack set --vault aws.config via guided wizard (pseudo-TTY)', () => {
       const result = useBeforeAll(async () => {
@@ -1638,7 +1787,7 @@ describe('keyrack vault aws.config', () => {
           args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
           cwd: repo.path,
           env: {
-            ...envWithMockAws(repo.path),
+            ...envWithMockAwsBrowser(repo.path),
             MOCK_AWS_IDENTITY_BEFORE: 'bob', // initial: bob cached
             MOCK_AWS_IDENTITY_AFTER: 'alice', // after re-auth: alice
             MOCK_AWS_STATE_FILE: stateFile,
@@ -1760,7 +1909,7 @@ describe('keyrack vault aws.config', () => {
             cwd: repo.path,
             env: {
               ...process.env,
-              ...envWithMockAws(repo.path),
+              ...envWithMockAwsBrowser(repo.path),
               MOCK_AWS_IDENTITY: 'alice', // valid session
             },
             timeout: 60000,
@@ -1893,7 +2042,7 @@ describe('keyrack vault aws.config', () => {
             cwd: repo.path,
             env: {
               ...process.env,
-              ...envWithMockAws(repo.path),
+              ...envWithMockAwsBrowser(repo.path),
               MOCK_AWS_IDENTITY: 'alice', // alice authenticates after cache clear
             },
             timeout: 60000,
@@ -2026,7 +2175,7 @@ describe('keyrack vault aws.config', () => {
           args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
           cwd: repo.path,
           env: {
-            ...envWithMockAws(repo.path),
+            ...envWithMockAwsBrowser(repo.path),
             // sts@login0 invalid → login → sts@login1 alice
             MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
             MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
@@ -2132,7 +2281,7 @@ describe('keyrack vault aws.config', () => {
           args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
           cwd: repo.path,
           env: {
-            ...envWithMockAws(repo.path),
+            ...envWithMockAwsBrowser(repo.path),
             // sts@login0 bob (mismatch) → login → sts@login1 bob (still wrong)
             // → recovery logout+login → sts@login2 alice (recovered)
             MOCK_AWS_IDENTITY_STAGES: 'bob,bob,alice',
@@ -2170,21 +2319,24 @@ describe('keyrack vault aws.config', () => {
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
 
-    // sts@login0 invalid → login (held open) → sts@login1 alice, once the hold ends
+    // sts@login0 invalid → the stub issues a token → sts@login1 alice
+    const stateFile = () => `${repo.path}/.mock-aws-stages`;
+    const stub = useOidcStub({ stateFile });
     const envUnlock = () => ({
-      ...envWithMockAws(repo.path),
+      ...envWithOidcStub({ home: repo.path, stub }),
       MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
-      MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-      MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
+      MOCK_AWS_STATE_FILE: stateFile(),
     });
 
-    const resultFirst = useBeforeAll(async () =>
-      invokeRhachetCliBinary({
+    const resultFirst = useBeforeAll(async () => {
+      const result = await invokeRhachetCliBinaryAsync({
         args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
         cwd: repo.path,
         env: envUnlock(),
-      }),
-    );
+      });
+      // read at once, before any later step could spawn aught
+      return { ...result, pidsOfLoginAlive: getPidsOfLoginAlive(stub) };
+    });
 
     when('[t0] keyrack unlock before the code is approved', () => {
       const result = resultFirst;
@@ -2193,11 +2345,15 @@ describe('keyrack vault aws.config', () => {
         expect(result.status).toEqual(2);
       });
 
-      then('output prints the code and the exact re-run', () => {
-        expect(result.stdout).toContain('MOCK-CODE');
+      then('no process of the login is alive once unlock exits', () => {
+        expect(result.pidsOfLoginAlive).toEqual([]);
+      });
+
+      then('output prints the code, the last good minute, and the exact re-run', () => {
+        expect(result.stdout).toContain(stub.sentinels.userCode);
         expect(result.stdout).toContain('not yet approved');
-        expect(result.stdout).toContain(
-          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
+        expect(result.stdout).toMatch(
+          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
         );
       });
 
@@ -2207,6 +2363,12 @@ describe('keyrack vault aws.config', () => {
         );
       });
 
+      then('the device code and client secret appear in no output', () => {
+        const output = result.stdout + result.stderr;
+        expect(output).not.toContain(stub.sentinels.deviceCode);
+        expect(output).not.toContain(stub.sentinels.clientSecret);
+      });
+
       then('stdout matches snapshot', () => {
         expect(asHostSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
@@ -2214,49 +2376,35 @@ describe('keyrack vault aws.config', () => {
 
     when('[t1] keyrack unlock again, after the code is approved', () => {
       const result = useBeforeAll(async () => {
-        // the held login completes in the background while no keyrack process waits;
-        // the mock marks the state file once it has, so poll that mark, bounded
-        const stateFile = `${repo.path}/.mock-aws-stages`;
-        const deadlineMs = Date.now() + 20_000;
-        while (
-          !(existsSync(stateFile) && readFileSync(stateFile, 'utf-8').length > 0)
-        ) {
-          if (Date.now() > deadlineMs)
-            throw new MalfunctionError('the held mock login never completed', {
-              stateFile,
-            });
-          await new Promise((done) => setTimeout(done, 100));
-        }
-
-        // re-run the literal hint the first run printed, as a robot would paste it
-        const [, rerun] =
-          resultFirst.stdout.match(/└─ then: (rhx [^\n]+)\n/) ?? [];
-        if (!rerun)
-          throw new MalfunctionError('the first run printed no re-run hint', {
-            stdout: resultFirst.stdout,
-          });
-        // drop only the `rhx` bin; the rest is the argv the cli receives
-        const [, ...args] = rerun.split(' ');
-        return invokeRhachetCliBinary({
-          args,
+        // the sponsor approves; the re-run waits out the ask interval, as aws asks of a poller
+        stub.setTokenAnswers([TOKEN_APPROVED]);
+        await new Promise((done) => setTimeout(done, 1_100));
+        return invokeRhachetCliBinaryAsync({
+          args: getRerunArgsFromStdout(resultFirst),
           cwd: repo.path,
           env: envUnlock(),
         });
-      });
-
-      then('the re-run hint named the one key', () => {
-        expect(resultFirst.stdout).toContain(
-          'then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
-        );
       });
 
       then('exits with status 0', () => {
         expect(result.status).toEqual(0);
       });
 
-      then('output reuses the approved session, with no second code', () => {
+      then('output ends approved, with no second code', () => {
         expect(result.stdout).toContain('testorg.test.AWS_PROFILE');
-        expect(result.stdout).not.toContain('MOCK-CODE');
+        expect(result.stdout).toContain('✓ approved');
+        expect(result.stdout).not.toContain(stub.sentinels.userCode);
+      });
+
+      then('the token lands where every aws reader looks, and never in the output', () => {
+        const cacheDir = `${repo.path}/.aws/sso/cache`;
+        const tokens = readdirSync(cacheDir).filter((name) =>
+          readFileSync(`${cacheDir}/${name}`, 'utf-8').includes(
+            'stub-access-token-sentinel',
+          ),
+        );
+        expect(tokens).toHaveLength(1);
+        expect(result.stdout + result.stderr).not.toContain('stub-access-token-sentinel');
       });
 
       then('stdout matches snapshot', () => {
@@ -2328,19 +2476,19 @@ describe('keyrack vault aws.config', () => {
     afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
 
     const result = useBeforeAll(async () =>
-      invokeRhachetCliBinary({
+      invokeRhachetCliBinaryAsync({
         args: [
           'keyrack', 'get', '--key', 'AWS_PROFILE', '--env', 'test',
           '--unlock', '--value',
         ],
         cwd: repo.path,
         env: {
-          ...envWithMockAws(repo.path),
+          ...envWithOidcStub({ home: repo.path, stub }),
           MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
           MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-          MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
         },
       }),
     );
@@ -2351,14 +2499,14 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('stdout holds no login tree and no code', () => {
-        expect(result.stdout).not.toContain('MOCK-CODE');
+        expect(result.stdout).not.toContain(stub.sentinels.userCode);
         expect(result.stdout).not.toContain('keyrack unlock');
       });
 
       then('stderr holds the code and the re-run of the get, for the human', () => {
-        expect(result.stderr).toContain('MOCK-CODE');
-        expect(result.stderr).toContain(
-          'then: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value\n',
+        expect(result.stderr).toContain(stub.sentinels.userCode);
+        expect(result.stderr).toMatch(
+          /then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value\n/,
         );
       });
 
@@ -2380,16 +2528,16 @@ describe('keyrack vault aws.config', () => {
     afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
 
     const result = useBeforeAll(async () =>
-      invokeRhachetCliBinary({
+      invokeRhachetCliBinaryAsync({
         args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE', '--json'],
         cwd: repo.path,
         env: {
-          ...envWithMockAws(repo.path),
+          ...envWithOidcStub({ home: repo.path, stub }),
           MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
           MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-          MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
         },
       }),
     );
@@ -2410,8 +2558,8 @@ describe('keyrack vault aws.config', () => {
       then('the errored row carries why, and the re-run of the json ask', () => {
         const row = JSON.stringify(JSON.parse(result.stdout).omitted[0]);
         expect(row).toContain('sso login awaits approval');
-        expect(row).toContain(
-          'once approved, run: rhx keyrack unlock --env test --key AWS_PROFILE --json',
+        expect(row).toMatch(
+          /then, at \d{2}:\d{2} UTC, approved or not, run: rhx keyrack unlock --env test --key AWS_PROFILE --json/,
         );
       });
 
@@ -2421,15 +2569,21 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('stdout holds no login tree and no code', () => {
-        expect(result.stdout).not.toContain('MOCK-CODE');
+        expect(result.stdout).not.toContain(stub.sentinels.userCode);
         expect(result.stdout).not.toContain('which sso login?');
       });
 
       then('stderr holds the code and the re-run, for the human', () => {
-        expect(result.stderr).toContain('MOCK-CODE');
-        expect(result.stderr).toContain(
-          'then: rhx keyrack unlock --env test --key AWS_PROFILE --json\n',
+        expect(result.stderr).toContain(stub.sentinels.userCode);
+        expect(result.stderr).toMatch(
+          /then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE --json\n/,
         );
+      });
+
+      then('the device code and client secret appear in neither stream', () => {
+        const output = result.stdout + result.stderr;
+        expect(output).not.toContain(stub.sentinels.deviceCode);
+        expect(output).not.toContain(stub.sentinels.clientSecret);
       });
 
       then('stderr matches snapshot', () => {
@@ -2437,42 +2591,8 @@ describe('keyrack vault aws.config', () => {
       });
     });
   });
-  given('[case23] unlock with an aws cli older than the device-code flag', () => {
-    // .why = the fix is an upgrade, so the error must say so, never report a generic login fault
-    beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
-    afterAll(() => killKeyrackDaemonForTests({ owner: null }));
-
-    const repo = useBeforeAll(async () => genRepoWithSsoKey());
-
-    const result = useBeforeAll(async () =>
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
-        cwd: repo.path,
-        env: {
-          ...envWithMockAws(repo.path),
-          MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
-          MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-          MOCK_AWS_SSO_LOGIN_OLD_CLI: '1',
-        },
-      }),
-    );
-
-    when('[t0] keyrack unlock', () => {
-      then('exits with status 2, a caller-fixable cause', () => {
-        expect(result.status).toEqual(2);
-      });
-
-      then('output names the upgrade', () => {
-        const output = result.stdout + result.stderr;
-        expect(output).toContain('aws cli too old for device-code login');
-        expect(output).toContain('upgrade to v2.22+');
-      });
-
-      then('stdout matches snapshot', () => {
-        expect(asHostSnapshotSafe(result.stdout)).toMatchSnapshot();
-      });
-    });
-  });
+  // .note = [case23] (an aws cli older than its device-code flag) is retired: keyrack runs the
+  //         device-code login itself via sso-oidc, so no aws cli is asked for a device code
 
   /**
    * .what = a repo whose ~/.aws/config already holds the profile the wizard will suggest, with the
@@ -2554,7 +2674,7 @@ describe('keyrack vault aws.config', () => {
       invokeGuidedSet({
         repoPath: repo.path,
         env: {
-          ...envWithMockAws(repo.path),
+          ...envWithMockAwsBrowser(repo.path),
           MOCK_AWS_ARGS_FILE: `${repo.path}/.mock-aws-args`,
         },
       }),
@@ -2594,7 +2714,7 @@ describe('keyrack vault aws.config', () => {
       invokeGuidedSet({
         repoPath: repo.path,
         env: {
-          ...envWithMockAws(repo.path),
+          ...envWithMockAwsBrowser(repo.path),
           MOCK_AWS_SSO_LOGIN_FAIL_PROFILE: 'testorg.dev',
         },
       }),
@@ -2630,57 +2750,35 @@ describe('keyrack vault aws.config', () => {
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
 
-    // sts@login0 invalid → login 1 approved as bob → sts@login1 bob → login 2 → sts@login2 alice
+    // sts@login0 invalid → token 1 issued as bob → sts@login1 bob → token 2 → sts@login2 alice
     const stateFile = () => `${repo.path}/.mock-aws-stages`;
+    const stub = useOidcStub({ stateFile });
     const envUnlock = () => ({
-      ...envWithMockAws(repo.path),
+      ...envWithOidcStub({ home: repo.path, stub }),
       MOCK_AWS_IDENTITY_STAGES: 'invalid,bob,alice',
       MOCK_AWS_STATE_FILE: stateFile(),
-      MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
     });
 
     // the sso cache entry for the key's portal, which a wrong-user re-run must clear
     const ssoCacheFile = () => `${repo.path}/.aws/sso/cache/wrong-user.json`;
 
     /**
-     * .what = wait, bounded, until the fake cli has completed `count` held logins
-     * .why = a detached login completes in the background after the keyrack process exits;
-     *        the next run must start only once the human's approval has landed
-     */
-    const awaitMockLogins = async (input: { count: number }) => {
-      const deadlineMs = Date.now() + 20_000;
-      while (
-        !(
-          existsSync(stateFile()) &&
-          readFileSync(stateFile(), 'utf-8').length >= input.count
-        )
-      ) {
-        if (Date.now() > deadlineMs)
-          throw new MalfunctionError('the held mock login never completed', {
-            stateFile: stateFile(),
-            count: input.count,
-          });
-        await new Promise((done) => setTimeout(done, 100));
-      }
-    };
-
-    /**
-     * .what = run the literal re-run a prior run printed, as a robot would paste it
+     * .what = the sponsor approves the code that waits, then the literal re-run a prior run
+     *         printed runs, as a robot would paste it, once the ask interval has passed
      * .why = proves the hint itself is the command that finishes the journey
      */
-    const invokeRerun = (input: { stdout: string }) => {
-      const [, rerun] =
-        input.stdout.match(/└─ then: (rhx [^\n]+)\n/) ?? [];
-      if (!rerun)
-        throw new MalfunctionError('the prior run printed no re-run hint', {
-          stdout: input.stdout,
-        });
-      const [, ...args] = rerun.split(' ');
-      return invokeRhachetCliBinary({ args, cwd: repo.path, env: envUnlock() });
+    const invokeRerunOnceApproved = async (input: { stdout: string }) => {
+      stub.setTokenAnswers([TOKEN_APPROVED]);
+      await new Promise((done) => setTimeout(done, 1_100));
+      return invokeRhachetCliBinaryAsync({
+        args: getRerunArgsFromStdout(input),
+        cwd: repo.path,
+        env: envUnlock(),
+      });
     };
 
     const resultFirst = useBeforeAll(async () =>
-      invokeRhachetCliBinary({
+      invokeRhachetCliBinaryAsync({
         args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
         cwd: repo.path,
         env: envUnlock(),
@@ -2689,9 +2787,9 @@ describe('keyrack vault aws.config', () => {
 
     when('[t0] keyrack unlock runs on a cold session', () => {
       then('the first code renders, and the run exits 2 with the re-run', () => {
-        expect(resultFirst.stdout).toContain('MOCK-CODE');
-        expect(resultFirst.stdout).toContain(
-          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
+        expect(resultFirst.stdout).toContain(stub.sentinels.userCode);
+        expect(resultFirst.stdout).toMatch(
+          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
         );
         expect(resultFirst.status).toEqual(2);
       });
@@ -2703,7 +2801,6 @@ describe('keyrack vault aws.config', () => {
 
     when('[t1] the first code is approved as the wrong user, then keyrack unlock re-runs', () => {
       const resultSecond = useBeforeAll(async () => {
-        await awaitMockLogins({ count: 1 });
         mkdirSync(`${repo.path}/.aws/sso/cache`, { recursive: true });
         writeFileSync(
           ssoCacheFile(),
@@ -2712,11 +2809,14 @@ describe('keyrack vault aws.config', () => {
             expiresAt: '2099-01-01T00:00:00Z',
           }),
         );
-        return invokeRerun({ stdout: resultFirst.stdout });
+        return invokeRerunOnceApproved({ stdout: resultFirst.stdout });
       });
 
-      then('the mismatch names the expected and observed users', () => {
-        expect(resultSecond.stdout).toContain('✗ session user mismatch');
+      then('the re-run redeems the approval, then names the expected and observed users', () => {
+        // .note = the re-run writes the token, so the mismatch shows after its login, never as a
+        //         prior session a background process had written
+        expect(resultSecond.stdout).toContain('✓ approved');
+        expect(resultSecond.stdout).toContain('wrong user, logout sso session');
         expect(resultSecond.stdout).toContain('expected: alice@example.com');
         expect(resultSecond.stdout).toContain('observed: bob@example.com');
       });
@@ -2727,7 +2827,7 @@ describe('keyrack vault aws.config', () => {
 
       then('a second code renders, through the same shared operation', () => {
         expect(resultSecond.stdout).toContain('which sso login?');
-        expect(resultSecond.stdout).toContain('MOCK-CODE');
+        expect(resultSecond.stdout).toContain(stub.sentinels.userCode);
       });
 
       then('the prompt names which user to approve the code as', () => {
@@ -2735,8 +2835,8 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('the run exits 2 with the re-run, so a human gates the second login', () => {
-        expect(resultSecond.stdout).toContain(
-          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
+        expect(resultSecond.stdout).toMatch(
+          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
         );
         expect(resultSecond.status).toEqual(2);
       });
@@ -2746,14 +2846,13 @@ describe('keyrack vault aws.config', () => {
       });
 
       when('[t2] the second code is approved as the right user, then keyrack unlock re-runs', () => {
-        const resultThird = useBeforeAll(async () => {
-          await awaitMockLogins({ count: 2 });
-          return invokeRerun({ stdout: resultSecond.stdout });
-        });
+        const resultThird = useBeforeAll(async () =>
+          invokeRerunOnceApproved({ stdout: resultSecond.stdout }),
+        );
 
         then('the session is reused as the expected user, with no third code; exit 0', () => {
           expect(resultThird.stdout).toContain('testorg.test.AWS_PROFILE');
-          expect(resultThird.stdout).not.toContain('MOCK-CODE');
+          expect(resultThird.stdout).not.toContain(stub.sentinels.userCode);
           expect(resultThird.status).toEqual(0);
         });
 
@@ -2866,34 +2965,38 @@ describe('keyrack vault aws.config', () => {
     afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
 
-    const result = useBeforeAll(async () =>
-      spawnSync(
-        'node',
-        [
+    const result = useBeforeAll(async () => {
+      // the sponsor approves on the second ask, while keyrack waits at the terminal
+      stub.setTokenAnswers(['unapproved', TOKEN_APPROVED]);
+      return spawnAsync({
+        command: 'node',
+        args: [
           PTY_WITH_ANSWERS,
           `${RHACHET_BIN} keyrack unlock --env test --key AWS_PROFILE`,
           'never-prompted',
         ],
-        {
-          encoding: 'utf-8',
-          cwd: repo.path,
-          env: {
-            ...process.env,
-            ...envWithMockAws(repo.path),
-            MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
-            MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-            MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
-          },
-          timeout: 60000,
+        cwd: repo.path,
+        env: {
+          ...process.env,
+          ...envWithOidcStub({ home: repo.path, stub }),
+          MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
+          MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
         },
-      ),
-    );
+        timeoutMs: 60_000,
+      });
+    });
 
     when('[t0] keyrack unlock over a pseudo-tty, cold session', () => {
       then('the device code renders for the human', () => {
         expect(result.stdout).toContain('which sso login?');
-        expect(result.stdout).toContain('MOCK-CODE');
+        expect(result.stdout).toContain(stub.sentinels.userCode);
+      });
+
+      then('keyrack asked aws each interval, in its own process, until the approval', () => {
+        const asks = stub.calls.filter((call) => call.path === '/token');
+        expect(asks).toHaveLength(2);
       });
 
       then('keyrack waits for the approval, so no re-run is asked', () => {
@@ -2915,69 +3018,52 @@ describe('keyrack vault aws.config', () => {
     });
   });
 
-  given('[case31] unlock where a prior run left a stale in-flight record', () => {
-    // .why = a record whose poller is long dead must never re-render its old code; the re-run
-    //        starts a fresh login and renders the fresh code
+  given('[case31] unlock where a prior run left a code that has since died', () => {
+    // .why = a code past its life must never re-render; the re-run says it died, asks aws naught
+    //        of it, and starts a fresh login with a fresh code
     beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
     afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
-    const scene = useBeforeAll(async () => {
-      const repo = await genRepoWithSsoKey();
-      const runtimeDir = `${repo.path}/.runtime`;
-      mkdirSync(runtimeDir, { recursive: true });
-
-      // seed the record and log a dead poller would have left, keyed as the cli keys them
-      const slot = getOneAwsSsoLoginSlot({
-        profileName: 'testorg.dev',
-        configFile: `${repo.path}/.aws/config`,
-      });
-      const key = createHash('sha256')
-        .update(`${slot.configFile}::${slot.target}`)
-        .digest('hex')
-        .slice(0, 16);
-      // the cli keeps its records in a per-user dir, mode 0700
-      const dir = `${runtimeDir}/keyrack.sso-login.${process.getuid?.()}`;
-      mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const base = `${dir}/keyrack.sso-login.${key}`;
-      writeFileSync(
-        `${base}.json`,
-        JSON.stringify({ pid: 2 ** 22 + 1, startedAt: '2020-01-01T00:00:00.000Z' }),
-      );
-      writeFileSync(
-        `${base}.log`,
-        'Then enter the code:\n\nSTALE-CODE\n\nhttps://device.sso.us-east-1.amazonaws.com/?user_code=STALE-CODE\n',
-      );
-      return { repo, runtimeDir, base };
+    const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    // a code that dies one second after it is minted
+    const stub = useOidcStub({
+      stateFile: () => `${repo.path}/.mock-aws-stages`,
+      expiresInSeconds: 1,
+    });
+    const envUnlock = () => ({
+      ...envWithOidcStub({ home: repo.path, stub }),
+      MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
+      MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
     });
 
-    const result = useBeforeAll(async () =>
-      invokeRhachetCliBinary({
-        args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
-        cwd: scene.repo.path,
-        env: {
-          ...envWithMockAws(scene.repo.path),
-          XDG_RUNTIME_DIR: scene.runtimeDir,
-          MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
-          MOCK_AWS_STATE_FILE: `${scene.repo.path}/.mock-aws-stages`,
-          MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
-        },
-      }),
-    );
+    const result = useBeforeAll(async () => {
+      const args = ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'];
+      await invokeRhachetCliBinaryAsync({ args, cwd: repo.path, env: envUnlock() });
+      await new Promise((done) => setTimeout(done, 1_200));
+      const callsBefore = stub.calls.length;
+      const rerun = await invokeRhachetCliBinaryAsync({
+        args,
+        cwd: repo.path,
+        env: envUnlock(),
+      });
+      return { ...rerun, calls: stub.calls.slice(callsBefore) };
+    });
 
-    when('[t0] keyrack unlock re-runs over the stale record', () => {
-      then('the stale code never renders', () => {
-        expect(result.stdout).not.toContain('STALE-CODE');
+    when('[t0] keyrack unlock re-runs past the death of the prior code', () => {
+      then('it says the prior code expired, and that an approval of it is lost', () => {
+        expect(result.stdout).toContain(
+          '✗ the prior code expired; an approval of it is lost — a fresh one follows',
+        );
       });
 
-      then('a fresh login renders a fresh code', () => {
-        expect(result.stdout).toContain('which sso login?');
-        expect(result.stdout).toContain('MOCK-CODE');
+      then('it asks aws naught of the dead code, and starts one fresh login', () => {
+        const paths = result.calls.map((call) => call.path);
+        expect(paths).toEqual(['/client/register', '/device_authorization']);
       });
 
-      then('the record now names a live poller, not the dead one', () => {
-        const record = JSON.parse(readFileSync(`${scene.base}.json`, 'utf-8'));
-        expect(record.pid).not.toEqual(2 ** 22 + 1);
-        expect(record.startedAt).not.toEqual('2020-01-01T00:00:00.000Z');
+      then('a fresh code renders, and the run exits 2 with the re-run', () => {
+        expect(result.stdout).toContain(stub.sentinels.userCode);
+        expect(result.status).toEqual(2);
       });
 
       then('stdout matches snapshot', () => {
@@ -2992,6 +3078,7 @@ describe('keyrack vault aws.config', () => {
     afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
 
     const results = useBeforeAll(async () => {
       const invoke = () =>
@@ -2999,11 +3086,9 @@ describe('keyrack vault aws.config', () => {
           args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE'],
           cwd: repo.path,
           env: {
-            ...envWithMockAws(repo.path),
+            ...envWithOidcStub({ home: repo.path, stub }),
             MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
             MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-            MOCK_AWS_ARGS_FILE: `${repo.path}/.mock-aws-args`,
-            MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
           },
         });
       const [first, second] = await Promise.all([invoke(), invoke()]);
@@ -3011,18 +3096,18 @@ describe('keyrack vault aws.config', () => {
     });
 
     when('[t0] both keyrack unlocks run at once', () => {
-      then('the aws cli is asked for exactly one login', () => {
-        const logins = readFileSync(`${repo.path}/.mock-aws-args`, 'utf-8')
-          .split('\n')
-          .filter((line) => line.startsWith('sso login'));
-        expect(logins).toHaveLength(1);
+      then('aws is asked for exactly one login', () => {
+        const starts = stub.calls.filter(
+          (call) => call.path === '/device_authorization',
+        );
+        expect(starts).toHaveLength(1);
       });
 
       then('each racer renders the one code, and exits 2 with the re-run', () => {
         for (const result of results.racers) {
-          expect(result.stdout).toContain('MOCK-CODE');
-          expect(result.stdout).toContain(
-            '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE\n',
+          expect(result.stdout).toContain(stub.sentinels.userCode);
+          expect(result.stdout).toMatch(
+            /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE\n/,
           );
           expect(result.status).toEqual(2);
         }
@@ -3045,24 +3130,24 @@ describe('keyrack vault aws.config', () => {
     afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
 
     const result = useBeforeAll(async () =>
-      invokeRhachetCliBinary({
+      invokeRhachetCliBinaryAsync({
         args: ['keyrack', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE', '--duration', '2h'],
         cwd: repo.path,
         env: {
-          ...envWithMockAws(repo.path),
+          ...envWithOidcStub({ home: repo.path, stub }),
           MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
           MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-          MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
         },
       }),
     );
 
     when('[t0] keyrack unlock --duration 2h, before the code is approved', () => {
       then('the re-run hint keeps the duration', () => {
-        expect(result.stdout).toContain(
-          '└─ then: rhx keyrack unlock --env test --key AWS_PROFILE --duration 2h\n',
+        expect(result.stdout).toMatch(
+          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE --duration 2h\n/,
         );
         expect(result.status).toEqual(2);
       });
@@ -3079,18 +3164,18 @@ describe('keyrack vault aws.config', () => {
     afterAll(() => killKeyrackDaemonForTests({ owner: 'robo' }));
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey({ owner: 'robo' }));
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
 
-    // sts@login0 invalid → login (held open) → sts@login1 alice, once the hold ends
+    // sts@login0 invalid → the stub issues a token → sts@login1 alice
     const envUnlock = () => ({
-      ...envWithMockAws(repo.path),
+      ...envWithOidcStub({ home: repo.path, stub }),
       MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
       MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-      MOCK_AWS_SSO_LOGIN_HOLD_SECONDS: '3',
     });
 
     when('[t0] keyrack --owner robo unlock before the code is approved', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invokeRhachetCliBinaryAsync({
           args: [
             'keyrack', '--owner', 'robo', 'unlock', '--env', 'test', '--key', 'AWS_PROFILE',
           ],
@@ -3104,57 +3189,61 @@ describe('keyrack vault aws.config', () => {
       });
 
       then('the re-run names the owner the first run read', () => {
-        expect(result.stdout).toContain('MOCK-CODE');
-        expect(result.stdout).toContain(
-          '└─ then: rhx keyrack unlock --owner robo --env test --key AWS_PROFILE\n',
+        expect(result.stdout).toContain(stub.sentinels.userCode);
+        expect(result.stdout).toMatch(
+          /└─ then, at \d{2}:\d{2} UTC, approved or not: rhx keyrack unlock --owner robo --env test --key AWS_PROFILE\n/,
         );
       });
     });
   });
 
   given('[case34] unlock at a terminal, and the device code expires unapproved', () => {
-    // .why = a human who waited until the code expired is told it expired and how to get a
-    //        fresh one, never a generic login failure
+    // .why = a human who waited until the code expired is told it expired, and keyrack shows a
+    //        fresh code in the same wait, never a generic login failure
     beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
     afterAll(() => killKeyrackDaemonForTests({ owner: null }));
 
     const repo = useBeforeAll(async () => genRepoWithSsoKey());
+    const stub = useOidcStub({ stateFile: () => `${repo.path}/.mock-aws-stages` });
 
-    const result = useBeforeAll(async () =>
-      spawnSync(
-        'node',
-        [
+    const result = useBeforeAll(async () => {
+      // aws reports the first code expired; the sponsor approves the fresh one on its second ask
+      stub.setTokenAnswers(['expired', 'unapproved', TOKEN_APPROVED]);
+      return spawnAsync({
+        command: 'node',
+        args: [
           PTY_WITH_ANSWERS,
           `${RHACHET_BIN} keyrack unlock --env test --key AWS_PROFILE`,
           'never-prompted',
         ],
-        {
-          encoding: 'utf-8',
-          cwd: repo.path,
-          env: {
-            ...process.env,
-            ...envWithMockAws(repo.path),
-            MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
-            MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
-            MOCK_AWS_SSO_LOGIN_EXPIRE: '1',
-          },
-          timeout: 60000,
+        cwd: repo.path,
+        env: {
+          ...process.env,
+          ...envWithOidcStub({ home: repo.path, stub }),
+          MOCK_AWS_IDENTITY_STAGES: 'invalid,alice',
+          MOCK_AWS_STATE_FILE: `${repo.path}/.mock-aws-stages`,
         },
-      ),
-    );
+        timeoutMs: 60_000,
+      });
+    });
 
-    when('[t0] keyrack unlock over a pseudo-tty, and no one approves', () => {
+    when('[t0] keyrack unlock over a pseudo-tty, and the first code expires', () => {
       then('the device code renders for the human', () => {
-        expect(result.stdout).toContain('MOCK-CODE');
+        expect(result.stdout).toContain(stub.sentinels.userCode);
       });
 
-      then('keyrack names the expiry and the fresh-code fix', () => {
-        expect(result.stdout).toContain('expired');
-        expect(result.stdout).toContain('keyrack unlock');
+      then('keyrack names the expiry, and a fresh code follows in the same wait', () => {
+        expect(result.stdout).toContain('✗ the prior code expired;');
+        const starts = stub.calls.filter(
+          (call) => call.path === '/device_authorization',
+        );
+        expect(starts).toHaveLength(2);
       });
 
-      then('it exits 2, a constraint the human fixes', () => {
-        expect(result.status).toEqual(2);
+      then('the fresh code, once approved, ends the one run unlocked, exit 0', () => {
+        expect(result.stdout).toContain('✓ approved');
+        expect(result.stdout).toContain('testorg.test.AWS_PROFILE');
+        expect(result.status).toEqual(0);
       });
 
       then('stdout matches snapshot', () => {

@@ -33,6 +33,8 @@ export const setAwsSsoDeviceLoginRedeemed = async (input: {
   profileName: string;
   slot: { target: string; configFile: string | null };
   record: AwsSsoDeviceLogin;
+  /** a reader waits in this process, so the code is asked for until it expires */
+  isLiveReader: boolean;
 }): Promise<
   | { status: 'approved' }
   | { status: 'alive'; record: AwsSsoDeviceLogin }
@@ -122,7 +124,9 @@ export const setAwsSsoDeviceLoginRedeemed = async (input: {
   }
 
   // not yet approved, and too little life left for one more re-run: a fresh code follows
+  // .note = a live reader asks each interval until the code expires, so it needs no margin
   if (
+    !input.isLiveReader &&
     isAwsSsoDeviceLastGoodPassed({
       expiresAt: input.record.expiresAt,
       until: now(),

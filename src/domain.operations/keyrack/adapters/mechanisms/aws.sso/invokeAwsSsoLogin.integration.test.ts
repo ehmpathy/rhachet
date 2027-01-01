@@ -32,22 +32,6 @@ import { getOneAwsSsoLoginSlot } from './invokeAwsSsoLogin/getOneAwsSsoLoginSlot
  *         the host, so every case runs the same everywhere
  */
 
-/** the device-code prose a current aws cli prints, with the autofill line in a later chunk */
-const SCRIPT_DEVICE_CODE_SPLIT = [
-  `printf 'Browser will not be automatically opened.\\nPlease visit the following URL:\\n\\nhttps://d-1.awsapps.com/start/#/device\\n\\nThen enter the code:\\n\\nBPPH-FGHL\\n\\n'`,
-  'sleep 0.3',
-  `printf 'Alternatively, you may visit the following URL which will autofill the code upon loading:\\nhttps://d-1.awsapps.com/start/#/device?user_code=BPPH-FGHL\\n'`,
-  'sleep 0.5',
-  `printf '\\nSuccessfully logged into Start URL: https://d-1.awsapps.com/start\\n'`,
-].join('\n');
-
-/** an older cli: plain url + code, never an autofill line */
-const SCRIPT_DEVICE_CODE_LEGACY = [
-  `printf 'Please visit the following URL:\\n\\nhttps://d-1.awsapps.com/start/#/device\\n\\nThen enter the code:\\n\\nWXYZ-ABCD\\n\\n'`,
-  'sleep 1',
-  `printf 'Successfully logged into Start URL: https://d-1.awsapps.com/start\\n'`,
-].join('\n');
-
 /** a device-code prompt, then a long wait for a human who has not approved */
 const SCRIPT_DEVICE_CODE_UNAPPROVED = [
   `printf 'Please visit the following URL:\\n\\nhttps://d-1.awsapps.com/start/#/device\\n\\nThen enter the code:\\n\\nLONG-WAIT\\n\\n'`,
@@ -211,7 +195,13 @@ const withScene = async <T>(input: {
 
   // an absent aws config, unless the case sets one: the host's ~/.aws/config is never read
   process.env['AWS_CONFIG_FILE'] = join(input.runtimeDir, 'aws.config.absent');
-  Object.assign(process.env, input.env ?? {});
+
+  // a box where a browser opens, unless the case says otherwise: the aws cli poller serves the
+  // browser flow alone; a device-code login runs in keyrack (invokeAwsSsoDeviceLogin)
+  Object.assign(
+    process.env,
+    input.env ?? { DISPLAY: ':0', BROWSER: 'firefox' },
+  );
   Object.defineProperty(process.stdout, 'isTTY', {
     value: input.isTTY,
     configurable: true,
@@ -244,98 +234,8 @@ const withScene = async <T>(input: {
 const PATH_BASE = '/usr/bin:/bin';
 
 describe('invokeAwsSsoLogin', () => {
-  given(
-    '[case1] a headless box, a live reader, the autofill line in a later chunk',
-    () => {
-      const fake = genFakeAwsCli({
-        slug: 'split',
-        script: SCRIPT_DEVICE_CODE_SPLIT,
-      });
-      afterAll(() => killFakePollers(fake));
-
-      when('[t0] the login runs', () => {
-        const run = useThen('it completes', async () =>
-          withScene({
-            path: `${fake.binDir}:${PATH_BASE}`,
-            runtimeDir: fake.runtimeDir,
-            isTTY: true,
-            body: async () =>
-              invokeAwsSsoLogin({ profileName: 'acme.prod', configFile: null }),
-          }),
-        );
-
-        then('the status is approved', () => {
-          expect(run.result).toMatchObject({ status: 'approved', exitCode: 0 });
-        });
-
-        then('the device-code flow ran, with no browser launch', () => {
-          const [argv] = getArgvLines(fake);
-          expect(argv).toEqual(
-            'sso login --profile acme.prod --use-device-code --no-browser',
-          );
-        });
-
-        then(
-          'the 🔗 carries the autofill url, and renders exactly once',
-          () => {
-            const links = run.lines.filter((line) => line.includes('🔗'));
-            expect(links).toHaveLength(1);
-            expect(links[0]).toContain('?user_code=BPPH-FGHL');
-          },
-        );
-
-        then('the code, the mode, and the box that asked all render', () => {
-          const text = run.lines.join('\n');
-          expect(text).toContain('🔑 BPPH-FGHL');
-          expect(text).toContain('mode: device-code, no browser on this box');
-          expect(text).toContain('(this box), just now');
-          expect(text).toContain('└─ ✓ approved');
-        });
-
-        then('the in-flight record is gone once the login ends', () => {
-          expect(getInflightRecords(fake)).toEqual([]);
-        });
-      });
-    },
-  );
-
-  given('[case2] an older cli that never prints the autofill line', () => {
-    const fake = genFakeAwsCli({
-      slug: 'legacy',
-      script: SCRIPT_DEVICE_CODE_LEGACY,
-    });
-    afterAll(() => killFakePollers(fake));
-
-    when('[t0] the login runs', () => {
-      const run = useThen('it completes', async () =>
-        withScene({
-          path: `${fake.binDir}:${PATH_BASE}`,
-          runtimeDir: fake.runtimeDir,
-          isTTY: true,
-          body: async () =>
-            invokeAwsSsoLogin({ profileName: 'acme.prod', configFile: null }),
-        }),
-      );
-
-      then(
-        'the plain url renders once, after the settle window gives up on autofill',
-        () => {
-          const links = run.lines.filter((line) => line.includes('🔗'));
-          expect(links).toEqual([
-            expect.stringContaining(
-              '🔗 https://d-1.awsapps.com/start/#/device',
-            ),
-          ]);
-          expect(run.lines.join('\n')).toContain('🔑 WXYZ-ABCD');
-        },
-      );
-
-      then('the raw cli words do not also render', () => {
-        expect(run.lines.join('\n')).not.toContain('Please visit');
-      });
-    });
-  });
-
+  // .note = case1 and case2 read the device-code prose the aws cli prints; a device-code login no
+  //         longer spawns the cli (invokeAwsSsoDeviceLogin.integration.test.ts proves that flow)
   given('[case3] a cli whose prompt the scrape does not know', () => {
     const fake = genFakeAwsCli({
       slug: 'unknown',

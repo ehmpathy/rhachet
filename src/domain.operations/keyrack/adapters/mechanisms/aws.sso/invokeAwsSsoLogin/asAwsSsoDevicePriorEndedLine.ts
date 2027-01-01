@@ -9,7 +9,7 @@ export type AwsSsoDevicePriorEndedCause =
 
 const LINE_BY_CAUSE: Record<AwsSsoDevicePriorEndedCause, string> = {
   expired:
-    '✗ the prior code expired before this re-run; an approval of it is lost — a fresh one follows',
+    '✗ the prior code expired; an approval of it is lost — a fresh one follows',
   'last-good-passed':
     '✗ the prior code ends in under 2m, not yet approved; a fresh one follows, and an approval of the prior code from now on is lost',
   declined: '✗ the sponsor declined the prior code; a fresh one follows',

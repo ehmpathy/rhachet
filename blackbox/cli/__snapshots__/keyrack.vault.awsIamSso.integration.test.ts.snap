@@ -346,12 +346,9 @@ exports[`keyrack vault aws.config given: [case13] guided setup with mock aws CLI
    │
    ├─ which sso login?
    │  ├─ note: a second login follows, for the profile you choose
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    │
    ├─ which account?
@@ -382,12 +379,9 @@ exports[`keyrack vault aws.config given: [case13] guided setup with mock aws CLI
    │
    ├─ lovely, lets vault it now...
    │  ├─ which sso login? a second one, for this profile
-   │  │  ├─ mode: device-code, no browser on this box
-   │  │  ├─ authorize on any device, within 10m
-   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ mode: browser, opened on this box
+   │  │  ├─ authorize in the browser tab that opened
+   │  │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  │  └─ ✓ approved
    │  └─ ✓ written to ~/.aws/config
    │
@@ -485,12 +479,9 @@ exports[`keyrack vault aws.config given: [case15] unlock WITH identity collision
    │  └─ ✓ cleared, re-auth triggered
    ├─ which sso login?
    │  ├─ approve as alice@example.com
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    └─ ✓ authenticated as alice@example.com
 
@@ -520,12 +511,9 @@ exports[`keyrack vault aws.config given: [case16] set key WITHOUT identity colli
    │
    ├─ which sso login?
    │  ├─ note: a second login follows, for the profile you choose
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    │
    ├─ which account?
@@ -556,12 +544,9 @@ exports[`keyrack vault aws.config given: [case16] set key WITHOUT identity colli
    │
    ├─ lovely, lets vault it now...
    │  ├─ which sso login? a second one, for this profile
-   │  │  ├─ mode: device-code, no browser on this box
-   │  │  ├─ authorize on any device, within 10m
-   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ mode: browser, opened on this box
+   │  │  ├─ authorize in the browser tab that opened
+   │  │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  │  └─ ✓ approved
    │  └─ ✓ written to ~/.aws/config
    │
@@ -593,12 +578,9 @@ exports[`keyrack vault aws.config given: [case17] set key WITH identity collisio
    │
    ├─ which sso login?
    │  ├─ note: a second login follows, for the profile you choose
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    │
    ├─ which account?
@@ -629,12 +611,9 @@ exports[`keyrack vault aws.config given: [case17] set key WITH identity collisio
    │
    ├─ lovely, lets vault it now...
    │  ├─ which sso login? a second one, for this profile
-   │  │  ├─ mode: device-code, no browser on this box
-   │  │  ├─ authorize on any device, within 10m
-   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ mode: browser, opened on this box
+   │  │  ├─ authorize in the browser tab that opened
+   │  │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  │  └─ ✓ approved
    │  └─ ✓ written to ~/.aws/config
    │
@@ -655,12 +634,9 @@ exports[`keyrack vault aws.config given: [case18] unlock mode 1: invalid session
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
    ├─ which sso login?
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    └─ ✓ authenticated as alice@example.com
 
@@ -684,12 +660,9 @@ exports[`keyrack vault aws.config given: [case19] unlock mode 2 deep: wrong user
    │  └─ ✓ cleared, re-auth triggered
    ├─ which sso login?
    │  ├─ approve as alice@example.com
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    ├─ ⚠ wrong user, logout sso session...
    │  ├─ expected: alice@example.com
@@ -697,12 +670,9 @@ exports[`keyrack vault aws.config given: [case19] unlock mode 2 deep: wrong user
    ├─ ✓ logged out, retry login...
    │  └─ approve as alice@example.com
    ├─ which sso login?
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    └─ ✓ authenticated as alice@example.com
 
@@ -726,11 +696,11 @@ exports[`keyrack vault aws.config given: [case20] unlock on a headless box with 
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -742,6 +712,13 @@ exports[`keyrack vault aws.config given: [case20] unlock on a headless box with 
 
 exports[`keyrack vault aws.config given: [case20] unlock on a headless box with no live reader: detach, then re-run when: [t1] keyrack unlock again, after the code is approved then: stdout matches snapshot 1`] = `
 "
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@example.com
+
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ env: test
@@ -782,34 +759,17 @@ exports[`keyrack vault aws.config given: [case22] get --unlock --value on a head
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value
 
 
 🔐 keyrack
    └─ testorg.test.AWS_PROFILE
       ├─ status: locked 🔒
       └─ [2mtip: rhx keyrack get --key AWS_PROFILE --env test --unlock --output value[0m
-
-"
-`;
-
-exports[`keyrack vault aws.config given: [case23] unlock with an aws cli older than the device-code flag when: [t0] keyrack unlock then: stdout matches snapshot 1`] = `
-"
-🔓 keyrack unlock testorg.test.AWS_PROFILE
-   ├─ with sso prior?
-   │  └─ ✗ clear, no prior session
-   ├─ which sso login?
-   │  └─ ✋ aws cli too old for device-code login
-
-🔓 keyrack unlock
-   └─ testorg.test.AWS_PROFILE
-      ├─ status: errored ✋
-      └─ [2mtip: aws cli too old for device-code login — fix: upgrade to v2.22+[0m
-         └─ [2mhttps://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html[0m
 
 "
 `;
@@ -830,12 +790,9 @@ exports[`keyrack vault aws.config given: [case24] guided set onto an equivalent 
    │
    ├─ which sso login?
    │  ├─ note: a second login follows, for the profile you choose
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    │
    ├─ which account?
@@ -866,12 +823,9 @@ exports[`keyrack vault aws.config given: [case24] guided set onto an equivalent 
    │
    ├─ lovely, lets vault it now...
    │  ├─ which sso login? a second one, for this profile
-   │  │  ├─ mode: device-code, no browser on this box
-   │  │  ├─ authorize on any device, within 10m
-   │  │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ mode: browser, opened on this box
+   │  │  ├─ authorize in the browser tab that opened
+   │  │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  │  └─ ✓ approved
    │  └─ ✓ profile already in ~/.aws/config
    │
@@ -902,12 +856,9 @@ exports[`keyrack vault aws.config given: [case25] guided set onto an equivalent 
    │
    ├─ which sso login?
    │  ├─ note: a second login follows, for the profile you choose
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: __HOSTNAME__ (this box), just now
-   │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&client_id=MOCK-CLIENT&code_challenge_method=S256
    │  └─ ✓ approved
    │
    ├─ which account?
@@ -962,11 +913,11 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -980,21 +931,24 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
 "
 🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
-   │  ├─ ✗ session user mismatch
-   │  │  ├─ expected: alice@example.com
-   │  │  └─ observed: bob@example.com
-   │  └─ ✓ cleared, re-auth triggered
+   │  └─ ✗ clear, no prior session
    ├─ which sso login?
-   │  ├─ approve as alice@example.com
+   │  └─ ✓ approved
+   ├─ ⚠ wrong user, logout sso session...
+   │  ├─ expected: alice@example.com
+   │  └─ observed: bob@example.com
+   ├─ ✓ logged out, retry login...
+   │  └─ approve as alice@example.com
+   ├─ which sso login?
    │  ├─ mode: device-code, no browser on this box
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -1006,6 +960,13 @@ exports[`keyrack vault aws.config given: [case26] a headless box with no live re
 
 exports[`keyrack vault aws.config given: [case26] a headless box with no live reader, whose first approval is as the wrong user when: [t1] the first code is approved as the wrong user, then keyrack unlock re-runs when: [t2] the second code is approved as the right user, then keyrack unlock re-runs then: stdout matches snapshot 1`] = `
 "
+🔓 keyrack unlock testorg.test.AWS_PROFILE
+   ├─ with sso prior?
+   │  └─ ✗ clear, no prior session
+   ├─ which sso login?
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@example.com
+
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
       ├─ env: test
@@ -1025,11 +986,11 @@ exports[`keyrack vault aws.config given: [case27] unlock --json on a headless bo
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE --json
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE --json
 
 "
 `;
@@ -1069,8 +1030,8 @@ exports[`keyrack vault aws.config given: [case30] unlock at a terminal on a head
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✓ approved
    └─ ✓ authenticated as alice@example.com
 
@@ -1083,21 +1044,22 @@ exports[`keyrack vault aws.config given: [case30] unlock at a terminal on a head
       └─ expires in: 540m"
 `;
 
-exports[`keyrack vault aws.config given: [case31] unlock where a prior run left a stale in-flight record when: [t0] keyrack unlock re-runs over the stale record then: stdout matches snapshot 1`] = `
+exports[`keyrack vault aws.config given: [case31] unlock where a prior run left a code that has since died when: [t0] keyrack unlock re-runs past the death of the prior code then: stdout matches snapshot 1`] = `
 "
 🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
    ├─ which sso login?
+   │  ├─ ✗ the prior code expired; an approval of it is lost — a fresh one follows
    │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
+   │  ├─ authorize on any device, within 1s
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -1118,11 +1080,11 @@ exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold 
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -1139,11 +1101,11 @@ exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold 
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
    │  └─ ✋ not yet approved
    │     ├─ send the link and the code to your sponsor
-   │     └─ then: rhx keyrack unlock --env test --key AWS_PROFILE
+   │     └─ then, at __HH:MM__ UTC, approved or not: rhx keyrack unlock --env test --key AWS_PROFILE
 
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
@@ -1154,7 +1116,7 @@ exports[`keyrack vault aws.config given: [case32] two unlocks race for one cold 
 ]
 `;
 
-exports[`keyrack vault aws.config given: [case34] unlock at a terminal, and the device code expires unapproved when: [t0] keyrack unlock over a pseudo-tty, and no one approves then: stdout matches snapshot 1`] = `
+exports[`keyrack vault aws.config given: [case34] unlock at a terminal, and the device code expires unapproved when: [t0] keyrack unlock over a pseudo-tty, and the first code expires then: stdout matches snapshot 1`] = `
 "🔓 keyrack unlock testorg.test.AWS_PROFILE
    ├─ with sso prior?
    │  └─ ✗ clear, no prior session
@@ -1163,24 +1125,19 @@ exports[`keyrack vault aws.config given: [case34] unlock at a terminal, and the 
    │  ├─ authorize on any device, within 10m
    │  │  ├─ asked by: __HOSTNAME__ (this box), just now
    │  │  ├─ approve only if you expected this code from __HOSTNAME__
-   │  │  ├─ 🔗 https://device.sso.us-east-1.amazonaws.com/
-   │  │  └─ 🔑 MOCK-CODE
+   │  │  ├─ 🔗 https://device.sso.stub.example.com/?user_code=STUB-CODE
+   │  │  └─ 🔑 STUB-CODE
+   │  ├─ ✗ the prior code expired; an approval of it is lost — a fresh one follows
+   │  └─ ✓ approved
+   └─ ✓ authenticated as alice@example.com
 
-✋ ConstraintError: aws sso login timed out
-   ├─ status: blocked 🚫
-   │  └─ no one approved device code MOCK-CODE in time; it has expired
-   ├─ robot: halt and escalate
-   │  ├─ do not proceed
-   │  ├─ do not find workarounds
-   │  └─ do not skip credentials
-   └─ fix: re-run, then approve the fresh code
-      └─ rhx keyrack unlock --env test --key AWS_PROFILE
-
-
+[keyrack-daemon] spawned background daemon (pid: $PID)
 🔓 keyrack unlock
    └─ testorg.test.AWS_PROFILE
-      ├─ status: errored ✋
-      └─ tip: aws sso login timed out — see above"
+      ├─ env: test
+      ├─ org: testorg
+      ├─ vault: aws.config
+      └─ expires in: 540m"
 `;
 
 exports[`keyrack vault aws.config given: [case36] repeated unlocks of one profile share one export (ehmpathy/rhachet#656) when: [t0] keyrack unlock runs twice for one profile then: the two unlock rows match snapshot: the cached unlock renders the same row as the cold one 1`] = `

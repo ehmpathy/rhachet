@@ -252,7 +252,7 @@ describe('invokeAwsSsoDeviceLogin', () => {
           await sleep(1_100);
           const rerun = await run({ answers: [] });
           expect(rerun.calls).toEqual({ register: 1, start: 1, token: 0 });
-          expect(rerun.stdout).toContain('expired before this re-run');
+          expect(rerun.stdout).toContain('the prior code expired;');
         },
       );
     });
@@ -297,6 +297,30 @@ describe('invokeAwsSsoDeviceLogin', () => {
         expect(live.stdout).not.toContain('not yet approved');
         expect(existsSync(scene.tokenPath)).toEqual(true);
       });
+    });
+  });
+
+  given('[case6] a live reader, on a code inside its last 2 minutes', () => {
+    // a code that dies in 100s is past its last good minute from the start
+    const { scene, run } = useDeviceLoginScene({
+      slug: 'device-login-c6',
+      expiresInSeconds: 100,
+    });
+
+    when('[t0] the sponsor approves while it waits', () => {
+      then(
+        'it keeps the one code until the approval, since the margin is for a re-run',
+        async () => {
+          const live = await run({
+            isLiveReader: true,
+            answers: ['unapproved', 'unapproved', TOKEN_APPROVED],
+          });
+          expect(live.result.status).toEqual('approved');
+          expect(live.calls).toEqual({ register: 1, start: 1, token: 3 });
+          expect(live.stdout).not.toContain('ends in under 2m');
+          expect(existsSync(scene.tokenPath)).toEqual(true);
+        },
+      );
     });
   });
 });

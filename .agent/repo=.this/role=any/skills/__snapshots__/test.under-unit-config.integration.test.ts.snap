@@ -2,10 +2,11 @@
 
 exports[`test.under-unit-config given: [case1] a caller asks for help when: [t0] --help is passed then: it exits 0 and renders the usage 1`] = `
 "rhx test.under-unit-config — run test files under the unit jest config
-   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--force-exit] [--resnap]
+   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--timeout <ms>] [--force-exit] [--resnap]
    ├─ options
    │  ├─ --file <path>   a test file to run, relative to the repo root (repeatable)
    │  ├─ --name <regex>  run only the tests whose name matches (jest -t)
+   │  ├─ --timeout <ms>  the per-test and per-hook bound, for an integration file past the unit 5s
    │  ├─ --force-exit    exit once the tests report, even if a handle is still open
    │  ├─ --resnap        rewrite the snapshots of the files named (jest -u)
    │  └─ --help, -h      show this help

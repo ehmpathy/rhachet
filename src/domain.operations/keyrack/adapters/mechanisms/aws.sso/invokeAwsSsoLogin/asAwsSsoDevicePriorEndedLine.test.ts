@@ -6,7 +6,7 @@ const TEST_CASES = [
   {
     cause: 'expired',
     expected:
-      '   │  ├─ ✗ the prior code expired before this re-run; an approval of it is lost — a fresh one follows',
+      '   │  ├─ ✗ the prior code expired; an approval of it is lost — a fresh one follows',
   },
   {
     cause: 'last-good-passed',

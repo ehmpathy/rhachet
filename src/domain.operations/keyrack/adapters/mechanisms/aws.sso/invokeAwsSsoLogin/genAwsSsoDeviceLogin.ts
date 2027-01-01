@@ -38,6 +38,7 @@ export const genAwsSsoDeviceLogin = async (input: {
   tokenPath: string;
   sinceMs: number;
   isLoginSeen: boolean;
+  isLiveReader: boolean;
   indent: string;
 }): Promise<
   { status: 'approved' } | { status: 'live'; record: AwsSsoDeviceLogin }
@@ -101,6 +102,7 @@ export const genAwsSsoDeviceLogin = async (input: {
         profileName: input.profileName,
         slot: input.slot,
         record: claim.record,
+        isLiveReader: input.isLiveReader,
       });
       if (redeemed.status === 'approved') return { status: 'approved' };
       if (redeemed.status === 'alive')

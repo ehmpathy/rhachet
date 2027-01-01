@@ -64,6 +64,7 @@ export const invokeAwsSsoDeviceLogin = async (input: {
       tokenPath,
       sinceMs,
       isLoginSeen: shown.userCode !== null,
+      isLiveReader: input.isLiveReader,
       indent: input.indent,
     });
 

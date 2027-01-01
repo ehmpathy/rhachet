@@ -74,6 +74,8 @@ export const genAwsSsoOidcStub = async (input?: {
   sentinels?: Partial<AwsSsoOidcStubSentinels>;
   expiresInSeconds?: number;
   intervalSeconds?: number;
+  /** called each time the stub issues a token, so a test's fake of the portal may move on */
+  onTokenIssued?: () => void;
 }): Promise<{
   endpoint: string;
   sentinels: AwsSsoOidcStubSentinels;
@@ -146,7 +148,8 @@ export const genAwsSsoOidcStub = async (input?: {
         const [answer, ...rest] = tokenAnswers;
         if (rest.length > 0) tokenAnswers = rest;
         const chosen = answer ?? 'unapproved';
-        if (typeof chosen === 'object')
+        if (typeof chosen === 'object') {
+          input?.onTokenIssued?.();
           return emit({
             status: 200,
             body: {
@@ -158,6 +161,7 @@ export const genAwsSsoOidcStub = async (input?: {
                 : {}),
             },
           });
+        }
         const fault = ERROR_BY_ANSWER[chosen];
         return emit({
           status: fault.status,

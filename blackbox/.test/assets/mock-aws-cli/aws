@@ -96,6 +96,14 @@ case "$1 $2" in
       exit 1
     fi
 
+    # MOCK_AWS_IDENTITY_NEEDS_TOKEN=1 → no sso token cached under HOME reads as no session, as the
+    # real cli reads it; a logout that cleared the cache leaves no identity to report
+    if [[ -n "${MOCK_AWS_IDENTITY_NEEDS_TOKEN:-}" ]] \
+      && ! compgen -G "${HOME}/.aws/sso/cache/*.json" > /dev/null; then
+      echo "The SSO session associated with this profile has expired or is otherwise invalid." >&2
+      exit 1
+    fi
+
     # staged identity transitions (advance one stage per login)
     # MOCK_AWS_IDENTITY_STAGES="bob,bob,alice" → sts@login0=bob, @login1=bob, @login2=alice
     # stage value "invalid" → simulate an expired/invalid session (exit 1)
