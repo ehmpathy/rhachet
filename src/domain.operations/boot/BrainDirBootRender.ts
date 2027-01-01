@@ -13,6 +13,17 @@ export type BrainDirBootScope =
   | { kind: 'actors' };
 
 /**
+ * .what = the outcome of a brain's own boot file in a brain dir
+ * .why = the census line reads one shape for any brain
+ */
+export type BrainDirBrainFile = {
+  path: string;
+  kind: 'CREATED' | 'UPGRADED' | 'UNCHANGED' | 'DROPPED' | 'ABSENT';
+  /** the value of a human's that the write replaced, else null */
+  replaced: string | null;
+};
+
+/**
  * .what = one corpus written into one brain dir
  * .why = init, upgrade, roles link and enroll each print one census line per render
  */
@@ -22,15 +33,12 @@ export type BrainDirBootRender = {
   stats: BootStats;
   agentsMdReset: boolean;
   /**
-   * .what = what this render did to `agents/ambient.md`, the agent a plain `claude` boots from
-   * .why = the census line names it beside `boot.md`, so a human sees the agent land
+   * .what = what a brain did with this boot in its own format, by a file beside `boot.md`
+   * .why = the census line names it beside `boot.md`, so a human sees a plain session's boot land
+   * .note = null from `setBrainDirBoot`, which knows naught of a brain's own ways; the caller
+   *   that hands the brain its boot sets it (`setClaudeAgentFileOfActor` for claude)
    */
-  ambientAgent: {
-    agentPath: string;
-    kind: 'CREATED' | 'UPGRADED' | 'UNCHANGED' | 'DROPPED' | 'ABSENT';
-    /** the `agent` value of a human's that the render replaced, else null */
-    agentReplaced: string | null;
-  };
+  brainFile: BrainDirBrainFile | null;
   /**
    * .what = true where this render WROTE boot.md for the first time
    * .why = "created" and "upgraded" are different facts to a human: one says a brain

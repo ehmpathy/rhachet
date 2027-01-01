@@ -14,9 +14,9 @@ const renderA: BrainDirBootRender = {
     '/repo/.agent/.actors/actor.via.hash=aaaaaaaa/brain/.claude/boot.md',
   stats: BOOT_STATS_ZERO,
   agentsMdReset: false,
-  ambientAgent: {
-    agentPath: '/repo/agents/ambient.md',
-    agentReplaced: null,
+  brainFile: {
+    path: '/repo/agents/ambient.md',
+    replaced: null,
     kind: 'UNCHANGED',
   },
   bootMdCreated: false,
@@ -30,9 +30,9 @@ const renderC: BrainDirBootRender = {
     '/repo/.agent/.actors/actor.via.hash=cccccccc/brain/.claude/boot.md',
   stats: BOOT_STATS_ZERO,
   agentsMdReset: true,
-  ambientAgent: {
-    agentPath: '/repo/agents/ambient.md',
-    agentReplaced: null,
+  brainFile: {
+    path: '/repo/agents/ambient.md',
+    replaced: null,
     kind: 'UNCHANGED',
   },
   bootMdCreated: false,

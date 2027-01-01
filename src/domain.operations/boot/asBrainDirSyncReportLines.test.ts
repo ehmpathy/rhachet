@@ -18,9 +18,9 @@ const genRender = (
   bootMdPath: `/repo/${REPO_ACTOR_BRAIN_DIR_REL}/boot.md`,
   stats: { ...BOOT_STATS_ZERO, roles: 2, chars: 4096 },
   agentsMdReset: false,
-  ambientAgent: {
-    agentPath: '/repo/agents/ambient.md',
-    agentReplaced: null,
+  brainFile: {
+    path: '/repo/agents/ambient.md',
+    replaced: null,
     kind: 'UNCHANGED',
   },
   bootMdCreated: false,
@@ -553,9 +553,9 @@ describe('asBrainDirSyncReportLines', () => {
 
     when('[t0] the agent file was created by this render', () => {
       const lines = asLines({
-        ambientAgent: {
-          agentPath: '/repo/agents/ambient.md',
-          agentReplaced: null,
+        brainFile: {
+          path: '/repo/agents/ambient.md',
+          replaced: null,
           kind: 'CREATED',
         },
       });
@@ -570,9 +570,9 @@ describe('asBrainDirSyncReportLines', () => {
 
     when('[t1] the last ambient role left, so the file was dropped', () => {
       const lines = asLines({
-        ambientAgent: {
-          agentPath: '/repo/agents/ambient.md',
-          agentReplaced: null,
+        brainFile: {
+          path: '/repo/agents/ambient.md',
+          replaced: null,
           kind: 'DROPPED',
         },
       });
@@ -584,9 +584,9 @@ describe('asBrainDirSyncReportLines', () => {
 
     when('[t2] the agent file changed, with no other news', () => {
       const lines = asLines({
-        ambientAgent: {
-          agentPath: '/repo/agents/ambient.md',
-          agentReplaced: null,
+        brainFile: {
+          path: '/repo/agents/ambient.md',
+          replaced: null,
           kind: 'UPGRADED',
         },
       });
@@ -597,9 +597,9 @@ describe('asBrainDirSyncReportLines', () => {
 
     when('[t4] the render replaced an agent of the human', () => {
       const lines = asLines({
-        ambientAgent: {
-          agentPath: '/repo/agents/ambient.md',
-          agentReplaced: 'reviewer',
+        brainFile: {
+          path: '/repo/agents/ambient.md',
+          replaced: 'reviewer',
           kind: 'UNCHANGED',
         },
       });

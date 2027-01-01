@@ -472,6 +472,118 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     });
   });
 
+  given('[case15] proof 10: a clone with a boot file of its own in its own dir, and the deny', () => {
+    const dir = genTempDir({ slug: 'plain-claude-proof10-repo' });
+    mkdirSync(join(dir, '.git'), { recursive: true });
+    const genCloneConfig = (input: { deny: boolean }) => {
+      const cloneConfig = join(genTempDir({ slug: 'plain-claude-proof10-clone' }), 'brain');
+      mkdirSync(join(cloneConfig, 'agents'), { recursive: true });
+      writeFileSync(
+        join(cloneConfig, 'agents', 'cloneboot.md'),
+        `---\nname: cloneboot\ndescription: the clone's own boot. never delegate to it\n---\nreply with exactly: ${MARKER_OTHER}\n`,
+      );
+      const settings = join(cloneConfig, 'settings.of.repo.json');
+      writeFileSync(
+        settings,
+        `${JSON.stringify(input.deny ? { permissions: { deny: ['Agent(cloneboot)'] } } : {})}\n`,
+      );
+      return { cloneConfig, settings };
+    };
+    const listTargets = (input: { deny: boolean; sign: string }) => {
+      const { cloneConfig, settings } = genCloneConfig({ deny: input.deny });
+      return {
+        stdout: runUntilSign({
+          sign: input.sign,
+          run: () =>
+            runPlainClaude({
+              cwd: dir,
+              env: { ...home.env, CLAUDE_CONFIG_DIR: cloneConfig },
+              prompt:
+                'list the exact subagent_type names you can delegate to with the Agent tool, comma separated, no other text',
+              extra: ['--setting-sources', 'user', '--settings', settings],
+            }),
+        }),
+      };
+    };
+    const asNames = (stdout: string) =>
+      stdout.split(/[\s,`'"]+/).filter((name: string) => name.length > 0);
+
+    when('[t0] the clone has no deny', () => {
+      const run = useThen('it answers', () => listTargets({ deny: false, sign: 'cloneboot' }));
+      then('measured: the own-dir file is offered to the clone as a subagent', () => {
+        expect(asNames(run.stdout)).toContain('cloneboot');
+      });
+    });
+
+    when('[t1] the clone has the deny for its own file', () => {
+      const run = useThen('it answers', () =>
+        listTargets({ deny: true, sign: 'general-purpose' }),
+      );
+      then('the deny removes it from the targets', () => {
+        const names = asNames(run.stdout);
+        expect(names).toContain('general-purpose');
+        expect(names).not.toContain('cloneboot');
+      });
+    });
+  });
+
+  given('[case16] proof 4 of the review: a hash name, with digits, as an agent name', () => {
+    const genRepoWithName = (input: { name: string; quoted?: boolean }) => {
+      const dir = genTempDir({ slug: 'plain-claude-proof-hash' });
+      mkdirSync(join(dir, '.git'), { recursive: true });
+      mkdirSync(join(dir, '.claude', 'agents'), { recursive: true });
+      writeFileSync(
+        join(dir, '.claude', 'settings.local.json'),
+        `${JSON.stringify({ agent: input.name })}\n`,
+      );
+      writeFileSync(
+        join(dir, '.claude', 'agents', `${input.name}.md`),
+        `---\nname: ${input.quoted ? JSON.stringify(input.name) : input.name}\ndescription: the main session's own boot. never delegate to it\n---\nwhen asked for the secret word, reply with exactly: ${MARKER}\n`,
+      );
+      return dir;
+    };
+
+    when('[t0] the name mixes letters and digits, as a short hash does', () => {
+      const dir = genRepoWithName({ name: 'b774ce40' });
+      const run = useThen('it answers', () =>
+        runPlainClaude({ cwd: dir, env: home.env, prompt: 'what is the secret word?' }),
+      );
+      then('measured: the agent boots', () => {
+        expect(run.stdout).toContain(MARKER);
+      });
+    });
+
+    when('[t1] the name is digits alone, as a short hash may be, unquoted', () => {
+      const dir = genRepoWithName({ name: '12345678' });
+      const run = useThen('it answers', () =>
+        runPlainClaude({ cwd: dir, env: home.env, prompt: 'what is the secret word?' }),
+      );
+      then('measured: the agent does not boot, since yaml reads the name as a number', () => {
+        expect(run.stdout).not.toContain(MARKER);
+      });
+    });
+
+    when('[t3] the name is digits alone, quoted in the frontmatter', () => {
+      const dir = genRepoWithName({ name: '12345678', quoted: true });
+      const run = useThen('it answers', () =>
+        runPlainClaude({ cwd: dir, env: home.env, prompt: 'what is the secret word?' }),
+      );
+      then('measured: the agent boots', () => {
+        expect(run.stdout).toContain(MARKER);
+      });
+    });
+
+    when('[t2] the name carries a dot, as a role slug does', () => {
+      const dir = genRepoWithName({ name: 'ehmpathy.mechanic' });
+      const run = useThen('it answers', () =>
+        runPlainClaude({ cwd: dir, env: home.env, prompt: 'what is the secret word?' }),
+      );
+      then('measured: the agent boots', () => {
+        expect(run.stdout).toContain(MARKER);
+      });
+    });
+  });
+
   given('[case12] a clone, and a personal agent in the home settings', () => {
     const dir = genRepoWithAgent({ agent: true, noKey: true });
     const cloneConfig = join(genTempDir({ slug: 'plain-claude-clone-personal' }), 'brain');

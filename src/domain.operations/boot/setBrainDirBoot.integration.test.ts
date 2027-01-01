@@ -73,10 +73,9 @@ describe('setBrainDirBoot', () => {
       );
 
       then(
-        'the agent a plain claude boots from is the same corpus, and its keys land beside it',
+        'the render knows naught of a brain: no file of a brain, no key, in any actor dir',
         async () => {
           const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0c' });
-          // the repo actor's brain dir: only it carries the agent
           const brainDir = join(
             getOneRepoActorOndiskDir({ repoPath }),
             'brain',
@@ -90,69 +89,8 @@ describe('setBrainDirBoot', () => {
             scope: { kind: 'repo', actorExid: 'repo=ambient' },
           });
 
-          const bootMd = readFileSync(render.bootMdPath, 'utf8');
-          const agent = readFileSync(
-            join(brainDir, 'agents', 'ambient.md'),
-            'utf8',
-          );
-          expect(render.ambientAgent.kind).toEqual('CREATED');
-          // the body after the frontmatter is the boot, byte for byte
-          expect(agent.endsWith(`---\n${bootMd}`)).toEqual(true);
-          expect(
-            JSON.parse(
-              readFileSync(join(brainDir, 'settings.of.repo.json'), 'utf8'),
-            ),
-          ).toEqual({
-            agent: 'ambient',
-            permissions: { deny: ['Agent(ambient)'] },
-          });
-        },
-      );
-
-      then('another actor gets no agent file and no key', async () => {
-        const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0e' });
-        const brainDir = join(
-          repoPath,
-          '.agent',
-          '.actors',
-          'actor.via.hash=abc12345',
-          'brain',
-          '.claude',
-        );
-
-        const render = await setBrainDirBootOfRepo({
-          brainDir,
-          roles: ROLES,
-          repoPath,
-          scope: { kind: 'actor', actorExid: 'hash=abc12345' },
-        });
-
-        expect(render.ambientAgent.kind).toEqual('ABSENT');
-        expect(existsSync(join(brainDir, 'agents', 'ambient.md'))).toEqual(
-          false,
-        );
-        expect(existsSync(join(brainDir, 'settings.of.repo.json'))).toEqual(
-          false,
-        );
-      });
-
-      then(
-        'a render with no roles writes no agent file and no key',
-        async () => {
-          const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0d' });
-          const brainDir = join(repoPath, 'brain', '.claude');
-
-          const render = await setBrainDirBootOfRepo({
-            brainDir,
-            roles: [],
-            repoPath,
-            scope: { kind: 'repo', actorExid: 'repo=ambient' },
-          });
-
-          expect(render.ambientAgent.kind).toEqual('ABSENT');
-          expect(existsSync(join(brainDir, 'agents', 'ambient.md'))).toEqual(
-            false,
-          );
+          expect(render.brainFile).toEqual(null);
+          expect(existsSync(join(brainDir, 'agents'))).toEqual(false);
           expect(existsSync(join(brainDir, 'settings.of.repo.json'))).toEqual(
             false,
           );

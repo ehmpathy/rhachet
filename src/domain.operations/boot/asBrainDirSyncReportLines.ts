@@ -1,6 +1,6 @@
 import { asCountPhrase } from '@src/utils/asCountPhrase';
 
-import { asAmbientAgentReport } from './asAmbientAgentReport';
+import { basename, dirname } from 'node:path';
 import { asBootDriftFaultRow } from './asBootDriftFaultRow';
 import { asBootDriftFaultsOfSync } from './asBootDriftFaultsOfSync';
 import { asBrainDirBootScopeLabel } from './asBrainDirBootScopeLabel';
@@ -14,7 +14,7 @@ import type {
   BrainDirSyncSettingsReplaced,
   BrainDirSyncSymlink,
 } from './BrainDirLayoutOutcome';
-import { BRAIN_DIR_AMBIENT_AGENT, BRAIN_DIR_BOOT_FILENAMES } from './constants';
+import { BRAIN_DIR_BOOT_FILENAMES } from './constants';
 
 /**
  * .what = the treestruct report for ONE brain dir sync: what moved, what was dropped,
@@ -90,17 +90,41 @@ export const asBrainDirSyncReportLines = (input: {
       rows: [corpusRow],
     });
 
-  // the agent a plain `claude` boots from, named where it lands or goes
-  const ambientAgentReport = asAmbientAgentReport({
-    ambientAgent: render.ambientAgent,
-    isRerenderShown: render.bootMdChanged || isDriftNews,
-  });
-  if (ambientAgentReport.lines.length)
+  // the file the brain takes this boot up by, named where it lands or goes
+  //   .note = a re-render with new bytes rides along only where the boot.md group prints
+  const brainFile = render.brainFile;
+  const brainFileLines =
+    brainFile === null
+      ? []
+      : [
+          ...(brainFile.kind === 'CREATED'
+            ? ['created — a plain claude boots from this']
+            : brainFile.kind === 'DROPPED'
+              ? ['dropped — no ambient role is left']
+              : brainFile.kind === 'UPGRADED' &&
+                  (render.bootMdChanged || isDriftNews)
+                ? ['upgraded — the boot changed']
+                : []),
+          // a value of a human's that was replaced is never silent; the command alone, each line short
+          ...(brainFile.replaced === null
+            ? []
+            : [
+                `agent ${brainFile.replaced} replaced by ${basename(brainFile.path, '.md')}`,
+                'rhachet owns the agent key while roles exist',
+                'to use yours for one session, run',
+                `claude --agent ${brainFile.replaced}`,
+              ]),
+        ];
+  if (brainFile !== null && brainFileLines.length)
     groups.push({
-      label: `${BRAIN_DIR_AMBIENT_AGENT.dir}/${BRAIN_DIR_AMBIENT_AGENT.file}`,
-      rows: ambientAgentReport.lines,
+      label: `${basename(dirname(brainFile.path))}/${basename(brainFile.path)}`,
+      rows: brainFileLines,
     });
-  const isNewsOfAmbientAgent = ambientAgentReport.isNews;
+  const isNewsOfBrainFile =
+    brainFile !== null &&
+    (brainFile.kind === 'CREATED' ||
+      brainFile.kind === 'DROPPED' ||
+      brainFile.replaced !== null);
 
   // a reset is never silent (S11): the human's hand edits were dropped, and they learn
   //   it here rather than by a later diff
@@ -142,7 +166,7 @@ export const asBrainDirSyncReportLines = (input: {
   const isNews =
     hasLayoutNews ||
     isNewsOfCorpus ||
-    isNewsOfAmbientAgent ||
+    isNewsOfBrainFile ||
     render.agentsMdReset ||
     isDriftNews;
   if (!isNews) return [];

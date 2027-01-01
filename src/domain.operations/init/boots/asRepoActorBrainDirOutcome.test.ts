@@ -12,9 +12,9 @@ const render: BrainDirBootRender = {
     '/repo/.agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md',
   stats: BOOT_STATS_ZERO,
   agentsMdReset: false,
-  ambientAgent: {
-    agentPath: '/repo/agents/ambient.md',
-    agentReplaced: null,
+  brainFile: {
+    path: '/repo/agents/ambient.md',
+    replaced: null,
     kind: 'CREATED',
   },
   bootMdCreated: true,

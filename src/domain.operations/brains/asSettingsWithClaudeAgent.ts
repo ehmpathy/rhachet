@@ -1,13 +1,15 @@
 import { asDenyList } from './asDenyList';
 import { asSettingsRecord } from './asSettingsRecord';
-import { BRAIN_DIR_AMBIENT_AGENT } from './constants';
+import { asClaudeAgentDenyEntry } from './claudeAgentConstants';
 
 /**
- * .what = the settings with the `agent` key and the subagent deny set
- * .why = the key makes the ambient agent the default; the deny removes the subagent offer
+ * .what = the settings with the `agent` key and the subagent deny set, for one actor's name
+ * .why = the key makes the actor's boot file the default for a plain session; the deny removes the
+ *        subagent offer
  */
-export const asSettingsWithAmbientKeys = (input: {
+export const asSettingsWithClaudeAgent = (input: {
   settings: Record<string, unknown>;
+  name: string;
 }): Record<string, unknown> => {
   const permissions = asSettingsRecord({
     value: input.settings.permissions ?? {},
@@ -16,12 +18,13 @@ export const asSettingsWithAmbientKeys = (input: {
   const deny = asDenyList({ value: permissions.deny ?? [] });
 
   // sorted, as the role permission init sorts it: a replay of init then finds the list as it left it
-  const denyAfter = deny.includes(BRAIN_DIR_AMBIENT_AGENT.denyEntry)
+  const denyEntry = asClaudeAgentDenyEntry({ name: input.name });
+  const denyAfter = deny.includes(denyEntry)
     ? deny
-    : [...deny, BRAIN_DIR_AMBIENT_AGENT.denyEntry].sort();
+    : [...deny, denyEntry].sort();
   return {
     ...input.settings,
-    agent: BRAIN_DIR_AMBIENT_AGENT.name,
+    agent: input.name,
     permissions: { ...permissions, deny: denyAfter },
   };
 };

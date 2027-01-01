@@ -97,7 +97,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
 🧠 brain://slug=crew
    ├─ boot.md
    │  └─ created — 2 roles
-   └─ agents/ambient.md
+   └─ agents/crew.md
       └─ created — a plain claude boots from this
 
 "
@@ -529,7 +529,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case9] two declar
 "🧠 brain://slug=crew
    ├─ boot.md
    │  └─ changed — now 1 role
-   └─ agents/ambient.md
+   └─ agents/crew.md
       └─ upgraded — the boot changed"
 `;
 
