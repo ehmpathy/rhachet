@@ -37,5 +37,5 @@ clean. the dao's surface stays `findsertClaim`, `setRecord`, `findsertRedeemClai
 
 ## .verdict
 
-open — best guess (b), for the shepherd. caught as a dream:
+ruled (b), by the shepherd: the best guess stands. caught as a dream:
 `dreams/v2027_01_01.fix.device-login-claims-as-markers-apart-from-the-record.md`.

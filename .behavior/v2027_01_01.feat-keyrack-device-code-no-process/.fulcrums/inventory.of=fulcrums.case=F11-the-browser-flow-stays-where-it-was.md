@@ -32,4 +32,4 @@ clean. the extraction is a move of one block into one new file, in its own pr.
 
 ## .verdict
 
-open — best guess (a), for the shepherd.
+ruled (a), by the shepherd: the best guess stands.

@@ -34,4 +34,4 @@ favor (b).
 
 ## .verdict
 
-open — best guess (a), for the council.
+ruled (a), by the shepherd: the best guess stands.

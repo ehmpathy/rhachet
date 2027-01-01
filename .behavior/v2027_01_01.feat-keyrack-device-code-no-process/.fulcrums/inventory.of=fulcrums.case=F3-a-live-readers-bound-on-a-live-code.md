@@ -46,5 +46,5 @@ favor (b).
 
 ## .verdict
 
-taken (c), proven by `vaultAdapterAwsConfig.test.ts` [t2.4]. (b) open, for the shepherd at the end
-of the route.
+ruled (c), by the shepherd, proven by `vaultAdapterAwsConfig.test.ts` [t2.4]. (b) closed: the class,
+the exit and the halt code stay, and the words are true now.

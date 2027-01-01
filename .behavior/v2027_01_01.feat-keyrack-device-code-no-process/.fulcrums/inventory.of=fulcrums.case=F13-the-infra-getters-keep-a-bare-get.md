@@ -31,4 +31,4 @@ clean. a rename of two files and their call sites.
 
 ## .verdict
 
-open — best guess (a), for the shepherd.
+ruled (a), by the shepherd: the best guess stands.

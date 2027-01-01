@@ -32,4 +32,4 @@ clean. (b) is a swap of one catch for one wrap, with one message.
 
 ## .verdict
 
-open — best guess (a), for the council.
+ruled (a), by the shepherd: the best guess stands.

@@ -34,4 +34,4 @@ clean. (b) is a type change per fixture and a spelled default per call; no produ
 
 ## .verdict
 
-open — best guess (a), for the council.
+ruled (a), by the shepherd: the best guess stands.

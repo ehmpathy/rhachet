@@ -36,3 +36,5 @@ reversed to (b), on the l3 review (i004 r11, minor 2): a slot with no record may
 emptied by a redeem, so the last code known may name a dead code. the redeem now returns no
 record, and the caller reads the slot again at once; the added status costs one branch, in the one
 caller that owns the login policy.
+
+ruled (b), as reversed, by the shepherd.

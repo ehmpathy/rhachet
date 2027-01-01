@@ -33,5 +33,5 @@ clean. a new module, two moved functions, and the imports repointed.
 
 ## .verdict
 
-open — best guess (b), for the shepherd. caught as a dream:
+ruled (b), by the shepherd: the best guess stands. caught as a dream:
 `dreams/v2027_01_01.refactor.lift-the-sso-login-slot-module.md`.

@@ -34,4 +34,4 @@ clean. one key in the session parse, one field in the record, one arg to `genAws
 
 ## .verdict
 
-open — best guess (a), for the shepherd.
+ruled (a), by the shepherd: the best guess stands.

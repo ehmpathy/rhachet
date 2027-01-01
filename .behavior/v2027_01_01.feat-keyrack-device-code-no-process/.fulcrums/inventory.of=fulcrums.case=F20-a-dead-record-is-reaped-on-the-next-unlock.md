@@ -33,4 +33,4 @@ clean. one walk from relock, over the slot dir, through `delRecordIfFound`.
 
 ## .verdict
 
-open — best guess (b), for the shepherd.
+ruled (b), by the shepherd: the best guess stands.

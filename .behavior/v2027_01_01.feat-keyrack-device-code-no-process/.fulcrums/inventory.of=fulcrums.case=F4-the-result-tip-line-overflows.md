@@ -44,5 +44,5 @@ shared renders included, would favor (b).
 
 ## .verdict
 
-open — best guess (a), for the shepherd. caught as a dream:
+ruled (a), by the shepherd: the best guess stands. caught as a dream:
 `dreams/v2027_01_01.fix.keyrack-result-tip-line-overflows-a-terminal.md`.

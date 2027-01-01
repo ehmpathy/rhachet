@@ -34,4 +34,4 @@ clean. one call site.
 
 ## .verdict
 
-open — best guess (a), for the shepherd.
+ruled (a), by the shepherd: the best guess stands.

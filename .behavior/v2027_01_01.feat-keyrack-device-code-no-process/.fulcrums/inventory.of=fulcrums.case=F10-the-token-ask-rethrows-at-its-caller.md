@@ -33,4 +33,4 @@ clean. (b) would need the caller's return-to-slot in a `finally`, in one file.
 
 ## .verdict
 
-open — best guess (a), for the shepherd.
+ruled (a), by the shepherd: the best guess stands.

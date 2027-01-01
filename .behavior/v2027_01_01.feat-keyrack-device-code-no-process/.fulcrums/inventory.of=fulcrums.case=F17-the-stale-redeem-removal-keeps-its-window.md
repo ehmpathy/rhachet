@@ -39,3 +39,5 @@ judged (the claim's ctime), refuses a claim at the path whose moment differs, th
 to a name it alone owns and deletes it only if its inode is the one it judged. a fresh claim taken
 since the judgement stands (`[i004]`, the dao test). the owner's release and the peer's reap are now
 two ops: `delRedeemClaim` and `delRedeemClaimIfStale`.
+
+ruled (b), as reversed, by the shepherd.
