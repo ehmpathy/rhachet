@@ -224,4 +224,24 @@ describe('findsertRepoThisRolesBootGuard', () => {
       });
     });
   });
+
+  given('[case7] a boot.yml that parses as yaml but mixes two modes', () => {
+    const content =
+      'briefs:\n  say:\n    - briefs/a.md\nalways:\n  briefs:\n    say:\n      - briefs/a.md\n';
+    const scene = useBeforeAll(async () => {
+      const { repo, readBoot } = genRepoWithRoles({
+        slug: 'repo-this-guard-mixed-mode',
+        files: { 'role=any/boot.yml': content },
+      });
+      const created = await findsertRepoThisRolesBootGuard({ repoPath: repo });
+      return { created, bootAfter: readBoot('any') };
+    });
+
+    when('[t0] the guard is findserted', () => {
+      then('it leaves the spec for its author, and never halts', () => {
+        expect(scene.created).toEqual([]);
+        expect(scene.bootAfter).toEqual(content);
+      });
+    });
+  });
 });

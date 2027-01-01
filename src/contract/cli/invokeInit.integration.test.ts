@@ -943,7 +943,9 @@ describe('invokeInit (integration)', () => {
           const errors = errorSpy.mock.calls.flatMap(([line]) => [
             String(line),
           ]);
-          expect(errors.join('\n')).toContain('boot.md not written');
+          expect(errors.join('\n')).toContain(
+            'brain://repo=ambient not synced',
+          );
           // `<repo>/.claude` still resolves to `other/`, which the sync never rendered into
           expect(existsSync(join(repoPath, '.claude', 'boot.md'))).toBe(false);
           const settings = JSON.parse(

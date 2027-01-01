@@ -54,16 +54,18 @@ reviewer checks a change against it.
 | 25 | [`roles cost` marks a modded role, and a mod arms the one stop sweep](./inventory.of=requirements.case=25.modded-role-marked-arms-the-stop-sweep.md) | proven 2026-11-17, as amended (F23 reversed to (a)) |
 | 26 | [a shadow skill runs beside its published peers](./inventory.of=requirements.case=26.shadow-skill-finds-its-published-peer.md) | proven |
 | 27 | [an enrolled clone sees the human's keybindings](./inventory.of=requirements.case=27.clone-sees-the-humans-keybindings.md) | proven (integration, acceptance, live haiku) |
+| 28 | [a plain `claude` at the repo root loads the repo actor's settings](./inventory.of=requirements.case=28.plain-claude-loads-repo-settings.md) | proven 2026-10-16 · real-claude rerun owed |
+| 29 | [the home `CLAUDE.md` never loads in a repo session, plain or enrolled](./inventory.of=requirements.case=29.home-claude-md-never-loads-in-a-repo.md) | proven 2026-10-16 · real-claude rerun owed |
 | 46 | [what a skill starts counts as its own, wherever a tool of the box puts it](./inventory.of=requirements.case=46.moved-work-counts-as-the-skills-own.md) | proven |
 
 ## .carried by constraints
 
-requirements 28 to 45 are the constraints of `roles.mech`. each has a single home there, and each one's proof test cites its number. so each is a pointer here, and no file. the constraints are in [one tree](./domain=roles.mech/inventory.of=constraint._.md).
+requirements 30 to 45, 47, and 48 are the constraints of `roles.mech`. each has a single home there, and each one's proof test cites its number. so each is a pointer here, and no file. the constraints are in [one tree](./domain=roles.mech/inventory.of=constraint._.md).
 
 | # | requirement | carried by | status |
 |---|---|---|---|
-| 28 | a budget caps an invocation's disk use | `g001`, `i008`, `a004` | owed |
-| 29 | every trigg declares in one frame | `i015` | owed |
+| 47 | a budget caps an invocation's disk use | `g001`, `i008`, `a004` | owed |
+| 48 | every trigg declares in one frame | `i015` | owed |
 | 30 | a sock filters the events of its source | `i019` | owed |
 | 31, 45 | a keeper is a skill, and its process lives on in one box that needs no line from its author | `i010` | owed |
 | 32 | a role's cost reads whole, or as its boot and its mechs apart | `g004` | owed |

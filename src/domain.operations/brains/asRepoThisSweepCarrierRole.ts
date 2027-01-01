@@ -2,7 +2,7 @@ import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
 import type { RoleHooksOnBrain } from '@src/domain.objects/RoleHooksOnBrain';
 
-import { join } from 'node:path';
+import { asRepoThisRole } from './asRepoThisRole';
 
 /**
  * .what = the rhachet args of the onStop hook that holds a stop once a `.this` boot exceeds
@@ -40,28 +40,10 @@ const REPO_THIS_BUDGET_HOOKS: RoleHooksOnBrain = {
 
 /**
  * .what = a `.this` role, as the hook sync sees it — its slug and the sweep hook
- * .why = a repo-local role has no package and no registry, so it is built from its dir.
- *        the sync reads only `repo`, `slug`, and `hooks`; the rest are empty by truth
+ * .why = the sync relays the sweep under a role, as it relays a supplier's hooks
  */
 export const asRepoThisSweepCarrierRole = (input: {
   gitroot: string;
   roleSlug: string;
-}): HasRepo<Role> => {
-  const roleDir = join(
-    input.gitroot,
-    '.agent',
-    'repo=.this',
-    `role=${input.roleSlug}`,
-  );
-  return {
-    slug: input.roleSlug,
-    name: input.roleSlug,
-    purpose: `the repo's own ${input.roleSlug} role`,
-    readme: { uri: join(roleDir, 'readme.md') },
-    traits: [],
-    skills: { dirs: [], refs: [] },
-    briefs: { dirs: [] },
-    hooks: { onBrain: REPO_THIS_BUDGET_HOOKS },
-    repo: '.this',
-  };
-};
+}): HasRepo<Role> =>
+  asRepoThisRole({ ...input, onBrain: REPO_THIS_BUDGET_HOOKS });

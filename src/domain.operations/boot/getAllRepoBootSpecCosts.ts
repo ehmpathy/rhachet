@@ -6,6 +6,7 @@ import { getAllBootSpecSubjectCosts } from '@src/domain.operations/boot/getAllBo
 import { getAllRepoBootSpecPaths } from '@src/domain.operations/boot/getAllRepoBootSpecPaths';
 import { getOneBootSourceFromSpecPath } from '@src/domain.operations/boot/getOneBootSourceFromSpecPath';
 import { isBootSpecForeign } from '@src/domain.operations/boot/isBootSpecForeign';
+import { isRoleSpecUnparsedAtPath } from '@src/domain.operations/boot/isRoleSpecUnparsedAtPath';
 import type { BrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 import { getOneBrainTokenCounter } from '@src/domain.operations/brainCost/getOneBrainTokenCounter';
 
@@ -52,7 +53,7 @@ export interface BootSpecUnread {
 }
 
 /**
- * .what = one spec's cost, or why it could not be read, or null where it has no resource
+ * .what = one spec's cost, or why it could not be read, or null where it has no resource, or won't parse
  * .why = the per-spec arm is where the one tolerance lives, so the sweep below reads as a
  *        walk rather than as a walk wrapped in a catch
  *
@@ -114,6 +115,10 @@ const getOneBootSpecCost = async (
     };
   } catch (error) {
     if (!(error instanceof ConstraintError)) throw error;
+
+    // a role spec that will not parse is a content defect: the content readout names it, with
+    //   the parser's line, on every arm this sweep runs on, so the sweep says naught of it
+    if (isRoleSpecUnparsedAtPath({ pathToSpec: input.pathToSpec })) return null;
     return { pathToSpec: input.pathToSpec, error };
   }
 };

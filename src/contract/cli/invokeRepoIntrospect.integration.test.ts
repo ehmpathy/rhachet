@@ -791,7 +791,7 @@ exports.getRoleRegistry = () => registry;
       beforeEach(() => {
         writeFileSync(
           resolve(dirRole, 'boot.yml'),
-          "briefs:\n  say: ['briefs/core.md']\n  ref: ['briefs/quote.md']\n",
+          "budget:\n  tokens: 5000\nbriefs:\n  say: ['briefs/core.md']\n  ref: ['briefs/quote.md']\n",
         );
         writeFileSync(resolve(dirRole, 'briefs/core.md'), '# core\n');
         writeFileSync(

@@ -356,7 +356,7 @@ describe('setBrainDirBoot', () => {
       });
 
       then(
-        'one whose brief has the cache boundary is left out alike',
+        'one whose brief has the cache boundary boots, with that line set aside and told as a defect',
         async () => {
           const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0c' });
           writeFileSync(
@@ -371,8 +371,13 @@ describe('setBrainDirBoot', () => {
           });
           const bootMd = readFileSync(render.bootMdPath, 'utf8');
           expect(bootMd).toContain('zeta brief body');
-          expect(bootMd).toContain('- .this/any, since ');
-          expect(bootMd).not.toContain(BOOT_CACHE_BOUNDARY_LINE);
+          expect(bootMd).toContain('any readme');
+          // one boundary, which is ours: the copy in the brief never splits the cache
+          expect(bootMd.split(BOOT_CACHE_BOUNDARY_LINE)).toHaveLength(2);
+          expect(render.skipped).toEqual([]);
+          expect(render.defects.flatMap(({ kind }) => [kind])).toEqual([
+            'boundary-literal',
+          ]);
         },
       );
     });

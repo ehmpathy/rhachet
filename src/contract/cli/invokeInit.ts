@@ -262,12 +262,11 @@ export const invokeInit = ({ program }: { program: Command }): void => {
         // flag: --roles => put the repo actor's brain dir in the split layout BEFORE the role
         //   inits, so an init that writes through `<repo>/.claude` meets the layout it lives in
         //   (inventory.of=requirements.case=8). bare `rhx init` and `--hooks` run no inits
-        const layoutBeforeInits =
-          deltas !== null || actorsManifest
-            ? await setRepoActorBrainDirLayoutBeforeInits({
-                repoPath: context.gitroot,
-              })
-            : null;
+        //   .note = the step names what it changed at once, so an abort later never hides a loss
+        if (deltas !== null || actorsManifest)
+          await setRepoActorBrainDirLayoutBeforeInits({
+            repoPath: context.gitroot,
+          });
 
         // flag: --roles => init roles from packages (absolute or incremental).
         //   .note = a package that won't load is named there, and the roles of the rest go on. it fails no init:
@@ -407,7 +406,6 @@ export const invokeInit = ({ program }: { program: Command }): void => {
                   {
                     repoPath: context.gitroot,
                     env: process.env,
-                    symlinkPrior: layoutBeforeInits?.symlink ?? null,
                   },
                   context,
                 );

@@ -82,7 +82,7 @@ export const findsertBudgetIntoBootYml = async (input: {
   const { fault } = getOneRoleBootSpecOrFaultFromPath({
     pathToSpec: input.pathToBoot,
   });
-  if (fault) return 'absent';
+  if (fault) return { budget: 'absent' };
 
   // .note = a spec that vanishes after the check is classified as a caller race
   const content = readOneBootSpecFile({ pathToSpec: input.pathToBoot });

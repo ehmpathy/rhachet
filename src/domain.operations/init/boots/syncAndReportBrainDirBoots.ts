@@ -5,12 +5,12 @@ import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/
 import { getActorsManifestPath } from '@src/domain.operations/actor/manifest/getActorsManifest';
 import { asBrainDirBootFailureLines } from '@src/domain.operations/boot/asBrainDirBootFailureLines';
 import { asBrainDirBootScopeLabel } from '@src/domain.operations/boot/asBrainDirBootScopeLabel';
-import {
-  asBrainDirSyncReportLines,
-  type BrainDirSyncSymlink,
-} from '@src/domain.operations/boot/asBrainDirSyncReportLines';
+import { asBrainDirSyncReportLines } from '@src/domain.operations/boot/asBrainDirSyncReportLines';
 import { asRoleBootsSkippedLines } from '@src/domain.operations/boot/asRoleBootsSkippedLines';
+import { asRoleContentDefectReceiptLines } from '@src/domain.operations/boot/asRoleContentDefectReceiptLines';
+import { asRoleContentDefectsUnique } from '@src/domain.operations/boot/asRoleContentDefectsUnique';
 import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
+import { isRepoStopSweepArmed } from '@src/domain.operations/brains/isRepoStopSweepArmed';
 import { assertBrainCliVersionFloor } from '@src/domain.operations/enroll/assertBrainCliVersionFloor';
 import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
@@ -48,7 +48,6 @@ export const syncAndReportBrainDirBoots = async (
   input: {
     repoPath: string;
     env: NodeJS.ProcessEnv;
-    symlinkPrior?: BrainDirSyncSymlink | null;
   },
   context: ContextCli,
 ): Promise<{
@@ -81,14 +80,14 @@ export const syncAndReportBrainDirBoots = async (
     renders,
     failures,
     symlink,
+    settingsReplaced,
+    excludesDropped,
+    defectsDeclared,
     modsChanged,
     modsReverted,
     modsSkipped,
     modsUnplaced,
-  } = await syncBootsForBrainDirs(
-    { repoPath: input.repoPath, symlinkPrior: input.symlinkPrior },
-    context,
-  );
+  } = await syncBootsForBrainDirs({ repoPath: input.repoPath }, context);
 
   // a rewritten modded view reaches a live clone only on re-enroll; say so, once (usecase 8).
   //   each skipped mod is named with its fix, and so is a mod no linked role carries; the init
@@ -124,6 +123,8 @@ export const syncAndReportBrainDirBoots = async (
     const lines = asBrainDirSyncReportLines({
       render,
       symlink: render.scope.kind === 'repo' ? symlink : null,
+      settingsReplaced: render.scope.kind === 'repo' ? settingsReplaced : [],
+      excludesDropped: render.scope.kind === 'repo' ? excludesDropped : [],
       repoActorBrainDirRel,
       isManifestRepo,
     });
@@ -131,6 +132,25 @@ export const syncAndReportBrainDirBoots = async (
     for (const line of lines) console.log(line);
     console.log('');
   }
+
+  // each content defect a render set aside, once, on stderr, in render order then declared
+  //   actor order; the render still wrote its corpus (`rule.forbid.content-checks-that-halt-enroll`)
+  asRoleContentDefectReceiptLines(
+    {
+      defects: asRoleContentDefectsUnique({
+        defects: [
+          ...renders.flatMap((render) => render.defects),
+          ...defectsDeclared,
+        ],
+      }),
+      // a rerender (`init`, `upgrade`, `roles link`) is run by whoever repairs the repo, and births
+      //   no clone, so its receipt names none
+      for: 'human',
+    },
+    {
+      getIsSweepArmed: () => isRepoStopSweepArmed({ gitroot: input.repoPath }),
+    },
+  ).forEach((line) => console.error(line));
 
   // one named failure per corpus not written, on stderr
   for (const failure of failures)

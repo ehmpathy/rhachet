@@ -471,8 +471,10 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
       });
     });
 
+    // a misspelled key is a spec that will not parse: content, so it never halts a clone birth
+    //   (`rule.forbid.content-checks-that-halt-enroll`). the receipt still names the rename (K2)
     when('[t1] the subject misspells the key as `inherits` (K2)', () => {
-      const run = useThen('it reaches the stub brain', () => {
+      const run = useThen('the clone is born', () => {
         writeFileSync(
           join(roleDir, 'boot.yml'),
           [
@@ -485,21 +487,26 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
             '',
           ].join('\n'),
         );
+        // a pinned HOME, so the box's grove does not decide the receipt; the snap strips the login line
         return invokeRhachetCliBinary({
           args: ['enroll', 'claude', '--roles', 'lean::tiny'],
           cwd: dir,
-          env: { PATH: stubPath },
+          env: {
+            PATH: stubPath,
+            HOME: genTempDir({ slug: 'enroll-focus-corrupt-home' }),
+          },
           logOnError: false,
         });
       });
 
-      then('it exits 0 and names the key expected, since a role that broke blocks no enroll', () => {
+      then('it exits 0, and the receipt names the spec and the key expected', () => {
         expect(run.status).toEqual(0);
-        expect(run.stderr).toContain('is left out of boot.md');
-        expect(run.stderr).toContain('inherit');
+        expect(run.stderr).toContain('.agent/repo=.this/role=lean/boot.yml');
+        expect(run.stderr).toContain('rename `inherits` to `inherit`');
+        expect(run.stderr).not.toContain('ConstraintError');
       });
 
-      then('what it says matches its snapshot', () => {
+      then('the receipt matches its snapshot', () => {
         expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
       });
     });

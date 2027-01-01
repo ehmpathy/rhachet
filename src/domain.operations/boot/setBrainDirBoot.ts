@@ -143,8 +143,8 @@ export const setBrainDirBoot = async (
     bootMdCreated,
     bootMdChanged,
     drift,
-    defects: [...contentsPublished, ...contentsLocal].flatMap(
-      (one) => one.defects,
+    defects: [...rendersPublished, ...rendersLocal].flatMap((one) =>
+      'error' in one ? [] : one.defects,
     ),
   };
 };

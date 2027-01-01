@@ -14,15 +14,13 @@ import { importPackageExports } from '@src/infra/importEsmSafe/importPackageExpo
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { asBrainHooksOfRole } from './asBrainHooksOfRole';
+import { asRepoThisRole } from './asRepoThisRole';
 import { asRoleWithTriggHooks } from './asRoleWithTriggHooks';
 import {
   getAllHooksForbidden,
   type HooksForbidden,
 } from './getAllHooksForbidden';
-import {
-  asRepoThisRole,
-  getAllRepoThisRolesWithHooks,
-} from './getAllRepoThisRolesWithHooks';
+import { getAllRepoThisRolesWithHooks } from './getAllRepoThisRolesWithHooks';
 
 /**
  * .what = a role with each `rhachet roles boot` onBoot hook dropped
@@ -275,8 +273,8 @@ export const getLinkedRolesWithHooks = async (
     ref.repo === '.this' && !carriers.some((one) => one.slug === ref.role)
       ? [
           asRepoThisRole({
+            gitroot: context.gitroot,
             roleSlug: ref.role,
-            roleDir: join(agentDir, 'repo=.this', `role=${ref.role}`),
             onBrain: null,
           }),
         ]
