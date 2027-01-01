@@ -4,6 +4,7 @@ import { getError, given, then, when } from 'test-fns';
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { genSampleRepoWithSubjects } from '@src/.test/assets/genSampleRepoWithSubjects';
 import { ContextCli } from '@src/domain.objects/ContextCli';
+import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 
 import {
   existsSync,
@@ -75,7 +76,12 @@ describe('setBrainDirBoot', () => {
         'the agent a plain claude boots from is the same corpus, and its keys land beside it',
         async () => {
           const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0c' });
-          const brainDir = join(repoPath, 'brain', '.claude');
+          // the repo actor's brain dir: only it carries the agent
+          const brainDir = join(
+            getOneRepoActorOndiskDir({ repoPath }),
+            'brain',
+            '.claude',
+          );
 
           const render = await setBrainDirBootOfRepo({
             brainDir,
@@ -102,6 +108,33 @@ describe('setBrainDirBoot', () => {
           });
         },
       );
+
+      then('another actor gets no agent file and no key', async () => {
+        const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0e' });
+        const brainDir = join(
+          repoPath,
+          '.agent',
+          '.actors',
+          'actor.via.hash=abc12345',
+          'brain',
+          '.claude',
+        );
+
+        const render = await setBrainDirBootOfRepo({
+          brainDir,
+          roles: ROLES,
+          repoPath,
+          scope: { kind: 'actor', actorExid: 'hash=abc12345' },
+        });
+
+        expect(render.ambientAgent.kind).toEqual('ABSENT');
+        expect(existsSync(join(brainDir, 'agents', 'ambient.md'))).toEqual(
+          false,
+        );
+        expect(existsSync(join(brainDir, 'settings.of.repo.json'))).toEqual(
+          false,
+        );
+      });
 
       then(
         'a render with no roles writes no agent file and no key',

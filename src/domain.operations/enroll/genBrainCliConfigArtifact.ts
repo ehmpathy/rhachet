@@ -16,6 +16,7 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { dirname, join } from 'node:path';
 import { getSupportedBrainCommand } from '../brain/getSupportedBrainCommand';
+import { asSettingsWithoutAmbientKeys } from '@src/domain.operations/boot/asSettingsWithoutAmbientKeys';
 import { asSettingsWithAttributionOff } from './asSettingsWithAttributionOff';
 import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';
@@ -173,9 +174,15 @@ const setActorSettingsRepoWithinLock = async (input: {
   });
 
   // empty claude's commit + pr attribution, so no clone is told to add a trailer or footer
-  const settings = asSettingsWithAttributionOff({
+  const settingsWithAttributionOff = asSettingsWithAttributionOff({
     settings: settingsWithoutCloneEnv,
   });
+
+  // only the repo actor carries the ambient agent keys: a clone boots from its system prompt
+  //   flag, so the keys it would copy from the repo actor name a file its dir has no need of
+  const settings = isRepoActor
+    ? settingsWithAttributionOff
+    : asSettingsWithoutAmbientKeys({ settings: settingsWithAttributionOff });
 
   // exclude every brain dir door, the actor's own too: a clone boots from its system prompt
   //   and reads its drift from its clone boot dir, so a door would load the boot twice

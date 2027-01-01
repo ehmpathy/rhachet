@@ -193,3 +193,5 @@
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: arch-opport-decomposition"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: arch-hazards-maintenance"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: ergo-friction-hazards"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.peer","reason":"blockers exceed threshold (11 > 0), after 15 nitpicks shed (6 disputed + 9 conceded better)"}

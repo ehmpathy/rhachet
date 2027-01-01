@@ -2,12 +2,12 @@
 
 **the fork:** make the ambient agent a repo-actor-only concern, so a clone's `agent` key and deny always follow one writer; or keep the per-actor write as built.
 
-**taken:** kept as built. a clone spawns with the system prompt file flag and user-only sources plus `--settings`, so it boots from that flag and never from the `agent` key (proofs 1 and 10, measured with a real haiku). the skew the reviewer names leaves, in the worst case, an agent file with no key, or a key with no file, in a clone's own dir. neither reaches a plain session, which reads only the repo actor's dir.
+**taken:** repo-actor-only. `setBrainDirBoot` writes the agent file and keys only into the repo actor's brain dir (or a brain dir outside the actor layout). the clone settings writer strips the `agent` key and the `Agent(ambient)` deny from every actor but the repo actor. a clone boots from its system prompt flag, so it needs neither; the two writers can no longer skew in a clone's dir.
 
-**rework:** clean — the pure transformers already exist; a repo-actor-only branch in `setBrainDirBoot` plus the same transformer in the clone settings writer is a local change with no caller built on it.
+**rework:** clean — one gate in `setBrainDirBoot`, one transformer call in the clone settings writer, two tests. no caller built on the prior shape.
 
-**confidence 60%:** the claim that a clone with the deny and no key leaves the repo agent un-offered is inferred, not probed.
+**confidence 80%:** the gate compares the actor dir to the repo actor dir; a live-brain probe of a clone of a repo with roles is owed on the named live flag.
 
 **where:** 5.1.execution, round i003, the l3 lanes.
 
-**verdict:** open.
+**verdict:** open, taken as built above.

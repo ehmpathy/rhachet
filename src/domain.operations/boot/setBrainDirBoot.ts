@@ -3,6 +3,7 @@ import { MalfunctionError } from 'helpful-errors';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { RoleLinkRefAtFocus } from '@src/domain.objects/RoleLinkRefAtFocus';
 import { getActorOndiskDirOfBrainDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDirOfBrainDir';
+import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { asRoleModsSkippedBlockLines } from '@src/domain.operations/mods/asRoleModsSkippedBlockLines';
 import { getAllRoleModFaultsUncarried } from '@src/domain.operations/mods/getAllRoleModFaultsUncarried';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
@@ -17,7 +18,10 @@ import type {
   BrainDirBootRender,
   BrainDirBootScope,
 } from './BrainDirBootRender';
-import { BRAIN_DIR_BOOT_FILENAMES } from './constants';
+import {
+  BRAIN_DIR_AMBIENT_AGENT,
+  BRAIN_DIR_BOOT_FILENAMES,
+} from './constants';
 import { getOneRoleBootContent } from './getOneRoleBootContent';
 import { setBrainDirAmbientAgent } from './setBrainDirAmbientAgent';
 import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';
@@ -113,18 +117,34 @@ export const setBrainDirBoot = async (
     brainDir: input.brainDir,
   });
 
-  // the same corpus, as the prompt of the agent a plain `claude` boots from
-  const ambientAgent = await setBrainDirAmbientAgent({
-    repoPath: input.repoPath,
-    brainDir: input.brainDir,
-    body: corpus.body,
-    hasRoles: input.roles.length > 0,
-  });
+  // the actor of this brain dir; null for a brain dir outside the actor layout
+  const actorDir = getActorOndiskDirOfBrainDir({ brainDir: input.brainDir });
+
+  // the same corpus, as the prompt of the agent a plain `claude` boots from; only the repo actor
+  //   (or a brain dir outside the layout) has one, as a clone boots from its flag
+  const isOtherActor =
+    actorDir !== null &&
+    actorDir !== getOneRepoActorOndiskDir({ repoPath: input.repoPath });
+  const ambientAgent = isOtherActor
+    ? {
+        agentPath: join(
+          input.brainDir,
+          BRAIN_DIR_AMBIENT_AGENT.dir,
+          BRAIN_DIR_AMBIENT_AGENT.file,
+        ),
+        kind: 'ABSENT' as const,
+        agentReplaced: null,
+      }
+    : await setBrainDirAmbientAgent({
+        repoPath: input.repoPath,
+        brainDir: input.brainDir,
+        body: corpus.body,
+        hasRoles: input.roles.length > 0,
+      });
 
   // carry the new boot to every live clone of the actor, as the drift beside its clone boot.
   //   the sweep and its delta load here, on demand: a `--help` or a render-free call never
   //   reaches them (`rule.require.thinnest-import-path`)
-  const actorDir = getActorOndiskDirOfBrainDir({ brainDir: input.brainDir });
   const drift =
     actorDir === null
       ? null
