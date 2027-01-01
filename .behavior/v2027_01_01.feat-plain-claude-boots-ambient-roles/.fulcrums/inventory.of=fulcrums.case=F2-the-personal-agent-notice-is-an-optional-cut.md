@@ -10,4 +10,6 @@
 
 **confidence 70%:** the wisher may judge the notice noise, or may want it on every session rather than only on a collision.
 
-**where:** 1.vision, case 5.
+**verdict:** (b), ruled (S2). no notice for a human who keeps an agent of their own. the description names the flag, case 5 stays itemized (slice 7), and its demo and gallery frame are removed.
+
+**where:** 1.vision, slices 7 and 9.

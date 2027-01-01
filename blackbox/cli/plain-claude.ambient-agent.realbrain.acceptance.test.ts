@@ -278,6 +278,36 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     void dir;
   });
 
+  given('[case9] proof 1, the clone half: a clone of another actor with its own ambient agent', () => {
+    // the repo actor's agent sits in the project `.claude/agents/`; the clone's own sits in its
+    // config dir `agents/`, the way a clone reads its brain dir
+    const dir = genRepoWithAgent({ agent: true });
+    const cloneConfig = join(genTempDir({ slug: 'plain-claude-clone-config' }), 'brain');
+
+    when('[t0] a clone spawns with user-only sources and an agent key in --settings', () => {
+      const run = useThen('it answers', () => {
+        mkdirSync(join(cloneConfig, 'agents'), { recursive: true });
+        writeFileSync(
+          join(cloneConfig, 'agents', 'ambient.md'),
+          `---\nname: ambient\ndescription: the clone's own boot. never delegate to it\n---\nwhen asked for the secret word, reply with exactly: ${MARKER_OTHER}\n`,
+        );
+        const settings = join(cloneConfig, 'settings.of.repo.json');
+        writeFileSync(settings, `${JSON.stringify({ agent: 'ambient' })}\n`);
+        return runPlainClaude({
+          cwd: dir,
+          env: { ...home.env, CLAUDE_CONFIG_DIR: cloneConfig },
+          prompt: 'what is the secret word?',
+          extra: ['--setting-sources', 'user', '--settings', settings],
+        });
+      });
+      then('proof 1 measured: the outcome names whose ambient.md the clone boots', () => {
+        expect({ stdout: run.stdout.slice(0, 200) }).toEqual({
+          stdout: expect.stringContaining(MARKER_OTHER),
+        });
+      });
+    });
+  });
+
   given('[case2] the key names an absent agent file', () => {
     const dir = genRepoWithAgent({ agent: false });
 
