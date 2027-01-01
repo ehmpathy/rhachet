@@ -19,6 +19,9 @@ export const findUniqueSkillExecutable = (input: {
   slugSkill: string;
   askedBy: 'caller' | 'hook';
 }): RoleSkillFound => {
+  // what was asked for is told where it fails; who asked is ours to know
+  const { askedBy, ...asked } = input;
+
   // discover skills with filters
   const matches = discoverSkillExecutables({
     repoPath: null,
@@ -44,7 +47,7 @@ export const findUniqueSkillExecutable = (input: {
           .join(
             '\n',
           )}\n\nfix: drop the path from the mod's \`not:\` to run the published skill, or ship a skill of that path in the mod dir to shadow it`,
-        { input, nots },
+        { input: asked, nots },
       );
   }
 
@@ -78,11 +81,13 @@ export const findUniqueSkillExecutable = (input: {
         : '';
 
     const tip =
-      input.askedBy === 'hook'
+      askedBy === 'hook'
         ? ''
         : `\n\ntip: did you \`npx rhachet roles link\` the --role this skill comes from?`;
 
-    ConstraintError.throw(`${hint}${suggestions}${tip}`, { input });
+    ConstraintError.throw(`${hint}${suggestions}${tip}`, {
+      input: asked,
+    });
   }
 
   // handle multiple matches
@@ -93,7 +98,7 @@ export const findUniqueSkillExecutable = (input: {
 
     ConstraintError.throw(
       `${RUN_LACK_OPENERS.skill.many(input.slugSkill)}:\n${matchList}\n\nuse --repo and/or --role to disambiguate`,
-      { input, matches },
+      { input: asked, matches },
     );
   }
 

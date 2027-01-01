@@ -41,7 +41,7 @@ describe('delDockerRelayDirsOfDead', () => {
   given('[case1] a dir of each kind, side by side', () => {
     when('[t0] a relay is about to make its own', () => {
       const left = useThen('the sweep ends well', async () => {
-        // short, since the path of a socket has room for 107 bytes alone
+        // .tempdir.exempt = unix socket path cap
         const at = mkdtempSync('/tmp/rhachet-sweep.');
         const server = createServer();
         try {

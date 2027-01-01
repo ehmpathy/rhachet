@@ -28,7 +28,10 @@
 ######################################################################
 set -euo pipefail
 
-fail() { echo "✋ ConstraintError: $1" >&2; exit 2; }
+fail() {
+  echo "✋ ConstraintError: $1" >&2
+  exit 2
+}
 
 FROM=""; INTO=""; NAMES=""; MODE="plan"
 while [[ $# -gt 0 ]]; do

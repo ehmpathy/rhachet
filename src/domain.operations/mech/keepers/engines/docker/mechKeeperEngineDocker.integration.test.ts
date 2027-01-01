@@ -65,7 +65,7 @@ describe('mechKeeperEngineDocker', () => {
     const listen = async (
       server: ReturnType<typeof createServer>,
     ): Promise<string> => {
-      // short, since the path of a socket has room for 107 bytes alone, and a worktree's own may take them all
+      // .tempdir.exempt = unix socket path cap
       const dir = mkdtempSync('/tmp/rhachet-dk.');
       const path = join(dir, 's');
       server.once('close', () => rmSync(dir, { recursive: true, force: true }));

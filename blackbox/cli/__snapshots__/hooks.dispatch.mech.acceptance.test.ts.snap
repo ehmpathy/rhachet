@@ -227,8 +227,7 @@ available skills:
 
 {
   "input": {
-    "slugSkill": "guard.reef",
-    "askedBy": "hook"
+    "slugSkill": "guard.reef"
   }
 }
 
@@ -389,8 +388,7 @@ available skills:
 
 {
   "input": {
-    "slugSkill": "guard.reef",
-    "askedBy": "hook"
+    "slugSkill": "guard.reef"
   }
 }
 
