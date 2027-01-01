@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet
-task: dropped. the cause is found, and cured elsewhere. temp files that tests write under `src/**/.temp/` are newer than `dist/.build.stamp`; #986 makes `build:ifstale` skip `-path '*/.temp/*'`, and this pull moves the two link tests off `src/` (vision § 1, part d)
+task: dropped. the cause is found, and the build it set off is cured at the writer. temp dirs tests write under `src/` are newer than `dist/.build.stamp`, the `.temp` dirs and their parents included; a suite-run of the credfree skill no longer builds (vision § 1, part a)
 hazardous: no
 pointless: no
 bothersome: no
@@ -10,4 +10,4 @@ bothersome: no
 
 where: `package.json` `build:ifstale`.
 
-the cause: `execRoleLink.integration` and `execRoleUnlink.integration` write temp files under `src/domain.operations/invoke/link/.temp/`. `find src … -newer dist/.build.stamp` sees them as newer sources.
+the cause: `find src … -newer dist/.build.stamp` lists the temp files and dirs tests write under `src/`. a `-path '*/.temp/*'` skip misses the `.temp` dir and its parent; a `-type f` filter would miss a renamed source, which keeps its date.

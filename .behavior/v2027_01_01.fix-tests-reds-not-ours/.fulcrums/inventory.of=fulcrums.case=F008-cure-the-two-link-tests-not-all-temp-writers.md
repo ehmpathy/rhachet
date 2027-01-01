@@ -2,34 +2,31 @@
 rework: clean
 revoke: two-way
 ---
-# F008: move the two link tests off `src/`; itemize the other ~55 temp writers
+# F008: move the link tests off `src/`, or the ~55 temp writers, or none
 
 ## .the fork
 
-- **the two** — `execRoleLink.integration` and `execRoleUnlink.integration` take `genTempDir` from `test-fns`, as handed
+- **the two** — `execRoleLink.integration` and `execRoleUnlink.integration` take `genTempDir` from `test-fns`
 - **the helper** — `genTestTempDir` roots off `src/`, which moves its 14 callers at once
 - **all** — every test file under `src/` that writes `.temp/` beside itself, about 55
+- **none** — cure the writer, the build inside `[case5]`
 
 ## .taken
 
-the two. they were handed by name; with #986's skip no temp writer can trigger a rebuild, so the others are hygiene (`.cascades/CL002`). a wider change than asked would be an overcorrect, unsaid.
+none. the temp dirs only decide whether the build runs; the writer is the build.
 
 ## .rework
 
-clean: the helper or the full move lands later with no change to what this pull builds.
+clean.
 
 ## .revoke
 
-two-way: test files only; no public contract.
+two-way.
 
 ## .confidence
 
-75%. the essence of the ask may be "no test writes under `src/` at all", which the two alone do not reach.
-
-## .where
-
-vision § 1, part d and "the wider gap"; Q12.
+100%: ruled.
 
 ## .verdict
 
-null
+ruled by the wisher: move no test, cure the writer (vision § 1, part a).

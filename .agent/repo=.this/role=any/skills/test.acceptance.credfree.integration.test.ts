@@ -9,7 +9,9 @@ import { given, then, useThen, when } from 'test-fns';
  *   that header show as a diff in the same change
  *
  * .note = an integration test: it spawns bash. one case (case5) runs jest, scoped to the one
- *   bash-only probe suite, so the `--what integration` path is proven, not only its refusal
+ *   bash-only probe suite, so the `--what integration` path is proven, not only its refusal.
+ *   it runs no build: the skill sees this suite's JEST_WORKER_ID, so the shard's dist/ is
+ *   never rewritten under its readers (#980)
  */
 
 /** this file sits at `.agent/repo=.this/role=any/skills/`, so four hops reach the repo root */
@@ -126,6 +128,13 @@ describe('test.acceptance.credfree', () => {
           status: 0,
           stdout: expect.stringContaining('Test Suites: 1 passed, 1 total'),
         });
+      });
+      then('it runs no build, since this suite reads the dist/ it has (#980)', () => {
+        // a build here rewrote dist/ under every other suite of the shard, and each cli those
+        //   suites spawned in that window died on `Cannot find module '@src/…'`
+        expect(run.stdout).toContain(
+          'skipped, since a test suite runs this skill and reads the dist/ it has',
+        );
       });
     });
   });
