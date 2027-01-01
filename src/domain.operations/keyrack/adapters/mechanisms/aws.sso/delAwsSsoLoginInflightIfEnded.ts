@@ -1,5 +1,6 @@
 import { now } from 'iso-time';
 
+import { daoAwsSsoDeviceLogin } from '@src/access/daos/daoAwsSsoDeviceLogin';
 import { daoAwsSsoLoginInflight } from '@src/access/daos/daoAwsSsoLoginInflight';
 
 import { AWS_SSO_LOGIN_RECORD_STALE_MS } from './invokeAwsSsoLogin/awsSsoLoginBounds';
@@ -21,8 +22,14 @@ export const delAwsSsoLoginInflightIfEnded = (input: {
 }): void => {
   const slot = getOneAwsSsoLoginSlot(input);
 
-  // trust no record until the dir that holds it is proven this user's own
+  // trust no record until the dir it lives in is proven this user's own
   daoAwsSsoLoginInflight.findsertDir();
+
+  // a device record is spent once the session is valid, and it has a secret in it: drop it
+  // .note = a claim in flight (a start or a redeem) is left to its owner, who removes it itself
+  if (daoAwsSsoDeviceLogin.getOne(slot).status === 'found')
+    daoAwsSsoDeviceLogin.del(slot);
+
   const found = daoAwsSsoLoginInflight.getOne({
     recordPath: daoAwsSsoLoginInflight.getOnePaths(slot).record,
   });

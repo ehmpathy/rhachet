@@ -18,6 +18,7 @@ import {
   getOneAwsSsoSessionProof,
 } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/getOneAwsSsoSessionProof';
 import { invokeAwsSsoLogin } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin';
+import { asAwsSsoDeviceLastGoodWords } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/asAwsSsoDeviceLastGoodWords';
 import { asAwsSsoLoginArgv } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/asAwsSsoLoginArgv';
 import { assertAwsCliOnPath } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/assertAwsCliOnPath';
 import { isBrowserOpenable } from '@src/domain.operations/keyrack/adapters/mechanisms/aws.sso/invokeAwsSsoLogin/isBrowserOpenable';
@@ -256,14 +257,23 @@ const awaitSsoLoginApproval = async (input: {
   // .note = each line stays short enough for a terminal; the re-run sits alone on its own line
   if (login.status === 'detached') {
     const ask = asSsoLoginSponsorAsk({ flow: login.flow });
+    // a device code names its last good minute: a re-run then redeems any approval made before it
+    const when = login.lastGoodAt
+      ? `then, at ${asAwsSsoDeviceLastGoodWords({
+          at: login.lastGoodAt,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        })}, approved or not`
+      : 'then';
     console.log(`   │     ├─ ${ask}`);
-    console.log(`   │     └─ then: ${input.rerun}`);
+    console.log(`   │     └─ ${when}: ${input.rerun}`);
     // the code marks this halt, so a caller re-runs only a key that waits on an approval
     // .note = the hint keeps the ask and the re-run for a reader of the entry alone (--json);
     //         the human tip points up to the tree, which already says both
     throw new ConstraintError('sso login awaits approval', {
       profileName,
-      hint: `${ask}; once approved, run: ${input.rerun}`,
+      hint: login.lastGoodAt
+        ? `${ask}; ${when}, run: ${input.rerun}`
+        : `${ask}; once approved, run: ${input.rerun}`,
       isHintShownAbove: true,
       code: { slug: KEYRACK_UNLOCK_AWAITS_APPROVAL },
     });

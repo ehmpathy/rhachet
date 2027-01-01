@@ -1,7 +1,11 @@
-import { type IsoTimeStamp, now, subDuration } from 'iso-time';
+import { asIsoTimeStamp, type IsoTimeStamp, now, subDuration } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
 import { useRuntimeDirScene } from '@src/.test/infra/useRuntimeDirScene';
+import {
+  type AwsSsoDeviceLogin,
+  daoAwsSsoDeviceLogin,
+} from '@src/access/daos/daoAwsSsoDeviceLogin';
 import { daoAwsSsoLoginInflight } from '@src/access/daos/daoAwsSsoLoginInflight';
 
 import { spawnSync } from 'node:child_process';
@@ -10,6 +14,24 @@ import { getOneAwsSsoLoginSlot } from './invokeAwsSsoLogin/getOneAwsSsoLoginSlot
 
 // .note = the slot is resolved at call time, as prod resolves it, so it follows the scene's config
 const profile = { profileName: 'acme.prod', configFile: null };
+
+const DEVICE_RECORD: AwsSsoDeviceLogin = {
+  startedAt: asIsoTimeStamp('2027-01-01T10:00:00.000Z'),
+  expiresAt: asIsoTimeStamp('2027-01-01T10:10:00.000Z'),
+  intervalSeconds: 5,
+  askedAt: null,
+  verificationUri: 'https://device.sso.us-east-1.amazonaws.com/',
+  verificationUriComplete:
+    'https://device.sso.us-east-1.amazonaws.com/?user_code=ABCD-EFGH',
+  userCode: 'ABCD-EFGH',
+  deviceCode: 'device-code-sentinel',
+  clientId: 'client-id-sentinel',
+  clientSecret: 'client-secret-sentinel',
+  registrationExpiresAt: asIsoTimeStamp('2027-04-01T10:00:00.000Z'),
+  region: 'us-east-1',
+  startUrl: 'https://acme.awsapps.com/start',
+  sessionName: 'acme',
+};
 
 /**
  * .what = write a record for the slot, with the given pid
@@ -110,6 +132,41 @@ describe('delAwsSsoLoginInflightIfEnded', () => {
             expect(getRecord()).toEqual(null);
           },
         );
+      });
+    },
+  );
+
+  given(
+    '[case6] a device record left by a login the session no longer needs',
+    () => {
+      useRuntimeDirScene({ slug: 'del-inflight-c6', isolateAwsConfig: true });
+
+      when('[t0] the drop runs', () => {
+        then('the device record is dropped, with the secret in it', () => {
+          const slot = getOneAwsSsoLoginSlot(profile);
+          daoAwsSsoDeviceLogin.upsert({
+            recordPath: daoAwsSsoDeviceLogin.getOnePaths(slot).record,
+            record: DEVICE_RECORD,
+          });
+          delAwsSsoLoginInflightIfEnded(profile);
+          expect(daoAwsSsoDeviceLogin.getOne(slot).status).toEqual('absent');
+        });
+      });
+
+      when('[t1] a redeem of it is in flight', () => {
+        then('the redeem claim is left to its owner', () => {
+          const slot = getOneAwsSsoLoginSlot(profile);
+          daoAwsSsoDeviceLogin.upsert({
+            recordPath: daoAwsSsoDeviceLogin.getOnePaths(slot).record,
+            record: DEVICE_RECORD,
+          });
+          daoAwsSsoDeviceLogin.findsertRedeemClaim(slot);
+          delAwsSsoLoginInflightIfEnded(profile);
+          expect(daoAwsSsoDeviceLogin.getOne(slot).status).toEqual(
+            'redeem-claimed',
+          );
+          daoAwsSsoDeviceLogin.del(slot);
+        });
       });
     },
   );

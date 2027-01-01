@@ -1,3 +1,4 @@
+import { asIsoTimeStamp } from 'iso-time';
 import { given, then, useThen, when } from 'test-fns';
 
 import { genSampleAwsSsoLoginResult } from '@src/.test/assets/genSampleAwsSsoLoginResult';
@@ -1448,6 +1449,61 @@ AWS_CREDENTIAL_EXPIRATION=${futureExpiration}`,
           );
           expect(output).toMatchSnapshot();
         });
+      },
+    );
+
+    when(
+      '[t2.1a] unlock called with no live reader, and the device code names its last good minute',
+      () => {
+        beforeEach(() => {
+          // mock fromSSO to fail (triggers login)
+          const credentialsError = new Error(
+            'The SSO session associated with this profile has expired',
+          );
+          credentialsError.name = 'CredentialsProviderError';
+          mockFromSSO.mockRejectedValue(credentialsError);
+
+          // keyrack started the device login itself, and returned its last good minute
+          loginMock.mockResolvedValue(
+            genSampleAwsSsoLoginResult({
+              status: 'detached',
+              lastGoodAt: asIsoTimeStamp('2027-01-01T10:08:00.000Z'),
+            }),
+          );
+        });
+
+        then(
+          'the tree and the hint name the minute to re-run, approved or not',
+          async () => {
+            const consoleLogs: string[] = [];
+            const originalLog = console.log;
+            console.log = (...args: unknown[]) =>
+              consoleLogs.push(args.join(' '));
+            const error = await getError(
+              vaultAdapterAwsConfig.unlock({
+                identity: null,
+                exid: 'acme-prod',
+                meta: { awsSsoUsername: 'alice@example.com' },
+                slug: 'acme.prod.AWS_PROFILE',
+                owner: 'ehmpath',
+              }),
+            ).finally(() => {
+              console.log = originalLog;
+            });
+            const rerun =
+              'rhx keyrack unlock --owner ehmpath --env prod --key AWS_PROFILE';
+            expect(consoleLogs.join('\n')).toMatch(
+              new RegExp(
+                `└─ then, at \\d\\d:\\d\\d \\S+, approved or not: ${rerun}`,
+              ),
+            );
+            expect(error.message).toMatch(
+              new RegExp(
+                `then, at \\d\\d:\\d\\d \\S+, approved or not, run: ${rerun}`,
+              ),
+            );
+          },
+        );
       },
     );
 
