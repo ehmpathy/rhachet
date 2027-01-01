@@ -1,6 +1,11 @@
 import { MalfunctionError } from 'helpful-errors';
 import { asIsoTimeStamp, type IsoTimeStamp } from 'iso-time';
 
+import {
+  AWS_SSO_OIDC_CONNECT_TIMEOUT_MS,
+  AWS_SSO_OIDC_REQUEST_TIMEOUT_MS,
+} from './invokeAwsSsoLogin/awsSsoLoginBounds';
+
 /**
  * .what = the three aws sso-oidc calls a device-code login makes
  * .why = keyrack makes them itself, so it keeps the device code and can redeem it on a re-run;
@@ -16,8 +21,14 @@ const getOneClient = async (input: { region: string }) => {
   const { SSOOIDCClient } = await import('@aws-sdk/client-sso-oidc');
   return new SSOOIDCClient({
     region: input.region,
+    // one attempt per ask: the re-run is the retry, and an sdk retry would stretch one ask past
+    // the bound a peer judges a redeem claim by (AWS_SSO_DEVICE_REDEEM_CLAIM_STALE_MS)
+    maxAttempts: 1,
     // a black-holed network must not hang an unlock; each ask gives up in bounded time
-    requestHandler: { connectionTimeout: 5_000, requestTimeout: 15_000 },
+    requestHandler: {
+      connectionTimeout: AWS_SSO_OIDC_CONNECT_TIMEOUT_MS,
+      requestTimeout: AWS_SSO_OIDC_REQUEST_TIMEOUT_MS,
+    },
   });
 };
 

@@ -118,6 +118,32 @@ describe('sdkAwsSsoOidc', () => {
     );
   });
 
+  given('[case4] aws faults on a redeem', () => {
+    when('[t0] the token is asked for', () => {
+      then(
+        'aws is asked once, never retried, so one ask stays inside the redeem claim bound',
+        async () => {
+          scene.stub.setTokenAnswers(['faulted']);
+          const before = scene.stub.calls.filter(
+            (each) => each.path === '/token',
+          ).length;
+          await getError(
+            sdkAwsSsoOidc.getOneToken({
+              region: 'us-east-1',
+              clientId: scene.stub.sentinels.clientId,
+              clientSecret: scene.stub.sentinels.clientSecret,
+              deviceCode: scene.stub.sentinels.deviceCode,
+            }),
+          );
+          const after = scene.stub.calls.filter(
+            (each) => each.path === '/token',
+          ).length;
+          expect(after - before).toEqual(1);
+        },
+      );
+    });
+  });
+
   given('[case3] no sso-oidc answers at all', () => {
     when('[t0] a redeem is asked of a closed port', () => {
       then('the thrown answer casts to unreachable', async () => {

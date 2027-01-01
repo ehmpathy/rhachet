@@ -33,3 +33,16 @@ export const AWS_SSO_LOGIN_SLOT_WAIT_MS = 20_000;
  * caller who re-runs at the named minute redeems any approval made before it (seed S2)
  */
 export const AWS_SSO_DEVICE_LAST_GOOD_MARGIN = { minutes: 2 } as const;
+
+/** how long one sso-oidc ask may take to connect, and then to answer */
+export const AWS_SSO_OIDC_CONNECT_TIMEOUT_MS = 5_000;
+export const AWS_SSO_OIDC_REQUEST_TIMEOUT_MS = 15_000;
+
+/**
+ * how long a redeem claim may sit before a peer judges its redeemer dead and removes it, with the
+ * secret it has. the sdk makes one attempt per ask (the re-run is the retry), so the longest ask is
+ * one connect plus one answer; the rest covers the token write and a loaded box. it must stay above
+ * the longest ask, or a peer removes the claim of a redeem still in flight
+ */
+export const AWS_SSO_DEVICE_REDEEM_CLAIM_STALE_MS =
+  AWS_SSO_OIDC_CONNECT_TIMEOUT_MS + AWS_SSO_OIDC_REQUEST_TIMEOUT_MS + 40_000;

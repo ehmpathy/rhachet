@@ -138,7 +138,7 @@ const getOne = (input: {
 }):
   | { status: 'absent' }
   | { status: 'claimed'; writtenAtMs: number | null }
-  | { status: 'redeem-claimed'; writtenAtMs: number | null }
+  | { status: 'redeem-claimed'; claimedAtMs: number }
   | { status: 'found'; record: AwsSsoDeviceLogin } => {
   const paths = getOnePaths(input);
   const found = getOneAt({ path: paths.record });
@@ -148,9 +148,11 @@ const getOne = (input: {
       writtenAtMs: getFileStatOrNull({ path: paths.record })?.mtimeMs ?? null,
     };
   if (found) return { status: 'found', record: found };
+  // the claim's age is its ctime: a rename changes the ctime and leaves the mtime, so the mtime
+  // would date the claim by when the record was written, minutes before the claim
   const redeemStat = getFileStatOrNull({ path: paths.redeem });
   if (redeemStat)
-    return { status: 'redeem-claimed', writtenAtMs: redeemStat.mtimeMs };
+    return { status: 'redeem-claimed', claimedAtMs: redeemStat.ctimeMs };
   return { status: 'absent' };
 };
 

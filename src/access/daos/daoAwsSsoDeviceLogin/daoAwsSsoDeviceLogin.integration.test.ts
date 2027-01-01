@@ -8,7 +8,13 @@ import {
 } from '@src/access/daos/daoAwsSsoDeviceLogin';
 import { daoAwsSsoLoginInflight } from '@src/access/daos/daoAwsSsoLoginInflight';
 
-import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  readdirSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname } from 'node:path';
 
 const target = { target: 'sso-session:acme', configFile: null };
@@ -172,6 +178,36 @@ describe('daoAwsSsoDeviceLogin', () => {
       );
     });
   });
+
+  given(
+    '[case6] a record written minutes ago, claimed for a redeem now',
+    () => {
+      useRuntimeDirScene({
+        slug: 'dao-sso-device-c6',
+        isolateAwsConfig: false,
+      });
+
+      when('[t0] a peer reads the redeem claim', () => {
+        then(
+          'it reads as a fresh claim, never as one as old as the record',
+          () => {
+            const { record } = daoAwsSsoDeviceLogin.getOnePaths(target);
+            daoAwsSsoDeviceLogin.upsert({ recordPath: record, record: RECORD });
+            const fiveMinutesAgo = new Date(Date.now() - 5 * 60_000);
+            utimesSync(record, fiveMinutesAgo, fiveMinutesAgo);
+            expect(
+              daoAwsSsoDeviceLogin.findsertRedeemClaim(target),
+            ).not.toEqual(null);
+            const found = daoAwsSsoDeviceLogin.getOne(target);
+            expect(found.status).toEqual('redeem-claimed');
+            const claimedAtMs =
+              found.status === 'redeem-claimed' ? found.claimedAtMs : null;
+            expect(Date.now() - (claimedAtMs ?? 0)).toBeLessThan(10_000);
+          },
+        );
+      });
+    },
+  );
 
   given('[case4] a file at the record path that keyrack never wrote', () => {
     useRuntimeDirScene({ slug: 'dao-sso-device-c4', isolateAwsConfig: false });
