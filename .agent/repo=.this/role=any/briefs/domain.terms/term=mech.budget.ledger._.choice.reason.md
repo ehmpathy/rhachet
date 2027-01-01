@@ -59,4 +59,4 @@ the two, told apart by what one record is:
 
 an event with three tries is one record there and three here. a repeat adds none to either.
 
-invariants: one record per invocation, a refused one too · never past its disk cap · a record that cannot be written never stops an invocation.
+invariants: one record per invocation, a refused one too · never past its disk limit · a record that cannot be written never stops an invocation.

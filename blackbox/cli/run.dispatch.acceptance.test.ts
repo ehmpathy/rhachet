@@ -37,8 +37,9 @@ describe('shell dispatch', () => {
         ).toEqual(['boot', 'cost', 'mech', 'skills', 'triggs']);
       });
 
-      then('the same two verbs are routed as TOP-LEVEL aliases', () => {
-        // the alias set and the fast-path set are the same two verbs
+      then('only boot and cost are routed as TOP-LEVEL aliases', () => {
+        // the alias set is the two verbs that a hook fires at each start and each stop; the other
+        //   verbs of the fast path are reached by `roles`, and by `mech`, and need no short alias
         const [, caseAlias] =
           /\n\s{2}([a-z|]+)\)\s*\n\s*# the short alias/.exec(dispatcher) ?? [];
         expect(caseAlias).toBeDefined();
@@ -184,6 +185,10 @@ describe('shell dispatch', () => {
         // the alias splices the group back in, so it declares no second contract
         // .note = the skills' half ends at the second it is asked, so the two are read past that
         expect(resultAlias.stdout).toContain('⚡ roles mech cost');
+        // the tokens' half is stable, so it is the same to the byte; the mech half is masked below
+        expect(resultAlias.stdout.split('⚡ roles mech cost')[0]).toEqual(
+          resultLong.stdout.split('⚡ roles mech cost')[0],
+        );
         expect(asSnapshotSafe(resultAlias.stdout)).toEqual(
           asSnapshotSafe(resultLong.stdout),
         );

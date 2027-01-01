@@ -42,7 +42,7 @@ export const asMechUnwatchedText = (input: {
 };
 
 const REPORT =
-  'fix = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues';
+  'solve = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues';
 
 const asToldOf = (
   input: Parameters<typeof asMechUnwatchedText>[0],
@@ -56,14 +56,14 @@ const asToldOf = (
   if (cause === 'absent')
     return {
       why: 'this install of rhachet has no gate in its bin/',
-      nodes: ['fix = install rhachet anew'],
+      nodes: ['solve = install rhachet anew'],
     };
   if (cause === 'foreign')
     return {
       why: 'its gate is built for another kind of cpu than this box has',
       nodes: [
         'needed = a gate for x64',
-        'fix = take node_modules away, and install it on this box. a copy from another box has the gate of that one',
+        'solve = take node_modules away, and install it on this box. a copy from another box has the gate of that one',
       ],
     };
   if (cause === 'no-runtime-dir')
@@ -71,7 +71,7 @@ const asToldOf = (
       why: 'there is no runtime dir that it may write in',
       nodes: [
         `needed = $XDG_RUNTIME_DIR, or /run/user/${uid ?? '<uid>'}`,
-        'fix = start the seat from a login of its own user, as by ssh',
+        'solve = start the seat from a login of its own user, as by ssh',
       ],
     };
   if (delegated.root === null && delegated.why === 'no-tree')
@@ -85,7 +85,7 @@ const asToldOf = (
       nodes: [
         `seat cgroup = ${seat ?? '/'}`,
         `needed = /user.slice/user-${uid}.slice/user@${uid}.service/…`,
-        'fix = start the seat from tmux, or via systemd-run --user --scope <shell>',
+        'solve = start the seat from tmux, or via systemd-run --user --scope <shell>',
       ],
     };
   return {

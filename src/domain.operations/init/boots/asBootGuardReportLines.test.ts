@@ -6,7 +6,7 @@ const TEST_CASES = [
     given: { created: { role: 'any', tokens: 5_000 } },
     expect: [
       '🧢 .agent/repo=.this/role=any',
-      '   └─ + boot.yml  budget.tokens: 5_000',
+      '   └─ + boot.yml  budget.tokens = 5_000',
     ],
   },
   {
@@ -14,7 +14,7 @@ const TEST_CASES = [
     given: { created: { role: 'tuner', tokens: 12_000 } },
     expect: [
       '🧢 .agent/repo=.this/role=tuner',
-      '   └─ + boot.yml  budget.tokens: 12_000, what it weighs now. lower it as you trim',
+      '   └─ + boot.yml  budget.tokens = 12_000, what it weighs now. lower it as you trim',
     ],
   },
 ];

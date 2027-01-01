@@ -70,7 +70,7 @@ const asFixOfKey = (input: {
   const { home, about } = input;
   const file = asMechFileOfHome(input);
   const own = home.kind === 'here' ? '' : ` in ${home.from}`;
-  const cut = `fix = ${CUTS[about.key]}${own}; see rhx roles mech cost --skill ${asWordForSkill(input)}`;
+  const cut = `solve = ${CUTS[about.key]}${own}; see rhx roles mech cost --skill ${asWordForSkill(input)}`;
   const reason = 'and only with a measured figure as its reason';
   if (about.from === 'role.per.maximum')
     return {
@@ -129,7 +129,7 @@ const asFixOfOrphan = (input: {
             : [],
       };
   return {
-    text: 'fix = end what it starts, before it ends itself',
+    text: 'solve = end what it starts, before it ends itself',
     below: [
       ...(home.kind === 'here'
         ? []

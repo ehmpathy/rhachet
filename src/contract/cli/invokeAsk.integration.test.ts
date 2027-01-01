@@ -47,6 +47,11 @@ describe('invokeAsk (integration)', () => {
     act: jest.fn(),
   } as unknown as BrainRepl;
 
+  /**
+   * .mock = console.log, a spy that keeps each line and prints none
+   * .why = the command tells what it asked on stdout, and a test reads what it told
+   * .real = the words and their order are the command's own; only the print is left out
+   */
   const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
   beforeEach(() => {
     logSpy.mockClear();
@@ -70,6 +75,7 @@ describe('invokeAsk (integration)', () => {
         expect(asLogLines(logSpy).join('\n')).toContain(
           '💧 ask fluid skill repo=echo/role=echoer',
         );
+        expect(asLogLines(logSpy).join('\n')).toMatchSnapshot();
       });
     });
 
@@ -82,6 +88,7 @@ describe('invokeAsk (integration)', () => {
           ),
         );
         expect(error?.message).toContain('no role named');
+        expect(error?.message).toMatchSnapshot();
       });
     });
 
@@ -94,6 +101,7 @@ describe('invokeAsk (integration)', () => {
           ),
         );
         expect(error?.message).toContain('--ask is required');
+        expect(error?.message).toMatchSnapshot();
       });
     });
 
@@ -113,6 +121,7 @@ describe('invokeAsk (integration)', () => {
           );
           expect(error?.message).toContain(`unknown option '${flag}'`);
           expect(brainAsk).toHaveBeenCalledTimes(0);
+          expect(error?.message).toMatchSnapshot();
         });
       });
     }
@@ -148,6 +157,21 @@ describe('invokeAsk (integration)', () => {
           ),
         );
         expect(error?.message).toContain('no brains available');
+        expect(error?.message).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('a program with ask', () => {
+    when('its help is asked', () => {
+      then('it lists what ask takes, and no option it once had', () => {
+        const help = genProgram({ brains: [brain] })
+          .commands.find((command) => command.name() === 'ask')!
+          .helpInformation();
+        expect(help).not.toContain('--skill');
+        expect(help).not.toContain('--attempts');
+        expect(help).not.toContain('--concurrency');
+        expect(help).toMatchSnapshot();
       });
     });
   });

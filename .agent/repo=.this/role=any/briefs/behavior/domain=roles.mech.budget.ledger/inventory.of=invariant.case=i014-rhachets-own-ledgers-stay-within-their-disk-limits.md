@@ -31,4 +31,4 @@ that day, so it may be past its limit by that much for a moment.
 
 ## .demo
 
-owed: a refusal storm against a limited mech ledger (F84)
+owed: a refusal storm against a mech ledger at its limit (F84)

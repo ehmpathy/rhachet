@@ -103,7 +103,9 @@ const asFaultOfActorsRead = (input: {
       what: `${headline}. ${cure}`,
       binds:
         'who carries each role is not known, so no cron and no sock of this tree runs',
-      owner: 'here',
+      // a file that sits in an installed package is its supplier's to mend, and this repo cannot edit it
+      //   (`rule.forbid.consumers-who-suffer-for-supplier-sins`); the person is told, and the brain is not
+      owner: file.split('/').includes('node_modules') ? 'package' : 'here',
     },
   };
 };

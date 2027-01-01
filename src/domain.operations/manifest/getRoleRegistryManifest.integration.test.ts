@@ -1,5 +1,5 @@
 import { ConstraintError, getError } from 'helpful-errors';
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { RoleRegistryManifest } from '@src/domain.objects/RoleRegistryManifest';
@@ -224,6 +224,86 @@ roles:
         });
         expect(result.roles[1]!.slug).toEqual('reviewer');
       });
+    });
+  });
+
+  given('[case6] a package with a role that has no mech.yml', () => {
+    const scene = useBeforeAll(async () => {
+      const packageRoot = genTempDirPhysical({ slug: 'rhachet-test-no-mech' });
+      writeFileSync(
+        join(packageRoot, 'rhachet.repo.yml'),
+        `
+slug: minimal
+readme: README.md
+roles:
+  - slug: basic
+    readme: readme.md
+    briefs:
+      dirs: briefs
+    skills:
+      dirs: skills
+`,
+      );
+      return { packageRoot };
+    });
+
+    when('[t0] getRoleRegistryManifest is called', () => {
+      then('role.mechFile is undefined', () => {
+        const result = getRoleRegistryManifest({
+          packageRoot: scene.packageRoot,
+        });
+        expect(result.roles[0]?.mechFile).toBeUndefined();
+      });
+    });
+  });
+
+  given('[case7] a package with a role that has a mech.yml', () => {
+    const scene = useBeforeAll(async () => {
+      const packageRoot = genTempDirPhysical({ slug: 'rhachet-test-mech' });
+      writeFileSync(
+        join(packageRoot, 'rhachet.repo.yml'),
+        `
+slug: minimal
+readme: README.md
+roles:
+  - slug: basic
+    readme: readme.md
+    briefs:
+      dirs: briefs
+    skills:
+      dirs: skills
+    mech: roles/basic/mech.yml
+  - slug: apart
+    readme: readme.md
+    briefs:
+      dirs: briefs
+    skills:
+      dirs: skills
+    mech: /abs/apart/mech.yml
+`,
+      );
+      return { packageRoot };
+    });
+
+    when('[t0] getRoleRegistryManifest is called', () => {
+      const result = useThen('it reads the manifest', async () =>
+        getRoleRegistryManifest({ packageRoot: scene.packageRoot }),
+      );
+
+      then('role.mechFile is its absolute path', () => {
+        expect(result.roles[0]?.mechFile).toEqual({
+          uri: join(scene.packageRoot, 'roles/basic/mech.yml'),
+        });
+      });
+
+      then(
+        'an absolute mech path is its own, as each other path of a role is',
+        () => {
+          expect(result.roles[1]?.mechFile).toEqual({
+            uri: '/abs/apart/mech.yml',
+          });
+        },
+      );
     });
   });
 });

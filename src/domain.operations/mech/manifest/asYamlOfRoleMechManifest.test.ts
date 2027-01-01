@@ -1,7 +1,5 @@
 import type { RoleMechManifest } from '@src/domain.objects/mech/RoleMechManifest';
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { asRoleMechManifestOfYaml } from './asRoleMechManifestOfYaml';
 import { asYamlOfRoleMechManifest } from './asYamlOfRoleMechManifest';
 
@@ -20,15 +18,6 @@ const asReadOf = (text: string) => {
 
 const CASES: { description: string; given: RoleMechManifest }[] = [
   { description: 'naught', given: {} },
-  {
-    description: 'every part there is',
-    given: asReadOf(
-      readFileSync(
-        join(__dirname, '../../../.test/assets/mech/role.mechanic.mech.yml'),
-        'utf-8',
-      ),
-    ).manifest,
-  },
   {
     description: 'reasons with a colon, quotes, a hash, and a line break',
     given: {

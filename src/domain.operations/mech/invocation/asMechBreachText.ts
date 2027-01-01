@@ -131,9 +131,9 @@ const asLayerText = (input: { from: MechBudgetFrom; trigg: string }): string =>
       ", from its role's budget.per.default, since it has no budget of its own",
     'repo.per.default':
       ", from this repo's budget.per.default, since it has no budget of its own",
-    'role.per.maximum': ", its role's maximum",
-    'repo.per.maximum': ", this repo's maximum",
-    'repo.trigg': `, this repo's limit on ${input.trigg}`,
+    'role.per.maximum': ", from its role's maximum",
+    'repo.per.maximum': ", from this repo's maximum",
+    'repo.trigg': `, from this repo's limit on ${input.trigg}`,
   })[input.from];
 
 const asLineOfKey = (input: {

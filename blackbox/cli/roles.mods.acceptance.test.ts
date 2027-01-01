@@ -638,7 +638,7 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain('1 mod fault, held at the first stop of each turn until cured');
         expect(result.stderr).toContain('the mod of role=surfer is refused');
-        expect(result.stderr).toContain('fix = ');
+        expect(result.stderr).toContain('solve = ');
         expect(result.stderr).not.toContain('moved off the version its mod pins');
       });
 
@@ -700,7 +700,7 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toContain('1 mod fault, held at the first stop of each turn until cured');
         expect(result.stderr).toContain('the mod of role=surfer is refused');
-        expect(result.stderr).toContain('fix = ');
+        expect(result.stderr).toContain('solve = ');
         expect(result.stderr).not.toContain('moved off the version its mod pins');
       });
 
@@ -1364,7 +1364,7 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
           if (!thisCase.tailed) return expect(boot).not.toContain('<mods.skipped>');
           const tail = boot.slice(boot.lastIndexOf('<mods.skipped>'));
           expect(tail).toContain(thisCase.tailed);
-          expect(tail).toContain('fix = ');
+          expect(tail).toContain('solve = ');
         });
 
         then('init, boot and stop output match their snapshot', () => {
@@ -1611,7 +1611,7 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
       then('the skip names its class once, and its fix once', () => {
         expect(result.stdout).not.toContain('ConstraintError: ✋ ConstraintError');
         expect(result.stdout.split('"fix":')).toHaveLength(1);
-        expect(result.stdout.split('fix = ')).toHaveLength(2);
+        expect(result.stdout.split('solve = ')).toHaveLength(2);
       });
 
       then('the boot of lifeguard boots as published, and names the hook and the shadow fix', async () => {
@@ -1764,7 +1764,7 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
         expect(result.stderr).toContain('role    = test/surfer');
         expect(result.stderr).toContain('a mods dir holds an entry that names no role');
         expect(result.stderr).toContain(
-          'fix = rename .agent/repo=.mods/readme.md to .agent/repo=.mods/role=<slug>',
+          'solve = rename .agent/repo=.mods/readme.md to .agent/repo=.mods/role=<slug>',
         );
       });
 

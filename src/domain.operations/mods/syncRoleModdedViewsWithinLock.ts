@@ -114,7 +114,7 @@ export const syncRoleModdedViewsWithinLock = async (
     pushCarried(delRoleKindDirSwapLeftoversOrRefusal({ cwd, ref }));
 
   for (const role of roleMods) {
-    // the mod as it stands; a refusal before a target is known marks no role dir
+    // the mod as it stands; a refusal before a target is known names no role dir
     const { state, refusal } = getOneRoleModStateOrRefusal({
       cwd,
       role,

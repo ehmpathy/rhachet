@@ -246,7 +246,7 @@ export const syncHooksForLinkedRoles = async (
       repoPath: context.gitroot,
     });
     errors.push(...ofActors.errors);
-    if (settled.faults.length + ofActors.errors.length > 0)
+    if (errors.length > 0)
       console.log(
         asHookSyncFailureHeader({ count: errors.length, slugsDropped }),
       );

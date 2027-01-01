@@ -41,5 +41,5 @@ if ! npm run fix:format > "$LOG" 2>&1; then
   exit 1
 fi
 
-echo "🧹 fix.format.quiet"
+echo "🔧 fix.format.quiet"
 echo "   └─ $(grep -E '^Checked [0-9]+ files' "$LOG" | tail -n 1)"

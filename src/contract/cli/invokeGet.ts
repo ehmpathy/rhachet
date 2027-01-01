@@ -11,7 +11,9 @@ import { setMechVerbInto } from './setMechVerbInto';
 export const invokeGet = ({ program }: { program: Command }): void => {
   const command = program
     .command('get')
-    .description('what runs at an address, how it went last, and what stops it')
+    .description(
+      'show what runs at an address, how it went last, and what stops it',
+    )
     .argument(
       '<address>',
       'hook://brain.<event>, cron://<period>, sock://<stream>, or a skill, by its name or its skill://… address',

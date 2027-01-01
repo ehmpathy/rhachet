@@ -3,11 +3,11 @@
 exports[`getAllMechNoticesOfKeepers given: [case2] its role says no more that it is a keeper when: [t0] the flat file has it yet, and once it has it no more then: its box is told, with an init as what ends it 1`] = `
 "└─ a keeper of the test · no role here has that keeper any more
    ├─ box = <slice> · up
-   └─ fix = rhx init, which ends it"
+   └─ solve = rhx init, which ends it"
 `;
 
 exports[`getAllMechNoticesOfKeepers given: [case2] its role says no more that it is a keeper when: [t0] the flat file has it yet, and once it has it no more then: its box is told, with an init as what ends it 2`] = `
 "└─ a keeper of the test · no role here has that keeper any more
    ├─ box = <slice> · up
-   └─ fix = rhx init, which ends it"
+   └─ solve = rhx init, which ends it"
 `;

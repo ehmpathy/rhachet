@@ -35,7 +35,7 @@ export const asMechKeysUnkeptText = (input: {
             text: `${ofDisk.join(', ')} · kept only by a kernel that can fence and count what a skill writes`,
             below: [
               `kernel = ${input.kernel}`,
-              'fix = run it on linux 6.2 or later, on x64',
+              'solve = run it on linux 6.2 or later, on x64',
             ],
           },
         ]
@@ -45,7 +45,7 @@ export const asMechKeysUnkeptText = (input: {
           {
             text: `${ofRest.join(', ')} · not set by systemd, or what is up here is past it already`,
             below: [
-              'fix = run it again, since each start asks anew. where that says the same, see systemctl --user status',
+              'solve = run it again, since each start asks anew. where that says the same, see systemctl --user status',
             ],
           },
         ]

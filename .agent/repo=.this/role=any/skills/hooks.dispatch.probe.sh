@@ -66,7 +66,7 @@ if [[ "$WHAT" == cost || "$WHAT" == verdicts ]] && [[ -f "$SETTINGS" ]] \
   && jq -e '[.hooks // {} | .[][] | .hooks[]?.command | select(test("/hooks\\.dispatch\\.sh "))] | length > 0' "$SETTINGS" > /dev/null; then
   echo "✋ ConstraintError: these settings already start the hook dispatcher; --what $WHAT reads one hook per rule" >&2
   echo "   ├─ settings = $SETTINGS" >&2
-  echo "   ├─ fix = read the dispatcher against its own rules, one hook each: rhx hooks.dispatch.cost --what $WHAT" >&2
+  echo "   ├─ solve = read the dispatcher against its own rules, one hook each: rhx hooks.dispatch.cost --what $WHAT" >&2
   echo "   └─ or pass --settings <a per-rule settings file>, e.g. the one main holds" >&2
   exit 2
 fi

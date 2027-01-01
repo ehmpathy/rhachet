@@ -12,10 +12,10 @@ same line: a *shaper* delays the excess, a *policer* drops it.
 | word | why not |
 |---|---|
 | `throttle` | the kernel's word (`nr_throttled`); names the mechanism; no short twin beside `strike` |
-| `pace` | how the write counter does it; reads as a target speed as much as a cap |
+| `pace` | how the write counter does it; reads as a target speed as much as a limit |
 | `smooth` | the look of the graph, not the act |
 | `shape` | the network's word; `proc` is already "the shape of the process trees" |
-| `limit` · `cap` | true of every key, so it tells the two answers apart not at all |
+| `limit` | true of every key, so it tells the two answers apart not at all |
 | `slow` | fine in prose; as a term it reads as an adjective, and does not say the work completes |
 
 ## .evidence

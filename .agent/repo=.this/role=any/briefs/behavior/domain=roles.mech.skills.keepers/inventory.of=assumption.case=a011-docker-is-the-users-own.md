@@ -13,7 +13,7 @@ systemd, and a slice of the user's can be named as its parent.
 
 ## .strength
 
-medium: true of the commander's box; not of a stock ubuntu box, nor of a github runner, whose docker is root's
+medium: true of a box whose docker is rootless, with a user manager of systemd; not of a stock ubuntu box, nor of a github runner, whose docker is root's
 
 ## .blast radius
 

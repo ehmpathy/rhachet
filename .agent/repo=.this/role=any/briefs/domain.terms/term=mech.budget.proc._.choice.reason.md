@@ -2,7 +2,7 @@
 
 ## .etymology
 
-`proc` is unix's own clip of process: `/proc`, `ps`, the process tree. the group caps the shape of
+`proc` is unix's own clip of process: `/proc`, `ps`, the process tree. the group limits the shape of
 that tree. four letters, so the three groups align: `time`, `iron`, `proc`.
 
 the group names the subject; the unit names what is counted. so the group is `proc` and the unit is
@@ -15,7 +15,7 @@ the rejected names:
 | `task` | the unit's own word, so `task.width: 'TASK 2'` says it twice; and this repo has a radio task and an async task |
 | `live` | an adjective; it says when, never what |
 | `call` | a kept process is no call, and depth counts no calls |
-| `iron.task` | a task is no hardware; `iron` caps what the box is made of |
+| `iron.task` | a task is no hardware; `iron` limits what the box is made of |
 
 ## .disputes
 

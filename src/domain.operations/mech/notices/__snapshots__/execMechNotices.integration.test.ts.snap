@@ -10,7 +10,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
    │  │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
    │  │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
    │  │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
-   │  ├─ fix = cut its cost; see rhx roles mech cost --skill say.hello
+   │  ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
    │  │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    │  └─ then lift the quarantine with
    │     └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
@@ -35,7 +35,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
       │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
       │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
       │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
-      ├─ fix = cut its cost; see rhx roles mech cost --skill say.hello
+      ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
       │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
       ├─ then lift the quarantine with
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
@@ -58,7 +58,7 @@ exports[`execMechNotices given: [case2] notes that no one has told yet when: [t0
 "⚡ 1 mech struck
    └─ wax.board on hook://brain.onTool · strike = 1 of 3 in 1h
       ├─ 2026-12-29T[time, minute 01] · 1m ago · 1.18s of time.cpu PT1S
-      └─ fix = cut its cost in rhachet-roles-surfschool; see rhx roles mech cost --skill wax.board
+      └─ solve = cut its cost in rhachet-roles-surfschool; see rhx roles mech cost --skill wax.board
          └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -77,7 +77,7 @@ exports[`execMechNotices given: [case3] a sock that no init has installed yet, a
 ⚡ 1 trigg not installed as declared
    └─ sock://github.events · rhx say.hello
       ├─ it is declared, and not installed
-      └─ fix = run rhx init
+      └─ solve = run rhx init
 "
 `;
 
@@ -87,7 +87,7 @@ exports[`execMechNotices given: [case3] a sock that no init has installed yet, a
       ├─ the last one's why = exit 1
       ├─ what its last one printed = rhx roles mech ledger --invocation i-1
       ├─ events = gh:1
-      ├─ fix = cure that first, then run rhx init --mechs socks, and only then run them once more, with
+      ├─ solve = cure that first, then run rhx init --mechs socks, and only then run them once more, with
       │  └─ rhx set sock://github.events --status failed --again
       └─ be told of them no more, with
          └─ rhx del sock://github.events --status failed
@@ -98,7 +98,7 @@ exports[`execMechNotices given: [case3] a sock that no init has installed yet, a
       ├─ the last one's why = this repo is full
       ├─ what its last one printed = rhx roles mech ledger --invocation i-1
       ├─ this repo's width, \`budget.sum\` of .agent/budget.mech.yml, was full, and no invocation is in it now
-      ├─ fix = run rhx init, which has each sock try what it owes
+      ├─ solve = run rhx init, which has each sock try what it owes
       └─ more room = raise that width, and only then run rhx init
 "
 `;

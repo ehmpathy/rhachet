@@ -7,6 +7,25 @@ import {
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
 describe('rhachet act', () => {
+  given('[case0] --help is asked of act', () => {
+    when('[t0] act --help', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['act', '--help'],
+          cwd: process.cwd(),
+        }),
+      );
+
+      then('exits with status 0', () => {
+        expect(result.status).toEqual(0);
+      });
+
+      then('the help matches its snapshot', () => {
+        expect(result.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case1] repo with registry but no brains', () => {
     const repo = useBeforeAll(async () =>
       genTestTempRepo({ fixture: 'with-registry' }),
@@ -28,6 +47,10 @@ describe('rhachet act', () => {
       then('stderr contains error about no brains', () => {
         expect(result.stderr).toContain('no brains available');
       });
+
+      then('the refusal matches its snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      });
     });
 
     when('[t1] act --role any --skill say-hello --attempts 3 (missing --output)', () => {
@@ -45,6 +68,10 @@ describe('rhachet act', () => {
 
       then('stderr contains error about --output required', () => {
         expect(result.stderr).toContain('--attempts requires --output');
+      });
+
+      then('the refusal matches its snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
       });
     });
   });
@@ -70,6 +97,10 @@ describe('rhachet act', () => {
       then('stderr contains error about missing role', () => {
         expect(result.stderr).toContain('--role');
       });
+
+      then('the refusal matches its snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      });
     });
 
     when('[t1] act without --skill', () => {
@@ -88,6 +119,10 @@ describe('rhachet act', () => {
       then('stderr contains error about missing skill', () => {
         expect(result.stderr).toContain('--skill');
       });
+
+      then('the refusal matches its snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      });
     });
 
     when('[t2] act --role any --skill nonexistent', () => {
@@ -101,6 +136,10 @@ describe('rhachet act', () => {
 
       then('exits with non-zero status', () => {
         expect(result.status).not.toEqual(0);
+      });
+
+      then('the refusal matches its snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
       });
     });
 
@@ -119,6 +158,10 @@ describe('rhachet act', () => {
 
       then('stderr contains error about --output required', () => {
         expect(result.stderr).toContain('--attempts requires --output');
+      });
+
+      then('the refusal matches its snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
       });
     });
   });

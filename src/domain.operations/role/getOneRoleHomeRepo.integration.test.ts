@@ -1,4 +1,4 @@
-import { genTempDir, given, then, when } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,16 +23,22 @@ describe('getOneRoleHomeRepo', () => {
   });
 
   given('[case2] a role of a package', () => {
+    useBeforeAll(async () => {
+      setPackage(
+        'rhachet-roles-tide',
+        '{"repository":{"type":"git","url":"git+https://github.com/surfschool/tide.git"}}',
+      );
+      setPackage(
+        'rhachet-roles-wave',
+        '{"repository":"https://github.com/surfschool/wave"}',
+      );
+      setPackage('rhachet-roles-mute', '{}');
+      setPackage('rhachet-roles-torn', '{"repo');
+      return { gitroot };
+    });
+
     when('[t0] the package says its repo, in either form', () => {
       then('it is that repo', () => {
-        setPackage(
-          'rhachet-roles-tide',
-          '{"repository":{"type":"git","url":"git+https://github.com/surfschool/tide.git"}}',
-        );
-        setPackage(
-          'rhachet-roles-wave',
-          '{"repository":"https://github.com/surfschool/wave"}',
-        );
         expect(getHome('tide')).toEqual({
           kind: 'package',
           from: 'surfschool/tide',
@@ -45,8 +51,6 @@ describe('getOneRoleHomeRepo', () => {
     });
     when('[t1] it says none, is torn, or is not installed', () => {
       then('it is known by its own name', () => {
-        setPackage('rhachet-roles-mute', '{}');
-        setPackage('rhachet-roles-torn', '{"repo');
         for (const name of ['mute', 'torn', 'gone'])
           expect(getHome(name)).toEqual({
             kind: 'package',

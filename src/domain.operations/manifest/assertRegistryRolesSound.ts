@@ -42,10 +42,8 @@ export const assertRegistryRolesSound = (input: {
     ];
   });
 
-  // the fact that most who wrote a plain command lacked goes first
-  const count = new Set(
-    faults.flatMap(({ role, place }) => [`${role} ${place}`]),
-  ).size;
+  // one count for each fault, as a reader counts the lines under the roles
+  const count = faults.length;
   throw new ConstraintError(
     [
       `this package can't be released yet, by ${count} ${count === 1 ? 'fault' : 'faults'} in ${nodes.length} ${nodes.length === 1 ? 'role' : 'roles'}`,

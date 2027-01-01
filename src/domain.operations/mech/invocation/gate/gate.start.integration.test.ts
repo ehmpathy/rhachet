@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -138,8 +139,8 @@ describe('mech.gate start', () => {
         }),
       );
       then('within a second of its wall', () => {
-        expect(said.wallMs).toBeGreaterThanOrEqual(400);
-        expect(said.wallMs).toBeLessThan(1400);
+        expect(toMilliseconds(said.wall)).toBeGreaterThanOrEqual(400);
+        expect(toMilliseconds(said.wall)).toBeLessThan(1400);
       });
       then('none of it is left', () => expect(gate.getAllPids()).toEqual([]));
     });
@@ -214,7 +215,9 @@ describe('mech.gate start', () => {
         const figureOf = (name: string): number =>
           Number(new RegExp(`^${name} (\\d+)$`, 'm').exec(said.stdout)?.[1]);
         expect(figureOf('throttled_usec')).toBeGreaterThan(0);
-        expect(figureOf('usage_usec') / 1000).toBeLessThan(said.wallMs * 0.45);
+        expect(figureOf('usage_usec') / 1000).toBeLessThan(
+          toMilliseconds(said.wall) * 0.45,
+        );
       });
     });
   });

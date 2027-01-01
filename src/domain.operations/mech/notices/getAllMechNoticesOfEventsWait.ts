@@ -35,7 +35,7 @@ import {
 } from './getAllMechSockPairsOpen';
 
 const WAIT_TOLD_MS = toMilliseconds(MECH_BUILTIN_LIMITS.socks.sockWaitTold);
-const INIT = 'fix = run rhx init, which has each sock try what it owes';
+const INIT = 'solve = run rhx init, which has each sock try what it owes';
 
 /**
  * .what = the events that no wake has served for `sockWaitTold`, one fact per sock, skill, and recipient; each
@@ -128,7 +128,7 @@ const asCure = (
   if (cause === 'last-invocation-alive') return asCureOfAlive({ pair }, look);
   if (cause === 'unseen') return asCureOfUnseen({ pair }, look);
   return isBadTry(cause)
-    ? ['fix = cure what it printed first, and only then run rhx init']
+    ? ['solve = cure what it printed first, and only then run rhx init']
     : [INIT];
 };
 
@@ -156,7 +156,7 @@ const asCureOfRoom = (
   };
   const alive = look.alive
     .filter(isOfWidth)
-    .sort((a, b) => a.bornAtMs - b.bornAtMs);
+    .sort((a, b) => toMilliseconds(a.born) - toMilliseconds(b.born));
   const whose = {
     'skill-full': 'its own width, `proc.width` of the skill or its trigg,',
     'role-full': "its role's width, `budget.sum` of its mech.yml,",
@@ -228,8 +228,8 @@ const asLinesOfSight = (input: {
   if (sight.cause === 'role')
     return [
       look.view.tree === null
-        ? 'fix = mend .agent/actors.yml first, which says who has its role'
-        : 'fix = mend its mech.yml first, which says whether it is there',
+        ? 'solve = mend .agent/actors.yml first, which says who has its role'
+        : 'solve = mend its mech.yml first, which says whether it is there',
       'then run rhx init',
     ];
   return [

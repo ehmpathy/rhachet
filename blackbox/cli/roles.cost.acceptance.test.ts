@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ConstraintError } from 'helpful-errors';
@@ -1334,6 +1334,293 @@ describe('rhachet roles cost', () => {
         // .readout = `asSnapshotSafe` over raw STDERR — no error-readout wrapper
         expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
           'stderr-subject-on-simple',
+        );
+      });
+    });
+  });
+
+  given('[case16] a span, asked beside what a boot alone answers', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-registry' }),
+    );
+
+    // a boot has no span, so `--since` is refused beside each flag that asks of a boot alone
+    const CASES: { flag: string; args: string[] }[] = [
+      {
+        flag: '--subject',
+        args: ['--repo', '.this', '--role', 'any', '--subject', 'test'],
+      },
+      { flag: '--when', args: ['--all', '--when', 'hook.onStop'] },
+      { flag: '--what', args: ['--what', 'briefs/nonesuch.md'] },
+    ];
+    CASES.forEach((thisCase, index) =>
+      when(`[t${index}] --since PT1H, beside ${thisCase.flag}`, () => {
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['roles', 'cost', ...thisCase.args, '--since', 'PT1H'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then('it refuses, and names the flag that asks of a boot alone', () => {
+          expect(result.status).toEqual(2);
+          expect(result.stderr).toContain(
+            `--since cannot be used with ${thisCase.flag}`,
+          );
+        });
+
+        then('the refusal renders as snapshotted — on STDERR', () => {
+          // .readout = `asSnapshotSafe` over raw STDERR
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+            `stderr-since-beside${thisCase.flag}`,
+          );
+        });
+      }),
+    );
+  });
+
+  given('[case17] a span, asked of a role', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-registry' }),
+    );
+
+    when('[t0] roles cost --repo .this --role any --since PT1H', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: [
+            ...['roles', 'cost', '--repo', '.this', '--role', 'any'],
+            ...['--since', 'PT1H'],
+          ],
+          cwd: repo.path,
+        }),
+      );
+
+      then('it tells the boot, and then the skills, over that span', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('🧢 roles cost --repo .this --role any');
+        expect(result.stdout).toContain('⚡ roles mech cost');
+      });
+
+      then('the report renders as snapshotted — on STDOUT', () => {
+        // .readout = `asSnapshotSafe` over raw STDOUT, the skills half masked as the ledger of the box
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-role-since',
+        );
+      });
+    });
+
+    when('[t1] roles cost --repo .this --role any, with no span', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
+          cwd: repo.path,
+        }),
+      );
+
+      then('it tells the skills too, as it does with a span', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('⚡ roles mech cost');
+      });
+    });
+  });
+
+  given('[case18] a boot asked of where no repo is', () => {
+    const dir = useBeforeAll(async () => {
+      // a repo whose `.git` is gone: the boot is read below the folder, and no worktree is left for the skills
+      const made = await genTestTempRepo({ fixture: 'with-registry' });
+      rmSync(join(made.path, '.git'), { recursive: true, force: true });
+      return made;
+    });
+
+    const CASES: { description: string; since: string[] }[] = [
+      { description: 'with no span', since: [] },
+      { description: 'with a span', since: ['--since', 'PT1H'] },
+    ];
+    CASES.forEach((thisCase, index) =>
+      when(
+        `[t${index}] roles cost --repo .this --role any, ${thisCase.description}`,
+        () => {
+          const result = useBeforeAll(async () =>
+            invokeRhachetCliBinary({
+              args: [
+                ...['roles', 'cost', '--repo', '.this', '--role', 'any'],
+                ...thisCase.since,
+              ],
+              cwd: dir.path,
+            }),
+          );
+
+          then(
+            'it tells the boot, and says that its skills are not costed',
+            () => {
+              expect(result.status).toEqual(0);
+              expect(result.stdout).toContain(
+                '🧢 roles cost --repo .this --role any',
+              );
+              expect(result.stdout).toContain(
+                '🫧 no repo here, so the skills of its roles are not costed',
+              );
+              expect(result.stdout).not.toContain('⚡ roles mech cost');
+            },
+          );
+
+          then('the report renders as snapshotted — on STDOUT', () => {
+            // .readout = `asSnapshotSafe` over raw STDOUT
+            expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+              `stdout-no-repo-${index}`,
+            );
+          });
+        },
+      ),
+    );
+  });
+
+  given('[case19] `roles boot cost`, the boot alone', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-registry' }),
+    );
+    const repoEmpty = useBeforeAll(async () => {
+      const r = await genTestTempRepo({ fixture: 'minimal' });
+      mkdirSync(join(r.path, '.agent', 'repo=.this', 'role=empty'), {
+        recursive: true,
+      });
+      return r;
+    });
+
+    when('[t0] roles boot cost --repo .this --role any', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'boot', 'cost', '--repo', '.this', '--role', 'any'],
+          cwd: repo.path,
+        }),
+      );
+
+      then('it tells the boot, and no word of skills', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('🧢 roles cost --repo .this --role any');
+        expect(result.stdout).not.toContain('⚡ roles mech cost');
+      });
+
+      then('the report renders as snapshotted — on STDOUT', () => {
+        // .readout = `asSnapshotSafe` over raw STDOUT
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-boot-cost',
+        );
+      });
+    });
+
+    when('[t1] no --role is named', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'boot', 'cost', '--repo', '.this'],
+          cwd: repo.path,
+          logOnError: false,
+        }),
+      );
+
+      then('it refuses and names the flag it needs', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--role is required');
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        // .readout = `asSnapshotSafe` over raw STDERR
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+          'stderr-boot-cost-absent-role',
+        );
+      });
+    });
+
+    when('[t2] --when is named with no --all', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'boot', 'cost', '--when', 'hook.onStop'],
+          cwd: repo.path,
+          logOnError: false,
+        }),
+      );
+
+      then('it refuses, and names the flag it needs', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--when requires --all');
+      });
+
+      then('the refusal renders as snapshotted — on STDERR', () => {
+        // .readout = `asSnapshotSafe` over raw STDERR
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot(
+          'stderr-boot-cost-when-no-all',
+        );
+      });
+    });
+
+    when('[t3] the role has no resources', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'boot', 'cost', '--repo', '.this', '--role', 'empty'],
+          cwd: repoEmpty.path,
+        }),
+      );
+
+      then('it says the boot emits naught', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('no resources found');
+      });
+
+      then('the report renders as snapshotted — on STDOUT', () => {
+        // .readout = `asSnapshotSafe` over raw STDOUT
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-boot-cost-empty',
+        );
+      });
+    });
+
+    when('[t4] --help is asked', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'boot', 'cost', '--help'],
+          cwd: repo.path,
+        }),
+      );
+
+      then('it lists the flags of a boot, and no span', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('what a boot costs');
+        expect(result.stdout).not.toContain('--since');
+      });
+
+      then('the help renders as snapshotted — on STDOUT', () => {
+        // .readout = `asSnapshotSafe` over raw STDOUT
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-boot-cost-help',
+        );
+      });
+    });
+  });
+
+  given('[case20] `roles cost --help`', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-registry' }),
+    );
+
+    when('[t0] --help is asked', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'cost', '--help'],
+          cwd: repo.path,
+        }),
+      );
+
+      then('it lists --since, with its default', () => {
+        expect(result.status).toEqual(0);
+        expect(result.stdout).toContain('--since <span>');
+        expect(result.stdout).toContain('P7D');
+      });
+
+      then('the help renders as snapshotted — on STDOUT', () => {
+        // .readout = `asSnapshotSafe` over raw STDOUT
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot(
+          'stdout-cost-help',
         );
       });
     });

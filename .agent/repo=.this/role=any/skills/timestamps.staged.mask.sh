@@ -54,7 +54,7 @@ MASK='
   s/($clock)Z?/$count > 1 ? "[time $at{$1}]" : "[time]"/ge;
 '
 
-echo "🧹 timestamps.staged.mask --mode $MODE"
+echo "🔧 timestamps.staged.mask --mode $MODE"
 SKIPPED=0
 while IFS= read -r file; do
   [ -n "$file" ] || continue

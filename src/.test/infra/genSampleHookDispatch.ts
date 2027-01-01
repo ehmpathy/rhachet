@@ -92,6 +92,9 @@ export const genSampleHookDispatch = async (input: {
     event?: string;
     payload?: Record<string, unknown>;
     env?: Record<string, string>;
+
+    /** the pid of the dispatcher, so a test knows which processes are its own */
+    onSpawn?: (pid: number) => void;
   }): Promise<HookEventSaid> => {
     const event = of.event ?? 'PreToolUse';
     const manifest = `.agent/${event}.manifest`;
@@ -109,6 +112,7 @@ export const genSampleHookDispatch = async (input: {
       ['./node_modules/rhachet/bin/hooks.dispatch.sh', manifest, event],
       { cwd: gitroot, env: { ...env, ...of.env } },
     );
+    if (child.pid !== undefined) of.onSpawn?.(child.pid);
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];
     child.stdout.on('data', (part: Buffer) => stdout.push(part));

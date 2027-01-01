@@ -259,9 +259,9 @@ exports[`rhachet repo introspect given: [case12] rhachet-roles package whose rol
 "
 `;
 
-exports[`rhachet repo introspect given: [case15] a package with ten faults, in three of its four roles when: [t0] repo introspect then: the whole refusal matches its snapshot 1`] = `
+exports[`rhachet repo introspect given: [case15] a package with eleven faults, in three of its four roles when: [t0] repo introspect then: the whole refusal matches its snapshot 1`] = `
 "
-✋ ConstraintError: this package can't be released yet, by 10 faults in 3 roles
+✋ ConstraintError: this package can't be released yet, by 11 faults in 3 roles
    ├─ inside a hook, \`rhx <skill>\` costs what \`bash <file>\` costs, since the same file is run either way. and a skill has a name, so its budget can ship with it
    ├─ surfer
    │  ├─ boot.yml

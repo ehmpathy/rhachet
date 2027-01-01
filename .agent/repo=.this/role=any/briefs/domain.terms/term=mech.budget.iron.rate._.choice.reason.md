@@ -8,7 +8,7 @@ in cores"): two cores busy is two core-seconds of work per second of wall.
 
 | word | why not |
 |---|---|
-| `speed` | reads as an invocation that finishes sooner, the opposite of a cap |
+| `speed` | reads as an invocation that finishes sooner, the opposite of a limit |
 | `throughput` | names i/o only; cpu has no throughput |
 | `bandwidth` | names a network or bus; cpu and disk would read odd |
 | `quota` | the kernel calls `cpu.max`'s first field a quota; a disk quota is a size, so it would blur the pair |

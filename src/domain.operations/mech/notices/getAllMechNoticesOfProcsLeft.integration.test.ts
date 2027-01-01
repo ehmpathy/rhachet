@@ -1,4 +1,4 @@
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
@@ -55,8 +55,14 @@ describe('getAllMechNoticesOfProcsLeft', () => {
       );
 
     when('[t0] it stops', () => {
+      // the walk of the process table is asked for once, and each then reads its answer
+      const stopped = useThen('it stops', async () => ({
+        short: findOf(scene.short),
+        long: findOf(scene.long),
+        again: findOf(scene.short),
+      }));
       then('the person is told of each, and of how to end it', () => {
-        const fact = findOf(scene.short);
+        const fact = stopped.short;
         expect(fact).toMatchObject({
           whose: { kind: 'clone', clone },
           to: 'person',
@@ -73,14 +79,14 @@ describe('getAllMechNoticesOfProcsLeft', () => {
         });
       });
       then('a long command is cut', () => {
-        const said = JSON.stringify(findOf(scene.long)?.said);
+        const said = JSON.stringify(stopped.long?.said);
         expect(said).toMatch(/"text":"sh -c sleep 305; echo x+…"/);
         expect(said).not.toContain('x'.repeat(200));
       });
       then('it is told apart by its pid and its start, each time', () => {
-        const about = findOf(scene.short)?.about;
+        const about = stopped.short?.about;
         expect(about).toMatch(/^\d+ \d+$/);
-        expect(findOf(scene.short)?.about).toEqual(about);
+        expect(stopped.again?.about).toEqual(about);
       });
     });
     when('[t1] it boots, or no one knows who it is, or it is no linux', () => {

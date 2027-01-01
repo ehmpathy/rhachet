@@ -19,7 +19,7 @@ __rhx_dispatch_rules_read() {
   # the slowest timeout among this event's lines, and never less than this: `hookFloor`
   __rhx_dispatch_span=60
   while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_matcher __rhx_dispatch_f_timeout __rhx_dispatch_f_author __rhx_dispatch_f_kind __rhx_dispatch_f_path __rhx_dispatch_f_frame __rhx_dispatch_f_args __rhx_dispatch_f_command __rhx_dispatch_f_when __rhx_dispatch_f_extra || [[ -n "$__rhx_dispatch_f_event" ]]; do
-    # the manifest line number, so a refusal names the row to fix
+    # the manifest line number, so a refusal names the line to fix
     __rhx_dispatch_ln=$(( __rhx_dispatch_ln + 1 ))
     if [[ "$__rhx_dispatch_f_event" == \#* ]]; then
       __rhx_dispatch_above="$__rhx_dispatch_f_event"
@@ -29,21 +29,21 @@ __rhx_dispatch_rules_read() {
     __rhx_dispatch_above=''
     [[ -z "$__rhx_dispatch_f_event" ]] && continue
 
-    # fail closed on a merge conflict left in the tracked manifest: both sides' rows would run
+    # fail closed on a merge conflict left in the tracked manifest: both sides' rules would run
     case "$__rhx_dispatch_f_event" in
       '<<<<<<<'* | '|||||||'* | '======='* | '>>>>>>>'*)
         printf '%s\n' "✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict" >&2
         printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
-        printf '%s\n' "   └─ fix = take either side, then run \`npx rhx init\` to rewrite it from the roles" >&2
+        printf '%s\n' "   └─ solve = take either side, then run \`npx rhx init\` to rewrite it from the roles" >&2
         exit "$__rhx_dispatch_refuse"
         ;;
     esac
     [[ "$__rhx_dispatch_f_event" != "$__rhx_dispatch_event" ]] && continue
 
-    # fail closed on a row this file cannot run as written (a truncated row, a row of more fields
+    # fail closed on a line this file cannot run as written (a truncated line, a line of more fields
     #   than v1 declares, an unknown kind): an empty command would run as `sh -c ''` and allow,
-    #   and a long row would misread its fields, so a misread guard is never run
-    __rhx_dispatch_why='it has no command (a truncated row)'
+    #   and a long line would misread its fields, so a misread guard is never run
+    __rhx_dispatch_why='it has no command (a truncated line)'
     case "$__rhx_dispatch_f_kind" in
       rhx-skill | rhx-init | shell | exec | foreign) ;;
       *)
@@ -53,13 +53,13 @@ __rhx_dispatch_rules_read() {
     esac
     [[ -n "$__rhx_dispatch_f_extra" ]] && __rhx_dispatch_f_command='' __rhx_dispatch_why='it holds more fields than v1 declares'
     if [[ -z "$__rhx_dispatch_f_command" ]]; then
-      printf '%s\n' "✋ ConstraintError: hook dispatch manifest row is malformed" >&2
+      printf '%s\n' "✋ ConstraintError: hook dispatch manifest line is malformed" >&2
       printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
       printf '%s\n' "   ├─ line = ${__rhx_dispatch_ln}" >&2
       printf '%s\n' "   ├─ why = ${__rhx_dispatch_why}" >&2
       printf '%s\n' "   ├─ event = ${__rhx_dispatch_f_event}" >&2
       printf '%s\n' "   ├─ kind = ${__rhx_dispatch_f_kind:-(none)}" >&2
-      printf '%s\n' "   └─ fix = run \`npx rhx init\` to rewrite it" >&2
+      printf '%s\n' "   └─ solve = run \`npx rhx init\` to rewrite it" >&2
       exit "$__rhx_dispatch_refuse"
     fi
 
@@ -86,7 +86,7 @@ __rhx_dispatch_rules_read() {
         # the rule is named as the timeout notice names it: its path, else its command in backticks
         __rhx_dispatch_f_nm="${__rhx_dispatch_f_path}"
         [[ -n "$__rhx_dispatch_f_nm" ]] || __rhx_dispatch_f_nm="\`${__rhx_dispatch_f_command}\`"
-        (( __rhx_dispatch_rs == 2 )) && __rhx_dispatch_err_matcher="${__rhx_dispatch_err_matcher}💥 MalfunctionError: hook rule matcher is no valid regex: \`${__rhx_dispatch_f_matcher}\` (${__rhx_dispatch_f_nm})"$'\n'"   └─ fix = run \`npx rhx init\` to rewrite the manifest from the roles"$'\n'
+        (( __rhx_dispatch_rs == 2 )) && __rhx_dispatch_err_matcher="${__rhx_dispatch_err_matcher}💥 MalfunctionError: hook rule matcher is no valid regex: \`${__rhx_dispatch_f_matcher}\` (${__rhx_dispatch_f_nm})"$'\n'"   └─ solve = run \`npx rhx init\` to rewrite the manifest from the roles"$'\n'
         ;;
     esac
     if [[ "$__rhx_dispatch_fit" != 1 ]]; then

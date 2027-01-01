@@ -7,7 +7,7 @@ exports[`hooks.dispatch.probe given: [case1] one settings file per shape: per-ru
 --- stderr ---
 ✋ ConstraintError: these settings already start the hook dispatcher; --what verdicts reads one hook per rule
    ├─ settings = $DIR/settings.dispatched.json
-   ├─ fix = read the dispatcher against its own rules, one hook each: rhx hooks.dispatch.cost --what verdicts
+   ├─ solve = read the dispatcher against its own rules, one hook each: rhx hooks.dispatch.cost --what verdicts
    └─ or pass --settings <a per-rule settings file>, e.g. the one main holds
 "
 `;
@@ -19,7 +19,7 @@ exports[`hooks.dispatch.probe given: [case1] one settings file per shape: per-ru
 --- stderr ---
 ✋ ConstraintError: these settings already start the hook dispatcher; --what cost reads one hook per rule
    ├─ settings = $DIR/settings.dispatched.json
-   ├─ fix = read the dispatcher against its own rules, one hook each: rhx hooks.dispatch.cost --what cost
+   ├─ solve = read the dispatcher against its own rules, one hook each: rhx hooks.dispatch.cost --what cost
    └─ or pass --settings <a per-rule settings file>, e.g. the one main holds
 "
 `;

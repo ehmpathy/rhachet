@@ -4,6 +4,7 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
+import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { asMechQuarantineRefuser } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefuser';
 import type {
@@ -198,7 +199,9 @@ const asSnoozeCall = (input: { reach: MechQuarantineReach }): string => {
     'rhx roles mech quarantine snooze',
     ...(skill === null ? [] : [`--skill ${skill}`]),
     ...(trigg === null ? [] : [`--trigg ${trigg}`]),
-    ...(clone === null ? [] : [`--clone @:${clone}`]),
+    ...(clone === null
+      ? []
+      : [`--clone ${asCloneAddressHuman({ slug: null, serial: clone })}`]),
     `--for ${MECH_BUILTIN_LIMITS.quarantine.snoozeSpan}`,
     "--reason '<who is on it>'",
   ].join(' ');

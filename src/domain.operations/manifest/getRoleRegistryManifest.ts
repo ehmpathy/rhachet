@@ -6,7 +6,7 @@ import { RoleManifest } from '@src/domain.objects/RoleManifest';
 import { RoleRegistryManifest } from '@src/domain.objects/RoleRegistryManifest';
 
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 /**
  * .what = raw schema for role definition within rhachet.repo.yml manifest
@@ -187,7 +187,7 @@ export const getRoleRegistryManifest = (input: {
           keyrack: { uri: resolve(input.packageRoot, role.keyrack) },
         }),
         ...(role.mech && {
-          mechFile: { uri: join(input.packageRoot, role.mech) },
+          mechFile: { uri: resolve(input.packageRoot, role.mech) },
         }),
       }),
   );

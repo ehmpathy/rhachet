@@ -50,7 +50,7 @@ export const asHookDispatchRulesFromManifestText = (input: {
     const command = fieldOf('command');
     const when = fieldOf('when');
 
-    // a row with the wrong shape is a corrupt file; name it and its fix. a timeout is whole
+    // a line with the wrong shape is a corrupt file; name it and its fix. a timeout is whole
     //   seconds, at least 1, as the writer emits it: a 0 would read as no timeout to the watchdog
     const whenRead = asWhenOfField({ field: when });
     if (
@@ -59,7 +59,7 @@ export const asHookDispatchRulesFromManifestText = (input: {
       whenRead === undefined ||
       !/^[1-9]\d*$/.test(timeout ?? '')
     )
-      throw new ConstraintError('hook dispatch manifest row is malformed', {
+      throw new ConstraintError('hook dispatch manifest line is malformed', {
         path: input.path,
         line,
         hint: 'run `npx rhx init` to rewrite the manifest',

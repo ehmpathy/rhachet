@@ -14,6 +14,7 @@ import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -142,6 +143,7 @@ describe('roles.triggs.socks.acceptance', () => {
       then('it is kept, by one line on stdout', () => {
         expect(said).toMatchObject({ exit: 0, stderr: '' });
         expect(said.stdout.trim()).toEqual('{"kept":"gh:1"}');
+        expect(said.stdout).toMatchSnapshot();
       });
       then('its skill has it once, byte for byte, for the tree', async () => {
         await sock.untilIt('gh:1', 'served');
@@ -179,6 +181,7 @@ describe('roles.triggs.socks.acceptance', () => {
         const again = await sock.send('gh:1');
         expect(again.exit).toEqual(0);
         expect(again.stdout.trim()).toEqual('{"repeat":"gh:1"}');
+        expect(again.stdout).toMatchSnapshot();
         expect(sock.getAllReviewed()).toHaveLength(1);
       });
     });
@@ -188,6 +191,7 @@ describe('roles.triggs.socks.acceptance', () => {
         const said = await sock.send('gh:c', { kind: 'check' });
         expect(said.exit).toEqual(0);
         expect(said.stdout.trim()).toEqual('{"filtered":"gh:c"}');
+        expect(said.stdout).toMatchSnapshot();
         expect(await sock.statusOf('gh:c')).toEqual('absent');
       });
       then('each refusal says why, and is on record', async () => {
@@ -966,6 +970,117 @@ describe('roles.triggs.socks.acceptance', () => {
         await peer.letGo();
         await getUntilSoWithin(() => repo.read('reviewed').includes('gh:1'));
         expect(repo.read('sailed').split('"exid"')).toHaveLength(2);
+      });
+    });
+  });
+
+  given('[case10] a sock past the room it has, or for a clone not there', () => {
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-socks-room',
+        skills: { 'git.review': GIT_REVIEW },
+        mech: asMech({}),
+      });
+      expect((await made.rhx(['init'])).exit).toEqual(0);
+      return made;
+    });
+    afterAll(() => repo.teardown());
+    const sock = asSockOf(() => repo);
+    const LEDGER = '.agent/.socks/github.events.ledger';
+    const asPath = (exid: string): string =>
+      `${LEDGER}/tree/${exid.replace(':', '%3A')}.json`;
+
+    /**
+     * no test can send so many, so each is a copy of one that was sent, as a file of the ledger
+     *
+     * .note = the figure beside the dir is left out, so that the dir is what the sock counts
+     */
+    const putCopiesOf = (input: {
+      from: string;
+      exids: string[];
+      line?: string;
+      status: 'served' | 'kept';
+    }): void => {
+      const event = JSON.parse(repo.read(asPath(input.from)));
+      mkdirSync(join(repo.gitroot, `${LEDGER}/tree.open`), { recursive: true });
+      rmSync(join(repo.gitroot, `${LEDGER}/tree.count`), { force: true });
+      for (const exid of input.exids) {
+        const triggs = Object.fromEntries(
+          Object.entries<object>(event.triggs).flatMap(([trigg8, at]) => [
+            [trigg8, { ...at, status: input.status, tries: 0, cause: null }],
+          ]),
+        );
+        repo.put(asPath(exid), [
+          JSON.stringify({
+            ...event,
+            ...{ exid, triggs },
+            ...(input.line ? { line: input.line } : {}),
+          }),
+        ]);
+        if (input.status === 'kept')
+          repo.put(`${LEDGER}/tree.open/${exid.replace(':', '%3A')}`, []);
+      }
+    };
+    const delCopiesOf = (exids: string[]): void => {
+      for (const exid of exids) {
+        rmSync(join(repo.gitroot, asPath(exid)), { force: true });
+        rmSync(
+          join(repo.gitroot, `${LEDGER}/tree.open/${exid.replace(':', '%3A')}`),
+          { force: true },
+        );
+      }
+    };
+
+    when('[t0] 120 events came this minute', () => {
+      then('one more is refused, no one is struck, and it says when', async () => {
+        // the minute is not to turn as the 120 are laid down
+        await getUntilSoWithin(() => new Date().getSeconds() < 25);
+        expect((await sock.send('gh:first')).exit).toEqual(0);
+        await sock.untilIt('gh:first', 'served');
+        const exids = Array.from({ length: 120 }, (_, n) => `gh:fill-${n}`);
+        putCopiesOf({ from: 'gh:first', exids, status: 'served' });
+        const said = await sock.send('gh:more');
+        expect(said.exit).toEqual(2);
+        expect(said.stdout).toContain('"refused":"too-many"');
+        expect(said.stderr).toContain('not kept');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+        expect(await sock.statusOf('gh:more')).toEqual('absent');
+        expect(repo.getAllRecords().filter((one) => one.strike)).toEqual([]);
+        delCopiesOf(exids);
+      });
+    });
+
+    when('[t1] the events that wait have all the size there is', () => {
+      then('one more is refused, and none that waits is lost', async () => {
+        const peer = await sock.takePlace();
+        const exids = ['gh:big-1', 'gh:big-2'];
+        putCopiesOf({
+          ...{ from: 'gh:first', exids, status: 'kept' },
+          line: 'x'.repeat(5_400_000),
+        });
+        const said = await sock.send('gh:more');
+        expect(said.exit).toEqual(2);
+        expect(said.stdout).toContain('"refused":"sock-full"');
+        expect(said.stderr).toContain('not kept');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+        expect(await sock.statusOf('gh:more')).toEqual('absent');
+        for (const exid of exids)
+          expect(await sock.statusOf(exid)).toContain('kept');
+        delCopiesOf(exids);
+        await peer.letGo();
+      });
+    });
+
+    when('[t2] an event is sent for a clone that is not there', () => {
+      then('it is refused, and told who could have it', async () => {
+        const said = await sock.send('gh:ghost', {
+          flags: ['--for-clone', '@:0b5e55ed-0000-4000-8000-000000000000'],
+        });
+        expect(said.exit).toEqual(2);
+        expect(said.stdout).toContain('"refused":"no-recipient"');
+        expect(said.stderr).toContain('not kept');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+        expect(await sock.statusOf('gh:ghost')).toEqual('absent');
       });
     });
   });

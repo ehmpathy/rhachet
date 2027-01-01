@@ -58,7 +58,7 @@ const asNodeOfMech = (
     ].join(' · '),
     below: [
       ...asMechCallLines({ skill: mech.skill, call: mech.invoke }),
-      ...(mech.keeper ? [`keeper, since ${mech.keeper.reason}`] : []),
+      ...(mech.keeper ? [`keeper = ${mech.keeper.reason}`] : []),
       ...(mech.looksNow.length > 0
         ? ['each figure of its box is with what is up now']
         : []),

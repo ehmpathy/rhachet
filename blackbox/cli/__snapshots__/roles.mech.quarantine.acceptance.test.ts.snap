@@ -9,7 +9,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
    ├─ every call of it from this worktree is now refused by rhx; a peer worktree is untouched
    ├─ cpu share = <how it was paced>
-   ├─ fix = have it end sooner; see rhx roles mech cost --skill nap.long
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
@@ -27,7 +27,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
-   ├─ fix = have it end sooner; see rhx roles mech cost --skill nap.long
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
@@ -37,7 +37,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
 exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t2] it is asked what is quarantined then: \`rhx get\` says the same of that skill 1`] = `
 "🔭 get skill://repo=.this/role=any/skill=nap.long
    └─ triggs
-      └─ call · quarantined · last refused, since it is quarantined, <age> ago
+      └─ call · quarantined · last refused, <age> ago
          └─ quarantined
             ├─ on call · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
@@ -111,7 +111,7 @@ exports[`roles.mech.quarantine.acceptance given: [case2] a person with two workt
    ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
    ├─ why = it floods the log
-   └─ fix = cure what it says, then del with
+   └─ solve = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
 "
 `;

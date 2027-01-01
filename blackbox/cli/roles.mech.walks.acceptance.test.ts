@@ -1,5 +1,6 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asMechLedgerReachMasked } from '@/blackbox/.test/infra/asMechLedgerReachMasked';
 import { asMechReportFigureless } from '@/blackbox/.test/infra/asMechReportFigureless';
 import {
   type CliSaid,
@@ -94,6 +95,8 @@ const walk = (input: {
   repo: () => Repo;
   steps: Step[];
 }): void => {
+  // .note = one `let`, and it stays: each step is a `when` that returns naught, and `useWhen` makes no block of its own,
+  //   so the name of each test in the snapshot file would move were the said of a step passed on any other way
   let last: CliSaid = { exit: null, stdout: '', stderr: '' };
   input.steps.forEach((step, index) =>
     when(`[t${index}] ${step.does}`, () => {
@@ -109,9 +112,9 @@ const walk = (input: {
           expect(words).not.toContain(word);
         // each part by itself: a cost that follows other words is taken for that of a boot, and masked whole
         // and how far back a ledger goes is told by the hour of the day
-        const plain = `${repo.asPlain(shown)}\n${repo.asPlain(words)}`
-          .replace(/\b[0-9a-f]{8}(?:-\d+){2}\b/g, '<slug>')
-          .replace(/.*the ledger goes back to <day> alone.*\n/, '');
+        const plain = asMechLedgerReachMasked(
+          `${repo.asPlain(shown)}\n${repo.asPlain(words)}`,
+        ).replace(/\b[0-9a-f]{8}(?:-\d+){2}\b/g, '<slug>');
         expect(
           `${step.figures ? asMechReportFigureless(plain) : plain}\n(exit ${last.exit})`,
         ).toMatchSnapshot();
@@ -380,7 +383,6 @@ describe('roles.mech.walks.acceptance', () => {
         '  wax.grind: { budget: { iron: { cpu: { rate: CORE 0.3 } } } }',
       ],
     });
-    let peer: Promise<CliSaid> | null = null;
     walk({
       repo,
       steps: [
@@ -401,7 +403,7 @@ describe('roles.mech.walks.acceptance', () => {
         {
           does: 'one is called as another is at work',
           first: async (at) => {
-            peer = at.rhx(['crew.poll']);
+            void at.rhx(['crew.poll']);
             await getUntilSoWithin(() => isThere(at, 'up'));
           },
           move: { type: ['wax.grind'] },
@@ -412,7 +414,9 @@ describe('roles.mech.walks.acceptance', () => {
           does: 'they read the ledger',
           first: async (at) => {
             at.put('go', []);
-            await peer;
+
+            // the peer is over, and its ledger line is written, once no process of it is left
+            await getUntilSoWithin(() => at.getAllProcesses().length === 0);
           },
           move: { type: ['roles', 'mech', 'ledger'] },
           exit: 0,
@@ -439,7 +443,6 @@ describe('roles.mech.walks.acceptance', () => {
       },
       mech: ['skills:', '  crew.poll: { budget: { proc: { width: TASK 1 } } }'],
     });
-    let peer: Promise<CliSaid> | null = null;
     walk({
       repo,
       steps: [
@@ -447,7 +450,7 @@ describe('roles.mech.walks.acceptance', () => {
         {
           does: 'it is called twice at once',
           first: async (at) => {
-            peer = at.rhx(['crew.poll']);
+            void at.rhx(['crew.poll']);
             await getUntilSoWithin(() => isThere(at, 'up'));
           },
           move: { type: ['crew.poll'] },
@@ -458,7 +461,7 @@ describe('roles.mech.walks.acceptance', () => {
           does: 'it is called once the first is over',
           first: async (at) => {
             at.put('go', []);
-            await peer;
+            await getUntilSoWithin(() => at.getAllProcesses().length === 0);
           },
           move: { type: ['crew.poll'] },
           exit: 0,
@@ -676,7 +679,7 @@ describe('roles.mech.walks.acceptance', () => {
           ]),
           move: ENDS_ITS_TURN,
           exit: 2,
-          says: ['the lagoon is closed', 'fix = run rhx init'],
+          says: ['the lagoon is closed', 'solve = run rhx init'],
         },
         {
           does: 'they do as it says',

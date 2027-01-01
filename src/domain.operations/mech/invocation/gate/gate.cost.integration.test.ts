@@ -15,7 +15,7 @@ const medianOf = (all: number[]): number =>
   all.sort((a, b) => a - b)[Math.floor(all.length / 2)] ?? Number.NaN;
 
 describe('mech.gate, what the watch itself uses', () => {
-  given('a skill with every limit set but those of a disk', () => {
+  given('[case1] a skill with every limit set but those of a disk', () => {
     const gate = useBeforeAll(() =>
       genSampleMechGate({
         slug: 'gate-cost',

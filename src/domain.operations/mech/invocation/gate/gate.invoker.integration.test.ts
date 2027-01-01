@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -77,7 +78,9 @@ describe('mech.gate, who called', () => {
             if (found) return found;
             await new Promise((done) => setTimeout(done, 20));
           }
-          throw new Error('it never came to an end');
+          throw new MalfunctionError('it never came to an end', {
+            skill: WAX,
+          });
         })();
         expect(record.outcome).toMatchObject({ how: 'ended', exit: 0 });
         expect(record.report?.used.proc.width).toEqual('TASK 1');

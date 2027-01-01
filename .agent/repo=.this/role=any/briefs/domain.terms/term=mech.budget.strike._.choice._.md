@@ -12,7 +12,7 @@ term.synonyms.forbidden:
 
 ## .what
 
-**one mark against a skill on a trigg, for one act past its own budget.** it names the key and the measured value;
+**one count against a skill on a trigg, for one act past its own budget.** it names the key and the measured value;
 the third in one window quarantines that skill on that trigg, in that worktree. the window is one hour, or three ticks of
 the cron where that is longer; no key sets it.
 
@@ -22,7 +22,7 @@ start.
 
 - each `size`, each `time.*` total, each `proc.*` count strikes; each `rate` spreads
 - an orphan strikes too: a leftover is an act of its own, past no key
-- an invocation ended by a shared cap (`budget.sum`) is cancelled, unstruck: the skill was not at fault
+- an invocation ended by a shared limit (`budget.sum`) is cancelled, unstruck: the skill was not at fault
 - a flood of events past the event rate is refused and recorded, and strikes no one
 - an invocation no budget reaches is never struck
 

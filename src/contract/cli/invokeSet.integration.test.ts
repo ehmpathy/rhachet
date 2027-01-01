@@ -234,7 +234,17 @@ describe('rhx set | get | del sock://', () => {
           expect(said.stderr).toContain(limit);
           expect(said.stderr).toContain('keep it');
           expect(said.stderr).toContain('not kept');
+          expect(said.stderr).toMatchSnapshot();
         }
+      });
+      then('with no clone to take it, it is told who could', async () => {
+        at.made.says.reply = '{"refused":"no-recipient"}';
+        const said = await at.exec(['set', SOCK, '--what', EVENT]);
+        expect(said).toMatchObject({
+          ...{ status: 2, stdout: '{"refused":"no-recipient"}' },
+        });
+        expect(said.stderr).toContain('not kept');
+        expect(said.stderr).toMatchSnapshot();
       });
       then('with no reply, it is told to send it again', async () => {
         at.made.says.reply = 'close';
@@ -292,6 +302,7 @@ describe('rhx set | get | del sock://', () => {
         expect(short.stdout).toMatchSnapshot();
         expect(await at.exec(LONG.get)).toEqual(short);
         const { stdout } = await at.exec(['get', SOCK, '--output', 'json']);
+        expect(stdout).toMatchSnapshot();
         const { events, recipients } = JSON.parse(stdout);
         expect(events).toHaveLength(5);
         expect(

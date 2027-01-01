@@ -66,6 +66,7 @@ describe('asHooksOffTheirMomentLines', () => {
           '   └─ surfschool/surfer · rhx wax.check',
           '      └─ it asks for `when: after`, and runs before the tool; an exit 2 of it blocks the call',
         ]);
+        expect(lines.join('\n')).toMatchSnapshot();
       });
     });
   });

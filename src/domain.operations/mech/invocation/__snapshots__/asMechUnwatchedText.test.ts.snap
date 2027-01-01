@@ -4,7 +4,7 @@ exports[`asMechUnwatchedText a gate that never came up: why, and what to do 1`] 
 "👉 rhx wax.board ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ cause = not known, since it said no word of why
-   └─ fix = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
+   └─ solve = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
 "
 `;
 
@@ -12,7 +12,7 @@ exports[`asMechUnwatchedText a gate that was built for another kind of cpu: why,
 "👉 rhx wax.board ran unwatched: its gate is built for another kind of cpu than this box has, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ needed = a gate for x64
-   └─ fix = take node_modules away, and install it on this box. a copy from another box has the gate of that one
+   └─ solve = take node_modules away, and install it on this box. a copy from another box has the gate of that one
 "
 `;
 
@@ -35,14 +35,14 @@ exports[`asMechUnwatchedText a seat that is outside of its own tree: why, and wh
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ seat cgroup = /system.slice/ssh.service
    ├─ needed = /user.slice/user-1000.slice/user@1000.service/…
-   └─ fix = start the seat from tmux, or via systemd-run --user --scope <shell>
+   └─ solve = start the seat from tmux, or via systemd-run --user --scope <shell>
 "
 `;
 
 exports[`asMechUnwatchedText an install with no gate in it: why, and what to do 1`] = `
 "👉 rhx wax.board ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
-   └─ fix = install rhachet anew
+   └─ solve = install rhachet anew
 "
 `;
 
@@ -50,6 +50,6 @@ exports[`asMechUnwatchedText no runtime dir: why, and what to do 1`] = `
 "👉 rhx wax.board ran unwatched: there is no runtime dir that it may write in, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ needed = $XDG_RUNTIME_DIR, or /run/user/1000
-   └─ fix = start the seat from a login of its own user, as by ssh
+   └─ solve = start the seat from a login of its own user, as by ssh
 "
 `;

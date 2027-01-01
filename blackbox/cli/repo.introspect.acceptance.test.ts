@@ -11,7 +11,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
   ROLE_SOUND,
-  ROLES_OF_TEN_FAULTS,
+  ROLES_OF_ELEVEN_FAULTS,
   ROLES_REFUSED,
 } from '@/blackbox/.test/assets/rolesOfPackageRefused';
 import { genTestRolePackage } from '@/blackbox/.test/infra/genTestRolePackage';
@@ -808,6 +808,11 @@ exports.getRoleRegistry = () => registry;
         ).toContain('wall: PT2M');
       });
 
+      then('its stdout names the manifest and the mech.yml, and matches its snapshot', () => {
+        expect(result.stdout).toContain('+ roles/surfer/mech.yml');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+      });
+
       then('the tarball has both in it', () => {
         const packed = spawnSync('pnpm', ['pack'], { cwd: repo.path });
         expect(packed.status).toEqual(0);
@@ -850,15 +855,19 @@ exports.getRoleRegistry = () => registry;
           expect(result.stderr).toContain('surfer');
           for (const said of says) expect(result.stderr).toContain(said);
         });
+
+        then('the whole refusal matches its snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
       }),
     );
   });
 
-  given('[case15] a package with ten faults, in three of its four roles', () => {
+  given('[case15] a package with eleven faults, in three of its four roles', () => {
     const repo = useBeforeAll(async () =>
       genTestRolePackage({
-        slug: 'release-ten-faults',
-        roles: ROLES_OF_TEN_FAULTS,
+        slug: 'release-eleven-faults',
+        roles: ROLES_OF_ELEVEN_FAULTS,
       }),
     );
 
@@ -871,9 +880,9 @@ exports.getRoleRegistry = () => registry;
         }),
       );
 
-      then('all ten are named in one run, exit 2, and naught is written', () => {
+      then('all eleven are named in one run, exit 2, and naught is written', () => {
         expect(result.status).toEqual(2);
-        expect(result.stderr).toContain('by 10 faults in 3 roles');
+        expect(result.stderr).toContain('by 11 faults in 3 roles');
         expect(result.stderr).not.toContain('scholar');
         expect(existsSync(`${repo.path}/rhachet.repo.yml`)).toBe(false);
         expect(existsSync(`${repo.path}/roles/coach/mech.yml`)).toBe(false);

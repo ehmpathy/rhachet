@@ -58,7 +58,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 ✋ trap.sh refuses
 trap fired in trap.sh, src=trap.sh
 💥 MalfunctionError: hook rule timed out after 2s (.agent/repo=test/role=tester/inits/claude.hooks/hang.sh)
-   └─ fix = find why the rule hangs, or raise the timeout its role declares
+   └─ solve = find why the rule hangs, or raise the timeout its role declares
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/skills/block.sh
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/inits/claude.hooks/trap.sh
 "
@@ -96,7 +96,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = PreToolUse
-   └─ fix = run \`npx rhx init\` to rewrite it
+   └─ solve = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -104,7 +104,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = UserPromptSubmit
-   └─ fix = run \`npx rhx init\` to rewrite it
+   └─ solve = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -112,7 +112,15 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = Stop
-   └─ fix = run \`npx rhx init\` to rewrite it
+   └─ solve = run \`npx rhx init\` to rewrite it
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t7c] the manifest is absent, on a boot then: the boot refusal matches the snapshot 1`] = `
+"✋ ConstraintError: hook dispatch manifest not found
+   ├─ manifest = .claude/absent.manifest
+   ├─ event = SessionStart
+   └─ solve = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -129,7 +137,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t9] a rule crashes with no stderr then: stderr names the rule that crashed, since claude labels only the dispatcher 1`] = `
 "💥 MalfunctionError: hook rule exited 3 with no stderr (\`exit 3\`)
-   └─ fix = run the rule alone with this event's payload on stdin, to see why it exits 3
+   └─ solve = run the rule alone with this event's payload on stdin, to see why it exits 3
 "
 `;
 
@@ -165,13 +173,13 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t11] a rule whose matcher is no valid regex then: the dispatcher reports it as a crash, never a silent skip 1`] = `
 "💥 MalfunctionError: hook rule matcher is no valid regex: \`(?i)bash\` (\`echo ran\`)
-   └─ fix = run \`npx rhx init\` to rewrite the manifest from the roles
+   └─ solve = run \`npx rhx init\` to rewrite the manifest from the roles
 "
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t12] a rule that ignores TERM hangs past its timeout then: the timeout notice matches the snapshot 1`] = `
 "💥 MalfunctionError: hook rule timed out after 1s (\`trap '' TERM; sleep 9\`)
-   └─ fix = find why the rule hangs, or raise the timeout its role declares
+   └─ solve = find why the rule hangs, or raise the timeout its role declares
 "
 `;
 
@@ -180,18 +188,18 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    ├─ manifest = .claude/version-skew.manifest
    ├─ header = # rhachet hooks.dispatch manifest v2 — written by \`rhx init --hooks\`
    ├─ reads = v1
-   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
+   └─ solve = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
 "
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t15] a manifest row is truncated, with no kind and no command then: the refusal matches the snapshot 1`] = `
-"✋ ConstraintError: hook dispatch manifest row is malformed
+"✋ ConstraintError: hook dispatch manifest line is malformed
    ├─ manifest = .claude/truncated-row.manifest
    ├─ line = 2
-   ├─ why = it has no command (a truncated row)
+   ├─ why = it has no command (a truncated line)
    ├─ event = PreToolUse
    ├─ kind = (none)
-   └─ fix = run \`npx rhx init\` to rewrite it
+   └─ solve = run \`npx rhx init\` to rewrite it
 "
 `;
 
@@ -199,25 +207,25 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch cannot create its per-call files
    ├─ dir = $TMPDIR
    ├─ event = PreToolUse
-   └─ fix = point TMPDIR at a dir this user owns and can write
+   └─ solve = point TMPDIR at a dir this person owns and can write
 "
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21] a manifest row holds more fields than v1 declares then: the refusal matches the snapshot 1`] = `
-"✋ ConstraintError: hook dispatch manifest row is malformed
+"✋ ConstraintError: hook dispatch manifest line is malformed
    ├─ manifest = .claude/long-row.manifest
    ├─ line = 2
    ├─ why = it holds more fields than v1 declares
    ├─ event = PreToolUse
    ├─ kind = foreign
-   └─ fix = run \`npx rhx init\` to rewrite it
+   └─ solve = run \`npx rhx init\` to rewrite it
 "
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21b] a manifest that holds an unresolved merge conflict then: the refusal matches the snapshot 1`] = `
 "✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict
    ├─ manifest = .claude/conflicted.manifest
-   └─ fix = take either side, then run \`npx rhx init\` to rewrite it from the roles
+   └─ solve = take either side, then run \`npx rhx init\` to rewrite it from the roles
 "
 `;
 
@@ -353,7 +361,7 @@ exit = 2
    ├─ manifest = .claude/hooks.dispatch.manifest
    ├─ header = not a manifest
    ├─ reads = v1
-   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
+   └─ solve = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
 
 === a corrupt manifest, met by a talk ===
 exit = 1
@@ -364,7 +372,7 @@ exit = 1
    ├─ manifest = .claude/hooks.dispatch.manifest
    ├─ header = not a manifest
    ├─ reads = v1
-   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
+   └─ solve = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it
 
 === after the sync the refusal names: the later Agent row ===
 exit = 0

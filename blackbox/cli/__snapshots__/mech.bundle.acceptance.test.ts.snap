@@ -4,7 +4,7 @@ exports[`mech.bundle.acceptance given: [case2] an install whose gate this box ca
 "👉 rhx say.hello ran unwatched: its gate is built for another kind of cpu than this box has, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ needed = a gate for x64
-   └─ fix = take node_modules away, and install it on this box. a copy from another box has the gate of that one
+   └─ solve = take node_modules away, and install it on this box. a copy from another box has the gate of that one
 "
 `;
 
@@ -12,13 +12,13 @@ exports[`mech.bundle.acceptance given: [case2] an install whose gate this box ca
 "👉 rhx say.hello ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ cause = not known, since it said no word of why
-   └─ fix = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
+   └─ solve = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
 "
 `;
 
 exports[`mech.bundle.acceptance given: [case2] an install whose gate this box cannot use when: [t2] it is gone then: the skill runs all the same, and the fix is named 1`] = `
 "👉 rhx say.hello ran unwatched: this install of rhachet has no gate in its bin/, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
-   └─ fix = install rhachet anew
+   └─ solve = install rhachet anew
 "
 `;

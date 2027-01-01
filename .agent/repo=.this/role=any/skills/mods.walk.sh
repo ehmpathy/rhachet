@@ -40,7 +40,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 BIN="$REPO_ROOT/bin/run"
 [[ -f "$REPO_ROOT/dist/.build.stamp" ]] || {
   echo "✋ ConstraintError: the cli is not built" >&2
-  echo "   └─ fix = pnpm run build" >&2
+  echo "   └─ solve = pnpm run build" >&2
   exit 2
 }
 

@@ -5,11 +5,13 @@ import { now as getNow } from 'iso-time';
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
+import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { setMechLedgerWithinLimit } from '@src/domain.operations/mech/ledger/setMechLedgerWithinLimit';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
+import { asMechSockForCloneFlag } from '@src/domain.operations/mech/triggs/socks/asMechSockForCloneFlag';
 import { asMechSockRefusedError } from '@src/domain.operations/mech/triggs/socks/asMechSockRefusedError';
 import { asMechSockReplyLine } from '@src/domain.operations/mech/triggs/socks/asMechSockReplyLine';
 import { getAllMechSockClones } from '@src/domain.operations/mech/triggs/socks/getAllMechSockClones';
@@ -165,7 +167,15 @@ const setEventsAgain = async (
   const delCall = [
     `rhx del ${trigg}`,
     pick.by === 'exid' ? `--exid ${pick.exid}` : `--status ${pick.status}`,
-    ...(clone === null ? [] : [`--for-clone @:${clone}`]),
+    ...asMechSockForCloneFlag({
+      clone,
+      isLive:
+        clone !== null &&
+        getOneCloneByRef({
+          repoPath: context.cli.gitroot,
+          ref: { by: 'serial', serial: clone },
+        }) !== null,
+    }),
   ].join(' ');
   if (lack !== null)
     throw new ConstraintError('no one is left who could have it', {

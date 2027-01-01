@@ -23,6 +23,8 @@ export const getAllContainersOutsideBox = async (input: {
   return found
     .flatMap((one) => (one.kind === 'found' ? [one.container] : []))
     .filter(({ status, parent }) => status === 'up' && parent !== box.slice)
-    .filter(({ id }, at, all) => all.findIndex((one) => one.id === id) === at)
+    .filter(
+      ({ exid }, at, all) => all.findIndex((one) => one.exid === exid) === at,
+    )
     .flatMap((container) => [asKeptOfContainer({ container, box: null })]);
 };

@@ -6,7 +6,8 @@ import { getOneDockerAnswer } from './getOneDockerAnswer';
  * .what = one container, as docker tells of it
  */
 export interface DockerContainer {
-  id: string;
+  /** the identifier that docker gave it */
+  exid: string;
   name: string;
   status: 'up' | 'down';
 
@@ -45,7 +46,7 @@ export const getOneDockerContainer = async (input: {
   return {
     kind: 'found',
     container: {
-      id: Id,
+      exid: Id,
 
       // docker has a slash in front of each name, from when containers were linked
       name: Name.replace(/^\//, ''),

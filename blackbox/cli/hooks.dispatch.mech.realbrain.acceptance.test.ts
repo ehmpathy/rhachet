@@ -66,11 +66,13 @@ const genScene = async (input: { slug: string }) => {
     home,
   });
   repo.env['PATH'] = `${binDir}${delimiter}${process.env['PATH'] ?? ''}`;
-  repo.env['CLAUDE_CONFIG_DIR'] = undefined;
 
-  // the brain below has the test's own env under this one, and a test may itself run in a clone
+  // the brain below has the test's own env under this one. the runner may be a claude itself, and each `CLAUDE*`
+  //   key of it (a child-session marker, a config dir) would change what the brain does; and a test may itself
+  //   run in a clone
   for (const name of Object.keys(process.env))
-    if (name.startsWith('RHACHET_CLONE_')) repo.env[name] = undefined;
+    if (/^CLAUDE/.test(name) || name.startsWith('RHACHET_CLONE_'))
+      repo.env[name] = undefined;
   await repo.rhx(['init']);
 
   /** a clone at work, as claude runs one: with this repo's own hooks, and no word that it is a `-p` clone of ours */

@@ -1,6 +1,7 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { ROLES_OF_INCIDENT } from '@/blackbox/.test/assets/rolesOfIncident';
+import { asMechReportFigureless } from '@/blackbox/.test/infra/asMechReportFigureless';
 import { genCpusBusy } from '@/blackbox/.test/infra/genCpusBusy';
 import {
   type CliSaid,
@@ -18,6 +19,15 @@ const SHIPTREE = 'skill://repo=.this/role=director/skill=director.shiptree';
 const ASKS = 'skill://repo=.this/role=director/skill=fleet.asks';
 const POLL = 'skill://repo=.this/role=any/skill=git.crew.poll';
 const FOUR = [WAITS, SHIPTREE, ASKS, POLL];
+
+type Repo = ReturnType<typeof genTestRepoOfMechs>;
+
+/** what was said, with each path, time, figure and slug of this run out of it, each by a placeholder */
+const asMasked = (repo: Repo, text: string): string =>
+  asMechReportFigureless(repo.asPlain(text)).replace(
+    /\b[0-9a-f]{8}(?:-\d+){2}\b/g,
+    '<slug>',
+  );
 
 /** each process alive that works in that dir, whatever it calls itself */
 const getAllPidsIn = (dir: string): string[] =>
@@ -131,13 +141,21 @@ describe('roles.mech.incident.acceptance', () => {
           expect(all[1]?.stderr).not.toContain('is now quarantined');
           expect(all[2]?.stderr).toContain('is now quarantined');
         }
+        expect({
+          waits: asMasked(scene.repo, said.waits[2]?.stderr ?? ''),
+          shiptree: asMasked(scene.repo, said.shiptree[2]?.stderr ?? ''),
+          asks: asMasked(scene.repo, said.asks[2]?.stderr ?? ''),
+        }).toMatchSnapshot();
       });
       then('the next call of each is refused before it starts', async () => {
+        const refusals: Record<string, string> = {};
         for (const skill of ['director.waits', 'director.shiptree', 'fleet.asks']) {
           const next = await scene.repo.rhx([skill]);
           expect(next.exit).toEqual(2);
           expect(next.stderr).toContain('rhx roles mech quarantine del');
+          refusals[skill] = asMasked(scene.repo, next.stderr);
         }
+        expect(refusals).toMatchSnapshot();
       });
       then('all that while, the clone next door had its work done', () => {
         for (const one of said.peer) expect(one.exit).toEqual(0);
@@ -173,10 +191,13 @@ describe('roles.mech.incident.acceptance', () => {
           const refused = said.find(({ exit }) => exit === 2);
           expect(refused?.stderr).toContain('proc.width');
         }
+        const first = rounds.said[0]?.find(({ exit }) => exit === 2);
+        expect(asMasked(scene.repo, first?.stderr ?? '')).toMatchSnapshot();
       });
       then('the third refusal quarantines it', async () => {
         const last = rounds.said[2]?.find(({ exit }) => exit === 2);
         expect(last?.stderr).toContain('is now quarantined');
+        expect(asMasked(scene.repo, last?.stderr ?? '')).toMatchSnapshot();
         const struck = getAllRunsOf(POLL).filter((run) => run.strike !== null);
         expect(struck).toHaveLength(3);
         for (const run of struck)
@@ -237,6 +258,7 @@ describe('roles.mech.incident.acceptance', () => {
           ...['roles', 'mech', 'quarantine', 'get'],
         ]);
         expect(listed.stdout).not.toContain('log.surf');
+        expect(asMasked(scene.peer, listed.stdout)).toMatchSnapshot();
       });
       then('none of what they started is alive', async () => {
         const { gitroot } = scene.repo;

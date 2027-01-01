@@ -91,6 +91,7 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
    └─ the watch itself · cpu <span> · <share> of this box's cpu · ram <quant> at most
       ├─ invocations that ended well = <span> · 3 records
       ├─ strikes, cuts, and hooks with no gate = <span> · 1 record
+      ├─ its own <task> = <span> · <records>
       ├─ it ended 1 invocation, which had <quant>, ram <quant>, and depth <quant> in use
       └─ had those gone on as they were, they would have burned that cpu again in <span>
 "
@@ -100,6 +101,7 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 "⚡ roles mech ledger
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 1h, since __TIMESTAMP__
+   ├─ <where the ledger starts, told where the span reaches past it>
    ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
    ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
    ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wax.board · call · cpu <span> · wall <span> · ram <quant> · depth <quant>

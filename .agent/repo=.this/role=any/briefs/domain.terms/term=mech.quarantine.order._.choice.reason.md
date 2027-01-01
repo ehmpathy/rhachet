@@ -14,7 +14,7 @@ ours is there: the skill, the reason, the time, and who set it.
 ## .evidence
 
 - each instance was listed: one by strikes, one by hand, one for a whole box, one for a single clone, one for every trigg. each is an order, and each is lifted
-- its neighbours stay apart: a **strike** is a mark that leads to one; a **ban** is a repo's own policy; a **snooze** quiets a reminder of one
+- its neighbours stay apart: a **strike** is a count that leads to one; a **ban** is a repo's own policy; a **snooze** quiets a reminder of one
 
 ## .disputes
 

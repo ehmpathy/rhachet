@@ -1,4 +1,4 @@
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 
@@ -62,15 +62,14 @@ describe('setMechBudgetsFile', () => {
       genSampleRepoWithMechs({ slug: 'budgets-none', files: {} }),
     );
     when('[t0] compiled', () => {
-      then('no line limits a mech, and there is no fault', async () => {
-        const read = await getCompiled(repo);
-        expect(read.faults).toEqual([]);
+      const once = useThen('it is compiled', async () => getCompiled(repo));
+      then('no line limits a mech, and there is no fault', () => {
+        expect(once.faults).toEqual([]);
         for (const kind of ['per', 'sum', 'box', 'disk', 'forbid', 'fault'])
-          expect(read.linesOf(kind)).toEqual([]);
-        expect(asWordsStable(read.text)).toMatchSnapshot();
+          expect(once.linesOf(kind)).toEqual([]);
+        expect(asWordsStable(once.text)).toMatchSnapshot();
       });
       then('twice over, it is the same file', async () => {
-        const once = await getCompiled(repo);
         const twice = await getCompiled(repo);
         expect(twice.text).toEqual(once.text);
       });

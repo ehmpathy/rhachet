@@ -62,19 +62,25 @@ describe('asMechOutcomeText', () => {
       { watch: 'watched', how: 'refused', cause: 'keeper-in-fence' },
       { watch: 'watched', how: 'refused', cause: 'unknown' },
     ];
-    for (const outcome of outcomes)
-      when(`it is ${Object.values(outcome).slice(1).join(' ')}`, () => {
-        then('it says so, and that it strikes no one', () => {
-          expect(asClockTimesMasked(getText(outcome) ?? '')).toMatchSnapshot();
-        });
+    outcomes.forEach((outcome, index) =>
+      when(
+        `[t${index}] it is ${Object.values(outcome).slice(1).join(' ')}`,
+        () => {
+          then('it says so, and that it strikes no one', () => {
+            expect(
+              asClockTimesMasked(getText(outcome) ?? ''),
+            ).toMatchSnapshot();
+          });
 
-        then('a hook that a hash names has its command beside it', () => {
-          const line = 'its call = rhx wax.board --grain fine';
-          expect(
-            getText(outcome, 'shell://repo=.this/role=any/call=0a1b2c3d'),
-          ).toContain(line);
-          expect(getText(outcome)).not.toContain(line);
-        });
-      });
+          then('a hook that a hash names has its command beside it', () => {
+            const line = 'its call = rhx wax.board --grain fine';
+            expect(
+              getText(outcome, 'shell://repo=.this/role=any/call=0a1b2c3d'),
+            ).toContain(line);
+            expect(getText(outcome)).not.toContain(line);
+          });
+        },
+      ),
+    );
   });
 });

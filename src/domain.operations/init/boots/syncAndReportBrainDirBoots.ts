@@ -25,7 +25,7 @@ import { syncBootsForBrainDirs } from './syncBootsForBrainDirs';
 /**
  * .what = the brain whose cli reads `<repo>/.claude`
  * .why = the repo brain dir is the config dir an UNENROLLED cli loads, and that cli is
- *   the reader of every corpus this sweep writes. so the floor this sweep holds is that
+ *   the reader of every corpus this sweep writes. so the floor this sweep keeps is that
  *   reader's floor — a distinct fact from the brain an `enroll` falls back to, which is
  *   the enrolled clone's (`define.brain-dir-repo-vs-actor`)
  */

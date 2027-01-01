@@ -60,7 +60,7 @@ describe('execRoleLink (integration)', () => {
     afterAll(() => testDir.teardown());
 
     when('[t0] execRoleLink is called', () => {
-      then('stdout matches snapshot', () => {
+      then('the report it gives matches snapshot', () => {
         const role: RoleManifest = {
           slug: 'mechanic',
           readme: { uri: 'role-readme.md' },
@@ -88,7 +88,7 @@ describe('execRoleLink (integration)', () => {
     });
   });
 
-  given('a role with boot and keyrack', () => {
+  given('a role with boot, keyrack, and mech', () => {
     const testDir = genTestTempDir({
       base: __dirname,
       name: 'execRoleLink-boot-keyrack',
@@ -166,15 +166,7 @@ describe('execRoleLink (integration)', () => {
           gitroot: testDir.path,
         });
 
-        // suppress stdout
-        const originalLog = console.log;
-        console.log = () => {};
-
-        try {
-          execRoleLink({ role, repo }, context);
-        } finally {
-          console.log = originalLog;
-        }
+        execRoleLink({ role, repo }, context);
 
         // verify boot.yml symlink exists
         const bootPath = resolve(
@@ -200,7 +192,7 @@ describe('execRoleLink (integration)', () => {
     });
   });
 
-  given('a role without boot and keyrack', () => {
+  given('a role without boot, keyrack, or mech', () => {
     const testDir = genTestTempDir({
       base: __dirname,
       name: 'execRoleLink-no-boot-keyrack',
@@ -237,58 +229,53 @@ describe('execRoleLink (integration)', () => {
 
     afterAll(() => testDir.teardown());
 
-    when('[t0] execRoleLink is called without boot and keyrack', () => {
-      then('does not create boot.yml or keyrack.yml symlinks', () => {
-        const role: RoleManifest = {
-          slug: 'mechanic',
-          readme: { uri: 'role-readme.md' },
-          briefs: { dirs: [{ uri: 'test-briefs' }] },
-          skills: { dirs: [{ uri: 'test-skills' }] },
-          // no boot or keyrack
-        };
+    when('[t0] execRoleLink is called without boot, keyrack, or mech', () => {
+      then(
+        'does not create boot.yml, keyrack.yml, or mech.yml symlinks',
+        () => {
+          const role: RoleManifest = {
+            slug: 'mechanic',
+            readme: { uri: 'role-readme.md' },
+            briefs: { dirs: [{ uri: 'test-briefs' }] },
+            skills: { dirs: [{ uri: 'test-skills' }] },
+            // no boot, keyrack, or mech
+          };
 
-        const repo: RoleRegistryManifest = {
-          slug: 'ehmpathy',
-          readme: { uri: 'readme.md' },
-          roles: [role],
-        };
+          const repo: RoleRegistryManifest = {
+            slug: 'ehmpathy',
+            readme: { uri: 'readme.md' },
+            roles: [role],
+          };
 
-        const context = new ContextCli({
-          cwd: testDir.path,
-          gitroot: testDir.path,
-        });
+          const context = new ContextCli({
+            cwd: testDir.path,
+            gitroot: testDir.path,
+          });
 
-        // suppress stdout
-        const originalLog = console.log;
-        console.log = () => {};
-
-        try {
           execRoleLink({ role, repo }, context);
-        } finally {
-          console.log = originalLog;
-        }
 
-        // verify boot.yml symlink does NOT exist
-        const bootPath = resolve(
-          testDir.path,
-          '.agent/repo=ehmpathy/role=mechanic/boot.yml',
-        );
-        expect(existsSync(bootPath)).toBe(false);
+          // verify boot.yml symlink does NOT exist
+          const bootPath = resolve(
+            testDir.path,
+            '.agent/repo=ehmpathy/role=mechanic/boot.yml',
+          );
+          expect(existsSync(bootPath)).toBe(false);
 
-        // verify keyrack.yml symlink does NOT exist
-        const keyrackPath = resolve(
-          testDir.path,
-          '.agent/repo=ehmpathy/role=mechanic/keyrack.yml',
-        );
-        expect(existsSync(keyrackPath)).toBe(false);
+          // verify keyrack.yml symlink does NOT exist
+          const keyrackPath = resolve(
+            testDir.path,
+            '.agent/repo=ehmpathy/role=mechanic/keyrack.yml',
+          );
+          expect(existsSync(keyrackPath)).toBe(false);
 
-        // verify mech.yml symlink does NOT exist
-        const mechPath = resolve(
-          testDir.path,
-          '.agent/repo=ehmpathy/role=mechanic/mech.yml',
-        );
-        expect(existsSync(mechPath)).toBe(false);
-      });
+          // verify mech.yml symlink does NOT exist
+          const mechPath = resolve(
+            testDir.path,
+            '.agent/repo=ehmpathy/role=mechanic/mech.yml',
+          );
+          expect(existsSync(mechPath)).toBe(false);
+        },
+      );
     });
   });
 });

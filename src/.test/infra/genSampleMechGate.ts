@@ -1,5 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
-import { addDuration, now } from 'iso-time';
+import { addDuration, type IsoDuration, now } from 'iso-time';
 import { genTempDir } from 'test-fns';
 
 import {
@@ -13,8 +13,14 @@ import { setMechBudgetsFile } from '@src/domain.operations/mech/budget/setMechBu
 import { asMechGatePieces } from '@src/domain.operations/mech/invocation/gate/asMechGatePieces';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import {
+  type ChildProcess,
+  execFile,
+  execFileSync,
+  spawn,
+} from 'node:child_process';
 import {
   cpSync,
   existsSync,
@@ -25,7 +31,10 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import type { genSampleSystemdUser } from './genSampleSystemdUser';
+
+const execFileAsync = promisify(execFile);
 
 /** a skill of the sample repo that says naught of a budget */
 export const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
@@ -61,7 +70,7 @@ export type MechGateSaid = ReturnType<typeof asMechGatePieces> & {
   exit: number | null;
   signal: NodeJS.Signals | null;
   stdout: string;
-  wallMs: number;
+  wall: IsoDuration;
 };
 
 /**
@@ -208,7 +217,7 @@ export const genSampleMechGate = async (input: {
           exit,
           signal,
           stdout: Buffer.concat(streams.stdout).toString('utf8'),
-          wallMs: Date.now() - began,
+          wall: asIsoDurationOfMs({ ms: Date.now() - began }),
         }),
       );
     });
@@ -280,7 +289,7 @@ export const genSampleMechGate = async (input: {
       verdicts: string[];
       stdout: string;
       gateExit: number | null;
-      wallMs: number;
+      wall: IsoDuration;
     }>((done, fail) => {
       child.on('error', fail);
       child.on('close', (gateExit) =>
@@ -288,11 +297,35 @@ export const genSampleMechGate = async (input: {
           verdicts: verdicts.split('\n').filter((word) => word.length > 0),
           stdout: Buffer.concat(stdout).toString('utf8'),
           gateExit,
-          wallMs: Date.now() - began,
+          wall: asIsoDurationOfMs({ ms: Date.now() - began }),
         }),
       );
     });
     return { gate: child, shell, go, shellOver, said };
+  };
+
+  const asRoomArgsOf = (ask: {
+    skill: string;
+    trigg: string;
+    role: string;
+  }): string[] => [
+    'room',
+    '--tree',
+    repo.gitroot,
+    '--skill',
+    ask.skill,
+    '--trigg',
+    ask.trigg,
+    '--role',
+    ask.role,
+  ];
+  const asRoomOfText = (input: {
+    text: string;
+  }): Record<'repo' | 'role' | 'skill', string> => {
+    const [ofRepo = '', ofRole = '', ofSkill = ''] = input.text
+      .split('\n')
+      .flatMap((line) => [line.split('\t')[1] ?? '']);
+    return { repo: ofRepo, role: ofRole, skill: ofSkill };
   };
 
   return {
@@ -311,27 +344,24 @@ export const genSampleMechGate = async (input: {
       skill: string;
       trigg: string;
       role: string;
-    }): Record<'repo' | 'role' | 'skill', string> => {
-      const text = execFileSync(
-        gate,
-        [
-          'room',
-          '--tree',
-          repo.gitroot,
-          '--skill',
-          ask.skill,
-          '--trigg',
-          ask.trigg,
-          '--role',
-          ask.role,
-        ],
-        { env: envOfOwn },
-      ).toString('utf8');
-      const [ofRepo = '', ofRole = '', ofSkill = ''] = text
-        .split('\n')
-        .flatMap((line) => [line.split('\t')[1] ?? '']);
-      return { repo: ofRepo, role: ofRole, skill: ofSkill };
-    },
+    }): Record<'repo' | 'role' | 'skill', string> =>
+      asRoomOfText({
+        text: execFileSync(gate, asRoomArgsOf(ask), {
+          env: envOfOwn,
+        }).toString('utf8'),
+      }),
+
+    /** the same, with no wait of the event loop: for a test that has a terminal live */
+    getRoomAsync: async (ask: {
+      skill: string;
+      trigg: string;
+      role: string;
+    }): Promise<Record<'repo' | 'role' | 'skill', string>> =>
+      asRoomOfText({
+        text: (
+          await execFileAsync(gate, asRoomArgsOf(ask), { env: envOfOwn })
+        ).stdout,
+      }),
 
     /** send one to the gate alone, where another program is between it and the test */
     signalGateOf: (invoker: ChildProcess, signal: NodeJS.Signals): void => {

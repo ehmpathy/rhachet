@@ -56,7 +56,7 @@ UNUSED="$(
     ' | sort
 )"
 
-echo "🔎 code.unused --under $UNDER"
+echo "🔧 code.unused --under $UNDER"
 if [[ -z "$UNUSED" ]]; then echo "   └─ each export has a use"; exit 0; fi
 COUNT="$(wc -l <<< "$UNUSED")"
 echo "   ├─ $COUNT with no use but in a test"

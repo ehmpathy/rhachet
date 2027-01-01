@@ -1,5 +1,6 @@
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import { asMechSockCauseText } from '@src/domain.operations/mech/triggs/socks/asMechSockCauseText';
+import { asMechSockForCloneFlag } from '@src/domain.operations/mech/triggs/socks/asMechSockForCloneFlag';
 import { asCountText } from '@src/utils/asCountText';
 
 import { asMechSockPairAbout } from './asMechSockPairAbout';
@@ -34,7 +35,12 @@ export const getAllMechNoticesOfEventsFailed = (
     const isCloneGone =
       clone !== null &&
       !look.view.clones.some(({ serial }) => serial === clone);
-    const forClone = clone === null ? '' : ` --for-clone @:${clone}`;
+    const forClone = asMechSockForCloneFlag({
+      clone,
+      isLive: !isCloneGone,
+    })
+      .flatMap((flag) => [` ${flag}`])
+      .join('');
     const named = failed
       .slice(-EXIDS_MOST)
       .flatMap(({ event }) => [event.exid]);
@@ -105,6 +111,6 @@ const asFixText = (
     }[word],
   ];
   return steps.length === 0
-    ? 'fix = a trigg here can have them again. run them once more, with'
-    : `fix = ${steps.join(', then ')}, and only then run them once more, with`;
+    ? 'solve = a trigg here can have them again. run them once more, with'
+    : `solve = ${steps.join(', then ')}, and only then run them once more, with`;
 };

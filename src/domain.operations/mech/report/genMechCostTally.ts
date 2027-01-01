@@ -1,4 +1,4 @@
-import { toMilliseconds } from 'iso-time';
+import type { IsoDuration } from 'iso-time';
 
 import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
 import {
@@ -10,6 +10,7 @@ import {
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 import { asMechBudgetAmount } from '@src/domain.operations/mech/budget/asMechBudgetAmount';
+import { asIsoDurationAdded } from '@src/infra/time/asIsoDurationAdded';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
 import type { MechBoxLookOf } from './getAllMechBoxLooks';
@@ -39,7 +40,7 @@ export interface MechCostTallied {
   cacheAtMost: { ram: number; cache: number } | null;
 
   /** how long each rate slowed it, in all */
-  slowedMs: Partial<Record<MechRateKey, number>>;
+  slowed: Partial<Record<MechRateKey, IsoDuration>>;
 
   /** each program it left alive, and in how many invocations; `leftIn` counts an invocation once */
   left: Record<string, number>;
@@ -85,7 +86,7 @@ export const genMechCostTally = (): {
         'proc.depth': [],
       },
       cacheAtMost: null,
-      slowedMs: {},
+      slowed: {},
       left: {},
       leftIn: 0,
       looks: [],
@@ -150,7 +151,10 @@ const setInvocationAdded = (input: {
     by: report.slowed.byBudget,
   }))
     if (!box || MECH_BUDGET_KEYS[key].binds !== 'box')
-      tally.slowedMs[key] = (tally.slowedMs[key] ?? 0) + toMilliseconds(span);
+      tally.slowed[key] = asIsoDurationAdded({
+        of: tally.slowed[key] ?? 'PT0S',
+        and: span,
+      });
   const { left } = report.cleanup;
   if (left.length > 0) tally.leftIn++;
   for (const program of new Set(left))

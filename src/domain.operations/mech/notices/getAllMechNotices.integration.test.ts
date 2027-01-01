@@ -56,7 +56,7 @@ const genAlive = (
   trigg8: '5c1f09aa',
   clone: null,
   actor: null,
-  bornAtMs: 0,
+  born: 'PT0S',
   strikes: 'yes',
   reach: 'reached',
   stage: 'at-work',
@@ -223,7 +223,7 @@ describe('getAllMechNotices', () => {
       then('its cure is to end it, by the pid of its gate', async () => {
         const found = await find({ units, alive });
         const text = found.text('invocation-hangs');
-        expect(text).toContain('fix = kill 1, since free.dive');
+        expect(text).toContain('solve = kill 1, since free.dive');
         expect(text).not.toContain('mech.yml');
         expect(asClockTimesMasked(text)).toMatchSnapshot();
       });

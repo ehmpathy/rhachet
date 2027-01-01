@@ -1,0 +1,39 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-allow] the allow fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+"exit = 0
+--- stdout ---
+allowed
+
+--- stderr ---
+(empty)"
+`;
+
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-ask] the ask fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+"exit = 0
+--- stdout ---
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask"}}
+
+--- stderr ---
+(empty)"
+`;
+
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-block] the block fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+"exit = 2
+--- stdout ---
+(empty)
+--- stderr ---
+nope from block.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by rules/block.sh
+"
+`;
+
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-hang] the hang fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+"exit = 124
+--- stdout ---
+(empty)
+--- stderr ---
+💥 MalfunctionError: hook rule timed out after 1s (\`sleep 8\`)
+   └─ solve = find why the rule hangs, or raise the timeout its role declares
+"
+`;

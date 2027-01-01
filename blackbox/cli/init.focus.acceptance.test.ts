@@ -521,7 +521,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         expect(run.stderr).not.toContain('--hooks');
       });
 
-      then('the refusal matches its snapshot', () => {
+      then('what it tells matches its snapshot', () => {
         expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
     });

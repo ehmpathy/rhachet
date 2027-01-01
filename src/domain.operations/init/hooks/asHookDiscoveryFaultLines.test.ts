@@ -22,13 +22,13 @@ const CASES: {
     description: 'a package that is there, and won’t load',
     given: [fault],
     installer: 'pnpm',
-    has: ['fix = rhx upgrade --roles surfschool/surfer'],
+    has: ['solve = rhx upgrade --roles surfschool/surfer'],
   },
   {
     description: 'one not installed, in a repo of npm',
     given: [{ ...fault, packageAbsent: PACKAGE }],
     installer: 'npm',
-    has: ['is not installed here', 'stay as they were', 'fix = npm install'],
+    has: ['is not installed here', 'stay as they were', 'solve = npm install'],
   },
   {
     description: 'one not installed, that package.json does not ask for',

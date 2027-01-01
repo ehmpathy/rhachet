@@ -81,6 +81,10 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         .join('<home>')
         .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>')
         .replace(/back to \d{4}-\d\d-\d\d/g, 'back to <day>')
+        .replace(/"tree8": "[0-9a-f]{8}"/g, '"tree8": "<tree8>"')
+        .replace(/"shortFrom":"[\d-]+"/g, '"shortFrom": "<day>"')
+        .replace(/"boxShare": [\d.e+-]+/g, '"boxShare": "<share>"')
+        .replace(/0a1b2c3d-\d+-\\"P[\w.]+\\"/g, '<slug>')
         .replace(/· [\dhms. ]+ ago/g, '· <age> ago')
         .replace(/[\d.]+% of this box/g, '<share> of this box');
     return { stdout: asPlain(stdout), stderr: asPlain(stderr), status };
@@ -108,6 +112,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
             const said = await exec(outside, [verb]);
             expect(said.status).toEqual(2);
             expect(said.stderr).toContain('--scope grove');
+            expect(said.stderr).toMatchSnapshot(`${verb} outside a repo`);
             expect(
               (await exec(outside, [verb, '--scope', 'grove'])).status,
             ).toEqual(0);
@@ -229,6 +234,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         const said = await exec(cwd, ['cost', '--role', 'surfr']);
         expect(said.status).toEqual(2);
         expect(said.stderr).toContain('surfer');
+        expect(said.stderr).toMatchSnapshot();
       });
       then('a machine reads the same figures by field', async () => {
         const { stdout } = await exec(cwd, ['cost', '--output', 'json']);
@@ -247,6 +253,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
           sure: 'exact',
           counts: { what: 'node' },
         });
+        expect(stdout).toMatchSnapshot();
       });
     });
 
@@ -294,6 +301,12 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         const said = await exec(cwd, ['statistics', '--by', 'colour']);
         expect(said.status).toEqual(2);
         expect(said.stderr).toContain('skill, trigg, clone, role');
+        expect(said.stderr).toMatchSnapshot();
+      });
+      then('a machine reads the same by field, each figure apart', async () => {
+        const { stdout } = await exec(cwd, ['statistics', '--output', 'json']);
+        expect(JSON.parse(stdout).by).toEqual('skill');
+        expect(stdout).toMatchSnapshot();
       });
     });
 
@@ -327,6 +340,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
           .flatMap((line) => [JSON.parse(line)]);
         expect(records).toHaveLength(2);
         expect(records[1]).toMatchObject({ slug: 'a-tick-1' });
+        expect(stdout).toMatchSnapshot();
       });
     });
 
@@ -358,6 +372,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         ]);
         expect(said.status).toEqual(2);
         expect(said.stderr).toContain('leave --skill out');
+        expect(said.stderr).toMatchSnapshot();
       });
     });
   });

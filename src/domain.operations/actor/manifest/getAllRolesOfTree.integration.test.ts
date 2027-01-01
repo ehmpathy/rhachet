@@ -1,3 +1,5 @@
+import { given, then, useThen, when } from 'test-fns';
+
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 
 import { chmodSync } from 'node:fs';
@@ -76,64 +78,101 @@ const getRead = (actors: string[] | null) => {
 };
 
 describe('getAllRolesOfTree', () => {
-  CASES_SOUND.forEach((thisCase) =>
-    test(thisCase.description, async () => {
-      const { roles, fault } = await getRead(thisCase.actors);
-      expect(fault).toBeNull();
-      expect(roles?.flatMap((ref) => [`${ref.repo}/${ref.role}`])).toEqual(
-        thisCase.roles,
-      );
-    }),
-  );
+  CASES_SOUND.forEach((thisCase, index) =>
+    given(`[case${index + 1}] ${thisCase.description}`, () => {
+      when('[t0] the roles are read', () => {
+        const read = useThen('it reads', async () => getRead(thisCase.actors));
 
-  CASES_FAULT.forEach((thisCase) =>
-    test(`a fault, and never an empty list: ${thisCase.description}`, async () => {
-      const { roles, fault } = await getRead(thisCase.actors);
-      expect(roles).toBeNull();
-      expect(fault).toMatchObject({
-        answer: 'unread',
-        file: '.agent/actors.yml',
-        owner: 'here',
+        then('it is each role that the case says, and no fault', () => {
+          expect(read.fault).toBeNull();
+          expect(
+            read.roles?.flatMap((ref) => [`${ref.repo}/${ref.role}`]),
+          ).toEqual(thisCase.roles);
+        });
       });
-      expect(
-        `${fault?.file}:${fault?.line ?? '-'} · ${fault?.what}\nmeanwhile: ${fault?.binds}`,
-      ).toMatchSnapshot();
     }),
   );
 
-  test('a fault of a package it takes an actor from names that package’s file', async () => {
-    const { context } = genSampleRepoWithMechs({
-      slug: 'roles-of-tree',
-      files: {
-        actors: asActors("'@surfschool/crew'"),
-        packageManifest: [
-          'slug: surfschool',
-          'readme: readme.md',
-          'roles:',
-          '  - slug: surfer',
-          '    readme: dist/surfer/readme.md',
-          '    briefs: { dirs: dist/surfer/briefs }',
-          '    skills: { dirs: dist/surfer/skills }',
-          'actors: 7',
-        ],
+  CASES_FAULT.forEach((thisCase, index) =>
+    given(
+      `[case${CASES_SOUND.length + index + 1}] a fault, and never an empty list: ${thisCase.description}`,
+      () => {
+        when('[t0] the roles are read', () => {
+          const read = useThen('it reads', async () =>
+            getRead(thisCase.actors),
+          );
+
+          then('it is the fault of `.agent/actors.yml`, and no roles', () => {
+            expect(read.roles).toBeNull();
+            expect(read.fault).toMatchObject({
+              answer: 'unread',
+              file: '.agent/actors.yml',
+              owner: 'here',
+            });
+          });
+
+          then('it says what is wrong, and what binds meanwhile', () => {
+            expect(
+              `${read.fault?.file}:${read.fault?.line ?? '-'} · ${read.fault?.what}\nmeanwhile: ${read.fault?.binds}`,
+            ).toMatchSnapshot();
+          });
+        });
       },
+    ),
+  );
+
+  given('[case9] an actor of a package whose own manifest is unsound', () => {
+    when('[t0] the roles are read', () => {
+      const read = useThen('it reads', async () => {
+        const { context } = genSampleRepoWithMechs({
+          slug: 'roles-of-tree',
+          files: {
+            actors: asActors("'@surfschool/crew'"),
+            packageManifest: [
+              'slug: surfschool',
+              'readme: readme.md',
+              'roles:',
+              '  - slug: surfer',
+              '    readme: dist/surfer/readme.md',
+              '    briefs: { dirs: dist/surfer/briefs }',
+              '    skills: { dirs: dist/surfer/skills }',
+              'actors: 7',
+            ],
+          },
+        });
+        return getAllRolesOfTree({ refs: REFS }, context);
+      });
+
+      then('it names the file of that package', () => {
+        expect(read.fault?.file).toEqual(
+          'node_modules/rhachet-roles-surfschool/rhachet.repo.yml',
+        );
+        expect(read.fault?.what).toMatchSnapshot();
+      });
+
+      then('it is the package to mend, and no one here', () => {
+        expect(read.fault?.owner).toEqual('package');
+      });
     });
-    const { fault } = await getAllRolesOfTree({ refs: REFS }, context);
-    expect(fault?.file).toEqual(
-      'node_modules/rhachet-roles-surfschool/rhachet.repo.yml',
-    );
-    expect(fault?.what).toMatchSnapshot();
   });
 
-  test('a file the disk won’t give is named, with why', async () => {
-    const { context } = genSampleRepoWithMechs({
-      slug: 'roles-of-tree',
-      files: { actors: asActors('surfschool/surfer') },
+  given('[case10] an `actors.yml` that the disk will not give', () => {
+    when('[t0] the roles are read', () => {
+      const read = useThen('it reads', async () => {
+        const { context } = genSampleRepoWithMechs({
+          slug: 'roles-of-tree',
+          files: { actors: asActors('surfschool/surfer') },
+        });
+        chmodSync(join(context.gitroot, '.agent/actors.yml'), 0o000);
+        return getAllRolesOfTree({ refs: REFS }, context);
+      });
+
+      then('the file is named, with why', () => {
+        expect(read.roles).toBeNull();
+        expect(read.fault?.file).toEqual('.agent/actors.yml');
+        expect(read.fault?.what).toContain('EACCES');
+        expect(read.fault?.owner).toEqual('here');
+      });
     });
-    chmodSync(join(context.gitroot, '.agent/actors.yml'), 0o000);
-    const { roles, fault } = await getAllRolesOfTree({ refs: REFS }, context);
-    expect(roles).toBeNull();
-    expect(fault?.file).toEqual('.agent/actors.yml');
-    expect(fault?.what).toContain('EACCES');
   });
 });

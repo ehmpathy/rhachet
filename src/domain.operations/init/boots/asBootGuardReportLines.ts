@@ -15,6 +15,6 @@ export const asBootGuardReportLines = (input: {
       : '';
   return [
     `🧢 .agent/repo=.this/role=${role}`,
-    `   └─ + boot.yml  budget.tokens: ${asBudgetTokensText({ tokens })}${why}`,
+    `   └─ + boot.yml  budget.tokens = ${asBudgetTokensText({ tokens })}${why}`,
   ];
 };

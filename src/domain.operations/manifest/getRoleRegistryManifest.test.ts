@@ -199,39 +199,6 @@ roles:
         const result = getRoleRegistryManifest({ packageRoot: tempDir });
         expect(result.roles[0]?.inits).toBeUndefined();
       });
-
-      then('role.mechFile is undefined', () => {
-        const result = getRoleRegistryManifest({ packageRoot: tempDir });
-        expect(result.roles[0]?.mechFile).toBeUndefined();
-      });
-    });
-  });
-
-  given('[case7] manifest with a role that has a mech.yml', () => {
-    const tempDir = genTempDirPhysical({ slug: 'rhachet-test-mech' });
-    const mechManifest = `
-slug: minimal
-readme: README.md
-roles:
-  - slug: basic
-    readme: readme.md
-    briefs:
-      dirs: briefs
-    skills:
-      dirs: skills
-    mech: roles/basic/mech.yml
-`;
-
-    beforeAll(() => {
-      fs.writeFileSync(path.join(tempDir, 'rhachet.repo.yml'), mechManifest);
-    });
-    when('[t0] manifest is read', () => {
-      then('role.mechFile is its absolute path', () => {
-        const result = getRoleRegistryManifest({ packageRoot: tempDir });
-        expect(result.roles[0]?.mechFile).toEqual({
-          uri: path.join(tempDir, 'roles/basic/mech.yml'),
-        });
-      });
     });
   });
 });

@@ -1,4 +1,8 @@
-import type { IsoTimeStamp } from 'iso-time';
+import {
+  asIsoTimeStamp,
+  type IsoTimeStamp,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
@@ -93,9 +97,15 @@ export const getAllMechSockEventsSeen = async (
       if (pick.exid === null)
         return daoMechSockEvent.get.latest({ ...of, most, isWanted });
       const event = daoMechSockEvent.get.one({ ...of, exid: pick.exid });
-      return event && isWanted(event) ? [{ event, writtenAtMs: 0 }] : [];
+      return event && isWanted(event)
+        ? [{ event, writtenAt: asIsoTimeStamp(new Date(0)) }]
+        : [];
     })
-    .sort((a, b) => b.writtenAtMs - a.writtenAtMs)
+    .sort(
+      (a, b) =>
+        toMillisecondsSinceEpoch(b.writtenAt) -
+        toMillisecondsSinceEpoch(a.writtenAt),
+    )
     .slice(0, most)
     .flatMap(({ event }) => [event]);
 

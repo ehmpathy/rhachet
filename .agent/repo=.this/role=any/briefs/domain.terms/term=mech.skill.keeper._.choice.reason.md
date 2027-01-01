@@ -31,8 +31,8 @@ the participle of the same verb, so the pair reads as one family: the keeper, an
 ### dispute: a budget for the kept process apart from the invocation's — raised 2026-12-29 — status: RESOLVED (one budget)
 
 - claim = the invocation and its kept process differ in life, so each wants its own limits
-- counter = one box contains both, so one cap is the cap the kernel can keep. a second budget would count the same cpu twice
-- resolution = `time.*` totals the invocation and ends with it; `iron.*` and `proc.depth` cap both together (S150)
+- counter = one box contains both, so one limit is the limit the kernel can keep. a second budget would count the same cpu twice
+- resolution = `time.*` totals the invocation and ends with it; `iron.*` and `proc.depth` limit both together (S150)
 
 ## .see also
 

@@ -60,16 +60,20 @@ import { isSafeCloneSlug } from '@src/domain.operations/clone/isSafeCloneSlug';
 import { asCloneEnrollModeAsked } from '@src/domain.operations/clone/pty/asCloneEnrollModeAsked';
 import { computeCloneEnrollMode } from '@src/domain.operations/clone/pty/computeCloneEnrollMode';
 import { asActorFormEnrollment } from '@src/domain.operations/enroll/asActorFormEnrollment';
+import { asBrainCliConfigFaultLines } from '@src/domain.operations/enroll/asBrainCliConfigFaultLines';
 import {
   asBrainCliSpawnArgs,
   BRAIN_CLI_BOOT_FLAG,
 } from '@src/domain.operations/enroll/asBrainCliSpawnArgs';
+import { asCloneStuckInSkillLines } from '@src/domain.operations/enroll/asCloneStuckInSkillLines';
 import { asEnrollBareRoleDeltas } from '@src/domain.operations/enroll/asEnrollBareRoleDeltas';
 import { asEnrollRoleFocusChanges } from '@src/domain.operations/enroll/asEnrollRoleFocusChanges';
 import { assertBrainCliPassthroughLeavesSystemPromptOwned } from '@src/domain.operations/enroll/assertBrainCliPassthroughLeavesSystemPromptOwned';
 import { assertBrainCliVersionFloor } from '@src/domain.operations/enroll/assertBrainCliVersionFloor';
 import { assertCloneSettingsLayersHoldOnlyEnrolledRoles } from '@src/domain.operations/enroll/assertCloneSettingsLayersHoldOnlyEnrolledRoles';
 import { assertEnrollBareDeltasLinked } from '@src/domain.operations/enroll/assertEnrollBareDeltasLinked';
+import { asUnitsFaultLines } from '@src/domain.operations/enroll/asUnitsFaultLines';
+import { asUnitsLackLines } from '@src/domain.operations/enroll/asUnitsLackLines';
 import { computeBrainCliEnrollment } from '@src/domain.operations/enroll/computeBrainCliEnrollment';
 import { computeBrainCliInput } from '@src/domain.operations/enroll/computeBrainCliInput';
 import { genBrainCliConfigArtifact } from '@src/domain.operations/enroll/genBrainCliConfigArtifact';
@@ -85,7 +89,6 @@ import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugs
 import { asSettingsReplacedOfLayout } from '@src/domain.operations/init/boots/asSettingsReplacedOfLayout';
 import { setRepoActorDirFromLegacy } from '@src/domain.operations/init/boots/setRepoActorDirFromLegacy';
 import { setRepoBrainDirSymlink } from '@src/domain.operations/init/boots/setRepoBrainDirSymlink';
-import { asHookFaultFieldLines } from '@src/domain.operations/init/hooks/asHookFaultFieldLines';
 import { delMechNamesOfEnv } from '@src/domain.operations/mech/invocation/delMechNamesOfEnv';
 import { setProcOutOfMechInvocation } from '@src/domain.operations/mech/invocation/setProcOutOfMechInvocation';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
@@ -105,8 +108,6 @@ import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { getOneRepoPath } from '@src/infra/host/getOneRepoPath';
 import { getAllOfStdin } from '@src/infra/stdin/getAllOfStdin';
-import { asErrorClassText } from '@src/utils/asErrorClassText';
-import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 import { CLONE_ACCRUAL_THRESHOLD } from '@src/utils/cloneAccrualThreshold';
 import {
   CLONE_ENV_KEYS,
@@ -660,9 +661,7 @@ const performEnroll = async (input: {
   if (isDetachedHost) {
     const left = setProcOutOfMechInvocation({ into: 'rhachet.clones' });
     if (left.place === 'stuck')
-      console.error(
-        `👉 this clone is still part of the skill that enrolled it, so it ends when that skill does\n   └─ why = ${left.cause instanceof Error ? left.cause.message : String(left.cause)}\n`,
-      );
+      console.error(asCloneStuckInSkillLines({ cause: left.cause }).join('\n'));
   }
 
   // 🔴 the caller's half of an `--async` enroll: stand up a host, report the address
@@ -782,10 +781,11 @@ const performEnroll = async (input: {
     console.error(line);
 
   // so is a role that would not render: the brain boots without it (F142)
-  for (const line of asRoleBootsSkippedLines({
+  //   .note = it ends on a blank line, as its peer receipts do, so the next block stands apart
+  const linesSkipped = asRoleBootsSkippedLines({
     renders: [{ scope: { kind: 'actor', actorExid: exid }, skipped }],
-  }))
-    console.error(line);
+  });
+  if (linesSkipped.length > 0) console.error([...linesSkipped, ''].join('\n'));
 
   // the birth names the repo's own defects only: a supplier's file is the supplier's to repair,
   //   so to name it here would hand this clone a debt it cannot pay. `rhx roles cost --all` still does
@@ -920,18 +920,8 @@ const performEnroll = async (input: {
   });
 
   // a role whose hooks could not be read keeps those it had, and is named: the brain boots (F235)
-  for (const { source, error } of faults)
-    for (const line of [
-      `✗ ${source}`,
-      ...asTreeNodeLines({
-        nodes: [
-          asErrorClassText({ error }),
-          ...asHookFaultFieldLines({ error }),
-        ],
-        indent: '   ',
-      }),
-    ])
-      console.error(line);
+  for (const line of asBrainCliConfigFaultLines({ faults }))
+    console.error(line);
   const args = asBrainCliSpawnArgs({
     configPath,
     bootMdPath,
@@ -1165,23 +1155,10 @@ const getAllLinesOfUnitsSynced = async (input: {
       { by, clone },
       { ...context, path: process.env['PATH'] ?? '', getNow: now },
     );
-    return lack === null
-      ? []
-      : [
-          `👉 the crons and socks of this clone's roles were not ${by === 'enroll' ? 'installed' : 'all taken away'}, since ${lack}\n   └─ fix = rhx init`,
-        ];
+    // one entry, so that a lack told at the enroll and again at the exit is told once each, whole
+    return lack === null ? [] : [asUnitsLackLines({ by, lack }).join('\n')];
   } catch (error) {
-    return [
-      "💥 MalfunctionError: the crons and socks of this clone's roles could not be put in step",
-      ...asTreeNodeLines({
-        nodes: [
-          asErrorClassText({ error }),
-          ...(error instanceof Error ? asHookFaultFieldLines({ error }) : []),
-          'fix = rhx init, which does the same work, and says where it breaks',
-        ],
-        indent: '   ',
-      }),
-    ];
+    return asUnitsFaultLines({ error });
   }
 };
 

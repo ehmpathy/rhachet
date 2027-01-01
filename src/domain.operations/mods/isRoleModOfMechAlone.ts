@@ -9,7 +9,7 @@ import { isRoleModFileLitter } from './isRoleModFileLitter';
  * .what = whether a mod dir has a `mech.yml` and no more
  * .why = such a mod changes what a role's skills may cost, and no brief and no skill of it. so it needs
  *   no `boot.yml`, has no view, and is never refused as a mod of briefs: a person writes one to lift a
- *   cap, and it may not lock a brain out (`rule.forbid.blocks-on-enrollment`)
+ *   limit, and it may not lock a brain out (`rule.forbid.blocks-on-enrollment`)
  *
  * .note = with no `mech.yml` there, no file is listed: a repo with none pays one stat per mod
  */

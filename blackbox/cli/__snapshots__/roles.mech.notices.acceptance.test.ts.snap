@@ -9,7 +9,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 "⚡ 1 mech struck
    └─ note.tool on hook://brain.onTool · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
-      └─ fix = have it end sooner; see rhx roles mech cost --skill note.tool
+      └─ solve = have it end sooner; see rhx roles mech cost --skill note.tool
          └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
@@ -25,7 +25,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
-      ├─ fix = have it end sooner; see rhx roles mech cost --skill tide.wait
+      ├─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
       │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
       └─ then lift the quarantine with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
@@ -42,7 +42,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
-      ├─ fix = have it end sooner; see rhx roles mech cost --skill tide.wait
+      ├─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
       │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
       ├─ then lift the quarantine with
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
@@ -64,7 +64,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
       │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
       ├─ snoozed till __TIMESTAMP__, by a person
       │  └─ why = kai is on it
-      ├─ fix = have it end sooner; see rhx roles mech cost --skill tide.wait
+      ├─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
       │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
       └─ then lift the quarantine with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
@@ -83,12 +83,12 @@ exports[`roles.mech.notices.acceptance given: [case3] a disk that takes no write
    ├─ cause = EACCES: permission denied, mkdir '<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine'
    ├─ to cure that: make that dir one you may write in, and the next strike lands as usual
    ├─ cpu share = <how it was paced>
-   └─ fix = have it end sooner; see rhx roles mech cost --skill tide.wait
+   └─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
       └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 💥 MalfunctionError: a record of tide.wait could not be written
    ├─ skill = skill://repo=.this/role=any/skill=tide.wait
    ├─ dir = <home>/.rhachet/ledger
    ├─ cause = EACCES: permission denied, open '<home>/.rhachet/ledger/<day>.jsonl'
-   └─ fix = make that dir one you may write in; the next record lands as usual
+   └─ solve = make that dir one you may write in; the next record lands as usual
 "
 `;

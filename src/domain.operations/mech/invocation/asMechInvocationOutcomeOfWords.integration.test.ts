@@ -1,3 +1,5 @@
+import { given, then, when } from 'test-fns';
+
 import { MECH_BUDGET_KEYS_LISTED } from '@src/domain.objects/mech/MechBudgetKey';
 
 import { readFileSync } from 'node:fs';
@@ -105,24 +107,39 @@ const CASES: {
   },
 ];
 
-describe('asMechInvocationOutcomeOfWords', () => {
-  for (const thisCase of CASES)
-    test(thisCase.description, () => {
-      expect(asMechInvocationOutcomeOfWords(thisCase.given)).toEqual(
-        thisCase.expect,
-      );
-    });
+// `words.rs` reads this same list
+const GATE_WORD_LINES = readFileSync(GATE_WORDS, 'utf8')
+  .split('\n')
+  .filter((line) => line !== '' && !line.startsWith('# '));
 
-  // `words.rs` reads this same list
-  for (const line of readFileSync(GATE_WORDS, 'utf8').split('\n')) {
-    if (line === '' || line.startsWith('# ')) continue;
-    const [when, word = ''] = line.split('\t');
-    test(`it knows the gate's own word: ${word}`, () => {
-      const verdicts = when === 'last' ? ['began', word] : [word];
-      const read = asMechInvocationOutcomeOfWords({ verdicts, exit: 0 });
-      expect(asWord(read)).toEqual(word);
-    });
-  }
+describe('asMechInvocationOutcomeOfWords', () => {
+  CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] ${thisCase.description}`, () => {
+      when('[t0] its words are read', () => {
+        then('it is the outcome that they tell', () => {
+          expect(asMechInvocationOutcomeOfWords(thisCase.given)).toEqual(
+            thisCase.expect,
+          );
+        });
+      });
+    }),
+  );
+
+  GATE_WORD_LINES.forEach((line, index) => {
+    const [at, word = ''] = line.split('\t');
+    given(
+      `[case${CASES.length + index + 1}] the gate's own word: ${word}`,
+      () => {
+        when('[t0] it is read', () => {
+          then('it is known, and read as itself', () => {
+            const verdicts = at === 'last' ? ['began', word] : [word];
+            const read = asMechInvocationOutcomeOfWords({ verdicts, exit: 0 });
+            expect(asWord(read)).toEqual(word);
+          });
+        });
+      },
+    );
+  });
 });
 
 /** what was read, said as a gate says it */

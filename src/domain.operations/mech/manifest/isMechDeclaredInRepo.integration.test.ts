@@ -1,3 +1,5 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 
 import { isMechDeclaredInRepo } from './isMechDeclaredInRepo';
@@ -43,13 +45,22 @@ const TEST_CASES: {
 ];
 
 describe('isMechDeclaredInRepo', () => {
-  for (const thisCase of TEST_CASES)
-    test(thisCase.description, () => {
-      const repo = genSampleRepoWithMechs({
-        slug: 'mech-declared',
-        files: thisCase.files,
+  TEST_CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] ${thisCase.description}`, () => {
+      const repo = useBeforeAll(async () => {
+        const made = genSampleRepoWithMechs({
+          slug: 'mech-declared',
+          files: thisCase.files,
+        });
+        thisCase.edit?.(made);
+        return { gitroot: made.gitroot };
       });
-      thisCase.edit?.(repo);
-      expect(isMechDeclaredInRepo(repo)).toEqual(thisCase.expect);
-    });
+
+      when('[t0] it is asked', () => {
+        then(`it says ${thisCase.expect ? 'yes' : 'no'}`, () => {
+          expect(isMechDeclaredInRepo(repo)).toEqual(thisCase.expect);
+        });
+      });
+    }),
+  );
 });

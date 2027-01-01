@@ -93,7 +93,11 @@ export const invokeUpgrade = ({ program }: { program: Command }): void => {
         console.log('');
 
         // a role's new version may have other budgets, crons, socks, and keepers: they are as it declares them by now
-        if (existsSync(join(context.gitroot, '.agent'))) {
+        // a global-only upgrade moved no local package, so it leaves the local mechs as they are
+        if (
+          options.which !== 'global' &&
+          existsSync(join(context.gitroot, '.agent'))
+        ) {
           const { syncAndReportRoleMechs } = await import(
             '@src/domain.operations/mech/sync/syncAndReportRoleMechs'
           );
@@ -104,6 +108,7 @@ export const invokeUpgrade = ({ program }: { program: Command }): void => {
                 leftOut: daoMechKindsLeftOut.get({ tree: context.gitroot }),
               }),
               faultsPrior: result.broke,
+              args: process.argv.slice(2),
             },
             context,
           );

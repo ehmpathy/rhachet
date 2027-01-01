@@ -64,7 +64,7 @@ requirements 30 to 45, 47, and 48 are the constraints of `roles.mech`. each has 
 
 | # | requirement | carried by | status |
 |---|---|---|---|
-| 47 | a budget caps an invocation's disk use | `g001`, `i008`, `a004` | owed |
+| 47 | a budget limits an invocation's disk use | `g001`, `i008`, `a004` | owed |
 | 48 | every trigg declares in one frame | `i015` | owed |
 | 30 | a sock filters the events of its source | `i019` | owed |
 | 31, 45 | a keeper is a skill, and its process lives on in one box that needs no line from its author | `i010` | owed |
@@ -79,7 +79,7 @@ requirements 30 to 45, 47, and 48 are the constraints of `roles.mech`. each has 
 | 41 | 🔴 a fault blocks only the one who can fix it | `i021` | owed; a boot over budget proven |
 | 42 | every skill and every trigg has one address | `i002` | owed |
 | 43 | no limit unless someone wrote one | `i003`, `i013` | owed |
-| 44 | what can't be capped is warned about, and a lift is always allowed | `a001`, `i001`, `i016` | owed |
+| 44 | what can't be limited is warned about, and a lift is always allowed | `a001`, `i001`, `i016` | owed |
 
 ## .how to add an entry
 

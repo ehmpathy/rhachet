@@ -275,7 +275,7 @@ mod tests {
         all
     }
 
-    /// `asMechInvocationOutcomeOfWords.test.ts` reads this same list
+    /// `asMechInvocationOutcomeOfWords.integration.test.ts` reads this same list
     #[test]
     fn each_word_is_one_that_typescript_knows() {
         let listed = include_str!("../../../../../../.test/assets/mech/gateWords.tsv");

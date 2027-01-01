@@ -860,7 +860,7 @@ describeBrainLiveOnDemand('screen dogfood — a real brain-cli renders its input
             (line) => line.includes(needle) && JSON.parse(line).type === 'user',
           ).length;
 
-        return { mlLines, rowsMulti, joined, turnsOfUser };
+        return { mlLines, rowsMulti, joined, turnsJoined, turnsOfUser };
       });
 
       then('[Q10] the three lines commit as ONE turn, VERBATIM', () => {
@@ -881,6 +881,9 @@ describeBrainLiveOnDemand('screen dogfood — a real brain-cli renders its input
         //   paste is the terminal PROTOCOL for "insert these bytes, interpret no key", so it
         //   holds by spec rather than by luck. the MECHANISM is pinned by the unit clamp
         //   (asCloneDispatchFrame.test.ts asserts the markers); this clamps the OUTCOME.
+        // the domain op, which `say` reads, still finds the words: at least once, and more where claude
+        //   writes them in a second record that is no user turn. the user turns are exactly one
+        expect(observed.turnsJoined).toBeGreaterThanOrEqual(1);
         expect(observed.turnsOfUser).toBe(1);
       });
 

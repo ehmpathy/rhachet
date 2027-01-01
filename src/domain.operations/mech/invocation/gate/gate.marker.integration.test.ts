@@ -85,8 +85,8 @@ describe('mech.gate, a quarantine', () => {
   };
 
   given('[case1] a marker', () => {
-    CASES.forEach((thisCase) =>
-      when(`it is of ${thisCase.description}`, () => {
+    CASES.forEach((thisCase, index) =>
+      when(`[t${index}] it is of ${thisCase.description}`, () => {
         for (const place of ['worktree', 'grove', 'ram'] as const)
           then(`it binds those alone, in the ${place}`, async () => {
             const marker = join(placeOf[place](), thisCase.marker);
@@ -123,7 +123,7 @@ describe('mech.gate, a quarantine', () => {
     );
   });
 
-  given('[case3] each marker that could refuse one call, in each place', () => {
+  given('[case2] each marker that could refuse one call, in each place', () => {
     when(
       '[t0] the one that refused it is taken away, till none is left',
       () => {
@@ -184,7 +184,7 @@ describe('mech.gate, a quarantine', () => {
     );
   });
 
-  given('[case2] strikes and a lift, and no marker', () => {
+  given('[case3] strikes and a lift, and no marker', () => {
     when('[t0] it is called', () => {
       then('neither refuses', async () => {
         const beside = join(

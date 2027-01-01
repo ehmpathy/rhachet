@@ -37,6 +37,7 @@ describe('invokeReadme (integration)', () => {
           expect(logSpy).toHaveBeenCalledWith(
             expect.stringContaining(readmeContent.split('\n')[0]!),
           );
+          expect(logSpy.mock.calls.flat().join('\n')).toMatchSnapshot();
         });
       });
 
@@ -54,6 +55,7 @@ describe('invokeReadme (integration)', () => {
           expect(logSpy).toHaveBeenCalledWith(
             expect.stringContaining(roleReadmeContent.split('\n')[0]!),
           );
+          expect(logSpy.mock.calls.flat().join('\n')).toMatchSnapshot();
         });
       });
 
@@ -71,6 +73,7 @@ describe('invokeReadme (integration)', () => {
             ),
           );
           expect(error?.message).toContain(`unknown option '--skill'`);
+          expect(error?.message).toMatchSnapshot();
         });
       });
 
@@ -85,6 +88,7 @@ describe('invokeReadme (integration)', () => {
           expect(error?.message).toContain(
             `no role named "notreal" found in any registry`,
           );
+          expect(error?.message).toMatchSnapshot();
         });
       });
 
@@ -97,6 +101,7 @@ describe('invokeReadme (integration)', () => {
           );
 
           expect(error?.message).toContain('no repo matches given options');
+          expect(error?.message).toMatchSnapshot();
         });
       });
     },

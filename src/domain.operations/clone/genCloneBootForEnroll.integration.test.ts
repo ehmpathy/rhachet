@@ -11,6 +11,42 @@ import { getCloneDir } from './getCloneDir';
 
 const SERIAL = '0000aaaa-1111-2222-3333-444455556666';
 
+/**
+ * .what = what `genCloneBootForEnroll` said on stderr while it ran, and what it gave back
+ *
+ * .mock = `console.error`, as a recorder that says naught to the terminal, and no part of the subject under test
+ * .why = the subject names a disk fault on stderr, a process global, and that word is what each case asserts. a spy
+ *        that records it is the one way to read it from in-process, and it fakes no service: the real
+ *        `genCloneBootForEnroll` runs, over a real disk that refuses the write
+ * .real = none: no acceptance fixture makes a clone dir that refuses a write on demand, so this suite is the proof
+ *         of the word itself, and `invokeEnroll.ts` only prints it
+ */
+const runWhileTold = (input: {
+  actorDir: string;
+  cloneDir: string;
+  args: string[];
+}): { result: { args: string[] }; told: string } => {
+  const errors = jest.spyOn(console, 'error').mockReturnValue(undefined);
+  try {
+    const result = genCloneBootForEnroll({ ...input, serial: SERIAL });
+    return { result, told: errors.mock.calls.flat().join('\n') };
+  } finally {
+    errors.mockRestore();
+  }
+};
+
+/**
+ * .what = the told text with the words of the disk masked, as its class tag and its path differ by realm and box
+ * .note = the frame, the glyph, the order, and each line that is ours stay live
+ */
+const asToldMasked = (input: { told: string }): string =>
+  input.told
+    .replace(
+      /^(\s+[├└]─ )(?!so rhx|what was written).*$/gm,
+      '$1<the fault of the disk>',
+    )
+    .replace(/(drift for it, since ).*$/gm, '$1<the fault of the disk>');
+
 describe('genCloneBootForEnroll', () => {
   given('[case1] a clone dir that takes no boot dir', () => {
     const scene = useBeforeAll(async () => {
@@ -23,16 +59,8 @@ describe('genCloneBootForEnroll', () => {
       mkdirSync(cloneDir, { recursive: true });
       writeFileSync(join(cloneDir, 'boot'), 'a file where the dir belongs');
 
-      const errors = jest.spyOn(console, 'error').mockReturnValue(undefined);
       const args = [BRAIN_CLI_BOOT_FLAG, bootMdPath];
-      const result = genCloneBootForEnroll({
-        actorDir,
-        serial: SERIAL,
-        cloneDir,
-        args,
-      });
-      const told = errors.mock.calls.flat().join('\n');
-      errors.mockRestore();
+      const { result, told } = runWhileTold({ actorDir, cloneDir, args });
       return { actorDir, cloneDir, args, result, told };
     });
 
@@ -46,6 +74,7 @@ describe('genCloneBootForEnroll', () => {
         expect(scene.told).toContain('its own copy could not be written');
         // jest runs a test in a realm of its own, where an fs error renders by its class tag alone
         expect(scene.told).toMatch(/├─ \S+/);
+        expect(asToldMasked({ told: scene.told })).toMatchSnapshot();
       });
 
       then(
@@ -70,16 +99,8 @@ describe('genCloneBootForEnroll', () => {
       writeFileSync(join(bootDir, 'boot.md'), 'a boot from before');
       chmodSync(bootDir, 0o555);
 
-      const errors = jest.spyOn(console, 'error').mockReturnValue(undefined);
       const args = [BRAIN_CLI_BOOT_FLAG, bootMdPath];
-      const result = genCloneBootForEnroll({
-        actorDir,
-        serial: SERIAL,
-        cloneDir,
-        args,
-      });
-      const told = errors.mock.calls.flat().join('\n');
-      errors.mockRestore();
+      const { result, told } = runWhileTold({ actorDir, cloneDir, args });
       chmodSync(bootDir, 0o755);
       return { args, result, told };
     });
@@ -93,6 +114,7 @@ describe('genCloneBootForEnroll', () => {
             'put no trust in rhx clone boot drift for it',
           );
           expect(scene.told).not.toContain('can say naught of it');
+          expect(asToldMasked({ told: scene.told })).toMatchSnapshot();
         },
       );
     });

@@ -13,7 +13,7 @@ term.synonyms.forbidden:
 
 ## .what
 
-**the group of budget keys that cap the hardware an invocation uses.** each `iron.*` key is read at one
+**the group of budget keys that limit the hardware an invocation uses.** each `iron.*` key is read at one
 instant. the group is a grid of resource × measure: `iron.{cpu, ram, disk}.{size, rate}`. `size` is
 how much of the resource an invocation may occupy at once; `rate` is how fast it may use it
 (`term=mech.budget.iron.size`, `term=mech.budget.iron.rate`). an invocation past a size is struck; an invocation past
@@ -32,7 +32,7 @@ one of three peer groups of a budget:
 
 - `time.{wall, cpu}` — totals over an invocation, as `IsoDuration`; per invocation only, never under `budget.sum`; for a keeper it
   totals the invocation alone and ends with it
-- `iron.{cpu, ram, disk}.{size, rate}` — hardware caps; any layer, any kind; for a keeper, the invocation and its kept
+- `iron.{cpu, ram, disk}.{size, rate}` — hardware limits; any layer, any kind; for a keeper, the invocation and its kept
   process together
 - `proc.{width, depth}` — the shape of the process trees, in tasks; any layer, any kind
   (`term=mech.budget.proc`)

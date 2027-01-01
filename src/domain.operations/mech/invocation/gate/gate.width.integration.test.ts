@@ -1,4 +1,4 @@
-import { asIsoTimeStamp } from 'iso-time';
+import { asIsoTimeStamp, toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -121,7 +121,7 @@ describe('mech.gate, how many at once', () => {
         const first = await startOne(gate, { trigg: HOOK, does: 'sleep 0.5' });
         const said = await gate.invoke({ trigg: HOOK, does: 'exit 0' });
         expect(said.verdicts).toEqual(['began', 'ended']);
-        expect(said.wallMs).toBeLessThan(1500);
+        expect(toMilliseconds(said.wall)).toBeLessThan(1500);
         expect((await first.said).verdicts).toEqual(['began', 'ended']);
       });
       then('it is refused once it has waited 2 s', async () => {
@@ -131,8 +131,8 @@ describe('mech.gate, how many at once', () => {
           exit: 2,
           verdicts: ['refused skill-full'],
         });
-        expect(said.wallMs).toBeGreaterThanOrEqual(1950);
-        expect(said.wallMs).toBeLessThan(3000);
+        expect(toMilliseconds(said.wall)).toBeGreaterThanOrEqual(1950);
+        expect(toMilliseconds(said.wall)).toBeLessThan(3000);
         await first.end();
       });
       then('it waits no longer than its event has left', async () => {
@@ -143,7 +143,7 @@ describe('mech.gate, how many at once', () => {
           flags: ['--within', '0.3'],
         });
         expect(said.verdicts).toEqual(['refused skill-full']);
-        expect(said.wallMs).toBeLessThan(1200);
+        expect(toMilliseconds(said.wall)).toBeLessThan(1200);
         await first.end();
       });
       then('it ends with its invoker as it waits', async () => {
@@ -155,7 +155,7 @@ describe('mech.gate, how many at once', () => {
         await new Promise((done) => setTimeout(done, 200));
         second.kill('SIGTERM');
         expect(await said).toMatchObject({ exit: 2, stdout: '' });
-        expect((await said).wallMs).toBeLessThan(1500);
+        expect(toMilliseconds((await said).wall)).toBeLessThan(1500);
         await first.end();
       });
     });

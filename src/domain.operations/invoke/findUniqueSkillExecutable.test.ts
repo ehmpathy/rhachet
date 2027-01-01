@@ -1,12 +1,6 @@
-import { getError, given, then, when } from 'test-fns';
+import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { findUniqueSkillExecutable } from './findUniqueSkillExecutable';
 
@@ -14,34 +8,41 @@ describe('findUniqueSkillExecutable', () => {
   const testDir = resolve(__dirname, './.temp/findUniqueSkillExecutable');
   const originalCwd = process.cwd();
 
-  beforeAll(() => {
-    // create test directory
-    mkdirSync(testDir, { recursive: true });
-    process.chdir(testDir);
-  });
-
   afterAll(() => {
     process.chdir(originalCwd);
   });
 
-  beforeEach(() => {
-    // clean up .agent directory before each test
-    const agentDir = resolve(testDir, '.agent');
-    if (existsSync(agentDir)) {
-      rmSync(agentDir, { recursive: true, force: true });
+  /**
+   * .what = a fresh dir of the case's own, with each skill as an executable file in its role's dir, and
+   *   the process in it
+   * .why = the skills are found by the dir the process is in, so each case needs a dir that is its own
+   */
+  const setDirOfCase = (input: {
+    slug: string;
+    skills: { dir: string; names: string[] }[];
+  }): { dir: string } => {
+    const dir = resolve(testDir, input.slug);
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    for (const { dir: skillsDir, names } of input.skills) {
+      mkdirSync(resolve(dir, skillsDir), { recursive: true });
+      for (const name of names) {
+        const path = resolve(dir, skillsDir, `${name}.sh`);
+        writeFileSync(path, `#!/usr/bin/env bash\necho ${name}`);
+        chmodSync(path, '755');
+      }
     }
-  });
+    process.chdir(dir);
+    return { dir };
+  };
 
   given('skill exists in exactly one location', () => {
-    beforeEach(() => {
-      const skillsDir = resolve(testDir, '.agent/repo=.this/role=any/skills');
-      mkdirSync(skillsDir, { recursive: true });
-      writeFileSync(
-        resolve(skillsDir, 'init.sh'),
-        '#!/usr/bin/env bash\necho init',
-      );
-      chmodSync(resolve(skillsDir, 'init.sh'), '755');
-    });
+    useBeforeAll(async () =>
+      setDirOfCase({
+        slug: 'one',
+        skills: [{ dir: '.agent/repo=.this/role=any/skills', names: ['init'] }],
+      }),
+    );
 
     when('finding by slugSkill only', () => {
       then('returns the unique skill', () => {
@@ -79,87 +80,84 @@ describe('findUniqueSkillExecutable', () => {
   });
 
   given('skill does not exist but other skills do', () => {
-    beforeEach(() => {
-      const skillsDir = resolve(testDir, '.agent/repo=.this/role=any/skills');
-      mkdirSync(skillsDir, { recursive: true });
-      writeFileSync(resolve(skillsDir, 'init.sh'), '#!/usr/bin/env bash');
-      writeFileSync(resolve(skillsDir, 'build.sh'), '#!/usr/bin/env bash');
-      writeFileSync(resolve(skillsDir, 'deploy.sh'), '#!/usr/bin/env bash');
-      chmodSync(resolve(skillsDir, 'init.sh'), '755');
-      chmodSync(resolve(skillsDir, 'build.sh'), '755');
-      chmodSync(resolve(skillsDir, 'deploy.sh'), '755');
-    });
+    useBeforeAll(async () =>
+      setDirOfCase({
+        slug: 'others',
+        skills: [
+          {
+            dir: '.agent/repo=.this/role=any/skills',
+            names: ['init', 'build', 'deploy'],
+          },
+        ],
+      }),
+    );
 
     when('finding nonexistent skill', () => {
-      then('error lists available skills', async () => {
-        const error = await getError(() =>
+      const refusal = useThen('a caller asks', async () => ({
+        error: await getError(async () =>
           findUniqueSkillExecutable({
             askedBy: 'caller',
             slugSkill: 'nonexistent',
           }),
-        );
-        expect(error?.message).toContain('available skills:');
-        expect(error?.message).toContain('init');
-        expect(error?.message).toContain('build');
-        expect(error?.message).toContain('deploy');
+        ),
+      }));
+
+      then('error lists available skills', () => {
+        expect(refusal.error.message).toContain('available skills:');
+        expect(refusal.error.message).toContain('init');
+        expect(refusal.error.message).toContain('build');
+        expect(refusal.error.message).toContain('deploy');
       });
 
-      then('error includes tip about linking roles', async () => {
-        const error = await getError(() =>
+      then('error includes tip about linking roles', () => {
+        expect(refusal.error.message).toContain('tip:');
+        expect(refusal.error.message).toContain('npx rhachet roles link');
+        expect(refusal.error.message).toContain('--role');
+      });
+    });
+
+    when('a hook finds nonexistent skill', () => {
+      const refusal = useThen('a hook asks', async () => ({
+        error: await getError(async () =>
           findUniqueSkillExecutable({
-            askedBy: 'caller',
+            askedBy: 'hook',
             slugSkill: 'nonexistent',
           }),
-        );
-        expect(error?.message).toContain('tip:');
-        expect(error?.message).toContain('npx rhachet roles link');
-        expect(error?.message).toContain('--role');
-      });
+        ),
+      }));
 
-      then(
-        'a hook gets no such tip, since its clone may be denied it',
-        async () => {
-          const error = await getError(() =>
-            findUniqueSkillExecutable({
-              askedBy: 'hook',
-              slugSkill: 'nonexistent',
-            }),
-          );
-          expect(error?.message).toContain('no skill "nonexistent" found');
-          expect(error?.message).toContain('available skills:');
-          expect(error?.message).not.toContain('roles link');
-        },
-      );
+      then('a hook gets no such tip, since its clone may be denied it', () => {
+        expect(refusal.error.message).toContain('no skill "nonexistent" found');
+        expect(refusal.error.message).toContain('available skills:');
+        expect(refusal.error.message).not.toContain('roles link');
+      });
     });
   });
 
   given('skill does not exist', () => {
-    beforeEach(() => {
-      // create empty .agent structure
-      mkdirSync(resolve(testDir, '.agent/repo=.this/role=any/skills'), {
-        recursive: true,
-      });
-    });
+    useBeforeAll(async () =>
+      setDirOfCase({
+        slug: 'none',
+        skills: [{ dir: '.agent/repo=.this/role=any/skills', names: [] }],
+      }),
+    );
 
     when('finding nonexistent skill', () => {
-      then('throws error with skill name', async () => {
-        const error = await getError(() =>
+      const refusal = useThen('a caller asks', async () => ({
+        error: await getError(async () =>
           findUniqueSkillExecutable({
             askedBy: 'caller',
             slugSkill: 'nonexistent',
           }),
-        );
-        expect(error?.message).toContain('no skill "nonexistent" found');
+        ),
+      }));
+
+      then('throws error with skill name', () => {
+        expect(refusal.error.message).toContain('no skill "nonexistent" found');
       });
 
-      then('error mentions "any linked role"', async () => {
-        const error = await getError(() =>
-          findUniqueSkillExecutable({
-            askedBy: 'caller',
-            slugSkill: 'nonexistent',
-          }),
-        );
-        expect(error?.message).toContain('in any linked role');
+      then('error mentions "any linked role"', () => {
+        expect(refusal.error.message).toContain('in any linked role');
       });
     });
 
@@ -206,42 +204,35 @@ describe('findUniqueSkillExecutable', () => {
   });
 
   given('skill exists in multiple locations', () => {
-    beforeEach(() => {
-      // same skill in two roles
-      const dirs = [
-        '.agent/repo=.this/role=mechanic/skills',
-        '.agent/repo=.this/role=designer/skills',
-      ];
-
-      for (const dir of dirs) {
-        mkdirSync(resolve(testDir, dir), { recursive: true });
-        writeFileSync(resolve(testDir, dir, 'dupe.sh'), '#!/usr/bin/env bash');
-        chmodSync(resolve(testDir, dir, 'dupe.sh'), '755');
-      }
-    });
+    useBeforeAll(async () =>
+      setDirOfCase({
+        slug: 'roles',
+        skills: [
+          { dir: '.agent/repo=.this/role=mechanic/skills', names: ['dupe'] },
+          { dir: '.agent/repo=.this/role=designer/skills', names: ['dupe'] },
+        ],
+      }),
+    );
 
     when('finding without disambiguation', () => {
-      then('throws error about multiple matches', async () => {
-        const error = await getError(() =>
+      const refusal = useThen('a caller asks', async () => ({
+        error: await getError(async () =>
           findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'dupe' }),
-        );
-        expect(error?.message).toContain('multiple skills found');
+        ),
+      }));
+
+      then('throws error about multiple matches', () => {
+        expect(refusal.error.message).toContain('multiple skills found');
       });
 
-      then('error lists all matching locations', async () => {
-        const error = await getError(() =>
-          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'dupe' }),
-        );
-        expect(error?.message).toContain('role=mechanic');
-        expect(error?.message).toContain('role=designer');
+      then('error lists all matching locations', () => {
+        expect(refusal.error.message).toContain('role=mechanic');
+        expect(refusal.error.message).toContain('role=designer');
       });
 
-      then('error suggests disambiguation flags', async () => {
-        const error = await getError(() =>
-          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'dupe' }),
-        );
-        expect(error?.message).toContain('--repo');
-        expect(error?.message).toContain('--role');
+      then('error suggests disambiguation flags', () => {
+        expect(refusal.error.message).toContain('--repo');
+        expect(refusal.error.message).toContain('--role');
       });
     });
 
@@ -259,37 +250,33 @@ describe('findUniqueSkillExecutable', () => {
   });
 
   given('skill exists in multiple repos', () => {
-    beforeEach(() => {
-      // same skill in two repos
-      const dirs = [
-        '.agent/repo=.this/role=any/skills',
-        '.agent/repo=ehmpathy/role=mechanic/skills',
-      ];
-
-      for (const dir of dirs) {
-        mkdirSync(resolve(testDir, dir), { recursive: true });
-        writeFileSync(
-          resolve(testDir, dir, 'common.sh'),
-          '#!/usr/bin/env bash',
-        );
-        chmodSync(resolve(testDir, dir, 'common.sh'), '755');
-      }
-    });
+    useBeforeAll(async () =>
+      setDirOfCase({
+        slug: 'repos',
+        skills: [
+          { dir: '.agent/repo=.this/role=any/skills', names: ['common'] },
+          {
+            dir: '.agent/repo=ehmpathy/role=mechanic/skills',
+            names: ['common'],
+          },
+        ],
+      }),
+    );
 
     when('finding without disambiguation', () => {
-      then('throws error about multiple matches', async () => {
-        const error = await getError(() =>
+      const refusal = useThen('a caller asks', async () => ({
+        error: await getError(async () =>
           findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'common' }),
-        );
-        expect(error?.message).toContain('multiple skills found');
+        ),
+      }));
+
+      then('throws error about multiple matches', () => {
+        expect(refusal.error.message).toContain('multiple skills found');
       });
 
-      then('error lists both repos', async () => {
-        const error = await getError(() =>
-          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'common' }),
-        );
-        expect(error?.message).toContain('repo=.this');
-        expect(error?.message).toContain('repo=ehmpathy');
+      then('error lists both repos', () => {
+        expect(refusal.error.message).toContain('repo=.this');
+        expect(refusal.error.message).toContain('repo=ehmpathy');
       });
     });
 
@@ -307,18 +294,17 @@ describe('findUniqueSkillExecutable', () => {
   });
 
   given('skill only in external repo (not .this)', () => {
-    beforeEach(() => {
-      const skillsDir = resolve(
-        testDir,
-        '.agent/repo=ehmpathy/role=mechanic/skills',
-      );
-      mkdirSync(skillsDir, { recursive: true });
-      writeFileSync(
-        resolve(skillsDir, 'deploy.sh'),
-        '#!/usr/bin/env bash\necho deploy',
-      );
-      chmodSync(resolve(skillsDir, 'deploy.sh'), '755');
-    });
+    useBeforeAll(async () =>
+      setDirOfCase({
+        slug: 'external',
+        skills: [
+          {
+            dir: '.agent/repo=ehmpathy/role=mechanic/skills',
+            names: ['deploy'],
+          },
+        ],
+      }),
+    );
 
     when('finding by slugSkill only', () => {
       then('returns the skill from external repo', () => {
@@ -359,6 +345,8 @@ describe('findUniqueSkillExecutable', () => {
   });
 
   given('no .agent directory exists', () => {
+    useBeforeAll(async () => setDirOfCase({ slug: 'bare', skills: [] }));
+
     when('finding any skill', () => {
       then('throws helpful error', async () => {
         const error = await getError(() =>

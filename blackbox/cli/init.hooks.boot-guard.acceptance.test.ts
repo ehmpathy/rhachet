@@ -95,7 +95,7 @@ describe('rhachet init --hooks, boot guard for .agent/repo=.this/role=any', () =
 
       then('stdout reports the budget it findserted', () => {
         expect(result.stdout).toContain('+ boot.yml');
-        expect(result.stdout).toContain('budget.tokens: 5_000');
+        expect(result.stdout).toContain('budget.tokens = 5_000');
         expect(result.stdout).not.toContain('hooks.yml');
         expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });

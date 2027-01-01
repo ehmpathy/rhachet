@@ -741,6 +741,27 @@ describe('hook dispatcher (one process per claude event)', () => {
       });
     });
 
+    when('[t7c] the manifest is absent, on a boot', () => {
+      const result = useBeforeAll(async () =>
+        runAsClaude({
+          cwd: scene.cwd,
+          command:
+            'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/absent.manifest SessionStart',
+          payload: JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup' }),
+        }),
+      );
+
+      then('the boot is not blocked (exit 1), and the fix is named', () => {
+        expect(result.code).toEqual(1);
+        expect(result.stderr).toContain('✋ ConstraintError');
+        expect(result.stderr).toContain('rhx init');
+      });
+
+      then('the boot refusal matches the snapshot', () => {
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
     when('[t9] a rule crashes with no stderr', () => {
       const result = useBeforeAll(async () =>
         scene.dispatchManifest({
@@ -760,7 +781,7 @@ describe('hook dispatcher (one process per claude event)', () => {
       then('stderr names the rule that crashed, since claude labels only the dispatcher', () => {
         expect(result.stderr).toEqual(
           '💥 MalfunctionError: hook rule exited 3 with no stderr (`exit 3`)\n' +
-            "   └─ fix = run the rule alone with this event's payload on stdin, to see why it exits 3\n",
+            "   └─ solve = run the rule alone with this event's payload on stdin, to see why it exits 3\n",
         );
         expect(result.stderr).toMatchSnapshot();
       });
@@ -885,7 +906,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.code).toEqual(1);
         expect(result.stderr).toEqual(
           '💥 MalfunctionError: hook rule matcher is no valid regex: `(?i)bash` (`echo ran`)\n' +
-            '   └─ fix = run `npx rhx init` to rewrite the manifest from the roles\n',
+            '   └─ solve = run `npx rhx init` to rewrite the manifest from the roles\n',
         );
         expect(result.stderr).toMatchSnapshot();
       });
@@ -1267,7 +1288,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.code).toEqual(2);
         expect(result.stdout).toEqual('');
         expect(result.stderr).toContain(
-          '✋ ConstraintError: hook dispatch manifest row is malformed',
+          '✋ ConstraintError: hook dispatch manifest line is malformed',
         );
         expect(result.stderr).toContain('rhx init');
       });

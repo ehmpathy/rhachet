@@ -69,9 +69,9 @@ const initAndReportKeyrackOfRepo = async (
     : result.manifestPath;
 
   console.log('🔑 keyrack init');
-  console.log(`   ├─ org: ${result.org}`);
+  console.log(`   ├─ org = ${result.org}`);
   if (result.extends.length > 0) {
-    console.log('   ├─ extends:');
+    console.log('   ├─ extends');
     result.extends.forEach((path, i) => {
       const prefix = i === result.extends.length - 1 ? '   │  └─' : '   │  ├─';
       console.log(`${prefix} ${path}`);
@@ -125,6 +125,9 @@ export const invokeInit = ({ program }: { program: Command }): void => {
         keys?: boolean;
         mechs?: string;
       }) => {
+        // the words of this run, for the echo that ends each step that broke
+        const args = process.argv.slice(2);
+
         // from the root of the repo, whichever dir of it this was run in: `.agent` is there
         const { gitroot } = await genContextCli({ cwd: process.cwd() });
         const context = new ContextCli({ cwd: gitroot, gitroot });
@@ -251,6 +254,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           ? []
           : await execInitStep({
               step: 'the links of the roles here',
+              args,
               run: async () =>
                 (
                   await import(
@@ -368,6 +372,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           options.keys && roleSlugsForKeys.length > 0
             ? await execInitStep({
                 step: 'the keyrack manifest',
+                args,
                 run: async () =>
                   initAndReportKeyrackOfRepo(
                     { roles: roleSlugsForKeys },
@@ -394,9 +399,12 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           options.hooks !== undefined;
         //   .note = deliberate mutation: a step may break in part, told by itself already, and the stop tells of it too
         const faultsInPart: InitStepFault[] = [];
+        //   .note = a brain-cli below the floor is told as one more fault, exit 0: no boot is written for it, the
+        //     next stop says so too, and an enroll refuses to start it. an init that failed would fail the install
         const faultsOfBoots = isBootOwed
           ? await execInitStep({
               step: 'the boots',
+              args,
               run: async () => {
                 const { broke } = await (
                   await import(
@@ -423,6 +431,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           isRoleHere || options.hooks !== undefined
             ? await execInitStep({
                 step: 'the hooks',
+                args,
                 run: async () => {
                   const { errors, broke } = await (
                     await import(
@@ -477,6 +486,7 @@ export const invokeInit = ({ program }: { program: Command }): void => {
                 ...faultsOfHooks,
                 ...faultsInPart,
               ],
+              args,
             },
             context,
           );

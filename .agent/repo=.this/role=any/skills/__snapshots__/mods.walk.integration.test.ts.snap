@@ -84,7 +84,7 @@ $ rhx init --roles surfer lifeguard
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-         └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+         └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
 
 🧠 brain://repo=ambient
    └─ boot.md
@@ -109,7 +109,7 @@ $ rhx enroll claude --roles surfer,lifeguard
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-         └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+         └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
 
 ℹ no claude login at <repo>/.temp/mods.walk/<walk>/.home/.claude/.credentials.json — run /login inside the clone, or set ANTHROPIC_API_KEY
 ℹ no grove at <repo>/.temp/mods.walk/<walk>/.home/.claude/settings.json — box defaults did not apply; create it to share them with every clone
@@ -126,7 +126,7 @@ $ awk '/<mods?\\.skipped/,/<\\/mods?\\.skipped>/' .agent/.actors/actor.via.repo=
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
 </mod.skipped>
 $ grep -c 'modded: whistle twice, then wave' .agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md   # the sound lifeguard mod
 1
@@ -137,7 +137,7 @@ $ rhx roles cost --all --when hook.onStop
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-   │     └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+   │     └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
    │
    └─ ask your human before you delete a mod
 
@@ -151,11 +151,11 @@ $ rhx roles cost --all --when hook.onStop
    ├─ ✋ ConstraintError: 2 mod faults, held at the first stop of each turn until cured
    │  ├─ role=lifeguard
    │  │  ├─ ✋ ConstraintError: the mod of role=lifeguard is refused: it holds no boot.yml
-   │  │  └─ fix = add .agent/repo=.mods/role=lifeguard/boot.yml with \`of: <repo>/lifeguard\`
+   │  │  └─ solve = add .agent/repo=.mods/role=lifeguard/boot.yml with \`of: <repo>/lifeguard\`
    │  │
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-   │     └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+   │     └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
    │
    └─ ask your human before you delete a mod
 
@@ -169,7 +169,7 @@ $ rhx roles cost --all --when hook.onStop
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=lifeguard
    │     ├─ ✋ ConstraintError: the mod of role=lifeguard is refused: it holds no boot.yml
-   │     └─ fix = add .agent/repo=.mods/role=lifeguard/boot.yml with \`of: <repo>/lifeguard\`
+   │     └─ solve = add .agent/repo=.mods/role=lifeguard/boot.yml with \`of: <repo>/lifeguard\`
    │
    └─ ask your human before you delete a mod
 
@@ -204,7 +204,7 @@ $ rhx roles boot --repo test --role surfer | awk '/<mod\\.skipped/,/<\\/mod\\.sk
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 💥 MalfunctionError: the modded view record is unreadable
-fix = delete .agent/repo=test/role=surfer/.modded.json, then run rhx init --roles +test/surfer to re-link the role
+solve = delete .agent/repo=test/role=surfer/.modded.json, then run rhx init --roles +test/surfer to re-link the role
 </mod.skipped>
 exit=0
 

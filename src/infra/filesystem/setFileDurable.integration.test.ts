@@ -7,7 +7,14 @@ import { spawnSync } from 'node:child_process';
 import fs, { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-/** which calls were made, in their order, each still done for real */
+/**
+ * .what = which calls were made, in their order, each still done for real
+ *
+ * .mock = node:fs `openSync`, `fsyncSync`, `linkSync`, `renameSync`, each a spy that does the real call
+ * .why = the order of a sync and a link is the whole of what makes a write durable, and only a crash of the
+ *   box can show it on a disk: no read of a disk after the fact tells a synced file from one that was not
+ * .real = each case below reads the real disk as well, and `[case4]` runs the real write under a real limit
+ */
 const getCallsSeen = (logic: () => void): string[] => {
   const seen: string[] = [];
   const nameByFd: Record<number, string> = {};

@@ -8,7 +8,10 @@ import {
   setupEnrollFixture,
   setupRichStubBrainPath,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
-import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import {
+  asSnapshotSafe,
+  invokeRhachetCliBinary,
+} from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
 import {
   chmodSync,
@@ -47,7 +50,11 @@ const getAllEnvsOfClones = (): string[] => {
  * .what = a clone that a skill enrolls outlives that skill (F191)
  * .why = whatever a skill leaves alive is ended with it, and a crew is what it was called for
  */
-describe('rhx enroll, from inside a skill (acceptance)', () => {
+/**
+ * .note = integration grain, as a stub brain-cli stands in for the real one: the clone it enrolls boots no real
+ *   brain, and the suite names that a clone outlasts its skill, which no brain is needed to prove
+ */
+describe('rhx enroll, from inside a skill (integration)', () => {
   given('[case1] a skill with a budget, that enrolls a clone', () => {
     const scene = useBeforeAll(async () => {
       const dir = genTempDir({ slug: 'enroll-from-skill', git: true });
@@ -88,6 +95,8 @@ describe('rhx enroll, from inside a skill (acceptance)', () => {
         expect(scene.ran.stdout).toContain('\nup\n');
         expect(scene.ran.stderr).not.toContain('left a process alive');
         expect(scene.serial).not.toEqual('');
+        expect(asSnapshotSafe(scene.ran.stdout)).toMatchSnapshot();
+        expect(asSnapshotSafe(scene.ran.stderr)).toMatchSnapshot();
       });
       then('it is on record as watched, with no strike', () => {
         const ledger = join(scene.home, '.rhachet/ledger');

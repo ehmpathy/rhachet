@@ -130,13 +130,13 @@ const asCure = (
   if (word === 'no-node')
     return [
       'its unit was given a PATH with no node on it now, so no wake of it can start',
-      'fix = run rhx init',
+      'solve = run rhx init',
     ];
   if (word === 'banned') {
     const reason = look.mechs.bans.find((ban) => ban.source === trigg)?.reason;
     return [
       `.agent/budget.mech.yml forbids it, since ${reason ?? 'its author says so'}. it is installed yet`,
-      'fix = run rhx init',
+      'solve = run rhx init',
     ];
   }
   if (counts.goes > 0)
@@ -151,5 +151,5 @@ const asCure = (
         : "it isn't as it was installed here",
       'if this is how it is to stay, run rhx init',
     ];
-  return ['it is declared, and not installed', 'fix = run rhx init'];
+  return ['it is declared, and not installed', 'solve = run rhx init'];
 };

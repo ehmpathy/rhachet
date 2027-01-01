@@ -17,7 +17,6 @@ import { withEmojiSpaceShim } from 'emoji-space-shim';
 
 import { emitCliErrorAndExit } from './emitCliErrorAndExit';
 import { exitCleanOnClosedPipe } from './exitCleanOnClosedPipe';
-import { invokeMech } from './invokeMech';
 import { invokeRolesBoot } from './invokeRolesBoot';
 import { invokeRolesBootCost, invokeRolesCost } from './invokeRolesCost';
 import { setRolesVerbsIntoProgram } from './setRolesVerbsIntoProgram';
@@ -38,7 +37,8 @@ const _invoke = async (): Promise<void> => {
   const { bootCommand } = invokeRolesBoot({ command: rolesCommand });
   invokeRolesBootCost({ bootCommand });
   invokeRolesCost({ command: rolesCommand });
-  invokeMech({ program });
+  if (args[0] === 'mech')
+    (await import('./invokeMech')).invokeMech({ program });
   await setRolesVerbsIntoProgram({ program, args });
   if (args[0] === 'get') (await import('./invokeGet')).invokeGet({ program });
   if (args[0] === 'set') (await import('./invokeSet')).invokeSet({ program });

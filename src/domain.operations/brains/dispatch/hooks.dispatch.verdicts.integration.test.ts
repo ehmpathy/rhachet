@@ -575,17 +575,27 @@ describe('hooks.dispatch/verdicts.sh', () => {
     ).entries())
       when(`[t${6 + index}] by ${cause}`, () => {
         then('it is one line, and says that no one is struck', () => {
-          expect(
-            verdictOf({ ...SKIP, went: `refused ${cause}` }).stderr,
-          ).toEqual(
+          const { stderr } = verdictOf({ ...SKIP, went: `refused ${cause}` });
+          expect(stderr).toEqual(
             lineOf(
               `${whose} is full, and no room came up in time · no one is struck`,
             ),
           );
+          expect(stderr).toMatchSnapshot();
         });
       });
 
-    when('[t9] it is an rhx inside its shell line', () => {
+    when('[t9] it is turned away for a cause it has no words for', () => {
+      then('it is one line, with the cause as it came', () => {
+        const { stderr } = verdictOf({ ...SKIP, went: 'refused tide-out' });
+        expect(stderr).toEqual(
+          lineOf('it was turned away, `tide-out` · no one is struck'),
+        );
+        expect(stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t10] it is an rhx inside its shell line', () => {
       then('the line has its own words, and then the skip', () => {
         const verdict = verdictOf({
           ...SKIP,

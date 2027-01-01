@@ -206,6 +206,7 @@ describe('init.mechs.upgrade.acceptance', () => {
       then('it exits 0, and says that --hooks is not needed', () => {
         expect(said).toMatchObject({ exit: 0, stderr: '' });
         expect(said.stdout).toContain('no longer needed');
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
       });
       then('package.json is as it was', () => {
         expect(repo.read('package.json')).toEqual(`${PACKAGE_JSON}\n`);
@@ -319,6 +320,7 @@ describe('init.mechs.upgrade.acceptance', () => {
         expect(said.exit).toEqual(0);
         expect(said.stdout).toContain(CRON);
         expect(said.stdout).toContain(SOCK);
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
         const kinds = repo
           .getAllUnits()
           .flatMap((name) => [name.split('.').at(-1)]);

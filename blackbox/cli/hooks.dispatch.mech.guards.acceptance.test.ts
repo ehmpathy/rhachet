@@ -1,9 +1,15 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asBashCall } from '@/blackbox/.test/infra/asBashCall';
+import { asGuard } from '@/blackbox/.test/infra/asGuard';
+import { asTriggOfEachTool } from '@/blackbox/.test/infra/asTriggOfEachTool';
+import { asTriggOfStop } from '@/blackbox/.test/infra/asTriggOfStop';
+import { asWords } from '@/blackbox/.test/infra/asWords';
 import {
   type CliSaid,
   genTestRepoOfMechs,
 } from '@/blackbox/.test/infra/genTestRepoOfMechs';
+import { isRefused } from '@/blackbox/.test/infra/isRefused';
 import { genTestRolePackage } from '@/blackbox/.test/infra/genTestRolePackage';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 
@@ -27,30 +33,6 @@ const CRON = 'cron://P1W';
 const ROLE = '.agent/repo=.this/role=any';
 const PACKAGE = 'rhachet-roles-surfschool';
 
-/** the payload of one bash call */
-const asBashCall = (command: string) => ({
-  tool_name: 'Bash',
-  tool_input: { command },
-});
-
-/** a guard that denies one word, and has its own reason */
-const asGuard = (word: string): string =>
-  `grep -q "${word}" && { echo "no ${word} today" >&2; exit 2; }\nexit 0`;
-
-/** a trigg of every tool, that runs one skill before it */
-const asTriggOfEachTool = (invoke: string): string[] => [
-  '    - source: hook://brain.onTool',
-  "      filter: { what: '.*', when: before }",
-  `      invoke: ${invoke}`,
-];
-
-/** a trigg of a stop */
-const asTriggOfStop = (skill: string): string[] => [
-  '    - source: hook://brain.onStop',
-  '      filter: null',
-  `      invoke: rhx ${skill}`,
-];
-
 /** a trigg of a cron that comes by hand alone */
 const asTriggOfCron = (skill: string): string[] => [
   `    - source: rhx get ${CRON} --output echo`,
@@ -69,13 +51,6 @@ const stop = (repo: Repo): Promise<CliSaid> =>
     session_id: 'e1a7c0de-0000-4000-8000-000000000007',
     stop_hook_active: false,
   });
-
-/** what an event said, on either stream */
-const asWords = (said: CliSaid): string => `${said.stdout}${said.stderr}`;
-
-/** whether that stop was refused, in either of the two forms claude reads */
-const isRefused = (said: CliSaid): boolean =>
-  said.exit === 2 || said.stdout.includes('"decision":"block"');
 
 /** a build of the package, with one role; gets where it is */
 const genPackage = (of: {

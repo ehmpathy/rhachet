@@ -1,5 +1,5 @@
 import { asIsoTimeStamp } from 'iso-time';
-import { getError, given, then, when } from 'test-fns';
+import { getError, given, then, useThen, when } from 'test-fns';
 
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
@@ -8,13 +8,21 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
-import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { join } from 'node:path';
 import { delAllMechQuarantineOrders } from './delAllMechQuarantineOrders';
 import { delMechQuarantineOrdersOfGone } from './delMechQuarantineOrdersOfGone';
 import { getAllMechQuarantineOrdersInReach } from './getAllMechQuarantineOrdersInReach';
 import { getAllMechQuarantineOrdersPicked } from './getAllMechQuarantineOrdersPicked';
 import { setMechQuarantineMarkerWithinLock } from './setMechQuarantineMarkerWithinLock';
 import { setMechQuarantineOrder } from './setMechQuarantineOrder';
+import { setMechQuarantineOrdersUnwritten } from './setMechQuarantineOrdersUnwritten';
 import { setMechQuarantineSnoozed } from './setMechQuarantineSnoozed';
 
 const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
@@ -37,7 +45,7 @@ const reachOf = (of: Partial<Reach>): Reach => ({
 });
 
 describe('a quarantine by hand', () => {
-  const { genTree } = useSampleMechTrees({ slug: 'by-hand' });
+  const { home, genTree } = useSampleMechTrees({ slug: 'by-hand' });
   const set = (
     tree: MechTreeDir,
     of: Partial<Reach>,
@@ -376,7 +384,66 @@ describe('a quarantine by hand', () => {
     });
   });
 
-  given('[case9] two that lift one at the same instant', () => {
+  /** a set while the box's links dir takes no new link, as a full or a shut disk would */
+  const setWithDiskShut = async (tree: MechTreeDir, of: Partial<Reach>) => {
+    const links = join(home, '.rhachet/quarantine/trees');
+    mkdirSync(links, { recursive: true });
+    chmodSync(links, 0o500);
+    return set(tree, of).finally(() => chmodSync(links, 0o700));
+  };
+
+  given('[case9] a disk that takes no marker', () => {
+    const tree = genTree('unwritten');
+    const reach = { skill: HELLO, trigg: 'call' };
+    when('[t0] a person sets one by hand', () => {
+      const set0 = useThen('it is set', async () => {
+        const done = await setWithDiskShut(tree, reach);
+        return {
+          done,
+          refusals: getAllRefusals(tree, { skill: HELLO }),
+        };
+      });
+      then('it waits in ram, and binds from there', () => {
+        expect(set0.done.marker.kind).toEqual('unwritten');
+        expect(set0.refusals).toEqual([
+          ['unwritten', reachOf({ skill: HELLO, trigg: 'call' })],
+        ]);
+      });
+      then('a retry lands it on the disk, once', async () => {
+        expect(
+          await setMechQuarantineOrdersUnwritten({}, { tree }),
+        ).toMatchObject([{ kind: 'written' }]);
+        expect(getAllRefusals(tree, { skill: HELLO })).toEqual([
+          ['tree', reachOf({ skill: HELLO, trigg: 'call' })],
+        ]);
+        expect(await setMechQuarantineOrdersUnwritten({}, { tree })).toEqual(
+          [],
+        );
+      });
+    });
+  });
+
+  given('[case10] a lift that comes before the retry', () => {
+    const tree = genTree('unwritten-lifted');
+    when('[t0] one that waits in ram is lifted', () => {
+      const lifted = useThen('it is set, then lifted', async () => {
+        await setWithDiskShut(tree, { skill: HELLO, trigg: 'call' });
+        return del(tree, { skill: HELLO, trigg: 'call' });
+      });
+      then('the lift took it', () => {
+        expect(lifted.lifted).toHaveLength(1);
+        expect(getAllRefusals(tree, { skill: HELLO })).toEqual([]);
+      });
+      then('a retry does not undo it', async () => {
+        expect(await setMechQuarantineOrdersUnwritten({}, { tree })).toEqual(
+          [],
+        );
+        expect(getAllRefusals(tree, { skill: HELLO })).toEqual([]);
+      });
+    });
+  });
+
+  given('[case11] two that lift one at the same instant', () => {
     const tree = genTree('race');
     when('[t0] both are done', () => {
       then('one did it, and it is on record once', async () => {

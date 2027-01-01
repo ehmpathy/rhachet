@@ -21,8 +21,8 @@ guards (`[i016]`)
 
 ## .on break
 
-surfaced: an acceptance test spawns the brain-cli with a guard cancelled at its breach, and
-asserts the call is denied
+surfaced: a call that a cancelled guard should deny goes through, with no word from the brain-cli; it is found at each brain-cli
+major release, before the release is taken up
 
 ## .review-by
 

@@ -72,7 +72,7 @@ const getAllOfGone = (
           kind: 'node',
           node: {
             text: `${about} · no role here has that keeper any more`,
-            below: [`box = ${slice} · up`, 'fix = rhx init, which ends it'],
+            below: [`box = ${slice} · up`, 'solve = rhx init, which ends it'],
           },
         },
       },

@@ -12,6 +12,7 @@ import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/text/asMechF
 import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
 import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
+import { asCountText } from '@src/utils/asCountText';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechQuarantineRefuser } from './asMechQuarantineRefuser';
@@ -88,7 +89,7 @@ export const asMechQuarantineRefusedText = (input: {
               })
             : [
                 {
-                  text: 'fix = cure what it says, then del with',
+                  text: 'solve = cure what it says, then del with',
                   below: [lift],
                 },
               ]),
@@ -100,7 +101,7 @@ export const asMechQuarantineRefusedText = (input: {
           ...whose,
           `marker = ${marker.path}`,
           refused,
-          { text: 'fix = lift it with', below: [lift] },
+          { text: 'solve = lift it with', below: [lift] },
         ],
       };
   return [
@@ -135,7 +136,7 @@ const asWhyNodes = (input: {
   const window = asDurationInWords(asMechBudgetStrikeWindow(input));
   return [
     {
-      text: `why = ${strikes.length} strikes in ${window}`,
+      text: `why = ${asCountText({ count: strikes.length, of: 'strike' })} in ${window}`,
       below: Array.from(
         strikes,
         (strike) => `${strike.occurredAt} · ${asMechStrikeText({ strike })}`,

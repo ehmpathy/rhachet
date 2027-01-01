@@ -194,8 +194,12 @@ describe('asEnrolledActorsHookSyncLines', () => {
         expect(lines).toEqual([
           '🧢 apply hooks to enrolled actors...',
           '   └─ slug=surfer: +1',
-          '      └─ ✗ repo=surf/role=surfer: ✋ ConstraintError: its package will not load',
+          '      └─ ✗ repo=surf/role=surfer',
+          '         └─ ✋ ConstraintError: its package will not load',
         ]);
+      });
+      then('the block matches snapshot', () => {
+        expect(lines.join('\n')).toMatchSnapshot();
       });
     });
   });

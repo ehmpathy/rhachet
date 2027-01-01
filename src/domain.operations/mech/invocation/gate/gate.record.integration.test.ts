@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { addDuration, type IsoDuration, now, toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -45,7 +46,8 @@ const useGateOf = (slug: string, budget: string): Gate =>
 const reportOf = (
   record: MechInvocationRecord | undefined,
 ): NonNullable<MechInvocationRecord['report']> => {
-  if (!record?.report) throw new Error('no report in this record');
+  if (!record?.report)
+    throw new MalfunctionError('no report in this record', { record });
   return record.report;
 };
 
@@ -76,7 +78,10 @@ describe('mech.gate record', () => {
           does: 'sleep 0.3 & head -c 30M /dev/zero | tail -c 29M > /dev/null; end=$((SECONDS+2)); while [ $SECONDS -lt $end ]; do :; done; wait; exit 7',
         });
         const [only, ...others] = gate.getAllRecords();
-        if (!only || others.length > 0) throw new Error('not one record');
+        if (!only || others.length > 0)
+          throw new MalfunctionError('not one record', {
+            found: others.length + (only ? 1 : 0),
+          });
         return only;
       });
       then('it says who, on what, and how that ended', () => {
@@ -283,7 +288,7 @@ describe('mech.gate record', () => {
           gate.setPeer('sleep 3');
           const [slug] = gate.getAllFiles();
           const said = await gate.invoke({ does: 'exit 0' });
-          expect(said.wallMs).toBeLessThan(2000);
+          expect(toMilliseconds(said.wall)).toBeLessThan(2000);
           expect(gate.getAllFiles()).toEqual([slug]);
           await getUntilSo(() => gate.getAllFiles().length === 0);
           expect(gate.getAsked()).toContain(`invocation\t${slug}`);
@@ -329,7 +334,7 @@ describe('mech.gate record', () => {
           );
           const said = await gate.invoke({ does: 'sleep 60' });
           expect(said).toMatchObject({ exit: 201, say: 'its text\n' });
-          expect(said.wallMs).toBeLessThan(4000);
+          expect(toMilliseconds(said.wall)).toBeLessThan(4000);
           await getUntilSo(() => gate.getAsked().at(-1) === 'ledger');
           expect(gate.getAsked().slice(-3)).toEqual([
             'mech settle',

@@ -345,7 +345,7 @@ describe('rhx', () => {
         expect(run.stdout).toContain('🔑 keyrack init');
       });
 
-      then('--hooks was injected (hook sync ran)', () => {
+      then('the hooks were synced, as by every init', () => {
         expect(run.stdout).toContain('search for linked roles with hooks');
       });
 
@@ -386,10 +386,10 @@ describe('rhx', () => {
       });
     });
 
-    // .note = the alias auto-injects --hooks, which errors when a linked role
-    //   declares hooks for a brain the fixture has no adapter for. so these
-    //   remove/multi cases use stub roles (architect, ergonomist) that declare
-    //   no hooks — the alias route is what's under test, not brain adapters.
+    // .note = every init syncs hooks, which is told of a linked role that declares
+    //   hooks for a brain the fixture has no adapter for. so these remove/multi
+    //   cases use stub roles (architect, ergonomist) that declare no hooks — the
+    //   alias route is what's under test, not brain adapters.
     when('[t2] `rhx init -ergonomist` (x3 remove bare sigil)', () => {
       const testDir = genTempDir({ slug: 'rhx-init-alias-remove' });
       beforeAll(() => {
@@ -491,7 +491,7 @@ describe('rhx', () => {
         );
       });
 
-      then('--keys and --hooks were injected once', () => {
+      then('--keys was injected once, and the hooks were synced', () => {
         expect(run.stdout).toContain('🔑 keyrack init');
         expect(run.stdout).toContain('search for linked roles with hooks');
       });
@@ -502,7 +502,7 @@ describe('rhx', () => {
       beforeAll(() => setupRoleFixtureRepo({ dir: testDir }));
 
       // bare absolute names carry no recognized flag, so the alias expands them
-      // to `run init --keys --hooks --roles architect ergonomist` — the absolute
+      // to `run init --keys --roles architect ergonomist` — the absolute
       // form that replaces the set. mode select is flag-driven: tokens-only tail
       // (bare names or sigils) => alias mode; a recognized flag => passthrough.
       const run = useThen('exits 0', () =>
@@ -521,7 +521,7 @@ describe('rhx', () => {
         );
       });
 
-      then('--keys and --hooks were injected (ready-to-use)', () => {
+      then('--keys was injected, and the hooks were synced (ready-to-use)', () => {
         expect(run.stdout).toContain('🔑 keyrack init');
         expect(run.stdout).toContain('search for linked roles with hooks');
       });

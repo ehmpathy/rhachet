@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --what) WHAT="${2:-}"; shift 2 ;;
     --skill|--repo|--role) shift 2 ;;
-    --help|-h) sed -n '2,24p' "$0"; exit 0 ;;
+    --help|-h) sed -n '2,23p' "$0"; exit 0 ;;
     *) echo "✋ ConstraintError: unknown flag $1" >&2; exit 2 ;;
   esac
 done
@@ -37,7 +37,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 CRATE="$ROOT/src/domain.operations/mech/invocation/gate/native"
 command -v cargo > /dev/null || {
   echo "✋ ConstraintError: cargo is absent" >&2
-  echo "   └─ fix: see https://rustup.rs" >&2
+  echo "   └─ solve = see https://rustup.rs" >&2
   exit 2
 }
 cd "$CRATE" || exit 2
@@ -53,9 +53,7 @@ case "$WHAT" in
 esac
 
 echo ""
-echo "🐢 righteous"
-echo ""
-echo "🐚 mech.gate.build --what $WHAT"
+echo "🔧 mech.gate.build --what $WHAT"
 echo "   ├─ cargo = $(cargo --version)"
 echo "   ├─ rustc = $(rustc --version)"
 echo "   ├─ host = $(rustc -vV | grep '^host' | cut -d' ' -f2)"

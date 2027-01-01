@@ -151,7 +151,7 @@ const getAllRunsOf = (repo: Repo, trigg: string): Record<string, unknown>[] =>
  *   its crews is one line to it
  * .why = it is the whole of why a sock and a cron are here: no skill polls a crew, and no process stays up to listen
  */
-describe('roles.mech.day.acceptance', () => {
+describe('roles.mech.day.integration', () => {
   given('[case1] a director with socks for its crews, and a pulse', () => {
     const repo = useBeforeAll(async () => {
       const made = await genSceneOfDirector({
@@ -192,6 +192,7 @@ describe('roles.mech.day.acceptance', () => {
 
     when('[t0] a crew waits on it, a crew dies, and a person texts', () => {
       then('it is told of each at once', async () => {
+        const replies: string[] = [];
         for (const [sock, exid, about] of [
           [BLOCKED, 'crewB:deaf', 'crewB awaits a permission'],
           [BLOCKED, 'crewC:dead', 'crewC is gone'],
@@ -199,15 +200,18 @@ describe('roles.mech.day.acceptance', () => {
         ] as const) {
           const said = await send({ repo, sock, exid, body: { about } });
           expect(said.stdout.trim()).toEqual(`{"kept":"${exid}"}`);
+          replies.push(said.stdout.trim());
           await getUntilSoWithin(async () =>
             (await getAllWakes(repo)).includes(about),
           );
         }
-        expect(await getAllWakes(repo)).toEqual([
+        const wakes = await getAllWakes(repo);
+        expect(wakes).toEqual([
           'crewB awaits a permission',
           'crewC is gone',
           'a person asks how it goes',
         ]);
+        expect({ replies, wakes }).toMatchSnapshot();
       });
     });
 
@@ -231,6 +235,7 @@ describe('roles.mech.day.acceptance', () => {
         repo.wakeWeekly({ weeks: 1, wait: 'till-it-ends' });
         const wakes = await getAllWakes(repo);
         expect(wakes.slice(3)).toEqual(['digest of 2']);
+        expect(wakes.slice(3)).toMatchSnapshot();
       });
     });
 
@@ -387,6 +392,11 @@ describe('roles.mech.day.acceptance', () => {
           '99 hits, 50 crews',
           '13 hits, 13 crews',
         ]);
+        expect({
+          wakes: await getAllWakes(repo),
+          feed: repo.read('feed').trim().split('\n'),
+          counts: await getCounts(repo),
+        }).toMatchSnapshot();
       });
     });
   });

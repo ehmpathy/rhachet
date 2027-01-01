@@ -1,5 +1,7 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asMechLedgerReachMasked } from '@/blackbox/.test/infra/asMechLedgerReachMasked';
+import { asMechReportFigureless } from '@/blackbox/.test/infra/asMechReportFigureless';
 import {
   type CliSaid,
   genTestRepoOfMechs,
@@ -26,6 +28,13 @@ const stop = (repo: Repo, at: 'first' | 'later'): Promise<CliSaid> =>
   });
 
 const asWords = (said: CliSaid): string => `${said.stdout}${said.stderr}`;
+
+/** what was said, with each path, time, figure and slug of this run out of it, each by a placeholder */
+const asMasked = (repo: Repo, text: string): string =>
+  asMechLedgerReachMasked(asMechReportFigureless(repo.asPlain(text))).replace(
+    /\b[0-9a-f]{8}(?:-\d+){2}\b/g,
+    '<slug>',
+  );
 
 /** whether that stop was refused, in either of the two forms claude reads */
 const isRefused = (said: CliSaid): boolean =>
@@ -81,6 +90,7 @@ describe('roles.mech.journey.acceptance', () => {
         expect(said.stdout).toMatch(
           /skill=wave\.count · call · 1 invocation · no budget/,
         );
+        expect(asMasked(repo.one, said.stdout)).toMatchSnapshot();
       });
     });
 
@@ -95,6 +105,7 @@ describe('roles.mech.journey.acceptance', () => {
         const cost = await repo.one.rhx(['roles', 'mech', 'cost']);
         expect(cost.stdout).toMatch(/time\.wall += budget PT3S/);
         expect(cost.stdout).toMatch(/time\.cpu += no budget/);
+        expect(asMasked(repo.one, cost.stdout)).toMatchSnapshot();
       });
     });
 
@@ -189,6 +200,10 @@ describe('roles.mech.journey.acceptance', () => {
         expect(isRefused(said.later)).toEqual(false);
         expect(isRefused(said.peer)).toEqual(false);
         expect(asWords(said.peer)).not.toContain('wave.count');
+        expect({
+          later: asMasked(repo.one, asWords(said.later)),
+          peer: asMasked(repo.peer, asWords(said.peer)),
+        }).toMatchSnapshot();
       });
     });
 
@@ -230,6 +245,10 @@ describe('roles.mech.journey.acceptance', () => {
         expect(asWords(said)).not.toContain('wave.count');
         const got = await quarantine('get');
         expect(got.stdout).toContain('0 quarantined');
+        expect({
+          stop: asMasked(repo.one, asWords(said)),
+          get: asMasked(repo.one, got.stdout),
+        }).toMatchSnapshot();
       });
       then('the ledger has each step of it, in order', async () => {
         const steps = repo.one.getAllRecords().filter(
@@ -244,21 +263,33 @@ describe('roles.mech.journey.acceptance', () => {
           { outcome: { how: 'cancelled' }, strike: { key: 'time.wall' } },
           { outcome: { how: 'cancelled' }, strike: { key: 'time.wall' } },
 
-          // the order is written as the third is settled, on one side of it or the other
-          ...steps.slice(4, 6),
+          // the third and its order: each is judged just below, as the order is written as the third is settled
+          expect.anything(),
+          expect.anything(),
           { outcome: { how: 'refused', cause: 'quarantined' } },
           { outcome: { how: 'refused', cause: 'quarantined' } },
           { kind: 'quarantine' },
           { kind: 'invocation', outcome: { how: 'ended' }, strike: null },
         ]);
-        const kinds = steps.slice(4, 6).flatMap((one) => [one.kind]);
-        expect(kinds.sort()).toEqual(['invocation', 'quarantine']);
+
+        // the third is on one side of its quarantine or the other, and each is whole
+        expect(steps.slice(4, 6)).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'invocation',
+              outcome: expect.objectContaining({ how: 'cancelled' }),
+              strike: expect.objectContaining({ key: 'time.wall' }),
+            }),
+            expect.objectContaining({ kind: 'quarantine' }),
+          ]),
+        );
         const said = await repo.one.rhx([
           ...['roles', 'mech', 'ledger', '--skill', 'wave.count'],
         ]);
         expect(said.exit).toEqual(0);
         expect(said.stdout).toContain('struck, on time.wall');
         expect(said.stdout).toContain('refused');
+        expect(asMasked(repo.one, said.stdout)).toMatchSnapshot();
       });
       then('no process of the skill, or of rhachet, is alive', async () => {
         await getUntilSoWithin(() => repo.one.getAllProcesses().length === 0);

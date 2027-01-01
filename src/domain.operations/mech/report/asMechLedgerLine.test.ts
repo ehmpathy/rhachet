@@ -224,7 +224,9 @@ describe('asMechLedgerLine', () => {
       },
     });
     expect(isMechRecordWordsKept({ record: tick })).toEqual(true);
-    expect(asMechLedgerLine({ record: tick })).toMatch(/ · 0a1b2c3d-1402-1$/);
+    expect(asMechLedgerLine({ record: tick })).toMatch(
+      / · invocation 0a1b2c3d-1402-1$/,
+    );
     expect(
       isMechRecordWordsKept({ record: genSampleMechRecord({ at: '14:02' }) }),
     ).toBe(false);

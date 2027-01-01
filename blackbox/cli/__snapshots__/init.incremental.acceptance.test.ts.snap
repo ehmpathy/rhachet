@@ -532,9 +532,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case20] a repo with m
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ bhrain/reviewer [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ ✗ bhrain/reviewer [load]
+   │  └─ TypeError: (0 , rhachet_1.genTemplate) is not a function
    ├─ hooks left as they were = bhrain/reviewer
-   └─ fix = rhx upgrade --roles bhrain/reviewer
+   └─ solve = rhx upgrade --roles bhrain/reviewer
 
 🔭 found the hooks of the rest
    └─ ehmpathy/mechanic
@@ -618,9 +619,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case22] comma-form mu
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ bhrain/reviewer [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ ✗ bhrain/reviewer [load]
+   │  └─ TypeError: (0 , rhachet_1.genTemplate) is not a function
    ├─ hooks left as they were = bhrain/reviewer
-   └─ fix = rhx upgrade --roles bhrain/reviewer
+   └─ solve = rhx upgrade --roles bhrain/reviewer
 
 🔭 found the hooks of the rest
    └─ ehmpathy/mechanic

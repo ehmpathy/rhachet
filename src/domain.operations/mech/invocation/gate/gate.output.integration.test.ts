@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
@@ -81,7 +82,7 @@ describe("mech.gate, an invocation's own words", () => {
         });
 
         // no stream of it is one that its invoker waits on
-        expect(said.wallMs).toBeLessThan(700);
+        expect(toMilliseconds(said.wall)).toBeLessThan(700);
         const slug = gate.getAllRecords()[before]?.slug ?? '';
         await getUntilSo(() => getWordsOf(slug).length === 2);
         expect(getWordsOf(slug)).toEqual(['began', 'said after its end']);

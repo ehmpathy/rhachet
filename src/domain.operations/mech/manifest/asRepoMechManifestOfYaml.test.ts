@@ -1,8 +1,6 @@
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { RepoMechManifest } from '@src/domain.objects/mech/RepoMechManifest';
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { asRepoMechManifestOfYaml } from './asRepoMechManifestOfYaml';
 
 const FILE = '.agent/budget.mech.yml';
@@ -238,30 +236,6 @@ const CASES_FAULT: {
 ];
 
 describe('asRepoMechManifestOfYaml', () => {
-  test('every part a repo may write, whole, with no fault', () => {
-    const { manifest, faults } = asRead([
-      readFileSync(
-        join(__dirname, '../../../.test/assets/mech/repo.budget.mech.yml'),
-        'utf-8',
-      ),
-    ]);
-    expect(faults).toEqual([]);
-    expect(manifest.triggs).toEqual({
-      hook: [
-        {
-          source: 'hook://brain.onTool',
-          budget: { time: { wall: 'PT2S' }, reason: 'the brain waits on it' },
-        },
-        {
-          source: 'hook://brain.onTalk',
-          forbid: { reason: 'the lifecycle events do this' },
-        },
-      ],
-    });
-    expect(manifest.budget?.sum?.proc).toEqual({ width: 'TASK 24' });
-    expect(manifest.budget?.per?.maximum?.time?.wall).toEqual('PT90M');
-  });
-
   test('an empty file says naught', () => {
     expect(asRead([''])).toEqual({ manifest: {}, places: {}, faults: [] });
   });

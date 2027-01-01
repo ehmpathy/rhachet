@@ -107,7 +107,7 @@ export const execMechGetVerb = async (input: {
       return {
         head: `🔭 get ${address}`,
         nodes: [
-          ...(keeper ? [`keeper, since ${keeper.reason}`] : []),
+          ...(keeper ? [`keeper = ${keeper.reason}`] : []),
           ...(ban ? [`forbidden in this repo, since ${ban.reason}`] : []),
           ...(address.startsWith('hook://') && hooks === 'none'
             ? ['no hook is installed here · rhx init installs each']

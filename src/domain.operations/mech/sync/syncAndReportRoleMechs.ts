@@ -19,13 +19,18 @@ import { syncRoleMechs } from './syncRoleMechs';
  * .note = `faultsPrior`: the steps that broke ahead of this one, told already. the next stop is told of them too
  */
 export const syncAndReportRoleMechs = async (
-  input: { kinds: MechKindsAsked; faultsPrior: InitStepFault[] },
+  input: {
+    kinds: MechKindsAsked;
+    faultsPrior: InitStepFault[];
+    args: string[];
+  },
   context: ContextCli,
 ): Promise<void> => {
   // .note = deliberate mutation: a step may break in part, and in whole after that
   const faults: InitStepFault[] = [];
   const faultsOfWhole = await execInitStep({
     step: 'the mechs',
+    args: input.args,
     run: async () => {
       const synced = await syncRoleMechs(
         { kinds: input.kinds },
@@ -39,10 +44,11 @@ export const syncAndReportRoleMechs = async (
       for (const line of asRoleMechsReadout({ synced })) console.log(line);
     },
   });
-  for (const fault of faults) sayInitStepBroke({ fault });
+  for (const fault of faults) sayInitStepBroke({ fault, args: input.args });
 
   await execInitStep({
     step: 'the word for the next stop',
+    args: input.args,
     run: async () => {
       const { tree, runtime } = genMechTreePlaces(context);
       setMechInitNotice({

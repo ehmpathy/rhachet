@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`getAllMechManifestsOfRepo each fault as its reader gets it, with one cure 1`] = `
+exports[`getAllMechManifestsOfRepo given: [case40] each case above when: [t0] each fault is told then: each is as its reader gets it, with one cure 1`] = `
 "its package's file has a slip: unread, and it is the package's
   .agent/repo=surfschool/role=surfer/mech.yml:2 · flow map in block collection must be sufficiently indented and end with a }. mend that line
   meanwhile: what it last had, till it is fixed

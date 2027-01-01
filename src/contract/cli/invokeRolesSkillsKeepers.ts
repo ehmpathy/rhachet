@@ -74,8 +74,8 @@ export const invokeRolesSkillsKeepers = (input: {
   addVerb({
     name: 'del',
     about:
-      'end what one keeper, named by --skill, keeps up, till its next call',
-    sample: 'rhx roles skills keepers del --skill use.testdb',
+      'end at once, with no plan first, what one keeper, named by --skill, keeps up, till its next call',
+    sample: 'rhx roles skills keepers del --skill tide.feed',
   }).action(async (flags: KeepersFlags) =>
     withMechVerb({ command, flags }, async (context) => {
       if (flags.skill === undefined)

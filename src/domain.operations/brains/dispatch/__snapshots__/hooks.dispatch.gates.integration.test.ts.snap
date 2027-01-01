@@ -12,7 +12,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <share>
-   └─ fix = have it end sooner; see rhx roles mech cost --skill say.hello
+   └─ solve = have it end sooner; see rhx roles mech cost --skill say.hello
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ why = it went past its budget, \`time.wall\`
@@ -42,9 +42,9 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    ├─ trigg = hook://brain.onTool
    ├─ key = time.wall PT0.5S · measured <span>
    ├─ killed = <count> at once, processes and threads
-   ├─ strike = 2 of 3 in 1h
+   ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <share>
-   └─ fix = have it end sooner; see rhx roles mech cost --skill say.hello
+   └─ solve = have it end sooner; see rhx roles mech cost --skill say.hello
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ why = it went past its budget, \`time.wall\`
@@ -108,7 +108,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
    ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ why = it eats the disk
-   └─ fix = cure what it says, then del with
+   └─ solve = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg hook://brain.onTool --mode apply
 🪝 what still passes, as a call by itself; it was set by hand, so naught in it is broken
    ├─ rhx roles mech quarantine get · del · snooze
@@ -119,7 +119,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
 
 exports[`hooks.dispatch, each rule under its gate given: [case8] a program of ours that hangs when: [t3] this install has half a dispatcher then: it denies naught, and names the install 1`] = `
 "💥 MalfunctionError: hook dispatcher is not whole, so no hook of this event ran
-   ├─ absent = <tree>/./node_modules/rhachet/bin/hooks.dispatch/rules.sh
-   └─ fix = install rhachet again, as this repo installs its packages: \`pnpm install\`, or \`npm install\`
+   ├─ absent = <tree>/node_modules/rhachet/bin/hooks.dispatch/rules.sh
+   └─ solve = install rhachet again, as this repo installs its packages: \`pnpm install\`, or \`npm install\`
 "
 `;

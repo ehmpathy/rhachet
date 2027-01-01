@@ -285,6 +285,17 @@ describe('invokeAct (integration)', () => {
         );
         expect(error?.message).toContain('notreal');
         expect(existsSync(path.join(outputDir, 'never.i1.md'))).toEqual(false);
+        expect(error?.message).toMatchSnapshot();
+      });
+    });
+
+    when('its help is asked', () => {
+      then('it lists what act takes', () => {
+        const help = genProgram()
+          .commands.find((command) => command.name() === 'act')!
+          .helpInformation();
+        expect(help).toContain('--attempts');
+        expect(help).toMatchSnapshot();
       });
     });
   });

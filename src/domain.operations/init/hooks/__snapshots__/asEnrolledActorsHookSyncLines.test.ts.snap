@@ -39,3 +39,10 @@ exports[`asEnrolledActorsHookSyncLines given: [case7] a hash actor beside the re
       ├─ claudeMdExcludes dropped /home/camper/.claude/CLAUDE.md — an absolute path; the excludes keep only portable globs
       └─ claudeMdExcludes dropped /home/camper/git/repo-moved/.agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md — an absolute path; the excludes keep only portable globs"
 `;
+
+exports[`asEnrolledActorsHookSyncLines given: [case8] an actor with a role whose hooks could not be read when: [t0] the block is rendered then: the block matches snapshot 1`] = `
+"🧢 apply hooks to enrolled actors...
+   └─ slug=surfer: +1
+      └─ ✗ repo=surf/role=surfer
+         └─ ✋ ConstraintError: its package will not load"
+`;

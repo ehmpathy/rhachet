@@ -11,7 +11,7 @@ exports[`roles.mech.lifts.acceptance given: [case1] a skill that three strikes q
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.3S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.3S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT0.3S
-   ├─ fix = have it end sooner; see rhx roles mech cost --skill nap.short
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.short
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.short --trigg call --mode apply
@@ -29,7 +29,7 @@ exports[`roles.mech.lifts.acceptance given: [case2] skills with a width when: [t
    │  ├─ skill://repo=.this/role=any/skill=stand.by · call · alive since <when>, <age>
    │  └─ and 1 more, by rhx roles mech statistics --by skill
    ├─ strike = 1 of 3 in 1h
-   └─ fix = call it once and share the result; see rhx roles mech cost --skill stand.by
+   └─ solve = call it once and share the result; see rhx roles mech cost --skill stand.by
       └─ raise proc.width in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -60,7 +60,7 @@ exports[`roles.mech.lifts.acceptance given: [case5] skills that reach their wall
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix = have it end sooner; see rhx roles mech cost --skill burn.on
+   └─ solve = have it end sooner; see rhx roles mech cost --skill burn.on
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 "
 `;

@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -91,7 +92,7 @@ describe('mech.gate, a skill called from inside a disk fence', () => {
           stdout: 'it said 201\n',
         });
         expect(said.err).toContain('cancelled time.wall');
-        expect(said.wallMs).toBeLessThan(3000);
+        expect(toMilliseconds(said.wall)).toBeLessThan(3000);
         expect(recordOf(gate, WAX)?.outcome).toMatchObject({
           how: 'cancelled',
           cause: 'time.wall',

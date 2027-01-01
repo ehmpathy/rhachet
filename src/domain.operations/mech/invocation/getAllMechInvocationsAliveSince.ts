@@ -1,6 +1,7 @@
 import {
   asIsoTimeStamp,
   type IsoTimeStamp,
+  toMilliseconds,
   toMillisecondsSinceEpoch,
 } from 'iso-time';
 
@@ -36,8 +37,8 @@ export const getAllMechInvocationsAliveSince = (
   const uptimeMs = getHostUptimeMsOrNull();
   const nowMs = toMillisecondsSinceEpoch(input.now);
   return getAllMechInvocationsAlive(context)
-    .sort((a, b) => a.bornAtMs - b.bornAtMs)
-    .flatMap(({ bornAtMs, slug, skill, trigg, invoke, trigg8, clone }) => [
+    .sort((a, b) => toMilliseconds(a.born) - toMilliseconds(b.born))
+    .flatMap(({ born, slug, skill, trigg, invoke, trigg8, clone }) => [
       {
         slug,
         skill,
@@ -49,7 +50,7 @@ export const getAllMechInvocationsAliveSince = (
           uptimeMs === null
             ? null
             : asIsoTimeStamp(
-                new Date(nowMs - Math.max(0, uptimeMs - bornAtMs)),
+                new Date(nowMs - Math.max(0, uptimeMs - toMilliseconds(born))),
               ),
       },
     ]);

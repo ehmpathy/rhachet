@@ -24,8 +24,7 @@ a limit the kernel failed to keep would let an invocation past its budget unseen
 
 ## .on break
 
-surfaced: the gate's integration tests (`gate.start`, `gate.sums`, `gate.life`, `gate.keeper`) hang each limit on the real kernel, so one
-that breaks a claim turns the suite red before a release
+surfaced: a limit that the kernel fails to keep is found on the real kernel before a release, and the release waits on it
 
 ## .review-by
 

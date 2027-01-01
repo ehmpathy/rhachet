@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`genCloneBootForEnroll given: [case1] a clone dir that takes no boot dir when: [t0] a clone enrolls then: the fault is named 1`] = `
+"👉 this clone boots on its actor's boot, since its own copy could not be written
+   ├─ <the fault of the disk>
+   └─ so rhx clone boot drift can say naught of it"
+`;
+
+exports[`genCloneBootForEnroll given: [case2] a boot dir that neither takes a write nor lets go when: [t0] a clone enrolls then: it boots all the same, and is told that its drift can’t be trusted 1`] = `
+"👉 this clone boots on its actor's boot, since its own copy could not be written
+   ├─ <the fault of the disk>
+   └─ what was written of it is there yet, so put no trust in rhx clone boot drift for it, since <the fault of the disk>"
+`;

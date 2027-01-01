@@ -42,7 +42,7 @@ describe('asRoleModsSkippedBlockLines', () => {
             '- .agent/repo=.mods/readme.md — ✋ ConstraintError:',
           );
           expect(lines.join('\n')).toContain(
-            '  fix = rename .agent/repo=.mods/readme.md',
+            '  solve = rename .agent/repo=.mods/readme.md',
           );
         },
       );

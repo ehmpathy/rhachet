@@ -20,6 +20,8 @@
 - a **notice** refuses naught. at a stop, only the person at the terminal sees one, since claude passes a stop's text to no brain unless
   the stop is refused. the person sees it at a refused stop too, beside the refusal, and beside what another stop hook has to say to them. the clone reads the same words on the stderr of the
   invocation that met the fault, and at its next boot where it is still so. what befell one invocation, a record that was lost or an invocation no limit could bind, is told once more after that invocation, by the first stop or boot
+- a package's mech fault is a notice, though `../../rule.forbid.consumers-who-suffer-for-supplier-sins.md` keeps a package's content defect silent at a stop: what a mech fault leaves out may be a
+  guard, or a cron someone waits on. it goes to the person alone, and stops no one
 - a clone enrolled with `-p` is stopped by none of these and told none: it has one answer to give. the next clone here is told
 - a role that someone took out, its package uninstalled or a new version without it, is no fault: `rhx init` takes all of it away
 - a repo with an `.agent/actors.yml` is no exception: each line here is so for a clone of any actor it declares

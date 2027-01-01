@@ -5,7 +5,7 @@ exports[`asMechKeysUnkeptText a limit that systemd was slow to set: which, and w
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
    ├─ trigg = call
    ├─ iron.ram.size · not set by systemd, or what is up here is past it already
-   │  └─ fix = run it again, since each start asks anew. where that says the same, see systemctl --user status
+   │  └─ solve = run it again, since each start asks anew. where that says the same, see systemctl --user status
    └─ its other limits bind as ever
 "
 `;
@@ -16,7 +16,7 @@ exports[`asMechKeysUnkeptText a disk key, on a kernel too old for it: which, and
    ├─ trigg = call
    ├─ iron.disk.size · kept only by a kernel that can fence and count what a skill writes
    │  ├─ kernel = 5.15.0-91-generic
-   │  └─ fix = run it on linux 6.2 or later, on x64
+   │  └─ solve = run it on linux 6.2 or later, on x64
    └─ its other limits bind as ever
 "
 `;
@@ -27,9 +27,9 @@ exports[`asMechKeysUnkeptText some of each, and one said twice: which, and what 
    ├─ trigg = call
    ├─ iron.disk.size, iron.disk.rate · kept only by a kernel that can fence and count what a skill writes
    │  ├─ kernel = 5.15.0-91-generic
-   │  └─ fix = run it on linux 6.2 or later, on x64
+   │  └─ solve = run it on linux 6.2 or later, on x64
    ├─ proc.depth · not set by systemd, or what is up here is past it already
-   │  └─ fix = run it again, since each start asks anew. where that says the same, see systemctl --user status
+   │  └─ solve = run it again, since each start asks anew. where that says the same, see systemctl --user status
    └─ its other limits bind as ever
 "
 `;

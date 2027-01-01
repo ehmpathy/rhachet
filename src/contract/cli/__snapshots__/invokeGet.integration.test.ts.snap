@@ -17,6 +17,42 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
                └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/call=0a1b2c3d --trigg hook://brain.onStop --mode apply"
 `;
 
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: a machine reads the same by field 1`] = `
+"{
+  "tree": "<tree>",
+  "actor": null,
+  "triggs": [
+    {
+      "invoke": "rhx tide.guard",
+      "skill": "skill://repo=surfschool/role=surfer/skill=tide.guard",
+      "lack": null,
+      "trigg": "sock://github.events",
+      "kind": "sock",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": {
+        "what": "review",
+        "when": null
+      },
+      "carrier": "tree"
+    }
+  ],
+  "bans": [],
+  "socks": [
+    {
+      "trigg": "sock://github.events",
+      "socket": null,
+      "on": {
+        "tree": "on",
+        "clones": []
+      }
+    }
+  ]
+}"
+`;
+
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: each is there by its address, with what it runs and whose it is 1`] = `
 "🔭 roles triggs get
    ├─ hooks = as installed for this repo
@@ -42,7 +78,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
 
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a keeper: why it lives on 1`] = `
 "🔭 get skill://repo=surfschool/role=surfer/skill=tide.guard
-   ├─ keeper, since the tide is read all day
+   ├─ keeper = the tide is read all day
    └─ triggs
       ├─ hook://brain.onTool · on Write|Edit, before · none on record in the last 7 days
       ├─ hook://brain.onStop · none on record in the last 7 days
@@ -64,6 +100,12 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
       │     └─ del with
       │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
       └─ call · last exit 2, <age> ago · wall 2s"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a trigg that the repo forbids: why 1`] = `
+"🔭 get hook://brain.onTalk
+   ├─ forbidden in this repo, since the lifecycle events do this
+   └─ naught here runs on it"
 `;
 
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a trigg: each skill on it, how it went last, and what stops it 1`] = `
@@ -102,7 +144,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
    │  ├─ say.hello
    │  └─ use.testdb
    └─ repo=surfschool/role=surfer
-      ├─ tide.guard · keeper, since the tide is read all day
+      ├─ tide.guard · keeper = the tide is read all day
       └─ wax.board"
 `;
 

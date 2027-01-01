@@ -28,7 +28,7 @@ describe('invokeList (integration)', () => {
   const stdout = spyOnStdoutLines();
   beforeEach(() => stdout.mockClear());
 
-  given('a role with solid and rigid skills', () => {
+  given('[case1] a role with solid and rigid skills', () => {
     const program = genProgram({
       roles: [
         new Role({
@@ -47,7 +47,7 @@ describe('invokeList (integration)', () => {
       ],
     });
 
-    when('list --role is asked', () => {
+    when('[t0] list --role is asked', () => {
       then('it lists both kinds, solid first', async () => {
         await program.parseAsync(['list', '--role', 'surfer'], {
           from: 'user',
@@ -62,20 +62,21 @@ describe('invokeList (integration)', () => {
       });
     });
 
-    when('list --role names a role that is not there', () => {
+    when('[t1] list --role names a role that is not there', () => {
       then('it is refused, by name', async () => {
         const error = await getError(() =>
           program.parseAsync(['list', '--role', 'notreal'], { from: 'user' }),
         );
         expect(error?.message).toContain('no role named "notreal"');
+        expect(error?.message).toMatchSnapshot();
       });
     });
   });
 
-  given('the example registry', () => {
+  given('[case2] the example registry', () => {
     const program = genProgram({ roles: EXAMPLE_REGISTRY.roles });
 
-    when('list --role echoer is asked', () => {
+    when('[t0] list --role echoer is asked', () => {
       then('it lists its rigid skill', async () => {
         await program.parseAsync(['list', '--role', 'echoer'], {
           from: 'user',
@@ -83,7 +84,7 @@ describe('invokeList (integration)', () => {
         expect(asLogLines(stdout).join('\n')).toMatch(/\becho$/m);
       });
     });
-    when('list --repo is asked', () => {
+    when('[t1] list --repo is asked', () => {
       then(
         'it lists the roles of that repo, each with its purpose',
         async () => {
@@ -103,9 +104,10 @@ describe('invokeList (integration)', () => {
           }),
         );
         expect(error?.message).toContain('no repo named "notreal"');
+        expect(error?.message).toMatchSnapshot();
       });
     });
-    when('list is asked of neither', () => {
+    when('[t2] list is asked of neither', () => {
       then('it lists each repo, with its roles below it', async () => {
         await genProgram({ roles: EXAMPLE_REGISTRY.roles }).parseAsync(
           ['list'],

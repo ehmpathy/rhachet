@@ -37,7 +37,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     *)
       echo "✋ ConstraintError: unknown arg: $1" >&2
-      echo "   └─ usage: rhx deps.sync [--mode plan|apply]" >&2
+      echo "   └─ usage = rhx deps.sync [--mode plan|apply]" >&2
       exit 2
       ;;
   esac
@@ -62,15 +62,13 @@ fi
 BUILD="checked by build:ifstale"
 [[ -f "$BUILD_STAMP" ]] || BUILD="absent"
 
-echo "🐢 heres the wave..."
-echo ""
-echo "🐚 deps.sync --mode $MODE"
+echo "🔧 deps.sync --mode $MODE"
 echo "   ├─ install = $INSTALL"
 echo "   └─ build = $BUILD"
 
 if [[ "$MODE" == "plan" ]]; then
   echo ""
-  echo "🥥 did you know?"
+  echo "💡 tip"
   echo "   └─ rhx deps.sync --mode apply"
   exit 0
 fi
@@ -79,7 +77,7 @@ fi
 if [[ "$INSTALL" == "stale" ]]; then
   if ! command -v pnpm > /dev/null; then
     echo "✋ ConstraintError: pnpm is absent" >&2
-    echo "   └─ fix: corepack enable pnpm" >&2
+    echo "   └─ solve = corepack enable pnpm" >&2
     exit 2
   fi
   echo ""
@@ -92,7 +90,7 @@ fi
 
 # build, only where stale
 echo ""
-echo "🔨 npm run build:ifstale"
+echo "🔧 npm run build:ifstale"
 (cd "$GITROOT" && npm run build:ifstale) || {
   echo "💥 MalfunctionError: the build failed; its output is above" >&2
   exit 1

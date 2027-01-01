@@ -1,4 +1,4 @@
-import { genTempDir } from 'test-fns';
+import { genTempDir, given, then, when } from 'test-fns';
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -52,13 +52,18 @@ const TEST_CASES = [
 ];
 
 describe('getAllMechSliceKeysUnkept', () => {
-  for (const thisCase of TEST_CASES)
-    test(thisCase.description, () => {
+  TEST_CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] ${thisCase.description}`, () => {
       const node = genTempDir({ slug: 'mech-slice-keys-unkept' });
       for (const [name, text] of Object.entries(thisCase.given.files))
         writeFileSync(join(node, name), `${text}\n`);
-      expect(
-        getAllMechSliceKeysUnkept({ node, limits: thisCase.given.limits }),
-      ).toEqual(thisCase.expect.unkept);
-    });
+      when('[t0] the keys that the kernel does not keep are asked for', () => {
+        then('it names each that it does not keep', () => {
+          expect(
+            getAllMechSliceKeysUnkept({ node, limits: thisCase.given.limits }),
+          ).toEqual(thisCase.expect.unkept);
+        });
+      });
+    }),
+  );
 });

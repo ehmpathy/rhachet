@@ -240,7 +240,7 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case2] a refused mod
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeoutz.md\` matches no briefs file the role holds
-         └─ fix = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
+         └─ solve = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
 
 🧠 brain://repo=ambient
    └─ boot.md
@@ -303,7 +303,7 @@ blow the whistle before a swimmer passes the flags
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeoutz.md\` matches no briefs file the role holds
-fix = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
+solve = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">

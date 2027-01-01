@@ -58,19 +58,26 @@ export interface CliSaid {
   stderr: string;
 }
 
-/** run it to its end, with those words on its stdin */
+/**
+ * run it to its end, with those words on its stdin
+ *
+ * .note = it leads a process group of its own, and says the pid, so the caller ends whatever it left, and no one else
+ */
 const execToEnd = (input: {
   program: string;
   args: string[];
   cwd: string;
   env: NodeJS.ProcessEnv;
   stdin: string;
+  own: (pid: number) => void;
 }): Promise<CliSaid> =>
   new Promise((done, fail) => {
     const child = spawn(input.program, input.args, {
       cwd: input.cwd,
       env: input.env,
+      detached: true,
     });
+    if (child.pid !== undefined) input.own(child.pid);
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];
     child.stdout.on('data', (part: Buffer) => stdout.push(part));
@@ -263,11 +270,17 @@ export const genTestRepoOfMechs = (input: {
   const getAllProcesses = (): string[] =>
     getAllAlive().flatMap(({ words }) => [words]);
 
-  /** end each of those; no one else has the path of this temp dir */
-  const endAllAlive = (): void => {
-    for (const { pid } of getAllAlive())
+  /** the leader of each process group that a call of this repo began, and so is ours to end */
+  const owned: number[] = [];
+  const own = (pid: number): void => {
+    owned.push(pid);
+  };
+
+  /** end the group of each call this repo made; the rest of what lives here is in its slice and units, which teardown ends */
+  const endAllOwned = (): void => {
+    for (const pid of owned)
       try {
-        if (pid !== process.pid) process.kill(pid, 'SIGKILL');
+        process.kill(-pid, 'SIGKILL');
       } catch {
         // it ended by itself
       }
@@ -280,7 +293,14 @@ export const genTestRepoOfMechs = (input: {
       join(gitroot, 'node_modules', '.bin', 'rhx'),
       ...args,
     ];
-    return execToEnd({ program, args: words, cwd: gitroot, env, stdin });
+    return execToEnd({
+      program,
+      args: words,
+      cwd: gitroot,
+      env,
+      stdin,
+      own,
+    });
   };
 
   /** every record of this home's ledger, in the order they were written */
@@ -321,6 +341,7 @@ export const genTestRepoOfMechs = (input: {
         CLAUDE_PROJECT_DIR: gitroot,
         CLAUDE_CONFIG_DIR: join(gitroot, SETTINGS, '..'),
       },
+      own,
       stdin: JSON.stringify({
         hook_event_name: event,
         tool_name: 'Bash',
@@ -363,7 +384,7 @@ export const genTestRepoOfMechs = (input: {
         .replace(/· up \d[\dhms. ]*(?= ·)/g, '· up <age>')
         .replace(/cpu CORE [\d.]+ of/g, 'cpu CORE <rate> of')
 
-        // a cap is told with no unit where what is used has the same one, so how much is used would change the words
+        // a limit is told with no unit where what is used has the same one, so how much is used would change the words
         .replace(/ram ([KMG]iB) [\d.]+ of (?=\d)/g, 'ram <size> of $1 ')
         .replace(/ram [KMG]iB [\d.]+ of/g, 'ram <size> of')
         .replace(/kept = ([KM]iB) [\d.]+ of (?=\d)/g, 'kept = <size> of $1 ')
@@ -408,7 +429,7 @@ export const genTestRepoOfMechs = (input: {
       // whoever is alive here would write into the dir as it goes, so they end first
       systemctl('kill', '--signal=KILL', `${prefix}.slice`);
       systemctl('stop', `${prefix}.slice`);
-      endAllAlive();
+      endAllOwned();
 
       delDirAmidWrites({ dir: tree.dir });
       if (files.length === 0) return;

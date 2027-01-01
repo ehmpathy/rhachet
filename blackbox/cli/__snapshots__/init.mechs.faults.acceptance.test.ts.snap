@@ -7,7 +7,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
    └─ ✗ surfschool/surfer [load]
       ├─ rhachet-roles-surfschool is not installed here
       ├─ meanwhile, it has no hooks, since package.json does not ask for it; those of each sound role bind
-      └─ fix = ask for it in package.json, then pnpm install; or drop the role, by rhx init --roles -surfer
+      └─ solve = ask for it in package.json, then pnpm install; or drop the role, by rhx init --roles -surfer
 
 🔭 found the hooks of the rest
    ├─ .this/any
@@ -93,7 +93,7 @@ exports[`init.mechs.faults.acceptance given: [case2] a cron whose fault is fixed
 "⚡ 1 trigg not installed as declared
    └─ cron://P1W · rhx tide.log
       ├─ it is declared, and not installed
-      └─ fix = run rhx init
+      └─ solve = run rhx init
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;

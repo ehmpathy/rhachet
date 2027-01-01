@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
@@ -53,7 +54,7 @@ describe("mech.gate, a hook's own time", () => {
           exit: 124,
           verdicts: ['began', 'timedout'],
         });
-        expect(said.wallMs).toBeLessThan(1300);
+        expect(toMilliseconds(said.wall)).toBeLessThan(1300);
         expect(gate.getAllPids()).toEqual([]);
 
         // whoever is inside it may ask why its shell went
@@ -69,7 +70,7 @@ describe("mech.gate, a hook's own time", () => {
           flags: ['--timeout', '30', '--within', '0.3'],
         });
         expect(said.verdicts).toEqual(['began', 'timedout']);
-        expect(said.wallMs).toBeLessThan(1300);
+        expect(toMilliseconds(said.wall)).toBeLessThan(1300);
       });
     });
   });
@@ -99,8 +100,8 @@ describe("mech.gate, a hook's own time", () => {
           flags: ['--timeout', '0.2'],
         });
         expect(said.verdicts).toEqual(['began', 'timedout']);
-        expect(said.wallMs).toBeGreaterThanOrEqual(2150);
-        expect(said.wallMs).toBeLessThan(3500);
+        expect(toMilliseconds(said.wall)).toBeGreaterThanOrEqual(2150);
+        expect(toMilliseconds(said.wall)).toBeLessThan(3500);
       });
     });
   });
@@ -120,7 +121,7 @@ describe("mech.gate, a hook's own time", () => {
         writeFileSync(join(dir, 'timedout'), '.');
         shell.kill('SIGKILL');
         expect((await said).verdicts).toEqual(['began', 'timedout']);
-        expect((await said).wallMs).toBeLessThan(700);
+        expect(toMilliseconds((await said).wall)).toBeLessThan(700);
         expect(existsSync(join(dir, 'stopped'))).toEqual(false);
       });
     });

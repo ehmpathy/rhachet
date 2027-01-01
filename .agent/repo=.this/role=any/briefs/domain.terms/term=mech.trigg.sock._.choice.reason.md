@@ -92,7 +92,7 @@ prose may say it; the word for the stream, in a field or a file, is `sock`.
 
 ### dispute: hash a long path into a short dir — raised 2026-12-02 — status: RESOLVED (bind via the dir)
 
-- claim = a unix socket path is capped near 104 bytes, so place it at a hashed short path
+- claim = a unix socket path is limited near 104 bytes, so place it at a hashed short path
 - counter = a hashed path is magic: the file is not where `rhx roles triggs socks get` says
 - resolution = rhachet binds and connects through the socket's dir with a short relative name
 

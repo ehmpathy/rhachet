@@ -1,4 +1,8 @@
-import { type IsoTimeStamp, toMillisecondsSinceEpoch } from 'iso-time';
+import {
+  asIsoTimeStamp,
+  type IsoTimeStamp,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 
 import { MECH_SOCKS_DIR } from '@src/domain.objects/mech/MECH_SOCKS_DIR';
 import {
@@ -45,8 +49,8 @@ export interface MechSockEventFile {
   path: string;
   bytes: number;
 
-  /** when it was last written, as the disk's `mtimeMs`: two within one ms still have an order, which a stamp would lose */
-  writtenAtMs: number;
+  /** when it was last written, by the disk's own time for the file */
+  writtenAt: IsoTimeStamp;
   status: 'open' | 'done';
 }
 
@@ -82,8 +86,11 @@ export const daoMechSockEvent = {
       const sinceMs = toMillisecondsSinceEpoch(input.since) - CLOCK_SLACK_MS;
       return daoMechSockEvent.get
         .files(input)
-        .flatMap(({ path, writtenAtMs }) => {
-          const found = writtenAtMs < sinceMs ? null : getOneOfFile({ path });
+        .flatMap(({ path, writtenAt }) => {
+          const found =
+            toMillisecondsSinceEpoch(writtenAt) < sinceMs
+              ? null
+              : getOneOfFile({ path });
           return found ? [found] : [];
         });
     },
@@ -95,15 +102,13 @@ export const daoMechSockEvent = {
           most: number;
           isWanted: (event: MechSockEventRecord) => boolean;
         },
-    ): { event: MechSockEventRecord; writtenAtMs: number }[] => {
-      const found: { event: MechSockEventRecord; writtenAtMs: number }[] = [];
-      const files = daoMechSockEvent.get
-        .files(input)
-        .sort((a, b) => b.writtenAtMs - a.writtenAtMs);
-      for (const { path, writtenAtMs } of files) {
+    ): { event: MechSockEventRecord; writtenAt: IsoTimeStamp }[] => {
+      const found: { event: MechSockEventRecord; writtenAt: IsoTimeStamp }[] =
+        [];
+      for (const { path, writtenAt } of daoMechSockEvent.get.files(input)) {
         if (found.length >= input.most) break;
         const event = getOneOfFile({ path });
-        if (event && input.isWanted(event)) found.push({ event, writtenAtMs });
+        if (event && input.isWanted(event)) found.push({ event, writtenAt });
       }
       return found;
     },
@@ -179,23 +184,30 @@ export const daoMechSockEvent = {
       );
     },
 
-    /** each file of a recipient's, by the dir alone */
+    /**
+     * each file of a recipient's, by the dir alone, the latest first
+     *
+     * .note = put in order by the disk's finer clock, since two within one ms have the same `writtenAt`. a later sort
+     *   by `writtenAt` leaves those two as they are here
+     */
     files: (input: Of & MechSockRecipientRef): MechSockEventFile[] => {
       const dir = asRecipientDir(input);
       const open = new Set(getAllDirEntriesOrNone({ dir: `${dir}${OPEN}` }));
-      return getAllDirEntriesOrNone({ dir }).flatMap((name) => {
-        const path = join(dir, name);
-        const stat = name.endsWith(DOC) ? getFileStatOrNull({ path }) : null;
-        if (!stat) return [];
-        return [
+      return getAllDirEntriesOrNone({ dir })
+        .flatMap((name) => {
+          const path = join(dir, name);
+          const stat = name.endsWith(DOC) ? getFileStatOrNull({ path }) : null;
+          return stat ? [{ name, path, stat }] : [];
+        })
+        .sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs)
+        .flatMap(({ name, path, stat }) => [
           {
             path,
             bytes: stat.size,
-            writtenAtMs: stat.mtimeMs,
+            writtenAt: asIsoTimeStamp(new Date(stat.mtimeMs)),
             status: open.has(name.slice(0, -DOC.length)) ? 'open' : 'done',
           },
-        ];
-      });
+        ]);
     },
   },
 

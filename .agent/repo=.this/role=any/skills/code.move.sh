@@ -68,7 +68,7 @@ ANY="${ANY//./\\.}"
 mapfile -t CITED < <(grep -rlP "\Q${FROM#src/}\E/(__snapshots__/)?($ANY)\b" src blackbox .agent/repo=.this || true)
 mapfile -t PEERS < <(grep -lP "'\./($ANY)'" "$FROM"/*.ts || true)
 
-echo "🚚 code.move --mode $MODE"
+echo "🔧 code.move --mode $MODE"
 echo "   ├─ from = $FROM"
 echo "   ├─ into = $INTO"
 echo "   ├─ ${#MOVED[@]} files move"

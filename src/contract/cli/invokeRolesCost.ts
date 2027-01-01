@@ -40,12 +40,12 @@ import { genRoleModsUncostedReadout } from '@src/domain.operations/mods/genRoleM
 import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRoleModDriftsOfRepo';
 import { getAllRoleModFaultsOfRepo } from '@src/domain.operations/mods/getAllRoleModFaultsOfRepo';
 import { getOneRoleModMarkForRoleDir } from '@src/domain.operations/mods/getOneRoleModMarkForRoleDir';
+import { getGitRepoRootOrNull } from '@src/infra/git/getGitRepoRootOrNull';
 import { asTreesUnderOneRoot } from '@src/utils/asTreesUnderOneRoot';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 import { getOneTokensColumnWidth } from '@src/utils/getOneTokensColumnWidth';
 
-import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { asFlagList } from './asFlagList';
 import { asHookNoticeReply } from './asHookNoticeReply';
 import { asSubjectFlagValues } from './asSubjectFlagValues';
@@ -180,7 +180,7 @@ const invokeRolesCostForHook = async (input: {
 
   // a fault alone holds the first stop of a turn and names its fix; a stop claude already held
   //   passes, so a fault the brain cannot cure pesters each turn and never loops the seat. an
-  //   owned content defect refuses every stop, as a boot past its cap does: the clone can repair it
+  //   owned content defect refuses every stop, as a boot past its limit does: the clone can repair it
   const isHoldOwed =
     isOver ||
     isDefected ||
@@ -350,7 +350,7 @@ const invokeRolesCostForAll = async (): Promise<void> => {
     plan: getOneRoleModMarkForRoleDir({ roleDir: dirname(one.pathToSpec) }),
   }));
   marks.forEach(({ one, plan }) => {
-    // a modded role's line carries the mark of what its mod does; a defective one, a 👉 tag
+    // a modded role's line carries the [~] modded tag of what its mod does; a defective one, a 👉 tag
     const tagDefects = asRoleContentDefectRowTag({
       defects,
       roleDir: asRoleDirRelOfSpec({ pathToSpec: one.pathToSpec, cwd }),
@@ -430,9 +430,14 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
       const told = await emitBootCost({ opts });
       if (!told || ofBootAlone.length > 0) return;
 
-      // a boot is read below the folder it is asked in; skills run in a worktree, so elsewhere the boot is all
-      const isAtRoot = existsSync(join(process.cwd(), '.git'));
-      if (!isAtRoot && opts.since === undefined) return;
+      // a boot is read below the folder it is asked in; skills run in a worktree, found from any dir of it.
+      //   outside every repo there is none, and the one line says so, with or without `--since`
+      if ((await getGitRepoRootOrNull({ from: process.cwd() })) === null) {
+        console.log(
+          '🫧 no repo here, so the skills of its roles are not costed',
+        );
+        return;
+      }
 
       // loaded once it is asked for: the hook that checks each boot at each stop needs none of it
       // .note = each readout of the boot ends blank, so no line is owed between the two halves

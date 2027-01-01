@@ -45,7 +45,7 @@ export const asHookDiscoveryFaultLines = (input: {
         ...(slugs.length > 0
           ? [
               `hooks left as they were = ${slugs.join(', ')}`,
-              `fix = rhx upgrade --roles ${slugs.join(' ')}`,
+              `solve = rhx upgrade --roles ${slugs.join(' ')}`,
             ]
           : []),
       ],
@@ -64,7 +64,10 @@ const asNodeOfFault = (input: {
 
   // the first line alone: node lists each file that asked for a module below it
   if (packageAbsent === null)
-    return `${head}: ${asErrorClassText({ error: fault.error }).split('\n')[0] ?? ''}`;
+    return {
+      text: head,
+      below: [asErrorClassText({ error: fault.error }).split('\n')[0] ?? ''],
+    };
   return {
     text: head,
     below: [
@@ -72,11 +75,11 @@ const asNodeOfFault = (input: {
       ...(fault.hooks === 'spared'
         ? [
             'meanwhile, its hooks stay as they were, and those of each sound role bind',
-            `fix = ${installer} install`,
+            `solve = ${installer} install`,
           ]
         : [
             'meanwhile, it has no hooks, since package.json does not ask for it; those of each sound role bind',
-            `fix = ask for it in package.json, then ${installer} install; or drop the role, by rhx init --roles -${roleSlug}`,
+            `solve = ask for it in package.json, then ${installer} install; or drop the role, by rhx init --roles -${roleSlug}`,
           ]),
     ],
   };

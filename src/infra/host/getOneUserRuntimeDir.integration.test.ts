@@ -1,3 +1,5 @@
+import { given, then, when } from 'test-fns';
+
 import { getOneUserRuntimeDir } from './getOneUserRuntimeDir';
 
 const TEST_CASES = [
@@ -26,9 +28,14 @@ describe('getOneUserRuntimeDir', () => {
   };
   afterEach(() => setEnv(before));
 
-  for (const one of TEST_CASES)
-    test(one.description, () => {
-      setEnv(one.given);
-      expect(getOneUserRuntimeDir()).toEqual(one.expect);
-    });
+  TEST_CASES.forEach((one, index) =>
+    given(`[case${index + 1}] XDG_RUNTIME_DIR: ${one.description}`, () => {
+      when('[t0] the runtime dir is asked', () => {
+        then('it is the one of the user', () => {
+          setEnv(one.given);
+          expect(getOneUserRuntimeDir()).toEqual(one.expect);
+        });
+      });
+    }),
+  );
 });

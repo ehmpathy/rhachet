@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { now } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -52,7 +53,10 @@ const quarantine = async (
   process.env = { ...envWas, ...scene.env };
   try {
     const tree = genMechTreeDir({ gitroot: scene.gitroot });
-    if (!tree) throw new Error('no runtime dir');
+    if (!tree)
+      throw new MalfunctionError('no runtime dir for this worktree', {
+        gitroot: scene.gitroot,
+      });
     const reach = { skill: HELLO, trigg: of.trigg, clone: null };
     const reason = 'it eats the disk';
     const by = { actor: null, clone: null };
@@ -173,16 +177,22 @@ describe('hooks.dispatch, each rule under its gate', () => {
   });
 
   given('[case2] a budget of half a second', () => {
-    const scene = useDispatch('dispatch-wall', { own: WALL });
+    // a repo for each form, so the first breach of each is its first strike
+    const scenes = {
+      onBrain: useDispatch('dispatch-wall-onbrain', { own: WALL }),
+      triggs: useDispatch('dispatch-wall-triggs', { own: WALL }),
+    };
+    const scene = scenes.onBrain;
 
     for (const form of ['onBrain', 'triggs'] as const)
       when(`[t0] a guard declared under ${form} is past it`, () => {
         then(
           'the call is denied, in our words, with what would pass',
           async () => {
-            const said = await scene.fire({
+            const ofForm = scenes[form];
+            const said = await ofForm.fire({
               rules: [
-                scene.ruleOfSkill({
+                ofForm.ruleOfSkill({
                   name: 'say.hello',
                   does: 'sleep 30',
                   form,
@@ -191,8 +201,8 @@ describe('hooks.dispatch, each rule under its gate', () => {
             });
             expect(said.code).toEqual(2);
             expect(said.wallMs).toBeLessThan(10_000);
-            expect(asStable(scene, said.stderr)).toMatchSnapshot();
-            expect(scene.getAllPids()).toEqual([]);
+            expect(asStable(ofForm, said.stderr)).toMatchSnapshot();
+            expect(ofForm.getAllPids()).toEqual([]);
           },
         );
       });
@@ -548,13 +558,19 @@ describe('hooks.dispatch, each rule under its gate', () => {
 
     // .note = both at once, since each takes the whole span of an event
     const said = useBeforeAll(async () => {
-      const amid = scene.amid.fire({ rules: rulesOf(scene.amid) });
+      const dispatcher: number[] = [];
+      const amid = scene.amid.fire({
+        rules: rulesOf(scene.amid),
+        onSpawn: (pid) => dispatcher.push(pid),
+      });
       const early = scene.early.fire({ rules: rulesOf(scene.early) });
       await getUntilSo(() => existsSync(pathOfBegan(scene.amid)));
 
-      // its gate alone: the guard's may be at work still, and one stopped there would deny naught
-      for (const pid of getAllGatesOf(scene.amid, HELLO))
-        process.kill(pid, 'SIGSTOP');
+      // its gate alone: the guard's may be at work still, and one stopped there would deny naught. the gate is
+      //   one of those that the dispatcher we fired began, so no process of anyone else can be the one stopped
+      const gates = getAllGatesOf(scene.amid, HELLO);
+      for (const pid of dispatcher.flatMap((root) => getAllBelow(root)))
+        if (gates.includes(pid)) process.kill(pid, 'SIGSTOP');
       return { amid: await amid, early: await early };
     });
 
@@ -750,6 +766,27 @@ describe('hooks.dispatch, each rule under its gate', () => {
     });
   });
 });
+
+/** each process that has the one of `root` as an ancestor, by the parent of each in /proc */
+const getAllBelow = (root: number): number[] => {
+  const parents = readdirSync('/proc')
+    .filter((name) => /^\d+$/.test(name))
+    .flatMap((name) => {
+      const stat = getFileContentOrNull({ path: `/proc/${name}/stat` });
+      if (!stat) return [];
+
+      // `pid (comm) status ppid`: comm may have spaces and parens in it, so it is read past the last paren
+      const parent = Number(
+        stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1],
+      );
+      return Number.isNaN(parent) ? [] : [{ pid: Number(name), parent }];
+    });
+  const below = [root];
+  for (const one of below)
+    for (const { pid, parent } of parents)
+      if (parent === one && !below.includes(pid)) below.push(pid);
+  return below.slice(1);
+};
 
 /** each gate that is alive for this repo, by the worktree on its command line; or those of one skill alone */
 const getAllGatesOf = (scene: Scene, skill?: string): number[] =>

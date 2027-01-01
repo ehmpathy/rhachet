@@ -12,9 +12,8 @@ import type { MechBudgetChosen } from '@src/domain.operations/mech/budget/getAll
 import type { MechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { getOneMechLimitsFitted } from '@src/domain.operations/mech/budget/getOneMechLimitsFitted';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
-import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 
-import { asBoxSlowedMs } from './asBoxSlowedMs';
+import { asBoxSlowed } from './asBoxSlowed';
 import { asMechFigureOfAmount } from './asMechFigureOfAmount';
 import type { MechCostTallied } from './genMechCostTally';
 import type { MechKeeperFound } from './getAllMechKeepersOfRoles';
@@ -175,10 +174,10 @@ const asKeyOfInvocations = (input: {
   const most = sorted.at(-1);
   if (most === undefined) return null;
   const isRate = MECH_BUDGET_KEYS[key].answer === 'spread';
-  const slowedMs =
+  const slowed =
     key === 'iron.cpu.rate' || key === 'iron.disk.rate'
-      ? (tally.slowedMs[key] ?? 0)
-      : 0;
+      ? (tally.slowed[key] ?? 'PT0S')
+      : 'PT0S';
   return {
     key,
     of: 'invocation',
@@ -188,7 +187,7 @@ const asKeyOfInvocations = (input: {
       seen: asMechFigureOfAmount({ key, amount: most }),
       neverPast: null,
     },
-    slowed: isRate ? asIsoDurationOfMs({ ms: slowedMs }) : null,
+    slowed: isRate ? slowed : null,
   };
 };
 
@@ -222,10 +221,7 @@ const asKeyOfBox = (input: {
         ? asMechFigureOfAmount({ key, amount: asP95({ sorted: nows }) })
         : null,
     max,
-    slowed:
-      key === 'iron.cpu.rate'
-        ? asIsoDurationOfMs({ ms: asBoxSlowedMs({ looks }) })
-        : null,
+    slowed: key === 'iron.cpu.rate' ? asBoxSlowed({ looks }) : null,
   };
 };
 

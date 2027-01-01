@@ -1,4 +1,5 @@
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
+import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 
 /**
  * .what = the command that lifts one quarantine, whole, for a person to paste
@@ -14,7 +15,9 @@ export const asMechQuarantineDelCall = (input: {
     'rhx roles mech quarantine del',
     ...(skill === null ? [] : [`--skill ${skill}`]),
     ...(trigg === null ? [] : [`--trigg ${trigg}`]),
-    ...(clone === null ? [] : [`--clone @:${clone}`]),
+    ...(clone === null
+      ? []
+      : [`--clone ${asCloneAddressHuman({ slug: null, serial: clone })}`]),
     ...(tree === null ? ['--scope grove'] : []),
     '--mode apply',
   ].join(' ');

@@ -3,7 +3,7 @@ import { asIsoTimeStamp, type IsoDuration } from 'iso-time';
 import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
 
 import { asBoxCpuRise } from './asBoxCpuRise';
-import { asBoxSlowedMs } from './asBoxSlowedMs';
+import { asBoxSlowed } from './asBoxSlowed';
 
 /** a look at a box, at a time of one day; its cpu and its slowed span are since its node was made */
 const genLook = (input: {
@@ -86,7 +86,7 @@ describe('asBoxCpuRise', () => {
   );
 });
 
-describe('asBoxSlowedMs', () => {
+describe('asBoxSlowed', () => {
   test('each node from its own start: the last less the first, in all', () => {
     const looks = [
       genLook({ at: '14:00:00', slowed: 'PT10S' }),
@@ -95,11 +95,11 @@ describe('asBoxSlowedMs', () => {
       genLook({ at: '15:05:00', node: 'b', slowed: 'PT3S' }),
       genLook({ at: '16:00:00', node: 'c' }),
     ];
-    expect(asBoxSlowedMs({ looks })).toEqual(7_000);
+    expect(asBoxSlowed({ looks })).toEqual('PT7S');
   });
   test('one look alone is no rise', () => {
     const looks = [genLook({ at: '14:00:00', slowed: 'PT10S' })];
-    expect(asBoxSlowedMs({ looks })).toEqual(0);
-    expect(asBoxSlowedMs({ looks: [] })).toEqual(0);
+    expect(asBoxSlowed({ looks })).toEqual('PT0S');
+    expect(asBoxSlowed({ looks: [] })).toEqual('PT0S');
   });
 });

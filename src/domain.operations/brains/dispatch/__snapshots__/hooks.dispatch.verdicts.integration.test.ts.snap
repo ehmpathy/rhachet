@@ -15,3 +15,23 @@ exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it whe
    └─ why = it went past its budget, \`time.wall\`
 "
 `;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t6] by skill-full then: it is one line, and says that no one is struck 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since its skill is full, and no room came up in time · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t7] by role-full then: it is one line, and says that no one is struck 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t8] by repo-full then: it is one line, and says that no one is struck 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since this repo is full, and no room came up in time · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t9] it is turned away for a cause it has no words for then: it is one line, with the cause as it came 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since it was turned away, \`tide-out\` · no one is struck
+"
+`;

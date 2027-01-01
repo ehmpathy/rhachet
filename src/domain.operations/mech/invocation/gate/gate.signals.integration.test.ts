@@ -1,4 +1,4 @@
-import { ConstraintError } from 'helpful-errors';
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { toMilliseconds } from 'iso-time';
 import type { IPty } from 'node-pty';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
@@ -101,7 +101,8 @@ const wait = (ms: number): Promise<void> =>
 const getOneRecordOnce = async (gate: Gate): Promise<MechInvocationRecord> => {
   await getUntilSo(() => gate.getAllRecords().length > 0);
   const [record] = gate.getAllRecords();
-  if (!record) throw new Error('no record');
+  if (!record)
+    throw new MalfunctionError('no record', { slug: gate.repo.gitroot });
   return record;
 };
 
@@ -153,9 +154,14 @@ describe('mech.gate, at a terminal', () => {
 
         // the same call again, right away
         await getUntilSo(
-          () =>
-            gate.getRoom({ skill: HELLO, trigg: 'call', role: '.this/any' })
-              .skill === '1',
+          async () =>
+            (
+              await gate.getRoomAsync({
+                skill: HELLO,
+                trigg: 'call',
+                role: '.this/any',
+              })
+            ).skill === '1',
         );
         const again = await gate.invoke({ does: 'exit 0' });
         expect(again.verdicts).toEqual(['began', 'ended']);

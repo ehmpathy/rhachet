@@ -165,6 +165,15 @@ describe('getAllHooksOfLinkedRolesForClaudeCode', () => {
         then('that role is told, and no other', () => {
           expect(scene.authorsOfFaults).toEqual(['repo=ghost/role=phantom']);
         });
+
+        then(
+          'its fault is no silent absence: it carries the error of the package that will not load',
+          () => {
+            const [fault] = scene.union?.faults ?? [];
+            expect(fault?.error).toBeInstanceOf(Error);
+            expect(fault?.error.message).toContain('rhachet-roles-ghost');
+          },
+        );
       });
     },
   );

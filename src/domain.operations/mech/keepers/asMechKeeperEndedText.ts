@@ -38,7 +38,7 @@ export const asMechKeeperEndedText = (input: {
         `skill = ${skill}`,
         `at = ${occurredAt}`,
         `strike = none, since ${name} was not at fault`,
-        `fix = ${fix}`,
+        `solve = ${fix}`,
       ],
       indent: '   ',
     }),

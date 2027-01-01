@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
 import { genSampleCgroupNode } from '@src/.test/infra/genSampleCgroupNode';
@@ -25,7 +26,11 @@ const askFrom = (input: {
     process.execPath,
     program,
   ]);
-  if (child.status !== 0) throw new Error(child.stderr.toString('utf8'));
+  if (child.status !== 0)
+    throw new MalfunctionError('the process did not say where it is', {
+      status: child.status,
+      stderr: child.stderr.toString('utf8'),
+    });
   return JSON.parse(child.stdout.toString('utf8'));
 };
 

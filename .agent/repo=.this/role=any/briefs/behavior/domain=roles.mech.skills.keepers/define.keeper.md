@@ -44,7 +44,7 @@ polls on a clock" or "it listens for local events" names a cron or a sock, not a
 once this repo writes `.agent/budget.mech.yml`, a budget reaches every skill, so what a package's skill leaves alive is ended, and the
 skill struck on `orphan`. `git.commit.set --push` leaves the watch on the pull, and `browser.start` a browser. three in an hour quarantine it.
 
-1. before you write that file, run `rhx roles mech cost`: it marks each skill that left a process, says which program, and prints the mod below
+1. before you write that file, run `rhx roles mech cost`: it calls out each skill that left a process, says which program, and prints the mod below
 2. where you didn't, the first strike's message says the same, and two strikes are left. its invoker reads it; where a hook, a cron, or a sock ran the skill, the next stop tells it,
    once; a stop hook's, that same stop. no stop speaks of it before that
 3. where the process isn't meant to live on, mend the skill. for one that is, write the mod:

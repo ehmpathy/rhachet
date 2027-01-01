@@ -11,7 +11,7 @@ term.synonyms.forbidden:
 
 ## .what
 
-**the group of budget keys that cap the shape of a mech's process trees.** each invocation is one tree: the
+**the group of budget keys that limit the shape of a mech's process trees.** each invocation is one tree: the
 process its call starts is the root, and every process and thread it starts lives under it. two
 keys, both in tasks:
 

@@ -965,5 +965,48 @@ describe('invokeInit (integration)', () => {
         },
       );
     });
+
+    when('[t5] the brain-cli sits below the version floor', () => {
+      then(
+        'the init goes on, writes no boot for it, and has the next stop told [i020]',
+        async () => {
+          const repoPath = genRepoForInit({ slug: 'init-gate-floor' });
+          const binDir = join(repoPath, '.stub-bin');
+          mkdirSync(binDir, { recursive: true });
+          writeFileSync(
+            join(binDir, 'claude'),
+            '#!/usr/bin/env bash\necho "2.1.276 (Claude Code)"\n',
+            { mode: 0o755 },
+          );
+          const pathBefore = process.env.PATH;
+          process.env.PATH = `${binDir}:/usr/bin:/bin`;
+          try {
+            await program.parseAsync(['init', '--roles', 'mechanic'], {
+              from: 'user',
+            });
+          } finally {
+            process.env.PATH = pathBefore;
+          }
+          expect(exitSpy).not.toHaveBeenCalled();
+          const said = errorSpy.mock.calls
+            .flatMap(([line]) => [String(line)])
+            .join('\n');
+          expect(said).toContain('below the floor');
+          expect(said).toContain('2.1.276');
+          expect(
+            existsSync(join(repoPath, REPO_ACTOR_BRAIN_DIR_REL, 'boot.md')),
+          ).toBe(false);
+
+          const { tree, runtime } = genMechTreePlaces({ gitroot: repoPath });
+          const told = daoMechNotice.get
+            .all({ place: { tree: tree.tree, runtime } })
+            .flatMap(({ notice }) =>
+              notice.kind === 'init-failed' ? [notice.text] : [],
+            );
+          expect(told).toHaveLength(1);
+          expect(told[0]).toContain('below the floor');
+        },
+      );
+    });
   });
 });

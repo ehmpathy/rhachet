@@ -1,3 +1,5 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import {
   genSampleRepoWithMechs,
   SAMPLE_MECH_FILES,
@@ -216,70 +218,136 @@ const getMods = ({ gitroot }: Repo) =>
   getAllMechModsOfRepo({ gitroot, refs: getAllRoleRefsWithDir({ gitroot }) });
 
 describe('getAllMechManifestsOfRepo', () => {
-  CASES.forEach((thisCase) =>
-    test(`a package's role: ${thisCase.description}`, () => {
-      const read = getSurfer(genCase(thisCase));
-      expect({
-        word: read.word,
-        files: read.files,
-        owners: read.faults.flatMap((fault) => [fault.owner]),
-      }).toEqual(thisCase.expect);
+  CASES.forEach((thisCase, index) =>
+    given(
+      `[case${index + 1}] a package's role: ${thisCase.description}`,
+      () => {
+        const read = useBeforeAll(async () => getSurfer(genCase(thisCase)));
+
+        when('[t0] its manifests are read', () => {
+          then(
+            'its word, its files, and its faults are as the case says',
+            () => {
+              expect({
+                word: read.word,
+                files: read.files,
+                owners: read.faults.flatMap((fault) => [fault.owner]),
+              }).toEqual(thisCase.expect);
+            },
+          );
+        });
+      },
+    ),
+  );
+
+  CASES_OF_MODS.forEach((thisCase, index) =>
+    given(`[case${index + 20}] a mod: ${thisCase.description}`, () => {
+      const read = useBeforeAll(async () => getMods(genCase(thisCase)));
+
+      when('[t0] its mods are read', () => {
+        then(
+          'what they are over, and their faults, are as the case says',
+          () => {
+            expect({
+              over: read.mods.flatMap((mod) => [mod.ref.repo]),
+              faults: read.faults.length,
+            }).toEqual(thisCase.expect);
+          },
+        );
+      });
     }),
   );
 
-  CASES_OF_MODS.forEach((thisCase) =>
-    test(`a mod: ${thisCase.description}`, () => {
-      const { mods, faults } = getMods(genCase(thisCase));
-      expect({
-        over: mods.flatMap((mod) => [mod.ref.repo]),
-        faults: faults.length,
-      }).toEqual(thisCase.expect);
-    }),
-  );
+  given('[case40] each case above', () => {
+    const words = useBeforeAll(async () => {
+      const told = [
+        ...CASES.flatMap((thisCase) => [
+          { thisCase, faults: getSurfer(genCase(thisCase)).faults },
+        ]),
+        ...CASES_OF_MODS.flatMap((thisCase) => [
+          { thisCase, faults: getMods(genCase(thisCase)).faults },
+        ]),
+      ];
+      return {
+        lines: told.flatMap(({ thisCase, faults }) =>
+          faults.flatMap((fault) => [
+            `${thisCase.description}\n  ${fault.file}:${fault.line ?? '-'} · ${fault.what}\n  meanwhile: ${fault.binds}`,
+          ]),
+        ),
+      };
+    });
 
-  test('each fault as its reader gets it, with one cure', () => {
-    const told = [
-      ...CASES.flatMap((thisCase) => [
-        { thisCase, faults: getSurfer(genCase(thisCase)).faults },
-      ]),
-      ...CASES_OF_MODS.flatMap((thisCase) => [
-        { thisCase, faults: getMods(genCase(thisCase)).faults },
-      ]),
-    ];
-    const words = told.flatMap(({ thisCase, faults }) =>
-      faults.flatMap((fault) => [
-        `${thisCase.description}\n  ${fault.file}:${fault.line ?? '-'} · ${fault.what}\n  meanwhile: ${fault.binds}`,
-      ]),
-    );
-    expect(words).toHaveLength(9);
-    expect(words.join('\n\n')).toMatchSnapshot();
+    when('[t0] each fault is told', () => {
+      then('each is as its reader gets it, with one cure', () => {
+        expect(words.lines).toHaveLength(9);
+        expect(words.lines.join('\n\n')).toMatchSnapshot();
+      });
+    });
   });
 
-  test("this repo's own role: with no `boot.yml` it counts, and is never gone", () => {
-    const repo = genCase({ files: { own: SOUND } });
+  given("[case41] this repo's own role, with a file", () => {
+    const repo = useBeforeAll(async () => genCase({ files: { own: SOUND } }));
     const wordOf = () =>
       getAllMechManifestsOfRepo(repo).roles.find(
         ({ ref }) => ref.repo === '.this',
       )?.status.word;
-    expect(wordOf()).toEqual('read');
-    repo.put('own', null);
-    expect(wordOf()).toEqual('none');
+
+    when('[t0] it is read', () => {
+      then('with no `boot.yml` it counts, and is read', () => {
+        expect(wordOf()).toEqual('read');
+      });
+    });
+
+    when('[t1] its file is taken out', () => {
+      beforeAll(() => repo.put('own', null));
+
+      then('it is never gone: it is none', () => {
+        expect(wordOf()).toEqual('none');
+      });
+    });
   });
 
-  test("this repo's own role whose file is a link that leads nowhere: unread", () => {
-    const repo = genCase({ files: {} });
-    symlinkSync('gone.yml', join(repo.gitroot, SAMPLE_MECH_FILES.own));
-    const [first] = getAllMechManifestsOfRepo(repo).roles;
-    expect(first?.ref).toEqual({ repo: '.this', role: 'any' });
-    expect(first?.status.word).toEqual('unread');
-  });
+  given(
+    "[case42] this repo's own role whose file is a link that leads nowhere",
+    () => {
+      const first = useBeforeAll(async () => {
+        const repo = genCase({ files: {} });
+        symlinkSync('gone.yml', join(repo.gitroot, SAMPLE_MECH_FILES.own));
+        return { first: getAllMechManifestsOfRepo(repo).roles[0] };
+      });
 
-  test("the repo's own file: read, none, and cut short", () => {
-    const repo = genCase({ files: { repo: SOUND } });
-    expect(getAllMechManifestsOfRepo(repo).repo?.lost).toEqual('none');
-    repo.put('repo', SLIP);
-    expect(getAllMechManifestsOfRepo(repo).repo?.lost).toEqual('whole');
-    repo.put('repo', null);
-    expect(getAllMechManifestsOfRepo(repo).repo).toBeNull();
+      when('[t0] it is read', () => {
+        then('the role is this repo, any, and unread', () => {
+          expect(first.first?.ref).toEqual({ repo: '.this', role: 'any' });
+          expect(first.first?.status.word).toEqual('unread');
+        });
+      });
+    },
+  );
+
+  given("[case43] the repo's own file, sound", () => {
+    const repo = useBeforeAll(async () => genCase({ files: { repo: SOUND } }));
+
+    when('[t0] it is read', () => {
+      then('none of it is lost', () => {
+        expect(getAllMechManifestsOfRepo(repo).repo?.lost).toEqual('none');
+      });
+    });
+
+    when('[t1] it is cut short', () => {
+      beforeAll(() => repo.put('repo', SLIP));
+
+      then('the whole of it is lost', () => {
+        expect(getAllMechManifestsOfRepo(repo).repo?.lost).toEqual('whole');
+      });
+    });
+
+    when('[t2] it is taken out', () => {
+      beforeAll(() => repo.put('repo', null));
+
+      then('there is none', () => {
+        expect(getAllMechManifestsOfRepo(repo).repo).toBeNull();
+      });
+    });
   });
 });

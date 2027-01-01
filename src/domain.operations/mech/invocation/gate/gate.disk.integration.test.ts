@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -315,8 +316,8 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
       then('it is slowed, never ended, and its record says so', async () => {
         const said = await gate.invoke({ does: fill({ name: 'a', mib: 8 }) });
         expect(said).toMatchObject(ENDED);
-        expect(said.wallMs).toBeGreaterThan(700);
-        expect(said.wallMs).toBeLessThan(3000);
+        expect(toMilliseconds(said.wall)).toBeGreaterThan(700);
+        expect(toMilliseconds(said.wall)).toBeLessThan(3000);
         const [record] = gate.getAllRecords();
         const slowed = record?.report?.slowed.byBudget['iron.disk.rate'];
         expect(slowed).toMatch(/^PT0\.[5-8]/);
@@ -347,7 +348,7 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
       then('it is ended at that wall', async () => {
         const said = await gate.invoke({ does: fill({ name: 'a', mib: 64 }) });
         expect(said).toMatchObject(fullOf('time.wall'));
-        expect(said.wallMs).toBeLessThan(1500);
+        expect(toMilliseconds(said.wall)).toBeLessThan(1500);
       });
     });
     when('[t1] it waits for a scan that takes long', () => {
@@ -368,7 +369,7 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
           await getUntilSo(() => isLocked(join(counts, name)));
           const said = await gate.invoke({ does: fill({ name: 'b', mib: 2 }) });
           expect(said).toMatchObject(fullOf('time.wall'));
-          expect(said.wallMs).toBeLessThan(1500);
+          expect(toMilliseconds(said.wall)).toBeLessThan(1500);
         } finally {
           if (lock.pid) process.kill(-lock.pid, 'SIGKILL');
         }

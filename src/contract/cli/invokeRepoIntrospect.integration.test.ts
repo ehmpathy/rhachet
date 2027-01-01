@@ -109,6 +109,11 @@ exports.getRoleRegistry = () => registry;
     });
 
     const program = new Command('rhachet');
+    /**
+     * .mock = console.log, a spy that keeps each line and prints none
+     * .why = the command tells its steps on stdout, and a test reads what it told
+     * .real = the words and their order are the command's own; only the print is left out
+     */
     const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
 
     beforeEach(() => {
@@ -555,6 +560,7 @@ exports.getRoleRegistry = () => registry;
         expect(error?.message).toContain('by 1 fault in 1 role');
         expect(error?.message).toContain('boot.yml');
         expect(existsSync(pathToYml)).toBe(false);
+        expect(error?.message).toMatchSnapshot('no-boot-yml-error');
       });
     });
 
@@ -664,6 +670,11 @@ exports.getRoleRegistry = () => registry;
 
     when('[t15] a role whose boot payload exceeds its declared budget', () => {
       const pathToSpec = resolve(testDir, 'src/roles/mechanic/boot.yml');
+      /**
+       * .mock = console.error, a spy that keeps each line and prints none
+       * .why = a refusal may tell its cause on stderr, and a run of this suite is no place for it
+       * .real = the words and their order are the command's own; only the print is held back
+       */
       const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       beforeEach(() => {

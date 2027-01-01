@@ -261,7 +261,7 @@ export const ROLES_REFUSED: {
 /**
  * .what = four roles, three of them with ten faults between them
  */
-export const ROLES_OF_TEN_FAULTS: TestRoleOfPackage[] = [
+export const ROLES_OF_ELEVEN_FAULTS: TestRoleOfPackage[] = [
   {
     slug: 'surfer',
     files: asFilesWithBoot({}),

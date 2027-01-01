@@ -48,14 +48,14 @@ rhachet provides multiple entry points for optimal load times:
 
 | entry point        | what                                | when to use                              |
 | ------------------ | ----------------------------------- | ---------------------------------------- |
-| `rhachet`          | full SDK                            | you want it all, from one import         |
+| `rhachet`          | full sdk                            | you want it all, from one import         |
 | `rhachet/brains`   | brain objects + operations          | brain discovery, context creation        |
 | `rhachet/actors`   | actor + role objects + operations   | actor creation, role operations          |
 
 ## lightweight imports
 
 ```ts
-// full SDK — loads all modules
+// full sdk — loads all modules
 import { genActor, genContextBrain, RoleRegistry } from 'rhachet';
 
 // brain-focused — loads only brain-related code

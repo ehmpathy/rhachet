@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`execRoleLink (integration) given: a role with briefs, skills, and inits when: [t0] execRoleLink is called then: stdout matches snapshot 1`] = `
+exports[`execRoleLink (integration) given: a role with briefs, skills, and inits when: [t0] execRoleLink is called then: the report it gives matches snapshot 1`] = `
 "📚 link role repo=ehmpathy/role=mechanic
    ├─ links
    │  ├─ + .agent/readme.md

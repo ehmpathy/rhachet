@@ -82,7 +82,7 @@ if [[ "$VIA" == "key" || "$VIA" == "both" ]]; then
   KEY="$(rhx keyrack get --owner ehmpath --env test --key ANTHROPIC_API_KEY --value 2>/dev/null || :)"
   if [[ -z "$KEY" ]]; then
     echo "✋ ConstraintError: ehmpathy.test.ANTHROPIC_API_KEY is not unlocked" >&2
-    echo "   └─ fix: rhx keyrack unlock --owner ehmpath --env test" >&2
+    echo "   └─ solve = rhx keyrack unlock --owner ehmpath --env test" >&2
     exit 2
   fi
   export ANTHROPIC_API_KEY="$KEY"
@@ -130,9 +130,7 @@ if [[ "$MODE" == "interactive" ]]; then
   REPLY="$(printf '%s' "$OUT" | jq -r '.tail // empty' 2>/dev/null | tr -s ' \r\n' ' ' | tail -c 240)"
 fi
 
-echo "🐢 heres the wave..."
-echo ""
-echo "🐚 claude.auth.credit.probe --via $VIA --mode $MODE"
+echo "🔧 claude.auth.credit.probe --via $VIA --mode $MODE"
 echo "   ├─ claude = $VERSION"
 echo "   ├─ credential = $CRED"
 echo "   ├─ banner = $BANNER"

@@ -6,7 +6,7 @@
 # .note = the end of a gate's words, after `began` and with no outcome, is a gate that died. so no read here has a
 #   clock of its own: the watchdog over the gates ends one that is stuck, and its end is heard
 
-__rhx_dispatch_functions+=(__rhx_dispatch_now __rhx_dispatch_gate_found __rhx_dispatch_dirs_made __rhx_dispatch_pipes_made __rhx_dispatch_gates_started __rhx_dispatch_gates_watched __rhx_dispatch_gate_lacks __rhx_dispatch_is_marked __rhx_dispatch_marker_lift __rhx_dispatch_is_refused __rhx_dispatch_gates_begun __rhx_dispatch_gates_over __rhx_dispatch_words_heard __rhx_dispatch_rules_watched __rhx_dispatch_rules_over __rhx_dispatch_unwatched_told)
+__rhx_dispatch_functions+=(__rhx_dispatch_now __rhx_dispatch_gate_found __rhx_dispatch_dirs_made __rhx_dispatch_pipes_made __rhx_dispatch_gates_started __rhx_dispatch_gates_watched __rhx_dispatch_gate_lacks __rhx_dispatch_has_marker __rhx_dispatch_marker_lift __rhx_dispatch_is_refused __rhx_dispatch_gates_begun __rhx_dispatch_gates_over __rhx_dispatch_words_heard __rhx_dispatch_rules_watched __rhx_dispatch_rules_over __rhx_dispatch_unwatched_told)
 
 # how long a word that goes with an outcome is waited for, and how long a program of rhachet's own may take, in
 #   seconds: `hookWordsWait` and `hookAidWait`
@@ -148,7 +148,7 @@ __rhx_dispatch_gate_lacks() {
 # .note = `[i009]`: a marker binds by its path alone, on a box with no gate too
 # .note = the narrowest first, and the same places, as the gate and `rhx` look: the worktree, this person's home, and
 #   the ram of this worktree, where one waits that a full disk would not take
-__rhx_dispatch_is_marked() {
+__rhx_dispatch_has_marker() {
   [[ -n "$__rhx_dispatch_trigg" && -n "${__rhx_dispatch_place[__rhx_dispatch_i]}" ]] || return 1
   __rhx_dispatch_mps=("$PWD/.agent/.cache/repo=rhachet/skill=mech/quarantine" "${HOME:-}/.rhachet/quarantine")
 
@@ -185,7 +185,7 @@ __rhx_dispatch_marker_lift() {
 # .note = the marker refuses by itself. `mech admit` counts it, puts it on record, and says why: with no answer from it
 #   the refusal stands. it lets a rule go only where that marker was lifted meanwhile
 __rhx_dispatch_is_refused() {
-  __rhx_dispatch_is_marked || return 1
+  __rhx_dispatch_has_marker || return 1
   if [[ -n "$__rhx_dispatch_aid" && -n "${__rhx_dispatch_role[__rhx_dispatch_i]}" ]]; then
     __rhx_dispatch_said=$(timeout -s KILL "$__rhx_dispatch_aid_wait" "$__rhx_dispatch_aid" mech admit --skill "${__rhx_dispatch_address[__rhx_dispatch_i]}" --trigg "hook://${__rhx_dispatch_trigg}" --invoke "${__rhx_dispatch_command[__rhx_dispatch_i]}" --role "${__rhx_dispatch_role[__rhx_dispatch_i]}" ${RHACHET_CLONE_SERIAL:+--clone "$RHACHET_CLONE_SERIAL"} < /dev/null 2> /dev/null)
     __rhx_dispatch_rs=$?

@@ -2,6 +2,7 @@ import {
   asIsoTimeStamp,
   type IsoDuration,
   type IsoTimeStamp,
+  toMilliseconds,
   toMillisecondsSinceEpoch,
 } from 'iso-time';
 
@@ -99,7 +100,9 @@ export const setMechInvocationsWalled = async (
     if (!isGiven || !wall) return [];
     const { slug, skill, trigg } = one;
     const ageMs =
-      uptimeMs === null ? null : Math.max(0, uptimeMs - one.bornAtMs);
+      uptimeMs === null
+        ? null
+        : Math.max(0, uptimeMs - toMilliseconds(one.born));
     return [
       {
         slug,

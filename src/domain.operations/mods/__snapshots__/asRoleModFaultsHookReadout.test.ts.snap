@@ -5,7 +5,7 @@ exports[`asRoleModFaultsHookReadout given: [case1] one refused mod with a fix wh
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: its not matches no file
-   │     └─ fix = point the not at a held path, or delete the line
+   │     └─ solve = point the not at a held path, or delete the line
    │
    └─ ask your human before you delete a mod
 "
@@ -16,7 +16,7 @@ exports[`asRoleModFaultsHookReadout given: [case2] a stray with a fix, and a cor
    ├─ ✋ ConstraintError: 2 mod faults, held at the first stop of each turn until cured
    │  ├─ .agent/repo=.mods/readme.md
    │  │  ├─ ✋ ConstraintError: a mods dir holds an entry that names no role
-   │  │  └─ fix = move it out of .agent/repo=.mods/
+   │  │  └─ solve = move it out of .agent/repo=.mods/
    │  │
    │  └─ role=surfer
    │     └─ 💥 MalfunctionError: the modded view record is unreadable
@@ -30,14 +30,14 @@ exports[`asRoleModFaultsHookReadout given: [case4] three stacked faults: a stray
    ├─ ✋ ConstraintError: 3 mod faults, held at the first stop of each turn until cured
    │  ├─ .agent/repo=.mods/readme.md
    │  │  ├─ ✋ ConstraintError: a mods dir holds an entry that names no role
-   │  │  └─ fix = move it out of .agent/repo=.mods/
+   │  │  └─ solve = move it out of .agent/repo=.mods/
    │  │
    │  ├─ role=lifeguard
    │  │  └─ 💥 MalfunctionError: the modded view record is unreadable
    │  │
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: its not matches no file
-   │     └─ fix = point the not at a held path, or delete the line
+   │     └─ solve = point the not at a held path, or delete the line
    │
    └─ ask your human before you delete a mod
 "

@@ -8,7 +8,7 @@ carries.
 
 | word | why not |
 |---|---|
-| `violation` | names the act, not the mark; no count implied |
+| `violation` | names the act, not what it adds up to; no count implied |
 | `penalty` | names a cost; a strike costs naught until the third |
 | `fault` | blames a cause; a strike records a measured value only |
 | `trip` | #888's word for one breach that quarantines at once |
@@ -23,5 +23,5 @@ the neighbours it excludes:
 - **cancel** — the invocation ended. a cancel under `budget.sum` leaves no strike
 - **quarantine** — what the third strike does
 
-as half of the pair with `spread` it keeps that one sense: the answer "strike" is the mark, and the
+as half of the pair with `spread` it keeps that one sense: the answer "strike" is the count against a skill, and the
 stop that comes with it.

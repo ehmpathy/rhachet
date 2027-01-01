@@ -107,23 +107,25 @@ const useReplay = (input: { slug: string; does: string; every: number }) =>
   });
 
 describe('mech.gate, what it costs beside what it saves', () => {
-  for (const [title, input, verdict] of [
+  (
     [
-      'leaves a loop alive, called each second',
-      {
-        slug: 'net-leaves',
-        does: "setsid bash -c 'while :; do bash -c :; sleep 0.13; done' < /dev/null > /dev/null 2>&1 & exit 0",
-        every: 1,
-      },
-      'ended',
-    ],
-    [
-      'never ends, called each 5 seconds',
-      { slug: 'net-spins', does: 'while :; do :; done', every: 5 },
-      'cancelled time.wall',
-    ],
-  ] as const)
-    given(`a skill that ${title}`, () => {
+      [
+        'leaves a loop alive, called each second',
+        {
+          slug: 'net-leaves',
+          does: "setsid bash -c 'while :; do bash -c :; sleep 0.13; done' < /dev/null > /dev/null 2>&1 & exit 0",
+          every: 1,
+        },
+        'ended',
+      ],
+      [
+        'never ends, called each 5 seconds',
+        { slug: 'net-spins', does: 'while :; do :; done', every: 5 },
+        'cancelled time.wall',
+      ],
+    ] as const
+  ).forEach(([title, input, verdict], index) =>
+    given(`[case${index + 1}] a skill that ${title}`, () => {
       const seen = useReplay(input);
       when(`[t0] ${SPAN_S} s have passed`, () => {
         then('with the watch, all of it counted in, less cpu is used', () => {
@@ -166,5 +168,6 @@ describe('mech.gate, what it costs beside what it saves', () => {
           }).toMatchObject({ isNear: true });
         });
       });
-    });
+    }),
+  );
 });

@@ -32,9 +32,10 @@ exports[`rhachet init given: [case4] repo with rhachet-roles packages installed 
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ test/tester [load]: Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test/dist/index.js'. Please verify that the package.json has a valid "main" entry
+   ├─ ✗ test/tester [load]
+   │  └─ Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test/dist/index.js'. Please verify that the package.json has a valid "main" entry
    ├─ hooks left as they were = test/tester
-   └─ fix = rhx upgrade --roles test/tester
+   └─ solve = rhx upgrade --roles test/tester
 
 🫧 no roles with hooks found
 

@@ -165,25 +165,28 @@ describe('asMechBreachText', () => {
         },
       ],
     ];
-    for (const [title, ask] of cases)
-      when(`it is ${title}`, () => {
+    cases.forEach(([title, ask], index) =>
+      when(`[t${index}] it is ${title}`, () => {
         then('it says what, how much, whose, and the cure', () => {
           expect(asClockTimesMasked(getText(ask))).toMatchSnapshot();
         });
-      });
+      }),
+    );
   });
 
   given('[case2] a limit of each layer', () => {
-    for (const from of [
-      'trigg',
-      'skill',
-      'role.per.default',
-      'repo.per.default',
-      'role.per.maximum',
-      'repo.per.maximum',
-      'repo.trigg',
-    ] as const)
-      when(`it is set by ${from}`, () => {
+    (
+      [
+        'trigg',
+        'skill',
+        'role.per.default',
+        'repo.per.default',
+        'role.per.maximum',
+        'repo.per.maximum',
+        'repo.trigg',
+      ] as const
+    ).forEach((from, index) =>
+      when(`[t${index}] it is set by ${from}`, () => {
         then('the last branch says where to raise it', () => {
           const texts = [HERE, PACKAGE].flatMap((home) => [
             getText({
@@ -199,11 +202,12 @@ describe('asMechBreachText', () => {
           expect(
             texts
               .flatMap((text) => text.split('\n'))
-              .filter((line) => /key =|fix =|raise|budget of its/.test(line))
+              .filter((line) => /key =|solve =|raise|budget of its/.test(line))
               .join('\n'),
           ).toMatchSnapshot();
         });
-      });
+      }),
+    );
   });
 
   given('[case3] what it left', () => {
@@ -228,16 +232,17 @@ describe('asMechBreachText', () => {
       ],
       ['a process, by a hook', { trigg: HOOK, procs: [PROC] }],
     ];
-    for (const [title, ask] of cases)
-      when(`it is ${title}`, () => {
+    cases.forEach(([title, ask], index) =>
+      when(`[t${index}] it is ${title}`, () => {
         then('it names each, and what would keep one up', () => {
           expect(getText({ told, ...ask })).toMatchSnapshot();
         });
-      });
+      }),
+    );
   });
 
   given('[case4] a hook that its address names by a hash alone', () => {
-    when('it breaches', () => {
+    when('[t0] it breaches', () => {
       then(
         'the command is told beside it, and a skill has no such line',
         () => {

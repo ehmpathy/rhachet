@@ -110,7 +110,7 @@ describe('rhachet init', () => {
           'hooks left as they were = broken-import/broken',
         );
         expect(result.stdout).toContain(
-          'fix = rhx upgrade --roles broken-import/broken',
+          'solve = rhx upgrade --roles broken-import/broken',
         );
       });
 
@@ -161,11 +161,15 @@ describe('rhachet init', () => {
       });
     });
 
-    when('[t1] init without --roles flag', () => {
+    when('[t1] init without --roles flag, in a repo that links no role yet', () => {
+      // a repo of its own: where `[t0]` linked a role, a bare init syncs it and prints no usage
+      const repoBare = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-roles-packages' }),
+      );
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: ['init'],
-          cwd: repo.path,
+          cwd: repoBare.path,
         }),
       );
 

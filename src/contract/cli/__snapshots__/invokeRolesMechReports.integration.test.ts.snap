@@ -21,6 +21,497 @@ exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree wit
    └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back"
 `;
 
+exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree with no invocation yet, and an empty ledger when: [t1] outside every repo then: it exits 2 and names the flag; with it, it answers: cost outside a repo 1`] = `
+"
+✋ ConstraintError: there is no repo here, so no worktree to read
+
+{
+  "hint": "run it in one. where a verb takes --scope, --scope grove reads every worktree on this box",
+  "cwd": "<tree>"
+}
+
+[args] node,rhachet,roles,mech,cost
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree with no invocation yet, and an empty ledger when: [t1] outside every repo then: it exits 2 and names the flag; with it, it answers: ledger outside a repo 1`] = `
+"
+✋ ConstraintError: there is no repo here, so no worktree to read
+
+{
+  "hint": "run it in one. where a verb takes --scope, --scope grove reads every worktree on this box",
+  "cwd": "<tree>"
+}
+
+[args] node,rhachet,roles,mech,ledger
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree with no invocation yet, and an empty ledger when: [t1] outside every repo then: it exits 2 and names the flag; with it, it answers: statistics outside a repo 1`] = `
+"
+✋ ConstraintError: there is no repo here, so no worktree to read
+
+{
+  "hint": "run it in one. where a verb takes --scope, --scope grove reads every worktree on this box",
+  "cwd": "<tree>"
+}
+
+[args] node,rhachet,roles,mech,statistics
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: a machine reads the same figures by field 1`] = `
+"{
+  "scope": {
+    "kind": "tree",
+    "tree": "<tree>",
+    "tree8": "<tree8>"
+  },
+  "span": {
+    "since": "<time>",
+    "until": "<time>",
+    "span": "P7D",
+    "shortFrom": "2026-12-30"
+  },
+  "mechs": [
+    {
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "trigg": "call",
+      "invoke": null,
+      "invocations": 3,
+      "refused": 1,
+      "unmeasured": 0,
+      "strikes": 0,
+      "leftIn": 0,
+      "looksNow": [],
+      "keeper": null,
+      "left": [],
+      "keys": [
+        {
+          "key": "time.wall",
+          "of": "invocation",
+          "budget": {
+            "from": "skill",
+            "value": "PT5S"
+          },
+          "p95": "PT4.21S",
+          "max": {
+            "seen": "PT4.21S",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": {
+            "kind": "near",
+            "share": 0.842
+          }
+        },
+        {
+          "key": "time.cpu",
+          "of": "invocation",
+          "budget": {
+            "from": "skill",
+            "value": "PT2S"
+          },
+          "p95": "PT0.61S",
+          "max": {
+            "seen": "PT0.61S",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": {
+            "kind": "far-above",
+            "times": 3.278688524590164
+          }
+        },
+        {
+          "key": "iron.cpu.rate",
+          "of": "invocation",
+          "budget": null,
+          "p95": "CORE 0.18",
+          "max": {
+            "seen": "CORE 0.18",
+            "neverPast": null
+          },
+          "slowed": "PT0S",
+          "callout": null
+        },
+        {
+          "key": "iron.ram.size",
+          "of": "invocation",
+          "budget": {
+            "from": "role.per.default",
+            "value": "MiB 512"
+          },
+          "p95": "MiB 40",
+          "max": {
+            "seen": "MiB 40",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": {
+            "kind": "far-above",
+            "times": 12.8
+          }
+        },
+        {
+          "key": "proc.width",
+          "of": "invocation",
+          "budget": null,
+          "p95": "TASK 1",
+          "max": {
+            "seen": "TASK 1",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "proc.depth",
+          "of": "invocation",
+          "budget": null,
+          "p95": "TASK 3",
+          "max": {
+            "seen": "TASK 3",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        }
+      ],
+      "unkept": []
+    },
+    {
+      "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+      "trigg": "call",
+      "invoke": null,
+      "invocations": 1,
+      "refused": 0,
+      "unmeasured": 0,
+      "strikes": 0,
+      "leftIn": 1,
+      "looksNow": [],
+      "keeper": null,
+      "left": [
+        {
+          "program": "bash tide.watch.sh",
+          "count": 1
+        }
+      ],
+      "keys": [
+        {
+          "key": "time.wall",
+          "of": "invocation",
+          "budget": null,
+          "p95": "PT2S",
+          "max": {
+            "seen": "PT2S",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "time.cpu",
+          "of": "invocation",
+          "budget": null,
+          "p95": "PT0.5S",
+          "max": {
+            "seen": "PT0.5S",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "iron.cpu.rate",
+          "of": "invocation",
+          "budget": null,
+          "p95": "CORE 0.25",
+          "max": {
+            "seen": "CORE 0.25",
+            "neverPast": null
+          },
+          "slowed": "PT0S",
+          "callout": null
+        },
+        {
+          "key": "iron.ram.size",
+          "of": "invocation",
+          "budget": null,
+          "p95": "MiB 40",
+          "max": {
+            "seen": "MiB 40",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "proc.width",
+          "of": "invocation",
+          "budget": null,
+          "p95": "TASK 1",
+          "max": {
+            "seen": "TASK 1",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "proc.depth",
+          "of": "invocation",
+          "budget": null,
+          "p95": "TASK 3",
+          "max": {
+            "seen": "TASK 3",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        }
+      ],
+      "unkept": []
+    },
+    {
+      "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+      "trigg": "cron://PT1H",
+      "invoke": "rhx wax.board",
+      "invocations": 1,
+      "refused": 0,
+      "unmeasured": 0,
+      "strikes": 1,
+      "leftIn": 0,
+      "looksNow": [],
+      "keeper": null,
+      "left": [],
+      "keys": [
+        {
+          "key": "time.wall",
+          "of": "invocation",
+          "budget": null,
+          "p95": "PT2S",
+          "max": {
+            "seen": "PT2S",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "time.cpu",
+          "of": "invocation",
+          "budget": null,
+          "p95": "PT2.2S",
+          "max": {
+            "seen": "PT2.2S",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "iron.cpu.rate",
+          "of": "invocation",
+          "budget": null,
+          "p95": "CORE 1.1",
+          "max": {
+            "seen": "CORE 1.1",
+            "neverPast": null
+          },
+          "slowed": "PT0S",
+          "callout": null
+        },
+        {
+          "key": "iron.ram.size",
+          "of": "invocation",
+          "budget": null,
+          "p95": "MiB 40",
+          "max": {
+            "seen": "MiB 40",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "proc.width",
+          "of": "invocation",
+          "budget": null,
+          "p95": "TASK 1",
+          "max": {
+            "seen": "TASK 1",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        },
+        {
+          "key": "proc.depth",
+          "of": "invocation",
+          "budget": null,
+          "p95": "TASK 3",
+          "max": {
+            "seen": "TASK 3",
+            "neverPast": null
+          },
+          "slowed": null,
+          "callout": null
+        }
+      ],
+      "unkept": []
+    }
+  ],
+  "sums": [
+    {
+      "owner": {
+        "kind": "role",
+        "role": {
+          "repo": ".this",
+          "role": "any"
+        }
+      },
+      "keys": [
+        {
+          "key": "iron.cpu.rate",
+          "budget": null,
+          "max": {
+            "seen": "CORE 2.1",
+            "neverPast": null
+          },
+          "sure": "least",
+          "counts": {
+            "what": "node"
+          }
+        },
+        {
+          "key": "iron.ram.size",
+          "budget": "GiB 4",
+          "max": {
+            "seen": "MiB 2970",
+            "neverPast": "MiB 3584"
+          },
+          "sure": "exact",
+          "counts": {
+            "what": "node"
+          }
+        },
+        {
+          "key": "iron.disk.size",
+          "budget": null,
+          "max": null,
+          "sure": "exact",
+          "counts": {
+            "what": "dirs",
+            "skills": []
+          }
+        },
+        {
+          "key": "iron.disk.rate",
+          "budget": null,
+          "max": null,
+          "sure": "least",
+          "counts": {
+            "what": "dirs",
+            "skills": []
+          }
+        },
+        {
+          "key": "proc.width",
+          "budget": null,
+          "max": {
+            "seen": "TASK 9",
+            "neverPast": null
+          },
+          "sure": "exact",
+          "counts": {
+            "what": "node"
+          }
+        }
+      ]
+    },
+    {
+      "owner": {
+        "kind": "repo"
+      },
+      "keys": [
+        {
+          "key": "iron.cpu.rate",
+          "budget": null,
+          "max": {
+            "seen": "CORE 2.1",
+            "neverPast": null
+          },
+          "sure": "least",
+          "counts": {
+            "what": "node"
+          }
+        },
+        {
+          "key": "iron.ram.size",
+          "budget": null,
+          "max": {
+            "seen": "MiB 2970",
+            "neverPast": "MiB 3584"
+          },
+          "sure": "exact",
+          "counts": {
+            "what": "node"
+          }
+        },
+        {
+          "key": "iron.disk.size",
+          "budget": null,
+          "max": null,
+          "sure": "exact",
+          "counts": {
+            "what": "dirs",
+            "skills": []
+          }
+        },
+        {
+          "key": "iron.disk.rate",
+          "budget": null,
+          "max": null,
+          "sure": "least",
+          "counts": {
+            "what": "dirs",
+            "skills": []
+          }
+        },
+        {
+          "key": "proc.width",
+          "budget": null,
+          "max": {
+            "seen": "TASK 9",
+            "neverPast": null
+          },
+          "sure": "exact",
+          "counts": {
+            "what": "node"
+          }
+        }
+      ]
+    }
+  ]
+}"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: a role that no one has is refused, with the nearest 1`] = `
+"
+✋ ConstraintError: no role here is surfr
+
+{
+  "hint": "\`rhx list\` shows each role that is linked here",
+  "near": [
+    "surfer"
+  ]
+}
+
+[args] node,rhachet,roles,mech,cost,--role,surfr
+"
+`;
+
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: each budget is beside what was used, and what to look at is marked 1`] = `
 "⚡ roles mech cost
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
@@ -67,6 +558,260 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    │  ├─ proc.width     = no budget.sum · max TASK 9
    │  └─ counted in = what its invocations called, and what its keepers keep up
    └─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t1] statistics is asked then: a machine reads the same by field, each figure apart 1`] = `
+"{
+  "scope": {
+    "kind": "tree",
+    "tree": "<tree>",
+    "tree8": "<tree8>"
+  },
+  "span": {
+    "since": "<time>",
+    "until": "<time>",
+    "span": "PT24H",
+    "shortFrom": null
+  },
+  "by": "skill",
+  "quarantined": [
+    {
+      "kind": "named",
+      "reach": {
+        "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+        "trigg": "cron://PT1H",
+        "tree": "<tree>",
+        "clone": null
+      },
+      "call": null,
+      "place": "tree",
+      "marker": "<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine/repo=surfschool/role=surfer/skill=wax.board/trigg=cron%3A%2F%2FPT1H/clone=all.json",
+      "order": {
+        "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+        "trigg": "cron://PT1H",
+        "tree": "<tree>",
+        "clone": null,
+        "set": {
+          "occurredAt": "<time>",
+          "by": {
+            "actor": null,
+            "clone": null
+          }
+        },
+        "grounds": {
+          "reason": "it thrashes the disk"
+        },
+        "liftedBefore": null
+      },
+      "refused": {
+        "count": 0,
+        "past": null
+      },
+      "liftedBefore": null,
+      "snooze": null,
+      "home": {
+        "kind": "package",
+        "from": "rhachet-roles-surfschool"
+      }
+    }
+  ],
+  "alive": [],
+  "ranked": [
+    {
+      "whose": {
+        "by": "skill",
+        "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+        "keeper": null
+      },
+      "totals": {
+        "invocations": 2,
+        "refused": 0,
+        "unmeasured": 0,
+        "strikes": 1,
+        "depthMost": 3,
+        "time": {
+          "cpu": "PT2.7S",
+          "wall": "PT4S"
+        },
+        "slowed": {
+          "byBudget": {}
+        }
+      },
+      "parts": [
+        {
+          "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+          "trigg": "cron://PT1H",
+          "totals": {
+            "invocations": 1,
+            "refused": 0,
+            "unmeasured": 0,
+            "strikes": 1,
+            "depthMost": 3,
+            "time": {
+              "cpu": "PT2.2S",
+              "wall": "PT2S"
+            },
+            "slowed": {
+              "byBudget": {}
+            }
+          }
+        },
+        {
+          "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+          "trigg": "call",
+          "totals": {
+            "invocations": 1,
+            "refused": 0,
+            "unmeasured": 0,
+            "strikes": 0,
+            "depthMost": 3,
+            "time": {
+              "cpu": "PT0.5S",
+              "wall": "PT2S"
+            },
+            "slowed": {
+              "byBudget": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "whose": {
+        "by": "skill",
+        "skill": "skill://repo=.this/role=any/skill=say.hello",
+        "keeper": null
+      },
+      "totals": {
+        "invocations": 2,
+        "refused": 1,
+        "unmeasured": 0,
+        "strikes": 0,
+        "depthMost": 3,
+        "time": {
+          "cpu": "PT0.61S",
+          "wall": "PT4.21S"
+        },
+        "slowed": {
+          "byBudget": {}
+        }
+      },
+      "parts": [
+        {
+          "skill": "skill://repo=.this/role=any/skill=say.hello",
+          "trigg": "call",
+          "totals": {
+            "invocations": 2,
+            "refused": 1,
+            "unmeasured": 0,
+            "strikes": 0,
+            "depthMost": 3,
+            "time": {
+              "cpu": "PT0.61S",
+              "wall": "PT4.21S"
+            },
+            "slowed": {
+              "byBudget": {}
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "keptUp": [],
+  "filled": [
+    {
+      "owner": {
+        "kind": "repo"
+      },
+      "ran": [
+        {
+          "skill": "skill://repo=.this/role=any/skill=say.hello",
+          "count": 1,
+          "ram": 41943040
+        }
+      ],
+      "keptUp": [],
+      "dirs": []
+    },
+    {
+      "owner": {
+        "kind": "role",
+        "role": {
+          "repo": ".this",
+          "role": "any"
+        }
+      },
+      "ran": [
+        {
+          "skill": "skill://repo=.this/role=any/skill=say.hello",
+          "count": 1,
+          "ram": 41943040
+        }
+      ],
+      "keptUp": [],
+      "dirs": []
+    }
+  ],
+  "watch": {
+    "spent": {
+      "time": {
+        "cpu": "PT0.016S"
+      },
+      "iron": {
+        "ram": {
+          "size": {
+            "max": "MiB 2"
+          }
+        }
+      }
+    },
+    "boxShare": "<share>",
+    "shares": {
+      "clean": {
+        "count": 3,
+        "time": {
+          "cpu": "PT0.012S"
+        }
+      },
+      "settled": {
+        "count": 1,
+        "time": {
+          "cpu": "PT0.004S"
+        }
+      },
+      "upkeep": {}
+    },
+    "ended": {
+      "count": 1,
+      "iron": {
+        "cpu": {
+          "rate": "CORE 1.1"
+        },
+        "ram": {
+          "size": "MiB 40"
+        }
+      },
+      "proc": {
+        "depth": "TASK 3"
+      }
+    },
+    "refused": 0,
+    "payback": "PT0.015S"
+  }
+}"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t1] statistics is asked then: an unknown --by is refused, with each that there is 1`] = `
+"
+✋ ConstraintError: unknown --by "colour"
+
+{
+  "hint": "use one of skill, trigg, clone, role"
+}
+
+[args] node,rhachet,roles,mech,statistics,--by,colour
+"
 `;
 
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t1] statistics is asked then: by clone, each has the skills it spent it on 1`] = `
@@ -135,13 +880,33 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    ├─ <time> · skill://repo=.this/role=any/skill=say.hello · call · @:0c1d2e3f · cpu 0.61s · wall 4.21s · ram MiB 40 · depth TASK 3
    ├─ <time> · skill://repo=.this/role=any/skill=say.hello · call · refused, skill-full
    ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · call · @:0c1d2e3f · cpu 0.5s · wall 2s · ram MiB 40 · depth TASK 3
-   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · a-tick-1
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · invocation a-tick-1
    └─ 5 records"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t2] the ledger is asked then: for a machine, it is a record per line 1`] = `
+"{"kind":"invocation","slug":"<slug>","occurredAt":"<time>","observedAt":"<time>","tree":"<tree>","invoked":{"skill":"skill://repo=surfschool/role=surfer/skill=wax.board","trigg":"call"},"invoker":{"actor":null,"clone":"0c1d2e3f-0000-4000-8000-000000000001"},"outcome":{"watch":"watched","how":"ended","exit":0,"loss":null},"strike":null,"waited":"PT0S","report":{"used":{"time":{"wall":"PT2S","cpu":"PT0.5S"},"iron":{"ram":{"size":{"max":"MiB 40","cache":"MiB 1"}},"disk":null},"proc":{"width":"TASK 1","depth":{"max":"TASK 3"}}},"slowed":{"byBudget":{},"byBox":"PT0S"},"cleanup":{"left":["bash tide.watch.sh"],"freed":null},"unkept":[],"around":{"load1":1,"sums":null,"box":null,"disk":null}},"overhead":{"time":{"cpu":"PT0.004S"},"iron":{"ram":{"size":{"max":"MiB 2"}}}}}
+{"kind":"invocation","slug":"a-tick-1","occurredAt":"<time>","observedAt":"<time>","tree":"<tree>","invoked":{"skill":"skill://repo=surfschool/role=surfer/skill=wax.board","trigg":"cron://PT1H","invoke":"rhx wax.board","trigg8":"5c1f09aa"},"invoker":{"actor":null,"clone":null},"outcome":{"watch":"watched","how":"cancelled","cause":"time.cpu"},"strike":{"kind":"invocation","key":"time.cpu","used":"PT2.2S","limit":{"value":"PT2S","from":"skill"}},"waited":"PT0S","report":{"used":{"time":{"wall":"PT2S","cpu":"PT2.2S"},"iron":{"ram":{"size":{"max":"MiB 40","cache":"MiB 1"}},"disk":null},"proc":{"width":"TASK 1","depth":{"max":"TASK 3"}}},"slowed":{"byBudget":{},"byBox":"PT0S"},"cleanup":{"left":[],"freed":{"iron":{"ram":{"size":"MiB 40"}},"proc":{"depth":"TASK 3"}}},"unkept":[],"around":{"load1":1,"sums":null,"box":null,"disk":null}},"overhead":{"time":{"cpu":"PT0.004S"},"iron":{"ram":{"size":{"max":"MiB 2"}}}}}"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: beside a pick of many it is refused 1`] = `
+"
+✋ ConstraintError: --invocation names one alone already
+
+{
+  "hint": "leave --skill out",
+  "beside": [
+    "--skill"
+  ]
+}
+
+[args] node,rhachet,roles,mech,ledger,--invocation,a-tick-1,--skill,wax.board
+"
 `;
 
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: its record, and why its words are not there 1`] = `
 "⚡ roles mech ledger --invocation a-tick-1
-   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · a-tick-1
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · invocation a-tick-1
    ├─ tree = <tree>
    ├─ invoked by = cron://PT1H
    ├─ its call = rhx wax.board

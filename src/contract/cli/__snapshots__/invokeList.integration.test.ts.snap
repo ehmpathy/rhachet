@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`invokeList (integration) given: a role with solid and rigid skills when: list --role is asked then: it lists both kinds, solid first 1`] = `
+exports[`invokeList (integration) given: [case1] a role with solid and rigid skills when: [t0] list --role is asked then: it lists both kinds, solid first 1`] = `
 "
 📖 surfer
    ├─ paddle
@@ -8,14 +8,24 @@ exports[`invokeList (integration) given: a role with solid and rigid skills when
 "
 `;
 
-exports[`invokeList (integration) given: the example registry when: list --repo is asked then: it lists the roles of that repo, each with its purpose 1`] = `
+exports[`invokeList (integration) given: [case1] a role with solid and rigid skills when: [t1] list --role names a role that is not there then: it is refused, by name 1`] = `
+"✋ ConstraintError: no role named "notreal" found in any registry
+
+{
+  "slug": "notreal"
+}"
+`;
+
+exports[`invokeList (integration) given: [case2] the example registry when: [t1] list --repo is asked then: a repo that is not there is refused, by name 1`] = `"✋ ConstraintError: no repo named "notreal""`;
+
+exports[`invokeList (integration) given: [case2] the example registry when: [t1] list --repo is asked then: it lists the roles of that repo, each with its purpose 1`] = `
 "
 📖 echo
    └─ echoer · repeat things
 "
 `;
 
-exports[`invokeList (integration) given: the example registry when: list is asked of neither then: it lists each repo, with its roles below it 1`] = `
+exports[`invokeList (integration) given: [case2] the example registry when: [t2] list is asked of neither then: it lists each repo, with its roles below it 1`] = `
 "
 📖 repos
    └─ echo

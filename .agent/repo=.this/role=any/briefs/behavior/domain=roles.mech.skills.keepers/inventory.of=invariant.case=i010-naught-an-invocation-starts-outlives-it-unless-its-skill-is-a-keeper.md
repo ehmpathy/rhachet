@@ -45,7 +45,7 @@ on purpose (`a006`).
 - a clone enrolled by an invocation, with `rhx enroll --async`: no part of that invocation, never an orphan, never struck. it leaves the invocation before its address is
   printed, so the invocation's limits are not its own (F191). one enrolled with a terminal is waited on, and ends with its invoker
 - a clone enrolled by an invocation with a disk key: exit 2 at once, with the fix. the invocation may write in its own dir alone, and no brain could live in there (F212)
-- a package's skill that leaves a daemon, in a repo that wrote `.agent/budget.mech.yml`: an orphan, till the repo's mod says `keeper: { reason }` (F208). `mech cost` marks it before that, and its first strike prints the mod, with two left (F232). a mod can't take a
+- a package's skill that leaves a daemon, in a repo that wrote `.agent/budget.mech.yml`: an orphan, till the repo's mod says `keeper: { reason }` (F208). `mech cost` calls it out before that, and its first strike prints the mod, with two left (F232). a mod can't take a
   `keeper` away
 
 ## .break paths

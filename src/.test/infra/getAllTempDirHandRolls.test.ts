@@ -204,7 +204,7 @@ describe('getAllTempDirHandRolls', () => {
         // one offended line matched two forms: it is ONE row, and the headline counts lines
         expect(report).toContain('✋ ConstraintError: 1 line hand-rolls a test temp dir');
         expect(report).toContain('blackbox/cli/x.acceptance.test.ts:1 [mkdtemp, tmpdir()]');
-        expect(report).toContain('fix = allocate via genTempDir');
+        expect(report).toContain('solve = allocate via genTempDir');
         expect(report).toContain('`// .tempdir.exempt = <reason>`');
         expect(report).toMatchSnapshot();
       });

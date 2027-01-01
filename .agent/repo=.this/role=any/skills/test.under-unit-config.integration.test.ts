@@ -266,12 +266,18 @@ describe('test.under-unit-config', () => {
 
   given('[case9] a caller names a dir by --under', () => {
     when('[t0] some integration tests are below it', () => {
-      const result = runSkill({ args: ['--under', 'src/infra/host'] });
+      // the dir has one integration test and one unit test; only the first may run
+      const result = runSkill({ args: ['--under', 'src/.test/assets/under-mix'] });
 
-      then('each of them runs, and no unit test does', () => {
+      then('the integration test runs, and the unit test does not', () => {
+        const envelope = asReportEnvelope({ stdout: result.stdout });
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('getOneUserRuntimeDir.integration.test.ts');
-        expect(result.stdout).not.toMatch(/PASS .*[^n]\.test\.ts/);
+        expect(envelope).toContain('Test Suites: 1 passed, 1 total');
+        expect(envelope).toContain('Tests:       1 passed, 1 total');
+      });
+
+      then('the report envelope renders as snapshotted', () => {
+        expect(asReportEnvelope({ stdout: result.stdout })).toMatchSnapshot();
       });
     });
 
@@ -281,6 +287,26 @@ describe('test.under-unit-config', () => {
       then('it refuses with exit 2, the class, and a pointer to help', () => {
         expect(result.status).toEqual(2);
         expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] a dir with no integration test below it', () => {
+      const result = runSkill({ args: ['--under', 'src/.test/assets/frozen-roster'] });
+
+      then('it refuses with exit 2, as if no --file was passed', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('at least one --file is required, or an --under that has some');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] the dir is an absolute path', () => {
+      const result = runSkill({ args: ['--under', join(REPO_ROOT, 'src', 'infra', 'host')] });
+
+      then('it refuses and names the repo-root-relative form it wants', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--under takes a dir, relative to the repo root');
+        expect(result.stderr.split(REPO_ROOT).join('<repo>')).toMatchSnapshot();
       });
     });
   });

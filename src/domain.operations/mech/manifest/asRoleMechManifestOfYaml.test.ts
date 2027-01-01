@@ -1,8 +1,6 @@
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { RoleMechManifest } from '@src/domain.objects/mech/RoleMechManifest';
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { asRoleMechManifestOfYaml } from './asRoleMechManifestOfYaml';
 
 const FILE = '.agent/repo=.this/role=any/mech.yml';
@@ -851,21 +849,6 @@ const CASES_FAULT = [
 ];
 
 describe('asRoleMechManifestOfYaml', () => {
-  test('every part a role may write, whole, with no fault', () => {
-    const { manifest, faults } = asRoleMechManifestOfYaml({
-      text: readFileSync(
-        join(__dirname, '../../../.test/assets/mech/role.mechanic.mech.yml'),
-        'utf-8',
-      ),
-      file: FILE,
-      owner: 'here',
-      by: 'role',
-    });
-    expect(faults).toEqual([]);
-    expect(manifest.triggs?.sock).toHaveLength(2);
-    expect(manifest).toMatchSnapshot();
-  });
-
   CASES_READ.forEach((thisCase) =>
     test(`read: ${thisCase.description}`, () => {
       const { manifest, faults } = asRead(thisCase.given);

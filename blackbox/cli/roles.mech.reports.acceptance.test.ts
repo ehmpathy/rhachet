@@ -1,5 +1,6 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asMechLedgerReachMasked } from '@/blackbox/.test/infra/asMechLedgerReachMasked';
 import { asMechReportFigureless } from '@/blackbox/.test/infra/asMechReportFigureless';
 import { genTestRepoOfMechs } from '@/blackbox/.test/infra/genTestRepoOfMechs';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
@@ -9,10 +10,16 @@ import { join } from 'node:path';
 
 jest.setTimeout(180_000);
 
-/** what the watch did by itself is by the hour it is asked, so which lines it has is no promise */
-const asUpkeepless = (text: string): string =>
+/**
+ * .what = what the watch did by itself is by the hour it is asked, so which lines it has is no promise: all its own
+ *   tasks, if any, are one placeholder line after the line of the settled
+ */
+const asUpkeepMasked = (text: string): string =>
   text
-    .replace(/.*─ its own \S+ = .*\n/g, '')
+    .replace(
+      /^( {6}├─ strikes, cuts, and hooks with no gate = .*\n)(?: {6}├─ its own \S+ = .*\n)*/gm,
+      '$1      ├─ its own <task> = <span> · <records>\n',
+    )
     .replace(/cpu again in .*/g, 'cpu again in <span>');
 
 /** each skill with what is below it, sorted by name: the order is by what each used, which is about the same */
@@ -153,7 +160,7 @@ describe('roles.mech.reports.acceptance', () => {
         expect(said.stdout).not.toContain('quarantined');
         expect(said.stdout).toContain('the watch itself');
         expect(said.stdout).toContain('it ended 1 invocation');
-        const text = asSkillsByName(asUpkeepless(repo.asPlain(said.stdout)));
+        const text = asSkillsByName(asUpkeepMasked(repo.asPlain(said.stdout)));
         expect(asMechReportFigureless(text)).toMatchSnapshot();
         const byClone = await repo.rhx([
           ...['roles', 'mech', 'statistics', '--by', 'clone'],
@@ -169,9 +176,7 @@ describe('roles.mech.reports.acceptance', () => {
         expect(said.stdout).toContain('cancelled, time.wall');
 
         // in the first hour of a utc day its span starts the day before, and it says so with a line more
-        const text = repo
-          .asPlain(said.stdout)
-          .replace(/.*the ledger goes back to <day> alone.*\n/, '');
+        const text = asMechLedgerReachMasked(repo.asPlain(said.stdout));
         expect(asMechReportFigureless(text)).toMatchSnapshot();
         const one = await repo.rhx([
           ...['roles', 'mech', 'ledger', '--skill', 'wax.board'],

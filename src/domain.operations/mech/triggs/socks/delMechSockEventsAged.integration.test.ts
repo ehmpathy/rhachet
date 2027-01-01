@@ -1,5 +1,5 @@
 import { asIsoTimeStamp } from 'iso-time';
-import { genTempDir, given, then, when } from 'test-fns';
+import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import {
@@ -77,17 +77,20 @@ describe('delMechSockEventsAged', () => {
       { exid: 'kept.old', daysAgo: 400, status: 'kept' },
       { exid: 'failed.old', daysAgo: 400, status: 'failed' },
     ]);
-    when('[t0] the aged are let go of', () => {
-      then('one that is not done stays, however old [i018]', async () => {
-        expect(await scene.del()).toEqual({ count: 1 });
-        expect(scene.left()).toEqual([
-          'failed.old',
-          'kept.old',
-          'served.young',
-        ]);
+    when('[t0] the aged are let go of, and then looked for again', () => {
+      const gone = useThen('it is done twice', async () => {
+        const first = await scene.del();
+        const left = scene.left();
+        const second = await scene.del();
+        return { first, left, second };
       });
-      then('a second look finds none', async () => {
-        expect(await scene.del()).toEqual({ count: 0 });
+
+      then('one that is not done stays, however old [i018]', () => {
+        expect(gone.first).toEqual({ count: 1 });
+        expect(gone.left).toEqual(['failed.old', 'kept.old', 'served.young']);
+      });
+      then('a second look finds none', () => {
+        expect(gone.second).toEqual({ count: 0 });
       });
     });
   });

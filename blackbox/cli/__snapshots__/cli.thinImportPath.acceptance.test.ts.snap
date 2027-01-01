@@ -16,8 +16,8 @@ Commands:
   repo                      repository management commands
   roles                     manage what each role here has (link, init, boot,
                             cost, skills, triggs, mech)
-  get [options] <address>   what runs at an address, how it went last, and what
-                            stops it
+  get [options] <address>   show what runs at an address, how it went last, and
+                            what stops it
   set [options] <address>   send an event to a sock, or have one that failed run
                             again
   del [options] <address>   be told no more of an event that failed

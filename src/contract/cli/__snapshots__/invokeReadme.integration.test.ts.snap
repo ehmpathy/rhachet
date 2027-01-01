@@ -1,0 +1,35 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeReadme (integration) given: a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: invoked with --role only then: it should print the role readme 1`] = `
+"
+📜 echoer.readme
+
+    # Echoer Role
+    
+    Knows how to echo input back to the user.
+    
+"
+`;
+
+exports[`invokeReadme (integration) given: a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: invoked with --skill then: it is refused as an unknown option 1`] = `"error: unknown option '--skill'"`;
+
+exports[`invokeReadme (integration) given: a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: invoked with an unknown repo then: it should throw a missing repo error 1`] = `"✋ ConstraintError: no repo matches given options"`;
+
+exports[`invokeReadme (integration) given: a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: invoked with an unknown role then: it should throw a missing role error 1`] = `
+"✋ ConstraintError: no role named "notreal" found in any registry
+
+{
+  "slug": "notreal"
+}"
+`;
+
+exports[`invokeReadme (integration) given: a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: invoked with only --repo then: it should print the repo readme 1`] = `
+"
+📜 echo.readme
+
+    # Echo Registry
+    
+    Basic registry for testing CLI execution.
+    
+"
+`;

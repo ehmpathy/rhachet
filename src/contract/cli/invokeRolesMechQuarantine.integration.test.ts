@@ -58,6 +58,7 @@ describe('rhx roles mech quarantine', () => {
         .join('<tree>')
         .split(home)
         .join('<home>')
+        .replace(/"tree8": "[0-9a-f]{8}"/g, '"tree8": "<tree8>"')
         .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>')
         .replace(/· [\dhms. ]+ ago/g, '· <age> ago');
     return { stdout: asPlain(stdout), stderr: asPlain(stderr), status };
@@ -99,6 +100,7 @@ describe('rhx roles mech quarantine', () => {
       });
       then('a machine reads the same by field', async () => {
         const { stdout } = await exec(cwd, ['get', '--output', 'json']);
+        expect(stdout).toMatchSnapshot();
         expect(JSON.parse(stdout)).toMatchObject({
           scope: { kind: 'tree', tree: expect.any(String) },
           quarantined: [
@@ -197,6 +199,17 @@ describe('rhx roles mech quarantine', () => {
         expect(done.status).toEqual(0);
         expect(done.stdout).toMatchSnapshot();
       });
+      then('a machine reads the plan and the act by field too', async () => {
+        const plan = await exec(cwd, [...asked, '--output', 'json']);
+        expect(plan.status).toEqual(0);
+        expect(plan.stdout).toMatchSnapshot();
+        const done = await exec(cwd, [
+          ...asked,
+          ...['--mode', 'apply', '--output', 'json'],
+        ]);
+        expect(done.status).toEqual(0);
+        expect(done.stdout).toMatchSnapshot();
+      });
     });
     when('[t1] what they ask makes no sense', () => {
       const cases: { about: string; args: string[]; says: string }[] = [
@@ -245,6 +258,7 @@ describe('rhx roles mech quarantine', () => {
         then(`exit 2 for ${about}, with the way out`, async () => {
           const { status, stderr } = await exec(cwd, args);
           expect(stderr).toContain(says);
+          expect(stderr).toMatchSnapshot();
           expect(status).toEqual(2);
         });
     });
@@ -343,6 +357,7 @@ describe('rhx roles mech quarantine', () => {
         const { status, stderr } = await exec(outside, ['get']);
         expect(status).toEqual(2);
         expect(stderr).toContain('--scope grove');
+        expect(stderr).toMatchSnapshot();
       });
       then('with the grove asked for, it lists the same one', async () => {
         const { status, stdout } = await exec(outside, [

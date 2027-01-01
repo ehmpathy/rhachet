@@ -1,3 +1,4 @@
+import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleMechGate, HELLO } from '@src/.test/infra/genSampleMechGate';
@@ -56,7 +57,7 @@ describe('mech.gate join', () => {
           'cancelled time.wall',
         ]);
         expect(await hook.shellOver).toEqual({ exit: null, signal: 'SIGKILL' });
-        expect((await hook.said).wallMs).toBeLessThan(2000);
+        expect(toMilliseconds((await hook.said).wall)).toBeLessThan(2000);
         expect(gate.getAllPids()).toEqual([]);
       });
     });

@@ -7,7 +7,7 @@ exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a g
 
 ✋ ConstraintError: a skill can't call \`systemd-run\`, since no budget would bind what it starts
    ├─ skill = skill://repo=surfschool/role=surfer/skill=alarm.set
-   └─ fix = declare a cron in the mech.yml of its role, and run \`rhx init\`
+   └─ solve = declare a cron in the mech.yml of its role, and run \`rhx init\`
       ├─ triggs:
       │    cron:
       │      - { source: rhx get cron://PT1H --output echo, invoke: rhx <skill> }
@@ -22,7 +22,7 @@ exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a g
    ├─ orphan = pid <pid> · sleep 300
    ├─ killed = 1 process
    ├─ strike = 1 of 3 in 1h
-   └─ fix = end what it starts, before it ends itself
+   └─ solve = end what it starts, before it ends itself
       ├─ if it isn't meant to live on, mend it in rhachet-roles-surfschool
       ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.mods/role=surfer/mech.yml

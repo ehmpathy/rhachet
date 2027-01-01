@@ -1,5 +1,5 @@
 import { addDuration, type IsoTimeStamp, now } from 'iso-time';
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import {
@@ -199,16 +199,27 @@ describe('execMechSockWake', () => {
   given('[case1] a sock whose skill takes one event at a time', () => {
     const sock = useSock('sock-wake');
 
-    when('[t0] an event comes', () => {
-      then('it is kept, and its skill has it once', async () => {
-        expect(await sock.wake(asEvent('gh:1'))).toEqual('{"kept":"gh:1"}');
-        expect(sock.said()).toEqual(['gh:1']);
-        expect(sock.statusOf('gh:1')).toEqual('served 0 -');
-        expect(sock.countOpen()).toEqual(0);
+    when('[t0] an event comes, and the same one again', () => {
+      const sent = useThen('it is sent twice', async () => {
+        const first = await sock.wake(asEvent('gh:1'));
+        const kept = {
+          said: sock.said(),
+          status: sock.statusOf('gh:1'),
+          open: sock.countOpen(),
+        };
+        const again = await sock.wake(asEvent('gh:1'));
+        return { first, kept, again, runs: sock.said().length };
       });
-      then('the same one again is a repeat, and runs naught', async () => {
-        expect(await sock.wake(asEvent('gh:1'))).toEqual('{"repeat":"gh:1"}');
-        expect(sock.said()).toHaveLength(1);
+
+      then('it is kept, and its skill has it once', () => {
+        expect(sent.first).toEqual('{"kept":"gh:1"}');
+        expect(sent.kept.said).toEqual(['gh:1']);
+        expect(sent.kept.status).toEqual('served 0 -');
+        expect(sent.kept.open).toEqual(0);
+      });
+      then('the same one again is a repeat, and runs naught', () => {
+        expect(sent.again).toEqual('{"repeat":"gh:1"}');
+        expect(sent.runs).toEqual(1);
       });
     });
 

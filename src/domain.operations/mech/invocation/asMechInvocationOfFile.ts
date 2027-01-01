@@ -1,3 +1,5 @@
+import type { IsoDuration } from 'iso-time';
+
 import { asMechLedgerRecordOfLine } from '@src/access/daos/daoMechLedger/asMechLedgerRecordOfLine';
 import {
   MECH_BUDGET_FROMS,
@@ -41,10 +43,10 @@ export interface MechInvocationOfFile {
   actor: string | null;
 
   /**
-   * .what = when its gate had it, in ms since this box booted, as `/proc/uptime` counts
-   * .note = a count and no stamp: the box's clock may be set anew, and two within one ms still have an order
+   * .what = when its gate had it, as how long this box had been up, as `/proc/uptime` counts
+   * .note = a span and no stamp: the box's clock may be set anew, and two within one ms still have an order
    */
-  bornAtMs: number;
+  born: IsoDuration;
 
   /** whether a key it breaks strikes: an event's invocation may be tried again */
   strikes: 'yes' | 'no';
@@ -151,7 +153,7 @@ export const asMechInvocationOfFile = (input: {
     trigg8: asTextOrNull(at(5)),
     clone: asTextOrNull(at(6)),
     actor: asTextOrNull(at(7)),
-    bornAtMs: Number(at(8)) / 1e6,
+    born: `PT${Number(at(8)) / 1e9}S` as const,
     strikes: at(10) === 'no' ? 'no' : 'yes',
     reach: of('unreached').length > 0 ? 'unreached' : 'reached',
     stage:

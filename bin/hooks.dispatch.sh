@@ -81,14 +81,16 @@ __rhx_dispatch_event="${2:-}"
 # the parts of this file, from beside it
 __rhx_dispatch_bin="${BASH_SOURCE[0]%/*}"
 [[ "$__rhx_dispatch_bin" == "${BASH_SOURCE[0]}" ]] && __rhx_dispatch_bin='.'
-[[ "$__rhx_dispatch_bin" == /* ]] || __rhx_dispatch_bin="$PWD/$__rhx_dispatch_bin"
+# .note = a path that starts at `./` is joined without it, so the path a fault names has no `./` in it
+[[ "$__rhx_dispatch_bin" == . ]] && __rhx_dispatch_bin="$PWD"
+[[ "$__rhx_dispatch_bin" == /* ]] || __rhx_dispatch_bin="$PWD/${__rhx_dispatch_bin#./}"
 __rhx_dispatch_functions=()
 for __rhx_dispatch_part in rules gates verdicts merge tell; do
   # .note = half an install is no manifest at fault: it is shown, and denies naught, since the install that mends it is a tool call too (F251)
   if [[ ! -r "$__rhx_dispatch_bin/hooks.dispatch/$__rhx_dispatch_part.sh" ]]; then
     printf '%s\n' "💥 MalfunctionError: hook dispatcher is not whole, so no hook of this event ran" >&2
     printf '%s\n' "   ├─ absent = $__rhx_dispatch_bin/hooks.dispatch/$__rhx_dispatch_part.sh" >&2
-    printf '%s\n' "   └─ fix = install rhachet again, as this repo installs its packages: \`pnpm install\`, or \`npm install\`" >&2
+    printf '%s\n' "   └─ solve = install rhachet again, as this repo installs its packages: \`pnpm install\`, or \`npm install\`" >&2
     exit 1
   fi
   source "$__rhx_dispatch_bin/hooks.dispatch/$__rhx_dispatch_part.sh"
@@ -125,7 +127,7 @@ if [[ -z "$__rhx_dispatch_manifest" || ! -f "$__rhx_dispatch_manifest" ]]; then
   printf '%s\n' "✋ ConstraintError: hook dispatch manifest not found" >&2
   printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest:-(none given)}" >&2
   printf '%s\n' "   ├─ event = ${__rhx_dispatch_event:-(none given)}" >&2
-  printf '%s\n' "   └─ fix = run \`npx rhx init\` to rewrite it" >&2
+  printf '%s\n' "   └─ solve = run \`npx rhx init\` to rewrite it" >&2
   exit "$__rhx_dispatch_refuse"
 fi
 
@@ -137,7 +139,7 @@ if [[ "$__rhx_dispatch_head" != '# rhachet hooks.dispatch manifest v1' && "$__rh
   printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
   printf '%s\n' "   ├─ header = ${__rhx_dispatch_head}" >&2
   printf '%s\n' "   ├─ reads = v1" >&2
-  printf '%s\n' "   └─ fix = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it" >&2
+  printf '%s\n' "   └─ solve = run \`npx rhx init\`, with the rhachet this repo installs, to rewrite it" >&2
   exit "$__rhx_dispatch_refuse"
 fi
 
@@ -178,7 +180,7 @@ if [[ "$__rhx_dispatch_made" != 1 ]]; then
   printf '%s\n' "✋ ConstraintError: hook dispatch cannot create its per-call files" >&2
   printf '%s\n' "   ├─ dir = ${__rhx_dispatch_tmp}" >&2
   printf '%s\n' "   ├─ event = ${__rhx_dispatch_event}" >&2
-  printf '%s\n' "   └─ fix = point TMPDIR at a dir this user owns and can write" >&2
+  printf '%s\n' "   └─ solve = point TMPDIR at a dir this person owns and can write" >&2
   exit "$__rhx_dispatch_refuse"
 fi
 

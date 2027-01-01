@@ -40,7 +40,7 @@ LIVE="bin/hooks.dispatch.sh"
 NEXT="bin/hooks.dispatch.next.sh"
 MANIFEST=".claude/hooks.dispatch.manifest"
 [[ -f "$NEXT" ]] || { echo "✋ ConstraintError: there is no $NEXT to swap in" >&2; exit 2; }
-[[ -f "$MANIFEST" ]] || { echo "✋ ConstraintError: this repo has no $MANIFEST" >&2; echo "   └─ fix = npx rhx init" >&2; exit 2; }
+[[ -f "$MANIFEST" ]] || { echo "✋ ConstraintError: this repo has no $MANIFEST" >&2; echo "   └─ solve = npx rhx init" >&2; exit 2; }
 
 DIR="$PWD/.temp/hooks.dispatch.swap/$$"
 mkdir -p "$DIR"
@@ -58,9 +58,9 @@ trap put_back EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
-echo "🧮 hooks.dispatch.swap --mode $MODE"
+echo "🔧 hooks.dispatch.swap --mode $MODE"
 for part in "$NEXT" bin/hooks.dispatch/*.sh; do
-  bash -n "$part" || { echo "   └─ 💥 $part does not parse" >&2; exit 1; }
+  bash -n "$part" || { echo "💥 MalfunctionError: $part does not parse" >&2; exit 1; }
 done
 echo "   ├─ each part parses"
 
@@ -96,8 +96,8 @@ fire_all() {
 judge() {
   local i=0 was is alike="yes" glyph
   while read -r was <&3 && read -r is <&4; do
-    glyph="✔"
-    [[ "$was" == "$is" ]] || { glyph="💥"; alike="no"; }
+    glyph="✓"
+    [[ "$was" == "$is" ]] || { glyph="✗"; alike="no"; }
     echo "   │  ├─ $glyph ${EVENTS[$i]%%|*}, exit was $was, is $is"
     i=$((i + 1))
   done 3< "$1" 4< "$2"
@@ -108,7 +108,7 @@ judge() {
 fire_all "./node_modules/rhachet/$LIVE" "$DIR/exits.live"
 fire_all "./node_modules/rhachet/$NEXT" "$DIR/exits.next"
 echo "   ├─ the next one, beside the live one"
-judge "$DIR/exits.live" "$DIR/exits.next" || { echo "   └─ 💥 not swapped, since the two differ" >&2; exit 1; }
+judge "$DIR/exits.live" "$DIR/exits.next" || { echo "💥 MalfunctionError: not swapped, since the two differ" >&2; exit 1; }
 if [[ "$MODE" == plan ]]; then
   echo "   └─ to swap, rhx hooks.dispatch.swap --mode apply"
   exit 0
@@ -121,7 +121,7 @@ chmod --reference="$DIR/live.sh" "$LIVE.new"
 mv "$LIVE.new" "$LIVE"
 fire_all "./node_modules/rhachet/$LIVE" "$DIR/exits.swapped"
 echo "   ├─ in its place, by the path claude has"
-judge "$DIR/exits.live" "$DIR/exits.swapped" || { put_back; echo "   └─ 💥 the old one is back, since the two differ" >&2; exit 1; }
+judge "$DIR/exits.live" "$DIR/exits.swapped" || { put_back; echo "💥 MalfunctionError: the old one is back, since the two differ" >&2; exit 1; }
 KEPT="yes"
 rm "$NEXT"
 echo "   └─ swapped, and $NEXT is gone; the old one is in ${DIR#"$PWD"/}/live.sh"

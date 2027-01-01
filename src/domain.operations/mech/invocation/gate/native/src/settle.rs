@@ -220,7 +220,7 @@ pub fn run_within(mut command: Command, input: &str, wall: Duration) -> io::Resu
 mod tests {
     use super::*;
 
-    /// `asMechSettleJobs.test.ts` reads this same list, and the dispatcher's own lines are judged by it too
+    /// `asMechSettleJobs.integration.test.ts` reads this same list, and the dispatcher's own lines are judged by it too
     #[test]
     fn each_job_is_one_that_typescript_knows() {
         let jobs = [

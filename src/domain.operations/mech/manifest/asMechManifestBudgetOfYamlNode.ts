@@ -11,7 +11,7 @@ import type { MechManifestBudget } from '@src/domain.objects/mech/MechManifestBu
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { MechManifestPlaces } from '@src/domain.objects/mech/MechManifestPlaces';
 import { asIsoQuantRead } from '@src/infra/quant/asIsoQuantRead';
-import type { IsoQuant } from '@src/infra/quant/IsoQuant';
+import { ISO_QUANT_FAMILIES, type IsoQuant } from '@src/infra/quant/IsoQuant';
 import { asIsoDurationOrNull } from '@src/infra/time/asIsoDurationOrNull';
 
 import { asLackOfMechYamlKey } from './asLackOfMechYamlKey';
@@ -117,7 +117,7 @@ export const asMechManifestBudgetOfYamlNode = (input: {
         what:
           quant === null
             ? `${lack}. write '${fit}'`
-            : `'${String(quant)}' is naught at all, and a skill needs some. write it as 'MiB 256'`,
+            : `'${String(quant)}' is naught at all, and a skill needs some. write it as '${ISO_QUANT_FAMILIES[unit].sample}'`,
       }),
     );
     return undefined;

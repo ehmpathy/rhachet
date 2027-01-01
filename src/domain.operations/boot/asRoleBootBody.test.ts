@@ -390,7 +390,7 @@ describe('asRoleBootBody', () => {
         expect(lines).toContain(
           '✋ ConstraintError: the mod names a role at another version',
         );
-        expect(lines).toContain('fix = set of: to ehmpathy/surfer@1.2.3');
+        expect(lines).toContain('solve = set of: to ehmpathy/surfer@1.2.3');
       });
 
       then('the published brief renders with no mod attr', () => {
@@ -414,7 +414,9 @@ describe('asRoleBootBody', () => {
 
       then('the notice names the fault, and holds no fix line', () => {
         expect(lines).toContain('💥 MalfunctionError: a disk fault');
-        expect(lines.some((line) => line.startsWith('fix = '))).toEqual(false);
+        expect(lines.some((line) => line.startsWith('solve = '))).toEqual(
+          false,
+        );
       });
     });
   });

@@ -27,7 +27,7 @@ export const asRoleModRefusalsUpgradeReadout = (input: {
       const fix = asRoleModFaultFix({ error: one.error });
       return [
         `   ${getOneTreeElbow(position)} ${asRoleModFaultLabel(one)} — ${asErrorHeadline({ error: one.error })}`,
-        ...(fix ? [`   ${getOneTreeSpine(position)}└─ fix = ${fix}`] : []),
+        ...(fix ? [`   ${getOneTreeSpine(position)}└─ solve = ${fix}`] : []),
       ];
     }),
   ];

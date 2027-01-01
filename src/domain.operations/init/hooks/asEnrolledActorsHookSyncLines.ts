@@ -45,8 +45,11 @@ export const asEnrolledActorsHookSyncLines = (input: {
         ]),
         ...actor.faults.flatMap(({ source, error }) => [
           {
-            head: `✗ ${source}: ${asErrorClassText({ error })}`,
-            leaves: asHookFaultFieldLines({ error }),
+            head: `✗ ${source}`,
+            leaves: [
+              asErrorClassText({ error }),
+              ...asHookFaultFieldLines({ error }),
+            ],
           },
         ]),
         ...(actor.hint ? [{ head: `hint = ${actor.hint}`, leaves: [] }] : []),

@@ -1,7 +1,7 @@
 # define.mech-yml-layers
 
 > **a limit exists only where someone wrote one. per key, the first layer that sets it wins; of the maximums, the
-> lowest limits it.** rhachet ships no default, and `rhx init` never writes a budget.
+> lowest one binds.** rhachet ships no default, and `rhx init` never writes a budget.
 
 ## .the files
 
@@ -28,7 +28,7 @@
   (`../domain=roles.mech.skills.keepers/define.keeper.md`)
 - a mod that names no trigg is not applied. `rhx init` goes on, and the stop names it
 - the repo's file is never written by `rhx init`. from the day you write it, a budget reaches every skill, so what one leaves alive is ended,
-  and the skill struck. run `rhx roles mech cost` first: it marks each skill that left a process, and prints the mod that makes it a
+  and the skill struck. run `rhx roles mech cost` first: it calls out each skill that left a process, and prints the mod that makes it a
   keeper. so does the first strike of one, with two left
 - a role's file, or a mod of it, that can't be read takes no limit away: what it last had here binds till it is fixed. one never read here is under the repo's file alone. the repo's
   file is under the same rule: a slip in it leaves each of its limits as last read, so it never lifts every limit at once
@@ -68,7 +68,7 @@ per key, the first layer that sets it:
   no layer sets a key, the maximum is the value
 - **an `iron.disk` key is the exception.** it also keeps the skill's writes in its own dir, so only a skill's or a trigg's own budget gives one,
   a mod's too. a maximum, or a trigg's limit, lowers it and gives none; under `per.default` it is ignored, and named. a disk maximum or sum that no
-  skill has a key for limits no one, and the stop says so
+  skill has a key for reaches no one, and the stop says so
 - with no layer and no maximum, the key has no limit. an invocation no budget reaches is measured, and never struck, cancelled, or
   auto-quarantined
 - a budget value that is mistyped, has no unit, or sits where it may not is ignored alone. the next layer's binds, and the

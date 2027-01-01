@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asHooksForbiddenLines given: [case1] a ban on tool calls, and one on stops when: [t0] the lines are made then: the block matches snapshot 1`] = `
+"🪝 hooks forbidden by .agent/budget.mech.yml
+   ├─ hook://brain.onTool · 2 hooks left out, since no guards here
+   │  ├─ surfschool/surfer · rhx tide.guard
+   │  └─ surfschool/surfer · rhx wax.board
+   └─ hook://brain.onStop · 1 hook left out, since no stops here"
+`;

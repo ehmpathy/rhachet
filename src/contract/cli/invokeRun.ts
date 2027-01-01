@@ -151,10 +151,14 @@ const emitHelpOutput = (): void => {
   console.log(`   │  ├─ [skill]     run a skill (default)`);
   console.log(`   │  ├─ list        show available skills`);
   console.log(
-    `   │  ├─ get         what runs at an address, and what stops it`,
+    `   │  ├─ get         show what runs at an address, how it went last, and what stops it`,
   );
   console.log(
-    `   │  ├─ roles       what each role has, what it costs, and what runs it`,
+    `   │  ├─ set         send an event to a sock, or have one that failed run again`,
+  );
+  console.log(`   │  ├─ del         be told no more of an event that failed`);
+  console.log(
+    `   │  ├─ roles       manage what each role here has (link, init, boot, cost, skills, triggs, mech)`,
   );
   console.log(`   │  ├─ keyrack     manage credentials`);
   console.log(

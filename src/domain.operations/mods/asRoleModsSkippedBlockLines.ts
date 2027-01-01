@@ -25,7 +25,7 @@ export const asRoleModsSkippedBlockLines = (input: {
       const fix = asRoleModFaultFix({ error: one.error });
       return [
         `- ${asRoleModFaultLabel(one)} — ${asErrorHeadline({ error: one.error })}`,
-        ...(fix ? [`  fix = ${fix}`] : []),
+        ...(fix ? [`  solve = ${fix}`] : []),
       ];
     }),
     '</mods.skipped>',

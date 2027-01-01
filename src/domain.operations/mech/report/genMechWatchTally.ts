@@ -9,6 +9,7 @@ import type {
 } from '@src/domain.objects/mech/MechWatchCost';
 import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
+import { asIsoDurationAdded } from '@src/infra/time/asIsoDurationAdded';
 import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 
 import { asCoreOfCpuOverWall } from './asCoreOfCpuOverWall';
@@ -16,7 +17,7 @@ import { asCoreOfCpuOverWall } from './asCoreOfCpuOverWall';
 /** a share as it is added up */
 interface Share {
   count: number;
-  cpuMs: number;
+  cpu: IsoDuration;
 }
 
 /**
@@ -31,11 +32,11 @@ export const genMechWatchTally = (): {
   get: (of: { cores: number; span: IsoDuration }) => MechWatchCost;
 } => {
   // .note = deliberate mutation: this tally is its own maker's alone
-  const clean: Share = { count: 0, cpuMs: 0 };
-  const settled: Share = { count: 0, cpuMs: 0 };
+  const clean: Share = { count: 0, cpu: 'PT0S' };
+  const settled: Share = { count: 0, cpu: 'PT0S' };
   const upkeep: Partial<Record<MechUpkeepRecord['task'], Share>> = {};
   const ended = { count: 0, cores: 0, ram: 0, depth: 0 };
-  const spent = { count: 0, cpuMs: 0, ram: 0 };
+  const spent: Share & { ram: number } = { count: 0, cpu: 'PT0S', ram: 0 };
   const calls = { refused: 0 };
   const setEnded = (freed: MechFreed, cores: number): void => {
     const { ram } = freed.iron;
@@ -49,7 +50,7 @@ export const genMechWatchTally = (): {
   // whose cost a record's is: rhachet's own task, a settler's, or the gate's alone
   const getShareOf = (record: MechLedgerRecord): Share => {
     if (record.kind === 'upkeep') {
-      const share = upkeep[record.task] ?? { count: 0, cpuMs: 0 };
+      const share = upkeep[record.task] ?? { count: 0, cpu: 'PT0S' };
       upkeep[record.task] = share;
       return share;
     }
@@ -78,23 +79,22 @@ export const genMechWatchTally = (): {
       if (!('overhead' in record) || !record.overhead) return;
 
       const { time, iron } = record.overhead;
-      const cpuMs = toMilliseconds(time.cpu);
       spent.count++;
-      spent.cpuMs += cpuMs;
+      spent.cpu = asIsoDurationAdded({ of: spent.cpu, and: time.cpu });
       spent.ram = Math.max(
         spent.ram,
         asQuantCount({ quant: iron.ram.size.max }),
       );
       const share = getShareOf(record);
       share.count++;
-      share.cpuMs += cpuMs;
+      share.cpu = asIsoDurationAdded({ of: share.cpu, and: time.cpu });
     },
     get: ({ cores, span }) => ({
       spent:
         spent.count === 0
           ? null
           : {
-              time: { cpu: asIsoDurationOfMs({ ms: spent.cpuMs }) },
+              time: { cpu: spent.cpu },
               iron: {
                 ram: {
                   size: {
@@ -103,7 +103,8 @@ export const genMechWatchTally = (): {
                 },
               },
             },
-      boxShare: spent.cpuMs / Math.max(1, cores * toMilliseconds(span)),
+      boxShare:
+        toMilliseconds(spent.cpu) / Math.max(1, cores * toMilliseconds(span)),
       shares: {
         clean: asShare(clean),
         settled: asShare(settled),
@@ -139,7 +140,7 @@ export const genMechWatchTally = (): {
       refused: calls.refused,
       payback:
         ended.cores > 0
-          ? asIsoDurationOfMs({ ms: spent.cpuMs / ended.cores })
+          ? asIsoDurationOfMs({ ms: toMilliseconds(spent.cpu) / ended.cores })
           : null,
     }),
   };
@@ -147,5 +148,5 @@ export const genMechWatchTally = (): {
 
 const asShare = (one: Share): MechWatchShare => ({
   count: one.count,
-  time: { cpu: asIsoDurationOfMs({ ms: one.cpuMs }) },
+  time: { cpu: one.cpu },
 });

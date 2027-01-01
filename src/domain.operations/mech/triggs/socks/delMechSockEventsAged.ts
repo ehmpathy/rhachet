@@ -30,10 +30,13 @@ export const delMechSockEventsAged = async (
     return daoMechSockEvent.get
       .files({ tree: tree.tree, ...recipient })
       .filter(({ status }) => status === 'done')
-      .sort((a, b) => b.writtenAtMs - a.writtenAtMs)
-      .flatMap(({ path, bytes, writtenAtMs }) => {
+      .flatMap((file) => [
+        { ...file, writtenMs: toMillisecondsSinceEpoch(file.writtenAt) },
+      ])
+      .sort((a, b) => b.writtenMs - a.writtenMs)
+      .flatMap(({ path, bytes, writtenMs }) => {
         left -= bytes;
-        return left < 0 || writtenAtMs < oldestMs ? [path] : [];
+        return left < 0 || writtenMs < oldestMs ? [path] : [];
       });
   };
 

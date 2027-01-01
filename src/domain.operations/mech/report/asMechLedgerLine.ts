@@ -85,6 +85,6 @@ const asPartsOfInvocation = (input: {
       : []),
     ...(ram === null ? [] : [`ram ${asMechFigureText({ figure: ram })}`]),
     ...(depth === null ? [] : [`depth ${asMechFigureText({ figure: depth })}`]),
-    ...(isMechRecordWordsKept({ record }) ? [record.slug] : []),
+    ...(isMechRecordWordsKept({ record }) ? [`invocation ${record.slug}`] : []),
   ];
 };

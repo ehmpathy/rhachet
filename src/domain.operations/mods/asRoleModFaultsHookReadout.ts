@@ -34,7 +34,7 @@ export const asRoleModFaultsHookReadout = (input: {
       ...(index > 0 ? ['   │  │'] : []),
       `   │  ${getOneTreeElbow(position)} ${asRoleModFaultLabel(one)}`,
       `${spine}${fix ? '├─' : '└─'} ${asErrorHeadline({ error: one.error })}`,
-      ...(fix ? [`${spine}└─ fix = ${fix}`] : []),
+      ...(fix ? [`${spine}└─ solve = ${fix}`] : []),
     ];
   });
 

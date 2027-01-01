@@ -16,7 +16,7 @@ export const asRolesSkippedBlockLines = (input: {
   if (input.skipped.length === 0) return [];
   return [
     '<roles.skipped>',
-    'you are enrolled in each role below, and its briefs could not be read, so this boot lacks them. mend it, then run rhx init',
+    'you are enrolled in each role below, and its boot could not be rendered, so this boot lacks it. mend it, then run rhx init',
     ...input.skipped.flatMap(({ ref, error }) => [
       `- ${ref.repo}/${ref.role}, since ${asErrorHeadline({ error })}`,
     ]),

@@ -101,9 +101,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ bhrain/librarian [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ ✗ bhrain/librarian [load]
+   │  └─ TypeError: (0 , rhachet_1.genTemplate) is not a function
    ├─ hooks left as they were = bhrain/librarian
-   └─ fix = rhx upgrade --roles bhrain/librarian
+   └─ solve = rhx upgrade --roles bhrain/librarian
 
 🔭 found the hooks of the rest
    ├─ bhuild/behaver
@@ -199,9 +200,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ bhrain/librarian [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ ✗ bhrain/librarian [load]
+   │  └─ TypeError: (0 , rhachet_1.genTemplate) is not a function
    ├─ hooks left as they were = bhrain/librarian
-   └─ fix = rhx upgrade --roles bhrain/librarian
+   └─ solve = rhx upgrade --roles bhrain/librarian
 
 🔭 found the hooks of the rest
    ├─ bhuild/behaver
@@ -309,8 +311,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case5] a native \
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case6] \`--keys\` beside a manifest, with no --roles when: [t0] \`init --keys\` then: the keyrack block holds its shape 1`] = `
 "🔑 keyrack init
-   ├─ org: ehmpathy
-   ├─ extends:
+   ├─ org = ehmpathy
+   ├─ extends
    │  └─ .agent/repo=ehmpathy/role=mechanic/keyrack.yml
    └─ created .agent/keyrack.yml"
 `;
@@ -586,9 +588,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case10] a manifes
 "🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ bhrain/librarian [load]: TypeError: (0 , rhachet_1.genTemplate) is not a function
+   ├─ ✗ bhrain/librarian [load]
+   │  └─ TypeError: (0 , rhachet_1.genTemplate) is not a function
    ├─ hooks left as they were = bhrain/librarian
-   └─ fix = rhx upgrade --roles bhrain/librarian
+   └─ solve = rhx upgrade --roles bhrain/librarian
 
 🔭 found the hooks of the rest
    ├─ bhuild/behaver

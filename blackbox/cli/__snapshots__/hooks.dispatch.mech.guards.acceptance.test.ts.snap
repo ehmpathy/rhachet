@@ -36,7 +36,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 2 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix = have it end sooner; see rhx roles mech cost --skill guard.reef
+   └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ why = it went past its budget, \`time.wall\`
@@ -92,7 +92,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ fix = have it end sooner; see rhx roles mech cost --skill guard.reef
+   └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ why = it went past its budget, \`time.wall\`
@@ -211,7 +211,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case8] a cron whose skill
 "⚡ 1 trigg not installed as declared
    └─ cron://P1W · skill://repo=.this/role=any/skill=tide.log
       ├─ its unit was given a PATH with no node on it now, so no wake of it can start
-      └─ fix = run rhx init
+      └─ solve = run rhx init
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;

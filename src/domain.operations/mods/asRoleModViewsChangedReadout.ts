@@ -149,6 +149,6 @@ const asFaultLines = (input: {
   const label = asRoleModFaultLabel(input.one);
   return [
     `${getOneTreeElbow(input.position)} ${label} — ${asErrorHeadline({ error: input.one.error })}`,
-    ...(fix ? [`${getOneTreeSpine(input.position)}└─ fix = ${fix}`] : []),
+    ...(fix ? [`${getOneTreeSpine(input.position)}└─ solve = ${fix}`] : []),
   ];
 };

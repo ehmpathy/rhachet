@@ -28,8 +28,8 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
 ✨ 1 role(s) initialized
 
 🔑 keyrack init
-   ├─ org: test-org
-   ├─ extends:
+   ├─ org = test-org
+   ├─ extends
    │  └─ .agent/repo=test-repo/role=tester/keyrack.yml
    └─ created .agent/keyrack.yml
 
@@ -40,9 +40,10 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ test-repo/tester [load]: Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test-repo/index.js'. Please verify that the package.json has a valid "main" entry
+   ├─ ✗ test-repo/tester [load]
+   │  └─ Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test-repo/index.js'. Please verify that the package.json has a valid "main" entry
    ├─ hooks left as they were = test-repo/tester
-   └─ fix = rhx upgrade --roles test-repo/tester
+   └─ solve = rhx upgrade --roles test-repo/tester
 
 🫧 no roles with hooks found
 
@@ -88,17 +89,18 @@ exports[`rhachet init --keys given: [case3] idempotent re-run when: [t0] init --
 ✨ 1 role(s) initialized
 
 🔑 keyrack init
-   ├─ org: test-org
-   ├─ extends:
+   ├─ org = test-org
+   ├─ extends
    │  └─ .agent/repo=test-repo/role=tester/keyrack.yml
    └─ found .agent/keyrack.yml (no changes)
 
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ test-repo/tester [load]: Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test-repo/index.js'. Please verify that the package.json has a valid "main" entry
+   ├─ ✗ test-repo/tester [load]
+   │  └─ Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test-repo/index.js'. Please verify that the package.json has a valid "main" entry
    ├─ hooks left as they were = test-repo/tester
-   └─ fix = rhx upgrade --roles test-repo/tester
+   └─ solve = rhx upgrade --roles test-repo/tester
 
 🫧 no roles with hooks found
 
@@ -136,7 +138,7 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
 ✨ 1 role(s) initialized
 
 🔑 keyrack init
-   ├─ org: test-org
+   ├─ org = test-org
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
@@ -146,9 +148,10 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
 🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   ├─ ✗ test-repo/norack [load]: Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test-repo/index.js'. Please verify that the package.json has a valid "main" entry
+   ├─ ✗ test-repo/norack [load]
+   │  └─ Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test-repo/index.js'. Please verify that the package.json has a valid "main" entry
    ├─ hooks left as they were = test-repo/norack
-   └─ fix = rhx upgrade --roles test-repo/norack
+   └─ solve = rhx upgrade --roles test-repo/norack
 
 🫧 no roles with hooks found
 
@@ -164,5 +167,7 @@ exports[`rhachet init --keys given: [case6] org not detectable when: [t0] init -
    ├─ init went on without the keyrack manifest
    ├─ note = org detection checks: package.json#organization, scoped name (@org/), repository field
    └─ hint = run \`npx rhachet keyrack init --for repo --org your-org\` to specify org manually
+[args] init,--keys,--roles,tester
+
 "
 `;

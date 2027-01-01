@@ -17,7 +17,9 @@
         "src/domain.operations/brains/dispatch/hooks.dispatch.gates",
         "src/infra/cgroup/",
         "src/infra/socket/genLineConnOfStdin",
-        "src/infra/systemd/"
+        "src/infra/systemd/",
+        "blackbox/cli/enroll.from-skill.integration.test.ts",
+        "blackbox/cli/roles.mech.day.integration.test.ts"
       ]
     }
   ],

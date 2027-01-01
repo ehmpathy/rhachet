@@ -1,6 +1,7 @@
 import type { MechQuarantineMarker } from '@src/access/daos/daoMechQuarantineOrder';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
+import { asCountText } from '@src/utils/asCountText';
 
 /**
  * .what = what an invocation of a keeper is told that ended because its box was shut, with no breach in it
@@ -24,13 +25,13 @@ export const asMechKeeperShutText = (input: {
       `shut by = ${marker ? 'a quarantine' : 'keepers del, or an init that found it gone'}`,
       ...(grounds
         ? [
-            `why = ${'reason' in grounds ? grounds.reason : `${grounds.strikes.length} strikes`}`,
+            `why = ${'reason' in grounds ? grounds.reason : asCountText({ count: grounds.strikes.length, of: 'strike' })}`,
           ]
         : []),
       'strike = none',
       marker
-        ? 'fix = see it with rhx roles mech quarantine get'
-        : `fix = run ${name} again, and it starts in a new box`,
+        ? 'solve = see it with rhx roles mech quarantine get'
+        : `solve = run ${name} again, and it starts in a new box`,
     ],
   });
 };

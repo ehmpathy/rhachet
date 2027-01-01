@@ -31,5 +31,5 @@ if ! [[ "$SECONDS_ASKED" =~ ^[1-9][0-9]{0,2}$ ]] || (( SECONDS_ASKED > 590 )); t
 fi
 
 sleep "$SECONDS_ASKED"
-echo "⏳ await.span"
+echo "🔧 await.span"
 echo "   └─ ${SECONDS_ASKED}s are over"

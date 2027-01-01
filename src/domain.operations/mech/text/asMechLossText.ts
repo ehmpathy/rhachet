@@ -21,8 +21,8 @@ export const asMechLossText = (input: {
         `dir = ${input.dir}`,
         `cause = ${input.cause}`,
         input.what === 'quarantine'
-          ? `fix = ${asMechDiskCureText({ cause: input.cause })}. it binds from memory till then, and is written as soon as it can be`
-          : `fix = ${asMechDiskCureText({ cause: input.cause })}; the next ${input.what} lands as usual`,
+          ? `solve = ${asMechDiskCureText({ cause: input.cause })}. it binds from memory till then, and is written as soon as it can be`
+          : `solve = ${asMechDiskCureText({ cause: input.cause })}; the next ${input.what} lands as usual`,
       ],
       indent: '   ',
     }),

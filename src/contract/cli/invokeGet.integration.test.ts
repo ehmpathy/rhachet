@@ -1,5 +1,5 @@
 import { now as getNow, type IsoDuration, subDuration } from 'iso-time';
-import { given, then, when } from 'test-fns';
+import { given, then, useThen, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
 import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
@@ -198,10 +198,19 @@ describe('rhx get | roles triggs get | roles skills get', () => {
     });
 
     when('[t0] its triggs are asked for', () => {
+      const all = useThen('all are asked for', async () =>
+        exec(cwd, ['roles', 'triggs', 'get']),
+      );
+      const one = useThen('a hook is asked for by its address', async () =>
+        exec(cwd, ['get', 'hook://brain.onStop']),
+      );
+      const socks = useThen('the socks are asked for by field', async () =>
+        exec(cwd, ['roles', 'triggs', 'socks', 'get', '--output', 'json']),
+      );
       then(
         'each is there by its address, with what it runs and whose it is',
         async () => {
-          const said = await exec(cwd, ['roles', 'triggs', 'get']);
+          const said = all;
           expect(said.stderr).toEqual('');
           expect(said.status).toEqual(0);
           expect(said.stdout).toContain('hook://brain.onTool');
@@ -213,8 +222,6 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         },
       );
       then('a hook that a hash names has its command beside it', async () => {
-        const all = await exec(cwd, ['roles', 'triggs', 'get']);
-        const one = await exec(cwd, ['get', 'hook://brain.onStop']);
         for (const { stdout } of [all, one]) {
           expect(stdout).toContain(INLINE);
           expect(stdout).toContain('its call = rhx roles cost --all');
@@ -240,15 +247,8 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         expect(own.stdout).not.toContain('wax.board');
       });
       then('a machine reads the same by field', async () => {
-        const said = await exec(cwd, [
-          'roles',
-          'triggs',
-          'socks',
-          'get',
-          '--output',
-          'json',
-        ]);
-        expect(JSON.parse(said.stdout)).toMatchObject({
+        expect(socks.stdout).toMatchSnapshot();
+        expect(JSON.parse(socks.stdout)).toMatchObject({
           triggs: [
             {
               trigg: 'sock://github.events',
@@ -281,7 +281,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
       });
       then('a keeper: why it lives on', async () => {
         const said = await exec(cwd, ['get', GUARD]);
-        expect(said.stdout).toContain('keeper, since the tide is read all day');
+        expect(said.stdout).toContain('keeper = the tide is read all day');
         expect(said.stdout).toMatchSnapshot();
       });
       then('a trigg that the repo forbids: why', async () => {
@@ -290,6 +290,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           'forbidden in this repo, since the lifecycle events do this',
         );
         expect(said.status).toEqual(0);
+        expect(said.stdout).toMatchSnapshot();
       });
       then('one that is none is refused, with the way out', async () => {
         const said = await exec(cwd, ['get', 'cron://hourly']);

@@ -32,7 +32,7 @@ describe('asRoleModFaultsHookReadout', () => {
           );
           expect(lines.join('\n')).toContain('└─ role=surfer');
           expect(lines.join('\n')).toContain(
-            '└─ fix = point the not at a held path, or delete the line',
+            '└─ solve = point the not at a held path, or delete the line',
           );
           expect(lines).toContain(
             '   └─ ask your human before you delete a mod',

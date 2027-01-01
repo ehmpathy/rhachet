@@ -54,7 +54,7 @@ __rhx_dispatch_verdict() {
     IFS= read -r -d '' __rhx_dispatch_e < "${__rhx_dispatch_base}${__rhx_dispatch_i}.err"
   elif [[ "$__rhx_dispatch_w" != 'refused '* ]]; then
     __rhx_dispatch_c=2
-    __rhx_dispatch_e="✋ ConstraintError: hook dispatch cannot create the per-call files of a rule (${__rhx_dispatch_nm}); point TMPDIR at a dir this user owns and can write"$'\n'
+    __rhx_dispatch_e="✋ ConstraintError: hook dispatch cannot create the per-call files of a rule (${__rhx_dispatch_nm}); point TMPDIR at a dir this person owns and can write"$'\n'
     return 0
   fi
 
@@ -86,13 +86,13 @@ __rhx_dispatch_verdict() {
         __rhx_dispatch_verdict_ours timedout 'its time ran out'
       elif [[ "${__rhx_dispatch_form[__rhx_dispatch_i]}" == triggs ]]; then
         __rhx_dispatch_c=124
-        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_span}s (${__rhx_dispatch_nm})"$'\n'"   └─ fix = find why the rule hangs, or give it a longer \`time.wall\`, then run \`npx rhx init\`"$'\n'
+        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_span}s (${__rhx_dispatch_nm})"$'\n'"   └─ solve = find why the rule hangs, or give it a longer \`time.wall\`, then run \`npx rhx init\`"$'\n'
       # a rule that was sent TERM counts as timed out, whatever code it then exits with: a rule's own EXIT trap
       #   can turn the TERM into an exit 2, and claude reads a timed-out hook as a non-block whatever it exits.
       #   a rule that exits 0 keeps its verdict
       elif (( __rhx_dispatch_c != 0 )); then
         __rhx_dispatch_c=124
-        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_timeout[__rhx_dispatch_i]}s (${__rhx_dispatch_nm})"$'\n'"   └─ fix = find why the rule hangs, or raise the timeout its role declares"$'\n'
+        __rhx_dispatch_e="${__rhx_dispatch_e}💥 MalfunctionError: hook rule timed out after ${__rhx_dispatch_timeout[__rhx_dispatch_i]}s (${__rhx_dispatch_nm})"$'\n'"   └─ solve = find why the rule hangs, or raise the timeout its role declares"$'\n'
       fi
       ;;
     *)
@@ -135,7 +135,7 @@ __rhx_dispatch_verdict_skipped() {
     __rhx_dispatch_t="\`rhx roles mech quarantine get\` has the command that lifts it"
     if [[ "$__rhx_dispatch_inner" == 0 ]]; then
       __rhx_dispatch_t='it was lifted since, so the next one runs'
-      if __rhx_dispatch_is_marked; then
+      if __rhx_dispatch_has_marker; then
         __rhx_dispatch_marker_lift
         __rhx_dispatch_t="to lift it, \`${__rhx_dispatch_mv}\`"
       fi
@@ -202,7 +202,7 @@ __rhx_dispatch_verdict_framed() {
   # a crash that wrote no stderr names its rule: claude labels the dispatcher, not the rule, so a
   #   silent crash would read as a blank line from no one (an rhx rule's frame already names it)
   if (( __rhx_dispatch_c != 0 && __rhx_dispatch_c != 2 )) && [[ -z "$__rhx_dispatch_fr" && -z "${__rhx_dispatch_e//[[:space:]]/}" ]]; then
-    __rhx_dispatch_e="💥 MalfunctionError: hook rule exited ${__rhx_dispatch_c} with no stderr (${__rhx_dispatch_nm})"$'\n'"   └─ fix = run the rule alone with this event's payload on stdin, to see why it exits ${__rhx_dispatch_c}"$'\n'
+    __rhx_dispatch_e="💥 MalfunctionError: hook rule exited ${__rhx_dispatch_c} with no stderr (${__rhx_dispatch_nm})"$'\n'"   └─ solve = run the rule alone with this event's payload on stdin, to see why it exits ${__rhx_dispatch_c}"$'\n'
   fi
   [[ -n "$__rhx_dispatch_fr" ]] || return 0
 

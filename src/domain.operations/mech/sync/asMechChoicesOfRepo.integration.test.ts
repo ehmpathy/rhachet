@@ -1,3 +1,5 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import {
   genSampleRepoWithMechs,
   type SAMPLE_MECH_FILES,
@@ -99,12 +101,25 @@ const CASES: {
 ];
 
 describe('asMechChoicesOfRepo', () => {
-  for (const thisCase of CASES)
-    test(thisCase.description, async () => {
-      const { files } = thisCase;
-      const repo = genSampleRepoWithMechs({ slug: 'choices', files });
-      const mechs = await getAllMechsOfRepo({}, repo.context);
-      expect(mechs.faults).toEqual([]);
-      expect(asMechChoicesOfRepo({ mechs })).toEqual(thisCase.expect);
-    });
+  CASES.forEach((thisCase, index) =>
+    given(`[case${index + 1}] ${thisCase.description}`, () => {
+      const mechs = useBeforeAll(async () => {
+        const repo = genSampleRepoWithMechs({
+          slug: 'choices',
+          files: thisCase.files,
+        });
+        return getAllMechsOfRepo({}, repo.context);
+      });
+
+      when('[t0] its choices are asked', () => {
+        then('the mechs are read with no fault', () => {
+          expect(mechs.faults).toEqual([]);
+        });
+
+        then('the choices are as the case says', () => {
+          expect(asMechChoicesOfRepo({ mechs })).toEqual(thisCase.expect);
+        });
+      });
+    }),
+  );
 });

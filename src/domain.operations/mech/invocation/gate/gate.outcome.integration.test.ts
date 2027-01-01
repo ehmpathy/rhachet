@@ -38,8 +38,8 @@ describe('mech.gate, an exit that reads like one of ours', () => {
       .sort((a, b) => a.observedAt.localeCompare(b.observedAt))
       .at(-1)?.outcome ?? null;
 
-  for (const { trigg, flags } of TRIGGS)
-    given(`a skill on ${trigg}`, () => {
+  TRIGGS.forEach(({ trigg, flags }, index) =>
+    given(`[case${index + 1}] a skill on ${trigg}`, () => {
       when('[t0] it exits 2, or 201, or 124 by itself', () => {
         then('each is its own end, and no strike', async () => {
           for (const exit of [2, 201, 124]) {
@@ -97,5 +97,6 @@ describe('mech.gate, an exit that reads like one of ours', () => {
           await first.said;
         });
       });
-    });
+    }),
+  );
 });

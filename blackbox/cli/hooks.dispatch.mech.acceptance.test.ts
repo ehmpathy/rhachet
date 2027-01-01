@@ -1,9 +1,15 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asBashCall } from '@/blackbox/.test/infra/asBashCall';
+import { asGuard } from '@/blackbox/.test/infra/asGuard';
+import { asTriggOfEachTool } from '@/blackbox/.test/infra/asTriggOfEachTool';
+import { asTriggOfStop } from '@/blackbox/.test/infra/asTriggOfStop';
+import { asWords } from '@/blackbox/.test/infra/asWords';
 import {
   type CliSaid,
   genTestRepoOfMechs,
 } from '@/blackbox/.test/infra/genTestRepoOfMechs';
+import { isRefused } from '@/blackbox/.test/infra/isRefused';
 import { genTestRolePackage } from '@/blackbox/.test/infra/genTestRolePackage';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 import { setActorsYml } from '@/blackbox/.test/infra/setActorsYml';
@@ -41,35 +47,11 @@ const MANIFEST = [
   '    boot: roles/surfer/boot.yml',
 ];
 
-/** the payload of one bash call */
-const asBashCall = (command: string) => ({
-  tool_name: 'Bash',
-  tool_input: { command },
-});
-
 /** the payload of one edit */
 const asEditCall = (path: string) => ({
   tool_name: 'Edit',
   tool_input: { file_path: path },
 });
-
-/** a guard that denies one word, and has its own reason */
-const asGuard = (word: string): string =>
-  `grep -q "${word}" && { echo "no ${word} today" >&2; exit 2; }\nexit 0`;
-
-/** a trigg of every tool, that runs one skill before it */
-const asTriggOfEachTool = (invoke: string): string[] => [
-  '    - source: hook://brain.onTool',
-  "      filter: { what: '.*', when: before }",
-  `      invoke: ${invoke}`,
-];
-
-/** a trigg of a stop */
-const asTriggOfStop = (skill: string): string[] => [
-  '    - source: hook://brain.onStop',
-  '      filter: null',
-  `      invoke: rhx ${skill}`,
-];
 
 /** the command that lifts a quarantine, as a message prints it */
 const getDelCall = (text: string): string =>
@@ -84,9 +66,6 @@ const stop = (repo: Repo, at: 'first' | 'later'): Promise<CliSaid> =>
     stop_hook_active: at === 'later',
   });
 
-/** what an event said, on either stream */
-const asWords = (said: CliSaid): string => `${said.stdout}${said.stderr}`;
-
 /** a stop's one json as a person reads it: its words in lines, by whom they are for */
 const asJsonLines = (said: CliSaid): string => {
   const json: Record<string, unknown> = JSON.parse(said.stdout);
@@ -94,10 +73,6 @@ const asJsonLines = (said: CliSaid): string => {
     .flatMap(([key, words]) => [`[${key}]`, String(words)])
     .join('\n');
 };
-
-/** whether that stop was refused, in either of the two forms claude reads */
-const isRefused = (said: CliSaid): boolean =>
-  said.exit === 2 || said.stdout.includes('"decision":"block"');
 
 const isAlive = (pid: number): boolean => {
   try {

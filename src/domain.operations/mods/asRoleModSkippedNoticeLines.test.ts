@@ -31,7 +31,7 @@ describe('asRoleModSkippedNoticeLines', () => {
             '✋ ConstraintError: the mod of role=surfer is refused',
           );
           expect(lines).toContain(
-            'fix = point the not at a held path, or delete the line',
+            'solve = point the not at a held path, or delete the line',
           );
         },
       );
@@ -56,7 +56,9 @@ describe('asRoleModSkippedNoticeLines', () => {
       });
 
       then('it carries no fix line', () => {
-        expect(lines.some((line) => line.startsWith('fix = '))).toEqual(false);
+        expect(lines.some((line) => line.startsWith('solve = '))).toEqual(
+          false,
+        );
       });
 
       then('the notice matches its snapshot', () => {

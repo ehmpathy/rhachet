@@ -6,11 +6,11 @@ import { type IsoDuration, toMilliseconds } from 'iso-time';
  * .why = what a test waits on is another process, and a fixed sleep is either too short or a waste
  */
 export const getUntilSo = async (
-  isSo: () => boolean,
+  isSo: () => boolean | Promise<boolean>,
   within: IsoDuration = 'PT5S',
 ): Promise<void> => {
   const until = Date.now() + toMilliseconds(within);
-  while (!isSo()) {
+  while (!(await isSo())) {
     if (Date.now() > until)
       throw new MalfunctionError('it was never so', {
         isSo: isSo.toString(),

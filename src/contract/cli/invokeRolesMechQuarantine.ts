@@ -75,7 +75,7 @@ export const invokeRolesMechQuarantine = (input: {
   addVerb({
     name: 'get',
     about: 'which are quarantined, why, since when, and how to lift each',
-    sample: 'rhx roles mech quarantine get --skill git.commit.set',
+    sample: 'rhx roles mech quarantine get --skill say.hello',
   })
     .option(
       '--scope <tree|grove>',
@@ -105,7 +105,7 @@ export const invokeRolesMechQuarantine = (input: {
     name: 'set',
     about: 'refuse a skill, a trigg, or a skill on a trigg, till it is lifted',
     sample:
-      "rhx roles mech quarantine set --skill git.commit.set --trigg cron://PT1H --reason 'it thrashes the disk' --mode apply",
+      "rhx roles mech quarantine set --skill say.hello --trigg cron://PT1H --reason 'it thrashes the disk' --mode apply",
   })
     .option('--reason <why>', 'required, since whoever it stops will read it')
     .option(
@@ -184,7 +184,7 @@ export const invokeRolesMechQuarantine = (input: {
     about:
       'lift each that fits the flags, and clear its strikes; with no flag, every one',
     sample:
-      'rhx roles mech quarantine del --skill git.commit.set --trigg call --mode apply',
+      'rhx roles mech quarantine del --skill say.hello --trigg call --mode apply',
   })
     .option(
       '--scope <tree|grove>',
@@ -249,7 +249,7 @@ export const invokeRolesMechQuarantine = (input: {
     about:
       'quiet the reminder at each stop for a while, once someone is on it; it stays quarantined',
     sample:
-      "rhx roles mech quarantine snooze --skill git.commit.set --for PT15M --reason '@:driver is on it'",
+      "rhx roles mech quarantine snooze --skill say.hello --for PT15M --reason 'a person is on it'",
   })
     .option('--for <span>', 'how long, PT30M at the most (default: "PT15M")')
     .option('--reason <why>', 'required, and says who is on it')

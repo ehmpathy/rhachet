@@ -23,10 +23,7 @@ export const invokeRolesSkills = (input: { command: Command }): void => {
     .description('each skill, by role, and which of them are keepers')
     .option('--role <role>', 'its bare name, or <repo>/<role>')
     .option('--output <tree|json>', 'for a person, or for a machine', 'tree')
-    .addHelpText(
-      'after',
-      '\nexample\n  $ rhx roles skills get --role mechanic\n',
-    )
+    .addHelpText('after', '\nexample\n  $ rhx roles skills get --role surfer\n')
     .action(async (flags: { role?: string; output?: string }) =>
       withMechVerb({ command, flags }, async ({ cli, tree }) => {
         const role = asRoleRefOfFlag(
@@ -49,7 +46,7 @@ export const invokeRolesSkills = (input: { command: Command }): void => {
               {
                 text: `repo=${ref.repo}/role=${ref.role}`,
                 below: mechs.skills.flatMap(({ slug, keeper }) => [
-                  keeper ? `${slug} · keeper, since ${keeper.reason}` : slug,
+                  keeper ? `${slug} · keeper = ${keeper.reason}` : slug,
                 ]),
               },
             ]),

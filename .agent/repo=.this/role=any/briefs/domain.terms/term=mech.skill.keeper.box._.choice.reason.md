@@ -14,7 +14,7 @@ a box has a size, takes what is put in it, and can be shut. a keeper's budget do
 
 - a test db, told through: an invocation starts postgres → the invocation ends, postgres stays → it passes its ram → the kernel ends it → the third time,
   its box is shut → docker tries to start it again, and can't → lifted → it starts fresh. "shut" and "open" read plainly of a box alone
-- it is the unit of a cap: `iron.*` and `proc.depth` are one figure over all that is in it
+- it is the unit of a limit: `iron.*` and `proc.depth` are one figure over all that is in it
 
 ## .disputes
 

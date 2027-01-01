@@ -43,7 +43,7 @@ export const asMechTriggsReadout = (input: {
           ...(one.kind === 'gone' ? ['no role here declares it now'] : []),
           ...(quarantines.length > 0 ? ['quarantined'] : []),
           ...asAliveTexts({ alive, now }),
-          ...(last ? [asLastText({ last, now })] : []),
+          ...(last ? [asLastText({ last, now, quarantines })] : []),
           ...(last || alive.length > 0
             ? []
             : ['none on record in the last 7 days']),
@@ -98,12 +98,21 @@ const asAliveTexts = (input: {
 const asLastText = (input: {
   last: MechInvocationRecordSeen;
   now: IsoTimeStamp;
+  quarantines: unknown[];
 }): string => {
-  const { last, now } = input;
+  const { last, now, quarantines } = input;
   const { outcome } = last;
+
+  // the head says it is quarantined, so its cause says that once more to no end
+  const isSaid = 'cause' in outcome && outcome.cause === 'quarantined';
   const [went = 'ended', ...more] =
     'cause' in outcome
-      ? [outcome.how, `since ${asMechSockCauseText({ cause: outcome.cause })}`]
+      ? [
+          outcome.how,
+          ...(isSaid && quarantines.length > 0
+            ? []
+            : [`since ${asMechSockCauseText({ cause: outcome.cause })}`]),
+        ]
       : asMechOutcomeWords({ outcome });
   const age = getDuration({
     of: { range: { since: last.occurredAt, until: now } },

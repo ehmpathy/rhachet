@@ -34,6 +34,10 @@ describe('asHooksForbiddenLines', () => {
           '   └─ hook://brain.onStop · 1 hook left out, since no stops here',
         ]);
       });
+
+      then('the block matches snapshot', () => {
+        expect(lines.join('\n')).toMatchSnapshot();
+      });
     });
   });
 

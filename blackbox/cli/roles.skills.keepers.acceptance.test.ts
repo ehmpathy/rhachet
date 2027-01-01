@@ -152,12 +152,20 @@ describe('roles.skills.keepers.acceptance', () => {
         expect(seen.stdout).toContain('tests in later turns share one postgres');
         expect(repo.asPlain(seen.stdout)).toMatchSnapshot();
       });
+      then('the skills of its role say which is a keeper', async () => {
+        const seen = await repo.rhx(['roles', 'skills', 'get']);
+        expect(seen.exit).toEqual(0);
+        expect(seen.stdout).toContain(
+          'use.testdb · keeper = tests in later turns share one postgres',
+        );
+        expect(repo.asPlain(seen.stdout)).toMatchSnapshot();
+      });
       then('its cost is told with what is up now', async () => {
         const { stdout } = await repo.rhx([
           ...['roles', 'mech', 'cost', '--skill', 'use.testdb'],
         ]);
         expect(stdout).toContain(
-          'keeper, since tests in later turns share one postgres',
+          'keeper = tests in later turns share one postgres',
         );
         expect(stdout).toContain('with what is up now');
         expect(stdout).toMatch(
@@ -167,6 +175,13 @@ describe('roles.skills.keepers.acceptance', () => {
       then('get says the same to a machine', async () => {
         const { stdout } = await keepers('get', '--output', 'json');
         const [, text = ''] = /^[^{]*(\{[\s\S]*)$/.exec(stdout) ?? [];
+
+        // each figure is measured, so its field is kept and its value is not
+        expect(
+          repo
+            .asPlain(JSON.stringify(JSON.parse(text), null, 2))
+            .replace(/(": )-?\d[\d.e+-]*/g, '$1<number>'),
+        ).toMatchSnapshot();
         expect(JSON.parse(text)).toMatchObject({
           keepers: [
             { skill: TESTDB, box: { kind: 'up', filled: { trigg: 'call' } } },
@@ -348,7 +363,22 @@ describe('roles.skills.keepers.acceptance', () => {
         expect(repo.asPlain(said.stdout)).toMatchSnapshot();
       });
     });
-    when('[t1] del has no name, or that of a plain skill', () => {
+    when('[t1] the skills are asked for, and none is a keeper', () => {
+      then('each is listed, for a person and for a machine', async () => {
+        const tree = await repo.rhx(['roles', 'skills', 'get']);
+        expect(tree.exit).toEqual(0);
+        expect(repo.asPlain(tree.stdout)).toMatchSnapshot();
+        const json = await repo.rhx(['roles', 'skills', 'get', '--output', 'json']);
+        expect(json.exit).toEqual(0);
+        const [, text = ''] = /^[^{]*(\{[\s\S]*)$/.exec(json.stdout) ?? [];
+        expect(repo.asPlain(JSON.stringify(JSON.parse(text), null, 2))).toMatchSnapshot();
+      });
+      then('a role that is not here has none, and the fix is named', async () => {
+        const said = await repo.rhx(['roles', 'skills', 'get', '--role', 'nobody']);
+        expect(repo.asPlain(`${said.stdout}${said.stderr}`)).toMatchSnapshot();
+      });
+    });
+    when('[t2] del has no name, or that of a plain skill', () => {
       then('each is refused, and the fix is named', async () => {
         const del = ['roles', 'skills', 'keepers', 'del'];
         for (const args of [del, [...del, '--skill', 'say.hello']]) {

@@ -49,8 +49,8 @@ describe('mech.gate, on a box at twice its cores', () => {
     for (const other of others) other.kill('SIGKILL');
   });
 
-  for (const { key, budget, past, within } of CASES)
-    given(`a budget of ${key}`, () => {
+  CASES.forEach(({ key, budget, past, within }, index) =>
+    given(`[case${index + 1}] a budget of ${key}`, () => {
       const gate = useBeforeAll(() =>
         genSampleMechGate({
           slug: `load-${key.replace(/\./g, '-')}`,
@@ -66,7 +66,7 @@ describe('mech.gate, on a box at twice its cores', () => {
             exit: 201,
             verdicts: ['began', `cancelled ${key}`],
           });
-          expect(said.wallMs).toBeLessThan(5000);
+          expect(toMilliseconds(said.wall)).toBeLessThan(5000);
           expect(gate.getAllPids()).toEqual([]);
         });
         if (key === 'time.cpu')
@@ -88,5 +88,6 @@ describe('mech.gate, on a box at twice its cores', () => {
           });
         });
       });
-    });
+    }),
+  );
 });

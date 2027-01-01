@@ -260,6 +260,7 @@ describe('init.mechs.faults.acceptance', () => {
         const said = await stop(repo, 'first');
         expect(isRefused(said)).toEqual(true);
         expect(asWords(said)).toContain(CRON);
+        expect(repo.asPlain(asWords(said))).toMatchSnapshot();
       });
     });
 
@@ -318,10 +319,12 @@ describe('init.mechs.faults.acceptance', () => {
 
     when('[t2] each is named again', () => {
       then('each is back', async () => {
-        await repo.rhx(['init', '--mechs', 'crons']);
+        const crons = await repo.rhx(['init', '--mechs', 'crons']);
         expect(getAllKinds(repo)).toEqual(['timer']);
-        await repo.rhx(['init', '--mechs', 'socks']);
+        const socks = await repo.rhx(['init', '--mechs', 'socks']);
         expect(getAllKinds(repo).sort()).toEqual(['socket', 'timer']);
+        expect(repo.asPlain(crons.stdout)).toMatchSnapshot();
+        expect(repo.asPlain(socks.stdout)).toMatchSnapshot();
       });
     });
 
@@ -330,6 +333,7 @@ describe('init.mechs.faults.acceptance', () => {
         const said = await repo.rhx(['init', '--mechs', '-hooks']);
         expect(said.exit).toEqual(0);
         expect(said.stdout).toContain('hooks stay');
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
         const call = await repo.fire('PreToolUse', asBashCall('swim'));
         expect(call.exit).toEqual(2);
       });
@@ -363,6 +367,7 @@ describe('init.mechs.faults.acceptance', () => {
         expect(isRefused(said)).toEqual(true);
         expect(asWords(said)).toContain('the lagoon is closed');
         expect(asWords(said)).toContain('rhx init');
+        expect(repo.asPlain(asWords(said))).toMatchSnapshot();
       });
     });
 
@@ -436,6 +441,7 @@ describe('init.mechs.faults.acceptance', () => {
         const said = await repo.rhx(['init']);
         expect(said.exit).toEqual(0);
         expect(said.stdout).toContain('role=crew/mech.yml');
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
         const call = await repo.fire('PreToolUse', asBashCall('swim'));
         expect(call.exit).toEqual(2);
       });

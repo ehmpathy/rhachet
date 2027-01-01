@@ -150,6 +150,53 @@ $ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null
 "
 `;
 
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t3] its sock is full, or no one takes it in time then: past a rate or a size, it is told which 1`] = `
+"
+✋ ConstraintError: this sock takes EVENT/min 120 for one recipient, and had as many this minute
+
+{
+  "hint": "keep it, and send it again a minute from now",
+  "sock": "sock://github.events",
+  "exid": "gh:9",
+  "your event": "not kept"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null}
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t3] its sock is full, or no one takes it in time then: past a rate or a size, it is told which 2`] = `
+"
+✋ ConstraintError: the events that wait here for the tree have MiB 10, all that they may
+
+{
+  "hint": "keep it, and see what they wait for: rhx get sock://github.events",
+  "sock": "sock://github.events",
+  "exid": "gh:9",
+  "your event": "not kept"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null}
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event when: [t3] its sock is full, or no one takes it in time then: with no clone to take it, it is told who could 1`] = `
+"
+✋ ConstraintError: the clone it is for is not alive, or has no role that reads this sock
+
+{
+  "hint": "send it to a clone that could take it, or leave --for-clone out: then it is for the tree",
+  "sock": "sock://github.events",
+  "exid": "gh:9",
+  "clone": null,
+  "could take it": [],
+  "your event": "not kept"
+}
+
+[args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null}
+"
+`;
+
 exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: a kind is a regex over the whole of it 1`] = `
 "
 ✋ ConstraintError: --kind takes a regex, and 'review(' is none
@@ -176,6 +223,118 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
       │  └─ what the last one printed = rhx roles mech ledger --invocation a-1-1
       ├─ gh:owed · for the tree · kept · this checkout doesn't say whether it is wanted
       └─ gh:ok · for the tree · served"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: each event is there, by either form, and by field 2`] = `
+"{
+  "address": "sock://github.events",
+  "tree": "<tree>",
+  "ban": null,
+  "keeper": null,
+  "triggs": [
+    {
+      "kind": "declared",
+      "run": {
+        "invoke": "rhx say.hello",
+        "skill": "skill://repo=.this/role=any/skill=say.hello",
+        "lack": null,
+        "trigg": "sock://github.events",
+        "kind": "sock",
+        "role": {
+          "repo": ".this",
+          "role": "any"
+        },
+        "filter": null,
+        "carrier": "tree"
+      },
+      "last": null,
+      "alive": [],
+      "quarantines": []
+    }
+  ],
+  "socket": ".agent/.socks/github.events.sock",
+  "events": [
+    {
+      "exid": "gh:bad3",
+      "kind": null,
+      "clone": null,
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "trigg8": "aaaaaaaa",
+      "status": "failed",
+      "cause": "exit 1",
+      "tries": 3,
+      "occurredAt": "<time>",
+      "observedAt": "<time>",
+      "invocation": null,
+      "dropped": null
+    },
+    {
+      "exid": "gh:bad2",
+      "kind": null,
+      "clone": null,
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "trigg8": "aaaaaaaa",
+      "status": "failed",
+      "cause": "exit 1",
+      "tries": 3,
+      "occurredAt": "<time>",
+      "observedAt": "<time>",
+      "invocation": null,
+      "dropped": null
+    },
+    {
+      "exid": "gh:bad1",
+      "kind": null,
+      "clone": null,
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "trigg8": "aaaaaaaa",
+      "status": "failed",
+      "cause": "exit 1",
+      "tries": 3,
+      "occurredAt": "<time>",
+      "observedAt": "<time>",
+      "invocation": "a-1-1",
+      "dropped": null
+    },
+    {
+      "exid": "gh:owed",
+      "kind": null,
+      "clone": null,
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "trigg8": "aaaaaaaa",
+      "status": "kept",
+      "cause": "unseen",
+      "tries": 0,
+      "occurredAt": "<time>",
+      "observedAt": "<time>",
+      "invocation": null,
+      "dropped": null
+    },
+    {
+      "exid": "gh:ok",
+      "kind": null,
+      "clone": null,
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "trigg8": "aaaaaaaa",
+      "status": "served",
+      "cause": null,
+      "tries": 0,
+      "occurredAt": "<time>",
+      "observedAt": "<time>",
+      "invocation": null,
+      "dropped": null
+    }
+  ],
+  "recipients": [
+    {
+      "clone": null,
+      "events": 5,
+      "kept": 1,
+      "failed": 3,
+      "bytes": 30
+    }
+  ]
+}"
 `;
 
 exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: echo of one that is not there says so, exit 2 1`] = `

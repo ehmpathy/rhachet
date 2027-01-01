@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -29,7 +30,7 @@ const spawnIn = async (input: {
 };
 
 const countOf = (quant: IsoQuant | null | undefined): number => {
-  if (!quant) throw new Error('this kernel has no such figure');
+  if (!quant) throw new ConstraintError('this kernel has no such figure');
   return asQuantCount({ quant });
 };
 
@@ -53,7 +54,9 @@ describe('getOneCgroupUsage', () => {
       then('each figure is as the kernel has it', async () => {
         const usage = getOneCgroupUsage({ node: scene.node });
         if (!usage?.cpu || !usage.throttled)
-          throw new Error('this kernel has no such figure');
+          throw new ConstraintError('this kernel has no such figure', {
+            usage,
+          });
         const { ram, tasks } = usage;
         expect(toMilliseconds(usage.cpu)).toBeGreaterThan(20);
         expect(toMilliseconds(usage.throttled)).toBeGreaterThan(0);

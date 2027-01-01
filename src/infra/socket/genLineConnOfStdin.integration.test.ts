@@ -26,6 +26,11 @@ const PROGRAM = [
   `});`,
 ].join('\n');
 
+const dirs: string[] = [];
+afterAll(() => {
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+});
+
 /** as systemd does it: whoever connects is the fd 0 of a process of their own */
 const askOneWake = async (input: {
   wait?: string;
@@ -35,8 +40,9 @@ const askOneWake = async (input: {
   program?: string[];
   onConnect: (socket: Socket) => void;
 }): Promise<{ said: string; exit: number | null; fd0: string }> => {
-  // .tempdir.exempt = unix socket path cap
+  // .tempdir.exempt = unix socket path cap; removed by this file's afterAll
   const dir = mkdtempSync(join(tmpdir(), 'conn-'));
+  dirs.push(dir);
   const path = join(dir, 'sock');
   const server = createServer({ pauseOnConnect: true });
   await new Promise<void>((done) => server.listen(path, done));
@@ -65,7 +71,6 @@ const askOneWake = async (input: {
   client.end();
   await closed;
   server.close();
-  rmSync(dir, { recursive: true, force: true });
   return {
     said: Buffer.concat(heard).toString('utf8'),
     exit,

@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
@@ -56,11 +57,12 @@ describe('mech.gate, where a tool of the box moves what a skill started', () => 
     const record = [...gate.getAllRecordsOwed(), ...gate.getAllRecords()]
       .filter((one) => one.invoked.skill === skill)
       .at(-1);
-    if (!record?.report) throw new Error('it has no record with a report');
+    if (!record?.report)
+      throw new MalfunctionError('it has no record with a report', { skill });
     return { ...record, report: record.report };
   };
 
-  given('a skill that no budget reaches', () => {
+  given('[case1] a skill that no budget reaches', () => {
     when('[t0] its workers run in a scope of the box', () => {
       const scope = genScope();
       const said = useBeforeAll(() =>
@@ -105,7 +107,7 @@ describe('mech.gate, where a tool of the box moves what a skill started', () => 
     });
   });
 
-  given('a skill with a budget', () => {
+  given('[case2] a skill with a budget', () => {
     when('[t0] its workers stay within it', () => {
       then('they are back in its own node, and it ends well', async () => {
         const said = await gate.invoke({
@@ -152,9 +154,9 @@ describe('mech.gate, where a tool of the box moves what a skill started', () => 
           text += part.toString('utf8');
           child.kill('SIGTERM');
         });
-        const { verdicts, wallMs } = await said;
+        const { verdicts, wall } = await said;
         expect(verdicts.at(-1)).toEqual('cancelled interrupted');
-        expect(wallMs).toBeLessThan(20_000);
+        expect(toMilliseconds(wall)).toBeLessThan(20_000);
         const pid = Number(/^pid (\d+)$/m.exec(text)?.[1]);
         await getUntilSo(() => !existsSync(`/proc/${pid}`));
       });
