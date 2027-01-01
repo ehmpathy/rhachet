@@ -1,7 +1,7 @@
 ---
 from: enroll-impl-behavior-intent/i004/nitpick.1
 repo: ehmpathy/rhachet
-task: null
+task: dropped. repaired in this pull by src/.test/pnpmActsOnReleaseAge.integration.test.ts, a real pnpm against a scene registry with a young unserved latest
 hazardous: no
 pointless: no
 bothersome: no

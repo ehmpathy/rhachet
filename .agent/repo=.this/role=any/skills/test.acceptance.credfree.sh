@@ -121,7 +121,7 @@ command -v pnpm > /dev/null || {
 #   .note = the two halves of `test:acceptance:locally` (build:ifstale, then jest), split so the
 #   build half can be skipped alone
 if [[ -n "${JEST_WORKER_ID:-}" ]]; then
-  BUILD="skipped, since a test suite runs this skill and reads the dist/ it has"
+  BUILD="skipped, since a test suite runs this skill and reads the dist/ it has; from a shell that only descends from jest, run unset JEST_WORKER_ID first to build"
   : > "$LOG_PATH"
 else
   BUILD="ran when stale"
