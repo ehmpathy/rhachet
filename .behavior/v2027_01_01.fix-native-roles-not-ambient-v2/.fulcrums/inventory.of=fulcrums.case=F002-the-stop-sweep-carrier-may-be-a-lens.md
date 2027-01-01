@@ -40,4 +40,9 @@ read, not run: execution adds a test with a budgeted `.this/alpha` and a `-drive
 
 ## .verdict
 
-(a), ruled by the wisher on #966, 2027-01-01. the carrier rule stays; execution still adds its test.
+(a), ruled by the wisher on #966, 2027-01-01. the carrier rule stays.
+
+## .walked
+
+the case the wisher named, run through the built cli (acceptance `init.native-roles` [case7] and [case8]): no manifest, a budgeted `.this/alpha`, no mod, with an unbudgeted `.this/any` and with none. the repo actor's manifest carries the sweep, authored by `.this/alpha`, and `init --hooks`, a bare enroll, a second `init`, and a second bare enroll each exit 0, with no ConstraintError. so the walk finds no refusal; the cause of the clean pass is not traced here, and a later change to the derive of a bare enroll's settings is the one to watch, with these two cases as the clamp. the exemption for a mod-armed sweep stays as it is, and no rule changes.
+- the second `init` runs with no `--hooks`: the test brain adapter writes a flat hook entry that a second hook sync cannot read back, which is of the adapter and not of this change.

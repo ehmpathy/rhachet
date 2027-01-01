@@ -11,6 +11,8 @@ import {
 import {
   getActorBootMdBySlug,
   getAllActorBootMds,
+  putBrainAdapterOfTest,
+  putNativeRoleAlphaBudgeted,
   putNativeRoleAny,
   putNativeRoleSide,
   putNativeRoleSurfer,
@@ -383,6 +385,100 @@ describe('rhachet init and enroll — a native role no one names (requirements c
         });
       });
     },
+  );
+
+  // .note = F002 walked through the cli: a budgeted native role that the ambient set leaves out
+  //   carries the stop sweep, so the repo actor's hooks name a role no bare enroll boots. the
+  //   spawn check must not refuse that enroll, in init-then-enroll order, twice over
+  const CASES_OF_SWEEP_CARRIER = [
+    {
+      slug: '[case7]',
+      title: 'an unbudgeted `.this/any` and a budgeted `.this/alpha`',
+      isAny: true,
+    },
+    {
+      slug: '[case8]',
+      title: 'no `.this/any` and a budgeted `.this/alpha`',
+      isAny: false,
+    },
+  ];
+  CASES_OF_SWEEP_CARRIER.forEach((thisCase) =>
+    given(
+      `${thisCase.slug} a repo with no manifest, ${thisCase.title}, and no mod`,
+      () => {
+        const repo = useBeforeAll(async () => {
+          const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
+          if (thisCase.isAny) await putNativeRoleAny({ repo: one.path });
+          await putNativeRoleAlphaBudgeted({ repo: one.path });
+          await putBrainAdapterOfTest({ repo: one.path });
+          return { path: one.path, stubPath: setupStubBrainPath({ dir: one.path }) };
+        });
+
+        const result = useBeforeAll(async () => {
+          const runs = [];
+          for (const args of [
+            ['init', '--hooks', '--roles', 'alpha/surfer'],
+            ['enroll', 'claude'],
+            // the test adapter writes a flat hook entry, which a second `--hooks` sync cannot
+            //   read back; the second init re-derives the actors with no hook sync
+            ['init', '--roles', 'alpha/surfer'],
+            ['enroll', 'claude'],
+          ])
+            runs.push(
+              await invoke({
+                args,
+                cwd: repo.path,
+                env: args[0] === 'enroll' ? { PATH: repo.stubPath } : {},
+              }),
+            );
+          return {
+            runs,
+            bootAll: await getAllActorBootMds({ repo: repo.path }),
+            settingsOfRepoActor: await fs.readFile(
+              path.join(
+                repo.path,
+                '.agent',
+                '.actors',
+                'actor.via.repo=ambient',
+                'brain',
+                '.claude',
+                'hooks.dispatch.manifest',
+              ),
+              'utf8',
+            ),
+          };
+        });
+
+        when('[t0] init, a bare enroll, and a second of each are run', () => {
+          // the premise of the case: the sweep sits in the repo actor, authored by the role no enroll boots
+          then('the repo actor carries the stop sweep, authored by `.this/alpha`', () => {
+            expect(result.settingsOfRepoActor).toContain('roles cost --all');
+            expect(result.settingsOfRepoActor).toContain('repo=.this/role=alpha');
+          });
+
+          then('each of the four exits 0', () => {
+            // a failed run names its stderr in the diff
+            expect(
+              Array.from(result.runs, (run) => ({
+                status: run.status,
+                fault: run.status === 0 ? '' : run.stderr,
+              })),
+            ).toEqual(
+              Array.from({ length: 4 }, () => ({ status: 0, fault: '' })),
+            );
+          });
+
+          then('no enroll is refused for a hook of a role it did not enroll', () => {
+            expect(result.runs[1]?.stderr).not.toContain('ConstraintError');
+            expect(result.runs[3]?.stderr).not.toContain('ConstraintError');
+          });
+
+          then('the budgeted native role is out of the boot, as the wish asks', () => {
+            expect(result.bootAll).not.toContain('native: check the tide');
+          });
+        });
+      },
+    ),
   );
 
   // .note = the third test of the wish, through the cli: a manifest that names a native role

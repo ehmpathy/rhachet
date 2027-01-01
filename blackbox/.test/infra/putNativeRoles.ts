@@ -11,13 +11,17 @@ const putNativeRole = async (input: {
   slug: string;
   brief: string;
   body: string;
+  budgetTokens?: number;
 }): Promise<void> => {
   const roleDir = path.join(input.repo, '.agent', 'repo=.this', `role=${input.slug}`);
   await fs.mkdir(path.join(roleDir, 'briefs'), { recursive: true });
   await fs.writeFile(path.join(roleDir, 'readme.md'), `# ${input.slug}, native\n`);
+  const budget = input.budgetTokens
+    ? `budget:\n  tokens: ${input.budgetTokens}\n`
+    : '';
   await fs.writeFile(
     path.join(roleDir, 'boot.yml'),
-    `always:\n  briefs:\n    say:\n      - briefs/${input.brief}\n`,
+    `${budget}always:\n  briefs:\n    say:\n      - briefs/${input.brief}\n`,
   );
   await fs.writeFile(path.join(roleDir, 'briefs', input.brief), input.body);
 };
@@ -45,6 +49,22 @@ export const putNativeRoleSide = async (input: { repo: string }): Promise<void> 
   });
 
 /**
+ * .what = a native `.this` role `alpha` with a token budget, which arms the framework's stop sweep
+ * .why = the sweep attaches to the first budgeted `.this` role by slug, so `alpha` carries it
+ *        ahead of `any`, and the no-manifest ambient set leaves `alpha` out of a boot
+ */
+export const putNativeRoleAlphaBudgeted = async (input: {
+  repo: string;
+}): Promise<void> =>
+  putNativeRole({
+    repo: input.repo,
+    slug: 'alpha',
+    brief: 'rule.require.tide-check.md',
+    body: 'native: check the tide\n',
+    budgetTokens: 50_000,
+  });
+
+/**
  * .what = a native `.this` role of the slug `surfer`, which a linked package also ships
  * .why = the shape of a lens that shares a slug with a package role: the ambient set must pin
  *        the package role by `repo/role`, or a bare slug would re-admit the native one
@@ -56,6 +76,36 @@ export const putNativeRoleSurfer = async (input: { repo: string }): Promise<void
     brief: 'rule.require.local-break.md',
     body: 'native: surf the local break\n',
   });
+
+/**
+ * .what = the test brain adapter, so `rhx init --hooks` writes the roles' hooks into the repo actor
+ * .why = a fixture with no brain adapter writes no hook, and the stop sweep never lands. the adapter
+ *        is the one the boot-guard fixture ships, copied beside the repo's package roles
+ */
+export const putBrainAdapterOfTest = async (input: {
+  repo: string;
+}): Promise<void> => {
+  const dirSource = path.join(
+    __dirname,
+    '..',
+    'assets',
+    'with-boot-guard-custom',
+    'node_modules',
+    'rhachet-brains-test',
+  );
+  await fs.cp(
+    dirSource,
+    path.join(input.repo, 'node_modules', 'rhachet-brains-test'),
+    { recursive: true },
+  );
+  const pathPackage = path.join(input.repo, 'package.json');
+  const pkg = JSON.parse(await fs.readFile(pathPackage, 'utf-8')) as {
+    dependencies: Record<string, string>;
+  };
+  pkg.dependencies['rhachet-brains-test'] =
+    'file:./node_modules/rhachet-brains-test';
+  await fs.writeFile(pathPackage, JSON.stringify(pkg, null, 2));
+};
 
 /**
  * .what = the boot.md of one declared actor, by its slug
