@@ -69,6 +69,8 @@ const ERROR_BY_ANSWER = {
  *         a test reads what was asked, in order
  * .note = the last scripted answer repeats until the test sets new ones; unscripted, it answers
  *         not yet approved
+ * .note = each registration and each start after the first gets a suffixed secret
+ *         (`<sentinel>-2`, …), so a grep for the base sentinel still catches every one
  */
 export const genAwsSsoOidcStub = async (input?: {
   sentinels?: Partial<AwsSsoOidcStubSentinels>;
@@ -119,12 +121,19 @@ export const genAwsSsoOidcStub = async (input?: {
       const path = req.url ?? '';
       calls.push({ path, body });
 
+      // the nth call of a path gets the nth sentinel, so a test can tell a prior secret from a
+      // fresh one; the first is the base sentinel, and each later one contains it
+      const asNthSentinel = (nthInput: { base: string }): string => {
+        const nth = calls.filter((each) => each.path === path).length;
+        return nth === 1 ? nthInput.base : `${nthInput.base}-${nth}`;
+      };
+
       if (path === '/client/register')
         return emit({
           status: 200,
           body: {
             clientId: sentinels.clientId,
-            clientSecret: sentinels.clientSecret,
+            clientSecret: asNthSentinel({ base: sentinels.clientSecret }),
             clientIdIssuedAt: Math.floor(Date.now() / 1000),
             clientSecretExpiresAt: Math.floor(Date.now() / 1000) + 90 * 86400,
           },
@@ -134,7 +143,7 @@ export const genAwsSsoOidcStub = async (input?: {
         return emit({
           status: 200,
           body: {
-            deviceCode: sentinels.deviceCode,
+            deviceCode: asNthSentinel({ base: sentinels.deviceCode }),
             userCode: sentinels.userCode,
             verificationUri: sentinels.verificationUri,
             verificationUriComplete: `${sentinels.verificationUri}?user_code=${sentinels.userCode}`,
