@@ -1,0 +1,27 @@
+say what could have gone better, and ask its owner to fix it.
+
+## why
+
+a friction that stays in this session is lost with it. its owner solves it from the ground up. here you would only
+patch what you just tripped on, and leave one more brief behind.
+
+## what to do
+
+1. read what happened, in the reviews, the halts, the fulcrums and the red runs. do not go by memory. pick the
+   frictions that cost this route the most. few, or none, is a fine answer.
+2. for each one, ask why three times, to find the layer that should have caught it: a stone, a guard, a rule, a
+   skill, a tool.
+3. for each one, write one ask to `.behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.cascades/CR<NNN>-<slug>.md`, at `task: null`, with `repo:` set
+   to the repo that owns that layer, this one too if it does. it holds:
+   - what happened, as a short example a stranger can follow
+   - the layer that should have caught it, and why that one
+   - if you have one, a small idea, marked "to be skepticized"
+
+   do not send it: it is read with the pull first.
+4. write no brief, no rule, no tool and no test here. that is the owner's work.
+5. commit all changes, push, and see the pull green again.
+
+## you are done when
+
+each friction worth its owner's time is one ask in the pull, listed in `.behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/7.1.reflect.yield.md`, and
+naught has been sent or solved.

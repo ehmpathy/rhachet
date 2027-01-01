@@ -1,0 +1,26 @@
+# provenance = self-referential source template; enables `rhx route.guard.upgrade` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/7.3.release.guard
+
+# brain = the brain the driver runs on for this stone; a release is build work, so it drives on sonnet
+brain: claude-sonnet-5-5[1m]
+
+# guard for the release stone
+#
+# one self review: whether the vision and the pull say what ships, which no command can read. the
+# asks an approval carries change what ships, so it is read after they are met. its judges
+# (approved, cascades sent, tree clean) come later.
+reviews:
+  self:
+    - slug: has-fresh-vision-and-pull
+      say: |
+        read the vision and the pull's description again, against the diff as it stands, now that
+        the approval's asks are met.
+
+        - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - would a reader of the old vision have expected another outcome, or another contract? then copy
+          the old one into the route's `.archive/` first, under its own name (`.1`, then `.2`, on a clash)
+        - does either still name a stone, a step, or a call the diff no longer has?
+        - could a reader who opens only these two learn what happened here?
+
+  peer: []

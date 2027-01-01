@@ -1,0 +1,94 @@
+illustrate the vision implied in the wish .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/0.wish.md
+
+emit into .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/1.vision.yield.md
+
+---
+
+paint a picture of what the world looks like when this wish is fulfilled
+
+testdrive the contract we propose via realworld examples
+
+specifically,
+
+## the outcome world
+
+- what does a day-in-the-life look like with this in place?
+- what's the before/after contrast?
+- what's the "aha" moment where the value clicks?
+
+## the experiences
+
+**demonstrate every critipath the wish implies** — discover them first, do not free-list:
+
+- **decompose** — factor the experience space into orthogonal dimensions, walk the product
+- **itemize** — verdict every cell into the inventory; name each real experience's feel × care
+- **demonstrate** — a narrative + bdd `[tn]` sketch per critipath (+ chosen alterpaths)
+
+→ see `howto.experience.demonstrate` (the method, the artifacts to emit, why `[tn]` is a sketch)
+
+## mental model
+
+- how would users describe this to a friend?
+- what analogies or metaphors fit?
+- what terms would they use vs what terms would we use?
+
+## evaluation
+
+- how well does it solve the goals?
+- what are the pros? the cons?
+- what edgecases exist and how do our contracts keep users in a pit of success?
+
+## open questions & assumptions
+
+- what assumptions have we made?
+- what questions remain unanswered?
+- what must we validate with the wisher before we proceed?
+- what must we research externally?
+
+## groundwork
+
+sanity check the vision against reality. not exhaustive research — just enough to know the vision isn't built on false assumptions.
+
+### external research
+
+if the wish references external apis, services, or docs:
+- did you verify they exist and work the way you assume?
+- cite what you checked (links, key constraints noted)
+- if none referenced, say "none — no external dependencies"
+
+### internal research
+
+if the wish references extant behavior, patterns, or code:
+- did you verify what that behavior actually is?
+- contracts: interfaces, types, signatures to conform to
+- vocab: domain terms, name patterns to reuse
+- stdouts: cli output patterns, error formats to match
+- cite what you checked (file paths, line numbers)
+- if none referenced, say "none — no extant behavior extended"
+
+## what is awkward?
+
+- what feels off or forced?
+- where does the design fight the user's mental model?
+- what tradeoffs feel uncomfortable?
+
+---
+
+## .checkpoint
+
+commit the yield, so a human can review it on github, where this repo allows. do it each time the guard halts on its
+approval judge (`halted, human approval required`), never earlier:
+
+1. stage the route dir alone: `rhx git.stage.add .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks`. naught to stage → skip to the wait
+2. read `.behavior/.checkpoint.jsonc`. no repo is assumed safe to push:
+   - its content is exactly `{ "push": "allow" }` → a human opted this repo in: commit and push,
+     `rhx git.commit.set -m @stdin --mode apply --unstaged ignore --push`
+   - absent, unreadable, or any other content → commit local, with no push:
+     `rhx git.commit.set -m @stdin --mode apply --unstaged ignore`. 6.preship pushes it with the work
+3. the header is never behavioral: `docs(behavior): vision for <route slug>`, so the first
+   behavioral commit, at 6.preship, still titles the pr. the message carries no date or time
+4. a refused stage, commit, or push: cure the cause, then wait for approval. a grant that is not
+   yours to give → paste the refusal and the command it names at the top of the yield, and wait
+
+a repo whose records hold private data never writes the marker. its yields are pushed only at
+6.preship, with the work.
