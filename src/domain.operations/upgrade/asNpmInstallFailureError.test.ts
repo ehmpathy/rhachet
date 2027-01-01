@@ -355,13 +355,15 @@ describe('asNpmInstallFailureError', () => {
       });
 
       then(
-        'it fails loud as a malfunction, and never names a guessed release',
+        'it keeps the one shape: a malfunction with the hint, and no guessed release',
         () => {
           expect(error).toBeInstanceOf(MalfunctionError);
           expect(asSentence(error)).toContain(
-            'no tarball 404 names its release',
+            'a release is published, and npm does not serve its file yet',
           );
-          expect(asMetadata(error).release).toBeUndefined();
+          expect(asSentence(error)).toContain('fifteen minutes');
+          expect(asMetadata(error).release).toBeNull();
+          expect(asMetadata(error).packages).toEqual(['rhachet']);
         },
       );
     });

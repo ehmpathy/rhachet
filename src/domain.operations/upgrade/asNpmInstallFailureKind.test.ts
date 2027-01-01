@@ -495,7 +495,7 @@ describe('asNpmInstallFailureKind', () => {
     },
   );
 
-  // 🚨 a release npm names as `latest` minutes before it serves its file. its TARBALL 404s,
+  // 🚨 a release npm names as `latest` minutes before it serves its file. its tarball 404s,
   //   where a typo 404s on the packument. the same code, two causes, two opposite cures:
   //   "retry later" for one, "check the slug" for the other. the cases below take the
   //   lines of run 53004349761 as given (107 reds, each one this line)

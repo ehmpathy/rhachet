@@ -1,6 +1,7 @@
 import { spawnSync } from 'child_process';
+import { writeFileSync } from 'fs';
 import { basename, join } from 'path';
-import { given, then, useThen, when } from 'test-fns';
+import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 /**
  * .what = the help and refusal surfaces of `test.acceptance.credfree`, snapped
@@ -22,13 +23,21 @@ const REPO_ROOT = join(__dirname, '..', '..', '..', '..');
  */
 const runSkill = (input: {
   args: string[];
+  env?: NodeJS.ProcessEnv;
 }): { status: number | null; stdout: string; stderr: string } => {
   const result = spawnSync(
     'bash',
     [join(__dirname, 'test.acceptance.credfree.sh'), ...input.args],
-    { cwd: REPO_ROOT, encoding: 'utf-8' },
+    { cwd: REPO_ROOT, encoding: 'utf-8', env: input.env ?? process.env },
   );
-  const mask = (text: string): string => text.split(REPO_ROOT).join('<repo>');
+  // the log file is named by its run time, and the counts of a nested suite grow as it does,
+  //   so both are masked; the rest of the frame is data
+  const mask = (text: string): string =>
+    text
+      .split(REPO_ROOT)
+      .join('<repo>')
+      .replace(/(Tests:|Snapshots:)(\s+)[^\n]*/g, '$1$2<counts>')
+      .replace(/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.log/g, '<time>.log');
   return {
     status: result.status,
     stdout: mask(result.stdout),
@@ -135,6 +144,60 @@ describe('test.acceptance.credfree', () => {
         expect(run.stdout).toContain(
           'skipped, since a test suite runs this skill and reads the dist/ it has',
         );
+      });
+      then('the summary frame reads the same as its snapshot', () => {
+        expect(run.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case6] no test suite runs the skill, and a pnpm stub answers', () => {
+    // the env of a plain terminal: jest's own worker id is dropped, so the skill builds
+    const envOfTerminal = (stubDir: string): NodeJS.ProcessEnv => {
+      const { JEST_WORKER_ID: _dropped, ...rest } = process.env;
+      return { ...rest, PATH: `${stubDir}:${process.env.PATH}` };
+    };
+    const genStub = (input: { body: string }): string => {
+      const dir = genTempDir({ slug: 'credfree-pnpm-stub' });
+      writeFileSync(join(dir, 'pnpm'), `#!/usr/bin/env bash\n${input.body}\n`, {
+        mode: 0o755,
+      });
+      return dir;
+    };
+
+    when('[t0] the build step passes', () => {
+      const run = useThen('exits 0', () =>
+        runSkill({
+          args: ['--what', 'integration', '--scope', 'stubbed\\.probe'],
+          env: envOfTerminal(genStub({ body: 'exit 0' })),
+        }),
+      );
+
+      then('it ran the build, and says so', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('ran when stale');
+      });
+      then('the summary frame reads the same as its snapshot', () => {
+        expect(run.stdout).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the build step fails', () => {
+      const run = useThen('exits 1', () =>
+        runSkill({
+          args: ['--what', 'integration', '--scope', 'stubbed\\.probe'],
+          env: envOfTerminal(genStub({ body: 'echo build exploded; exit 1' })),
+        }),
+      );
+
+      then('it is a malfunction, and no suite ran', () => {
+        expect(run.status).toEqual(1);
+        expect(run.stderr).toContain(
+          'MalfunctionError: build:ifstale failed, so no suite ran',
+        );
+      });
+      then('the refusal reads the same as its snapshot', () => {
+        expect(run.stderr).toMatchSnapshot();
       });
     });
   });

@@ -151,16 +151,11 @@ export const asNpmInstallFailureError = (input: {
 
   // a release in flight: the caller did no wrong and a retry cures it, so a malfunction (exit 1)
   if (input.kind === 'release-unserved') {
-    // the classifier read this same line, so an absent release is our defect: fail loud, never guess
+    // the classifier read this same line, so a release is named; one shape serves the drift case too
     const release = asReleaseFromTarball404({ output: input.output });
-    if (release === null)
-      return new MalfunctionError(
-        'release-unserved was classified, and no tarball 404 names its release',
-        { kind: input.kind, output: asOutputTail(input.output) },
-      );
 
     return new MalfunctionError(
-      `${input.packageManager} ${where} failed ${asInstallExitWords(input.exitCode)} — ${release} is published, and npm does not serve its file yet`,
+      `${input.packageManager} ${where} failed ${asInstallExitWords(input.exitCode)} — ${release ?? 'a release'} is published, and npm does not serve its file yet`,
       {
         kind: input.kind,
         release,

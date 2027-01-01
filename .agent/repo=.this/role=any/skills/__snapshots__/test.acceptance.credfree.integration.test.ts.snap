@@ -55,3 +55,36 @@ exports[`test.acceptance.credfree given: [case4] a --what that names no tier whe
    └─ what = unit
 "
 `;
+
+exports[`test.acceptance.credfree given: [case5] --what integration, scoped to one fast integration suite when: [t0] the skill runs it then: the summary frame reads the same as its snapshot 1`] = `
+"🧮 test.acceptance.credfree --scope 'bun\\.compiled\\.lookup\\.probe\\.integration'
+   ├─ build
+   │  └─ skipped, since a test suite runs this skill and reads the dist/ it has
+   │
+   ├─ totals
+   │  ├─ Test Suites: 1 passed, 1 total
+   │  ├─ Tests:       <counts>
+   │  └─ Snapshots:   <counts>
+   │
+   └─ log
+      └─ .log/role=any/skill=test.acceptance.credfree/<time>.log
+"
+`;
+
+exports[`test.acceptance.credfree given: [case6] no test suite runs the skill, and a pnpm stub answers when: [t0] the build step passes then: the summary frame reads the same as its snapshot 1`] = `
+"🧮 test.acceptance.credfree --scope 'stubbed\\.probe'
+   ├─ build
+   │  └─ ran when stale
+   │
+   ├─ totals
+   │
+   └─ log
+      └─ .log/role=any/skill=test.acceptance.credfree/<time>.log
+"
+`;
+
+exports[`test.acceptance.credfree given: [case6] no test suite runs the skill, and a pnpm stub answers when: [t1] the build step fails then: the refusal reads the same as its snapshot 1`] = `
+"💥 MalfunctionError: build:ifstale failed, so no suite ran
+   └─ log = .log/role=any/skill=test.acceptance.credfree/<time>.log
+"
+`;
