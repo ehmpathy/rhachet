@@ -80,20 +80,23 @@ export const getActorBootMdBySlug = (input: {
 /**
  * .what = every boot.md under every actor dir of a test repo, joined
  * .why = a test asks whether a role boots in any actor, whichever actor dir the enroll made
+ * .note = each boot leads with its actor dir name, the hash masked, so a snapshot says whose boot is whose
  */
 export const getAllActorBootMds = async (input: { repo: string }): Promise<string> => {
   const dirActors = path.join(input.repo, '.agent', '.actors');
-  const names = await fs.readdir(dirActors);
+  const names = (await fs.readdir(dirActors)).sort();
   const boots = await Promise.all(
-    names.flatMap((name) => [
-      fs
+    Array.from(names, async (name) => {
+      const boot = await fs
         .readFile(path.join(dirActors, name, 'brain', '.claude', 'boot.md'), 'utf-8')
         .catch((error: NodeJS.ErrnoException) => {
           // an entry that is no actor dir has no boot.md; any other fault fails loud
           if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return '';
           throw error;
-        }),
-    ]),
+        });
+      if (boot === '') return '';
+      return `=== ${name.replace(/hash=[0-9a-f]+/, 'hash=<hash>')} ===\n${boot}`;
+    }),
   );
   return boots.filter((boot) => boot !== '').join('\n');
 };

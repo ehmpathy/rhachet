@@ -42,7 +42,8 @@ exports[`rhachet init and enroll — a native role no one names (requirements ca
 `;
 
 exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t0] \`rhx init\` links the roles and renders the repo actor then: the rendered boot matches its snapshot 1`] = `
-"<brief.say path="rhachet/intro">
+"=== actor.via.repo=ambient ===
+<brief.say path="rhachet/intro">
 # rhachet
 
 you are enrolled via rhachet. your roles' briefs and skills follow.
@@ -104,7 +105,8 @@ exports[`rhachet init and enroll — a native role no one names (requirements ca
 `;
 
 exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t2] the native role is added by name, \`rhx enroll claude --roles +side\` then: the boot corpus matches its snapshot 1`] = `
-"<brief.say path="rhachet/intro">
+"=== actor.via.hash=<hash> ===
+<brief.say path="rhachet/intro">
 # rhachet
 
 you are enrolled via rhachet. your roles' briefs and skills follow.
@@ -159,6 +161,7 @@ native: sidestep the crowd
 </brief.say>
 
 
+=== actor.via.repo=ambient ===
 <brief.say path="rhachet/intro">
 # rhachet
 
@@ -393,7 +396,8 @@ exports[`rhachet init and enroll — a native role no one names (requirements ca
 `;
 
 exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case3] a repo with no manifest, no \`.this/any\`, a native role \`side\`, and one package role when: [t0] \`rhx init\` links the roles and renders the repo actor then: the rendered boot matches its snapshot 1`] = `
-"<brief.say path="rhachet/intro">
+"=== actor.via.repo=ambient ===
+<brief.say path="rhachet/intro">
 # rhachet
 
 you are enrolled via rhachet. your roles' briefs and skills follow.
@@ -443,4 +447,62 @@ exports[`rhachet init and enroll — a native role no one names (requirements ca
 
 ",
 }
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case6] a declared repo actor whose roles name the native roles \`any\` and \`side\` when: [t0] \`rhx init\` renders the declared actor \`crew\` from the manifest then: the boot of \`crew\` matches its snapshot 1`] = `
+"<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=alpha/role=surfer/readme.md">
+# surfer, of alpha
+
+</readme>
+
+<brief.say path=".agent/repo=alpha/role=surfer/briefs/rule.require.longboard.md">
+alpha: ride a longboard on small days
+
+</brief.say>
+
+<skill.say path=".agent/repo=alpha/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as alpha does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__
+
+<readme path=".agent/repo=.this/role=any/readme.md">
+# any, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=any/briefs/rule.require.whistle.md">
+native: blow the whistle
+
+</brief.say>
+
+<readme path=".agent/repo=.this/role=side/readme.md">
+# side, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=side/briefs/rule.require.sidestep.md">
+native: sidestep the crowd
+
+</brief.say>
+
+"
 `;

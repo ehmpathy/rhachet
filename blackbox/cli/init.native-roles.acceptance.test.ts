@@ -384,4 +384,60 @@ describe('rhachet init and enroll — a native role no one names (requirements c
       });
     },
   );
+
+  // .note = the third test of the wish, through the cli: a manifest that names a native role
+  //   boots it, with no `.this/any` filter in the way
+  given(
+    '[case6] a declared repo actor whose roles name the native roles `any` and `side`',
+    () => {
+      const repo = useBeforeAll(async () => {
+        const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
+        await putNativeRoleAny({ repo: one.path });
+        await putNativeRoleSide({ repo: one.path });
+        await fs.writeFile(
+          path.join(one.path, '.agent', 'actors.yml'),
+          [
+            "ambient: '@crew'",
+            'actor:',
+            '  - slug: crew',
+            '    brain: anthropic/claude/code',
+            '    roles:',
+            '      - .this/any',
+            '      - .this/side',
+            '      - alpha/surfer',
+            '',
+          ].join('\n'),
+        );
+        const init = await invoke({ args: ['init'], cwd: one.path });
+        if (init.status !== 0)
+          throw new Error(
+            `init from the manifest failed: ${init.stdout}${init.stderr}`,
+          );
+        return {
+          init,
+          bootCrew: await getActorBootMdBySlug({ repo: one.path, slug: 'crew' }),
+        };
+      });
+
+      when('[t0] `rhx init` renders the declared actor `crew` from the manifest', () => {
+        then('init exits 0', () => {
+          expect(repo.init.status).toEqual(0);
+        });
+
+        then('`crew` boots each native role the manifest names', () => {
+          expect(repo.bootCrew).toContain('native: blow the whistle');
+          expect(repo.bootCrew).toContain('native: sidestep the crowd');
+        });
+
+        then('`crew` boots the package role it names, and not the one it leaves out', () => {
+          expect(repo.bootCrew).toContain('alpha: ride a longboard on small days');
+          expect(repo.bootCrew).not.toContain('beta: ride a shortboard on big days');
+        });
+
+        then('the boot of `crew` matches its snapshot', () => {
+          expect(asSnapshotSafe(repo.bootCrew)).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });

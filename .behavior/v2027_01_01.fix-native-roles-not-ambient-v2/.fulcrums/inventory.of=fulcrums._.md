@@ -16,3 +16,4 @@
 | [F012](./inventory.of=fulcrums.case=F012-the-pin-at-the-delta-site-is-walked-and-not-observable.md) | the pin at the delta re-derive site is walked and clamped | clean | two-way | ruled (a), by measure | 90% |
 | [F013](./inventory.of=fulcrums.case=F013-the-test-harness-style-predates-this-change.md) | the test harness style predates this change | clean | two-way | open | 80% |
 | [F014](./inventory.of=fulcrums.case=F014-the-extant-output-words-are-not-this-wishs-scope.md) | the extant output words are not this wish's scope | clean | two-way | open | 85% |
+| [F015](./inventory.of=fulcrums.case=F015-an-asserted-journey-needs-no-snapshot-of-its-own.md) | a journey that is asserted and clamped needs no snapshot of its own | clean | two-way | open | 80% |
