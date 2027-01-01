@@ -2,6 +2,7 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F475-a-full-sum-may-end-a-second-invocation` | a full sum may end a second invocation, told that it was not at fault | clean, two-way | open | 88% |
 | `case=F474-a-content-defect-and-a-role-left-out-are-two-kinds` | a fault in a file is set aside, as main does; a role that can't render at all is left out, as ours does | clean, two-way | open | 90% |
 | `case=F473-what-a-record-says-of-the-watch-is-judged-by-the-kernel` | what a record says of the watch is judged by the kernel | clean, two-way | open | 85% |
 | `case=F472-a-boot-takes-any-fault-of-one-role-and-names-it` | a boot takes any fault of one role, and names it | clean, two-way | open | 90% |

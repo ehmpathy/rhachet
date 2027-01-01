@@ -15,7 +15,7 @@ the verdict on an invocation, as a role author observes it:
 ## .exclusions
 
 - how soon after the breach the cancel lands, beyond "while it runs"
-- which invocation ends first inside a sum past `iron.ram.size`
+- which invocation ends first inside a sum past `iron.ram.size`, and that it is one alone (`[i005]`)
 - the strike record's fields beyond `skill`, `trigg`, `key`, `value`, `occurredAt`
 
 ## .proof

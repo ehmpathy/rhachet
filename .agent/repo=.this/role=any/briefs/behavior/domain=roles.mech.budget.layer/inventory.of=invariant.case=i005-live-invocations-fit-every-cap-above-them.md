@@ -20,7 +20,7 @@ each invocation counts as one root task, whatever lives under it: in a sum, an i
 | a cron's tick | skipped, and recorded; the next tick comes anyway | the same |
 | a sock's event | stays `kept`. past its trigg's cap, the live invocation's successor serves it, oldest first; past its skill's, it is asked again as an invocation there ends, with no process alive for it meanwhile (F301) | the same, as any invocation under that sum ends |
 
-a sum past `iron.ram.size` ends one invocation of the role; a sum past a rate is slowed. which of these strike: `[i008]`.
+a sum past `iron.ram.size` ends one invocation of the role, and at times a second; a sum past a rate is slowed. which of these strike: `[i008]`.
 
 ## .baseline
 
@@ -29,6 +29,8 @@ a sum past `iron.ram.size` ends one invocation of the role; a sum past a rate is
 - `git.repo.bundle` on `cron://PT1H`, whose invocation takes 75m: the tick at 60m is skipped; the next invocation starts at the first
   tick after the last ends, at 120m, never at 75m (F177)
 - eight live invocations pass the role's `iron.ram.size: 'GiB 4'` as a ninth grows: the largest ends
+- as the kernel takes back the largest one's ram, another of the eight asks for more: that one may end too, told that it was not at
+  fault, and unstruck. one that asks for none in that moment goes on (F475)
 
 ## .boundary cases
 

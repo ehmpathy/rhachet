@@ -5,7 +5,15 @@ import { genTestTerminal } from '@/blackbox/.test/infra/genTestTerminal';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 jest.setTimeout(180_000);
@@ -580,9 +588,11 @@ describe('roles.mech.budget.acceptance', () => {
       genTestRepoOfMechs({
         slug: 'mech-budget-sums',
         skills: {
-          // by `exec`: a bash left above it would at times say `Killed` in words of its own
-          'eat.ram': 'exec tail > /dev/null < <(exec head -c 400M /dev/zero)',
-          'nap.till.go': `touch up\n${TILL_GO}\necho rested`,
+          // by `exec`: a bash left above it would at times say `Killed` in words of its own. and it is one process, beside one that
+          // asks for no ram: whoever asks for some as the kernel takes back the first one's may be ended too
+          'eat.ram': 'ulimit -v 800000; exec tail /dev/zero > /dev/null',
+          'nap.till.go':
+            'mkfifo tide && exec 3<> tide && touch up\nread -r -t 60 _ <&3\necho rested',
           'soak.board': `{ head -c 22M /dev/zero; touch "full.$$";${TILL_GO}; } | tail -c 22M > /dev/null\necho soaked`,
         },
         mech: ['skills: {}'],
@@ -615,14 +625,19 @@ describe('roles.mech.budget.acceptance', () => {
       when(`[t${index}] a skill uses up ${whose}, beside a small one`, () => {
         const said = useBeforeAll(async () => {
           const BUDGET = '.agent/budget.mech.yml';
-          for (const path of [BUDGET, 'up', 'go']) clear(path);
+          for (const path of [BUDGET, 'up', 'tide']) clear(path);
           if (ofRepo) repo.put(BUDGET, [ofRepo]);
           repo.putMech([ofRole]);
           const small = repo.rhx(['nap.till.go']);
           await getUntilSoWithin(() => existsSync(join(repo.gitroot, 'up')));
           const big = await repo.rhx(['eat.ram']);
-          repo.put('go', []);
-          return { big, small: await small };
+
+          // open both ways, so that this waits for no reader, where the small one is gone
+          const tide = openSync(join(repo.gitroot, 'tide'), 'r+');
+          writeSync(tide, '\n');
+          const ended = await small;
+          closeSync(tide);
+          return { big, small: ended };
         });
 
         then('it is ended, and told whose cap it was', () => {
