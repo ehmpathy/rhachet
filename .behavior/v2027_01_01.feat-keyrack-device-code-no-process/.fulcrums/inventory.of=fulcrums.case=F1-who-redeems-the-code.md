@@ -38,4 +38,7 @@ loses. the wisher owns the trade: fewer processes, or no lost approval.
 
 ## .verdict
 
-open — for the wisher.
+ruled (a), the re-run alone, by the wisher, 2027-01-01. a daemon that lives for one login is iron
+spent, the cost the wish names. the lost approval (b) would have kept is closed another way: the
+output names the last good minute, a margin before the code dies, so a caller who re-runs as told
+never loses an approval made in time (seed S2).
