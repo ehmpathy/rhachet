@@ -433,4 +433,63 @@ describe('getLinkedRolesWithHooks (integration)', () => {
       });
     });
   });
+
+  given(
+    '[case9] a budgeted `.this/alpha`, a clone dir, and a delta actor of one package role (F002)',
+    () => {
+      // .why = the carrier is the first budgeted `.this` role in slug order, so a lens that sorts
+      //        before `any` carries it. a clone dir arms the sweep for every seat, so a delta actor
+      //        that names no `.this` role still gets the sweep on its hooks
+      const scene = useBeforeAll(async () => {
+        mockImportPackageExports.mockImplementation(async () =>
+          asHealthyRegistryModule({ slug: 'goodpkg', role: 'surfer' }),
+        );
+        const gitroot = genRepoWithLinkedRoles({
+          slug: 'getLinkedRoles-budgeted-alpha-delta',
+          linked: { goodpkg: ['surfer'] },
+        });
+        const dirAlpha = join(gitroot, '.agent', 'repo=.this', 'role=alpha');
+        mkdirSync(dirAlpha, { recursive: true });
+        writeFileSync(
+          join(dirAlpha, 'boot.yml'),
+          'budget:\n  tokens: 5_000\nbriefs:\n  say: []\n',
+        );
+        mkdirSync(
+          join(
+            gitroot,
+            '.agent',
+            '.actors',
+            'actor.via.hash=cafe',
+            'clones',
+            'serial=s1',
+          ),
+          { recursive: true },
+        );
+        const context = new ContextCli({ cwd: gitroot, gitroot });
+        return getLinkedRolesWithHooks({ rolesHeld: ['surfer'] }, context);
+      });
+
+      when('[t0] the hooks of the delta actor are derived', () => {
+        then(
+          'its package role and the sweep carrier `.this/alpha` load',
+          () => {
+            expect(
+              Array.from(scene.roles, (role) => `${role.repo}/${role.slug}`),
+            ).toEqual(['goodpkg/surfer', '.this/alpha']);
+          },
+        );
+
+        then('the carrier carries the repo-wide stop sweep', () => {
+          const carrier = scene.roles.find((role) => role.repo === '.this');
+          expect(carrier?.hooks?.onBrain?.onStop).toEqual([
+            {
+              command:
+                './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
+              timeout: 'PT60S',
+            },
+          ]);
+        });
+      });
+    },
+  );
 });

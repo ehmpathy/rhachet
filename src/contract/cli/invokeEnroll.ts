@@ -79,6 +79,7 @@ import { parseBrainCliEnrollmentSpec } from '@src/domain.operations/enroll/parse
 import { setRepoStopSweepArmForCloneBirth } from '@src/domain.operations/enroll/setRepoStopSweepArmForCloneBirth';
 import { asRoleRefsForEnrolledSlugs } from '@src/domain.operations/init/boots/asRoleRefsForEnrolledSlugs';
 import { asRoleSlugsOfRefs } from '@src/domain.operations/init/boots/asRoleSlugsOfRefs';
+import { asRoleSlugsOfRefsPinned } from '@src/domain.operations/init/boots/asRoleSlugsOfRefsPinned';
 import { asSettingsReplacedOfLayout } from '@src/domain.operations/init/boots/asSettingsReplacedOfLayout';
 import { setRepoActorDirFromLegacy } from '@src/domain.operations/init/boots/setRepoActorDirFromLegacy';
 import { setRepoBrainDirSymlink } from '@src/domain.operations/init/boots/setRepoBrainDirSymlink';
@@ -357,11 +358,12 @@ const getRepoAmbientForEnroll = async (
   // its roles at the foci `rhx init` recorded; the actor form tolerates an unlinked one
   try {
     const rolesAmbient = asRoleSlugsAmbientAtFocus({
-      rolesLinked: asRoleSlugsOfRefs({
+      rolesLinked: asRoleSlugsOfRefsPinned({
         refs: asRoleRefsOfActorExpanded({
           refsLinked: input.refsLinked,
           expanded: repoActorExpanded,
         }),
+        refsLinked: input.refsLinked,
       }),
       foci: getRepoAmbientRoleFoci({ repoPath: input.repoPath }),
     });
@@ -452,7 +454,7 @@ const performEnroll = async (input: {
       hint: 'run `rhachet roles link` first to link roles',
     });
 
-  // the repo actor — every linked role with no manifest, or the `ambient:` actor under one.
+  // the repo actor — every package role and `.this/any` with no manifest, or the `ambient:` actor under one.
   //   its roles, each at the focus `rhx init` recorded for it, are the ambient roles a bare
   //   enroll inherits: a memoized prefetch of repo facts each downstream operation would
   //   otherwise look up itself, so it is threaded through as context, never as an input

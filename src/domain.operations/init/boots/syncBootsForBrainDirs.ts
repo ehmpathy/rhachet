@@ -19,6 +19,7 @@ import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 import { asBrainDirSyncResult } from './asBrainDirSyncResult';
 import { asRepoActorBrainDirOutcome } from './asRepoActorBrainDirOutcome';
 import { asRoleSlugsOfRefs } from './asRoleSlugsOfRefs';
+import { asRoleSlugsOfRefsPinned } from './asRoleSlugsOfRefsPinned';
 import { asSettingsReplacedOfLayout } from './asSettingsReplacedOfLayout';
 import { setDeclaredActorsOndisk } from './setDeclaredActorsOndisk';
 import { setRepoActorBrainDir } from './setRepoActorBrainDir';
@@ -83,7 +84,7 @@ export const syncBootsForBrainDirs = async (
   } = await syncRoleModdedViews({}, context);
   const refsLinked = getAllLinkedRoleRefs({}, context);
 
-  // the repo actor's roles — every linked role, or the `ambient:` actor's under a manifest. a
+  // the repo actor's roles — every package role and `.this/any`, or the `ambient:` actor's under a manifest. a
   //   throw (a declared role not linked yet, an invalid manifest) is collected under the repo
   //   scope with the repo actor sync below, never raised: `roles link` and `upgrade` reach here
   //   with no plan, after their writes
@@ -117,7 +118,10 @@ export const syncBootsForBrainDirs = async (
   const deltaOutcome = refsAmbient
     ? await setDeltaActorsOndisk({
         repoPath: input.repoPath,
-        rolesAmbient: asRoleSlugsOfRefs({ refs: refsAmbient }),
+        rolesAmbient: asRoleSlugsOfRefsPinned({
+          refs: refsAmbient,
+          refsLinked,
+        }),
         rolesLinked: asRoleSlugsOfRefs({ refs: refsLinked }),
       })
     : { failures: [] };
@@ -129,7 +133,10 @@ export const syncBootsForBrainDirs = async (
         {
           repoPath: input.repoPath,
           refsLinked,
-          rolesAmbient: asRoleSlugsOfRefs({ refs: refsAmbient }),
+          rolesAmbient: asRoleSlugsOfRefsPinned({
+            refs: refsAmbient,
+            refsLinked,
+          }),
         },
         context,
       )

@@ -453,7 +453,7 @@ exports[`hook dispatcher (one process per claude event) given: [case3] an enroll
    └─ 2 created
 
 🧢 apply hooks to enrolled actors...
-   └─ hash=__HEX__: +1
+   └─ hash=__HEX__: +2
 
 "
 `;

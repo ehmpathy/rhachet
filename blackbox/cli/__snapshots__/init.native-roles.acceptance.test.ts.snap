@@ -1,0 +1,508 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t0] \`rhx init\` links the roles and renders the repo actor then: the init stdout matches its snapshot 1`] = `
+{
+  "stderr": "",
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=alpha/role=surfer
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=alpha/readme.md
+   │  ├─ + .agent/repo=alpha/.gitignore
+   │  ├─ + .agent/repo=alpha/role=surfer/readme.md
+   │  ├─ + .agent/repo=alpha/role=surfer/boot.yml
+   │  ├─ + .agent/repo=alpha/role=surfer/briefs
+   │  └─ + .agent/repo=alpha/role=surfer/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 1 skill(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🧢 .agent/repo=.this/role=any
+   └─ + boot.yml  budget.tokens: 5_000
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 2 roles
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t0] \`rhx init\` links the roles and renders the repo actor then: the rendered boot matches its snapshot 1`] = `
+"=== actor.via.repo=ambient ===
+<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=alpha/role=surfer/readme.md">
+# surfer, of alpha
+
+</readme>
+
+<brief.say path=".agent/repo=alpha/role=surfer/briefs/rule.require.longboard.md">
+alpha: ride a longboard on small days
+
+</brief.say>
+
+<skill.say path=".agent/repo=alpha/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as alpha does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__
+
+<readme path=".agent/repo=.this/role=any/readme.md">
+# any, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=any/briefs/rule.require.whistle.md">
+native: blow the whistle
+
+</brief.say>
+
+"
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t1] a bare \`rhx enroll claude\` is run then: the enroll output matches its snapshot 1`] = `
+{
+  "stderr": "ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
+ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
+
+😶 clone enrolled
+   ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
+   └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
+
+",
+  "stdout": "",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t2] the native role is added by name, \`rhx enroll claude --roles +side\` then: the boot corpus matches its snapshot 1`] = `
+"=== actor.via.hash=<hash> ===
+<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=alpha/role=surfer/readme.md">
+# surfer, of alpha
+
+</readme>
+
+<brief.say path=".agent/repo=alpha/role=surfer/briefs/rule.require.longboard.md">
+alpha: ride a longboard on small days
+
+</brief.say>
+
+<skill.say path=".agent/repo=alpha/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as alpha does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__
+
+<readme path=".agent/repo=.this/role=any/readme.md">
+# any, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=any/briefs/rule.require.whistle.md">
+native: blow the whistle
+
+</brief.say>
+
+<readme path=".agent/repo=.this/role=side/readme.md">
+# side, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=side/briefs/rule.require.sidestep.md">
+native: sidestep the crowd
+
+</brief.say>
+
+
+=== actor.via.repo=ambient ===
+<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=alpha/role=surfer/readme.md">
+# surfer, of alpha
+
+</readme>
+
+<brief.say path=".agent/repo=alpha/role=surfer/briefs/rule.require.longboard.md">
+alpha: ride a longboard on small days
+
+</brief.say>
+
+<skill.say path=".agent/repo=alpha/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as alpha does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__
+
+<readme path=".agent/repo=.this/role=any/readme.md">
+# any, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=any/briefs/rule.require.whistle.md">
+native: blow the whistle
+
+</brief.say>
+
+"
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t2] the native role is added by name, \`rhx enroll claude --roles +side\` then: the enroll output matches its snapshot 1`] = `
+{
+  "stderr": "ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
+ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
+
+😶 clone enrolled
+   ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
+   └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
+
+",
+  "stdout": "",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case1] a repo with no manifest, \`.this/any\` and \`.this/side\`, and one package role when: [t3] a role no one links is added by name, \`--roles +zzznope\` then: the refusal matches its snapshot 1`] = `
+{
+  "stderr": "
+✋ ConstraintError: role 'zzznope' not found
+
+{
+  "hint": "linked roles: any, side, surfer",
+  "role": "zzznope",
+  "rolesLinked": [
+    "any",
+    "side",
+    "surfer"
+  ],
+  "suggestion": null
+}
+
+[args] enroll,claude,--roles,+zzznope
+
+",
+  "stdout": "",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case2] a declared repo actor over a base, where a native role shares a slug with a package role (F009) when: [t0] \`rhx init\` re-derives the declared actor \`crew\` from the manifest then: the boot of \`crew\` matches its snapshot 1`] = `
+"<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=alpha/role=surfer/readme.md">
+# surfer, of alpha
+
+</readme>
+
+<brief.say path=".agent/repo=alpha/role=surfer/briefs/rule.require.longboard.md">
+alpha: ride a longboard on small days
+
+</brief.say>
+
+<skill.say path=".agent/repo=alpha/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as alpha does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+<readme path=".agent/repo=beta/role=surfer/readme.md">
+# surfer, of beta
+
+</readme>
+
+<brief.say path=".agent/repo=beta/role=surfer/briefs/rule.require.shortboard.md">
+beta: ride a shortboard on big days
+
+</brief.say>
+
+<skill.say path=".agent/repo=beta/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as beta does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+"
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case2] a declared repo actor over a base, where a native role shares a slug with a package role (F009) when: [t0] \`rhx init\` re-derives the declared actor \`crew\` from the manifest then: the init stdout matches its snapshot 1`] = `
+{
+  "stderr": "",
+  "stdout": "🧠 brain://slug=crew
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.slug=crew/brain/.claude
+
+🔧 init 2 role(s)...
+
+📚 link role repo=alpha/role=surfer
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=alpha/readme.md
+   │  ├─ + .agent/repo=alpha/.gitignore
+   │  ├─ + .agent/repo=alpha/role=surfer/readme.md
+   │  ├─ + .agent/repo=alpha/role=surfer/boot.yml
+   │  ├─ + .agent/repo=alpha/role=surfer/briefs
+   │  └─ + .agent/repo=alpha/role=surfer/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 1 skill(s)
+
+📚 link role repo=beta/role=surfer
+   ├─ links
+   │  ├─ ✓ .agent/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+   │  ├─ + .agent/repo=beta/readme.md
+   │  ├─ + .agent/repo=beta/.gitignore
+   │  ├─ + .agent/repo=beta/role=surfer/readme.md
+   │  ├─ + .agent/repo=beta/role=surfer/boot.yml
+   │  ├─ + .agent/repo=beta/role=surfer/briefs
+   │  └─ + .agent/repo=beta/role=surfer/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 1 skill(s)
+
+✨ 2 role(s) linked
+✨ 2 role(s) initialized
+
+🎭 actors.yml
+   ├─ repo actor = @crew
+   ├─ 2 actor(s), 2 role(s) declared
+   └─ in sync
+
+🧢 .agent/repo=.this/role=any
+   └─ + boot.yml  budget.tokens: 5_000
+
+🧠 brain://slug=crew
+   └─ boot.md
+      └─ created — 2 roles
+
+",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case3] a repo with no manifest, no \`.this/any\`, a native role \`side\`, and one package role when: [t0] \`rhx init\` links the roles and renders the repo actor then: the init stdout matches its snapshot 1`] = `
+{
+  "stderr": "",
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=alpha/role=surfer
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=alpha/readme.md
+   │  ├─ + .agent/repo=alpha/.gitignore
+   │  ├─ + .agent/repo=alpha/role=surfer/readme.md
+   │  ├─ + .agent/repo=alpha/role=surfer/boot.yml
+   │  ├─ + .agent/repo=alpha/role=surfer/briefs
+   │  └─ + .agent/repo=alpha/role=surfer/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 1 skill(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 1 role
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case3] a repo with no manifest, no \`.this/any\`, a native role \`side\`, and one package role when: [t0] \`rhx init\` links the roles and renders the repo actor then: the rendered boot matches its snapshot 1`] = `
+"=== actor.via.repo=ambient ===
+<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=alpha/role=surfer/readme.md">
+# surfer, of alpha
+
+</readme>
+
+<brief.say path=".agent/repo=alpha/role=surfer/briefs/rule.require.longboard.md">
+alpha: ride a longboard on small days
+
+</brief.say>
+
+<skill.say path=".agent/repo=alpha/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as alpha does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+"
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case4] a delta actor, enrolled with \`--roles -any\`, where a native role shares a slug with a package role when: [t0] \`rhx init\` re-derives the delta actor from the ambient set then: the init stdout matches its snapshot 1`] = `
+{
+  "stderr": "",
+  "stdout": "
+🔧 init roles (incremental)
+   ├─ subtractions
+   │  └─ - beta/surfer
+   └─ untouched (1)
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case6] a declared repo actor whose roles name the native roles \`any\` and \`side\` when: [t0] \`rhx init\` renders the declared actor \`crew\` from the manifest then: the boot of \`crew\` matches its snapshot 1`] = `
+"<brief.say path="rhachet/intro">
+# rhachet
+
+you are enrolled via rhachet. your roles' briefs and skills follow.
+
+- \`rhx list\` — every skill your roles grant. check it before you improvise
+- \`rhx <skill> --help\` — how to call one
+- \`rhx init · roles · list · run · enroll · actor · clone · keyrack · ask · act · upgrade\` — the commands; \`rhx <command> --help\` for each
+
+entool: a tactic worth repeat becomes a skill — \`.agent/repo=.this/role=any/skills/<name>.sh\` — so the next clone runs it, never rediscovers it.
+
+</brief.say>
+
+<readme path=".agent/repo=alpha/role=surfer/readme.md">
+# surfer, of alpha
+
+</readme>
+
+<brief.say path=".agent/repo=alpha/role=surfer/briefs/rule.require.longboard.md">
+alpha: ride a longboard on small days
+
+</brief.say>
+
+<skill.say path=".agent/repo=alpha/role=surfer/skills/wax.board.sh">
+#!/usr/bin/env bash
+######################################################################
+# .what = wax the board, as alpha does
+######################################################################
+
+# [implementation hidden - use skill to execute]
+</skill.say>
+
+__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__
+
+<readme path=".agent/repo=.this/role=any/readme.md">
+# any, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=any/briefs/rule.require.whistle.md">
+native: blow the whistle
+
+</brief.say>
+
+<readme path=".agent/repo=.this/role=side/readme.md">
+# side, native
+
+</readme>
+
+<brief.say path=".agent/repo=.this/role=side/briefs/rule.require.sidestep.md">
+native: sidestep the crowd
+
+</brief.say>
+
+"
+`;

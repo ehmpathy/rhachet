@@ -11,8 +11,10 @@ term.synonyms.forbidden:
 
 ## .what
 
-the **ambient roles** are the roles a clone is enrolled with **when not otherwise specified**. they are the
-repo's linked roles, there before anyone names a roleset. **specific roles** are roles someone named.
+the **ambient roles** are the roles a clone is enrolled with **when not otherwise specified**. with no
+`.agent/actors.yml` they are every package role and, of the repo's native roles, `.this/any` alone; under a
+manifest, the roles its `ambient:` actor declares. every other native role stays linked, and is enrolled by
+name. **specific roles** are roles someone named.
 
 ## .actors vs roles — the two axes, symmetric
 

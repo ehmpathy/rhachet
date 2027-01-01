@@ -70,7 +70,6 @@ describe('asHookDispatchRulesForRoles', () => {
       const rules = asHookDispatchRulesForRoles({
         rules: RULES,
         roles: [...thisCase.roles],
-        isArmedByMods: false,
       });
       expect(rules).toEqual(thisCase.expected);
     }),
@@ -81,7 +80,6 @@ describe('asHookDispatchRulesForRoles', () => {
       asHookDispatchRulesForRoles({
         rules: [],
         roles: ['tester'],
-        isArmedByMods: false,
       }),
     ).toEqual([]);
   });
@@ -91,7 +89,6 @@ describe('asHookDispatchRulesForRoles', () => {
     asHookDispatchRulesForRoles({
       rules,
       roles: ['tester'],
-      isArmedByMods: false,
     });
     expect(rules).toEqual(RULES);
   });
@@ -101,7 +98,6 @@ describe('asHookDispatchRulesForRoles', () => {
       asHookDispatchRulesForRoles({
         rules: RULES,
         roles: ['tester:flow'],
-        isArmedByMods: false,
       }),
     );
     expect(error).toBeInstanceOf(ConstraintError);
@@ -133,7 +129,6 @@ describe('asHookDispatchRulesForRoles', () => {
                 asHookDispatchRulesForRoles({
                   rules: RULES_WITH_SWEEP,
                   roles: ['tester'],
-                  isArmedByMods: true,
                 }),
               ).toEqual([RULE_TESTER, RULE_SWEEP]);
             },
@@ -141,15 +136,21 @@ describe('asHookDispatchRulesForRoles', () => {
         },
       );
 
-      when('[t1] no mod arms the sweep', () => {
-        then('the sweep rides the holders of its carrier alone', () => {
+      when('[t1] a budgeted `.this` role `alpha` carries it', () => {
+        const RULE_SWEEP_OF_ALPHA = genRule({
+          event: 'Stop',
+          author: 'repo=.this/role=alpha',
+          command:
+            './node_modules/.bin/rhachet roles cost --all --when hook.onStop',
+        });
+
+        then('🔴 the sweep rides the actor, whoever carries it', () => {
           expect(
             asHookDispatchRulesForRoles({
-              rules: RULES_WITH_SWEEP,
+              rules: [RULE_TESTER, RULE_SWEEP_OF_ALPHA],
               roles: ['tester'],
-              isArmedByMods: false,
             }),
-          ).toEqual([RULE_TESTER]);
+          ).toEqual([RULE_TESTER, RULE_SWEEP_OF_ALPHA]);
         });
       });
     },
@@ -169,7 +170,6 @@ describe('asHookDispatchRulesForRoles', () => {
             asHookDispatchRulesForRoles({
               rules: [RULE_FOREIGN_SWEEP],
               roles: ['tester'],
-              isArmedByMods: true,
             }),
           ).toEqual([]);
         },

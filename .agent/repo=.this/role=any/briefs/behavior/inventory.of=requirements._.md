@@ -56,6 +56,7 @@ reviewer checks a change against it.
 | 27 | [an enrolled clone sees the human's keybindings](./inventory.of=requirements.case=27.clone-sees-the-humans-keybindings.md) | proven (integration, acceptance, live haiku) |
 | 28 | [a plain `claude` at the repo root loads the repo actor's settings](./inventory.of=requirements.case=28.plain-claude-loads-repo-settings.md) | proven 2026-10-16 · real-claude rerun owed |
 | 29 | [the home `CLAUDE.md` never loads in a repo session, plain or enrolled](./inventory.of=requirements.case=29.home-claude-md-never-loads-in-a-repo.md) | proven 2026-10-16 · real-claude rerun owed |
+| 30 | [with no manifest, of the native roles only `.this/any` is ambient](./inventory.of=requirements.case=30.native-roles-not-ambient.md) | unit proven · acceptance proven |
 
 ## .how to add an entry
 
