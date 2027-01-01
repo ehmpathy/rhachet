@@ -18,7 +18,11 @@ const genRender = (
   bootMdPath: `/repo/${REPO_ACTOR_BRAIN_DIR_REL}/boot.md`,
   stats: { ...BOOT_STATS_ZERO, roles: 2, chars: 4096 },
   agentsMdReset: false,
-  ambientAgent: { agentPath: '/repo/agents/ambient.md', agentReplaced: null, kind: 'UNCHANGED' },
+  ambientAgent: {
+    agentPath: '/repo/agents/ambient.md',
+    agentReplaced: null,
+    kind: 'UNCHANGED',
+  },
   bootMdCreated: false,
   bootMdChanged: false,
   drift: null,
@@ -549,7 +553,11 @@ describe('asBrainDirSyncReportLines', () => {
 
     when('[t0] the agent file was created by this render', () => {
       const lines = asLines({
-        ambientAgent: { agentPath: '/repo/agents/ambient.md', agentReplaced: null, kind: 'CREATED' },
+        ambientAgent: {
+          agentPath: '/repo/agents/ambient.md',
+          agentReplaced: null,
+          kind: 'CREATED',
+        },
       });
       then('it is news: the tree names the file and what it does', () => {
         expect(lines).toContain('   └─ agents/ambient.md');
@@ -562,7 +570,11 @@ describe('asBrainDirSyncReportLines', () => {
 
     when('[t1] the last ambient role left, so the file was dropped', () => {
       const lines = asLines({
-        ambientAgent: { agentPath: '/repo/agents/ambient.md', agentReplaced: null, kind: 'DROPPED' },
+        ambientAgent: {
+          agentPath: '/repo/agents/ambient.md',
+          agentReplaced: null,
+          kind: 'DROPPED',
+        },
       });
       then('it is news: the drop is never silent', () => {
         expect(lines).toContain('      └─ dropped — no ambient role is left');
@@ -572,7 +584,11 @@ describe('asBrainDirSyncReportLines', () => {
 
     when('[t2] the agent file changed, with no other news', () => {
       const lines = asLines({
-        ambientAgent: { agentPath: '/repo/agents/ambient.md', agentReplaced: null, kind: 'UPGRADED' },
+        ambientAgent: {
+          agentPath: '/repo/agents/ambient.md',
+          agentReplaced: null,
+          kind: 'UPGRADED',
+        },
       });
       then('no tree prints — a brief edit alone is no news', () => {
         expect(lines).toEqual([]);
@@ -587,11 +603,16 @@ describe('asBrainDirSyncReportLines', () => {
           kind: 'UNCHANGED',
         },
       });
-      then('it is news: the tree names the value and the flag that brings it back', () => {
-        expect(lines.join('\n')).toContain('agent reviewer replaced by ambient');
-        expect(lines.join('\n')).toContain('claude --agent reviewer');
-        expect(lines).toMatchSnapshot();
-      });
+      then(
+        'it is news: the tree names the value and the flag that brings it back',
+        () => {
+          expect(lines.join('\n')).toContain(
+            'agent reviewer replaced by ambient',
+          );
+          expect(lines.join('\n')).toContain('claude --agent reviewer');
+          expect(lines).toMatchSnapshot();
+        },
+      );
     });
 
     when('[t3] the agent file is unchanged', () => {

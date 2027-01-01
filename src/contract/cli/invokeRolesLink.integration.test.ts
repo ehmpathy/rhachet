@@ -359,12 +359,14 @@ describe('invokeRolesLink (integration)', () => {
             ).toHaveLength(1);
             // the corpus is named as a ROW of that tree, never as a bare line wedged
             //   between two adjacent treestructs (`rule.require.treestruct-output`)
-            expect(lines).toContain('   └─ boot.md');
+            //   the agent file a plain claude boots from is its next branch
+            expect(lines).toContain('   ├─ boot.md');
             expect(
               lines.filter((line) =>
-                /^ {6}└─ (created|upgraded) — \d+ roles?$/.test(line),
+                /^ {3}│ {2}└─ (created|upgraded) — \d+ roles?$/.test(line),
               ),
             ).toHaveLength(1);
+            expect(lines).toContain('   └─ agents/ambient.md');
             // the enroll advice is a TIP BLOCK, never a bare line wedged under the tree
             //   above it — a glyph root plus one leaf, as `clone list` renders its prune tip
             expect(lines).toContain('💡 tip');

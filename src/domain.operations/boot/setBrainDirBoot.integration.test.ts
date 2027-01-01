@@ -153,9 +153,9 @@ describe('setBrainDirBoot', () => {
           expect(existsSync(join(brainDir, 'agents', 'ambient.md'))).toEqual(
             false,
           );
-          expect(
-            existsSync(join(brainDir, 'settings.of.repo.json')),
-          ).toEqual(false);
+          expect(existsSync(join(brainDir, 'settings.of.repo.json'))).toEqual(
+            false,
+          );
         },
       );
 

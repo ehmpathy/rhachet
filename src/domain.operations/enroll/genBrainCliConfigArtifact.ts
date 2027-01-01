@@ -4,6 +4,7 @@ import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrai
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { getActorsManifest } from '@src/domain.operations/actor/manifest/getActorsManifest';
+import { asSettingsWithoutAmbientKeys } from '@src/domain.operations/boot/asSettingsWithoutAmbientKeys';
 import {
   CLAUDE_SETTINGS_FILENAMES,
   type ClaudeCodeSettings,
@@ -16,7 +17,6 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { dirname, join } from 'node:path';
 import { getSupportedBrainCommand } from '../brain/getSupportedBrainCommand';
-import { asSettingsWithoutAmbientKeys } from '@src/domain.operations/boot/asSettingsWithoutAmbientKeys';
 import { asSettingsWithAttributionOff } from './asSettingsWithAttributionOff';
 import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';

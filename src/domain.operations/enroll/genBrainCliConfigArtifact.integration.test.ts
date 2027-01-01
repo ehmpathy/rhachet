@@ -837,34 +837,42 @@ describe('genBrainCliConfigArtifact', () => {
     });
   });
 
-  given('[case-ambient] a repo whose repo actor names the ambient agent', () => {
-    const scene = useBeforeAll(async () => {
-      const repoPath = await createTestRepo({
-        agent: 'ambient',
-        permissions: { deny: ['Agent(ambient)'] },
+  given(
+    '[case-ambient] a repo whose repo actor names the ambient agent',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const repoPath = await createTestRepo({
+          agent: 'ambient',
+          permissions: { deny: ['Agent(ambient)'] },
+        });
+        return { repoPath };
       });
-      return { repoPath };
-    });
 
-    when('[t0] a hash actor is enrolled', () => {
-      const result = useBeforeAll(async () =>
-        genBrainCliConfigArtifact({
-          enrollment: new BrainCliEnrollmentManifest({
-            brain: 'claude',
-            roles: ['mechanic'],
+      when('[t0] a hash actor is enrolled', () => {
+        const result = useBeforeAll(async () =>
+          genBrainCliConfigArtifact({
+            enrollment: new BrainCliEnrollmentManifest({
+              brain: 'claude',
+              roles: ['mechanic'],
+            }),
+            exid: HASH_EXID,
+            repoPath: scene.repoPath,
           }),
-          exid: HASH_EXID,
-          repoPath: scene.repoPath,
-        }),
-      );
-
-      then('its settings carry no agent key and no ambient deny', async () => {
-        const written = JSON.parse(
-          await fs.readFile(result.configPath, 'utf-8'),
         );
-        expect(written.agent).toBeUndefined();
-        expect(written.permissions?.deny ?? []).not.toContain('Agent(ambient)');
+
+        then(
+          'its settings carry no agent key and no ambient deny',
+          async () => {
+            const written = JSON.parse(
+              await fs.readFile(result.configPath, 'utf-8'),
+            );
+            expect(written.agent).toBeUndefined();
+            expect(written.permissions?.deny ?? []).not.toContain(
+              'Agent(ambient)',
+            );
+          },
+        );
       });
-    });
-  });
+    },
+  );
 });

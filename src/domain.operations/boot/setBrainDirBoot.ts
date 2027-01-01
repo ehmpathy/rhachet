@@ -18,10 +18,7 @@ import type {
   BrainDirBootRender,
   BrainDirBootScope,
 } from './BrainDirBootRender';
-import {
-  BRAIN_DIR_AMBIENT_AGENT,
-  BRAIN_DIR_BOOT_FILENAMES,
-} from './constants';
+import { BRAIN_DIR_AMBIENT_AGENT, BRAIN_DIR_BOOT_FILENAMES } from './constants';
 import { getOneRoleBootContent } from './getOneRoleBootContent';
 import { setBrainDirAmbientAgent } from './setBrainDirAmbientAgent';
 import { setBrainDirPointerFiles } from './setBrainDirPointerFiles';

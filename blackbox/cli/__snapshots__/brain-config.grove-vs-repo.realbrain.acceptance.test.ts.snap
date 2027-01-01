@@ -10,6 +10,8 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
     ".home/.gitignore (file)",
     "AGENTS.md (file)",
     "CLAUDE.md → AGENTS.md",
+    "agents/",
+    "agents/ambient.md (file)",
     "boot.md (file)",
     "hooks.dispatch.manifest (file)",
     "settings.json → settings.of.grove.json",
@@ -18,6 +20,7 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
     "settings.of.repo.json (file)",
   ],
   "repoSettings": {
+    "agent": "ambient",
     "claudeMdExcludes": [
       "**/.claude/AGENTS.md",
       "**/.claude/CLAUDE.md",
@@ -90,6 +93,9 @@ exports[`brain config: auth, grove, repo (real claude) given: [case1] a repo who
       "allow": [
         "Bash(bash probe-repo.sh)",
       ],
+      "deny": [
+        "Agent(ambient)",
+      ],
     },
   },
 }
@@ -118,6 +124,8 @@ exports[`brain config: auth, grove, repo (real claude) given: [case2] a plain cl
     ".home/.gitignore (file)",
     "AGENTS.md (file)",
     "CLAUDE.md → AGENTS.md",
+    "agents/",
+    "agents/ambient.md (file)",
     "boot.md (file)",
     "settings.json → settings.of.grove.json",
     "settings.local.json → settings.of.repo.json",

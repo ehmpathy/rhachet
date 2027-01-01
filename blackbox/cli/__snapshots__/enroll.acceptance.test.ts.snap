@@ -307,6 +307,12 @@ exports[`rhx enroll --roles (acceptance) given: [case2b] the PRIMARY journey —
       }
     ]
   },
+  "agent": "ambient",
+  "permissions": {
+    "deny": [
+      "Agent(ambient)"
+    ]
+  },
   "attribution": {
     "commit": "",
     "pr": ""
@@ -545,6 +551,7 @@ exports[`rhx enroll --roles (acceptance) given: [case2f] a committed repo actor 
   "permissions": {
     "allow": "<some allow entries>",
     "deny": [
+      "Agent(ambient)",
       "Bash(bash:*)",
       "Bash(cd:*)",
       "Bash(find:*)",
@@ -689,6 +696,7 @@ exports[`rhx enroll --roles (acceptance) given: [case2f] a committed repo actor 
     "command": "node -e \\"import('rhachet-roles-bhrain/cli/route.status.line').then(m => m.routeStatusLine())\\"",
     "padding": 0
   },
+  "agent": "ambient",
   "attribution": {
     "commit": "",
     "pr": ""
@@ -788,6 +796,12 @@ exports[`rhx enroll --roles (acceptance) given: [case4] positive add — \`+arch
           }
         ]
       }
+    ]
+  },
+  "agent": "ambient",
+  "permissions": {
+    "deny": [
+      "Agent(ambient)"
     ]
   },
   "attribution": {

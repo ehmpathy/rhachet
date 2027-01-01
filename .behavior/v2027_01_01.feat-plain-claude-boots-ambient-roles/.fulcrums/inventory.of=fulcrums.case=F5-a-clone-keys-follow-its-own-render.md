@@ -10,4 +10,6 @@
 
 **where:** 5.1.execution, round i003, the l3 lanes.
 
-**verdict:** open, taken as built above.
+**probe:** `rhx test.acceptance.brainlive --scope 'path://plain-claude.ambient-agent'` ran 27 passed on a real brain. case10 boots a clone by its flag beside an `agent` key, and the flag wins; a clone with no key meets no rival, so it boots by the flag alone.
+
+**verdict:** stands, as built above.
