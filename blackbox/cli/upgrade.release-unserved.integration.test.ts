@@ -3,6 +3,11 @@ import { join } from 'node:path';
 
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import {
+  maskInstallOutput,
+  maskNodeVersion,
+  stripAnsiCodes,
+} from '@/blackbox/.test/infra/asUpgradeSnapshotMasks';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -18,18 +23,35 @@ import {
  *   (`rule.forbid.faked-or-quarantined-acceptance`)
  */
 
-/** drops ansi color escape sequences, so a snapshot stays legible */
-const stripAnsiCodes = (input: string): string =>
-  // eslint-disable-next-line no-control-regex
-  input.replace(/\u001b\[[0-9;]*m/g, '');
-
-/** masks the node runtime version line, a per-host value */
-const maskNodeVersion = (input: string): string =>
-  input.replace(/Node\.js v\d+\.\d+\.\d+/g, 'Node.js $NODE_VERSION');
-
-/** masks the value of the error's `output` field, the log of a registry this repo does not own */
-const maskInstallOutput = (input: string): string =>
-  input.replace(/("output": ")(?:\\.|[^"\\])*(")/g, '$1$OUTPUT_MASKED$2');
+/**
+ * .what = a `pnpm` stub dir that answers the install call of `rhx upgrade` and refuses the rest
+ * .why = a stub that accepts any argv proves naught of the argv the cli sends. this one
+ *   answers `--version`, and an `add` or `install` that names rhachet; any other call exits 2
+ *   with its argv printed, so a malformed call reddens the case
+ */
+const genPnpmStub = (input: { slug: string; onInstall: string[] }): string => {
+  const dir = genTempDir({ slug: input.slug });
+  writeFileSync(
+    join(dir, 'pnpm'),
+    [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then echo 10.24.0; exit 0; fi',
+      'case "$1" in',
+      '  add|install)',
+      '    case "$*" in',
+      '      *rhachet*) ;;',
+      '      *) echo "pnpm stub: no rhachet in argv: $*" >&2; exit 2 ;;',
+      '    esac ;;',
+      '  *) echo "pnpm stub: unexpected argv: $*" >&2; exit 2 ;;',
+      'esac',
+      ...input.onInstall,
+      'exit 1',
+      '',
+    ].join('\n'),
+    { mode: 0o755 },
+  );
+  return dir;
+};
 
 describe('rhachet upgrade, a release npm does not yet serve', () => {
   given('[case1] npm names a release whose tarball it does not yet serve', () => {
@@ -39,18 +61,12 @@ describe('rhachet upgrade, a release npm does not yet serve', () => {
 
     when('[t0] rhachet upgrade meets the tarball 404', () => {
       const result = useBeforeAll(async () => {
-        const stubDir = genTempDir({ slug: 'pnpm-tarball-404' });
-        writeFileSync(
-          join(stubDir, 'pnpm'),
-          [
-            '#!/bin/sh',
-            'if [ "$1" = "--version" ]; then echo 10.24.0; exit 0; fi',
+        const stubDir = genPnpmStub({
+          slug: 'pnpm-tarball-404',
+          onInstall: [
             'echo "ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404" >&2',
-            'exit 1',
-            '',
-          ].join('\n'),
-          { mode: 0o755 },
-        );
+          ],
+        });
         return invokeRhachetCliBinary({
           args: ['upgrade'],
           cwd: repo.path,
@@ -93,18 +109,12 @@ describe('rhachet upgrade, a release npm does not yet serve', () => {
 
     when('[t0] rhachet upgrade runs its package manager', () => {
       const result = useBeforeAll(async () => {
-        const stubDir = genTempDir({ slug: 'pnpm-age-probe' });
-        writeFileSync(
-          join(stubDir, 'pnpm'),
-          [
-            '#!/bin/sh',
-            'if [ "$1" = "--version" ]; then echo 10.24.0; exit 0; fi',
+        const stubDir = genPnpmStub({
+          slug: 'pnpm-age-probe',
+          onInstall: [
             'echo "pnpm saw release age=$npm_config_minimum_release_age" >&2',
-            'exit 1',
-            '',
-          ].join('\n'),
-          { mode: 0o755 },
-        );
+          ],
+        });
         return invokeRhachetCliBinary({
           args: ['upgrade'],
           cwd: repo.path,
