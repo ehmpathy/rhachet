@@ -3074,6 +3074,9 @@ describe('keyrack vault aws.config', () => {
     });
   });
 
+  /** the line a run prints when it finds a peer's start claim in the slot */
+  const CLAIM_WAIT_LINE = /[^\n]*⏳ waits on a peer's claim to start a login[^\n]*\r?\n/;
+
   given('[case32] two unlocks race for one cold sso session', () => {
     // .why = two robots that unlock at once must share one login and one code, never mint two
     beforeAll(() => killKeyrackDaemonForTests({ owner: null }));
@@ -3115,11 +3118,20 @@ describe('keyrack vault aws.config', () => {
         }
       });
 
+      then('at most one racer waits on a claim, since the one that claims never waits', () => {
+        const waiters = results.racers.filter((result) =>
+          CLAIM_WAIT_LINE.test(result.stdout),
+        );
+        expect(waiters.length).toBeLessThanOrEqual(1);
+      });
+
       then('stdout of both racers matches snapshot', () => {
-        // which racer claims the slot first varies per run; the pair, sorted, does not
-        const outputs = results.racers
-          .map((result) => asHostSnapshotSafe(result.stdout))
-          .sort();
+        // which racer claims the slot first varies per run; the pair, sorted, does not. whether
+        // the loser reads the claim (and says it waits) or the record a moment later is a race,
+        // so its wait line is asserted above and dropped here
+        const outputs = Array.from(results.racers, (result) =>
+          asHostSnapshotSafe(result.stdout).replace(CLAIM_WAIT_LINE, ''),
+        ).sort();
         expect(outputs).toMatchSnapshot();
       });
     });
