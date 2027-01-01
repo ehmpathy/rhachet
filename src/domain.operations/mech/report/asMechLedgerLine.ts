@@ -34,7 +34,9 @@ export const asMechLedgerLine = (input: {
       at,
       record.order.skill ?? 'every skill',
       record.order.trigg ?? 'every trigg',
-      `quarantine ${record.act}, by ${asMechInvokerText({ by: record.by })}`,
+      record.act === 'struck'
+        ? 'quarantine set, by its strikes'
+        : `quarantine ${record.act}, by ${asMechInvokerText({ by: record.by })}`,
     ].join(' · ');
   if (record.kind === 'ticks-missed')
     return [

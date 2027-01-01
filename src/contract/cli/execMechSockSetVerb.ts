@@ -63,7 +63,7 @@ export const execMechSockSetVerb = async (input: {
       );
     if (flags.exid !== undefined || flags.status !== undefined)
       throw new ConstraintError('an event that is sent has its own exid', {
-        hint: 'leave --exid and --status out: they are for --again',
+        hint: 'put its exid in the event itself, as --help shows. --exid and --status are for --again',
       });
     await setOneEventSent({ recipient, what }, context);
     return null;

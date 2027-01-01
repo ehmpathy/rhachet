@@ -119,7 +119,10 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
         expect(
           getAllLines(gate).filter(({ kind }) => kind === 'quarantine'),
         ).toMatchObject([
-          { act: 'set', order: { skill: HELLO, trigg: 'call', clone: null } },
+          {
+            act: 'struck',
+            order: { skill: HELLO, trigg: 'call', clone: null },
+          },
         ]);
         expect(gate.getAllFiles()).toEqual([]);
       });

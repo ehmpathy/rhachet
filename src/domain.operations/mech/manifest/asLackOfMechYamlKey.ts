@@ -22,7 +22,21 @@ export const asLackOfMechYamlKey = (input: {
     keys,
     (one) => `\`${one}\``,
   ).join(', ')}`;
+
+  // a file that a build wrote has no one to mend it by hand
   if (generator)
     return `${lack}. rhachet ${generator} wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it`;
+  const nested = asNestedOrNull({ key, keys });
+  if (nested) return `${lack}. write it as \`${nested}\``;
   return near ? `${lack}. did you mean \`${near}\`?` : lack;
+};
+
+/** a report says `iron.ram.size`, so a key with a dot in it is likely that one, as the report has it */
+const asNestedOrNull = (input: {
+  key: string;
+  keys: string[];
+}): string | null => {
+  const [first = '', ...below] = input.key.split('.');
+  if (below.length === 0 || !input.keys.includes(first)) return null;
+  return `${first}: ${below.reduceRight((inner, one) => `{ ${one}: ${inner} }`, '…')}`;
 };

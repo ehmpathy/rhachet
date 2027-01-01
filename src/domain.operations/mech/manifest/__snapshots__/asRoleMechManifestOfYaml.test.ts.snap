@@ -61,6 +61,10 @@ ignored · line 1 · budget.iron.cpu.size
   \`size\` is no key of \`iron.cpu\`. it takes \`rate\`
   meanwhile: each other key of it, as written
 
+ignored · line 1 · budget.iron.ram.size
+  \`ram.size\` is no key of \`iron\`. it takes \`cpu\`, \`ram\`, \`disk\`. write it as \`ram: { size: … }\`
+  meanwhile: each other key of it, as written
+
 ignored · line 2 · budget.time
   it is "PT5M", where a group of keys goes: \`wall\`, \`cpu\`
   meanwhile: each other key of it, as written

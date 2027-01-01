@@ -178,7 +178,7 @@ impl Seen<'_> {
             .and_then(|text| text.split(' ').next()?.parse::<f64>().ok())
             .and_then(|load| Some(load.to_string()));
         let sums = self.sums.and_then(|sums| {
-            let of_role = sums.role.0.file_name()?.to_string_lossy().into_owned();
+            let of_role = sums.role_name()?;
             let before = self.before;
             Some(object(&[
                 ("tree8", text(&sums.tree8)),

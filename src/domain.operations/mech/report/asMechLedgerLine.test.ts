@@ -157,6 +157,20 @@ const TEST_CASES: {
     },
   },
   {
+    description: 'a quarantine that its strikes set, in a person’s call',
+    given: {
+      ...head,
+      kind: 'quarantine',
+      act: 'struck',
+      order: { tree: '/a/tree', skill: SKILL, trigg: 'call', clone: null },
+      by: { actor: null, clone: null },
+    },
+    expect: {
+      line: `2026-12-29T14:02:00Z · ${SKILL} · call · quarantine set, by its strikes`,
+      causes: ['struck'],
+    },
+  },
+  {
     description: 'an event that got as far as no trigg',
     given: {
       ...head,

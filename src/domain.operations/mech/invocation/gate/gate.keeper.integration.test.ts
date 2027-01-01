@@ -111,9 +111,13 @@ describe('mech.gate, a keeper', () => {
         expect(readOf(gate, 'memory.max')).toEqual(String(64 * 1024 * 1024));
         expect(readOf(gate, 'memory.swap.max')).toEqual('0');
         expect(gate.getAllFiles()).toEqual([]);
+        // its role's sum is a slice here, and is named by its role all the same
         expect(gate.getAllRecords().at(-1)).toMatchObject({
           strike: null,
           outcome: { how: 'ended', exit: 0 },
+          report: {
+            around: { sums: { role: { of: '.this.any' }, repo: { of: '*' } } },
+          },
         });
       });
     });

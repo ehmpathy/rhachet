@@ -48,7 +48,7 @@ its `report`:
 | kind | has |
 |---|---|
 | `keeper-stop` | `slug`, the breach's own name · `invoked`, the skill and the trigg that filled its box · `strike`, for a breach of its own, or `cause`, for one that was not its own: a full sum, or `host-kill` · `box`, as above · `freed` · `overhead` |
-| `quarantine` | `act`, `set` or `lifted` · `order`, whom it refuses: `skill`, `trigg`, `tree`, `clone`, null for every one · `by`, whoever did it |
+| `quarantine` | `act`: `struck`, where its strikes set it, `set`, by hand, or `lifted` · `order`, whom it refuses: `skill`, `trigg`, `tree`, `clone`, null for every one · `by`, whoever did it, or whose invocation had the last strike |
 | `ticks-missed` | `invoked`, the skill the ticks were for · `missed`, how many ticks · `cause`, `last-invocation-alive` or `no-wake` |
 | `event-refused` | `trigg`, the sock · `invoked`, the trigg it was kept for, null where none had matched · `cause`, in one word of a closed list, such as `no-exid` |
 

@@ -312,7 +312,7 @@ const asKeeperNodes = (input: { synced: RoleMechsSynced }): TreeNode[] => {
     ...boxes.faults,
     ...(gone.length > 0
       ? [
-          `${gone.length} ${gone.length === 1 ? "keeper's box" : "keepers' boxes"} taken away, since no role here has that keeper now`,
+          `${gone.length} ${gone.length === 1 ? "keeper's box" : "keepers' boxes"} taken away, since the keeper or the worktree of ${gone.length === 1 ? 'it' : 'each'} is gone`,
         ]
       : []),
     ...left.flatMap(({ slice, why, kept, faults }): TreeNode[] => [

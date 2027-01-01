@@ -2,6 +2,7 @@ import type { IsoTimeStamp } from 'iso-time';
 
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
+import type { MechQuarantineRecord } from '@src/domain.objects/mech/MechQuarantineRecord';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
@@ -18,7 +19,7 @@ import { setMechLedgerWithinCap } from './setMechLedgerWithinCap';
  */
 export const setMechQuarantineRecorded = async (
   input: {
-    act: 'set' | 'lifted';
+    act: MechQuarantineRecord['act'];
     order: MechQuarantineReach;
     by: MechInvoker;
     occurredAt: IsoTimeStamp;

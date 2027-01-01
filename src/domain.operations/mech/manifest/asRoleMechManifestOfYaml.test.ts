@@ -358,6 +358,19 @@ const CASES_OF_BUDGETS: {
     },
   },
   {
+    description: 'a key as a report has it, with a dot',
+    given: ["budget: { iron: { ram.size: 'MiB 64' } }"],
+    expect: {
+      answer: 'ignored',
+      line: 1,
+      place: 'budget.iron.ram.size',
+      binds: PEERS,
+      what: '`ram.size` is no key of `iron`',
+      fit: 'write it as `ram: { size: … }`',
+      manifest: {},
+    },
+  },
+  {
     description: 'a group that is a value',
     given: ['budget:', '  time: PT5M'],
     expect: {

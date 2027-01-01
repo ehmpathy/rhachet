@@ -90,7 +90,7 @@ exports[`asRoleMechsReadout keepers that are gone, and one an engine still has 1
 "🔧 init
    ├─ mechs = hooks, crons, socks
    ├─ git.repo.bundle was ended, since a quarantine or its proc.depth says so
-   ├─ 1 keeper's box taken away, since no role here has that keeper now
+   ├─ 1 keeper's box taken away, since the keeper or the worktree of it is gone
    └─ c.slice stays shut, since an engine still has what names it
       └─ docker rm -f tides
 "

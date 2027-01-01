@@ -86,7 +86,7 @@ export const setMechStrikeRecorded = async (
   const ofOrder = quarantine
     ? await setMechQuarantineRecorded(
         {
-          act: 'set',
+          act: 'struck',
           order: quarantine.order,
           ...quarantine.order.set,
           now,
