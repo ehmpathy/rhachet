@@ -10,8 +10,8 @@
 CLAUDE.md            -> AGENTS.md                  # the door claude reads
 AGENTS.md                                          # @boot.md
 boot.md                                            # REAL: this actor's roles, rendered
-agents/ambient.md                                  # REAL, with roles only
-settings.of.repo.json                                 # REAL: hooks + permissions + `agent`
+agents/ambient.md                                  # REAL: repo actor
+settings.of.repo.json                                 # REAL: hooks + permissions (+ `agent`)
 hooks.dispatch.manifest                               # REAL: this actor's roles' hook rules
 settings.json        -> settings.of.grove.json        # claude's fixed name → our clear name
 settings.of.grove.json  -> .home/.claude/settings.json            # the grove (the box); relative

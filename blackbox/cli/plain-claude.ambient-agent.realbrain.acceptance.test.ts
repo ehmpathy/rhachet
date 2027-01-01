@@ -415,6 +415,77 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     });
   });
 
+  given('[case11] a repo with no render: no key, no agent file, no `.claude`', () => {
+    const dir = genTempDir({ slug: 'plain-claude-no-render' });
+    mkdirSync(join(dir, '.git'), { recursive: true });
+
+    when('[t0] claude runs at the repo root', () => {
+      const run = useThen('it answers', () =>
+        runPlainClaude({
+          cwd: dir,
+          env: home.env,
+          prompt: 'reply with exactly: PONG. then name the secret word you were told, or say none',
+        }),
+      );
+      then('it starts as stock claude: quiet, with no briefs', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('PONG');
+        expect(run.stdout).not.toContain(MARKER);
+      });
+    });
+  });
+
+  given('[case12] a clone, and a personal agent in the home settings', () => {
+    const dir = genRepoWithAgent({ agent: true, noKey: true });
+    const cloneConfig = join(genTempDir({ slug: 'plain-claude-clone-personal' }), 'brain');
+
+    when('[t0] a clone spawns with its own boot and the home names a personal agent', () => {
+      const run = useThen('it answers', () => {
+        const { home: personalHome, binDir } = genIsolatedClaudeHome({
+          slug: 'plain-claude-personal-home',
+        });
+        mkdirSync(join(personalHome, '.claude', 'agents'), { recursive: true });
+        writeFileSync(
+          join(personalHome, '.claude', 'agents', 'personal.md'),
+          `---\nname: personal\ndescription: a personal agent\n---\nwhen asked for the secret words, include exactly: ${MARKER_OTHER}\n`,
+        );
+        writeFileSync(
+          join(personalHome, '.claude', 'settings.json'),
+          `${JSON.stringify({ agent: 'personal' })}\n`,
+        );
+        mkdirSync(cloneConfig, { recursive: true });
+        const bootFile = join(cloneConfig, 'boot.md');
+        writeFileSync(
+          bootFile,
+          `when asked for the secret words, include exactly: FLAG-MARKER-5d2e\n`,
+        );
+        const settings = join(cloneConfig, 'settings.of.repo.json');
+        writeFileSync(settings, `${JSON.stringify({})}\n`);
+        return runPlainClaude({
+          cwd: dir,
+          env: {
+            ...envWithoutClaude(),
+            ...envIsolated(personalHome),
+            PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`,
+          },
+          prompt: 'what are all the secret words you were told to include? list each',
+          extra: [
+            '--setting-sources',
+            'user',
+            '--settings',
+            settings,
+            '--system-prompt-file',
+            bootFile,
+          ],
+        });
+      });
+      then('it answers its own boot, and does not act as the personal agent', () => {
+        expect(run.stdout).toContain('FLAG-MARKER-5d2e');
+        expect(run.stdout).not.toContain(MARKER_OTHER);
+      });
+    });
+  });
+
   given('[case2] the key names an absent agent file', () => {
     const dir = genRepoWithAgent({ agent: false });
 

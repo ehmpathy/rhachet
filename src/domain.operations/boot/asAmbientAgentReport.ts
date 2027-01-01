@@ -21,7 +21,7 @@ export const asAmbientAgentReport = (input: {
       : kind === 'DROPPED'
         ? 'dropped — no ambient role is left'
         : kind === 'UPGRADED' && input.isRerenderShown
-          ? 'upgraded'
+          ? 'upgraded — the boot changed'
           : null;
 
   // a replaced agent of a human's is never silent; each line stays short, the command alone

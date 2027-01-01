@@ -530,7 +530,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case9] two declar
    ├─ boot.md
    │  └─ changed — now 1 role
    └─ agents/ambient.md
-      └─ upgraded"
+      └─ upgraded — the boot changed"
 `;
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case9] two declared actors, then a manifest that swaps their roles (the sync invariant) when: [t0] the manifest swaps the roles of @crew and @peer, then \`init\` then: the report block holds its shape 1`] = `
