@@ -233,3 +233,7 @@
 {"stone":"5.1.execution.phase0_to_phaseN","status":"conceded","reviewer":"enroll-impl-behavior-intent","about":"nitpick.7","given":"5.1.execution.phase0_to_phaseN._.review.i006.cb8cc32c090a782c08.r010._.given.by_peer.enroll-impl-behavior-intent.md","severity":"better","reason":"conceded review.peer: enroll-impl-behavior-intent nitpick.7 (better)"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"conceded","reviewer":"enroll-impl-behavior-intent","about":"nitpick.8","given":"5.1.execution.phase0_to_phaseN._.review.i006.cb8cc32c090a782c08.r010._.given.by_peer.enroll-impl-behavior-intent.md","severity":"better","reason":"conceded review.peer: enroll-impl-behavior-intent nitpick.8 (better)"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: enroll-impl-behavior-intent"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"passed"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"passed"}

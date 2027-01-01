@@ -1,9 +1,9 @@
 {
   "count": 0,
-  "stone": null,
+  "stone": "5.3.verification",
   "brain": {
     "slug": "claude-sonnet-5-5[1m]",
     "effort": null,
-    "stone": "5.1.execution.phase0_to_phaseN"
+    "stone": "5.3.verification"
   }
 }
