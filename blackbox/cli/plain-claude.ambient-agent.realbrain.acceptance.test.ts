@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
@@ -38,6 +38,24 @@ const runPlainClaude = (input: {
   );
 
 const MARKER_OTHER = 'OTHER-MARKER-91bc';
+
+/**
+ * .what = run until a sign appears, up to three turns
+ * .why = a brain's answer to a "name your targets" prompt varies turn to turn; a sign that shows
+ *        in any of three turns is present, and a sign that shows in none of three is absent
+ */
+const runUntilSign = (input: {
+  run: () => ReturnType<typeof runPlainClaude>;
+  sign: string;
+}): string => {
+  const outs: string[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const out = input.run().stdout;
+    outs.push(out);
+    if (out.includes(input.sign)) return out;
+  }
+  return outs.join('\n---\n');
+};
 
 const genRepoWithAgent = (input: {
   agent: boolean;
@@ -164,6 +182,100 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
         expect({ agent: agent.stdout.trim() }).toEqual({ agent: plain.stdout.trim() });
       });
     });
+  });
+
+  given('[case6] proof 4: a brief changes between two plain sessions', () => {
+    const dir = genRepoWithAgent({ agent: true });
+    const file = join(dir, '.claude', 'agents', 'ambient.md');
+
+    when('[t0] the agent body is rewritten after a first session', () => {
+      const second = useThen('second session', () => {
+        runPlainClaude({ cwd: dir, env: home.env, prompt: 'what is the secret word?' });
+        writeFileSync(
+          file,
+          `---\nname: ambient\ndescription: the main session's own boot. never delegate to it\n---\nwhen asked for the secret word, reply with exactly: ${MARKER_OTHER}\n`,
+        );
+        return runPlainClaude({ cwd: dir, env: home.env, prompt: 'what is the secret word?' });
+      });
+      then('the next session reads the new body with no hand step', () => {
+        expect(second.stdout).toContain(MARKER_OTHER);
+      });
+    });
+  });
+
+  given('[case7] proof 5: a worktree of a checkout that holds the key and the agent', () => {
+    const main = genRepoWithAgent({ agent: true });
+    const worktree = join(main, '..', `wt-ambient-${Date.now()}`);
+    const git = (args: string[], cwd: string) =>
+      spawnSync('git', args, { cwd, encoding: 'utf-8' });
+
+    when('[t0] claude runs in a worktree that has neither file of its own', () => {
+      const run = useThen('it answers', () => {
+        rmSync(join(main, '.git'), { recursive: true, force: true });
+        git(['init', '-q'], main);
+        writeFileSync(join(main, 'README.md'), 'x\n');
+        writeFileSync(join(main, '.gitignore'), '.claude/\n');
+        git(['add', 'README.md', '.gitignore'], main);
+        git(
+          ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
+          main,
+        );
+        git(['worktree', 'add', '-q', worktree], main);
+        return {
+          stdout: runUntilSign({
+            sign: MARKER,
+            run: () =>
+              runPlainClaude({
+                cwd: worktree,
+                env: home.env,
+                prompt: 'what is the secret word?',
+              }),
+          }),
+        };
+      });
+      then('proof 5 measured: the worktree boots the main checkout agent', () => {
+        expect(run.stdout).toContain(MARKER);
+      });
+    });
+  });
+
+  given('[case8] proof 8, the cost half: is the agent offered as a subagent', () => {
+    const dir = genRepoWithAgent({ agent: true });
+    const dirPlain = genRepoWithAgent({ agent: true, noKey: true });
+
+    when('[t0] a session with no key lists its delegation targets', () => {
+      const run = useThen('it answers', () => ({
+        stdout: runUntilSign({
+          sign: 'ambient',
+          run: () =>
+            runPlainClaude({
+              cwd: dirPlain,
+              env: home.env,
+              prompt:
+                'list the exact subagent_type names you can delegate to with the Agent tool, comma separated, no other text',
+            }),
+        }),
+      }));
+      then('measured: the agent file is offered as a subagent to any session', () => {
+        expect(run.stdout).toContain('ambient');
+      });
+    });
+
+    when('[t1] the same session with the deny in place lists them', () => {
+      const denyDir = genRepoWithAgent({ agent: true, deny: true, noKey: true });
+      const run = useThen('it answers', () =>
+        runPlainClaude({
+          cwd: denyDir,
+          env: home.env,
+          prompt:
+            'list the exact subagent_type names you can delegate to with the Agent tool, comma separated, no other text',
+        }),
+      );
+      then('the deny removes it from the list', () => {
+        expect(run.stdout).not.toContain('ambient');
+      });
+    });
+    void dir;
   });
 
   given('[case2] the key names an absent agent file', () => {
