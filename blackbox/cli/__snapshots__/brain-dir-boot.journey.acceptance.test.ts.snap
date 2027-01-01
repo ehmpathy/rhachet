@@ -2,8 +2,6 @@
 
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t1.2] a human hand-edits the default AGENTS.md, then rhx init then: stdout names the reset, and that rhachet owns the file 1`] = `
 "🧠 brain://repo=ambient
-   ├─ boot.md
-   │  └─ upgraded — 4 roles
    └─ AGENTS.md
       └─ reset — hand edits dropped; rhachet owns this file
 
@@ -44,7 +42,12 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 `;
 
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t1] rhx init --roles waxer --hooks then: init stdout is locked 1`] = `
-"
+"🧠 brain://repo=ambient
+   ├─ moved
+   │  └─ .claude/settings.of.repo.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=surfshop/role=waxer
@@ -64,10 +67,6 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   ├─ moved
-   │  └─ .claude/settings.of.repo.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 4 roles
 
@@ -256,6 +255,23 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 }
 `;
 
+exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t8.1] a git clone of the tree; claude -p; rhx init; claude -p then: the init stdout between the launches is locked as its own string 1`] = `
+"🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 3 roles
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+✨ hooks
+   └─ 2 orphans removed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+"
+`;
+
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t8] the journey is complete then: the addable tree of the brain dirs is locked 1`] = `
 [
   ".agent/.actors/.gitignore",
@@ -264,6 +280,7 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json",
+  ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.local.json",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.grove.json",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json",
   ".claude",

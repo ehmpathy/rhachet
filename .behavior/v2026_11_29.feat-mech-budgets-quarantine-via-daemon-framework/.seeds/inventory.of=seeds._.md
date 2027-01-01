@@ -3,7 +3,7 @@
 | case | settles | landed in |
 |---|---|---|
 | `S196-four-points-of-the-first-pass-over-the-pull` | main is taken now; the grove link is back; the playwright mods leave; bhrain#971 is cited; F182, F187, F190 stand | the pull; F182, F187, F190, F474 |
-| `S195-the-helmet-brief-gets-its-mech-lines-here` | #969's helmet brief names what main has; this pull adds its lines on crons, socks, budgets, the ledger, and the quarantine | owed, once main is taken |
+| `S195-the-helmet-brief-gets-its-mech-lines-here` | #969's helmet brief names what main has; this pull adds its lines on crons, socks, budgets, the ledger, and the quarantine | owed, the day the brief of #969 lands; the issue is still open |
 | `S194-keeper-cron-and-sock-carry-the-mech-prefix` | each name of a keeper, a cron, or a sock has `Mech` in it; what a person types is as it was | `src/**/mech/`; blueprint and roadmap, by name |
 | `S193-no-shoehorns-one-word-each-and-the-constraints-move` | a fact belongs on the part it is of; a ledger has records; the constraints are the repo's | F394, F395, F396 |
 | `S192-jest-shaped-work-is-the-skills-own` | what a skill starts counts as its own, wherever a tool of the box puts it | requirement 46; `[i006]`, `[a006]`; F385 |
