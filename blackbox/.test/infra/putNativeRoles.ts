@@ -95,5 +95,5 @@ export const getAllActorBootMds = async (input: { repo: string }): Promise<strin
         }),
     ]),
   );
-  return boots.join('\n');
+  return boots.filter((boot) => boot !== '').join('\n');
 };

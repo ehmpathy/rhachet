@@ -127,6 +127,10 @@ describe('rhachet init and enroll — a native role no one names (requirements c
         expect(result.bootAll).toContain('native: blow the whistle');
       });
 
+      then('the boot corpus matches its snapshot', () => {
+        expect(asSnapshotSafe(result.bootAll)).toMatchSnapshot();
+      });
+
       then('the enroll output matches its snapshot', () => {
         expect(asOutputSafe(result.enrolled)).toMatchSnapshot();
       });
@@ -179,6 +183,10 @@ describe('rhachet init and enroll — a native role no one names (requirements c
         expect(result.bootAll).toContain('alpha: ride a longboard on small days');
       });
 
+      then('the rendered boot matches its snapshot', () => {
+        expect(asSnapshotSafe(result.bootAll)).toMatchSnapshot();
+      });
+
       then('the init stdout matches its snapshot', () => {
         expect(asOutputSafe(result.init)).toMatchSnapshot();
       });
@@ -229,7 +237,11 @@ describe('rhachet init and enroll — a native role no one names (requirements c
         const rolesOfDeltas = records.flatMap((record) =>
           record && record.rolesDelta ? [record.roles] : [],
         );
-        return { init, rolesOfDeltas };
+        return {
+          init,
+          rolesOfDeltas,
+          bootAll: await getAllActorBootMds({ repo: repo.path }),
+        };
       });
 
       then('init exits 0', () => {
@@ -244,6 +256,50 @@ describe('rhachet init and enroll — a native role no one names (requirements c
         for (const roles of result.rolesOfDeltas) {
           expect(roles).toEqual(['alpha/surfer']);
         }
+      });
+
+      then('no actor boots the native role of the shared slug', () => {
+        expect(result.bootAll).not.toContain('native: surf the local break');
+      });
+
+      then('the init stdout matches its snapshot', () => {
+        expect(asOutputSafe(result.init)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case5] a bare enroll, where a native role shares a slug with two package roles', () => {
+    const repo = useBeforeAll(async () => {
+      const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
+      await putNativeRoleAny({ repo: one.path });
+      await putNativeRoleSurfer({ repo: one.path });
+      const init = await invoke({
+        args: ['init', '--roles', 'alpha/surfer,beta/surfer'],
+        cwd: one.path,
+      });
+      if (init.status !== 0)
+        throw new Error(`init failed: ${init.stdout}${init.stderr}`);
+      return { path: one.path, stubPath: setupStubBrainPath({ dir: one.path }) };
+    });
+
+    when('[t0] a bare `rhx enroll claude` is run', () => {
+      const result = useBeforeAll(async () => {
+        const enrolled = await invoke({
+          args: ['enroll', 'claude'],
+          cwd: repo.path,
+          env: { PATH: repo.stubPath },
+        });
+        return { enrolled, bootAll: await getAllActorBootMds({ repo: repo.path }) };
+      });
+
+      then('enroll exits 0', () => {
+        expect(result.enrolled.status).toEqual(0);
+      });
+
+      then('the package roles boot, and the native role of their slug does not', () => {
+        expect(result.bootAll).toContain('alpha: ride a longboard on small days');
+        expect(result.bootAll).toContain('beta: ride a shortboard on big days');
+        expect(result.bootAll).not.toContain('native: surf the local break');
       });
     });
   });

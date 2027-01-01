@@ -14,3 +14,5 @@
 | [F010](./inventory.of=fulcrums.case=F010-the-budget-literal-parses.md) | the budget literal `5_000` parses | clean | two-way | open | 92% |
 | [F011](./inventory.of=fulcrums.case=F011-the-same-slug-suite-is-not-this-wishs-experience.md) | the same-slug suite is not this wish's experience | clean | two-way | open | 85% |
 | [F012](./inventory.of=fulcrums.case=F012-the-pin-at-the-delta-site-is-walked-and-not-observable.md) | the pin at the delta re-derive site is walked and clamped | clean | two-way | ruled (a), by measure | 90% |
+| [F013](./inventory.of=fulcrums.case=F013-the-test-harness-style-predates-this-change.md) | the test harness style predates this change | clean | two-way | open | 80% |
+| [F014](./inventory.of=fulcrums.case=F014-the-extant-output-words-are-not-this-wishs-scope.md) | the extant output words are not this wish's scope | clean | two-way | open | 85% |
