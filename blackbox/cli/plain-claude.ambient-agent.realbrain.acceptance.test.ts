@@ -181,6 +181,10 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
         runPlainClaude({ cwd: dirPlain, env: home.env, prompt }),
       );
       then('the lists match', () => {
+        expect(agent.status).toEqual(0);
+        expect(plain.status).toEqual(0);
+        // a real list names the core tools; two empty outputs never pass
+        expect(agent.stdout).toContain('Bash');
         expect({ agent: agent.stdout.trim() }).toEqual({ agent: plain.stdout.trim() });
       });
     });

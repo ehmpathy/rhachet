@@ -11,7 +11,8 @@ enroll — loads the repo actor's `settings.of.repo.json`: its allows and its ho
   claude's local layer (`<repo>/.claude/settings.local.json`) reaches the repo's settings
 - a plain session then loads the same set an enrolled one loads: the grove at low rank, the repo's
   settings at high rank
-- an enrolled clone still reads no local layer (requirement case 9 holds)
+- an enrolled clone still reads no local layer (requirement case 9 stays true)
+- the briefs load too: the repo actor's `agents/ambient.md` carries the boot, and the `agent: ambient` key in those settings makes it the session's prompt; proof is `blackbox/cli/plain-claude.ambient-agent.realbrain.acceptance.test.ts`, under the live-brain flag
 
 the invariant behind it: `define.invariant.unenrolled-claude-is-ambiently-enrolled.md` — a session the
 repo did not explicitly enroll is still ambiently enrolled by the repo.

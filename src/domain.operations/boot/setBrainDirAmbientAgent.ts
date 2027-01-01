@@ -24,9 +24,9 @@ import { BRAIN_DIR_AMBIENT_AGENT } from './constants';
  *        replaces the default system prompt, and the `agent` key makes it the default, so the
  *        repo's briefs reach the session with no enroll (define.invariant.brain-config-grove-vs-repo)
  *
- * .note = the file and the keys land together, in one op: a key with no file would start a plain
- *   session with no boot, so the keys are written only beside a file this op just wrote, and
- *   removed with it
+ * .note = the file and the keys land together, in one op, under one mutex: a key with no file would
+ *   start a plain session with no boot, and a concurrent render must never split the two. the keys
+ *   are written only beside a file this op just wrote, and removed with it
  * .note = no roles means no boot to deliver, so the file and the keys go; an empty body never
  *   replaces claude's default prompt
  * .note = the keys are `agent: ambient` and `permissions.deny: Agent(ambient)`. the agent file is
@@ -58,54 +58,59 @@ export const setBrainDirAmbientAgent = async (input: {
   const from = dirname(input.brainDir);
 
   /**
-   * .what = apply a pure settings change under the repo mutex; returns the settings as they were
+   * .what = apply a pure settings change; returns the settings as they were
    * .why = one read-change-write path, so both branches below never write the file two ways
+   * .note = runs inside the one mutex of the op, and never takes its own
    */
   const setSettingsVia = async (inputVia: {
     asAfter: (before: Record<string, unknown>) => Record<string, unknown>;
-  }): Promise<Record<string, unknown>> =>
-    withRepoMutex(
-      { repoPath: input.repoPath, path: settingsPath },
-      async () => {
-        const before = asSettingsRecord({
-          value: await readClaudeCodeSettings({ from }),
-          at: 'settings.of.repo.json',
-        });
-        const after = inputVia.asAfter(before);
-        if (!isDeepStrictEqual(before, after))
-          await writeClaudeCodeSettings({ settings: after, to: from });
-        return before;
-      },
-    );
-
-  // no roles, no boot: drop the keys, then the file, so the default prompt stays
-  if (!input.hasRoles) {
-    await setSettingsVia({
-      asAfter: (before) => asSettingsWithoutAmbientKeys({ settings: before }),
+  }): Promise<Record<string, unknown>> => {
+    const before = asSettingsRecord({
+      value: await readClaudeCodeSettings({ from }),
+      at: 'settings.of.repo.json',
     });
-    const wasPresent = existsSync(agentPath);
-    rmSync(agentPath, { force: true });
-    return {
-      agentPath,
-      kind: wasPresent ? 'DROPPED' : 'ABSENT',
-      agentReplaced: null,
-    };
-  }
-
-  // the file first, then the keys: a key never lands before its file
-  const content = asAmbientAgentFileContent({ body: input.body });
-  const contentBefore = existsSync(agentPath)
-    ? readFileSync(agentPath, 'utf8')
-    : null;
-  mkdirSync(dirname(agentPath), { recursive: true });
-  if (content !== contentBefore) setFileAtomic({ path: agentPath, content });
-  const settingsBefore = await setSettingsVia({
-    asAfter: (before) => asSettingsWithAmbientKeys({ settings: before }),
-  });
-
-  return {
-    agentPath,
-    agentReplaced: asReplacedAgentValue({ value: settingsBefore.agent }),
-    kind: asAmbientAgentKind({ contentBefore, content }),
+    const after = inputVia.asAfter(before);
+    if (!isDeepStrictEqual(before, after))
+      await writeClaudeCodeSettings({ settings: after, to: from });
+    return before;
   };
+
+  // the file and the keys share one critical section, so a peer render never sees one without the other
+  return withRepoMutex(
+    { repoPath: input.repoPath, path: settingsPath },
+    async () => {
+      // no roles, no boot: drop the keys, then the file, so the default prompt stays
+      if (!input.hasRoles) {
+        await setSettingsVia({
+          asAfter: (before) =>
+            asSettingsWithoutAmbientKeys({ settings: before }),
+        });
+        const wasPresent = existsSync(agentPath);
+        rmSync(agentPath, { force: true });
+        return {
+          agentPath,
+          kind: wasPresent ? ('DROPPED' as const) : ('ABSENT' as const),
+          agentReplaced: null,
+        };
+      }
+
+      // the file first, then the keys: a key never lands before its file
+      const content = asAmbientAgentFileContent({ body: input.body });
+      const contentBefore = existsSync(agentPath)
+        ? readFileSync(agentPath, 'utf8')
+        : null;
+      mkdirSync(dirname(agentPath), { recursive: true });
+      if (content !== contentBefore)
+        setFileAtomic({ path: agentPath, content });
+      const settingsBefore = await setSettingsVia({
+        asAfter: (before) => asSettingsWithAmbientKeys({ settings: before }),
+      });
+
+      return {
+        agentPath,
+        agentReplaced: asReplacedAgentValue({ value: settingsBefore.agent }),
+        kind: asAmbientAgentKind({ contentBefore, content }),
+      };
+    },
+  );
 };
