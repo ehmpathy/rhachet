@@ -763,12 +763,14 @@ const performEnroll = async (input: {
 
   // hand the brain its boot, in its own format, as every actor dir has it: a clone of this actor
   //   boots from its flag, and the file serves a plain session of the repo actor
-  await setClaudeAgentFileOfActor({
+  //   a file of a human's at that name is set aside, and says so in one receipt: the clone is still born
+  const brainFile = await setClaudeAgentFileOfActor({
     repoPath,
     brainDir,
     actorExid: exid,
     hasRoles: refsEnrolled.length > 0,
   });
+  if (brainFile.receipt) console.error(brainFile.receipt);
 
   // a drift the render could not write is said aloud: that live clone keeps a stale drift. the
   //   spawn still proceeds, since this clone boots its own fresh clone boot

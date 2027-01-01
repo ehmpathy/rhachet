@@ -1,6 +1,5 @@
 import { asCountPhrase } from '@src/utils/asCountPhrase';
 
-import { basename, dirname } from 'node:path';
 import { asBootDriftFaultRow } from './asBootDriftFaultRow';
 import { asBootDriftFaultsOfSync } from './asBootDriftFaultsOfSync';
 import { asBrainDirBootScopeLabel } from './asBrainDirBootScopeLabel';
@@ -97,34 +96,14 @@ export const asBrainDirSyncReportLines = (input: {
     brainFile === null
       ? []
       : [
-          ...(brainFile.kind === 'CREATED'
-            ? ['created — a plain claude boots from this']
-            : brainFile.kind === 'DROPPED'
-              ? ['dropped — no ambient role is left']
-              : brainFile.kind === 'UPGRADED' &&
-                  (render.bootMdChanged || isDriftNews)
-                ? ['upgraded — the boot changed']
-                : []),
-          // a value of a human's that was replaced is never silent; the command alone, each line short
-          ...(brainFile.replaced === null
-            ? []
-            : [
-                `agent ${brainFile.replaced} replaced by ${basename(brainFile.path, '.md')}`,
-                'rhachet owns the agent key while roles exist',
-                'to use yours for one session, run',
-                `claude --agent ${brainFile.replaced}`,
-              ]),
+          ...(render.bootMdChanged || isDriftNews
+            ? brainFile.linesOnBootChange
+            : []),
+          ...brainFile.lines,
         ];
   if (brainFile !== null && brainFileLines.length)
-    groups.push({
-      label: `${basename(dirname(brainFile.path))}/${basename(brainFile.path)}`,
-      rows: brainFileLines,
-    });
-  const isNewsOfBrainFile =
-    brainFile !== null &&
-    (brainFile.kind === 'CREATED' ||
-      brainFile.kind === 'DROPPED' ||
-      brainFile.replaced !== null);
+    groups.push({ label: brainFile.label, rows: brainFileLines });
+  const isNewsOfBrainFile = brainFile !== null && brainFile.isNews;
 
   // a reset is never silent (S11): the human's hand edits were dropped, and they learn
   //   it here rather than by a later diff

@@ -13,9 +13,10 @@ const render: BrainDirBootRender = {
   stats: BOOT_STATS_ZERO,
   agentsMdReset: false,
   brainFile: {
-    path: '/repo/agents/ambient.md',
-    replaced: null,
-    kind: 'CREATED',
+    label: 'agents/ambient.md',
+    lines: ['created — a plain claude boots from this'],
+    linesOnBootChange: [],
+    isNews: true,
   },
   bootMdCreated: true,
   bootMdChanged: true,

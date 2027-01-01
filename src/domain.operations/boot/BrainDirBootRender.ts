@@ -13,14 +13,19 @@ export type BrainDirBootScope =
   | { kind: 'actors' };
 
 /**
- * .what = the outcome of a brain's own boot file in a brain dir
- * .why = the census line reads one shape for any brain
+ * .what = a brain's own boot file in a brain dir, as the words a census line prints of it
+ * .why = the census line prints these as they come, so the generic core knows no brain's ways:
+ *   the op on the brain's side says its own words
  */
 export type BrainDirBrainFile = {
-  path: string;
-  kind: 'CREATED' | 'UPGRADED' | 'UNCHANGED' | 'DROPPED' | 'ABSENT';
-  /** the value of a human's that the write replaced, else null */
-  replaced: string | null;
+  /** the branch label, where the file lands */
+  label: string;
+  /** the lines under the label */
+  lines: string[];
+  /** lines that ride along only where the `boot.md` group prints, since the boot changed */
+  linesOnBootChange: string[];
+  /** true where the lines are news by themselves */
+  isNews: boolean;
 };
 
 /**

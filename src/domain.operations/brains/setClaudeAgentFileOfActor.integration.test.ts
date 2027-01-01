@@ -424,22 +424,20 @@ describe('setClaudeAgentFileOfActor', () => {
 
       when('[t0] the actor is named builder, and has roles', () => {
         then(
-          'it refuses, names the fix, and the file and the settings stay as written',
+          'it throws naught: the file is kept, no key points at it, and one receipt says so',
           async () => {
-            const error = await getError(
-              setWithBody({
-                repoPath,
-                brainDir,
-                body: 'BOOT BODY\n',
-                hasRoles: true,
-                actorExid: 'slug=builder',
-              }),
-            );
-            expect(error).toBeInstanceOf(ConstraintError);
-            expect(error.message).toContain('is a file of yours');
-            expect((error as ConstraintError).metadata?.hint).toContain(
-              'move your file to another name',
-            );
+            const result = await setWithBody({
+              repoPath,
+              brainDir,
+              body: 'BOOT BODY\n',
+              hasRoles: true,
+              actorExid: 'slug=builder',
+            });
+            expect(result.kind).toEqual('KEPT');
+            expect(result.isNews).toEqual(true);
+            expect(result.label).toEqual('agents/builder.md');
+            expect(result.lines.join('\n')).toContain('move your file');
+            expect(result.receipt).toContain('👉 agents/builder.md');
             expect(readFileSync(pathOfHuman, 'utf8')).toContain('my own agent');
             expect(readSettings({ brainDir })).toEqual({
               claudeMdExcludes: ['x'],

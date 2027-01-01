@@ -19,9 +19,10 @@ const genRender = (
   stats: { ...BOOT_STATS_ZERO, roles: 2, chars: 4096 },
   agentsMdReset: false,
   brainFile: {
-    path: '/repo/agents/ambient.md',
-    replaced: null,
-    kind: 'UNCHANGED',
+    label: 'agents/ambient.md',
+    lines: [],
+    linesOnBootChange: [],
+    isNews: false,
   },
   bootMdCreated: false,
   bootMdChanged: false,
@@ -554,9 +555,10 @@ describe('asBrainDirSyncReportLines', () => {
     when('[t0] the agent file was created by this render', () => {
       const lines = asLines({
         brainFile: {
-          path: '/repo/agents/ambient.md',
-          replaced: null,
-          kind: 'CREATED',
+          label: 'agents/ambient.md',
+          lines: ['created — a plain claude boots from this'],
+          linesOnBootChange: [],
+          isNews: true,
         },
       });
       then('it is news: the tree names the file and what it does', () => {
@@ -571,9 +573,10 @@ describe('asBrainDirSyncReportLines', () => {
     when('[t1] the last ambient role left, so the file was dropped', () => {
       const lines = asLines({
         brainFile: {
-          path: '/repo/agents/ambient.md',
-          replaced: null,
-          kind: 'DROPPED',
+          label: 'agents/ambient.md',
+          lines: ['dropped — no ambient role is left'],
+          linesOnBootChange: [],
+          isNews: true,
         },
       });
       then('it is news: the drop is never silent', () => {
@@ -585,9 +588,10 @@ describe('asBrainDirSyncReportLines', () => {
     when('[t2] the agent file changed, with no other news', () => {
       const lines = asLines({
         brainFile: {
-          path: '/repo/agents/ambient.md',
-          replaced: null,
-          kind: 'UPGRADED',
+          label: 'agents/ambient.md',
+          lines: [],
+          linesOnBootChange: ['upgraded — the boot changed'],
+          isNews: false,
         },
       });
       then('no tree prints — a brief edit alone is no news', () => {
@@ -598,9 +602,15 @@ describe('asBrainDirSyncReportLines', () => {
     when('[t4] the render replaced an agent of the human', () => {
       const lines = asLines({
         brainFile: {
-          path: '/repo/agents/ambient.md',
-          replaced: 'reviewer',
-          kind: 'UNCHANGED',
+          label: 'agents/ambient.md',
+          lines: [
+            'agent reviewer replaced by ambient',
+            'rhachet owns the agent key while roles exist',
+            'to use yours for one session, run',
+            'claude --agent reviewer',
+          ],
+          linesOnBootChange: [],
+          isNews: true,
         },
       });
       then(
