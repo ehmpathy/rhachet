@@ -3,11 +3,13 @@ import { getDuration, type IsoTimeStamp } from 'iso-time';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { asMechOutcomeWords } from '@src/domain.operations/mech/report/asMechOutcomeWords';
 import { isMechRecordWordsKept } from '@src/domain.operations/mech/report/isMechRecordWordsKept';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asRoleTriggTexts } from './asRoleTriggTexts';
 import type { MechTriggSeen } from './getAllMechTriggsSeen';
+import { asMechSockCauseText } from './socks/asMechSockCauseText';
 
 /**
  * .what = what runs at one address → a line each: how it went last, when, and whether it is refused
@@ -27,6 +29,10 @@ export const asMechTriggsReadout = (input: {
     const { invoke } = one.run;
     const name = nameOf(one);
     const isTwin = seen.filter((peer) => nameOf(peer) === name).length > 1;
+    const callLines =
+      isTwin && invoke
+        ? [`its call = ${invoke}`]
+        : asMechCallLines({ skill: one.run.skill, call: invoke });
     return [
       {
         text: [
@@ -43,7 +49,7 @@ export const asMechTriggsReadout = (input: {
             : ['none on record in the last 7 days']),
         ].join(' · '),
         below: [
-          ...(isTwin && invoke ? [`its call = ${invoke}`] : []),
+          ...callLines,
           ...(one.kind === 'declared' && one.run.lack ? [one.run.lack] : []),
           ...(last && isMechRecordWordsKept({ record: last })
             ? [
@@ -53,7 +59,14 @@ export const asMechTriggsReadout = (input: {
           ...quarantines.flatMap((quarantine): TreeNode[] => {
             const node = asMechQuarantineReadout({ seen: quarantine, now });
             return typeof node === 'object' && 'below' in node
-              ? [{ text: 'quarantined', below: node.below }]
+              ? [
+                  {
+                    text: 'quarantined',
+                    below: node.below.filter(
+                      (line) => !callLines.some((told) => told === line),
+                    ),
+                  },
+                ]
               : [];
           }),
         ],
@@ -87,7 +100,11 @@ const asLastText = (input: {
   now: IsoTimeStamp;
 }): string => {
   const { last, now } = input;
-  const [went = 'ended', ...more] = asMechOutcomeWords(last);
+  const { outcome } = last;
+  const [went = 'ended', ...more] =
+    'cause' in outcome
+      ? [outcome.how, asMechSockCauseText({ cause: outcome.cause })]
+      : asMechOutcomeWords({ outcome });
   const age = getDuration({
     of: { range: { since: last.occurredAt, until: now } },
   });

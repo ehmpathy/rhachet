@@ -1,3 +1,4 @@
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asRoleTriggTexts } from './asRoleTriggTexts';
@@ -5,6 +6,8 @@ import type { RoleTriggFound } from './getAllRoleTriggsOfRepo';
 
 /**
  * .what = triggs → a branch per address, with each skill that runs there below it
+ *
+ * .note = its call is told where its name alone doesn't say which one it is: of two alike, and of a hash
  */
 export const asRoleTriggNodes = (input: {
   triggs: RoleTriggFound[];
@@ -33,7 +36,7 @@ export const asRoleTriggNodes = (input: {
                 below: [
                   ...(skill && twins.length > 1
                     ? [`its call = ${invoke}`]
-                    : []),
+                    : asMechCallLines({ skill, call: invoke })),
                   ...(lack ? [lack] : []),
                 ],
               },

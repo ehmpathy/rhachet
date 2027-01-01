@@ -11,6 +11,7 @@ import type {
 import type { MechQuarantineSnooze } from '@src/domain.objects/mech/MechQuarantineSnooze';
 import type { MechStamp } from '@src/domain.objects/mech/MechStamp';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { getOneMechCallOfAddress } from '@src/domain.operations/mech/address/getOneMechCallOfAddress';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import {
   getOneRoleHomeRepo,
@@ -30,6 +31,9 @@ import { getOneMechSnoozeActive } from './getOneMechSnoozeActive';
 export interface MechQuarantineNamed {
   kind: 'named';
   reach: MechQuarantineReach;
+
+  /** the command of a hook that its address names by a hash; null for any other, and where no one knows it any more */
+  call: string | null;
 
   /** `unwritten` is one that waits in ram, for a disk that would not take it */
   place: MechQuarantineMarker['place']['kind'];
@@ -98,6 +102,10 @@ const asNamed = (input: {
   return {
     kind: 'named',
     reach,
+    call:
+      reach.skill === null
+        ? null
+        : getOneMechCallOfAddress({ address: reach.skill }, { tree }),
     place: place.kind,
     marker: path,
     order,

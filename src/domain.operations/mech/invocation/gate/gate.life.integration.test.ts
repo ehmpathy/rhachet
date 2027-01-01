@@ -70,7 +70,7 @@ describe('mech.gate, whose an invocation is', () => {
 
         gate.setPeer('');
         await gate.invoke({ does: 'exit 0' });
-        expect(gate.getAllFiles()).toEqual([]);
+        await getUntilSo(() => gate.getAllFiles().length === 0);
         expect(
           gate.getAsked().filter((line) => line === `invocation\t${slug}`),
         ).toHaveLength(2);

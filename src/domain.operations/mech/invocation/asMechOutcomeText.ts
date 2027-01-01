@@ -2,6 +2,7 @@ import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocat
 import type { MechInvocationReport } from '@src/domain.objects/mech/MechInvocationRecord';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asMechFileOfHome } from '@src/domain.operations/mech/text/asMechFileOfHome';
 import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
@@ -19,6 +20,9 @@ import type { TreeNode } from '@src/utils/asTreeNodeLines';
 export const asMechOutcomeText = (input: {
   skill: string;
   trigg: string;
+
+  /** what its trigg runs, for a hook that its address names by a hash; null where no one knows it */
+  call: string | null;
   outcome: MechInvocationOutcome;
 
   /** null where it never began */
@@ -30,13 +34,14 @@ export const asMechOutcomeText = (input: {
 }): string | null => {
   const { skill, trigg, outcome, report, inTheWay } = input;
   const name = asMechName({ address: skill });
+  const callLines = asMechCallLines(input);
   const role = asMechOfAddress({ address: skill })?.role ?? 'its';
   const asConstraint = (what: string, nodes: TreeNode[]): string =>
     asMechToldText({
       head: `✋ ConstraintError: ${what}`,
       skill,
       trigg,
-      nodes,
+      nodes: [...callLines, ...nodes],
     });
   const file = asMechFileOfHome(input);
   const statistics = 'rhx roles mech statistics --by skill';
@@ -47,7 +52,7 @@ export const asMechOutcomeText = (input: {
       head: `💥 MalfunctionError: ${name} is lost: its watch ended before it did`,
       skill,
       trigg,
-      nodes: ['strike = none', 'fix: run it again'],
+      nodes: [...callLines, 'strike = none', 'fix: run it again'],
     });
   if (outcome.how === 'timedout')
     return asConstraint(`${name} ran past the time this hook has`, [

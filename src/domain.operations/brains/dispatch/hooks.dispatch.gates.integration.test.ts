@@ -213,6 +213,9 @@ describe('hooks.dispatch, each rule under its gate', () => {
           ],
         });
         expect(said.code).toEqual(201);
+        expect(said.stderr.trimEnd().split('\n')).toHaveLength(1);
+        expect(said.stderr).toContain('say.hello.sh');
+        expect(said.stderr).toContain('time.wall');
         expect(asStable(scene, said.stderr)).toMatchSnapshot();
       });
     });

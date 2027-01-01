@@ -86,7 +86,7 @@ fn run_inside(
 
 fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i32, Unable> {
     let started = sys::awake_ns();
-    // whoever is at work beside us is waited for last, once all is said
+    // whoever writes a cap beside us is waited for last, once all is said
     let mut children = Children::default();
     // a call from inside a fence is by whoever connected, never by the gate that started us for it
     let caller = match &way {
@@ -107,8 +107,9 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     let dir = TreeDir::made_for(&ask.tree).ok_or(Unable::NoRuntimeDir)?;
     let (kept_ignored, signals) = heed_signals(invoker_pid).map_err(|_| Unable::NoStart)?;
     let invoker_over = sys::pidfd_of(invoker_pid).ok();
-    // what a dead gate left counts in a width till it is ended, so that comes first
-    reap(&dir, &base, &mut children);
+    // what a dead gate left counts in a width till it is ended, so that comes first. what is owed of it is paid beside us, and
+    // on past our own end
+    let _ = reap(&dir, &base);
 
     // the hook around it, open from here on: that dir may be gone by the time we ask
     let under = ask.under.as_deref().and_then(Under::of);

@@ -5,6 +5,7 @@ import {
   type MechBudgetFrom,
 } from '@src/domain.objects/mech/MechBudgetKey';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asMechFileOfHome } from '@src/domain.operations/mech/text/asMechFileOfHome';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
@@ -56,6 +57,7 @@ const asNodeOfMech = (
       asCountText({ count: strikes, of: 'strike' }),
     ].join(' · '),
     below: [
+      ...asMechCallLines({ skill: mech.skill, call: mech.invoke }),
       ...(mech.keeper ? [`keeper, since ${mech.keeper.reason}`] : []),
       ...(mech.looksNow.length > 0
         ? ['each figure of its box is with what is up now']

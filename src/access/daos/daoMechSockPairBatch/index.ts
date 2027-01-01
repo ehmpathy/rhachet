@@ -1,11 +1,10 @@
+import { asMechSockPairKey } from '@src/domain.objects/mech/asMechSockPairKey';
+import type { MechSockPairRef } from '@src/domain.objects/mech/MechSockPairRef';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { asFnv64Hex } from '@src/infra/hash/asFnv64Hex';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
 import { join } from 'node:path';
-import {
-  asMechSockPairFileName,
-  type MechSockPairRef,
-} from '../daoMechSockPairAsk/asMechSockPairFileName';
 
 /**
  * .what = the events that the last invocation of a pair was given, by exid
@@ -44,4 +43,8 @@ export const daoMechSockPairBatch = {
 };
 
 const asPath = (input: MechSockPairRef & { runtime: string }): string =>
-  join(input.runtime, 'batches', asMechSockPairFileName(input));
+  join(
+    input.runtime,
+    'batches',
+    asFnv64Hex({ text: asMechSockPairKey(input) }),
+  );

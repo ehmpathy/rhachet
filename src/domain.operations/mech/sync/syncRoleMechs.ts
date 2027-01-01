@@ -75,6 +75,10 @@ export interface RoleMechsSynced {
   /** the quarantines that were for a clone alone, and that clone is gone */
   lifted: MechQuarantineFound[];
 
+  /** what worktrees that are gone left on this box, and why some of it is there yet */
+  unitsOfGone: Awaited<ReturnType<typeof delMechUnitsOfGone>>;
+  treesOfGone: Awaited<ReturnType<typeof delMechTreesOfGone>>;
+
   /** each step that broke by a flaw of ours, with its error whole */
   broke: { step: string; error: Error }[];
 }
@@ -107,6 +111,8 @@ export const syncRoleMechs = async (
     boxes: { changed: [], faults: [] },
     boxesOfGone: { gone: [], left: [], spared: [] },
     lifted: [],
+    unitsOfGone: { gone: [], lack: null },
+    treesOfGone: { gone: [], left: [], unread: null },
     broke: [],
   };
   const run = async (step: string, logic: () => unknown): Promise<void> => {
@@ -187,11 +193,11 @@ export const syncRoleMechs = async (
       { ...keeper, engines: MECH_KEEPER_ENGINES },
     );
   });
-  await run('the units of worktrees that are gone', () =>
-    delMechUnitsOfGone({}, { path }),
-  );
-  await run('the worktrees that are gone', () =>
-    delMechTreesOfGone({}, { path }),
-  );
+  await run('the units of worktrees that are gone', async () => {
+    synced.unitsOfGone = await delMechUnitsOfGone({}, { path });
+  });
+  await run('the worktrees that are gone', async () => {
+    synced.treesOfGone = await delMechTreesOfGone({}, { path });
+  });
   return synced;
 };

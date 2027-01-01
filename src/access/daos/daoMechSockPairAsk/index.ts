@@ -1,12 +1,11 @@
+import { asMechSockPairKey } from '@src/domain.objects/mech/asMechSockPairKey';
+import type { MechSockPairRef } from '@src/domain.objects/mech/MechSockPairRef';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
+import { asFnv64Hex } from '@src/infra/hash/asFnv64Hex';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
 import { join } from 'node:path';
-import {
-  asMechSockPairFileName,
-  type MechSockPairRef,
-} from './asMechSockPairFileName';
 
 /**
  * .what = one word per pair, a new one each time someone asks about its events by an `--again` or a `del`
@@ -29,8 +28,7 @@ export const daoMechSockPairAsk = {
       });
       return {
         of: (ref) =>
-          words.find(({ name }) => name === asMechSockPairFileName(ref))
-            ?.word ?? null,
+          words.find(({ name }) => name === asFileName(ref))?.word ?? null,
       };
     },
   },
@@ -41,10 +39,13 @@ export const daoMechSockPairAsk = {
     ): void =>
       setFileAtomic(
         {
-          path: join(input.runtime, 'asked', asMechSockPairFileName(input)),
+          path: join(input.runtime, 'asked', asFileName(input)),
           content: `${input.word}\n`,
         },
         { mode: 0o600 },
       ),
   },
 };
+
+const asFileName = (ref: MechSockPairRef): string =>
+  asFnv64Hex({ text: asMechSockPairKey(ref) });

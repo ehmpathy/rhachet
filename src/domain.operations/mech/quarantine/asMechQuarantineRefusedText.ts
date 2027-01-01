@@ -7,6 +7,7 @@ import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddress
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/text/asMechFixAboutOfStrike';
 import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
@@ -25,6 +26,9 @@ import { asMechQuarantineRefuser } from './asMechQuarantineRefuser';
 export const asMechQuarantineRefusedText = (input: {
   skill: string;
   trigg: string;
+
+  /** what its trigg runs, for a hook that its address names by a hash; null where no one knows it */
+  call: string | null;
   tree: string;
   marker: MechQuarantineMarker;
 
@@ -41,6 +45,7 @@ export const asMechQuarantineRefusedText = (input: {
   const whose: TreeNode[] = [
     `skill = ${skill}`,
     `trigg = ${trigg}`,
+    ...asMechCallLines(input),
     wide ? 'scope = grove, every worktree on this box' : `tree = ${tree}`,
     ...(reach.skill === null ? ['reach = every skill on this trigg'] : []),
     ...(reach.clone === null

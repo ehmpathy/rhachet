@@ -9,7 +9,7 @@ import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
 import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 import { MECH_ENV_KEYS } from '@src/utils/mechEnvKeys';
 
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MechUnwatchedCause } from './asMechUnwatchedText';
@@ -150,16 +150,26 @@ const noteStoppedInHook = (input: {
   }
 };
 
-/** the ledger grew by one more part, or began a day: a gate asks its settler the same */
+/**
+ * .what = the ledger grew by one more part, or began a day: a gate asks its settler the same
+ * .why = a day's file to close may take it seconds, and its skill is over by then. so no one waits on it, and
+ *   it goes on past our own end
+ *
+ * .note = one that can't start, or ends before it read its job, is passed over: the next one due asks again
+ */
 const askForLedger = (input: { tree: string }): void => {
   const program = getAllBinPathsOf({ name: 'run.bun.rhachet-roles.bc' }).find(
     existsSync,
   );
-  if (program)
-    spawnSync(program, ['mech', 'settle'], {
-      cwd: input.tree,
-      env: process.env,
-      input: 'ledger\n',
-      stdio: ['pipe', 'ignore', 'ignore'],
-    });
+  if (!program) return;
+  const settler = spawn(program, ['mech', 'settle'], {
+    cwd: input.tree,
+    env: process.env,
+    stdio: ['pipe', 'ignore', 'ignore'],
+    detached: true,
+  });
+  settler.on('error', () => {});
+  settler.stdin.on('error', () => {});
+  settler.stdin.end('ledger\n');
+  settler.unref();
 };

@@ -18,6 +18,7 @@ import { setMechSockEvent } from '@src/domain.operations/mech/triggs/socks/setMe
 import { setMechSockEventsAgain } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsAgain';
 import { setMechSocksAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksAsked';
 import { getAllOfStdin } from '@src/infra/stdin/getAllOfStdin';
+import { asCountText } from '@src/utils/asCountText';
 
 import { asMechSockEventsPickOfFlags } from './asMechSockEventsPickOfFlags';
 import { asMechSockOfWord } from './asMechSockOfWord';
@@ -143,6 +144,13 @@ const getWhoIsOnSock = async (
   };
 };
 
+/** a bare init leaves socks out where one before was told to, so this names them */
+const INSTALL = 'rhx init --mechs socks';
+
+/**
+ * .what = each event that is picked, owed once more; and its sock asked for a wake
+ * .why = exit 0 says that an entry here will run each of them, so any that none will is an exit 2 (F459)
+ */
 const setEventsAgain = async (
   input: { recipient: MechSockRecipientRef; flags: MechSockSetFlags },
   context: ContextMechSock,
@@ -166,7 +174,7 @@ const setEventsAgain = async (
       clone,
     });
 
-  // one that was named, and that can't have it, is a refusal. of many, each says its word
+  // one that was named, and that can't have it, is a refusal
   const [first] = events;
   if (pick.by === 'exid' && first && first.word !== 'again') {
     const { exid } = pick;
@@ -185,7 +193,7 @@ const setEventsAgain = async (
       ],
       'not-installed': [
         `the skill that would have ${exid} is not installed yet`,
-        'install it first: rhx init',
+        `install it first: ${INSTALL}`,
       ],
       unwanted: [
         `no skill here wants ${exid} any more`,
@@ -196,22 +204,55 @@ const setEventsAgain = async (
   }
 
   // an event that is owed is run by a wake alone, so the sock is asked for one
-  const isAnyOwed = events.some(({ word }) => word === 'again');
-  const { unheard } = isAnyOwed
-    ? await setMechSocksAsked({ triggs: [trigg] }, context)
-    : { unheard: [] };
+  const exidsOf = (...words: (typeof events)[number]['word'][]): string[] =>
+    events.flatMap(({ exid, word }) => (words.includes(word) ? [exid] : []));
+  const again = exidsOf('again');
+  const { unheard } =
+    again.length > 0
+      ? await setMechSocksAsked({ triggs: [trigg] }, context)
+      : { unheard: [] };
+  const silence =
+    unheard.length > 0
+      ? [
+          'no one answered at this sock, so it runs with the next event · rhx init binds it anew',
+        ]
+      : [];
+
+  // of many, those that can run are owed by now, and any that can't is a refusal: an exit 0 says that each will run
+  const soon = exidsOf('not-installed');
+  const unwanted = exidsOf('unwanted');
+  const left = soon.length + unwanted.length;
+  if (left > 0)
+    throw new ConstraintError(
+      again.length > 0
+        ? `${left} of ${events.length} events can't run here now, and the rest are owed once more`
+        : `${asCountText({ count: left, of: 'event' })} can't run here now, so none is owed once more`,
+      {
+        hint: [
+          ...(soon.length > 0
+            ? [`install what would have them: ${INSTALL} ; then run this again`]
+            : []),
+          ...(unwanted.length > 0
+            ? [
+                `${soon.length > 0 ? 'and only then ' : ''}be told no more of what is left: ${delCall}`,
+              ]
+            : []),
+        ].join(' ; '),
+        sock: trigg,
+        ...(soon.length > 0 ? { 'not installed yet': soon } : {}),
+        ...(unwanted.length > 0 ? { 'no skill here wants': unwanted } : {}),
+        ...(again.length > 0 ? { 'owed once more': again } : {}),
+        ...(silence.length > 0 ? { note: silence.join() } : {}),
+      },
+    );
   return {
     head: `🔌 set ${trigg} --again`,
     nodes: [
       ...(events.length === 0 ? ['no event failed here'] : []),
       ...events.flatMap(({ exid, word }) => [
-        `${exid} · ${word === 'again' ? 'owed once more, with all its tries' : `left as it is, ${word}`}`,
+        `${exid} · ${word === 'again' ? 'owed once more, with all its tries' : `${word} already`}`,
       ]),
-      ...(unheard.length > 0
-        ? [
-            'no one answered at this sock, so it runs with the next event · rhx init binds it anew',
-          ]
-        : []),
+      ...silence,
     ],
     data: { events, unheard },
   };

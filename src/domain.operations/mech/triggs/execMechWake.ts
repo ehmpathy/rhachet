@@ -15,6 +15,7 @@ import {
 } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 import type { LineConn } from '@src/infra/socket/genLineConnOfStdin';
 
 import { execMechCronWake } from './crons/execMechCronWake';
@@ -91,18 +92,22 @@ export const execMechWake = async (
     return { exit: 0 };
   } finally {
     const now = getNow();
-    const { check } = setMechLedgerRecord({
-      record: {
-        kind: 'upkeep',
-        occurredAt: now,
-        observedAt: now,
-        tree,
-        task: 'wake',
-        overhead: getOverhead(),
-      },
-      now,
-    });
-    const isDue = [...checks, check].includes('due');
+
+    // a disk that won't take it costs that record alone: what a pair came to is its exit, and that stands
+    const done = withDiskRefusalAsNull(() =>
+      setMechLedgerRecord({
+        record: {
+          kind: 'upkeep',
+          occurredAt: now,
+          observedAt: now,
+          tree,
+          task: 'wake',
+          overhead: getOverhead(),
+        },
+        now,
+      }),
+    );
+    const isDue = [...checks, done?.check].includes('due');
     if (isDue && places.runtime !== null)
       await setMechLedgerWithinCap({ now }, { tree: { dir: places.runtime } });
   }

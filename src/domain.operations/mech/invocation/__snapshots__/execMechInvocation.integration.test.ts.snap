@@ -59,7 +59,7 @@ exports[`execMechInvocation given: [case3] a box where no gate can take it when:
 exports[`execMechInvocation given: [case3] a box where no gate can take it when: [t2] the gate is of some other version, and says a word we lack then: it runs, once 1`] = `
 "⚠️ rhx say.hello ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
-   ├─ cause = flags
+   ├─ cause = it could not read what it was asked to do
    └─ fix: run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
 "
 `;

@@ -11,6 +11,7 @@ import {
   MECH_STATISTICS_BY,
   type MechStatisticsBy,
 } from '@src/domain.operations/mech/report/genMechStatisticsTally';
+import { getAllMechCallNodes } from '@src/domain.operations/mech/report/getAllMechCallNodes';
 import { getAllMechKeepersOfRoles } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
 import { getOneMechStatistics } from '@src/domain.operations/mech/report/getOneMechStatistics';
@@ -110,6 +111,20 @@ export const invokeRolesMechStatistics = (input: {
                     now,
                   })
                 : []),
+              ...getAllMechCallNodes(
+                {
+                  skills: [
+                    ...statistics.alive.flatMap(({ skill }) => [skill]),
+                    ...statistics.ranked.flatMap(({ parts }) =>
+                      parts.flatMap(({ skill }) => [skill]),
+                    ),
+                    ...statistics.filled.flatMap(({ ran, dirs }) =>
+                      [...ran, ...dirs].flatMap(({ skill }) => [skill]),
+                    ),
+                  ],
+                },
+                { tree: cli.gitroot },
+              ),
             ],
             data: { scope, span, by, quarantined, ...statistics },
           };

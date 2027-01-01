@@ -1,5 +1,6 @@
 import { daoMechRoomWanted } from '@src/access/daos/daoMechRoomWanted';
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
+import type { MechSockPairRef } from '@src/domain.objects/mech/MechSockPairRef';
 import { getAllMechInvocationsAlive } from '@src/domain.operations/mech/invocation/getAllMechInvocationsAlive';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 import { getAllMechCarriersOfRole } from '@src/domain.operations/mech/triggs/getAllMechCarriersOfRole';
@@ -8,8 +9,6 @@ import {
   type MechTriggSighted,
 } from '@src/domain.operations/mech/triggs/getAllMechTriggsSighted';
 import { asPathSegmentOfUri } from '@src/infra/filesystem/asPathSegmentOfUri';
-
-import type { MechSockPair } from './withMechSockPairTurn';
 
 /**
  * .what = may a pair run now? `free`, with what it would run; else what keeps it from that
@@ -34,7 +33,7 @@ export type MechSockPairBlock =
  * .note = where it waits for one invocation, a name is left at that one's width, and its end wakes the sock
  */
 export const getOneMechSockPairBlock = async (
-  input: { pair: MechSockPair },
+  input: { pair: MechSockPairRef },
   context: ContextMechSock,
 ): Promise<MechSockPairBlock> => {
   const { trigg8, clone } = input.pair;

@@ -43,6 +43,7 @@ export const asRoleMechsReadout = (input: {
     ...synced.lifted.flatMap(({ reach }) => [
       `quarantine lifted · ${reach.skill === null ? 'every skill' : asMechName({ address: reach.skill })} · it was for ${reach.clone} alone, and that clone is gone`,
     ]),
+    ...asGoneTreeNodes(synced),
     ...asChoiceNodes(synced),
     ...asMechFaultNodes({ faults }),
   ];
@@ -327,6 +328,52 @@ const WHY_LEFT_TEXTS = {
   mute: 'an engine there gave no answer',
   fault: 'systemd did not take it away',
 };
+
+/**
+ * .what = what of a worktree that is gone is there yet, since systemd or the disk refused
+ *
+ * .note = one that was let be, as an invocation of it is alive, is no fault: a later init has it, with no word
+ */
+const asGoneTreeNodes = (
+  input: Pick<RoleMechsSynced, 'unitsOfGone' | 'treesOfGone'>,
+): TreeNode[] => {
+  const { lack } = input.unitsOfGone;
+  const { left, unread } = input.treesOfGone;
+  const again = 'to try again, run rhx init';
+  return [
+    ...(lack === null
+      ? []
+      : [
+          {
+            text: 'crons and socks of worktrees that are gone still wake, since systemd did not take them away',
+            below: [`found = ${lack}`, again],
+          },
+        ]),
+    ...left
+      .filter(({ why }) => why === 'fault')
+      .flatMap(({ tree, cause }) => [
+        {
+          text: `${tree} is gone, and what it left on this box is not`,
+          below: [`found = ${asLineOf(cause)}`, again],
+        },
+      ]),
+    ...(unread === null
+      ? []
+      : [
+          {
+            text: 'what worktrees that are gone left was taken away, and systemd did not read that yet',
+            below: [
+              `found = ${asLineOf(unread)}`,
+              'no harm comes of it, since each of their slices was stopped',
+            ],
+          },
+        ]),
+  ];
+};
+
+/** an error's own first line: what is below it is for whoever has the code open */
+const asLineOf = (error: Error | null): string =>
+  error?.message.split('\n')[0] ?? 'no cause was given';
 
 const asTriggOfStep = (
   step: MechTriggStep,

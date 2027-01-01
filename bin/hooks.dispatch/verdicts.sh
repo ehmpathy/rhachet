@@ -2,7 +2,7 @@
 # .why  = a guard that never got to say no can't be read as a yes. but such a denial is ours, so a clone must be let
 #         through to mend that guard, where a guard's own no is always obeyed (`[i016]`)
 
-__rhx_dispatch_functions+=(__rhx_dispatch_verdicts __rhx_dispatch_verdict __rhx_dispatch_verdict_ended __rhx_dispatch_verdict_ours __rhx_dispatch_verdict_skipped __rhx_dispatch_verdict_framed)
+__rhx_dispatch_functions+=(__rhx_dispatch_verdicts __rhx_dispatch_verdict __rhx_dispatch_verdict_ended __rhx_dispatch_verdict_ours __rhx_dispatch_verdict_skipped __rhx_dispatch_verdict_struck __rhx_dispatch_verdict_in_one_line __rhx_dispatch_verdict_framed)
 
 # a json decision, in a rule's own output
 __rhx_dispatch_re_decision='"(permissionDecision|decision)"[[:space:]]*:[[:space:]]*"(deny|block|ask|allow|approve)"'
@@ -71,6 +71,13 @@ __rhx_dispatch_verdict() {
     return 0
   fi
 
+  # one that broke a budget of its own is struck, and a stop tells that whole. each such key has a dot in it, where a
+  #   full share, or an interrupt, strikes no one, so no stop speaks of those
+  if [[ "$__rhx_dispatch_w" == 'cancelled '*.* && "$__rhx_dispatch_event" != PreToolUse ]]; then
+    __rhx_dispatch_verdict_struck
+    return 0
+  fi
+
   case "$__rhx_dispatch_w" in
     ended) __rhx_dispatch_verdict_ended ;;
     timedout)
@@ -134,10 +141,25 @@ __rhx_dispatch_verdict_skipped() {
       fi
     fi
   fi
+  __rhx_dispatch_verdict_in_one_line skipped
+}
+
+# .what = a plain hook that a budget of its own ended: one line, as where a hook times out, which names it and the key (F238)
+# .note = its strike, and its fix, are the notice's, at this very stop or the next one. what its settler wrote is left
+#   out here, since a stop would else say each twice
+__rhx_dispatch_verdict_struck() {
+  __rhx_dispatch_c=201
+  __rhx_dispatch_y="it went past its budget, \`${__rhx_dispatch_w#cancelled }\`"
+  __rhx_dispatch_t='the rest is told at a stop'
+  __rhx_dispatch_verdict_in_one_line cancelled
+}
+
+# .what = what we did to a plain hook ($1), as one line behind its own words: why is in y, and what comes of it in t
+__rhx_dispatch_verdict_in_one_line() {
   __rhx_dispatch_f="$__rhx_dispatch_nm"
   [[ "$__rhx_dispatch_inner" == 1 ]] && __rhx_dispatch_f="a skill that ${__rhx_dispatch_nm} calls"
   [[ -z "$__rhx_dispatch_e" || "$__rhx_dispatch_e" == *$'\n' ]] || __rhx_dispatch_e="${__rhx_dispatch_e}"$'\n'
-  __rhx_dispatch_e="${__rhx_dispatch_e}🪝 brain.hooks.dispatch skipped ${__rhx_dispatch_f} on hook://${__rhx_dispatch_trigg}, since ${__rhx_dispatch_y} · ${__rhx_dispatch_t}"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}🪝 brain.hooks.dispatch $1 ${__rhx_dispatch_f} on hook://${__rhx_dispatch_trigg}, since ${__rhx_dispatch_y} · ${__rhx_dispatch_t}"$'\n'
 }
 
 # .what = a rule that ended by itself: its own word, save a guard that crashed, whose denial is ours

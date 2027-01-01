@@ -1,5 +1,6 @@
 import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
@@ -14,6 +15,9 @@ import type { TreeNode } from '@src/utils/asTreeNodeLines';
 export const asMechKeysUnkeptText = (input: {
   skill: string;
   trigg: string;
+
+  /** what its trigg runs, for a hook that its address names by a hash */
+  call: string;
   keys: MechBudgetKey[];
 
   /** the kernel here, as `uname -r` has it */
@@ -51,6 +55,10 @@ export const asMechKeysUnkeptText = (input: {
     head: `⚠️ rhx ${asMechName({ address: input.skill })} ran without ${keys.length === 1 ? first : `${keys.length} of its limits`}, since this box did not keep ${keys.length === 1 ? 'it' : 'them'}`,
     skill: input.skill,
     trigg: input.trigg,
-    nodes: [...nodes, 'its other limits bind as ever'],
+    nodes: [
+      ...asMechCallLines(input),
+      ...nodes,
+      'its other limits bind as ever',
+    ],
   });
 };

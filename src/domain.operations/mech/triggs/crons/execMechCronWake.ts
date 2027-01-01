@@ -13,6 +13,7 @@ import type { MechLedgerCheck } from '@src/domain.operations/mech/ledger/setMech
 import { setMechLedgerRecord } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import type { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getAllMechTriggsSighted } from '@src/domain.operations/mech/triggs/getAllMechTriggsSighted';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 
 import { asMechCronPeriod } from './asMechCronPeriod';
 import { asMechCronTick } from './asMechCronTick';
@@ -87,18 +88,22 @@ export const execMechCronWake = async (
   ): void => {
     if (of.missed === 0) return;
     const at = getNow();
-    const { check } = setMechLedgerRecord({
-      record: {
-        kind: 'ticks-missed',
-        occurredAt: at,
-        observedAt: at,
-        tree: places.tree.tree,
-        invoked,
-        ...of,
-      },
-      now: at,
-    });
-    checks.push(check);
+
+    // a disk that won't take it costs that record alone, and never the tick that is owed
+    const done = withDiskRefusalAsNull(() =>
+      setMechLedgerRecord({
+        record: {
+          kind: 'ticks-missed',
+          occurredAt: at,
+          observedAt: at,
+          tree: places.tree.tree,
+          invoked,
+          ...of,
+        },
+        now: at,
+      }),
+    );
+    if (done) checks.push(done.check);
   };
   const asCheck = (): MechLedgerCheck =>
     checks.includes('due') ? 'due' : 'not-due';

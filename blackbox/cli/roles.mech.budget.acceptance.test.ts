@@ -568,17 +568,34 @@ describe('roles.mech.budget.acceptance', () => {
 
   given('[case7] a repo, and then a role, with a cap on all its ram', () => {
     const SUM = "budget: { sum: { iron: { ram: { size: 'MiB 64' } } } }";
+
+    // each ends by itself within a minute, whatever comes of its test
+    const TILL_GO =
+      'for _ in {1..1200}; do [ -e go ] && break; sleep 0.05; done';
     const repo = useBeforeAll(async () =>
       genTestRepoOfMechs({
         slug: 'mech-budget-sums',
         skills: {
           'eat.ram': 'head -c 400M /dev/zero | tail > /dev/null',
-          'say.hello': 'echo hello',
+          'nap.till.go': `touch up\n${TILL_GO}\necho rested`,
+          'soak.board': `{ head -c 22M /dev/zero; ${TILL_GO}; } | tail -c 22M > /dev/null\necho soaked`,
         },
         mech: ['skills: {}'],
       }),
     );
     afterAll(() => repo.teardown());
+    const clear = (path: string): void =>
+      rmSync(join(repo.gitroot, path), { force: true });
+    const getAllRunsOf = (skill: string): Record<string, unknown>[] =>
+      repo
+        .getAllRecords()
+        .filter((one) => JSON.stringify(one).includes(`skill=${skill}"`));
+
+    /** with peers beside it, what one of them had is another figure each time */
+    const asPlainOfSum = (text: string): string =>
+      repo
+        .asPlain(text)
+        .replace(/this invocation had [KMG]iB [\d.]+/g, 'this invocation had <size>');
 
     for (const [index, { whose, cause, ofRepo, ofRole }] of [
       {
@@ -590,27 +607,69 @@ describe('roles.mech.budget.acceptance', () => {
         ...{ ofRepo: null, ofRole: SUM },
       },
     ].entries())
-      when(`[t${index}] a skill uses up ${whose}, by itself`, () => {
+      when(`[t${index}] a skill uses up ${whose}, beside a small one`, () => {
         const said = useBeforeAll(async () => {
           const BUDGET = '.agent/budget.mech.yml';
-          rmSync(join(repo.gitroot, BUDGET), { force: true });
+          for (const path of [BUDGET, 'up', 'go']) clear(path);
           if (ofRepo) repo.put(BUDGET, [ofRepo]);
           repo.putMech([ofRole]);
-          return repo.rhx(['eat.ram']);
+          const small = repo.rhx(['nap.till.go']);
+          await getUntilSoWithin(() => existsSync(join(repo.gitroot, 'up')));
+          const big = await repo.rhx(['eat.ram']);
+          repo.put('go', []);
+          return { big, small: await small };
         });
 
         then('it is ended, and told whose cap it was', () => {
-          expect(said.exit).toEqual(201);
-          expect(repo.getAllRecords().at(-1)).toMatchObject({
+          expect(said.big.exit).toEqual(201);
+          expect(getAllRunsOf('eat.ram').at(-1)).toMatchObject({
             outcome: { how: 'cancelled', cause, spentBy: 'self' },
             strike: null,
           });
-          expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+          expect(asPlainOfSum(said.big.stderr)).toMatchSnapshot();
         });
-        then('a small one of that role runs on', async () => {
-          const small = await repo.rhx(['say.hello']);
-          expect(small).toMatchObject({ exit: 0, stderr: '' });
+        then('the small one was alive all along, and ends well', () => {
+          expect(said.small).toMatchObject({ exit: 0, stderr: '' });
+          expect(said.small.stdout).toContain('rested\n');
+          expect(getAllRunsOf('nap.till.go').at(-1)).toMatchObject({
+            outcome: { how: 'ended', exit: 0 },
+            strike: null,
+          });
         });
       });
+
+    when("[t2] three fill up their role's together, each with a third", () => {
+      const said = useBeforeAll(async () => {
+        clear('go');
+        const all = [1, 2, 3].flatMap(() => [repo.rhx(['soak.board'])]);
+        const first = await Promise.race(all);
+        repo.put('go', []);
+        return { first, all: await Promise.all(all) };
+      });
+
+      then('one is ended, and told that it was not at fault', () => {
+        expect(said.first.exit).toEqual(201);
+        expect(said.first.stderr).toContain('this skill was not at fault');
+        expect(said.first.stderr).toContain('2 have that room');
+        expect(asPlainOfSum(said.first.stderr)).toMatchSnapshot();
+      });
+      then('the other two go on, and end well', () => {
+        const exits = said.all.flatMap((one) => [one.exit]).sort();
+        expect(exits).toEqual([0, 0, 201]);
+        for (const one of said.all.filter(({ exit }) => exit === 0)) {
+          expect(one.stdout).toContain('soaked\n');
+          expect(one.stderr).toEqual('');
+        }
+      });
+      then('no one is struck for it', () => {
+        const runs = getAllRunsOf('soak.board');
+        expect(runs).toMatchObject([1, 2, 3].flatMap(() => [{ strike: null }]));
+        expect(
+          runs.filter((one) => JSON.stringify(one).includes('"cancelled"')),
+        ).toMatchObject([
+          { outcome: { cause: 'role-spent', spentBy: 'peers' } },
+        ]);
+      });
+    });
   });
 });

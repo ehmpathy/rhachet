@@ -276,23 +276,29 @@ describe('mech.gate record', () => {
         expect(countOf(freed?.proc.depth)).toBeGreaterThan(1);
         expect(gate.getAllFiles()).toEqual([owed?.slug]);
       });
-      then('that one asks once more, and starts no later for it', async () => {
-        gate.setPeer('sleep 2');
-        const [slug] = gate.getAllFiles();
-        const began = Date.now();
-        const said = await gate.invoke({ does: 'date +%s%3N' });
-        expect(Number(said.stdout) - began).toBeLessThan(1500);
-        expect(said.wallMs).toBeGreaterThan(1900);
-        expect(gate.getAsked()).toContain(`invocation\t${slug}`);
-        expect(gate.getAllFiles()).toEqual([]);
-      });
+      then(
+        'that one has it asked once more, and waits on it nowhere',
+        async () => {
+          gate.setPeer('sleep 3');
+          const [slug] = gate.getAllFiles();
+          const said = await gate.invoke({ does: 'exit 0' });
+          expect(said.wallMs).toBeLessThan(2000);
+          expect(gate.getAllFiles()).toEqual([slug]);
+          await getUntilSo(() => gate.getAllFiles().length === 0);
+          expect(gate.getAsked()).toContain(`invocation\t${slug}`);
+        },
+      );
       then('after three tries it is on record, with no strike', async () => {
         gate.setPeer('exit 1');
         await gate.invoke({ does: 'sleep 60' });
         const [slug] = gate.getAllFiles();
         for (const _ of [2, 3, 4]) {
           expect(gate.getAllFiles()).toEqual([slug]);
-          await gate.invoke({ does: 'exit 0' });
+
+          // a try that is waited for, as an init has it: a start has the same one made, and goes on
+          execFileSync(gate.gate, ['reap', gate.repo.gitroot], {
+            env: gate.env,
+          });
         }
         expect(gate.getAllFiles()).toEqual([]);
         expect(

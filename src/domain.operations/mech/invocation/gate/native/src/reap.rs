@@ -18,7 +18,6 @@ use crate::place::{dir_at, taken_is_fine, TreeDir};
 use crate::record::{append, By, Line, Seen, Written};
 use crate::settle::{settle, settle_unwaited, Job, Settled};
 use crate::start::{leave_into_gates, own_path_of, temp_path_of};
-use crate::sums::Children;
 use crate::sys;
 use crate::text::{path_segment, Mech};
 use crate::watch::Loss;
@@ -79,7 +78,6 @@ pub fn run(args: &[OsString]) -> i32 {
     let [tree] = args else {
         return CODE_UNABLE;
     };
-    let mut children = Children::default();
     let found = path_of(sys::own_pid()).and_then(|here| {
         let base = base_of(&here)?;
         if Invoker::of(&here, &base).is_some() {
@@ -90,13 +88,15 @@ pub fn run(args: &[OsString]) -> i32 {
     let Some((dir, base)) = found else {
         return CODE_UNABLE;
     };
-    reap(&dir, &base, &mut children);
+    if let Some(payer) = reap(&dir, &base) {
+        sys::exit_of(payer);
+    }
     0
 }
 
 /// an invocation whose gate died is ended here and now, since it counts in a width till then. what is owed of it is paid by a
-/// child, so this start waits on none of it
-pub fn reap(dir: &TreeDir, base: &Path, children: &mut Children) {
+/// child, which may take seconds: its pid is for whoever has to wait till all is paid. a start waits on none of it
+pub fn reap(dir: &TreeDir, base: &Path) -> Option<i32> {
     let mut owed = Vec::new();
     for dead in all_dead(dir) {
         let node = dead.node(base);
@@ -117,19 +117,21 @@ pub fn reap(dir: &TreeDir, base: &Path, children: &mut Children) {
         owed.push(dead);
     }
     if owed.is_empty() {
-        return;
+        return None;
     }
     let mut kept = Vec::new();
     for dead in &owed {
         kept.push(dead.life.fd());
     }
-    if let Ok(pid) = sys::fork_keeping(&kept, || {
+    sys::fork_keeping(&kept, || {
+        // it may outlive this gate, so it is in no terminal and in no node of whoever called
+        sys::leave_terminal();
+        let _ = leave_into_gates(base);
         let _ = let_go_of(&[0, 1, 2]);
         pay(owed, dir, base);
         0
-    }) {
-        children.wait_at_the_end(pid);
-    }
+    })
+    .ok()
 }
 
 fn clear(dead: &Dead, dir: &TreeDir, node: Option<&Node>) {

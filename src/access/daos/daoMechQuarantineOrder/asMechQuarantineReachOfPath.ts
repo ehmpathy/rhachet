@@ -18,25 +18,26 @@ export const asMechQuarantineReachOfPath = (input: {
   if (!repo || !role || !own || !trigg || !clone) return null;
 
   // each part, with `all` for every one, and null for one that can't be told
-  const parts = Array.from([repo, role, own, trigg, clone], (segment) =>
-    segment === 'all' ? 'all' : asUriOfPathSegment({ segment }),
+  const [repoRead, roleRead, ownRead, triggRead, cloneRead] = Array.from(
+    [repo, role, own, trigg, clone],
+    (segment) => (segment === 'all' ? 'all' : asUriOfPathSegment({ segment })),
   );
-  if (parts.includes(null)) return null;
-  const orNull = (segment: string): string | null =>
-    segment === 'all' ? null : asUriOfPathSegment({ segment });
+  if (!repoRead || !roleRead || !ownRead || !triggRead || !cloneRead)
+    return null;
 
+  // judged by the segment itself, since a clone may be named `all`, and has that name encoded
   const isOfEach = [repo, role, own].every((segment) => segment === 'all');
   return {
     skill: isOfEach
       ? null
       : asAddress({
-          repo: parts[0] ?? '',
-          role: parts[1] ?? '',
-          own: parts[2] ?? '',
+          repo: repoRead,
+          role: roleRead,
+          own: ownRead,
           kind: kind === 'shell' ? 'shell' : 'skill',
         }),
-    trigg: orNull(trigg),
-    clone: orNull(clone),
+    trigg: trigg === 'all' ? null : triggRead,
+    clone: clone === 'all' ? null : cloneRead,
   };
 };
 

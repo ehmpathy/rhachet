@@ -5,6 +5,7 @@ import {
   toMillisecondsSinceEpoch,
 } from 'iso-time';
 
+import { asMechSockPairKey } from '@src/domain.objects/mech/asMechSockPairKey';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import { MECH_BUDGET_KEYS_LISTED } from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
@@ -12,6 +13,7 @@ import type { MechSockTriggCause } from '@src/domain.objects/mech/MechSockEventR
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { asMechTriggsPaired } from '@src/domain.operations/mech/triggs/asMechTriggsPaired';
+import { asMechSockCauseText } from '@src/domain.operations/mech/triggs/socks/asMechSockCauseText';
 import { isMechSockCauseRoom } from '@src/domain.operations/mech/triggs/socks/isMechSockCauseRoom';
 import {
   getOneMechTriggSight,
@@ -76,7 +78,7 @@ export const getAllMechNoticesOfEventsWait = (
             text: `${asMechSockPairText({ pair })} · ${asCountText({ count: late.length, of: 'event' })} not served`,
             below: [
               `the oldest came at ${first.event.observedAt}`,
-              `the last one's why = ${last.at.cause ?? 'no wake has had it'}`,
+              `the last one's why = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'no wake has had it'}`,
               ...asMechSockPrintedNodes({ at: last.at }),
               ...asCure({ pair, cause: last.at.cause }, look),
             ],
@@ -95,7 +97,7 @@ const isPairAtWork = (
   const { trigg8, recipient } = input.pair;
   const { runtime } = look.places;
   if (runtime === null) return false;
-  const name = `${trigg8} ${recipient.clone ?? 'tree'}`;
+  const name = asMechSockPairKey({ trigg8, clone: recipient.clone });
   return isFileLocked({
     path: asMechLockPath({ dir: runtime, of: { kind: 'sock-pair', name } }),
   });

@@ -31,6 +31,7 @@ const strikesOfBox = [
 ];
 
 const getText = (input: {
+  skill?: string;
   of: 'tree' | 'grove';
   trigg?: string;
   reach?: Partial<NonNullable<MechQuarantineMarker['reach']>>;
@@ -42,8 +43,9 @@ const getText = (input: {
   const reach = { ...REACH, trigg, ...input.reach };
   const tree = input.of === 'tree' ? '/a/tree' : null;
   return asMechQuarantineRefusedText({
-    skill: HELLO,
+    skill: input.skill ?? HELLO,
     trigg,
+    call: 'rhx say.hello --loud',
     tree: '/a/tree',
     home: input.home ?? { kind: 'here' },
     marker: {
@@ -162,6 +164,19 @@ describe('asMechQuarantineRefusedText', () => {
           ).toContain(
             'refused by = brain.hooks.dispatch · this invocation never started',
           );
+      });
+    });
+
+    when('its address names it by a hash alone', () => {
+      then('its command is beside it', () => {
+        expect(
+          getText({
+            skill: 'shell://repo=.this/role=any/call=0a1b2c3d',
+            of: 'tree',
+            trigg: 'hook://brain.onTool',
+            grounds: { reason: 'it loops' },
+          }),
+        ).toContain('its call = rhx say.hello --loud');
       });
     });
   });

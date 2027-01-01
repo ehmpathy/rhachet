@@ -18,10 +18,11 @@ const PACKAGE = { kind: 'package', from: 'surfschool/roles' } as const;
 
 const REPORT = genSampleMechReport();
 type Ask = Parameters<typeof asMechBreachText>[0];
-const getText = (ask: Partial<Ask> & Pick<Ask, 'told'>): string =>
+const getText = (ask: Omit<Partial<Ask>, 'call'> & Pick<Ask, 'told'>): string =>
   asMechBreachText({
     skill: BURN,
     trigg: 'call',
+    call: 'rhx wax.board --grain fine',
     home: PACKAGE,
     reach: { tree: '/a/tree', clone: null },
     report: REPORT,
@@ -233,5 +234,25 @@ describe('asMechBreachText', () => {
           expect(getText({ told, ...ask })).toMatchSnapshot();
         });
       });
+  });
+
+  given('[case4] a hook that its address names by a hash alone', () => {
+    when('it breaches', () => {
+      then(
+        'the command is told beside it, and a skill has no such line',
+        () => {
+          const told = { breach: CPU, also: [], strike: COUNTED };
+          const text = getText({
+            skill: 'shell://repo=.this/role=any/call=0a1b2c3d',
+            trigg: HOOK,
+            home: HERE,
+            told,
+          });
+          expect(text).toContain('its call = rhx wax.board --grain fine');
+          expect(getText({ told })).not.toContain('its call');
+          expect(asClockTimesMasked(text)).toMatchSnapshot();
+        },
+      );
+    });
   });
 });

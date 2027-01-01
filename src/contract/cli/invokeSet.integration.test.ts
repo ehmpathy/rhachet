@@ -1,7 +1,10 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
-import { genSampleMechTriggInstalled } from '@src/.test/assets/genSampleMechTriggs';
+import {
+  genSampleMechTriggDeclared,
+  genSampleMechTriggInstalled,
+} from '@src/.test/assets/genSampleMechTriggs';
 import { execCliVerbWithin } from '@src/.test/infra/execCliVerbWithin';
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
 import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
@@ -12,7 +15,7 @@ import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreeP
 import { asMechUnitTexts } from '@src/domain.operations/mech/triggs/units/asMechUnitTexts';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { invokeDel } from './invokeDel';
 import { invokeGet } from './invokeGet';
@@ -40,7 +43,7 @@ const KINDS = {
 const envWas = { ...process.env };
 
 /** a repo whose sock is installed, with someone at it who answers as the test says */
-const useRepo = (slug: string, own = OWN) => {
+const useRepo = (slug: string, own = OWN, filter: string | null = null) => {
   const made = useBeforeAll(async () => {
     const gate = await genSampleMechGate({ slug, files: { own } });
     const { gitroot } = gate.repo;
@@ -49,7 +52,10 @@ const useRepo = (slug: string, own = OWN) => {
     const { tree } = genMechTreePlaces({ gitroot });
     const units = join(gate.home, '.config', 'systemd', 'user');
     mkdirSync(units, { recursive: true });
-    const trigg = genSampleMechTriggInstalled({ trigg8: TRIGG8 });
+    const trigg = genSampleMechTriggInstalled({
+      trigg8: TRIGG8,
+      of: genSampleMechTriggDeclared({ filter }),
+    });
     for (const { name, text } of asMechUnitTexts({
       tree,
       unit: { kind: 'sock', trigg: SOCK, triggs: [trigg] },
@@ -430,7 +436,73 @@ describe('rhx set | get | del sock://', () => {
     });
   });
 
-  given('[case4] a sock whose one trigg has a filter', () => {
+  given('[case4] events that failed, and a trigg for some alone', () => {
+    const at = useRepo(
+      'verb-again-some',
+      Array.from(OWN, (line) => line.replace('null', "{ what: 'review' }")),
+      'review',
+    );
+    const again = ['set', SOCK, '--status', 'failed', '--again'];
+    const putFailed = (exid: string, kind: string): void =>
+      daoMechSockEvent.set.upsert({
+        tree: at.made.gitroot,
+        event: genSampleMechSockEvent({
+          ...{ exid, trigg8: TRIGG8, status: 'failed', of: { kind } },
+        }),
+      });
+    const delUnits = (): void => {
+      const units = join(at.made.gate.home, '.config', 'systemd', 'user');
+      rmSync(units, { recursive: true });
+    };
+
+    when('[t0] both kinds are asked for again', () => {
+      then('the one that fits is owed, and the exit is 2', async () => {
+        putFailed('gh:fits', 'review');
+        putFailed('gh:not', 'check');
+        const said = await at.exec(again);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toMatchSnapshot();
+        expect(at.statusOf('gh:fits')).toEqual('kept 0 -');
+        expect(at.statusOf('gh:not')).toEqual('failed 0 -');
+        expect(at.made.peer.heard).toEqual(['']);
+      });
+      then('the same again runs naught, and says so', async () => {
+        const said = await at.exec(again);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toContain(`rhx del ${SOCK} --status failed`);
+        expect(said.stderr).toMatchSnapshot();
+        expect(at.made.peer.heard).toHaveLength(1);
+      });
+    });
+
+    when('[t1] no unit is there for a role that declares it', () => {
+      then('the init that installs it is named, by either form', async () => {
+        delUnits();
+        putFailed('gh:fits', 'review');
+        const said = await at.exec(again);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toContain('rhx init --mechs socks');
+        expect(said.stderr).toMatchSnapshot();
+        const one = await at.exec([
+          ...['set', SOCK, '--exid', 'gh:fits', '--again'],
+        ]);
+        expect(one.status).toEqual(2);
+        expect(one.stderr).toContain('rhx init --mechs socks');
+      });
+    });
+
+    when('[t2] the ones left are dropped', () => {
+      then('there is naught to run once more, and the exit is 0', async () => {
+        const del = ['del', SOCK, '--status', 'failed'];
+        expect((await at.exec(del)).status).toEqual(0);
+        const said = await at.exec(again);
+        expect(said).toMatchObject({ status: 0, stderr: '' });
+        expect(said.stdout).toContain('no event failed here');
+      });
+    });
+  });
+
+  given('[case5] a sock whose one trigg has a filter', () => {
     const at = useRepo(
       'verb-kind',
       Array.from(OWN, (line) => line.replace('null', "{ what: 'review|qa' }")),

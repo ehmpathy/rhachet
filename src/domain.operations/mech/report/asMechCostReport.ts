@@ -56,6 +56,7 @@ export interface MechCostOfMech
     MechCostTallied,
     | 'skill'
     | 'trigg'
+    | 'invoke'
     | 'invocations'
     | 'refused'
     | 'unmeasured'
@@ -129,6 +130,7 @@ export const asMechCostReport = (input: {
     return {
       skill,
       trigg,
+      invoke: tally.invoke,
       invocations: tally.invocations,
       refused: tally.refused,
       unmeasured: tally.unmeasured,

@@ -2,6 +2,11 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F467-the-verbs-pass-whichever-guard-failed` | the verbs pass whichever guard failed, and a read fault is told | clean, two-way | open | 90% |
+| `case=F466-a-note-with-no-defect-in-it-changes-no-code` | a note with no defect in it changes no code | clean, two-way | open | 91% |
+| `case=F465-a-part-with-one-user-is-not-taken-out-of-it` | a part with one user is not taken out of it | clean, two-way | open | 87% |
+| `case=F463-a-plain-hooks-cancel-is-one-line-with-no-strike-in-it` | a plain hook's cancel is one line, and its strike is the notice's alone | clean, two-way | open | 90% |
+| `case=F459-an-again-of-many-exits-2-where-any-is-left` | an `--again` of many exits 2 where any is left, and owes the rest | clean, two-way | open | 90% |
 | `case=F456-a-dead-relays-dir-is-swept-by-the-next-one` | a dead relay's dir is swept by the next one, and no keeper has a fixed one | clean, two-way | open | 88% |
 | `case=F455-an-unread-job-is-an-exit-1-of-an-invocation-alone` | a job line that can't be read is an exit 1 of an `invocation` alone | clean, two-way | open | 90% |
 | `case=F454-a-boxs-breach-has-one-name-and-one-record` | a box's breach has one name, and one record | clean, two-way | open | 85% |

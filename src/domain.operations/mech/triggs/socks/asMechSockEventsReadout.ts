@@ -6,6 +6,7 @@ import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMech
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
+import { asMechSockCauseText } from './asMechSockCauseText';
 import { asMechSockRecipientText } from './asMechSockRecipientText';
 import type {
   MechSockEventSeen,
@@ -68,7 +69,7 @@ export const asMechSockEventsReadout = (input: {
 
 type AtTrigg = MechSockEventSeen['triggs'][number];
 
-/** `served · wall 0.6s · 2m ago`, `kept · 1 of 3 tries · exit 1`, `failed · 3 tries · time.wall` */
+/** `served · wall 0.6s · 2m ago`, `kept · 1 of 3 tries · exit 1`, `failed · 3 tries · it broke its time.wall` */
 const asAtText = (input: { seen: AtTrigg; now: IsoTimeStamp }): string => {
   const { at, last } = input.seen;
   const wall = last?.report?.used.time.wall ?? null;
@@ -85,7 +86,7 @@ const asAtText = (input: { seen: AtTrigg; now: IsoTimeStamp }): string => {
     ...(at.status === 'failed' && at.tries > 0
       ? [at.tries === 1 ? '1 try' : `${at.tries} tries`]
       : []),
-    ...(at.cause === null ? [] : [at.cause]),
+    ...(at.cause === null ? [] : [asMechSockCauseText({ cause: at.cause })]),
     ...(wall ? [`wall ${asMechFigureText({ figure: wall })}`] : []),
     ...(age ? [`${asMechFigureText({ figure: age })} ago`] : []),
   ].join(' · ');

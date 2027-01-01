@@ -9,7 +9,8 @@ import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditD
  * .what = `--role mechanic`, or `--role ehmpathy/mechanic` → that role; null where it was left out
  * .why = a role is typed by its bare name, and two repos may each have one of that name
  *
- * .note = a whole `<repo>/<role>` that no dir here has is taken for the box: a peer worktree may have it
+ * .note = `scope: 'tree'` takes a role that is linked here, and refuses any other. `scope: 'grove'` is the whole
+ *   box, so it takes a whole `<repo>/<role>` with no look: a peer worktree may have it, though this one has not
  */
 export const asRoleRefOfFlag = (
   input: { raw: string | undefined; scope: 'tree' | 'grove' },

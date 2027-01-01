@@ -236,3 +236,17 @@ exports[`asMechBreachText given: [case3] what it left when: it is a process, by 
          └─ skills: { wax.board: { keeper: { reason: '<why it must live on>' } } }
 "
 `;
+
+exports[`asMechBreachText given: [case4] a hook that its address names by a hash alone when: it breaches then: the command is told beside it, and a skill has no such line 1`] = `
+"✋ ConstraintError: the command 0a1b2c3d was cancelled at its budget
+   ├─ skill = shell://repo=.this/role=any/call=0a1b2c3d
+   ├─ trigg = hook://brain.onStop
+   ├─ its call = rhx wax.board --grain fine
+   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ fix: cut its cost; see rhx roles mech cost --skill shell://repo=.this/role=any/call=0a1b2c3d
+      └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;

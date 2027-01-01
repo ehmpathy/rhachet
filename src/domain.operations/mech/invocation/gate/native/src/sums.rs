@@ -13,8 +13,7 @@ use crate::watch::SumCaps;
 /// how long till the new figure is there to read, which is long before the kernel is done with it
 const READ_BACK_WAIT: Duration = Duration::from_millis(100);
 
-/// children at work on what this invocation need not wait for: a cap that takes long to write, a dead peer's end on record. each
-/// is waited for as this goes, once all is said
+/// children at work on a cap that takes the kernel long to write. each is waited for as this goes, once all is said
 #[derive(Default)]
 pub struct Children(Vec<i32>);
 

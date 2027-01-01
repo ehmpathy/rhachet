@@ -53,6 +53,7 @@ export const setMechInvocationUnwatchedOver = (
   const text = isReached
     ? asMechUnwatchedText({
         skill,
+        call: trigg.kind === 'call' ? null : trigg.invoke,
         cause: getOneMechUnwatchedCause({
           cause: input.cause,
           gate: getOneMechGatePath().path,

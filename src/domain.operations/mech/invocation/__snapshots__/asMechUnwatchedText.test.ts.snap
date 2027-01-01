@@ -3,7 +3,7 @@
 exports[`asMechUnwatchedText a gate that never came up: why, and what to do 1`] = `
 "⚠️ rhx wax.board ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
-   ├─ cause = silent
+   ├─ cause = not known, since it said no word of why
    └─ fix: run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
 "
 `;

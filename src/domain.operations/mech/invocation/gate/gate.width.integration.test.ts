@@ -1,3 +1,4 @@
+import { asIsoTimeStamp } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -7,6 +8,8 @@ import {
   WAX,
 } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
+import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
+import { getAllMechInvocationsInTheWay } from '@src/domain.operations/mech/invocation/getAllMechInvocationsInTheWay';
 
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -299,6 +302,66 @@ describe('mech.gate, how many at once', () => {
           expect(roomOf('call')).toEqual({ repo: '-', role: '-', skill: '3' });
         },
       );
+    });
+  });
+
+  given('[case7] who is told to have the room that one did not find', () => {
+    const gate = useGateWith('width-in-the-way', [
+      "budget: { sum: { proc: { width: 'TASK 4' } } }",
+      ...widthOf(3),
+    ]);
+    const getAllInTheWay = (input: {
+      trigg: string;
+      cause: 'skill-full' | 'role-full' | 'repo-full' | 'role-spent';
+    }) => {
+      const { trigg, cause } = input;
+      const outcome: MechInvocationOutcome =
+        cause === 'role-spent'
+          ? { watch: 'watched', how: 'cancelled', cause, spentBy: 'peers' }
+          : { watch: 'watched', how: 'refused', cause };
+      return getAllMechInvocationsInTheWay(
+        {
+          of: { skill: HELLO, trigg, places: [] },
+          slug: null,
+          outcome,
+          now: asIsoTimeStamp(new Date()),
+        },
+        { runtime: gate.runtimeOfTree },
+      ).flatMap((one) => [one.trigg]);
+    };
+
+    when('[t0] one on a cron is there, and a call that calls its peer', () => {
+      then('each width names as many as the gate counts there', async () => {
+        const ofCron = await startOne(gate, { trigg: 'cron://PT1H' });
+        const nested = `'${gate.gate}' start --tree '${gate.repo.gitroot}' --skill '${HELLO}' --trigg call --invoke - --words -- sleep 60`;
+        const ofCall = await startOne(gate, { does: nested });
+        await getUntilSo(() => gate.getAllFiles().length === 3);
+
+        // two calls of the skill's three, and the cron's is in a lane of its own
+        expect(
+          gate.getRoom({ skill: HELLO, trigg: 'call', role: '.this/any' }),
+        ).toEqual({ repo: '-', role: '2', skill: '1' });
+        expect(getAllInTheWay({ trigg: 'call', cause: 'skill-full' })).toEqual([
+          'call',
+          'call',
+        ]);
+        expect(
+          getAllInTheWay({ trigg: 'cron://PT1H', cause: 'skill-full' }),
+        ).toEqual(['cron://PT1H']);
+
+        // two tasks of the role's four: what the call called is part of its own
+        for (const cause of ['role-full', 'repo-full'] as const)
+          expect(getAllInTheWay({ trigg: 'call', cause })).toEqual([
+            'cron://PT1H',
+            'call',
+          ]);
+
+        // and a sum that is spent has all three in it
+        expect(
+          getAllInTheWay({ trigg: 'call', cause: 'role-spent' }),
+        ).toHaveLength(3);
+        for (const one of [ofCall, ofCron]) await one.end();
+      });
     });
   });
 });

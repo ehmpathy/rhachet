@@ -1,6 +1,6 @@
 /**
  * .what = who turns away what a quarantine reaches: the dispatcher for a hook, and rhx itself for any other trigg
- * .why  = a refusal names who refused, so its reader knows where the block came from
+ * .why = a refusal names who refused, so its reader knows where the block came from
  *
  * .note = a null trigg is every trigg, so both are named
  */

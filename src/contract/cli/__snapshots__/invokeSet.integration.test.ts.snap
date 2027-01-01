@@ -174,7 +174,7 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
       ├─ gh:bad2 · for the tree · failed · 3 tries · exit 1
       ├─ gh:bad1 · for the tree · failed · 3 tries · exit 1
       │  └─ what the last one printed = rhx roles mech ledger --invocation a-1-1
-      ├─ gh:owed · for the tree · kept · unseen
+      ├─ gh:owed · for the tree · kept · this checkout doesn't say whether it is wanted
       └─ gh:ok · for the tree · served"
 `;
 
@@ -253,4 +253,58 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 "🔌 set sock://github.events --again
    ├─ gh:bad3 · owed once more, with all its tries
    └─ no one answered at this sock, so it runs with the next event · rhx init binds it anew"
+`;
+
+exports[`rhx set | get | del sock:// given: [case4] events that failed, and a trigg for some alone when: [t0] both kinds are asked for again then: the one that fits is owed, and the exit is 2 1`] = `
+"
+✋ ConstraintError: 1 of 2 events can't run here now, and the rest are owed once more
+
+{
+  "hint": "be told no more of what is left: rhx del sock://github.events --status failed",
+  "sock": "sock://github.events",
+  "no skill here wants": [
+    "gh:not"
+  ],
+  "owed once more": [
+    "gh:fits"
+  ]
+}
+
+[args] node,rhachet,set,sock://github.events,--status,failed,--again
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case4] events that failed, and a trigg for some alone when: [t0] both kinds are asked for again then: the same again runs naught, and says so 1`] = `
+"
+✋ ConstraintError: 1 event can't run here now, so none is owed once more
+
+{
+  "hint": "be told no more of what is left: rhx del sock://github.events --status failed",
+  "sock": "sock://github.events",
+  "no skill here wants": [
+    "gh:not"
+  ]
+}
+
+[args] node,rhachet,set,sock://github.events,--status,failed,--again
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case4] events that failed, and a trigg for some alone when: [t1] no unit is there for a role that declares it then: the init that installs it is named, by either form 1`] = `
+"
+✋ ConstraintError: 2 events can't run here now, so none is owed once more
+
+{
+  "hint": "install what would have them: rhx init --mechs socks ; then run this again ; and only then be told no more of what is left: rhx del sock://github.events --status failed",
+  "sock": "sock://github.events",
+  "not installed yet": [
+    "gh:fits"
+  ],
+  "no skill here wants": [
+    "gh:not"
+  ]
+}
+
+[args] node,rhachet,set,sock://github.events,--status,failed,--again
+"
 `;

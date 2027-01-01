@@ -771,3 +771,7 @@
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: arch-hazards-behavior"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: enroll-impl-behavior-intent"}
 {"stone":"5.1.execution.phase0_to_phaseN","status":"absorbed","reason":"absorbed review.peer: enroll-impl-arch-defects"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.peer.malpartitioned","reason":"peer review partitions cannot hold the branch: no partition claims src/access/daos/daoMechSockPairBatch/index.integration.test.ts, src/access/daos/daoMechSockPairBatch/index.ts"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.1.execution.phase0_to_phaseN","status":"blocked","blocker":"review.peer","reason":"blockers exceed threshold (3 > 0)"}

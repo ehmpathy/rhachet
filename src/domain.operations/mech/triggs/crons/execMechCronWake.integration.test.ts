@@ -16,6 +16,7 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -193,6 +194,25 @@ describe('execMechCronWake', () => {
     when('[t5] no unit has that name any more', () => {
       then('it runs naught', async () => {
         expect(await cron.wake(['22:00'], 'bbbbbbbb')).toEqual('unseen');
+      });
+    });
+
+    when('[t6] some were missed, and the disk takes no record', () => {
+      then('the last has its skill all the same', async () => {
+        const runs = cron.said().length;
+        const missed = cron.missed();
+        const ledger = join(cron.gate.home, '.rhachet/ledger');
+        const files = Array.from(readdirSync(ledger), (name) =>
+          join(ledger, name),
+        );
+        for (const file of files) chmodSync(file, 0o400);
+        try {
+          expect(await cron.wake(['23:30'])).toEqual('ran');
+        } finally {
+          for (const file of files) chmodSync(file, 0o600);
+        }
+        expect(cron.said()).toHaveLength(runs + 1);
+        expect(cron.missed()).toEqual(missed);
       });
     });
   });

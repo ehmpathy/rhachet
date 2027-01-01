@@ -10,6 +10,7 @@ import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechQuarantineRefuser } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefuser';
 import { asMechStrikeCountText } from '@src/domain.operations/mech/strike/asMechStrikeCountText';
 import type { MechStrikeSettled } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
 import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
@@ -44,6 +45,9 @@ export type MechBreachTold = {
 export const asMechBreachText = (input: {
   skill: string;
   trigg: string;
+
+  /** what its trigg runs, for a hook that its address names by a hash; null where no one knows it */
+  call: string | null;
   home: RoleHomeRepo;
   told: MechBreachTold;
 
@@ -76,6 +80,7 @@ export const asMechBreachText = (input: {
     skill,
     trigg,
     nodes: [
+      ...asMechCallLines(input),
       ...(breach.kind === 'orphan'
         ? asNodesOfOrphan({ procs })
         : Array.from([breach, ...also], (one) =>

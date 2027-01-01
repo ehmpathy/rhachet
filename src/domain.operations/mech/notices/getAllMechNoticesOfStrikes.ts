@@ -5,9 +5,11 @@ import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { getOneMechCallOfAddress } from '@src/domain.operations/mech/address/getOneMechCallOfAddress';
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
 import { asMechStrikeCountText } from '@src/domain.operations/mech/strike/asMechStrikeCountText';
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/text/asMechFixAboutOfStrike';
 import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
@@ -68,6 +70,10 @@ export const getAllMechNoticesOfStrikes = (
           node: {
             text: `${asMechName({ address: skill })} on ${trigg} · ${asMechStrikeCountText({ count, window: asMechBudgetStrikeWindow({ trigg }) })}`,
             below: [
+              ...asMechCallLines({
+                skill,
+                call: getOneMechCallOfAddress({ address: skill }, { tree }),
+              }),
               ...strikes.flatMap((strike) => [asLine({ strike }, look)]),
               ...(last ? asPrintedNodes({ trigg, strike: last }) : []),
               ...(last

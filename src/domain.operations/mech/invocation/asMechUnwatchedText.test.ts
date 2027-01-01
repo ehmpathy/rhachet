@@ -62,6 +62,7 @@ describe('asMechUnwatchedText', () => {
     test(`${thisCase.description}: why, and what to do`, () => {
       const text = asMechUnwatchedText({
         skill: 'skill://repo=surfschool/role=surfer/skill=wax.board',
+        call: null,
         uid: 1000,
         ...thisCase.given,
       });
@@ -69,4 +70,31 @@ describe('asMechUnwatchedText', () => {
       expect(text).toMatchSnapshot();
     }),
   );
+
+  test('a hook that a hash names: its command is beside it', () => {
+    expect(
+      asMechUnwatchedText({
+        skill: 'shell://repo=.this/role=any/call=0a1b2c3d',
+        call: 'rhx roles cost --all',
+        uid: 1000,
+        cause: 'absent',
+        delegated: SOUND,
+        seat: null,
+      }),
+    ).toContain('its call = rhx roles cost --all');
+  });
+
+  test('a gate that never came up: the cause is in words, never by its slug', () => {
+    for (const cause of ['silent', 'flags', 'no-start'] as const)
+      expect(
+        asMechUnwatchedText({
+          skill: 'skill://repo=surfschool/role=surfer/skill=wax.board',
+          call: null,
+          uid: 1000,
+          cause,
+          delegated: SOUND,
+          seat: '/user.slice/x',
+        }),
+      ).not.toContain(`cause = ${cause}`);
+  });
 });

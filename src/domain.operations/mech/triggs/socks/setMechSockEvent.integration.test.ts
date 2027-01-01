@@ -7,6 +7,8 @@ import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
 import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 
+import { chmodSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { setMechSockEvent } from './setMechSockEvent';
 import { setMechSocksAsked } from './setMechSocksAsked';
 
@@ -99,6 +101,25 @@ describe('setMechSockEvent', () => {
         expect(at.refused()).toEqual(['no-body']);
         await peer.teardown();
       });
+      then(
+        'its sender hears why, though the disk takes no record',
+        async () => {
+          const ledger = join(at.gate.home, '.rhachet/ledger');
+          const files = Array.from(readdirSync(ledger), (name) =>
+            join(ledger, name),
+          );
+          for (const file of files) chmodSync(file, 0o400);
+          try {
+            expect(await at.send('{"exid":"gh:4"}')).toEqual({
+              reply: { word: 'refused', cause: 'no-body', by: [] },
+              checks: ['not-due'],
+            });
+          } finally {
+            for (const file of files) chmodSync(file, 0o600);
+          }
+          expect(at.refused()).toEqual(['no-body']);
+        },
+      );
     });
   });
 

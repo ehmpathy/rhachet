@@ -2,6 +2,7 @@ import type { IsoTimeStamp } from 'iso-time';
 
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { getOneMechCallOfAddress } from '@src/domain.operations/mech/address/getOneMechCallOfAddress';
 import { asMechQuarantineRefusedText } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefusedText';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
@@ -31,6 +32,7 @@ export const asMechInvocationToldText = (
     ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
     gitroot: tree,
   });
+  const call = getOneMechCallOfAddress({ address: skill }, { tree });
   const isQuarantined =
     outcome.how === 'refused' && outcome.cause === 'quarantined';
 
@@ -39,14 +41,22 @@ export const asMechInvocationToldText = (
     ? getAllMechQuarantineOrdersInReach(input, context)
     : [];
   if (marker)
-    return asMechQuarantineRefusedText({ skill, trigg, tree, marker, home });
+    return asMechQuarantineRefusedText({
+      skill,
+      trigg,
+      call,
+      tree,
+      marker,
+      home,
+    });
   const alive = getAllMechInvocationsInTheWay(
-    { skill, slug: null, outcome, now },
+    { of: { skill, trigg, places: [] }, slug: null, outcome, now },
     context,
   );
   return asMechOutcomeText({
     skill,
     trigg,
+    call,
     outcome,
     report: null,
     home,

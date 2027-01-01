@@ -643,6 +643,7 @@ describe('roles.triggs.socks.acceptance', () => {
     });
     afterAll(() => repo.teardown());
     const sock = asSockOf(() => repo);
+    const AGAIN = ['set', SOCK, '--status', 'failed', '--again'];
 
     /** what the first stop of a turn says, on either stream */
     const getStopWords = async (session: string): Promise<string> => {
@@ -675,21 +676,31 @@ describe('roles.triggs.socks.acceptance', () => {
         const words = await getStopWords('000000000011');
         expect(words).toContain('2 events failed');
         expect(words).toContain(`rhx del ${SOCK} --status failed`);
+        expect(words).toContain('rhx init --mechs socks');
+        expect(words).toContain(`rhx ${AGAIN.join(' ')}`);
         expect(repo.asPlain(words)).toMatchSnapshot();
         await expectRefused('gh:new');
         await peer.letGo();
+      });
+      then('what the stop prints, run too soon, is refused', async () => {
+        const said = await repo.rhx(AGAIN);
+        expect(said).toMatchObject({ exit: 2, stdout: '' });
+        expect(said.stderr).toContain('rhx init --mechs socks');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+        for (const exid of ['gh:1', 'gh:2'])
+          expect(await sock.statusOf(exid)).toMatch(/^failed /);
       });
       then('a del settles one', async () => {
         const del = await repo.rhx(['del', SOCK, '--exid', 'gh:1']);
         expect(del).toMatchObject({ exit: 0, stderr: '' });
         expect(await getStopWords('000000000012')).toContain('1 event failed');
       });
-      then('an `--again` the other, once socks are named', async () => {
-        const again = ['set', SOCK, '--exid', 'gh:2', '--again'];
-        expect((await repo.rhx(again)).exit).toEqual(2);
+      then('what the stop prints, in its order, serves the other', async () => {
+        const one = ['set', SOCK, '--exid', 'gh:2', '--again'];
+        expect((await repo.rhx(one)).exit).toEqual(2);
         const init = await repo.rhx(['init', '--mechs', 'socks']);
         expect(init.exit).toEqual(0);
-        expect((await repo.rhx(again)).exit).toEqual(0);
+        expect((await repo.rhx(AGAIN)).exit).toEqual(0);
         await sock.untilIt('gh:2', 'served');
         expect(await getStopWords('000000000013')).not.toContain('failed');
 
@@ -713,7 +724,12 @@ describe('roles.triggs.socks.acceptance', () => {
         ]);
         expect((await repo.rhx(['init'])).exit).toEqual(0);
         expect(await sock.statusOf('gh:3')).toMatch(/^failed .*trigg-gone/);
-        expect(await getStopWords('000000000014')).toContain('1 event failed');
+        const words = await getStopWords('000000000014');
+        expect(words).toContain('1 event failed');
+        expect(words).toContain('let a role here have this sock again');
+        const said = await repo.rhx(AGAIN);
+        expect(said).toMatchObject({ exit: 2, stdout: '' });
+        expect(said.stderr).toContain(`rhx del ${SOCK} --status failed`);
         await expectRefused('gh:new');
         await peer.letGo();
       });

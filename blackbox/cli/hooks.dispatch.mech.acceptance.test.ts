@@ -617,6 +617,14 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(repo.asPlain(asWords(said.first))).toMatchSnapshot();
         expect(repo.asPlain(asWords(said.third))).toMatchSnapshot();
       });
+      then('beside that notice, one line says that it was ended', () => {
+        for (const one of [said.first, said.second, said.third]) {
+          const words = asWords(one);
+          expect(words.match(/ cancelled .*note\.slow/g)).toHaveLength(1);
+          expect(words).not.toContain('was cancelled at its budget');
+        }
+        expect(asWords(said.first).match(/strike = /g)).toHaveLength(1);
+      });
       then('its peer ran each time', () => {
         expect(said.count).toEqual(3);
       });
@@ -716,6 +724,10 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(json['reason']).toContain('dock.check');
         expect(json['reason']).toContain('time.wall');
         expect(json['systemMessage']).toContain('boats tie up at it');
+
+        // the person has one line of the cancel, and its strike is in the notice alone
+        expect(json['systemMessage']).toMatch(/ cancelled .*dock\.check/);
+        expect(json['systemMessage']).not.toContain('strike = ');
         expect(isAlive(getDockPid())).toEqual(true);
 
         // what the keeper uses at that moment is another figure each time

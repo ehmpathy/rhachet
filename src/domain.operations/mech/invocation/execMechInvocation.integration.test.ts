@@ -17,7 +17,15 @@ import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull
 import { getOneProcStartTicks } from '@src/infra/proc/getOneProcStartTicks';
 
 import { randomUUID } from 'node:crypto';
-import { chmodSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  truncateSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { execMechInvocation } from './execMechInvocation';
 import type { MechGateTrigg } from './gate/asMechGateArgs';
@@ -383,6 +391,18 @@ describe('execMechInvocation', () => {
               place: { tree: gate.repo.gitroot, runtime: gate.runtimeOfTree },
             }),
           ).toMatchObject([{ notice: { kind: 'write-lost' } }]);
+        });
+      });
+      when('[t2] it begins a day, and a day before is past its cap', () => {
+        then('that one is closed too, by a settler of its own', async () => {
+          for (const day of readdirSync(gate.ledger))
+            rmSync(join(gate.ledger, day));
+          const past = join(gate.ledger, '2020-01-01.jsonl');
+          writeFileSync(past, '');
+          truncateSync(past, 129 * 1024 ** 2);
+          const ran = call(gate, { path: null, does: 'echo ran' });
+          expect(ran).toMatchObject({ exit: 0, said: '', stdout: 'ran\n' });
+          await getUntilSo(() => !existsSync(past));
         });
       });
     },

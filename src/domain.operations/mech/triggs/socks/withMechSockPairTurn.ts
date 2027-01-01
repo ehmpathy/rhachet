@@ -1,20 +1,12 @@
 import { daoMechSockPairMark } from '@src/access/daos/daoMechSockPairMark';
+import { asMechSockPairKey } from '@src/domain.objects/mech/asMechSockPairKey';
+import type { MechSockPairRef } from '@src/domain.objects/mech/MechSockPairRef';
 import {
   MECH_SOCK_WORDS,
   type MechSockWord,
 } from '@src/domain.objects/mech/MechSockWakeSent';
 import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { withFileLockIfFree } from '@src/infra/lock/withFileLockIfFree';
-
-/**
- * .what = one trigg and one recipient of it: its events run one invocation at a time
- */
-export interface MechSockPair {
-  trigg8: string;
-
-  /** the clone, by its full serial; null for the tree */
-  clone: string | null;
-}
 
 /**
  * .what = do a pair's work where no one is at it, or leave word for whoever is
@@ -26,7 +18,7 @@ export interface MechSockPair {
  *   gave last comes back, with the widest word it was given in all
  */
 export const withMechSockPairTurn = async <T>(
-  input: { pair: MechSockPair; word: MechSockWord; runtime: string | null },
+  input: { pair: MechSockPairRef; word: MechSockWord; runtime: string | null },
   logic: (word: MechSockWord) => Promise<T>,
 ): Promise<
   { turn: 'ours'; output: T; word: MechSockWord } | { turn: 'peer' }
@@ -36,7 +28,7 @@ export const withMechSockPairTurn = async <T>(
     return { turn: 'ours', output: await logic(word), word };
   const lock = asMechLockPath({
     dir: runtime,
-    of: { kind: 'sock-pair', name: `${pair.trigg8} ${pair.clone ?? 'tree'}` },
+    of: { kind: 'sock-pair', name: asMechSockPairKey(pair) },
   });
   const attempt = (own: MechSockWord[]) =>
     withFileLockIfFree({ path: lock }, async () => {

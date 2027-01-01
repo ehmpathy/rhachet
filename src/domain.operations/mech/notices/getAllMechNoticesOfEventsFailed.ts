@@ -1,11 +1,16 @@
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
+import { asMechSockCauseText } from '@src/domain.operations/mech/triggs/socks/asMechSockCauseText';
 import { asCountText } from '@src/utils/asCountText';
 
 import { asMechSockPairAbout } from './asMechSockPairAbout';
 import { asMechSockPairText } from './asMechSockPairText';
 import { asMechSockPrintedNodes } from './asMechSockPrintedNodes';
 import type { MechNoticeLook } from './genMechNoticeLook';
-import { getAllMechSockPairsOpen } from './getAllMechSockPairsOpen';
+import {
+  getAllMechSockPairsOpen,
+  type MechSockPairOpen,
+} from './getAllMechSockPairsOpen';
+import { getOneMechSockWayBack } from './getOneMechSockWayBack';
 
 /** how many are named one by one */
 const EXIDS_MOST = 3;
@@ -15,6 +20,7 @@ const EXIDS_MOST = 3;
  * .why = no one runs them again by itself, so someone has to choose: once more, or no more
  *
  * .note = it says to cure what the last one printed first: a try at the same fault only spends one more (F264)
+ * .note = where their trigg is gone, it says how to get one back first: till then an `--again` is refused
  * .note = where the clone they were for is gone, no one can have them any more, so the `del` is all there is (F265)
  */
 export const getAllMechNoticesOfEventsFailed = (
@@ -53,14 +59,14 @@ export const getAllMechNoticesOfEventsFailed = (
           node: {
             text: `${asMechSockPairText({ pair })} · ${asCountText({ count: failed.length, of: 'event' })} failed`,
             below: [
-              `the last one's why = ${last.at.cause ?? 'not known'}`,
+              `the last one's why = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'not known'}`,
               ...asMechSockPrintedNodes({ at: last.at }),
               `events = ${named.join(', ')}${more > 0 ? `, and ${more} more` : ''}`,
               ...(isCloneGone
                 ? ['the clone they were for is gone, so no one can have them']
                 : [
                     {
-                      text: 'fix: cure that first, and only then run them once more, with',
+                      text: asFixText({ pair, last }, look),
                       below: [
                         `rhx set ${trigg} --status failed --again${forClone}`,
                       ],
@@ -73,3 +79,32 @@ export const getAllMechNoticesOfEventsFailed = (
       },
     ];
   });
+
+/** what comes before the `--again`, which is refused till that is done */
+const asFixText = (
+  input: {
+    pair: MechSockPairOpen;
+    last: MechSockPairOpen['events'][number];
+  },
+  look: MechNoticeLook,
+): string => {
+  const { pair, last } = input;
+  const { recipient, installed } = pair;
+  const isGone = last.at.cause === 'trigg-gone';
+  const { word } =
+    installed && !isGone
+      ? ({ word: 'ready' } as const)
+      : getOneMechSockWayBack({ recipient, event: last.event }, look);
+  const install = 'run rhx init --mechs socks';
+  const steps = [
+    ...(isGone ? [] : ['cure that first']),
+    ...{
+      ready: [],
+      'to-install': [install],
+      'to-declare': ['let a role here have this sock again', install],
+    }[word],
+  ];
+  return steps.length === 0
+    ? 'fix: a trigg here can have them again. run them once more, with'
+    : `fix: ${steps.join(', then ')}, and only then run them once more, with`;
+};

@@ -401,14 +401,54 @@ describe('hooks.dispatch/verdicts.sh', () => {
     });
 
     when('[t1] a budget cancelled a plain hook', () => {
-      then('that is all it says', () => {
-        const verdict = verdictOf({
-          event: 'Stop',
-          form: 'triggs',
-          went: 'cancelled time.wall',
-          told: '✋ ConstraintError: strike 1 of 3\n',
+      const STRUCK = {
+        event: 'Stop',
+        form: 'triggs',
+        went: 'cancelled time.wall',
+        frame: FRAME,
+        told: '✋ ConstraintError: strike 1 of 3\n   └─ much more\n',
+      } as const;
+      const LINE =
+        '🪝 brain.hooks.dispatch cancelled `npx rhx guard` on hook://brain.onStop, since it went past its budget, `time.wall` · the rest is told at a stop\n';
+
+      then('it is one line with its key, and a stop tells the rest', () => {
+        expect(verdictOf(STRUCK)).toMatchObject({
+          code: 201,
+          ours: '',
+          noise: '',
+          stderr: LINE,
         });
-        expect(verdict.stderr).toEqual('✋ ConstraintError: strike 1 of 3\n');
+      });
+      then('what it had said by then goes ahead of that line', () => {
+        expect(
+          verdictOf({ ...STRUCK, stderr: 'the tide is out' }).stderr,
+        ).toEqual(`the tide is out\n${LINE}`);
+      });
+      then('an rhx inside its shell line is named as such', () => {
+        const verdict = verdictOf({
+          ...STRUCK,
+          went: 'ended',
+          stopped: 'cancelled time.wall',
+          frame: '',
+          told: '',
+        });
+        expect(verdict.code).toEqual(201);
+        expect(verdict.stderr).toContain(
+          'cancelled a skill that `npx rhx guard` calls on hook://brain.onStop',
+        );
+      });
+    });
+
+    when('[t2] a plain hook was ended, and no one is struck for it', () => {
+      then('its settler has the one word of it, so that is said whole', () => {
+        const told = '✋ ConstraintError: the any role is full\n   └─ why\n';
+        for (const went of [
+          'cancelled role-spent peers',
+          'cancelled interrupted',
+        ])
+          expect(
+            verdictOf({ event: 'Stop', form: 'triggs', went, told }),
+          ).toMatchObject({ code: 201, stderr: told });
       });
     });
   });

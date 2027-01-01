@@ -34,6 +34,8 @@ const genSynced = (of: Partial<RoleMechsSynced>): RoleMechsSynced => ({
   boxes: { changed: [], faults: [] },
   boxesOfGone: { gone: [], left: [], spared: [] },
   lifted: [],
+  unitsOfGone: { gone: [], lack: null },
+  treesOfGone: { gone: [], left: [], unread: null },
   broke: [],
   ...of,
 });
@@ -165,6 +167,26 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
     },
   },
   {
+    description: 'worktrees that are gone, and systemd refuses each step',
+    of: {
+      unitsOfGone: { gone: [], lack: 'systemd said no' },
+      treesOfGone: {
+        gone: [{ tree: '/tree/c', tree8: '5c1f09aa' }],
+        left: [
+          {
+            ...{ tree: '/tree/a', tree8: '1f0c9a2e', why: 'fault' },
+            cause: new Error('systemd gave no answer in time\n\n{"a":1}'),
+          },
+          {
+            ...{ tree: '/tree/b', tree8: '5b7d3c10', why: 'invocation' },
+            cause: null,
+          },
+        ],
+        unread: new Error('systemd said no'),
+      },
+    },
+  },
+  {
     description: 'one that hung is over, and a younger one ends later',
     of: {
       walled: (['now', 'later'] as const).flatMap((over) => [
@@ -250,6 +272,17 @@ describe('asRoleMechsReadout', () => {
   });
   test('amid a rebase that hides naught: no line', () => {
     const synced = genSynced({ git: 'rebase' });
+    expect(asRoleMechsReadout({ synced })).toEqual([]);
+  });
+  test('a gone worktree that was let be, as one is alive in it: no line', () => {
+    const synced = genSynced({
+      treesOfGone: {
+        ...{ gone: [], unread: null },
+        left: [
+          { tree: '/tree', tree8: '1f0c9a2e', why: 'process', cause: null },
+        ],
+      },
+    });
     expect(asRoleMechsReadout({ synced })).toEqual([]);
   });
   test('a ban is the reason of what it took away, and the role is not', () => {

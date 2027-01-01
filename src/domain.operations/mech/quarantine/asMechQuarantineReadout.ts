@@ -2,6 +2,7 @@ import { asDurationInWords, getDuration, type IsoTimeStamp } from 'iso-time';
 
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
 import { asCountText } from '@src/utils/asCountText';
@@ -33,11 +34,12 @@ export const asMechQuarantineReadout = (input: {
         'the next call it refuses prints the command that lifts it',
       ],
     };
-  const { reach, order, refused, liftedBefore, home, snooze } = seen;
+  const { reach, call, order, refused, liftedBefore, home, snooze } = seen;
   return {
     text: reach.skill ?? 'every skill',
     below: [
       asMechReachText({ reach }),
+      ...asMechCallLines({ skill: reach.skill, call }),
       order
         ? asSinceText({ since: order.set.occurredAt, now })
         : 'its marker cannot be read, so it stays quarantined',

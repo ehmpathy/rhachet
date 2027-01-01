@@ -2,10 +2,14 @@ import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
 
 import { asMechKeysUnkeptText } from './asMechKeysUnkeptText';
 
-const asText = (keys: MechBudgetKey[]): string | null =>
+const asText = (
+  keys: MechBudgetKey[],
+  skill = 'skill://repo=surfschool/role=surfer/skill=wax.board',
+): string | null =>
   asMechKeysUnkeptText({
-    skill: 'skill://repo=surfschool/role=surfer/skill=wax.board',
+    skill,
     trigg: 'call',
+    call: 'rhx wax.board --grain fine',
     keys,
     kernel: '5.15.0-91-generic',
   });
@@ -41,6 +45,11 @@ describe('asMechKeysUnkeptText', () => {
       expect(text).toMatchSnapshot();
     }),
   );
+  test('a hook that a hash names: its command is beside it', () => {
+    expect(
+      asText(['iron.ram.size'], 'shell://repo=.this/role=any/call=0a1b2c3d'),
+    ).toContain('its call = rhx wax.board --grain fine');
+  });
   test('each key was kept: not a word', () => {
     expect(asText([])).toEqual(null);
   });

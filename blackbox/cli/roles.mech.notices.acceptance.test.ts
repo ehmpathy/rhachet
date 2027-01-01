@@ -22,6 +22,7 @@ const SKILLS = {
   'wax.board': 'echo waxed',
   'note.stop': '[ ! -e note.stop.hangs ] || sleep 60\nexit 0',
   'note.tool': '[ ! -e note.tool.hangs ] || sleep 60\nexit 0',
+  'note.talk': '[ ! -e note.talk.hangs ] || sleep 60\nexit 0',
 };
 
 const MECH = [
@@ -35,6 +36,9 @@ const MECH = [
   '    - source: hook://brain.onTool',
   '      filter: { what: Bash, when: after }',
   '      invoke: rhx note.tool',
+  '    - source: hook://brain.onTalk',
+  '      filter: null',
+  '      invoke: rhx note.talk',
 ];
 
 type Repo = ReturnType<typeof genTestRepoOfMechs>;
@@ -93,15 +97,24 @@ describe('roles.mech.notices.acceptance', () => {
     when('[t1] a hook on a tool call goes past its wall', () => {
       const said = useBeforeAll(async () => {
         setHangs('note.tool');
-        await repo.fire('PreToolUse', { session_id: SESSION, tool_name: 'Bash' });
+        const call = await repo.fire('PreToolUse', {
+          session_id: SESSION,
+          tool_name: 'Bash',
+        });
         setCalm('note.tool');
         return {
+          call,
           first: await stop(repo, 'first'),
           later: await stop(repo, 'later'),
           next: await stop(repo, 'first'),
         };
       });
 
+      then('ahead of its tool it is a guard, so that call is denied', () => {
+        expect(said.call.exit).toEqual(2);
+        expect(said.call.stderr).toContain('guard gave no verdict');
+        expect(said.call.stderr).toContain('time.wall');
+      });
       then('the next stop is refused with it', () => {
         expect(isRefused(said.first)).toEqual(true);
         expect(asWords(said.first)).toContain('note.tool');
@@ -112,6 +125,36 @@ describe('roles.mech.notices.acceptance', () => {
           expect(isRefused(one)).toEqual(false);
           expect(asWords(one)).toEqual('');
         }
+      });
+    });
+
+    when('[t1.1] a plain hook goes past its wall, and it is no stop', () => {
+      const said = useBeforeAll(async () => {
+        setHangs('note.talk');
+        const talk = await repo.fire('UserPromptSubmit', {
+          session_id: SESSION,
+          prompt: 'how is the surf?',
+        });
+        setCalm('note.talk');
+        return {
+          talk,
+          first: await stop(repo, 'first'),
+          later: await stop(repo, 'later'),
+        };
+      });
+
+      then('the turn goes on, and the person sees one line of it', () => {
+        expect(said.talk).toMatchObject({ exit: 201, stdout: '' });
+        expect(said.talk.stderr.trimEnd().split('\n')).toHaveLength(1);
+        expect(said.talk.stderr).toContain('note.talk');
+        expect(said.talk.stderr).toContain('time.wall');
+        expect(repo.asPlain(said.talk.stderr)).toMatchSnapshot();
+      });
+      then('the next stop has the rest of it, once', () => {
+        expect(isRefused(said.first)).toEqual(true);
+        expect(asWords(said.first)).toContain('note.talk');
+        expect(asWords(said.first)).toContain('strike = 1 of 3');
+        expect(asWords(said.later)).toEqual('');
       });
     });
 

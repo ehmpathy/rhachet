@@ -1,4 +1,5 @@
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
+import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import type { CgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
@@ -19,6 +20,9 @@ export type MechUnwatchedCause = MechGateLack | MechGateUnable | 'foreign';
  */
 export const asMechUnwatchedText = (input: {
   skill: string;
+
+  /** what its trigg runs, for a hook that its address names by a hash; null for a call by hand */
+  call: string | null;
   cause: MechUnwatchedCause;
   delegated: CgroupDelegated;
 
@@ -30,7 +34,7 @@ export const asMechUnwatchedText = (input: {
   return [
     `⚠️ rhx ${asMechName({ address: input.skill })} ran unwatched: ${why}, so no limit binds it`,
     ...asTreeNodeLines({
-      nodes: [`skill = ${input.skill}`, ...nodes],
+      nodes: [`skill = ${input.skill}`, ...asMechCallLines(input), ...nodes],
       indent: '   ',
     }),
     '',
@@ -86,6 +90,15 @@ const asToldOf = (
     };
   return {
     why: 'its gate could not start',
-    nodes: [`cause = ${cause}`, REPORT],
+    nodes: [`cause = ${SAID_BY_GATE[cause]}`, REPORT],
   };
+};
+
+/** what a gate that never began made known of itself */
+const SAID_BY_GATE: Record<MechGateUnable, string> = {
+  silent: 'not known, since it said no word of why',
+  flags: 'it could not read what it was asked to do',
+  'no-node': "it could not make a place of its own in the kernel's tree",
+  'no-runtime-dir': 'there is no runtime dir that it may write in',
+  'no-start': 'it could not start what it was to run',
 };
