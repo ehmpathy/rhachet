@@ -3,8 +3,8 @@ import { genTempDir, given, then, when } from 'test-fns';
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
 import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import { genMechSlice } from '@src/domain.operations/mech/sum/genMechSlice';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 
 import {
   existsSync,

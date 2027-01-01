@@ -1,3 +1,4 @@
+import { daoMechSockPairBatch } from '@src/access/daos/daoMechSockPairBatch';
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type {
@@ -7,6 +8,7 @@ import type {
 } from '@src/domain.objects/mech/MechSockEventRecord';
 import type { MechSockWord } from '@src/domain.objects/mech/MechSockWakeSent';
 import { execMechInvocation } from '@src/domain.operations/mech/invocation/execMechInvocation';
+import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 
 import { asMechSockWent } from './asMechSockWent';
 import { genMechSockWalk, type MechSockWent } from './genMechSockWalk';
@@ -104,6 +106,16 @@ export const execMechSockPairOwed = async (
       const lines = batch.events.flatMap(({ exid, line }) =>
         exids.has(exid) ? [`${line}\n`] : [],
       );
+
+      // whoever asks who waits behind it has to know which ones it has. a disk that refuses costs that word alone
+      const { runtime } = context.places;
+      if (runtime !== null)
+        withDiskRefusalAsNull(() =>
+          daoMechSockPairBatch.set.upsert({
+            ...{ runtime, trigg8, clone },
+            exids: of.exids,
+          }),
+        );
       const ran = execMechInvocation({
         skill,
         args,

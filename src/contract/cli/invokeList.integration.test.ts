@@ -83,5 +83,39 @@ describe('invokeList (integration)', () => {
         expect(asLogLines(stdout).join('\n')).toMatch(/\becho$/m);
       });
     });
+    when('list --repo is asked', () => {
+      then(
+        'it lists the roles of that repo, each with its purpose',
+        async () => {
+          await genProgram({ roles: EXAMPLE_REGISTRY.roles }).parseAsync(
+            ['list', '--repo', EXAMPLE_REGISTRY.slug],
+            { from: 'user' },
+          );
+          const said = asLogLines(stdout).join('\n');
+          expect(said).toContain('echoer · ');
+          expect(said).toMatchSnapshot();
+        },
+      );
+      then('a repo that is not there is refused, by name', async () => {
+        const error = await getError(() =>
+          genProgram({ roles: [] }).parseAsync(['list', '--repo', 'notreal'], {
+            from: 'user',
+          }),
+        );
+        expect(error?.message).toContain('no repo named "notreal"');
+      });
+    });
+    when('list is asked of neither', () => {
+      then('it lists each repo, with its roles below it', async () => {
+        await genProgram({ roles: EXAMPLE_REGISTRY.roles }).parseAsync(
+          ['list'],
+          { from: 'user' },
+        );
+        const said = asLogLines(stdout).join('\n');
+        expect(said).toContain(`└─ ${EXAMPLE_REGISTRY.slug}`);
+        expect(said).toContain('echoer · ');
+        expect(said).toMatchSnapshot();
+      });
+    });
   });
 });

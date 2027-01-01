@@ -1,7 +1,7 @@
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';

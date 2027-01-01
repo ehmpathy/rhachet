@@ -3,11 +3,11 @@ import { asDurationInWords, getDuration, type IsoTimeStamp } from 'iso-time';
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
+import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
 import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechInvokerText } from './asMechInvokerText';
-import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
 import { asMechQuarantineSnoozeNodes } from './asMechQuarantineSnoozeNodes';
 import { asMechReachText } from './asMechReachText';
 import type {

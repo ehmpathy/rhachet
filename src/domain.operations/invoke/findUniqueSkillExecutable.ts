@@ -9,11 +9,15 @@ import { discoverSkillExecutables } from './discoverSkillExecutables';
 /**
  * .what = finds exactly one skill executable by slug, with optional repo/role filters
  * .why = ensures unambiguous skill resolution before execution
+ *
+ * .note = `askedBy`: a hook's words on a skill it lacks reach a clone that the lack may have locked out, and to link a
+ *   role is denied there. so a hook gets no tip to: the dispatcher tells the cures that do run
  */
 export const findUniqueSkillExecutable = (input: {
   slugRepo?: string;
   slugRole?: string;
   slugSkill: string;
+  askedBy: 'caller' | 'hook';
 }): RoleSkillFound => {
   // discover skills with filters
   const matches = discoverSkillExecutables({
@@ -73,7 +77,10 @@ export const findUniqueSkillExecutable = (input: {
             )}${allSkills.length > 5 ? `\n  ... and ${allSkills.length - 5} more` : ''}`
         : '';
 
-    const tip = `\n\ntip: did you \`npx rhachet roles link\` the --role this skill comes from?`;
+    const tip =
+      input.askedBy === 'hook'
+        ? ''
+        : `\n\ntip: did you \`npx rhachet roles link\` the --role this skill comes from?`;
 
     ConstraintError.throw(`${hint}${suggestions}${tip}`, { input });
   }

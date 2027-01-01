@@ -18,7 +18,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
 ✨ hooks
    └─ no changes needed
 
-💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+💥 MalfunctionError: 1 hook sync error — no hook of surfschool/surfer is installed
 🔧 init
    ├─ mechs = hooks, crons, socks
    ├─ 2 triggs are as before

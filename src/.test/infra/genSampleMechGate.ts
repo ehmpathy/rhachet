@@ -8,12 +8,9 @@ import {
 } from '@src/.test/assets/genSampleRepoWithMechs';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { setMechBudgetsFile } from '@src/domain.operations/mech/budget/setMechBudgetsFile';
-import {
-  asMechGatePieces,
-  type MechGatePieces,
-} from '@src/domain.operations/mech/invocation/gate/asMechGatePieces';
+import { asMechGatePieces } from '@src/domain.operations/mech/invocation/gate/asMechGatePieces';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
@@ -59,30 +56,12 @@ export type SAMPLE_MECH_FILES_ASK = Partial<
   Record<keyof typeof SAMPLE_MECH_FILES, string[]>
 >;
 
-export type MechGateSaid = MechGatePieces & {
+export type MechGateSaid = ReturnType<typeof asMechGatePieces> & {
   exit: number | null;
   signal: NodeJS.Signals | null;
   stdout: string;
   wallMs: number;
 };
-
-/**
- * .what = a hook whose gate joined it, and whoever started the two
- */
-export interface MechHookJoined {
-  gate: ChildProcess;
-  shell: ChildProcess;
-
-  /** the pipe that the shell is asleep on */
-  go: string;
-  shellOver: Promise<{ exit: number | null; signal: NodeJS.Signals | null }>;
-  said: Promise<{
-    verdicts: string[];
-    stdout: string;
-    gateExit: number | null;
-    wallMs: number;
-  }>;
-}
 
 /**
  * .what = a repo with mechs, and the real gate over it, in a runtime dir of its own
@@ -93,7 +72,7 @@ export interface MechHookJoined {
  */
 export const genSampleMechGate = async (input: {
   slug: string;
-  files: Partial<Record<keyof typeof SAMPLE_MECH_FILES, string[]>>;
+  files: SAMPLE_MECH_FILES_ASK;
 
   /** this person's own systemd, where the repo has a keeper or a sum. without it, the gate finds none here */
   systemd?: ReturnType<typeof genSampleSystemdUser>;
@@ -235,13 +214,13 @@ export const genSampleMechGate = async (input: {
     return { gate: child, said };
   };
 
-  /** a hook, as the dispatcher runs one: its shell is asleep on a pipe, and the gate joins it from outside */
+  /** a hook, as the dispatcher runs one: its shell is asleep on a pipe, `go`, and the gate joins it from outside */
   const joinHook = (
     ask: MechGateAsk & {
       /** what its shell does before it is asleep, as bash has it */
       first?: string;
     },
-  ): MechHookJoined => {
+  ) => {
     const began = Date.now();
     const env = { ...envOfOwn, ...ask.env };
     const go = join(genTempDir({ slug: `${input.slug}-pipes` }), 'go');
@@ -296,7 +275,12 @@ export const genSampleMechGate = async (input: {
       if (verdicts.endsWith('ended\n'))
         void shellOver.then(({ exit }) => child.stdin?.end(`${exit}\n`));
     });
-    const said = new Promise<Awaited<MechHookJoined['said']>>((done, fail) => {
+    const said = new Promise<{
+      verdicts: string[];
+      stdout: string;
+      gateExit: number | null;
+      wallMs: number;
+    }>((done, fail) => {
       child.on('error', fail);
       child.on('close', (gateExit) =>
         done({

@@ -1,0 +1,15 @@
+# each word that a keeper's relay says to its gate, and some that are none: whose it is, then the line
+# the relay's are judged in `asMechKeeperRelayLine.test.ts`, and all of them, as the gate reads them, in `relay.rs`
+relay	box<tab>rhachet.slice/a.slice
+relay	quarantined
+relay	plain<tab>systemd says no%0A100%25
+relay	unkept<tab>proc.depth
+relay	env<tab>DOCKER_HOST<tab>unix:///a%09b
+relay	said<tab>one%0Atwo
+relay	ready
+none	box
+none	box<tab>
+none	env<tab>A
+none	unkept<tab>moon.phase
+none	said
+none	moon

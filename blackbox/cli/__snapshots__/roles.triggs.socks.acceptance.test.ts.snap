@@ -17,6 +17,89 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 "
 `;
 
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: each refusal says why, and is on record: bad-time 1`] = `
+"
+✋ ConstraintError: the occurredAt of this event is no moment
+
+{
+  "hint": "write it as iso has it, its zone in it, or leave it out",
+  "sock": "sock://github.events",
+  "exid": "gh:x",
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: each refusal says why, and is on record: no-body 1`] = `
+"
+✋ ConstraintError: this event has no body
+
+{
+  "hint": "send all of it on one line, as {\\"exid\\":\\"gh:82c4\\",\\"kind\\":\\"review\\",\\"body\\":{\\"pr\\":42}}; body may be null, and may not be absent",
+  "sock": "sock://github.events",
+  "exid": "gh:x",
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: each refusal says why, and is on record: no-exid 1`] = `
+"
+✋ ConstraintError: this event has no exid
+
+{
+  "hint": "give it an exid, unique within this sock, taken from the upstream's own item, so a repeat is known as one",
+  "sock": "sock://github.events",
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: each refusal says why, and is on record: no-kind 1`] = `
+"
+✋ ConstraintError: this event has no kind, and a trigg here filters this sock by kind
+
+{
+  "hint": "give it a kind, a word that says what happened, as \\"kind\\":\\"review\\"",
+  "sock": "sock://github.events",
+  "exid": "gh:x",
+  "filter": [
+    "review"
+  ],
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: each refusal says why, and is on record: too-large 1`] = `
+"
+✋ ConstraintError: this event is larger than KiB 256
+
+{
+  "hint": "send where the rest is, a path or a url, and let the skill read that",
+  "sock": "sock://github.events",
+  "exid": "gh:x",
+  "size": "B 300041",
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
 exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t4] one fails at each try then: it is given up on, and those behind it go on 1`] = `
 "🔭 get sock://github.events
    ├─ socket = .agent/.socks/github.events.sock
@@ -27,6 +110,26 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
       ├─ for the tree · 4 events, 0 kept, 1 failed · kept = <size> of MiB 10
       └─ gh:bad · review · for the tree · failed · 3 tries · exit 1 · wall <span> · <age> ago
          └─ what the last one printed = rhx roles mech ledger --invocation <slug>
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t6] its skill is quarantined on it as one waits then: that one waits on, and a new one is refused 1`] = `
+"
+✋ ConstraintError: git.review is quarantined on sock://github.events
+
+{
+  "hint": "cut the cost, then del with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=git.review --trigg sock://github.events --mode apply",
+  "sock": "sock://github.events",
+  "exid": "gh:5",
+  "skill": [
+    "skill://repo=.this/role=any/skill=git.review"
+  ],
+  "why": "rhx get sock://github.events",
+  "your event": "not kept"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
 "
 `;
 
@@ -61,5 +164,73 @@ exports[`roles.triggs.socks.acceptance given: [case3] two roles that read one so
       └─ gh:3 · review · for the tree
          ├─ git.review · served · wall <span> · <age> ago
          └─ a trigg that is gone · failed · trigg-gone
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case6] a sock that is taken out as events wait when: [t0] an init leaves socks out then: each reads failed, is told, and a new one is refused 1`] = `
+"⚡ 1 sock with events that failed
+   └─ sock://github.events · a trigg that is gone · for the tree · 2 events failed
+      ├─ the last one's why = trigg-gone
+      ├─ events = gh:1, gh:2
+      ├─ fix: cure that first, and only then run them once more, with
+      │  └─ rhx set sock://github.events --status failed --again
+      └─ be told of them no more, with
+         └─ rhx del sock://github.events --status failed
+🪝 brain.hooks.dispatch skipped \`./node_modules/.bin/rhachet roles cost --all --when hook.onStop\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case7] a sock that can’t say \`kept\` when: [t0] its event can’t be written to disk then: its sender is told to send it again, and none runs 1`] = `
+"
+💥 MalfunctionError: this event is not known to be kept
+
+{
+  "hint": "send it again: one that was kept is known by its exid, and never runs twice",
+  "sock": "sock://github.events",
+  "waited": "PT10S"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case7] a sock that can’t say \`kept\` when: [t1] no one takes it, as when it has all the wakes it may then: its sender tries for 10 s, and is told so 1`] = `
+"
+💥 MalfunctionError: this event is not known to be kept
+
+{
+  "hint": "send it again: one that was kept is known by its exid, and never runs twice",
+  "sock": "sock://github.events",
+  "waited": "PT10S"
+}
+
+[args] set,sock://github.events,--what,@stdin
+
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case8] events that wait for longer than ten minutes when: [t0] one waits for a place in its role then: a stop tells of it only past ten minutes 1`] = `
+"⚡ 1 sock with events that no one has served
+   └─ sock://github.events · git.review · for the tree · 1 event not served
+      ├─ the oldest came at __TIMESTAMP__
+      ├─ the last one's why = role-full
+      ├─ its role's width, \`budget.sum\` of its mech.yml, is full, by 1 invocation, the oldest since __TIMESTAMP__
+      ├─ it is asked again as one of these ends
+      └─ more room = raise that width, and only then run rhx init
+🪝 brain.hooks.dispatch skipped \`./node_modules/.bin/rhachet roles cost --all --when hook.onStop\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case8] events that wait for longer than ten minutes when: [t1] one is at work for eleven minutes, with no wall then: a stop tells of it only once one waits behind it 1`] = `
+"⚡ 1 invocation with no end in sight
+   └─ git.review on sock://github.events · <slug>
+      ├─ it runs since __TIMESTAMP__ · <age> so far, with no time.wall to end it
+      ├─ 1 event behind it
+      └─ fix: give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too
+🪝 brain.hooks.dispatch skipped \`./node_modules/.bin/rhachet roles cost --all --when hook.onStop\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;

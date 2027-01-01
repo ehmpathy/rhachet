@@ -48,11 +48,13 @@ export const withMechSockPairTurn = async <T>(
 
   // a peer is at it: our word is there before we look again, so one of the two sees it
   const first = await attempt([word]);
-  if (first.lock === 'peer') daoMechSockPairMark.set.findsert({ lock, word });
+  if (first.lock === 'peer') daoMechSockPairMark.set.upsert({ lock, word });
   let turn = first.lock === 'peer' ? await attempt([]) : first;
   if (turn.lock === 'peer') return { turn: 'peer' };
 
-  // and whoever came meanwhile has left theirs
+  // and whoever came meanwhile has left theirs. each peer leaves one and ends, so there is a pass more per peer
+  // that came, and never one for naught. a count of passes would leave the last peer's event to no one
+  // .note = deliberate mutation: `turn` and `last` are of the pass before
   let last = turn.output;
   while (daoMechSockPairMark.get.all({ lock }).length > 0) {
     turn = await attempt([]);

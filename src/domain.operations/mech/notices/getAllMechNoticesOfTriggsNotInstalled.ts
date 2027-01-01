@@ -98,19 +98,24 @@ const getAllOfUnits = (look: MechNoticeLook): MechTriggNotInstalled[] => {
     const word = isBanned(trigg) ? 'banned' : 'goes';
     return [{ trigg, role, runs: skill, word }];
   });
-
-  // a wake starts with node, on the path that its unit was given
-  const isNodeHere = isProgramOnPath({ program: 'node', path: look.path });
-  const ofPath = look.units.flatMap(({ path, triggs }) =>
-    isNodeHere && !isProgramOnPath({ program: 'node', path })
-      ? triggs.flatMap(({ trigg, role, skill }): MechTriggNotInstalled[] =>
-          ofSteps.some((one) => one.trigg === trigg && one.runs === skill)
-            ? []
-            : [{ trigg, role, runs: skill, word: 'no-node' }],
-        )
-      : [],
+  const ofNoNode = getAllOfNoNode(look).filter(
+    ({ trigg, runs }) =>
+      !ofSteps.some((one) => one.trigg === trigg && one.runs === runs),
   );
-  return [...ofSteps, ...ofPath];
+  return [...ofSteps, ...ofNoNode];
+};
+
+/** a wake starts with node, on the path that its unit was given. each that has none there, where we have one */
+const getAllOfNoNode = (
+  look: Pick<MechNoticeLook, 'path' | 'units'>,
+): MechTriggNotInstalled[] => {
+  if (!isProgramOnPath({ program: 'node', path: look.path })) return [];
+  return look.units
+    .filter(({ path }) => !isProgramOnPath({ program: 'node', path }))
+    .flatMap(({ triggs }) => triggs)
+    .flatMap(({ trigg, role, skill }): MechTriggNotInstalled[] => [
+      { trigg, role, runs: skill, word: 'no-node' },
+    ]);
 };
 
 const asCure = (

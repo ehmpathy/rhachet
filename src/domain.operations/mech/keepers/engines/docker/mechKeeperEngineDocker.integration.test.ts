@@ -9,7 +9,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
@@ -63,7 +65,10 @@ describe('mechKeeperEngineDocker', () => {
     const listen = async (
       server: ReturnType<typeof createServer>,
     ): Promise<string> => {
-      const path = join(genTempDir({ slug: 'dk' }), 's');
+      // short, since the path of a socket has room for 107 bytes alone, and a worktree's own may take them all
+      const dir = mkdtempSync('/tmp/rhachet-dk.');
+      const path = join(dir, 's');
+      server.once('close', () => rmSync(dir, { recursive: true, force: true }));
       await new Promise<void>((done) => server.listen(path, done));
       return path;
     };

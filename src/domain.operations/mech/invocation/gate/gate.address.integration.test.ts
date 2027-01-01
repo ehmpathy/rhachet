@@ -6,7 +6,7 @@ import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAdd
 import { asTriggOfAddress } from '@src/domain.operations/mech/address/asTriggOfAddress';
 import { asMechCachePath } from '@src/domain.operations/mech/budget/asMechCachePath';
 import { asMechNodesOfTree } from '@src/domain.operations/mech/budget/asMechNodesOfTree';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { asFnv64Hex } from '@src/infra/hash/asFnv64Hex';
 import { asTsvLine } from '@src/infra/tsv/asTsvLine';
 

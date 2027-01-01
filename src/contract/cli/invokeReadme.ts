@@ -3,6 +3,7 @@ import { ConstraintError } from 'helpful-errors';
 
 import type { ContextConfigOfUsage } from '@src/domain.operations/config/ContextConfigOfUsage';
 import { assureFindRole } from '@src/domain.operations/invoke/assureFindRole';
+import { indentLines } from '@src/infra/indentLines';
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -73,18 +74,6 @@ const printReadme = (slug: string, markdown: string) => {
   console.log('');
   console.log(`📜 ${slug}.readme`);
   console.log('');
-  console.log(indentLines(markdown));
+  console.log(indentLines({ text: markdown, prefix: '    ' }));
   console.log('');
-};
-
-/**
- * .what = indents each line of a string by a fixed number of spaces
- * .why = ensures markdown blocks are consistently readable in nested output
- */
-export const indentLines = (text: string, spaces = 4): string => {
-  const prefix = ' '.repeat(spaces);
-  return text
-    .split('\n')
-    .map((line) => `${prefix}${line}`)
-    .join('\n');
 };

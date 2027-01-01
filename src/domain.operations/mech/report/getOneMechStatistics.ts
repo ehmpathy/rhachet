@@ -1,9 +1,18 @@
-import type { IsoDuration, IsoTimeStamp } from 'iso-time';
+import {
+  type IsoDuration,
+  type IsoTimeStamp,
+  toMillisecondsSinceEpoch,
+} from 'iso-time';
 
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { isMechRecordInScope } from '@src/access/daos/daoMechLedger/isMechRecordInScope';
 import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import type { MechWatchCost } from '@src/domain.objects/mech/MechWatchCost';
+import {
+  getAllMechInvocationsAliveSince,
+  type MechInvocationAliveSince,
+} from '@src/domain.operations/mech/invocation/getAllMechInvocationsAliveSince';
+import { getAllMechTreesFound } from '@src/domain.operations/mech/tree/getAllMechTreesFound';
 
 import {
   genMechStatisticsTally,
@@ -20,6 +29,8 @@ import type { MechReportSpan } from './getOneMechReportSpan';
  * .what = who spent what over a span, who filled each sum, and what the watch itself spent
  */
 export interface MechStatistics {
+  /** those that are at it now, the oldest first: no ledger has one of these yet */
+  alive: (MechInvocationAliveSince & { tree: string })[];
   ranked: MechStatisticsOf[];
   keptUp: { skill: string; time: { cpu: IsoDuration } }[];
   filled: MechSumFilled[];
@@ -65,8 +76,28 @@ export const getOneMechStatistics = async (input: {
     sums.addBoxNow(one);
   }
   return {
+    alive: getAllAliveIn({ scope, now }),
     ...statistics.get(),
     filled: sums.filled(),
     watch: watch.get({ cores, span: span.span }),
   };
 };
+
+/** whoever finds a role full asks who fills it, and that is whoever is at it now, not whoever ran before */
+const getAllAliveIn = (input: {
+  scope: MechScope;
+  now: IsoTimeStamp;
+}): MechStatistics['alive'] => {
+  const { scope, now } = input;
+  return getAllMechTreesFound()
+    .filter(({ tree8 }) => scope.kind === 'grove' || scope.tree8 === tree8)
+    .flatMap(({ tree, dir }) =>
+      getAllMechInvocationsAliveSince({ now }, { runtime: dir }).flatMap(
+        (one) => [{ ...one, tree }],
+      ),
+    )
+    .sort((a, b) => asMoment(a) - asMoment(b));
+};
+
+const asMoment = (one: MechInvocationAliveSince): number =>
+  one.since === null ? 0 : toMillisecondsSinceEpoch(one.since);

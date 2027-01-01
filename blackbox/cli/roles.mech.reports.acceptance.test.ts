@@ -122,6 +122,16 @@ describe('roles.mech.reports.acceptance', () => {
         expect(said.stdout).toContain(
           'skill=wax.board · call · 1 invocation · no budget',
         );
+
+        // the mask below takes each mark out, so they are judged here: one far under its wall, and one that met it
+        const lineOf = (budget: string): string =>
+          said.stdout.split('\n').find((line) => line.includes(budget)) ?? '';
+        expect(lineOf('budget PT30S')).toMatch(
+          / · 👀 far above, at [\d.]+x the max$/,
+        );
+        expect(lineOf('budget PT0.5S')).toMatch(
+          / · 👀 near, at \d+% of its budget$/,
+        );
         expect(asFigureless(repo.asPlain(said.stdout))).toMatchSnapshot();
       });
       then('a machine reads the same by field', async () => {

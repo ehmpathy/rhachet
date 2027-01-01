@@ -1103,10 +1103,16 @@ const getAllLinesOfUnitsSynced = async (input: {
           `⚠️ the crons and socks of this clone's roles were not ${by === 'enroll' ? 'installed' : 'all taken away'}, since ${lack}\n   └─ fix = rhx init`,
         ];
   } catch (error) {
-    const said =
-      error instanceof Error ? (error.stack ?? error.message) : error;
     return [
-      `💥 MalfunctionError: the crons and socks of this clone's roles could not be put in step\n   ├─ fix = rhx init\n   └─ ${String(said)}`,
+      "💥 MalfunctionError: the crons and socks of this clone's roles could not be put in step",
+      ...asTreeNodeLines({
+        nodes: [
+          asErrorClassText({ error }),
+          ...(error instanceof Error ? asHookFaultFieldLines({ error }) : []),
+          'fix = rhx init, which does the same work, and says where it breaks',
+        ],
+        indent: '   ',
+      }),
     ];
   }
 };

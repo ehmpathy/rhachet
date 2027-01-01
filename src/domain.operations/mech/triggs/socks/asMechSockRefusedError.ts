@@ -5,7 +5,7 @@ import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantin
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
 import type { MechSockReply } from '@src/domain.objects/mech/MechSockReply';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechQuarantineDelCall } from '@src/domain.operations/mech/quarantine/asMechQuarantineDelCall';
+import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
 import { asJsonParsedOrNull } from '@src/infra/json/asJsonParsedOrNull';
 
 import { asMechSockRecipientText } from './asMechSockRecipientText';

@@ -10,7 +10,7 @@ import {
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 

@@ -28,3 +28,13 @@ exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on 
                └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://P1W --mode apply
 "
 `;
+
+exports[`roles.triggs.crons.acceptance given: [case5] a cron whose skill has no wall, and hangs for weeks when: [t1] two ticks came as it was alive then: a stop is refused with it, and how to end it 1`] = `
+"⚡ 1 invocation with no end in sight
+   └─ tide.log on cron://P1W · <slug>
+      ├─ it runs since __TIMESTAMP__ · <age> so far, with no time.wall to end it
+      ├─ 2 ticks went by with no invocation, the first at __TIMESTAMP__
+      └─ fix: give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;

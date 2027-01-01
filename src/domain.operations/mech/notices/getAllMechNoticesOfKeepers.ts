@@ -50,26 +50,31 @@ export const getAllMechNoticesOfKeepers = (
         ]
       : [],
   );
-  const ofGone = look.view.git
-    ? []
-    : getAllMechBoxesUpOfGone({ keepers }, context).flatMap(
-        ({ slice, about }): MechNoticeFact[] => [
-          {
-            about: slice,
-            mark: null,
-            to: 'person',
-            stand: 'tell',
-            files: [],
-            whose: { kind: 'everyone' },
-            said: {
-              kind: 'node',
-              node: {
-                text: `${about} · no role here has that keeper any more`,
-                below: [`box = ${slice} · up`, 'fix: rhx init, which ends it'],
-              },
-            },
-          },
-        ],
-      );
-  return [...ofRoles, ...ofGone];
+  return look.view.git
+    ? ofRoles
+    : [...ofRoles, ...getAllOfGone({ keepers }, context)];
 };
+
+/** each box that is up here with no keeper in any role, as one notice */
+const getAllOfGone = (
+  ...ask: Parameters<typeof getAllMechBoxesUpOfGone>
+): MechNoticeFact[] =>
+  getAllMechBoxesUpOfGone(...ask).flatMap(
+    ({ slice, about }): MechNoticeFact[] => [
+      {
+        about: slice,
+        mark: null,
+        to: 'person',
+        stand: 'tell',
+        files: [],
+        whose: { kind: 'everyone' },
+        said: {
+          kind: 'node',
+          node: {
+            text: `${about} · no role here has that keeper any more`,
+            below: [`box = ${slice} · up`, 'fix: rhx init, which ends it'],
+          },
+        },
+      },
+    ],
+  );

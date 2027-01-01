@@ -3,7 +3,7 @@ import { genTempDir, getError, given, then, when } from 'test-fns';
 
 import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
 import { asMechNodesOfTree } from '@src/domain.operations/mech/budget/asMechNodesOfTree';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 
 import { spawn } from 'node:child_process';

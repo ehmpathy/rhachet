@@ -2,7 +2,6 @@ import { given, then, when } from 'test-fns';
 
 import { asMechBreachOfInvocation } from './asMechBreachOfInvocation';
 import { asMechInvocationOfFile } from './asMechInvocationOfFile';
-import { asMechSettleJobs } from './asMechSettleJobs';
 
 const BIRTH =
   'invocation\ts\tskill://a\tcall\t-\t-\t-\t-\t5\t/n%09x\tyes\nbegan\n';
@@ -234,27 +233,6 @@ describe('asMechBreachOfInvocation', () => {
           also: [],
         });
         expect(getBreach(['unreached', ...lines])).toEqual(null);
-      });
-    });
-  });
-});
-
-describe('asMechSettleJobs', () => {
-  given('[case1] the jobs of one gate', () => {
-    when('[t0] a newer word is among them, or a name of no invocation', () => {
-      then('each of ours is a job, and the rest is told of', () => {
-        expect(
-          asMechSettleJobs({
-            text: 'invocation\t0a1b2c3d-123-42\nmoon\tfull\ninvocation\t../../etc\nledger\nkills\tskill://repo=a/role=b/skill=c\nkills\n\n',
-          }),
-        ).toEqual({
-          jobs: [
-            { kind: 'invocation', slug: '0a1b2c3d-123-42' },
-            { kind: 'ledger' },
-            { kind: 'kills', skill: 'skill://repo=a/role=b/skill=c' },
-          ],
-          unknown: ['moon\tfull', 'invocation\t../../etc', 'kills'],
-        });
       });
     });
   });

@@ -5,7 +5,7 @@ import {
   HELLO,
   WAX,
 } from '@src/.test/infra/genSampleMechGate';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 
 type Gate = Awaited<ReturnType<typeof genSampleMechGate>>;
 

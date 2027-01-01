@@ -21,14 +21,14 @@ exports[`getAllMechNotices given: [case1] a guard under triggs when: [t3] the re
 exports[`getAllMechNotices given: [case2] an invocation of a cron, with no wall when: [t0] its next tick has come then: since when, what it blocks, and its cure are told 1`] = `
 "└─ say.hello on cron://PT1H · a1b2c3d4-1-1
    ├─ it runs since 2026-12-29T[time, minute 10] · 1h 20m so far, with no time.wall to end it
-   ├─ it met no tick since 2026-12-29T[time, minute 00]
+   ├─ 1 tick went by with no invocation, the first at 2026-12-29T[time, minute 00]
    └─ fix: give it a time.wall in .agent/repo=.this/role=any/mech.yml, then run rhx init, which puts this one under it too"
 `;
 
 exports[`getAllMechNotices given: [case2] an invocation of a cron, with no wall when: [t3] its skill is here no more then: its cure is to end it, by the pid of its gate 1`] = `
 "└─ free.dive on cron://PT1H · a1b2c3d4-1-1
    ├─ it runs since 2026-12-29T[time, minute 10] · 1h 20m so far, with no time.wall to end it
-   ├─ it met no tick since 2026-12-29T[time, minute 00]
+   ├─ 1 tick went by with no invocation, the first at 2026-12-29T[time, minute 00]
    └─ fix: kill 1, since free.dive is here no more, and no budget can be put on it"
 `;
 

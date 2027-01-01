@@ -5,7 +5,7 @@ import { genTestTerminal } from '@/blackbox/.test/infra/genTestTerminal';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 jest.setTimeout(180_000);
@@ -132,6 +132,9 @@ describe('roles.mech.budget.acceptance', () => {
         expect(exits).toEqual([0, 2]);
         const refused = both.said.find((one) => one.exit === 2);
         expect(refused?.stderr).toContain('proc.width');
+        expect(refused?.stderr).toMatch(
+          /skill=nap\.short · call · alive since \d{4}-/,
+        );
         expect(repo.asPlain(refused?.stderr ?? '')).toMatchSnapshot();
       });
     });
@@ -331,8 +334,13 @@ describe('roles.mech.budget.acceptance', () => {
         const first = repo.rhx(['nap.till.go']);
         await getUntilSoWithin(() => existsSync(join(repo.gitroot, 'up')));
         const second = await repo.rhx(['say.hello']);
+
+        // the command that the refusal names, run as its reader would
+        const fills = await repo.rhx([
+          ...['roles', 'mech', 'statistics', '--by', 'skill'],
+        ]);
         repo.put('go', []);
-        return { second, first: await first };
+        return { second, fills, first: await first };
       });
 
       then('the other is refused, and is not blamed for it', () => {
@@ -347,6 +355,20 @@ describe('roles.mech.budget.acceptance', () => {
         expect(refused).toMatchObject([
           { outcome: { how: 'refused', cause: 'role-full' }, strike: null },
         ]);
+      });
+      then('the refusal names who has the room, and since when', () => {
+        expect(said.second.stderr).toMatch(
+          /one has that room\n.*skill=nap\.till\.go · call · alive since \d{4}-/,
+        );
+      });
+      then('the command it names shows who fills it, on no record yet', () => {
+        expect(said.second.stderr).toContain(
+          'rhx roles mech statistics --by skill',
+        );
+        expect(said.fills.exit).toEqual(0);
+        expect(said.fills.stdout).toMatch(
+          /alive now.*\n.*skill=nap\.till\.go · call · alive since \d{4}-/,
+        );
       });
       then('once the first is over, it runs', async () => {
         expect((await repo.rhx(['say.hello'])).exit).toEqual(0);
@@ -542,5 +564,53 @@ describe('roles.mech.budget.acceptance', () => {
         ).toEqual('b\n');
       });
     });
+  });
+
+  given('[case7] a repo, and then a role, with a cap on all its ram', () => {
+    const SUM = "budget: { sum: { iron: { ram: { size: 'MiB 64' } } } }";
+    const repo = useBeforeAll(async () =>
+      genTestRepoOfMechs({
+        slug: 'mech-budget-sums',
+        skills: {
+          'eat.ram': 'head -c 400M /dev/zero | tail > /dev/null',
+          'say.hello': 'echo hello',
+        },
+        mech: ['skills: {}'],
+      }),
+    );
+    afterAll(() => repo.teardown());
+
+    for (const [index, { whose, cause, ofRepo, ofRole }] of [
+      {
+        ...{ whose: "its repo's", cause: 'repo-spent' },
+        ...{ ofRepo: SUM, ofRole: 'skills: {}' },
+      },
+      {
+        ...{ whose: "its role's", cause: 'role-spent' },
+        ...{ ofRepo: null, ofRole: SUM },
+      },
+    ].entries())
+      when(`[t${index}] a skill uses up ${whose}, by itself`, () => {
+        const said = useBeforeAll(async () => {
+          const BUDGET = '.agent/budget.mech.yml';
+          rmSync(join(repo.gitroot, BUDGET), { force: true });
+          if (ofRepo) repo.put(BUDGET, [ofRepo]);
+          repo.putMech([ofRole]);
+          return repo.rhx(['eat.ram']);
+        });
+
+        then('it is ended, and told whose cap it was', () => {
+          expect(said.exit).toEqual(201);
+          expect(repo.getAllRecords().at(-1)).toMatchObject({
+            outcome: { how: 'cancelled', cause, spentBy: 'self' },
+            strike: null,
+          });
+          expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+        });
+        then('a small one of that role runs on', async () => {
+          const small = await repo.rhx(['say.hello']);
+          expect(small).toMatchObject({ exit: 0, stderr: '' });
+        });
+      });
   });
 });

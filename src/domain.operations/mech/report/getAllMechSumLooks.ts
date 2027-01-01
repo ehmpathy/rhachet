@@ -1,7 +1,7 @@
 import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import type { MechSumOwner } from '@src/domain.objects/mech/MechSumOwner';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/getAllMechSlicesCompiled';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 import {
   type CgroupUsage,

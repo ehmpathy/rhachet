@@ -34,6 +34,14 @@ export type MechSettleJob =
 /** a name of ours: 8 of the boot's own name, ns since boot, and the gate's pid. so it leads to no other dir */
 const SLUG = /^[0-9a-f]{8}-\d+-\d+$/;
 
+const KINDS: MechSettleJob['kind'][] = [
+  'invocation',
+  'ledger',
+  'kills',
+  'awake',
+  'unwatched',
+];
+
 const CAUSES: MechUnwatchedCause[] = [
   'arch',
   'absent',
@@ -49,20 +57,34 @@ const CAUSES: MechUnwatchedCause[] = [
  * .what = a settler's stdin → its jobs, one per line, a word first; and each line that is none
  * .why = the gate has one start of bun to spend, so all that is owed goes in at once (F306)
  *
- * .note = a word it doesn't know is a newer gate's. it is told of, and the other jobs are done
+ * .note = `unread` has a word of ours and no sound fields, so whoever wrote it and this differ. `unknown` has a
+ *   word that isn't ours: a newer gate's. neither keeps another job back
+ * .note = the gate and the dispatcher write these lines. all three are judged by
+ *   `src/.test/assets/mech/settleJobs.tsv`
  */
 export const asMechSettleJobs = (input: {
   text: string;
-}): { jobs: MechSettleJob[]; unknown: string[] } => {
+}): {
+  jobs: MechSettleJob[];
+  unread: { kind: MechSettleJob['kind']; line: string }[];
+  unknown: string[];
+} => {
   const jobs: MechSettleJob[] = [];
+  const unread: { kind: MechSettleJob['kind']; line: string }[] = [];
   const unknown: string[] = [];
   for (const line of input.text.split('\n')) {
     if (line === '') continue;
+    const [word] = asMechLineFields({ line });
+    const kind = KINDS.find((one) => one === word);
+    if (!kind) {
+      unknown.push(line);
+      continue;
+    }
     const job = asJobOrNull({ line });
     if (job) jobs.push(job);
-    if (!job) unknown.push(line);
+    if (!job) unread.push({ kind, line });
   }
-  return { jobs, unknown };
+  return { jobs, unread, unknown };
 };
 
 const asJobOrNull = (input: { line: string }): MechSettleJob | null => {

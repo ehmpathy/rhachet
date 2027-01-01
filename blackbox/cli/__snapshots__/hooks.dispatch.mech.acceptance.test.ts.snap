@@ -225,11 +225,10 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
 available skills:
   - guard.lagoon (repo=.this role=any)
 
-tip: did you \`npx rhachet roles link\` the --role this skill comes from?
-
 {
   "input": {
-    "slugSkill": "guard.reef"
+    "slugSkill": "guard.reef",
+    "askedBy": "hook"
   }
 }
 
@@ -388,11 +387,10 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
 available skills:
   - guard.lagoon (repo=.this role=any)
 
-tip: did you \`npx rhachet roles link\` the --role this skill comes from?
-
 {
   "input": {
-    "slugSkill": "guard.reef"
+    "slugSkill": "guard.reef",
+    "askedBy": "hook"
   }
 }
 

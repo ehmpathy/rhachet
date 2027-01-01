@@ -19,7 +19,7 @@ export const daoMechSockPairMark = {
       ),
   },
   set: {
-    findsert: (input: { lock: string; word: MechSockWord }): void =>
+    upsert: (input: { lock: string; word: MechSockWord }): void =>
       setFileAtomic(
         { path: `${input.lock}.${input.word}`, content: '' },
         { mode: 0o600 },

@@ -3,7 +3,22 @@
 exports[`invokeList (integration) given: a role with solid and rigid skills when: list --role is asked then: it lists both kinds, solid first 1`] = `
 "
 📖 surfer
-├── paddle
-└── wave.pick
+   ├─ paddle
+   └─ wave.pick
+"
+`;
+
+exports[`invokeList (integration) given: the example registry when: list --repo is asked then: it lists the roles of that repo, each with its purpose 1`] = `
+"
+📖 echo
+   └─ echoer · repeat things
+"
+`;
+
+exports[`invokeList (integration) given: the example registry when: list is asked of neither then: it lists each repo, with its roles below it 1`] = `
+"
+📖 repos
+   └─ echo
+      └─ echoer · repeat things
 "
 `;

@@ -5,7 +5,7 @@ import type {
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import { asMechQuarantineDelCall } from '@src/domain.operations/mech/quarantine/asMechQuarantineDelCall';
+import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
 import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 

@@ -5,6 +5,7 @@ import { setupRichStubBrainPath } from '@/blackbox/.test/infra/enrollCloneHarnes
 import { genTestRepoOfMechs } from '@/blackbox/.test/infra/genTestRepoOfMechs';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 import { setActorsYml } from '@/blackbox/.test/infra/setActorsYml';
+import { setMechInvocationAged } from '@/blackbox/.test/infra/setMechInvocationAged';
 
 import { renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -446,6 +447,72 @@ describe('roles.triggs.crons.acceptance', () => {
           outcome: { how: 'cancelled' },
           strike: { key: 'time.wall' },
         });
+      });
+    });
+  });
+
+  given('[case5] a cron whose skill has no wall, and hangs for weeks', () => {
+    const triggs = MECH.slice(MECH.indexOf('triggs:'));
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-crons-hang-told',
+        skills: { 'tide.log': TIDE_LOG },
+        mech: triggs,
+      });
+      await made.rhx(['init']);
+      made.put('hang', []);
+      made.wakeWeekly({ weeks: 1, wait: 'naught' });
+      await getUntilSoWithin(() => made.read('tides.log') !== '');
+
+      // that one hangs on. the hook at each stop below is the same skill, and isn't to
+      rmSync(join(made.gitroot, 'hang'));
+      return made;
+    });
+    afterAll(() => repo.teardown());
+    const stop = (session: string) =>
+      repo.fire('Stop', {
+        session_id: `e1a7c0de-0000-4000-8000-${session}`,
+        stop_hook_active: false,
+      });
+
+    when('[t0] no tick has met it yet', () => {
+      then('a stop tells naught of it', async () => {
+        const said = await stop('000000000031');
+        expect(said).toMatchObject({ exit: 0, stderr: '' });
+      });
+    });
+
+    when('[t1] two ticks came as it was alive', () => {
+      then('a stop is refused with it, and how to end it', async () => {
+        setMechInvocationAged({
+          ...{ gitroot: repo.gitroot, trigg: CRON },
+          by: 'P14D',
+        });
+        const said = await stop('000000000032');
+        expect(said.exit).toEqual(2);
+        expect(said.stderr).toContain('no time.wall');
+        expect(said.stderr).toContain('2 ticks went by with no invocation');
+        expect(
+          repo
+            .asPlain(said.stderr)
+            .replace(/· [\dwdhms. ]+ so far/g, '· <age> so far')
+            .replace(/\b[0-9a-f]{8}-\d+-\d+\b/g, '<slug>'),
+        ).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] what it says to do is done', () => {
+      then('it is ended, and no stop tells of it', async () => {
+        repo.putMech([
+          'skills:',
+          '  tide.log: { budget: { time: { wall: PT10S } } }',
+          ...triggs,
+        ]);
+        const init = await repo.rhx(['init']);
+        expect(init.stdout).toContain('1 invocation ended, past the time.wall');
+        await getUntilSoWithin(() => getAllRuns(repo, 'cron').length === 1);
+        const said = await stop('000000000033');
+        expect(said).toMatchObject({ exit: 0, stderr: '' });
       });
     });
   });

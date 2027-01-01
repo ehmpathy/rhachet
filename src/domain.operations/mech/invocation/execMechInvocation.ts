@@ -148,6 +148,7 @@ export const execMechInvocation = (
           trigg: trigg.kind === 'call' ? 'call' : trigg.address,
           clone,
           outcome,
+          now: loadTime().now(),
         },
         {
           tree: gitroot,
@@ -195,6 +196,9 @@ const loadUnwatched = () =>
 const loadToldText = () =>
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   require('./asMechInvocationToldText') as typeof import('./asMechInvocationToldText');
+const loadTime = () =>
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('iso-time') as typeof import('iso-time');
 const loadTreeDir = () =>
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   require('@src/domain.operations/mech/tree/genMechTreeDir') as typeof import('@src/domain.operations/mech/tree/genMechTreeDir');

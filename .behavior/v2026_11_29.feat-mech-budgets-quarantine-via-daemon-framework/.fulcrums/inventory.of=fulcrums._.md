@@ -2,6 +2,17 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F456-a-dead-relays-dir-is-swept-by-the-next-one` | a dead relay's dir is swept by the next one, and no keeper has a fixed one | clean, two-way | open | 88% |
+| `case=F455-an-unread-job-is-an-exit-1-of-an-invocation-alone` | a job line that can't be read is an exit 1 of an `invocation` alone | clean, two-way | open | 90% |
+| `case=F454-a-boxs-breach-has-one-name-and-one-record` | a box's breach has one name, and one record | clean, two-way | open | 85% |
+| `case=F453-a-type-that-many-read-has-a-name-beside-its-operation` | a type that many read has a name, beside the operation that makes it | clean, two-way | open | 85% |
+| `case=F452-a-pairs-turn-has-no-count-of-passes` | a pair's turn has no count of passes | clean, two-way | open | 90% |
+| `case=F451-a-concern-that-names-no-defect-changes-no-code` | a concern that names no defect changes no code | clean, two-way | open | 92% |
+| `case=F450-an-enrolls-units-catch-takes-any-fault-and-names-it` | an enroll's catch around its crons and socks takes any fault, and names it | clean, two-way | open | 85% |
+| `case=F449-nested-is-explained-by-domain-objects-alone` | `nested` is explained by domain-objects alone | clean, two-way | open | 90% |
+| `case=F448-a-split-that-is-there-already-is-not-made-twice` | a split that is there already is not made twice | clean, two-way | open | 90% |
+| `case=F447-a-part-with-one-caller-stays-with-it` | a part with one caller stays with it | clean, two-way | open | 85% |
+| `case=F446-what-an-operation-gives-back-has-a-name-where-three-read-it` | what an operation gives back has a name where three read it | clean, two-way | open | 90% |
 | `case=F445-the-peer-reviews-read-the-change-in-eleven-domains` | the peer reviews read the change in eleven domains | clean, two-way | open | 88% |
 | `case=F444-a-test-has-a-home-of-its-own-and-no-seam` | a test has a HOME of its own, and the product has no test seam | clean, two-way | open; amends F69 | 92% |
 | `case=F443-a-key-the-box-did-not-keep-is-told-by-the-settler` | a limit that this box did not keep is told by the settler | clean, two-way | open | 85% |

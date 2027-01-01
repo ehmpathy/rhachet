@@ -302,6 +302,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
             }),
             trigg: options.trigg,
             clone: options.clone ?? null,
+            now: getNow(),
           },
           {
             cli: new ContextCli({ cwd: gitroot, gitroot }),

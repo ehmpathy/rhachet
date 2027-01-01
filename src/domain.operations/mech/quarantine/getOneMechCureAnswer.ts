@@ -1,3 +1,5 @@
+import type { IsoTimeStamp } from 'iso-time';
+
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import { asMechInvocationOutcomeOfWords } from '@src/domain.operations/mech/invocation/asMechInvocationOutcomeOfWords';
@@ -23,6 +25,7 @@ export const getOneMechCureAnswer = async (
     guards: { skill: string; went: string }[];
     trigg: string;
     clone: string | null;
+    now: IsoTimeStamp;
   },
   context: { cli: ContextCli; runtime: string | null },
 ): Promise<{ denial: 'lifted' } | { denial: 'stands'; text: string }> => {
@@ -47,7 +50,7 @@ export const getOneMechCureAnswer = async (
     const outcome = asOutcomeUntold({ went });
     return outcome
       ? (asMechInvocationToldText(
-          { skill, trigg, clone, outcome },
+          { skill, trigg, clone, outcome, now: input.now },
           { tree: gitroot, runtime: context.runtime },
         ) ?? [])
       : [];

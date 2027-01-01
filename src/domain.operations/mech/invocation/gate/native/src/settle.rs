@@ -106,6 +106,12 @@ pub fn settle_unwaited(dir: &TreeDir, base: &Path, jobs: &[Job]) {
     start_unwaited(dir, base, &text, Some(&name));
 }
 
+/// have a peer's event asked again, by one that no one waits on. by no lock: a name that is left once the first wake has read
+/// them would be asked by no one
+pub fn wake_unwaited(dir: &TreeDir, base: &Path, wanted: &Job) {
+    start_unwaited(dir, base, &wanted.line(), None);
+}
+
 fn start_unwaited(dir: &TreeDir, base: &Path, text: &str, once_by: Option<&str>) {
     let locks = dir.locks();
     let _ = sys::fork_keeping(&[], || {
@@ -214,19 +220,29 @@ pub fn run_within(mut command: Command, input: &str, wall: Duration) -> io::Resu
 mod tests {
     use super::*;
 
+    /// `asMechSettleJobs.test.ts` reads this same list, and the dispatcher's own lines are judged by it too
     #[test]
-    fn a_job_per_line() {
-        assert_eq!(
-            text_of(&[
-                Job::Invocation("0a1b2c3d-1-2".to_string()),
-                Job::Kills("skill://repo=a/role=b/skill=c".to_string()),
-            ]),
-            "invocation\t0a1b2c3d-1-2\nkills\tskill://repo=a/role=b/skill=c\n"
-        );
-        assert_eq!(
-            Job::Awake(vec!["repo".to_string(), "a\tb".to_string()]).line(),
-            "awake\trepo\ta%09b\n"
-        );
+    fn each_job_is_one_that_typescript_knows() {
+        let jobs = [
+            Job::Invocation("0a1b2c3d-123-42".to_string()),
+            Job::Awake(vec!["repo".to_string(), "role/a\tb".to_string()]),
+            Job::Kills("skill://repo=a/role=b/skill=c".to_string()),
+            Job::Ledger,
+        ];
+        // a job that is new here has no build till it is named, and so goes on the list too
+        for job in &jobs {
+            match job {
+                Job::Invocation(_) | Job::Awake(_) | Job::Kills(_) | Job::Ledger => {}
+            }
+        }
+        let listed = include_str!("../../../../../../.test/assets/mech/settleJobs.tsv");
+        let mut wanted = String::new();
+        for case in listed.lines().filter(|line| line.starts_with("gate\t")) {
+            let line = case.split('\t').nth(2).expect("its line");
+            wanted.push_str(&line.replace("<tab>", "\t"));
+            wanted.push('\n');
+        }
+        assert_eq!(text_of(&jobs), wanted);
     }
 
     /// `asMechSettlerSaid.test.ts` has the same words

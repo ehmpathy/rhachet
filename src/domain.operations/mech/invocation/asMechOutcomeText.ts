@@ -3,7 +3,9 @@ import type { MechInvocationReport } from '@src/domain.objects/mech/MechInvocati
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
+import { asMechFileOfHome } from '@src/domain.operations/mech/text/asMechFileOfHome';
 import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
+import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 /**
@@ -21,8 +23,12 @@ export const asMechOutcomeText = (input: {
 
   /** null where it never began */
   report: MechInvocationReport | null;
+  home: RoleHomeRepo;
+
+  /** who has the room that it did not find, as branches */
+  inTheWay: TreeNode[];
 }): string | null => {
-  const { skill, trigg, outcome, report } = input;
+  const { skill, trigg, outcome, report, inTheWay } = input;
   const name = asMechName({ address: skill });
   const role = asMechOfAddress({ address: skill })?.role ?? 'its';
   const asConstraint = (what: string, nodes: TreeNode[]): string =>
@@ -32,7 +38,9 @@ export const asMechOutcomeText = (input: {
       trigg,
       nodes,
     });
-  const retry = `fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it`;
+  const file = asMechFileOfHome(input);
+  const statistics = 'rhx roles mech statistics --by skill';
+  const retry = `fix: retry once fewer run, or read ${statistics} to see which fill it`;
   if (outcome.how === 'ended') return null;
   if (outcome.how === 'lost')
     return asMechToldText({
@@ -44,7 +52,7 @@ export const asMechOutcomeText = (input: {
   if (outcome.how === 'timedout')
     return asConstraint(`${name} ran past the time this hook has`, [
       'strike = none, since it broke no budget',
-      'fix: have it end sooner, or give it a time.wall of its own in mech.yml',
+      `fix: have it end sooner, or give it a time.wall of its own in ${file}`,
     ]);
   if (outcome.how === 'refused') {
     if (outcome.cause === 'quarantined')
@@ -72,7 +80,7 @@ export const asMechOutcomeText = (input: {
           : 'this repo';
     return asConstraint(
       `${whose} has as many invocations live as its budget allows, so this one never started`,
-      ['strike = none, since it is not at fault', retry],
+      [...inTheWay, 'strike = none, since it is not at fault', retry],
     );
   }
   if (outcome.cause === 'interrupted')
@@ -96,7 +104,7 @@ export const asMechOutcomeText = (input: {
       ...(most === null
         ? []
         : [
-            `budget = ${of}'s budget.sum of iron.ram.size · the most at once ${asMechFigureText({ figure: most })}`,
+            `budget = ${of}'s budget.sum of iron.ram.size · the most it ever had at once ${asMechFigureText({ figure: most })}`,
           ]),
       ...(own === null
         ? []
@@ -110,13 +118,19 @@ export const asMechOutcomeText = (input: {
           [
             ...figures,
             'strike = none, since it broke no budget of its own',
-            'fix: have less in memory at once, and give it an iron.ram.size of its own in mech.yml',
+            {
+              text: `fix: have less in memory at once; see ${statistics} for who fills it`,
+              below: [
+                `and give it an iron.ram.size of its own in ${file}, so that it ends by that and not by the sum`,
+              ],
+            },
           ],
         )
       : asConstraint(
           `${of}'s live invocations passed their ram budget, so this invocation stopped`,
           [
             ...figures,
+            ...inTheWay,
             `strike = none, since ${of}'s share of the box was full; this skill was not at fault`,
             retry,
           ],

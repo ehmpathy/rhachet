@@ -1,7 +1,15 @@
+const HEAD = /^(slug|verdict|say|err) (\d+)\n/;
+
 /**
- * .what = what a gate said on its stderr, by kind
+ * .what = a gate's stderr → each piece it said, by its name and its length
+ * .why = the skill's own stderr goes by the same pipe, and may read like any word of ours. a length ahead
+ *   means none is ever read as another (F326)
+ *
+ * .note = by bytes, since a length counts those, and a piece may end midway through a letter
  */
-export interface MechGatePieces {
+export const asMechGatePieces = (input: {
+  stderr: Buffer;
+}): {
   /** the invocation's own name; null where it never began */
   slug: string | null;
 
@@ -16,18 +24,7 @@ export interface MechGatePieces {
 
   /** whatever came there in no form of the gate's, as of one that crashed */
   rest: string;
-}
-
-const HEAD = /^(slug|verdict|say|err) (\d+)\n/;
-
-/**
- * .what = a gate's stderr → each piece it said, by its name and its length
- * .why = the skill's own stderr goes by the same pipe, and may read like any word of ours. a length ahead
- *   means none is ever read as another (F326)
- *
- * .note = by bytes, since a length counts those, and a piece may end midway through a letter
- */
-export const asMechGatePieces = (input: { stderr: Buffer }): MechGatePieces => {
+} => {
   const parts: Record<string, Buffer[]> = {
     slug: [],
     verdict: [],

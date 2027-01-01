@@ -202,6 +202,13 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
           );
         },
       );
+
+      then('the last line names that role alone, since the rest bind', () => {
+        expect(scene.output).toContain(
+          '💥 MalfunctionError: 1 hook sync error — no hook of broken-repo/broken-role is installed',
+        );
+        expect(scene.output).not.toContain('role hooks may be uninstalled');
+      });
     });
   });
 

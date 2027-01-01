@@ -1,7 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import { asMechTreeOfUnitText } from '@src/domain.operations/mech/sum/asMechTreeOfUnitText';
+import { asMechTreeOfUnitText } from '@src/domain.operations/mech/tree/asMechTreeOfUnitText';
 import { isMechTreeGone } from '@src/domain.operations/mech/tree/isMechTreeGone';
 import { delAllSystemdUnits } from '@src/infra/systemd/delAllSystemdUnits';
 import { getAllSystemdUnits } from '@src/infra/systemd/getAllSystemdUnits';

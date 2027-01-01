@@ -1,4 +1,4 @@
-import { asMechTreeOfUnitText } from '@src/domain.operations/mech/sum/asMechTreeOfUnitText';
+import { asMechTreeOfUnitText } from '@src/domain.operations/mech/tree/asMechTreeOfUnitText';
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getOneUserRuntimeDir } from '@src/infra/host/getOneUserRuntimeDir';

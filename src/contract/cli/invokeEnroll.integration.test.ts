@@ -250,13 +250,17 @@ describe('invokeEnroll (integration)', () => {
 
     when('[t0] it enrolls a clone', () => {
       const result = useBeforeAll(async () => {
-        process.env.RHACHET_MECH_GATE = '/run/user/1000/x.sock';
-        process.env.RHACHET_MECH_DIR = '.agent/.cache/skill=wax.board';
+        // .note = deliberate mutation: the enroll reads its own env. it is as it was once this is over
+        const envBefore = process.env;
+        process.env = {
+          ...envBefore,
+          RHACHET_MECH_GATE: '/run/user/1000/x.sock',
+          RHACHET_MECH_DIR: '.agent/.cache/skill=wax.board',
+        };
         try {
           return await driveEnroll({ cwd, argv: ['enroll', 'claude'] });
         } finally {
-          delete process.env.RHACHET_MECH_GATE;
-          delete process.env.RHACHET_MECH_DIR;
+          process.env = envBefore;
         }
       });
 

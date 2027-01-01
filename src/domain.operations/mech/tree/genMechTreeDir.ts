@@ -1,4 +1,4 @@
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 import { setFileDurable } from '@src/infra/filesystem/setFileDurable';
 import { getOneUserRuntimeDir } from '@src/infra/host/getOneUserRuntimeDir';

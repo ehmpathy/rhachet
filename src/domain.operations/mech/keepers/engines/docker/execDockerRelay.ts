@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
 import { asContainerCreateInBox } from './asContainerCreateInBox';
 import { asContainersNamed } from './asContainersNamed';
+import { delDockerRelayDirsOfDead } from './delDockerRelayDirsOfDead';
 
 type Ask = Parameters<RequestListener>[0];
 type Answer = Parameters<RequestListener>[1];
@@ -32,7 +33,8 @@ const schemaOfList = z.array(z.object({ Id: z.string() }));
  *
  * .note = all but a create goes through as it came, with no bound on time: logs, a build, and an attach last
  *   as long as whoever asked for them likes
- * .note = its socket is in a dir that this person alone can enter, and `close` takes that away
+ * .note = its socket is in a dir that this person alone can enter, and `close` takes that away. one
+ *   that died with no `close` has it taken away by the next
  */
 export const execDockerRelay = async (input: {
   socket: string;
@@ -138,7 +140,7 @@ export const execDockerRelay = async (input: {
     tie(line, up);
   });
 
-  const dir = genSocketDir();
+  const dir = await genSocketDir();
   const socket = join(dir, SOCKET);
   await new Promise<void>((done, fail) => {
     server.once('error', fail);
@@ -157,14 +159,16 @@ export const execDockerRelay = async (input: {
   };
 };
 
-/** a new dir, of this person's alone, whose path leaves room for a socket's name */
-const genSocketDir = (): string => {
-  const at = [getOneUserRuntimeDir(), tmpdir()].find(
-    (dir) =>
-      dir !== null &&
-      Buffer.byteLength(join(dir, 'rhachet.XXXXXX', SOCKET)) <=
-        SOCKET_PATH_MOST &&
-      getFileStatOrNull({ path: dir })?.isDirectory(),
-  );
-  return mkdtempSync(join(at ?? '/tmp', 'rhachet.'));
+/** a new dir, of this person's alone, whose path leaves room for a socket's name; and those of dead relays go */
+const genSocketDir = async (): Promise<string> => {
+  const at =
+    [getOneUserRuntimeDir(), tmpdir()].find(
+      (dir) =>
+        dir !== null &&
+        Buffer.byteLength(join(dir, 'rhachet.XXXXXX', SOCKET)) <=
+          SOCKET_PATH_MOST &&
+        getFileStatOrNull({ path: dir })?.isDirectory(),
+    ) ?? '/tmp';
+  await delDockerRelayDirsOfDead({ at, socket: SOCKET });
+  return mkdtempSync(join(at, 'rhachet.'));
 };

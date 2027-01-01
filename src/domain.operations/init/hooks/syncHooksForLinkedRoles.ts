@@ -44,9 +44,20 @@ import { syncRoleHooksIntoTarget } from './syncRoleHooksIntoTarget';
  * 🔴 `💥` rather than `✋`: a hook-sync fault set is of MIXED owner — a read-only actor dir is
  *   the caller's to fix, an absent brain adapter is ours — and a summary of mixed owners renders
  *   at the harsher one (`rule.forbid.stormcloud-for-errors`). each row still carries its own.
+ *
+ * .note = where the only faults are roles that could not be read, it names those alone: the hooks of every other
+ *   role are bound by then, and a line that puts them all in doubt would contradict the tree above it
  */
-const asHookSyncFailureHeader = (input: { count: number }): string =>
-  `💥 MalfunctionError: ${input.count} hook sync ${input.count === 1 ? 'error' : 'errors'} — role hooks may be uninstalled`;
+const asHookSyncFailureHeader = (input: {
+  count: number;
+  slugsDropped: string[];
+}): string => {
+  const cost =
+    input.count === input.slugsDropped.length
+      ? `no hook of ${input.slugsDropped.join(', ')} is installed`
+      : 'role hooks may be uninstalled';
+  return `💥 MalfunctionError: ${input.count} hook sync ${input.count === 1 ? 'error' : 'errors'} — ${cost}`;
+};
 
 /**
  * .what = syncs brain hooks for linked roles
@@ -102,6 +113,11 @@ export const syncHooksForLinkedRoles = async (
     source: `discover:${one.repoSlug}/${one.roleSlug}`,
     error: one.error,
   }));
+
+  // each role whose hooks go, since it could not be read, and this repo no longer asks for its package
+  const slugsDropped = discoverErrors
+    .filter((one) => !faultsSpared.includes(one))
+    .flatMap((one) => [`${one.repoSlug}/${one.roleSlug}`]);
 
   // report discover errors loud and proud
   if (discoverErrors.length > 0) {
@@ -233,7 +249,9 @@ export const syncHooksForLinkedRoles = async (
     });
     errors.push(...ofActors.errors);
     if (settled.faults.length + ofActors.errors.length > 0)
-      console.log(asHookSyncFailureHeader({ count: errors.length }));
+      console.log(
+        asHookSyncFailureHeader({ count: errors.length, slugsDropped }),
+      );
     return {
       errors,
       spared,
@@ -409,7 +427,9 @@ export const syncHooksForLinkedRoles = async (
   //   reported its own rows in place. a caller (`invokeInit`, `execUpgrade`) reads `errors`
   //   for its exit code and prints no second header (`rule.forbid.friction-hazards`)
   if (errors.length > 0)
-    console.log(asHookSyncFailureHeader({ count: errors.length }));
+    console.log(
+      asHookSyncFailureHeader({ count: errors.length, slugsDropped }),
+    );
 
   return {
     errors,

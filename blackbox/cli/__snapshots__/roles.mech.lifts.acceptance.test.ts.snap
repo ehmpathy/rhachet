@@ -23,6 +23,11 @@ exports[`roles.mech.lifts.acceptance given: [case2] skills with a width when: [t
    ├─ skill = skill://repo=.this/role=any/skill=stand.by
    ├─ trigg = call
    ├─ key = proc.width TASK 4 · at work TASK 4
+   ├─ 4 have that room, the oldest first
+   │  ├─ skill://repo=.this/role=any/skill=stand.by · call · alive since <when>, <age>
+   │  ├─ skill://repo=.this/role=any/skill=stand.by · call · alive since <when>, <age>
+   │  ├─ skill://repo=.this/role=any/skill=stand.by · call · alive since <when>, <age>
+   │  └─ and 1 more, by rhx roles mech statistics --by skill
    ├─ strike = 1 of 3 in 1h
    └─ fix: call it once and share the result; see rhx roles mech cost --skill stand.by
       └─ raise proc.width in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason

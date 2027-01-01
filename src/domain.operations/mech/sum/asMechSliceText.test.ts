@@ -1,6 +1,7 @@
+import { asMechTreeLine } from '@src/domain.operations/mech/tree/asMechTreeLine';
+import { asMechTreeOfUnitText } from '@src/domain.operations/mech/tree/asMechTreeOfUnitText';
+
 import { asMechSliceText } from './asMechSliceText';
-import { asMechTreeLine } from './asMechTreeLine';
-import { asMechTreeOfUnitText } from './asMechTreeOfUnitText';
 
 describe('asMechSliceText', () => {
   test('a box: its caps, with one task more than its key allows', () => {

@@ -76,8 +76,8 @@ const clear = (dir: string): void =>
   rmSync(dir, { recursive: true, force: true });
 
 /** write that many MiB, by 64 KiB at once */
-const fill = (name: string, mib: number): string =>
-  `dd if=/dev/zero of="$RHACHET_MECH_DIR/${name}" bs=64k count=${mib * 16} status=none`;
+const fill = (input: { name: string; mib: number }): string =>
+  `dd if=/dev/zero of="$RHACHET_MECH_DIR/${input.name}" bs=64k count=${input.mib * 16} status=none`;
 
 const fullOf = (whose: string) => ({
   exit: 201,
@@ -94,7 +94,9 @@ describe('mech.gate, a disk budget', () => {
 
     when('[t0] it writes within it', () => {
       then('it runs, and its record says how much', async () => {
-        expect(await gate.invoke({ does: fill('a', 3) })).toMatchObject(ENDED);
+        expect(
+          await gate.invoke({ does: fill({ name: 'a', mib: 3 }) }),
+        ).toMatchObject(ENDED);
         expect(bytesIn(dirOf(gate))).toEqual(3 * MIB);
         const [record] = gate.getAllRecords();
         const size = countOf(record?.report?.used.iron.disk?.size);
@@ -106,7 +108,9 @@ describe('mech.gate, a disk budget', () => {
     when('[t1] it writes past it', () => {
       then('it is ended at that write, and no more is there', async () => {
         clear(dirOf(gate));
-        const said = await gate.invoke({ does: `${fill('a', 9)}; echo on` });
+        const said = await gate.invoke({
+          does: `${fill({ name: 'a', mib: 9 })}; echo on`,
+        });
         expect(said).toMatchObject({
           ...fullOf('iron.disk.size'),
           stdout: '',
@@ -119,12 +123,12 @@ describe('mech.gate, a disk budget', () => {
       then(
         'its first write ends it; one that clears it first runs',
         async () => {
-          expect(await gate.invoke({ does: fill('b', 1) })).toMatchObject(
-            fullOf('iron.disk.size'),
-          );
+          expect(
+            await gate.invoke({ does: fill({ name: 'b', mib: 1 }) }),
+          ).toMatchObject(fullOf('iron.disk.size'));
           expect(
             await gate.invoke({
-              does: `rm "$RHACHET_MECH_DIR"/*; ${fill('b', 4)}`,
+              does: `rm "$RHACHET_MECH_DIR"/*; ${fill({ name: 'b', mib: 4 })}`,
             }),
           ).toMatchObject(ENDED);
         },
@@ -134,7 +138,7 @@ describe('mech.gate, a disk budget', () => {
       then('what adds no byte goes on', async () => {
         clear(dirOf(gate));
         const said = await gate.invoke({
-          does: `cd "$RHACHET_MECH_DIR"; ${fill('a', 4)};
+          does: `cd "$RHACHET_MECH_DIR"; ${fill({ name: 'a', mib: 4 })};
 for time in 1 2 3; do dd if=/dev/zero of=a bs=64k count=64 conv=notrunc status=none; done;
 head -c 384K a > b; cp b c && echo copied`,
         });
@@ -170,7 +174,7 @@ head -c 384K a > b; cp b c && echo copied`,
         clear(dirOf(gate));
         const both = await Promise.all(
           ['a', 'b'].flatMap((name) => [
-            gate.invoke({ does: `${fill(name, 3)}; sleep 0.3` }),
+            gate.invoke({ does: `${fill({ name, mib: 3 })}; sleep 0.3` }),
           ]),
         );
         const words = both.flatMap((said) => said.verdicts.slice(1));
@@ -183,7 +187,7 @@ head -c 384K a > b; cp b c && echo copied`,
         clear(dirOf(gate));
         const each = Array.from(
           { length: 8 },
-          (_, at) => `${fill(`of-${at}`, 2)} &`,
+          (_, at) => `${fill({ name: `of-${at}`, mib: 2 })} &`,
         );
         const said = await gate.invoke({ does: `${each.join(' ')} wait` });
         expect(said).toMatchObject(fullOf('iron.disk.size'));
@@ -195,7 +199,7 @@ head -c 384K a > b; cp b c && echo copied`,
         clear(dirOf(gate));
         const said = await gate.invoke({
           does: `cd "$RHACHET_MECH_DIR"; exec 7> a; rm a;
-dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
+dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill({ name: 'b', mib: 3 })}`,
         });
         expect(said).toMatchObject(fullOf('iron.disk.size'));
       });
@@ -255,7 +259,7 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
 
     when('[t0] it writes 8 MiB', () => {
       then('it is slowed, never ended, and its record says so', async () => {
-        const said = await gate.invoke({ does: fill('a', 8) });
+        const said = await gate.invoke({ does: fill({ name: 'a', mib: 8 }) });
         expect(said).toMatchObject(ENDED);
         expect(said.wallMs).toBeGreaterThan(700);
         expect(said.wallMs).toBeLessThan(3000);
@@ -287,7 +291,7 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
 
     when('[t0] it waits for its rate', () => {
       then('it is ended at that wall', async () => {
-        const said = await gate.invoke({ does: fill('a', 64) });
+        const said = await gate.invoke({ does: fill({ name: 'a', mib: 64 }) });
         expect(said).toMatchObject(fullOf('time.wall'));
         expect(said.wallMs).toBeLessThan(1500);
       });
@@ -308,7 +312,7 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
         });
         try {
           await getUntilSo(() => isLocked(join(counts, name)));
-          const said = await gate.invoke({ does: fill('b', 2) });
+          const said = await gate.invoke({ does: fill({ name: 'b', mib: 2 }) });
           expect(said).toMatchObject(fullOf('time.wall'));
           expect(said.wallMs).toBeLessThan(1500);
         } finally {
@@ -335,18 +339,21 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
     when('[t0] one fills the sum of its role, most of it by itself', () => {
       then('it is ended, and named as who filled it', async () => {
         expect(
-          await gate.invoke({ skill: TESTDB, does: fill('a', 1) }),
+          await gate.invoke({
+            skill: TESTDB,
+            does: fill({ name: 'a', mib: 1 }),
+          }),
         ).toMatchObject(ENDED);
-        expect(await gate.invoke({ does: fill('a', 4) })).toMatchObject(
-          fullOf('role-spent self'),
-        );
+        expect(
+          await gate.invoke({ does: fill({ name: 'a', mib: 4 }) }),
+        ).toMatchObject(fullOf('role-spent self'));
       });
     });
     when('[t1] others come to a full sum', () => {
       then('each is ended at its first write, and none is blamed', async () => {
         for (const name of ['b', 'c', 'd'])
           expect(
-            await gate.invoke({ skill: TESTDB, does: fill(name, 1) }),
+            await gate.invoke({ skill: TESTDB, does: fill({ name, mib: 1 }) }),
           ).toMatchObject(fullOf('role-spent peers'));
       });
     });
@@ -354,7 +361,7 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
       then("it is ended by the repo's", async () => {
         clear(dirOf(gate));
         expect(
-          await gate.invoke({ skill: WAX, does: fill('a', 8) }),
+          await gate.invoke({ skill: WAX, does: fill({ name: 'a', mib: 8 }) }),
         ).toMatchObject(fullOf('repo-spent self'));
         expect(bytesIn(dirOf(gate, 'wax'))).toBeLessThanOrEqual(7 * MIB);
       });
@@ -364,7 +371,7 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
         clear(dirOf(gate));
         clear(dirOf(gate, 'wax'));
         const { said } = gate.start({
-          does: `${fill('a', 1)}; echo > "$RHACHET_MECH_DIR/there"; sleep 1.5; ${fill('b', 2)}`,
+          does: `${fill({ name: 'a', mib: 1 })}; echo > "$RHACHET_MECH_DIR/there"; sleep 1.5; ${fill({ name: 'b', mib: 2 })}`,
         });
         await getUntilSo(() => existsSync(join(dirOf(gate), 'there')));
         gate.repo.put('own', withSum('MiB 2'));
@@ -385,7 +392,7 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
       then('it writes where it likes, and as much', async () => {
         const said = await gate.invoke({
           skill: HELLO,
-          does: `${fill('a', 3)}; echo a > '${gate.repo.gitroot}/outside'`,
+          does: `${fill({ name: 'a', mib: 3 })}; echo a > '${gate.repo.gitroot}/outside'`,
         });
         expect(said).toMatchObject(ENDED);
       });
@@ -397,15 +404,15 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
 
     when('[t0] its dir has 3 MiB already', () => {
       then('they count before its first write, never before it', async () => {
-        await gate.invoke({ does: fill('a', 3) });
+        await gate.invoke({ does: fill({ name: 'a', mib: 3 }) });
         gate.repo.put('own', withDisk("{ size: 'MiB 4' }"));
         await gate.compile();
 
         // one that only reads leaves the count owed
         expect(await gate.invoke({ does: 'exit 0' })).toMatchObject(ENDED);
-        expect(await gate.invoke({ does: fill('b', 2) })).toMatchObject(
-          fullOf('iron.disk.size'),
-        );
+        expect(
+          await gate.invoke({ does: fill({ name: 'b', mib: 2 }) }),
+        ).toMatchObject(fullOf('iron.disk.size'));
         expect(bytesIn(dirOf(gate))).toBeLessThanOrEqual(4 * MIB);
       });
     });
@@ -419,7 +426,7 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
 
     when('[t0] a count has one field more', () => {
       then('it is read, and that field is left as it was', async () => {
-        await gate.invoke({ does: fill('a', 1) });
+        await gate.invoke({ does: fill({ name: 'a', mib: 1 }) });
         const [name = ''] = readdirSync(countsOf()).filter((one) =>
           one.includes('say.hello'),
         );
@@ -427,9 +434,9 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
         const before = readFileSync(path);
         const more = Buffer.alloc(8, 7);
         writeFileSync(path, Buffer.concat([before, more]));
-        expect(await gate.invoke({ does: fill('b', 3) })).toMatchObject(
-          fullOf('iron.disk.size'),
-        );
+        expect(
+          await gate.invoke({ does: fill({ name: 'b', mib: 3 }) }),
+        ).toMatchObject(fullOf('iron.disk.size'));
         expect(readFileSync(path).subarray(-8)).toEqual(more);
       });
     });
@@ -443,7 +450,9 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
         // a settler tells of it, and writes its record too
         gate.setPeerReal();
         const before = gate.getAllRecords().length;
-        expect(await gate.invoke({ does: fill('c', 3) })).toMatchObject(ENDED);
+        expect(
+          await gate.invoke({ does: fill({ name: 'c', mib: 3 }) }),
+        ).toMatchObject(ENDED);
         expect(gate.getAllRecords()[before]?.report?.unkept).toEqual([
           'iron.disk.size',
         ]);

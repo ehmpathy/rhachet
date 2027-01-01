@@ -250,6 +250,7 @@ fn until(span: Duration) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::life::line_of;
 
     #[test]
     fn a_word_a_line() {
@@ -272,8 +273,41 @@ mod tests {
             Word::of("unkept\tproc.depth"),
             Some(Word::Unkept(Key::Depth))
         );
-        for bad in ["", "box", "box\t", "env\tA", "unkept\tmoon.phase", "moon"] {
-            assert_eq!(Word::of(bad), None, "of {bad}");
+        assert_eq!(Word::of(""), None);
+    }
+
+    /// the line it was read from. of a `plain`, why there is no box is for a person, and isn't read
+    fn line(word: &Word) -> String {
+        let fields = match word {
+            Word::Box(node) => vec!["box", node.to_str().expect("utf8")],
+            Word::Quarantined => vec!["quarantined"],
+            Word::Plain => vec!["plain"],
+            Word::Unkept(key) => vec!["unkept", key.name()],
+            Word::Env(name, value) => vec!["env", name, value],
+            Word::Said(text) => vec!["said", text],
+            Word::Ready => vec!["ready"],
+        };
+        line_of(&fields)
+    }
+
+    /// `asMechKeeperRelayLine.test.ts` reads this same list
+    #[test]
+    fn each_word_that_typescript_says() {
+        let listed = include_str!("../../../../../../.test/assets/mech/relayWords.tsv");
+        for case in listed.lines().filter(|line| !line.starts_with("# ")) {
+            let (whose, said) = case.split_once('\t').expect("two fields");
+            let said = said.replace("<tab>", "\t");
+            let word = Word::of(&said);
+            if whose == "none" {
+                assert_eq!(word, None, "of {case}");
+                continue;
+            }
+            let word = word.expect(case);
+            let read = match word {
+                Word::Plain => "plain\n".to_string(),
+                _ => format!("{said}\n"),
+            };
+            assert_eq!(line(&word), read, "of {case}");
         }
     }
 }

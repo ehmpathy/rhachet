@@ -1,8 +1,10 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
+import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import type { ContextConfigOfUsage } from '@src/domain.operations/config/ContextConfigOfUsage';
 import { assureFindRole } from '@src/domain.operations/invoke/assureFindRole';
+import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
 
 /**
  * .what = adds the "list" command to the CLI
@@ -27,59 +29,43 @@ export const invokeList = (
       // list skills for a specific role
       if (opts.role) {
         const role = assureFindRole({ registries, slug: opts.role });
-        if (!role) ConstraintError.throw(`no role named "${opts.role}"`);
-
-        console.log(``);
-        console.log(`📖 ${role.slug}`);
-        const slugs = [
+        const nodes = [
           ...Object.keys(role.skills.solid ?? {}),
           ...Object.keys(role.skills.rigid ?? {}),
         ];
-        for (let i = 0; i < slugs.length; i++) {
-          const isLast = i === slugs.length - 1;
-          const prefix = isLast ? '└── ' : '├── ';
-          console.log(`${prefix}${slugs[i]!}`);
-        }
-        console.log(``);
-        return;
+        return printTree({ head: role.slug, nodes });
       }
 
       // list roles for a specific repo
       if (opts.repo) {
         const registry = registries.find((r) => r.slug === opts.repo);
         if (!registry) ConstraintError.throw(`no repo named "${opts.repo}"`);
-
-        console.log(``);
-        console.log(`📖 ${registry.slug}`);
-        const roles = registry.roles;
-        for (let i = 0; i < roles.length; i++) {
-          const isLast = i === roles.length - 1;
-          const prefix = isLast ? '└── ' : '├── ';
-          console.log(`${prefix}${roles[i]!.slug}: ${roles[i]!.purpose}`);
-        }
-        console.log(``);
-        return;
+        return printTree({
+          head: registry.slug,
+          nodes: asNodesOfRoles({ registry }),
+        });
       }
 
       // list all repos and roles
-      console.log(``);
-      console.log(`📖 repos`);
-      for (let i = 0; i < registries.length; i++) {
-        const registry = registries[i]!;
-        const isLastRegistry = i === registries.length - 1;
-        const registryPrefix = isLastRegistry ? '└── ' : '├── ';
-        const childPrefix = isLastRegistry ? '    ' : '│   ';
-
-        console.log(`${registryPrefix}${registry.slug}`);
-        const roles = registry.roles;
-        for (let j = 0; j < roles.length; j++) {
-          const isLastRole = j === roles.length - 1;
-          const rolePrefix = isLastRole ? '└── ' : '├── ';
-          console.log(
-            `${childPrefix}${rolePrefix}${roles[j]!.slug}: ${roles[j]!.purpose}`,
-          );
-        }
-      }
-      console.log(``);
+      return printTree({
+        head: 'repos',
+        nodes: registries.flatMap((registry) => [
+          { text: registry.slug, below: asNodesOfRoles({ registry }) },
+        ]),
+      });
     });
 };
+
+const asNodesOfRoles = (input: { registry: RoleRegistry }): TreeNode[] =>
+  input.registry.roles.flatMap((role) => [`${role.slug} · ${role.purpose}`]);
+
+/** each of the three lists is one tree, with a blank line on each side */
+const printTree = (input: { head: string; nodes: TreeNode[] }): void =>
+  console.log(
+    [
+      '',
+      `📖 ${input.head}`,
+      ...asTreeNodeLines({ nodes: input.nodes, indent: '   ' }),
+      '',
+    ].join('\n'),
+  );

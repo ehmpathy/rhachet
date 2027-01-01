@@ -4,7 +4,7 @@ import { asIsoTimeStamp } from 'iso-time';
 import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { setRhachetLinkedInto } from '@src/.test/infra/setRhachetLinkedInto';
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -345,6 +345,7 @@ export const genTestRepoOfMechs = (input: {
         .replace(/ram [KMG]iB [\d.]+ of/g, 'ram <size> of')
         .replace(/depth TASK \d+ of/g, 'depth TASK <count> of')
         .replace(/([·,]) [\dhms. ]+ ago/g, '$1 <age> ago')
+        .replace(/alive since [^,\n]+, \d[\dhms. ]*/g, 'alive since <when>, <age>')
         .replace(/\b[\d.]+s of time/g, '<span> of time')
         .replace(/back to \d{4}-\d\d-\d\d/g, 'back to <day>')
         .replace(/measured [\d.]+s/g, 'measured <span>')

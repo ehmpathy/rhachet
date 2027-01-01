@@ -71,6 +71,8 @@ export const genMechKeeperBox = (
         tree,
         box: new MechKeeperBox({
           skill,
+
+          // not there yet: then it is no node, so the one it will be is read from zero, all of it this fill's own
           boot: counts?.boot ?? '-',
           node: counts?.node ?? 0,
           since: now,

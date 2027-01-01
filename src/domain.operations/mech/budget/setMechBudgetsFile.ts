@@ -3,6 +3,7 @@ import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFau
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import { findsertAgentEphemeralGitignore } from '@src/domain.operations/invoke/link/findsertAgentEphemeralGitignore';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { getOwnRhachetVersion } from '@src/domain.operations/upgrade/getOwnRhachetVersion';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
@@ -11,7 +12,6 @@ import { join } from 'node:path';
 import { asMechBudgetsText } from './asMechBudgetsText';
 import { asMechCachePath } from './asMechCachePath';
 import { asMechNodesOfTree } from './asMechNodesOfTree';
-import { asMechTreeHash } from './asMechTreeHash';
 import { getAllMechsOfRepo, type MechsOfRepo } from './getAllMechsOfRepo';
 
 /**

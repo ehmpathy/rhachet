@@ -63,7 +63,7 @@ export const setMechInvocationTurnedAway = (
     context,
   );
   const said = asMechInvocationToldText(
-    { skill, trigg, clone, outcome },
+    { skill, trigg, clone, outcome, now },
     { tree: tree.tree, runtime },
   );
   return { outcome, said: said ?? '', check };

@@ -86,8 +86,8 @@ const call = (
 };
 
 /** what is told, with this run's own paths, pids, and times left out */
-const asStable = (gate: Gate, text: string): string =>
-  text
+const asStable = (input: { text: string }, gate: Gate): string =>
+  input.text
     .split(gate.repo.gitroot)
     .join('<tree>')
     .replace(/pid \d+/g, 'pid <pid>')
@@ -205,7 +205,7 @@ describe('execMechInvocation', () => {
         expect(ran.exit).toEqual(201);
         expect(ran.stdout).toEqual('so far\n');
         expect(ran.stderr).toEqual('aside\n');
-        expect(asStable(gate, ran.said)).toMatchSnapshot();
+        expect(asStable({ text: ran.said }, gate)).toMatchSnapshot();
       });
     });
     when('[t1] it leaves a process', () => {
@@ -213,7 +213,7 @@ describe('execMechInvocation', () => {
         const ran = call(gate, { does: 'setsid sleep 60 > /dev/null 2>&1 &' });
         expect(ran.exit).toEqual(0);
         expect(ran.outcome).toMatchObject({ how: 'ended', exit: 0 });
-        expect(asStable(gate, ran.said)).toMatchSnapshot();
+        expect(asStable({ text: ran.said }, gate)).toMatchSnapshot();
         expect(gate.getAllPids()).toEqual([]);
       });
     });
@@ -230,7 +230,7 @@ describe('execMechInvocation', () => {
           expect(ran.outcome).toEqual({ watch: 'watched', how: 'lost' });
           expect(ran.exit).toEqual(1);
           expect(ran.stdout).toEqual('once\n');
-          expect(asStable(gate, ran.said)).toMatchSnapshot();
+          expect(asStable({ text: ran.said }, gate)).toMatchSnapshot();
           await getUntilSo(() => gate.getAllFiles().length === 0);
           expect(gate.getAllPids()).toEqual([]);
         },
@@ -246,7 +246,7 @@ describe('execMechInvocation', () => {
           cause: 'quarantined',
         });
         expect(ran).toMatchObject({ exit: 2, stdout: '', stderr: '' });
-        expect(asStable(gate, ran.said)).toMatchSnapshot();
+        expect(asStable({ text: ran.said }, gate)).toMatchSnapshot();
       });
     });
   });
@@ -274,7 +274,7 @@ describe('execMechInvocation', () => {
         expect(ran.stdout).toContain('/skill=say.hello\n');
       });
       then('it says that no limit bound it, and so does a notice', () => {
-        expect(asStable(gate, ran.said)).toMatchSnapshot();
+        expect(asStable({ text: ran.said }, gate)).toMatchSnapshot();
         const notices = daoMechNotice.get.all({
           place: { tree: gate.repo.gitroot, runtime: null },
         });
@@ -316,7 +316,7 @@ describe('execMechInvocation', () => {
             how: 'ended',
           });
           expect(ran.stdout).toEqual('ran\n');
-          expect(asStable(gate, ran.said)).toMatchSnapshot();
+          expect(asStable({ text: ran.said }, gate)).toMatchSnapshot();
         });
       },
     );

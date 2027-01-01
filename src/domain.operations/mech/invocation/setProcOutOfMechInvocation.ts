@@ -1,7 +1,4 @@
-import {
-  type ProcOutOfCgroup,
-  setProcOutOfCgroup,
-} from '@src/infra/cgroup/setProcOutOfCgroup';
+import { setProcOutOfCgroup } from '@src/infra/cgroup/setProcOutOfCgroup';
 
 /**
  * .what = move this very process out of whatever invocation it was started in, into a node of its own
@@ -13,5 +10,5 @@ import {
  */
 export const setProcOutOfMechInvocation = (input: {
   into: 'rhachet.keyrack' | 'rhachet.clones';
-}): ProcOutOfCgroup =>
+}): ReturnType<typeof setProcOutOfCgroup> =>
   setProcOutOfCgroup({ under: ['rhachet', 'rhachet.slice'], into: input.into });

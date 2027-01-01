@@ -30,10 +30,12 @@ import { release } from 'node:os';
 import { join } from 'node:path';
 import { asMechBreachOfInvocation } from './asMechBreachOfInvocation';
 import { asMechBreachText, type MechBreachTold } from './asMechBreachText';
+import { asMechInTheWayNodes } from './asMechInTheWayNodes';
 import { asMechInvocationOfFile } from './asMechInvocationOfFile';
 import { asMechKeysUnkeptText } from './asMechKeysUnkeptText';
 import { asMechOutcomeText } from './asMechOutcomeText';
 import { asMechOverheadSum } from './asMechOverheadSum';
+import { getAllMechInvocationsInTheWay } from './getAllMechInvocationsInTheWay';
 
 /**
  * .what = pay all that is owed of one invocation, by its file: its strike, the marker where that is the
@@ -147,19 +149,28 @@ export const setMechInvocationSettled = async (
     });
 
   const { outcome, report } = record;
+  const home = getOneRoleHomeRepo({
+    ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
+    gitroot: tree,
+  });
+  const inTheWay = asMechInTheWayNodes({
+    alive: getAllMechInvocationsInTheWay(
+      { skill, slug, outcome, now },
+      { runtime: dir },
+    ),
+    now,
+  });
   const text =
     found && strike
       ? asMechBreachText({
           skill,
           trigg,
-          home: getOneRoleHomeRepo({
-            ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
-            gitroot: tree,
-          }),
+          home,
           told: { ...found, strike },
           reach: { tree, clone },
           report,
           procs: told.procs,
+          inTheWay,
         })
       : told.box === 'shut' && told.verdict?.cause === 'interrupted'
         ? asMechKeeperShutText({
@@ -171,7 +182,14 @@ export const setMechInvocationSettled = async (
                 { tree, runtime: dir },
               )[0] ?? null,
           })
-        : asMechOutcomeText({ skill, trigg, outcome, report });
+        : asMechOutcomeText({
+            skill,
+            trigg,
+            outcome,
+            report,
+            home,
+            inTheWay,
+          });
 
   // what a keeper left where no box binds it is for the next stop too, till it is ended
   const outside = asMechKeeperOutsideText({

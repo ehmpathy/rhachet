@@ -53,8 +53,11 @@ export const asMechBreachText = (input: {
   /** null where it never began */
   report: MechInvocationReport | null;
   procs: MechProcLeft[];
+
+  /** who has the room that it did not find, as branches */
+  inTheWay: TreeNode[];
 }): string => {
-  const { skill, trigg, home, reach, report, procs } = input;
+  const { skill, trigg, home, reach, report, procs, inTheWay } = input;
   const { breach, also, strike } = input.told;
   const quarantine = strike.kind === 'counted' ? strike.quarantine : null;
   const now = quarantine?.by === 'this' ? ', and is now quarantined' : '';
@@ -78,6 +81,7 @@ export const asMechBreachText = (input: {
         : Array.from([breach, ...also], (one) =>
             asLineOfKey({ breach: one, trigg, report }),
           )),
+      ...inTheWay,
       ...asNodesOfKilled({ breach, procs, report }),
       ...asNodesOfStrike({ strike, trigg }),
       ...(breach.kind === 'orphan' ? [] : asNodesOfPace({ breach, report })),

@@ -3,13 +3,6 @@ import { join } from 'node:path';
 import { getOneCgroupDelegated } from './getOneCgroupDelegated';
 
 /**
- * .what = where a process is, now that it was asked to leave
- */
-export type ProcOutOfCgroup =
-  | { place: 'moved' | 'elsewhere' }
-  | { place: 'stuck'; cause: unknown };
-
-/**
  * .what = move this very process out of any node below one of these, into another
  * .why = whoever outlives the invocation that started it is no part of it: a keyrack daemon and a clone
  *   would be ended with it, and what they use would be on its budget
@@ -22,7 +15,7 @@ export type ProcOutOfCgroup =
 export const setProcOutOfCgroup = (input: {
   under: string[];
   into: string;
-}): ProcOutOfCgroup => {
+}): { place: 'moved' | 'elsewhere' } | { place: 'stuck'; cause: unknown } => {
   const found = getOneCgroupDelegated({ pid: process.pid });
   if (found.root === null) return { place: 'elsewhere' };
   const isUnder = input.under.some((one) =>

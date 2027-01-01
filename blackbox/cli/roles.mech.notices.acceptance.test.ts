@@ -170,7 +170,9 @@ describe('roles.mech.notices.acceptance', () => {
         ]);
         expect(snooze).toMatchObject({ exit: 0, stderr: '' });
         expect(asWords(await stop(repo, 'first'))).toEqual('');
-        expect(asWords(await boot(repo))).toContain('kai is on it');
+        const booted = await boot(repo);
+        expect(asWords(booted)).toContain('kai is on it');
+        expect(repo.asPlain(asWords(booted))).toMatchSnapshot();
       });
       then('once lifted, no one is told', async () => {
         const lift = await repo.rhx([

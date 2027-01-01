@@ -1,5 +1,5 @@
 import type { MechUnit } from '@src/domain.objects/mech/MechUnit';
-import { asMechUnitFieldOfText } from '@src/domain.operations/mech/sum/asMechUnitFieldOfText';
+import { asMechUnitFieldOfText } from '@src/domain.operations/mech/tree/asMechUnitFieldOfText';
 import { getAllSystemdUnits } from '@src/infra/systemd/getAllSystemdUnits';
 
 import { asMechTriggsOfUnitText } from './asMechTriggsOfUnitText';

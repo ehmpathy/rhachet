@@ -101,6 +101,26 @@ const asBoxSeen = (
   if (!isUp) return { kind: 'empty' };
 
   const use = getOneMechBoxUse({ node: join(context.root, node) });
+  return {
+    kind: 'up',
+    slice,
+    filled: line && {
+      since: line.since,
+      trigg: line.trigg,
+      clone: line.clone,
+    },
+    uses: asUsesOfBox({ use, line, limits, now }),
+  };
+};
+
+/** what a box uses, each beside its cap. its cpu is a rate, over the span since this fill of it */
+const asUsesOfBox = (input: {
+  use: ReturnType<typeof getOneMechBoxUse>;
+  line: ReturnType<typeof daoMechKeeperBox.get>;
+  limits: MechBoxCompiled['limits'];
+  now: IsoTimeStamp;
+}): Extract<MechKeeperSeen['box'], { kind: 'up' }>['uses'] => {
+  const { use, line, limits, now } = input;
   const spanMs = line
     ? toMillisecondsSinceEpoch(now) - toMillisecondsSinceEpoch(line.since)
     : 0;
@@ -111,36 +131,27 @@ const asBoxSeen = (
     line !== null && use?.node === `${line.boot.slice(0, 8)}.${line.node}`;
   const cpuBeforeMs =
     isSame && line.cpuBefore ? toMilliseconds(line.cpuBefore) : 0;
-  return {
-    kind: 'up',
-    slice,
-    filled: line && {
-      since: line.since,
-      trigg: line.trigg,
-      clone: line.clone,
+  return [
+    {
+      key: 'iron.cpu.rate',
+      used:
+        cpu !== null && spanMs >= SPAN_LEAST_MS
+          ? asIsoQuantOfCount({
+              count: Math.max(0, toMilliseconds(cpu) - cpuBeforeMs) / spanMs,
+              family: 'CORE',
+            })
+          : null,
+      cap: limits['iron.cpu.rate']?.value ?? null,
     },
-    uses: [
-      {
-        key: 'iron.cpu.rate',
-        used:
-          cpu !== null && spanMs >= SPAN_LEAST_MS
-            ? asIsoQuantOfCount({
-                count: Math.max(0, toMilliseconds(cpu) - cpuBeforeMs) / spanMs,
-                family: 'CORE',
-              })
-            : null,
-        cap: limits['iron.cpu.rate']?.value ?? null,
-      },
-      {
-        key: 'iron.ram.size',
-        used: use?.iron.ram.size.now ?? null,
-        cap: limits['iron.ram.size']?.value ?? null,
-      },
-      {
-        key: 'proc.depth',
-        used: use?.proc.depth.now ?? null,
-        cap: limits['proc.depth']?.value ?? null,
-      },
-    ],
-  };
+    {
+      key: 'iron.ram.size',
+      used: use?.iron.ram.size.now ?? null,
+      cap: limits['iron.ram.size']?.value ?? null,
+    },
+    {
+      key: 'proc.depth',
+      used: use?.proc.depth.now ?? null,
+      cap: limits['proc.depth']?.value ?? null,
+    },
+  ];
 };

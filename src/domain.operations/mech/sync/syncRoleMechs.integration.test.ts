@@ -5,7 +5,7 @@ import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs
 import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
 import { daoMechKindsLeftOut } from '@src/access/daos/daoMechKindsLeftOut';
 import { asMechCachePath } from '@src/domain.operations/mech/budget/asMechCachePath';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 import { delAllSystemdUnits } from '@src/infra/systemd/delAllSystemdUnits';
 import { getAllSystemdUnits } from '@src/infra/systemd/getAllSystemdUnits';

@@ -10,8 +10,8 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import { setCloneIdentity } from '@src/domain.operations/clone/setCloneIdentity';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 import { delAllSystemdUnits } from '@src/infra/systemd/delAllSystemdUnits';
 import { getAllSystemdUnits } from '@src/infra/systemd/getAllSystemdUnits';

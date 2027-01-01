@@ -91,7 +91,7 @@ describe('rhachet run --skill performance (collocated)', () => {
       afterAll(() => place.teardown());
 
       /** what the kernel counts for one call, in ms: the skill's own part is in the gate's node, so not here */
-      const getCpuOf = (skill: string): number => {
+      const getCpuOf = (input: { skill: string }): number => {
         const stat = join(place.node, 'cpu.stat');
         const read = (): number =>
           Number(/^usage_usec (\d+)$/m.exec(readFileSync(stat, 'utf8'))?.[1]);
@@ -104,7 +104,7 @@ describe('rhachet run --skill performance (collocated)', () => {
             'sh',
             join(place.node, 'cgroup.procs'),
             RHACHET_BIN,
-            skill,
+            input.skill,
           ],
           {
             cwd: repo.gitroot,
@@ -118,11 +118,13 @@ describe('rhachet run --skill performance (collocated)', () => {
 
       when('[t0] each is called 200 times, by turns', () => {
         then('a budget costs 10 ms of cpu at most, at the median of the pairs', () => {
-          getCpuOf('use.testdb');
-          getCpuOf('say.hello');
+          getCpuOf({ skill: 'use.testdb' });
+          getCpuOf({ skill: 'say.hello' });
           const apart = Array.from(
             { length: 200 },
-            () => getCpuOf('use.testdb') - getCpuOf('say.hello'),
+            () =>
+              getCpuOf({ skill: 'use.testdb' }) -
+              getCpuOf({ skill: 'say.hello' }),
           ).sort((a, b) => a - b);
           expect(apart[100]).toBeLessThanOrEqual(10);
         });

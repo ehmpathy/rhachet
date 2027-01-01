@@ -5,6 +5,7 @@ import {
   toMillisecondsSinceEpoch,
 } from 'iso-time';
 
+import { daoMechSockPairBatch } from '@src/access/daos/daoMechSockPairBatch';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
@@ -51,20 +52,32 @@ export const getAllMechNoticesOfHangs = (
         address: one.trigg,
         now: one.since,
       });
-      const isPast =
-        ticks !== null &&
-        toMillisecondsSinceEpoch(ticks.next) <=
-          toMillisecondsSinceEpoch(look.now);
-      return isPast ? `it met no tick since ${ticks.next}` : null;
+      if (ticks === null) return null;
+      const [last, next, now] = [
+        toMillisecondsSinceEpoch(ticks.last),
+        toMillisecondsSinceEpoch(ticks.next),
+        toMillisecondsSinceEpoch(look.now),
+      ];
+      if (next > now) return null;
+      const missed = 1 + Math.floor((now - next) / (next - last));
+      return `${asCountText({ count: missed, of: 'tick' })} went by with no invocation, the first at ${ticks.next}`;
     }
+
+    // the event that it is at is `kept` too, till it is over. that one doesn't wait
+    const { runtime } = look.places;
+    const pair = { trigg8: one.trigg8 ?? '', clone: one.clone };
+    const has =
+      runtime === null
+        ? []
+        : daoMechSockPairBatch.get.one({ runtime, ...pair });
     const behind =
       pairs
         .find(
-          (pair) =>
-            pair.trigg8 === one.trigg8 && pair.recipient.clone === one.clone,
+          ({ trigg8, recipient }) =>
+            trigg8 === pair.trigg8 && recipient.clone === pair.clone,
         )
         ?.events.filter(
-          ({ at }) => at.status === 'kept' && at.invocation !== one.slug,
+          ({ at, event }) => at.status === 'kept' && !has.includes(event.exid),
         ).length ?? 0;
     return behind > 0
       ? `${asCountText({ count: behind, of: 'event' })} behind it`

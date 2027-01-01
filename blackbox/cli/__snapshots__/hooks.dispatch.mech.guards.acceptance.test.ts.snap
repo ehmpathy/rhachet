@@ -119,11 +119,10 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case5] a guard over every
 available skills:
   - guard.own (repo=.this role=any)
 
-tip: did you \`npx rhachet roles link\` the --role this skill comes from?
-
 {
   "input": {
-    "slugSkill": "guard.reef"
+    "slugSkill": "guard.reef",
+    "askedBy": "hook"
   }
 }
 
@@ -163,11 +162,10 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case5] a guard over every
 available skills:
   - guard.own (repo=.this role=any)
 
-tip: did you \`npx rhachet roles link\` the --role this skill comes from?
-
 {
   "input": {
-    "slugSkill": "guard.reef"
+    "slugSkill": "guard.reef",
+    "askedBy": "hook"
   }
 }
 

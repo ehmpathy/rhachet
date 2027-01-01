@@ -21,6 +21,9 @@ import { setMechInvocationUnwatchedOver } from './setMechInvocationUnwatchedOver
  * .note = the words go out before the rest is done, and the slow part of the rest is handed back with them
  * .note = one job that fails keeps no other back. an invocation that wasn't settled is an exit 1, so that its
  *   gate keeps its file for the next try. any other is tried again by itself, so it is only named
+ * .note = a line that can't be read is as a job that failed: an exit 1 for an invocation's, whose file is kept and
+ *   tried again `settleTries` times at most. for any other the gate keeps none, and an exit 1 would have it settle
+ *   a sound invocation beside it once more
  * .note = on a box with no runtime dir there is no gate either, so there it has only what ran unwatched to record
  */
 export const execMechSettle = async (
@@ -38,10 +41,10 @@ export const execMechSettle = async (
   const { places } = context;
   const tree: MechTreeDir | null =
     places.runtime === null ? null : { ...places.tree, dir: places.runtime };
-  const { jobs, unknown } = asMechSettleJobs(input);
+  const { jobs, unread, unknown } = asMechSettleJobs(input);
   const getOverhead = genMechOverheadMeter();
   const attempt = async (
-    of: string,
+    job: { of: string },
     work: () => Promise<void>,
   ): Promise<'done' | 'failed'> => {
     try {
@@ -50,13 +53,17 @@ export const execMechSettle = async (
     } catch (error) {
       const why = error instanceof Error ? error.message : String(error);
       context.warn(
-        `💥 MalfunctionError: ${of} was not settled\n   └─ ${why}\n`,
+        `💥 MalfunctionError: ${job.of} was not settled\n   └─ ${why}\n`,
       );
       return 'failed';
     }
   };
   for (const line of unknown)
     context.warn(`🌙 a newer gate's job, passed over: ${line}\n`);
+  for (const { line } of unread)
+    context.warn(
+      `💥 MalfunctionError: a job that can't be read was not settled\n   └─ ${line}\n`,
+    );
 
   // what is owed of each invocation
   const said: string[] = [];
@@ -66,10 +73,10 @@ export const execMechSettle = async (
 
   // .note = deliberate mutation: each job may add to what is said, to the boxes to read, and to these two
   let isDue = jobs.some((job) => job.kind === 'ledger');
-  let exit: 0 | 1 = 0;
+  let exit: 0 | 1 = unread.some((one) => one.kind === 'invocation') ? 1 : 0;
   for (const job of jobs) {
     if (job.kind !== 'invocation') continue;
-    const did = await attempt(job.slug, async () => {
+    const did = await attempt({ of: job.slug }, async () => {
       if (!tree)
         throw new MalfunctionError('no runtime dir here, so none of its file', {
           hint: 'a gate runs this one. it needs $XDG_RUNTIME_DIR',
@@ -107,7 +114,7 @@ export const execMechSettle = async (
   // and what no caller waits on: a hook that no gate watched is over, and a stop tells of its notice
   for (const job of jobs) {
     if (job.kind !== 'unwatched') continue;
-    await attempt(job.skill, async () => {
+    await attempt({ of: job.skill }, async () => {
       const { check } = setMechInvocationUnwatchedOver(
         { ...job, now: getNow() },
         places,
@@ -118,7 +125,7 @@ export const execMechSettle = async (
   if (!tree) return { exit };
 
   for (const skill of keepers)
-    await attempt(`the box of ${skill}`, async () => {
+    await attempt({ of: `the box of ${skill}` }, async () => {
       const { genContextMechKeeper } = await import(
         '@src/domain.operations/mech/keepers/genContextMechKeeper'
       );
@@ -135,11 +142,11 @@ export const execMechSettle = async (
       isDue = isDue || (settled?.breaches.length ?? 0) > 0;
     });
   if (isDue)
-    await attempt('the ledger', async () => {
+    await attempt({ of: 'the ledger' }, async () => {
       await setMechLedgerWithinCap({ now: getNow() }, { tree });
     });
   if (getFileStatOrNull({ path: join(tree.dir, 'unwritten') }))
-    await attempt('a marker that waits for its disk', async () => {
+    await attempt({ of: 'a marker that waits for its disk' }, async () => {
       await setMechQuarantineOrdersUnwritten({}, { tree });
     });
 
@@ -148,7 +155,7 @@ export const execMechSettle = async (
     job.kind === 'awake' ? job.widths : [],
   );
   if (widths.length > 0)
-    await attempt('an event that waits for a place', async () => {
+    await attempt({ of: 'an event that waits for a place' }, async () => {
       const { setMechSocksWantedAwake } = await import(
         '@src/domain.operations/mech/triggs/socks/setMechSocksWantedAwake'
       );

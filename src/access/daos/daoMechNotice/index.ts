@@ -1,3 +1,4 @@
+import { toMillisecondsSinceEpoch } from 'iso-time';
 import { z } from 'zod';
 
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
@@ -115,6 +116,7 @@ const getAllDirs = (input: {
  *
  * .note = a `struck` mark ends in its newest invocation: a stop that takes away the one it told never takes
  *   one that landed meanwhile (F240)
+ * .note = a `process-outside` one ends in its time, for the same reason: two calls of one keeper may end at once
  */
 const asNameOfNotice = (input: { notice: MechNotice }): string => {
   const { notice } = input;
@@ -122,6 +124,8 @@ const asNameOfNotice = (input: { notice: MechNotice }): string => {
   if (notice.kind === 'invocation-unwatched')
     return `${notice.kind}.${asPathSegmentOfUri({ uri: `${notice.clone ?? '-'} ${notice.skill}` })}`;
   const about = `${notice.kind}.${asPathSegmentOfUri({ uri: notice.skill })}`;
+  if (notice.kind === 'process-outside')
+    return `${about}.${toMillisecondsSinceEpoch(notice.occurredAt)}`;
   if (notice.kind !== 'struck') return about;
   const trigg8 = asFnv64Hex({ text: notice.trigg }).slice(0, 8);
   return `${about}.${trigg8}.${notice.invocations.at(-1)}`;

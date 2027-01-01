@@ -1,3 +1,4 @@
+import { type IsoTimeStamp, subDuration } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { endClonesBakedIn } from '@/blackbox/.test/infra/endClonesBakedIn';
@@ -7,6 +8,7 @@ import {
   genTestRepoOfMechs,
 } from '@/blackbox/.test/infra/genTestRepoOfMechs';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
+import { setMechInvocationAged } from '@/blackbox/.test/infra/setMechInvocationAged';
 import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
 
 import { chmodSync, existsSync, rmSync, symlinkSync } from 'node:fs';
@@ -179,6 +181,7 @@ describe('roles.triggs.socks.acceptance', () => {
           expect({ cause, exit: said.exit }).toEqual({ cause, exit: 2 });
           expect(said.stdout).toContain(`"refused":"${cause}"`);
           expect(said.stderr).toContain('not kept');
+          expect(repo.asPlain(said.stderr)).toMatchSnapshot(cause);
         }
         const causes = repo
           .getAllRecords()
@@ -271,6 +274,7 @@ describe('roles.triggs.socks.acceptance', () => {
         expect(said.exit).toEqual(2);
         expect(said.stdout).toContain('"refused":"quarantined"');
         expect(said.stderr).toContain('rhx roles mech quarantine del');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
         expect(await sock.statusOf('gh:4')).toContain('kept');
       });
       then('its lift serves the one that waited, with no new one', async () => {
@@ -671,6 +675,7 @@ describe('roles.triggs.socks.acceptance', () => {
         const words = await getStopWords('000000000011');
         expect(words).toContain('2 events failed');
         expect(words).toContain(`rhx del ${SOCK} --status failed`);
+        expect(repo.asPlain(words)).toMatchSnapshot();
         await expectRefused('gh:new');
         await peer.letGo();
       });
@@ -738,6 +743,7 @@ describe('roles.triggs.socks.acceptance', () => {
       expect(said).toMatchObject({ exit: 1, stdout: '' });
       expect(said.stderr).toContain('not known to be kept');
       expect(said.stderr).toContain('send it again');
+      expect(repo.asPlain(said.stderr)).toMatchSnapshot();
     };
 
     when('[t0] its event can’t be written to disk', () => {
@@ -777,6 +783,102 @@ describe('roles.triggs.socks.acceptance', () => {
           '{"kept":"gh:4"}',
         );
         await sock.untilIt('gh:4', 'served');
+      });
+    });
+  });
+
+  given('[case8] events that wait for longer than ten minutes', () => {
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'triggs-socks-wait',
+        skills: { 'git.review': GIT_REVIEW },
+        mech: asMech({}),
+      });
+      expect((await made.rhx(['init'])).exit).toEqual(0);
+      return made;
+    });
+    afterAll(() => repo.teardown());
+    const sock = asSockOf(() => repo);
+
+    /**
+     * the first stop of a turn
+     *
+     * .note = while the role is full, each says that a hook of that role was skipped. so one that refuses naught is
+     *   known by its exit, and not by an empty stderr
+     */
+    const stop = (session: string): Promise<CliSaid> =>
+      repo.fire('Stop', {
+        session_id: `e1a7c0de-0000-4000-8000-${session}`,
+        stop_hook_active: false,
+      });
+
+    /** its slug and its age are by the box */
+    const asAgeless = (words: string): string =>
+      repo
+        .asPlain(words)
+        .replace(/· [\dwdhms. ]+ so far/g, '· <age> so far')
+        .replace(/\b[0-9a-f]{8}-\d+-\d+\b/g, '<slug>');
+
+    /** no test can wait that long, so the event's own file says that it came eleven minutes before it did */
+    const setCameEarlier = (exid: string): void => {
+      const path = `.agent/.socks/github.events.ledger/tree/${exid.replace(':', '%3A')}.json`;
+      const event: { observedAt: IsoTimeStamp } = JSON.parse(repo.read(path));
+      const observedAt = subDuration(event.observedAt, { minutes: 11 });
+      repo.put(path, [JSON.stringify({ ...event, observedAt })]);
+    };
+
+    when('[t0] one waits for a place in its role', () => {
+      then('a stop tells of it only past ten minutes', async () => {
+        const peer = await sock.takePlace();
+        await sock.send('gh:1');
+        await sock.untilIt('gh:1', 'role-full');
+        const early = await stop('000000000021');
+        expect(early.exit).not.toEqual(2);
+        expect(early.stderr).not.toContain('not served');
+        setCameEarlier('gh:1');
+        const late = await stop('000000000022');
+
+        // let go before it is judged, so that a word amiss leaves no one in that place
+        await peer.letGo();
+        expect(late.exit).toEqual(2);
+        expect(late.stderr).toContain('1 event not served');
+        expect(late.stderr).toContain("its role's width");
+        expect(asAgeless(late.stderr)).toMatchSnapshot();
+      });
+      then('once it is served, no stop does', async () => {
+        await sock.untilIt('gh:1', 'served');
+        const said = await stop('000000000023');
+        expect(said).toMatchObject({ exit: 0, stderr: '' });
+      });
+    });
+
+    when('[t1] one is at work for eleven minutes, with no wall', () => {
+      then('a stop tells of it only once one waits behind it', async () => {
+        for (const name of ['up', 'go'])
+          rmSync(join(repo.gitroot, name), { force: true });
+        await sock.send('gh:linger');
+        await getUntilSoWithin(() => repo.read('up') !== '');
+        setMechInvocationAged({
+          ...{ gitroot: repo.gitroot, trigg: SOCK },
+          by: 'PT11M',
+        });
+
+        // its own event isn't served yet either, and that one doesn't wait
+        const alone = await stop('000000000024');
+        expect(alone.exit).not.toEqual(2);
+        expect(alone.stderr).not.toContain('time.wall');
+        await sock.send('gh:behind');
+        const late = await stop('000000000025');
+        expect(late.exit).toEqual(2);
+        expect(late.stderr).toContain('no time.wall');
+        expect(late.stderr).toContain('1 event behind it');
+        expect(asAgeless(late.stderr)).toMatchSnapshot();
+      });
+      then('once it is over, no stop does', async () => {
+        repo.put('go', []);
+        await sock.untilIt('gh:behind', 'served');
+        const said = await stop('000000000026');
+        expect(said).toMatchObject({ exit: 0, stderr: '' });
       });
     });
   });

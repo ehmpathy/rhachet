@@ -1,10 +1,14 @@
+import type { IsoTimeStamp } from 'iso-time';
+
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asMechQuarantineRefusedText } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefusedText';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 
+import { asMechInTheWayNodes } from './asMechInTheWayNodes';
 import { asMechOutcomeText } from './asMechOutcomeText';
+import { getAllMechInvocationsInTheWay } from './getAllMechInvocationsInTheWay';
 
 /**
  * .what = what a caller is told of an outcome that no settler has a word on: turned away, cut short, or lost
@@ -17,11 +21,16 @@ export const asMechInvocationToldText = (
     trigg: string;
     clone: string | null;
     outcome: MechInvocationOutcome;
+    now: IsoTimeStamp;
   },
   context: { tree: string; runtime: string | null },
 ): string | null => {
-  const { skill, trigg, outcome } = input;
+  const { skill, trigg, outcome, now } = input;
   const { tree } = context;
+  const home = getOneRoleHomeRepo({
+    ref: { repo: asMechOfAddress({ address: skill })?.repo ?? '.this' },
+    gitroot: tree,
+  });
   const isQuarantined =
     outcome.how === 'refused' && outcome.cause === 'quarantined';
 
@@ -29,13 +38,18 @@ export const asMechInvocationToldText = (
   const [marker] = isQuarantined
     ? getAllMechQuarantineOrdersInReach(input, context)
     : [];
-  if (marker) {
-    const mech = asMechOfAddress({ address: skill });
-    const home = getOneRoleHomeRepo({
-      ref: { repo: mech?.repo ?? '.this' },
-      gitroot: tree,
-    });
+  if (marker)
     return asMechQuarantineRefusedText({ skill, trigg, tree, marker, home });
-  }
-  return asMechOutcomeText({ skill, trigg, outcome, report: null });
+  const alive = getAllMechInvocationsInTheWay(
+    { skill, slug: null, outcome, now },
+    context,
+  );
+  return asMechOutcomeText({
+    skill,
+    trigg,
+    outcome,
+    report: null,
+    home,
+    inTheWay: asMechInTheWayNodes({ alive, now }),
+  });
 };

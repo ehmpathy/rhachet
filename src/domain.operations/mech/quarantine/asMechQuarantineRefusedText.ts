@@ -9,10 +9,10 @@ import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asM
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
 import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/text/asMechFixAboutOfStrike';
 import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
+import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
 import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
 
-import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
 import { asMechQuarantineRefuser } from './asMechQuarantineRefuser';
 
 /**

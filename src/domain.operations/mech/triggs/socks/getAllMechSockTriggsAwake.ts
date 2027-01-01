@@ -27,7 +27,7 @@ export const getAllMechSockTriggsAwake = (
     .filter(({ trigg }) => trigg === input.trigg);
   const alive = getAllMechInvocationsAlive({ runtime });
   return own
-    .filter(({ trigg8, trigg, skill, role }) => {
+    .filter(({ trigg8, skill, role }) => {
       const names = wanted.filter((one) => one.trigg8 === trigg8);
       if (names.length === 0) return false;
       const isOver = names.some(
@@ -35,9 +35,9 @@ export const getAllMechSockTriggsAwake = (
           invocation !== null && !alive.some(({ slug }) => slug === invocation),
       );
       if (isOver) return true;
-      const open = getAllMechRoomLeft({ skill, trigg, role }, tree).flatMap(
-        ({ width, free }) =>
-          free === 0 ? [] : [asPathSegmentOfUri({ uri: width })],
+      const ask = { skill, trigg: input.trigg, role };
+      const open = getAllMechRoomLeft(ask, tree).flatMap(({ width, free }) =>
+        free === 0 ? [] : [asPathSegmentOfUri({ uri: width })],
       );
       return names.some(
         ({ invocation, segment }) =>

@@ -62,26 +62,30 @@ const asSkillRunFrame = (input: { skill: RoleSkillFound }): string =>
  * .why = a hook's stdout is its verdict, and claude reads a json there only where naught is ahead of it. its
  *   dispatcher has named the hook by then (F253)
  *
- * .note = what says whether it is in a hook is loaded only where the name is set: each `rhx` pays for the rest
  */
-const emitRunFrame = (input: { frame: string }): void => {
-  if (process.env[MECH_ENV_KEYS.hook] && isInsideHook()) return;
+const emitRunFrame = (input: {
+  frame: string;
+  askedBy: 'caller' | 'hook';
+}): void => {
+  if (input.askedBy === 'hook') return;
   console.log(``);
   console.log(input.frame);
   console.log(``);
 };
 
 /**
- * .what = whether this run is inside a hook of a brain's
- * .why = its module is loaded here alone, so that no other `rhx` pays for it
+ * .what = who asked for this run: a hook of a brain's, or any other caller
+ * .why = a hook's words reach a brain by its dispatcher, so the two are told differently
  *
+ * .note = the module that says so is loaded only where the name is set, so that no other `rhx` pays for it
  * .note = `require` has no type of its own, so the cast names the very module it loads
  */
-const isInsideHook = (): boolean => {
+const getOneRunAsker = (): 'caller' | 'hook' => {
+  if (!process.env[MECH_ENV_KEYS.hook]) return 'caller';
   const { getOneHookOfInvoker } =
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     require('@src/domain.operations/mech/invocation/getOneHookOfInvoker') as typeof import('@src/domain.operations/mech/invocation/getOneHookOfInvoker');
-  return getOneHookOfInvoker().hook !== null;
+  return getOneHookOfInvoker().hook === null ? 'caller' : 'hook';
 };
 
 /**
@@ -99,7 +103,10 @@ const performRunViaInitMode = (input: {
   });
 
   // log which init will run
-  emitRunFrame({ frame: asRoleFileRunFrame({ ...init, dir: 'inits' }) });
+  emitRunFrame({
+    frame: asRoleFileRunFrame({ ...init, dir: 'inits' }),
+    askedBy: getOneRunAsker(),
+  });
 
   // get all args after 'run' for passthrough
   const rawArgs = getRawArgsAfterRun();
@@ -116,14 +123,16 @@ const performRunViaCommandMode = (input: {
   opts: { skill: string; repo?: string; role?: string };
 }): void => {
   // discover skill via .agent/ dirs
+  const askedBy = getOneRunAsker();
   const skill = findUniqueSkillExecutable({
     slugRepo: input.opts.repo,
     slugRole: input.opts.role,
     slugSkill: input.opts.skill,
+    askedBy,
   });
 
   // log which skill will run
-  emitRunFrame({ frame: asSkillRunFrame({ skill }) });
+  emitRunFrame({ frame: asSkillRunFrame({ skill }), askedBy });
 
   // get all args after 'run' for passthrough
   const rawArgs = getRawArgsAfterRun();
@@ -264,6 +273,7 @@ export const invokeRun = ({ program }: { program: Command }): void => {
                   slugRepo: opts.repo,
                   slugRole: opts.role,
                   slugSkill: opts.skill!,
+                  askedBy: getOneRunAsker(),
                 });
                 console.error(``);
                 console.error(asSkillRunFrame({ skill }));

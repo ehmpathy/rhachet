@@ -1,5 +1,19 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`asMechBreachText given: [case1] a breach when: it is a width that is full, of one that hangs and one just begun then: it says what, how much, whose, and the cure 1`] = `
+"✋ ConstraintError: wax.board has 2 invocations live, as many as its budget allows
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = proc.width TASK 2 · at work TASK 2
+   ├─ 2 have that room, the oldest first
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 00], 1m 2s
+   │  └─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 01], 2s
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: call it once and share the result in surfschool/roles; see rhx roles mech cost --skill wax.board
+      └─ raise proc.width in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
 exports[`asMechBreachText given: [case1] a breach when: it is its first strike, of a package then: it says what, how much, whose, and the cure 1`] = `
 "✋ ConstraintError: wax.board was cancelled at its budget
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board

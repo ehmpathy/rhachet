@@ -1,3 +1,5 @@
+import { asIsoTimeStamp } from 'iso-time';
+
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
@@ -32,7 +34,10 @@ describe('what a report says of a keeper', () => {
   test('statistics: one that is up is in its sum, where no one invoked it in the span', () => {
     const nodes = asMechStatisticsReadout({
       by: 'skill',
+      scope: 'tree',
+      now: asIsoTimeStamp('2026-12-29T14:00:00.000Z'),
       statistics: {
+        alive: [],
         ranked: [],
         keptUp: [{ skill: WAX, time: { cpu: 'PT10S' } }],
         filled: [

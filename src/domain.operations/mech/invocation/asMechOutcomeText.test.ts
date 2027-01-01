@@ -1,8 +1,12 @@
+import { asIsoTimeStamp } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
+import { genSampleMechAlives } from '@src/.test/assets/genSampleMechAlives';
 import { genSampleMechReport } from '@src/.test/assets/genSampleMechReport';
+import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 
+import { asMechInTheWayNodes } from './asMechInTheWayNodes';
 import { asMechOutcomeText } from './asMechOutcomeText';
 
 const getText = (outcome: MechInvocationOutcome): string | null =>
@@ -11,6 +15,11 @@ const getText = (outcome: MechInvocationOutcome): string | null =>
     trigg: 'call',
     outcome,
     report: genSampleMechReport(),
+    home: { kind: 'package', from: 'surfschool/roles' },
+    inTheWay: asMechInTheWayNodes({
+      alive: genSampleMechAlives({ count: 5 }),
+      now: asIsoTimeStamp('2026-12-29T17:12:00.000Z'),
+    }),
   });
 
 describe('asMechOutcomeText', () => {
@@ -52,7 +61,7 @@ describe('asMechOutcomeText', () => {
     for (const outcome of outcomes)
       when(`it is ${Object.values(outcome).slice(1).join(' ')}`, () => {
         then('it says so, and that it strikes no one', () => {
-          expect(getText(outcome)).toMatchSnapshot();
+          expect(asClockTimesMasked(getText(outcome) ?? '')).toMatchSnapshot();
         });
       });
   });

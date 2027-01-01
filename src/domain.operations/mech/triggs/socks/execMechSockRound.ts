@@ -147,8 +147,8 @@ export const execMechSockRound = async (
     // it took no place after all, so that is the next one's
     const back = { ...plan.free };
     for (const width of pair.widths) {
-      const left = back[width] ?? null;
-      if (left !== null) back[width] = left + 1;
+      const left = back[width];
+      if (typeof left === 'number') back[width] = left + 1;
     }
     plan = asMechSockRoundPlan({
       pairs: plan.wait.flatMap((one) => [one.pair]),

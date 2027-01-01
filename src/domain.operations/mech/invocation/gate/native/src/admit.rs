@@ -18,7 +18,7 @@ use crate::marker::Marker;
 use crate::place::TreeDir;
 use crate::ready::keeps_of;
 use crate::record::Widths;
-use crate::settle::{settle, Job};
+use crate::settle::{wake_unwaited, Job};
 use crate::sources::budgets_now;
 use crate::sys;
 use crate::text::TriggKind;
@@ -193,7 +193,8 @@ impl Door<'_> {
         self.wanted(&self.widths(&budgets, spot), slug)
     }
 
-    /// an event leaves its name first, so whoever leaves a place there from now on has it asked again
+    /// an event leaves its name first, so whoever leaves a place there from now on has it asked again. the caller isn't told yet
+    /// that it is refused, so it waits on no wake of a peer
     fn let_others_know(&self, widths: &[Width; 3], full: usize, kept: Option<usize>) {
         if let (TriggKind::Sock, Some(trigg8)) = (self.ask.kind, &self.ask.trigg8) {
             widths[full].leave_name(self.dir, trigg8);
@@ -207,7 +208,7 @@ impl Door<'_> {
                 .cloned(),
         );
         if let Some(job) = self.wanted(&had, "") {
-            settle(self.dir, self.base, &[job]);
+            wake_unwaited(self.dir, self.base, &job);
         }
     }
 

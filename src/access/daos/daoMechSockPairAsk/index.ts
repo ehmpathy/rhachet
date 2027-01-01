@@ -1,19 +1,12 @@
 import { getAllDirEntriesOrNone } from '@src/infra/filesystem/getAllDirEntriesOrNone';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
-import { asFnv64Hex } from '@src/infra/hash/asFnv64Hex';
 import { setFileAtomic } from '@src/infra/setFileAtomic';
 
 import { join } from 'node:path';
-
-/**
- * .what = a trigg of a sock, and whom its events are for
- */
-export interface MechSockPairAskRef {
-  trigg8: string;
-
-  /** a clone by its whole serial; null for the tree */
-  clone: string | null;
-}
+import {
+  asMechSockPairFileName,
+  type MechSockPairRef,
+} from './asMechSockPairFileName';
 
 /**
  * .what = one word per pair, a new one each time someone asks about its events by an `--again` or a `del`
@@ -28,7 +21,7 @@ export const daoMechSockPairAsk = {
      */
     all: (input: {
       runtime: string;
-    }): { of: (ref: MechSockPairAskRef) => string | null } => {
+    }): { of: (ref: MechSockPairRef) => string | null } => {
       const dir = join(input.runtime, 'asked');
       const words = getAllDirEntriesOrNone({ dir }).flatMap((name) => {
         const word = getFileContentOrNull({ path: join(dir, name) })?.trim();
@@ -36,24 +29,22 @@ export const daoMechSockPairAsk = {
       });
       return {
         of: (ref) =>
-          words.find(({ name }) => name === asPairName(ref))?.word ?? null,
+          words.find(({ name }) => name === asMechSockPairFileName(ref))
+            ?.word ?? null,
       };
     },
   },
   set: {
     /** `runtime` is the worktree's own dir in ram, so no word outlives the files of who was told */
     upsert: (
-      input: MechSockPairAskRef & { runtime: string; word: string },
+      input: MechSockPairRef & { runtime: string; word: string },
     ): void =>
       setFileAtomic(
         {
-          path: join(input.runtime, 'asked', asPairName(input)),
+          path: join(input.runtime, 'asked', asMechSockPairFileName(input)),
           content: `${input.word}\n`,
         },
         { mode: 0o600 },
       ),
   },
 };
-
-const asPairName = (ref: MechSockPairAskRef): string =>
-  asFnv64Hex({ text: `${ref.trigg8} ${ref.clone ?? 'tree'}` });

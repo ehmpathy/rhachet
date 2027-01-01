@@ -45,7 +45,10 @@ describe('findUniqueSkillExecutable', () => {
 
     when('finding by slugSkill only', () => {
       then('returns the unique skill', () => {
-        const result = findUniqueSkillExecutable({ slugSkill: 'init' });
+        const result = findUniqueSkillExecutable({
+          askedBy: 'caller',
+          slugSkill: 'init',
+        });
         expect(result.slug).toBe('init');
         expect(result.repo).toBe('.this');
         expect(result.role).toBe('any');
@@ -55,6 +58,7 @@ describe('findUniqueSkillExecutable', () => {
     when('finding with explicit repo filter', () => {
       then('returns the skill', () => {
         const result = findUniqueSkillExecutable({
+          askedBy: 'caller',
           slugSkill: 'init',
           slugRepo: '.this',
         });
@@ -65,6 +69,7 @@ describe('findUniqueSkillExecutable', () => {
     when('finding with explicit role filter', () => {
       then('returns the skill', () => {
         const result = findUniqueSkillExecutable({
+          askedBy: 'caller',
           slugSkill: 'init',
           slugRole: 'any',
         });
@@ -88,7 +93,10 @@ describe('findUniqueSkillExecutable', () => {
     when('finding nonexistent skill', () => {
       then('error lists available skills', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'nonexistent' }),
+          findUniqueSkillExecutable({
+            askedBy: 'caller',
+            slugSkill: 'nonexistent',
+          }),
         );
         expect(error?.message).toContain('available skills:');
         expect(error?.message).toContain('init');
@@ -98,12 +106,30 @@ describe('findUniqueSkillExecutable', () => {
 
       then('error includes tip about linking roles', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'nonexistent' }),
+          findUniqueSkillExecutable({
+            askedBy: 'caller',
+            slugSkill: 'nonexistent',
+          }),
         );
         expect(error?.message).toContain('tip:');
         expect(error?.message).toContain('npx rhachet roles link');
         expect(error?.message).toContain('--role');
       });
+
+      then(
+        'a hook gets no such tip, since its clone may be denied it',
+        async () => {
+          const error = await getError(() =>
+            findUniqueSkillExecutable({
+              askedBy: 'hook',
+              slugSkill: 'nonexistent',
+            }),
+          );
+          expect(error?.message).toContain('no skill "nonexistent" found');
+          expect(error?.message).toContain('available skills:');
+          expect(error?.message).not.toContain('roles link');
+        },
+      );
     });
   });
 
@@ -118,14 +144,20 @@ describe('findUniqueSkillExecutable', () => {
     when('finding nonexistent skill', () => {
       then('throws error with skill name', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'nonexistent' }),
+          findUniqueSkillExecutable({
+            askedBy: 'caller',
+            slugSkill: 'nonexistent',
+          }),
         );
         expect(error?.message).toContain('no skill "nonexistent" found');
       });
 
       then('error mentions "any linked role"', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'nonexistent' }),
+          findUniqueSkillExecutable({
+            askedBy: 'caller',
+            slugSkill: 'nonexistent',
+          }),
         );
         expect(error?.message).toContain('in any linked role');
       });
@@ -135,6 +167,7 @@ describe('findUniqueSkillExecutable', () => {
       then('error mentions the repo filter', async () => {
         const error = await getError(() =>
           findUniqueSkillExecutable({
+            askedBy: 'caller',
             slugSkill: 'nonexistent',
             slugRepo: '.this',
           }),
@@ -147,6 +180,7 @@ describe('findUniqueSkillExecutable', () => {
       then('error mentions the role filter', async () => {
         const error = await getError(() =>
           findUniqueSkillExecutable({
+            askedBy: 'caller',
             slugSkill: 'nonexistent',
             slugRole: 'any',
           }),
@@ -159,6 +193,7 @@ describe('findUniqueSkillExecutable', () => {
       then('error mentions both filters', async () => {
         const error = await getError(() =>
           findUniqueSkillExecutable({
+            askedBy: 'caller',
             slugSkill: 'nonexistent',
             slugRepo: '.this',
             slugRole: 'any',
@@ -188,14 +223,14 @@ describe('findUniqueSkillExecutable', () => {
     when('finding without disambiguation', () => {
       then('throws error about multiple matches', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'dupe' }),
+          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'dupe' }),
         );
         expect(error?.message).toContain('multiple skills found');
       });
 
       then('error lists all matching locations', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'dupe' }),
+          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'dupe' }),
         );
         expect(error?.message).toContain('role=mechanic');
         expect(error?.message).toContain('role=designer');
@@ -203,7 +238,7 @@ describe('findUniqueSkillExecutable', () => {
 
       then('error suggests disambiguation flags', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'dupe' }),
+          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'dupe' }),
         );
         expect(error?.message).toContain('--repo');
         expect(error?.message).toContain('--role');
@@ -213,6 +248,7 @@ describe('findUniqueSkillExecutable', () => {
     when('disambiguating with slugRole', () => {
       then('returns the correct skill', () => {
         const result = findUniqueSkillExecutable({
+          askedBy: 'caller',
           slugSkill: 'dupe',
           slugRole: 'mechanic',
         });
@@ -243,14 +279,14 @@ describe('findUniqueSkillExecutable', () => {
     when('finding without disambiguation', () => {
       then('throws error about multiple matches', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'common' }),
+          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'common' }),
         );
         expect(error?.message).toContain('multiple skills found');
       });
 
       then('error lists both repos', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'common' }),
+          findUniqueSkillExecutable({ askedBy: 'caller', slugSkill: 'common' }),
         );
         expect(error?.message).toContain('repo=.this');
         expect(error?.message).toContain('repo=ehmpathy');
@@ -260,6 +296,7 @@ describe('findUniqueSkillExecutable', () => {
     when('disambiguating with slugRepo', () => {
       then('returns the correct skill', () => {
         const result = findUniqueSkillExecutable({
+          askedBy: 'caller',
           slugSkill: 'common',
           slugRepo: 'ehmpathy',
         });
@@ -285,7 +322,10 @@ describe('findUniqueSkillExecutable', () => {
 
     when('finding by slugSkill only', () => {
       then('returns the skill from external repo', () => {
-        const result = findUniqueSkillExecutable({ slugSkill: 'deploy' });
+        const result = findUniqueSkillExecutable({
+          askedBy: 'caller',
+          slugSkill: 'deploy',
+        });
         expect(result.slug).toBe('deploy');
         expect(result.repo).toBe('ehmpathy');
         expect(result.role).toBe('mechanic');
@@ -295,6 +335,7 @@ describe('findUniqueSkillExecutable', () => {
     when('finding with explicit external slugRepo', () => {
       then('returns the skill', () => {
         const result = findUniqueSkillExecutable({
+          askedBy: 'caller',
           slugSkill: 'deploy',
           slugRepo: 'ehmpathy',
         });
@@ -306,6 +347,7 @@ describe('findUniqueSkillExecutable', () => {
       then('throws error mentioning the filter', async () => {
         const error = await getError(() =>
           findUniqueSkillExecutable({
+            askedBy: 'caller',
             slugSkill: 'deploy',
             slugRepo: '.this',
           }),
@@ -320,7 +362,10 @@ describe('findUniqueSkillExecutable', () => {
     when('finding any skill', () => {
       then('throws helpful error', async () => {
         const error = await getError(() =>
-          findUniqueSkillExecutable({ slugSkill: 'anything' }),
+          findUniqueSkillExecutable({
+            askedBy: 'caller',
+            slugSkill: 'anything',
+          }),
         );
         expect(error?.message).toContain('no skill "anything" found');
       });

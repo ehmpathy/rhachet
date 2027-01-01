@@ -4,7 +4,7 @@ import {
   genSampleMechTriggDeclared,
   genSampleMechTriggInstalled,
 } from '@src/.test/assets/genSampleMechTriggs';
-import { asMechTreeOfUnitText } from '@src/domain.operations/mech/sum/asMechTreeOfUnitText';
+import { asMechTreeOfUnitText } from '@src/domain.operations/mech/tree/asMechTreeOfUnitText';
 
 import { asMechTriggsOfUnitText } from './asMechTriggsOfUnitText';
 import { asMechUnitsOfTriggs } from './asMechUnitsOfTriggs';

@@ -37,10 +37,13 @@ const asThrough = (node: string): string[] => [
 ];
 
 /** once now, and once more each so many seconds, till the span is over */
-const callEach = async (every: number, call: () => void): Promise<void> => {
-  for (let at = 0; at < SPAN_S; at += every) {
-    call();
-    await new Promise((done) => setTimeout(done, every * 1000));
+const callEach = async (input: {
+  every: number;
+  call: () => void;
+}): Promise<void> => {
+  for (let at = 0; at < SPAN_S; at += input.every) {
+    input.call();
+    await new Promise((done) => setTimeout(done, input.every * 1000));
   }
 };
 
@@ -65,18 +68,24 @@ const useReplay = (input: { slug: string; does: string; every: number }) =>
     const calls: Promise<MechGateSaid>[] = [];
     const unwatched: ChildProcess[] = [];
     await Promise.all([
-      callEach(input.every, () => {
-        calls.push(
-          gate.invoke({ does: input.does, through: asThrough(ours.node) }),
-        );
+      callEach({
+        every: input.every,
+        call: () => {
+          calls.push(
+            gate.invoke({ does: input.does, through: asThrough(ours.node) }),
+          );
+        },
       }),
-      callEach(input.every, () => {
-        const [program = 'bash', ...words] = asThrough(bare.node);
-        unwatched.push(
-          spawn(program, [...words, 'bash', '-c', input.does], {
-            stdio: 'ignore',
-          }),
-        );
+      callEach({
+        every: input.every,
+        call: () => {
+          const [program = 'bash', ...words] = asThrough(bare.node);
+          unwatched.push(
+            spawn(program, [...words, 'bash', '-c', input.does], {
+              stdio: 'ignore',
+            }),
+          );
+        },
       }),
     ]);
     const said = await Promise.all(calls);

@@ -1,5 +1,9 @@
+import type { IsoTimeStamp } from 'iso-time';
+
+import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import type { MechWatchCost } from '@src/domain.objects/mech/MechWatchCost';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
+import { asMechAliveText } from '@src/domain.operations/mech/text/asMechAliveText';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
 import { asCountText } from '@src/utils/asCountText';
@@ -21,15 +25,31 @@ const MOST_SHOWN = 20;
 const MOST_PARTS_SHOWN = 5;
 
 /**
- * .what = who spent the most, as branches; then what the keepers kept up, who filled each sum, and the watch
+ * .what = who is alive now, as branches; then who spent the most, what the keepers kept up, who filled each sum, and
+ *   the watch
  */
 export const asMechStatisticsReadout = (input: {
   by: MechStatisticsBy;
   statistics: MechStatistics;
+  scope: MechScope['kind'];
+  now: IsoTimeStamp;
 }): TreeNode[] => {
-  const { by, statistics } = input;
-  const { ranked, keptUp, filled, watch } = statistics;
+  const { by, statistics, scope, now } = input;
+  const { alive, ranked, keptUp, filled, watch } = statistics;
   return [
+    ...(alive.length > 0
+      ? [
+          {
+            text: 'alive now, and on no record yet, the oldest first',
+            below: asShown({
+              nodes: alive.flatMap((one) => [
+                `${asMechAliveText({ one, now })}${scope === 'grove' ? ` · in ${one.tree}` : ''}`,
+              ]),
+              most: MOST_SHOWN,
+            }),
+          },
+        ]
+      : []),
     ...(ranked.length > 0
       ? [
           {

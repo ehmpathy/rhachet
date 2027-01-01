@@ -1,11 +1,14 @@
 import { asIsoTimeStamp } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
+import { genSampleMechAlives } from '@src/.test/assets/genSampleMechAlives';
 import { genSampleMechReport } from '@src/.test/assets/genSampleMechReport';
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
+import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 
 import { asMechBreachText, type MechBreachTold } from './asMechBreachText';
+import { asMechInTheWayNodes } from './asMechInTheWayNodes';
 
 const BURN = 'skill://repo=surfschool/role=surfer/skill=wax.board';
 const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
@@ -23,6 +26,7 @@ const getText = (ask: Partial<Ask> & Pick<Ask, 'told'>): string =>
     reach: { tree: '/a/tree', clone: null },
     report: REPORT,
     procs: [],
+    inTheWay: [],
     ...ask,
   });
 
@@ -126,6 +130,26 @@ describe('asMechBreachText', () => {
         },
       ],
       [
+        'a width that is full, of one that hangs and one just begun',
+        {
+          report: null,
+          told: {
+            breach: {
+              kind: 'invocation',
+              key: 'proc.width',
+              used: 'TASK 2',
+              limit: { value: 'TASK 2', from: 'skill' },
+            },
+            also: [],
+            strike: COUNTED,
+          },
+          inTheWay: asMechInTheWayNodes({
+            alive: genSampleMechAlives({ count: 2 }),
+            now: asIsoTimeStamp('2026-12-29T14:01:02.000Z'),
+          }),
+        },
+      ],
+      [
         'one that the disk would not take',
         {
           told: {
@@ -143,7 +167,7 @@ describe('asMechBreachText', () => {
     for (const [title, ask] of cases)
       when(`it is ${title}`, () => {
         then('it says what, how much, whose, and the cure', () => {
-          expect(getText(ask)).toMatchSnapshot();
+          expect(asClockTimesMasked(getText(ask))).toMatchSnapshot();
         });
       });
   });

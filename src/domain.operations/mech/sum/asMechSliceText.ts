@@ -1,7 +1,6 @@
 import type { MechBudgetValues } from '@src/domain.objects/mech/MechBudgetKey';
+import { asMechTreeLine } from '@src/domain.operations/mech/tree/asMechTreeLine';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
-
-import { asMechTreeLine } from './asMechTreeLine';
 
 /**
  * .what = the keys that systemd keeps on a slice

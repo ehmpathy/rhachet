@@ -10,7 +10,7 @@ import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
 import { daoMechKindsLeftOut } from '@src/access/daos/daoMechKindsLeftOut';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
-import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
+import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { delAllSystemdUnits } from '@src/infra/systemd/delAllSystemdUnits';
 import { getAllSystemdUnits } from '@src/infra/systemd/getAllSystemdUnits';
 
