@@ -3,10 +3,11 @@
 #![forbid(unsafe_code)]
 
 use std::convert::Infallible;
-use std::fs::{File, OpenOptions};
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::os::fd::{AsFd, AsRawFd, OwnedFd, RawFd};
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::time::Duration;
 
@@ -26,6 +27,9 @@ pub const HEARD: [i32; 6] = [
 
 /// how long one that was told no has to end by itself
 const NO_WAIT: Duration = Duration::from_secs(1);
+/// how long a shell that was just started has to get to its pipe, and how far apart it is looked at. a busy box takes its time
+const ASLEEP_WAIT: Duration = Duration::from_secs(5);
+const LOOK_AGAIN: Duration = Duration::from_millis(1);
 
 /// what an invocation that the gate starts begins with
 pub struct Program {
@@ -116,6 +120,31 @@ pub fn tell(pipe: &Path, word: Go) -> io::Result<File> {
     };
     pipe.write_all(&word)?;
     Ok(pipe)
+}
+
+/// wait till that shell is asleep on its pipe. a gate may be up sooner than the shell has put its own two files in place, and
+/// what is read of its files by then is its parent's: a guard's reason would count as a write of its own
+pub fn wait_asleep(pid: i32, pipe: &Path) {
+    let number = |path: &Path| {
+        fs::metadata(path)
+            .ok()
+            .and_then(|stat| Some((stat.dev(), stat.ino())))
+    };
+    let (Some(asleep_on), Ok(over)) = (number(pipe), sys::pidfd_of(pid)) else {
+        return;
+    };
+    let until = sys::awake_ns() + ASLEEP_WAIT.as_nanos() as u64;
+    while sys::awake_ns() < until {
+        let is_asleep = fs::read_dir(format!("/proc/{pid}/fd"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .any(|open| number(&open.path()) == Some(asleep_on));
+        // it is asleep, or it is over
+        if is_asleep || sys::wait_any(&[(over.as_raw_fd(), sys::READABLE)], Some(LOOK_AGAIN))[0] {
+            return;
+        }
+    }
 }
 
 /// one that may not run: it ends by itself, and once it has, it has read why

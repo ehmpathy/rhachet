@@ -236,7 +236,12 @@ export const genSampleMechGate = async (input: {
   };
 
   /** a hook, as the dispatcher runs one: its shell is asleep on a pipe, and the gate joins it from outside */
-  const joinHook = (ask: MechGateAsk): MechHookJoined => {
+  const joinHook = (
+    ask: MechGateAsk & {
+      /** what its shell does before it is asleep, as bash has it */
+      first?: string;
+    },
+  ): MechHookJoined => {
     const began = Date.now();
     const env = { ...envOfOwn, ...ask.env };
     const go = join(genTempDir({ slug: `${input.slug}-pipes` }), 'go');
@@ -245,10 +250,11 @@ export const genSampleMechGate = async (input: {
       'bash',
       [
         '-c',
-        'read -r word by < "$0"; case "$word" in go) eval "$1" ;; fence) exec "$2" fence --by "$by" -- bash -c "$1" ;; keep) exec "$2" keep --as "$by" -- bash -c "$1" ;; esac',
+        'eval "$3"; read -r word by <> "$0"; case "$word" in go) eval "$1" ;; fence) exec "$2" fence --by "$by" -- bash -c "$1" ;; keep) exec "$2" keep --as "$by" -- bash -c "$1" ;; esac',
         go,
         ask.does,
         gate,
+        ask.first ?? '',
       ],
       { cwd: repo.gitroot, env, stdio: ['ignore', 'pipe', 'ignore'] },
     );

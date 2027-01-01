@@ -4,9 +4,10 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
 "🔭 search for linked roles with hooks...
 
 💥 MalfunctionError: 1 hook discovery error
-   └─ ✗ surfschool/surfer [load]: Error: Cannot find module 'rhachet-roles-surfschool'
-Require stack:
-- <tree>/package.json
+   └─ ✗ surfschool/surfer [load]
+      ├─ rhachet-roles-surfschool is not installed here
+      ├─ meanwhile, it has no hooks, since package.json does not ask for it; those of each sound role bind
+      └─ fix = ask for it in package.json, then pnpm install; or drop the role, by rhx init --roles -surfer
 
 🔭 found the hooks of the rest
    ├─ .this/any
@@ -135,7 +136,7 @@ exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs 
 🔧 init
    ├─ mechs = hooks, crons, socks
    ├─ cron://P1W
-   │  └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
+   │  └─ skill://repo=.this/role=any/skill=tide.log · taken away, since .agent/budget.mech.yml forbids it here
    ├─ 1 trigg is as before
    └─ cron://P1W is forbidden here · 1 left out
       ├─ reason = the lagoon is closed

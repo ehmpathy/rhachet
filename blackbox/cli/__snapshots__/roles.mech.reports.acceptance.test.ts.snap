@@ -68,6 +68,34 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 "
 `;
 
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t3] statistics is asked then: who used the most, and what the watch itself did 1`] = `
+"⚡ roles mech statistics --by skill
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 24h, since __TIMESTAMP__
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ by skill, the most cpu first
+   │  ├─ skill://repo=.this/role=any/skill=nap.long · cpu <span> · wall <span> · 1 invocation · depth <quant> · 1 strike
+   │  │  └─ call
+   │  ├─ skill://repo=.this/role=any/skill=say.hello · cpu <span> · wall <span> · 2 invocations · depth <quant>
+   │  │  └─ call
+   │  ├─ skill://repo=.this/role=any/skill=wax.board · cpu <span> · wall <span> · 1 invocation · depth <quant>
+   │  │  └─ call
+   ├─ in the sum of this repo, the most ram first
+   │  ├─ skill://repo=.this/role=any/skill=nap.long · ram <quant> at most · 1 invocation
+   │  ├─ skill://repo=.this/role=any/skill=say.hello · ram <quant> at most · 2 invocations
+   │  ├─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
+   ├─ in the sum of role .this/any, the most ram first
+   │  ├─ skill://repo=.this/role=any/skill=nap.long · ram <quant> at most · 1 invocation
+   │  ├─ skill://repo=.this/role=any/skill=say.hello · ram <quant> at most · 2 invocations
+   │  ├─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
+   └─ the watch itself · cpu <span> · <share> of this box's cpu · ram <quant> at most
+      ├─ invocations that ended well = <span> · 3 records
+      ├─ strikes, cuts, and hooks with no gate = <span> · 1 record
+      ├─ it ended 1 invocation, which had <quant>, ram <quant>, and depth <quant> in use
+      └─ had those gone on as they were, they would have burned that cpu again in <span>
+"
+`;
+
 exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t4] the ledger is asked then: a line per call, and it is picked by skill 1`] = `
 "⚡ roles mech ledger
    ├─ scope = tree, <tree> · --scope grove reads every one on this box

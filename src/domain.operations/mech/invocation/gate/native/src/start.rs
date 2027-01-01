@@ -17,7 +17,7 @@ use crate::budgets::{Key, Limits};
 use crate::cgroup::{base_of, path_of, Node};
 use crate::disk::{Disk, FenceOf, Whose};
 use crate::fence::{self, Fence};
-use crate::first::{exit_told, tell, turn_away, First, Go, Kin, Program, HEARD};
+use crate::first::{exit_told, tell, turn_away, wait_asleep, First, Go, Kin, Program, HEARD};
 use crate::hook::Under;
 use crate::inside::{call_out, exit_told_by, Caller};
 use crate::invoker::Invoker;
@@ -196,6 +196,12 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     unkept.extend(own.cap(&limits));
     unkept.extend(keep_caps(&spot.sums, &mut children));
     let own_dir = own_dir_of(&ask.mech, &dir);
+    // which files a hook was handed matters to a disk key, and to what a keeper's words are given back to
+    if let Way::Join { pid, go } = &way {
+        if limits.has_disk() || keeps == Keeps::Up {
+            wait_asleep(*pid, go);
+        }
+    }
     let mut disk = None;
     let mut calls = None;
     let mut temp = None;

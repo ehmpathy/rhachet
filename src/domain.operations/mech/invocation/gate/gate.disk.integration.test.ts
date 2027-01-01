@@ -231,6 +231,21 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill('b', 3)}`,
         ).toMatchObject(fullOf('iron.disk.size'));
       });
     });
+    when(
+      '[t2] as a hook, its shell is slow to open the file for its words',
+      () => {
+        then('what it says there is no write of its own', async () => {
+          const out = join(gate.repo.gitroot, 'slow.txt');
+          const hook = gate.joinHook({
+            first: `sleep 0.5; exec > '${out}'`,
+            does: 'echo no swim today; exit 2',
+          });
+          expect((await hook.said).verdicts).toEqual(['began', 'ended']);
+          expect(await hook.shellOver).toEqual({ exit: 2, signal: null });
+          expect(readFileSync(out, 'utf8')).toEqual('no swim today\n');
+        });
+      },
+    );
   });
 
   given('[case3] a skill with a rate alone', () => {

@@ -610,6 +610,8 @@ describe('hooks.dispatch.mech.acceptance', () => {
           expect(isRefused(one)).toEqual(true);
           expect(asWords(one)).toContain('note.slow');
         }
+        expect(asWords(said.first)).toContain('strike = 1 of 3 in 1h');
+        expect(asWords(said.second)).toContain('strike = 2 of 3 in 1h');
         expect(getDelCall(asWords(said.first))).toEqual('');
         expect(getDelCall(asWords(said.third))).toContain('note.slow');
         expect(repo.asPlain(asWords(said.first))).toMatchSnapshot();
@@ -986,15 +988,29 @@ describe('hooks.dispatch.mech.acceptance', () => {
     });
 
     when('[t1] a mod here mends it', () => {
-      then('an edit of the mod passes, and then the mended one judges', async () => {
-        const mend = await repo.fire(
-          'PreToolUse',
-          asEditCall(join(repo.gitroot, MOD, 'skills', 'guard.tide.sh')),
-        );
-        expect(mend.exit).toEqual(0);
-        mkdirSync(join(repo.gitroot, MOD, 'skills'), { recursive: true });
-        repo.put(join(MOD, 'boot.yml'), ['of: surfschool/surfer@1.0.0']);
-        repo.putSkill('guard.tide', asGuard('swim'), MOD);
+      then('what its denial names is enough, and then the mended one judges', async () => {
+        // by the denial alone: whoever is denied each call has no other place to look
+        const { stderr } = await call('pwd');
+        const [shadow = ''] = /\S+repo=\.mods\/\S+\.sh/.exec(stderr) ?? [];
+        const [boot = ''] = /\S+repo=\.mods\/\S+boot\.yml/.exec(stderr) ?? [];
+        const [line = ''] = /of: \S+/.exec(stderr) ?? [];
+        expect({ shadow, boot, line }).toEqual({
+          shadow: `${MOD}/skills/guard.tide.sh`,
+          boot: `${MOD}/boot.yml`,
+          line: 'of: surfschool/surfer@1.0.0',
+        });
+        for (const path of [shadow, boot]) {
+          const write = await repo.fire(
+            'PreToolUse',
+            asEditCall(join(repo.gitroot, path)),
+          );
+          expect(write.exit).toEqual(0);
+          mkdirSync(join(repo.gitroot, path, '..'), { recursive: true });
+        }
+        repo.put(boot, [line]);
+
+        // as a brain writes it, with no run bit: it has no `chmod` while it is denied
+        repo.put(shadow, ['#!/usr/bin/env bash', asGuard('swim')]);
         expect((await call('rhx init')).exit).toEqual(0);
         expect((await repo.rhx(['init'])).exit).toEqual(0);
         expect((await call('pwd')).exit).toEqual(0);
@@ -1035,5 +1051,73 @@ describe('hooks.dispatch.mech.acceptance', () => {
           expect((await call('sail')).exit).toEqual(at === 2 ? 2 : 0);
         });
       });
+  });
+
+  given('[case9] two plain hooks of one event, and one is quarantined', () => {
+    const TRIGG = 'hook://brain.onTalk';
+    const asTriggOfTalk = (skill: string): string[] => [
+      `    - source: ${TRIGG}`,
+      '      filter: null',
+      `      invoke: rhx ${skill}`,
+    ];
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'mech-hooks-skip',
+        skills: {
+          'note.swell': 'echo swell >> heard',
+          'note.tide': 'echo tide >> heard',
+        },
+        mech: [
+          'budget: { per: { default: { time: { wall: PT20S } } } }',
+          'triggs:',
+          '  hook:',
+          ...asTriggOfTalk('note.swell'),
+          ...asTriggOfTalk('note.tide'),
+        ],
+      });
+      const init = await made.rhx(['init']);
+      const set = await made.rhx([
+        ...['roles', 'mech', 'quarantine', 'set', '--skill', 'note.swell'],
+        ...['--trigg', TRIGG, '--reason', 'the buoy is down'],
+        ...['--mode', 'apply'],
+      ]);
+      return { ...made, init, set };
+    });
+    afterAll(() => repo.teardown());
+
+    when('[t0] the event comes', () => {
+      const said = useBeforeAll(async () => repo.fire('UserPromptSubmit'));
+
+      then('the one is skipped, in one line that names its lift', () => {
+        expect([repo.init.exit, repo.set.exit]).toEqual([0, 0]);
+
+        // the prompt goes on. its peer printed its frame, so a person is told by the json beside that
+        expect(said.exit).toEqual(0);
+        expect(JSON.parse(said.stdout).systemMessage).toContain('note.swell');
+        expect(said.stderr.trimEnd().split('\n')).toHaveLength(1);
+        expect(said.stderr).toContain('note.swell');
+        expect(getDelCall(said.stderr)).toContain('note.swell');
+        expect(said.stderr).not.toContain('MalfunctionError');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+      });
+      then('its peer runs all the same', () => {
+        expect(repo.read('heard')).toEqual('tide\n');
+      });
+    });
+
+    when('[t1] the command in that line is run', () => {
+      then('both run at the next one, and no word is said', async () => {
+        const { stderr } = await repo.fire('UserPromptSubmit');
+        const lift = await repo.rhx(getDelCall(stderr).split(' ').slice(1));
+        expect(lift.exit).toEqual(0);
+        repo.put('heard', []);
+        const said = await repo.fire('UserPromptSubmit');
+        expect(said).toMatchObject({ exit: 0, stderr: '' });
+        expect(repo.read('heard').trim().split('\n').sort()).toEqual([
+          'swell',
+          'tide',
+        ]);
+      });
+    });
   });
 });

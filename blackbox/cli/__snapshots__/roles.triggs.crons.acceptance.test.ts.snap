@@ -19,7 +19,7 @@ exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on 
          └─ quarantined
             ├─ on cron://P1W · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
-            ├─ why = 3 strikes in 504h
+            ├─ why = 3 strikes in 3w
             │  ├─ __TIMESTAMP__ · <span> of time.wall PT4S
             │  ├─ __TIMESTAMP__ · <span> of time.wall PT4S
             │  └─ __TIMESTAMP__ · <span> of time.wall PT4S

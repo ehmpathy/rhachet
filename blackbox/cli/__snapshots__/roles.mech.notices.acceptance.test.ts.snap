@@ -2,7 +2,7 @@
 
 exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t1] a hook on a tool call goes past its wall then: the next stop is refused with it 1`] = `
 "⚡ 1 mech went past a budget
-   └─ note.tool on hook://brain.onTool · 1 strike
+   └─ note.tool on hook://brain.onTool · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
       └─ fix: have it end sooner; see rhx roles mech cost --skill note.tool
          └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
