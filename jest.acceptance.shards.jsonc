@@ -34,6 +34,10 @@
         "cli/enroll.from-skill.acceptance.test.ts",
         "cli/run.skill.performance.collocated.acceptance.test.ts"
       ]
+    },
+    // these need the same, and wait on the real ticks of a timer, so they are apart from the rest
+    {
+      "patterns": ["cli/roles.mech.walks.acceptance.test.ts"]
     }
   ],
   "dynamic": {

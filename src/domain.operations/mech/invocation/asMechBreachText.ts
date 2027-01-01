@@ -11,6 +11,7 @@ import { asMechQuarantineRefuser } from '@src/domain.operations/mech/quarantine/
 import { asMechStrikeCountText } from '@src/domain.operations/mech/strike/asMechStrikeCountText';
 import type { MechStrikeSettled } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
 import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
+import { asMechDiskCureText } from '@src/domain.operations/mech/text/asMechDiskCureText';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
 import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
@@ -194,7 +195,7 @@ const asNodesOfStrike = (input: {
     return [
       `dir = ${strike.dir}`,
       `cause = ${strike.cause}`,
-      'to cure that: clear space on that disk, and the next strike lands as usual',
+      `to cure that: ${asMechDiskCureText({ cause: strike.cause })}, and the next strike lands as usual`,
     ];
   const lead = asMechStrikeCountText(strike);
   const { quarantine } = strike;

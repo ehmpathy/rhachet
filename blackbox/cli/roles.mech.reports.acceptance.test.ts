@@ -1,5 +1,6 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asMechReportFigureless } from '@/blackbox/.test/infra/asMechReportFigureless';
 import { genTestRepoOfMechs } from '@/blackbox/.test/infra/genTestRepoOfMechs';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 
@@ -7,14 +8,6 @@ import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 
 jest.setTimeout(180_000);
-
-/** a real invocation costs what it costs, so each figure goes, and so does each word that rests on one */
-const asFigureless = (text: string): string =>
-  text
-    .replace(/ · 👀.*/g, '')
-    .replace(/(?:[KMG]iB|CORE|TASK) [\d.]+/g, '<quant>')
-    .replace(/\b[\d.]+m?s\b/g, '<span>')
-    .replace(/(?:under )?[\d.]+%/g, '<share>');
 
 /** what the watch did by itself is by the hour it is asked, so which lines it has is no promise */
 const asUpkeepless = (text: string): string =>
@@ -132,7 +125,7 @@ describe('roles.mech.reports.acceptance', () => {
         expect(lineOf('budget PT0.5S')).toMatch(
           / · 👀 near, at \d+% of its budget$/,
         );
-        expect(asFigureless(repo.asPlain(said.stdout))).toMatchSnapshot();
+        expect(asMechReportFigureless(repo.asPlain(said.stdout))).toMatchSnapshot();
       });
       then('a machine reads the same by field', async () => {
         const said = await repo.rhx([
@@ -161,7 +154,7 @@ describe('roles.mech.reports.acceptance', () => {
         expect(said.stdout).toContain('the watch itself');
         expect(said.stdout).toContain('it ended 1 invocation');
         const text = asSkillsByName(asUpkeepless(repo.asPlain(said.stdout)));
-        expect(asFigureless(text)).toMatchSnapshot();
+        expect(asMechReportFigureless(text)).toMatchSnapshot();
         const byClone = await repo.rhx([
           ...['roles', 'mech', 'statistics', '--by', 'clone'],
         ]);
@@ -179,7 +172,7 @@ describe('roles.mech.reports.acceptance', () => {
         const text = repo
           .asPlain(said.stdout)
           .replace(/.*the ledger goes back to <day> alone.*\n/, '');
-        expect(asFigureless(text)).toMatchSnapshot();
+        expect(asMechReportFigureless(text)).toMatchSnapshot();
         const one = await repo.rhx([
           ...['roles', 'mech', 'ledger', '--skill', 'wax.board'],
         ]);

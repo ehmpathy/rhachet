@@ -7,8 +7,8 @@ systemd, and a slice of the user's can be named as its parent.
 
 ## .evidence
 
-- every keeper probe ran on such a docker: `rhx mech.container.probe`, `rhx mech.keeper.count.probe`, `rhx mech.keeper.shut.probe`,
-  2026-12-29 (F112, F151)
+- `blackbox/cli/roles.skills.keepers.acceptance.test.ts` runs on such a docker: a container with `--restart always` is capped, struck, and kept shut
+  once it is quarantined (F112, F151)
 - a root docker puts its containers under the system's systemd, where the user can neither make a slice nor cap one
 
 ## .strength

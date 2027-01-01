@@ -143,7 +143,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 "⚡ roles mech ledger --invocation a-tick-1
    ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · a-tick-1
    ├─ tree = <tree>
-   ├─ invoked by = a person
+   ├─ invoked by = cron://PT1H
    ├─ its call = rhx wax.board
    └─ what it wrote = none to show
       └─ the journal has none by its name. it may have written naught; or the journal dropped them, as it does with its oldest, and with all past some 35,000 lines in 30 s"

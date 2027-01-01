@@ -75,7 +75,7 @@ $ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null
 ✋ ConstraintError: an event that is sent has its own exid
 
 {
-  "hint": "leave --exid and --status out: they are for --again"
+  "hint": "put its exid in the event itself, as --help shows. --exid and --status are for --again"
 }
 
 [args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null},--exid,gh:9

@@ -7,8 +7,8 @@ no faster than journald takes.
 
 ## .evidence
 
-- `rhx mech.words.probe`: an invocation's words are read back at once, and a kept process's still land once its invocation is over (F194)
-- `rhx mech.journal.flood.probe`, 2026-12-30, systemd 255: journald counts all that one person runs as one service. of 100,000 lines in 0.7 s it kept 35,000; of ten
+- `gate.output.integration.test.ts`: an invocation's words are in the real journal under its name; a kept process's still land once its invocation is over (F194)
+- measured by hand, 2026-12-30, systemd 255, and no test floods the journal of whoever runs it: journald counts all that one person runs as one service. of 100,000 lines in 0.7 s it kept 35,000; of ten
   lines of another invocation in the 2 s after, none; 34 s later, all (F214)
 
 ## .strength

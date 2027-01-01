@@ -4,6 +4,7 @@ import { now as getNow } from 'iso-time';
 
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
+import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
@@ -126,7 +127,7 @@ const asOne = async (input: {
     nodes: [
       asMechLedgerLine({ record }),
       `tree = ${record.tree}`,
-      `invoked by = ${asMechInvokerText({ by: record.invoker })}`,
+      `invoked by = ${asWhoInvokedText({ record })}`,
       ...('invoke' in record.invoked
         ? [`its call = ${record.invoked.invoke}`]
         : []),
@@ -137,6 +138,16 @@ const asOne = async (input: {
     ],
     data: { record, words },
   };
+};
+
+/** no person is there as a timer or an event wakes a skill, so with no clone a record names its trigg */
+const asWhoInvokedText = (input: {
+  record: Pick<MechInvocationRecord, 'invoked' | 'invoker'>;
+}): string => {
+  const { invoked, invoker } = input.record;
+  return invoker.clone === null && invoked.trigg !== 'call'
+    ? invoked.trigg
+    : asMechInvokerText({ by: invoker });
 };
 
 const asWhyNoWordsText = (

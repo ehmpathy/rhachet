@@ -29,11 +29,6 @@ skills:
   not:
     - skills/__snapshots__/**
     - skills/*.test.ts
-    # one-off measures the mech budgets route cites by path; no session reaches for one unprompted
-    - skills/mech.*.probe.*
-    # what claude does with a hook's kinds and words: measured once, cited from the dispatcher's briefs
-    - skills/hooks.dispatch.kinds.probe.sh
-    - skills/hooks.stop.words.probe.sh
     # tallies matches per file for a sweep; reached for by name in `rhx list`, never at boot
     - skills/grep.tally.sh
 

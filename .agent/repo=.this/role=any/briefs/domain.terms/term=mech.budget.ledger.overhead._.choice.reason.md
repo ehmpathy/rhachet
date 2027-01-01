@@ -15,4 +15,4 @@ buys none of the work itself.
 ## .evidence
 
 - each use of iron by the watch was listed: a gate, a settler, the notices, a compile. the first two belong to one invocation, the last two to none. so two words, and no part of it is left out
-- probed, `rhx mech.gate.net.probe`: 2.6 ms of cpu for a gate, 150 ms for a settler
+- measured as it was designed: 2.6 ms of cpu for a gate, 150 ms for a settler. `gate.cost.integration.test.ts` and `gate.net.integration.test.ts` keep both small

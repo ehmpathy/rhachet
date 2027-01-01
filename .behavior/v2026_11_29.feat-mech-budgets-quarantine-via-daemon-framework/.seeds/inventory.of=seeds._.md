@@ -2,6 +2,7 @@
 
 | case | settles | landed in |
 |---|---|---|
+| `S197-a-probe-of-our-own-code-is-a-test` | what asks whether our own code behaves is a test, never a probe or a walk | `rule.forbid.probes-for-what-should-be-tests`; `roles.mech.walks.acceptance.test.ts`; F476 |
 | `S196-four-points-of-the-first-pass-over-the-pull` | main is taken now; the grove link is back; the playwright mods leave; bhrain#971 is cited; F182, F187, F190 stand | the pull; F182, F187, F190, F474 |
 | `S195-the-helmet-brief-gets-its-mech-lines-here` | #969's helmet brief names what main has; this pull adds its lines on crons, socks, budgets, the ledger, and the quarantine | owed, the day the brief of #969 lands; the issue is still open |
 | `S194-keeper-cron-and-sock-carry-the-mech-prefix` | each name of a keeper, a cron, or a sock has `Mech` in it; what a person types is as it was | `src/**/mech/`; blueprint and roadmap, by name |

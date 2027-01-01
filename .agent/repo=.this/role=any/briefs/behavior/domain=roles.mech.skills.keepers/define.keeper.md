@@ -92,7 +92,7 @@ docker's own daemon, not the invocation, starts a container, so it would land ou
 rhachet stands in for docker's socket (`DOCKER_HOST`) and names the box as each container is created.
 
 - the compose file needs no `cgroup_parent`, and the skill needs no flag. `docker compose up -d --wait` is the whole skill
-- it needs no root. proven by `rhx mech.container.probe`, way 2
+- it needs no root. proven by `blackbox/cli/roles.skills.keepers.acceptance.test.ts`, on a real docker
 - no process of rhachet's own is ever in the box, whoever calls the keeper, so its budget is for its own work alone
 - the design is general: docker is one **engine**, a program that starts processes on a skill's behalf. it has the one adapter so far, and no kind of keeper is made for it
 - the stand-in ends with the invocation, and is outside the box, so it spends none of the keeper's budget. a kept process still has its `DOCKER_HOST`, where no one listens any more: one that calls docker later sets its own, `unix://$XDG_RUNTIME_DIR/docker.sock`
@@ -109,10 +109,10 @@ of it.
 the kernel ends the kept process at once when the box passes a cap, and no rhachet process is alive to see it. the next
 rhachet process reads the count off the box and writes the strike, on the keeper and on the trigg that found its box empty and filled it. the box outlives
 its last process, so the count does too, and the user's own journal has the time of each kill
-(`rhx mech.keeper.count.probe`).
+(`src/domain.operations/mech/keepers/setMechKeeperStrikes.integration.test.ts`).
 
 - each breach is one strike, at its own time, however many processes it ended: those ended less than a minute after its first are of that breach. where the journal kept no times, they are one strike per read, which says how many processes were ended
-- past `proc.depth` the kernel ends none: it refuses each new process, and what is up goes on, half dead. the next invocation of any skill in that worktree, or an init, ends the box and strikes the keeper. so whoever calls it next has a fresh one, unstruck (`rhx mech.box.depth.probe`)
+- past `proc.depth` the kernel ends none: it refuses each new process, and what is up goes on, half dead. the next invocation of any skill in that worktree, or an init, ends the box and strikes the keeper. so whoever calls it next has a fresh one, unstruck (case3 of that same test)
 - a container that meets its own `mem_limit` is no breach of the keeper's: docker tells of it
 - the keeper isn't at fault for an end by a full `budget.sum`, or by a host out of ram: no strike, one `ended` record, told once
 - the invocation that reads it may be another skill's, so its invoker is no one to tell. the next stop of a clone that carries the keeper's role tells it, once, whatever trigg filled the box, a call too

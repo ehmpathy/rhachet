@@ -10,8 +10,8 @@ import type { MechKeeperBoxTrace } from './asMechKeeperBreaches';
 import { getOneMechKeeperBoxCounts } from './getOneMechKeeperBoxCounts';
 
 /**
- * systemd writes the line of a kill as the slice is empty, some 28 ms later, and not before, probed by
- * `rhx mech.journal.kill.probe`. so an empty box is asked for half a second, and any other once
+ * systemd 255 writes the line of a kill once the slice is empty, some 28 ms later, and not before. so an empty box is asked for half a
+ * second, and any other once. where it comes later yet, the strike goes by the kernel's own count
  */
 const LOOKS = { every: { milliseconds: 50 }, most: 10 };
 

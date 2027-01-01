@@ -29,9 +29,8 @@ orphan check, the same harm as a hand-built daemon
 
 accepted, out of scope: the budgets keep a conformed mech true (`[i010]`); no detection is built for
 deliberate evasion.
-- the hole is real: `rhx mech.cgroup.ns.probe` (2026-11-30) moved an invocation's process into a peer node
-  with one write
-- the one structural cure, a cgroup namespace per invocation, needs root: the probe read
+- the hole is real: tried by hand on 2026-11-30, one write moved an invocation's process into a peer node
+- the one structural cure, a cgroup namespace per invocation, needs root: on ubuntu 24.04
   `apparmor_restrict_unprivileged_userns = 1`, and `unshare --user` was refused its user id file.
   to remove that gate takes a root apparmor profile, which reopens a kernel surface ubuntu closed on
   purpose

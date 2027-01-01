@@ -21,6 +21,7 @@ import {
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+import { delDirAmidWrites } from './delDirAmidWrites';
 import {
   asEnvWithoutCloneIdentity,
   asSnapshotSafe,
@@ -409,13 +410,7 @@ export const genTestRepoOfMechs = (input: {
       systemctl('stop', `${prefix}.slice`);
       endAllAlive();
 
-      // one that was ended a moment ago may have a write of its own on its way still
-      rmSync(tree.dir, {
-        recursive: true,
-        force: true,
-        maxRetries: 10,
-        retryDelay: 100,
-      });
+      delDirAmidWrites({ dir: tree.dir });
       if (files.length === 0) return;
       const stamps = join(homeReal, '.local', 'share', 'systemd', 'timers');
       for (const name of files) {

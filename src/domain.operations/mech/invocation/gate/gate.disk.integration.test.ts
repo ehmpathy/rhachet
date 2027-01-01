@@ -204,6 +204,60 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill({ name: 'b', mib: 3 })}`
         expect(said).toMatchObject(fullOf('iron.disk.size'));
       });
     });
+
+    // the kernel has many calls that make a file larger, and each is one that the fence must know of
+    const LARGE = '"$RHACHET_MECH_DIR/large"';
+    const WAYS = [
+      { by: 'a copy', does: `head -c 8M /dev/zero | cp /dev/stdin ${LARGE}` },
+      { by: 'a copy of a file', does: `cp "$PWD/source" ${LARGE}` },
+      { by: 'a file with a hole', does: `truncate -s 8M ${LARGE}` },
+      { by: 'room set aside', does: `fallocate -l 8M ${LARGE}` },
+      {
+        by: 'many small files',
+        does: `for at in {1..80}; do head -c 100K /dev/zero > "$RHACHET_MECH_DIR/$at"; done`,
+      },
+      {
+        by: 'node',
+        does: `'${process.execPath}' -e 'fs.writeFileSync(process.argv[1], Buffer.alloc(8 << 20))' ${LARGE}`,
+      },
+      {
+        by: 'a child in a session of its own',
+        does: `setsid dd if=/dev/zero of=${LARGE} bs=64k count=128 status=none & wait`,
+      },
+    ];
+    WAYS.forEach((way) =>
+      when(`[t9] it writes past it by ${way.by}`, () => {
+        then('it is ended too, and no more is there', async () => {
+          clear(dirOf(gate));
+          writeFileSync(
+            join(gate.repo.gitroot, 'source'),
+            Buffer.alloc(8 * MIB),
+          );
+          const said = await gate.invoke({
+            does: `cd '${gate.repo.gitroot}'; ${way.does}; sleep 1; echo on`,
+          });
+          expect(said).toMatchObject({
+            ...fullOf('iron.disk.size'),
+            stdout: '',
+          });
+          expect(bytesIn(dirOf(gate))).toBeLessThanOrEqual(5 * MIB);
+        });
+      }),
+    );
+    when('[t10] the tools of an everyday skill write within it', () => {
+      then('each goes on as it would with no budget', async () => {
+        clear(dirOf(gate));
+        const said = await gate.invoke({
+          does: `cd "$RHACHET_MECH_DIR" && git init -q . && echo calm > sea && git add sea &&
+git -c user.name=surfer -c user.email=surfer@example.com commit -q -m one &&
+sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
+        });
+        expect(said).toMatchObject({
+          ...ENDED,
+          stdout: ' 1 file changed, 1 insertion(+), 1 deletion(-)\nrough\n',
+        });
+      });
+    });
   });
 
   given('[case2] a skill that may write naught', () => {

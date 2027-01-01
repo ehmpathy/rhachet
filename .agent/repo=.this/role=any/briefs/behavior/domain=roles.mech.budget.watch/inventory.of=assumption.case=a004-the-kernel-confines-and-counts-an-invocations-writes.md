@@ -12,10 +12,10 @@ every descendant inherits both, a detached one included, and none can win them b
 
 ## .evidence
 
-- `rhx mech.disk.probe`, 2026-12-28, kernel 6.8: writes, appends, truncates, removes, and moves outside the named dir were
-  each denied, from a `setsid` child too; reads, `git status`, and node were unaffected; under 0.1 ms per start
-- `rhx mech.disk.size.probe`, the same day: `dd`, `cp`, node, many files, a detached child, a sparse file, `fallocate`,
-  mmap, and a file deleted while open were each refused at the cap; git, sqlite, and `sed -i` under it passed
+- `gate.disk.integration.test.ts`, on the real kernel in each run: a write outside the named dir is denied. `dd`, `cp`, node, many files, a
+  detached child, a file with a hole, `fallocate`, and a file deleted while open are each refused at the cap; git and `sed -i` under it pass
+- measured by hand, 2026-12-28, kernel 6.8: an append, a truncate, a remove, and a move outside were denied as well; the fence took under 0.1 ms per start;
+  a write by mmap was refused at the cap, and sqlite passed under it
 
 ## .strength
 

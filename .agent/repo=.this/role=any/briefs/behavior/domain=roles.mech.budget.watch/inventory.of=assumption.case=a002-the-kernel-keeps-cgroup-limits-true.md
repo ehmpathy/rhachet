@@ -9,15 +9,14 @@ limit on a parent node caps the sum of its children.
 
 ## .evidence
 
-- the probe, two invocations (50 and 200), 2026-11-30: each of `memory.max`, `pids.max`, `cpu.max`, and
-  `cgroup.kill` on a `setsid` child behaved as claimed
-- `rhx mech.keeper.count.probe`, 2026-12-29: a cap on a parent ends a process in its child; the parent's count of kills
-  outlives that child; an empty slice stays active with its count
+- `gate.start.integration.test.ts`, `gate.sums`, `gate.life`, on the real kernel in each run: `memory.max`, `pids.max`, `cpu.max`,
+  and `cgroup.kill` on a `setsid` child do as claimed; a cap on a parent ends a process in its child
+- `setMechKeeperStrikes.integration.test.ts`: a slice's count of kills outlives the process that it counts
 - kernel docs, `Documentation/admin-guide/cgroup-v2.rst`
 
 ## .strength
 
-strong: each claim is probed, on ubuntu 24.04 (kernel 6.8, systemd 255). medium on 22.04, which is not probed
+strong: each claim is tested, on ubuntu 24.04 (kernel 6.8, systemd 255). medium on 22.04, where no test runs
 
 ## .blast radius
 

@@ -1,0 +1,1176 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.walks.acceptance given: [case1] a role with no budget, whose author writes its first when: [t0] they run init in a fresh clone of it then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case1] a role with no budget, whose author writes its first when: [t1] they call the skill then: it exits 0, and says what to do next 1`] = `
+"$ rhx wave.count
+
+🪨 run solid skill repo=.this/role=any/skill=wave.count
+
+12 waves counted
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case1] a role with no budget, whose author writes its first when: [t2] they ask what it costs then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech cost
+⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   ├─ skill://repo=.this/role=any/skill=wave.count · call · 1 invocation · no budget · 0 strikes
+   │  ├─ time.wall     = no budget · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ role .this/any, all of its skills at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · never past <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   ├─ this repo, all at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · never past <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case1] a role with no budget, whose author writes its first when: [t3] they write one, with a unit that is none then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 fault
+      └─ .agent/repo=.this/role=any/mech.yml:2
+         ├─ skills.wave.count.budget.time.cpu
+         ├─ "soon" is no duration. write one as 'PT15S'
+         └─ meanwhile, the repo's own, where .agent/budget.mech.yml has one
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case1] a role with no budget, whose author writes its first when: [t4] they write a key as a report has it then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 fault
+      └─ .agent/repo=.this/role=any/mech.yml:2
+         ├─ skills.wave.count.budget.iron.ram.size
+         ├─ \`ram.size\` is no key of \`iron\`. it takes \`cpu\`, \`ram\`, \`disk\`. write it as \`ram: { size: … }\`
+         └─ meanwhile, each other key of it, as written
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case1] a role with no budget, whose author writes its first when: [t5] they write it as the fix says then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case1] a role with no budget, whose author writes its first when: [t6] they call it under its budget then: it exits 0, and says what to do next 1`] = `
+"$ rhx wave.count
+
+🪨 run solid skill repo=.this/role=any/skill=wave.count
+
+12 waves counted
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +2
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 2 rules → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 2 created
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t1] a shell call waits on it then: it exits 2, and says what to do next 1`] = `
+"[claude calls its shell: pwd]
+
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard.reef was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT1S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t2] a second one does then: it exits 2, and says what to do next 1`] = `
+"[claude calls its shell: pwd]
+
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard.reef was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT1S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 2 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t3] a third one does then: it exits 2, and says what to do next 1`] = `
+"[claude calls its shell: pwd]
+
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard.reef was cancelled at its budget, and is now quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT1S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
+   ├─ every run of it on hook://brain.onTool from this worktree is now refused by brain.hooks.dispatch; a peer worktree is untouched
+   ├─ cpu share = <how it was paced>
+   ├─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t4] a fourth is denied at once then: it exits 2, and says what to do next 1`] = `
+"[claude calls its shell: pwd]
+
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it is quarantined
+✋ ConstraintError: guard.reef is quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ tree = <tree>
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ refused by = brain.hooks.dispatch · this invocation never started
+   ├─ why = 3 strikes in 1h
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
+   │  └─ __TIMESTAMP__ · <span> of time.wall PT1S
+   ├─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t5] it asks what is quarantined, which still passes then: it exits 0, and says what to do next 1`] = `
+"[claude calls its shell: rhx roles mech quarantine get]
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t6] it ends its turn then: it exits 2, and says what to do next 1`] = `
+"[claude ends its turn]
+⚡ 1 quarantined by the roles mech quarantine
+   └─ skill://repo=.this/role=any/skill=guard.reef
+      ├─ on hook://brain.onTool · in <tree>
+      ├─ refused by = brain.hooks.dispatch
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ why = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT1S
+      ├─ refused = 2 calls since
+      ├─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+      │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      ├─ then lift the quarantine with
+      │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
+      └─ someone is on it? quiet this for a while
+         └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --for PT15M --reason '<who is on it>'
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t7] it mends the guard, and lifts it then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech quarantine del --skill guard.reef --mode apply
+⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = a person
+   └─ lifted 1, and cleared the strikes
+      └─ skill://repo=.this/role=any/skill=guard.reef
+         └─ on hook://brain.onTool · in <tree>
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t8] its shell call passes then: it exits 0, and says what to do next 1`] = `
+"[claude calls its shell: pwd]
+
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t1] they call it then: it exits 0, and says what to do next 1`] = `
+"$ rhx tide.feed
+
+🪨 run solid skill repo=.this/role=any/skill=tide.feed
+
+the feed is up
+✋ ConstraintError: tide.feed left a process alive after it ended
+   ├─ skill = skill://repo=.this/role=any/skill=tide.feed
+   ├─ trigg = call
+   ├─ orphan = pid <pid> · sleep 300
+   ├─ killed = 1 process
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: end what it starts, before it ends itself
+      ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
+      └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
+         └─ skills: { tide.feed: { keeper: { reason: '<why it must live on>' } } }
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t2] they say why it has to live on, as the fix says then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t3] they call it again then: it exits 0, and says what to do next 1`] = `
+"$ rhx tide.feed
+
+🪨 run solid skill repo=.this/role=any/skill=tide.feed
+
+the feed is up
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t4] claude ends its turn, with that up then: it exits 0, and says what to do next 1`] = `
+"[claude ends its turn]
+{"systemMessage":"⚡ 1 keeper up\\n   └─ skill://repo=.this/role=any/skill=tide.feed\\n      ├─ reason = the tests read the tide from it\\n      ├─ box = <box>.slice · up <age> · by call\\n      ├─ against its caps = cpu not known yet, with no cap · ram <size> of MiB 64 · depth TASK 1 with no cap\\n      └─ end it with rhx roles skills keepers del --skill tide.feed\\n"}
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t5] they ask what is kept up then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles skills keepers get
+⚡ roles skills keepers get
+   └─ skill://repo=.this/role=any/skill=tide.feed
+      ├─ reason = the tests read the tide from it
+      ├─ box = <box>.slice · up <age> · by call
+      ├─ against its caps = cpu not known yet, with no cap · ram <size> of MiB 64 · depth TASK 1 with no cap
+      └─ end it with rhx roles skills keepers del --skill tide.feed
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t6] they end it then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles skills keepers del --skill tide.feed
+⚡ roles skills keepers del
+   └─ skill://repo=.this/role=any/skill=tide.feed
+      ├─ ended = all that it kept up
+      └─ naught else can start it meanwhile · rhx tide.feed does
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a process alive when: [t7] its role lets it go then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 keeper's box taken away, since the keeper or the worktree of it is gone
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case4] a role that may have one skill at work, in a little ram when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 2 skills of .this/any with no budget
+      ├─ crew.poll
+      ├─ sea.fill
+      └─ rhx roles mech cost --role .this/any says what each one uses
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case4] a role that may have one skill at work, in a little ram when: [t1] one fills it by itself then: it exits 201, and says what to do next 1`] = `
+"$ rhx sea.fill
+
+🪨 run solid skill repo=.this/role=any/skill=sea.fill
+
+✋ ConstraintError: sea.fill had more than half of the ram that the any role's live invocations may have together, so it was stopped
+   ├─ skill = skill://repo=.this/role=any/skill=sea.fill
+   ├─ trigg = call
+   ├─ budget = the any role's budget.sum of iron.ram.size · the most it ever had at once MiB 64
+   ├─ of that, this invocation had MiB 64
+   ├─ strike = none, since it broke no budget of its own
+   └─ fix: have less in memory at once; see rhx roles mech statistics --by skill for who fills it
+      └─ and give it an iron.ram.size of its own in .agent/repo=.this/role=any/mech.yml, so that it ends by that and not by the sum
+
+(exit 201)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case4] a role that may have one skill at work, in a little ram when: [t2] one goes at the pace that its rate allows then: it exits 0, and says what to do next 1`] = `
+"$ rhx wax.grind
+
+🪨 run solid skill repo=.this/role=any/skill=wax.grind
+
+ground
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case4] a role that may have one skill at work, in a little ram when: [t3] one is called as another is at work then: it exits 2, and says what to do next 1`] = `
+"$ rhx wax.grind
+
+🪨 run solid skill repo=.this/role=any/skill=wax.grind
+
+✋ ConstraintError: the any role has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=.this/role=any/skill=wax.grind
+   ├─ trigg = call
+   ├─ one has that room
+   │  └─ skill://repo=.this/role=any/skill=crew.poll · call · alive since <when>, <age>
+   ├─ strike = none, since it is not at fault
+   └─ fix: retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case4] a role that may have one skill at work, in a little ram when: [t4] they read the ledger then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech ledger
+⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 1h, since __TIMESTAMP__
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=sea.fill · call · cancelled, role-spent · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wax.grind · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wax.grind · call · refused, role-full
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=crew.poll · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   └─ 4 records
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case4] a role that may have one skill at work, in a little ram when: [t5] they ask what that skill costs then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech cost --skill wax.grind
+⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   ├─ skill://repo=.this/role=any/skill=wax.grind · call · 2 invocations · 1 refused · 0 strikes
+   │  ├─ time.wall     = no budget · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = budget <quant> · p95 <quant> · max <quant>, at least · it slowed them for <span> in all
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ role .this/any, all of its skills at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = budget.sum <quant> · max <quant> · never past <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = budget.sum <quant> · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ this repo, all at once
+      ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+      ├─ iron.ram.size  = no budget.sum · max <quant> · never past <quant> · file cache counted in
+      ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+      ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+      ├─ proc.width     = no budget.sum · max <quant>
+      └─ counted in = what its invocations called, and what its keepers keep up
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case5] a skill of which one may be at work when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case5] a skill of which one may be at work when: [t1] it is called twice at once then: it exits 2, and says what to do next 1`] = `
+"$ rhx crew.poll
+
+🪨 run solid skill repo=.this/role=any/skill=crew.poll
+
+✋ ConstraintError: crew.poll has 1 invocation live, as many as its budget allows
+   ├─ skill = skill://repo=.this/role=any/skill=crew.poll
+   ├─ trigg = call
+   ├─ key = proc.width TASK 1 · at work TASK 1
+   ├─ one has that room
+   │  └─ skill://repo=.this/role=any/skill=crew.poll · call · alive since <when>, <age>
+   ├─ strike = 1 of 3 in 1h
+   └─ fix: call it once and share the result; see rhx roles mech cost --skill crew.poll
+      └─ raise proc.width in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case5] a skill of which one may be at work when: [t2] it is called once the first is over then: it exits 0, and says what to do next 1`] = `
+"$ rhx crew.poll
+
+🪨 run solid skill repo=.this/role=any/skill=crew.poll
+
+polled
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ cron://PT1M
+      └─ skill://repo=.this/role=any/skill=tide.log · installed
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t1] its timer woke it, and they ask after it then: it exits 0, and says what to do next 1`] = `
+"$ rhx get cron://PT1M
+🔭 get cron://PT1M
+   ├─ last tick = __TIMESTAMP__
+   ├─ next tick = __TIMESTAMP__
+   └─ triggs
+      └─ skill://repo=.this/role=any/skill=tide.log · last ended, <age> ago · wall <span>
+         └─ what it wrote = rhx roles mech ledger --invocation <slug>
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t2] they ask what it wrote, as that says to then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech ledger --invocation <slug>
+⚡ roles mech ledger --invocation <slug>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=tide.log · cron://PT1M · cpu <span> · wall <span> · ram <quant> · depth <quant> · <slug>
+   ├─ tree = <tree>
+   ├─ invoked by = cron://PT1M
+   ├─ its call = rhx tide.log
+   └─ what it wrote
+      ├─
+      │
+      │  the tide is noted
+      │
+      └─
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t3] it hangs at a later tick, and claude ends its turn then: it exits 2, and says what to do next 1`] = `
+"[claude ends its turn]
+⚡ 1 mech went past a budget
+   └─ tide.log on cron://PT1M · strike = 1 of 3 in 1h
+      ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
+      ├─ what it printed = rhx roles mech ledger --invocation <slug>
+      └─ fix: have it end sooner; see rhx roles mech cost --skill tide.log
+         └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t4] claude ends its next turn then: it exits 0, and says what to do next 1`] = `
+"[claude ends its turn]
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t5] they would stop it by hand then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech quarantine set --skill tide.log --trigg cron://PT1M --reason 'the buoy is down'
+⚡ roles mech quarantine set --mode plan
+   ├─ would quarantine skill://repo=.this/role=any/skill=tide.log
+   │  ├─ on cron://PT1M · in <tree>
+   │  └─ why = the buoy is down
+   └─ to set it, use --mode apply
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t6] they do then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech quarantine set --skill tide.log --trigg cron://PT1M --reason 'the buoy is down' --mode apply
+⚡ roles mech quarantine set --mode apply
+   └─ skill://repo=.this/role=any/skill=tide.log
+      ├─ on cron://PT1M · in <tree>
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ why = the buoy is down
+      ├─ set by = a person, by hand
+      └─ del with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://PT1M --mode apply
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each minute when: [t7] a tick is refused, and they ask after it then: it exits 0, and says what to do next 1`] = `
+"$ rhx get cron://PT1M
+🔭 get cron://PT1M
+   ├─ last tick = __TIMESTAMP__
+   ├─ next tick = __TIMESTAMP__
+   └─ triggs
+      └─ skill://repo=.this/role=any/skill=tide.log · quarantined · last refused, since it is quarantined, <age> ago
+         └─ quarantined
+            ├─ on cron://PT1M · in <tree>
+            ├─ since __TIMESTAMP__ · <age> ago
+            ├─ why = the buoy is down
+            ├─ set by = a person, by hand
+            ├─ refused = 1 call since
+            └─ del with
+               └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://PT1M --mode apply
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case7] a skill by an event when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ sock://tide.events
+      └─ skill://repo=.this/role=any/skill=tide.log · installed
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case7] a skill by an event when: [t1] they send one, with its exid beside it then: it exits 2, and says what to do next 1`] = `
+"$ rhx set sock://tide.events --exid buoy:1 --what '{"kind":"tide","body":{"height":"2m"}}'
+
+✋ ConstraintError: an event that is sent has its own exid
+
+{
+  "hint": "put its exid in the event itself, as --help shows. --exid and --status are for --again"
+}
+
+[args] set,sock://tide.events,--exid,buoy:1,--what,{"kind":"tide","body":{"height":"2m"}}
+
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case7] a skill by an event when: [t2] they send it as the hint says then: it exits 0, and says what to do next 1`] = `
+"$ rhx set sock://tide.events --what '{"exid":"buoy:1","kind":"tide","body":{"height":"2m"}}'
+{"kept":"buoy:1"}
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case7] a skill by an event when: [t3] they ask after it then: it exits 0, and says what to do next 1`] = `
+"$ rhx get sock://tide.events --exid buoy:1
+🔭 get sock://tide.events
+   ├─ socket = .agent/.socks/tide.events.sock
+   ├─ triggs
+   │  └─ skill://repo=.this/role=any/skill=tide.log · last ended, <age> ago · wall <span>
+   │     └─ what it wrote = rhx roles mech ledger --invocation <slug>
+   └─ events
+      ├─ for the tree · 1 event, 0 kept, 0 failed · kept = <size> of MiB 10
+      └─ buoy:1 · tide · for the tree · served · wall <span> · <age> ago
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case7] a skill by an event when: [t4] its role lets it go then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ sock://tide.events
+      └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case8] a repo with a word of its own over its roles when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +2
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 2 rules → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 2 created
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case8] a repo with a word of its own over its roles when: [t1] it caps every skill then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: ~1
+
+✨ hooks
+   └─ 1 updated
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ the budget in .agent/budget.mech.yml reaches every skill here · rhx roles mech cost says what each one uses beside it
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case8] a repo with a word of its own over its roles when: [t2] a skill with no budget hangs then: it exits 201, and says what to do next 1`] = `
+"$ rhx wave.count
+
+🪨 run solid skill repo=.this/role=any/skill=wave.count
+
+✋ ConstraintError: wave.count was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ key = time.wall PT2S, this repo's maximum · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+      └─ this repo's own cap on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+
+(exit 201)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case8] a repo with a word of its own over its roles when: [t3] it forbids a trigg, and claude ends its turn then: it exits 2, and says what to do next 1`] = `
+"[claude ends its turn]
+⚡ 1 trigg not installed as declared
+   └─ hook://brain.onTool · rhx guard.reef
+      ├─ .agent/budget.mech.yml forbids it, since the lagoon is closed. it is installed yet
+      └─ fix: run rhx init
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case8] a repo with a word of its own over its roles when: [t4] they do as it says then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+
+🪝 hooks forbidden by .agent/budget.mech.yml
+   └─ hook://brain.onTool · 1 hook left out, since the lagoon is closed
+      └─ .this/any · rhx guard.reef
+
+🔭 found the hooks of the rest
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: -1
+
+✨ hooks
+   └─ 1 deleted
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case8] a repo with a word of its own over its roles when: [t5] claude ends its turn again then: it exits 0, and says what to do next 1`] = `
+"[claude ends its turn]
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read, and a dir that none may write in when: [t0] they run init then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🧠 brain://repo=ambient
+   ├─ linked
+   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read, and a dir that none may write in when: [t1] a brace is left out then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 fault
+      └─ .agent/repo=.this/role=any/mech.yml:3
+         ├─ flow map in block collection must be sufficiently indented and end with a }. mend that line
+         └─ meanwhile, what it last had, till it is fixed
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read, and a dir that none may write in when: [t2] claude ends its turn then: it exits 2, and says what to do next 1`] = `
+"[claude ends its turn]
+⚡ 1 fault in the manifests of the roles here
+   └─ .agent/repo=.this/role=any/mech.yml:3
+      ├─ flow map in block collection must be sufficiently indented and end with a }. mend that line
+      └─ meanwhile, what it last had, till it is fixed
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read, and a dir that none may write in when: [t3] an entry names a skill with a typo then: it exits 0, and says what to do next 1`] = `
+"$ rhx init
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 fault
+      └─ .agent/repo=.this/role=any/mech.yml:5
+         ├─ triggs.hook[hook://brain.onTool · rhx wave.cuont]
+         ├─ no role here has a skill 'wave.cuont'. did you mean 'wave.count'?
+         └─ meanwhile, what it last had, till it is fixed
+
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read, and a dir that none may write in when: [t4] the dir of its strikes may not be written in then: it exits 201, and says what to do next 1`] = `
+"$ rhx wave.count
+
+🪨 run solid skill repo=.this/role=any/skill=wave.count
+
+💥 MalfunctionError: wave.count was cancelled at its budget, but its strike could not be written
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ key = time.wall PT2S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ dir = <tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine
+   ├─ cause = EACCES: permission denied, mkdir '<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine'
+   ├─ to cure that: make that dir one you may write in, and the next strike lands as usual
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+
+(exit 201)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read, and a dir that none may write in when: [t5] it may be again, and claude ends its turn then: it exits 0, and says what to do next 1`] = `
+"[claude ends its turn]
+{"systemMessage":"💥 MalfunctionError: a strike of wave.count could not be written\\n   ├─ skill = skill://repo=.this/role=any/skill=wave.count\\n   ├─ dir = <tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine\\n   ├─ cause = EACCES: permission denied, mkdir '<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine'\\n   └─ fix: make that dir one you may write in; the next strike lands as usual\\n"}
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person given: [case10.peer] the second of them when: [t0] its own is called then: it exits 2, and says what to do next 1`] = `
+"$ rhx wave.count
+
+🪨 run solid skill repo=.this/role=any/skill=wave.count
+
+✋ ConstraintError: wave.count is quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ scope = grove, every worktree on this box
+   ├─ quarantined by = a person, by hand, since __TIMESTAMP__
+   ├─ refused by = rhx · this invocation never started
+   ├─ why = it counts twice
+   └─ fix: cure what it says, then del with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person given: [case10.peer] the second of them when: [t1] they lift it here alone then: it exits 2, and says what to do next 1`] = `
+"$ rhx roles mech quarantine del --skill wave.count --mode apply
+
+✋ ConstraintError: naught lifted here, since a wider quarantine refuses it
+
+{
+  "hint": "lift the wider one with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply",
+  "asked": {
+    "skill": "skill://repo=.this/role=any/skill=wave.count",
+    "trigg": null,
+    "clone": null
+  },
+  "wider": [
+    {
+      "skill": "skill://repo=.this/role=any/skill=wave.count",
+      "trigg": "call",
+      "tree": null,
+      "clone": null
+    }
+  ]
+}
+
+[args] roles,mech,quarantine,del,--skill,wave.count,--mode,apply
+
+
+(exit 2)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person given: [case10.peer] the second of them when: [t2] they lift it as that says then: it exits 0, and says what to do next 1`] = `
+"$ rhx roles mech quarantine del --skill wave.count --scope grove --mode apply
+⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = a person
+   └─ lifted 1, and cleared the strikes
+      └─ skill://repo=.this/role=any/skill=wave.count
+         └─ on call · across the grove
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person given: [case10.peer] the second of them when: [t3] it is called again then: it exits 0, and says what to do next 1`] = `
+"$ rhx wave.count
+
+🪨 run solid skill repo=.this/role=any/skill=wave.count
+
+12 waves counted
+
+(exit 0)"
+`;
+
+exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person when: [t0] in the first, they quarantine a skill across the grove then: it is set, and says how far it goes 1`] = `
+"⚡ roles mech quarantine set --mode apply
+   └─ skill://repo=.this/role=any/skill=wave.count
+      ├─ on call · across the grove
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ why = it counts twice
+      ├─ set by = a person, by hand
+      └─ del with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply
+"
+`;
