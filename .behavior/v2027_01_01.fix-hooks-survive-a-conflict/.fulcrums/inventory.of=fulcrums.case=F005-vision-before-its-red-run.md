@@ -10,4 +10,4 @@ revoke: two-way
 - **revoke**: two-way
 - **confidence**: 60%. the docs say what `-merge` and `union` do, but not what an undefined driver does, and no real rebase here has run
 - **where**: the top of `1.vision.yield.md`
-- **verdict**: null
+- **verdict**: the wisher — right, as taken. the red run has since run; its answers replace each `[research]` line

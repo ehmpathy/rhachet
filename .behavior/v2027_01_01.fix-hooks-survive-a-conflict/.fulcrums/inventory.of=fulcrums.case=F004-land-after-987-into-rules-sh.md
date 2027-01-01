@@ -1,13 +1,13 @@
 ---
-rework: dirty
+rework: clean
 revoke: two-way
 ---
-# F004 — land after 987, into its `rules.sh`
+# F004 — the door as its own file, with no wait on 987
 
-- **the fork**: change main's single `bin/hooks.dispatch.sh` now, or write the dispatcher cures into 987's split layout (`bin/hooks.dispatch/rules.sh`) and land after it
-- **taken**: after 987. it moves the mark check and the gone-role loop; a change to main's file would conflict with every part of them
-- **rework**: dirty. if 987 stalls, cures 2–4 must be ported back to the single file
+- **the fork**: write the cures into main's single `bin/hooks.dispatch.sh`; or into 987's split layout (`bin/hooks.dispatch/rules.sh`) and land after it; or put the door in a file of its own that the dispatcher calls
+- **taken**: a file of its own, `bin/hooks.dispatch/door.sh`, called from `bin/hooks.dispatch.sh` in a line or two at each refusal. 987 splits the dispatcher into that same dir, so whichever of the two pulls lands second moves a few calls, and ports naught
+- **rework**: clean. the door is one file; only its calls move
 - **revoke**: two-way
-- **confidence**: 70%. 987 says it is not to be merged yet; cure 1 and the settings rewrite do not touch the dispatcher and can land alone, first
-- **where**: `1.vision.yield.md`, open questions
-- **verdict**: null
+- **confidence**: 85%. the calls sit beside refusals that 987 moves to `rules.sh`; each move is a line or two
+- **where**: `1.vision.yield.md`, cure 2
+- **verdict**: the wisher — do not wait for 987; the door is one file of its own, called in a line or two at each refusal, all in this one pull

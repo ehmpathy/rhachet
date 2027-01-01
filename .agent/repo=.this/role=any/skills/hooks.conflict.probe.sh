@@ -17,7 +17,11 @@
 #   --base      the fork point both sides share (default: main)
 #   --upstream  the side the rebase lands onto (default: the head of pull 987)
 #   --ours      the side the rebase replays (default: @worktree, this worktree's files on disk)
-#   --strategy  none | union | binary | theirs-undefined | all (default: all)
+#   --strategy  none | union | binary | theirs-undefined | binary-upstream-only | binary-ours-only | all (default: all)
+#   --dispatch  the ref whose bin/hooks.dispatch.sh runs (default: origin/main)
+#
+# note: the throwaway repo has no node_modules, so a rule that calls rhx exits 127. a 127 means
+#       the dispatcher read the manifest and reached its rules; a refusal before the rules is 2
 #
 # guarantee:
 #   - writes only under <repo>/.temp/hooks.conflict.probe.*/, each wiped first
@@ -38,9 +42,11 @@ BASE="main"
 UPSTREAM="69efa564112cb7e27ab328b8210fb9da16911fbf"
 OURS="@worktree"
 STRATEGY="all"
+DISPATCH_REF="origin/main"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --base) BASE="$2"; shift 2 ;;
+    --dispatch) DISPATCH_REF="$2"; shift 2 ;;
     --upstream) UPSTREAM="$2"; shift 2 ;;
     --ours) OURS="$2"; shift 2 ;;
     --strategy) STRATEGY="$2"; shift 2 ;;
@@ -56,8 +62,8 @@ done
 
 # reject an unknown strategy
 case "$STRATEGY" in
-  none | union | binary | theirs-undefined) STRATEGIES=("$STRATEGY") ;;
-  all) STRATEGIES=(none union binary theirs-undefined) ;;
+  none | union | binary | theirs-undefined | binary-upstream-only | binary-ours-only) STRATEGIES=("$STRATEGY") ;;
+  all) STRATEGIES=(none union binary theirs-undefined binary-upstream-only binary-ours-only) ;;
   *)
     echo "✋ ConstraintError: unknown --strategy '$STRATEGY'" >&2
     echo "   └─ one of: none | union | binary | theirs-undefined | all" >&2
@@ -116,9 +122,9 @@ for side_name in base upstream ours; do
   done
 done
 
-# take the dispatcher as of base
-git -C "$REPO_ROOT" show "${BASE}:bin/hooks.dispatch.sh" >"$WORK/hooks.dispatch.sh" || {
-  echo "💥 MalfunctionError: no bin/hooks.dispatch.sh at --base '$BASE'" >&2
+# take the dispatcher that ships today
+git -C "$REPO_ROOT" show "${DISPATCH_REF}:bin/hooks.dispatch.sh" >"$WORK/hooks.dispatch.sh" || {
+  echo "💥 MalfunctionError: no bin/hooks.dispatch.sh at --dispatch '$DISPATCH_REF'" >&2
   exit 1
 }
 
@@ -173,23 +179,33 @@ probe_strategy() {
   mkdir -p "$dir"
   "${g[@]}" init -q -b main
 
-  # declare the attributes on base, so both sides carry them
+  # pick the attribute and the commit that carries it: base (both sides), or one side alone
+  local attr="" attr_on="base"
   case "$strategy" in
     none) : ;;
-    union) printf '%s merge=union\n%s merge=union\n' "$GLOB_MANIFEST" "$GLOB_SETTINGS" >"$dir/.gitattributes" ;;
-    binary) printf '%s -merge\n%s -merge\n' "$GLOB_MANIFEST" "$GLOB_SETTINGS" >"$dir/.gitattributes" ;;
-    theirs-undefined) printf '%s merge=theirs\n%s merge=theirs\n' "$GLOB_MANIFEST" "$GLOB_SETTINGS" >"$dir/.gitattributes" ;;
+    union) attr="merge=union" ;;
+    binary) attr="-merge" ;;
+    theirs-undefined) attr="merge=theirs" ;;
+    binary-upstream-only) attr="-merge"; attr_on="upstream" ;;
+    binary-ours-only) attr="-merge"; attr_on="ours" ;;
   esac
+  write_attr() {
+    [[ -n "$attr" && "$attr_on" == "$1" ]] || return 0
+    printf '%s %s\n%s %s\n' "$GLOB_MANIFEST" "$attr" "$GLOB_SETTINGS" "$attr" >"$dir/.gitattributes"
+  }
 
   # commit base, then upstream and ours as two branches off it
+  write_attr base
   place_side "$dir" base
   "${g[@]}" add -A
   "${g[@]}" commit -q --allow-empty -m base
   "${g[@]}" checkout -q -b upstream
+  write_attr upstream
   place_side "$dir" upstream
   "${g[@]}" add -A
   "${g[@]}" commit -q --allow-empty -m upstream
   "${g[@]}" checkout -q -b ours main
+  write_attr ours
   place_side "$dir" ours
   "${g[@]}" add -A
   "${g[@]}" commit -q --allow-empty -m ours

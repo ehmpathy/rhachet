@@ -10,4 +10,4 @@ revoke: two-way
 - **revoke**: two-way
 - **confidence**: 75%. tools stop for one call in a repo before cure 1; if the wisher wants zero calls lost, the read of both sides comes back
 - **where**: `1.vision.yield.md`, cure 2 · `1.vision.experience.case=2`
-- **verdict**: null
+- **verdict**: the wisher — right, as taken; one refused call in a repo before cure 1 is acceptable

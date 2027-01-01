@@ -8,6 +8,6 @@ revoke: two-way
 - **taken**: `-merge`. the settings file tells claude to run the dispatcher; untracked, a fresh clone before install runs no hook, so every guard is lost in silence
 - **rework**: clean. a two-line change in the block `rhx init` writes
 - **revoke**: two-way. an attribute line can be dropped in a later release
-- **confidence**: 80%. the `-merge` behavior in a real rebase, and on a fresh clone, is not yet measured (F005)
+- **confidence**: 90%. the red run: `-merge` leaves no marks and a json that parses, in a real two-upgrade rebase
 - **where**: `1.vision.yield.md`, cure 1
-- **verdict**: null
+- **verdict**: the wisher — right, as taken
