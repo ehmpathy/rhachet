@@ -292,9 +292,10 @@ describe('mech.gate, a keeper', () => {
           const big = join(gate.repo.gitroot, 'big');
           const { gate: child, said } = gate.start({
             skill: TESTDB,
-            does: `head -c 200M /dev/zero > '${big}'; rm '${big}'; echo > '${up}'; sleep 4`,
+            does: `head -c 96M /dev/zero > '${big}'; rm '${big}'; echo > '${up}'; sleep 4`,
           });
-          await getUntilSo(() => existsSync(up));
+          // a write past the box's ram goes as fast as the disk takes it
+          await getUntilSo(() => existsSync(up), 'PT60S');
           const before = cpuOf(child.pid);
           await new Promise((done) => setTimeout(done, 2000));
           const used = cpuOf(child.pid) - before;
