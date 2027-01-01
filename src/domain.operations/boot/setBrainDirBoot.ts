@@ -113,8 +113,7 @@ export const setBrainDirBoot = async (
     brainDir: input.brainDir,
   });
 
-  // the same corpus, as the prompt of the agent a plain `claude` boots from; the keys that
-  //   name it land only beside the file, and go with it when no role is left
+  // the same corpus, as the prompt of the agent a plain `claude` boots from
   const ambientAgent = await setBrainDirAmbientAgent({
     repoPath: input.repoPath,
     brainDir: input.brainDir,

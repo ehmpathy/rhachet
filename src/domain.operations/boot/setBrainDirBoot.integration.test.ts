@@ -5,7 +5,13 @@ import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles
 import { genSampleRepoWithSubjects } from '@src/.test/assets/genSampleRepoWithSubjects';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 
-import { mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { genCloneBoot } from './genCloneBoot';
 import { BOOT_CACHE_BOUNDARY_LINE } from './getOneBootCacheBoundary';
@@ -111,6 +117,12 @@ describe('setBrainDirBoot', () => {
           });
 
           expect(render.ambientAgent.kind).toEqual('ABSENT');
+          expect(existsSync(join(brainDir, 'agents', 'ambient.md'))).toEqual(
+            false,
+          );
+          expect(
+            existsSync(join(brainDir, 'settings.of.repo.json')),
+          ).toEqual(false);
         },
       );
 

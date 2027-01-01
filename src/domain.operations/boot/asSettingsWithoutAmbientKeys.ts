@@ -19,6 +19,9 @@ export const asSettingsWithoutAmbientKeys = (input: {
 
   // the deny entry goes; the rest of `permissions` stays, and an empty one is dropped
   if (permissions === undefined) return { ...rest, ...agentKept };
+
+  // a null `permissions` carries no deny entry of ours, so it stays as written, as the add path reads it as empty
+  if (permissions === null) return { ...rest, ...agentKept, permissions };
   const { deny, ...permissionsRest } = asSettingsRecord({
     value: permissions,
     at: 'permissions',

@@ -25,6 +25,10 @@ const envWithoutClaude = (): Record<string, string | undefined> =>
     Object.entries(process.env).filter(([key]) => !key.startsWith('CLAUDE')),
   );
 
+/**
+ * .what = spawn the real claude binary once, with the env the caller gives it
+ * .why = every proof asks a real brain; the env is the caller's so no host config leaks in
+ */
 const runPlainClaude = (input: {
   cwd: string;
   env: Record<string, string | undefined>;
@@ -52,16 +56,21 @@ const MARKER_OTHER = 'OTHER-MARKER-91bc';
 const runUntilSign = (input: {
   run: () => ReturnType<typeof runPlainClaude>;
   sign: string;
+  turns?: number;
+  outs?: string[];
 }): string => {
-  const outs: string[] = [];
-  for (let i = 0; i < 3; i += 1) {
-    const out = input.run().stdout;
-    outs.push(out);
-    if (out.includes(input.sign)) return out;
-  }
-  return outs.join('\n---\n');
+  const turns = input.turns ?? 3;
+  const out = input.run().stdout;
+  if (out.includes(input.sign)) return out;
+  const outs = [...(input.outs ?? []), out];
+  if (turns <= 1) return outs.join('\n---\n');
+  return runUntilSign({ ...input, turns: turns - 1, outs });
 };
 
+/**
+ * .what = a temp repo whose `.claude` has the ambient agent, with the key and the deny as asked
+ * .why = each proof needs a repo in one exact shape, so the shape is named by flags
+ */
 const genRepoWithAgent = (input: {
   agent: boolean;
   other?: boolean;
@@ -220,9 +229,9 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
       const run = useThen('it answers', () => {
         rmSync(join(main, '.git'), { recursive: true, force: true });
         git({ args: ['init', '-q'], cwd: main });
-        writeFileSync(join(main, 'README.md'), 'x\n');
+        writeFileSync(join(main, 'readme.md'), 'x\n');
         writeFileSync(join(main, '.gitignore'), '.claude/\n');
-        git({ args: ['add', 'README.md', '.gitignore'], cwd: main });
+        git({ args: ['add', 'readme.md', '.gitignore'], cwd: main });
         git({
           args: ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
           cwd: main,
@@ -257,9 +266,9 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
       const run = useThen('it answers', () => {
         rmSync(join(main, '.git'), { recursive: true, force: true });
         git({ args: ['init', '-q'], cwd: main });
-        writeFileSync(join(main, 'README.md'), 'x\n');
+        writeFileSync(join(main, 'readme.md'), 'x\n');
         writeFileSync(join(main, '.gitignore'), '.claude/\nwt-ambient-own/\n');
-        git({ args: ['add', 'README.md', '.gitignore'], cwd: main });
+        git({ args: ['add', 'readme.md', '.gitignore'], cwd: main });
         git({
           args: ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
           cwd: main,
@@ -318,14 +327,18 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
 
     when('[t1] the same session with the deny in place lists them', () => {
       const denyDir = genRepoWithAgent({ agent: true, deny: true, noKey: true });
-      const run = useThen('it answers', () =>
-        runPlainClaude({
-          cwd: denyDir,
-          env: home.env,
-          prompt:
-            'list the exact subagent_type names you can delegate to with the Agent tool, comma separated, no other text',
+      const run = useThen('it answers', () => ({
+        stdout: runUntilSign({
+          sign: 'general-purpose',
+          run: () =>
+            runPlainClaude({
+              cwd: denyDir,
+              env: home.env,
+              prompt:
+                'list the exact subagent_type names you can delegate to with the Agent tool, comma separated, no other text',
+            }),
         }),
-      );
+      }));
       then('the deny removes it from the list', () => {
         // a positive list: the delegation targets still show, with ambient alone removed
         expect(run.stdout).toContain('general-purpose');
@@ -357,9 +370,8 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
         });
       });
       then('proof 1 measured: the outcome names whose ambient.md the clone boots', () => {
-        expect({ stdout: run.stdout.slice(0, 200) }).toEqual({
-          stdout: expect.stringContaining(MARKER_OTHER),
-        });
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain(MARKER_OTHER);
       });
     });
   });

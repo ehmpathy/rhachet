@@ -1,5 +1,6 @@
 import { asCountPhrase } from '@src/utils/asCountPhrase';
 
+import { asAmbientAgentReport } from './asAmbientAgentReport';
 import { asBootDriftFaultRow } from './asBootDriftFaultRow';
 import { asBootDriftFaultsOfSync } from './asBootDriftFaultsOfSync';
 import { asBrainDirBootScopeLabel } from './asBrainDirBootScopeLabel';
@@ -89,42 +90,17 @@ export const asBrainDirSyncReportLines = (input: {
       rows: [corpusRow],
     });
 
-  // the agent a plain `claude` boots from: named where it lands or goes, so a human sees the want
-  //   reach their repo. new bytes of a re-render ride along only where the boot.md group prints
-  const ambientAgentLine = (() => {
-    const kind = render.ambientAgent.kind;
-    if (kind === 'CREATED') return 'created — a plain claude boots from this';
-    if (kind === 'DROPPED') return 'dropped — no ambient role is left';
-    if (kind === 'UPGRADED' && (render.bootMdChanged || isDriftNews))
-      return 'upgraded';
-    return null;
-  })();
-  // an `agent` value of a human's that the render replaced is never silent: the human learns
-  //   it here, with the flag that brings it back for one session
-  const agentReplaced = render.ambientAgent.agentReplaced;
-  // each line stays short: what went, by what, why, and the command alone on its own line
-  const agentReplacedLines =
-    agentReplaced === null
-      ? []
-      : [
-          `agent ${agentReplaced} replaced by ${BRAIN_DIR_AMBIENT_AGENT.name}`,
-          'rhachet owns the agent key while roles exist',
-          'to use yours for one session, run',
-          `claude --agent ${agentReplaced}`,
-        ];
-  const ambientAgentLines = [
-    ...(ambientAgentLine === null ? [] : [ambientAgentLine]),
-    ...agentReplacedLines,
-  ];
-  if (ambientAgentLines.length)
+  // the agent a plain `claude` boots from, named where it lands or goes
+  const ambientAgentReport = asAmbientAgentReport({
+    ambientAgent: render.ambientAgent,
+    isRerenderShown: render.bootMdChanged || isDriftNews,
+  });
+  if (ambientAgentReport.lines.length)
     groups.push({
       label: `${BRAIN_DIR_AMBIENT_AGENT.dir}/${BRAIN_DIR_AMBIENT_AGENT.file}`,
-      rows: ambientAgentLines,
+      rows: ambientAgentReport.lines,
     });
-  const isNewsOfAmbientAgent =
-    render.ambientAgent.kind === 'CREATED' ||
-    render.ambientAgent.kind === 'DROPPED' ||
-    agentReplaced !== null;
+  const isNewsOfAmbientAgent = ambientAgentReport.isNews;
 
   // a reset is never silent (S11): the human's hand edits were dropped, and they learn
   //   it here rather than by a later diff

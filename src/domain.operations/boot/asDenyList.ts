@@ -5,6 +5,7 @@ import { ConstraintError } from 'helpful-errors';
  * .why = a deny list of the wrong shape is a human's edit; refuse it, never overwrite it
  */
 export const asDenyList = (input: { value: unknown }): string[] => {
+  // refuse a deny value that is no list of strings, so a human's entries are never overwritten
   if (
     !Array.isArray(input.value) ||
     !input.value.every((entry) => typeof entry === 'string')

@@ -9,6 +9,7 @@ export const asSettingsRecord = (input: {
   value: unknown;
   at: string;
 }): Record<string, unknown> => {
+  // refuse a value that is no record, so a human's entries are never overwritten
   if (
     typeof input.value !== 'object' ||
     input.value === null ||

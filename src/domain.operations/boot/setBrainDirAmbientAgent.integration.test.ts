@@ -212,6 +212,50 @@ describe('setBrainDirAmbientAgent', () => {
     });
   });
 
+  given('[case8] a settings file whose deny is not a list, and the roles go', () => {
+    const { repoPath, brainDir } = genBrainDir({
+      slug: 'ambient-agent-case8',
+      settings: { permissions: { deny: 'Bash(rm:*)' } },
+    });
+
+    when('[t0] the agent is dropped', () => {
+      then('it refuses the same way, and leaves the file as written', async () => {
+        const error = await getError(
+          setBrainDirAmbientAgent({
+            repoPath,
+            brainDir,
+            body: '',
+            hasRoles: false,
+          }),
+        );
+        expect(error).toBeInstanceOf(ConstraintError);
+        expect(error.message).toContain('permissions.deny is not a list of strings');
+        expect(readSettings({ brainDir })).toEqual({
+          permissions: { deny: 'Bash(rm:*)' },
+        });
+      });
+    });
+  });
+
+  given('[case9] a settings file whose permissions is null, and the roles go', () => {
+    const { repoPath, brainDir } = genBrainDir({
+      slug: 'ambient-agent-case9',
+      settings: { permissions: null },
+    });
+
+    when('[t0] the agent is dropped', () => {
+      then('it does not refuse, as the add path reads null as empty', async () => {
+        await setBrainDirAmbientAgent({
+          repoPath,
+          brainDir,
+          body: '',
+          hasRoles: false,
+        });
+        expect(readSettings({ brainDir })).toEqual({ permissions: null });
+      });
+    });
+  });
+
   given('[case7] a settings file whose top-level value is not an object', () => {
     const { repoPath, brainDir } = genBrainDir({
       slug: 'ambient-agent-case7',
