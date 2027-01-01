@@ -1,0 +1,24 @@
+release the pull, once it has been approved.
+
+## why
+
+an approval says yes to the work and to the asks it leaves for their owners. so those asks are sent now, and the
+work goes to prod.
+
+## what to do
+
+1. wait for the approval, `--as inflight`. asked for changes → make them, and the pull goes back for review.
+2. an approval may carry asks, however it is said. it is still an approval: meet the spirit of each, and answer it
+   on the pull.
+   - one of them led to a call that is dirty or one-way, or the pull is now far from what was approved → ask for a
+     second look in a comment on the pull, and wait
+3. send each file in `.behavior/v2027_01_01.fix-native-roles-not-ambient-v2/.cascades/` still at `task: null`, via `rhx radio.task.push --via gh.issues`,
+   and write its number at `task:`.
+4. make the pull whole for its reader again. list each task in `.behavior/v2027_01_01.fix-native-roles-not-ambient-v2/7.3.release.yield.md`, and pass
+   this stone. then commit all changes and push, so naught is left on this tree alone.
+5. release it: `rhx git.release --into prod --mode apply --watch`.
+   - a repo with no release by tag, or a sponsor who asked for main alone → `--into main`
+
+## you are done when
+
+it is live, each ask is at its owner, and the tree could be deleted with no loss.

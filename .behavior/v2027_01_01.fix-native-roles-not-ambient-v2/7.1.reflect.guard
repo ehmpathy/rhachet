@@ -1,0 +1,31 @@
+# provenance = self-referential source template; enables `rhx route.guard.upgrade` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/7.1.reflect.guard
+
+# brain = the brain the driver runs on for this stone; diagnosis is design work, so it drives on opus
+brain: claude-opus-5-5[1m]
+
+# guard for the reflect stone
+#
+# two self reviews, each for a judgment no command can read. no peer lane and no judges.
+reviews:
+  self:
+    - slug: has-read-the-record-not-memory
+      say: |
+        double-check: is each friction drawn from the record, not from memory?
+
+        - for each one, can you cite where it shows: a review, a halt, a fulcrum, a red run?
+        - did you read the peer rounds of each stone, and the blockers raised twice?
+        - if you found none worth an ask, what in the record backs it?
+
+    - slug: has-diagnosed-not-solved
+      say: |
+        double-check: does each ask diagnose the friction, and leave the solution to its owner?
+
+        - is each why a deeper cause, or the one above in new words?
+        - is one layer named, and one repo that owns it?
+        - could its owner see the friction from the example alone, with no other context?
+        - is an idea marked as an idea, "to be skepticized"?
+        - did you write a brief, a rule, a tool or a test here? take it out
+
+  peer: []
