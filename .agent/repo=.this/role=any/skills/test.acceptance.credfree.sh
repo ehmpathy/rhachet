@@ -29,7 +29,7 @@
 #
 # guarantee:
 #   - builds when stale, then runs jest with the acceptance config
-#   - never builds when a test suite runs it: that suite reads the dist/ it
+#   - never builds when a test suite runs it. that suite reads the dist/ it
 #     has, and a build mid-run hands every other reader a half-built file
 #     (#980). a suite is known by JEST_WORKER_ID, which jest sets in each of
 #     its workers and a child inherits

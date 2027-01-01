@@ -1,6 +1,7 @@
 import { spawnSync } from 'child_process';
 import { writeFileSync } from 'fs';
 import { basename, join } from 'path';
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 /**
@@ -157,25 +158,48 @@ describe('test.acceptance.credfree', () => {
       const { JEST_WORKER_ID: _dropped, ...rest } = process.env;
       return { ...rest, PATH: `${stubDir}:${process.env.PATH}` };
     };
-    const genStub = (input: { body: string }): string => {
+    // the stub answers only the build call; every other call goes to the real pnpm, so the
+    //   skill's own `pnpm exec jest` is a real run and a wrong argv fails as it would in life
+    const genStub = (input: { onBuild: string }): string => {
+      const found = spawnSync('bash', ['-c', 'command -v pnpm']);
+      const pnpmReal = String(found.stdout).trim();
+      if (!pnpmReal)
+        throw new ConstraintError('pnpm is required', {
+          hint: 'corepack enable pnpm',
+        });
       const dir = genTempDir({ slug: 'credfree-pnpm-stub' });
-      writeFileSync(join(dir, 'pnpm'), `#!/usr/bin/env bash\n${input.body}\n`, {
-        mode: 0o755,
-      });
+      writeFileSync(
+        join(dir, 'pnpm'),
+        [
+          '#!/usr/bin/env bash',
+          `if [ "$1" = "run" ] && [ "$2" = "build:ifstale" ]; then ${input.onBuild}; fi`,
+          `exec "${pnpmReal}" "$@"`,
+          '',
+        ].join('\n'),
+        { mode: 0o755 },
+      );
       return dir;
     };
 
     when('[t0] the build step passes', () => {
       const run = useThen('exits 0', () =>
         runSkill({
-          args: ['--what', 'integration', '--scope', 'stubbed\\.probe'],
-          env: envOfTerminal(genStub({ body: 'exit 0' })),
+          args: [
+            '--what',
+            'integration',
+            '--scope',
+            'bun\\.compiled\\.lookup\\.probe\\.integration',
+          ],
+          env: envOfTerminal(genStub({ onBuild: 'exit 0' })),
         }),
       );
 
       then('it ran the build, and says so', () => {
         expect(run.status).toEqual(0);
         expect(run.stdout).toContain('ran when stale');
+      });
+      then('jest then ran the scoped suite for real, and it passed', () => {
+        expect(run.stdout).toContain('Test Suites: 1 passed, 1 total');
       });
       then('the summary frame reads the same as its snapshot', () => {
         expect(run.stdout).toMatchSnapshot();
@@ -185,8 +209,15 @@ describe('test.acceptance.credfree', () => {
     when('[t1] the build step fails', () => {
       const run = useThen('exits 1', () =>
         runSkill({
-          args: ['--what', 'integration', '--scope', 'stubbed\\.probe'],
-          env: envOfTerminal(genStub({ body: 'echo build exploded; exit 1' })),
+          args: [
+            '--what',
+            'integration',
+            '--scope',
+            'bun\\.compiled\\.lookup\\.probe\\.integration',
+          ],
+          env: envOfTerminal(
+            genStub({ onBuild: 'echo build exploded; exit 1' }),
+          ),
         }),
       );
 

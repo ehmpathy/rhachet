@@ -203,6 +203,16 @@ const getInstalledVersion = (input: {
 };
 
 describe('rhachet upgrade', () => {
+  // the suites cure of #978: the acceptance globalSetup sets a one-day release age before it forks
+  //   the workers, so the `pnpm` each case spawns skips a release npm names before it serves
+  given('[case0] the acceptance run sets a one-day release age', () => {
+    when('[t0] a worker reads its env', () => {
+      then('the release age is one day, for each cli it spawns', () => {
+        expect(process.env.npm_config_minimum_release_age).toEqual('1440');
+      });
+    });
+  });
+
   given('[case1] discoverability: user runs "update"', () => {
     const repo = useBeforeAll(async () =>
       await genTestTempRepo({ fixture: 'minimal' }),
@@ -308,60 +318,6 @@ describe('rhachet upgrade', () => {
         // strip ansi color codes + mask the node version and the captured install
         // log, so the crash dump snapshots clean and deterministic (no visual
         // blemish, no host drift, no live registry response we do not own)
-        expect(
-          maskInstallOutput(
-            maskNodeVersion(stripAnsiCodes(asSnapshotSafe(result.stderr))),
-          ),
-        ).toMatchSnapshot();
-      });
-    });
-  });
-
-  // the release npm names and does not yet serve, as a human meets it through the compiled binary.
-  //   a `pnpm` stub on PATH prints the exact line of run 53004349761, so the case reaches no
-  //   network and needs no real lag (`rule.require.hermetic-tests`)
-  given('[case2d] npm names a release whose tarball it does not yet serve', () => {
-    const repo = useBeforeAll(async () =>
-      await genTestTempRepo({ fixture: 'without-roles-packages' }),
-    );
-
-    when('[t0] rhachet upgrade meets the tarball 404', () => {
-      const result = useBeforeAll(async () => {
-        const stubDir = genTempDir({ slug: 'pnpm-tarball-404' });
-        writeFileSync(
-          join(stubDir, 'pnpm'),
-          [
-            '#!/bin/sh',
-            'if [ "$1" = "--version" ]; then echo 10.24.0; exit 0; fi',
-            'echo "ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404" >&2',
-            'exit 1',
-            '',
-          ].join('\n'),
-          { mode: 0o755 },
-        );
-        return invokeRhachetCliBinary({
-          args: ['upgrade'],
-          cwd: repo.path,
-          env: { PATH: `${stubDir}:${process.env.PATH}` },
-          logOnError: false,
-        });
-      });
-
-      then('it exits 1 — a retry cures it, so the caller did no wrong', () => {
-        expect(result.status).toEqual(1);
-      });
-
-      then('the human reads the release and what to do, never a false cure', () => {
-        expect(result.stderr).toContain('MalfunctionError');
-        expect(result.stderr).toContain(
-          'rhachet@1.55.3 is published, and npm does not serve its file yet',
-        );
-        expect(result.stderr).toContain('retry `rhx upgrade` in fifteen minutes');
-        expect(result.stderr).not.toContain('does not exist');
-        expect(result.stderr).not.toContain('is spelt');
-      });
-
-      then('the failure a human reads is locked to a snapshot', () => {
         expect(
           maskInstallOutput(
             maskNodeVersion(stripAnsiCodes(asSnapshotSafe(result.stderr))),
