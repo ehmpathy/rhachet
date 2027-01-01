@@ -9,9 +9,8 @@ already answers.
 
 ## .why — the tool is not chosen for capability, it is chosen for REVIEWABILITY
 
-the repo already made this argument for `sed`, `cat`, and `grep`: a dedicated tool is what lets a human
-see and approve the operation at a glance, and that is why `rmsafe`/`grepsafe`/`globsafe` exist at all.
-an inline one-liner defeats that by construction:
+a dedicated tool lets a human see and approve the operation at a glance; that is why
+`rmsafe`/`grepsafe`/`globsafe` exist. an inline one-liner defeats that by construction:
 
 - **it is opaque** — a human reads a line of program text rather than a named operation with named args
 - **it leaves no artifact** — the logic is gone the moment the command returns, so a figure it produced
