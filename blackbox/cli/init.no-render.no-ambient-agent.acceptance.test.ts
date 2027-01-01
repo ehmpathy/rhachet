@@ -40,15 +40,8 @@ describe('init with no ambient role', () => {
           repo.path,
           '.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json',
         );
-        // a repo with no roles has no render, so the repo settings file is absent; the key cannot be there
-        const settingsRaw = existsSync(pathToSettings)
-          ? readFileSync(pathToSettings, 'utf-8')
-          : '{}';
-        const settings = JSON.parse(settingsRaw);
-        expect(settings.agent).toBeUndefined();
-        expect(settings.permissions?.deny ?? []).not.toContain(
-          'Agent(ambient)',
-        );
+        // a repo with no roles has no render, so no repo settings file is written, and no key can be in it
+        expect(existsSync(pathToSettings)).toEqual(false);
       });
     });
   });

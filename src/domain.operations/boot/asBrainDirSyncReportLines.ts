@@ -102,13 +102,20 @@ export const asBrainDirSyncReportLines = (input: {
   // an `agent` value of a human's that the render replaced is never silent: the human learns
   //   it here, with the flag that brings it back for one session
   const agentReplaced = render.ambientAgent.agentReplaced;
-  const agentReplacedLine =
+  // each line stays short: what went, by what, why, and the command alone on its own line
+  const agentReplacedLines =
     agentReplaced === null
-      ? null
-      : `agent = ${agentReplaced} — replaced by ${BRAIN_DIR_AMBIENT_AGENT.name}; rhachet owns the agent key while roles exist; for yours, for one session, run claude --agent ${agentReplaced}`;
-  const ambientAgentLines = [ambientAgentLine, agentReplacedLine].filter(
-    (line): line is string => line !== null,
-  );
+      ? []
+      : [
+          `agent ${agentReplaced} replaced by ${BRAIN_DIR_AMBIENT_AGENT.name}`,
+          'rhachet owns the agent key while roles exist',
+          'to use yours for one session, run',
+          `claude --agent ${agentReplaced}`,
+        ];
+  const ambientAgentLines = [
+    ...(ambientAgentLine === null ? [] : [ambientAgentLine]),
+    ...agentReplacedLines,
+  ];
   if (ambientAgentLines.length)
     groups.push({
       label: `${BRAIN_DIR_AMBIENT_AGENT.dir}/${BRAIN_DIR_AMBIENT_AGENT.file}`,

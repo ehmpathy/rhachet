@@ -588,7 +588,7 @@ describe('asBrainDirSyncReportLines', () => {
         },
       });
       then('it is news: the tree names the value and the flag that brings it back', () => {
-        expect(lines.join('\n')).toContain('agent = reviewer — replaced by ambient');
+        expect(lines.join('\n')).toContain('agent reviewer replaced by ambient');
         expect(lines.join('\n')).toContain('claude --agent reviewer');
         expect(lines).toMatchSnapshot();
       });

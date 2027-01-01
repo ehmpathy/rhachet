@@ -147,6 +147,9 @@ exports[`asBrainDirSyncReportLines given: [case11] the agent a plain claude boot
 [
   "🧠 brain://repo=ambient",
   "   └─ agents/ambient.md",
-  "      └─ agent = reviewer — replaced by ambient; rhachet owns the agent key while roles exist; for yours, for one session, run claude --agent reviewer",
+  "      ├─ agent reviewer replaced by ambient",
+  "      ├─ rhachet owns the agent key while roles exist",
+  "      ├─ to use yours for one session, run",
+  "      └─ claude --agent reviewer",
 ]
 `;
