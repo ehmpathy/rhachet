@@ -39,10 +39,12 @@ export const AWS_SSO_OIDC_CONNECT_TIMEOUT_MS = 5_000;
 export const AWS_SSO_OIDC_REQUEST_TIMEOUT_MS = 15_000;
 
 /**
- * how long a redeem claim may sit before a peer judges its redeemer dead and removes it, with the
- * secret it has. the sdk makes one attempt per ask (the re-run is the retry), so the longest ask is
- * one connect plus one answer; the rest covers the token write and a loaded box. it must stay above
- * the longest ask, or a peer removes the claim of a redeem still in flight
+ * how long a device claim, of a start or of a redeem, may sit before a peer judges its owner dead
+ * and removes it, with any secret in it. the sdk makes one attempt per ask (the re-run is the
+ * retry); a start makes two asks (register, then start) and a redeem one, so the longest claim is
+ * two connects and two answers; the rest covers the record or token write and a loaded box. it
+ * must stay above the longest claim, or a peer removes a claim whose owner still works
  */
-export const AWS_SSO_DEVICE_REDEEM_CLAIM_STALE_MS =
-  AWS_SSO_OIDC_CONNECT_TIMEOUT_MS + AWS_SSO_OIDC_REQUEST_TIMEOUT_MS + 40_000;
+export const AWS_SSO_DEVICE_CLAIM_STALE_MS =
+  2 * (AWS_SSO_OIDC_CONNECT_TIMEOUT_MS + AWS_SSO_OIDC_REQUEST_TIMEOUT_MS) +
+  20_000;

@@ -22,7 +22,7 @@ const getOneClient = async (input: { region: string }) => {
   return new SSOOIDCClient({
     region: input.region,
     // one attempt per ask: the re-run is the retry, and an sdk retry would stretch one ask past
-    // the bound a peer judges a redeem claim by (AWS_SSO_DEVICE_REDEEM_CLAIM_STALE_MS)
+    // the bound a peer judges a device claim by (AWS_SSO_DEVICE_CLAIM_STALE_MS)
     maxAttempts: 1,
     // a black-holed network must not hang an unlock; each ask gives up in bounded time
     requestHandler: {
