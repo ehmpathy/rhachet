@@ -1,9 +1,9 @@
 import { getDuration, type IsoTimeStamp } from 'iso-time';
 
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { asMechOutcomeWords } from '@src/domain.operations/mech/report/asMechOutcomeWords';
 import { isMechRecordWordsKept } from '@src/domain.operations/mech/report/isMechRecordWordsKept';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asRoleTriggTexts } from './asRoleTriggTexts';

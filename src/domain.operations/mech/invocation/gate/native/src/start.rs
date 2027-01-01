@@ -131,7 +131,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         }
         words.refused(turned.cause);
         leave_unrun(&way);
-        words.say(&put_refused_on_record(ask, &dir, &turned, owed));
+        words.say(&put_refused_on_record(ask, &dir, &base, &turned, owed));
         Ok(CODE_REFUSED)
     };
     let Admitted {
@@ -481,6 +481,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         subject.life,
         &slug,
         &dir,
+        &base,
         &line,
         owed,
         wanted,
@@ -500,7 +501,13 @@ fn owed_of(admission: &Admission, kind: TriggKind) -> Owed {
 }
 
 /// naught of it began, and it is told as any other: who asked, for what, and why not
-fn put_refused_on_record(ask: &Ask, dir: &TreeDir, turned: &Turned, owed: Owed) -> String {
+fn put_refused_on_record(
+    ask: &Ask,
+    dir: &TreeDir,
+    base: &Path,
+    turned: &Turned,
+    owed: Owed,
+) -> String {
     let slug = slug_of_now();
     let actor = actor_of(ask, dir);
     let begun = Life::begin(
@@ -533,7 +540,7 @@ fn put_refused_on_record(ask: &Ask, dir: &TreeDir, turned: &Turned, owed: Owed) 
         by: By::Gate,
     }
     .text();
-    put_on_record(life, &slug, dir, &line, owed, None)
+    put_on_record(life, &slug, dir, base, &line, owed, None)
 }
 
 /// a hook's shell that sleeps still is told that it won't run. a program of ours never began

@@ -6,12 +6,12 @@ import {
   MechQuarantineOrder,
   type MechQuarantineReach,
 } from '@src/domain.objects/mech/MechQuarantineOrder';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import {
   type MechKeeperBoxesOfReach,
   setMechKeeperBoxesOfReach,
 } from '@src/domain.operations/mech/keepers/setMechKeeperBoxesOfReach';
 import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { asMechQuarantineReasonChecked } from './asMechQuarantineReasonChecked';
 import {

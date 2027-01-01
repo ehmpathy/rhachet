@@ -15,7 +15,7 @@ import type {
   MechNoticeKind,
 } from '@src/domain.objects/mech/MechNoticeFact';
 import { asHookDispatchManifestText } from '@src/domain.operations/brains/dispatch/asHookDispatchManifestText';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import type { MechUnitInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 

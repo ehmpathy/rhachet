@@ -5,8 +5,8 @@ import type { MechTriggsView } from '@src/domain.objects/mech/MechTriggsView';
 import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
-import type { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { getOneSkillOfInvoke } from '@src/domain.operations/mech/manifest/getOneSkillOfInvoke';
+import type { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 
 import { asMechTriggsPaired } from './asMechTriggsPaired';
 import { getOneMechTriggsView } from './getOneMechTriggsView';

@@ -3,7 +3,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
 import { asMechCachePath } from '@src/domain.operations/mech/budget/asMechCachePath';
 
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 type Gate = Awaited<ReturnType<typeof genSampleMechGate>>;
@@ -118,6 +118,47 @@ describe('mech.gate, a source of the budgets that changed', () => {
           Array.from({ length: 10 }, () => verdictOf(gate)),
         );
         expect(new Set(all)).toEqual(new Set(['cancelled time.wall']));
+      });
+    });
+  });
+
+  given('[case4] a budget for a skill whose file is not there yet', () => {
+    const gate = useGate('sources-skill', [
+      'skills: { say.bye: { budget: { time: { wall: PT0.3S } } } }',
+    ]);
+    const BYE = 'skill://repo=.this/role=any/skill=say.bye';
+    when('[t0] its file lands, and no manifest changes', () => {
+      then('the budget binds its very first call', async () => {
+        expect(await verdictOf(gate)).toEqual('ended');
+        expect(compilesOf(gate)).toEqual(0);
+        writeFileSync(
+          join(
+            gate.repo.gitroot,
+            '.agent/repo=.this/role=any/skills/say.bye.sh',
+          ),
+          '#!/usr/bin/env bash\n',
+        );
+
+        // compiled by the code as it is here, the moment the gate asks
+        await gate.invoke({ does: 'true' });
+        expect(compilesOf(gate)).toEqual(1);
+        await gate.compile();
+        const { verdicts } = await gate.invoke({ skill: BYE, does: 'sleep 1' });
+        expect(verdicts.at(-1)).toEqual('cancelled time.wall');
+        expect(compilesOf(gate)).toEqual(1);
+      });
+    });
+    when('[t1] one more lands, and no name lacks a file', () => {
+      then('no one is asked to compile', async () => {
+        writeFileSync(
+          join(
+            gate.repo.gitroot,
+            '.agent/repo=.this/role=any/skills/say.more.sh',
+          ),
+          '#!/usr/bin/env bash\n',
+        );
+        await gate.invoke({ does: 'true' });
+        expect(compilesOf(gate)).toEqual(1);
       });
     });
   });

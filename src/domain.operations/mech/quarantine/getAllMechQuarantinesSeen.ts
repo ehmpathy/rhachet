@@ -11,7 +11,7 @@ import type {
 import type { MechQuarantineSnooze } from '@src/domain.objects/mech/MechQuarantineSnooze';
 import type { MechStamp } from '@src/domain.objects/mech/MechStamp';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import {
   getOneRoleHomeRepo,
   type RoleHomeRepo,

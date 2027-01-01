@@ -5,14 +5,15 @@ import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike
 import type { MechStamp } from '@src/domain.objects/mech/MechStamp';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/invocation/asMechFixAboutOfStrike';
-import { asMechFixLines } from '@src/domain.operations/mech/invocation/asMechFixLines';
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
+import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/text/asMechFixAboutOfStrike';
+import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
 import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechQuarantineDelCall } from './asMechQuarantineDelCall';
+import { asMechQuarantineRefuser } from './asMechQuarantineRefuser';
 
 /**
  * .what = what an invocation is told that a quarantine turned away: by whom, since when, why, and how to
@@ -48,6 +49,7 @@ export const asMechQuarantineRefusedText = (input: {
           `reach = ${asCloneAddressHuman({ slug: null, serial: reach.clone })} alone`,
         ]),
   ];
+  const refused = `refused by = ${asMechQuarantineRefuser({ trigg })} · this invocation never started`;
   const lift = asMechQuarantineDelCall({ reach });
   const { order } = marker;
 
@@ -60,7 +62,7 @@ export const asMechQuarantineRefusedText = (input: {
         nodes: [
           ...whose,
           `quarantined by = ${asSetByText({ order })}`,
-          'refused by = rhx · this invocation never started',
+          refused,
 
           // a strike of a box is a keeper's, and such a quarantine shuts that box in the same act
           ...('strikes' in order.grounds &&
@@ -92,7 +94,7 @@ export const asMechQuarantineRefusedText = (input: {
         nodes: [
           ...whose,
           `marker = ${marker.path}`,
-          'refused by = rhx · this invocation never started',
+          refused,
           { text: 'fix: lift it with', below: [lift] },
         ],
       };

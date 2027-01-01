@@ -2,10 +2,17 @@
 
 exports[`given: [case8] roles whose packages could not be read when: [t0] sync is executed then: the tree names each fault, what was left alone, and the fix 1`] = `
 [
-  "💥 MalfunctionError: 4 hook discovery errors",
+  "💥 MalfunctionError: 5 hook discovery errors",
   "   ├─ ✗ broken/surfer [load]: TypeError: genTemplate is not a function",
   "   ├─ ✗ broken/diver [find]: TypeError: genTemplate is not a function",
-  "   ├─ ✗ gone/sailor [load]: TypeError: genTemplate is not a function",
+  "   ├─ ✗ cut/rower [load]",
+  "   │  ├─ rhachet-roles-cut is not installed here",
+  "   │  ├─ meanwhile, its hooks stay as they were, and those of each sound role bind",
+  "   │  └─ fix = pnpm install",
+  "   ├─ ✗ gone/sailor [load]",
+  "   │  ├─ rhachet-roles-gone is not installed here",
+  "   │  ├─ meanwhile, it has no hooks, since package.json does not ask for it; those of each sound role bind",
+  "   │  └─ fix = ask for it in package.json, then pnpm install; or drop the role, by rhx init --roles -sailor",
   "   ├─ ✗ .this/any [load]: TypeError: genTemplate is not a function",
   "   ├─ hooks left as they were = broken/surfer",
   "   └─ fix = rhx upgrade --roles broken/surfer",

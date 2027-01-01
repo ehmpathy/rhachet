@@ -8,7 +8,7 @@ one per recipient: one text may go to two clones under one `exid`, and `repeat` 
 - **never lost**: an event its sender read as `kept` ends as `served`, or as `failed`, which someone is told of. one that was kept only for a trigg out of view, and that turns out to fit none, is let go: it was owed to no one (F266). so is one whose trigg's filter was edited since, and wants it no more: its author said so (F318). three tries gone wrong are
   `failed`; so is one whose clone exited, `cause: no-recipient` (F187), the last to read that sock or not (F265), and any other whose trigg is gone, `cause: trigg-gone` (F211). none blocks the events behind it
 - **never waits in secret**: an event still `kept` 10 minutes after it was set, and that no invocation is at, is told of with why, whatever it waits for (F226)
-- **never run twice**: an `exid` the ledger records reads `repeat`, exit 0, and runs naught (F54). the ledger drops only
+- **never run twice**: an `exid` the ledger records reads `repeat`, exit 0, and runs naught (F54), save an event that was kept and that no wake ever began: the repeat runs that one, once. the ledger drops only
   done events, oldest first, past its byte cap or its age cap; an `exid` it has dropped is new again
 
 ## .baseline

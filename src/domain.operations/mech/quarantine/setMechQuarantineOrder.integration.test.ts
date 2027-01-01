@@ -6,7 +6,7 @@ import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { delAllMechQuarantineOrders } from './delAllMechQuarantineOrders';

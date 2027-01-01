@@ -197,7 +197,7 @@ const loadToldText = () =>
   require('./asMechInvocationToldText') as typeof import('./asMechInvocationToldText');
 const loadTreeDir = () =>
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  require('./genMechTreeDir') as typeof import('./genMechTreeDir');
+  require('@src/domain.operations/mech/tree/genMechTreeDir') as typeof import('@src/domain.operations/mech/tree/genMechTreeDir');
 const loadReaper = () =>
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   require('./setMechInvocationsLostReaped') as typeof import('./setMechInvocationsLostReaped');

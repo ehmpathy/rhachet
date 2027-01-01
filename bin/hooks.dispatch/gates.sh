@@ -6,7 +6,7 @@
 # .note = the end of a gate's words, after `began` and with no outcome, is a gate that died. so no read here has a
 #   clock of its own: the watchdog over the gates ends one that is stuck, and its end is heard
 
-__rhx_dispatch_functions+=(__rhx_dispatch_now __rhx_dispatch_gate_found __rhx_dispatch_dirs_made __rhx_dispatch_pipes_made __rhx_dispatch_gates_started __rhx_dispatch_gates_watched __rhx_dispatch_gate_lacks __rhx_dispatch_is_marked __rhx_dispatch_is_refused __rhx_dispatch_gates_begun __rhx_dispatch_gates_over __rhx_dispatch_words_heard __rhx_dispatch_rules_watched __rhx_dispatch_rules_over __rhx_dispatch_unwatched_told)
+__rhx_dispatch_functions+=(__rhx_dispatch_now __rhx_dispatch_gate_found __rhx_dispatch_dirs_made __rhx_dispatch_pipes_made __rhx_dispatch_gates_started __rhx_dispatch_gates_watched __rhx_dispatch_gate_lacks __rhx_dispatch_is_marked __rhx_dispatch_marker_lift __rhx_dispatch_is_refused __rhx_dispatch_gates_begun __rhx_dispatch_gates_over __rhx_dispatch_words_heard __rhx_dispatch_rules_watched __rhx_dispatch_rules_over __rhx_dispatch_unwatched_told)
 
 # how long a word that goes with an outcome is waited for, and how long a program of rhachet's own may take, in
 #   seconds: `hookWordsWait` and `hookAidWait`
@@ -144,20 +144,41 @@ __rhx_dispatch_gate_lacks() {
 }
 
 # .what = is there a marker for the rule at `i`, on this event and for this clone? by a file check each, and no process
+# .note = the one it finds stays named, for `marker_lift`: its skill, trigg, and clone, each `all` or this one; its place
 # .note = `[i009]`: a marker binds by its path alone, on a box with no gate too
+# .note = the narrowest first, and the same places, as the gate and `rhx` look: the worktree, this person's home, and
+#   the ram of this worktree, where one waits that a full disk would not take
 __rhx_dispatch_is_marked() {
   [[ -n "$__rhx_dispatch_trigg" && -n "${__rhx_dispatch_place[__rhx_dispatch_i]}" ]] || return 1
-  for __rhx_dispatch_mp in "$PWD/.agent/.cache/repo=rhachet/skill=mech/quarantine" "${HOME:-}/.rhachet/quarantine"; do
-    for __rhx_dispatch_ms in repo=all/role=all/skill=all "${__rhx_dispatch_place[__rhx_dispatch_i]}"; do
-      [[ -d "$__rhx_dispatch_mp/$__rhx_dispatch_ms" ]] || continue
-      for __rhx_dispatch_mt in all "hook%3A%2F%2F${__rhx_dispatch_trigg}"; do
-        for __rhx_dispatch_mc in all ${RHACHET_CLONE_SERIAL:+"$RHACHET_CLONE_SERIAL"}; do
+  __rhx_dispatch_mps=("$PWD/.agent/.cache/repo=rhachet/skill=mech/quarantine" "${HOME:-}/.rhachet/quarantine")
+
+  # a dir there is named by a hash, and says whose it is in a file, so none is worked out here
+  for __rhx_dispatch_mp in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/rhachet/*/unwritten; do
+    [[ -d "$__rhx_dispatch_mp" ]] || continue
+    __rhx_dispatch_mt=''
+    { IFS= read -r __rhx_dispatch_mt < "${__rhx_dispatch_mp%/unwritten}/tree"; } 2> /dev/null
+    [[ -n "$__rhx_dispatch_mt" && "$__rhx_dispatch_mt" -ef "$PWD" ]] && __rhx_dispatch_mps+=("$__rhx_dispatch_mp")
+  done
+  for __rhx_dispatch_ms in "${__rhx_dispatch_place[__rhx_dispatch_i]}" repo=all/role=all/skill=all; do
+    for __rhx_dispatch_mt in "hook%3A%2F%2F${__rhx_dispatch_trigg}" all; do
+      for __rhx_dispatch_mc in ${RHACHET_CLONE_SERIAL:+"$RHACHET_CLONE_SERIAL"} all; do
+        for __rhx_dispatch_mp in "${__rhx_dispatch_mps[@]}"; do
           [[ -e "$__rhx_dispatch_mp/$__rhx_dispatch_ms/trigg=$__rhx_dispatch_mt/clone=$__rhx_dispatch_mc.json" ]] && return 0
         done
       done
     done
   done
   return 1
+}
+
+# .what = the command that lifts the marker just found, into __rhx_dispatch_mv, as `asMechQuarantineDelCall` writes it
+__rhx_dispatch_marker_lift() {
+  __rhx_dispatch_mv='rhx roles mech quarantine del'
+  [[ "$__rhx_dispatch_ms" == repo=all/role=all/skill=all ]] || __rhx_dispatch_mv="${__rhx_dispatch_mv} --skill ${__rhx_dispatch_address[__rhx_dispatch_i]}"
+  [[ "$__rhx_dispatch_mt" == all ]] || __rhx_dispatch_mv="${__rhx_dispatch_mv} --trigg hook://${__rhx_dispatch_trigg}"
+  [[ "$__rhx_dispatch_mc" == all ]] || __rhx_dispatch_mv="${__rhx_dispatch_mv} --clone @:${__rhx_dispatch_mc}"
+  [[ "$__rhx_dispatch_mp" == "${HOME:-}/.rhachet/quarantine" ]] && __rhx_dispatch_mv="${__rhx_dispatch_mv} --scope grove"
+  __rhx_dispatch_mv="${__rhx_dispatch_mv} --mode apply"
 }
 
 # .what = turn the rule at `i` away where a marker is there, with whatever rhachet has to say of it

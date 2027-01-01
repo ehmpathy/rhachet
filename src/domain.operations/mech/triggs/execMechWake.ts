@@ -9,12 +9,12 @@ import {
 } from '@src/domain.objects/mech/MechSockWakeSent';
 import { asTriggOfAddress } from '@src/domain.operations/mech/address/asTriggOfAddress';
 import { genMechOverheadMeter } from '@src/domain.operations/mech/invocation/genMechOverheadMeter';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import {
   type MechLedgerCheck,
   setMechLedgerRecord,
 } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import type { LineConn } from '@src/infra/socket/genLineConnOfStdin';
 
 import { execMechCronWake } from './crons/execMechCronWake';

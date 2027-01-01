@@ -73,7 +73,7 @@ __rhx_dispatch_tell_heard() {
   __rhx_dispatch_i="$__rhx_dispatch_n"
   __rhx_dispatch_kind[__rhx_dispatch_i]=notices
   __rhx_dispatch_path[__rhx_dispatch_i]=''
-  __rhx_dispatch_command[__rhx_dispatch_i]=brain.hooks.dispatch
+  __rhx_dispatch_command[__rhx_dispatch_i]='the notices of rhachet'
   __rhx_dispatch_address[__rhx_dispatch_i]=''
   __rhx_dispatch_ours[__rhx_dispatch_i]=''
   __rhx_dispatch_code[__rhx_dispatch_i]=0

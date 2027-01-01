@@ -6,7 +6,6 @@ import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/quarantine/asMechQuarantineDelCall';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
@@ -21,6 +20,7 @@ import {
 import { getAllMechQuarantinesSeen } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { setMechSocksOfLiftedAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksOfLiftedAsked';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditDistance';

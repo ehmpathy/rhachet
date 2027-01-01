@@ -11,7 +11,7 @@ import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { daoMechRoomWanted } from '@src/access/daos/daoMechRoomWanted';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { MechTriggDeclared } from '@src/domain.objects/mech/MechTriggDeclared';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechUnitTexts } from '@src/domain.operations/mech/triggs/units/asMechUnitTexts';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
@@ -518,6 +518,26 @@ describe('execMechSockWake', () => {
         expect(exids).toEqual(['gh:owed']);
       });
     });
+
+    when('[t2] a new one comes as an old one is to go', () => {
+      then('the new one runs first', async () => {
+        await sock.wake(asEvent('gh:old'));
+        const [old] = daoMechSockEvent.get.files(sock.ref());
+        const path = old?.path ?? '';
+        expect(existsSync(path)).toEqual(true);
+        writeFileSync(
+          join(
+            sock.gate.repo.gitroot,
+            '.agent/repo=.this/role=any/skills/say.hello.sh',
+          ),
+          `#!/usr/bin/env bash\n[ -e '${path}' ] && echo old-there >> said\nexit 0\n`,
+        );
+        const at = addDuration(now(), 'P70D');
+        await sock.wake(asEvent('gh:4'), { at });
+        expect(sock.said().at(-1)).toEqual('old-there');
+        expect(existsSync(path)).toEqual(false);
+      });
+    });
   });
 
   given('[case7] an event whose wake is cut short after its reply', () => {
@@ -535,6 +555,31 @@ describe('execMechSockWake', () => {
         await sock.wake('');
         expect(sock.said()).toEqual(['gh:1']);
         expect(sock.statusOf('gh:1')).toEqual('served 0 -');
+      });
+    });
+
+    when('[t1] its sender tries on', () => {
+      then('the repeat runs it, once', async () => {
+        await sock.wake(asEvent('gh:2'), { end: 'cut-short' });
+        expect(sock.statusOf('gh:2')).toEqual('kept 0 -');
+        for (let sends = 0; sends < 2; sends++)
+          expect(await sock.wake(asEvent('gh:2'))).toEqual('{"repeat":"gh:2"}');
+        expect(sock.said()).toEqual(['gh:1', 'gh:2']);
+        expect(sock.statusOf('gh:2')).toEqual('served 0 -');
+      });
+      then('two at one instant run it once too', async () => {
+        await sock.wake(asEvent('gh:3'), { end: 'cut-short' });
+        await Promise.all([
+          sock.wake(asEvent('gh:3')),
+          sock.wake(asEvent('gh:3')),
+        ]);
+        expect(sock.said()).toEqual(['gh:1', 'gh:2', 'gh:3']);
+        expect(sock.statusOf('gh:3')).toEqual('served 0 -');
+      });
+      then('a repeat of one that failed spends no try', async () => {
+        await sock.wake(asEvent('gh:bad'));
+        await sock.wake(asEvent('gh:bad'));
+        expect(sock.statusOf('gh:bad')).toEqual('kept 1 exit 1');
       });
     });
   });

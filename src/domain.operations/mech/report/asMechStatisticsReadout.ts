@@ -1,6 +1,6 @@
 import type { MechWatchCost } from '@src/domain.objects/mech/MechWatchCost';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
 import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';

@@ -1,7 +1,7 @@
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechSockEventRecord } from '@src/domain.objects/mech/MechSockEventRecord';
-import { getAllMechTreesFound } from '@src/domain.operations/mech/invocation/getAllMechTreesFound';
-import { isMechTreeGone } from '@src/domain.operations/mech/invocation/isMechTreeGone';
+import { getAllMechTreesFound } from '@src/domain.operations/mech/tree/getAllMechTreesFound';
+import { isMechTreeGone } from '@src/domain.operations/mech/tree/isMechTreeGone';
 
 import { getAllMechSocksOwed } from './getAllMechSocksOwed';
 import { setMechSocksAsked } from './setMechSocksAsked';

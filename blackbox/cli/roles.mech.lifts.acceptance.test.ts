@@ -125,6 +125,7 @@ describe('roles.mech.lifts.acceptance', () => {
         expect(said.call.exit).toEqual(2);
         expect(said.call.stdout).not.toContain('napped');
         expect(said.call.stderr).toContain('nap.short is quarantined');
+        expect(repo.asPlain(said.call.stderr)).toMatchSnapshot();
         expect(said.get.stdout).toContain('1 quarantined');
       });
       then('and runs under the new one once it is lifted', async () => {
@@ -225,6 +226,7 @@ describe('roles.mech.lifts.acceptance', () => {
       then('and that was the one place it left', () => {
         expect(said.sixth.exit).toEqual(2);
         expect(said.sixth.stderr).toContain('proc.width');
+        expect(repo.asPlain(said.sixth.stderr)).toMatchSnapshot();
         expect(isUp(6)).toEqual(false);
       });
     });
@@ -370,6 +372,7 @@ describe('roles.mech.lifts.acceptance', () => {
         expect(said.stdout).toContain(
           'enroll it before, or from a skill with no disk key',
         );
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
       });
       then('one by hand is enrolled all the same', async () => {
         const said = await repo.rhx([
@@ -426,6 +429,13 @@ describe('roles.mech.lifts.acceptance', () => {
         const [, slowed = ''] =
           / · slowed (\S+)s by its own iron\.cpu\.rate/.exec(said.stderr) ?? [];
         expect(Number(slowed)).toBeGreaterThan(0);
+
+        // how long it was slowed, and waited for a cpu, is by the box at hand
+        const plain = scene.rated
+          .asPlain(said.stderr)
+          .replace(/ · queued \S+/g, '')
+          .replace(/ · slowed \S+s by/g, ' · slowed <span> by');
+        expect(plain).toMatchSnapshot();
       });
     });
 
@@ -552,6 +562,7 @@ describe('roles.mech.lifts.acceptance', () => {
         expect(line).toContain('3 that this commit has not are left as they are');
         expect(line).toContain('1 not installed yet');
         expect(line).toContain('once it is over, rhx init takes away');
+        expect(scene.repo.asPlain(line ?? '')).toMatchSnapshot();
       });
       then('no stop asks for an init', () => {
         expect(said.stop.exit).toEqual(0);
@@ -717,6 +728,7 @@ describe('roles.mech.lifts.acceptance', () => {
         expect(said.init.exit).toEqual(0);
         expect(said.init.stdout).toContain('role=dock/mech.yml');
         expect(said.init.stdout).toContain('what it last had');
+        expect(repo.asPlain(said.init.stdout)).toMatchSnapshot();
       });
       then('its guard denies as before', () => expectGuarded());
       then('its server is up, and one more call is not struck', async () => {

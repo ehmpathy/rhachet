@@ -8,6 +8,14 @@ exports[`asMechUnwatchedText a gate that never came up: why, and what to do 1`] 
 "
 `;
 
+exports[`asMechUnwatchedText a gate that was built for another kind of cpu: why, and what to do 1`] = `
+"⚠️ rhx wax.board ran unwatched: its gate is built for another kind of cpu than this box has, so no limit binds it
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ needed = a gate for x64
+   └─ fix: take node_modules away, and install it on this box. a copy from another box has the gate of that one
+"
+`;
+
 exports[`asMechUnwatchedText a kernel with no such tree: why, and what to do 1`] = `
 "⚠️ rhx wax.board ran unwatched: this kernel has no cgroup v2 tree, so no limit binds it
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board

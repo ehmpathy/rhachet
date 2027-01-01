@@ -83,6 +83,10 @@ const noticesOf = (gate: Gate) =>
     .all({ place: { tree: gate.repo.gitroot, runtime: gate.runtimeOfTree } })
     .flatMap(({ notice }) => [notice]);
 
+/** how long a process was on a core, in ns, as the scheduler counts it */
+const cpuOf = (pid: number | undefined): number =>
+  Number(readFileSync(`/proc/${pid}/schedstat`, 'utf8').split(' ')[0]);
+
 /** as many MiB of ram as that, at once */
 const hog = (mib: number): string =>
   `head -c ${mib}M /dev/zero | tail -c ${mib}M > /dev/null`;
@@ -276,6 +280,34 @@ describe('mech.gate, a keeper', () => {
       });
     });
   });
+
+  given(
+    '[case3c] a box that fills up with file cache, which is no breach',
+    () => {
+      const gate = useGate('keeper-cache', 'systemd');
+
+      when('[t0] the kernel has given some back, and the call waits on', () => {
+        then('its gate is asleep again', async () => {
+          const up = join(gate.repo.gitroot, 'at-work');
+          const big = join(gate.repo.gitroot, 'big');
+          const { gate: child, said } = gate.start({
+            skill: TESTDB,
+            does: `head -c 200M /dev/zero > '${big}'; rm '${big}'; echo > '${up}'; sleep 4`,
+          });
+          await getUntilSo(() => existsSync(up));
+          const before = cpuOf(child.pid);
+          await new Promise((done) => setTimeout(done, 2000));
+          const used = cpuOf(child.pid) - before;
+          expect(readOf(gate, 'memory.events')).toMatch(/^max [1-9]/m);
+          expect(readOf(gate, 'memory.events')).toMatch(/^oom 0$/m);
+
+          // one that left the box's file unread would be woken without end, and have a core to itself
+          expect(used).toBeLessThan(20_000_000);
+          expect((await said).verdicts).toEqual(['began', 'ended']);
+        });
+      });
+    },
+  );
 
   given('[case4] a fork that the box refuses', () => {
     const gate = useGate('keeper-depth', 'systemd');

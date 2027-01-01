@@ -1,0 +1,107 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t2] they write a budget, with a typo in one unit then: an init names it, and exits 0; its peer key binds 1`] = `
+"🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 fault
+      └─ .agent/repo=.this/role=any/mech.yml:2
+         ├─ skills.wave.count.budget.time.cpu
+         ├─ "soon" is no duration. write one as 'PT15S'
+         └─ meanwhile, the repo's own, where .agent/budget.mech.yml has one
+
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t4] a change here has it loop, and a clone calls it then: it is ended, and its message leads with what it broke 1`] = `
+"✋ ConstraintError: wave.count was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ key = time.wall PT3S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t5] the clone calls it twice more then: the third strike quarantines it, and says what lifts it 1`] = `
+"✋ ConstraintError: wave.count was cancelled at its budget, and is now quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ key = time.wall PT3S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
+   ├─ every call of it from this worktree is now refused by rhx; a peer worktree is untouched
+   ├─ cpu share = <how it was paced>
+   ├─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t6] it calls it again then: it is refused, before a line of it runs 1`] = `
+"✋ ConstraintError: wave.count is quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ refused by = rhx · this invocation never started
+   ├─ why = 3 strikes in 1h
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+   │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
+   ├─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t8] the first clone ends its turn then: it is told: which skill, why, how often, and the fix 1`] = `
+"⚡ 1 quarantined by the roles mech quarantine
+   └─ skill://repo=.this/role=any/skill=wave.count
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ why = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
+      ├─ refused = 1 call since
+      ├─ fix: have it end sooner; see rhx roles mech cost --skill wave.count
+      │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      ├─ then lift the quarantine with
+      │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
+      └─ someone is on it? quiet this for a while
+         └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=wave.count --trigg call --for PT15M --reason '<who is on it>'
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t9] it lifts it, with no --mode then: that is a plan, and the skill stays refused 1`] = `
+"⚡ roles mech quarantine del --mode plan
+   ├─ would lift 1, and clear the strikes
+   │  └─ skill://repo=.this/role=any/skill=wave.count
+   │     └─ on call · in <tree>
+   └─ to lift it, use --mode apply
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t10] it cures the loop, and lifts it then: it is lifted, with who did it 1`] = `
+"⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = a person
+   └─ lifted 1, and cleared the strikes
+      └─ skill://repo=.this/role=any/skill=wave.count
+         └─ on call · in <tree>
+"
+`;

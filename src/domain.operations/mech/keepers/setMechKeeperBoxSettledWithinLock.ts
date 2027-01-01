@@ -5,18 +5,16 @@ import { daoMechKeeperBox } from '@src/access/daos/daoMechKeeperBox';
 import type { MechBoxBreachKey } from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechBoxCompiled } from '@src/domain.operations/mech/budget/asMechSlicesOfBudgetsText';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
-import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
 import { isSystemdUnitMasked } from '@src/infra/systemd/isSystemdUnitMasked';
 
-import { join } from 'node:path';
 import { asCloneOfReach } from './asCloneOfReach';
 import {
   asMechKeeperBreaches,
   type MechKeeperBreach,
 } from './asMechKeeperBreaches';
-import { asMechKeeperCallsNode } from './asMechKeeperCallsNode';
 import type { ContextMechKeeper } from './genContextMechKeeper';
 import { getOneMechKeeperBoxTrace } from './getOneMechKeeperBoxTrace';
+import { isMechKeeperUp } from './isMechKeeperUp';
 import { setMechKeeperBoxEmptiedWithinLock } from './setMechKeeperBoxEmptiedWithinLock';
 import { setMechKeeperBoxOpenWithinLock } from './setMechKeeperBoxOpenWithinLock';
 import { setMechKeeperBreachRecorded } from './setMechKeeperBreachRecorded';
@@ -53,7 +51,7 @@ export const setMechKeeperBoxSettledWithinLock = async (
   context: ContextMechKeeper,
 ): Promise<MechKeeperBoxSettled> => {
   const { box, now } = input;
-  const { skill, slice, node } = box;
+  const { skill, slice } = box;
   const { tree, dir } = context.tree;
 
   // strike for what isn't read yet, on whoever filled it
@@ -79,9 +77,7 @@ export const setMechKeeperBoxSettledWithinLock = async (
       { skill, trigg: line.trigg, clone: asCloneOfReach(line) },
       { tree, runtime: dir },
     ).length > 0;
-  const isUp = [node, asMechKeeperCallsNode({ node })].some((one) =>
-    isCgroupPopulated({ node: join(context.root, one) }),
-  );
+  const isUp = isMechKeeperUp(box, context);
   const isMasked = isSystemdUnitMasked({ unit: slice });
   const isPastDepth = breaches.some(
     (one) => one.kind === 'strike' && one.breach.key === 'proc.depth',

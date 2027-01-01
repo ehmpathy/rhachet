@@ -14,6 +14,7 @@ import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/uni
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
 
 import { join } from 'node:path';
+import { isMechSockEventOwed } from './isMechSockEventOwed';
 import { withMechSockRecipientLock } from './withMechSockRecipientLock';
 
 const PER_MINUTE_MOST = asQuantCount({
@@ -151,11 +152,7 @@ const getCountOfDir = (
     minute,
     events: recent.filter(isOfMinute).length,
     bytes: events
-      .filter(isOwed)
+      .filter((event) => isMechSockEventOwed({ event }))
       .reduce((sum, { line }) => sum + Buffer.byteLength(line, 'utf8'), 0),
   };
 };
-
-/** one that failed waits for a person, and takes no one's room */
-const isOwed = ({ triggs }: MechSockEventRecord): boolean =>
-  Object.values(triggs).some(({ status }) => status === 'kept');

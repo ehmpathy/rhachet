@@ -10,9 +10,9 @@ import type {
   MechUnitKind,
 } from '@src/domain.objects/mech/MechTriggInstalled';
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
 import { asPathWithoutMechRefuse } from '@src/domain.operations/mech/invocation/asPathWithoutMechRefuse';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTriggMarks';
 import { asMechCronPeriod } from '@src/domain.operations/mech/triggs/crons/asMechCronPeriod';
 import { asMechCronTick } from '@src/domain.operations/mech/triggs/crons/asMechCronTick';

@@ -3,13 +3,14 @@ import { now as getNow } from 'iso-time';
 
 import { setMechLedgerWithinCap } from '@src/domain.operations/mech/ledger/setMechLedgerWithinCap';
 import { setMechQuarantineOrdersUnwritten } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrdersUnwritten';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 
 import { join } from 'node:path';
 import { asMechSettleJobs } from './asMechSettleJobs';
+import { asMechSettlerSaid } from './asMechSettlerSaid';
 import { genMechOverheadMeter } from './genMechOverheadMeter';
-import type { MechTreeDir } from './genMechTreeDir';
-import type { genMechTreePlaces } from './genMechTreePlaces';
 import { setMechInvocationSettled } from './setMechInvocationSettled';
 import { setMechInvocationUnwatchedOver } from './setMechInvocationUnwatchedOver';
 
@@ -17,7 +18,7 @@ import { setMechInvocationUnwatchedOver } from './setMechInvocationUnwatchedOver
  * .what = do each job that a gate gave a settler, and say to that gate what its caller is told
  * .why = a gate has a millisecond, and no lock and no yaml. what is rare is owed here, all at once (F306)
  *
- * .note = the words go out before the rest is done, so no look at the ledger can lose them
+ * .note = the words go out before the rest is done, and the slow part of the rest is handed back with them
  * .note = one job that fails keeps no other back. an invocation that wasn't settled is an exit 1, so that its
  *   gate keeps its file for the next try. any other is tried again by itself, so it is only named
  * .note = on a box with no runtime dir there is no gate either, so there it has only what ran unwatched to record
@@ -85,7 +86,23 @@ export const execMechSettle = async (
     });
     if (did === 'failed') exit = 1;
   }
-  context.tell(said.join(''));
+
+  // a gate that gave one waits till this is over. so a shut, which may take seconds, and a look at the whole
+  // ledger go back to it, for a settler that no one waits on
+  const isWaitedOn = jobs.some((job) => job.kind === 'invocation');
+  context.tell(
+    asMechSettlerSaid({
+      text: said.join(''),
+      handed: {
+        keepers: isWaitedOn ? [...keepers] : [],
+        ledger: isWaitedOn && isDue ? 'due' : 'not-due',
+      },
+    }),
+  );
+  if (isWaitedOn) {
+    keepers.clear();
+    isDue = false;
+  }
 
   // and what no caller waits on: a hook that no gate watched is over, and a stop tells of its notice
   for (const job of jobs) {
@@ -100,7 +117,6 @@ export const execMechSettle = async (
   }
   if (!tree) return { exit };
 
-  // a box is read once no caller waits, since a shut may take seconds
   for (const skill of keepers)
     await attempt(`the box of ${skill}`, async () => {
       const { genContextMechKeeper } = await import(

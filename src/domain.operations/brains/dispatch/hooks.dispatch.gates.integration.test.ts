@@ -7,9 +7,11 @@ import {
 } from '@src/.test/infra/genSampleHookDispatch';
 import type { SAMPLE_MECH_FILES_ASK } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
+import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
+import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
 import { existsSync, readdirSync } from 'node:fs';
@@ -41,23 +43,36 @@ const asStable = (scene: Scene, text: string): string =>
     .replace(/cpu share = .*/g, 'cpu share = <share>')
     .replace(/killed = \d+ at once/g, 'killed = <count> at once');
 
-/** by hand, as a person would */
-const quarantine = async (scene: Scene, skill: string): Promise<void> => {
+/** by hand, as a person would: on that hook; or in ram alone, where one waits that a full disk would not take */
+const quarantine = async (
+  scene: Scene,
+  of: { trigg: string; at: 'tree' | 'unwritten' },
+): Promise<void> => {
   const envWas = process.env;
   process.env = { ...envWas, ...scene.env };
   try {
     const tree = genMechTreeDir({ gitroot: scene.gitroot });
     if (!tree) throw new Error('no runtime dir');
-    await setMechQuarantineOrder(
-      {
-        reach: { skill, trigg: 'hook://brain.onTool', clone: null },
-        scope: 'tree',
-        reason: 'it eats the disk',
-        by: { actor: null, clone: null },
-        now: now(),
-      },
-      { tree },
-    );
+    const reach = { skill: HELLO, trigg: of.trigg, clone: null };
+    const reason = 'it eats the disk';
+    const by = { actor: null, clone: null };
+    if (of.at === 'tree')
+      await setMechQuarantineOrder(
+        { reach, scope: 'tree', reason, by, now: now() },
+        { tree },
+      );
+    if (of.at === 'unwritten')
+      daoMechQuarantineOrder.set({
+        place: { kind: 'unwritten', runtime: tree.dir },
+        reach,
+        order: new MechQuarantineOrder({
+          ...reach,
+          tree: scene.gitroot,
+          set: { occurredAt: now(), by },
+          grounds: { reason },
+          liftedBefore: null,
+        }),
+      });
   } finally {
     process.env = envWas;
   }
@@ -314,7 +329,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
     });
     when('[t4] it is quarantined by hand', () => {
       const denials = useBeforeAll(async () => {
-        await quarantine(scene, HELLO);
+        await quarantine(scene, { trigg: 'hook://brain.onTool', at: 'tree' });
         const rules = [broken('onBrain', 'echo ran > "$RHACHET_MECH_DIR/ran"')];
         return {
           gated: await scene.fire({ rules }),
@@ -633,7 +648,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
           none.ruleOfSkill({ name: 'say.hello', does: 'echo ok' }),
         ];
         expect((await none.fire({ rules })).code).toEqual(0);
-        await quarantine(none, HELLO);
+        await quarantine(none, { trigg: 'hook://brain.onTool', at: 'tree' });
         const refused = await none.fire({ rules });
         expect(refused.code).toEqual(2);
         expect(refused.stderr).toContain('it is quarantined');
@@ -663,6 +678,71 @@ describe('hooks.dispatch, each rule under its gate', () => {
         });
         expect(said.code).toEqual(1);
         expect(asStable(half, said.stderr)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case11] a stop hook that is quarantined, beside a peer', () => {
+    const trigg = 'hook://brain.onStop';
+    const scene = useBeforeAll(async () => ({
+      gated: await genSampleHookDispatch({ slug: 'dispatch-skip', files: {} }),
+      none: await genSampleHookDispatch({
+        slug: 'dispatch-skip-gone',
+        files: {},
+        instead: { 'mech.gate': null },
+      }),
+    }));
+    afterAll(() => {
+      for (const one of [scene.gated, scene.none]) one.teardown();
+    });
+
+    /** but for a `-p` clone, the stop would be refused by the notice of that quarantine */
+    const stop = async (of: Scene, env: Record<string, string>) => {
+      const event = 'Stop';
+      const said = await of.fire({
+        event,
+        env: { RHACHET_CLONE_LEAF: '1', ...env },
+        rules: [
+          of.ruleOfSkill({ name: 'say.hello', does: 'echo hello', event }),
+          of.ruleOfSkill({
+            name: 'say.peer',
+            does: 'echo peer >> "$RHACHET_MECH_DIR/heard"',
+            event,
+          }),
+        ],
+      });
+      const heard = join(
+        of.gitroot,
+        '.agent/.cache/repo=.this/role=any/skill=say.peer/heard',
+      );
+      return { said, heard: getFileContentOrNull({ path: heard }) };
+    };
+
+    when('[t0] its marker is in the worktree', () => {
+      then('one line says so, with a gate and with none', async () => {
+        await quarantine(scene.gated, { trigg, at: 'tree' });
+        const gated = await stop(scene.gated, {});
+        const bare = await stop(scene.gated, { XDG_RUNTIME_DIR: '/nowhere' });
+        expect(gated.said.code).toEqual(1);
+        expect(gated.said.stderr).toEqual(
+          `🪝 brain.hooks.dispatch skipped .agent/repo=.this/role=any/skills/say.hello.sh on ${trigg}, since it is quarantined · to lift it, \`rhx roles mech quarantine del --skill ${HELLO} --trigg ${trigg} --mode apply\`\n`,
+        );
+        expect(bare.said).toMatchObject({
+          code: 1,
+          stderr: gated.said.stderr,
+        });
+        expect([gated.heard, bare.heard]).toEqual(['peer\n', 'peer\npeer\n']);
+      });
+    });
+    when('[t1] its marker waits in ram, on a box with no gate', () => {
+      then('it is skipped all the same, and its peer runs', async () => {
+        expect((await stop(scene.none, {})).said.code).toEqual(0);
+        await quarantine(scene.none, { trigg, at: 'unwritten' });
+        const { said, heard } = await stop(scene.none, {});
+        expect(said.code).toEqual(1);
+        expect(said.stderr).toContain('say.hello.sh');
+        expect(said.stderr).toContain('since it is quarantined · to lift it');
+        expect(heard).toEqual('peer\npeer\n');
       });
     });
   });

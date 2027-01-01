@@ -181,7 +181,7 @@ for claude code, `rhx init` writes each role's hook rules into one manifest per 
 
 - a tool call starts one process, which runs every rule whose matcher fits, each as it ran alone, and merges their verdicts as claude merges separate hooks
 - the manifest reads as plain text: each row follows a `#` line that names its event, matcher, timeout, author and command
-- `/hooks` and `claude --debug` show the dispatcher, not each rule. a blocked call ends with one `🪝 hooks.dispatch <Event> blocked by <rule file>` line per blocker
+- `/hooks` and `claude --debug` show the dispatcher, not each rule. a blocked call ends with one `🪝 brain.hooks.dispatch <Event> blocked by <rule file>` line per blocker
 - to see why a rule did or did not fire, replay the call by hand (no restart), or trace every event a seat dispatches (set before the seat starts):
 
 ```sh

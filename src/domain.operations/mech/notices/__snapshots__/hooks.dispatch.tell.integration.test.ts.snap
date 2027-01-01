@@ -2,6 +2,6 @@
 
 exports[`hooks.dispatch/tell.sh given: [case1] a word for the brain alone when: [t0] a clone stops then: the stop is refused, and the brain reads why 1`] = `
 "🗜️ tidy is quarantined
-🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;

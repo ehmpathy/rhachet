@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use crate::ask::Door;
 use crate::away::{AwayUse, Lookout, Stuck, Then};
-use crate::boxes::{met_by, refused_by, Keeps, Kept};
+use crate::boxes::{fd_of, met_by, refused_in, Keeps, Kept};
 use crate::budgets::{Key, Limits};
 use crate::cgroup::{Node, Watch};
 use crate::disk::{Disk, Full, OnFull};
@@ -323,16 +323,11 @@ fn cpu_within(used_us: u64, limit_ms: u64) -> Within {
 pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
     let mut clocks = Clocks::start(subject)?;
     let ram = Watch::of(&subject.own, "memory.events");
-    // a fork that its box refused is counted at its own node, or at the box, by the kernel's age: `refused_by`
+    // a fork that its box refused is counted at its own node, or at the box, by the kernel's age: `refused_in`
     let depth = (subject.limits.get(Key::Depth).is_some() || subject.kept.is_some())
         .then(|| Watch::of(&subject.own, "pids.events"))
         .flatten();
-    let of_box = |file: &str| {
-        let kept = subject.kept.as_ref();
-        kept.and_then(|kept| Watch::of(&kept.node, file))
-    };
-    let (box_ram, box_depth) = (of_box("memory.events"), of_box("pids.events"));
-    let fd_of = |watch: &Option<Watch>| watch.as_ref().map_or(-1, |watch| watch.as_raw_fd());
+    let [box_ram, box_depth] = subject.kept.as_ref().map_or([-1; 2], Kept::fds);
     let mut invoker = eyes.invoker.as_ref().map_or(-1, |fd| fd.as_raw_fd());
     let mut shell = eyes.under.map_or(-1, |under| under.shell_fd());
     let mut way_out: Option<WayOut> = None;
@@ -364,15 +359,15 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
             (unless_known(clocks.wall.as_raw_fd()), sys::READABLE),
             (unless_known(clocks.cpu.as_raw_fd()), sys::READABLE),
             (clocks.grace.as_raw_fd(), sys::READABLE),
-            (unless_known(fd_of(&ram)), sys::CHANGED),
-            (unless_known(fd_of(&depth)), sys::CHANGED),
+            (unless_known(fd_of(ram.as_ref())), sys::CHANGED),
+            (unless_known(fd_of(depth.as_ref())), sys::CHANGED),
             (asks, sys::READABLE),
             (scan, sys::READABLE),
             (pause, sys::READABLE),
             (eyes.door.as_ref().map_or(-1, Door::fd), sys::READABLE),
             (lookout.timer_fd(), sys::READABLE),
-            (unless_known(fd_of(&box_ram)), sys::CHANGED),
-            (unless_known(fd_of(&box_depth)), sys::CHANGED),
+            (unless_known(box_ram), sys::CHANGED),
+            (unless_known(box_depth), sys::CHANGED),
         ];
         on.extend(
             lookout
@@ -545,7 +540,7 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
             break false;
         }
         if depth_met || box_full {
-            if let Some(how) = past_depth(subject) {
+            if let Some(how) = past_depth(subject, refused_in(depth.as_ref())) {
                 way_out = Some(cut_short(subject, how, 0));
                 break false;
             }
@@ -573,7 +568,8 @@ pub fn watch(subject: &Subject, eyes: &mut Eyes) -> std::io::Result<Outcome> {
         None => {
             // one that ended in the same instant as we heard: its signal is there to read still
             let heard = heard || sys::heard_an_end(eyes.signals);
-            let how = judge(subject, eyes, ended, heard);
+            let refused = refused_in(depth.as_ref());
+            let how = judge(subject, eyes, ended, heard, refused);
             if how == How::Ended && killed_since(subject) > 0 {
                 loss = Loss::HostKill;
             }
@@ -696,8 +692,8 @@ pub fn cache_of(node: &Node) -> u64 {
     file.saturating_sub(node.figure_of("memory.stat", "shmem").unwrap_or(0))
 }
 
-/// its first process ended, and we had said naught yet: by itself, or by whose hand?
-fn judge(subject: &Subject, eyes: &Eyes, ended: Option<Exit>, heard: bool) -> How {
+/// its first process ended, and we had said naught yet: by itself, or by whose hand? `refused` is how many forks its node counted
+fn judge(subject: &Subject, eyes: &Eyes, ended: Option<Exit>, heard: bool, refused: u64) -> How {
     // of a peer, no one here knows whether a signal ended it, so it is asked of each
     if !matches!(ended, Some(Exit::Code(_))) {
         // its box was ended with it in there: for a breach that a peer read first, or by an order that is no breach of anyone's
@@ -722,7 +718,7 @@ fn judge(subject: &Subject, eyes: &Eyes, ended: Option<Exit>, heard: bool) -> Ho
             return how;
         }
     }
-    if let Some(how) = past_depth(subject) {
+    if let Some(how) = past_depth(subject, refused) {
         conclude(subject, how);
         return how;
     }
@@ -785,8 +781,7 @@ fn ram_spent(subject: &Subject) -> Option<How> {
 }
 
 /// a kernel up to 6.10 counts a refused fork at whoever forked, whichever cap above refused it. so each cap is asked for its most too
-fn past_depth(subject: &Subject) -> Option<How> {
-    let of_own = refused_by(&subject.own);
+fn past_depth(subject: &Subject, of_own: u64) -> Option<How> {
     if let (true, Some(limit)) = (of_own > 0, subject.limits.count(Key::Depth)) {
         let most = subject.own.figure("pids.peak");
         if most.is_none_or(|most| most >= limit) {

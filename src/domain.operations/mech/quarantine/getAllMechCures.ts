@@ -8,6 +8,7 @@ import { detectPackageManager } from '@src/domain.operations/upgrade/detectPacka
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { getAllMechQuarantineOrdersInReach } from './getAllMechQuarantineOrdersInReach';
+import { getOneModOfMech, type MechMod } from './getOneModOfMech';
 
 /**
  * .what = a guard that failed, so that its denial is ours and none of its own
@@ -32,6 +33,8 @@ export type MechCure =
   | { kind: 'actors-file' }
   /** what puts a package back that is not installed */
   | { kind: 'install'; command: string }
+  /** the files of a mod that mends a package's guard, each one a write that is open below */
+  | { kind: 'mod'; mod: MechMod }
   | { kind: 'init' }
   /** a read of one file in one of these, each a path in this repo */
   | { kind: 'read'; below: string[] }
@@ -51,16 +54,17 @@ export const getAllMechCures = async (
   context: { cli: ContextCli; runtime: string | null },
 ): Promise<MechCure[]> => {
   const { gitroot } = context.cli;
-  const roles = input.guards.flatMap((guard) => {
+  const mechs = input.guards.flatMap((guard) => {
     if (
       guard.why === 'quarantined' &&
       !isByStrikes({ ...input, guard }, context)
     )
       return [];
     const mech = asMechOfAddress({ address: guard.skill });
-    return mech ? [{ repo: mech.repo, role: mech.role }] : [];
+    return mech ? [mech] : [];
   });
-  if (roles.length === 0) return [{ kind: 'verb' }];
+  if (mechs.length === 0) return [{ kind: 'verb' }];
+  const roles = mechs.flatMap(({ repo, role }) => [{ repo, role }]);
 
   // what an init can't do is first, since it would be refused, or link naught
   const actors = await getAllRolesOfTree({ refs: [] }, context.cli);
@@ -91,6 +95,10 @@ export const getAllMechCures = async (
           } as const,
         ]
       : []),
+    ...mechs.flatMap((mech) => {
+      const mod = getOneModOfMech({ mech }, { gitroot });
+      return mod ? [{ kind: 'mod', mod } as const] : [];
+    }),
     { kind: 'init' },
     { kind: 'read', below: [...new Set([...published, ...write])] },
     { kind: 'write', below: write },

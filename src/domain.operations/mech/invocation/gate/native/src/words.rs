@@ -215,3 +215,78 @@ fn piece(name: &str, bytes: &[u8]) {
     let head = format!("{name} {}\n", bytes.len());
     let _ = io::stderr().write_all(&[head.as_bytes(), bytes].concat());
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// each word there is. a new one has no arm here, so it won't compile till it is in this list
+    fn all_first() -> Vec<String> {
+        let mut all = Vec::new();
+        for cause in [
+            Unable::Flags,
+            Unable::NoNode,
+            Unable::NoRuntimeDir,
+            Unable::NoStart,
+        ] {
+            match cause {
+                Unable::Flags | Unable::NoNode | Unable::NoRuntimeDir | Unable::NoStart => {
+                    all.push(format!("first\tunable {}", cause.word()));
+                }
+            }
+        }
+        for cause in [
+            Refused::Quarantined,
+            Refused::SkillFull,
+            Refused::RoleFull,
+            Refused::RepoFull,
+            Refused::KeeperInFence,
+        ] {
+            match cause {
+                Refused::Quarantined
+                | Refused::SkillFull
+                | Refused::RoleFull
+                | Refused::RepoFull
+                | Refused::KeeperInFence => all.push(format!("first\trefused {}", cause.word())),
+            }
+        }
+        all
+    }
+
+    fn all_last() -> Vec<String> {
+        let mut hows = vec![How::Ended];
+        hows.extend(Key::ALL.into_iter().flat_map(|key| [How::Broke(key)]));
+        for by in [SpentBy::Itself, SpentBy::Peers] {
+            hows.extend([How::RoleSpent(by), How::RepoSpent(by)]);
+        }
+        hows.extend([How::BoxKill, How::Interrupted, How::TimedOut]);
+        let mut all = Vec::new();
+        for how in hows {
+            match how {
+                How::Ended
+                | How::Broke(_)
+                | How::RoleSpent(_)
+                | How::RepoSpent(_)
+                | How::BoxKill
+                | How::Interrupted
+                | How::TimedOut => all.push(format!("last\t{}", how.line())),
+            }
+        }
+        all
+    }
+
+    /// `asMechInvocationOutcomeOfWords.test.ts` reads this same list
+    #[test]
+    fn each_word_is_one_that_typescript_knows() {
+        let listed = include_str!("../../../../../../.test/assets/mech/gateWords.tsv");
+        let mut listed: Vec<String> = listed
+            .lines()
+            .filter(|line| !line.starts_with("# "))
+            .flat_map(|line| [line.to_string()])
+            .collect();
+        let mut said = [all_first(), all_last()].concat();
+        listed.sort_unstable();
+        said.sort_unstable();
+        assert_eq!(said, listed);
+    }
+}

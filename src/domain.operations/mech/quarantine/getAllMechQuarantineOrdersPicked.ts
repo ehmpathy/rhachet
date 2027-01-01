@@ -7,7 +7,7 @@ import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantin
 import {
   genMechTreeDir,
   type MechTreeDir,
-} from '@src/domain.operations/mech/invocation/genMechTreeDir';
+} from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 /**
  * .what = what a person picks by: one left out, null, means each

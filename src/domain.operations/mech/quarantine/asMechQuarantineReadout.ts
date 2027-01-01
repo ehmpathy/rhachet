@@ -1,8 +1,8 @@
 import { asDurationInWords, getDuration, type IsoTimeStamp } from 'iso-time';
 
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 

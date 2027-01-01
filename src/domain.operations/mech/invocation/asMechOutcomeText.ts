@@ -2,10 +2,9 @@ import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocat
 import type { MechInvocationReport } from '@src/domain.objects/mech/MechInvocationRecord';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
+import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
-
-import { asMechFigureText } from './asMechFigureText';
-import { asMechToldText } from './asMechToldText';
 
 /**
  * .what = how an invocation ended that broke naught of its own, for whoever called it: it was in the way of
@@ -56,6 +55,14 @@ export const asMechOutcomeText = (input: {
       return asConstraint(
         `${name} keeps a process up, so it can't be called from inside a disk budget`,
         ['strike = none', 'fix: start it ahead of that, by a call of its own'],
+      );
+    if (outcome.cause === 'unknown')
+      return asConstraint(
+        `${name} was refused, and this rhachet has no word for why: its gate is of another version`,
+        [
+          'strike = none',
+          'fix: run it again. where that says the same, install rhachet anew',
+        ],
       );
     const whose =
       outcome.cause === 'skill-full'

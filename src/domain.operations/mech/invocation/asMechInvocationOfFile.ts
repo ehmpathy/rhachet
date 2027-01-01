@@ -6,8 +6,7 @@ import {
   type MechBudgetKey,
 } from '@src/domain.objects/mech/MechBudgetKey';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
-
-import { asMechLineFields } from './asMechLineFields';
+import { asMechLineFields } from '@src/domain.operations/mech/text/asMechLineFields';
 
 /**
  * .what = a process that an invocation left, as its gate read it before it ended it

@@ -1,4 +1,4 @@
-import { asMechLineText } from '@src/domain.operations/mech/invocation/asMechLineText';
+import { asMechLineText } from '@src/domain.operations/mech/text/asMechLineText';
 
 import type { MechKeeperRelayWord } from './execMechKeeperRelay';
 

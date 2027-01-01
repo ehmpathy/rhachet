@@ -11,15 +11,14 @@ import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/get
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 import type { MechKeeperFound } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
 import { getOneMechBoxUse } from '@src/domain.operations/mech/report/getOneMechBoxUse';
-import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
 import { asIsoQuantOfCount } from '@src/infra/quant/asIsoQuantOfCount';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 import { isSystemdUnitMasked } from '@src/infra/systemd/isSystemdUnitMasked';
 
 import { join } from 'node:path';
 import { asCloneOfReach } from './asCloneOfReach';
-import { asMechKeeperCallsNode } from './asMechKeeperCallsNode';
 import type { ContextMechKeeper } from './genContextMechKeeper';
+import { isMechKeeperUp } from './isMechKeeperUp';
 
 /**
  * .what = one key of a keeper's box: what is in use, beside its cap
@@ -85,9 +84,7 @@ const asBoxSeen = (
   const { skill, slice, node, limits } = box;
   const { tree, dir } = context.tree;
   const line = daoMechKeeperBox.get({ tree, skill });
-  const isUp = [node, asMechKeeperCallsNode({ node })].some((one) =>
-    isCgroupPopulated({ node: join(context.root, one) }),
-  );
+  const isUp = isMechKeeperUp(box, context);
   if (!isUp && isSystemdUnitMasked({ unit: slice })) {
     const orders = line
       ? getAllMechQuarantineOrdersInReach(

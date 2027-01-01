@@ -1,6 +1,6 @@
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
+import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { asMechTriggsPlan } from '@src/domain.operations/mech/triggs/units/asMechTriggsPlan';
 import { isProgramOnPath } from '@src/infra/host/isProgramOnPath';
 import { isFileLocked } from '@src/infra/lock/isFileLocked';

@@ -4,14 +4,21 @@ import { RUN_LACK_OPENERS } from '@src/domain.operations/invoke/constants';
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
-const VERDICTS = join(__dirname, '../../../../bin/hooks.dispatch/verdicts.sh');
+/** `gates.sh` is there for its one look at a marker, which a skip names the lift of */
+const PARTS = ['gates', 'verdicts'].flatMap((part) => [
+  join(__dirname, `../../../../bin/hooks.dispatch/${part}.sh`),
+]);
 
-/** one rule, its outcome known, read by `verdicts.sh` alone */
+/** one rule, its outcome known, read by `verdicts.sh` */
 const DRIVER = `
 __rhx_dispatch_functions=()
 source "$1"
+source "$2"
+__rhx_dispatch_trigg=brain.onStop
+__rhx_dispatch_place[0]='repo=.this/role=any/skill=guard'
+__rhx_dispatch_address[0]='skill://repo=.this/role=any/skill=guard'
 __rhx_dispatch_event="$EVENT"
 __rhx_dispatch_base="$BASE"
 __rhx_dispatch_n=1
@@ -28,6 +35,16 @@ __rhx_dispatch_dir[0]="\${BASE}0.d"
 __rhx_dispatch_verdicts
 printf '%s\\0' "\${__rhx_dispatch_code[0]}" "\${__rhx_dispatch_ours[0]}" "\${__rhx_dispatch_outs[0]}" "\${__rhx_dispatch_errs[0]}"
 `;
+
+const CLONE = '1a2b3c4d-0000-4000-8000-000000000001';
+
+/** where a marker may be, from the root of a box */
+const PLACES = {
+  tree: 'tree/.agent/.cache/repo=rhachet/skill=mech/quarantine',
+  grove: 'home/.rhachet/quarantine',
+  unwritten: 'run/rhachet/ab12cd34/unwritten',
+  'unwritten of a peer': 'run/rhachet/ef56ab78/unwritten',
+};
 
 const FORMS = ['triggs', 'onBrain'] as const;
 const FRAME = '🪨 run solid skill repo=.this/role=any/skill=guard';
@@ -148,7 +165,7 @@ const CASES: { description: string; given: VerdictCase }[] = [
       ours: { triggs: 'timedout', onBrain: '' },
     },
   },
-  ...['refused quarantined', 'refused proc.width'].flatMap((went) => [
+  ...['refused quarantined', 'refused skill-full'].flatMap((went) => [
     {
       description: went,
       given: {
@@ -212,6 +229,9 @@ describe('hooks.dispatch/verdicts.sh', () => {
 
     /** by what its words come back: a keeper's go through the journal */
     by?: 'pipe' | 'journal';
+
+    /** the one marker on this box: its place, and its path there */
+    marker?: { place: keyof typeof PLACES; path: string };
   }) => {
     calls += 1;
     const base = join(scene.dir, `${calls}.`);
@@ -220,8 +240,23 @@ describe('hooks.dispatch/verdicts.sh', () => {
     mkdirSync(`${base}0.d`);
     if (of.by === 'journal') writeFileSync(`${base}0.keeps`, '');
     if (of.stopped) writeFileSync(`${base}0.d/stopped`, `${of.stopped}\n`);
-    const said = spawnSync('bash', ['-c', DRIVER, 'driver', VERDICTS], {
+    const box = `${base}box`;
+    for (const place of Object.values(PLACES))
+      mkdirSync(join(box, place), { recursive: true });
+    const tree = join(box, 'tree');
+    writeFileSync(join(box, 'run/rhachet/ab12cd34/tree'), `${tree}\n`);
+    writeFileSync(join(box, 'run/rhachet/ef56ab78/tree'), '/a/peer/tree\n');
+    if (of.marker) {
+      const marker = join(box, PLACES[of.marker.place], of.marker.path);
+      mkdirSync(dirname(marker), { recursive: true });
+      writeFileSync(marker, '{}');
+    }
+    const said = spawnSync('bash', ['-c', DRIVER, 'driver', ...PARTS], {
+      cwd: tree,
       env: {
+        HOME: join(box, 'home'),
+        XDG_RUNTIME_DIR: join(box, 'run'),
+        RHACHET_CLONE_SERIAL: CLONE,
         PATH: process.env.PATH,
         NO_COLOR: '1',
         BASE: base,
@@ -407,6 +442,123 @@ describe('hooks.dispatch/verdicts.sh', () => {
       then('no word is said of a reason', () => {
         for (const other of [{ code: 0 }, { by: 'pipe' as const }])
           expect(verdictOf({ ...REFUSAL, ...other }).stderr).toEqual('');
+      });
+    });
+  });
+
+  given('[case6] a plain hook that was turned away', () => {
+    const SKIP = {
+      event: 'Stop',
+      form: 'triggs',
+      went: 'refused quarantined',
+      frame: FRAME,
+      told: '✋ ConstraintError: guard is quarantined\n   └─ much more\n',
+    } as const;
+    const OWN = 'repo=.this/role=any/skill=guard';
+    const ALL = 'repo=all/role=all/skill=all';
+    const ON = 'trigg=hook%3A%2F%2Fbrain.onStop';
+    const SKILL = `--skill skill://${OWN}`;
+    const lineOf = (why: string): string =>
+      `🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since ${why}\n`;
+
+    const MARKERS: {
+      description: string;
+      given: { place: keyof typeof PLACES; path: string };
+      expect: { flags: string };
+    }[] = [
+      {
+        description: 'of it, on this hook',
+        given: { place: 'tree', path: `${OWN}/${ON}/clone=all.json` },
+        expect: { flags: `${SKILL} --trigg hook://brain.onStop` },
+      },
+      {
+        description: 'of it, on every trigg',
+        given: { place: 'tree', path: `${OWN}/trigg=all/clone=all.json` },
+        expect: { flags: SKILL },
+      },
+      {
+        description: 'of every skill on this hook, for this clone alone',
+        given: { place: 'tree', path: `${ALL}/${ON}/clone=${CLONE}.json` },
+        expect: { flags: `--trigg hook://brain.onStop --clone @:${CLONE}` },
+      },
+      {
+        description: 'of it, for the whole box',
+        given: { place: 'grove', path: `${OWN}/${ON}/clone=all.json` },
+        expect: {
+          flags: `${SKILL} --trigg hook://brain.onStop --scope grove`,
+        },
+      },
+      {
+        description: 'of it, that waits in ram, since the disk is full',
+        given: { place: 'unwritten', path: `${OWN}/${ON}/clone=all.json` },
+        expect: { flags: `${SKILL} --trigg hook://brain.onStop` },
+      },
+    ];
+    MARKERS.forEach((thisCase, index) =>
+      when(`[t${index}] by a marker ${thisCase.description}`, () => {
+        then('it is one line, with the command that lifts that one', () => {
+          expect(verdictOf({ ...SKIP, marker: thisCase.given })).toMatchObject({
+            code: 1,
+            ours: '',
+            noise: '',
+            stderr: lineOf(
+              `it is quarantined · to lift it, \`rhx roles mech quarantine del ${thisCase.expect.flags} --mode apply\``,
+            ),
+          });
+        });
+      }),
+    );
+
+    when('[t5] its marker is gone by then, or is of a peer worktree', () => {
+      then('it says the next one runs, and names no lift', () => {
+        for (const marker of [
+          undefined,
+          {
+            place: 'unwritten of a peer' as const,
+            path: `${OWN}/${ON}/clone=all.json`,
+          },
+        ])
+          expect(verdictOf({ ...SKIP, marker }).stderr).toEqual(
+            lineOf(
+              'it is quarantined · it was lifted since, so the next one runs',
+            ),
+          );
+      });
+    });
+
+    for (const [index, [cause, whose]] of (
+      [
+        ['skill-full', 'its skill'],
+        ['role-full', 'its role'],
+        ['repo-full', 'this repo'],
+      ] as const
+    ).entries())
+      when(`[t${6 + index}] by ${cause}`, () => {
+        then('it is one line, and says that no one is struck', () => {
+          expect(
+            verdictOf({ ...SKIP, went: `refused ${cause}` }).stderr,
+          ).toEqual(
+            lineOf(
+              `${whose} is full, and no room came up in time · no one is struck`,
+            ),
+          );
+        });
+      });
+
+    when('[t9] it is an rhx inside its shell line', () => {
+      then('the line has its own words, and then the skip', () => {
+        const verdict = verdictOf({
+          ...SKIP,
+          went: 'ended',
+          stopped: 'refused quarantined',
+          stderr: 'the tide is out',
+          frame: '',
+          told: '',
+        });
+        expect(verdict.code).toEqual(1);
+        expect(verdict.stderr).toEqual(
+          'the tide is out\n🪝 brain.hooks.dispatch skipped a skill that `npx rhx guard` calls on hook://brain.onStop, since it is quarantined · `rhx roles mech quarantine get` has the command that lifts it\n',
+        );
       });
     });
   });

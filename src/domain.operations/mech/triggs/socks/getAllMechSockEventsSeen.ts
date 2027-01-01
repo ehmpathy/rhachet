@@ -11,6 +11,7 @@ import type {
 } from '@src/domain.objects/mech/MechSockEventRecord';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 
+import { isMechSockEventOwed } from './isMechSockEventOwed';
 import { isMechSockTriggMatched } from './isMechSockTriggMatched';
 
 /**
@@ -148,9 +149,7 @@ const getOneRecipientSeen = (
 ): MechSockRecipientSeen => {
   const of = { tree: context.tree, ...input.ref };
   const open = daoMechSockEvent.get.open(of).events;
-  const kept = open.filter((event) =>
-    Object.values(event.triggs).some(({ status }) => status === 'kept'),
-  );
+  const kept = open.filter((event) => isMechSockEventOwed({ event }));
   return {
     clone: input.ref.clone,
     events: daoMechSockEvent.get.files(of).length,

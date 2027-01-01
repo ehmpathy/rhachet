@@ -488,6 +488,7 @@ given('[case8] roles whose packages could not be read', () => {
     for (const [repo, role] of [
       ['broken', 'surfer'],
       ['broken', 'diver'],
+      ['cut', 'rower'],
       ['gone', 'sailor'],
     ])
       mkdirSync(join(dir, '.agent', `repo=${repo}`, `role=${role}`), {
@@ -495,8 +496,18 @@ given('[case8] roles whose packages could not be read', () => {
       });
     writeFileSync(
       join(dir, 'package.json'),
-      JSON.stringify({ devDependencies: { 'rhachet-roles-broken': '1.0.0' } }),
+      JSON.stringify({
+        devDependencies: {
+          'rhachet-roles-broken': '1.0.0',
+          'rhachet-roles-cut': '1.0.0',
+        },
+      }),
     );
+
+    // `broken` is installed, and won't load; an install of `cut` never got to its end
+    mkdirSync(join(dir, 'node_modules', 'rhachet-roles-broken'), {
+      recursive: true,
+    });
 
     const error = new TypeError('genTemplate is not a function');
     mockGetLinkedRolesWithHooks.mockResolvedValue({
@@ -505,6 +516,7 @@ given('[case8] roles whose packages could not be read', () => {
       errors: [
         { repoSlug: 'broken', roleSlug: 'surfer', phase: 'load', error },
         { repoSlug: 'broken', roleSlug: 'diver', phase: 'find', error },
+        { repoSlug: 'cut', roleSlug: 'rower', phase: 'load', error },
         { repoSlug: 'gone', roleSlug: 'sailor', phase: 'load', error },
         { repoSlug: '.this', roleSlug: 'any', phase: 'load', error },
       ],
@@ -531,13 +543,15 @@ given('[case8] roles whose packages could not be read', () => {
   });
 
   when('[t0] sync is executed', () => {
-    then('only the wanted role whose package is unread is spared', () => {
+    then('only a wanted role whose package is unread is spared', () => {
       expect(scene.authorsDesired).toEqual([
         'repo=ehmpathy/role=mechanic',
         'repo=broken/role=surfer',
+        'repo=cut/role=rower',
       ]);
       expect(scene.result.spared.flatMap((one) => one.source)).toEqual([
         'discover:broken/surfer',
+        'discover:cut/rower',
       ]);
     });
 
@@ -555,9 +569,14 @@ given('[case8] roles whose packages could not be read', () => {
 
     then('the tree names each fault, what was left alone, and the fix', () => {
       const lines = scene.output.split('\n');
-      const at = lines.indexOf('💥 MalfunctionError: 4 hook discovery errors');
+      const at = lines.indexOf('💥 MalfunctionError: 5 hook discovery errors');
       expect(at).toBeGreaterThan(-1);
-      expect(lines.slice(at, at + 7)).toMatchSnapshot();
+      const tree = lines.slice(at, lines.indexOf('', at));
+      expect(tree).toContain(
+        '   │  ├─ rhachet-roles-cut is not installed here',
+      );
+      expect(tree).toContain('   │  └─ fix = pnpm install');
+      expect(tree).toMatchSnapshot();
     });
   });
 });

@@ -14,7 +14,7 @@ import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { mkdirSync, renameSync, rmSync } from 'node:fs';

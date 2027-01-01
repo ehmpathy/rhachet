@@ -8,6 +8,7 @@ import {
   WAX,
 } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
+import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
@@ -299,7 +300,37 @@ describe('mech.gate record', () => {
         ).toMatchObject([
           { outcome: { how: 'cancelled', cause: 'time.wall' }, strike: null },
         ]);
+
+        // who invoked it is long gone, so the next stop tells that no strike came of it
+        const notices = daoMechNotice.get.all({
+          place: { tree: gate.repo.gitroot, runtime: gate.runtimeOfTree },
+        });
+        expect(notices).toMatchObject([
+          { notice: { kind: 'write-lost', skill: HELLO } },
+        ]);
+        expect(JSON.stringify(notices)).toContain('went = cancelled time.wall');
       });
+    });
+
+    when('[t2] its settler hands back what no caller needs', () => {
+      then(
+        'the caller has its text, and waits on none of the rest',
+        async () => {
+          const once = join(gate.repo.gitroot, 'once');
+          gate.setPeer(
+            `if mkdir '${once}' 2> /dev/null; then printf 'its text\\n\\0kills\\t${HELLO}\\nledger\\n'; else sleep 5; fi`,
+          );
+          const said = await gate.invoke({ does: 'sleep 60' });
+          expect(said).toMatchObject({ exit: 201, say: 'its text\n' });
+          expect(said.wallMs).toBeLessThan(4000);
+          await getUntilSo(() => gate.getAsked().at(-1) === 'ledger');
+          expect(gate.getAsked().slice(-3)).toEqual([
+            'mech settle',
+            `kills\t${HELLO}`,
+            'ledger',
+          ]);
+        },
+      );
     });
   });
 
@@ -381,9 +412,9 @@ describe('mech.gate record', () => {
     when('[t1] a hook waits for a place, in vain', () => {
       then('its record says how long, and no one is asked', async () => {
         const trigg = 'hook://brain.onStop';
+        const [owed] = gate.getAllFiles();
         const first = gate.start({ trigg, does: 'sleep 60' });
         await getUntilSo(() => gate.getAllPids().length > 0);
-        const askedBefore = gate.getAsked().length;
         await gate.invoke({
           trigg,
           flags: ['--within', '0.5'],
@@ -398,8 +429,11 @@ describe('mech.gate record', () => {
         });
         expect(msOf(refused?.waited)).toBeGreaterThan(300);
         expect(msOf(refused?.waited)).toBeLessThan(3000);
-        // the call of the test before this one is what a gate asked for since
-        expect(gate.getAsked().length - askedBefore).toBeLessThanOrEqual(2);
+        // a settler may be asked once more for the call of the test before this one, and for no other
+        const askedFor = gate
+          .getAsked()
+          .filter((line) => line.startsWith('invocation\t'));
+        expect(new Set(askedFor)).toEqual(new Set([`invocation\t${owed}`]));
         endAll(gate);
         await first.said;
       });
@@ -441,6 +475,8 @@ describe('mech.gate record', () => {
         rmSync(join(gate.ledger, '..'), { recursive: true });
         await gate.invoke({ does: 'exit 0' });
         expect(gate.getAllRecords().length).toEqual(1);
+        // by one that the call did not wait on
+        await getUntilSo(() => gate.getAsked().length > 1);
         expect(gate.getAsked()).toEqual(['mech settle', 'ledger']);
         expect(statSync(gate.ledger).mode & 0o777).toEqual(0o700);
       });

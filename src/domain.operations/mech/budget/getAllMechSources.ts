@@ -5,9 +5,9 @@ import { getOneRolePackage } from '@src/domain.operations/role/getOneRolePackage
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
-import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MechSource } from './asMechBudgetsText';
+import { getOneMechSourceStat } from './getOneMechSourceStat';
 
 /**
  * .what = each file and dir that a budget here may come from, as it is now, there or not
@@ -58,12 +58,12 @@ export const getAllMechSources = (input: {
     ...Array.from(new Set(files), (path) => ({
       path,
       kind: 'file' as const,
-      stat: getOneStatOrNull({ path: join(gitroot, path) }),
+      stat: getOneMechSourceStat({ path: join(gitroot, path) }),
     })),
     ...Array.from(new Set(dirs), (path) => ({
       path,
       kind: 'dir' as const,
-      stat: getOneStatOrNull({ path: join(gitroot, path) }),
+      stat: getOneMechSourceStat({ path: join(gitroot, path) }),
     })),
   ];
 };
@@ -86,18 +86,4 @@ const getAllPackagesOfActors = (input: { gitroot: string }): string[] => {
     text.matchAll(/@([\w.-]+)\/[\w.-]+/g),
     ([, repo]) => `rhachet-roles-${repo}`,
   );
-};
-
-/**
- * .what = when a file last changed, and its size, by whatever its link leads to; null where it leads
- *   nowhere, or no one may look
- */
-const getOneStatOrNull = (input: { path: string }): MechSource['stat'] => {
-  try {
-    const { mtimeNs, size } = statSync(input.path, { bigint: true });
-    return { mtimeNs, size };
-  } catch (error) {
-    if (asErrnoCode({ error }) === null) throw error;
-    return null;
-  }
 };

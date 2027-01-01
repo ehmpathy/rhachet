@@ -66,7 +66,7 @@
 
 `case=15` as acceptance tests: a set for a clone that is not live is refused, exit 2, with the
 clones that could take it named; a set for a live clone reads `kept`, and its skill gets the line on stdin; a repeat
-`exid` reads `repeat`, exit 0, and runs naught; two triggs on one sock each serve the events their own
+`exid` reads `repeat`, exit 0, and runs naught, save an event that was kept and never begun; two triggs on one sock each serve the events their own
 filter matches; an event no filter matches reads `filtered`, exit 0; `get` reads each status; `get --output
 echo` prints the very bytes the skill read; a `source` with no `--output echo` is refused; an event with no
 `exid` is refused

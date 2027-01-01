@@ -2,7 +2,6 @@ import { type IsoTimeStamp, toMillisecondsSinceEpoch } from 'iso-time';
 
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import {
   getAllMechInvocationsAliveSince,
   type MechInvocationAliveSince,
@@ -11,6 +10,7 @@ import {
   getAllMechQuarantinesSeen,
   type MechQuarantineSeen,
 } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
 import type { RoleTriggFound } from './getAllRoleTriggsOfRepo';

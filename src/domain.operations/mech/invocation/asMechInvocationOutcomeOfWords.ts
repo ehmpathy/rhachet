@@ -10,7 +10,7 @@ export type MechGateUnable =
   | 'silent';
 
 const UNABLE = ['flags', 'no-node', 'no-runtime-dir', 'no-start'] as const;
-const FULL = [
+const REFUSED = [
   'quarantined',
   'skill-full',
   'role-full',
@@ -26,6 +26,8 @@ const SPENT_BY = ['self', 'peers'] as const;
  *   runs the skill as on a box with no gate
  * .why = a skill may exit 2 or 201 by itself, so an exit code can't say it. a word can
  *
+ * .note = one that was refused is refused, by whatever cause: a word of a newer gate never has the skill run
+ *   after all
  * .note = past `began`, a word it doesn't know, or none, is `lost`, and never `ended`: no one may run that
  *   skill twice, or take it for done
  * .note = `loss` is on record alone, since the gate tells it to no caller
@@ -41,9 +43,10 @@ export const asMechInvocationOutcomeOfWords = (input: {
 
   // naught of it began
   if (!began) {
-    const refused = oneOf(FULL, cause);
-    if (how === 'refused' && refused)
-      return { outcome: { watch, how, cause: refused } };
+    if (how === 'refused')
+      return {
+        outcome: { watch, how, cause: oneOf(REFUSED, cause) ?? 'unknown' },
+      };
     const unable = how === 'unable' ? oneOf(UNABLE, cause) : null;
     return { unable: unable ?? 'silent' };
   }

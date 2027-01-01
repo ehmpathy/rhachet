@@ -324,11 +324,13 @@ describe('hooks.dispatch.mech.guards.acceptance', () => {
           expect(said.crashed.exit).toEqual(2);
           expect(said.crashed.stderr).toContain('guard gave no verdict');
           expect(said.crashed.stderr).toContain('it crashed, exit 1');
+          expect(at.tree.asPlain(said.crashed.stderr)).toMatchSnapshot();
         });
         then('a call is denied as it passes its budget', () => {
           expect(said.overran.exit).toEqual(2);
           expect(said.overran.stderr).toContain('guard gave no verdict');
           expect(said.overran.stderr).toContain('time.wall');
+          expect(at.tree.asPlain(said.overran.stderr)).toMatchSnapshot();
         });
       });
   });
@@ -429,10 +431,12 @@ describe('hooks.dispatch.mech.guards.acceptance', () => {
           expect(said.denied.exit).toEqual(2);
           expect(said.denied.stderr).toContain('guard gave no verdict');
           expect(said.denied.stderr).toContain(install);
+          expect(repo.asPlain(said.denied.stderr)).toMatchSnapshot();
         });
         then('a stop names it too, as the cure of the fault', () => {
           expect(asWords(said.stopped)).toContain(PACKAGE);
           expect(asWords(said.stopped)).toContain(`\`${install}\``);
+          expect(repo.asPlain(asWords(said.stopped))).toMatchSnapshot();
         });
         then('that install passes, and no other', () => {
           expect(said.install.exit).toEqual(0);
@@ -493,6 +497,7 @@ describe('hooks.dispatch.mech.guards.acceptance', () => {
         expect(isRefused(said)).toEqual(true);
         expect(asWords(said)).toContain('its reason may have been lost');
         expect(asWords(said)).toContain('dock.check');
+        expect(repo.asPlain(asWords(said))).toMatchSnapshot();
       });
     });
 
@@ -658,6 +663,7 @@ describe('hooks.dispatch.mech.guards.acceptance', () => {
           expect(asWords(one)).toContain(LACK);
           expect(asWords(one)).toContain('run rhx init');
         }
+        expect(repo.asPlain(asWords(said.first))).toMatchSnapshot();
       });
     });
 

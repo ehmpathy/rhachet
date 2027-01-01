@@ -32,16 +32,18 @@ const strikesOfBox = [
 
 const getText = (input: {
   of: 'tree' | 'grove';
+  trigg?: string;
   reach?: Partial<NonNullable<MechQuarantineMarker['reach']>>;
   grounds: MechQuarantineOrder['grounds'] | null;
   by?: string;
   home?: RoleHomeRepo;
 }): string => {
-  const reach = { ...REACH, ...input.reach };
+  const trigg = input.trigg ?? 'call';
+  const reach = { ...REACH, trigg, ...input.reach };
   const tree = input.of === 'tree' ? '/a/tree' : null;
   return asMechQuarantineRefusedText({
     skill: HELLO,
-    trigg: 'call',
+    trigg,
     tree: '/a/tree',
     home: input.home ?? { kind: 'here' },
     marker: {
@@ -147,6 +149,19 @@ describe('asMechQuarantineRefusedText', () => {
           "at its role's maximum already, and that is set in surfschool/roles",
         );
         expect(text).not.toContain('raise');
+      });
+    });
+  });
+
+  given('[case3] a hook that a quarantine turned away', () => {
+    when('its marker can be read, and when it cannot', () => {
+      then('the dispatcher is who refused it, and not rhx', () => {
+        for (const grounds of [{ reason: 'it loops' }, null])
+          expect(
+            getText({ of: 'tree', trigg: 'hook://brain.onTool', grounds }),
+          ).toContain(
+            'refused by = brain.hooks.dispatch · this invocation never started',
+          );
       });
     });
   });

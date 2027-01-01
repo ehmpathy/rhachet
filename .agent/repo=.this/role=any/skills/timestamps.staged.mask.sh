@@ -14,7 +14,7 @@
 #
 # guarantee:
 #   - reads the pattern from .husky/check.timestamps.sh, so it never drifts
-#   - documents alone (md, html, tsv): code and snapshots are mended by hand
+#   - documents alone (md, html, tsv), and a route's stamp: code and snapshots are mended by hand
 #   - keeps the date, and all else on the line; an iso duration is left as it is
 #   - a file with edits that aren't staged is skipped, and named
 #   - exit 0 = done, exit 2 = bad args, or a file was skipped
@@ -70,7 +70,7 @@ while IFS= read -r file; do
   perl -0777 -i -pe "$MASK" "$file"
   git add -- "$file"
 done <<EOF
-$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACM -- '*.md' '*.md.min' '*.html' '*.tsv')
+$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACM -- '*.md' '*.md.min' '*.html' '*.tsv' '*.stamp')
 EOF
 if [ "$MODE" = "plan" ]; then echo "   └─ run with --mode apply to mask them"; else echo "   └─ masked, and staged again"; fi
 [ "$SKIPPED" -eq 0 ] || exit 2

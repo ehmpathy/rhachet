@@ -173,8 +173,11 @@ describe('init.mechs.faults.acceptance', () => {
           'role=crew/mech.yml',
           BUDGET,
           'surfschool/surfer',
+          'rhachet-roles-surfschool is not installed here',
+          'pnpm install',
         ])
           expect(said.init.stdout).toContain(word);
+        expect(said.init.stdout).not.toContain('Require stack');
         expect(repo.asPlain(said.init.stdout)).toMatchSnapshot();
       });
       then('an install that still says --hooks exits 0 too', () => {
@@ -370,6 +373,8 @@ describe('init.mechs.faults.acceptance', () => {
         expect(said.exit).toEqual(0);
         expect(getAllKinds(repo)).toEqual(['socket']);
         expect(said.stdout).toContain('guard.tide');
+        expect(said.stdout).toContain('forbids it here');
+        expect(said.stdout).not.toContain('declares it no more');
         expect(repo.asPlain(said.stdout)).toMatchSnapshot();
         expect(isRefused(await stop(repo, 'first'))).toEqual(false);
       });

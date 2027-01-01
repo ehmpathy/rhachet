@@ -2,8 +2,8 @@ import type { IsoDuration } from 'iso-time';
 
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import { asRoleRefOfSlashed } from '@src/domain.operations/mech/address/asRoleRefOfSlashed';
+import { asMechLineFields } from '@src/domain.operations/mech/text/asMechLineFields';
 
-import { asMechLineFields } from './asMechLineFields';
 import type { MechUnwatchedCause } from './asMechUnwatchedText';
 import type { MechGateTrigg } from './gate/asMechGateArgs';
 
@@ -37,6 +37,7 @@ const SLUG = /^[0-9a-f]{8}-\d+-\d+$/;
 const CAUSES: MechUnwatchedCause[] = [
   'arch',
   'absent',
+  'foreign',
   'silent',
   'flags',
   'no-node',

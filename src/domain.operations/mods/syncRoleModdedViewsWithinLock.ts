@@ -20,6 +20,7 @@ import { isRoleModPinnedToRef } from './isRoleModPinnedToRef';
 import { isRoleRefSame } from './isRoleRefSame';
 import { setRoleModdedView } from './setRoleModdedView';
 import { setRoleModdedViewRefusal } from './setRoleModdedViewRefusal';
+import { setRoleModSkillsRunnable } from './setRoleModSkillsRunnable';
 import { setRoleUnmoddedView } from './setRoleUnmoddedView';
 
 /**
@@ -233,6 +234,9 @@ const setRoleModAppliedOrRefusal = async (
 }> => {
   const { role, state } = input;
   try {
+    // before the look at the view: a file written anew may have lost its run bit, and the view be fresh all the same
+    setRoleModSkillsRunnable(state);
+
     // a fresh view is left as it is; it passed the hook check against the package installed now
     const record = getOneRoleModdedViewRecord({ roleDir: state.roleDir });
     const { roleDir, links } = state;

@@ -7,11 +7,14 @@ export type MechFullCause = 'skill-full' | 'role-full' | 'repo-full';
 
 /**
  * .what = why an invocation was refused, whatever its trigg
+ *
+ * .note = `unknown`: its gate said a cause that this rhachet has no word for, as one of a newer version would
  */
 export type MechInvocationRefusedCause =
   | MechFullCause
   | 'quarantined'
-  | 'keeper-in-fence';
+  | 'keeper-in-fence'
+  | 'unknown';
 
 /**
  * .what = which sum ran out under an invocation

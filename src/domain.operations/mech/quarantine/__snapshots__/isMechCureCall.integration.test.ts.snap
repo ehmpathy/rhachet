@@ -15,8 +15,14 @@ exports[`isMechCureCall given: [case1] a guard of this repo's own that broke whe
    └─ rhx roles mech cost"
 `;
 
-exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t0] its files are asked for then: its denial names each 1`] = `
+exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t0] its files are asked for then: its denial names each, and each file of that mod 1`] = `
 "└─ what still passes, each as a call by itself
+   ├─ a mod of surfschool/surfer that mends its guard, by a write of
+   │  ├─ .agent/repo=.mods/role=surfer/skills/tide.guard.sh
+   │  │  └─ a copy of .agent/repo=surfschool/role=surfer/skills/tide.guard.sh, with the fix in it
+   │  └─ .agent/repo=.mods/role=surfer/boot.yml
+   │     └─ its one line is
+   │        └─ of: surfschool/surfer@1.0.0
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=surfschool/role=surfer

@@ -10,7 +10,7 @@ import { MECH_BUDGET_KEYS_LISTED } from '@src/domain.objects/mech/MechBudgetKey'
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import type { MechSockTriggCause } from '@src/domain.objects/mech/MechSockEventRecord';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
+import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { asMechTriggsPaired } from '@src/domain.operations/mech/triggs/asMechTriggsPaired';
 import { isMechSockCauseRoom } from '@src/domain.operations/mech/triggs/socks/isMechSockCauseRoom';
 import {

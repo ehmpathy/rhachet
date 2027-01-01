@@ -47,6 +47,7 @@ describe('asMechOutcomeText', () => {
       { watch: 'watched', how: 'refused', cause: 'role-full' },
       { watch: 'watched', how: 'refused', cause: 'repo-full' },
       { watch: 'watched', how: 'refused', cause: 'keeper-in-fence' },
+      { watch: 'watched', how: 'refused', cause: 'unknown' },
     ];
     for (const outcome of outcomes)
       when(`it is ${Object.values(outcome).slice(1).join(' ')}`, () => {

@@ -11,10 +11,10 @@ import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { MechSockEventAtTrigg } from '@src/domain.objects/mech/MechSockEventRecord';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
 import { setMechBudgetStrike } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 
 import {
@@ -264,14 +264,16 @@ describe('execMechNotices', () => {
         await seat.strike(WAX, HOOK, '14:01');
         const { brain } = await seat.tell('14:02', 'later');
         expect(brain).toContain('time.cpu');
+        expect(brain).toContain(`${HOOK} · strike = 1 of 3 in 1h\n`);
         expect(asClockTimesMasked(brain)).toMatchSnapshot();
         expect(getAllMarks()).toEqual([]);
         expect((await seat.tell('14:03', 'later')).brain).toEqual('');
       });
-      then('a second strike is a new one', async () => {
+      then('a second one is told alone, as the second of three', async () => {
         await seat.strike(WAX, HOOK, '14:04');
         const { brain } = await seat.tell('14:05', 'later');
-        expect(brain).toContain('1 strike');
+        expect(brain).toContain(`${HOOK} · strike = 2 of 3 in 1h\n`);
+        expect(brain.split('of time.cpu PT1S')).toHaveLength(2);
       });
       then(
         'of the third, the quarantine speaks, and its mark goes',
@@ -288,7 +290,7 @@ describe('execMechNotices', () => {
       then('the next stop here tells it all the same', async () => {
         await seat.strike(WAX, SOCK, '14:07', 'dead0000');
         const { brain } = await seat.tell('14:08', 'later');
-        expect(brain).toContain('1 strike');
+        expect(brain).toContain(`${SOCK} · strike = 1 of 3 in 1h\n`);
         expect(getAllMarks()).toEqual([]);
       });
     });
@@ -408,7 +410,7 @@ describe('execMechNotices', () => {
         seat.made.repo.put('own', ['budgit: 1']);
         await seat.strike(WAX, HOOK, '14:01');
         const { brain } = await seat.tell('14:02', 'later');
-        expect(brain).toContain('1 strike');
+        expect(brain).toContain('strike = 1 of 3');
         expect(brain).not.toContain('fault');
         expect((await seat.tell('14:03', 'later')).brain).toEqual('');
       });

@@ -61,7 +61,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
     .description('pay what a gate left owed, a job per line of stdin')
     .action(async () => {
       const { genMechTreePlaces } = await import(
-        '@src/domain.operations/mech/invocation/genMechTreePlaces'
+        '@src/domain.operations/mech/tree/genMechTreePlaces'
       );
       const { execMechSettle } = await import(
         '@src/domain.operations/mech/invocation/execMechSettle'
@@ -231,7 +231,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
         clone?: string;
       }) => {
         const { genMechTreePlaces } = await import(
-          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+          '@src/domain.operations/mech/tree/genMechTreePlaces'
         );
         const { setMechInvocationTurnedAway } = await import(
           '@src/domain.operations/mech/invocation/setMechInvocationTurnedAway'
@@ -285,7 +285,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
     .action(
       async (options: { trigg: string; guard: string[]; clone?: string }) => {
         const { genMechTreePlaces } = await import(
-          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+          '@src/domain.operations/mech/tree/genMechTreePlaces'
         );
         const { getOneMechCureAnswer } = await import(
           '@src/domain.operations/mech/quarantine/getOneMechCureAnswer'
@@ -341,7 +341,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
             hint: '--trigg hook://brain.onBoot, or --trigg hook://brain.onStop',
           });
         const { genMechTreePlaces } = await import(
-          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+          '@src/domain.operations/mech/tree/genMechTreePlaces'
         );
         const { asPathWithoutMechRefuse } = await import(
           '@src/domain.operations/mech/invocation/asPathWithoutMechRefuse'
@@ -386,7 +386,7 @@ export const invokeMech = ({ program }: { program: Command }): void => {
         person?: string;
       }) => {
         const { genMechTreePlaces } = await import(
-          '@src/domain.operations/mech/invocation/genMechTreePlaces'
+          '@src/domain.operations/mech/tree/genMechTreePlaces'
         );
         const { execMechWords } = await import(
           '@src/domain.operations/mech/notices/execMechWords'

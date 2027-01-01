@@ -14,7 +14,26 @@ const asFigureless = (text: string): string =>
     .replace(/ · 👀.*/g, '')
     .replace(/(?:[KMG]iB|CORE|TASK) [\d.]+/g, '<quant>')
     .replace(/\b[\d.]+m?s\b/g, '<span>')
-    .replace(/under [\d.]+%/g, 'under <share>');
+    .replace(/(?:under )?[\d.]+%/g, '<share>');
+
+/** what the watch did by itself is by the hour it is asked, so which lines it has is no promise */
+const asUpkeepless = (text: string): string =>
+  text
+    .replace(/.*─ its own \S+ = .*\n/g, '')
+    .replace(/cpu again in .*/g, 'cpu again in <span>');
+
+/** each skill with what is below it, sorted by name: the order is by what each used, which is about the same */
+const asSkillsByName = (text: string): string =>
+  text.replace(
+    /(?: {3}│ {2}[├└]─ skill:.*\n(?: {3}│ {2}[│ ] {2}.*\n)*)+/g,
+    (block) =>
+      block
+        .replace(/^( {3}│ {2})[├└](?=─ skill:)/gm, '$1├')
+        .replace(/^( {3}│ {2}) (?= {2})/gm, '$1│')
+        .split(/(?=^ {3}│ {2}├─ skill:)/m)
+        .sort()
+        .join(''),
+  );
 
 /**
  * .what = a person asks what their skills cost, from the first call on
@@ -131,6 +150,8 @@ describe('roles.mech.reports.acceptance', () => {
         expect(said.stdout).not.toContain('quarantined');
         expect(said.stdout).toContain('the watch itself');
         expect(said.stdout).toContain('it ended 1 invocation');
+        const text = asSkillsByName(asUpkeepless(repo.asPlain(said.stdout)));
+        expect(asFigureless(text)).toMatchSnapshot();
         const byClone = await repo.rhx([
           ...['roles', 'mech', 'statistics', '--by', 'clone'],
         ]);
@@ -143,7 +164,12 @@ describe('roles.mech.reports.acceptance', () => {
         const said = await repo.rhx(['roles', 'mech', 'ledger']);
         expect(said.stdout).toContain('4 records');
         expect(said.stdout).toContain('cancelled, time.wall');
-        expect(asFigureless(repo.asPlain(said.stdout))).toMatchSnapshot();
+
+        // in the first hour of a utc day its span starts the day before, and it says so with a line more
+        const text = repo
+          .asPlain(said.stdout)
+          .replace(/.*the ledger goes back to <day> alone.*\n/, '');
+        expect(asFigureless(text)).toMatchSnapshot();
         const one = await repo.rhx([
           ...['roles', 'mech', 'ledger', '--skill', 'wax.board'],
         ]);

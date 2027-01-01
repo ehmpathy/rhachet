@@ -1,7 +1,7 @@
 import type { MechInvocationRecord } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asCountText } from '@src/utils/asCountText';
 
 import { asMechOutcomeWords } from './asMechOutcomeWords';

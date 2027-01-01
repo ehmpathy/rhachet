@@ -3,8 +3,8 @@ import type { IsoTimeStamp } from 'iso-time';
 
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/getAllMechSlicesCompiled';
-import { getAllMechTreesFound } from '@src/domain.operations/mech/invocation/getAllMechTreesFound';
-import { isMechTreeGone } from '@src/domain.operations/mech/invocation/isMechTreeGone';
+import { getAllMechTreesFound } from '@src/domain.operations/mech/tree/getAllMechTreesFound';
+import { isMechTreeGone } from '@src/domain.operations/mech/tree/isMechTreeGone';
 
 import {
   type ContextMechKeeper,

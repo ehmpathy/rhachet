@@ -62,17 +62,7 @@ export const execMechKeeperRelay = async (
   const { skill } = input;
   const { keeper, engines, tell } = context;
 
-  // each engine is asked at once with the box. that one is told of first: the gate gives a slow engine more time,
-  // and a slow systemd none
-  const reachedSoon = Promise.all(
-    Array.from(engines, async (engine) => ({
-      engine,
-      reach: await withinEngineWait<MechKeeperEngineReach>({
-        work: engine.getOneReach(),
-        late: 'mute',
-      }),
-    })),
-  );
+  // the box is told of first: the gate gives a slow engine more time, and a slow systemd none
   const made = await getMadeOrWhyNot(input, keeper);
   if (made?.kind === 'quarantined') {
     tell({ word: 'quarantined' });
@@ -87,9 +77,20 @@ export const execMechKeeperRelay = async (
   tell({ word: 'box', node: made.box.node });
   for (const key of made.unkept) tell({ word: 'unkept', key });
 
+  // all engines are asked at once, and only now: with no box there is naught to ask one for
+  const reached = await Promise.all(
+    Array.from(engines, async (engine) => ({
+      engine,
+      reach: await withinEngineWait<MechKeeperEngineReach>({
+        work: engine.getOneReach(),
+        late: 'mute',
+      }),
+    })),
+  );
+
   // a stand-in for each whose processes can be put in there
   const standIns: MechKeeperEngineStandIn[] = [];
-  for (const { engine, reach } of await reachedSoon) {
+  for (const { engine, reach } of reached) {
     const standIn =
       reach === 'boxable'
         ? await withinEngineWait({

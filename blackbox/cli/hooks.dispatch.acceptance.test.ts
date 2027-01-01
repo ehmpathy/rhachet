@@ -51,7 +51,7 @@ const PATH_OF = {
  * .why = the oracle for a block is every blocker's stderr byte for byte, then exactly this tail
  */
 const asBlockedByTail = (input: { event: string; paths: string[] }): string =>
-  input.paths.map((path) => `🪝 hooks.dispatch ${input.event} blocked by ${path}\n`).join('');
+  input.paths.map((path) => `🪝 brain.hooks.dispatch ${input.event} blocked by ${path}\n`).join('');
 
 /**
  * .what = a v1 manifest of one `shell` rule on PreToolUse:Bash, which runs the bash file at `path`
@@ -2699,7 +2699,7 @@ module.exports = { getRoleRegistry };
         expect(scene.back.agent).toEqual({
           code: 2,
           stdout: '',
-          stderr: 'agent says no\n🪝 hooks.dispatch PreToolUse blocked by echo "agent says no" >&2; exit 2\n',
+          stderr: 'agent says no\n🪝 brain.hooks.dispatch PreToolUse blocked by echo "agent says no" >&2; exit 2\n',
         });
       });
 

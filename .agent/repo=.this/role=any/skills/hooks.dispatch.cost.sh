@@ -245,10 +245,10 @@ if [[ "$WHAT" == "verdicts" ]]; then
     [[ "$code" != 0 ]] && code_after="$code"
   done <<< "$(get_commands "$AFTER")"
 
-  # the dispatcher ends a block with one `🪝 hooks.dispatch … blocked by <rule>` line per blocker,
+  # the dispatcher ends a block with one `🪝 brain.hooks.dispatch … blocked by <rule>` line per blocker,
   #   since claude's label names only the dispatcher; the blockers' own bytes precede it
-  grep -v '^🪝 hooks.dispatch .* blocked by ' "$DIR/err.after" > "$DIR/err.after.rules" || :
-  tails=$(grep -c '^🪝 hooks.dispatch .* blocked by ' "$DIR/err.after" || :)
+  grep -v '^🪝 brain.hooks.dispatch .* blocked by ' "$DIR/err.after" > "$DIR/err.after.rules" || :
+  tails=$(grep -c '^🪝 brain.hooks.dispatch .* blocked by ' "$DIR/err.after" || :)
   same_err="no"
   [[ "$code_before" != 2 ]] && same_err="n/a (no block)"
   [[ "$code_before" == 2 ]] && cmp -s "$DIR/err.before" "$DIR/err.after.rules" && same_err="yes"

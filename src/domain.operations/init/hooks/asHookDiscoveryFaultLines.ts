@@ -1,5 +1,20 @@
 import { asErrorClassText } from '@src/utils/asErrorClassText';
-import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
+import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
+
+/**
+ * .what = one role whose hooks could not be read
+ *
+ * .note = `hooks`: `spared`, those it has here stay as they were; `dropped`, they go
+ * .note = `packageAbsent`: the package it comes from, where that isn't installed; else null
+ */
+export interface HookDiscoveryFault {
+  repoSlug: string;
+  roleSlug: string;
+  phase: 'load' | 'use' | 'find';
+  error: Error;
+  hooks: 'spared' | 'dropped';
+  packageAbsent: string | null;
+}
 
 /**
  * .what = the tree of roles whose hooks could not be read: a header, then one branch per role
@@ -11,37 +26,58 @@ import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
  * .note = the phase names the layer that faulted, so the reader looks there
  * .note = the class rides each branch, read off its own error; the header is ours to repair, so it
  *   reads as a malfunction (`rule.require.qualified-error-headers`)
+ * .note = a package that isn't installed is said so, with what binds and this repo's own install: node's words for
+ *   it are a list of files, and no upgrade mends it
  */
 export const asHookDiscoveryFaultLines = (input: {
-  faults: Array<{
-    repoSlug: string;
-    roleSlug: string;
-    phase: 'load' | 'use' | 'find';
-    error: Error;
-  }>;
-  spared: Array<{ repoSlug: string; roleSlug: string }>;
+  faults: HookDiscoveryFault[];
+  installer: string;
 }): string[] => {
-  // .note = deliberate mutation: one local list, grown in the order it prints
-  const branches: string[] = [];
-  for (const fault of input.faults)
-    branches.push(
-      `✗ ${fault.repoSlug}/${fault.roleSlug} [${fault.phase}]: ${asErrorClassText({ error: fault.error })}`,
-    );
-  if (input.spared.length > 0) {
-    const slugs = Array.from(
-      input.spared,
-      (one) => `${one.repoSlug}/${one.roleSlug}`,
-    );
-    branches.push(
-      `hooks left as they were = ${slugs.join(', ')}`,
-      `fix = rhx upgrade --roles ${slugs.join(' ')}`,
-    );
-  }
+  const { faults, installer } = input;
+  const slugs = faults
+    .filter((one) => one.hooks === 'spared' && one.packageAbsent === null)
+    .flatMap((one) => [`${one.repoSlug}/${one.roleSlug}`]);
+  return [
+    `💥 MalfunctionError: ${faults.length} hook discovery ${faults.length === 1 ? 'error' : 'errors'}`,
+    ...asTreeNodeLines({
+      nodes: [
+        ...faults.flatMap((fault) => [asNodeOfFault({ fault, installer })]),
+        ...(slugs.length > 0
+          ? [
+              `hooks left as they were = ${slugs.join(', ')}`,
+              `fix = rhx upgrade --roles ${slugs.join(' ')}`,
+            ]
+          : []),
+      ],
+      indent: '   ',
+    }),
+  ];
+};
 
-  const header = `💥 MalfunctionError: ${input.faults.length} hook discovery ${input.faults.length === 1 ? 'error' : 'errors'}`;
-  const lines = branches.flatMap(
-    (branch, index) =>
-      `   ${getOneTreeElbow({ index, length: branches.length })} ${branch}`,
-  );
-  return [header, ...lines];
+const asNodeOfFault = (input: {
+  fault: HookDiscoveryFault;
+  installer: string;
+}): TreeNode => {
+  const { fault, installer } = input;
+  const { packageAbsent, roleSlug } = fault;
+  const head = `✗ ${fault.repoSlug}/${roleSlug} [${fault.phase}]`;
+
+  // the first line alone: node lists each file that asked for a module below it
+  if (packageAbsent === null)
+    return `${head}: ${asErrorClassText({ error: fault.error }).split('\n')[0] ?? ''}`;
+  return {
+    text: head,
+    below: [
+      `${packageAbsent} is not installed here`,
+      ...(fault.hooks === 'spared'
+        ? [
+            'meanwhile, its hooks stay as they were, and those of each sound role bind',
+            `fix = ${installer} install`,
+          ]
+        : [
+            'meanwhile, it has no hooks, since package.json does not ask for it; those of each sound role bind',
+            `fix = ask for it in package.json, then ${installer} install; or drop the role, by rhx init --roles -${roleSlug}`,
+          ]),
+    ],
+  };
 };

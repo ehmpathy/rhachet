@@ -1,7 +1,7 @@
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import type { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { findsertAgentEphemeralGitignore } from '@src/domain.operations/invoke/link/findsertAgentEphemeralGitignore';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
 import { join } from 'node:path';

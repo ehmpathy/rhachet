@@ -2,7 +2,7 @@ import type { IsoTimeStamp } from 'iso-time';
 
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
 import { asMechRecordText } from './asMechRecordText';

@@ -84,6 +84,15 @@ exports[`asMechOutcomeText given: [case2] an end that was no fault of its own wh
 "
 `;
 
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is refused unknown then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board was refused, and this rhachet has no word for why: its gate is of another version
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none
+   └─ fix: run it again. where that says the same, install rhachet anew
+"
+`;
+
 exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: it is timedout then: it says so, and that it strikes no one 1`] = `
 "✋ ConstraintError: wax.board ran past the time this hook has
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board

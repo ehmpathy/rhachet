@@ -1,10 +1,9 @@
 import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/getAllMechSlicesCompiled';
-import { getAllMechTreesFound } from '@src/domain.operations/mech/invocation/getAllMechTreesFound';
-import { asMechKeeperCallsNode } from '@src/domain.operations/mech/keepers/asMechKeeperCallsNode';
 import { asMechNodeOfSlice } from '@src/domain.operations/mech/keepers/asMechNodeOfSlice';
 import type { ContextMechKeeper } from '@src/domain.operations/mech/keepers/genContextMechKeeper';
+import { isMechKeeperUp } from '@src/domain.operations/mech/keepers/isMechKeeperUp';
 import type { MechKeeperFound } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
-import { isCgroupPopulated } from '@src/infra/cgroup/isCgroupPopulated';
+import { getAllMechTreesFound } from '@src/domain.operations/mech/tree/getAllMechTreesFound';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getOneSystemdUserDir } from '@src/infra/systemd/getOneSystemdUserDir';
 
@@ -29,15 +28,11 @@ export const getAllMechBoxesUpOfGone = (
   if (slicesHere.includes(null)) return [];
   const found = getAllMechTreesFound().find((one) => one.tree8 === tree8);
   return (found?.boxes ?? [])
-    .filter((slice) => {
-      const node = asMechNodeOfSlice({ slice });
-      return (
+    .filter(
+      (slice) =>
         !slicesHere.includes(slice) &&
-        [node, asMechKeeperCallsNode({ node })].some((one) =>
-          isCgroupPopulated({ node: join(context.root, one) }),
-        )
-      );
-    })
+        isMechKeeperUp({ node: asMechNodeOfSlice({ slice }) }, context),
+    )
     .flatMap((slice) => [{ slice, about: getAboutOfSlice({ slice }) }]);
 };
 

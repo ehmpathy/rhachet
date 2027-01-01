@@ -91,6 +91,7 @@ describe('roles.mech.journey.acceptance', () => {
         expect(init.exit).toEqual(0);
         expect(init.stdout).toContain('skills.wave.count.budget.time.cpu');
         expect(init.stdout).toContain("write one as 'PT15S'");
+        expect(repo.one.asPlain(init.stdout)).toMatchSnapshot();
         const cost = await repo.one.rhx(['roles', 'mech', 'cost']);
         expect(cost.stdout).toMatch(/time\.wall += budget PT3S/);
         expect(cost.stdout).toMatch(/time\.cpu += no budget/);
@@ -122,6 +123,7 @@ describe('roles.mech.journey.acceptance', () => {
         );
         expect(said.stderr).toContain('time.wall PT3S');
         expect(said.stderr).toContain('strike = 1 of 3');
+        expect(repo.one.asPlain(said.stderr)).toMatchSnapshot();
       });
       then('no process of it is alive', async () => {
         await getUntilSoWithin(() => repo.one.getAllProcesses().length === 0);
@@ -141,6 +143,7 @@ describe('roles.mech.journey.acceptance', () => {
         expect(said.third.stderr).toMatch(
           /rhx roles mech quarantine del .*--mode apply/,
         );
+        expect(repo.one.asPlain(said.third.stderr)).toMatchSnapshot();
       });
     });
 
@@ -150,6 +153,7 @@ describe('roles.mech.journey.acceptance', () => {
         const said = await count();
         expect(said.exit).toEqual(2);
         expect(said.stderr).toContain('wave.count is quarantined');
+        expect(repo.one.asPlain(said.stderr)).toMatchSnapshot();
         expect(getCountBegun()).toEqual(before);
       });
     });
@@ -179,6 +183,7 @@ describe('roles.mech.journey.acceptance', () => {
           'quarantine del',
         ])
           expect(asWords(said.first)).toContain(word);
+        expect(repo.one.asPlain(asWords(said.first))).toMatchSnapshot();
       });
       then('it is told once in that turn, and its peer never', () => {
         expect(isRefused(said.later)).toEqual(false);
@@ -192,6 +197,7 @@ describe('roles.mech.journey.acceptance', () => {
         const plan = await quarantine('del', '--skill', 'wave.count');
         expect(plan.exit).toEqual(0);
         expect(plan.stdout).toContain('would lift 1');
+        expect(repo.one.asPlain(plan.stdout)).toMatchSnapshot();
         expect((await count()).exit).toEqual(2);
       });
     });
@@ -205,6 +211,7 @@ describe('roles.mech.journey.acceptance', () => {
         expect(lift.exit).toEqual(0);
         expect(lift.stdout).toContain('lifted by = a person');
         expect(lift.stdout).toContain('lifted 1');
+        expect(repo.one.asPlain(lift.stdout)).toMatchSnapshot();
       });
     });
 

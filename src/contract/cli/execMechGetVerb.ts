@@ -9,9 +9,9 @@ import {
   getAllMechsOfRepo,
   type MechsOfRepo,
 } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
+import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechTriggsReadout } from '@src/domain.operations/mech/triggs/asMechTriggsReadout';
 import { asMechCronTickLine } from '@src/domain.operations/mech/triggs/crons/asMechCronTickLine';
 import { getOneMechCronSeen } from '@src/domain.operations/mech/triggs/crons/getOneMechCronSeen';

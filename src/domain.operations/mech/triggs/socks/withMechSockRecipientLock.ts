@@ -1,6 +1,6 @@
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
+import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { withFileLock } from '@src/infra/lock/withFileLock';
 
 /**

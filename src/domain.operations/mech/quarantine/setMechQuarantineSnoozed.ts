@@ -11,7 +11,7 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
 import { MechQuarantineSnooze } from '@src/domain.objects/mech/MechQuarantineSnooze';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import {
   getAllMechQuarantineOrdersPicked,

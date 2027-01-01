@@ -14,13 +14,13 @@ import {
   type MechLedgerCheck,
   setMechLedgerRecord,
 } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
+import { asMechLossText } from '@src/domain.operations/mech/text/asMechLossText';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { getHomeDir } from '@src/infra/getHomeDir';
 
 import { loadavg } from 'node:os';
 import { join } from 'node:path';
-import { asMechLossText } from './asMechLossText';
 import type { MechGateTrigg } from './gate/asMechGateArgs';
 import { getOneActorOfClone } from './getOneActorOfClone';
 

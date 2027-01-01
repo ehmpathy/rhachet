@@ -8,7 +8,7 @@ import {
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { daoMechCronTick } from '@src/access/daos/daoMechCronTick';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechUnitTexts } from '@src/domain.operations/mech/triggs/units/asMechUnitTexts';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 

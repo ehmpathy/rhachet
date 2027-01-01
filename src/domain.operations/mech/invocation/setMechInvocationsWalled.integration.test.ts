@@ -7,11 +7,11 @@ import {
 } from '@src/.test/assets/genSampleMechTriggs';
 import { genSampleMechGate, HELLO } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechUnitTexts } from '@src/domain.operations/mech/triggs/units/asMechUnitTexts';
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { genMechTreePlaces } from './genMechTreePlaces';
 import { setMechInvocationsWalled } from './setMechInvocationsWalled';
 
 jest.setTimeout(120_000);

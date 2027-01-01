@@ -207,7 +207,7 @@ impl Door<'_> {
                 .cloned(),
         );
         if let Some(job) = self.wanted(&had, "") {
-            settle(&self.dir.tree, &[job]);
+            settle(self.dir, self.base, &[job]);
         }
     }
 

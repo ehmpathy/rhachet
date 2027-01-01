@@ -38,6 +38,7 @@ import {
 } from './getAllMechBudgetsChosen';
 import { getAllMechDiskKeysUsed } from './getAllMechDiskKeysUsed';
 import { getAllMechSources } from './getAllMechSources';
+import { getAllMechSourcesOfSkills } from './getAllMechSourcesOfSkills';
 import { getAllMechTextsLast } from './getAllMechTextsLast';
 
 /**
@@ -78,6 +79,10 @@ export const getAllMechsOfRepo = async (
   // stat each source, then read it: an edit between the two is then seen by the next start
   const refsWithDir = getAllRoleRefsWithDir({ gitroot });
   const sources = getAllMechSources({ gitroot, refs: refsWithDir });
+  const sourcesOfSkills = getAllMechSourcesOfSkills({
+    gitroot,
+    refs: refsWithDir,
+  });
   const reads = getAllMechManifestsOfRepo({ gitroot });
   const skills = discoverSkillExecutables({ repoPath: gitroot });
   const faults: MechManifestFault[] = [
@@ -102,6 +107,11 @@ export const getAllMechsOfRepo = async (
         skills,
       });
       faults.push(...read.faults);
+
+      // a skill that it names isn't here, so where one lands is a source too
+      if (read.faults.length > now.faults.length)
+        for (const source of sourcesOfSkills)
+          if (!sources.includes(source)) sources.push(source);
       const textLast = textsLast[read.file];
       const textKept = read.lost === 'none' ? read.text : textLast;
       if (typeof textKept === 'string') textsNext[read.file] = textKept;

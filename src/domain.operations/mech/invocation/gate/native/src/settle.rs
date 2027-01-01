@@ -63,13 +63,28 @@ pub enum Settled {
     Not,
 }
 
-pub fn settle(tree: &Path, jobs: &[Job]) -> Settled {
-    run_peer(
-        tree,
+/// each job that a caller waits on. what no caller needs to, the settler hands back, and the next one does that on its own
+pub fn settle(dir: &TreeDir, base: &Path, jobs: &[Job]) -> Settled {
+    let settled = run_peer(
+        &dir.tree,
         &["mech", "settle"],
         &text_of(jobs),
         limits::SETTLE_WALL.span(),
-    )
+    );
+    let Settled::Done(said) = settled else {
+        return Settled::Not;
+    };
+    let (text, handed) = parts_of(&said);
+    // by no lock: one that is at the same box now may have read it before this one's quarantine
+    if !handed.is_empty() {
+        start_unwaited(dir, base, handed, None);
+    }
+    Settled::Done(text.to_string())
+}
+
+/// what a settler says: its text for a person, and after a NUL the jobs it hands back, as `asMechSettlerSaid` writes them
+fn parts_of(said: &str) -> (&str, &str) {
+    said.split_once('\0').unwrap_or((said, ""))
 }
 
 pub fn compile(tree: &Path) -> Settled {
@@ -87,13 +102,21 @@ pub fn slice(tree: &Path, names: &[String]) -> Settled {
 /// jobs is over at once, as the first is at them
 pub fn settle_unwaited(dir: &TreeDir, base: &Path, jobs: &[Job]) {
     let text = text_of(jobs);
+    let name = fnv64_hex(format!("settle {text}").as_bytes());
+    start_unwaited(dir, base, &text, Some(&name));
+}
+
+fn start_unwaited(dir: &TreeDir, base: &Path, text: &str, once_by: Option<&str>) {
     let locks = dir.locks();
     let _ = sys::fork_keeping(&[], || {
-        let name = fnv64_hex(format!("settle {text}").as_bytes());
-        let lock = dir_at(&locks).and_then(|()| lock_file_at(&locks.join(name)));
-        let Some(lock) = lock.ok().filter(|lock| sys::try_lock(lock)) else {
-            return 0;
-        };
+        let mut lock = None;
+        if let Some(name) = once_by {
+            let file = dir_at(&locks).and_then(|()| lock_file_at(&locks.join(name)));
+            lock = file.ok().filter(|file| sys::try_lock(file));
+            if lock.is_none() {
+                return 0;
+            }
+        }
         let said = sys::file_in_ram().and_then(|mut file| {
             file.write_all(text.as_bytes())?;
             file.rewind()?;
@@ -104,7 +127,9 @@ pub fn settle_unwaited(dir: &TreeDir, base: &Path, jobs: &[Job]) {
         sys::put_at(&said, 0);
         drop(said);
         // open in that program too, so the lock goes as it does
-        sys::put_at(&lock, 3);
+        if let Some(lock) = &lock {
+            sys::put_at(lock, 3);
+        }
         become_peer(&dir.tree, base, &["mech", "settle"])
     });
 }
@@ -202,6 +227,16 @@ mod tests {
             Job::Awake(vec!["repo".to_string(), "a\tb".to_string()]).line(),
             "awake\trepo\ta%09b\n"
         );
+    }
+
+    /// `asMechSettlerSaid.test.ts` has the same words
+    #[test]
+    fn what_is_handed_back_is_no_text_for_a_person() {
+        let handed = "kills\tskill://repo=a/role=b/skill=c\nledger\n";
+        let said = format!("ended at its budget\n\0{handed}");
+        assert_eq!(parts_of(&said), ("ended at its budget\n", handed));
+        assert_eq!(parts_of("all of it\n"), ("all of it\n", ""));
+        assert_eq!(parts_of("\0ledger\n"), ("", "ledger\n"));
     }
 
     #[test]

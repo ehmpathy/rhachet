@@ -5,8 +5,8 @@ import {
   type MechBudgetFrom,
 } from '@src/domain.objects/mech/MechBudgetKey';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
-import { asMechFileOfHome } from '@src/domain.operations/mech/invocation/asMechFileOfHome';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
+import { asMechFileOfHome } from '@src/domain.operations/mech/text/asMechFileOfHome';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';

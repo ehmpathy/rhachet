@@ -28,6 +28,10 @@ const TEST_CASES: {
     given: { cause: 'absent', delegated: SOUND, seat: null },
   },
   {
+    description: 'a gate that was built for another kind of cpu',
+    given: { cause: 'foreign', delegated: SOUND, seat: null },
+  },
+  {
     description: 'no runtime dir',
     given: { cause: 'no-runtime-dir', delegated: SOUND, seat: null },
   },

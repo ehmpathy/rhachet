@@ -4,11 +4,12 @@
 #![forbid(unsafe_code)]
 
 use std::fs;
+use std::os::fd::{AsRawFd, RawFd};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 use crate::budgets::{BoxOfMech, Budgets};
-use crate::cgroup::Node;
+use crate::cgroup::{Node, Watch};
 use crate::invoker::file_of;
 use crate::life::{is_over, is_slug, remove_nodes};
 use crate::settle::Job;
@@ -116,6 +117,10 @@ pub struct Kept {
     slice: String,
     tree: PathBuf,
     mech: Mech,
+    /// its counts, open for as long as this is at work: a figure is read where it is waited for. the kernel says that a file has
+    /// changed till that same one is read, so a read by its path would leave it due for good, and the gate would spin
+    ram: Option<Watch>,
+    tasks: Option<Watch>,
     /// how often it had met its cap of ram as this began
     met: u64,
     /// and how many forks it had refused, where the kernel counts those at the box
@@ -126,9 +131,14 @@ pub struct Kept {
 
 impl Kept {
     pub fn of(node: Node, slice: &str, tree: &Path, mech: &Mech) -> Kept {
+        // the box's own count alone: a child that met a cap of its own is no breach of the box
+        let ram = Watch::of(&node, "memory.events.local");
+        let tasks = Watch::of(&node, "pids.events");
         Kept {
-            met: met_by(&node),
-            refused: refused_by(&node),
+            met: met_in(ram.as_ref()),
+            refused: refused_in(tasks.as_ref()),
+            ram,
+            tasks,
             number: number_of(&node),
             breach_at: BoxLine::of(tree, mech).and_then(|line| Some(line.breach_at)),
             node,
@@ -138,14 +148,21 @@ impl Kept {
         }
     }
 
+    /// what the kernel says has changed: its ram, and its tasks
+    pub fn fds(&self) -> [RawFd; 2] {
+        [fd_of(self.ram.as_ref()), fd_of(self.tasks.as_ref())]
+    }
+
     /// has it met its cap of ram since? some process of it was ended then, whoever's that is
     pub fn is_past_ram(&self) -> bool {
-        met_by(&self.node) > self.met
+        met_in(self.ram.as_ref()) > self.met
     }
 
     /// was a fork refused by its cap of tasks since? `of_own` is how many were counted at the invocation's own node
     pub fn is_past_depth(&self, of_own: u64) -> bool {
-        (of_own > 0 || refused_by(&self.node) > self.refused) && is_full_of_tasks(&self.node)
+        // read each time, whatever `of_own` is, or it would stay due
+        let of_box = refused_in(self.tasks.as_ref());
+        (of_own > 0 || of_box > self.refused) && is_full_of_tasks(&self.node)
     }
 
     /// all in it was ended, by someone's order
@@ -190,9 +207,19 @@ pub fn met_by(node: &Node) -> u64 {
     node.figure_of("memory.events.local", "oom").unwrap_or(0)
 }
 
-/// up to linux 6.10 a refused fork is counted at the node that forked; since 6.11, at the node whose cap refused it, and above that
-pub fn refused_by(node: &Node) -> u64 {
-    node.figure_of("pids.events", "max").unwrap_or(0)
+fn met_in(ram: Option<&Watch>) -> u64 {
+    ram.and_then(|ram| ram.figure("oom")).unwrap_or(0)
+}
+
+/// of a node's `pids.events`. up to linux 6.10 a refused fork is counted at the node that forked; since 6.11, at the node whose cap
+/// refused it, and above that
+pub fn refused_in(tasks: Option<&Watch>) -> u64 {
+    tasks.and_then(|tasks| tasks.figure("max")).unwrap_or(0)
+}
+
+/// one that isn't there is never due
+pub fn fd_of(watch: Option<&Watch>) -> RawFd {
+    watch.map_or(-1, AsRawFd::as_raw_fd)
 }
 
 /// a job for each keeper here in whose box aught broke that no one has read, or that is shut and full still. the one that is about

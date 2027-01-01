@@ -1091,7 +1091,7 @@ exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case13] a C4
    │
    └─ ask your human before you delete a mod
 
-🪝 hooks.dispatch Stop blocked by ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
+🪝 brain.hooks.dispatch Stop blocked by ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
 ",
     "stdout": "",
   },
@@ -1107,7 +1107,7 @@ exports[`rhx enroll — a role modded via .agent/repo=.mods given: [case13] a C4
    │
    └─ ask your human before you delete a mod
 
-🪝 hooks.dispatch Stop blocked by ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
+🪝 brain.hooks.dispatch Stop blocked by ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
 "
 `;
 

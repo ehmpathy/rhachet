@@ -26,8 +26,8 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    └─ hint: drop the word deny
 ✋ trap.sh refuses
 trap fired in trap.sh, src=trap.sh
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/skills/block.sh
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/inits/claude.hooks/trap.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/skills/block.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/inits/claude.hooks/trap.sh
 "
 `;
 
@@ -59,8 +59,8 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 trap fired in trap.sh, src=trap.sh
 💥 MalfunctionError: hook rule timed out after 2s (.agent/repo=test/role=tester/inits/claude.hooks/hang.sh)
    └─ fix = find why the rule hangs, or raise the timeout its role declares
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/skills/block.sh
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/inits/claude.hooks/trap.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/skills/block.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=test/role=tester/inits/claude.hooks/trap.sh
 "
 `;
 
@@ -88,7 +88,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 
 ✋ ConstraintError: block.sh refuses --skill block --mode stop
    └─ hint: drop the word deny
-🪝 hooks.dispatch Stop blocked by .agent/repo=test/role=tester/skills/block.sh
+🪝 brain.hooks.dispatch Stop blocked by .agent/repo=test/role=tester/skills/block.sh
 "
 `;
 
@@ -136,10 +136,10 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t9b] a stop rule reads whether claude already held this stop then: the stderr of both stops matches its snapshot 1`] = `
 {
   "again": "held=1
-🪝 hooks.dispatch Stop blocked by printf 'held=%s\\n' "\${RHACHET_HOOKS_STOP_HELD:-unset}" >&2; exit 2
+🪝 brain.hooks.dispatch Stop blocked by printf 'held=%s\\n' "\${RHACHET_HOOKS_STOP_HELD:-unset}" >&2; exit 2
 ",
   "first": "held=unset
-🪝 hooks.dispatch Stop blocked by printf 'held=%s\\n' "\${RHACHET_HOOKS_STOP_HELD:-unset}" >&2; exit 2
+🪝 brain.hooks.dispatch Stop blocked by printf 'held=%s\\n' "\${RHACHET_HOOKS_STOP_HELD:-unset}" >&2; exit 2
 ",
 }
 `;
@@ -278,7 +278,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
   "code": 2,
   "stderr": "live says no
 bash: .claude/gone.sh: No such file or directory
-🪝 hooks.dispatch PreToolUse blocked by echo live says no >&2; exit 2
+🪝 brain.hooks.dispatch PreToolUse blocked by echo live says no >&2; exit 2
 ",
   "stdout": "",
 }

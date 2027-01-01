@@ -23,6 +23,9 @@ const LOOKS_IDLE_MOST = 3;
  *
  * .note = its own event is but one of what is owed: one that was left by a bad try, or by a wake that was
  *   killed, has its next go now
+ * .note = a `repeat` of an event that no wake ever began runs it now. any other repeat runs naught, so a sender that
+ *   tries on spends no try of a bad one. two wakes at one event are safe: a pair has one turn at a time
+ * .note = old events go last, so no event waits on a cleanup
  * .note = a sender that left before it sent a whole line asked for naught
  */
 export const execMechSockWake = async (
@@ -40,11 +43,15 @@ export const execMechSockWake = async (
     return { checks: [] };
   }
   const sent = asMechSockWakeSent({ line });
+  const { tree } = context.places.tree;
   const checks: MechLedgerCheck[] = [];
-  const answer = async (): Promise<'go-on' | 'end'> => {
+  const answer = async (): Promise<{
+    next: 'go-on' | 'end';
+    ledger: MechLedgerCheck;
+  }> => {
     if (sent.word !== 'event') {
       conn.say(asMechSockReplyLine({ reply: { word: 'heard' } }));
-      return 'go-on';
+      return { next: 'go-on', ledger: 'not-due' };
     }
     const recipient = { trigg, clone: sent.clone };
     const { reply, ledger, ...said } = await genMechSockReply(
@@ -53,17 +60,13 @@ export const execMechSockWake = async (
     );
     conn.say(asMechSockReplyLine({ reply }));
     checks.push(...said.checks);
-    if (ledger === 'due') {
-      conn.close();
-
-      // each recipient's, since a clone that ended is sent no event that would age its own
-      const { tree } = context.places.tree;
-      for (const one of daoMechSockEvent.get.recipients({ tree, trigg }))
-        await delMechSockEventsAged({ recipient: one }, context);
-    }
-    return reply.word === 'kept' ? 'go-on' : 'end';
+    const isOwed =
+      reply.word === 'kept' ||
+      (reply.word === 'repeat' &&
+        isUnbegun({ tree, ...recipient, exid: reply.exid }));
+    return { next: isOwed ? 'go-on' : 'end', ledger };
   };
-  const next = await answer().finally(() => conn.close());
+  const { next, ledger } = await answer().finally(() => conn.close());
   if (next === 'end') return { checks };
 
   await execMechSockRound(
@@ -86,5 +89,25 @@ export const execMechSockWake = async (
     );
     idle = began > 0 ? 0 : idle + 1;
   }
+
+  // each recipient's, since a clone that ended is sent no event that would age its own
+  if (ledger === 'due')
+    for (const one of daoMechSockEvent.get.recipients({ tree, trigg }))
+      await delMechSockEventsAged({ recipient: one }, context);
   return { checks };
+};
+
+/** was it kept, and then never tried, nor left to wait for aught? */
+const isUnbegun = (
+  input: Parameters<typeof daoMechSockEvent.get.one>[0],
+): boolean => {
+  const event = daoMechSockEvent.get.one(input);
+  return (
+    event !== null &&
+    event.dropped === null &&
+    Object.values(event.triggs).some(
+      ({ status, tries, cause }) =>
+        status === 'kept' && tries === 0 && cause === null,
+    )
+  );
 };

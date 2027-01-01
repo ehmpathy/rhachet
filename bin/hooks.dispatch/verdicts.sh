@@ -2,7 +2,7 @@
 # .why  = a guard that never got to say no can't be read as a yes. but such a denial is ours, so a clone must be let
 #         through to mend that guard, where a guard's own no is always obeyed (`[i016]`)
 
-__rhx_dispatch_functions+=(__rhx_dispatch_verdicts __rhx_dispatch_verdict __rhx_dispatch_verdict_ended __rhx_dispatch_verdict_ours __rhx_dispatch_verdict_framed)
+__rhx_dispatch_functions+=(__rhx_dispatch_verdicts __rhx_dispatch_verdict __rhx_dispatch_verdict_ended __rhx_dispatch_verdict_ours __rhx_dispatch_verdict_skipped __rhx_dispatch_verdict_framed)
 
 # a json decision, in a rule's own output
 __rhx_dispatch_re_decision='"(permissionDecision|decision)"[[:space:]]*:[[:space:]]*"(deny|block|ask|allow|approve)"'
@@ -59,8 +59,16 @@ __rhx_dispatch_verdict() {
   fi
 
   # an `rhx` inside it that we stopped says so in its private dir, whatever the shell line ends with, or hides (F263)
+  __rhx_dispatch_inner=0
   if [[ -n "${__rhx_dispatch_dir[__rhx_dispatch_i]:-}" && -s "${__rhx_dispatch_dir[__rhx_dispatch_i]}/stopped" ]] && [[ "$__rhx_dispatch_w" == ended || "$__rhx_dispatch_w" == timedout ]]; then
     IFS= read -r __rhx_dispatch_w < "${__rhx_dispatch_dir[__rhx_dispatch_i]}/stopped"
+    __rhx_dispatch_inner=1
+  fi
+
+  # a hook that can deny no tool call, and was turned away, is a skip and no fault
+  if [[ "$__rhx_dispatch_w" == 'refused '* && "$__rhx_dispatch_event" != PreToolUse ]]; then
+    __rhx_dispatch_verdict_skipped
+    return 0
   fi
 
   case "$__rhx_dispatch_w" in
@@ -100,6 +108,36 @@ __rhx_dispatch_verdict() {
       ;;
   esac
   __rhx_dispatch_verdict_framed
+}
+
+# .what = a plain hook that was skipped: one line, which names it, why, and, for a quarantine, the command that lifts it
+# .note = the line is the same with a gate and with none, and has no frame of rhx's ahead, since naught of it ran
+# .note = a shell line whose `rhx` was turned away did run, so its own words go ahead. the marker is of a skill we have no
+#   address of here, so that line says where its lift is found
+__rhx_dispatch_verdict_skipped() {
+  __rhx_dispatch_c=1
+  case "$__rhx_dispatch_w" in
+    'refused quarantined') __rhx_dispatch_y='it is quarantined' ;;
+    'refused skill-full') __rhx_dispatch_y='its skill is full, and no room came up in time' ;;
+    'refused role-full') __rhx_dispatch_y='its role is full, and no room came up in time' ;;
+    'refused repo-full') __rhx_dispatch_y='this repo is full, and no room came up in time' ;;
+    *) __rhx_dispatch_y="it was turned away, \`${__rhx_dispatch_w#refused }\`" ;;
+  esac
+  __rhx_dispatch_t='no one is struck'
+  if [[ "$__rhx_dispatch_w" == 'refused quarantined' ]]; then
+    __rhx_dispatch_t="\`rhx roles mech quarantine get\` has the command that lifts it"
+    if [[ "$__rhx_dispatch_inner" == 0 ]]; then
+      __rhx_dispatch_t='it was lifted since, so the next one runs'
+      if __rhx_dispatch_is_marked; then
+        __rhx_dispatch_marker_lift
+        __rhx_dispatch_t="to lift it, \`${__rhx_dispatch_mv}\`"
+      fi
+    fi
+  fi
+  __rhx_dispatch_f="$__rhx_dispatch_nm"
+  [[ "$__rhx_dispatch_inner" == 1 ]] && __rhx_dispatch_f="a skill that ${__rhx_dispatch_nm} calls"
+  [[ -z "$__rhx_dispatch_e" || "$__rhx_dispatch_e" == *$'\n' ]] || __rhx_dispatch_e="${__rhx_dispatch_e}"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}🪝 brain.hooks.dispatch skipped ${__rhx_dispatch_f} on hook://${__rhx_dispatch_trigg}, since ${__rhx_dispatch_y} · ${__rhx_dispatch_t}"$'\n'
 }
 
 # .what = a rule that ended by itself: its own word, save a guard that crashed, whose denial is ours

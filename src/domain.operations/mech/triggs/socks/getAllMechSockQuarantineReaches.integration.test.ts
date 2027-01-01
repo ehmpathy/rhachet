@@ -2,8 +2,8 @@ import { asIsoTimeStamp } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { getAllMechSockQuarantineReaches } from './getAllMechSockQuarantineReaches';
 

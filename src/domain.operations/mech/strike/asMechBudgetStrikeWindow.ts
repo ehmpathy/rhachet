@@ -10,6 +10,7 @@ import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
  * .why = a cron that runs once a day would never have three in an hour, however often it breaks its budget
  *
  * .note = it goes from the first of the three to the last, never back from now
+ * .note = a whole count of weeks or of days is said as one, `P3W`, since a person is told it
  */
 export const asMechBudgetStrikeWindow = (input: {
   trigg: string;
@@ -20,7 +21,10 @@ export const asMechBudgetStrikeWindow = (input: {
   const { period } = asMechCronPeriod({ duration });
   if (!period) return strikeWindow;
   const ticks = toMilliseconds(period) * strikeWindowTicks;
-  return ticks > toMilliseconds(strikeWindow)
-    ? asIsoDurationOfMs({ ms: ticks })
-    : strikeWindow;
+  if (ticks <= toMilliseconds(strikeWindow)) return strikeWindow;
+  if (ticks % toMilliseconds('P1W') === 0)
+    return `P${ticks / toMilliseconds('P1W')}W` as const;
+  if (ticks % toMilliseconds('P1D') === 0)
+    return `P${ticks / toMilliseconds('P1D')}D` as const;
+  return asIsoDurationOfMs({ ms: ticks });
 };

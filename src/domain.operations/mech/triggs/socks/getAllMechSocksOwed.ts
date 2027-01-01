@@ -6,9 +6,13 @@ import {
   type MechUnitInstalled,
 } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 
+import { isMechSockEventOwed } from './isMechSockEventOwed';
+
 /**
- * .what = each sock of a worktree that is installed and has an event that isn't done, with the skills on it
+ * .what = each sock of a worktree that is installed and has an event yet to run, with the skills on it
  * .why = an ask starts a program. a sock that owes naught, or that no one is at, is never asked
+ *
+ * .note = one with failed events alone owes naught: those wait for a person
  */
 export const getAllMechSocksOwed = (input: {
   tree: { tree: string; tree8: string };
@@ -20,7 +24,13 @@ export const getAllMechSocksOwed = (input: {
   return getAllMechUnitsInstalled({ tree8 }).flatMap((unit) => {
     const trigg = asMechSockAddress({ address: unit.trigg });
     if (!trigg) return [];
-    const open = daoMechSockEvent.get.recipientsOpen({ tree, trigg });
-    return open.length > 0 ? [{ trigg, triggs: unit.triggs }] : [];
+    const isOwed = daoMechSockEvent.get
+      .recipientsOpen({ tree, trigg })
+      .some((recipient) =>
+        daoMechSockEvent.get
+          .open({ tree, ...recipient })
+          .events.some((event) => isMechSockEventOwed({ event })),
+      );
+    return isOwed ? [{ trigg, triggs: unit.triggs }] : [];
   });
 };

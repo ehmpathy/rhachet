@@ -6,7 +6,6 @@ import type { MechBreachOfBox } from '@src/domain.objects/mech/MechBreach';
 import type { MechKeeperBox } from '@src/domain.objects/mech/MechKeeperBox';
 import type { MechKeeperStopRecord } from '@src/domain.objects/mech/MechKeeperStopRecord';
 import type { MechBoxCompiled } from '@src/domain.operations/mech/budget/asMechSlicesOfBudgetsText';
-import { asMechLossText } from '@src/domain.operations/mech/invocation/asMechLossText';
 import { getOneActorOfClone } from '@src/domain.operations/mech/invocation/getOneActorOfClone';
 import { asMechRecordText } from '@src/domain.operations/mech/ledger/asMechRecordText';
 import { asMechRecordTree } from '@src/domain.operations/mech/ledger/asMechRecordTree';
@@ -18,6 +17,7 @@ import {
   type MechStrikeSettled,
   setMechBudgetStrike,
 } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
+import { asMechLossText } from '@src/domain.operations/mech/text/asMechLossText';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { getHomeDir } from '@src/infra/getHomeDir';
 

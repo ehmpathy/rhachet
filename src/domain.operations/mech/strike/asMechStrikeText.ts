@@ -1,5 +1,5 @@
 import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 
 /**
  * .what = one strike in a few words: which key, how much, and of how much

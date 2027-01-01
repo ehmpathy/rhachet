@@ -9,10 +9,10 @@ import type {
 import { MECH_BUDGETS_FORM } from '@src/domain.operations/mech/budget/asMechBudgetsText';
 import { asMechCachePath } from '@src/domain.operations/mech/budget/asMechCachePath';
 import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/getAllMechSlicesCompiled';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
-import { getAllMechTreesFound } from '@src/domain.operations/mech/invocation/getAllMechTreesFound';
-import { isMechTreeGone } from '@src/domain.operations/mech/invocation/isMechTreeGone';
 import { withMechSliceLock } from '@src/domain.operations/mech/sum/withMechSliceLock';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { getAllMechTreesFound } from '@src/domain.operations/mech/tree/getAllMechTreesFound';
+import { isMechTreeGone } from '@src/domain.operations/mech/tree/isMechTreeGone';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
 import { execSystemctlUser } from '@src/infra/systemd/execSystemctlUser';
 import { getOneSystemdUserDir } from '@src/infra/systemd/getOneSystemdUserDir';

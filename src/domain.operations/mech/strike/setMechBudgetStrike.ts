@@ -10,12 +10,12 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import {
   type MechMarkerWritten,
   setMechQuarantineMarkerWithinLock,
 } from '@src/domain.operations/mech/quarantine/setMechQuarantineMarkerWithinLock';
 import { withMechSkillLock } from '@src/domain.operations/mech/quarantine/withMechSkillLock';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { asMechBudgetStrikeWindow } from './asMechBudgetStrikeWindow';
 
@@ -47,6 +47,8 @@ export type MechStrikeSettled =
  *
  * .note = one per invocation, however often that is settled (`[i008]`). the third is looked for each time, so
  *   a settler that died between the strike and the marker is finished by the next
+ * .note = one that died after the marker may have left no record of it. so a strike that the marker rests on is
+ *   `by: 'this'` each time: that record may be there twice, and is never lost
  * .note = whoever called a skill saw its strike. no one sees one on a hook, a cron, or a sock, nor one of a
  *   box, whoever filled it. so that leaves a mark, and the next stop tells it. a pair has one mark, which takes over what the last one had untold (F240)
  */
@@ -90,13 +92,19 @@ export const setMechBudgetStrike = async (
         count: strikes.length,
         window,
       } as const;
-      const isThere = daoMechQuarantineOrder.get.one({ place, reach }) !== null;
+      const there = daoMechQuarantineOrder.get.one({ place, reach });
       const isThird = strikes.length >= MECH_BUILTIN_LIMITS.strikes.strikes;
       const quarantine = ((): Extract<
         MechStrikeSettled,
         { kind: 'counted' }
       >['quarantine'] => {
-        if (isThere) return { by: 'earlier' };
+        if (there?.order && isGroundOf({ order: there.order, strike }))
+          return {
+            by: 'this',
+            order: there.order,
+            marker: { kind: 'written', path: there.path },
+          };
+        if (there) return { by: 'earlier' };
         if (!isThird) return null;
 
         // one that waits in ram for its disk is that same quarantine, tried once more
@@ -128,6 +136,16 @@ export const setMechBudgetStrike = async (
     },
   );
 };
+
+/** does that quarantine rest on this very strike? then this is a second try at what the first may not have told */
+const isGroundOf = (input: {
+  order: MechQuarantineOrder;
+  strike: MechBudgetStrike;
+}): boolean =>
+  'strikes' in input.order.grounds &&
+  input.order.grounds.strikes.some(
+    ({ record }) => record === input.strike.record,
+  );
 
 /** the new one is there before the older goes, so a crash between the two tells one twice, and none never */
 const setMarkOfStrike = (input: {

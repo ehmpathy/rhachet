@@ -4,21 +4,23 @@
 
 use std::ffi::OsString;
 use std::fs::{self, File};
+use std::io::Write;
 use std::path::Path;
 
 use crate::ask;
 use crate::boxes::box_around;
 use crate::cgroup::{base_of, path_of, Node};
 use crate::invoker::{Invoker, Sums};
-use crate::life::{all_dead, remove_nodes, Dead, Life, Stage};
+use crate::json;
+use crate::life::{all_dead, remove_nodes, Dead, Life, Stage, Told};
 use crate::limits;
-use crate::place::TreeDir;
+use crate::place::{dir_at, taken_is_fine, TreeDir};
 use crate::record::{append, By, Line, Seen, Written};
-use crate::settle::{settle, Job, Settled};
+use crate::settle::{settle, settle_unwaited, Job, Settled};
 use crate::start::{leave_into_gates, own_path_of, temp_path_of};
 use crate::sums::Children;
 use crate::sys;
-use crate::text::Mech;
+use crate::text::{path_segment, Mech};
 use crate::watch::Loss;
 use crate::width::wanted_after;
 use crate::words::CODE_UNABLE;
@@ -36,6 +38,7 @@ pub fn put_on_record(
     life: Life,
     slug: &str,
     dir: &TreeDir,
+    base: &Path,
     line: &str,
     owed: Owed,
     others: Option<Job>,
@@ -47,7 +50,8 @@ pub fn put_on_record(
     };
     match written {
         Written::Yes => {}
-        Written::YesAndDue => jobs.push(Job::Ledger),
+        // no caller waits on a look at the whole ledger
+        Written::YesAndDue => settle_unwaited(dir, base, &[Job::Ledger]),
         // a ledger that takes no line is a settler's to tell of too
         Written::No => {
             life.note(&["record", line]);
@@ -60,7 +64,7 @@ pub fn put_on_record(
         life.forget();
         return String::new();
     }
-    let settled = settle(&dir.tree, &jobs);
+    let settled = settle(dir, base, &jobs);
     if written != Written::No || settled != Settled::Not {
         life.forget();
     }
@@ -121,7 +125,7 @@ pub fn reap(dir: &TreeDir, base: &Path, children: &mut Children) {
     }
     if let Ok(pid) = sys::fork_keeping(&kept, || {
         let _ = let_go_of(&[0, 1, 2]);
-        pay(owed, dir);
+        pay(owed, dir, base);
         0
     }) {
         children.wait_at_the_end(pid);
@@ -175,29 +179,72 @@ fn line_of(dead: &Dead, dir: &TreeDir, base: &Path, node: Option<&Node>) -> Stri
     .text()
 }
 
-fn pay(owed: Vec<Dead>, dir: &TreeDir) {
+fn pay(owed: Vec<Dead>, dir: &TreeDir, base: &Path) {
     let mut wanted = Vec::new();
     for dead in owed {
         wanted.extend(wanted_after(&dead.told, dir));
-        // no settler could do it, however often it was tried. what is known goes on record all the same
+        // no settler could do it, however often it was tried. what is known goes on record all the same, and a stop tells of the rest
         if dead.told.settles >= limits::SETTLE_TRIES.count {
             if let Some(line) = &dead.life.told().record {
                 append(line);
             }
+            let _ = note_unsettled(&dead.told, dir);
             dead.life.forget();
             continue;
         }
         dead.life
             .note(&["settle", &(dead.told.settles + 1).to_string()]);
-        if settle(&dir.tree, &[Job::Invocation(dead.slug.clone())]) != Settled::Not {
+        if settle(dir, base, &[Job::Invocation(dead.slug.clone())]) != Settled::Not {
             dead.life.forget();
         }
     }
     wanted.sort_unstable();
     wanted.dedup();
     if !wanted.is_empty() {
-        settle(&dir.tree, &[Job::Awake(wanted)]);
+        settle(dir, base, &[Job::Awake(wanted)]);
     }
+}
+
+/// a notice as `daoMechNotice` reads them, in ram: whoever invoked it is long gone, so the next stop is who can tell. one per skill,
+/// so a program that never works leaves no pile of them
+fn note_unsettled(told: &Told, dir: &TreeDir) -> std::io::Result<()> {
+    let notices = dir.dir.join("notices");
+    dir_at(&notices)?;
+    let mut file = sys::file_unnamed_in(&notices)?;
+    file.write_all(unsettled_notice(told, sys::wall_ns()).as_bytes())?;
+    let name = format!("write-lost.{}", path_segment(&told.skill));
+    taken_is_fine(sys::name_file(&file, &notices.join(name)))
+}
+
+fn unsettled_notice(told: &Told, now_ns: u64) -> String {
+    let own = Mech::of(&told.skill).map_or_else(|| told.skill.clone(), |mech| mech.own);
+    let name = own.strip_prefix("skill=").unwrap_or(&own);
+    let went = match &told.verdict {
+        Some((how, Some(cause))) => format!("{how} {cause}"),
+        Some((how, None)) => how.clone(),
+        None => "lost".to_string(),
+    };
+    let text = [
+        format!("💥 MalfunctionError: an invocation of {name} was never settled\n"),
+        format!("   ├─ skill = {}\n", told.skill),
+        format!("   ├─ trigg = {}\n", told.trigg),
+        format!("   ├─ went = {went}\n"),
+        "   ├─ strike = none, though it may have earned one\n".to_string(),
+        format!(
+            "   ├─ cause = rhachet's own settler failed at it {} times\n",
+            limits::SETTLE_TRIES.count
+        ),
+        "   └─ fix: install rhachet anew. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues\n"
+            .to_string(),
+    ]
+    .concat();
+    let notice = json::object(&[
+        ("kind", json::text("write-lost")),
+        ("occurredAt", json::moment(now_ns)),
+        ("skill", json::text(&told.skill)),
+        ("text", json::text(&text)),
+    ]);
+    format!("{notice}\n")
 }
 
 /// a program that outlives its invoker keeps none of these open, or `$(rhx a)` would wait on it
@@ -207,4 +254,23 @@ pub fn let_go_of(streams: &[i32]) -> std::io::Result<()> {
         sys::put_at(&naught, *at);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// that typescript reads it is `gate.record.integration.test.ts`'s to show
+    #[test]
+    fn what_was_never_settled_is_told() {
+        let told = Told::of_text(
+            "invocation\ts\tskill://repo=a/role=b/skill=c\tcall\nverdict\tcancelled\ttime.wall\n",
+        );
+        let notice = unsettled_notice(&told, 0);
+        assert!(notice.starts_with("{\"kind\":\"write-lost\",\"occurredAt\":\"1970-01-01T"));
+        assert!(notice.contains("\"skill\":\"skill://repo=a/role=b/skill=c\""));
+        assert!(notice.contains("an invocation of c was never settled\\n"));
+        assert!(notice.contains("went = cancelled time.wall\\n"));
+        assert!(notice.ends_with("\\n\"}\n"));
+    }
 }

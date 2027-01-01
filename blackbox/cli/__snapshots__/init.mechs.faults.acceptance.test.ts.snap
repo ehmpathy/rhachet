@@ -83,7 +83,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
    └─ .agent/repo=.this/role=crew/mech.yml:2
       ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
       └─ meanwhile, what it last had, till it is fixed
-🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
 
@@ -92,7 +92,7 @@ exports[`init.mechs.faults.acceptance given: [case2] a cron whose fault is fixed
    └─ cron://P1W · rhx tide.log
       ├─ it is declared, and not installed
       └─ fix: run rhx init
-🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
 

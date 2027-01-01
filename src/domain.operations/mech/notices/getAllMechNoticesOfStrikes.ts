@@ -5,12 +5,13 @@ import type { MechBudgetStrike } from '@src/domain.objects/mech/MechBudgetStrike
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
-import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/invocation/asMechFixAboutOfStrike';
-import { asMechFixLines } from '@src/domain.operations/mech/invocation/asMechFixLines';
+import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
+import { asMechStrikeCountText } from '@src/domain.operations/mech/strike/asMechStrikeCountText';
 import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
+import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/text/asMechFixAboutOfStrike';
+import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
-import { asCountText } from '@src/utils/asCountText';
 
 import { asMechNoticeWhoseOfSkill } from './asMechNoticeWhoseOfSkill';
 import type { MechNoticeLook } from './genMechNoticeLook';
@@ -32,13 +33,19 @@ export const getAllMechNoticesOfStrikes = (
     const { tree } = look.places.tree;
 
     // a strike of an event for one clone alone is counted for that clone, which may have ended since
-    const strikes = notice.clones
-      .flatMap((clone) =>
-        daoMechBudgetStrikes.get({ tree, reach: { skill, trigg, clone } }),
-      )
+    const counted = notice.clones.flatMap((clone) => [
+      daoMechBudgetStrikes.get({ tree, reach: { skill, trigg, clone } }),
+    ]);
+    const strikes = counted
+      .flat()
       .filter(({ record }) => invocations.includes(record))
       .sort((a, b) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt));
     const last = strikes.at(-1);
+
+    // those told before count as well: it is by all in its window that a skill strikes out
+    const count =
+      counted.find((one) => one.some(({ record }) => record === last?.record))
+        ?.length ?? 0;
     const isQuarantined = look.quarantines.some(
       (seen) =>
         seen.kind === 'named' &&
@@ -59,7 +66,7 @@ export const getAllMechNoticesOfStrikes = (
         said: {
           kind: 'node',
           node: {
-            text: `${asMechName({ address: skill })} on ${trigg} · ${asCountText({ count: strikes.length, of: 'strike' })}`,
+            text: `${asMechName({ address: skill })} on ${trigg} · ${asMechStrikeCountText({ count, window: asMechBudgetStrikeWindow({ trigg }) })}`,
             below: [
               ...strikes.flatMap((strike) => [asLine({ strike }, look)]),
               ...(last ? asPrintedNodes({ trigg, strike: last }) : []),

@@ -4,13 +4,14 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
-import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/invocation/asMechFixAboutOfStrike';
-import { asMechFixLines } from '@src/domain.operations/mech/invocation/asMechFixLines';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
+import { asMechQuarantineRefuser } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefuser';
 import type {
   MechQuarantineNamed,
   MechQuarantineSeen,
 } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
+import { asMechFixAboutOfStrike } from '@src/domain.operations/mech/text/asMechFixAboutOfStrike';
+import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechNoticeWhoseOfSkill } from './asMechNoticeWhoseOfSkill';
@@ -129,7 +130,7 @@ const asNode = (
   const [whom = '', ...rest] = readout.below;
   const [delWith, ...others] = rest.reverse();
   const about = others.reverse();
-  const refusedBy = `refused by = ${asRefuser(reach)}`;
+  const refusedBy = `refused by = ${asMechQuarantineRefuser({ trigg: reach.trigg })}`;
 
   // one that someone chose: who and why first, and no word to undo it while that is so
   const isByHand = order !== null && 'reason' in order.grounds;
@@ -186,12 +187,6 @@ const asNode = (
         : []),
     ],
   };
-};
-
-/** a hook is turned away by the dispatcher, and any other call by rhx itself */
-const asRefuser = (reach: MechQuarantineReach): string => {
-  if (reach.trigg === null) return 'rhx, and brain.hooks.dispatch for a hook';
-  return reach.trigg.startsWith('hook://') ? 'brain.hooks.dispatch' : 'rhx';
 };
 
 const isOfWhy = (node: TreeNode): boolean =>

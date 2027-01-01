@@ -1,5 +1,5 @@
 import type { MechScope } from '@src/domain.objects/mech/MechScope';
-import { getAllMechTreesFound } from '@src/domain.operations/mech/invocation/getAllMechTreesFound';
+import { getAllMechTreesFound } from '@src/domain.operations/mech/tree/getAllMechTreesFound';
 
 /**
  * .what = each worktree of a scope that a report looks for keepers' boxes in

@@ -5,7 +5,7 @@ import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
 import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
 import { genSampleSystemdUser } from '@src/.test/infra/genSampleSystemdUser';
 import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 
 import { setMechSockEvent } from './setMechSockEvent';
 import { setMechSocksAsked } from './setMechSocksAsked';

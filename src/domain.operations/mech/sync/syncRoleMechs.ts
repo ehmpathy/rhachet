@@ -6,8 +6,6 @@ import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFau
 import { getAllMechSlicesCompiled } from '@src/domain.operations/mech/budget/getAllMechSlicesCompiled';
 import { setMechBudgetsFile } from '@src/domain.operations/mech/budget/setMechBudgetsFile';
 import { asPathWithoutMechRefuse } from '@src/domain.operations/mech/invocation/asPathWithoutMechRefuse';
-import { delMechTreesOfGone } from '@src/domain.operations/mech/invocation/delMechTreesOfGone';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { setMechInvocationsLostReaped } from '@src/domain.operations/mech/invocation/setMechInvocationsLostReaped';
 import {
   type MechInvocationWalled,
@@ -27,6 +25,8 @@ import {
 import { delMechQuarantineOrdersOfGone } from '@src/domain.operations/mech/quarantine/delMechQuarantineOrdersOfGone';
 import { getAllMechQuarantinedClonesGone } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinedClonesGone';
 import type { MechQuarantineFound } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersPicked';
+import { delMechTreesOfGone } from '@src/domain.operations/mech/tree/delMechTreesOfGone';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { delMechUnitsOfGone } from '@src/domain.operations/mech/triggs/units/delMechUnitsOfGone';
 import {
   type MechUnitsSynced,

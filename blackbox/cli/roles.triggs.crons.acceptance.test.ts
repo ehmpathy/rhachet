@@ -201,6 +201,7 @@ describe('roles.triggs.crons.acceptance', () => {
         expect(listed.stdout).toContain('1 quarantined');
         const seen = await repo.rhx(['get', CRON]);
         expect(seen.stdout).toContain('quarantined');
+        expect(seen.stdout).toContain('3 strikes in 3w');
         expect(repo.asPlain(seen.stdout)).toMatchSnapshot();
       });
       then('its hook, its sock, and a hand still run it', async () => {

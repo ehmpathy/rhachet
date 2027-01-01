@@ -57,7 +57,7 @@ __rhx_dispatch_tallied() {
       # what `mech admit` said of a marker, where `mech cures`, which says it too, gave no answer
       [[ "${__rhx_dispatch_ours[__rhx_dispatch_i]}" == 'refused '* && -z "$__rhx_dispatch_cured" ]] && __rhx_dispatch_err_block="${__rhx_dispatch_err_block}${__rhx_dispatch_told[__rhx_dispatch_i]:-}"
       __rhx_dispatch_err_block="${__rhx_dispatch_err_block}${__rhx_dispatch_e}"
-      __rhx_dispatch_by_block="${__rhx_dispatch_by_block}🪝 hooks.dispatch ${__rhx_dispatch_event} blocked by ${__rhx_dispatch_nm}"$'\n'
+      __rhx_dispatch_by_block="${__rhx_dispatch_by_block}🪝 brain.hooks.dispatch ${__rhx_dispatch_event} blocked by ${__rhx_dispatch_nm}"$'\n'
     fi
     if (( __rhx_dispatch_c != 0 && __rhx_dispatch_c != 2 )); then
       (( __rhx_dispatch_crashed == 0 )) && __rhx_dispatch_crashed="$__rhx_dispatch_c"

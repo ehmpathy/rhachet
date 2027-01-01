@@ -1,0 +1,221 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file is moved, and whose call is edited when: [t1] its call is edited, with no init after, here then: a call is denied as it crashes 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+the reef broke
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it crashed, exit 1
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file is moved, and whose call is edited when: [t1] its call is edited, with no init after, here then: a call is denied as it passes its budget 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard.reef was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT3S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 2 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file is moved, and whose call is edited when: [t2] its call is edited, with no init after, in a worktree that no init has run in then: a call is denied as it crashes 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+the reef broke
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it crashed, exit 1
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file is moved, and whose call is edited when: [t2] its call is edited, with no init after, in a worktree that no init has run in then: a call is denied as it passes its budget 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard.reef
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: guard.reef was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ key = time.wall PT3S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ fix: have it end sooner; see rhx roles mech cost --skill guard.reef
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ why = it went past its budget, \`time.wall\`
+🪝 what still passes, each as a call by itself
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.this/role=any
+   │  ├─ .agent/repo=.mods/role=any
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case5] a guard over every tool, whose package is not there when: [t0] an install was cut short, in a repo with a pnpm-lock.yaml then: a call is denied, and the denial names that install 1`] = `
+"
+✋ ConstraintError: no skill "guard.reef" found in any linked role
+
+available skills:
+  - guard.own (repo=.this role=any)
+
+tip: did you \`npx rhachet roles link\` the --role this skill comes from?
+
+{
+  "input": {
+    "slugSkill": "guard.reef"
+  }
+}
+
+[args] run,--skill,guard.reef
+
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=surfschool/role=surfer/skills/guard.reef.sh)
+   └─ why = its skill was not found
+🪝 what still passes, each as a call by itself
+   ├─ pnpm install, which puts back a package that isn't installed
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=surfschool/role=surfer
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=surfschool/role=surfer/skills/guard.reef.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case5] a guard over every tool, whose package is not there when: [t0] an install was cut short, in a repo with a pnpm-lock.yaml then: a stop names it too, as the cure of the fault 1`] = `
+"⚡ 1 fault in the manifests of the roles here
+   └─ .agent/repo=surfschool/role=surfer/mech.yml
+      ├─ its package, rhachet-roles-surfschool, is not installed. run \`pnpm install\`
+      └─ meanwhile, what it last had, till it is fixed
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case5] a guard over every tool, whose package is not there when: [t1] an install was cut short, in a repo with a package-lock.json then: a call is denied, and the denial names that install 1`] = `
+"
+✋ ConstraintError: no skill "guard.reef" found in any linked role
+
+available skills:
+  - guard.own (repo=.this role=any)
+
+tip: did you \`npx rhachet roles link\` the --role this skill comes from?
+
+{
+  "input": {
+    "slugSkill": "guard.reef"
+  }
+}
+
+[args] run,--skill,guard.reef
+
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=surfschool/role=surfer/skills/guard.reef.sh)
+   └─ why = its skill was not found
+🪝 what still passes, each as a call by itself
+   ├─ npm install, which puts back a package that isn't installed
+   ├─ rhx init, once the rest is in
+   ├─ a read of a file in
+   │  ├─ .agent/repo=surfschool/role=surfer
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ an edit of a file in
+   │  ├─ .agent/repo=.mods/role=surfer
+   │  └─ .agent/budget.mech.yml
+   ├─ rhx roles mech quarantine get · del · snooze
+   └─ rhx roles mech cost
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=surfschool/role=surfer/skills/guard.reef.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case5] a guard over every tool, whose package is not there when: [t1] an install was cut short, in a repo with a package-lock.json then: a stop names it too, as the cure of the fault 1`] = `
+"⚡ 1 fault in the manifests of the roles here
+   └─ .agent/repo=surfschool/role=surfer/mech.yml
+      ├─ its package, rhachet-roles-surfschool, is not installed. run \`npm install\`
+      └─ meanwhile, what it last had, till it is fixed
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case6] stop hooks: a keeper that refuses, and one that is slow when: [t1] no word of it comes back then: the stop is refused all the same, and says so 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=dock.check
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: a keeper refused, and its reason may have been lost (.agent/repo=.this/role=any/skills/dock.check.sh)
+   └─ why = no word of it came back from the journal
+🪝 brain.hooks.dispatch Stop blocked by .agent/repo=.this/role=any/skills/dock.check.sh
+"
+`;
+
+exports[`hooks.dispatch.mech.guards.acceptance given: [case8] a cron whose skill needs node, and node has moved when: [t1] the PATH that its units have leads to none then: each turn’s stop asks for an init 1`] = `
+"⚡ 1 trigg not installed as declared
+   └─ cron://P1W · skill://repo=.this/role=any/skill=tide.log
+      ├─ its unit was given a PATH with no node on it now, so no wake of it can start
+      └─ fix: run rhx init
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;

@@ -17,6 +17,8 @@ import {
   type MechsOfRepo,
 } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { getOneMechLimitsFitted } from '@src/domain.operations/mech/budget/getOneMechLimitsFitted';
+import { asMechLineText } from '@src/domain.operations/mech/text/asMechLineText';
+import type { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechTriggsDeclared } from '@src/domain.operations/mech/triggs/asMechTriggsDeclared';
 import {
   asMechTriggsPaired,
@@ -31,8 +33,6 @@ import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 import { closeSync, constants, openSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MechInvocationOfFile } from './asMechInvocationOfFile';
-import { asMechLineText } from './asMechLineText';
-import type { genMechTreePlaces } from './genMechTreePlaces';
 import { getAllMechInvocationsAlive } from './getAllMechInvocationsAlive';
 
 /**

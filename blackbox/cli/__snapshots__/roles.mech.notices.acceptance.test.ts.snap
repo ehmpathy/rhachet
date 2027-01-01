@@ -6,7 +6,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
       └─ fix: have it end sooner; see rhx roles mech cost --skill note.tool
          └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
 
@@ -43,7 +43,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
       └─ someone is on it? quiet this for a while
          └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --for PT15M --reason '<who is on it>'
-🪝 hooks.dispatch Stop blocked by brain.hooks.dispatch
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
 

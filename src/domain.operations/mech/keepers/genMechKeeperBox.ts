@@ -61,7 +61,8 @@ export const genMechKeeperBox = (
     );
     if (orders.length > 0) return { kind: 'quarantined' };
 
-    // whoever fills it is on its line before it can be filled: an engine may, the moment that it is open
+    // whoever fills it is on its line before it can be filled: an engine may, the moment that it is open. so this
+    // asks of the box's own node alone, unlike `isMechKeeperUp`: a skill called from in there fills no box
     const at = join(context.root, box.node);
     const isEmpty = !isCgroupPopulated({ node: at });
     const setLine = (): void => {

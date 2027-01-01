@@ -212,14 +212,20 @@ describe('execMechKeeperRelay', () => {
 
   given('[case4] a systemd that does not do as asked', () => {
     when('[t0] a sum is to be made', () => {
-      then('the gate is told to go on with a plain node', async () => {
-        const { before, after } = await run(
-          [genSampleEngine({ slug: 'boat', reach: 'boxable' })],
-          {
-            sums: getAllSums().flatMap(({ slice }) => [slice]),
-            path: '/nowhere',
+      then('a plain node it is, and no engine is asked', async () => {
+        const asked: string[] = [];
+        const boat: MechKeeperEngine = {
+          ...genSampleEngine({ slug: 'boat', reach: 'boxable' }),
+          getOneReach: async () => {
+            asked.push('boat');
+            throw new Error('a fault of its own, that no one awaits');
           },
-        );
+        };
+        const { before, after } = await run([boat], {
+          sums: getAllSums().flatMap(({ slice }) => [slice]),
+          path: '/nowhere',
+        });
+        expect(asked).toEqual([]);
         expect(before).toMatchObject([{ word: 'plain' }, { word: 'ready' }]);
         expect(after).toEqual([]);
       });

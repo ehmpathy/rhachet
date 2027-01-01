@@ -4,7 +4,7 @@ import { genTempDir } from 'test-fns';
 import {
   genMechTreeDir,
   type MechTreeDir,
-} from '@src/domain.operations/mech/invocation/genMechTreeDir';
+} from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';

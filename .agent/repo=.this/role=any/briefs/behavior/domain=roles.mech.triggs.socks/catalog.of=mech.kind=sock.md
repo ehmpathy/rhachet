@@ -277,7 +277,7 @@ rhachet checks that an event line is sound, and reads its `kind` for a filter; i
 ignores is still an invocation, and in the ledger.
 
 1. **well-formed**: one json object with an `exid` and a `body`, and a `kind` where a trigg on the sock filters; else refused
-2. **new**: an `exid` already in the ledger replies `repeat`, exit 0, and starts no invocation; a redelivery never runs twice
+2. **new**: an `exid` already in the ledger replies `repeat`, exit 0, and starts no invocation, save for one that was kept and never begun; a redelivery never runs twice
 3. **small**: an event over `'KiB 256'`, rhachet's own value, is refused; send a ref to the rest
 4. **within rate**: arrivals past `'EVENT/min 120'` per recipient, rhachet's own value, are refused and recorded; a flood
    strikes no one

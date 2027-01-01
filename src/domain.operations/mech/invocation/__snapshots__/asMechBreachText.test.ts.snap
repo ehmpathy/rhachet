@@ -20,7 +20,7 @@ exports[`asMechBreachText given: [case1] a breach when: it is its third on a hoo
    ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
-   ├─ every run of it on hook://brain.onStop from this worktree is now refused by rhx; a peer worktree is untouched
+   ├─ every run of it on hook://brain.onStop from this worktree is now refused by brain.hooks.dispatch; a peer worktree is untouched
    ├─ its marker waits in memory, at /run/m.json, since the disk would not take it: ENOSPC: no space
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    ├─ fix: cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board

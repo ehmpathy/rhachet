@@ -1,7 +1,7 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { getAllClonesGroupedByActor } from '@src/domain.operations/clone/getAllClonesGroupedByActor';
 import { getCloneReachState } from '@src/domain.operations/clone/getCloneReachState';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { getAllMechQuarantineOrdersPicked } from './getAllMechQuarantineOrdersPicked';
 

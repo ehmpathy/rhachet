@@ -36,6 +36,26 @@ const asNodeOfCure = (input: {
       return "an edit of .agent/actors.yml, which can't be read as it is, so mend it first";
     case 'install':
       return `${cure.command}, which puts back a package that isn't installed`;
+    case 'mod': {
+      const { ref, shadow, boot } = cure.mod;
+      return {
+        text: `a mod of ${ref.repo}/${ref.role} that mends its guard, by a write of`,
+        below: [
+          {
+            text: shadow.path,
+            below: [`a copy of ${shadow.copyOf}, with the fix in it`],
+          },
+          ...(boot
+            ? [
+                {
+                  text: boot.path,
+                  below: [{ text: 'its one line is', below: [boot.line] }],
+                },
+              ]
+            : []),
+        ],
+      };
+    }
     case 'init':
       return 'rhx init, once the rest is in';
     case 'read':

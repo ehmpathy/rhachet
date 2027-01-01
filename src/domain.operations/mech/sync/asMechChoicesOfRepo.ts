@@ -4,7 +4,7 @@ import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddre
 import { asMechBudgetAmount } from '@src/domain.operations/mech/budget/asMechBudgetAmount';
 import type { MechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { getOneMechLimitsFitted } from '@src/domain.operations/mech/budget/getOneMechLimitsFitted';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asIsoDurationOfMs } from '@src/infra/time/asIsoDurationOfMs';
 
 /**

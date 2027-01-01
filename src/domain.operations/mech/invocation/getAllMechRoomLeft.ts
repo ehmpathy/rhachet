@@ -1,7 +1,7 @@
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
+import { asMechLineFields } from '@src/domain.operations/mech/text/asMechLineFields';
 
 import { spawnSync } from 'node:child_process';
-import { asMechLineFields } from './asMechLineFields';
 import { getOneMechGatePath } from './gate/getOneMechGatePath';
 
 /**

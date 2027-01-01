@@ -2,6 +2,7 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F445-the-peer-reviews-read-the-change-in-eleven-domains` | the peer reviews read the change in eleven domains | clean, two-way | open | 88% |
 | `case=F444-a-test-has-a-home-of-its-own-and-no-seam` | a test has a HOME of its own, and the product has no test seam | clean, two-way | open; amends F69 | 92% |
 | `case=F443-a-key-the-box-did-not-keep-is-told-by-the-settler` | a limit that this box did not keep is told by the settler | clean, two-way | open | 85% |
 | `case=F442-a-cpu-total-past-its-cap-is-a-breach-though-the-skill-is-over` | a cpu total past its cap is a breach, though the skill is over | clean, two-way | open | 88% |

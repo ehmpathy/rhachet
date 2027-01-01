@@ -4,7 +4,7 @@ import { genTempDir, given, then, when } from 'test-fns';
 
 import { setSampleRepoCommitted } from '@src/.test/assets/setSampleRepoCommitted';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getPreprocessedRoleArgv } from '@src/domain.operations/roles/deltas/getPreprocessedRoleArgv';
 
 import {

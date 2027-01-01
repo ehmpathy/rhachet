@@ -3,7 +3,7 @@ import { ConstraintError } from 'helpful-errors';
 import {
   genMechTreeDir,
   type MechTreeDir,
-} from '@src/domain.operations/mech/invocation/genMechTreeDir';
+} from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import type { ContextMechVerb } from './genContextMechVerb';
 

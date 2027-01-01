@@ -10,6 +10,7 @@ import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 import {
   existsSync,
   mkdirSync,
+  readFileSync,
   realpathSync,
   renameSync,
   symlinkSync,
@@ -182,7 +183,7 @@ describe('isMechCureCall', () => {
   });
 
   given('[case2] a guard of a package that broke', () => {
-    const { gitroot, guardOf, isCure, getLines } = genRepo('cure-package');
+    const { gitroot, put, guardOf, isCure, getLines } = genRepo('cure-package');
     const guards = [guardOf(TIDE)];
     const PUBLISHED =
       'node_modules/rhachet-roles-surfschool/dist/surfer/skills/tide.guard.sh';
@@ -214,8 +215,44 @@ describe('isMechCureCall', () => {
       then('an install passes for none, since it is there', async () => {
         expect(await isCure({ run: 'pnpm install' }, guards)).toEqual(false);
       });
-      then('its denial names each', async () => {
-        expect(await getLines(guards)).toMatchSnapshot();
+      then('its denial names each, and each file of that mod', async () => {
+        const said = await getLines(guards);
+        for (const line of [
+          '.agent/repo=.mods/role=surfer/skills/tide.guard.sh',
+          '.agent/repo=.mods/role=surfer/boot.yml',
+          'of: surfschool/surfer@1.0.0',
+        ])
+          expect(said).toContain(`─ ${line}\n`);
+        expect(said).toMatchSnapshot();
+      });
+      then(
+        'of a mod that is there, its boot.yml is not asked for',
+        async () => {
+          put('modBoot', ['of: surfschool/surfer@1.0.0']);
+          const said = await getLines(guards);
+          expect(said).toContain('role=surfer/skills/tide.guard.sh\n');
+          expect(said).not.toContain('boot.yml');
+          put('modBoot', null);
+        },
+      );
+      then('a package.json that is torn costs the version alone', async () => {
+        const path = join(
+          gitroot,
+          'node_modules/rhachet-roles-surfschool/package.json',
+        );
+        const sound = readFileSync(path, 'utf8');
+        writeFileSync(path, '{');
+        const said = await getLines(guards);
+        writeFileSync(path, sound);
+        expect(said).toContain('─ of: surfschool/surfer\n');
+      });
+      then('a command that no mod may replace has none', async () => {
+        const said = await getLines([
+          guardOf(
+            'shell://repo=surfschool/role=surfer/file=inits/tide.check.sh',
+          ),
+        ]);
+        expect(said).not.toContain('a mod of');
       });
     });
     when('[t1] two guards broke at once, of two roles', () => {

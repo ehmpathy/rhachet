@@ -1,10 +1,10 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`mech.bundle.acceptance given: [case2] an install whose gate this box cannot use when: [t0] it was built for another kind of cpu then: the skill runs all the same, and it is told 1`] = `
-"⚠️ rhx say.hello ran unwatched: its gate could not start, so no limit binds it
+"⚠️ rhx say.hello ran unwatched: its gate is built for another kind of cpu than this box has, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
-   ├─ cause = silent
-   └─ fix: run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
+   ├─ needed = a gate for x64
+   └─ fix: take node_modules away, and install it on this box. a copy from another box has the gate of that one
 "
 `;
 

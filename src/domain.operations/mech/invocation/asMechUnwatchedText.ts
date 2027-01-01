@@ -7,8 +7,10 @@ import type { MechGateLack } from './gate/getOneMechGatePath';
 
 /**
  * .what = why no gate watched an invocation: none is here, or it said that it can't
+ *
+ * .note = `foreign`: it is here, and built for another kind of cpu, so it never came up to say so
  */
-export type MechUnwatchedCause = MechGateLack | MechGateUnable;
+export type MechUnwatchedCause = MechGateLack | MechGateUnable | 'foreign';
 
 /**
  * .what = what is told of an invocation that has a budget, and that this box could set no limit on
@@ -51,6 +53,14 @@ const asToldOf = (
     return {
       why: 'this install of rhachet has no gate in its bin/',
       nodes: ['fix: install rhachet anew'],
+    };
+  if (cause === 'foreign')
+    return {
+      why: 'its gate is built for another kind of cpu than this box has',
+      nodes: [
+        'needed = a gate for x64',
+        'fix: take node_modules away, and install it on this box. a copy from another box has the gate of that one',
+      ],
     };
   if (cause === 'no-runtime-dir')
     return {

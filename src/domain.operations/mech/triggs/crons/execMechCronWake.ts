@@ -8,10 +8,10 @@ import {
   execMechInvocation,
   type MechInvocationRan,
 } from '@src/domain.operations/mech/invocation/execMechInvocation';
-import type { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { getAllMechInvocationsAlive } from '@src/domain.operations/mech/invocation/getAllMechInvocationsAlive';
 import type { MechLedgerCheck } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
 import { setMechLedgerRecord } from '@src/domain.operations/mech/ledger/setMechLedgerRecord';
+import type { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getAllMechTriggsSighted } from '@src/domain.operations/mech/triggs/getAllMechTriggsSighted';
 
 import { asMechCronPeriod } from './asMechCronPeriod';

@@ -1,11 +1,12 @@
 import type { MechUnitKind } from '@src/domain.objects/mech/MechTriggInstalled';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechFaultNodes } from '@src/domain.operations/mech/manifest/asMechFaultNodes';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import type { MechTriggStep } from '@src/domain.operations/mech/triggs/units/asMechTriggsPlan';
 import type { MechUnitsSynced } from '@src/domain.operations/mech/triggs/units/syncMechUnits';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
 
+import type { MechChoicesOfRepo } from './asMechChoicesOfRepo';
 import type { RoleMechsSynced } from './syncRoleMechs';
 
 const KINDS: MechUnitKind[] = ['cron', 'sock'];
@@ -23,7 +24,12 @@ export const asRoleMechsReadout = (input: {
   const { synced } = input;
   const { kinds, units, faults, git } = synced;
   const nodes: TreeNode[] = [
-    ...asUnitNodes({ units, leftOut: kinds.leftOut, git }),
+    ...asUnitNodes({
+      units,
+      leftOut: kinds.leftOut,
+      git,
+      bans: synced.choices?.bans ?? [],
+    }),
     ...asMidwayNodes(synced),
     ...asLeftOutNodes({ units, leftOut: kinds.leftOut }),
     ...asLackNodes({ units }),
@@ -64,13 +70,14 @@ const asUnitNodes = (input: {
   units: MechUnitsSynced | null;
   leftOut: MechUnitKind[];
   git: RoleMechsSynced['git'];
+  bans: MechChoicesOfRepo['bans'];
 }): TreeNode[] => {
-  const { units, leftOut, git } = input;
+  const { units, leftOut, git, bans } = input;
   if (!units || units.lack !== null) return [];
   const told = units.steps
     .filter((step) => !leftOut.includes(asTriggOfStep(step).kind))
     .flatMap((step) => {
-      const text = asStepTextOrNull({ step, git });
+      const text = asStepTextOrNull({ step, git, bans });
       return text === null ? [] : [{ of: asTriggOfStep(step), text }];
     });
   const addresses = [...new Set(told.flatMap(({ of }) => [of.trigg]))];
@@ -106,15 +113,29 @@ const asUnitNodes = (input: {
 const asStepTextOrNull = (input: {
   step: MechTriggStep;
   git: RoleMechsSynced['git'];
+  bans: MechChoicesOfRepo['bans'];
 }): string | null => {
-  const { step, git } = input;
+  const { step, git, bans } = input;
   if (step.word === 'add') return 'installed';
   if (step.word === 'rewrite')
     return `written anew, since ${step.anew.flatMap((mark) => [ANEW_TEXTS[mark]]).join(' and ')}`;
-  if (step.word === 'go')
-    return step.sight.word === 'uncarried'
-      ? 'taken away, since no one here has its role'
+  if (step.word === 'go') {
+    if (step.sight.word === 'uncarried')
+      return 'taken away, since no one here has its role';
+
+    // a role may still declare what the repo forbids, so the ban is the reason and the role is not
+    const { trigg, skill } = step.installed;
+    const isForbidden = bans.some(
+      (ban) =>
+        ban.trigg === trigg &&
+        ban.invokes.some((invoke) =>
+          invoke.split(' ').includes(asMechName({ address: skill })),
+        ),
+    );
+    return isForbidden
+      ? 'taken away, since .agent/budget.mech.yml forbids it here'
       : 'taken away, since its role declares it no more';
+  }
   if (step.word === 'wait')
     return git
       ? `not installed yet, since git is amid a ${git}`

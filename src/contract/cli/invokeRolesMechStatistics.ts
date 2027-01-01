@@ -2,7 +2,6 @@ import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { getAllMechQuarantinesSeen } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
 import { asMechReportHeadNodes } from '@src/domain.operations/mech/report/asMechReportHeadNodes';
@@ -15,6 +14,7 @@ import {
 import { getAllMechKeepersOfRoles } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
 import { getOneMechStatistics } from '@src/domain.operations/mech/report/getOneMechStatistics';
+import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { availableParallelism } from 'node:os';
 import { asIsoDurationOfFlag } from './asIsoDurationOfFlag';

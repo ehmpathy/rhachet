@@ -19,6 +19,8 @@ import {
 import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
 import { getAllMechQuarantineOrdersInReach } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersInReach';
 import { setMechBudgetStrike } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
+import { asMechLossText } from '@src/domain.operations/mech/text/asMechLossText';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { getOneRoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 import { getFileContentOrNull } from '@src/infra/filesystem/getFileContentOrNull';
@@ -30,10 +32,8 @@ import { asMechBreachOfInvocation } from './asMechBreachOfInvocation';
 import { asMechBreachText, type MechBreachTold } from './asMechBreachText';
 import { asMechInvocationOfFile } from './asMechInvocationOfFile';
 import { asMechKeysUnkeptText } from './asMechKeysUnkeptText';
-import { asMechLossText } from './asMechLossText';
 import { asMechOutcomeText } from './asMechOutcomeText';
 import { asMechOverheadSum } from './asMechOverheadSum';
-import type { MechTreeDir } from './genMechTreeDir';
 
 /**
  * .what = pay all that is owed of one invocation, by its file: its strike, the marker where that is the

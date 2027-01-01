@@ -13,7 +13,6 @@ import {
   type MechsOfRepo,
 } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import type { MechInvocationOfFile } from '@src/domain.operations/mech/invocation/asMechInvocationOfFile';
-import type { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
 import { getAllMechInvocationsAlive } from '@src/domain.operations/mech/invocation/getAllMechInvocationsAlive';
 import { getAllMechInvocationsAliveSince } from '@src/domain.operations/mech/invocation/getAllMechInvocationsAliveSince';
 import {
@@ -21,6 +20,7 @@ import {
   type MechQuarantineSeen,
 } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
 import { setMechQuarantineOrdersUnwritten } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrdersUnwritten';
+import type { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getOneMechTriggsView } from '@src/domain.operations/mech/triggs/getOneMechTriggsView';
 import {
   getAllMechUnitsInstalled,

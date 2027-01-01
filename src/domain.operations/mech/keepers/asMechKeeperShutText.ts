@@ -1,6 +1,6 @@
 import type { MechQuarantineMarker } from '@src/access/daos/daoMechQuarantineOrder';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechToldText } from '@src/domain.operations/mech/invocation/asMechToldText';
+import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
 
 /**
  * .what = what an invocation of a keeper is told that ended because its box was shut, with no breach in it

@@ -2,7 +2,7 @@ import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 import { now as getNow } from 'iso-time';
 
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { setMechSockEventsDropped } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsDropped';
 
 import { asMechSockEventsPickOfFlags } from './asMechSockEventsPickOfFlags';

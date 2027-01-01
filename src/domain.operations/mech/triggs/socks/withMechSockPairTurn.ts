@@ -3,7 +3,7 @@ import {
   MECH_SOCK_WORDS,
   type MechSockWord,
 } from '@src/domain.objects/mech/MechSockWakeSent';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
+import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { withFileLockIfFree } from '@src/infra/lock/withFileLockIfFree';
 
 /**

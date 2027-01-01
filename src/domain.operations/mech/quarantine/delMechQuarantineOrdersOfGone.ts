@@ -1,7 +1,7 @@
 import type { IsoTimeStamp } from 'iso-time';
 
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { delAllMechQuarantineOrders } from './delAllMechQuarantineOrders';
 import {

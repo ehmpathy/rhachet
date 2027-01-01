@@ -1,6 +1,6 @@
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { withFileLock } from '@src/infra/lock/withFileLock';
 
 /**

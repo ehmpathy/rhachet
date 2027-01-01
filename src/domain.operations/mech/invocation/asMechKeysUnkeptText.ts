@@ -1,8 +1,7 @@
 import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
+import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
-
-import { asMechToldText } from './asMechToldText';
 
 /**
  * .what = what is told of an invocation that ran without a limit it has, since this box did not keep that one;

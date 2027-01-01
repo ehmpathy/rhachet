@@ -2,8 +2,8 @@ import type { IsoTimeStamp } from 'iso-time';
 
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import { asMechLockPath } from '@src/domain.operations/mech/invocation/asMechLockPath';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { withFileLockIfFree } from '@src/infra/lock/withFileLockIfFree';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
 

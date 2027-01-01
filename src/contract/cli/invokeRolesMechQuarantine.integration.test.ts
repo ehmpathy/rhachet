@@ -8,7 +8,7 @@ import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
 import { mkdirSync, rmSync } from 'node:fs';

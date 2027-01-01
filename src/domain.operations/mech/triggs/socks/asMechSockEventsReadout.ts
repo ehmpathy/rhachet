@@ -2,8 +2,8 @@ import { getDuration, type IsoTimeStamp } from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechSockRecipientText } from './asMechSockRecipientText';

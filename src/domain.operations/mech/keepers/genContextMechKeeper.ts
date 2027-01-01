@@ -4,7 +4,7 @@ import { genMechOverheadMeter } from '@src/domain.operations/mech/invocation/gen
 import {
   genMechTreeDir,
   type MechTreeDir,
-} from '@src/domain.operations/mech/invocation/genMechTreeDir';
+} from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 
 /**

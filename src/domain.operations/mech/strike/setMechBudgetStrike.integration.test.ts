@@ -6,10 +6,10 @@ import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechBudgetStrikes } from '@src/access/daos/daoMechBudgetStrikes';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
-import type { MechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
 import { delAllMechQuarantineOrders } from '@src/domain.operations/mech/quarantine/delAllMechQuarantineOrders';
 import { getAllMechQuarantineOrdersPicked } from '@src/domain.operations/mech/quarantine/getAllMechQuarantineOrdersPicked';
 import { setMechQuarantineOrdersUnwritten } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrdersUnwritten';
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { chmodSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -140,6 +140,16 @@ describe('setMechBudgetStrike', () => {
           quarantine: { by: 'this' },
         });
         expect(getOrder(tree)).not.toEqual(null);
+      });
+    });
+    when('[t2] one died past the marker, and before its record', () => {
+      then('the next has that same order to record', async () => {
+        const order = getOrder(tree);
+        expect(await strikeAt(tree, '14:02')).toMatchObject({
+          count: 3,
+          quarantine: { by: 'this', order, marker: { kind: 'written' } },
+        });
+        expect(getOrder(tree)).toEqual(order);
       });
     });
   });

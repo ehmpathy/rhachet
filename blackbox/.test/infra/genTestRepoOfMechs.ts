@@ -5,7 +5,7 @@ import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { setRhachetLinkedInto } from '@src/.test/infra/setRhachetLinkedInto';
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 import { asMechTreeHash } from '@src/domain.operations/mech/budget/asMechTreeHash';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import { spawn, spawnSync } from 'node:child_process';
 import {

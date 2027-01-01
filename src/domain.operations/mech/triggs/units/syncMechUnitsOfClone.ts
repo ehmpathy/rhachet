@@ -55,7 +55,7 @@ const delOrdersOfClone = async (
   context: ContextCli & { getNow: () => IsoTimeStamp },
 ): Promise<string | null> => {
   const { genMechTreeDir } = await import(
-    '@src/domain.operations/mech/invocation/genMechTreeDir'
+    '@src/domain.operations/mech/tree/genMechTreeDir'
   );
   const { delMechQuarantineOrdersOfGone } = await import(
     '@src/domain.operations/mech/quarantine/delMechQuarantineOrdersOfGone'
@@ -103,7 +103,7 @@ const hasTriggsOfRoles = async (
   const { gitroot } = context;
   const { roles } = input;
   const { genMechTreePlaces } = await import(
-    '@src/domain.operations/mech/invocation/genMechTreePlaces'
+    '@src/domain.operations/mech/tree/genMechTreePlaces'
   );
   const { getAllMechUnitsInstalled } = await import(
     './getAllMechUnitsInstalled'
@@ -133,7 +133,7 @@ const hasEventsOfClone = async (
   context: ContextCli,
 ): Promise<boolean> => {
   const { genMechTreePlaces } = await import(
-    '@src/domain.operations/mech/invocation/genMechTreePlaces'
+    '@src/domain.operations/mech/tree/genMechTreePlaces'
   );
   const { daoMechSockEvent } = await import(
     '@src/access/daos/daoMechSockEvent'

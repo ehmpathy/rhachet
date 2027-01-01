@@ -1,7 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 
 import type { MechBudgetKey } from '@src/domain.objects/mech/MechBudgetKey';
-import { genMechTreeDir } from '@src/domain.operations/mech/invocation/genMechTreeDir';
+import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
 import type { MechSliceCaps } from './asMechSliceText';
 import { genMechSliceWithinLock } from './genMechSliceWithinLock';

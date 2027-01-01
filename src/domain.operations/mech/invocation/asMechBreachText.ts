@@ -1,6 +1,5 @@
-import { asDurationInWords, toMilliseconds } from 'iso-time';
+import { toMilliseconds } from 'iso-time';
 
-import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechBudgetFrom } from '@src/domain.objects/mech/MechBudgetKey';
 import type {
   MechBreachOfInvocation,
@@ -8,14 +7,16 @@ import type {
   MechInvocationReport,
 } from '@src/domain.objects/mech/MechInvocationRecord';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
+import { asMechQuarantineRefuser } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefuser';
+import { asMechStrikeCountText } from '@src/domain.operations/mech/strike/asMechStrikeCountText';
 import type { MechStrikeSettled } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
+import { asMechFixLines } from '@src/domain.operations/mech/text/asMechFixLines';
+import { asMechToldText } from '@src/domain.operations/mech/text/asMechToldText';
 import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
-import { asMechFigureText } from './asMechFigureText';
-import { asMechFixLines } from './asMechFixLines';
 import type { MechProcLeft } from './asMechInvocationOfFile';
-import { asMechToldText } from './asMechToldText';
 
 /**
  * .what = what an invocation did wrong, and what came of it
@@ -186,10 +187,7 @@ const asNodesOfStrike = (input: {
       `cause = ${strike.cause}`,
       'to cure that: clear space on that disk, and the next strike lands as usual',
     ];
-  const most = MECH_BUILTIN_LIMITS.strikes.strikes;
-  const count =
-    strike.count > most ? `${strike.count}` : `${strike.count} of ${most}`;
-  const lead = `strike = ${count} in ${asDurationInWords(strike.window)}`;
+  const lead = asMechStrikeCountText(strike);
   const { quarantine } = strike;
   if (!quarantine) return [lead];
   if (quarantine.by === 'earlier')
@@ -197,7 +195,7 @@ const asNodesOfStrike = (input: {
   const each = trigg === 'call' ? 'call of it' : `run of it on ${trigg}`;
   return [
     `${lead} → quarantined by the roles mech quarantine`,
-    `every ${each} from this worktree is now refused by rhx; a peer worktree is untouched`,
+    `every ${each} from this worktree is now refused by ${asMechQuarantineRefuser({ trigg })}; a peer worktree is untouched`,
     ...(quarantine.marker.kind === 'unwritten'
       ? [
           `its marker waits in memory, at ${quarantine.marker.path}, since the disk would not take it: ${quarantine.marker.cause}`,

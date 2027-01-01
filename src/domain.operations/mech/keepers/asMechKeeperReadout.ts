@@ -2,7 +2,7 @@ import { getDuration, type IsoTimeStamp } from 'iso-time';
 
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechFigureText } from '@src/domain.operations/mech/invocation/asMechFigureText';
+import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import type { MechKeeperSeen, MechKeeperUse } from './getAllMechKeepers';

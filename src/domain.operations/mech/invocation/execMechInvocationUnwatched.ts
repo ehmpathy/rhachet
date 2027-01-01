@@ -3,6 +3,7 @@ import { now as getNow } from 'iso-time';
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import { asMechDir } from '@src/domain.operations/mech/address/asMechDir';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getAllBinPathsOf } from '@src/infra/bin/getAllBinPathsOf';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
 import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
@@ -15,7 +16,6 @@ import type { MechUnwatchedCause } from './asMechUnwatchedText';
 import { asPathWithoutMechRefuse } from './asPathWithoutMechRefuse';
 import { execMechProgram, type MechStdin } from './execMechProgram';
 import type { MechGateTrigg } from './gate/asMechGateArgs';
-import { genMechTreePlaces } from './genMechTreePlaces';
 import { setMechInvocationTurnedAway } from './setMechInvocationTurnedAway';
 import { setMechInvocationUnwatchedOver } from './setMechInvocationUnwatchedOver';
 

@@ -1,6 +1,7 @@
+import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+
 import { spawnSync } from 'node:child_process';
 import { getOneMechGatePath } from './gate/getOneMechGatePath';
-import type { MechTreeDir } from './genMechTreeDir';
 
 /**
  * .what = end and settle each invocation here whose gate died, as any gate does before it starts one

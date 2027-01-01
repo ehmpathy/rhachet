@@ -8,6 +8,8 @@ import { getBrainsDetectedAndSupplied } from '@src/domain.operations/brains/getB
 import { getLinkedRolesWithHooks } from '@src/domain.operations/brains/getLinkedRolesWithHooks';
 import { isBrainClaudeCode } from '@src/domain.operations/brains/isBrainClaudeCode';
 import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
+import { getOneRolePackage } from '@src/domain.operations/role/getOneRolePackage';
+import { detectPackageManager } from '@src/domain.operations/upgrade/detectPackageManager';
 import { getHomeDir } from '@src/infra/getHomeDir';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
@@ -105,8 +107,21 @@ export const syncHooksForLinkedRoles = async (
   if (discoverErrors.length > 0) {
     console.log('');
     asHookDiscoveryFaultLines({
-      faults: discoverErrors,
-      spared: faultsSpared,
+      faults: discoverErrors.flatMap((one) => {
+        const from = getOneRolePackage({
+          ref: { repo: one.repoSlug },
+          gitroot: context.gitroot,
+        });
+        return [
+          {
+            ...one,
+            hooks: faultsSpared.includes(one) ? 'spared' : 'dropped',
+            packageAbsent:
+              one.phase === 'load' && from?.root === null ? from.name : null,
+          } as const,
+        ];
+      }),
+      installer: detectPackageManager({ cwd: context.gitroot }),
     }).forEach((line) => console.log(line));
     for (const one of discoverErrors)
       if (!faultsSpared.includes(one))

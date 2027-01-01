@@ -203,6 +203,30 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
     },
   },
   {
+    description: 'one that a ban took away, beside one its role took out',
+    of: {
+      choices: {
+        ...{ packages: 'unreached', unbudgeted: [], cpuPastReach: [] },
+        bans: [
+          {
+            ...{ trigg: 'cron://PT1H', reason: 'this box is on battery' },
+            invokes: ['rhx git.repo.bundle'],
+          },
+        ],
+      },
+      units: units({
+        steps: [SKILL, 'skill://repo=.this/role=any/skill=tide.log'].flatMap(
+          (skill) => [
+            {
+              ...{ word: 'go', installed: { ...ofCron, skill } },
+              sight: { word: 'unseen', cause: 'absent' },
+            } as const,
+          ],
+        ),
+      }),
+    },
+  },
+  {
     description: 'a fault',
     of: {
       faults: [
@@ -227,6 +251,17 @@ describe('asRoleMechsReadout', () => {
   test('amid a rebase that hides naught: no line', () => {
     const synced = genSynced({ git: 'rebase' });
     expect(asRoleMechsReadout({ synced })).toEqual([]);
+  });
+  test('a ban is the reason of what it took away, and the role is not', () => {
+    const { of } =
+      CASES.find(({ description }) => description.includes('a ban took')) ?? {};
+    const text = asRoleMechsReadout({ synced: genSynced(of ?? {}) }).join('\n');
+    expect(text).toContain(
+      'skill=git.repo.bundle · taken away, since .agent/budget.mech.yml forbids it here',
+    );
+    expect(text).toContain(
+      'skill=tide.log · taken away, since its role declares it no more',
+    );
   });
   for (const { description, of } of CASES)
     test(description, () => {

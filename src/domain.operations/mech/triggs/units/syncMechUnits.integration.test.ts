@@ -246,7 +246,15 @@ describe('syncMechUnits', () => {
         const { gone } = await delMechUnitsOfGone({}, context);
         expect(gone.filter((name) => names.includes(name))).toEqual([]);
 
+        // one that is back by the time they would go has them all still
         const aside = `${made.repo.gitroot}.aside`;
+        renameSync(made.repo.gitroot, aside);
+        const back = await delMechUnitsOfGone({}, context, {
+          atStep: async () => renameSync(aside, made.repo.gitroot),
+        });
+        expect(back.gone.filter((name) => names.includes(name))).toEqual([]);
+        expect(getAllNames(made.tree8)).toEqual(names);
+
         renameSync(made.repo.gitroot, aside);
         try {
           const swept = await delMechUnitsOfGone({}, context);
@@ -314,6 +322,9 @@ describe('syncMechUnits', () => {
         expect(get('gh:gone')?.triggs).toMatchObject({
           aaaaaaaa: { status: 'failed', cause: 'trigg-gone' },
         });
+      });
+      then('with that one alone, an enroll asks no sock', async () => {
+        expect(await sync('enroll')).toMatchObject({ lack: null, unheard: [] });
       });
     });
 

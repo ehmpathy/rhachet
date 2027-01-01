@@ -1,7 +1,10 @@
 import { MECH_BUDGET_KEYS_LISTED } from '@src/domain.objects/mech/MechBudgetKey';
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { asMechInvocationOutcomeOfWords } from './asMechInvocationOutcomeOfWords';
 
+const GATE_WORDS = join(process.cwd(), 'src/.test/assets/mech/gateWords.tsv');
 const watch = 'watched';
 const LOST = { outcome: { watch, how: 'lost' } };
 
@@ -77,8 +80,13 @@ const CASES: {
   },
   {
     description: 'a word ahead of `began` that this one does not know',
-    given: { verdicts: ['refused by-the-moon'], exit: 2 },
+    given: { verdicts: ['unable by-the-moon'], exit: 1 },
     expect: { unable: 'silent' },
+  },
+  {
+    description: 'a refusal whose cause this one does not know',
+    given: { verdicts: ['refused by-the-moon'], exit: 2 },
+    expect: { outcome: { watch, how: 'refused', cause: 'unknown' } },
   },
   {
     description: 'the gate died at work',
@@ -104,4 +112,28 @@ describe('asMechInvocationOutcomeOfWords', () => {
         thisCase.expect,
       );
     });
+
+  // `words.rs` reads this same list
+  for (const line of readFileSync(GATE_WORDS, 'utf8').split('\n')) {
+    if (line === '' || line.startsWith('# ')) continue;
+    const [when, word = ''] = line.split('\t');
+    test(`it knows the gate's own word: ${word}`, () => {
+      const verdicts = when === 'last' ? ['began', word] : [word];
+      const read = asMechInvocationOutcomeOfWords({ verdicts, exit: 0 });
+      expect(asWord(read)).toEqual(word);
+    });
+  }
 });
+
+/** what was read, said as a gate says it */
+const asWord = (
+  read: ReturnType<typeof asMechInvocationOutcomeOfWords>,
+): string => {
+  if ('unable' in read) return `unable ${read.unable}`;
+  const { outcome } = read;
+  return [
+    outcome.how,
+    ...('cause' in outcome ? [outcome.cause] : []),
+    ...('spentBy' in outcome ? [outcome.spentBy] : []),
+  ].join(' ');
+};

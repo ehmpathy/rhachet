@@ -7,11 +7,13 @@ import {
 } from '@src/.test/assets/genSampleRepoWithLinkedRole';
 
 import {
+  chmodSync,
   existsSync,
   lstatSync,
   readlinkSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -963,6 +965,42 @@ describe('syncRoleModdedViews', () => {
         expect(
           existsSync(join(scene.modDir, 'briefs', 'rule.require.surf-wax.md')),
         ).toEqual(true);
+      });
+    });
+  });
+
+  given('[case15] a mod whose files a brain wrote, with no run bit', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genRepoWithLinkedRole({
+        slug: 'mods-sync-run-bit',
+        withMod: true,
+      });
+      const skill = join(repo.modDir, 'skills', 'wax.board.sh');
+      const brief = join(repo.modDir, 'briefs', 'rule.require.surf-wax.md');
+      putFile({ path: skill, content: 'echo waxed\n' });
+      for (const path of [skill, brief]) chmodSync(path, 0o644);
+      const result = await syncRoleModdedViews({}, repo.context);
+      return { ...repo, result, skill, brief };
+    });
+    const isRunnable = (path: string): boolean =>
+      (statSync(path).mode & 0o111) === 0o111;
+
+    when('[t0] the views are synced', () => {
+      then('its skill may be run, and its brief is as it was', () => {
+        expect(scene.result.refusals).toEqual([]);
+        expect(isRunnable(scene.skill)).toEqual(true);
+        expect(isRunnable(scene.brief)).toEqual(false);
+      });
+    });
+
+    when('[t1] that skill is written anew, and the view is fresh', () => {
+      then('it may be run again', async () => {
+        rmSync(scene.skill);
+        putFile({ path: scene.skill, content: 'echo waxed twice\n' });
+        chmodSync(scene.skill, 0o644);
+        const { changed } = await syncRoleModdedViews({}, scene.context);
+        expect(changed).toEqual([]);
+        expect(isRunnable(scene.skill)).toEqual(true);
       });
     });
   });

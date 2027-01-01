@@ -8,7 +8,7 @@ import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
 import type { MechSockEventAtTrigg } from '@src/domain.objects/mech/MechSockEventRecord';
-import { genMechTreePlaces } from '@src/domain.operations/mech/invocation/genMechTreePlaces';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechUnitTexts } from '@src/domain.operations/mech/triggs/units/asMechUnitTexts';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 

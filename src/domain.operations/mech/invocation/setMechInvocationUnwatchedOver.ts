@@ -11,6 +11,8 @@ import {
   type MechUnwatchedCause,
 } from './asMechUnwatchedText';
 import type { MechGateTrigg } from './gate/asMechGateArgs';
+import { getOneMechGatePath } from './gate/getOneMechGatePath';
+import { getOneMechUnwatchedCause } from './getOneMechUnwatchedCause';
 import { setMechInvocationUnwatched } from './setMechInvocationUnwatched';
 
 /**
@@ -51,7 +53,10 @@ export const setMechInvocationUnwatchedOver = (
   const text = isReached
     ? asMechUnwatchedText({
         skill,
-        cause: input.cause,
+        cause: getOneMechUnwatchedCause({
+          cause: input.cause,
+          gate: getOneMechGatePath().path,
+        }),
         delegated: getOneCgroupDelegated({ pid: process.pid }),
         seat: getOneSeatOrNull(),
         uid: process.getuid?.() ?? null,

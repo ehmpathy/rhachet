@@ -28,7 +28,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    │  └─ .agent/budget.mech.yml
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
 "
 `;
 
@@ -60,7 +60,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    │  └─ .agent/budget.mech.yml
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
 "
 `;
 
@@ -102,7 +102,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
    │  └─ .agent/budget.mech.yml
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
 "
 `;
 
@@ -118,14 +118,14 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
    ├─ trigg = hook://brain.onTool
    ├─ tree = <tree>
    ├─ quarantined by = a person, by hand, since <time>
-   ├─ refused by = rhx · this invocation never started
+   ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ why = it eats the disk
    └─ fix: cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg hook://brain.onTool --mode apply
 🪝 what still passes, as a call by itself; it was set by hand, so naught in it is broken
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
-🪝 hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
+🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
 "
 `;
 
