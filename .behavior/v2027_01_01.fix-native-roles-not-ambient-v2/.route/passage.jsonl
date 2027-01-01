@@ -212,3 +212,6 @@
 {"stone":"6.preship","status":"blocked"}
 {"stone":"6.preship","status":"arrived","reason":"entered guard reviews"}
 {"stone":"6.preship","status":"blocked","blocker":"review.self","reason":"review.self required: has-fresh-vision-and-pull"}
+{"stone":"6.preship","status":"promised","reason":"promised review.self: has-fresh-vision-and-pull"}
+{"stone":"6.preship","status":"arrived","reason":"entered guard reviews"}
+{"stone":"6.preship","status":"passed"}
