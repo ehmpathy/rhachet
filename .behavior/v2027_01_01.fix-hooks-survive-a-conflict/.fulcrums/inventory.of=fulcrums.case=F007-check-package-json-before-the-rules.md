@@ -2,13 +2,13 @@
 rework: clean
 revoke: two-way
 ---
-# F007 — check package.json for marks before any rule runs
+# F007 — no check in front of the guards when package.json has marks
 
-- **the fork**: check `package.json` for marks before any rule runs and refuse each call but the door; or let every rule run, and let `rhx init --hooks` name `package.json` when it cannot read it
-- **taken**: the check before the rules, as drawn and approved
-- **why**: the `rhx` entry never reads `package.json` (a grep of `bin/`, no hit); only `init` and `introspect` do. so a guard may still run with marks there, and then the check refuses calls that were safe. but a rule that crashes exits with its own code, which claude reads as a non-block (`bin/hooks.dispatch.sh:25`): if a guard does crash on `package.json`, every guard fails open in silence. the check names the fix either way, before the init fails
-- **rework**: clean. one file test; if the done-when test shows each guard runs, the check can narrow to the door's text
+- **the fork**: check `package.json` for marks before any rule runs and refuse each call but the door; or let every rule run, measure each guard, and cure the start of any that crashes
+- **taken**: measure first, no check. with marks in `package.json`, `Read`, `Edit` and `Bash` each pass, and each guard still refuses what it must. a guard that crashes gets its start cured; a check that refuses each call is the last choice
+- **why**: a conflict in `package.json` is the commonest of all; a refuse-all check would stop each read and edit for as long as it lasts. the `rhx` entry never reads `package.json` (a grep of `bin/`, no hit), so a guard started by `./node_modules/.bin/rhx` should run; a crash is a non-block (`bin/hooks.dispatch.sh:25`), which is why each guard is measured, not assumed
+- **rework**: clean. a start cure is one command per guard
 - **revoke**: two-way
-- **confidence**: 65%. whether a guard crashes with marks in `package.json` is a read, not a measure; the done-when test measures it
-- **where**: `1.vision.yield.md`, open questions · `1.vision.experience.case=5`
-- **verdict**: null
+- **confidence**: 80%. the read is clear; the measure of each linked guard is owed in the build
+- **where**: `1.vision.yield.md`, marks in `package.json` · `1.vision.experience.case=5`
+- **verdict**: the wisher — turned: measure first. guards that run get no check; a guard that crashes gets its start cured; a check that refuses each call is the last choice
