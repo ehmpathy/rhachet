@@ -13,4 +13,4 @@
 | [F009](./inventory.of=fulcrums.case=F009-the-declared-actor-cast-site-has-no-walk.md) | the pin at the declared-actor cast site is walked and clamped | clean | two-way | ruled (a), by measure | 90% |
 | [F010](./inventory.of=fulcrums.case=F010-the-budget-literal-parses.md) | the budget literal `5_000` parses | clean | two-way | open | 92% |
 | [F011](./inventory.of=fulcrums.case=F011-the-same-slug-suite-is-not-this-wishs-experience.md) | the same-slug suite is not this wish's experience | clean | two-way | open | 85% |
-| [F012](./inventory.of=fulcrums.case=F012-the-pin-at-the-delta-site-is-walked-and-not-observable.md) | the pin at the delta re-derive site is walked, and no scenario I built reddens it | clean | two-way | open | 60% |
+| [F012](./inventory.of=fulcrums.case=F012-the-pin-at-the-delta-site-is-walked-and-not-observable.md) | the pin at the delta re-derive site is walked and clamped | clean | two-way | ruled (a), by measure | 90% |

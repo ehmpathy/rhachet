@@ -192,7 +192,7 @@ describe('rhachet init and enroll — a native role no one names (requirements c
       await putNativeRoleSurfer({ repo: one.path });
       const stubPath = setupStubBrainPath({ dir: one.path });
       const init = await invoke({
-        args: ['init', '--roles', 'alpha/surfer'],
+        args: ['init', '--roles', 'alpha/surfer,beta/surfer'],
         cwd: one.path,
       });
       if (init.status !== 0)
@@ -209,7 +209,10 @@ describe('rhachet init and enroll — a native role no one names (requirements c
 
     when('[t0] `rhx init` re-derives the delta actor from the ambient set', () => {
       const result = useBeforeAll(async () => {
-        const init = await invoke({ args: ['init'], cwd: repo.path });
+        const init = await invoke({
+          args: ['init', '--roles', '-beta/surfer'],
+          cwd: repo.path,
+        });
         const dirActors = path.join(repo.path, '.agent', '.actors');
         const names = (await fs.readdir(dirActors)).filter((name) =>
           name.startsWith('actor.via.'),
@@ -237,10 +240,9 @@ describe('rhachet init and enroll — a native role no one names (requirements c
         expect(result.rolesOfDeltas.length).toBeGreaterThan(0);
       });
 
-      then('each delta actor records its roles as pinned refs, never as the bare slug', () => {
+      then('each delta actor records the package roles alone, never the native role of their slug', () => {
         for (const roles of result.rolesOfDeltas) {
-          expect(roles).toContain('alpha/surfer');
-          expect(roles).not.toContain('surfer');
+          expect(roles).toEqual(['alpha/surfer']);
         }
       });
     });
