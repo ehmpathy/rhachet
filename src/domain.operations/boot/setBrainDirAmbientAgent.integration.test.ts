@@ -60,7 +60,7 @@ describe('setBrainDirAmbientAgent', () => {
         expect(readSettings({ brainDir })).toEqual({
           claudeMdExcludes: ['x'],
           agent: 'ambient',
-          permissions: { deny: ['Bash(rm:*)', 'Agent(ambient)'] },
+          permissions: { deny: ['Agent(ambient)', 'Bash(rm:*)'] },
         });
       });
     });
@@ -75,8 +75,8 @@ describe('setBrainDirAmbientAgent', () => {
         });
         expect(result.kind).toEqual('UNCHANGED');
         expect(readSettings({ brainDir }).permissions.deny).toEqual([
-          'Bash(rm:*)',
           'Agent(ambient)',
+          'Bash(rm:*)',
         ]);
       });
     });

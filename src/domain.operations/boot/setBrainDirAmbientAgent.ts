@@ -185,7 +185,8 @@ export const asSettingsWithAmbientKeys = (input: {
       ...permissions,
       deny: deny.includes(BRAIN_DIR_AMBIENT_AGENT.denyEntry)
         ? deny
-        : [...deny, BRAIN_DIR_AMBIENT_AGENT.denyEntry],
+        : // sorted, as the role permission init sorts it: a replay of init then finds the list as it left it
+          [...deny, BRAIN_DIR_AMBIENT_AGENT.denyEntry].sort(),
     },
   };
 };

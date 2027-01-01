@@ -130,14 +130,8 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
       │
       │ 🔧 init claude config for mechanic role...
       │
-      │ 🔐 mechanic permissions configured successfully!
+      │ 👌 mechanic permissions already configured
       │    .claude/settings.of.repo.json
-      │    .claude/settings.of.repo.$STAMP.bak.json
-      │
-      │ ✨ permissions applied:
-      │    • allow: replaced entirely
-      │    • deny: extended (no duplicates)
-      │    • ask: extended (no duplicates)
       │
       │ 👌 claude config ready
       │
