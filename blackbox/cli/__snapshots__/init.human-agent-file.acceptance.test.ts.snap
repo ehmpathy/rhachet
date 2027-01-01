@@ -28,7 +28,9 @@ exports[`a file of the human own under agents/, by the name of the repo actor gi
    └─ agents/ambient.md
       ├─ kept — it is a file of yours
       ├─ no agent key points at it
-      └─ to boot a plain claude from the actor, move your file to another name, then run \`rhx init\`
+      ├─ to boot a plain claude from the actor,
+      ├─ move your file to another name, then run
+      └─ rhx init
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -38,7 +40,11 @@ exports[`a file of the human own under agents/, by the name of the repo actor gi
 `;
 
 exports[`a file of the human own under agents/, by the name of the repo actor given: [case1] a repo with a role, and the human file in place before init when: [t1] a bare rhx enroll runs after it then: one receipt says the file is kept 1`] = `
-"👉 agents/ambient.md is a file of yours, so it is kept and no agent key points at it — a plain claude boots no roles until it has another name
+"👉 agents/ambient.md is a file of yours
+   ├─ it is kept, and no agent key points at it
+   ├─ a plain claude boots no roles until it has another name
+   ├─ to give it one, move your file, then run
+   └─ rhx init
 ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
 ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
 

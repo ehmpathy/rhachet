@@ -81,7 +81,9 @@ const asClaudeAgentReportParts = (input: {
       ? [
           'kept — it is a file of yours',
           'no agent key points at it',
-          'to boot a plain claude from the actor, move your file to another name, then run `rhx init`',
+          'to boot a plain claude from the actor,',
+          'move your file to another name, then run',
+          'rhx init',
         ]
       : []),
     // a value of a human's that was replaced is never silent; the command alone, each line short
@@ -103,7 +105,13 @@ const asClaudeAgentReportParts = (input: {
     isNews: lines.length > 0,
     receipt:
       kind === 'KEPT'
-        ? `👉 ${label} is a file of yours, so it is kept and no agent key points at it — a plain claude boots no roles until it has another name`
+        ? [
+            `👉 ${label} is a file of yours`,
+            '   ├─ it is kept, and no agent key points at it',
+            '   ├─ a plain claude boots no roles until it has another name',
+            '   ├─ to give it one, move your file, then run',
+            '   └─ rhx init',
+          ].join('\n')
         : null,
   };
 };
