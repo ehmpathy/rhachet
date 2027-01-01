@@ -11,8 +11,7 @@ whole statement of the ambient roles, as before.
 
 - one transformer says it for the init render and a bare enroll: `asRoleRefsOfActorExpanded`
 - the ambient set reaches a bare enroll and a delta re-derive as slugs; a slug a linked ref outside the set
-  also ships is pinned as `repo/role`, so a native role that shares a package slug (`.this/architect`
-  beside `ehmpathy/architect`) never returns through the bare slug (`asRoleSlugsOfRefsPinned`)
+  also ships is pinned as `repo/role`, so a native role that shares the slug of a package role never returns through the bare slug (`asRoleSlugsOfRefsPinned`)
 - why: each ambient role costs tokens in every session. a repo should add a native role for one task at no
   cost to every other task (ehmpathy/rhachet#966)
 
@@ -30,7 +29,7 @@ whole statement of the ambient roles, as before.
 | unit | `asRoleRefsOfActorExpanded.test.ts` [case1] [t1] — of the native roles, `any` alone; [t2] — no `any` linked, no native role; [case1b] — a manifest makes a native role ambient; [case1c] — a manifest that lists `.this/any` beside package roles gives those roles alone, the third test of #966 | ✅ green |
 | unit | `asRoleSlugsOfRefsPinned.test.ts` [case2] — a shared slug is pinned; [case1] and [case3] — the rest stay bare | ✅ green |
 | integration | `blackbox/cli/enroll.same-slug-roles.integration.test.ts` [case4] — `rhx init` and a bare enroll boot `.this/any` and not an unnamed native role; `--roles +side` boots it | 🟡 written; the tier needs two absent keys, so ci runs it |
-| acceptance | `blackbox/cli/init.native-roles.acceptance.test.ts` [case1] — `rhx init`, a bare enroll, and `--roles +side` in a repo with a native role beside `any`: `any` boots alone, `+side` boots the native role, a typo is refused; stdout and boot snapped. [case2] walks a declared repo actor over a shared slug | ✅ green, 18 tests |
+| acceptance | `blackbox/cli/init.native-roles.acceptance.test.ts` [case1] — `rhx init`, a bare enroll, and `--roles +side` in a repo with a native role beside `any`: `any` boots alone, `+side` boots the native role, a typo is refused; stdout and boot snapped. [case2] walks a declared repo actor over a shared slug, and clamps the pin at its cast site: the repo actor's record names pinned refs, and the case is red with the pin reverted | ✅ green, 19 tests |
 
 ## .source
 

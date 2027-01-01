@@ -142,7 +142,7 @@ exports[`rhachet init and enroll — a native role no one names (requirements ca
 }
 `;
 
-exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case2] a declared actor over a base, where a native role shares a slug with a package role (F009) when: [t0] \`rhx init\` re-derives the declared actor \`crew\` from the manifest then: the boot of \`crew\` matches its snapshot 1`] = `
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case2] a declared repo actor over a base, where a native role shares a slug with a package role (F009) when: [t0] \`rhx init\` re-derives the declared actor \`crew\` from the manifest then: the boot of \`crew\` matches its snapshot 1`] = `
 "<brief.say path="rhachet/intro">
 # rhachet
 
@@ -197,7 +197,7 @@ beta: ride a shortboard on big days
 "
 `;
 
-exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case2] a declared actor over a base, where a native role shares a slug with a package role (F009) when: [t0] \`rhx init\` re-derives the declared actor \`crew\` from the manifest then: the init stdout matches its snapshot 1`] = `
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case2] a declared repo actor over a base, where a native role shares a slug with a package role (F009) when: [t0] \`rhx init\` re-derives the declared actor \`crew\` from the manifest then: the init stdout matches its snapshot 1`] = `
 {
   "stderr": "",
   "stdout": "🧠 brain://slug=crew
@@ -248,6 +248,44 @@ exports[`rhachet init and enroll — a native role no one names (requirements ca
 🧠 brain://slug=crew
    └─ boot.md
       └─ created — 2 roles
+
+",
+}
+`;
+
+exports[`rhachet init and enroll — a native role no one names (requirements case 30) given: [case3] a repo with no manifest, no \`.this/any\`, a native role \`side\`, and one package role when: [t0] \`rhx init\` links the roles and renders the repo actor then: the init stdout matches its snapshot 1`] = `
+{
+  "stderr": "",
+  "stdout": "🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=alpha/role=surfer
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=alpha/readme.md
+   │  ├─ + .agent/repo=alpha/.gitignore
+   │  ├─ + .agent/repo=alpha/role=surfer/readme.md
+   │  ├─ + .agent/repo=alpha/role=surfer/boot.yml
+   │  ├─ + .agent/repo=alpha/role=surfer/briefs
+   │  └─ + .agent/repo=alpha/role=surfer/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 1 skill(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 1 role
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
 
 ",
 }

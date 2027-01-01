@@ -154,9 +154,100 @@ describe('rhachet init and enroll — a native role no one names (requirements c
     });
   });
 
-  // .note = F009 walk: the declared-actor cast site of the pin, end to end through the cli.
-  //   measured: with the pin at `syncBootsForBrainDirs` line 136 reverted to bare slugs, this case
-  //   stays green, so it proves the flow and not the pin at that site (F009 carries the result)
+  given('[case3] a repo with no manifest, no `.this/any`, a native role `side`, and one package role', () => {
+    const repo = useBeforeAll(async () => {
+      const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
+      await putNativeRoleSide({ repo: one.path });
+      return { path: one.path };
+    });
+
+    when('[t0] `rhx init` links the roles and renders the repo actor', () => {
+      const result = useBeforeAll(async () => {
+        const init = await invoke({
+          args: ['init', '--roles', 'alpha/surfer'],
+          cwd: repo.path,
+        });
+        return { init, bootAll: await getAllActorBootMds({ repo: repo.path }) };
+      });
+
+      then('init exits 0', () => {
+        expect(result.init.status).toEqual(0);
+      });
+
+      then('no native role boots, and the package role does', () => {
+        expect(result.bootAll).not.toContain('native: sidestep the crowd');
+        expect(result.bootAll).toContain('alpha: ride a longboard on small days');
+      });
+
+      then('the init stdout matches its snapshot', () => {
+        expect(asOutputSafe(result.init)).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case4] a delta actor, enrolled with `--roles -any`, where a native role shares a slug with a package role', () => {
+    const repo = useBeforeAll(async () => {
+      const one = await genTestTempRepo({ fixture: 'with-same-slug-roles' });
+      await putNativeRoleAny({ repo: one.path });
+      await putNativeRoleSurfer({ repo: one.path });
+      const stubPath = setupStubBrainPath({ dir: one.path });
+      const init = await invoke({
+        args: ['init', '--roles', 'alpha/surfer'],
+        cwd: one.path,
+      });
+      if (init.status !== 0)
+        throw new Error(`init failed: ${init.stdout}${init.stderr}`);
+      const enroll = await invoke({
+        args: ['enroll', 'claude', '--roles', '-any'],
+        cwd: one.path,
+        env: { PATH: stubPath },
+      });
+      if (enroll.status !== 0)
+        throw new Error(`enroll failed: ${enroll.stdout}${enroll.stderr}`);
+      return { path: one.path };
+    });
+
+    when('[t0] `rhx init` re-derives the delta actor from the ambient set', () => {
+      const result = useBeforeAll(async () => {
+        const init = await invoke({ args: ['init'], cwd: repo.path });
+        const dirActors = path.join(repo.path, '.agent', '.actors');
+        const names = (await fs.readdir(dirActors)).filter((name) =>
+          name.startsWith('actor.via.'),
+        );
+        const records = await Promise.all(
+          Array.from(names, async (name) => {
+            const entries = await fs.readdir(path.join(dirActors, name));
+            if (!entries.includes('actor.json')) return null;
+            return JSON.parse(
+              await fs.readFile(path.join(dirActors, name, 'actor.json'), 'utf8'),
+            ) as { roles: string[]; rolesDelta: string[] | null };
+          }),
+        );
+        const rolesOfDeltas = records.flatMap((record) =>
+          record && record.rolesDelta ? [record.roles] : [],
+        );
+        return { init, rolesOfDeltas };
+      });
+
+      then('init exits 0', () => {
+        expect(result.init.status).toEqual(0);
+      });
+
+      then('the delta actor is on disk', () => {
+        expect(result.rolesOfDeltas.length).toBeGreaterThan(0);
+      });
+
+      then('each delta actor records its roles as pinned refs, never as the bare slug', () => {
+        for (const roles of result.rolesOfDeltas) {
+          expect(roles).toContain('alpha/surfer');
+          expect(roles).not.toContain('surfer');
+        }
+      });
+    });
+  });
+
+  // .note = the declared-actor cast site of the pin, end to end through the cli: the repo actor's
+  //   recorded roles are the pinned refs of its ambient set
   given(
     '[case2] a declared repo actor over a base, where a native role shares a slug with a package role (F009)',
     () => {
@@ -188,6 +279,20 @@ describe('rhachet init and enroll — a native role no one names (requirements c
           path: one.path,
           init,
           bootCrew: await getActorBootMdBySlug({ repo: one.path, slug: 'crew' }),
+          rolesOfRepoActor: (
+            JSON.parse(
+              await fs.readFile(
+                path.join(
+                  one.path,
+                  '.agent',
+                  '.actors',
+                  'actor.via.slug=crew',
+                  'actor.json',
+                ),
+                'utf8',
+              ),
+            ) as { roles: string[] }
+          ).roles,
         };
       });
 
@@ -203,6 +308,12 @@ describe('rhachet init and enroll — a native role no one names (requirements c
 
         then('`crew` does not re-admit the native role that shares the slug', () => {
           expect(repo.bootCrew).not.toContain('native: surf the local break');
+        });
+
+        then('the repo actor records its roles as pinned refs, never as the bare slug', () => {
+          expect(repo.rolesOfRepoActor).toContain('alpha/surfer');
+          expect(repo.rolesOfRepoActor).toContain('beta/surfer');
+          expect(repo.rolesOfRepoActor).not.toContain('surfer');
         });
 
         then('the init stdout matches its snapshot', () => {

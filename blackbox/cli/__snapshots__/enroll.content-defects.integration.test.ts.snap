@@ -37,7 +37,7 @@ the render splits the prompt at this line:
 
 exports[`rhx enroll, content defects never halt a clone birth (integration) given: [case5] an unparseable boot.yml, at the boot corpus when: [t0] the corpus is read then: the refs-only lines the brain reads are locked 1`] = `"<brief.ref path=".agent/repo=.this/role=any/briefs/core.md"/>"`;
 
-exports[`rhx enroll, content defects never halt a clone birth (integration) given: [case7.1] an armed repo, and a clone whose roles drop the carrier (vision row 20.1) when: [t0] a clone is enrolled with \`--roles -any\` then: the receipt a clone without the carrier reads is locked 1`] = `
+exports[`rhx enroll, content defects never halt a clone birth (integration) given: [case7.1] an armed repo, and a clone whose roles drop the carrier (vision row 20.1) when: [t0] a clone is enrolled with \`--roles -any,+side\` then: the receipt a clone without the carrier reads is locked 1`] = `
 "👉 boot set aside 1 role content defect — the clone still boots; each row names how to solve it
    ├─ .agent/repo=.this/role=side/briefs/lost.md.min
    │  └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
