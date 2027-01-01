@@ -186,7 +186,7 @@ export const getLinkedRolesWithHooks = async (
   // .note = where a clone or a mod arms the sweep, every seat carries it, whatever roles its actor
   //   holds: each clone owes its own drift check at its stop, and a mod fault is the repo's, so a
   //   seat that holds no carrier role must still be pestered at its stop. a sweep a `.this` budget
-  //   alone arms rides the actors that hold its carrier, as the budget is that role's own
+  //   alone arms is written with its carrier, once that role is in the sync; once written it rides every actor, whoever carries it (`isHookOfRepoSweep`), so the narrow never drops it
   const repoThis = getAllRepoThisRolesWithHooks({ gitroot: context.gitroot });
   roles.push(
     ...repoThis.roles.filter(
