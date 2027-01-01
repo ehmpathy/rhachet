@@ -162,10 +162,12 @@ describe('test.acceptance.credfree', () => {
     //   skill's own `pnpm exec jest` is a real run and a wrong argv fails as it would in life
     const genStub = (input: { onBuild: string }): string => {
       const found = spawnSync('bash', ['-c', 'command -v pnpm']);
-      const pnpmReal = String(found.stdout).trim();
-      if (!pnpmReal)
+      const pnpmReal = found.stdout ? String(found.stdout).trim() : '';
+      if (found.error || found.status !== 0 || !pnpmReal)
         throw new ConstraintError('pnpm is required', {
           hint: 'corepack enable pnpm',
+          probeStatus: found.status,
+          probeError: found.error?.message ?? null,
         });
       const dir = genTempDir({ slug: 'credfree-pnpm-stub' });
       writeFileSync(

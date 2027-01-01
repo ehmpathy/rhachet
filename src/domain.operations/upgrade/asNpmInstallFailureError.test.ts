@@ -823,7 +823,10 @@ describe('asNpmInstallFailureError', () => {
           const hint = (error as { metadata?: { hint?: unknown } }).metadata
             ?.hint;
           if (typeof hint !== 'string')
-            throw new Error(`[${kind}] carries no hint at all`);
+            throw new MalfunctionError(`[${kind}] carries no hint at all`, {
+              kind,
+              hint: 'asNpmInstallFailureError must attach metadata.hint to every kind',
+            });
           expect({
             kind,
             occurrences: asSentence(error).split(hint).length - 1,
