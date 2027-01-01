@@ -1,10 +1,11 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { asNpmInstallFailureKind } from '@src/domain.operations/upgrade/asNpmInstallFailureKind';
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { genTarballOfPackage } from './infra/genTarballOfPackage';
 
@@ -79,6 +80,14 @@ const runPnpmAdd = async (input: {
   dir: string;
   releaseAge: string | null;
 }): Promise<{ status: number | null; output: string }> => {
+  // fail fast where pnpm is absent, with the fix named
+  const isPnpmOnPath =
+    spawnSync('pnpm', ['--version'], { stdio: 'pipe' }).status === 0;
+  if (!isPnpmOnPath)
+    throw new ConstraintError('pnpm is required', {
+      hint: 'install pnpm: corepack enable pnpm (or see https://pnpm.io/installation)',
+    });
+
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.npm_config_minimum_release_age;
   if (input.releaseAge) env.npm_config_minimum_release_age = input.releaseAge;

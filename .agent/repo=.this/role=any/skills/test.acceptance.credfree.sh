@@ -132,6 +132,7 @@ else
   set -e
   if [[ "$BUILD_STATUS" -ne 0 ]]; then
     echo "💥 MalfunctionError: build:ifstale failed, so no suite ran" >&2
+    echo "   ├─ cmd = pnpm run build:ifstale" >&2
     echo "   ├─ log = $LOG_PATH" >&2
     echo "   └─ fix = read the log, repair the build error in your change, then run this again" >&2
     exit 1

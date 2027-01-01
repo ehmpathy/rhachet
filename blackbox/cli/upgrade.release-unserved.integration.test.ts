@@ -21,6 +21,9 @@ import {
  *   network and needs no real lag (`rule.require.hermetic-tests`). a stub stands for the package
  *   manager, so this is an integration test, never an acceptance one
  *   (`rule.forbid.faked-or-quarantined-acceptance`)
+ * .note = the stub proves the argv the cli sends, the branch it takes, and the frame it renders. it
+ *   cannot prove the words the real package manager prints. that proof is `src/.test/pnpmActsOnReleaseAge`,
+ *   where a real pnpm meets a real 404 and the classifier reads its real output
  */
 
 /**

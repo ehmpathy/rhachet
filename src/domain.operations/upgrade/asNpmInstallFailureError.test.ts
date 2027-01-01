@@ -743,13 +743,32 @@ describe('asNpmInstallFailureError', () => {
         packages: ['rhachet-roles-bhrian@latest'],
         shellPresence: 'absent',
       }),
-      'release-unserved': asNpmInstallFailureError({
+      'release-unserved.local': asNpmInstallFailureError({
         kind: 'release-unserved',
         target: 'local',
         packageManager: 'pnpm',
         exitCode: 1,
         output:
           'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404',
+        packages: ['rhachet'],
+        shellPresence: 'absent',
+      }),
+      'release-unserved.global': asNpmInstallFailureError({
+        kind: 'release-unserved',
+        target: 'global',
+        packageManager: 'pnpm',
+        exitCode: 1,
+        output:
+          'ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/rhachet/-/rhachet-1.55.3.tgz: Not Found - 404',
+        packages: ['rhachet'],
+        shellPresence: 'absent',
+      }),
+      'release-unserved.release-unnamed': asNpmInstallFailureError({
+        kind: 'release-unserved',
+        target: 'local',
+        packageManager: 'pnpm',
+        exitCode: 1,
+        output: 'some output with no tarball 404',
         packages: ['rhachet'],
         shellPresence: 'absent',
       }),

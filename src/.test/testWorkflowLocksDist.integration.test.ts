@@ -65,6 +65,13 @@ describe('the test workflow locks dist/ before the integration shards (#980)', (
         expect(stepLines).toContain('chmod -R a-w dist');
         expect(stepLines).toContain('test ! -w dist');
       });
+
+      then('the job log teaches the fix before the shard runs', () => {
+        const stepLines = lines.slice(lockIndex, integrationIndex).join('\n');
+        expect(stepLines).toContain(
+          'a test that writes it is the defect (#980)',
+        );
+      });
     });
   });
 });
