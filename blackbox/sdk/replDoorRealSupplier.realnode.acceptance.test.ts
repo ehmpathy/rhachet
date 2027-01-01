@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ConstraintError } from 'helpful-errors';
-import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { describeBrainLiveOnDemand } from '@src/.test/infra/describeBrainLiveOnDemand';
 
@@ -32,6 +32,7 @@ describeBrainLiveOnDemand('replDoorRealSupplier.realnode.acceptance', () => {
     'contract',
     'sdk.brains.js',
   );
+  const repoRoot = join(__dirname, '..', '..');
   const livePath = join(
     __dirname,
     '..',
@@ -52,19 +53,6 @@ describeBrainLiveOnDemand('replDoorRealSupplier.realnode.acceptance', () => {
               hint: 'run `npm run build` first, then re-run acceptance',
             },
           );
-
-        // a repo of its own, with the same packages: in this one, a bound route's stop hook refuses
-        //   the brain's stop, so its one turn would never end
-        const cwd = genTempDir({
-          slug: 'repl-door-live',
-          git: true,
-          symlink: [
-            { at: 'node_modules', to: 'node_modules' },
-            { at: 'package.json', to: 'package.json' },
-            // with `engines` and no pin, fnm moves every shell of the caller to the newest node
-            { at: '.nvmrc', to: '.nvmrc' },
-          ],
-        });
         return spawnProbeBetween<{
           content: string | null;
           spawns: Array<{ depth: string | null; leaf: string | null }>;
@@ -72,7 +60,7 @@ describeBrainLiveOnDemand('replDoorRealSupplier.realnode.acceptance', () => {
         }>({
           args: [livePath, brainsContractDistPath],
           label: 'repl-door real-supplier live',
-          options: { cwd },
+          options: { cwd: repoRoot },
         });
       });
 

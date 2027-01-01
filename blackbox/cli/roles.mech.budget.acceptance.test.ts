@@ -576,9 +576,10 @@ describe('roles.mech.budget.acceptance', () => {
       genTestRepoOfMechs({
         slug: 'mech-budget-sums',
         skills: {
-          'eat.ram': 'head -c 400M /dev/zero | tail > /dev/null',
+          // by `exec`: a bash left above it would at times say `Killed` in words of its own
+          'eat.ram': 'exec tail > /dev/null < <(exec head -c 400M /dev/zero)',
           'nap.till.go': `touch up\n${TILL_GO}\necho rested`,
-          'soak.board': `{ head -c 22M /dev/zero; ${TILL_GO}; } | tail -c 22M > /dev/null\necho soaked`,
+          'soak.board': `{ head -c 22M /dev/zero; touch "full.$$";${TILL_GO}; } | tail -c 22M > /dev/null\necho soaked`,
         },
         mech: ['skills: {}'],
       }),
@@ -641,7 +642,15 @@ describe('roles.mech.budget.acceptance', () => {
     when("[t2] three fill up their role's together, each with a third", () => {
       const said = useBeforeAll(async () => {
         clear('go');
-        const all = [1, 2, 3].flatMap(() => [repo.rhx(['soak.board'])]);
+
+        // two are full before the third begins. where all three grow in one instant, the kernel may end two
+        const two = [repo.rhx(['soak.board']), repo.rhx(['soak.board'])];
+        await getUntilSoWithin(
+          () =>
+            readdirSync(repo.gitroot).filter((name) => name.startsWith('full.'))
+              .length === 2,
+        );
+        const all = [...two, repo.rhx(['soak.board'])];
         const first = await Promise.race(all);
         repo.put('go', []);
         return { first, all: await Promise.all(all) };

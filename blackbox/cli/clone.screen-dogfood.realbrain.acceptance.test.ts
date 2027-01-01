@@ -14,9 +14,12 @@ import {
   setRealClaudeFirstRunAccepted,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
 import { invokeRhachetCliBinaryAsync } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { asCloneRef } from '@src/domain.operations/clone/asCloneRef';
 import { genCloneHistoryRelink } from '@src/domain.operations/clone/genCloneHistoryRelink';
+import { getCloneDir } from '@src/domain.operations/clone/getCloneDir';
 import { getCloneSubmittedCount } from '@src/domain.operations/clone/getCloneSubmittedCount';
+import { getCloneTranscriptText } from '@src/domain.operations/clone/getCloneTranscriptText';
 import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 import { computeCloneInputState } from '@src/domain.operations/clone/screen/computeCloneInputState';
 import {
@@ -841,7 +844,23 @@ describeBrainLiveOnDemand('screen dogfood — a real brain-cli renders its input
             await new Promise((wake) => setTimeout(wake, 250));
         }
 
-        return { mlLines, rowsMulti, joined, turnsJoined };
+        // of those, the user turns: claude 2.1.358 writes the same words in a record of its own besides
+        const needle = JSON.stringify(joined).slice(1, -1);
+        const turnsOfUser = getCloneTranscriptText({
+          cloneDir: getCloneDir({
+            actorDir: getActorOndiskDir({
+              repoPath: scene.clone.actor.repoPath,
+              exid: scene.clone.actor.exid,
+            }),
+            serial: scene.clone.serial,
+          }),
+        })
+          .split('\n')
+          .filter(
+            (line) => line.includes(needle) && JSON.parse(line).type === 'user',
+          ).length;
+
+        return { mlLines, rowsMulti, joined, turnsOfUser };
       });
 
       then('[Q10] the three lines commit as ONE turn, VERBATIM', () => {
@@ -862,7 +881,7 @@ describeBrainLiveOnDemand('screen dogfood — a real brain-cli renders its input
         //   paste is the terminal PROTOCOL for "insert these bytes, interpret no key", so it
         //   holds by spec rather than by luck. the MECHANISM is pinned by the unit clamp
         //   (asCloneDispatchFrame.test.ts asserts the markers); this clamps the OUTCOME.
-        expect(observed.turnsJoined).toBe(1);
+        expect(observed.turnsOfUser).toBe(1);
       });
 
       then('[Q10] and they render across several rows (the multi-row height)', () => {
