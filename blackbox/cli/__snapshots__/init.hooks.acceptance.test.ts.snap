@@ -43,8 +43,10 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 🔭 search for linked roles with hooks...
    └─ test/tester
@@ -142,8 +144,10 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
 ✨ 2 role(s) initialized
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 2 roles
+   ├─ boot.md
+   │  └─ created — 2 roles
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 🔭 search for linked roles with hooks...
    ├─ test/reviewer

@@ -95,8 +95,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
    └─ in sync
 
 🧠 brain://slug=crew
-   └─ boot.md
-      └─ created — 2 roles
+   ├─ boot.md
+   │  └─ created — 2 roles
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 "
 `;
@@ -128,8 +130,14 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case1] a manifest
       │
       │ 🔧 init claude config for mechanic role...
       │
-      │ 👌 mechanic permissions already configured
+      │ 🔐 mechanic permissions configured successfully!
       │    .claude/settings.of.repo.json
+      │    .claude/settings.of.repo.$STAMP.bak.json
+      │
+      │ ✨ permissions applied:
+      │    • allow: replaced entirely
+      │    • deny: extended (no duplicates)
+      │    • ask: extended (no duplicates)
       │
       │ 👌 claude config ready
       │
@@ -525,8 +533,10 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case8] a manifest
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case9] two declared actors, then a manifest that swaps their roles (the sync invariant) when: [t0] the manifest swaps the roles of @crew and @peer, then \`init\` then: the repo actor brain block names the upgrade — never a silent re-render 1`] = `
 "🧠 brain://slug=crew
-   └─ boot.md
-      └─ changed — now 1 role"
+   ├─ boot.md
+   │  └─ changed — now 1 role
+   └─ agents/ambient.md
+      └─ upgraded"
 `;
 
 exports[`rhx init under .agent/actors.yml (acceptance) given: [case9] two declared actors, then a manifest that swaps their roles (the sync invariant) when: [t0] the manifest swaps the roles of @crew and @peer, then \`init\` then: the report block holds its shape 1`] = `

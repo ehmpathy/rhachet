@@ -13,8 +13,10 @@ exports[`upgrade — the default actor brain dir migration, under a BARE rhx upg
       └─ .claude/settings.local.json → settings.of.repo.json — a real file was here; its content is gone, rhachet owns this name (keep durable allows in a role or ~/.claude/settings.json)
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role"
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this"
 `;
 
 exports[`upgrade — the default actor brain dir migration, under a BARE rhx upgrade given: [case1] a repo whose <repo>/.claude is still a real dir when: [t2] rhx upgrade a SECOND time — bare again then: the re-run tree is locked to a snapshot 1`] = `""`;

@@ -89,8 +89,10 @@ exports[`rhachet upgrade given: [case12.1] --roles ehmpathy/mechanic where <repo
       └─ .claude/settings.json → settings.of.grove.json — a real file was here; its content is gone, rhachet owns this name (keep durable allows in a role or ~/.claude/settings.json)
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role"
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this"
 `;
 
 exports[`rhachet upgrade given: [case12.2] --roles ehmpathy/mechanic where the repo record holds mechanic at flow when: [t0] rhachet upgrade --roles ehmpathy/mechanic then: the focus line the repo actor reads renders as snapshotted 1`] = `"<focus given="flow" elsewhere="code.prod,code.test,arch" always="kept"/>"`;
@@ -117,8 +119,10 @@ exports[`rhachet upgrade given: [case12] --roles ehmpathy/mechanic with linked r
       └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role"
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this"
 `;
 
 exports[`rhachet upgrade given: [case13] --roles ehmpathy/designer with unlinked role (mechanic is linked) when: [t1] rhachet upgrade --roles ehmpathy/designer then: stdout.summary matches snapshot 1`] = `"✨ 1 role(s) upgraded: ehmpathy/designer"`;

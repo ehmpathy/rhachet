@@ -13,7 +13,7 @@ import type {
   BrainDirSyncSettingsReplaced,
   BrainDirSyncSymlink,
 } from './BrainDirLayoutOutcome';
-import { BRAIN_DIR_BOOT_FILENAMES } from './constants';
+import { BRAIN_DIR_AMBIENT_AGENT, BRAIN_DIR_BOOT_FILENAMES } from './constants';
 
 /**
  * .what = the treestruct report for ONE brain dir sync: what moved, what was dropped,
@@ -89,6 +89,25 @@ export const asBrainDirSyncReportLines = (input: {
       rows: [corpusRow],
     });
 
+  // the agent a plain `claude` boots from: named where it lands or goes, so a human sees the want
+  //   reach their repo. new bytes of a re-render ride along only where the boot.md group prints
+  const ambientAgentLine = (() => {
+    const kind = render.ambientAgent.kind;
+    if (kind === 'CREATED') return 'created — a plain claude boots from this';
+    if (kind === 'DROPPED') return 'dropped — no ambient role is left';
+    if (kind === 'UPGRADED' && (render.bootMdChanged || isDriftNews))
+      return 'upgraded';
+    return null;
+  })();
+  if (ambientAgentLine)
+    groups.push({
+      label: `${BRAIN_DIR_AMBIENT_AGENT.dir}/${BRAIN_DIR_AMBIENT_AGENT.file}`,
+      rows: [ambientAgentLine],
+    });
+  const isNewsOfAmbientAgent =
+    render.ambientAgent.kind === 'CREATED' ||
+    render.ambientAgent.kind === 'DROPPED';
+
   // a reset is never silent (S11): the human's hand edits were dropped, and they learn
   //   it here rather than by a later diff
   if (render.agentsMdReset)
@@ -127,7 +146,11 @@ export const asBrainDirSyncReportLines = (input: {
   const isNewsOfCorpus =
     render.bootMdCreated || (isManifestRepo && render.bootMdChanged);
   const isNews =
-    hasLayoutNews || isNewsOfCorpus || render.agentsMdReset || isDriftNews;
+    hasLayoutNews ||
+    isNewsOfCorpus ||
+    isNewsOfAmbientAgent ||
+    render.agentsMdReset ||
+    isDriftNews;
   if (!isNews) return [];
 
   return [

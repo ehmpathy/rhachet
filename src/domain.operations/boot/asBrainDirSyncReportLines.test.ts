@@ -535,4 +535,55 @@ describe('asBrainDirSyncReportLines', () => {
       },
     );
   });
+
+  given('[case11] the agent a plain claude boots from', () => {
+    const asLines = (input: Partial<BrainDirBootRender>) =>
+      asBrainDirSyncReportLines({
+        render: genRender(input),
+        symlink: genSymlink({ effect: 'FOUND' }),
+        settingsReplaced: [],
+        excludesDropped: [],
+        repoActorBrainDirRel: REPO_ACTOR_BRAIN_DIR_REL,
+        isManifestRepo: false,
+      });
+
+    when('[t0] the agent file was created by this render', () => {
+      const lines = asLines({
+        ambientAgent: { agentPath: '/repo/agents/ambient.md', kind: 'CREATED' },
+      });
+      then('it is news: the tree names the file and what it does', () => {
+        expect(lines).toContain('   └─ agents/ambient.md');
+        expect(lines).toContain(
+          '      └─ created — a plain claude boots from this',
+        );
+        expect(lines).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the last ambient role left, so the file was dropped', () => {
+      const lines = asLines({
+        ambientAgent: { agentPath: '/repo/agents/ambient.md', kind: 'DROPPED' },
+      });
+      then('it is news: the drop is never silent', () => {
+        expect(lines).toContain('      └─ dropped — no ambient role is left');
+        expect(lines).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] the agent file changed, with no other news', () => {
+      const lines = asLines({
+        ambientAgent: { agentPath: '/repo/agents/ambient.md', kind: 'UPGRADED' },
+      });
+      then('no tree prints — a brief edit alone is no news', () => {
+        expect(lines).toEqual([]);
+      });
+    });
+
+    when('[t3] the agent file is unchanged', () => {
+      const lines = asLines({});
+      then('no tree prints', () => {
+        expect(lines).toEqual([]);
+      });
+    });
+  });
 });

@@ -20,8 +20,10 @@ exports[`rhachet roles link given: [case1] repo with link sources when: [t0] rol
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    └─ an enrolled actor gains this role via \`rhx enroll --roles +tester\`

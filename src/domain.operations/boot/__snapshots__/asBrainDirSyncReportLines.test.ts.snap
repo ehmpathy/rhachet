@@ -126,3 +126,19 @@ exports[`asBrainDirSyncReportLines given: [case10] a replaced settings file besi
   "      └─ upgraded — 2 roles",
 ]
 `;
+
+exports[`asBrainDirSyncReportLines given: [case11] the agent a plain claude boots from when: [t0] the agent file was created by this render then: it is news: the tree names the file and what it does 1`] = `
+[
+  "🧠 brain://repo=ambient",
+  "   └─ agents/ambient.md",
+  "      └─ created — a plain claude boots from this",
+]
+`;
+
+exports[`asBrainDirSyncReportLines given: [case11] the agent a plain claude boots from when: [t1] the last ambient role left, so the file was dropped then: it is news: the drop is never silent 1`] = `
+[
+  "🧠 brain://repo=ambient",
+  "   └─ agents/ambient.md",
+  "      └─ dropped — no ambient role is left",
+]
+`;

@@ -23,8 +23,10 @@ exports[`rhx given: [case5] rhx init bare-sigil alias when: [t0] \`rhx init +arc
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 🔭 search for linked roles with hooks...
 
