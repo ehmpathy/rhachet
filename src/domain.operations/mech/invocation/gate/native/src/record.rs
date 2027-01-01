@@ -559,12 +559,14 @@ mod tests {
         .text()
     }
 
-    /// a 17ms hook whose record was made 1000s after: its peers used 2000s of cpu in all that time, so 2 cores
+    /// a 17ms hook whose first read was as the box came up, and whose record is made now: its peers used two
+    /// seconds of cpu in each one since, so 2 cores. no box has been up for less than the whole of its span
     #[test]
     fn the_rate_of_a_sum_is_over_the_span_between_its_reads() {
         let dir = std::env::temp_dir().join(format!("gate-rate-{}", sys::own_pid()));
         fs::create_dir_all(&dir).expect("a dir");
-        fs::write(dir.join("cpu.stat"), "usage_usec 2000000000\n").expect("a file");
+        let used = format!("usage_usec {}\n", sys::awake_ns() / 1000 * 2);
+        fs::write(dir.join("cpu.stat"), used).expect("a file");
         let node = Node(dir.clone());
         let told = told_of("ended", None);
         let before = Before {
@@ -573,22 +575,18 @@ mod tests {
             repo_us: Some(0),
             at_ns: 0,
         };
-        let of = |at_ns: u64| {
-            let before = Before { at_ns, ..before };
-            Seen {
-                slug: "0a1b2c3d-1-2",
-                told: &told,
-                own: &node,
-                sums: None,
-                wall_us: Some(17_000),
-                before: Some(&before),
-                disk: None,
-                away: None,
-                kept: None,
-            }
-            .sum(&node, "*", before.repo_us, None)
-        };
-        let said = of(sys::awake_ns().saturating_sub(1_000_000_000_000));
+        let said = Seen {
+            slug: "0a1b2c3d-1-2",
+            told: &told,
+            own: &node,
+            sums: None,
+            wall_us: Some(17_000),
+            before: Some(&before),
+            disk: None,
+            away: None,
+            kept: None,
+        }
+        .sum(&node, "*", before.repo_us, None);
         fs::remove_dir_all(&dir).expect("gone");
         assert!(
             said.contains("\"rate\":\"CORE 1.99") || said.contains("\"rate\":\"CORE 2\""),

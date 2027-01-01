@@ -23,12 +23,14 @@ export interface MechUnitInstalled extends MechUnit {
  * .why = what is on the box is what wakes. so it is read there, and never from a list of ours beside it
  *
  * .note = with no call to systemd: a stop asks at every turn
+ * .note = in order of what wakes each, then of its first skill. a file's name is random, and a person who reads
+ *   the list twice, or on two boxes, is to read one order
  */
 export const getAllMechUnitsInstalled = (input: {
   tree8: string;
 }): MechUnitInstalled[] =>
-  getAllSystemdUnits({ prefix: `rhachet-${input.tree8}-` }).flatMap(
-    ({ name, text, links }) => {
+  getAllSystemdUnits({ prefix: `rhachet-${input.tree8}-` })
+    .flatMap(({ name, text, links }): MechUnitInstalled[] => {
       const triggs = asMechTriggsOfUnitText({ text });
       const path = asMechUnitFieldOfText({ field: 'Path', text });
       const [first] = triggs;
@@ -43,5 +45,9 @@ export const getAllMechUnitsInstalled = (input: {
           links: links === 'linked' ? 'linked' : 'unlinked',
         },
       ];
-    },
-  );
+    })
+    .sort((a, b) => (asOrderKey(a) < asOrderKey(b) ? -1 : 1));
+
+/** an address has no space in it, so the two never run into one another */
+const asOrderKey = (unit: MechUnitInstalled): string =>
+  `${unit.trigg} ${unit.triggs[0]?.skill ?? ''}`;

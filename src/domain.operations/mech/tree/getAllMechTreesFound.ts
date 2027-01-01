@@ -34,6 +34,7 @@ const DROPIN =
  *   it takes both to find them all (F317)
  *
  * .note = whose each one is, is read in it and never guessed: one that doesn't say is in no list
+ * .note = in order of their paths, since what names their files is a hash, and its order tells a reader naught
  */
 export const getAllMechTreesFound = (): MechTreeFound[] => {
   const byTree8: Record<string, MechTreeFound> = {};
@@ -76,5 +77,5 @@ export const getAllMechTreesFound = (): MechTreeFound[] => {
     if (ofBox) found.boxes.push(slice);
     if (!ofBox) found.sums.push(slice);
   }
-  return Object.values(byTree8);
+  return Object.values(byTree8).sort((a, b) => (a.tree < b.tree ? -1 : 1));
 };

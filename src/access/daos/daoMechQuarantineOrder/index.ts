@@ -190,19 +190,21 @@ export const daoMechQuarantineOrder = {
    * .what = a link to each worktree that had a quarantine, so that one look finds them all (F349)
    */
   trees: {
-    /** each that is there still, with what is linked to naught taken away */
+    /** each that is there still, in order of their paths, with what is linked to naught taken away */
     all: (): string[] => {
       const dir = join(
         asMechQuarantineDir({ place: { kind: 'grove' } }),
         LINKS,
       );
-      return getAllDirEntriesOrNone({ dir }).flatMap((tree8) => {
-        const link = join(dir, tree8);
-        const tree = getLinkTargetOrNull({ link });
-        if (tree !== null && isDir({ path: tree })) return [tree];
-        delFileSync({ path: link });
-        return [];
-      });
+      return getAllDirEntriesOrNone({ dir })
+        .flatMap((tree8) => {
+          const link = join(dir, tree8);
+          const tree = getLinkTargetOrNull({ link });
+          if (tree !== null && isDir({ path: tree })) return [tree];
+          delFileSync({ path: link });
+          return [];
+        })
+        .sort();
     },
     set: (input: { tree: string; tree8: string }): void => {
       const dir = join(
