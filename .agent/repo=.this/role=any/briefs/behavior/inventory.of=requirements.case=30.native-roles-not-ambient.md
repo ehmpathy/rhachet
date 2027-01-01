@@ -1,0 +1,36 @@
+# requirement: with no manifest, of the native roles only `.this/any` is ambient
+
+part of the [requirements inventory](./inventory.of=requirements._.md).
+
+## .the requirement
+
+with no `.agent/actors.yml`, the ambient roles are every package role and, of the repo's native roles,
+`.this/any` alone. every other native role stays linked and enrollable by name
+(`rhx enroll claude --roles <native>`, `--roles +<native>`). under a manifest, its `ambient:` actor is the
+whole statement of the ambient roles, as before.
+
+- one transformer says it for the init render and a bare enroll: `asRoleRefsOfActorExpanded`
+- the ambient set reaches a bare enroll and a delta re-derive as slugs; a slug a linked ref outside the set
+  also ships is pinned as `repo/role`, so a native role that shares a package slug (`.this/architect`
+  beside `ehmpathy/architect`) never returns through the bare slug (`asRoleSlugsOfRefsPinned`)
+- why: each ambient role costs tokens in every session. a repo should add a native role for one task at no
+  cost to every other task (ehmpathy/rhachet#966)
+
+## .clamp — landed
+
+- `src/domain.operations/actor/manifest/asRoleRefsOfActorExpanded.ts` — the no-manifest filter
+- `src/domain.operations/init/boots/asRoleSlugsOfRefsPinned.ts` — the pin
+- `src/domain.operations/roles/focus/ambient/asRoleSlugsAmbientAtFocus.ts` — a pinned token reads the
+  focus recorded under its role slug
+
+## .proof
+
+| tier | test | status |
+|---|---|---|
+| unit | `asRoleRefsOfActorExpanded.test.ts` [case1] [t1] — of the native roles, `any` alone; [t2] — no `any` linked, no native role; [case1b] — a manifest makes a native role ambient | ✅ green |
+| unit | `asRoleSlugsOfRefsPinned.test.ts` [case2] — a shared slug is pinned; [case1] and [case3] — the rest stay bare | ✅ green |
+| acceptance | a bare enroll and `rhx init` in a repo with a native role beside `any` boot `any` alone | 🟡 owed — 5.3.verification |
+
+## .source
+
+ehmpathy/rhachet#966, and the wisher's approval of the vision for it.

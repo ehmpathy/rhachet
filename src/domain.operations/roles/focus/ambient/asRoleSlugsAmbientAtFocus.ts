@@ -1,4 +1,5 @@
 import { ROLE_FOCUS_SEPARATOR } from '@src/domain.operations/roles/focus/asRoleFocusParts';
+import { parseRoleSpecifier } from '@src/domain.operations/roles/parseRoleSpecifier';
 
 /**
  * .what = the ambient roleset as tokens: each linked role, at its recorded focus
@@ -15,7 +16,10 @@ export const asRoleSlugsAmbientAtFocus = (input: {
   foci: Record<string, string[]>;
 }): string[] =>
   input.rolesLinked.flatMap((role) => {
-    const subjects = input.foci[role];
+    // a `repo/role` pin reads the focus recorded under its role slug
+    const subjects =
+      input.foci[role] ??
+      input.foci[parseRoleSpecifier({ specifier: role }).role];
 
     // a role absent from the record is the whole role
     if (!subjects || subjects.length === 0) return [role];

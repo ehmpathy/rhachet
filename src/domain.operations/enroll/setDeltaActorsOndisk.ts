@@ -43,7 +43,7 @@ import { setActorSettingsDerived } from './setActorSettingsDerived';
  */
 export const setDeltaActorsOndisk = async (input: {
   repoPath: string;
-  /** the repo actor's roles — every linked role, or the `ambient:` actor's under a manifest */
+  /** the repo actor's roles — every package role and `.this/any`, or the `ambient:` actor's under a manifest; a slug a linked ref outside the set also ships is pinned as `repo/role` */
   rolesAmbient: RoleSlug[];
   rolesLinked: RoleSlug[];
 }): Promise<{

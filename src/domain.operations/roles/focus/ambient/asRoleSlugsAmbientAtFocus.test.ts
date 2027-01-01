@@ -33,6 +33,20 @@ const TEST_CASES: Array<{
     given: { rolesLinked: ['mechanic'], foci: { mechanic: [] } },
     expect: { output: ['mechanic'] },
   },
+  {
+    description:
+      'a `repo/role` pin reads the focus recorded under its role slug',
+    given: {
+      rolesLinked: ['any', 'ehmpathy/architect'],
+      foci: { architect: ['flow'] },
+    },
+    expect: { output: ['any', 'ehmpathy/architect::flow'] },
+  },
+  {
+    description: 'a `repo/role` pin with no recorded focus is the whole role',
+    given: { rolesLinked: ['ehmpathy/architect'], foci: {} },
+    expect: { output: ['ehmpathy/architect'] },
+  },
 ];
 
 describe('asRoleSlugsAmbientAtFocus', () => {

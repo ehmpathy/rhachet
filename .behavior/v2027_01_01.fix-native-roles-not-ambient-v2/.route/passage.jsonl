@@ -26,3 +26,5 @@
 {"stone":"1.vision","status":"passed"}
 {"stone":"1.vision","status":"absorbed","reason":"absorbed review.peer: dimensional-decomposition"}
 {"stone":"1.vision","status":"absorbed","reason":"absorbed review.peer: experience-coverage"}
+{"stone":"1.vision","status":"arrived","reason":"entered guard reviews"}
+{"stone":"1.vision","status":"passed"}

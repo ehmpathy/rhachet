@@ -6,9 +6,11 @@ import { isRoleSpecifierMatch } from '@src/domain.operations/roles/isRoleSpecifi
 import type { ActorExpanded } from './getActorExpanded';
 
 /**
- * .what = the linked refs an expanded actor declares — every linked ref where no actor is given
- * .why = the repo actor's roles are every linked role with no manifest, and the `ambient:`
- *        actor's under one; one transformer says so for init and enroll alike
+ * .what = the linked refs an expanded actor declares — with no actor given, every package role
+ *   and, of the native roles, `.this/any` alone
+ * .why = the repo actor's roles are that default with no manifest, and the `ambient:`
+ *        actor's under one; one transformer says so for init and enroll alike. a native role
+ *        other than `any` stays linked and enrollable by name; only a manifest makes it ambient
  *
  * .note = a declared role that matches no linked ref is refused, never dropped: a silent
  *   absence would boot the repo actor short of a role it declares. the refusal is the one a
@@ -19,7 +21,11 @@ export const asRoleRefsOfActorExpanded = (input: {
   expanded: ActorExpanded | null;
 }): RoleLinkRef[] => {
   const { expanded } = input;
-  if (!expanded) return input.refsLinked;
+  // no manifest: every package role, and of the native roles, `any` alone
+  if (!expanded)
+    return input.refsLinked.filter(
+      (ref) => ref.repo !== '.this' || ref.role === 'any',
+    );
 
   // every declared role must name a linked ref
   const roleUnlinked = expanded.roles.find(

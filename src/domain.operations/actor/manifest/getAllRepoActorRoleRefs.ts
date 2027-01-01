@@ -5,10 +5,11 @@ import { asRoleRefsOfActorExpanded } from './asRoleRefsOfActorExpanded';
 import { getOneActorExpandedOfRepo } from './getOneActorExpandedOfRepo';
 
 /**
- * .what = the repo actor's roles, as linked refs — every linked role with no manifest, or the
- *         linked roles the `ambient:` actor declares under one
- * .why = the repo actor holds the ambient roles, and only it (`term=ambient`). with no
- *        manifest the ambient roles are every linked role, as main ships it; under
+ * .what = the repo actor's roles, as linked refs — with no manifest, every package role and
+ *         `.this/any`; under one, the linked roles the `ambient:` actor declares
+ * .why = the repo actor carries the ambient roles, and only it (`term=ambient`). with no
+ *        manifest the ambient roles are every package role and, of the native roles, `any`
+ *        alone (`inventory.of=requirements.case=30`); under
  *        `ambient: '@<x>'` they are `@<x>`'s roles, so a bare `claude` boots `@<x>` and a delta
  *        actor (`-driver`) re-derives from `@<x>` (`inventory.of=requirements.case=2`)
  *
