@@ -1,35 +1,35 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`asRoleMechManifestOfYaml each fault as its author reads it 1`] = `
-"unread · line 3 · 
+"unread · line 3
   \`eco.burn\` is there twice in one group. keep one
   meanwhile: what it last had, till it is fixed
 
-unread · line 2 · 
+unread · line 2
   it starts with a tab. indent with spaces
   meanwhile: what it last had, till it is fixed
 
-unread · line 2 · 
+unread · line 2
   it has no space after the colon. put one there
   meanwhile: what it last had, till it is fixed
 
-unread · line 2 · 
+unread · line 2
   it has the conflict lines of a merge that was not finished. pick a side, and take those lines out
   meanwhile: what it last had, till it is fixed
 
-unread · line 2 · 
+unread · line 2
   unexpected scalar at node end. mend that line
   meanwhile: what it last had, till it is fixed
 
-unread · line 1 · 
+unread · line 1
   it is "to be written", where a group of keys goes, as \`budget:\`
   meanwhile: what it last had, till it is fixed
 
-unread · line 1 · 
+unread · line 1
   it is a list, where a group of keys goes, as \`budget:\`
   meanwhile: what it last had, till it is fixed
 
-unread · line 2 · 
+unread · line 2
   \`*small\` stands for no anchor above it. write the value itself
   meanwhile: what it last had, till it is fixed
 
@@ -154,7 +154,7 @@ skipped · line 7 · triggs.hook[hook://brain.onBoot · rhx eco.lint]
   meanwhile: what it last had, till it is fixed
 
 skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
-  its pattern 'Write|(Edit' won't compile: Invalid regular expression: /Write|(Edit/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+  its pattern 'Write|(Edit' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
   meanwhile: what it last had, till it is fixed
 
 skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]

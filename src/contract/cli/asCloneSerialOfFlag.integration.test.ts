@@ -44,6 +44,7 @@ describe('asCloneSerialOfFlag', () => {
         expect(error.message).toContain("no clone here is '@:driver'");
         expect(error.message).toContain('rhx clone list');
         expect(error.message).toContain('mend --clone, or leave it out');
+        expect(error.message).toMatchSnapshot();
       });
     });
   });
@@ -56,6 +57,7 @@ describe('asCloneSerialOfFlag', () => {
         );
         expect(error).toBeInstanceOf(ConstraintError);
         expect(error.message).toContain("did you mean '@:driver'");
+        expect(error.message).toMatchSnapshot();
       });
     });
   });

@@ -24,6 +24,11 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 "
 `;
 
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t1] skills are called, as one follows the ledger then: its head has the scope, and no span, as it looks at none 1`] = `
+"⚡ roles mech ledger --follow
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box"
+`;
+
 exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t2] cost is asked then: each skill has its figures beside its budget, or none 1`] = `
 "⚡ roles mech cost
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
@@ -110,6 +115,29 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 "
 `;
 
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t4] the ledger is asked then: one call by its name, and where its words went 1`] = `
+"⚡ roles mech ledger --invocation <slug>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ tree = <tree>
+   ├─ invoked by = a person
+   └─ what it wrote = none to show
+      └─ its words went to whoever ran it, and no copy is kept of a call's or a hook's
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: an address that is none is refused, with the way out 1`] = `
+"
+✋ ConstraintError: 'hourly' is no duration. write one as 'PT20M', 'PT1H', or 'P1D'
+
+{
+  "hint": "see each one here with: rhx roles triggs get"
+}
+
+[args] get,cron://hourly
+
+"
+`;
+
 exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: each skill, by its role 1`] = `
 "🔭 roles skills get
    ├─ 3 skills
@@ -134,5 +162,23 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
       ├─ socket = .agent/.socks/tide.events.sock
       ├─ on it = the tree
       └─ skill://repo=.this/role=any/skill=say.hello · on high
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: one trigg by its address, and one skill by its name: hook 1`] = `
+"🔭 get hook://brain.onStop
+   └─ runs
+      ├─ shell://repo=.this/role=any/call=23af9c53 · none on record in the last 7 days
+      │  └─ its call = ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
+      └─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: one trigg by its address, and one skill by its name: skill 1`] = `
+"🔭 get skill://repo=.this/role=any/skill=say.hello
+   └─ triggs
+      ├─ hook://brain.onStop · none on record in the last 7 days
+      ├─ sock://tide.events · on high · none on record in the last 7 days
+      └─ call · last ended, <age> ago · wall <span>
 "
 `;

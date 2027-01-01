@@ -61,6 +61,7 @@ describe('asMechOutcomeText', () => {
       { watch: 'watched', how: 'refused', cause: 'repo-full' },
       { watch: 'watched', how: 'refused', cause: 'keeper-in-fence' },
       { watch: 'watched', how: 'refused', cause: 'unknown' },
+      { watch: 'watched', how: 'cancelled', cause: 'time.wall' },
     ];
     outcomes.forEach((outcome, index) =>
       when(

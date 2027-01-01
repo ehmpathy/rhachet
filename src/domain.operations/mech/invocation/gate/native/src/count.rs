@@ -33,8 +33,10 @@ enum Field {
     Scanned,
     /// all that was ever written, whether it is there still or not
     Written,
+    /// how many scans began
+    Scans,
 }
-const FIELDS: usize = 7;
+const FIELDS: usize = 8;
 const FORM: u64 = 1;
 /// no limit: 0 is one, of a skill that may write naught
 const NONE: u64 = u64::MAX;
@@ -58,7 +60,7 @@ impl Count {
             Err(_) => {
                 let mut new = sys::file_unnamed_in(path.parent().unwrap_or(&path))?;
                 let mut bytes = Vec::with_capacity(FIELDS * 8);
-                for figure in [FORM, 0, 0, NONE, NONE, 0, 0] {
+                for figure in [FORM, 0, 0, NONE, NONE, 0, 0, 0] {
                     bytes.extend_from_slice(&u64::to_le_bytes(figure));
                 }
                 new.write_all(&bytes)?;
@@ -66,6 +68,11 @@ impl Count {
                 open()?
             }
         };
+        // one of an older gate has fewer fields. each that it lacks is 0
+        let size = (FIELDS * 8) as u64;
+        if file.metadata()?.len() < size {
+            file.set_len(size)?;
+        }
         let mut names = Vec::new();
         for dir in &dirs {
             names.extend_from_slice(dir.as_os_str().as_bytes());
@@ -110,24 +117,49 @@ impl Count {
     }
 
     pub fn bytes(&self) -> u64 {
-        whole(self.read(Field::Bytes))
+        self.read(Field::Bytes)
     }
 
     pub fn written(&self) -> u64 {
         self.read(Field::Written)
     }
 
-    /// take room for so many bytes, in one step; false where the limit leaves none
-    pub fn take(&self, bytes: u64, limit: Option<u64>) -> bool {
-        self.figures.change(Field::Bytes as usize, |now| {
-            let fits = limit.is_none_or(|limit| whole(now).saturating_add(bytes) <= limit);
+    /// take room for so many bytes, in one step; none where the limit leaves none
+    pub fn take(&self, bytes: u64, limit: Option<u64>) -> Option<Taken> {
+        // read first: where a scan begins between the two, this room may count twice till the next one, and is never left out
+        let scans = self.read(Field::Scans);
+        let is_taken = self.figures.change(Field::Bytes as usize, |now| {
+            let fits = limit.is_none_or(|limit| now.saturating_add(bytes) <= limit);
             fits.then(|| now.wrapping_add(bytes))
-        })
+        });
+        is_taken.then_some(Taken { bytes, scans })
     }
 
-    pub fn give_back(&self, bytes: u64) {
-        self.figures
-            .add(Field::Bytes as usize, bytes.wrapping_neg());
+    /// is that room in the figure still? a scan puts what it finds in the place of all that was taken before it began, and room
+    /// that no write has filled yet is not among what it finds
+    pub fn has(&self, taken: &Taken) -> bool {
+        self.read(Field::Scans) == taken.scans
+    }
+
+    /// room that no write will fill. what a scan has left out already is not taken off once more
+    pub fn give_back(&self, taken: &Taken) {
+        // no scan begins between the two. with no lock the room stays taken, till the next scan
+        let Ok(begins) = self.begins() else { return };
+        if self.has(taken) {
+            self.figures
+                .add(Field::Bytes as usize, taken.bytes.wrapping_neg());
+        }
+        drop(begins);
+    }
+
+    /// whoever has this is alone with the moment that a scan begins. it is another lock than the one that a scan has for as long
+    /// as it takes, so no one waits longer than that moment
+    fn begins(&self) -> io::Result<File> {
+        let file = lock_file_at(&self.path)?;
+        match sys::wait_place(&file) {
+            true => Ok(file),
+            false => Err(io::Error::last_os_error()),
+        }
     }
 
     pub fn note_written(&self, bytes: u64) {
@@ -146,12 +178,17 @@ impl Count {
     }
 
     /// set it right, by what is there, in a child: a dir may be large, and the gate has clocks to read. `needs` is what the
-    /// write that asks for it would add, by `limit`
-    pub fn scan(&self, needs: u64, limit: Option<u64>, nodes: &[Node]) -> io::Result<Scan> {
+    /// write that asks for it would add, by `limit`. `nodes` is asked once its turn has come, so a peer that began by then is in it
+    pub fn scan(
+        &self,
+        needs: u64,
+        limit: Option<u64>,
+        nodes: impl Fn() -> Vec<Node>,
+    ) -> io::Result<Scan> {
         let (from, into) = sys::pipe()?;
         let into = File::from(into);
         let pid = sys::fork_keeping(&[into.as_raw_fd()], || {
-            let found = self.scan_here(needs, limit, nodes);
+            let found = self.scan_here(needs, limit, &nodes);
             let wrote = found.and_then(|found| (&into).write_all(&found.to_le_bytes()));
             i32::from(wrote.is_err())
         })?;
@@ -161,7 +198,12 @@ impl Count {
         })
     }
 
-    fn scan_here(&self, needs: u64, limit: Option<u64>, nodes: &[Node]) -> io::Result<u64> {
+    fn scan_here(
+        &self,
+        needs: u64,
+        limit: Option<u64>,
+        nodes: impl Fn() -> Vec<Node>,
+    ) -> io::Result<u64> {
         // one at a time, over all gates: opened anew, since a lock is by who opened it
         let lock = lock_file_at(&self.path)?;
         if !sys::wait_lock(&lock) {
@@ -171,8 +213,11 @@ impl Count {
         if !self.owes_scan() && has_room {
             return Ok(LOOK_AGAIN);
         }
+        let begins = self.begins()?;
+        self.figures.add(Field::Scans as usize, 1);
         let before = self.read(Field::Bytes);
-        let found = total(&self.dirs, nodes);
+        drop(begins);
+        let found = total(&self.dirs, &nodes());
         // a difference, never a new figure: what a peer writes as we look stays counted
         self.figures
             .add(Field::Bytes as usize, found.wrapping_sub(before));
@@ -181,9 +226,11 @@ impl Count {
     }
 }
 
-/// a peer that gives back what it took may leave a figure below 0 for an instant
-fn whole(bytes: u64) -> u64 {
-    (bytes as i64).max(0) as u64
+/// room that a write took ahead of its bytes, and how many scans had begun by then
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Taken {
+    pub bytes: u64,
+    scans: u64,
 }
 
 /// how long a rate takes for so many bytes, in ns
@@ -303,8 +350,12 @@ mod tests {
         dir
     }
 
+    fn size_below(dir: &Path) -> u64 {
+        total(&[dir.to_path_buf()], &[])
+    }
+
     fn found_by(count: &Count, needs: u64, limit: Option<u64>) -> Found {
-        count.scan(needs, limit, &[]).expect("a scan").found()
+        count.scan(needs, limit, Vec::new).expect("a scan").found()
     }
 
     #[test]
@@ -316,14 +367,14 @@ mod tests {
         let written = fs::read(dir.join("count")).expect("its bytes");
         assert_eq!(written[..8], u64::to_le_bytes(FORM));
         assert!(one.owes_scan() && one.size_limit().is_none());
-        assert!(one.take(60, Some(100)));
-        assert!(!two.take(60, Some(100)));
-        assert!(two.take(40, Some(100)));
+        let taken = one.take(60, Some(100)).expect("room");
+        assert!(two.take(60, Some(100)).is_none());
+        assert!(two.take(40, Some(100)).is_some());
         assert_eq!(one.bytes(), 100);
-        one.give_back(60);
+        one.give_back(&taken);
         assert_eq!(two.bytes(), 40);
         // naught at all still has to fit
-        assert!(!two.take(0, Some(39)));
+        assert!(two.take(0, Some(39)).is_none());
 
         let mut limits = Limits::default();
         limits.set(
@@ -346,7 +397,7 @@ mod tests {
         fs::write(own.join("a"), [1; 10_000]).expect("a file");
         fs::hard_link(own.join("a"), own.join("below/b")).expect("its second name");
         std::os::unix::fs::symlink("/etc/passwd", own.join("c")).expect("a link");
-        assert!(count.take(1_000_000, None));
+        assert!(count.take(1_000_000, None).is_some());
 
         let blocks = |path: &str| size_of(&fs::symlink_metadata(own.join(path)).expect("it"));
         let all = blocks("a") + blocks("below") + blocks("c");
@@ -359,6 +410,67 @@ mod tests {
         // the same file over one dir more owes one
         let more = Count::at(dir.join("count"), vec![own, dir.join("other")]);
         assert!(more.expect("the same").owes_scan());
+        fs::remove_dir_all(&dir).expect("gone");
+    }
+
+    /// a write took room, a scan left that out since no byte of it was there, and then the write was turned away
+    #[test]
+    fn what_a_scan_left_out_is_not_taken_off_twice() {
+        let dir = dir_of("twice");
+        let own = dir.join("own");
+        let count = Count::at(dir.join("count"), vec![own.clone()]).expect("a count");
+        let taken = count.take(1_000_000, None).expect("room");
+        assert_eq!(
+            found_by(&count, 1, Some(100)),
+            Found::Bytes(size_below(&own))
+        );
+        assert!(!count.has(&taken));
+        count.give_back(&taken);
+        assert_eq!(count.bytes(), size_below(&own));
+        fs::remove_dir_all(&dir).expect("gone");
+    }
+
+    /// by many at once, with a scan after a scan under them: once all is given back, the figure is what is there
+    #[test]
+    fn no_figure_drifts_as_scans_begin_under_it() {
+        let dir = dir_of("drift");
+        let own = dir.join("own");
+        let at = || Count::at(dir.join("count"), vec![own.clone()]).expect("a count");
+        let count = at();
+        let least = size_below(&own);
+        found_by(&count, 1, Some(0));
+        std::thread::scope(|all| {
+            for _ in 0..4 {
+                all.spawn(|| {
+                    let peer = at();
+                    for _ in 0..3_000 {
+                        let taken = peer.take(1_000_000, None).expect("room");
+                        peer.give_back(&taken);
+                        // what was taken off twice is less than what is there, or past the end of the numbers
+                        assert!((least..1 << 40).contains(&peer.bytes()));
+                    }
+                });
+            }
+            for _ in 0..200 {
+                let _ = at().scan_here(1, Some(0), Vec::new);
+            }
+        });
+        assert!((least..1 << 40).contains(&count.bytes()));
+        found_by(&count, 1, Some(0));
+        assert_eq!(count.bytes(), least);
+        fs::remove_dir_all(&dir).expect("gone");
+    }
+
+    #[test]
+    fn a_file_of_an_older_gate_gains_what_it_lacks() {
+        let dir = dir_of("older");
+        let mut bytes = Vec::new();
+        for figure in [FORM, 40, 0, NONE, NONE, 0, 0] {
+            bytes.extend_from_slice(&u64::to_le_bytes(figure));
+        }
+        fs::write(dir.join("count"), bytes).expect("a file");
+        let count = Count::at(dir.join("count"), Vec::new()).expect("a count");
+        assert_eq!((count.bytes(), count.read(Field::Scans)), (40, 0));
         fs::remove_dir_all(&dir).expect("gone");
     }
 

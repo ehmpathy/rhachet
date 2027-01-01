@@ -1,4 +1,5 @@
 import type { MechUnitKind } from '@src/domain.objects/mech/MechTriggInstalled';
+import { asCallOfInvoke } from '@src/domain.operations/invoke/asCallOfInvoke';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechFaultNodes } from '@src/domain.operations/mech/manifest/asMechFaultNodes';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
@@ -48,17 +49,18 @@ export const asRoleMechsReadout = (input: {
     ...asChoiceNodes(synced),
     ...asMechFaultNodes({ faults }),
   ];
-  if (nodes.length === 0 && kinds.named.length === 0) return [];
+  if (nodes.length === 0 && kinds.named === null) return [];
   const kindsHere = KINDS.filter(
     (kind) =>
       !kinds.leftOut.includes(kind) &&
-      (kinds.named.length === 0 || kinds.named.includes(kind)),
+      (kinds.named === null || kinds.named.includes(kind)),
   ).flatMap((kind) => [`${kind}s`]);
+  const isOfHooks = kinds.named === null || kinds.named.length === 0;
   return [
     '🔧 init',
     ...asTreeNodeLines({
       nodes: [
-        `mechs = ${[...(kinds.named.length === 0 ? ['hooks'] : []), ...kindsHere].join(', ') || 'none'}`,
+        `mechs = ${[...(isOfHooks ? ['hooks'] : []), ...kindsHere].join(', ') || 'none'}`,
         ...nodes,
       ],
       indent: '   ',
@@ -130,8 +132,10 @@ const asStepTextOrNull = (input: {
     const isForbidden = bans.some(
       (ban) =>
         ban.trigg === trigg &&
-        ban.invokes.some((invoke) =>
-          invoke.split(' ').includes(asMechName({ address: skill })),
+        ban.invokes.some(
+          (invoke) =>
+            asCallOfInvoke({ invoke }).call?.skill ===
+            asMechName({ address: skill }),
         ),
     );
     return isForbidden

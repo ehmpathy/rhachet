@@ -946,6 +946,9 @@ describe('invokeInit (integration)', () => {
           expect(errors.join('\n')).toContain(
             'brain://repo=ambient not synced',
           );
+          expect(
+            asMaskedInitReport({ output: errors.join('\n'), repoPath }),
+          ).toMatchSnapshot();
           // `<repo>/.claude` still resolves to `other/`, which the sync never rendered into
           expect(existsSync(join(repoPath, '.claude', 'boot.md'))).toBe(false);
           const settings = JSON.parse(
@@ -993,6 +996,9 @@ describe('invokeInit (integration)', () => {
             .join('\n');
           expect(said).toContain('below the floor');
           expect(said).toContain('2.1.276');
+          expect(
+            asMaskedInitReport({ output: said, repoPath }),
+          ).toMatchSnapshot();
           expect(
             existsSync(join(repoPath, REPO_ACTOR_BRAIN_DIR_REL, 'boot.md')),
           ).toBe(false);

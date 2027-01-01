@@ -31,49 +31,92 @@ pub enum Then {
 }
 
 /// what was used outside of its own node
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AwayUse {
     pub cpu_us: u64,
-    /// the most of all that were there at once
+    /// how long some process of it wanted a cpu and had none
+    pub pressure_us: u64,
+    /// none where the work of someone else is in one of them, since the kernel has one peak for all who ever were there
+    pub most: Option<Most>,
+}
+
+/// the most of all that were there at once
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Most {
     pub ram: u64,
     pub cache: u64,
     pub tasks: u64,
-    /// how long some process of it wanted a cpu and had none
-    pub pressure_us: u64,
+}
+
+const NAUGHT: AwayUse = AwayUse {
+    cpu_us: 0,
+    pressure_us: 0,
+    most: Some(Most {
+        ram: 0,
+        cache: 0,
+        tasks: 0,
+    }),
+};
+
+/// since when is what a node counts ours?
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum OursSince {
+    /// it was made after our own node was, and has our work alone
+    ItsStart,
+    /// it had work of ours before, and that is in our total already
+    LastSeen(Counted),
+    /// it was there before us, so what it says by now is someone else's
+    Now,
+}
+
+/// what a node counts, from its start on. each only rises
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Counted {
+    cpu_us: u64,
+    pressure_us: u64,
 }
 
 /// a node of the box's that has work of ours alone. its files are open from the first look on, since it is gone as soon as that
 /// work is over
 struct Away {
     node: Node,
+    number: u64,
     events: Watch,
     cpu: Option<Watch>,
     ram: Option<Watch>,
     stat: Option<Watch>,
     tasks: Option<Watch>,
     pressure: Option<Watch>,
-    /// what it had used before we were there
-    cpu_before_us: u64,
-    seen: AwayUse,
+    /// what it counted that is none of ours, or is in our total already
+    before: Counted,
+    /// and by its last look
+    now: Counted,
+    /// none where its peak is not ours to tell
+    most: Option<Most>,
 }
 
 impl Away {
-    /// one made since ours was made for this work, so all it ever used is ours
-    fn of(node: Node, is_new: bool) -> Option<Away> {
-        let cpu = Watch::of(&node, "cpu.stat");
-        let used_us = cpu.as_ref().and_then(|cpu| cpu.figure("usage_usec"));
-        let cpu_before_us = if is_new { 0 } else { used_us.unwrap_or(0) };
-        Some(Away {
+    fn of(node: Node, number: u64, since: OursSince) -> Option<Away> {
+        let mut one = Away {
             events: Watch::of(&node, "cgroup.events")?,
+            cpu: Watch::of(&node, "cpu.stat"),
             ram: Watch::of(&node, "memory.peak"),
             stat: Watch::of(&node, "memory.stat"),
             tasks: Watch::of(&node, "pids.peak"),
             pressure: Watch::of(&node, "cpu.pressure"),
-            cpu,
-            cpu_before_us,
-            seen: AwayUse::default(),
+            before: Counted::default(),
+            now: Counted::default(),
+            most: (since != OursSince::Now).then(Most::default),
+            number,
             node,
-        })
+        };
+        one.read();
+        one.before = match since {
+            OursSince::ItsStart => Counted::default(),
+            OursSince::LastSeen(counted) => counted,
+            OursSince::Now => one.now,
+        };
+        Some(one)
     }
 
     /// each figure, where it can be read still. one of a node that is gone stays as it was
@@ -81,22 +124,28 @@ impl Away {
         let of =
             |file: &Option<Watch>, name: &str| file.as_ref().and_then(|file| file.figure(name));
         let whole = |file: &Option<Watch>| file.as_ref().and_then(Watch::whole);
-        let seen = &mut self.seen;
         if let Some(us) = of(&self.cpu, "usage_usec") {
-            seen.cpu_us = us.saturating_sub(self.cpu_before_us);
-        }
-        if let Some(bytes) = whole(&self.ram) {
-            seen.ram = bytes;
-        }
-        if let Some(file) = of(&self.stat, "file") {
-            seen.cache = file.saturating_sub(of(&self.stat, "shmem").unwrap_or(0));
-        }
-        if let Some(count) = whole(&self.tasks) {
-            seen.tasks = count;
+            self.now.cpu_us = us;
         }
         if let Some(us) = self.pressure.as_ref().and_then(Watch::pressure_us) {
-            seen.pressure_us = us;
+            self.now.pressure_us = us;
         }
+        let Some(most) = &mut self.most else { return };
+        if let Some(bytes) = whole(&self.ram) {
+            most.ram = bytes;
+        }
+        if let Some(file) = of(&self.stat, "file") {
+            most.cache = file.saturating_sub(of(&self.stat, "shmem").unwrap_or(0));
+        }
+        if let Some(count) = whole(&self.tasks) {
+            most.tasks = count;
+        }
+    }
+
+    /// what is ours of it
+    fn add_to(&self, used: &mut AwayUse) {
+        used.cpu_us += self.now.cpu_us - self.before.cpu_us;
+        used.pressure_us += self.now.pressure_us - self.before.pressure_us;
     }
 
     /// false as well once the node itself is gone
@@ -105,9 +154,10 @@ impl Away {
     }
 }
 
-/// the kernel's own number of a node: a later one has a higher one
-fn number_of(node: &Node) -> u64 {
-    fs::metadata(&node.0).map_or(0, |stat| stat.ino())
+/// the kernel's own number of a node, which no other ever has, and a later one has a higher one. by `__kernfs_new_node` in linux
+/// `fs/kernfs/dir.c`: the low 32 bits go round, and the high 32 rise by one each time that they do. none where it is gone
+fn number_of(node: &Node) -> Option<u64> {
+    Some(fs::metadata(&node.0).ok()?.ino())
 }
 
 pub struct Lookout {
@@ -115,7 +165,8 @@ pub struct Lookout {
     every: Duration,
     then: Then,
     alive: Vec<Away>,
-    over: Vec<Node>,
+    /// each by its number, since another may have its path by now, and what it had counted by its end
+    over: Vec<(u64, Counted)>,
     /// of those that are over, and the most there ever was at once
     total: AwayUse,
 }
@@ -128,7 +179,7 @@ impl Lookout {
             then,
             alive: Vec::new(),
             over: Vec::new(),
-            total: AwayUse::default(),
+            total: NAUGHT,
         };
         lookout.timer.set(lookout.every);
         Ok(lookout)
@@ -188,27 +239,41 @@ impl Lookout {
             // a node that has others' work too would tell of that as ours
             let is_ours_alone = at.pids().iter().all(|pid| family.all.contains(pid));
             if is_ours_alone {
-                // one that was over, and is in use again, had its first part counted already
-                let is_new = number_of(at) > number_of(own) && !self.over.contains(at);
-                self.alive.extend(Away::of(at.clone(), is_new));
+                self.add(at, number_of(own));
             }
         }
     }
 
+    /// `own` is the number of our own node
+    fn add(&mut self, at: &Node, own: Option<u64>) {
+        let Some(number) = number_of(at) else { return };
+        let last = self.over.iter().rfind(|(over, _)| *over == number);
+        let since = match last {
+            Some((_, counted)) => OursSince::LastSeen(*counted),
+            None if own.is_some_and(|own| number > own) => OursSince::ItsStart,
+            None => OursSince::Now,
+        };
+        self.alive.extend(Away::of(at.clone(), number, since));
+    }
+
     /// the figures of each as they are now. one that is empty is over, and isn't looked at again
     pub fn read(&mut self) {
-        let before = self.total;
-        let mut at_once = AwayUse::default();
+        let mut at_once = Some(Most::default());
         for one in &mut self.alive {
             one.read();
-            at_once.ram += one.seen.ram;
-            at_once.cache += one.seen.cache;
-            at_once.tasks += one.seen.tasks;
+            at_once = at_once.zip(one.most).and_then(|(all, one)| {
+                Some(Most {
+                    ram: all.ram + one.ram,
+                    cache: all.cache + one.cache,
+                    tasks: all.tasks + one.tasks,
+                })
+            });
         }
-        if at_once.ram > before.ram {
-            (self.total.ram, self.total.cache) = (at_once.ram, at_once.cache);
-        }
-        self.total.tasks = before.tasks.max(at_once.tasks);
+        self.total.most = self.total.most.zip(at_once).and_then(|(most, now)| {
+            let tasks = most.tasks.max(now.tasks);
+            let ram = if now.ram > most.ram { now } else { most };
+            Some(Most { tasks, ..ram })
+        });
         for mut one in std::mem::take(&mut self.alive) {
             if one.has_process() {
                 self.alive.push(one);
@@ -216,9 +281,8 @@ impl Lookout {
             }
             // its last process may have ended since that read, and no one adds to it any more
             one.read();
-            self.total.cpu_us += one.seen.cpu_us;
-            self.total.pressure_us += one.seen.pressure_us;
-            self.over.push(one.node);
+            one.add_to(&mut self.total);
+            self.over.push((one.number, one.now));
         }
     }
 
@@ -242,10 +306,9 @@ impl Lookout {
         self.read();
         let mut used = self.total;
         for one in &self.alive {
-            used.cpu_us += one.seen.cpu_us;
-            used.pressure_us += one.seen.pressure_us;
+            one.add_to(&mut used);
         }
-        (used != AwayUse::default()).then_some(used)
+        (used != NAUGHT).then_some(used)
     }
 }
 
@@ -316,6 +379,125 @@ fn children_of(pid: i32) -> Vec<i32> {
 mod tests {
     use super::*;
     use crate::sys;
+    use std::path::PathBuf;
+
+    /// what a node of the box's says of itself
+    struct Says {
+        populated: u64,
+        cpu_us: u64,
+        pressure_us: u64,
+        most: u64,
+    }
+
+    fn node_that(says: &Says, path: PathBuf) -> Node {
+        fs::create_dir_all(&path).expect("a dir");
+        let Says {
+            populated,
+            cpu_us,
+            pressure_us,
+            most,
+        } = says;
+        for (file, text) in [
+            ("cgroup.events", format!("populated {populated}\n")),
+            ("cpu.stat", format!("usage_usec {cpu_us}\n")),
+            (
+                "cpu.pressure",
+                format!("some avg10=0.00 total={pressure_us}\n"),
+            ),
+            ("memory.peak", format!("{most}\n")),
+            ("memory.stat", format!("file {most}\nshmem 0\n")),
+            ("pids.peak", format!("{most}\n")),
+        ] {
+            fs::write(path.join(file), text).expect("a file");
+        }
+        Node(path)
+    }
+
+    fn dir_of(name: &str) -> PathBuf {
+        std::env::temp_dir().join(format!("gate-away-{name}-{}", sys::own_pid()))
+    }
+
+    const FIRST: Says = Says {
+        populated: 1,
+        cpu_us: 1_000,
+        pressure_us: 500,
+        most: 7,
+    };
+
+    #[test]
+    fn what_a_node_counted_before_us_is_not_ours() {
+        let dir = dir_of("before");
+        let node = node_that(&FIRST, dir.clone());
+        let mut lookout = Lookout::new(Then::Count).expect("a lookout");
+        // no later than our own
+        lookout.add(&node, number_of(&node));
+        node_that(
+            &Says {
+                cpu_us: 1_300,
+                pressure_us: 620,
+                ..FIRST
+            },
+            dir.clone(),
+        );
+        let used = lookout.used();
+        fs::remove_dir_all(&dir).expect("gone");
+        assert_eq!(
+            used,
+            Some(AwayUse {
+                cpu_us: 300,
+                pressure_us: 120,
+                most: None,
+            })
+        );
+    }
+
+    #[test]
+    fn all_that_one_made_after_ours_counts_is_ours_and_once() {
+        let dir = dir_of("after");
+        let node = node_that(&FIRST, dir.clone());
+        let mut lookout = Lookout::new(Then::Count).expect("a lookout");
+        lookout.add(&node, Some(0));
+        let most = Some(Most {
+            ram: 7,
+            cache: 7,
+            tasks: 7,
+        });
+        let first = AwayUse {
+            cpu_us: 1_000,
+            pressure_us: 500,
+            most,
+        };
+        assert_eq!(lookout.used(), Some(first));
+
+        // it is over, and then more of our work is moved there, which is at work by the time that we look
+        node_that(
+            &Says {
+                populated: 0,
+                ..FIRST
+            },
+            dir.clone(),
+        );
+        assert_eq!(lookout.used(), Some(first));
+        node_that(
+            &Says {
+                cpu_us: 1_400,
+                pressure_us: 600,
+                ..FIRST
+            },
+            dir.clone(),
+        );
+        lookout.add(&node, Some(0));
+        let used = lookout.used();
+        fs::remove_dir_all(&dir).expect("gone");
+        assert_eq!(
+            used,
+            Some(AwayUse {
+                cpu_us: 1_400,
+                pressure_us: 600,
+                most,
+            })
+        );
+    }
 
     #[test]
     fn a_node_of_rhachets_own() {

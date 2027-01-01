@@ -100,7 +100,7 @@ export const genMechStatisticsTally = (input: {
       const box =
         record.kind === 'invocation' ? record.report?.around.box : record.box;
       if (box)
-        boxes.get(skill).looks.push({ observedAt: record.occurredAt, box });
+        boxes.get(skill).looks.push({ observedAt: record.observedAt, box });
       if (record.kind === 'keeper-stop') return;
       const one = tallies.get(asWhose({ ...input, record }));
       const part = one.parts.get({ skill, trigg });

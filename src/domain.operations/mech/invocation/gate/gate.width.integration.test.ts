@@ -11,6 +11,7 @@ import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import { getAllMechInvocationsInTheWay } from '@src/domain.operations/mech/invocation/getAllMechInvocationsInTheWay';
 
+import { once } from 'node:events';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -107,7 +108,9 @@ describe('mech.gate, how many at once', () => {
     when('[t2] the gate of the first is killed', () => {
       then('its place is free, and what it left is ended', async () => {
         const first = await startOne(gate);
+        // a signal is only sent by then, and a busy box may end it later
         first.gate.kill('SIGKILL');
+        await once(first.gate, 'exit');
         expect(await gate.invoke({ does: 'exit 0' })).toMatchObject({
           verdicts: ['began', 'ended'],
         });

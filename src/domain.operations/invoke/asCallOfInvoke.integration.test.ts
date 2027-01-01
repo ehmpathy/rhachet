@@ -53,8 +53,8 @@ describe('asCallOfInvoke, beside a real shell and the real rhx', () => {
   };
 
   given('[case1] each call the reader reads', () => {
-    for (const thisCase of CALLS_READ)
-      when(`the call is ${thisCase.description}`, () => {
+    for (const [index, thisCase] of CALLS_READ.entries())
+      when(`[t${index}] the call is ${thisCase.description}`, () => {
         then('the skill gets those args, byte for byte', () => {
           const result = runByShell(thisCase.invoke);
           expect(result.stderr.toString()).toEqual('');
@@ -70,13 +70,13 @@ describe('asCallOfInvoke, beside a real shell and the real rhx', () => {
 
   given('[case2] a call the reader refuses since rhx does', () => {
     const cases = CALLS_REFUSED.filter((one) => one.lack.startsWith('`--'));
-    when('the list is read', () => {
+    when('[t0] the list is read', () => {
       then('there are three of them', () => {
         expect(cases.length).toEqual(3);
       });
     });
-    for (const thisCase of cases)
-      when(`the call has ${thisCase.description}`, () => {
+    for (const [index, thisCase] of cases.entries())
+      when(`[t${index + 1}] the call has ${thisCase.description}`, () => {
         then('rhx runs no skill, and exits above 0', () => {
           const result = runByShell(
             thisCase.invoke.replace(' x', ' echo-args'),

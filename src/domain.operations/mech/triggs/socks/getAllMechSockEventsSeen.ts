@@ -45,7 +45,7 @@ export interface MechSockRecipientSeen {
   /** events that some trigg has yet to run */
   kept: number;
 
-  /** events that no trigg has yet to run, and that some trigg gave up on */
+  /** events that no trigg has yet to run, that some trigg gave up on, and that no one has dropped */
   failed: number;
 
   /** what of its room is taken by those that are kept */

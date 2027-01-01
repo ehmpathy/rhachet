@@ -16,25 +16,25 @@ const rhachet = { version: '1.0.0' };
 describe('assertRegistryRolesSound (integration)', () => {
   given('[case1] a package whose roles are sound', () => {
     when('[t0] it is asked', () => {
+      const dir = genTempDir({ slug: 'roles-sound' });
+      const role = genSampleRoleOfPackage({
+        dir,
+        slug: 'surfer',
+        files: { 'skills/tide.guard.sh': BASH, 'boot.yml': BOOT },
+        role: {
+          hooks: {
+            onBrain: {
+              onTool: [{ command: 'rhx tide.guard', timeout: 'PT5S' }],
+            },
+          },
+          mech: {
+            budget: { per: { default: { time: { wall: 'PT5S' } } } },
+          },
+        },
+      });
       then(
         'naught is said, an `rhx` call under `hooks.onBrain` among it',
         () => {
-          const dir = genTempDir({ slug: 'roles-sound' });
-          const role = genSampleRoleOfPackage({
-            dir,
-            slug: 'surfer',
-            files: { 'skills/tide.guard.sh': BASH, 'boot.yml': BOOT },
-            role: {
-              hooks: {
-                onBrain: {
-                  onTool: [{ command: 'rhx tide.guard', timeout: 'PT5S' }],
-                },
-              },
-              mech: {
-                budget: { per: { default: { time: { wall: 'PT5S' } } } },
-              },
-            },
-          });
           assertRegistryRolesSound({
             registry: genSampleRegistryOfPackage({ dir, roles: [role] }),
             rhachet,

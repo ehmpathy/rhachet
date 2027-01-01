@@ -69,8 +69,8 @@ const asFixOfKey = (input: {
 }): TreeNode => {
   const { home, about } = input;
   const file = asMechFileOfHome(input);
-  const own = home.kind === 'here' ? '' : ` in ${home.from}`;
-  const cut = `solve = ${CUTS[about.key]}${own}; see rhx roles mech cost --skill ${asWordForSkill(input)}`;
+  const where = home.kind === 'here' ? '' : `in ${home.from}, `;
+  const cut = `solve = ${where}${CUTS[about.key]}; see rhx roles mech cost --skill ${asWordForSkill(input)}`;
   const reason = 'and only with a measured figure as its reason';
   if (about.from === 'role.per.maximum')
     return {

@@ -14,8 +14,9 @@ use crate::args::Ask;
 use crate::ask::give_fence;
 use crate::budgets::{Budgets, Key, Limits};
 use crate::cgroup::Node;
-use crate::count::{size_of, span_of, Count, Found, Scan};
+use crate::count::{size_of, span_of, Count, Found, Scan, Taken};
 use crate::fence::number_of;
+use crate::life::Told;
 use crate::place::{dir_at, TreeDir};
 use crate::sys::{self, Due, Timer, WriteAnswer, WriteAsked};
 use crate::text::path_segment;
@@ -32,6 +33,8 @@ pub struct Disk {
     /// the skill's own, its role's, and its repo's: each write is for all three
     counts: [Count; 3],
     written_before: [u64; 3],
+    /// when those were read
+    before_ns: u64,
     size_limit: Option<u64>,
     rate_limit: Option<u64>,
     /// each file that it was handed open, by its number. they are open here, so no new file ever has one of these
@@ -46,8 +49,9 @@ pub struct Disk {
     temp: Option<PathBuf>,
     waiters: Vec<Waiter>,
     scan: Option<(usize, Scan)>,
-    /// where processes of ours are, which may have a file open that has no name any more
-    nodes: Vec<Node>,
+    /// where processes of this worktree's mechs are, which may have a file open that has no name any more
+    nodes: [Node; 2],
+    invocations: PathBuf,
     /// up to when its own rate is spent
     spent_till: u64,
     pause: Timer,
@@ -68,15 +72,26 @@ struct Waiter {
     asked: WriteAsked,
     /// how many bytes it writes
     bytes: u64,
+    rate: Rate,
     till: Till,
 }
 
+/// was each rate above it spent on it? that is done once, however often it waits
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Rate {
+    Owed,
+    Spent,
+}
+
+/// the room that a write has in each of the three, in their order
+type Room = Vec<Taken>;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 enum Till {
     /// that count is set right
     Scanned(usize),
     /// what was written before is paid for. and whose rate is it?
-    Paid { at: u64, by: RateOf },
+    Paid { at: u64, by: RateOf, room: Room },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -157,6 +172,7 @@ impl Disk {
         let ram = sys::file_in_ram().and_then(|file| file.metadata());
         Ok(Disk {
             written_before: [0, counts[1].written(), counts[2].written()],
+            before_ns: sys::awake_ns(),
             counts,
             size_limit: limits.count(Key::DiskSize),
             rate_limit: limits.count(Key::DiskRate),
@@ -169,10 +185,8 @@ impl Disk {
             temp: whose.temp.and_then(|temp| Some(temp.to_path_buf())),
             waiters: Vec::new(),
             scan: None,
-            nodes: vec![
-                Node(whose.base.join("rhachet")),
-                Node(whose.base.join("rhachet.slice")),
-            ],
+            nodes: nodes_of_tree(whose.base, &whose.dir.tree8),
+            invocations: whose.dir.invocations(),
             spent_till: 0,
             pause: Timer::new()?,
             written: 0,
@@ -251,12 +265,12 @@ impl Disk {
     fn consider(&mut self, asked: WriteAsked) {
         match self.bytes_of(&asked) {
             0 => self.answer(&asked, WriteAnswer::GoOn),
-            bytes => self.pass_or_wait(asked, bytes),
+            bytes => self.pass_or_wait(asked, bytes, Rate::Owed),
         }
     }
 
     /// let it go on, where all three counts have room, and once its rate is paid
-    fn pass_or_wait(&mut self, asked: WriteAsked, bytes: u64) {
+    fn pass_or_wait(&mut self, asked: WriteAsked, bytes: u64, rate: Rate) {
         let taken = match self.counts.iter().position(Count::owes_scan) {
             Some(at) => Err(at),
             // a file written over in place gains less than what is written. to ask how much costs more than to count
@@ -264,26 +278,54 @@ impl Disk {
                 .take(bytes)
                 .or_else(|_| self.take(self.growth_of(&asked, bytes))),
         };
-        let till = match taken {
-            Err(at) => Till::Scanned(at),
-            Ok(()) => match self.pay(bytes) {
-                Some(till) => till,
+        let (rate, till) = match (taken, rate) {
+            (Err(at), rate) => (rate, Till::Scanned(at)),
+            (Ok(_), Rate::Spent) => return self.answer(&asked, WriteAnswer::GoOn),
+            (Ok(room), Rate::Owed) => match self.pay(bytes) {
+                Some((at, by)) => (Rate::Spent, Till::Paid { at, by, room }),
                 None => return self.answer(&asked, WriteAnswer::GoOn),
             },
         };
-        self.waiters.push(Waiter { asked, bytes, till });
+        self.waiters.push(Waiter {
+            asked,
+            bytes,
+            rate,
+            till,
+        });
         self.set_pause();
     }
 
     /// room in each of the three, or in none; and then which one has none
-    fn take(&self, bytes: u64) -> Result<(), usize> {
+    fn take(&self, bytes: u64) -> Result<Room, usize> {
+        let mut room = Vec::with_capacity(self.counts.len());
         for (at, count) in self.counts.iter().enumerate() {
-            if !count.take(bytes, self.size_limit_at(at)) {
-                for taken in &self.counts[..at] {
-                    taken.give_back(bytes);
-                }
+            let Some(taken) = count.take(bytes, self.size_limit_at(at)) else {
+                self.give_back(&room);
                 return Err(at);
+            };
+            room.push(taken);
+        }
+        Ok(room)
+    }
+
+    fn give_back(&self, room: &[Taken]) {
+        for (count, taken) in self.counts.iter().zip(room) {
+            count.give_back(taken);
+        }
+    }
+
+    /// has a write that waited its room still? a scan that began since left it out of its count, as no byte of it was there. so
+    /// it is taken anew there, or the write would go on with no one to count it
+    fn keep(&self, mut room: Room) -> Result<(), usize> {
+        for (at, count) in self.counts.iter().enumerate() {
+            if count.has(&room[at]) {
+                continue;
             }
+            let Some(taken) = count.take(room[at].bytes, self.size_limit_at(at)) else {
+                self.give_back(&room);
+                return Err(at);
+            };
+            room[at] = taken;
         }
         Ok(())
     }
@@ -295,8 +337,8 @@ impl Disk {
         }
     }
 
-    /// spend it of each rate above it. none, where it need not wait
-    fn pay(&mut self, bytes: u64) -> Option<Till> {
+    /// spend it of each rate above it: till when it is to wait, and for whose. none, where it need not
+    fn pay(&mut self, bytes: u64) -> Option<(u64, RateOf)> {
         self.written += bytes;
         for count in &self.counts {
             count.note_written(bytes);
@@ -318,7 +360,7 @@ impl Disk {
         } else {
             (sum, RateOf::Sum)
         };
-        (at > now + PAUSE_LEAST_NS).then_some(Till::Paid { at, by })
+        (at > now + PAUSE_LEAST_NS).then_some((at, by))
     }
 
     /// the waiters that this is so of, off the list
@@ -338,7 +380,17 @@ impl Disk {
             return;
         }
         for waiter in due {
-            self.answer(&waiter.asked, WriteAnswer::GoOn);
+            let kept = match waiter.till {
+                Till::Paid { room, .. } => self.keep(room),
+                Till::Scanned(at) => Err(at),
+            };
+            match kept {
+                Ok(()) => self.answer(&waiter.asked, WriteAnswer::GoOn),
+                Err(at) => self.waiters.push(Waiter {
+                    till: Till::Scanned(at),
+                    ..waiter
+                }),
+            }
         }
         self.set_pause();
     }
@@ -349,7 +401,7 @@ impl Disk {
         let mut next: Option<u64> = None;
         let mut by_own = false;
         for waiter in &self.waiters {
-            if let Till::Paid { at, by } = waiter.till {
+            if let Till::Paid { at, by, .. } = waiter.till {
                 next = Some(next.map_or(at, |next| next.min(at)));
                 by_own |= by == RateOf::Own;
             }
@@ -376,7 +428,8 @@ impl Disk {
                 Till::Paid { .. } => None,
             });
             let Some((at, needs)) = next else { return };
-            match self.counts[at].scan(needs, self.size_limit_at(at), &self.nodes) {
+            let nodes = || all_nodes(&self.nodes, &self.invocations);
+            match self.counts[at].scan(needs, self.size_limit_at(at), nodes) {
                 Ok(scan) => self.scan = Some((at, scan)),
                 // no child could be made, so no one can say whether there is room
                 Err(_) => self.refuse_all_at(at),
@@ -412,7 +465,7 @@ impl Disk {
         for waiter in self.waiters_that(|waiter| waiter.till == Till::Scanned(at)) {
             let with_it = there.saturating_add(self.growth_of(&waiter.asked, waiter.bytes));
             if self.size_limit_at(at).is_none_or(|limit| with_it <= limit) {
-                self.pass_or_wait(waiter.asked, waiter.bytes);
+                self.pass_or_wait(waiter.asked, waiter.bytes, waiter.rate);
                 continue;
             }
             match on_full {
@@ -442,11 +495,15 @@ impl Disk {
     pub fn seen(&self, wall_us: u64) -> DiskSeen {
         let use_of = |at: usize| {
             let count = &self.counts[at];
-            let written = match at {
-                0 => self.written,
-                _ => count.written().saturating_sub(self.written_before[at]),
+            // a sum is of its peers too, and they write on till it is read: so its rate is over the span between its reads
+            let (written, span_us) = match at {
+                0 => (self.written, wall_us),
+                _ => (
+                    count.written().saturating_sub(self.written_before[at]),
+                    sys::awake_ns().saturating_sub(self.before_ns) / 1000,
+                ),
             };
-            let rate = u128::from(written) * 1_000_000 / u128::from(wall_us.max(1));
+            let rate = u128::from(written) * 1_000_000 / u128::from(span_us.max(1));
             DiskUse {
                 bytes: (!count.owes_scan()).then(|| count.bytes()),
                 rate: u64::try_from(rate).ok(),
@@ -528,6 +585,32 @@ impl Disk {
     }
 }
 
+/// the two nodes that a worktree's mechs run below
+fn nodes_of_tree(base: &Path, tree8: &str) -> [Node; 2] {
+    [
+        Node(base.join("rhachet").join(tree8)),
+        Node(
+            base.join("rhachet.slice")
+                .join(format!("rhachet-{tree8}.slice")),
+        ),
+    ]
+}
+
+/// those two, and the node of each invocation of this worktree that was called from another one, and so is in there. a box may
+/// have any number of other worktrees, and no scan looks through those
+fn all_nodes(of_tree: &[Node], invocations: &Path) -> Vec<Node> {
+    let mut all = of_tree.to_vec();
+    for entry in fs::read_dir(invocations).into_iter().flatten().flatten() {
+        let Some(node) = Told::of(&entry.path()).and_then(|told| told.node) else {
+            continue;
+        };
+        if !all.iter().any(|above| node.starts_with(&above.0)) {
+            all.push(Node(node));
+        }
+    }
+    all
+}
+
 /// `fallocate` that takes room away: to punch a hole, and to cut a part out
 const FREES: u64 = 0x02 | 0x08;
 /// and the one that moves the rest further on
@@ -602,6 +685,7 @@ mod tests {
         Disk {
             counts: [count("own"), count("role"), count("repo")],
             written_before: [0; 3],
+            before_ns: 0,
             size_limit: None,
             rate_limit: None,
             handed: Vec::new(),
@@ -613,13 +697,82 @@ mod tests {
             temp: None,
             waiters: Vec::new(),
             scan: None,
-            nodes: Vec::new(),
+            nodes: nodes_of_tree(dir, "0a1b2c3d"),
+            invocations: dir.join("invocations"),
             spent_till: 0,
             pause: Timer::new().expect("a timer"),
             written: 0,
             slowed_ns: 0,
             slowed_since: None,
         }
+    }
+
+    #[test]
+    fn a_scan_looks_through_no_other_worktree() {
+        let dir = std::env::temp_dir().join(format!("gate-disk-nodes-{}", sys::own_pid()));
+        let told = dir.join("invocations");
+        fs::create_dir_all(&told).expect("a dir");
+        let base = Path::new("/base");
+        let own = nodes_of_tree(base, "0a1b2c3d");
+        // the third was called by a mech of another worktree, and is in there. whatever else is in there is that one's own
+        let called = base.join("rhachet/ffffffff/a.b/skill=c/11111111-1-1");
+        for (name, node) in [
+            ("one", own[0].0.join("a.b/skill=c/22222222-1-1")),
+            ("two", own[1].0.join("a.b/skill=c/33333333-1-1")),
+            ("three", called.clone()),
+        ] {
+            let node = node.display();
+            let line =
+                format!("invocation\ts\tskill://a\tcall\t-\t-\t-\t-\t5\t{node}\tyes\nbegan\n");
+            fs::write(told.join(name), line).expect("a file");
+        }
+        let mut paths = Vec::new();
+        for node in all_nodes(&own, &told) {
+            paths.push(node.0);
+        }
+        assert_eq!(
+            paths,
+            [
+                base.join("rhachet/0a1b2c3d"),
+                base.join("rhachet.slice/rhachet-0a1b2c3d.slice"),
+                called,
+            ]
+        );
+        fs::remove_dir_all(&dir).expect("gone");
+    }
+
+    /// a write has its room, and waits for its rate. a peer's scan finds no byte of it, and then its rate is paid
+    #[test]
+    fn a_write_that_waits_keeps_its_room_through_a_scan() {
+        let dir = std::env::temp_dir().join(format!("gate-disk-room-{}", sys::own_pid()));
+        fs::create_dir_all(&dir).expect("a dir");
+        let mut disk = disk_in(&dir);
+        disk.size_limit = Some(100);
+        let scan = |disk: &Disk| {
+            let mut scan = disk.counts[0]
+                .scan(1, Some(0), Vec::new)
+                .expect("a scan");
+            assert_eq!(scan.found(), Found::Bytes(0));
+        };
+        let bytes_of = |disk: &Disk| disk.counts.each_ref().map(Count::bytes);
+
+        let room = disk.take(60).expect("room");
+        scan(&disk);
+        assert_eq!(disk.keep(room), Ok(()));
+        assert_eq!(bytes_of(&disk), [60, 60, 60]);
+        // it has all of it, so none is taken anew
+        let room = disk.take(0).expect("room");
+        assert_eq!(disk.keep(room), Ok(()));
+        assert_eq!(bytes_of(&disk), [60, 60, 60]);
+
+        // a peer took that room by then: this one has none in any of the three
+        scan(&disk);
+        let room = disk.take(60).expect("room");
+        scan(&disk);
+        assert!(disk.counts[0].take(50, Some(100)).is_some());
+        assert_eq!(disk.keep(room), Err(0));
+        assert_eq!(bytes_of(&disk), [50, 60, 60]);
+        fs::remove_dir_all(&dir).expect("gone");
     }
 
     #[test]

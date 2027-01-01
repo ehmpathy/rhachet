@@ -132,7 +132,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
 `;
 
 exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy box, and a clone next door when: [t3] a clone of those roles boots then: that is all it is told of them 1`] = `
-"⚡ 4 quarantined by the roles mech quarantine
+"⚡ 4 mechs quarantined
    ├─ skill://repo=.this/role=any/skill=git.crew.poll
    │  ├─ on call · in <tree>
    │  ├─ refused by = rhx

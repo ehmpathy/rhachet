@@ -77,8 +77,8 @@ describe('getAllMechKeysOfInvocation', () => {
     );
     afterAll(() => gate.teardown());
 
-    for (const thisCase of TEST_CASES)
-      when(`[t0] ${thisCase.description}`, () => {
+    for (const [index, thisCase] of TEST_CASES.entries())
+      when(`[t${index}] ${thisCase.description}`, () => {
         then('its keys are the ones that the gate binds it by', async () => {
           const { skill, trigg, role } = thisCase.given;
           const keys = getAllMechKeysOfInvocation(

@@ -129,7 +129,7 @@ export const asMechSockRefusedError = (input: {
               ).join(' ; ')}`,
         more: {
           skill: reply.by,
-          why: `rhx get ${trigg}`,
+          see: `rhx get ${trigg}`,
         },
       });
     }

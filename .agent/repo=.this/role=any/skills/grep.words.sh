@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 ######################################################################
 # .what = print each match of a regex with a few characters around it,
-#         as `path:line: …before MATCH after…`, inside the repo
+#         as `file:line: …before ⟦MATCH⟧ after…`, inside the repo; the file
+#         is its base name alone
 #
 # .why  = a word sweep over dense prose needs each use in its phrase;
 #         grepsafe prints the whole line, and one line here may be 5 kB
@@ -31,7 +32,7 @@ while [[ $# -gt 0 ]]; do
     --after) AFTER="${2:-}"; shift 2 ;;
     --repo | --role | --skill) shift; [[ "${1:-}" != --* && -n "${1:-}" ]] && shift ;;
     --help | -h)
-      sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -48,6 +49,8 @@ done
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 abs="$(realpath -m "$TARGET")"
 [[ "$abs" == "$REPO_ROOT" || "$abs" == "$REPO_ROOT"/* ]] || { echo "✋ ConstraintError: --path leaves the repo: '$TARGET'" >&2; exit 2; }
+[[ -e "$abs" ]] || { echo "✋ ConstraintError: no such path: '$TARGET'" >&2; exit 2; }
+PATTERN="$PATTERN" perl -e 'qr/$ENV{PATTERN}/' 2>/dev/null || { echo "✋ ConstraintError: --pattern is no valid regex: '$PATTERN'" >&2; exit 2; }
 
 # print each match in its phrase; the file's base name alone, since a path is longer than the phrase
 git -C "$REPO_ROOT" ls-files --cached --others --exclude-standard -- "$abs" \

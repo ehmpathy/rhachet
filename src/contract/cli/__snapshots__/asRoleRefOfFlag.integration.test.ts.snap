@@ -1,0 +1,35 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRoleRefOfFlag given: [case1] a tree with two roles of one name, and one of its own when: [t2] two repos have a role of that name then: it is refused, and says how to name one 1`] = `
+"✋ ConstraintError: 2 repos here have a role surfer
+
+{
+  "roles": [
+    "reefco/surfer",
+    "surfshop/surfer"
+  ],
+  "hint": "say which: --role reefco/surfer"
+}"
+`;
+
+exports[`asRoleRefOfFlag given: [case1] a tree with two roles of one name, and one of its own when: [t3] no role has that name then: it is refused with the near ones, bare or whole as typed 1`] = `
+"✋ ConstraintError: no role here is waxr
+
+{
+  "near": [
+    "waxer"
+  ],
+  "hint": "\`rhx list\` shows each role that is linked here"
+}"
+`;
+
+exports[`asRoleRefOfFlag given: [case1] a tree with two roles of one name, and one of its own when: [t3] no role has that name then: it is refused with the near ones, bare or whole as typed 2`] = `
+"✋ ConstraintError: no role here is surfshop/waxr
+
+{
+  "near": [
+    "surfshop/waxer"
+  ],
+  "hint": "\`rhx list\` shows each role that is linked here"
+}"
+`;

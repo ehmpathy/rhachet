@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them then: each one is here 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t0] the verbs are listed then: each one is here 1`] = `
 [
   "rhx get",
   "rhx set",
@@ -25,7 +25,7 @@ exports[`the help of each verb that reads or sets a mech given: [case1] the verb
 ]
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t0] rhx get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t1] rhx get --help then: it is as snapped 1`] = `
 "Usage: rhx get [options] <address>
 
 show what runs at an address, how it went last, and what stops it
@@ -55,7 +55,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t1] rhx set --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t2] rhx set --help then: it is as snapped 1`] = `
 "Usage: rhx set [options] <address>
 
 send an event to a sock, or have one that failed run again
@@ -81,7 +81,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t2] rhx del --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t3] rhx del --help then: it is as snapped 1`] = `
 "Usage: rhx del [options] <address>
 
 be told no more of an event that failed
@@ -103,7 +103,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t3] rhx roles skills get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t4] rhx roles skills get --help then: it is as snapped 1`] = `
 "Usage: rhx roles skills get [options]
 
 each skill, by role, and which of them are keepers
@@ -119,7 +119,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t4] rhx roles skills keepers get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t5] rhx roles skills keepers get --help then: it is as snapped 1`] = `
 "Usage: rhx roles skills keepers get [options]
 
 each keeper, why it is one, and what it uses against its limits
@@ -135,7 +135,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t5] rhx roles skills keepers del --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t6] rhx roles skills keepers del --help then: it is as snapped 1`] = `
 "Usage: rhx roles skills keepers del [options]
 
 end at once, with no plan first, what one keeper, named by --skill, keeps up, till its next call
@@ -151,7 +151,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t6] rhx roles triggs get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t7] rhx roles triggs get --help then: it is as snapped 1`] = `
 "Usage: rhx roles triggs get [options]
 
 each skill that runs on an event of the brain, or on a schedule, or on a stream of events
@@ -168,7 +168,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t7] rhx roles triggs hooks get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t8] rhx roles triggs hooks get --help then: it is as snapped 1`] = `
 "Usage: rhx roles triggs hooks get [options]
 
 each skill that runs on an event of the brain
@@ -185,7 +185,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t8] rhx roles triggs crons get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t9] rhx roles triggs crons get --help then: it is as snapped 1`] = `
 "Usage: rhx roles triggs crons get [options]
 
 each skill that runs on a schedule
@@ -202,7 +202,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t9] rhx roles triggs socks get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t10] rhx roles triggs socks get --help then: it is as snapped 1`] = `
 "Usage: rhx roles triggs socks get [options]
 
 each skill that runs on a stream of events
@@ -219,7 +219,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t10] rhx roles triggs socks event get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t11] rhx roles triggs socks event get --help then: it is as snapped 1`] = `
 "Usage: rhx roles triggs socks event get [options]
 
 the latest events of a sock
@@ -242,7 +242,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t11] rhx roles triggs socks event set --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t12] rhx roles triggs socks event set --help then: it is as snapped 1`] = `
 "Usage: rhx roles triggs socks event set [options]
 
 send an event to a sock
@@ -265,7 +265,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t12] rhx roles triggs socks event del --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t13] rhx roles triggs socks event del --help then: it is as snapped 1`] = `
 "Usage: rhx roles triggs socks event del [options]
 
 be told no more of an event that failed
@@ -284,7 +284,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t13] rhx roles mech cost --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t14] rhx roles mech cost --help then: it is as snapped 1`] = `
 "Usage: rhx roles mech cost [options]
 
 what each skill used, beside its budget, and which budgets to change
@@ -304,7 +304,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t14] rhx roles mech statistics --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t15] rhx roles mech statistics --help then: it is as snapped 1`] = `
 "Usage: rhx roles mech statistics [options]
 
 who spent the most, and what the watch itself cost
@@ -322,7 +322,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t15] rhx roles mech ledger --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t16] rhx roles mech ledger --help then: it is as snapped 1`] = `
 "Usage: rhx roles mech ledger [options]
 
 each invocation on record, the newest last
@@ -346,7 +346,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t16] rhx roles mech quarantine get --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t17] rhx roles mech quarantine get --help then: it is as snapped 1`] = `
 "Usage: rhx roles mech quarantine get [options]
 
 which are quarantined, why, since when, and how to lift each
@@ -365,7 +365,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t17] rhx roles mech quarantine set --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t18] rhx roles mech quarantine set --help then: it is as snapped 1`] = `
 "Usage: rhx roles mech quarantine set [options]
 
 refuse a skill, a trigg, or a skill on a trigg, till it is lifted
@@ -386,7 +386,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t18] rhx roles mech quarantine del --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t19] rhx roles mech quarantine del --help then: it is as snapped 1`] = `
 "Usage: rhx roles mech quarantine del [options]
 
 lift each that fits the flags, and clear its strikes; with no flag, every one
@@ -406,7 +406,7 @@ example
 "
 `;
 
-exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t19] rhx roles mech quarantine snooze --help then: it is as snapped 1`] = `
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t20] rhx roles mech quarantine snooze --help then: it is as snapped 1`] = `
 "Usage: rhx roles mech quarantine snooze [options]
 
 quiet the reminder at each stop for a while, once someone is on it; it stays quarantined

@@ -5,3 +5,23 @@ exports[`hooks.dispatch/tell.sh given: [case1] a word for the brain alone when: 
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
+
+exports[`hooks.dispatch/tell.sh given: [case6] notices that no one is to hear, or that never come when: [t2] they hang then: the stop goes on, and the person is told why there are none 1`] = `
+{
+  "systemMessage": "👉 no one knows what the mechs here had to tell, since the program that looks for it was killed, as it is after 3s. each budget binds as ever, and the next stop looks again
+",
+}
+`;
+
+exports[`hooks.dispatch/tell.sh given: [case6] notices that no one is to hear, or that never come when: [t4] they hang at a boot then: the boot goes on, and the brain is told 1`] = `
+"aloha
+👉 no one knows what the mechs here had to tell, since the program that looks for it was killed, as it is after 3s. each budget binds as ever, and the next stop looks again
+"
+`;
+
+exports[`hooks.dispatch/tell.sh given: [case6] notices that no one is to hear, or that never come when: [t5] their program breaks then: the stop goes on, and the person is told how it ended 1`] = `
+{
+  "systemMessage": "👉 no one knows what the mechs here had to tell, since the program that looks for it ended with exit 1. each budget binds as ever, and the next stop looks again
+",
+}
+`;

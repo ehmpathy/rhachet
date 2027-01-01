@@ -16,6 +16,32 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
 "
 `;
 
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t0] it is called three times then: the first two say how near it is, and refuse no call yet 1`] = `
+"✋ ConstraintError: nap.long was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=nap.long
+   ├─ trigg = call
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t0] it is called three times then: the first two say how near it is, and refuse no call yet 2`] = `
+"✋ ConstraintError: nap.long was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=nap.long
+   ├─ trigg = call
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 2 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
 exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t1] it is called once more then: it is refused, exit 2, and never starts 1`] = `
 "✋ ConstraintError: nap.long is quarantined
    ├─ skill = skill://repo=.this/role=any/skill=nap.long
@@ -38,7 +64,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
 "🔭 get skill://repo=.this/role=any/skill=nap.long
    └─ triggs
       └─ call · quarantined · last refused, <age> ago
-         └─ quarantined
+         └─ its quarantine
             ├─ on call · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
             ├─ why = 3 strikes in 1h

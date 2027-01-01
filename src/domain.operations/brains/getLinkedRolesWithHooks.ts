@@ -70,8 +70,8 @@ export const getLinkedRolesWithHooks = async (
     roleSlug: string;
 
     /**
-     * the layer that faulted: `load`, its package won't import · `use`, its registry can't be
-     *   read · `find`, the registry was read, and names no such role
+     * the layer that faulted: `load`, its package won't import · `use`, its registry, or the
+     *   files of a role of this repo, can't be read · `find`, the registry was read, and names no such role
      */
     phase: 'load' | 'use' | 'find';
     error: Error;
@@ -295,7 +295,7 @@ export const getLinkedRolesWithHooks = async (
   errors.push(
     ...repoThis.errors
       .filter((one) => isWanted(one.roleSlug))
-      .map((one) => ({ ...one, phase: 'load' as const })),
+      .map((one) => ({ ...one, phase: 'use' as const })),
   );
 
   // what the repo's bans left out of these roles

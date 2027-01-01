@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechKeeperShutText shut by a \`keepers del\`, or by an init 1`] = `
+"✋ ConstraintError: tide.feed was interrupted, since its box was shut
+   ├─ skill = skill://repo=.this/role=any/skill=tide.feed
+   ├─ trigg = call
+   ├─ shut by = keepers del, or an init that found it gone
+   ├─ strike = none
+   └─ solve = run tide.feed again, and it starts in a new box
+"
+`;
+
+exports[`asMechKeeperShutText shut by a quarantine whose text can’t be read 1`] = `
+"✋ ConstraintError: tide.feed was interrupted, since its box was shut
+   ├─ skill = skill://repo=.this/role=any/skill=tide.feed
+   ├─ trigg = call
+   ├─ shut by = a quarantine
+   ├─ strike = none
+   └─ solve = see it with rhx roles mech quarantine get
+"
+`;

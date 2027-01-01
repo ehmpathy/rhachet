@@ -31,14 +31,12 @@ export const asBoxCpuRise = (input: {
             ]
           : [],
       )
-      .sort((a, b) => a.at - b.at || a.cpu - b.cpu);
+      // by the node's own count, which only rises. the box's clock may be set back, and puts a later look first then
+      .sort((a, b) => a.cpu - b.cpu || a.at - b.at);
     const [first] = points;
     const last = points.at(-1);
     if (!first || !last) return [];
-
-    // a box's clock that was set back puts a later look first. a server never burned less than naught
-    const cpu = Math.max(0, last.cpu - first.cpu);
-    return [{ span: last.at - first.at, cpu }];
+    return [{ span: last.at - first.at, cpu: last.cpu - first.cpu }];
   });
   const rates = rises.flatMap(({ span, cpu }) =>
     span >= SPAN_LEAST_MS ? [cpu / span] : [],

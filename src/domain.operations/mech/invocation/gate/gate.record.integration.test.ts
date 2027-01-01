@@ -16,6 +16,7 @@ import { asQuantCount } from '@src/infra/quant/asQuantCount';
 import type { IsoQuant } from '@src/infra/quant/IsoQuant';
 
 import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
 import {
   existsSync,
   mkdirSync,
@@ -461,6 +462,7 @@ describe('mech.gate record', () => {
         });
         await getUntilSo(() => existsSync(join(gate.repo.gitroot, 'up')));
         child.kill('SIGKILL');
+        await once(child, 'exit');
         gate.setPeer('exit 1');
         await gate.invoke({ does: 'exit 0' });
         await said;
@@ -563,7 +565,42 @@ describe('mech.gate record', () => {
     });
   });
 
-  given('[case8] a skill that calls a skill', () => {
+  given('[case8] a rate of cpu that is spent', () => {
+    const gate = useGateOf(
+      'gate-record-rate',
+      "{ time: { wall: PT1M }, iron: { cpu: { rate: 'CORE 0.2' } } }",
+    );
+
+    /** that many spin for 2 s, and then it says what the kernel has of its own node */
+    const getCountsOf = async (input: { spinners: number }) => {
+      const { stdout } = await gate.invoke({
+        does: [
+          `for i in $(seq ${input.spinners}); do timeout 2 bash -c 'while :; do :; done' & done; wait`,
+          'node=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)',
+          'grep "^some" $node/cpu.pressure; grep throttled_usec $node/cpu.stat',
+        ].join('\n'),
+      });
+      return {
+        pressureMs: Number(/total=(\d+)/.exec(stdout)?.[1]) / 1000,
+        throttledMs: Number(/throttled_usec (\d+)/.exec(stdout)?.[1]) / 1000,
+        byBoxMs: msOf(reportOf(gate.getAllRecords().at(-1)).slowed.byBox),
+      };
+    };
+
+    // the kernel has a wait for the rate as pressure too, so the box is blamed for what is left of that alone. how much of each
+    // there is depends on who else is on this box
+    for (const [index, spinners] of [1, 4].entries())
+      when(`[t${index}] with ${spinners} at it`, () => {
+        then('that wait is not put down to the box', async () => {
+          const counts = await getCountsOf({ spinners });
+          expect(counts.throttledMs).toBeGreaterThan(0);
+          const left = Math.max(0, counts.pressureMs - counts.throttledMs);
+          expect(counts.byBoxMs).toBeLessThanOrEqual(left + 100);
+        });
+      });
+  });
+
+  given('[case9] a skill that calls a skill', () => {
     const gate = useGateWith('gate-record-nest', {});
     when('[t0] both end', () => {
       then('each has its record; the sums are of its invoker', async () => {

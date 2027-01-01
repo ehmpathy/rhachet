@@ -20,7 +20,7 @@ const genProgram = (input: {
   brains: BrainRepl[];
   hooks?: RoleHooksOnDispatch;
 }): Command => {
-  const program = new Command();
+  const program = new Command().name('rhachet');
   invokeAsk(
     { program },
     genMockContextConfigOfUsage({
@@ -38,6 +38,11 @@ const genProgram = (input: {
 };
 
 describe('invokeAsk (integration)', () => {
+  /**
+   * .mock = a brain that notes what it is asked, and answers one word
+   * .why = a real one costs credit, and a run that ci makes may have none
+   * .real = invokeAct.integration.test.ts asks a real one, on the live brain flag
+   */
   const brainAsk = jest.fn().mockResolvedValue('mock response');
   const brain = {
     repo: 'mock',
@@ -63,8 +68,8 @@ describe('invokeAsk (integration)', () => {
   beforeAll(() => process.chdir(EXAMPLE_REPO));
   afterAll(() => process.chdir(originalCwd));
 
-  given('a program with a role and a brain', () => {
-    when('a valid role and prompt are given', () => {
+  given('[case1] a program with a role and a brain', () => {
+    when('[t0] a valid role and prompt are given', () => {
       then('the brain is asked, with the prompt', async () => {
         await genProgram({ brains: [brain] }).parseAsync(
           ['ask', '--role', 'echoer', '--ask', 'hello world'],
@@ -79,7 +84,7 @@ describe('invokeAsk (integration)', () => {
       });
     });
 
-    when('the role is not in any registry', () => {
+    when('[t1] the role is not in any registry', () => {
       then('it is refused, by name', async () => {
         const error = await getError(() =>
           genProgram({ brains: [brain] }).parseAsync(
@@ -92,7 +97,7 @@ describe('invokeAsk (integration)', () => {
       });
     });
 
-    when('no prompt is given', () => {
+    when('[t2] no prompt is given', () => {
       then('it is refused, and names --ask', async () => {
         const error = await getError(() =>
           genProgram({ brains: [brain] }).parseAsync(
@@ -106,12 +111,12 @@ describe('invokeAsk (integration)', () => {
     });
 
     // an ask names no skill; `act` does
-    for (const [flag, value] of [
-      ['--skill', 'echo'],
-      ['--attempts', '3'],
-      ['--concurrency', '2'],
+    for (const [at, flag, value] of [
+      ['t3', '--skill', 'echo'],
+      ['t4', '--attempts', '3'],
+      ['t5', '--concurrency', '2'],
     ] as const) {
-      when(`${flag} is given`, () => {
+      when(`[${at}] ${flag} is given`, () => {
         then('it is refused as an unknown option', async () => {
           const error = await getError(() =>
             genProgram({ brains: [brain] }).parseAsync(
@@ -127,8 +132,8 @@ describe('invokeAsk (integration)', () => {
     }
   });
 
-  given('a program with an onInvokeAskInput hook', () => {
-    when('a prompt is given', () => {
+  given('[case2] a program with an onInvokeAskInput hook', () => {
+    when('[t0] a prompt is given', () => {
       then('the brain is asked what the hook made of it', async () => {
         await genProgram({
           brains: [brain],
@@ -147,8 +152,8 @@ describe('invokeAsk (integration)', () => {
     });
   });
 
-  given('a program with no brains', () => {
-    when('a valid role and prompt are given', () => {
+  given('[case3] a program with no brains', () => {
+    when('[t0] a valid role and prompt are given', () => {
       then('it is refused, since no brain is there', async () => {
         const error = await getError(() =>
           genProgram({ brains: [] }).parseAsync(
@@ -162,8 +167,8 @@ describe('invokeAsk (integration)', () => {
     });
   });
 
-  given('a program with ask', () => {
-    when('its help is asked', () => {
+  given('[case4] a program with ask', () => {
+    when('[t0] its help is asked', () => {
       then('it lists what ask takes, and no option it once had', () => {
         const help = genProgram({ brains: [brain] })
           .commands.find((command) => command.name() === 'ask')!

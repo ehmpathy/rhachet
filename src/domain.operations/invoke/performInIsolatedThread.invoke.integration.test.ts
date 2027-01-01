@@ -26,7 +26,7 @@ describe('performInIsolatedThread', () => {
   beforeAll(() => process.chdir(EXAMPLE_REPO));
   afterAll(() => process.chdir(originalCwd));
 
-  given('a simple demo config', () => {
+  given('[case1] a simple demo config', () => {
     const optsBase = {
       config: path.join(EXAMPLE_REPO, 'example.rhachet.use.ts'),
       skill: 'echo',
@@ -34,7 +34,7 @@ describe('performInIsolatedThread', () => {
       input: '{"ask":"do it"}',
     };
 
-    when('asked to perform a skill registered in the config', () => {
+    when('[t0] asked to perform a skill registered in the config', () => {
       const result = useThen('it exits 0', async () => {
         const outcome = await performInIsolatedThread({
           opts: { ...optsBase, attempt: 1 },
@@ -58,7 +58,7 @@ describe('performInIsolatedThread', () => {
     });
 
     when(
-      'asked to perform a skill registered in the config with 100 peer attempts',
+      '[t1] asked to perform a skill registered in the config with 100 peer attempts',
       () => {
         then('it exits 0, with padded observable prefixes', async () => {
           const outcome = await performInIsolatedThread({
@@ -72,7 +72,7 @@ describe('performInIsolatedThread', () => {
     );
 
     when(
-      'asked to perform a skill registered in the config on attempt number 3',
+      '[t2] asked to perform a skill registered in the config on attempt number 3',
       () => {
         then('it exits 0, with its own prefix', async () => {
           const outcome = await performInIsolatedThread({
@@ -85,7 +85,7 @@ describe('performInIsolatedThread', () => {
       },
     );
 
-    when('asked to perform a skill the role does not have', () => {
+    when('[t3] asked to perform a skill the role does not have', () => {
       then('it exits 1, never 0', async () => {
         const outcome = await performInIsolatedThread({
           opts: { ...optsBase, skill: 'notreal', attempt: 1 },

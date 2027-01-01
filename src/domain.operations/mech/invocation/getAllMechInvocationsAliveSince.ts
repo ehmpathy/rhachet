@@ -8,6 +8,7 @@ import {
 import { getHostUptimeMsOrNull } from '@src/infra/host/getHostUptimeMsOrNull';
 
 import { getAllMechInvocationsAlive } from './getAllMechInvocationsAlive';
+import { getOneMechInvocationAgeMs } from './getOneMechInvocationAgeMs';
 
 /**
  * .what = an invocation that is alive: what it runs, on what, for whom, and since when
@@ -34,9 +35,12 @@ export const getAllMechInvocationsAliveSince = (
   input: { now: IsoTimeStamp },
   context: { runtime: string | null },
 ): MechInvocationAliveSince[] => {
+  const alive = getAllMechInvocationsAlive(context);
+
+  // read once they are, so none of them can have begun after it
   const uptimeMs = getHostUptimeMsOrNull();
   const nowMs = toMillisecondsSinceEpoch(input.now);
-  return getAllMechInvocationsAlive(context)
+  return alive
     .sort((a, b) => toMilliseconds(a.born) - toMilliseconds(b.born))
     .flatMap(({ born, slug, skill, trigg, invoke, trigg8, clone }) => [
       {
@@ -50,7 +54,7 @@ export const getAllMechInvocationsAliveSince = (
           uptimeMs === null
             ? null
             : asIsoTimeStamp(
-                new Date(nowMs - Math.max(0, uptimeMs - toMilliseconds(born))),
+                new Date(nowMs - getOneMechInvocationAgeMs({ born, uptimeMs })),
               ),
       },
     ]);

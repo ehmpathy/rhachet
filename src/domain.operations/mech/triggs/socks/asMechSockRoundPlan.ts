@@ -15,7 +15,10 @@ export interface MechSockPairDue {
   since: IsoTimeStamp;
 }
 
-/** how many more may start at each width, by its name; null where there is no limit, as where it is absent */
+/**
+ * .what = how many more may start at each width, by its name; null where there is no limit, as where it is absent
+ * .note = under 0 where more were started than there was room for. so one of those that gives its place back frees none
+ */
 export type MechRoomFree = Record<string, number | null>;
 
 /**
@@ -42,7 +45,7 @@ export const asMechSockRoundPlan = <TPair extends MechSockPairDue>(input: {
     start.push(pair);
     for (const width of pair.widths) {
       const left = free[width];
-      if (typeof left === 'number') free[width] = Math.max(0, left - 1);
+      if (typeof left === 'number') free[width] = left - 1;
     }
   };
   for (const pair of input.pairs) if (pair.waitsFor === 'naught') begin(pair);
@@ -53,7 +56,7 @@ export const asMechSockRoundPlan = <TPair extends MechSockPairDue>(input: {
         toMillisecondsSinceEpoch(a.since) - toMillisecondsSinceEpoch(b.since),
     );
   for (const pair of waiters) {
-    const short = pair.widths.find((width) => free[width] === 0);
+    const short = pair.widths.find((width) => (free[width] ?? 1) <= 0);
     if (short !== undefined) {
       wait.push({ pair, short });
       continue;

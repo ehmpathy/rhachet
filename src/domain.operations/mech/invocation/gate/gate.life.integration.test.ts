@@ -3,6 +3,7 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 
+import { once } from 'node:events';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -88,6 +89,7 @@ describe('mech.gate, whose an invocation is', () => {
         });
         await getUntilSo(() => existsSync(up));
         child.kill('SIGKILL');
+        await once(child, 'exit');
         await Promise.all(
           Array.from({ length: 10 }, () => gate.invoke({ does: 'exit 0' })),
         );

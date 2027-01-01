@@ -24,6 +24,7 @@ import { setMechQuarantineMarkerWithinLock } from './setMechQuarantineMarkerWith
 import { setMechQuarantineOrder } from './setMechQuarantineOrder';
 import { setMechQuarantineOrdersUnwritten } from './setMechQuarantineOrdersUnwritten';
 import { setMechQuarantineSnoozed } from './setMechQuarantineSnoozed';
+import { withMechSkillLock } from './withMechSkillLock';
 
 const HELLO = 'skill://repo=.this/role=any/skill=say.hello';
 const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
@@ -166,13 +167,15 @@ describe('a quarantine by hand', () => {
 
   given('[case2] words that would bind naught, or say naught', () => {
     const tree = genTree('refused');
-    for (const [title, of, reason] of [
-      ['neither a skill nor a trigg', {}, 'why'],
-      ['no reason', { skill: HELLO }, null],
-      ['a blank reason', { skill: HELLO }, '  '],
-      ['a cron for one clone', { trigg: 'cron://PT1H', clone: 'c1' }, 'why'],
-    ] as const)
-      when(`it is set with ${title}`, () => {
+    for (const [index, [title, of, reason]] of (
+      [
+        ['neither a skill nor a trigg', {}, 'why'],
+        ['no reason', { skill: HELLO }, null],
+        ['a blank reason', { skill: HELLO }, '  '],
+        ['a cron for one clone', { trigg: 'cron://PT1H', clone: 'c1' }, 'why'],
+      ] as const
+    ).entries())
+      when(`[t${index}] it is set with ${title}`, () => {
         then('it is refused, and the fix is named', async () => {
           const error = await getError(set(tree, of, { reason }));
           expect(error.constructor.name).toEqual('ConstraintError');
@@ -406,6 +409,16 @@ describe('a quarantine by hand', () => {
       then('it waits in ram, and binds from there', () => {
         expect(set0.done.marker.kind).toEqual('unwritten');
         expect(set0.refusals).toEqual([
+          ['unwritten', reachOf({ skill: HELLO, trigg: 'call' })],
+        ]);
+      });
+      then('a retry passes it by while a peer is at that skill', async () => {
+        const of = { skill: HELLO, of: 'tree' as const, tree };
+        const done = await withMechSkillLock(of, () =>
+          setMechQuarantineOrdersUnwritten({}, { tree }),
+        );
+        expect(done).toEqual([]);
+        expect(getAllRefusals(tree, { skill: HELLO })).toEqual([
           ['unwritten', reachOf({ skill: HELLO, trigg: 'call' })],
         ]);
       });

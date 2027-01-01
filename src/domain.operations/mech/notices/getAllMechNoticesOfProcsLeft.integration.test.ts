@@ -49,18 +49,21 @@ describe('getAllMechNoticesOfProcsLeft', () => {
       scene.shell.kill();
       for (const pid of [scene.short, scene.long]) process.kill(pid, 'SIGKILL');
     });
-    const findOf = (pid: number) =>
-      getAllMechNoticesOfProcsLeft(scene.look).find(({ about }) =>
-        about.startsWith(`${pid} `),
-      );
-
     when('[t0] it stops', () => {
-      // the walk of the process table is asked for once, and each then reads its answer
-      const stopped = useThen('it stops', async () => ({
-        short: findOf(scene.short),
-        long: findOf(scene.long),
-        again: findOf(scene.short),
-      }));
+      // one walk of the process table names both, and a second says whether a name stays the same
+      const stopped = useThen('it stops', async () => {
+        const [first, second] = [
+          getAllMechNoticesOfProcsLeft(scene.look),
+          getAllMechNoticesOfProcsLeft(scene.look),
+        ];
+        const findOf = (notices: typeof first, pid: number) =>
+          notices.find(({ about }) => about.startsWith(`${pid} `));
+        return {
+          short: findOf(first, scene.short),
+          long: findOf(first, scene.long),
+          again: findOf(second, scene.short),
+        };
+      });
       then('the person is told of each, and of how to end it', () => {
         const fact = stopped.short;
         expect(fact).toMatchObject({

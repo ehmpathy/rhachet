@@ -7,7 +7,8 @@ import { getUntilSo } from '@src/.test/infra/getUntilSo';
 import { asMechBudgetAmount } from '@src/domain.operations/mech/budget/asMechBudgetAmount';
 
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, rmdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 jest.setTimeout(120_000);
 
@@ -159,6 +160,28 @@ describe('mech.gate, where a tool of the box moves what a skill started', () => 
         expect(toMilliseconds(wall)).toBeLessThan(20_000);
         const pid = Number(/^pid (\d+)$/m.exec(text)?.[1]);
         await getUntilSo(() => !existsSync(`/proc/${pid}`));
+      });
+    });
+  });
+
+  given('[case3] nodes that are made and removed', () => {
+    when('[t0] one comes after another', () => {
+      then('each has a greater number, and none has one twice', async () => {
+        // the nodes of this repo are there while an invocation is, and this person may make others in them
+        const { said } = gate.start({ skill: HELLO, does: 'sleep 47' });
+        await getUntilSo(() => gate.getAllPids().length > 0);
+        const numbers = Array.from({ length: 500 }, () => {
+          const node = join(gate.nodes, `sample-${randomUUID()}`);
+          mkdirSync(node);
+          const { ino } = statSync(node, { bigint: true });
+          rmdirSync(node);
+          return ino;
+        });
+        for (const pid of gate.getAllPids()) process.kill(pid, 'SIGKILL');
+        await said;
+        const pairs = numbers.slice(1).entries();
+        for (const [at, ino] of pairs)
+          expect(ino).toBeGreaterThan(numbers[at] ?? ino);
       });
     });
   });

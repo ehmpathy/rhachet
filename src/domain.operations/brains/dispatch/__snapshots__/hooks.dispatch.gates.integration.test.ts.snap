@@ -32,7 +32,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
 "
 `;
 
-exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t0] a guard declared under triggs is past it then: the call is denied, in our words, with what would pass 1`] = `
+exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t1] a guard declared under triggs is past it then: the call is denied, in our words, with what would pass 1`] = `
 "
 🪨 run solid skill repo=.this/role=any/skill=say.hello
    └─ ✋ blocked by constraints
@@ -64,7 +64,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
 "
 `;
 
-exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t1] a plain hook is past it, beside a peer then: the event goes on with 201, and the peer was heard 1`] = `
+exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t2] a plain hook is past it, beside a peer then: the event goes on with 201, and the peer was heard 1`] = `
 "🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/say.hello.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
 "
 `;

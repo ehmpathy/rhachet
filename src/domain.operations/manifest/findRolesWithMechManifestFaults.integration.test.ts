@@ -14,39 +14,42 @@ const PER = {
 const EVERY_HOUR = 'rhx get cron://PT1H --output echo';
 
 /**
- * .what = the faults of a package of two roles: a surfer with this `mech`, and a coach whose skill is
- *   sound; the surfer has the skills `tide.guard` and `wax.board`
+ * .what = a package of two roles: a surfer with this `mech`, and a coach whose skill is sound; the
+ *   surfer has the skills `tide.guard` and `wax.board`
  */
-const findIn = (input: {
+const genRegistryOf = (input: {
   mech: RoleMechManifest;
   files?: Record<string, string>;
 }) => {
   const dir = genTempDir({ slug: 'mech-faults' });
-  return findRolesWithMechManifestFaults({
-    registry: genSampleRegistryOfPackage({
-      dir,
-      roles: [
-        genSampleRoleOfPackage({
-          dir,
-          slug: 'surfer',
-          files: {
-            'skills/tide.guard.sh': '#!/usr/bin/env bash\n',
-            'skills/wax.board.sh': '#!/usr/bin/env bash\n',
-            ...input.files,
-          },
-          role: { mech: input.mech },
-        }),
-        genSampleRoleOfPackage({
-          dir,
-          slug: 'coach',
-          files: { 'skills/say.hello.sh': '#!/usr/bin/env bash\n' },
-          role: { mech: { budget: PER } },
-        }),
-      ],
-    }),
-    rhachet: { version: '1.0.0' },
+  return genSampleRegistryOfPackage({
+    dir,
+    roles: [
+      genSampleRoleOfPackage({
+        dir,
+        slug: 'surfer',
+        files: {
+          'skills/tide.guard.sh': '#!/usr/bin/env bash\n',
+          'skills/wax.board.sh': '#!/usr/bin/env bash\n',
+          ...input.files,
+        },
+        role: { mech: input.mech },
+      }),
+      genSampleRoleOfPackage({
+        dir,
+        slug: 'coach',
+        files: { 'skills/say.hello.sh': '#!/usr/bin/env bash\n' },
+        role: { mech: { budget: PER } },
+      }),
+    ],
   });
 };
+
+const findIn = (input: { registry: ReturnType<typeof genRegistryOf> }) =>
+  findRolesWithMechManifestFaults({
+    registry: input.registry,
+    rhachet: { version: '1.0.0' },
+  });
 
 const CASES_SOUND: { description: string; mech: RoleMechManifest }[] = [
   { description: 'a default for each skill', mech: { budget: PER } },
@@ -227,8 +230,9 @@ describe('findRolesWithMechManifestFaults (integration)', () => {
   given('[case1] a role that is sound', () => {
     CASES_SOUND.forEach(({ description, mech }, index) =>
       when(`[t${index}] ${description}`, () => {
+        const registry = genRegistryOf({ mech });
         then('it has no fault', () => {
-          expect(findIn({ mech })).toEqual([]);
+          expect(findIn({ registry })).toEqual([]);
         });
       }),
     );
@@ -237,8 +241,9 @@ describe('findRolesWithMechManifestFaults (integration)', () => {
   given('[case2] a role with one fault', () => {
     CASES_FAULT.forEach(({ description, mech, place, what }, index) =>
       when(`[t${index}] ${description}`, () => {
+        const registry = genRegistryOf({ mech });
         then('it is named once, by its place, with what to do', () => {
-          const [found, ...others] = findIn({ mech });
+          const [found, ...others] = findIn({ registry });
           expect(others).toEqual([]);
           expect(found?.role).toEqual('surfer');
           expect(found?.place).toEqual(place);
@@ -249,12 +254,13 @@ describe('findRolesWithMechManifestFaults (integration)', () => {
   });
 
   given('[case3] a mech.yml that a person wrote', () => {
+    const registry = genRegistryOf({
+      mech: { budget: PER },
+      files: { 'mech.yml': 'budget:\n  per:\n' },
+    });
     when('[t0] the build has a `mech` too', () => {
       then('the file is named, since it ships to no one', () => {
-        const [found, ...others] = findIn({
-          mech: { budget: PER },
-          files: { 'mech.yml': 'budget:\n  per:\n' },
-        });
+        const [found, ...others] = findIn({ registry });
         expect(others).toEqual([]);
         expect(found?.place).toEqual('mech.yml');
         expect(found?.what).toContain('written by hand');
@@ -263,21 +269,17 @@ describe('findRolesWithMechManifestFaults (integration)', () => {
   });
 
   given('[case4] a file under `skills/` that can not run', () => {
+    const dir = genTempDir({ slug: 'mech-faults-notes' });
+    const role = genSampleRoleOfPackage({
+      dir,
+      slug: 'surfer',
+      files: { 'briefs/tide.md': '# tide\n' },
+      role: { skills: { dirs: { uri: `${dir}/roles/surfer/briefs` } } },
+    });
+    const registry = genSampleRegistryOfPackage({ dir, roles: [role] });
     when('[t0] no budget reaches it', () => {
       then('it is no fault, since it is no skill', () => {
-        const dir = genTempDir({ slug: 'mech-faults-notes' });
-        const role = genSampleRoleOfPackage({
-          dir,
-          slug: 'surfer',
-          files: { 'briefs/tide.md': '# tide\n' },
-          role: { skills: { dirs: { uri: `${dir}/roles/surfer/briefs` } } },
-        });
-        expect(
-          findRolesWithMechManifestFaults({
-            registry: genSampleRegistryOfPackage({ dir, roles: [role] }),
-            rhachet: { version: '1.0.0' },
-          }),
-        ).toEqual([]);
+        expect(findIn({ registry })).toEqual([]);
       });
     });
   });

@@ -117,7 +117,7 @@ export const execMechGetVerb = async (input: {
           ...(seen.length > 0
             ? [
                 {
-                  text: 'triggs',
+                  text: asMechOfAddress({ address }) ? 'triggs' : 'runs',
                   below: asMechTriggsReadout({ address, seen, now }),
                 },
               ]

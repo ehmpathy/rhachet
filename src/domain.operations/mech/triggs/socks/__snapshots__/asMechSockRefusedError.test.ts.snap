@@ -1,0 +1,72 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechSockRefusedError given: [case1] an event for the tree, that no trigg of the tree takes when: [t0] a clone has a role that reads its sock then: that clone is named, and no init of socks is told 1`] = `
+"✋ ConstraintError: no role of the tree itself reads sock://github.events, and a role of a clone does
+
+{
+  "hint": "send it to a clone that could take it, as --for-clone @:5c1f09aa, or give the tree that role by rhx init",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "tree": "/tree",
+  "could take it": [
+    "@:5c1f09aa"
+  ],
+  "your event": "not kept"
+}"
+`;
+
+exports[`asMechSockRefusedError given: [case1] an event for the tree, that no trigg of the tree takes when: [t1] no clone has one then: the fix is to install it 1`] = `
+"✋ ConstraintError: no socket of github.events is bound in this tree
+
+{
+  "hint": "install the role's socks in this tree: rhx init --mechs socks",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "tree": "/tree",
+  "your event": "not kept"
+}"
+`;
+
+exports[`asMechSockRefusedError given: [case2] an event with no kind, on a sock with a filter when: [t0] it is turned away then: each filter there is named 1`] = `
+"✋ ConstraintError: this event has no kind, and a trigg here filters this sock by kind
+
+{
+  "hint": "give it a kind, a word that says what happened, as \\"kind\\":\\"review\\"",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "filter": [
+    "review|check"
+  ],
+  "your event": "not kept"
+}"
+`;
+
+exports[`asMechSockRefusedError given: [case3] an event whose one skill is quarantined when: [t0] by one of the grove, on every trigg then: the command is the one that lifts it 1`] = `
+"✋ ConstraintError: say.hello is quarantined on sock://github.events
+
+{
+  "hint": "cut the cost, then del with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "skill": [
+    "skill://repo=.this/role=any/skill=say.hello"
+  ],
+  "see": "rhx get sock://github.events",
+  "your event": "not kept"
+}"
+`;
+
+exports[`asMechSockRefusedError given: [case3] an event whose one skill is quarantined when: [t1] someone lifted it since then: it is to be sent again 1`] = `
+"✋ ConstraintError: say.hello is quarantined on sock://github.events
+
+{
+  "hint": "it was lifted since: send it again",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "skill": [
+    "skill://repo=.this/role=any/skill=say.hello"
+  ],
+  "see": "rhx get sock://github.events",
+  "your event": "not kept"
+}"
+`;

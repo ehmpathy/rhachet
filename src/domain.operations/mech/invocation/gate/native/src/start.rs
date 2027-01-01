@@ -23,7 +23,7 @@ use crate::inside::{call_out, exit_told_by, Caller};
 use crate::invoker::Invoker;
 use crate::life::{remove_nodes, slug_of_now, Birth, BoxNow, Life, Reach, UnkeptBy};
 use crate::marker::Marker;
-use crate::output::{kept_text, read_back, Back, Handed, Outs, Stream};
+use crate::output::{kept_text, read_back, Handed, Outs, Stream};
 use crate::place::TreeDir;
 use crate::ready::{keeps_of, ready, Ready};
 use crate::reap::{let_go_of, put_on_record, reap, Owed};
@@ -200,7 +200,10 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     // which files a hook was handed matters to a disk key, and to what a keeper's words are given back to
     if let Way::Join { pid, go } = &way {
         if limits.has_disk() || keeps == Keeps::Up {
-            wait_asleep(*pid, go);
+            wait_asleep(*pid, go).map_err(|_| {
+                remove_nodes(&node);
+                Unable::NoStart
+            })?;
         }
     }
     let mut disk = None;
@@ -325,11 +328,14 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
             words.began(&slug);
             // its file says so after the word: with no such line, no one was told, and that shell is the dispatcher's to run
             life.note(&["began"]);
-            let by_name = kept_text(&slug, &env_of_engines);
+            let by_name;
             let word = match (&disk, &calls, keeps) {
                 (Some(_), Some(calls), _) => Go::Fenced(&calls.path),
                 (_, _, Keeps::Up) => {
-                    handed = Some(Handed::of(pid));
+                    // with no socket of ours it connects to none, and keeps its dispatcher's files
+                    handed = Handed::of(pid, &dir, &slug).ok();
+                    let by = handed.as_ref().map_or(Path::new(""), Handed::path);
+                    by_name = kept_text(&slug, by, &env_of_engines);
                     Go::Kept(&by_name)
                 }
                 _ => Go::Go,
@@ -447,8 +453,8 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     if let Some(tail) = eyes.stderr.take() {
         words.err(&tail.last());
     }
-    if outs.back == Back::Yes && outcome.code != 0 {
-        words.err(&read_back(&slug, Stream::Stderr));
+    if let (Some(into), true) = (&outs.back, outcome.code != 0) {
+        words.err(&read_back(&slug, Stream::Stderr, into));
     }
     let exit = match (kin, outcome.how) {
         (Kin::Peer, How::Ended) => match ask.words {

@@ -7,7 +7,11 @@ import { ContextCli } from '@src/domain.objects/ContextCli';
 
 import { execUpgrade } from './execUpgrade';
 
-// mock dependencies
+/**
+ * .mock = each step that `execUpgrade` calls: the package lookups, the installs, and the links and hooks after them
+ * .why = an install here would change the packages of this repo and of the box, and a step that faults is not made on demand
+ * .real = blackbox/cli/upgrade.acceptance.test.ts, where each step runs as it is
+ */
 jest.mock('./expandRoleSupplierSlugs', () => ({
   expandRoleSupplierSlugs: jest.fn(),
 }));

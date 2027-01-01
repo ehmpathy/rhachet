@@ -68,8 +68,8 @@ describe('getOneGitOperationMidway', () => {
       stdio: 'pipe',
     });
 
-    CASES.forEach(({ begin, over, is }) =>
-      when(`[t0] \`git ${begin.join(' ')}\` stops on a conflict`, () => {
+    CASES.forEach(({ begin, over, is }, index) =>
+      when(`[t${index}] \`git ${begin.join(' ')}\` stops on a conflict`, () => {
         for (const [at, peer] of [
           [root, linked],
           [linked, root],

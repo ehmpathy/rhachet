@@ -129,8 +129,8 @@ describe('hooks.dispatch under bash 3.2', () => {
       { name: 'block', exit: 2 },
       { name: 'ask', exit: 0 },
       { name: 'hang', exit: 124 },
-    ].forEach(({ name, exit }) => {
-      when(`[t-${name}] the ${name} fixture is judged by each bash`, () => {
+    ].forEach(({ name, exit }, index) => {
+      when(`[t${index}] the ${name} fixture is judged by each bash`, () => {
         const verdicts = useBeforeAll(async () => ({
           host: runOnHost({ dir: scene.dir, manifest: `${name}.manifest` }),
           b32: runOnBash32({ dir: scene.dir, manifest: `${name}.manifest` }),

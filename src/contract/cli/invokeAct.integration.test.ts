@@ -20,7 +20,7 @@ import { testerRole } from '../../../.test/assets/example.repo/repo-with-role-wi
 import { invokeAct } from './invokeAct';
 
 describe('invokeAct (integration)', () => {
-  given('a CLI program with invokeAct registered (error handling)', () => {
+  given('[case1] a CLI program with invokeAct registered', () => {
     // create test role with rigid skill schema
     const testRole = new Role({
       slug: 'summarizer',
@@ -60,7 +60,7 @@ describe('invokeAct (integration)', () => {
     });
     invokeAct({ program }, mockContext);
 
-    when('act command is invoked with no brains available', () => {
+    when('[t0] act command is invoked with no brains available', () => {
       then('it throws error about no brains', async () => {
         const args = [
           'act',
@@ -79,7 +79,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('act command is invoked with nonexistent role', () => {
+    when('[t1] act command is invoked with nonexistent role', () => {
       // need brains for this test to reach the role validation logic
       const programWithBrain = new Command();
       programWithBrain.exitOverride();
@@ -119,7 +119,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('act command is invoked with invalid brain format', () => {
+    when('[t2] act command is invoked with invalid brain format', () => {
       // need brains for this test to reach the brain validation logic
       const programWithBrain = new Command();
       programWithBrain.exitOverride(); // prevent process.exit in tests
@@ -162,7 +162,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('act command is invoked with --attempts but no --output', () => {
+    when('[t3] act command is invoked with --attempts but no --output', () => {
       // need brains for this test
       const programWithBrain = new Command();
       programWithBrain.exitOverride(); // prevent process.exit in tests
@@ -205,7 +205,7 @@ describe('invokeAct (integration)', () => {
     });
   });
 
-  given('the example repo, whose brain echoes', () => {
+  given('[case2] the example repo, whose brain echoes', () => {
     const exampleRepo = path.join(TEST_FIXTURE_DIRECTORY, 'example.use.repo');
     const outputDir = path.join(exampleRepo, '.temp', 'invokeAct');
 
@@ -221,7 +221,7 @@ describe('invokeAct (integration)', () => {
     });
 
     const genProgram = (): Command => {
-      const program = new Command();
+      const program = new Command().name('rhachet');
       invokeAct(
         { program },
         genMockContextConfigOfUsage({
@@ -235,7 +235,7 @@ describe('invokeAct (integration)', () => {
       return program;
     };
 
-    when('a rigid skill is asked for with --attempts 3', () => {
+    when('[t0] a rigid skill is asked for with --attempts 3', () => {
       then('each attempt writes an output of its own', async () => {
         const slug = `${Date.now()}.attempts`;
         await genProgram().parseAsync(
@@ -265,7 +265,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('a skill the role does not have is asked for', () => {
+    when('[t1] a skill the role does not have is asked for', () => {
       then('it is refused, by name, before any attempt runs', async () => {
         const error = await getError(() =>
           genProgram().parseAsync(
@@ -289,7 +289,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('its help is asked', () => {
+    when('[t2] its help is asked', () => {
       then('it lists what act takes', () => {
         const help = genProgram()
           .commands.find((command) => command.name() === 'act')!

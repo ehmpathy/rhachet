@@ -55,7 +55,7 @@ describe('getOneMechCallOfAddress', () => {
       command: 'rhx tide.look --today',
     });
 
-    when('one is asked for by its address', () => {
+    when('[t0] one is asked for by its address', () => {
       then('its command is what the manifest runs, of whichever actor', () => {
         const callOf = (address: string): string | null =>
           getOneMechCallOfAddress({ address }, repo);
@@ -64,14 +64,14 @@ describe('getOneMechCallOfAddress', () => {
       });
     });
 
-    when('no manifest has it any more', () => {
+    when('[t1] no manifest has it any more', () => {
       then('there is none', () => {
         const address = repo.addressOf('rhx roles cost --gone');
         expect(getOneMechCallOfAddress({ address }, repo)).toEqual(null);
       });
     });
 
-    when('the address says by itself what it runs', () => {
+    when('[t2] the address says by itself what it runs', () => {
       then('there is none, and no manifest is asked', () => {
         for (const address of [
           'skill://repo=.this/role=any/skill=say.hello',
@@ -81,7 +81,7 @@ describe('getOneMechCallOfAddress', () => {
       });
     });
 
-    when('a report has each of them many times', () => {
+    when('[t3] a report has each of them many times', () => {
       then('each is told once, and one not known is left out', () => {
         expect(
           getAllMechCallNodes(
@@ -103,17 +103,20 @@ describe('getOneMechCallOfAddress', () => {
     const repo = genTree();
     const actors = getActorsRootDir({ repoPath: repo.tree });
 
-    when('there is no actor at all, then a broken one and a stray file', () => {
-      then('there is none, and no fault', () => {
-        const address = repo.addressOf('rhx roles cost --all');
-        expect(getOneMechCallOfAddress({ address }, repo)).toEqual(null);
-        repo.setText({
-          brainDir: repo.brainOf('actor.via.hash=0a1b'),
-          text: 'not a manifest\n',
+    when(
+      '[t0] there is no actor at all, then a broken one and a stray file',
+      () => {
+        then('there is none, and no fault', () => {
+          const address = repo.addressOf('rhx roles cost --all');
+          expect(getOneMechCallOfAddress({ address }, repo)).toEqual(null);
+          repo.setText({
+            brainDir: repo.brainOf('actor.via.hash=0a1b'),
+            text: 'not a manifest\n',
+          });
+          writeFileSync(join(actors, '.gitignore'), '*\n');
+          expect(getOneMechCallOfAddress({ address }, repo)).toEqual(null);
         });
-        writeFileSync(join(actors, '.gitignore'), '*\n');
-        expect(getOneMechCallOfAddress({ address }, repo)).toEqual(null);
-      });
-    });
+      },
+    );
   });
 });

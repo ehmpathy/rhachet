@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asStopWordsJoined a peer that refuses by its own json: each one’s text 1`] = `"{"decision":"block","reason":"a stone is next\\n\\ntests are red","systemMessage":"a task waits"}"`;
+
+exports[`asStopWordsJoined a peer’s word, a crash, and ours: in that order 1`] = `"{"systemMessage":"a task waits\\n\\nit broke\\n\\na keeper is up"}"`;
+
+exports[`asStopWordsJoined a refusal with no reason: it refuses still 1`] = `"{"decision":"block","reason":"a hook refused this stop, and gave no reason"}"`;
+
+exports[`asStopWordsJoined a refusal, and a word for the person: one json has both 1`] = `"{"decision":"block","reason":"mend the typo","systemMessage":"a keeper is up"}"`;
+
+exports[`asStopWordsJoined any other field: of the strongest json alone 1`] = `"{"continue":true,"decision":"block","reason":"red","systemMessage":"one"}"`;
+
+exports[`asStopWordsJoined what is no json, or no object: no word of it, and no throw 1`] = `"{"systemMessage":"a keeper is up"}"`;

@@ -1,5 +1,5 @@
 import { asIsoTimeStamp } from 'iso-time';
-import { given, then, when } from 'test-fns';
+import { given, then, useThen, when } from 'test-fns';
 
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import type { MechQuarantineMarker } from '@src/access/daos/daoMechQuarantineOrder';
@@ -70,7 +70,7 @@ const getText = (input: {
 
 describe('asMechQuarantineRefusedText', () => {
   given('[case1] a call that a quarantine turned away', () => {
-    for (const [title, input] of [
+    const SETS = [
       ['three strikes', { of: 'tree', grounds: { strikes } }],
       [
         'strikes of a keeper’s box',
@@ -102,8 +102,9 @@ describe('asMechQuarantineRefusedText', () => {
         },
       ],
       ['a marker that no one can read', { of: 'tree', grounds: null }],
-    ] as const)
-      when(`it was set by ${title}`, () => {
+    ] as const;
+    for (const [index, [title, input]] of SETS.entries())
+      when(`[t${index}] it was set by ${title}`, () => {
         then('it says who, since when, why, and how to lift it', () => {
           expect(
             getText({
@@ -122,41 +123,44 @@ describe('asMechQuarantineRefusedText', () => {
   });
 
   given('[case2] a quarantine that strikes set, of a package’s skill', () => {
-    const text = getText({
-      of: 'tree',
-      home: { kind: 'package', from: 'surfschool/roles' },
-      grounds: {
-        strikes: strikesOfBox.flatMap((one) => [
-          {
-            ...one,
-            limit: { ...one.limit, from: 'role.per.maximum' as const },
+    when('[t0] the call is refused', () => {
+      const said = useThen('it is put in words', async () => ({
+        text: getText({
+          of: 'tree',
+          home: { kind: 'package', from: 'surfschool/roles' },
+          grounds: {
+            strikes: strikesOfBox.flatMap((one) => [
+              {
+                ...one,
+                limit: { ...one.limit, from: 'role.per.maximum' as const },
+              },
+            ]),
           },
-        ]),
-      },
-    });
-    when('the call is refused', () => {
+        }),
+      }));
+
       then('[g003] it leads with the cost, then the repo, then the del', () => {
         const [cost, repo, del] = [
           'see rhx roles mech cost --skill say.hello',
           'surfschool/roles',
           'rhx roles mech quarantine del --skill',
-        ].flatMap((words) => [text.indexOf(words)]);
+        ].flatMap((words) => [said.text.indexOf(words)]);
         expect(repo).toBeGreaterThan(0);
         expect(cost).toBeGreaterThan(repo ?? 0);
         expect(del).toBeGreaterThan(cost ?? 0);
       });
 
       then('[g003] at its role’s maximum, it names no raise here', () => {
-        expect(text).toContain(
+        expect(said.text).toContain(
           "at its role's maximum already, and that is set in surfschool/roles",
         );
-        expect(text).not.toContain('raise');
+        expect(said.text).not.toContain('raise');
       });
     });
   });
 
   given('[case3] a hook that a quarantine turned away', () => {
-    when('its marker can be read, and when it cannot', () => {
+    when('[t0] its marker can be read, and when it cannot', () => {
       then('the dispatcher is who refused it, and not rhx', () => {
         for (const grounds of [{ reason: 'it loops' }, null])
           expect(
@@ -167,7 +171,7 @@ describe('asMechQuarantineRefusedText', () => {
       });
     });
 
-    when('its address names it by a hash alone', () => {
+    when('[t1] its address names it by a hash alone', () => {
       then('its command is beside it', () => {
         expect(
           getText({

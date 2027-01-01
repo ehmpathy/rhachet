@@ -38,7 +38,7 @@ export interface MechNoticeKindSpec {
 }
 
 const asHeadOfQuarantine = ({ count }: { count: number }): string =>
-  `⚡ ${count} quarantined by the roles mech quarantine`;
+  `⚡ ${asCountText({ count, of: 'mech' })} quarantined`;
 
 /**
  * .what = each kind of notice, whole, in the order they are told (F289)

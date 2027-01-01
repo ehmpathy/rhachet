@@ -86,6 +86,12 @@ exports[`asRoleMechsReadout crons left out before, and hooks asked out now 1`] =
 "
 `;
 
+exports[`asRoleMechsReadout hooks alone, by --mechs hooks 1`] = `
+"🔧 init
+   └─ mechs = hooks
+"
+`;
+
 exports[`asRoleMechsReadout keepers that are gone, and one an engine still has 1`] = `
 "🔧 init
    ├─ mechs = hooks, crons, socks
@@ -116,7 +122,7 @@ exports[`asRoleMechsReadout one that a ban took away, beside one its role took o
    │  └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
    └─ cron://PT1H is forbidden here · 1 left out
       ├─ reason = this box is on battery
-      └─ rhx git.repo.bundle
+      └─ rhachet run --skill="git.repo.bundle"
 "
 `;
 

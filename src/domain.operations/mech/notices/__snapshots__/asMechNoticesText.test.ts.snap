@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`asMechNoticesText given: [case1] facts of more than one kind when: [t0] each is a branch, or a text of its own then: kinds with one head are one section, and texts come last 1`] = `
-"⚡ 2 quarantined by the roles mech quarantine
+"⚡ 2 mechs quarantined
    ├─ director.waits
    │  ├─ why
    │  └─ cure
@@ -16,8 +16,8 @@ exports[`asMechNoticesText given: [case1] facts of more than one kind when: [t0]
 `;
 
 exports[`asMechNoticesText given: [case1] facts of more than one kind when: [t1] each kind is asked for its head then: each has one that counts, or brings its own text 1`] = `
-"quarantine-by-strikes · each-turn · ⚡ 1 quarantined by the roles mech quarantine | ⚡ 2 quarantined by the roles mech quarantine
-quarantine-by-hand · once-per-clone · ⚡ 1 quarantined by the roles mech quarantine | ⚡ 2 quarantined by the roles mech quarantine
+"quarantine-by-strikes · each-turn · ⚡ 1 mech quarantined | ⚡ 2 mechs quarantined
+quarantine-by-hand · once-per-clone · ⚡ 1 mech quarantined | ⚡ 2 mechs quarantined
 quarantine-unwritten · each-turn · ⚡ 1 quarantined till this box restarts, since its disk would not take the marker | ⚡ 2 quarantined till this box restarts, since its disk would not take the marker
 fault · each-turn · ⚡ 1 fault in the manifests of the roles here | ⚡ 2 faults in the manifests of the roles here
 box-cannot-wake · each-turn · ⚡ this box and its triggs | ⚡ this box and its triggs

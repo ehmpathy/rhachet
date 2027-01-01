@@ -2,7 +2,7 @@
 
 exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one that may hang, and a stop hook when: [t0] \`rhx init --hooks\` is run then: it exits 0, and \`rhx get\` lists what runs on that event 1`] = `
 "🔭 get hook://brain.onTool
-   └─ triggs
+   └─ runs
       ├─ skill://repo=.this/role=any/skill=guard.tide · on Bash, before · none on record in the last 7 days
       └─ skill://repo=.this/role=any/skill=guard.reef · on Bash, before · none on record in the last 7 days
 "
@@ -444,7 +444,7 @@ block
    └─ ✋ blocked by constraints
 
 mind the fins
-⚡ 1 quarantined by the roles mech quarantine
+⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=wax.board
       ├─ why = the wax is off
       ├─ set by = a person, by hand
@@ -473,7 +473,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
 `;
 
 exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, answer by json, and hang when: [t1] one hangs at three stops then: each stop tells it, and the third has it quarantined 2`] = `
-"⚡ 1 quarantined by the roles mech quarantine
+"⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=note.slow
       ├─ on hook://brain.onStop · in <tree>
       ├─ refused by = brain.hooks.dispatch
@@ -534,7 +534,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = <how it was paced>
-   └─ solve = have it end sooner in rhachet-roles-surfschool; see rhx roles mech cost --skill shell://repo=surfschool/role=surfer/call=3edddeea
+   └─ solve = in rhachet-roles-surfschool, have it end sooner; see rhx roles mech cost --skill shell://repo=surfschool/role=surfer/call=3edddeea
       └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (\`./node_modules/.bin/rhx guard.wide 2>/dev/null || true\`)
    └─ why = it went past its budget, \`time.wall\`
@@ -566,7 +566,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT5S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT5S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT5S
-   ├─ solve = have it end sooner in rhachet-roles-surfschool; see rhx roles mech cost --skill shell://repo=surfschool/role=surfer/file=skills/guard.reef.sh
+   ├─ solve = in rhachet-roles-surfschool, have it end sooner; see rhx roles mech cost --skill shell://repo=surfschool/role=surfer/file=skills/guard.reef.sh
    │  └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/file=skills/guard.reef.sh --trigg hook://brain.onTool --mode apply

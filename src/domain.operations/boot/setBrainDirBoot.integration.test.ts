@@ -315,11 +315,19 @@ describe('setBrainDirBoot', () => {
 
   given('[case2] a role not linked on disk', () => {
     when('[t0] the brain dir is rendered', () => {
+      const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0' });
+      const repoOfNone = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0b' });
+      const repoOfBoundary = genRepoWithRoles({
+        slug: 'setBrainDirBoot-c2t0c',
+      });
+      writeFileSync(
+        join(repoOfBoundary, '.agent/repo=.this/role=any/briefs/core.md'),
+        BOOT_CACHE_BOUNDARY_LINE,
+      );
+
       then(
         'the rest boot, and that one is named, for who asked and for the clone',
         async () => {
-          const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0' });
-
           const render = await setBrainDirBootOfRepo({
             brainDir: join(repoPath, 'brain'),
             roles: [
@@ -343,11 +351,10 @@ describe('setBrainDirBoot', () => {
       );
 
       then('where each one throws, the brain has a boot still', async () => {
-        const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0b' });
         const render = await setBrainDirBootOfRepo({
-          brainDir: join(repoPath, 'brain'),
+          brainDir: join(repoOfNone, 'brain'),
           roles: [{ repo: 'fixture', role: 'absent', subjects: null }],
-          repoPath,
+          repoPath: repoOfNone,
           scope: { kind: 'repo', actorExid: 'repo=ambient' },
         });
         const bootMd = readFileSync(render.bootMdPath, 'utf8');
@@ -358,15 +365,10 @@ describe('setBrainDirBoot', () => {
       then(
         'one whose brief has the cache boundary boots, with that line set aside and told as a defect',
         async () => {
-          const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c2t0c' });
-          writeFileSync(
-            join(repoPath, '.agent/repo=.this/role=any/briefs/core.md'),
-            BOOT_CACHE_BOUNDARY_LINE,
-          );
           const render = await setBrainDirBootOfRepo({
-            brainDir: join(repoPath, 'brain'),
+            brainDir: join(repoOfBoundary, 'brain'),
             roles: ROLES,
-            repoPath,
+            repoPath: repoOfBoundary,
             scope: { kind: 'repo', actorExid: 'repo=ambient' },
           });
           const bootMd = readFileSync(render.bootMdPath, 'utf8');
@@ -504,12 +506,12 @@ describe('setBrainDirBoot', () => {
     when(
       '[t3] the recorded focus names a subject the spec no longer declares (U1)',
       () => {
+        const repoPath = genSampleRepoWithSubjects({
+          slug: 'setBrainDirBoot-c5t3',
+        });
         then(
           'the role is left out, with the declared subjects named',
           async () => {
-            const repoPath = genSampleRepoWithSubjects({
-              slug: 'setBrainDirBoot-c5t3',
-            });
             const { skipped } = await setBrainDirBootOfRepo({
               brainDir: join(repoPath, 'brain', '.claude'),
               roles: [{ repo: '.this', role: 'any', subjects: ['gone'] }],

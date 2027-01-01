@@ -118,7 +118,7 @@ describe('daoMechLedger', () => {
         },
       );
     });
-    when('[t2] a span begins and ends amid a second', () => {
+    when('[t1] a span begins and ends amid a second', () => {
       then('each is in it by its moment, whole second or not', async () => {
         const [whole, half, next] = [
           asIsoTimeStamp('2026-12-28T10:00:00Z'),
@@ -152,7 +152,7 @@ describe('daoMechLedger', () => {
         daoMechLedger.parts.del({ name: '2026-12-28.jsonl' });
       });
     });
-    when('[t1] a line was cut short, and one is of a kind to come', () => {
+    when('[t2] a line was cut short, and one is of a kind to come', () => {
       then('those are passed over, and one behind a cut is whole', async () => {
         const path = join(dir, '2026-12-30.jsonl');
         appendFileSync(path, '{"kind":"moon","tree":"/a/tree"}\n\n');
@@ -210,7 +210,7 @@ describe('daoMechLedger', () => {
     });
   });
 
-  given('[case5] one invocation, by its name', () => {
+  given('[case4] one invocation, by its name', () => {
     when('[t0] it is on record, twice', () => {
       then('it is found, wherever it ran, and once', async () => {
         const record = genRecord({
@@ -232,7 +232,7 @@ describe('daoMechLedger', () => {
     });
   });
 
-  given('[case6] one of a peer worktree that filled a sum of ours', () => {
+  given('[case5] one of a peer worktree that filled a sum of ours', () => {
     const tree = '/our/tree';
     const scope = { kind: 'tree', tree, tree8: 'beefbeef' } as const;
     const getSlugs = async (
@@ -275,7 +275,7 @@ describe('daoMechLedger', () => {
     });
   });
 
-  given('[case4] what can not be written whole', () => {
+  given('[case6] what can not be written whole', () => {
     when('[t0] a record is past the most', () => {
       then('it is refused, and no part of it lands', async () => {
         const before = daoMechLedger.parts.get.all();

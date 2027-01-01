@@ -169,6 +169,8 @@ impl AsRawFd for Timer {
 // ---- what to wait on ----
 
 pub const READABLE: i16 = libc::POLLIN;
+/// there is room in it for some more
+pub const WRITABLE: i16 = libc::POLLOUT;
 /// how a file of the kernel's own says that it changed
 pub const CHANGED: i16 = libc::POLLPRI;
 

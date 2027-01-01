@@ -46,10 +46,12 @@ export const setMechQuarantineSnoozed = (
       hint: "say who is on it: --reason '<who is on it>'",
     });
   const span = input.span ?? snoozeSpan;
-  if (
-    toMilliseconds(span) <= 0 ||
-    toMilliseconds(span) > toMilliseconds(snoozeMax)
-  )
+  if (toMilliseconds(span) <= 0)
+    throw new ConstraintError('a snooze needs a span longer than none', {
+      for: span,
+      hint: `say how long: --for ${snoozeSpan}`,
+    });
+  if (toMilliseconds(span) > toMilliseconds(snoozeMax))
     throw new ConstraintError(
       `a snooze has a span, of ${asDurationInWords(snoozeMax)} at the most`,
       { for: span, hint: `--for ${snoozeMax}, and snooze it again later` },

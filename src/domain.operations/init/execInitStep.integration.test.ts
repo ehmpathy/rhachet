@@ -95,7 +95,7 @@ describe('execInitStep', () => {
         expect(scene.faults).toEqual([{ step: 'the hooks', error }]);
       });
 
-      then('it is told whole, with its cause, and the echo of the run', () => {
+      then('it is told as a defect, and its error has the cause', () => {
         expect(scene.said[0]).toMatchObject({ cause: error });
         const text = asSaidText({ said: scene.said });
         expect(text).toContain('init went on without');
@@ -113,7 +113,7 @@ describe('execInitStep', () => {
         }),
       );
 
-      then('it is an error by its words, told whole', () => {
+      then('it is told as a defect, and its cause has those words', () => {
         expect(scene.faults).toMatchObject([
           { step: 'the hooks', error: { message: 'the tide' } },
         ]);

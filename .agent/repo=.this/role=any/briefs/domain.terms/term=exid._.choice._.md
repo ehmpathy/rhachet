@@ -59,7 +59,7 @@ each is correct. a reader who meets two deserves the note:
 | a sock event's `exid` | the **publisher** that set the event | `gh:7f3e9a12`, a slack `channel:ts`; one already in the ledger for the same recipient reads `repeat` |
 
 they live on different objects and are **never compared**. the shared word is right — each is
-the id its own external system knows — but neither is a synonym of the other.
+the id its own external system knows — but none is a synonym of another.
 
 ## .an exid is stored verbatim, and validated barely
 

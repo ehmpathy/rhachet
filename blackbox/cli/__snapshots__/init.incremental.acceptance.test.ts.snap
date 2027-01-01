@@ -470,6 +470,15 @@ exports[`rhx init --roles incremental (acceptance) given: [case16] re-add an alr
 "
 `;
 
+exports[`rhx init --roles incremental (acceptance) given: [case18] \`--help\` documents the incremental sigils when: [t0] \`init --help\` then: the --hooks and --mechs help blocks match a snapshot 1`] = `
+"  --hooks [brains...]  which brains to install hooks for; no longer needed
+                       without a name, since every init installs them
+  --mechs <kinds>      which kinds of mech this init is for: hooks, crons,
+                       socks. -crons leaves crons out till an init names them
+                       again
+"
+`;
+
 exports[`rhx init --roles incremental (acceptance) given: [case18] \`--help\` documents the incremental sigils when: [t0] \`init --help\` then: the --roles help block matches snapshot 1`] = `
 "  --roles <roles...>   role specifiers: bare names replace the set (mechanic
                        behaver), or +role to add / -role to remove

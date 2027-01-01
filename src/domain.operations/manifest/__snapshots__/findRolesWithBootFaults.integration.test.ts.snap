@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t0] a brief, and no boot.yml then: it is named, by 'the role has none' 1`] = `"the role has none. write one beside its readme, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each, and name it in the build, by \`boot: { uri }\`"`;
+
+exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t1] a skill alone, and no boot.yml then: it is named, by 'the role has none' 1`] = `"the role has none. write one beside its readme, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each, and name it in the build, by \`boot: { uri }\`"`;
+
+exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t2] a boot.yml with no budget then: it is named, by 'it has no token budget' 1`] = `"it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth"`;
+
+exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t3] a boot.yml that is empty then: it is named, by 'it has no token budget' 1`] = `"it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth"`;
+
+exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t4] a boot.yml that will not parse then: it is named, by 'it can't be read, since' 1`] = `"it can't be read, since boot.yml has invalid yaml"`;
+
+exports[`findRolesWithBootFaults (integration) given: [case3] a build that names a boot.yml which is not there when: [t0] the role has a brief then: it is told that no such file is there 1`] = `"the build names one, and no such file is there. write it, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each"`;

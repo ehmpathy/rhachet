@@ -267,6 +267,25 @@ describe('asMechCostReport', () => {
     expect(box).toEqual(null);
   });
 
+  test('a box’s rate is over the span between its reads, never between two ends', () => {
+    // a gate that died leaves its figures to whoever comes by, minutes after it ended
+    const { box } = getKey({
+      key: 'iron.cpu.rate',
+      records: [
+        genSampleMechRecord({ at: '14:00', box: asBox() }),
+        {
+          ...genSampleMechRecord({
+            at: '14:04',
+            slug: 'one-more',
+            box: asBox({ time: { cpu: 'PT70S' } }),
+          }),
+          occurredAt: genSampleMechRecord({ at: '14:01' }).occurredAt,
+        },
+      ],
+    });
+    expect(box?.max?.seen).toEqual('CORE 0.25');
+  });
+
   test('a server slowed all night, with no invocation at work, says for how long', () => {
     const { box } = getKey({
       key: 'iron.cpu.rate',

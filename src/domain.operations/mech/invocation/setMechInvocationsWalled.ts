@@ -2,7 +2,6 @@ import {
   asIsoTimeStamp,
   type IsoDuration,
   type IsoTimeStamp,
-  toMilliseconds,
   toMillisecondsSinceEpoch,
 } from 'iso-time';
 
@@ -35,6 +34,7 @@ import { closeSync, constants, openSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MechInvocationOfFile } from './asMechInvocationOfFile';
 import { getAllMechInvocationsAlive } from './getAllMechInvocationsAlive';
+import { getOneMechInvocationAgeMs } from './getOneMechInvocationAgeMs';
 
 /**
  * .what = an invocation that began with no `time.wall`, and is under the one its skill has now
@@ -102,7 +102,7 @@ export const setMechInvocationsWalled = async (
     const ageMs =
       uptimeMs === null
         ? null
-        : Math.max(0, uptimeMs - toMilliseconds(one.born));
+        : getOneMechInvocationAgeMs({ born: one.born, uptimeMs });
     return [
       {
         slug,

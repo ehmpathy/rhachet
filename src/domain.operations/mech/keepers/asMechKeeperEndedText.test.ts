@@ -8,7 +8,7 @@ const CASES = [
   {
     description: 'the role was at its sum',
     given: { cause: 'role-spent' },
-    says: ['since the any role was at its budget.sum of iron.ram.size'],
+    says: ['since the role .this/any was at its budget.sum of iron.ram.size'],
   },
   {
     description: 'the repo was at its sum',

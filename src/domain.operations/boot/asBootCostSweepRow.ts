@@ -22,10 +22,8 @@ import { relative } from 'node:path';
  *   `└─` there would claim a terminus the render does not have. `├─` is a constant here
  *   rather than the `length - 1` case of a computation.
  *
- * ⚠️ .note = so the roster's terminal elbow lives at the reach block's own `└─ swept` header,
- *   which is the one line that IS last. a reader who adds a block below the reach must move
- *   that elbow rather than this one — the two are not interchangeable
- *   (`rule.forbid.snapshot-visual-blemishes`).
+ * .note = the `└─` at this depth is the reach block's own `└─ swept` header. blocks of their own may follow
+ *   it, each set apart by a blank line (`rule.forbid.snapshot-visual-blemishes`).
  *
  * 🔴 .note = the `(linked)` tag is the requirement-8 ownership split, carried to the REPORT
  *   grain. the gate already parts a spec this repo can write from one it cannot, and warns

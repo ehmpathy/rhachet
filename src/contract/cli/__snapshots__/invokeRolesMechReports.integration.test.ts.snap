@@ -71,7 +71,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
     "since": "<time>",
     "until": "<time>",
     "span": "P7D",
-    "shortFrom": "2026-12-30"
+    "shortFrom": "<day>"
   },
   "mechs": [
     {
@@ -904,6 +904,24 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 "
 `;
 
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: for a call, that no copy of its words is kept 1`] = `
+"⚡ roles mech ledger --invocation a-call-1
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · call · cpu 0.5s · wall 2s · ram MiB 40 · depth TASK 3
+   ├─ tree = /a/peer
+   ├─ invoked by = a person
+   └─ what it wrote = none to show
+      └─ its words went to whoever ran it, and no copy is kept of a call's or a hook's"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: for a refused one, that it never began 1`] = `
+"⚡ roles mech ledger --invocation a-refusal-1
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · call · refused, skill-full
+   ├─ tree = /a/peer
+   ├─ invoked by = a person
+   └─ what it wrote = none to show
+      └─ it never began, so it wrote naught"
+`;
+
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: its record, and why its words are not there 1`] = `
 "⚡ roles mech ledger --invocation a-tick-1
    ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · invocation a-tick-1
@@ -927,7 +945,61 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 "
 `;
 
-exports[`rhx roles mech cost | statistics | ledger given: [case4] a disk sum, and one skill of two with a disk key when: [t0] cost is asked then: that sum names the skill it counts, and no other 1`] = `
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t4] each report is asked of the grove, or of no real span then: a --since that is no span is refused, with the forms: cost 1`] = `
+"
+✋ ConstraintError: --since takes a span, and "nonsense" is none
+
+{
+  "hint": "write it as --since P7D"
+}
+
+[args] node,rhachet,roles,mech,cost,--since,nonsense
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t4] each report is asked of the grove, or of no real span then: a --since that is no span is refused, with the forms: ledger 1`] = `
+"
+✋ ConstraintError: --since takes a span, and "nonsense" is none
+
+{
+  "hint": "write it as --since PT1H"
+}
+
+[args] node,rhachet,roles,mech,ledger,--since,nonsense
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t4] each report is asked of the grove, or of no real span then: a --since that is no span is refused, with the forms: statistics 1`] = `
+"
+✋ ConstraintError: --since takes a span, and "nonsense" is none
+
+{
+  "hint": "write it as --since PT24H"
+}
+
+[args] node,rhachet,roles,mech,statistics,--since,nonsense
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t4] each report is asked of the grove, or of no real span then: with --scope grove, its head says it reads the box: cost 1`] = `
+"⚡ roles mech cost
+   ├─ scope = grove, every worktree on this box
+   ├─ span = 7d, since <time>"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t4] each report is asked of the grove, or of no real span then: with --scope grove, its head says it reads the box: ledger 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = grove, every worktree on this box
+   ├─ span = 1h, since <time>"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t4] each report is asked of the grove, or of no real span then: with --scope grove, its head says it reads the box: statistics 1`] = `
+"⚡ roles mech statistics --by skill
+   ├─ scope = grove, every worktree on this box
+   ├─ span = 24h, since <time>"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case3] a disk sum, and one skill of two with a disk key when: [t0] cost is asked then: that sum names the skill it counts, and no other 1`] = `
 "⚡ roles mech cost
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 7d, since <time>
@@ -958,7 +1030,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case4] a disk sum, an
       └─ counted in = what its invocations called, and what its keepers keep up"
 `;
 
-exports[`rhx roles mech cost | statistics | ledger given: [case4] a disk sum, and one skill of two with a disk key when: [t1] statistics is asked then: it has what that dir had in it last 1`] = `
+exports[`rhx roles mech cost | statistics | ledger given: [case3] a disk sum, and one skill of two with a disk key when: [t1] statistics is asked then: it has what that dir had in it last 1`] = `
 "⚡ roles mech statistics --by skill
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 24h, since <time>

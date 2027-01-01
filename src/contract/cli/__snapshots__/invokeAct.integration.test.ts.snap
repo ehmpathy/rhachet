@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`invokeAct (integration) given: the example repo, whose brain echoes when: a skill the role does not have is asked for then: it is refused, by name, before any attempt runs 1`] = `
+exports[`invokeAct (integration) given: [case2] the example repo, whose brain echoes when: [t1] a skill the role does not have is asked for then: it is refused, by name, before any attempt runs 1`] = `
 "✋ ConstraintError: skill not found: notreal
 
 {
@@ -14,8 +14,8 @@ exports[`invokeAct (integration) given: the example repo, whose brain echoes whe
 }"
 `;
 
-exports[`invokeAct (integration) given: the example repo, whose brain echoes when: its help is asked then: it lists what act takes 1`] = `
-"Usage:  act [options]
+exports[`invokeAct (integration) given: [case2] the example repo, whose brain echoes when: [t2] its help is asked then: it lists what act takes 1`] = `
+"Usage: rhachet act [options]
 
 invoke a rigid skill with brain
 

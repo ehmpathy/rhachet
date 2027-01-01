@@ -370,114 +370,119 @@ describe('syncHooksForLinkedRoles (error paths)', () => {
       });
     });
   });
-});
-given('[case6] the ROOT sync THROWS an fs fault', () => {
-  const scene = useBeforeAll(async () => {
-    const dir = genTempDir({ slug: 'sync-hooks-root-throw' });
-    mockGetLinkedRolesWithHooks.mockResolvedValue({
-      bans: [],
-      roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
-      errors: [],
+
+  given('[case6] the ROOT sync THROWS an fs fault', () => {
+    const scene = useBeforeAll(async () => {
+      const dir = genTempDir({ slug: 'sync-hooks-root-throw' });
+      mockGetLinkedRolesWithHooks.mockResolvedValue({
+        bans: [],
+        roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
+        errors: [],
+      });
+      mockGetAllActorsOndisk.mockReturnValue([
+        new ActorOndisk({
+          repoPath: dir,
+          exid: 'hash=bee9012f',
+          brain: 'claude',
+          roles: ['mechanic'],
+        }),
+      ]);
+      mockSyncAllRoleHooksIntoEachBrainRepl.mockResolvedValue({
+        applied: [],
+        errors: [],
+      });
+      // the root prune is the first call, so its throw exercises the root catch arm
+      mockPruneOrphanedRoleHooksFromAllBrains
+        .mockRejectedValueOnce(
+          genSampleErrnoError({
+            code: 'EACCES',
+            message: 'settings.json is locked',
+          }),
+        )
+        .mockResolvedValue({ removed: [] });
+
+      mockGenBrainCliConfigArtifact.mockResolvedValue({
+        faults: [],
+        configPath: `${dir}/settings.of.repo.json`,
+      });
+
+      const context = new ContextCli({ cwd: dir, gitroot: dir });
+      const { output, result } = await captureConsoleOutput({
+        logic: () => syncHooksForLinkedRoles({}, context),
+      });
+      return { output, errors: result.errors, broke: result.broke };
     });
-    mockGetAllActorsOndisk.mockReturnValue([
-      new ActorOndisk({
-        repoPath: dir,
-        exid: 'hash=bee9012f',
-        brain: 'claude',
-        roles: ['mechanic'],
-      }),
-    ]);
-    mockSyncAllRoleHooksIntoEachBrainRepl.mockResolvedValue({
-      applied: [],
-      errors: [],
+
+    when('[t0] sync is executed', () => {
+      then('it is handed on, for the next stop to tell', () => {
+        expect(scene.broke).toMatchObject([
+          { step: 'the hooks', error: { message: 'settings.json is locked' } },
+        ]);
+      });
+
+      then('the root fault reaches the operator, with its cause', () => {
+        expect(scene.output).toContain(
+          '✗ root: Error: settings.json is locked',
+        );
+        expect(scene.output).toContain(
+          '💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled',
+        );
+      });
+
+      then('the root fault is aggregated, never thrown', () => {
+        expect(scene.errors.map((e) => e.source)).toEqual(['sync:root']);
+      });
+
+      then('the sweep CONTINUES to the actors', () => {
+        expect(scene.output).toContain('hash=bee9012f');
+      });
     });
-    // the root prune is the first call, so its throw exercises the root catch arm
-    mockPruneOrphanedRoleHooksFromAllBrains
-      .mockRejectedValueOnce(
+  });
+
+  given('[case7] the ROOT prune lands, then the ROOT sync THROWS', () => {
+    const scene = useBeforeAll(async () => {
+      // no actors on disk: the root call pair is the only one in play
+      const dir = genTempDir({ slug: 'sync-hooks-root-prune-landed' });
+      mockGetLinkedRolesWithHooks.mockResolvedValue({
+        bans: [],
+        roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
+        errors: [],
+      });
+      mockPruneOrphanedRoleHooksFromAllBrains.mockResolvedValue({
+        removed: [{ hooks: [{}, {}] }],
+      });
+      mockSyncAllRoleHooksIntoEachBrainRepl.mockRejectedValueOnce(
         genSampleErrnoError({
           code: 'EACCES',
           message: 'settings.json is locked',
         }),
-      )
-      .mockResolvedValue({ removed: [] });
-
-    mockGenBrainCliConfigArtifact.mockResolvedValue({
-      faults: [],
-      configPath: `${dir}/settings.of.repo.json`,
-    });
-
-    const context = new ContextCli({ cwd: dir, gitroot: dir });
-    const { output, result } = await captureConsoleOutput({
-      logic: () => syncHooksForLinkedRoles({}, context),
-    });
-    return { output, errors: result.errors, broke: result.broke };
-  });
-
-  when('[t0] sync is executed', () => {
-    then('it is handed on, for the next stop to tell', () => {
-      expect(scene.broke).toMatchObject([
-        { step: 'the hooks', error: { message: 'settings.json is locked' } },
-      ]);
-    });
-
-    then('the root fault reaches the operator, with its cause', () => {
-      expect(scene.output).toContain('✗ root: Error: settings.json is locked');
-      expect(scene.output).toContain(
-        '💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled',
       );
+
+      mockGenBrainCliConfigArtifact.mockResolvedValue({
+        faults: [],
+        configPath: `${dir}/settings.of.repo.json`,
+      });
+
+      const context = new ContextCli({ cwd: dir, gitroot: dir });
+      const { output, result } = await captureConsoleOutput({
+        logic: () => syncHooksForLinkedRoles({}, context),
+      });
+      return { output, errors: result.errors };
     });
 
-    then('the root fault is aggregated, never thrown', () => {
-      expect(scene.errors.map((e) => e.source)).toEqual(['sync:root']);
-    });
+    when('[t0] sync is executed', () => {
+      then('the removals the prune wrote are still reported', () => {
+        // the prune mutated configs on disk before the sync faulted, so a report of 0 would
+        // state the opposite of what the process did
+        expect(scene.output).toContain('2 orphans removed');
+      });
 
-    then('the sweep CONTINUES to the actors', () => {
-      expect(scene.output).toContain('hash=bee9012f');
-    });
-  });
-});
-
-given('[case7] the ROOT prune lands, then the ROOT sync THROWS', () => {
-  const scene = useBeforeAll(async () => {
-    // no actors on disk: the root call pair is the only one in play
-    const dir = genTempDir({ slug: 'sync-hooks-root-prune-landed' });
-    mockGetLinkedRolesWithHooks.mockResolvedValue({
-      bans: [],
-      roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
-      errors: [],
-    });
-    mockPruneOrphanedRoleHooksFromAllBrains.mockResolvedValue({
-      removed: [{ hooks: [{}, {}] }],
-    });
-    mockSyncAllRoleHooksIntoEachBrainRepl.mockRejectedValueOnce(
-      genSampleErrnoError({
-        code: 'EACCES',
-        message: 'settings.json is locked',
-      }),
-    );
-
-    mockGenBrainCliConfigArtifact.mockResolvedValue({
-      faults: [],
-      configPath: `${dir}/settings.of.repo.json`,
-    });
-
-    const context = new ContextCli({ cwd: dir, gitroot: dir });
-    const { output, result } = await captureConsoleOutput({
-      logic: () => syncHooksForLinkedRoles({}, context),
-    });
-    return { output, errors: result.errors };
-  });
-
-  when('[t0] sync is executed', () => {
-    then('the removals the prune wrote are still reported', () => {
-      // the prune mutated configs on disk before the sync faulted, so a report of 0 would
-      // state the opposite of what the process did
-      expect(scene.output).toContain('2 orphans removed');
-    });
-
-    then('the sync fault is reported beside them', () => {
-      expect(scene.output).toContain('✗ root: Error: settings.json is locked');
-      expect(scene.errors.map((e) => e.source)).toEqual(['sync:root']);
+      then('the sync fault is reported beside them', () => {
+        expect(scene.output).toContain(
+          '✗ root: Error: settings.json is locked',
+        );
+        expect(scene.errors.map((e) => e.source)).toEqual(['sync:root']);
+      });
     });
   });
 });
@@ -523,10 +528,16 @@ describe('syncHooksForLinkedRoles (discovery faults, and the last hook)', () => 
         roles: [{ slug: 'mechanic', repo: 'ehmpathy' }],
         errors: [
           { repoSlug: 'broken', roleSlug: 'surfer', phase: 'load', error },
-          { repoSlug: 'broken', roleSlug: 'diver', phase: 'find', error },
+          {
+            ...{ repoSlug: 'broken', roleSlug: 'diver', phase: 'find' },
+            error: new Error('role diver not found in registry broken'),
+          },
           { repoSlug: 'cut', roleSlug: 'rower', phase: 'load', error },
           { repoSlug: 'gone', roleSlug: 'sailor', phase: 'load', error },
-          { repoSlug: '.this', roleSlug: 'any', phase: 'load', error },
+          {
+            ...{ repoSlug: '.this', roleSlug: 'any', phase: 'use' },
+            error: new Error('EACCES: permission denied, open boot.yml'),
+          },
         ],
       });
       mockGetAllActorsOndisk.mockReturnValue([]);

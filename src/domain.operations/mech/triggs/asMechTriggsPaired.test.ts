@@ -196,8 +196,8 @@ const CASES: {
 
 describe('asMechTriggsPaired', () => {
   given('[case1] what is installed, and what is declared', () => {
-    CASES.forEach((thisCase) =>
-      when(`[t0] ${thisCase.description}`, () => {
+    CASES.forEach((thisCase, index) =>
+      when(`[t${index}] ${thisCase.description}`, () => {
         then('each pair is the one, and all else is left', () => {
           const installed = thisCase.was.flatMap(
             ([name, of]): MechTriggInstalled[] => [

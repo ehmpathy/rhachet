@@ -57,9 +57,9 @@ const CASES_FAULT: {
 ];
 
 /**
- * .what = the faults of a package whose one role has these files
+ * .what = a package whose one role has these files
  */
-const findIn = (input: { files: Record<string, string> }) => {
+const genRegistryOf = (input: { files: Record<string, string> }) => {
   const dir = genTempDir({ slug: 'boot-faults' });
   const role = genSampleRoleOfPackage({
     dir,
@@ -67,17 +67,16 @@ const findIn = (input: { files: Record<string, string> }) => {
     files: input.files,
     role: {},
   });
-  return findRolesWithBootFaults({
-    registry: genSampleRegistryOfPackage({ dir, roles: [role] }),
-  });
+  return genSampleRegistryOfPackage({ dir, roles: [role] });
 };
 
 describe('findRolesWithBootFaults (integration)', () => {
   given('[case1] a role that is sound', () => {
     CASES_SOUND.forEach(({ description, files }, index) =>
       when(`[t${index}] ${description}`, () => {
+        const registry = genRegistryOf({ files });
         then('it has no fault', () => {
-          expect(findIn({ files })).toEqual([]);
+          expect(findRolesWithBootFaults({ registry })).toEqual([]);
         });
       }),
     );
@@ -86,31 +85,34 @@ describe('findRolesWithBootFaults (integration)', () => {
   given('[case2] a role whose boot no one capped', () => {
     CASES_FAULT.forEach(({ description, files, what }, index) =>
       when(`[t${index}] ${description}`, () => {
+        const registry = genRegistryOf({ files });
         then(`it is named, by '${what}'`, () => {
-          const [found, ...others] = findIn({ files });
+          const [found, ...others] = findRolesWithBootFaults({ registry });
           expect(others).toEqual([]);
           expect(found?.role).toEqual('surfer');
           expect(found?.place).toEqual('boot.yml');
           expect(found?.what).toContain(what);
+          expect(found?.what).toMatchSnapshot();
         });
       }),
     );
   });
 
   given('[case3] a build that names a boot.yml which is not there', () => {
+    const dir = genTempDir({ slug: 'boot-faults-gone' });
+    const role = genSampleRoleOfPackage({
+      dir,
+      slug: 'surfer',
+      files: BRIEF,
+      role: { boot: { uri: `${dir}/roles/surfer/boot.yml` } },
+    });
     when('[t0] the role has a brief', () => {
       then('it is told that no such file is there', () => {
-        const dir = genTempDir({ slug: 'boot-faults-gone' });
-        const role = genSampleRoleOfPackage({
-          dir,
-          slug: 'surfer',
-          files: BRIEF,
-          role: { boot: { uri: `${dir}/roles/surfer/boot.yml` } },
-        });
         const [found] = findRolesWithBootFaults({
           registry: genSampleRegistryOfPackage({ dir, roles: [role] }),
         });
         expect(found?.what).toContain('no such file is there');
+        expect(found?.what.split(dir).join('<package>')).toMatchSnapshot();
       });
     });
   });

@@ -9,7 +9,7 @@ import { getOneActorOfClone } from '@src/domain.operations/mech/invocation/getOn
 import { asMechRecordText } from '@src/domain.operations/mech/ledger/asMechRecordText';
 import { asMechRecordTree } from '@src/domain.operations/mech/ledger/asMechRecordTree';
 import { setMechLedgerWithinLimit } from '@src/domain.operations/mech/ledger/setMechLedgerWithinLimit';
-import { getOneMechBoxUse } from '@src/domain.operations/mech/report/getOneMechBoxUse';
+import { getOneMechBoxLook } from '@src/domain.operations/mech/report/getOneMechBoxLook';
 import { setMechStrikeRecorded } from '@src/domain.operations/mech/strike/setMechStrikeRecorded';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
@@ -48,12 +48,13 @@ export const setMechKeeperBreachRecorded = async (
       : { cause: breach.cause };
   const struck = why.strike ?? null;
   const asRecord = (): MechKeeperStopRecord => {
-    const use = getOneMechBoxUse({ node: join(context.root, box.node) });
+    const look = getOneMechBoxLook({ node: join(context.root, box.node) });
+    const use = look?.box ?? null;
     return {
       kind: 'keeper-stop',
       slug: breach.slug,
       occurredAt: breach.occurredAt,
-      observedAt: now,
+      observedAt: look?.observedAt ?? now,
       tree: asMechRecordTree(context.tree),
       invoked: {
         skill: asMechRecordText({ text: skill, of: 'skill' }),

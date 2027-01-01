@@ -47,8 +47,8 @@ const TICKS: { period: IsoDuration; at: string; tick: string }[] = [
 
 describe('asMechCronCalendar', () => {
   given('[case1] each kind of period', () => {
-    CALENDARS.forEach(([period, calendar]) =>
-      when(`[t0] it is ${String(period)}`, () => {
+    CALENDARS.forEach(([period, calendar], index) =>
+      when(`[t${index}] it is ${String(period)}`, () => {
         then(`its timer wakes at ${calendar}`, () => {
           expect(asMechCronCalendar({ period }).calendar).toEqual(calendar);
         });
@@ -81,8 +81,8 @@ describe('asMechCronTicksAround', () => {
 
 describe('asMechCronTick', () => {
   given('[case1] a time, and a period', () => {
-    TICKS.forEach(({ period, at, tick }) =>
-      when(`[t0] it is ${at}, each ${String(period)}`, () => {
+    TICKS.forEach(({ period, at, tick }, index) =>
+      when(`[t${index}] it is ${at}, each ${String(period)}`, () => {
         then(`its last tick was ${tick}`, () => {
           expect(asMechCronTick({ period, at: asIsoTimeStamp(at) })).toEqual(
             asIsoTimeStamp(tick),

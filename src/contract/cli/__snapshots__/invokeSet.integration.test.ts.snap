@@ -28,7 +28,7 @@ exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event w
   "skill": [
     "skill://repo=.this/role=any/skill=say.hello"
   ],
-  "why": "rhx get sock://github.events",
+  "see": "rhx get sock://github.events",
   "your event": "not kept"
 }
 
@@ -213,14 +213,14 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: each event is there, by either form, and by field 1`] = `
 "🔭 get sock://github.events
    ├─ socket = .agent/.socks/github.events.sock
-   ├─ triggs
+   ├─ runs
    │  └─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
    └─ events
-      ├─ for the tree · 5 events, 1 kept, 3 failed · kept = B 30 of MiB 10
+      ├─ for the tree · 5 events, 1 kept, 3 failed · room taken = B 30 of MiB 10
       ├─ gh:bad3 · for the tree · failed · 3 tries · exit 1
       ├─ gh:bad2 · for the tree · failed · 3 tries · exit 1
       ├─ gh:bad1 · for the tree · failed · 3 tries · exit 1
-      │  └─ what the last one printed = rhx roles mech ledger --invocation a-1-1
+      │  └─ what it wrote = rhx roles mech ledger --invocation a-1-1
       ├─ gh:owed · for the tree · kept · this checkout doesn't say whether it is wanted
       └─ gh:ok · for the tree · served"
 `;
@@ -350,6 +350,75 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 "
 `;
 
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: one that is not there is absent by field too 1`] = `
+"{
+  "address": "sock://github.events",
+  "tree": "<tree>",
+  "ban": null,
+  "keeper": null,
+  "triggs": [
+    {
+      "kind": "declared",
+      "run": {
+        "invoke": "rhx say.hello",
+        "skill": "skill://repo=.this/role=any/skill=say.hello",
+        "lack": null,
+        "trigg": "sock://github.events",
+        "kind": "sock",
+        "role": {
+          "repo": ".this",
+          "role": "any"
+        },
+        "filter": null,
+        "carrier": "tree"
+      },
+      "last": null,
+      "alive": [],
+      "quarantines": []
+    }
+  ],
+  "socket": ".agent/.socks/github.events.sock",
+  "events": [
+    {
+      "exid": "gh:none",
+      "status": "absent"
+    }
+  ],
+  "recipients": [
+    {
+      "clone": null,
+      "events": 5,
+      "kept": 1,
+      "failed": 3,
+      "bytes": 30
+    }
+  ]
+}"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: one, or those that failed, can be asked for alone 1`] = `
+"🔭 get sock://github.events
+   ├─ socket = .agent/.socks/github.events.sock
+   ├─ runs
+   │  └─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
+   └─ events
+      ├─ for the tree · 5 events, 1 kept, 3 failed · room taken = B 30 of MiB 10
+      ├─ gh:bad3 · for the tree · failed · 3 tries · exit 1
+      ├─ gh:bad2 · for the tree · failed · 3 tries · exit 1
+      └─ gh:bad1 · for the tree · failed · 3 tries · exit 1
+         └─ what it wrote = rhx roles mech ledger --invocation a-1-1"
+`;
+
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t0] it is looked at then: one, or those that failed, can be asked for alone 2`] = `
+"🔭 get sock://github.events
+   ├─ socket = .agent/.socks/github.events.sock
+   ├─ runs
+   │  └─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
+   └─ events
+      ├─ for the tree · 5 events, 1 kept, 3 failed · room taken = B 30 of MiB 10
+      └─ gh:none · absent"
+`;
+
 exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t1] one that failed is asked for again then: it is owed with all its tries, and its sock is asked 1`] = `
 "🔌 set sock://github.events --again
    └─ gh:bad1 · owed once more, with all its tries"
@@ -466,4 +535,22 @@ exports[`rhx set | get | del sock:// given: [case4] events that failed, and a tr
 
 [args] node,rhachet,set,sock://github.events,--status,failed,--again
 "
+`;
+
+exports[`rhx set | get | del sock:// given: [case4] events that failed, and a trigg for some alone when: [t1] no unit is there for a role that declares it then: the init that installs it is named, by either form 2`] = `
+"
+✋ ConstraintError: the skill that would have gh:fits is not installed yet
+
+{
+  "hint": "install it first: rhx init --mechs socks",
+  "sock": "sock://github.events"
+}
+
+[args] node,rhachet,set,sock://github.events,--exid,gh:fits,--again
+"
+`;
+
+exports[`rhx set | get | del sock:// given: [case4] events that failed, and a trigg for some alone when: [t2] the ones left are dropped then: there is naught to run once more, and the exit is 0 1`] = `
+"🔌 set sock://github.events --again
+   └─ no event failed here"
 `;

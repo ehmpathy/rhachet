@@ -13,19 +13,19 @@ const CASES: {
     description: 'no flag: what was left out stays so',
     flag: null,
     leftOut: ['cron'],
-    expect: { named: [], leftOut: ['cron'], hooks: 'kept' },
+    expect: { named: null, leftOut: ['cron'], hooks: 'kept' },
   },
   {
     description: '-crons: every other kind is still to be done',
     flag: '-crons',
     leftOut: [],
-    expect: { named: [], leftOut: ['cron'], hooks: 'kept' },
+    expect: { named: null, leftOut: ['cron'], hooks: 'kept' },
   },
   {
     description: '-socks after -crons: both are out',
     flag: '-socks',
     leftOut: ['cron'],
-    expect: { named: [], leftOut: ['cron', 'sock'], hooks: 'kept' },
+    expect: { named: null, leftOut: ['cron', 'sock'], hooks: 'kept' },
   },
   {
     description: 'crons: they are back, and the socks stay out',
@@ -46,10 +46,16 @@ const CASES: {
     expect: { named: ['cron', 'sock'], leftOut: [], hooks: 'kept' },
   },
   {
+    description: 'hooks: no cron and no sock is touched',
+    flag: 'hooks',
+    leftOut: ['cron'],
+    expect: { named: [], leftOut: ['cron'], hooks: 'kept' },
+  },
+  {
     description: '-hooks: they stay, and that is said',
     flag: '-hooks',
     leftOut: [],
-    expect: { named: [], leftOut: [], hooks: 'kept-though-asked-out' },
+    expect: { named: null, leftOut: [], hooks: 'kept-though-asked-out' },
   },
 ];
 

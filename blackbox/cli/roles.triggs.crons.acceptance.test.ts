@@ -55,6 +55,10 @@ const getAllRuns = (repo: Repo, kind: string): Record<string, unknown>[] =>
     );
   });
 
+/** what an init says of the mechs: its last block */
+const asMechsSaid = (repo: Repo, stdout: string): string =>
+  repo.asPlain(stdout.slice(stdout.indexOf('🔧 init')));
+
 /** why ticks were missed, and how many */
 const getAllMissed = (repo: Repo): string[] =>
   repo
@@ -100,6 +104,7 @@ describe('roles.triggs.crons.acceptance', () => {
         expect(kinds.sort()).toEqual([
           ...['service', 'service', 'socket', 'timer'],
         ]);
+        expect(asMechsSaid(repo, said.first.stdout)).toMatchSnapshot();
       });
       then('the second changes naught', () => {
         expect(said.second.exit).toEqual(0);
@@ -252,6 +257,7 @@ describe('roles.triggs.crons.acceptance', () => {
         const said = await repo.rhx(['init', '--hooks']);
         expect(said.exit).toEqual(0);
         expect(said.stdout).toContain(CRON);
+        expect(asMechsSaid(repo, said.stdout)).toMatchSnapshot();
         expect(repo.getAllUnits()).toEqual([]);
       });
     });
@@ -335,6 +341,11 @@ describe('roles.triggs.crons.acceptance', () => {
           '',
         ],
       });
+      /**
+       * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+       * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+       * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+       */
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       return made;
     });

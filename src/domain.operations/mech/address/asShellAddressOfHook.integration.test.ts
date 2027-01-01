@@ -30,7 +30,7 @@ describe('asShellAddressOfHook', () => {
     const link = `.agent/repo=surf/role=coach/${file}`;
     const real = `node_modules/roles-surf/dist/coach/${file}`;
 
-    when('it is reached by any path to that file', () => {
+    when('[t0] it is reached by any path to that file', () => {
       then('its address is the one', () => {
         for (const command of [
           `bash ${link}`,
@@ -49,7 +49,7 @@ describe('asShellAddressOfHook', () => {
       });
     });
 
-    when('the file is gone, and its path is the role own', () => {
+    when('[t1] the file is gone, and its path is the role own', () => {
       then('the address is by that path still', () => {
         expect(
           asAddress('bash .agent/repo=surf/role=coach/inits/gone.sh'),
@@ -59,7 +59,7 @@ describe('asShellAddressOfHook', () => {
   });
 
   given('[case2] any other command', () => {
-    when('it runs no one file of its role', () => {
+    when('[t0] it runs no one file of its role', () => {
       then('its address is by a hash of it, and an edit is another', () => {
         const commands = [
           'bash elsewhere.sh',
@@ -82,7 +82,7 @@ describe('asShellAddressOfHook', () => {
   });
 
   given('[case3] an address of either form', () => {
-    when('it is read back', () => {
+    when('[t0] it is read back', () => {
       then('it is a plain command of that role', () => {
         for (const command of ['./.agent/repo=surf/role=coach/a.sh', 'echo ok'])
           expect(

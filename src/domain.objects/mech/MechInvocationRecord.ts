@@ -13,7 +13,7 @@ export interface MechLedgerRecordHead {
   /** when it was so: for an invocation, as it ended. where no one can say, it is `observedAt` */
   occurredAt: IsoTimeStamp;
 
-  /** when rhachet learned of it, and wrote this */
+  /** when rhachet learned of it: where it has figures, the moment they were read */
   observedAt: IsoTimeStamp;
 
   /** the worktree it was in; its `<tree8>`, where that path is too long for a record */
@@ -138,7 +138,8 @@ export interface MechRamLevel extends MechLevel<'B'> {
  * .what = what one invocation used, what slowed it, what was cleaned up after it, and how full all around it was
  *
  * .note = each figure is where its key is in a budget: `iron.ram.size` is judged by `used.iron.ram.size`.
- *   null where this kernel has no such figure
+ *   null where this kernel has no such figure, and for a `max` that isn't its own alone: a tool of the box may move
+ *   its processes to where others were before
  */
 export interface MechInvocationReport {
   used: {
@@ -165,7 +166,10 @@ export interface MechInvocationReport {
     /** by its own rates: how long it was spread, per key */
     byBudget: Partial<Record<MechRateKey, IsoDuration>>;
 
-    /** by a busy box: how long it wanted a cpu and had none */
+    /**
+     * by a busy box: how long it wanted a cpu and had none.
+     * with a rate of cpu, the least that it was: the kernel counts both waits as one
+     */
     byBox: IsoDuration | null;
   };
   cleanup: {

@@ -1,4 +1,4 @@
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { asMechLedgerReachMasked } from '@/blackbox/.test/infra/asMechLedgerReachMasked';
 import { asMechReportFigureless } from '@/blackbox/.test/infra/asMechReportFigureless';
@@ -20,6 +20,9 @@ const BUDGET_YML = '.agent/budget.mech.yml';
 const CACHE = '.agent/.cache/repo=rhachet';
 const SOUND = 'echo "12 waves counted"';
 const LOOPED = 'while :; do sleep 0.1; done';
+
+/** what the step before the first one said */
+const SAID_NONE: CliSaid = { exit: null, stdout: '', stderr: '' };
 
 /** one more move of a person, or of the claude they have open */
 type Step = {
@@ -95,30 +98,39 @@ const walk = (input: {
   repo: () => Repo;
   steps: Step[];
 }): void => {
-  // .note = one `let`, and it stays: each step is a `when` that returns naught, and `useWhen` makes no block of its own,
-  //   so the name of each test in the snapshot file would move were the said of a step passed on any other way
-  let last: CliSaid = { exit: null, stdout: '', stderr: '' };
+  // what each step said, by its `useThen`, for the step after it
+  const saids: CliSaid[] = [];
   input.steps.forEach((step, index) =>
     when(`[t${index}] ${step.does}`, () => {
-      then(`it exits ${step.exit}, and says what to do next`, async () => {
-        const repo = input.repo();
-        await step.first?.(repo);
-        const { shown, make } = asMove(step.move, last);
-        last = await make(repo);
-        const words = `${last.stdout}${last.stderr}`;
-        expect({ exit: last.exit, words }).toMatchObject({ exit: step.exit });
-        for (const word of step.says) expect(words).toContain(word);
-        for (const word of step.saysNot ?? [])
-          expect(words).not.toContain(word);
-        // each part by itself: a cost that follows other words is taken for that of a boot, and masked whole
-        // and how far back a ledger goes is told by the hour of the day
-        const plain = asMechLedgerReachMasked(
-          `${repo.asPlain(shown)}\n${repo.asPlain(words)}`,
-        ).replace(/\b[0-9a-f]{8}(?:-\d+){2}\b/g, '<slug>');
-        expect(
-          `${step.figures ? asMechReportFigureless(plain) : plain}\n(exit ${last.exit})`,
-        ).toMatchSnapshot();
-      });
+      const said = useThen(
+        `it exits ${step.exit}, and says what to do next`,
+        async () => {
+          const repo = input.repo();
+          await step.first?.(repo);
+          const { shown, make } = asMove(
+            step.move,
+            saids[index - 1] ?? SAID_NONE,
+          );
+          const answer = await make(repo);
+          const words = `${answer.stdout}${answer.stderr}`;
+          expect({ exit: answer.exit, words }).toMatchObject({
+            exit: step.exit,
+          });
+          for (const word of step.says) expect(words).toContain(word);
+          for (const word of step.saysNot ?? [])
+            expect(words).not.toContain(word);
+          // each part by itself: a cost that follows other words is taken for that of a boot, and masked whole
+          // and how far back a ledger goes is told by the hour of the day
+          const plain = asMechLedgerReachMasked(
+            `${repo.asPlain(shown)}\n${repo.asPlain(words)}`,
+          ).replace(/\b[0-9a-f]{8}(?:-\d+){2}\b/g, '<slug>');
+          expect(
+            `${step.figures ? asMechReportFigureless(plain) : plain}\n(exit ${answer.exit})`,
+          ).toMatchSnapshot();
+          return answer;
+        },
+      );
+      saids.push(said);
     }),
   );
 };
@@ -279,7 +291,7 @@ describe('roles.mech.walks.acceptance', () => {
           does: 'it ends its turn',
           move: ENDS_ITS_TURN,
           exit: 2,
-          says: ['1 quarantined', 'quarantine del', 'quarantine snooze'],
+          says: ['1 mech quarantined', 'quarantine del', 'quarantine snooze'],
         },
         {
           does: 'it mends the guard, and lifts it',

@@ -68,6 +68,8 @@ describe('setAllSystemdUnits', () => {
           context,
         );
         expect(written).toEqual([]);
+
+        // a template is no unit itself, so systemd shows it by an instance of it: `one@.service` by `one@show.service`
         expect(systemd.takeCalls()).toEqual([
           `show -p Id,ActiveState,NeedDaemonReload ${NAME}.timer ${NAME}.service ${NAME}@show.service`,
         ]);
@@ -172,7 +174,11 @@ describe('getOneSystemdUserReach', () => {
           const dir = genTempDir({ slug: 'reach-none' });
           expect(
             await getOneSystemdUserReach({ path: dir, wait: 'PT10S' }),
-          ).toEqual({ word: 'none', why: 'systemctl did not start' });
+          ).toEqual({
+            word: 'none',
+            why: 'systemctl did not start',
+            silentFor: null,
+          });
           writeFileSync(
             join(dir, 'systemctl'),
             '#!/bin/sh\necho "Failed to connect to bus: No medium found" >&2\nexit 1\n',
@@ -183,9 +189,30 @@ describe('getOneSystemdUserReach', () => {
           ).toEqual({
             word: 'none',
             why: 'Failed to connect to bus: No medium found',
+            silentFor: null,
           });
         },
       );
+    });
+  });
+
+  given('[case3] one that never answers', () => {
+    when('[t0] it is asked', () => {
+      then('it says for how long it was waited on', async () => {
+        const dir = genTempDir({ slug: 'reach-mute' });
+        writeFileSync(
+          join(dir, 'systemctl'),
+          '#!/bin/sh\nexec /bin/sleep 5\n',
+          { mode: 0o755 },
+        );
+        expect(
+          await getOneSystemdUserReach({ path: dir, wait: 'PT0.3S' }),
+        ).toEqual({
+          word: 'none',
+          why: 'systemd gave no answer in time',
+          silentFor: 'PT0.3S',
+        });
+      });
     });
   });
 });

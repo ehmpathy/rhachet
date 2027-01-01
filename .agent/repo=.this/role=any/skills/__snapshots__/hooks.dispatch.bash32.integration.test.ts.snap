@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-allow] the allow fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t0] the allow fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
 "exit = 0
 --- stdout ---
 allowed
@@ -9,7 +9,7 @@ allowed
 (empty)"
 `;
 
-exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-ask] the ask fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t2] the ask fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
 "exit = 0
 --- stdout ---
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask"}}
@@ -18,7 +18,7 @@ exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of
 (empty)"
 `;
 
-exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-block] the block fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t1] the block fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
 "exit = 2
 --- stdout ---
 (empty)
@@ -28,7 +28,7 @@ nope from block.sh
 "
 `;
 
-exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t-hang] the hang fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
+exports[`hooks.dispatch under bash 3.2 given: [case1] a fixture for each kind of verdict: allow, block, ask, hang when: [t3] the hang fixture is judged by each bash then: the verdict matches the snapshot 1`] = `
 "exit = 124
 --- stdout ---
 (empty)

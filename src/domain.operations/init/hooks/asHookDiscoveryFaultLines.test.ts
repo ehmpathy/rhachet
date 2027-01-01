@@ -41,7 +41,10 @@ const CASES: {
     given: [
       fault,
       { ...fault, roleSlug: 'diver', packageAbsent: PACKAGE },
-      { ...fault, roleSlug: 'rower', phase: 'find', hooks: 'dropped' },
+      {
+        ...{ ...fault, roleSlug: 'rower', phase: 'find', hooks: 'dropped' },
+        error: new Error('role rower not found in registry surfschool'),
+      },
     ],
     installer: 'pnpm',
     has: ['hooks left as they were = surfschool/surfer'],

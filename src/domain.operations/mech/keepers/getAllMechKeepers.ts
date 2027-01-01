@@ -137,7 +137,7 @@ const asUsesOfBox = (input: {
       used:
         cpu !== null && spanMs >= SPAN_LEAST_MS
           ? asIsoQuantOfCount({
-              count: Math.max(0, toMilliseconds(cpu) - cpuBeforeMs) / spanMs,
+              count: (toMilliseconds(cpu) - cpuBeforeMs) / spanMs,
               family: 'CORE',
             })
           : null,

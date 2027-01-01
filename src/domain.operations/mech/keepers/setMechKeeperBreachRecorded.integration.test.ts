@@ -1,10 +1,11 @@
-import { addDuration, now } from 'iso-time';
+import { addDuration, type IsoTimeStamp, now, subDuration } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechBudgetStrikes } from '@src/access/daos/daoMechBudgetStrikes';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
+import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 import { genMechOverheadMeter } from '@src/domain.operations/mech/invocation/genMechOverheadMeter';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 
@@ -27,8 +28,16 @@ describe('setMechKeeperBreachRecorded', () => {
   const ledger = (): string => join(home, '.rhachet/ledger');
 
   /** one leak in the box of a keeper that a hook filled, as a read of it finds one */
-  const breakBox = (tree: MechTreeDir, slug: string) => {
-    const at = now();
+  const breakBox = (
+    tree: MechTreeDir,
+    slug: string,
+    of: { at: IsoTimeStamp; root: string; node: string } = {
+      at: now(),
+      root: home,
+      node: 'no-such-node',
+    },
+  ) => {
+    const { at, root, node } = of;
     return setMechKeeperBreachRecorded(
       {
         breach: {
@@ -42,12 +51,12 @@ describe('setMechKeeperBreachRecorded', () => {
           },
         },
         filled: { skill: SKILL, trigg: HOOK, clone: null },
-        box: { node: 'no-such-node', limits: {} },
+        box: { node, limits: {} },
         now: at,
       },
       {
         tree,
-        root: home,
+        root,
         path: '',
         getOverhead: genMechOverheadMeter(),
       },
@@ -59,11 +68,11 @@ describe('setMechKeeperBreachRecorded', () => {
       .flatMap(({ notice }) =>
         notice.kind === 'write-lost' ? [notice.text] : [],
       );
-  const getAllKinds = (): string[] =>
+  const getAllRecords = (): MechLedgerRecord[] =>
     readdirSync(ledger())
       .flatMap((name) => readFileSync(join(ledger(), name), 'utf8').split('\n'))
       .filter((line) => line.length > 0)
-      .flatMap((line) => [JSON.parse(line).kind]);
+      .flatMap((line) => [JSON.parse(line)]);
 
   given('[case1] a disk that takes all of it', () => {
     const tree = genTree('sound');
@@ -71,7 +80,7 @@ describe('setMechKeeperBreachRecorded', () => {
       then('each is on record, the quarantine too, and no loss', async () => {
         for (const slug of ['a.ram.1', 'a.ram.2', 'a.ram.3'])
           await breakBox(tree, slug);
-        expect(getAllKinds()).toEqual([
+        expect(getAllRecords().flatMap(({ kind }) => [kind])).toEqual([
           'keeper-stop',
           'keeper-stop',
           'keeper-stop',
@@ -95,6 +104,34 @@ describe('setMechKeeperBreachRecorded', () => {
         expect(others).toEqual([]);
         expect(told).toContain(
           '💥 MalfunctionError: a quarantine of use.testdb could not be written\n',
+        );
+      });
+    });
+  });
+
+  given('[case4] a look at its box, made well after the breach', () => {
+    const tree = genTree('look');
+    when('[t0] it is on record', () => {
+      then('it has the moment that its figures were read', async () => {
+        const since = now();
+        const before = getAllRecords().length;
+        const at = subDuration(since, 'PT1H');
+        const own = readFileSync('/proc/self/cgroup', 'utf8')
+          .trim()
+          .replace(/^.*0::/s, '');
+        await breakBox(tree, 'd.ram.1', {
+          at,
+          root: '/sys/fs/cgroup',
+          node: own,
+        });
+        const [record] = getAllRecords().slice(before);
+        expect(record).toMatchObject({
+          kind: 'keeper-stop',
+          occurredAt: at,
+          box: { node: expect.any(String) },
+        });
+        expect(Date.parse(record?.observedAt ?? '')).toBeGreaterThanOrEqual(
+          Date.parse(since),
         );
       });
     });

@@ -14,6 +14,12 @@ exports[`mech.compile.acceptance given: [case1] a repo with a budget, and a slip
 "
 `;
 
+exports[`mech.compile.acceptance given: [case2] an \`actors.yml\` that takes its actor from a package when: [t0] compiled then: the binary finds that package, so there is no fault 1`] = `
+"⚡ mech compile
+   └─ .agent/.cache/repo=rhachet/skill=mech/budgets.tsv
+"
+`;
+
 exports[`mech.compile.acceptance given: [case3] a dir with no \`.agent\` in it when: [t0] compiled then: it says so, exits 0, and leaves no dir behind 1`] = `
 "⚡ mech compile
    └─ no \`.agent\` dir here, so there is no mech

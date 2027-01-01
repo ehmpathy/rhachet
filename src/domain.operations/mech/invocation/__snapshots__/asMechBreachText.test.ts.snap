@@ -8,7 +8,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t0] it is its first str
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 1 of 3 in 1h
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -36,7 +36,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t2] it is its third the
    ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
    ├─ every call of it from this worktree is now refused by rhx; a peer worktree is untouched
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
-   ├─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
+   ├─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg call --mode apply
@@ -53,7 +53,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t3] it is its third on 
    ├─ every invocation of it on hook://brain.onStop from this worktree is now refused by brain.hooks.dispatch; a peer worktree is untouched
    ├─ its marker waits in memory, at /run/m.json, since the disk would not take it: ENOSPC: no space
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
-   ├─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
+   ├─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg hook://brain.onStop --mode apply
@@ -68,7 +68,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t4] it is one more afte
    ├─ killed = 9 at once, processes and threads
    ├─ strike = 4 in 1h · it was quarantined before
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
-   ├─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
+   ├─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg call --mode apply
@@ -83,7 +83,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t5] it is one from befo
    ├─ killed = 9 at once, processes and threads
    ├─ strike = none, since it is from before the last lift
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -96,7 +96,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t6] it is one of an eve
    ├─ killed = 9 at once, processes and threads
    ├─ strike = none, since its events are tried again; the last try strikes
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -110,7 +110,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t7] it is a width that 
    │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 00], 1m 2s
    │  └─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 01], 2s
    ├─ strike = 1 of 3 in 1h
-   └─ solve = call it once and share the result in surfschool/roles; see rhx roles mech cost --skill wax.board
+   └─ solve = in surfschool/roles, call it once and share the result; see rhx roles mech cost --skill wax.board
       └─ raise proc.width in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
 `;
@@ -125,71 +125,191 @@ exports[`asMechBreachText given: [case1] a breach when: [t8] it is one that the 
    ├─ cause = ENOSPC: no space left on device, write
    ├─ to cure that: clear space on that disk, and the next strike lands as usual
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
 `;
 
-exports[`asMechBreachText given: [case2] a limit of each layer when: [t0] it is set by trigg then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t0] it is set by trigg then: the last branch says where to raise it, here 1`] = `
+"✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
       └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
-      └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason"
+"
 `;
 
-exports[`asMechBreachText given: [case2] a limit of each layer when: [t1] it is set by skill then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t0] it is set by trigg then: the last branch says where to raise it, package 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
+      └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t1] it is set by skill then: the last branch says where to raise it, here 1`] = `
+"✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
       └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
-      └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason"
+"
 `;
 
-exports[`asMechBreachText given: [case2] a limit of each layer when: [t2] it is set by role.per.default then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S, from its role's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
-   └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
-      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t1] it is set by skill then: the last branch says where to raise it, package 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
+      └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t2] it is set by role.per.default then: the last branch says where to raise it, here 1`] = `
+"✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
    ├─ key = time.cpu PT3S, from its role's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
-      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason"
-`;
-
-exports[`asMechBreachText given: [case2] a limit of each layer when: [t3] it is set by repo.per.default then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S, from this repo's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
       └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   ├─ key = time.cpu PT3S, from this repo's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
-      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason"
+"
 `;
 
-exports[`asMechBreachText given: [case2] a limit of each layer when: [t4] it is set by role.per.maximum then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S, from its role's maximum · measured 3.1s at 4s of wall
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t2] it is set by role.per.default then: the last branch says where to raise it, package 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S, from its role's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
+      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t3] it is set by repo.per.default then: the last branch says where to raise it, here 1`] = `
+"✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S, from this repo's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
+      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t3] it is set by repo.per.default then: the last branch says where to raise it, package 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S, from this repo's budget.per.default, since it has no budget of its own · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
+      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t4] it is set by role.per.maximum then: the last branch says where to raise it, here 1`] = `
+"✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S, from its role's maximum · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
       └─ it is at its role's maximum already. raise time.cpu under budget.per.maximum in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t4] it is set by role.per.maximum then: the last branch says where to raise it, package 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
    ├─ key = time.cpu PT3S, from its role's maximum · measured 3.1s at 4s of wall
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board"
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
+      └─ it is at its role's maximum already, and that is set in surfschool/roles
+"
 `;
 
-exports[`asMechBreachText given: [case2] a limit of each layer when: [t5] it is set by repo.per.maximum then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S, from this repo's maximum · measured 3.1s at 4s of wall
-   └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
-      └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t5] it is set by repo.per.maximum then: the last branch says where to raise it, here 1`] = `
+"✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
    ├─ key = time.cpu PT3S, from this repo's maximum · measured 3.1s at 4s of wall
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
-      └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason"
-`;
-
-exports[`asMechBreachText given: [case2] a limit of each layer when: [t6] it is set by repo.trigg then: the last branch says where to raise it 1`] = `
-"   ├─ key = time.cpu PT3S, from this repo's limit on call · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
       └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t5] it is set by repo.per.maximum then: the last branch says where to raise it, package 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S, from this repo's maximum · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
+      └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t6] it is set by repo.trigg then: the last branch says where to raise it, here 1`] = `
+"✋ ConstraintError: say.hello was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
    ├─ key = time.cpu PT3S, from this repo's limit on call · measured 3.1s at 4s of wall
-   └─ solve = cut its cost in surfschool/roles; see rhx roles mech cost --skill wax.board
-      └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason"
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = cut its cost; see rhx roles mech cost --skill say.hello
+      └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+"
+`;
+
+exports[`asMechBreachText given: [case2] a limit of each layer when: [t6] it is set by repo.trigg then: the last branch says where to raise it, package 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = time.cpu PT3S, from this repo's limit on call · measured 3.1s at 4s of wall
+   ├─ killed = 9 at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
+   └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
+      └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
+"
 `;
 
 exports[`asMechBreachText given: [case3] what it left when: [t0] it is a process, by a package then: it names each, and what would keep one up 1`] = `

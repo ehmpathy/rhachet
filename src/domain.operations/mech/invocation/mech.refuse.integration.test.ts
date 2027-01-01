@@ -75,6 +75,14 @@ describe('mech.refuse', () => {
         );
         expect(stderr).toMatchSnapshot();
       });
+      then('with no skill known, it says all the rest', () => {
+        const { stderr } = call({
+          line: 'systemctl --user start x.service',
+          path,
+        });
+        expect(stderr).not.toContain('skill = ');
+        expect(stderr).toMatchSnapshot();
+      });
     });
 
     when('[t1] a call reads, or undoes', () => {

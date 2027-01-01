@@ -16,10 +16,11 @@ export const asMechKeeperEndedText = (input: {
 }): string => {
   const { skill, cause, occurredAt } = input;
   const name = asMechName({ address: skill });
-  const role = asMechOfAddress({ address: skill })?.role ?? 'its';
+  const mech = asMechOfAddress({ address: skill });
+  const ofRole = mech ? `the role ${mech.repo}/${mech.role}` : 'its role';
   const { why, fix } = {
     'role-spent': {
-      why: `the ${role} role was at its budget.sum of iron.ram.size`,
+      why: `${ofRole} was at its budget.sum of iron.ram.size`,
       fix: 'see which skills fill it, with rhx roles mech statistics --by skill',
     },
     'repo-spent': {

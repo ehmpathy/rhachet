@@ -88,7 +88,9 @@ describe('setRolesLinked', () => {
 
         then('the tree of the one that linked reads as it always has', () => {
           const [linked] = result.linked;
-          expect(asRoleLinkReportLines({ linked: linked! })).toMatchSnapshot();
+          expect(
+            asRoleLinkReportLines({ linked: linked! }).join('\n'),
+          ).toMatchSnapshot();
         });
       });
 
@@ -156,11 +158,15 @@ describe('setRolesLinked', () => {
       );
 
       when('[t2] it goes back to one', () => {
-        then('skills is one link again, and no leftover stays', async () => {
-          await setRolesLinked(
+        const back = useThen('it succeeds', async () =>
+          setRolesLinked(
             { roles: [{ role: scene.surfer, repo: scene.registry }] },
             scene.context,
-          );
+          ),
+        );
+
+        then('skills is one link again, and no leftover stays', () => {
+          expect(back.faults).toEqual([]);
           expect(
             lstatSync(join(scene.roleDir, 'skills')).isSymbolicLink(),
           ).toEqual(true);

@@ -46,13 +46,15 @@ describe('the help of each verb that reads or sets a mech', () => {
   given('[case1] the verbs as the cli has them', () => {
     const helps = getAllHelps();
 
-    then('each one is here', () => {
-      expect(helps.length).toBeGreaterThan(0);
-      expect(helps.flatMap(({ call }) => [call])).toMatchSnapshot();
+    when('[t0] the verbs are listed', () => {
+      then('each one is here', () => {
+        expect(helps.length).toBeGreaterThan(0);
+        expect(helps.flatMap(({ call }) => [call])).toMatchSnapshot();
+      });
     });
 
     helps.forEach(({ call, help }, index) =>
-      when(`[t${index}] ${call} --help`, () => {
+      when(`[t${index + 1}] ${call} --help`, () => {
         then('it names its usage, its flags, and an example to copy', () => {
           expect(help).toContain(`Usage: ${call} `);
           expect(help).toContain('Options:');

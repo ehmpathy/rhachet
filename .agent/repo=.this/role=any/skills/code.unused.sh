@@ -31,7 +31,7 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$UNDER" ]] || { echo "✋ ConstraintError: --under is required, e.g. --under src/domain.operations/mech" >&2; exit 2; }
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-UNDER_ABS="$(realpath "$UNDER")"
+UNDER_ABS="$(realpath -m "$UNDER")"
 [[ "$UNDER_ABS" == "$REPO_ROOT"/src* && -d "$UNDER_ABS" ]] || { echo "✋ ConstraintError: --under must be a dir of src/" >&2; exit 2; }
 cd "$REPO_ROOT"
 

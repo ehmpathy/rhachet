@@ -37,7 +37,7 @@ export const invokeReadme = (
         ? registries.find((r) => r.slug === opts.repo)
         : null;
       if (!opts.role) {
-        if (!registry) ConstraintError.throw(`no repo matches given options`);
+        if (!registry) ConstraintError.throw(`no repo named "${opts.repo}"`);
 
         // repo level readme
         const repoReadmeContent = readFileSync(

@@ -77,14 +77,14 @@ describe('assertRoleFociDeclared', () => {
     );
 
     when('[t4] a focus is typed for a role whose boot.yml is broken', () => {
+      const repoPath = genSampleRepoWithSubjects({
+        slug: 'assertRoleFociDeclared-broken',
+      });
+      writeFileSync(
+        join(repoPath, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+        'subject.flow: [',
+      );
       then('it goes on, since the role broke', () => {
-        const repoPath = genSampleRepoWithSubjects({
-          slug: 'assertRoleFociDeclared-broken',
-        });
-        writeFileSync(
-          join(repoPath, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
-          'subject.flow: [',
-        );
         expect(() =>
           assertRoleFociDeclared({
             refs: [{ repo: '.this', role: 'any', subjects: ['flow'] }],

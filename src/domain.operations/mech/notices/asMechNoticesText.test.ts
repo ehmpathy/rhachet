@@ -34,7 +34,7 @@ describe('asMechNoticesText', () => {
           },
           { kinds },
         );
-        expect(text).toContain('⚡ 2 quarantined by the roles mech quarantine');
+        expect(text).toContain('⚡ 2 mechs quarantined');
         expect(text.indexOf('director')).toBeLessThan(text.indexOf('eco'));
         expect(text.trimEnd().endsWith('└─ why')).toEqual(true);
         expect(text).toMatchSnapshot();

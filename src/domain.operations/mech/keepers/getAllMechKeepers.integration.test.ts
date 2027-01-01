@@ -38,7 +38,6 @@ describe('getAllMechKeepers', () => {
     return (['tree', 'grove'] as const).flatMap((kind) => [
       getAllMechBoxLooks({
         scope: kind === 'grove' ? { kind } : { kind, tree, tree8 },
-        now: now(),
       }).filter((one) => one.skill === TESTDB),
     ]);
   };

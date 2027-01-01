@@ -48,17 +48,21 @@ describe('getOneGitMainCheckoutOrNull', () => {
   given(
     '[case5] a worktree whose `.git` file has a path that begins at itself',
     () => {
+      const scene = useBeforeAll(async () => {
+        const root = realpathSync(genTempDir({ slug: 'git-main-near' }));
+        mkdirSync(join(root, 'tree'));
+        writeFileSync(
+          join(root, 'tree/.git'),
+          'gitdir: ../main/.git/worktrees/tree\n',
+        );
+        return { root };
+      });
+
       when('[t0] the main checkout is read', () => {
         then('it is a whole path, as claude keys trust by one', () => {
-          const root = realpathSync(genTempDir({ slug: 'git-main-near' }));
-          mkdirSync(join(root, 'tree'));
-          writeFileSync(
-            join(root, 'tree/.git'),
-            'gitdir: ../main/.git/worktrees/tree\n',
-          );
           expect(
-            getOneGitMainCheckoutOrNull({ repoRoot: join(root, 'tree') }),
-          ).toEqual(join(root, 'main'));
+            getOneGitMainCheckoutOrNull({ repoRoot: join(scene.root, 'tree') }),
+          ).toEqual(join(scene.root, 'main'));
         });
       });
     },

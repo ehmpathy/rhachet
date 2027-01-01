@@ -41,7 +41,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
       │  └─ meanwhile, what it last had, till it is fixed
       ├─ .agent/repo=.this/role=any/mech.yml:8
       │  ├─ triggs.hook[hook://brain.onTool · rhx guard.tide]
-      │  ├─ its pattern '(' won't compile: Invalid regular expression: /(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+      │  ├─ its pattern '(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
       │  └─ meanwhile, what it last had, till it is fixed
       ├─ .agent/repo=.this/role=any/mech.yml:12
       │  ├─ triggs.cron[cron://P1W · rhx tide.log | cat]
@@ -74,7 +74,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
    │  └─ then run rhx init
    ├─ .agent/repo=.this/role=any/mech.yml:8
    │  ├─ triggs.hook[hook://brain.onTool · rhx guard.tide]
-   │  ├─ its pattern '(' won't compile: Invalid regular expression: missing ). write it as 'Write|Edit', or \`filter: null\` for every event
+   │  ├─ its pattern '(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
    │  ├─ meanwhile, what it last had, till it is fixed
    │  └─ then run rhx init
    ├─ .agent/repo=.this/role=any/mech.yml:12
@@ -102,10 +102,47 @@ exports[`init.mechs.faults.acceptance given: [case2] a cron whose fault is fixed
 
 exports[`init.mechs.faults.acceptance given: [case2] a cron whose fault is fixed amid a turn when: [t1] it is fixed, with no init then: the next stop of that turn asks for one 1`] = `
 "⚡ 1 trigg not installed as declared
-   └─ cron://P1W · rhx tide.log
+   └─ cron://P1W · skill://repo=.this/role=any/skill=tide.log
       ├─ it is declared, and not installed
       └─ solve = run rhx init
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds out when: [t0] crons are, and a bare init follows then: none is back, each init says so, and a stop is silent: bare 1`] = `
+"🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, socks
+   ├─ 1 trigg is as before
+   └─ crons left out, on purpose
+      └─ to have them back, run rhx init --mechs crons
+
+"
+`;
+
+exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds out when: [t0] crons are, and a bare init follows then: none is back, each init says so, and a stop is silent: named 1`] = `
+"🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, socks
+   ├─ 1 trigg is as before
+   └─ crons left out, on purpose · 1 taken away
+      ├─ cron://P1W · skill://repo=.this/role=any/skill=tide.log
+      └─ to have them back, run rhx init --mechs crons
+
 "
 `;
 
@@ -182,6 +219,20 @@ exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds o
 "
 `;
 
+exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds out when: [t4] a kind is misspelled then: it is refused, with each kind there is, and no unit moves 1`] = `
+"
+✋ ConstraintError: --mechs has no kind named crns
+
+{
+  "hint": "name kinds by hooks, crons, socks, with a comma between them; -crons leaves crons out, and crons has them back",
+  "mechs": "crns"
+}
+
+[args] init,--mechs,crns
+
+"
+`;
+
 exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs of its roles when: [t0] no init has run since then: a stop asks for it, with the reason 1`] = `
 "⚡ 2 triggs not installed as declared
    ├─ cron://P1W · skill://repo=.this/role=any/skill=tide.log
@@ -222,11 +273,27 @@ exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs 
 "
 `;
 
+exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs of its roles when: [t2] it forbids them no more then: an init has both back 1`] = `
+"🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+✨ hooks
+   └─ 1 created
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ cron://P1W
+   │  └─ skill://repo=.this/role=any/skill=tide.log · installed
+   └─ 1 trigg is as before
+
+"
+`;
+
 exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in the role of one when: [t0] an init runs then: it exits 0, and the guard of the ambient one denies 1`] = `
 "
-🔧 init 0 role(s)...
-
-
 🎭 actors.yml
    ├─ repo actor = @shore
    ├─ 2 actor(s), 2 role(s) declared
@@ -262,7 +329,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
       │  └─ meanwhile, what it last had, till it is fixed
       ├─ .agent/repo=.this/role=any/mech.yml:8
       │  ├─ triggs.hook[hook://brain.onTool · rhx guard.tide]
-      │  ├─ its pattern '(' won't compile: Invalid regular expression: /(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+      │  ├─ its pattern '(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
       │  └─ meanwhile, what it last had, till it is fixed
       ├─ .agent/repo=.this/role=any/mech.yml:12
       │  ├─ triggs.cron[cron://P1W · rhx tide.log | cat]
@@ -295,7 +362,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
    │  └─ then run rhx init
    ├─ .agent/repo=.this/role=any/mech.yml:8
    │  ├─ triggs.hook[hook://brain.onTool · rhx guard.tide]
-   │  ├─ its pattern '(' won't compile: Invalid regular expression: missing ). write it as 'Write|Edit', or \`filter: null\` for every event
+   │  ├─ its pattern '(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
    │  ├─ meanwhile, what it last had, till it is fixed
    │  └─ then run rhx init
    ├─ .agent/repo=.this/role=any/mech.yml:12

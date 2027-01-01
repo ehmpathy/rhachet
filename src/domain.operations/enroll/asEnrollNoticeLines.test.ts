@@ -52,11 +52,11 @@ describe('the notices of an enroll', () => {
 
       when('[t1] the cause is a word', () => {
         then('it says the word as it is', () => {
-          expect(
-            asCloneStuckInSkillLines({ cause: 'no cgroup to move to' }).join(
-              '\n',
-            ),
-          ).toContain('why = no cgroup to move to');
+          const text = asCloneStuckInSkillLines({
+            cause: 'no cgroup to move to',
+          }).join('\n');
+          expect(text).toContain('why = no cgroup to move to');
+          expect(text).toMatchSnapshot();
         });
       });
     },
@@ -106,6 +106,7 @@ describe('the notices of an enroll', () => {
           "💥 MalfunctionError: the crons and socks of this clone's roles could not be put in step",
         );
         expect(lines[lines.length - 1]).toContain('solve = rhx init');
+        expect(lines.join('\n')).toMatchSnapshot();
       });
     });
   });

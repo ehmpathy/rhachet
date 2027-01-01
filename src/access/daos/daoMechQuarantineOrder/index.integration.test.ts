@@ -70,8 +70,8 @@ describe('daoMechQuarantineOrder', () => {
     daoMechQuarantineOrder.get.all({ place }).flatMap((one) => [one.reach]);
 
   given('[case1] an order of each reach, in each place', () => {
-    for (const kind of ['tree', 'grove'] as const)
-      when(`it is set in the ${kind}`, () => {
+    for (const [index, kind] of (['tree', 'grove'] as const).entries())
+      when(`[t${index}] it is set in the ${kind}`, () => {
         const place = placeOf(kind);
         then('it is read back by its reach, and among all', () => {
           for (const reach of REACHES) {

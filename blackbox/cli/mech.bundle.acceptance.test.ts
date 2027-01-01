@@ -215,7 +215,13 @@ describe('mech.bundle.acceptance', () => {
   });
 
   given('[case2] an install whose gate this box cannot use', () => {
-    /** a package manager may link a file to its cache, so take the old one away and never write into it */
+    /**
+     * .mock = the gate of this install, as one of another cpu, one that fails, or none
+     * .why = a box has one kind of cpu, and a clean install has a gate that runs
+     * .real = [case1], the gate as the bundle ships it
+     *
+     * .note = a package manager may link a file to its cache, so the old one is taken away, and never written into
+     */
     const setGateInstead = (content: Buffer | string | null): void => {
       rmSync(join(repo.bin, 'mech.gate'), { force: true });
       if (content !== null)

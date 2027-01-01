@@ -140,9 +140,23 @@ describe('rhx roles mech quarantine', () => {
         const mute = await exec(cwd, ['snooze']);
         expect(mute.status).toEqual(2);
         expect(mute.stderr).toContain('a snooze needs a reason');
+        expect(mute.stderr).toMatchSnapshot();
         const odd = await exec(cwd, ['snooze', '--for', 'an hour']);
         expect(odd.status).toEqual(2);
         expect(odd.stderr).toContain('--for PT15M');
+        expect(odd.stderr).toMatchSnapshot();
+      });
+      then('a machine reads the snooze by field', async () => {
+        const said = await exec(
+          cwd,
+          [
+            ...['snooze', '--skill', 'wax.board', '--reason', 'a cache is due'],
+            ...['--output', 'json'],
+          ],
+          CLONE,
+        );
+        expect(said.status).toEqual(0);
+        expect(said.stdout).toMatchSnapshot();
       });
     });
     when('[t2] a clone plans its lift, then does it', () => {
@@ -151,6 +165,15 @@ describe('rhx roles mech quarantine', () => {
         expect(plan.status).toEqual(0);
         expect(plan.stdout).toMatchSnapshot();
         expect((await exec(cwd, ['get'])).stdout).toContain('1 quarantined');
+      });
+      then('a machine reads the plan by field', async () => {
+        const plan = await exec(
+          cwd,
+          ['del', '--skill', 'wax.board', '--output', 'json'],
+          CLONE,
+        );
+        expect(plan.status).toEqual(0);
+        expect(plan.stdout).toMatchSnapshot();
       });
       then('the act lifts it, and says who did', async () => {
         const done = await exec(
@@ -365,6 +388,7 @@ describe('rhx roles mech quarantine', () => {
         ]);
         expect(status).toEqual(0);
         expect(stdout).toContain(HELLO);
+        expect(stdout.replace(/· in \/\S+/g, '· in <peer>')).toMatchSnapshot();
       });
     });
   });

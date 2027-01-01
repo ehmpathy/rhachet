@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`execMechNotices given: [case1] a seat, one skill struck out, and one set by hand when: [t0] it boots then: both are named, and none of a role it has not 1`] = `
-"⚡ 2 quarantined by the roles mech quarantine
+"⚡ 2 mechs quarantined
    ├─ skill://repo=.this/role=any/skill=say.hello
    │  ├─ on call · in <tree>
    │  ├─ refused by = rhx
@@ -26,7 +26,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
 `;
 
 exports[`execMechNotices given: [case1] a seat, one skill struck out, and one set by hand when: [t1] it stops, turn after turn then: the one by strikes is named once a turn 1`] = `
-"⚡ 1 quarantined by the roles mech quarantine
+"⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=say.hello
       ├─ on call · in <tree>
       ├─ refused by = rhx
@@ -58,24 +58,14 @@ exports[`execMechNotices given: [case2] notes that no one has told yet when: [t0
 "⚡ 1 mech struck
    └─ wax.board on hook://brain.onTool · strike = 1 of 3 in 1h
       ├─ 2026-12-29T[time, minute 01] · 1m ago · 1.18s of time.cpu PT1S
-      └─ solve = cut its cost in rhachet-roles-surfschool; see rhx roles mech cost --skill wax.board
+      └─ solve = in rhachet-roles-surfschool, cut its cost; see rhx roles mech cost --skill wax.board
          └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
 "
 `;
 
 exports[`execMechNotices given: [case3] a sock that no init has installed yet, and its events when: [t0] it stops then: the trigg is told, with an init as its cure 1`] = `
-"⚡ 1 quarantined by the roles mech quarantine
-   └─ skill://repo=.this/role=any/skill=use.testdb
-      ├─ why = it burns a core
-      ├─ set by = @:c0ffee00, by hand
-      ├─ on every trigg · across the grove
-      ├─ refused by = rhx, and brain.hooks.dispatch for a hook
-      ├─ since 2026-12-29T[time, minute 11] · 0s ago
-      └─ lift it only once that is no longer so, with
-         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --scope grove --mode apply
-
-⚡ 1 trigg not installed as declared
-   └─ sock://github.events · rhx say.hello
+"⚡ 1 trigg not installed as declared
+   └─ sock://github.events · skill://repo=.this/role=any/skill=say.hello
       ├─ it is declared, and not installed
       └─ solve = run rhx init
 "

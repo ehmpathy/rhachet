@@ -33,7 +33,7 @@ describe('performInIsolatedThreads', () => {
     process.exitCode = exitCodeBefore;
   });
 
-  given('a skill with no output asked for', () => {
+  given('[case1] a skill with no output asked for', () => {
     const optsBase = {
       config: path.join(EXAMPLE_REPO, 'example.rhachet.use.ts'),
       role: 'echoer',
@@ -41,7 +41,7 @@ describe('performInIsolatedThreads', () => {
       ask: 'do it',
     };
 
-    when('asked to perform it 3 times', () => {
+    when('[t0] asked to perform it 3 times', () => {
       then('each attempt succeeds, with its own prefix', async () => {
         await performInIsolatedThreads({ opts: { ...optsBase, attempts: 3 } });
         expect(process.exitCode).toEqual(0);
@@ -51,7 +51,7 @@ describe('performInIsolatedThreads', () => {
       });
     });
 
-    when('asked to perform a skill the role does not have', () => {
+    when('[t1] asked to perform a skill the role does not have', () => {
       then('it is told as failed, by exit code', async () => {
         await performInIsolatedThreads({
           opts: { ...optsBase, skill: 'notreal', attempts: 1 },
@@ -61,7 +61,7 @@ describe('performInIsolatedThreads', () => {
     });
   });
 
-  given('a skill with an output asked for', () => {
+  given('[case2] a skill with an output asked for', () => {
     const opts = {
       config: path.join(EXAMPLE_REPO, 'example.rhachet.use.ts'),
       output:
@@ -73,7 +73,7 @@ describe('performInIsolatedThreads', () => {
       ask: 'do it',
     };
 
-    when('asked to perform it 3 times', () => {
+    when('[t0] asked to perform it 3 times', () => {
       then('each attempt writes a file of its own', async () => {
         await performInIsolatedThreads({ opts });
         for (const attempt of [1, 2, 3]) {

@@ -156,10 +156,13 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
       const pathToLost = join(dirname(pathToBrief), 'lost.md.min');
       writeFileSync(pathToLost, '# lost\n');
       const orphaned = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
+      const orphanedStill = await genOneRepoThisBootBudgetVerdict({
+        cwd: repo,
+      });
 
       rmSync(pathToLost);
       const cured = await genOneRepoThisBootBudgetVerdict({ cwd: repo });
-      return { quoted, again, unread, orphaned, cured };
+      return { quoted, again, unread, orphaned, orphanedStill, cured };
     });
 
     when('[t0] its brief quotes the cache boundary', () => {
@@ -191,6 +194,10 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
         expect(scene.orphaned.defects[0]?.pathToFile).toEqual(
           '.agent/repo=.this/role=any/briefs/lost.md.min',
         );
+      });
+      then('it sweeps again, since a defect is never memoized', () => {
+        expect(scene.orphanedStill.memo).toEqual('miss');
+        expect(scene.orphanedStill.defects).toHaveLength(1);
       });
     });
 

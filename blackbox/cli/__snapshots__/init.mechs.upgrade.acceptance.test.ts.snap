@@ -1,5 +1,64 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a guard of the older words, and no budget when: [t0] the first install after the upgrade runs its prepare then: it exits 0, and says that --hooks is not needed 1`] = `
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=surfschool/role=surfer
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=surfschool/readme.md
+   │  ├─ + .agent/repo=surfschool/.gitignore
+   │  ├─ + .agent/repo=surfschool/role=surfer/readme.md
+   │  ├─ + .agent/repo=surfschool/role=surfer/boot.yml
+   │  ├─ + .agent/repo=surfschool/role=surfer/briefs
+   │  └─ + .agent/repo=surfschool/role=surfer/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 5 skill(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🔑 keyrack init
+   ├─ org = surfclub
+   └─ created .agent/keyrack.yml
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ surfschool/surfer
+
+🪝 apply hooks to brains...
+   └─ surfschool/surfer → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
 exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a guard of the older words, and no budget when: [t1] its people go on with their work then: one that calls an os scheduler is refused, with a cron named 1`] = `
 "
 🪨 run solid skill repo=surfschool/role=surfer/skill=alarm.set
@@ -27,5 +86,60 @@ exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a g
       ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.mods/role=surfer/mech.yml
          └─ skills: { dock.up: { keeper: { reason: '<why it must live on>' } } }
+"
+`;
+
+exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a guard of the older words, and no budget when: [t4] a new version of the role has a cron and a sock then: that same prepare installs them 1`] = `
+"📚 roles linked anew, to the packages installed now
+   └─ surfschool/surfer
+
+
+🔧 init 1 role(s)...
+
+📚 link role repo=surfschool/role=surfer
+   ├─ links
+   │  ├─ ✓ .agent/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/.gitignore (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/role=surfer/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/role=surfer/mech.yml (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/role=surfer/briefs (unchanged)
+   │  └─ ✓ .agent/repo=surfschool/role=surfer/skills (unchanged)
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 5 skill(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🔑 keyrack init
+   ├─ org = surfclub
+   └─ found .agent/keyrack.yml (no changes)
+
+🔭 search for linked roles with hooks...
+   ├─ surfschool/surfer
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ cron://P1W
+   │  └─ skill://repo=surfschool/role=surfer/skill=tide.log · installed
+   ├─ sock://tide.events
+   │  └─ skill://repo=surfschool/role=surfer/skill=tide.log · installed
+   └─ the budget in .agent/budget.mech.yml reaches every skill here · rhx roles mech cost says what each one uses beside it
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
 "
 `;

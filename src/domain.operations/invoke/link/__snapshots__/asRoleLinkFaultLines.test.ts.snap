@@ -1,0 +1,12 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRoleLinkFaultLines given: [case1] a role that would not link when: [t0] its lines are asked then: the error and its hint are in a tree beneath 1`] = `
+"✗ surfschool/surfer would not link, so it has the links it had
+   ├─ ✋ ConstraintError: its package has no such role
+   └─ hint = name a role that the package has"
+`;
+
+exports[`asRoleLinkFaultLines given: [case2] a role that is linked, and one of its init commands failed when: [t0] its lines are asked then: the error is in a tree beneath, as one line 1`] = `
+"✗ surfschool/surfer is linked, and one of its init commands failed
+   └─ 💥 MalfunctionError: the init wax.sh exited 3"
+`;

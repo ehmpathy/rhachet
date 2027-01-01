@@ -109,6 +109,11 @@ describe('roles.mech.reports.acceptance', () => {
         expect(count('wax.board')).toEqual(1);
         expect(count('nap.long')).toEqual(1);
       });
+      then('its head has the scope, and no span, as it looks at none', () => {
+        expect(seen.text).not.toContain('span = ');
+        const head = repo.asPlain(seen.text).split('\n').slice(0, 2);
+        expect(head.join('\n')).toMatchSnapshot();
+      });
     });
 
     when('[t2] cost is asked', () => {
@@ -183,6 +188,19 @@ describe('roles.mech.reports.acceptance', () => {
         ]);
         expect(one.stdout).toContain('1 record');
       });
+      then('one call by its name, and where its words went', async () => {
+        const record = repo
+          .getAllRecords()
+          .find((one) => JSON.stringify(one).includes('skill=say.hello'));
+        const slug = String(record?.['slug']);
+        const said = await repo.rhx([
+          ...['roles', 'mech', 'ledger', '--invocation', slug],
+        ]);
+        expect(said.exit).toEqual(0);
+        expect(said.stdout).toContain('no copy is kept');
+        const text = repo.asPlain(said.stdout.split(slug).join('<slug>'));
+        expect(asMechReportFigureless(text)).toMatchSnapshot();
+      });
     });
 
     when('[t5] it is asked what is there, and what sets it to work', () => {
@@ -217,6 +235,22 @@ describe('roles.mech.reports.acceptance', () => {
           for (const [, peer = ''] of kinds)
             if (peer !== address) expect(one.stdout).not.toContain(peer);
         }
+      });
+      then('one trigg by its address, and one skill by its name', async () => {
+        const hook = await repo.rhx(['get', 'hook://brain.onStop']);
+        expect(hook.exit).toEqual(0);
+        expect(hook.stdout).toContain('skill=say.hello');
+        expect(repo.asPlain(hook.stdout)).toMatchSnapshot('hook');
+        const skill = await repo.rhx(['get', 'say.hello']);
+        expect(skill.exit).toEqual(0);
+        expect(skill.stdout).toContain('last ended');
+        expect(repo.asPlain(skill.stdout)).toMatchSnapshot('skill');
+      });
+      then('an address that is none is refused, with the way out', async () => {
+        const said = await repo.rhx(['get', 'cron://hourly']);
+        expect(said.exit).toEqual(2);
+        expect(said.stderr).toContain('rhx roles triggs get');
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
       });
     });
   });

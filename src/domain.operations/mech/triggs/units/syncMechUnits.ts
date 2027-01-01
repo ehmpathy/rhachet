@@ -76,8 +76,8 @@ export const syncMechUnits = async (
     /** an exit is of one clone, once it is over */
     by: 'init' | 'enroll' | 'exit';
 
-    /** the kinds that were asked for by name, and no other is touched; none → all of them */
-    named: MechUnitKind[];
+    /** the kinds that were asked for by name, and no other is touched; null → all of them */
+    named: MechUnitKind[] | null;
   },
   context: ContextCli & { path: string; getNow: () => IsoTimeStamp },
 ): Promise<MechUnitsSynced> => {
@@ -94,7 +94,7 @@ export const syncMechUnits = async (
     wait: MECH_BUILTIN_LIMITS.box.unitWait,
   };
   const isOfThis = ({ kind }: { kind: MechUnitKind }): boolean =>
-    input.named.length === 0 || input.named.includes(kind);
+    input.named === null || input.named.includes(kind);
 
   const syncUnits = async (): Promise<void> => {
     // what is installed, and what is to be done with each
@@ -234,12 +234,12 @@ const getOnePathOf = (
   input: {
     unit: ReturnType<typeof asMechUnitsOfTriggs>[number];
     installed: MechUnitInstalled[];
-    named: MechUnitKind[];
+    named: MechUnitKind[] | null;
   },
   context: { path: string },
 ): string => {
   const { unit, installed, named } = input;
-  if (named.includes(unit.kind)) return context.path;
+  if (named?.includes(unit.kind)) return context.path;
   const path = installed.find((one) =>
     one.triggs.some(({ trigg8 }) =>
       unit.triggs.some((trigg) => trigg.trigg8 === trigg8),

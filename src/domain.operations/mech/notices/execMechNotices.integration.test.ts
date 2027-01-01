@@ -10,6 +10,7 @@ import { genTestMechTreeDir } from '@src/.test/infra/genTestMechTreeDir';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
+import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { MechSockEventAtTrigg } from '@src/domain.objects/mech/MechSockEventRecord';
 import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
@@ -151,11 +152,20 @@ describe('execMechNotices', () => {
           { tree: seat.made.tree },
         );
     });
+
+    // the grove is that of every case here, so what this one set in it goes with it
+    afterAll(() => {
+      for (const skill of [TESTDB, OTHER])
+        daoMechQuarantineOrder.del({
+          place: { kind: 'grove' },
+          reach: { skill, trigg: null, clone: null },
+        });
+    });
     when('[t0] it boots', () => {
       then('both are named, and none of a role it has not', async () => {
         const { brain, person } = await seat.tell('14:20', 'boot');
         expect(person).toEqual('');
-        expect(brain).toContain('⚡ 2 quarantined');
+        expect(brain).toContain('⚡ 2 mechs quarantined');
         expect(brain).toContain('--scope grove');
         expect(brain).not.toContain('free.dive');
         expect(brain).not.toContain('snooze');
@@ -220,6 +230,11 @@ describe('execMechNotices', () => {
       '[t4] it boots and stops once more, and its ledger is spied on',
       () => {
         then('neither read it, however full it may be', async () => {
+          /**
+           * .mock = none: each spy lets the real read go through, and only counts it
+           * .why = a read of a ledger leaves no trace of its own, and a full one would make each boot slow
+           * .real = daoMechLedger/index.integration.test.ts reads it as it is
+           */
           const spies = [
             jest.spyOn(daoMechLedger.get, 'all'),
             jest.spyOn(daoMechLedger.get, 'one'),
@@ -284,7 +299,7 @@ describe('execMechNotices', () => {
         async () => {
           await seat.strike(WAX, HOOK, '14:06');
           const { brain } = await seat.tell('14:07', 'later');
-          expect(brain).toContain('⚡ 1 quarantined');
+          expect(brain).toContain('⚡ 1 mech quarantined');
           expect(brain).not.toContain('mech struck');
           expect(getAllNotes()).toEqual([]);
         },

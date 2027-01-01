@@ -187,9 +187,9 @@ describe('asMechBreachText', () => {
       ] as const
     ).forEach((from, index) =>
       when(`[t${index}] it is set by ${from}`, () => {
-        then('the last branch says where to raise it', () => {
-          const texts = [HERE, PACKAGE].flatMap((home) => [
-            getText({
+        [HERE, PACKAGE].forEach((home) =>
+          then(`the last branch says where to raise it, ${home.kind}`, () => {
+            const text = getText({
               skill: home.kind === 'here' ? HELLO : BURN,
               home,
               told: {
@@ -197,15 +197,10 @@ describe('asMechBreachText', () => {
                 also: [],
                 strike: COUNTED,
               },
-            }),
-          ]);
-          expect(
-            texts
-              .flatMap((text) => text.split('\n'))
-              .filter((line) => /key =|solve =|raise|budget of its/.test(line))
-              .join('\n'),
-          ).toMatchSnapshot();
-        });
+            });
+            expect(asClockTimesMasked(text)).toMatchSnapshot();
+          }),
+        );
       }),
     );
   });

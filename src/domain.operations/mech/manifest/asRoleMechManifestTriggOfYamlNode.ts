@@ -392,7 +392,7 @@ const getOneLackOfPattern = (input: {
     new RegExp(what);
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
-    return `its pattern '${what}' won't compile: ${error.message}. write it as 'Write|Edit', or \`filter: null\` for every event`;
+    return `its pattern '${what}' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event`;
   }
   if (kind === 'hook' && !isHookMatcherPortable({ matcher: what }))
     return `its pattern '${what}' has syntax that bash and a brain read apart. write a list, as 'Write|Edit', or a plain regex, as 'mcp__.*': no \\d \\w \\s \\b, no (?…), no lazy one`;

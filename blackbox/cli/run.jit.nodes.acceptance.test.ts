@@ -8,8 +8,9 @@ const RUN_JIT = join(process.cwd(), 'bin', 'run.jit');
 const FLAG_DROPPED = '--experimental-transform-types';
 
 /**
- * .what = a `node` that says it is a version, and refuses the flag where the real one does
+ * .mock = a `node` that says it is a version, and refuses the flag where the real one does
  * .why = a box has one node on its path, and each major rhachet supports has to start
+ * .real = [case3], the node of this box
  */
 const genNodeStandin = (input: {
   version: string;
@@ -52,8 +53,8 @@ const startVia = (input: { nodeDir: string }) => {
 
 describe('bin/run.jit, on each node rhachet supports', () => {
   given('[case1] a node that can compile types out on a flag', () => {
-    for (const version of ['v22.21.0', 'v24.20.0'])
-      when(`[t0] the node is ${version}`, () => {
+    for (const [index, version] of ['v22.21.0', 'v24.20.0'].entries())
+      when(`[t${index}] the node is ${version}`, () => {
         then('it is given the flag, and the args arrive whole', () => {
           const ran = startVia({
             nodeDir: genNodeStandin({ version, flagRefused: null }),
@@ -71,8 +72,8 @@ describe('bin/run.jit, on each node rhachet supports', () => {
   });
 
   given('[case2] a node that dropped the flag, and will not start on it', () => {
-    for (const version of ['v26.13.1', 'v27.0.0'])
-      when(`[t0] the node is ${version}`, () => {
+    for (const [index, version] of ['v26.13.1', 'v27.0.0'].entries())
+      when(`[t${index}] the node is ${version}`, () => {
         then('it starts, and the args arrive whole', () => {
           const ran = startVia({
             nodeDir: genNodeStandin({ version, flagRefused: FLAG_DROPPED }),

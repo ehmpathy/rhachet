@@ -353,6 +353,11 @@ describe('roles.mech.lifts.acceptance', () => {
           "  crew.up: { budget: { iron: { disk: { size: 'MiB 64' } } } }",
         ],
       });
+      /**
+       * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+       * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+       * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+       */
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       await made.rhx(['init']);
       return made;
@@ -486,6 +491,11 @@ describe('roles.mech.lifts.acceptance', () => {
         mech: MECH,
       });
       made.put('server.sh', SERVER);
+      /**
+       * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+       * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+       * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+       */
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       expect((await made.rhx(['init'])).exit).toEqual(0);
       const up = await made.rhx(['dock.up']);
@@ -647,6 +657,11 @@ describe('roles.mech.lifts.acceptance', () => {
         '    - source: hook://brain.onStop',
         "      budget: { time: { wall: PT5S }, iron: { ram: { size: 'MiB 16' } } }",
       ]);
+      /**
+       * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+       * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+       * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+       */
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       expect((await made.rhx(['init'])).exit).toEqual(0);
       await made.fire('Stop');

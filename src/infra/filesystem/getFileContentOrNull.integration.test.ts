@@ -1,4 +1,11 @@
-import { genTempDir, getError, given, then, when } from 'test-fns';
+import {
+  genTempDir,
+  getError,
+  given,
+  then,
+  useBeforeAll,
+  when,
+} from 'test-fns';
 
 import { spawn } from 'node:child_process';
 import {
@@ -62,28 +69,25 @@ describe('getFileContentOrNull', () => {
     });
   });
 
-  // .note = only linux has a file per process
-  (process.platform === 'linux' ? given : given.skip)(
-    '[case5] a file of a process, which ends once it is open',
-    () => {
-      when('[t0] it is read', () => {
-        then('it returns null, since the kernel says ESRCH', async () => {
-          const child = spawn('sleep', ['30']);
-          const over = new Promise((done) => child.on('exit', done));
-          const fd = openSync(`/proc/${child.pid}/cgroup`, 'r');
-          child.kill('SIGKILL');
-          await over;
-          try {
-            const error = await getError(async () => readFileSync(fd));
-            expect(error).toHaveProperty('code', 'ESRCH');
-            expect(
-              getFileContentOrNull({ path: `/proc/self/fd/${fd}` }),
-            ).toEqual(null);
-          } finally {
-            closeSync(fd);
-          }
-        });
+  given('[case5] a file of a process, which ends once it is open', () => {
+    const scene = useBeforeAll(async () => {
+      const child = spawn('sleep', ['30']);
+      const over = new Promise((done) => child.on('exit', done));
+      const fd = openSync(`/proc/${child.pid}/cgroup`, 'r');
+      child.kill('SIGKILL');
+      await over;
+      return { fd };
+    });
+    afterAll(() => closeSync(scene.fd));
+
+    when('[t0] it is read', () => {
+      then('it returns null, since the kernel says ESRCH', async () => {
+        const error = await getError(async () => readFileSync(scene.fd));
+        expect(error).toHaveProperty('code', 'ESRCH');
+        expect(
+          getFileContentOrNull({ path: `/proc/self/fd/${scene.fd}` }),
+        ).toEqual(null);
       });
-    },
-  );
+    });
+  });
 });

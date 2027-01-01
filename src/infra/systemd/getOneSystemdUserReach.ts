@@ -16,10 +16,12 @@ const LINGER_DIR = '/var/lib/systemd/linger';
  * .note = `always`: with no login of theirs too
  * .note = `login`: till their last logout
  * .note = `none`: it can't be asked, and `why` has its own words
+ * .note = `silentFor`: that wait went by with no answer, so it may be able to, and busy; null where it did answer,
+ *   or can't be asked
  */
 export type SystemdUserReach =
   | { word: 'always' | 'login'; why: null }
-  | { word: 'none'; why: string };
+  | { word: 'none'; why: string; silentFor: IsoDuration | null };
 
 /**
  * .what = can this box wake a unit of this person's? and if not, why
@@ -46,6 +48,9 @@ export const getOneSystemdUserReach = async (context: {
         typeof stderr === 'string' && stderr.length > 0
           ? stderr
           : headline.replace(/^\S+ \w*Error: /, ''),
+
+      // the one that is late alone says how long it was waited for
+      silentFor: answer.metadata?.['wait'] ? context.wait : null,
     };
   }
   return {

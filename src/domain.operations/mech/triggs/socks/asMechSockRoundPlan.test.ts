@@ -81,6 +81,18 @@ describe('asMechSockRoundPlan', () => {
           ).start,
         ).toEqual(['new']);
       });
+      then('with no place free, one it gives back frees none', () => {
+        const none = { repo: 0, surfer: null, wax: null };
+        const { wait, free } = planOf({ pairs: [...pairs, fresh], free: none });
+        const again = planOf({
+          pairs: wait.flatMap(({ pair }) => [pair]),
+          free: { ...free, repo: (free['repo'] ?? 0) + 1 },
+        });
+        expect(asNames(again)).toEqual({
+          start: [],
+          wait: ['first at repo', 'second at repo', 'third at repo'],
+        });
+      });
     });
   });
 

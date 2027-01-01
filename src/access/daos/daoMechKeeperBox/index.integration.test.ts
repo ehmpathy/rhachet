@@ -86,9 +86,13 @@ describe('daoMechKeeperBox', () => {
           },
         ];
       });
-    expect(cases.length).toBeGreaterThan(5);
-    for (const one of cases)
-      when(`[t0] ${one.name}`, () => {
+    when('[t0] the list is read', () => {
+      then('it has lines to judge by', () => {
+        expect(cases.length).toBeGreaterThan(5);
+      });
+    });
+    for (const [index, one] of cases.entries())
+      when(`[t${index + 1}] ${one.name}`, () => {
         then(`it reads as ${one.wanted}`, () => {
           writeFileSync(path, `${one.text}\n`);
           const box = daoMechKeeperBox.get({ tree, skill: SKILL });

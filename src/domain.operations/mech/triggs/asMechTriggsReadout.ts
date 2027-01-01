@@ -61,7 +61,7 @@ export const asMechTriggsReadout = (input: {
             return typeof node === 'object' && 'below' in node
               ? [
                   {
-                    text: 'quarantined',
+                    text: 'its quarantine',
                     below: node.below.filter(
                       (line) => !callLines.some((told) => told === line),
                     ),

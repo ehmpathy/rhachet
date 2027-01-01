@@ -56,10 +56,19 @@ const CASES_OF_RISE: {
     expect: { cpu: 'PT90S', cores: 1 },
   },
   {
-    description: 'a clock that was set back never makes it less than naught',
+    description:
+      'a clock that was set back hides no cpu, and its span is no rate',
     looks: [
       genLook({ at: '14:05:00', cpu: 'PT10S' }),
       genLook({ at: '14:00:00', cpu: 'PT20S' }),
+    ],
+    expect: { cpu: 'PT10S', cores: null },
+  },
+  {
+    description: 'looks at a box that burned naught: a rate of naught',
+    looks: [
+      genLook({ at: '14:05:00', cpu: 'PT10S' }),
+      genLook({ at: '14:00:00', cpu: 'PT10S' }),
     ],
     expect: { cpu: 'PT0S', cores: 0 },
   },

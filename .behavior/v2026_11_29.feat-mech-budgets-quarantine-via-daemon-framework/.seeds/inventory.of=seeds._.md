@@ -2,6 +2,8 @@
 
 | case | settles | landed in |
 |---|---|---|
+| `S200-a-wait-names-the-subbies-it-is-for` | a collaborator waits on the subbies it names, never by a clock | rhachet-roles-bhuild#900 |
+| `S199-the-true-rate-and-the-root-of-every-symptom` | a symptom is traced to its proven cause and mended there, never capped; a review lane is owed that looks for it | `record.rs`, `disk.rs`, and each other cap, retry, and wait of the work; rhachet-roles-bhuild#899 |
 | `S198-a-fault-names-its-solve` | the line that ends a fault opens on `solve = `, in every text that had `fix = ` | every such text of `src`, `bin`, and our own skills |
 | `S197-a-probe-of-our-own-code-is-a-test` | what asks whether our own code behaves is a test, never a probe or a walk | `rule.forbid.probes-for-what-should-be-tests`; `roles.mech.walks.acceptance.test.ts`; F476 |
 | `S196-four-points-of-the-first-pass-over-the-pull` | main is taken now; the grove link is back; the playwright mods leave; bhrain#971 is cited; F182, F187, F190 stand | the pull; F182, F187, F190, F474 |

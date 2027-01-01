@@ -1,11 +1,12 @@
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { withFileLockIfFree } from '@src/infra/lock/withFileLockIfFree';
 
+import { asMechSkillLockPath } from './asMechSkillLockPath';
 import {
   type MechMarkerWritten,
   setMechQuarantineMarkerWithinLock,
 } from './setMechQuarantineMarkerWithinLock';
-import { withMechSkillLock } from './withMechSkillLock';
 
 /**
  * .what = write each marker that waits in ram for its worktree's disk
@@ -13,6 +14,8 @@ import { withMechSkillLock } from './withMechSkillLock';
  *
  * .note = under that skill's lock, and only while its copy is there: a `del` that came first took the copy
  *   along, so no lift is undone by a late write
+ * .note = where a peer is at that skill, it is passed by. it binds from ram, and each settler and each stop tries
+ *   it again, so no stop waits on a peer
  * .note = one that can't be read is left where it is. it binds from there, and a `del` lifts it
  */
 export const setMechQuarantineOrdersUnwritten = async (
@@ -28,8 +31,8 @@ export const setMechQuarantineOrdersUnwritten = async (
     if (reach === null) continue;
     const { skill, trigg, clone } = reach;
     const of = { skill, trigg, clone };
-    const written = await withMechSkillLock(
-      { skill, of: 'tree', tree: context.tree },
+    const work = await withFileLockIfFree(
+      { path: asMechSkillLockPath({ skill, of: 'tree', tree: context.tree }) },
       async (): Promise<MechMarkerWritten | null> => {
         const waits = daoMechQuarantineOrder.get.one({
           place: unwritten,
@@ -49,7 +52,7 @@ export const setMechQuarantineOrdersUnwritten = async (
         return { kind: 'written', path: onDisk.path };
       },
     );
-    if (written) done.push(written);
+    if (work.lock === 'ours' && work.output) done.push(work.output);
   }
   return done;
 };

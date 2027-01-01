@@ -26,7 +26,7 @@ const units = (of: Partial<MechUnitsSynced>): MechUnitsSynced => ({
   ...of,
 });
 const genSynced = (of: Partial<RoleMechsSynced>): RoleMechsSynced => ({
-  kinds: { named: [], leftOut: [], hooks: 'kept' },
+  kinds: { named: null, leftOut: [], hooks: 'kept' },
   git: null,
   faults: [],
   choices: null,
@@ -105,7 +105,7 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
   {
     description: 'crons just left out',
     of: {
-      kinds: { named: [], leftOut: ['cron'], hooks: 'kept' },
+      kinds: { named: null, leftOut: ['cron'], hooks: 'kept' },
       units: units({
         steps: [
           { word: 'go', installed: ofCron, sight: { word: 'uncarried' } },
@@ -117,11 +117,15 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
     description: 'crons left out before, and hooks asked out now',
     of: {
       kinds: {
-        named: [],
+        named: null,
         leftOut: ['cron'],
         hooks: 'kept-though-asked-out',
       },
     },
+  },
+  {
+    description: 'hooks alone, by --mechs hooks',
+    of: { kinds: { named: [], leftOut: [], hooks: 'kept' } },
   },
   {
     description: 'a box with no systemd, by --mechs crons',
@@ -237,7 +241,7 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
         bans: [
           {
             ...{ trigg: 'cron://PT1H', reason: 'this box is on battery' },
-            invokes: ['rhx git.repo.bundle'],
+            invokes: ['rhachet run --skill="git.repo.bundle"'],
           },
         ],
       },

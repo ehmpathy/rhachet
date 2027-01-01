@@ -42,6 +42,8 @@ done
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 abs="$(realpath -m "$TARGET")"
 [[ "$abs" == "$REPO_ROOT" || "$abs" == "$REPO_ROOT"/* ]] || { echo "✋ ConstraintError: --path leaves the repo: '$TARGET'" >&2; exit 2; }
+[[ -e "$abs" ]] || { echo "✋ ConstraintError: no such path: '$TARGET'" >&2; exit 2; }
+grep -qE -- "$PATTERN" /dev/null 2>/dev/null || [[ $? -eq 1 ]] || { echo "✋ ConstraintError: --pattern is no valid regex: '$PATTERN'" >&2; exit 2; }
 
 # tally each file: tracked + untracked, gitignored excluded
 git -C "$REPO_ROOT" ls-files --cached --others --exclude-standard -- "$abs" \

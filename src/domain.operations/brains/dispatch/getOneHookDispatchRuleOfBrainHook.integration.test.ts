@@ -96,7 +96,7 @@ describe('getOneHookDispatchRuleOfBrainHook (with a real skill file)', () => {
       }),
     );
 
-    when('[t9] an arg has quotes', () => {
+    when('[t8] an arg has quotes', () => {
       then('the file gets it as a terminal would hand it over', () => {
         const rule = ruleOf(`rhx guard --say 'two  words' --none ""`);
         expect(rule.kind).toEqual('rhx-skill');
@@ -111,7 +111,7 @@ describe('getOneHookDispatchRuleOfBrainHook (with a real skill file)', () => {
       });
     });
 
-    when('[t10] its address is asked for', () => {
+    when('[t9] its address is asked for', () => {
       const BASE = 'shell://repo=test/role=tester';
 
       then("a skill's call has none: its frame says which skill", () => {

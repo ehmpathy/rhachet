@@ -322,7 +322,7 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
 
 exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the clone it stops when: [t6] it ends its turn then: it exits 2, and says what to do next 1`] = `
 "[claude ends its turn]
-⚡ 1 quarantined by the roles mech quarantine
+⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=guard.reef
       ├─ on hook://brain.onTool · in <tree>
       ├─ refused by = brain.hooks.dispatch
@@ -525,13 +525,13 @@ exports[`roles.mech.walks.acceptance given: [case4] a role that may have one ski
 
 🪨 run solid skill repo=.this/role=any/skill=sea.fill
 
-✋ ConstraintError: sea.fill had more than half of the ram that the any role's live invocations may have together, so it was stopped
+✋ ConstraintError: sea.fill had more than half of the ram that the role .this/any's live invocations may have together, so it was stopped
    ├─ skill = skill://repo=.this/role=any/skill=sea.fill
    ├─ trigg = call
-   ├─ budget = the any role's budget.sum of iron.ram.size · the most it ever had at once MiB 64
+   ├─ budget = the role .this/any's budget.sum of iron.ram.size · the most it ever had at once MiB 64
    ├─ of that, this invocation had MiB 64
    ├─ strike = none, since it broke no budget of its own
-   └─ solve = have less in memory at once; see rhx roles mech statistics --by skill for who fills it
+   └─ solve = have less in memory at once, or read rhx roles mech statistics --by skill to see which fill it
       └─ and give it an iron.ram.size of its own in .agent/repo=.this/role=any/mech.yml, so that it ends by that and not by the sum
 
 (exit 201)"
@@ -552,7 +552,7 @@ exports[`roles.mech.walks.acceptance given: [case4] a role that may have one ski
 
 🪨 run solid skill repo=.this/role=any/skill=wax.grind
 
-✋ ConstraintError: the any role has as many invocations live as its budget allows, so this one never started
+✋ ConstraintError: the role .this/any has as many invocations live as its budget allows, so this one never started
    ├─ skill = skill://repo=.this/role=any/skill=wax.grind
    ├─ trigg = call
    ├─ one has that room
@@ -707,7 +707,7 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
 🔭 get cron://PT1M
    ├─ last tick = __TIMESTAMP__
    ├─ next tick = __TIMESTAMP__
-   └─ triggs
+   └─ runs
       └─ skill://repo=.this/role=any/skill=tide.log · last ended, <age> ago · wall <span>
          └─ what it wrote = rhx roles mech ledger --invocation <slug>
 
@@ -780,9 +780,9 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
 🔭 get cron://PT1M
    ├─ last tick = __TIMESTAMP__
    ├─ next tick = __TIMESTAMP__
-   └─ triggs
+   └─ runs
       └─ skill://repo=.this/role=any/skill=tide.log · quarantined · last refused, <age> ago
-         └─ quarantined
+         └─ its quarantine
             ├─ on cron://PT1M · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
             ├─ why = the buoy is down
@@ -855,11 +855,11 @@ exports[`roles.mech.walks.acceptance given: [case7] a skill by an event when: [t
 "$ rhx get sock://tide.events --exid buoy:1
 🔭 get sock://tide.events
    ├─ socket = .agent/.socks/tide.events.sock
-   ├─ triggs
+   ├─ runs
    │  └─ skill://repo=.this/role=any/skill=tide.log · last ended, <age> ago · wall <span>
    │     └─ what it wrote = rhx roles mech ledger --invocation <slug>
    └─ events
-      ├─ for the tree · 1 event, 0 kept, 0 failed · kept = <size> of MiB 10
+      ├─ for the tree · 1 event, 0 kept, 0 failed · room taken = <size> of MiB 10
       └─ buoy:1 · tide · for the tree · served · wall <span> · <age> ago
 
 (exit 0)"

@@ -6,6 +6,8 @@ import { setRhachetLinkedInto } from '@src/.test/infra/setRhachetLinkedInto';
 import { MECH_CACHE_DIR } from '@src/domain.objects/mech/MECH_CACHE_DIR';
 import { asMechTreeHash } from '@src/domain.operations/mech/tree/asMechTreeHash';
 import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { delCgroupNodesPlain } from '@src/infra/cgroup/delCgroupNodesPlain';
+import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 
 import { spawn, spawnSync } from 'node:child_process';
 import {
@@ -387,7 +389,7 @@ export const genTestRepoOfMechs = (input: {
         // a limit is told with no unit where what is used has the same one, so how much is used would change the words
         .replace(/ram ([KMG]iB) [\d.]+ of (?=\d)/g, 'ram <size> of $1 ')
         .replace(/ram [KMG]iB [\d.]+ of/g, 'ram <size> of')
-        .replace(/kept = ([KM]iB) [\d.]+ of (?=\d)/g, 'kept = <size> of $1 ')
+        .replace(/taken = ([KM]iB) [\d.]+ of (?=\d)/g, 'taken = <size> of $1 ')
         .replace(/depth TASK \d+ of/g, 'depth TASK <count> of')
         .replace(/([·,]) [\dhms. ]+ ago/g, '$1 <age> ago')
         .replace(/alive since [^,\n]+, \d[\dhms. ]*/g, 'alive since <when>, <age>')
@@ -400,7 +402,7 @@ export const genTestRepoOfMechs = (input: {
         .replace(/killed = \d+ at once/g, 'killed = <count> at once')
         .replace(/orphan = pid \d+/g, 'orphan = pid <pid>')
         .replace(/· wall [\d.]+m?s\b/g, '· wall <span>')
-        .replace(/kept = [KM]?i?B [\d.]+ of/g, 'kept = <size> of')
+        .replace(/taken = [KM]?i?B [\d.]+ of/g, 'taken = <size> of')
         .replace(/--invocation [0-9a-f]{8}(-\d+)+/g, '--invocation <slug>')
         .replace(/(?<=@:)[0-9a-f]{8}(-[0-9a-f-]{27})?\b/g, '<serial>')
         .replace(/cpu share = .*/g, 'cpu share = <how it was paced>')
@@ -431,7 +433,12 @@ export const genTestRepoOfMechs = (input: {
       systemctl('stop', `${prefix}.slice`);
       endAllOwned();
 
+      // its nodes go with the dir that says whose they are: with that alone gone, no init would ever find them
+      const { root } = getOneCgroupDelegated({ pid: process.pid });
+      const node = root && join(root, 'rhachet', asMechTreeHash({ path: gitroot }));
+      if (node && existsSync(node)) writeFileSync(join(node, 'cgroup.kill'), '1');
       delDirAmidWrites({ dir: tree.dir });
+      if (node) delCgroupNodesPlain({ node });
       if (files.length === 0) return;
       const stamps = join(homeReal, '.local', 'share', 'systemd', 'timers');
       for (const name of files) {

@@ -9,6 +9,7 @@ import {
 } from '@src/.test/infra/genSampleMechGate';
 import { getUntilSo } from '@src/.test/infra/getUntilSo';
 
+import { once } from 'node:events';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -283,6 +284,8 @@ describe('mech.gate start', () => {
         });
         await getUntilSo(() => gate.getAllPids().length > 1);
         child.kill('SIGKILL');
+        await once(child, 'exit');
+
         // what is left has the gate's stdout open, so its last word is there only once the next has ended it
         const next = await gate.invoke({ does: 'exit 0' });
         expect(next).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });

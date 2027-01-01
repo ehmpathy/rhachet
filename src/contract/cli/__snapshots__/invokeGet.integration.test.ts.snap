@@ -2,12 +2,12 @@
 
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: a hook that a hash names has its command beside it 1`] = `
 "🔭 get hook://brain.onStop
-   └─ triggs
+   └─ runs
       ├─ skill://repo=surfschool/role=surfer/skill=tide.guard · none on record in the last 7 days
       ├─ shell://repo=surfschool/role=surfer/file=inits/tide.sh · none on record in the last 7 days
       └─ shell://repo=surfschool/role=surfer/call=0a1b2c3d · quarantined · none on record in the last 7 days
          ├─ its call = rhx roles cost --all
-         └─ quarantined
+         └─ its quarantine
             ├─ on hook://brain.onStop · in <tree>
             ├─ since <time> · <age> ago
             ├─ why = it thrashes the disk
@@ -76,6 +76,23 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
    └─ hook://brain.onTalk · forbidden in this repo, since the lifecycle events do this"
 `;
 
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: one kind, or one role, narrows it 1`] = `
+"🔭 roles triggs crons get
+   └─ cron://PT1H
+      ├─ no timer of it is installed here · rhx init installs it
+      ├─ skill://repo=.this/role=any/skill=say.hello
+      └─ skill://repo=surfschool/role=surfer/skill=wax.board"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: one kind, or one role, narrows it 2`] = `
+"🔭 roles triggs get
+   ├─ hooks = as installed for this repo
+   ├─ cron://PT1H
+   │  ├─ no timer of it is installed here · rhx init installs it
+   │  └─ skill://repo=.this/role=any/skill=say.hello
+   └─ hook://brain.onTalk · forbidden in this repo, since the lifecycle events do this"
+`;
+
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a keeper: why it lives on 1`] = `
 "🔭 get skill://repo=surfschool/role=surfer/skill=tide.guard
    ├─ keeper = the tide is read all day
@@ -91,7 +108,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
    └─ triggs
       ├─ cron://PT1H · quarantined · last ended, <age> ago · wall 2s
       │  ├─ what it wrote = rhx roles mech ledger --invocation a
-      │  └─ quarantined
+      │  └─ its quarantine
       │     ├─ on cron://PT1H · in <tree>
       │     ├─ since <time> · <age> ago
       │     ├─ why = it thrashes the disk
@@ -111,11 +128,11 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a trigg: each skill on it, how it went last, and what stops it 1`] = `
 "🔭 get cron://PT1H
    ├─ no timer of it is installed here · rhx init installs it
-   └─ triggs
+   └─ runs
       ├─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
       └─ skill://repo=surfschool/role=surfer/skill=wax.board · quarantined · last ended, <age> ago · wall 2s
          ├─ what it wrote = rhx roles mech ledger --invocation a
-         └─ quarantined
+         └─ its quarantine
             ├─ on cron://PT1H · in <tree>
             ├─ since <time> · <age> ago
             ├─ why = it thrashes the disk
@@ -158,4 +175,20 @@ exports[`rhx get | roles triggs get | roles skills get given: [case2] a repo who
    └─ sock://github.events
       ├─ its socket is not bound yet · rhx init binds it
       └─ skill://repo=surfschool/role=surfer/skill=tide.guard · on review · not run, since neither this tree nor a clone alive here has its role"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case2] a repo whose own actor lacks one of its roles when: [t1] a clone that has that role is alive then: they run for as long as it is, and none says not 1`] = `
+"🔭 get cron://PT1H
+   ├─ no timer of it is installed here · rhx init installs it
+   └─ runs
+      ├─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
+      └─ skill://repo=surfschool/role=surfer/skill=wax.board · runs for as long as a clone with its role is alive here · none on record in the last 7 days"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case3] a repo whose actors.yml cannot be read when: [t0] its triggs are asked for then: each is there still, and says why it does not run 1`] = `
+"🔭 roles triggs get
+   ├─ no hook is installed here · rhx init installs each
+   └─ cron://PT1H
+      ├─ no timer of it is installed here · rhx init installs it
+      └─ skill://repo=.this/role=any/skill=say.hello · not run, since .agent/actors.yml cannot be read"
 `;

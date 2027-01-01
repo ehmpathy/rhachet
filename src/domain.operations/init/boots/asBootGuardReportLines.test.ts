@@ -1,5 +1,7 @@
 import { asBootGuardReportLines } from './asBootGuardReportLines';
 
+// .note = a run that created no budget has no case here: `created` can't be absent by its type, and the one caller
+//   asks once per budget it created, so none was created → never asked
 const TEST_CASES = [
   {
     description: 'the default budget → the figure alone',

@@ -236,6 +236,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         const crons = await exec(cwd, ['roles', 'triggs', 'crons', 'get']);
         expect(crons.stdout).toContain('cron://PT1H');
         expect(crons.stdout).not.toContain('hook');
+        expect(crons.stdout).toMatchSnapshot();
         const own = await exec(cwd, [
           'roles',
           'triggs',
@@ -245,6 +246,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         ]);
         expect(own.stdout).toContain('say.hello');
         expect(own.stdout).not.toContain('wax.board');
+        expect(own.stdout).toMatchSnapshot();
       });
       then('a machine reads the same by field', async () => {
         expect(socks.stdout).toMatchSnapshot();
@@ -338,6 +340,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           'runs for as long as a clone with its role is alive here',
         );
         expect(said.stdout).not.toContain('not run, since');
+        expect(said.stdout).toMatchSnapshot();
       });
     });
   });
@@ -351,6 +354,7 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         expect(said.stdout).toContain(
           'not run, since .agent/actors.yml cannot be read',
         );
+        expect(said.stdout).toMatchSnapshot();
       });
     });
   });

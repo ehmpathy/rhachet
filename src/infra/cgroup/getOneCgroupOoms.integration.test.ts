@@ -3,6 +3,13 @@ import { genTempDir, given, then, when } from 'test-fns';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getOneCgroupOoms } from './getOneCgroupOoms';
+import * as getOneCgroupTextAs from './getOneCgroupText';
+
+jest.mock('./getOneCgroupText', () => {
+  const real =
+    jest.requireActual<typeof getOneCgroupTextAs>('./getOneCgroupText');
+  return { getOneCgroupText: jest.fn(real.getOneCgroupText) };
+});
 
 /** a dir with the two files as the kernel words them. what a real node says is in the tests of a keeper's strikes */
 const genNode = (input: { whole?: string; local?: string }): string => {
@@ -32,13 +39,39 @@ describe('getOneCgroupOoms', () => {
       });
     });
 
-    when('[t1] one more came between the two reads', () => {
-      then('the count of those below is never under zero', () => {
+    when('[t1] its own limit is met once more, between the two reads', () => {
+      then('no count of those below is less than there were', () => {
         const node = genNode({
-          whole: asEvents({ oom: 1, killed: 1 }),
-          local: asEvents({ oom: 2, killed: 0 }),
+          whole: asEvents({ oom: 3, killed: 1 }),
+          local: asEvents({ oom: 1, killed: 0 }),
         });
-        expect(getOneCgroupOoms({ node })?.met).toEqual({ own: 2, below: 0 });
+
+        /**
+         * .mock = none: each read goes through, and the first one is followed by one more, as the kernel counts it
+         * .why = no one can time a real one to fall between two reads
+         * .real = `setMechKeeperStrikes.integration.test.ts` has ram run out in a real node
+         */
+        const readText =
+          jest.requireActual<typeof getOneCgroupTextAs>(
+            './getOneCgroupText',
+          ).getOneCgroupText;
+        const spy = jest
+          .mocked(getOneCgroupTextAs.getOneCgroupText)
+          .mockImplementationOnce((input) => {
+            const text = readText(input);
+            writeFileSync(
+              join(node, 'memory.events'),
+              asEvents({ oom: 4, killed: 2 }),
+            );
+            writeFileSync(
+              join(node, 'memory.events.local'),
+              asEvents({ oom: 2, killed: 0 }),
+            );
+            return text;
+          });
+        const met = getOneCgroupOoms({ node })?.met;
+        spy.mockReset().mockImplementation(readText);
+        expect(met?.below).toBeGreaterThanOrEqual(2);
       });
     });
   });

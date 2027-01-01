@@ -56,6 +56,9 @@ export const MECH_BUILTIN_LIMITS = {
     hookWordsWait: 'PT1S',
     hookAidWait: 'PT3S',
 
+    /** how long a notice waits on systemd, so that the rest of them are told within `hookAidWait` */
+    hookUnitWait: 'PT1.5S',
+
     /** how long a hook waits in line for a place */
     hookRoomWait: 'PT2S',
   },

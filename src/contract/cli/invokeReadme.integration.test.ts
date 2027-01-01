@@ -10,9 +10,14 @@ import { invokeReadme } from './invokeReadme';
 
 describe('invokeReadme (integration)', () => {
   given(
-    'a CLI program with invokeReadme registered using EXAMPLE_REGISTRY',
+    '[case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY',
     () => {
       const program = new Command();
+      /**
+       * .mock = console.log, a spy that keeps each line and prints none
+       * .why = the command prints the readme on stdout, and a test reads what it printed
+       * .real = the words and their order are the command's own; only the print is left out
+       */
       const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
       beforeEach(() => logSpy.mockClear());
 
@@ -23,7 +28,7 @@ describe('invokeReadme (integration)', () => {
       });
       invokeReadme({ program }, mockContext);
 
-      when('invoked with only --repo', () => {
+      when('[t0] invoked with only --repo', () => {
         then('it should print the repo readme', async () => {
           await program.parseAsync(['readme', '--repo', 'echo'], {
             from: 'user',
@@ -41,7 +46,7 @@ describe('invokeReadme (integration)', () => {
         });
       });
 
-      when('invoked with --role only', () => {
+      when('[t1] invoked with --role only', () => {
         then('it should print the role readme', async () => {
           await program.parseAsync(['readme', '--role', 'echoer'], {
             from: 'user',
@@ -59,7 +64,7 @@ describe('invokeReadme (integration)', () => {
         });
       });
 
-      when('invoked with --skill', () => {
+      when('[t2] invoked with --skill', () => {
         then('it is refused as an unknown option', async () => {
           const strict = new Command().exitOverride();
           invokeReadme({ program: strict }, mockContext);
@@ -77,7 +82,7 @@ describe('invokeReadme (integration)', () => {
         });
       });
 
-      when('invoked with an unknown role', () => {
+      when('[t3] invoked with an unknown role', () => {
         then('it should throw a missing role error', async () => {
           const error = await getError(() =>
             program.parseAsync(['readme', '--role', 'notreal'], {
@@ -92,7 +97,7 @@ describe('invokeReadme (integration)', () => {
         });
       });
 
-      when('invoked with an unknown repo', () => {
+      when('[t4] invoked with an unknown repo', () => {
         then('it should throw a missing repo error', async () => {
           const error = await getError(() =>
             program.parseAsync(['readme', '--repo', 'notreal'], {
@@ -100,7 +105,7 @@ describe('invokeReadme (integration)', () => {
             }),
           );
 
-          expect(error?.message).toContain('no repo matches given options');
+          expect(error?.message).toContain('no repo named "notreal"');
           expect(error?.message).toMatchSnapshot();
         });
       });

@@ -82,7 +82,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>')
         .replace(/back to \d{4}-\d\d-\d\d/g, 'back to <day>')
         .replace(/"tree8": "[0-9a-f]{8}"/g, '"tree8": "<tree8>"')
-        .replace(/"shortFrom":"[\d-]+"/g, '"shortFrom": "<day>"')
+        .replace(/"shortFrom": ?"[\d-]+"/g, '"shortFrom": "<day>"')
         .replace(/"boxShare": [\d.e+-]+/g, '"boxShare": "<share>"')
         .replace(/0a1b2c3d-\d+-\\"P[\w.]+\\"/g, '<slug>')
         .replace(/· [\dhms. ]+ ago/g, '· <age> ago')
@@ -356,6 +356,18 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         const said = await exec(cwd, ['ledger', '--invocation', 'a-call-1']);
         expect(said.status).toEqual(0);
         expect(said.stdout).toContain('no copy is kept');
+        expect(said.stdout).toMatchSnapshot();
+      });
+      then('for a refused one, that it never began', async () => {
+        put('PT4M', {
+          tree: '/a/peer',
+          slug: 'a-refusal-1',
+          outcome: { watch: 'watched', how: 'refused', cause: 'skill-full' },
+        });
+        const said = await exec(cwd, ['ledger', '--invocation', 'a-refusal-1']);
+        expect(said.status).toEqual(0);
+        expect(said.stdout).toContain('it never began');
+        expect(said.stdout).toMatchSnapshot();
       });
       then('one that is on no record is refused', async () => {
         const said = await exec(cwd, ['ledger', '--invocation', 'none-such']);
@@ -375,9 +387,30 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         expect(said.stderr).toMatchSnapshot();
       });
     });
+
+    when('[t4] each report is asked of the grove, or of no real span', () => {
+      then('with --scope grove, its head says it reads the box', async () => {
+        for (const verb of ['cost', 'statistics', 'ledger']) {
+          const said = await exec(cwd, [verb, '--scope', 'grove']);
+          expect(said.status).toEqual(0);
+          expect(said.stdout).toContain('scope = grove');
+          expect(
+            said.stdout.split('\n').slice(0, 3).join('\n'),
+          ).toMatchSnapshot(verb);
+        }
+      });
+      then('a --since that is no span is refused, with the forms', async () => {
+        for (const verb of ['cost', 'statistics', 'ledger']) {
+          const said = await exec(cwd, [verb, '--since', 'nonsense']);
+          expect(said.status).toEqual(2);
+          expect(said.stderr).toContain('--since takes a span');
+          expect(said.stderr).toMatchSnapshot(verb);
+        }
+      });
+    });
   });
 
-  given('[case4] a disk sum, and one skill of two with a disk key', () => {
+  given('[case3] a disk sum, and one skill of two with a disk key', () => {
     const cwd = genRepo('disk', {
       own: [
         "budget: { sum: { iron: { disk: { size: 'GiB 1' } } } }",
@@ -422,7 +455,7 @@ describe('rhx roles mech cost | statistics | ledger', () => {
     });
   });
 
-  given('[case3] someone who follows the ledger', () => {
+  given('[case4] someone who follows the ledger', () => {
     when('[t0] records land, and the day’s file is closed in between', () => {
       then('each new one comes once, and none from before', async () => {
         put('PT5M', { slug: 'before' });

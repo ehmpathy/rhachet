@@ -9,7 +9,7 @@ exports[`execInitStep given: [case2] a step that breaks with a known fix when: [
 "
 `;
 
-exports[`execInitStep given: [case3] a step that breaks with no known fix when: [t0] it runs then: it is told whole, with its cause, and the echo of the run 1`] = `
+exports[`execInitStep given: [case3] a step that breaks with no known fix when: [t0] it runs then: it is told as a defect, and its error has the cause 1`] = `
 "💥 MalfunctionError: the hooks could not be brought in step, and init went on without
 
 {
@@ -19,7 +19,7 @@ exports[`execInitStep given: [case3] a step that breaks with no known fix when: 
 "
 `;
 
-exports[`execInitStep given: [case4] a step that throws what is no error when: [t0] it runs then: it is an error by its words, told whole 1`] = `
+exports[`execInitStep given: [case4] a step that throws what is no error when: [t0] it runs then: it is told as a defect, and its cause has those words 1`] = `
 "💥 MalfunctionError: the hooks could not be brought in step, and init went on without
 
 {

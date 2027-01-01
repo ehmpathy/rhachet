@@ -115,6 +115,11 @@ describe('init.mechs.faults.acceptance', () => {
         skills: { 'guard.crew': asGuard('sail') },
         mech: ['triggs:', '  hook:', ...asHook({ skill: 'guard.crew' })],
       });
+      /**
+       * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+       * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+       * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+       */
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       const init = await made.rhx(['init']);
       return { ...made, init };
@@ -294,14 +299,16 @@ describe('init.mechs.faults.acceptance', () => {
 
     when('[t0] crons are, and a bare init follows', () => {
       const said = useBeforeAll(async () => {
-        await repo.rhx(['init', '--mechs', '-crons']);
-        return { bare: await repo.rhx(['init']) };
+        const named = await repo.rhx(['init', '--mechs', '-crons']);
+        return { named, bare: await repo.rhx(['init']) };
       });
 
       then('none is back, each init says so, and a stop is silent', async () => {
         expect(getAllKinds(repo)).toEqual(['socket']);
         expect(said.bare.exit).toEqual(0);
         expect(said.bare.stdout).toContain('crons left out, on purpose');
+        expect(repo.asPlain(said.named.stdout)).toMatchSnapshot('named');
+        expect(repo.asPlain(said.bare.stdout)).toMatchSnapshot('bare');
         expect(asWords(await stop(repo, 'first'))).toEqual('');
       });
     });
@@ -336,6 +343,17 @@ describe('init.mechs.faults.acceptance', () => {
         expect(repo.asPlain(said.stdout)).toMatchSnapshot();
         const call = await repo.fire('PreToolUse', asBashCall('swim'));
         expect(call.exit).toEqual(2);
+      });
+    });
+
+    when('[t4] a kind is misspelled', () => {
+      then('it is refused, with each kind there is, and no unit moves', async () => {
+        const units = repo.getAllUnits();
+        const said = await repo.rhx(['init', '--mechs', 'crns']);
+        expect(said.exit).toEqual(2);
+        expect(said.stderr).toContain('hooks, crons, socks');
+        expect(repo.getAllUnits()).toEqual(units);
+        expect(repo.asPlain(said.stderr)).toMatchSnapshot();
       });
     });
   });
@@ -388,7 +406,9 @@ describe('init.mechs.faults.acceptance', () => {
     when('[t2] it forbids them no more', () => {
       then('an init has both back', async () => {
         rmSync(join(repo.gitroot, BUDGET));
-        expect((await repo.rhx(['init'])).exit).toEqual(0);
+        const said = await repo.rhx(['init']);
+        expect(said.exit).toEqual(0);
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
         expect(getAllKinds(repo).sort()).toEqual(['socket', 'timer']);
         const call = await repo.fire('PreToolUse', asBashCall('swim'));
         expect(call.exit).toEqual(2);
@@ -421,6 +441,11 @@ describe('init.mechs.faults.acceptance', () => {
           '',
         ],
       });
+      /**
+       * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+       * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+       * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+       */
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       await made.rhx(['init']);
       made.putMech(FAULTS);

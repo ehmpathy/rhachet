@@ -3,11 +3,12 @@
 #         printed. so a notice counts as told, and one that is told once goes, only after that (F233)
 #
 # .note = the brain's part refuses a stop, as a hook of its own would. the person's part refuses none
-# .note = no answer in time is no word this time: whatever is still so is told by the next stop
+# .note = with no answer in time, one line says that there was none: whatever is still so is told by the next stop (F414)
 
 __rhx_dispatch_functions+=(__rhx_dispatch_tell_asked __rhx_dispatch_tell_begun __rhx_dispatch_is_json __rhx_dispatch_tell_heard __rhx_dispatch_tell_said __rhx_dispatch_tell_joined __rhx_dispatch_tell_over)
 
 # .what = ask what there is to tell, into files of this event
+# .note = its caller shuts stderr: bash itself writes a line there on a child that was killed
 __rhx_dispatch_tell_asked() {
   timeout -s KILL "$__rhx_dispatch_aid_wait" "$__rhx_dispatch_aid" mech notices --trigg "hook://${__rhx_dispatch_trigg}" --into "${__rhx_dispatch_base}tell." --manifest "$__rhx_dispatch_manifest" ${RHACHET_CLONE_SERIAL:+--clone "$RHACHET_CLONE_SERIAL"} < "${__rhx_dispatch_base}in" > /dev/null 2>&1
 }
@@ -24,7 +25,7 @@ __rhx_dispatch_tell_begun() {
   [[ -n "$__rhx_dispatch_aid" && -z "${RHACHET_CLONE_LEAF:-}" ]] || return 0
   __rhx_dispatch_tells=1
   [[ "$__rhx_dispatch_event" == SessionStart ]] || return 0
-  __rhx_dispatch_tell_asked &
+  { __rhx_dispatch_tell_asked; } 2> /dev/null &
   __rhx_dispatch_tell_pid=$!
 }
 
@@ -50,16 +51,28 @@ __rhx_dispatch_tell_heard() {
       printf -v __rhx_dispatch_left '%d.%06d' $(( __rhx_dispatch_left / 1000000 )) $(( __rhx_dispatch_left % 1000000 ))
       IFS= read -r -d '' -t "$__rhx_dispatch_left" -u "${__rhx_dispatch_hears[__rhx_dispatch_i]}" __rhx_dispatch_word
     done
-    __rhx_dispatch_tell_asked
+    { __rhx_dispatch_tell_asked; } 2> /dev/null
   fi
 
-  # what it did not finish is no word of it, and is not told
-  if (( $? != 0 )); then
+  # what it did not finish is no word of it, and is not told. that it didn't is, and counts as no notice
+  __rhx_dispatch_rs=$?
+  if (( __rhx_dispatch_rs != 0 )); then
     __rhx_dispatch_tells=0
-    return 0
+    __rhx_dispatch_word="ended with exit ${__rhx_dispatch_rs}"
+    (( __rhx_dispatch_rs == 137 )) && __rhx_dispatch_word="was killed, as it is after ${__rhx_dispatch_aid_wait}s"
+    __rhx_dispatch_word="👉 no one knows what the mechs here had to tell, since the program that looks for it ${__rhx_dispatch_word}. each budget binds as ever, and the next stop looks again"$'\n'
+    if [[ "$__rhx_dispatch_event" == SessionStart ]]; then
+      __rhx_dispatch_tell_brain="$__rhx_dispatch_word"
+    else
+      __rhx_dispatch_tell_person="$__rhx_dispatch_word"
+
+      # `mech words` reads it from there
+      { printf '%s' "$__rhx_dispatch_word" > "${__rhx_dispatch_base}tell.person"; } 2> /dev/null
+    fi
+  else
+    [[ -f "${__rhx_dispatch_base}tell.brain" ]] && IFS= read -r -d '' __rhx_dispatch_tell_brain < "${__rhx_dispatch_base}tell.brain"
+    [[ -f "${__rhx_dispatch_base}tell.person" ]] && IFS= read -r -d '' __rhx_dispatch_tell_person < "${__rhx_dispatch_base}tell.person"
   fi
-  [[ -f "${__rhx_dispatch_base}tell.brain" ]] && IFS= read -r -d '' __rhx_dispatch_tell_brain < "${__rhx_dispatch_base}tell.brain"
-  [[ -f "${__rhx_dispatch_base}tell.person" ]] && IFS= read -r -d '' __rhx_dispatch_tell_person < "${__rhx_dispatch_base}tell.person"
   [[ -n "$__rhx_dispatch_tell_brain" ]] || return 0
 
   # at a boot a hook's json is all that claude reads, so ours waits for the first stop

@@ -137,9 +137,15 @@ describe('roles.triggs.socks.acceptance', () => {
         const init = await repo.rhx(['init']);
         expect(init.exit).toEqual(0);
         expect(init.stdout).toContain(SOCK);
-        return sock.send('gh:1');
+        return { ...(await sock.send('gh:1')), init };
       });
 
+      then('the init before it said what it installed', () => {
+        const { stdout } = said.init;
+        expect(
+          repo.asPlain(stdout.slice(stdout.indexOf('🔧 init'))),
+        ).toMatchSnapshot();
+      });
       then('it is kept, by one line on stdout', () => {
         expect(said).toMatchObject({ exit: 0, stderr: '' });
         expect(said.stdout.trim()).toEqual('{"kept":"gh:1"}');
@@ -278,6 +284,7 @@ describe('roles.triggs.socks.acceptance', () => {
         expect(status).toMatch(/^failed · 1 .*· exit 2/);
         const del = await repo.rhx(['del', SOCK, '--exid', 'gh:never']);
         expect(del).toMatchObject({ exit: 0, stderr: '' });
+        expect(repo.asPlain(del.stdout)).toMatchSnapshot();
         const seen = await repo.rhx(['get', SOCK, '--exid', 'gh:never']);
         expect(seen.stdout).toContain('dropped by');
       });
@@ -508,6 +515,11 @@ describe('roles.triggs.socks.acceptance', () => {
         skills: { 'git.review': GIT_REVIEW },
         mech: asMech({}),
       });
+      /**
+       * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+       * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+       * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+       */
       made.env.PATH = setupRichStubBrainPath({ dir: made.gitroot });
       return made;
     });
@@ -961,9 +973,12 @@ describe('roles.triggs.socks.acceptance', () => {
         });
         const said = await getEvent();
 
-        // a line per entry, below the event's own: `├─ sail.log · failed · 1 try · exit 2`
+        // a line per entry, below the event's own: `├─ skill://…/skill=sail.log · failed · 1 try · exit 2`
+        const [, below = ''] = said.split(' gh:1 · ');
         const lineOf = (skill: string): string =>
-          said.split('\n').find((line) => line.includes(`─ ${skill} · `)) ?? '';
+          below
+            .split('\n')
+            .find((line) => line.includes(`/skill=${skill} · `)) ?? '';
         expect(lineOf('sail.log')).toContain('failed · 1 try · exit 2');
         expect(lineOf('git.review')).toContain('kept');
         expect(lineOf('git.review')).not.toMatch(/\d (try|tries)/);

@@ -1,7 +1,8 @@
-import { asIsoTimeStamp } from 'iso-time';
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { asIsoTimeStamp, toMilliseconds } from 'iso-time';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
+import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import {
   genSampleMechTriggDeclared,
   genSampleMechTriggInstalled,
@@ -10,6 +11,7 @@ import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs
 import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
+import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type {
   MechNoticeFound,
   MechNoticeKind,
@@ -261,7 +263,34 @@ describe('getAllMechNotices', () => {
         expect(found.of('trigg-not-installed')).toEqual([]);
       });
     });
-    when('[t1] no trigg here needs it', () => {
+    when('[t1] it is asked, and is silent', () => {
+      then('that is told beside the rest, in the time there is', async () => {
+        const path = genTempDir({ slug: 'notices-mute' });
+        writeFileSync(
+          join(path, 'systemctl'),
+          '#!/bin/sh\nexec /bin/sleep 20\n',
+          { mode: 0o755 },
+        );
+        const { view } = await genMechNoticeLook(
+          { now: NOW, moment: 'turn-first', clone: null },
+          {
+            ...{ cli: repo.context, places, manifest: null },
+            ...{ path, platform: 'linux' },
+          },
+        );
+        const began = performance.now();
+        const found = await find(
+          { path, view: { ...view, declared: [CRON] } },
+          [],
+        );
+        expect(performance.now() - began).toBeLessThan(
+          toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookAidWait),
+        );
+        expect(found.text('box-cannot-wake')).toMatchSnapshot();
+        expect(found.text('trigg-not-installed')).toContain('cron://PT1H');
+      });
+    });
+    when('[t2] no trigg here needs it', () => {
       then('no word is said', async () => {
         expect((await find({})).of('box-cannot-wake')).toEqual([]);
       });
@@ -287,6 +316,55 @@ describe('getAllMechNotices', () => {
         const peer = await find({ notes, clone: 'c0ffee00' });
         expect(own.of('invocation-unwatched')).toHaveLength(1);
         expect(peer.of('invocation-unwatched')).toEqual([]);
+      });
+    });
+  });
+
+  given('[case6] a quarantine that its disk would not take', () => {
+    const reach = {
+      skill: 'skill://repo=.this/role=any/skill=say.hello',
+      trigg: 'call',
+      tree: '/a/tree',
+      clone: null,
+    };
+    const strikes = [
+      genSampleMechStrike({ at: '14:02' }),
+      genSampleMechStrike({ at: '14:09' }),
+      genSampleMechStrike({ at: '14:15' }),
+    ];
+    const seen = {
+      kind: 'named' as const,
+      reach,
+      call: null,
+      marker: '/run/a/marker.json',
+      order: {
+        ...reach,
+        set: { occurredAt: NOW, by: { actor: null, clone: null } },
+        grounds: { strikes },
+        liftedBefore: null,
+      },
+      refused: { count: 2, past: null },
+      liftedBefore: null,
+      snooze: null,
+      home: { kind: 'here' as const },
+    };
+    when('[t0] it waits in ram', () => {
+      then('everyone is told, under that kind alone', async () => {
+        const quarantines = [{ ...seen, place: 'unwritten' as const }];
+        const found = await find({ quarantines, roles: [] });
+        expect(found.of('quarantine-by-strikes')).toEqual([]);
+        expect(found.of('quarantine-unwritten')).toHaveLength(1);
+        expect(
+          asClockTimesMasked(found.text('quarantine-unwritten')),
+        ).toMatchSnapshot();
+      });
+    });
+    when('[t1] the disk has it', () => {
+      then('it is one that strikes set', async () => {
+        const quarantines = [{ ...seen, place: 'tree' as const }];
+        const found = await find({ quarantines });
+        expect(found.of('quarantine-by-strikes')).toHaveLength(1);
+        expect(found.of('quarantine-unwritten')).toEqual([]);
       });
     });
   });

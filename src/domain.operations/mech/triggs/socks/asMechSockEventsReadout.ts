@@ -1,7 +1,6 @@
 import { getDuration, type IsoTimeStamp } from 'iso-time';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
@@ -31,24 +30,25 @@ export const asMechSockEventsReadout = (input: {
       [
         asMechSockRecipientText({ clone }),
         `${counts.events} ${counts.events === 1 ? 'event' : 'events'}, ${counts.kept} kept, ${counts.failed} failed`,
-        `kept = ${asMechFigureText({ figure: `B ${bytes}` })} of ${sockLedgerSize}`,
+        `room taken = ${asMechFigureText({ figure: `B ${bytes}` })} of ${sockLedgerSize}`,
       ].join(' · '),
     ]),
     ...events.flatMap((seen): TreeNode[] => {
       const { event, triggs } = seen;
       const [only, ...others] = triggs;
+      const { dropped } = event;
       const head = [
         event.exid,
         ...(event.kind === null ? [] : [event.kind]),
         asMechSockRecipientText(event),
-        ...(event.dropped === null
+        ...(dropped === null
           ? []
-          : [`dropped by ${asMechInvokerText(event.dropped)}`]),
+          : [`dropped by ${asMechInvokerText(dropped)}`]),
       ];
       if (only && others.length === 0)
         return [
           {
-            text: [...head, asAtText({ seen: only, now })].join(' · '),
+            text: [...head, asAtText({ seen: only, dropped, now })].join(' · '),
             below: asPrintedNodes({ seen: only }),
           },
         ];
@@ -57,7 +57,7 @@ export const asMechSockEventsReadout = (input: {
           text: head.join(' · '),
           below: triggs.flatMap((one) => [
             {
-              text: `${one.skill ? asMechName({ address: one.skill }) : 'a trigg that is gone'} · ${asAtText({ seen: one, now })}`,
+              text: `${one.skill ?? 'a trigg that is gone'} · ${asAtText({ seen: one, dropped, now })}`,
               below: asPrintedNodes({ seen: one }),
             },
           ]),
@@ -69,8 +69,12 @@ export const asMechSockEventsReadout = (input: {
 
 type AtTrigg = MechSockEventSeen['triggs'][number];
 
-/** `served · wall 0.6s · 2m ago`, `kept · 1 of 3 tries · exit 1`, `failed · 3 tries · it broke its time.wall` */
-const asAtText = (input: { seen: AtTrigg; now: IsoTimeStamp }): string => {
+/** `served · wall 0.6s · 2m ago`, `kept · 1 of 3 tries · exit 1`, `failed · 3 tries · it broke its time.wall`; of one dropped since, `had failed`, as no count of the failed has it */
+const asAtText = (input: {
+  seen: AtTrigg;
+  dropped: MechSockEventSeen['event']['dropped'];
+  now: IsoTimeStamp;
+}): string => {
   const { at, last } = input.seen;
   const wall = last?.report?.used.time.wall ?? null;
   const age =
@@ -79,7 +83,7 @@ const asAtText = (input: { seen: AtTrigg; now: IsoTimeStamp }): string => {
       of: { range: { since: last.occurredAt, until: input.now } },
     });
   return [
-    at.status,
+    at.status === 'failed' && input.dropped !== null ? 'had failed' : at.status,
     ...(at.status === 'kept' && at.tries > 0
       ? [`${at.tries} of ${sockTries} tries`]
       : []),
@@ -96,8 +100,6 @@ const asAtText = (input: { seen: AtTrigg; now: IsoTimeStamp }): string => {
 const asPrintedNodes = (input: { seen: AtTrigg }): TreeNode[] => {
   const { at } = input.seen;
   return at.status !== 'served' && at.invocation !== null
-    ? [
-        `what the last one printed = rhx roles mech ledger --invocation ${at.invocation}`,
-      ]
+    ? [`what it wrote = rhx roles mech ledger --invocation ${at.invocation}`]
     : [];
 };

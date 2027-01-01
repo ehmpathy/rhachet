@@ -12,7 +12,7 @@ export const genMechOverheadMeter = (): (() => MechOverhead) => {
   return () => {
     const { userCPUTime, systemCPUTime, maxRSS } = process.resourceUsage();
     const usedUs = userCPUTime + systemCPUTime;
-    const tenths = Math.max(0, Math.round((usedUs - toldUs) / 100));
+    const tenths = Math.round((usedUs - toldUs) / 100);
     toldUs = usedUs;
     return {
       time: { cpu: `PT${tenths / 10_000}S` as const },

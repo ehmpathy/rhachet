@@ -1,0 +1,45 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`grep.skills given: [case1] an input no run can use when: [t0] grep.tally --pattern tide --path srcc then: it is refused by exit 2, and says what is wrong 1`] = `
+"✋ ConstraintError: no such path: 'srcc'
+"
+`;
+
+exports[`grep.skills given: [case1] an input no run can use when: [t1] grep.tally --pattern (tide --path bin then: it is refused by exit 2, and says what is wrong 1`] = `
+"✋ ConstraintError: --pattern is no valid regex: '(tide'
+"
+`;
+
+exports[`grep.skills given: [case1] an input no run can use when: [t2] grep.words --pattern tide --path srcc then: it is refused by exit 2, and says what is wrong 1`] = `
+"✋ ConstraintError: no such path: 'srcc'
+"
+`;
+
+exports[`grep.skills given: [case1] an input no run can use when: [t3] grep.words --pattern (tide --path bin then: it is refused by exit 2, and says what is wrong 1`] = `
+"✋ ConstraintError: --pattern is no valid regex: '(tide'
+"
+`;
+
+exports[`grep.skills given: [case1] an input no run can use when: [t4] word.swap --words tide=wave --path srcc then: it is refused by exit 2, and says what is wrong 1`] = `
+"✋ ConstraintError: no such path: 'srcc'
+"
+`;
+
+exports[`grep.skills given: [case1] an input no run can use when: [t5] code.unused --under srcc then: it is refused by exit 2, and says what is wrong 1`] = `
+"✋ ConstraintError: --under must be a dir of src/
+"
+`;
+
+exports[`grep.skills given: [case1] an input no run can use when: [t6] code.unused --under srcc/deep/er then: it is refused by exit 2, and says what is wrong 1`] = `
+"✋ ConstraintError: --under must be a dir of src/
+"
+`;
+
+exports[`grep.skills given: [case2] a sound input with no match when: [t0] grep.tally reads it then: it exits 0 1`] = `""`;
+
+exports[`grep.skills given: [case2] a sound input with no match when: [t1] grep.words reads it then: it exits 0 1`] = `""`;
+
+exports[`grep.skills given: [case2] a sound input with no match when: [t2] word.swap reads it then: it exits 0 1`] = `
+"0 files, by --mode plan
+"
+`;

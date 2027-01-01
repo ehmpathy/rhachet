@@ -184,8 +184,8 @@ describe('hooks.dispatch, each rule under its gate', () => {
     };
     const scene = scenes.onBrain;
 
-    for (const form of ['onBrain', 'triggs'] as const)
-      when(`[t0] a guard declared under ${form} is past it`, () => {
+    for (const [index, form] of (['onBrain', 'triggs'] as const).entries())
+      when(`[t${index}] a guard declared under ${form} is past it`, () => {
         then(
           'the call is denied, in our words, with what would pass',
           async () => {
@@ -206,7 +206,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
           },
         );
       });
-    when('[t1] a plain hook is past it, beside a peer', () => {
+    when('[t2] a plain hook is past it, beside a peer', () => {
       then('the event goes on with 201, and the peer was heard', async () => {
         // but for a `-p` clone, the stop would be refused by the word of what was cancelled
         const event = 'Stop';

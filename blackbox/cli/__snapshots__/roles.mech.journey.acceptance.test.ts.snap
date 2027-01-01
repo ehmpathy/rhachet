@@ -134,7 +134,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
 `;
 
 exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t8] the first clone ends its turn then: it is told: which skill, why, how often, and the fix 1`] = `
-"⚡ 1 quarantined by the roles mech quarantine
+"⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=wave.count
       ├─ on call · in <tree>
       ├─ refused by = rhx

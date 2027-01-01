@@ -226,8 +226,8 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill({ name: 'b', mib: 3 })}`
         does: `setsid dd if=/dev/zero of=${LARGE} bs=64k count=128 status=none & wait`,
       },
     ];
-    WAYS.forEach((way) =>
-      when(`[t9] it writes past it by ${way.by}`, () => {
+    WAYS.forEach((way, index) =>
+      when(`[t${9 + index}] it writes past it by ${way.by}`, () => {
         then('it is ended too, and no more is there', async () => {
           clear(dirOf(gate));
           writeFileSync(
@@ -245,20 +245,23 @@ dd if=/dev/zero bs=64k count=64 status=none >&7; ${fill({ name: 'b', mib: 3 })}`
         });
       }),
     );
-    when('[t10] the tools of an everyday skill write within it', () => {
-      then('each goes on as it would with no budget', async () => {
-        clear(dirOf(gate));
-        const said = await gate.invoke({
-          does: `cd "$RHACHET_MECH_DIR" && git init -q . && echo calm > sea && git add sea &&
+    when(
+      `[t${9 + WAYS.length}] an everyday skill's tools write within it`,
+      () => {
+        then('each goes on as it would with no budget', async () => {
+          clear(dirOf(gate));
+          const said = await gate.invoke({
+            does: `cd "$RHACHET_MECH_DIR" && git init -q . && echo calm > sea && git add sea &&
 git -c user.name=surfer -c user.email=surfer@example.com commit -q -m one &&
 sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
+          });
+          expect(said).toMatchObject({
+            ...ENDED,
+            stdout: ' 1 file changed, 1 insertion(+), 1 deletion(-)\nrough\n',
+          });
         });
-        expect(said).toMatchObject({
-          ...ENDED,
-          stdout: ' 1 file changed, 1 insertion(+), 1 deletion(-)\nrough\n',
-        });
-      });
-    });
+      },
+    );
   });
 
   given('[case2] a skill that may write naught', () => {

@@ -3,11 +3,11 @@
 #![forbid(unsafe_code)]
 
 use std::convert::Infallible;
-use std::fs::{self, File, OpenOptions};
+use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
 use std::os::fd::{AsFd, AsRawFd, OwnedFd, RawFd};
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 use std::time::Duration;
 
@@ -27,9 +27,6 @@ pub const HEARD: [i32; 6] = [
 
 /// how long one that was told no has to end by itself
 const NO_WAIT: Duration = Duration::from_secs(1);
-/// how long a shell that was just started has to get to its pipe, and how far apart it is looked at. a busy box takes its time
-const ASLEEP_WAIT: Duration = Duration::from_secs(5);
-const LOOK_AGAIN: Duration = Duration::from_millis(1);
 
 /// what an invocation that the gate starts begins with
 pub struct Program {
@@ -122,29 +119,44 @@ pub fn tell(pipe: &Path, word: Go) -> io::Result<File> {
     Ok(pipe)
 }
 
-/// wait till that shell is asleep on its pipe. a gate may be up sooner than the shell has put its own two files in place, and
-/// what is read of its files by then is its parent's: a guard's reason would count as a write of its own
-pub fn wait_asleep(pid: i32, pipe: &Path) {
-    let number = |path: &Path| {
-        fs::metadata(path)
-            .ok()
-            .and_then(|stat| Some((stat.dev(), stat.ino())))
-    };
-    let (Some(asleep_on), Ok(over)) = (number(pipe), sys::pidfd_of(pid)) else {
-        return;
-    };
-    let until = sys::awake_ns() + ASLEEP_WAIT.as_nanos() as u64;
-    while sys::awake_ns() < until {
-        let is_asleep = fs::read_dir(format!("/proc/{pid}/fd"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .any(|open| number(&open.path()) == Some(asleep_on));
-        // it is asleep, or it is over
-        if is_asleep || sys::wait_any(&[(over.as_raw_fd(), sys::READABLE)], Some(LOOK_AGAIN))[0] {
-            return;
-        }
+/// wait till that shell is asleep on its pipe, or is over. a gate may be up sooner than the shell has put its own two files in
+/// place, and what is read of its files by then is its parent's: a guard's reason would count as a write of its own.
+/// it has no clock: a dispatcher ends each gate that is there past its event's time
+pub fn wait_asleep(pid: i32, pipe: &Path) -> io::Result<()> {
+    // no one else has that pipe open, and linux lets no one open a pipe to write alone till someone has it open to read
+    let mut open = OpenOptions::new();
+    open.write(true);
+    let has_reader = open.clone().custom_flags(libc::O_NONBLOCK).open(pipe);
+    match has_reader {
+        Err(error) if error.raw_os_error() == Some(libc::ENXIO) => {}
+        done => return done.and(Ok(())),
     }
+    let over = match sys::pidfd_of(pid) {
+        Ok(over) => over,
+        // it is gone by now
+        Err(_) => return Ok(()),
+    };
+    // a child sleeps in that open, so this process can hear of both
+    let gate = sys::own_pid();
+    let opener = sys::fork_keeping(&[], || {
+        if sys::end_with_parent(gate) {
+            let _ = open.open(pipe);
+        }
+        0
+    })?;
+    let opened = sys::pidfd_of(opener);
+    if let Ok(opened) = &opened {
+        sys::wait_any(
+            &[
+                (opened.as_raw_fd(), sys::READABLE),
+                (over.as_raw_fd(), sys::READABLE),
+            ],
+            None,
+        );
+    }
+    sys::signal_to(opener, libc::SIGKILL);
+    sys::exit_of(opener);
+    opened.and(Ok(()))
 }
 
 /// one that may not run: it ends by itself, and once it has, it has read why
@@ -210,4 +222,60 @@ pub fn run_as(command: &[KernelText], env: &[KernelText]) -> Infallible {
     } else {
         126
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use std::path::PathBuf;
+    use std::process::{Child, Command};
+
+    /// a hook's shell, as its dispatcher starts one: `first`, then its own stdout in place, and then it is asleep
+    fn shell_that(first: &str, name: &str) -> (PathBuf, Child) {
+        let dir = std::env::temp_dir().join(format!("gate-asleep-{name}-{}", sys::own_pid()));
+        fs::create_dir_all(&dir).expect("a dir");
+        sys::pipe_at(&dir.join("go")).expect("a pipe");
+        let shell = Command::new("bash")
+            .args(["-c", "eval \"$1\"; exec > out; read -r word <> go", "-"])
+            .arg(first)
+            .current_dir(&dir)
+            .spawn()
+            .expect("a shell");
+        (dir, shell)
+    }
+
+    fn stdout_of(shell: &Child) -> Option<PathBuf> {
+        fs::read_link(format!("/proc/{}/fd/1", shell.id())).ok()
+    }
+
+    /// however long it takes: one that is late would have its parent's files read as its own
+    #[test]
+    fn a_shell_has_its_own_files_by_the_time_it_is_asleep() {
+        std::thread::scope(|all| {
+            for (first, name) in [(":", "soon"), ("sleep 0.2", "later"), ("sleep 5.3", "late")] {
+                all.spawn(move || {
+                    let (dir, mut shell) = shell_that(first, name);
+                    wait_asleep(shell.id() as i32, &dir.join("go")).expect("asleep");
+                    let stdout = stdout_of(&shell);
+                    // and once more, of one that is asleep already
+                    wait_asleep(shell.id() as i32, &dir.join("go")).expect("asleep");
+                    shell.kill().expect("ended");
+                    shell.wait().expect("over");
+                    assert_eq!(stdout, Some(dir.join("out")), "{name}");
+                    fs::remove_dir_all(&dir).expect("gone");
+                });
+            }
+        });
+    }
+
+    #[test]
+    fn a_shell_that_is_over_is_waited_for_no_more() {
+        for first in ["exit 0", "sleep 0.1; exit 0"] {
+            let (dir, mut shell) = shell_that(first, "over");
+            wait_asleep(shell.id() as i32, &dir.join("go")).expect("over");
+            shell.wait().expect("over");
+            fs::remove_dir_all(&dir).expect("gone");
+        }
+    }
 }

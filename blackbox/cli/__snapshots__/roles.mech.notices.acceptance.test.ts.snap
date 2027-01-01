@@ -16,7 +16,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 `;
 
 exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: a boot names it, and goes on 1`] = `
-"⚡ 1 quarantined by the roles mech quarantine
+"⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=tide.wait
       ├─ on call · in <tree>
       ├─ refused by = rhx
@@ -33,7 +33,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 `;
 
 exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: each turn is told once, with the command that lifts it 1`] = `
-"⚡ 1 quarantined by the roles mech quarantine
+"⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=tide.wait
       ├─ on call · in <tree>
       ├─ refused by = rhx
@@ -53,7 +53,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 `;
 
 exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: once snoozed, a boot alone names it 1`] = `
-"⚡ 1 quarantined by the roles mech quarantine
+"⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=tide.wait
       ├─ on call · in <tree>
       ├─ refused by = rhx

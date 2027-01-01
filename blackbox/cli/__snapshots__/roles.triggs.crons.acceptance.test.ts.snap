@@ -1,10 +1,21 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on a sock and a hook too when: [t1] an init does, and then one more then: each is installed once, and it says so 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ cron://P1W
+   │  └─ skill://repo=.this/role=any/skill=tide.log · installed
+   └─ sock://tide.events
+      └─ skill://repo=.this/role=any/skill=tide.log · installed
+
+"
+`;
+
 exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on a sock and a hook too when: [t3] it is asked how it goes then: its ticks, its last invocation, and what that wrote 1`] = `
 "🔭 get cron://P1W
    ├─ last tick = __TIMESTAMP__
    ├─ next tick = __TIMESTAMP__
-   └─ triggs
+   └─ runs
       └─ skill://repo=.this/role=any/skill=tide.log · last ended, <age> ago · wall <span>
          └─ what it wrote = rhx roles mech ledger --invocation <slug>
 "
@@ -14,9 +25,9 @@ exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on 
 "🔭 get cron://P1W
    ├─ last tick = __TIMESTAMP__
    ├─ next tick = __TIMESTAMP__
-   └─ triggs
+   └─ runs
       └─ skill://repo=.this/role=any/skill=tide.log · quarantined · last refused, <age> ago
-         └─ quarantined
+         └─ its quarantine
             ├─ on cron://P1W · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
             ├─ why = 3 strikes in 3w
@@ -26,6 +37,17 @@ exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on 
             ├─ refused = 1 call since
             └─ del with
                └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://P1W --mode apply
+"
+`;
+
+exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on a sock and a hook too when: [t9] its role has it no more then: an init takes each unit away, and says so 1`] = `
+"🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ cron://P1W
+   │  └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
+   └─ sock://tide.events
+      └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
+
 "
 `;
 

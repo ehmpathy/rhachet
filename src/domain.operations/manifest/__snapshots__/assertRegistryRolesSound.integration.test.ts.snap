@@ -20,7 +20,7 @@ exports[`assertRegistryRolesSound (integration) given: [case2] a package with te
    │  ├─ mech.skills.say.hello.keeper
    │  │  └─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
    │  ├─ mech.triggs.hook[hook://brain.onTool · rhx say.hello]
-   │  │  └─ its pattern 'Write(' won't compile: Invalid regular expression: /Write(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+   │  │  └─ its pattern 'Write(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
    │  └─ mech.skills.say.helo
    │     └─ the role has no skill 'say.helo'. did you mean 'say.hello'?
    └─ lifeguard

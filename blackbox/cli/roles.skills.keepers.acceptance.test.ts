@@ -180,7 +180,7 @@ describe('roles.skills.keepers.acceptance', () => {
         expect(
           repo
             .asPlain(JSON.stringify(JSON.parse(text), null, 2))
-            .replace(/(": )-?\d[\d.e+-]*/g, '$1<number>'),
+            .replace(/("used": "[A-Z]+ )[\d.]+/gi, '$1<number>'),
         ).toMatchSnapshot();
         expect(JSON.parse(text)).toMatchObject({
           keepers: [
@@ -326,6 +326,12 @@ describe('roles.skills.keepers.acceptance', () => {
       then('it is told what starts it again', () => {
         expect(said.exit).toEqual(0);
         expect(repo.asPlain(said.stdout)).toMatchSnapshot();
+      });
+      then('the same again tells a machine that it was shut, and is as it was', async () => {
+        const again = await keepers('del', '--skill', 'use.testdb', '--output', 'json');
+        expect(again.exit).toEqual(0);
+        const [, text = ''] = /^[^{]*(\{[\s\S]*)$/.exec(again.stdout) ?? [];
+        expect(repo.asPlain(JSON.stringify(JSON.parse(text), null, 2))).toMatchSnapshot();
       });
       then('it is down, and 15 seconds later too, unstruck', async () => {
         const stops = getStops().length;

@@ -1,0 +1,25 @@
+# what our own heaviest skills may use. each figure is about twice the most that `rhx roles mech cost` saw of it
+#
+# no `test.*` skill has one: what a skill starts counts as its own, so the mechs that our suites start would be in
+# the runner's budget, and the sums that those suites prove would bind none of them
+skills:
+  fix.format.quiet:
+    budget:
+      time:
+        wall: 'PT1M'
+        cpu: 'PT3M'
+      iron:
+        ram:
+          size: 'GiB 1'
+      proc:
+        depth: 'TASK 150'
+
+  await.span:
+    budget:
+      time:
+        wall: 'PT10M'
+      iron:
+        ram:
+          size: 'MiB 64'
+      proc:
+        depth: 'TASK 10'

@@ -44,6 +44,12 @@ describe('roles.mech.quarantine.acceptance', () => {
         expect(said.third.exit).toEqual(201);
         expect(repo.asPlain(said.third.stderr)).toMatchSnapshot();
       });
+      then('the first two say how near it is, and refuse no call yet', () => {
+        expect(said.first.exit).toEqual(201);
+        expect(said.second.exit).toEqual(201);
+        expect(repo.asPlain(said.first.stderr)).toMatchSnapshot();
+        expect(repo.asPlain(said.second.stderr)).toMatchSnapshot();
+      });
     });
 
     when('[t1] it is called once more', () => {

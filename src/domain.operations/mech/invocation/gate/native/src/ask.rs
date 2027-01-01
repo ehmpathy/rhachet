@@ -49,6 +49,15 @@ impl Door {
         self.listener.as_raw_fd()
     }
 
+    /// whoever has connected by now; none where no one has, with no wait
+    pub fn came(&self) -> Option<OwnedFd> {
+        let on = [(self.fd(), sys::READABLE)];
+        if !sys::wait_any(&on, Some(Duration::ZERO))[0] {
+            return None;
+        }
+        sys::accept(&self.listener).ok()
+    }
+
     /// one that connected: a gate is started for it, or, where it asks for a fence, it comes back
     pub fn heed(&self) -> Option<OwnedFd> {
         let asked = sys::accept(&self.listener).ok()?;

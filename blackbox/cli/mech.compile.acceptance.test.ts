@@ -116,6 +116,7 @@ describe('mech.compile.acceptance', () => {
         });
         expect(ran.status).toEqual(0);
         expect(ran.stdout).toContain(FLAT);
+        expect(ran.stdout).toMatchSnapshot();
         expect(ran.stdout).not.toContain('fault');
       });
     });

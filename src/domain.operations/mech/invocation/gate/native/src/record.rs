@@ -8,7 +8,7 @@ use std::io::Write;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-use crate::away::AwayUse;
+use crate::away::{AwayUse, Most};
 use crate::budgets::Key;
 use crate::cgroup::{pressure_us_in, Node};
 use crate::disk::{DiskSeen, DiskUse};
@@ -37,6 +37,8 @@ pub struct Before {
     pub widths: Widths,
     role_us: Option<u64>,
     repo_us: Option<u64>,
+    /// when these were read. on a busy box its record may be made seconds after it ended, and its peers work on
+    at_ns: u64,
 }
 
 impl Before {
@@ -45,6 +47,7 @@ impl Before {
             widths,
             role_us: cpu_us_of(&sums.role),
             repo_us: cpu_us_of(&sums.tree),
+            at_ns: sys::awake_ns(),
         }
     }
 }
@@ -76,10 +79,18 @@ fn disk_use(of: &DiskUse) -> String {
     ])
 }
 
+/// the record's `report`, and when its figures were read. a box's cpu rises on while its line is made, and a rate is over the
+/// span between two such reads
+pub struct Report {
+    text: String,
+    read_ns: u64,
+}
+
 impl Seen<'_> {
-    /// the record's `report`
-    pub fn report(&self) -> String {
-        object(&[
+    pub fn report(&self) -> Report {
+        let read_ns = sys::wall_ns();
+        let around = self.around();
+        let text = object(&[
             ("used", self.used()),
             ("slowed", self.slowed()),
             ("cleanup", self.cleanup()),
@@ -87,8 +98,9 @@ impl Seen<'_> {
                 "unkept",
                 texts_within(&self.told.unkept, limits::RECORD_SIZE.count as usize),
             ),
-            ("around", self.around()),
-        ])
+            ("around", around),
+        ]);
+        Report { text, read_ns }
     }
 
     /// a figure of its own node, or of a sum's, with what was moved out of there
@@ -97,16 +109,26 @@ impl Seen<'_> {
         figure.and_then(|figure| Some(figure.saturating_add(more)))
     }
 
+    /// the same for a peak. none where what was moved has a peak that no one can tell: its own node's alone would be less than
+    /// it had
+    fn with_most(&self, figure: Option<u64>, of: impl Fn(&Most) -> u64) -> Option<u64> {
+        let most = match &self.away {
+            Some(away) => away.most?,
+            None => Most::default(),
+        };
+        figure.and_then(|figure| Some(figure.saturating_add(of(&most))))
+    }
+
     fn used(&self) -> String {
         let of_span = |us: Option<u64>| or_null(us.and_then(|us| Some(span(us, Grain::Ms))));
-        let peak = self.with_away(self.own.figure("memory.peak"), |away| away.ram);
+        let peak = self.with_most(self.own.figure("memory.peak"), |most| most.ram);
         let cache = self.own.is_there().then(|| cache_of(self.own));
         let ram = object(&[
             ("max", bytes_of(peak)),
-            ("cache", bytes_of(self.with_away(cache, |away| away.cache))),
+            ("cache", bytes_of(self.with_most(cache, |most| most.cache))),
         ]);
         let cpu_us = self.with_away(cpu_us_of(self.own), |away| away.cpu_us);
-        let depth = self.with_away(self.own.figure("pids.peak"), |away| away.tasks);
+        let depth = self.with_most(self.own.figure("pids.peak"), |most| most.tasks);
         let width = self.before.and_then(|before| Some(before.widths.skill));
         object(&[
             (
@@ -143,8 +165,9 @@ impl Seen<'_> {
         if let Some(us) = self.disk.and_then(|disk| disk.slowed_us) {
             by_budget.push((Key::DiskRate.name(), span(us, Grain::Ms)));
         }
-        // the kernel counts part of a rate's own wait as pressure too. so this may say too little, and never blames the box for
-        // a wait the budget made
+        // one pressure has both waits in it, for a rate and for a busy box, and no figure of the kernel parts the two. the rate's
+        // own count is once per core, so never less than its part of that pressure: what is left is the least the box made it
+        // wait. by one process that spun, 2278 ms of a rate's wait gave 1829 ms of pressure; by four, 8347 ms gave 2844 ms
         let by_box = self
             .with_away(pressure_us_of(self.own), |away| away.pressure_us)
             .and_then(|us| Some(span(us.saturating_sub(spread.unwrap_or(0)), Grain::Ms)));
@@ -244,13 +267,18 @@ impl Seen<'_> {
     fn sum(&self, node: &Node, of: &str, before_us: Option<u64>, width: Option<u64>) -> String {
         // a peer's work that was moved is in that peer's own record, and not in here
         let cpu_us = self.with_away(cpu_us_of(node), |away| away.cpu_us);
-        let peak = self.with_away(node.figure("memory.peak"), |away| away.ram);
-        let rate = before_us
-            .zip(cpu_us)
-            .zip(self.wall_us.filter(|wall| *wall > 0))
-            .and_then(|((before, now), wall)| {
-                Some(cores(now.saturating_sub(before) * 1000 / wall))
-            });
+        let peak = self.with_most(node.figure("memory.peak"), |most| most.ram);
+        let rate =
+            before_us
+                .zip(cpu_us)
+                .zip(self.before)
+                .and_then(|((used_before, used), before)| {
+                    // over the span between the two reads, never over our own wall: the sum is of its peers too
+                    let span_us = (sys::awake_ns().saturating_sub(before.at_ns) / 1000).max(1);
+                    Some(cores(
+                        used.saturating_sub(used_before).saturating_mul(1000) / span_us,
+                    ))
+                });
         let ram = object(&[
             ("now", bytes_of(node.figure("memory.current"))),
             ("max", bytes_of(peak)),
@@ -308,7 +336,7 @@ pub struct Line<'a> {
     pub loss: Loss,
     pub waited_us: Option<u64>,
     /// none for one that never began
-    pub report: Option<String>,
+    pub report: Option<Report>,
     pub by: By,
 }
 
@@ -324,7 +352,11 @@ pub enum By {
 impl Line<'_> {
     pub fn text(&self) -> String {
         let told = self.told;
-        let now = sys::wall_ns();
+        // what its figures are of, or now where it has none
+        let (report, seen_ns) = match &self.report {
+            Some(report) => (Some(report.text.clone()), report.read_ns),
+            None => (None, sys::wall_ns()),
+        };
         let tree = self.dir.tree.to_string_lossy();
         // a name of ours in the place of a path that is too long, since a cut one would name no worktree
         let whole = text(&tree);
@@ -349,8 +381,8 @@ impl Line<'_> {
         object(&[
             ("kind", text("invocation")),
             ("slug", text(self.slug)),
-            ("occurredAt", moment(self.ended_ns.unwrap_or(now))),
-            ("observedAt", moment(now)),
+            ("occurredAt", moment(self.ended_ns.unwrap_or(seen_ns))),
+            ("observedAt", moment(seen_ns)),
             ("tree", tree),
             ("invoked", self.invoked()),
             ("invoker", invoker),
@@ -360,7 +392,7 @@ impl Line<'_> {
                 "waited",
                 or_null(self.waited_us.and_then(|us| Some(span(us, Grain::Ms)))),
             ),
-            ("report", or_null(self.report.clone())),
+            ("report", or_null(report)),
             ("overhead", or_null((self.by == By::Gate).then(overhead))),
         ])
     }
@@ -527,6 +559,136 @@ mod tests {
         .text()
     }
 
+    /// a 17ms hook whose record was made 1000s after: its peers used 2000s of cpu in all that time, so 2 cores
+    #[test]
+    fn the_rate_of_a_sum_is_over_the_span_between_its_reads() {
+        let dir = std::env::temp_dir().join(format!("gate-rate-{}", sys::own_pid()));
+        fs::create_dir_all(&dir).expect("a dir");
+        fs::write(dir.join("cpu.stat"), "usage_usec 2000000000\n").expect("a file");
+        let node = Node(dir.clone());
+        let told = told_of("ended", None);
+        let before = Before {
+            widths: Widths::default(),
+            role_us: Some(0),
+            repo_us: Some(0),
+            at_ns: 0,
+        };
+        let of = |at_ns: u64| {
+            let before = Before { at_ns, ..before };
+            Seen {
+                slug: "0a1b2c3d-1-2",
+                told: &told,
+                own: &node,
+                sums: None,
+                wall_us: Some(17_000),
+                before: Some(&before),
+                disk: None,
+                away: None,
+                kept: None,
+            }
+            .sum(&node, "*", before.repo_us, None)
+        };
+        let said = of(sys::awake_ns().saturating_sub(1_000_000_000_000));
+        fs::remove_dir_all(&dir).expect("gone");
+        assert!(
+            said.contains("\"rate\":\"CORE 1.99") || said.contains("\"rate\":\"CORE 2\""),
+            "{said}"
+        );
+    }
+
+    /// a line is made seconds after its figures were read: a journal is asked, a dispatcher is waited for
+    #[test]
+    fn a_line_is_of_the_moment_that_its_figures_were_read() {
+        let told = told_of("ended", None);
+        let line = Line {
+            slug: "0a1b2c3d-1-2",
+            dir: &dir_of("/t"),
+            told: &told,
+            ended_ns: Some(1_000_000_000),
+            exit: Some(0),
+            loss: Loss::None,
+            waited_us: None,
+            report: Some(Report {
+                text: "{}".to_string(),
+                read_ns: 2_000_000_000,
+            }),
+            by: By::Gate,
+        };
+        let text = line.text();
+        let (ended, read) = (moment(1_000_000_000), moment(2_000_000_000));
+        let whole = format!("\"occurredAt\":{ended},\"observedAt\":{read}");
+        assert!(text.contains(&whole), "{whole} in {text}");
+
+        // and that moment is one of the read itself
+        let before = sys::wall_ns();
+        let node = Node(PathBuf::from("/no/such/node"));
+        let seen = Seen {
+            slug: "0a1b2c3d-1-2",
+            told: &told,
+            own: &node,
+            sums: None,
+            wall_us: None,
+            before: None,
+            disk: None,
+            away: None,
+            kept: None,
+        };
+        let report = seen.report();
+        assert!((before..=sys::wall_ns()).contains(&report.read_ns));
+    }
+
+    /// what was moved to a node that has others' peak in it has none that we can tell, and its cpu all the same
+    #[test]
+    fn a_peak_that_is_not_ours_is_not_told() {
+        let dir = std::env::temp_dir().join(format!("gate-peak-{}", sys::own_pid()));
+        fs::create_dir_all(&dir).expect("a dir");
+        for (file, text) in [
+            ("cpu.stat", "usage_usec 1000000\n"),
+            ("memory.peak", "1024\n"),
+            ("memory.stat", "file 0\n"),
+            ("pids.peak", "2\n"),
+        ] {
+            fs::write(dir.join(file), text).expect("a file");
+        }
+        let (node, told) = (Node(dir.clone()), told_of("ended", None));
+        let used_with = |most: Option<Most>| {
+            let seen = Seen {
+                slug: "0a1b2c3d-1-2",
+                told: &told,
+                own: &node,
+                sums: None,
+                wall_us: None,
+                before: None,
+                disk: None,
+                away: Some(AwayUse {
+                    cpu_us: 2_000_000,
+                    pressure_us: 0,
+                    most,
+                }),
+                kept: None,
+            };
+            seen.used()
+        };
+        let most = Most {
+            ram: 1024,
+            cache: 0,
+            tasks: 3,
+        };
+        let (known, unknown) = (used_with(Some(most)), used_with(None));
+        fs::remove_dir_all(&dir).expect("gone");
+        for (said, depth) in [(&known, "\"TASK 5\""), (&unknown, "null")] {
+            assert!(said.contains("\"cpu\":\"PT3S\""), "{said}");
+            assert!(
+                said.contains(&format!("\"depth\":{{\"max\":{depth}}}")),
+                "{said}"
+            );
+        }
+        assert!(
+            unknown.contains("{\"max\":null,\"cache\":null}"),
+            "{unknown}"
+        );
+    }
+
     #[test]
     fn how_each_one_ended() {
         for (verdict, cause, exit, outcome) in [
@@ -638,6 +800,7 @@ mod tests {
             },
             role_us: Some(0),
             repo_us: Some(0),
+            at_ns: 0,
         };
         let on_disk = DiskSeen {
             own: used,

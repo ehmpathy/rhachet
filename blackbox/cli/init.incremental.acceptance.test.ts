@@ -716,6 +716,14 @@ describe('rhx init --roles incremental (acceptance)', () => {
       then('the --roles help block matches snapshot', () => {
         expect(asRolesHelpBlock({ stdout: run.stdout })).toMatchSnapshot();
       });
+
+      then('the --hooks and --mechs help blocks match a snapshot', () => {
+        const blocks = run.stdout
+          .split(/^(?= {2}-)/m)
+          .filter((block) => /^ {2}--(hooks|mechs)/.test(block));
+        expect(blocks).toHaveLength(2);
+        expect(blocks.join('')).toMatchSnapshot();
+      });
     });
   });
 

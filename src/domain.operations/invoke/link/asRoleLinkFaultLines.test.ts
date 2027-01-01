@@ -31,6 +31,7 @@ describe('asRoleLinkFaultLines', () => {
         expect(lines.slice(1).join('\n')).toContain(
           'hint = name a role that the package has',
         );
+        expect(lines.join('\n')).toMatchSnapshot();
       });
     });
   });
@@ -62,6 +63,7 @@ describe('asRoleLinkFaultLines', () => {
             'MalfunctionError: the init wax.sh exited 3',
           );
           expect(lines).toHaveLength(2);
+          expect(lines.join('\n')).toMatchSnapshot();
         });
       });
     },

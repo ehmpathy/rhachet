@@ -69,6 +69,7 @@ describe('asStopWordsJoined', () => {
     test(thisCase.description, () => {
       const json = asStopWordsJoined({ ...NONE, ...thisCase.given });
       expect(JSON.parse(json)).toEqual(thisCase.expect);
+      expect(json).toMatchSnapshot();
     }),
   );
 });

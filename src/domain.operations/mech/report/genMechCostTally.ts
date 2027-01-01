@@ -102,7 +102,7 @@ export const genMechCostTally = (): {
         return setInvocationAdded({ tally, record });
       if ('strike' in record) tally.strikes++;
       if (record.box)
-        tally.looks.push({ observedAt: record.occurredAt, box: record.box });
+        tally.looks.push({ observedAt: record.observedAt, box: record.box });
     },
     addLook: ({ skill, trigg, look }) => {
       const tally = tallies.get({ skill, trigg });
@@ -129,7 +129,7 @@ const setInvocationAdded = (input: {
 
   // what it used, or what its box did
   const { box } = report.around;
-  if (box) tally.looks.push({ observedAt: record.occurredAt, box });
+  if (box) tally.looks.push({ observedAt: record.observedAt, box });
   for (const key of MECH_BUDGET_KEYS_LISTED) {
     if (box && MECH_BUDGET_KEYS[key].binds === 'box') continue;
     const figure = MECH_KEY_FIGURES[key].ofInvocation(report);

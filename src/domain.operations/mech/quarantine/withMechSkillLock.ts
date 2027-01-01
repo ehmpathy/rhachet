@@ -1,9 +1,8 @@
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { withFileLock } from '@src/infra/lock/withFileLock';
 
-import { dirname } from 'node:path';
+import { asMechSkillLockPath } from './asMechSkillLockPath';
 
 /**
  * .what = change one skill's strikes, markers, lifts, or `struck` notes, with no peer at them
@@ -18,10 +17,7 @@ export const withMechSkillLock = async <T>(
 ): Promise<T> =>
   withFileLock(
     {
-      path: asMechLockPath({
-        dir: input.of === 'grove' ? dirname(input.tree.dir) : input.tree.dir,
-        of: { kind: 'skill', name: input.skill ?? '*' },
-      }),
+      path: asMechSkillLockPath(input),
       wait: MECH_BUILTIN_LIMITS.box.lockWait,
     },
     logic,

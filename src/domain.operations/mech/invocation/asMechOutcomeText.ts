@@ -35,7 +35,8 @@ export const asMechOutcomeText = (input: {
   const { skill, trigg, outcome, report, inTheWay } = input;
   const name = asMechName({ address: skill });
   const callLines = asMechCallLines(input);
-  const role = asMechOfAddress({ address: skill })?.role ?? 'its';
+  const mech = asMechOfAddress({ address: skill });
+  const ofRole = mech ? `the role ${mech.repo}/${mech.role}` : 'its role';
   const asConstraint = (what: string, nodes: TreeNode[]): string =>
     asMechToldText({
       head: `✋ ConstraintError: ${what}`,
@@ -84,7 +85,7 @@ export const asMechOutcomeText = (input: {
       outcome.cause === 'skill-full'
         ? name
         : outcome.cause === 'role-full'
-          ? `the ${role} role`
+          ? ofRole
           : 'this repo';
     return asConstraint(
       `${whose} has as many invocations live as its budget allows, so this one never started`,
@@ -104,8 +105,7 @@ export const asMechOutcomeText = (input: {
   if (outcome.cause === 'role-spent' || outcome.cause === 'repo-spent') {
     const sum =
       report?.around.sums?.[outcome.cause === 'role-spent' ? 'role' : 'repo'];
-    const of =
-      outcome.cause === 'role-spent' ? `the ${role} role` : 'this repo';
+    const of = outcome.cause === 'role-spent' ? ofRole : 'this repo';
     const own = report?.used.iron.ram.size.max ?? null;
     const most = sum?.iron.ram.size.max ?? null;
     const figures: TreeNode[] = [
@@ -127,7 +127,7 @@ export const asMechOutcomeText = (input: {
             ...figures,
             'strike = none, since it broke no budget of its own',
             {
-              text: `solve = have less in memory at once; see ${statistics} for who fills it`,
+              text: `solve = have less in memory at once, or read ${statistics} to see which fill it`,
               below: [
                 `and give it an iron.ram.size of its own in ${file}, so that it ends by that and not by the sum`,
               ],

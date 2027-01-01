@@ -115,7 +115,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
 `;
 
 exports[`roles.mech.budget.acceptance given: [case5] a role with room for one at a time when: [t0] one of its skills is at work, and another is called then: the other is refused, and is not blamed for it 1`] = `
-"✋ ConstraintError: the any role has as many invocations live as its budget allows, so this one never started
+"✋ ConstraintError: the role .this/any has as many invocations live as its budget allows, so this one never started
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ trigg = call
    ├─ one has that room
@@ -132,31 +132,31 @@ exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, wi
    ├─ budget = this repo's budget.sum of iron.ram.size · the most it ever had at once MiB 64
    ├─ of that, this invocation had <size>
    ├─ strike = none, since it broke no budget of its own
-   └─ solve = have less in memory at once; see rhx roles mech statistics --by skill for who fills it
+   └─ solve = have less in memory at once, or read rhx roles mech statistics --by skill to see which fill it
       └─ and give it an iron.ram.size of its own in .agent/repo=.this/role=any/mech.yml, so that it ends by that and not by the sum
 "
 `;
 
 exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a limit on all its ram when: [t1] a skill uses up its role's, beside a small one then: it is ended, and told whose limit it was 1`] = `
-"✋ ConstraintError: eat.ram had more than half of the ram that the any role's live invocations may have together, so it was stopped
+"✋ ConstraintError: eat.ram had more than half of the ram that the role .this/any's live invocations may have together, so it was stopped
    ├─ skill = skill://repo=.this/role=any/skill=eat.ram
    ├─ trigg = call
-   ├─ budget = the any role's budget.sum of iron.ram.size · the most it ever had at once MiB 64
+   ├─ budget = the role .this/any's budget.sum of iron.ram.size · the most it ever had at once MiB 64
    ├─ of that, this invocation had <size>
    ├─ strike = none, since it broke no budget of its own
-   └─ solve = have less in memory at once; see rhx roles mech statistics --by skill for who fills it
+   └─ solve = have less in memory at once, or read rhx roles mech statistics --by skill to see which fill it
       └─ and give it an iron.ram.size of its own in .agent/repo=.this/role=any/mech.yml, so that it ends by that and not by the sum
 "
 `;
 
 exports[`roles.mech.budget.acceptance given: [case7] a repo, and then a role, with a limit on all its ram when: [t2] three fill up their role's together, each with a third then: one is ended, and told that it was not at fault 1`] = `
-"✋ ConstraintError: the any role's live invocations passed their ram budget, so this invocation stopped
+"✋ ConstraintError: the role .this/any's live invocations passed their ram budget, so this invocation stopped
    ├─ skill = skill://repo=.this/role=any/skill=soak.board
    ├─ trigg = call
-   ├─ budget = the any role's budget.sum of iron.ram.size · the most it ever had at once MiB 64
+   ├─ budget = the role .this/any's budget.sum of iron.ram.size · the most it ever had at once MiB 64
    ├─ of that, this invocation had <size>
    ├─ <who has that room>
-   ├─ strike = none, since the any role's share of the box was full; this skill was not at fault
+   ├─ strike = none, since the role .this/any's share of the box was full; this skill was not at fault
    └─ solve = retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
 "
 `;

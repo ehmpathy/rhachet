@@ -103,7 +103,7 @@ const setOneEventSent = async (
       asMechName({ address }),
     );
     console.error(
-      `👉 kept, and not for ${names.join(', ')}, since that is quarantined here · rhx get ${trigg} says why`,
+      `👉 kept, and not for ${names.join(', ')}, since ${names.length > 1 ? 'those are' : 'that is'} quarantined here · rhx get ${trigg} says why`,
     );
   }
   if (reply.word !== 'refused') return;

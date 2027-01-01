@@ -18,6 +18,7 @@ import {
  *   stop can say so
  *
  * .note = at a stop alone: a boot comes right after an init, as often as not
+ * .note = where this box can't wake a unit, an init would be for naught, so those aren't told
  * .note = while git is midway naught is told. an init there would write what an older commit has (F277, F285)
  */
 export const getAllMechNoticesOfTriggsNotInstalled = async (
@@ -25,16 +26,18 @@ export const getAllMechNoticesOfTriggsNotInstalled = async (
 ): Promise<MechNoticeFact[]> => {
   if (look.moment === 'boot' || look.view.git) return [];
   const units = getAllOfUnits(look);
-  const isWakable =
-    units.length === 0 ||
-    (
-      await getOneSystemdUserReach({
-        path: look.path,
-        wait: MECH_BUILTIN_LIMITS.box.unitWait,
-      })
-    ).word !== 'none';
+  const reach =
+    units.length === 0
+      ? null
+      : await getOneSystemdUserReach({
+          path: look.path,
+          wait: MECH_BUILTIN_LIMITS.hooks.hookUnitWait,
+        });
+
+  // one that is silent may be busy, and an init waits for it longer than a stop can
+  const isForNaught = reach?.word === 'none' && reach.silentFor === null;
   const found = [
-    ...(isWakable ? units : []),
+    ...(isForNaught ? [] : units),
     ...(await getAllMechHooksNotInstalled(look)),
   ];
 
@@ -82,8 +85,8 @@ const getAllOfUnits = (look: MechNoticeLook): MechTriggNotInstalled[] => {
     look.mechs.bans.some(({ source }) => source === trigg);
   const ofSteps = steps.flatMap((step): MechTriggNotInstalled[] => {
     if (step.word === 'add') {
-      const { trigg, role, invoke } = step.declared;
-      return [{ trigg, role, runs: invoke, word: 'add' }];
+      const { trigg, role, skill, invoke } = step.declared;
+      return [{ trigg, role, runs: skill ?? invoke, word: 'add' }];
     }
 
     // its call is read from the file at each wake, so an edit of that alone needs no init (F276)

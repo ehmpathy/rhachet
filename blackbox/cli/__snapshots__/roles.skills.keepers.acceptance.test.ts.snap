@@ -26,7 +26,30 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
       "skill": "skill://repo=.this/role=any/skill=use.testdb",
       "reason": "tests in later turns share one postgres",
       "box": {
-        "kind": "empty"
+        "kind": "up",
+        "slice": "<box>.slice",
+        "filled": {
+          "since": "__TIMESTAMP__",
+          "trigg": "call",
+          "clone": null
+        },
+        "uses": [
+          {
+            "key": "iron.cpu.rate",
+            "used": null,
+            "limit": null
+          },
+          {
+            "key": "iron.ram.size",
+            "used": "B <number>",
+            "limit": "MiB 64"
+          },
+          {
+            "key": "proc.depth",
+            "used": "TASK <number>",
+            "limit": "TASK 40"
+          }
+        ]
       }
     }
   ]
@@ -37,8 +60,9 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
 "⚡ roles skills keepers get
    └─ skill://repo=.this/role=any/skill=use.testdb
       ├─ reason = tests in later turns share one postgres
-      ├─ box = empty, since naught of it is up
-      └─ rhx use.testdb starts it
+      ├─ box = <box>.slice · up <age> · by call
+      ├─ against its limits = cpu not known yet, with no limit · ram <size> of MiB 64 · depth TASK <count> of 40
+      └─ end it with rhx roles skills keepers del --skill use.testdb
 "
 `;
 
@@ -84,9 +108,26 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
 exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t6] what it keeps up is ended by hand then: it is told what starts it again 1`] = `
 "⚡ roles skills keepers del
    └─ skill://repo=.this/role=any/skill=use.testdb
-      ├─ ended = none, since naught of it was up
+      ├─ ended = all that it kept up
       └─ naught else can start it meanwhile · rhx use.testdb does
 "
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t6] what it keeps up is ended by hand then: the same again tells a machine that it was shut, and is as it was 1`] = `
+"{
+  "skill": "skill://repo=.this/role=any/skill=use.testdb",
+  "before": {
+    "kind": "shut",
+    "slice": "<box>.slice",
+    "by": "del"
+  },
+  "settled": {
+    "box": "as-it-was",
+    "breaches": [],
+    "unkept": [],
+    "faults": []
+  }
+}"
 `;
 
 exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t0] none is there then: get says that 1`] = `

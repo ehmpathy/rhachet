@@ -19,7 +19,7 @@ export const asRoleBootFaultsHookReadout = (input: {
   ...asTreeNodeLines({
     nodes: [
       {
-        text: `${ConstraintError.emoji} ${ConstraintError.name}: ${asCountText({ count: input.faults.length, of: 'role' })} of this repo left out of each boot, asked at the first stop of each turn until fixed`,
+        text: `${ConstraintError.emoji} ${ConstraintError.name}: ${asCountText({ count: input.faults.length, of: 'role' })} of this repo left out of each boot, held at the first stop of each turn until cured`,
         below: input.faults.flatMap(({ ref, error }) => [
           {
             text: `${ref.repo}/${ref.role}`,
@@ -30,7 +30,7 @@ export const asRoleBootFaultsHookReadout = (input: {
           },
         ]),
       },
-      'fix each, then run rhx init',
+      'solve = mend each, then run rhx init',
     ],
     indent: '   ',
   }),

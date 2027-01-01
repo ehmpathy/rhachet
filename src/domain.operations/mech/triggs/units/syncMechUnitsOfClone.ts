@@ -43,7 +43,7 @@ export const syncMechUnitsOfClone = async (
     (by === 'exit' && (await hasEventsOfClone({ clone }, context)));
   if (!isOwed) return { lack: lackOfLift };
   const { syncMechUnits } = await import('./syncMechUnits');
-  const { lack } = await syncMechUnits({ by, named: [] }, context);
+  const { lack } = await syncMechUnits({ by, named: null }, context);
   return { lack: lack ?? lackOfLift };
 };
 

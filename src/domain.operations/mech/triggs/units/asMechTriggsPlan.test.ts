@@ -218,8 +218,8 @@ const CASES: {
 
 describe('asMechTriggsPlan', () => {
   given('[case1] one that is installed', () => {
-    CASES.forEach(({ description, installed, ...thisCase }) =>
-      when(`[t0] ${description}`, () => {
+    CASES.forEach(({ description, installed, ...thisCase }, index) =>
+      when(`[t${index}] ${description}`, () => {
         const view = genSampleMechTriggsView(thisCase.view);
         const linesOf = (by: 'init' | 'clone'): string[] =>
           asMechTriggsPlan({ installed: [installed], view, by }).flatMap(
@@ -314,8 +314,8 @@ describe('asMechTriggsPlan', () => {
         clone: [],
       },
     ];
-    NEW.forEach((thisCase) =>
-      when(`[t0] ${thisCase.description}`, () => {
+    NEW.forEach((thisCase, index) =>
+      when(`[t${index}] ${thisCase.description}`, () => {
         then(
           `an init: ${thisCase.init.join(', ') || 'naught'}; an enroll: ${thisCase.clone.join(', ') || 'naught'}`,
           () => {

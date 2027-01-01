@@ -1,5 +1,6 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asShellLinesOfDetached } from '@/blackbox/.test/assets/asShellLinesOfDetached';
 import { genTestRepoOfMechs } from '@/blackbox/.test/infra/genTestRepoOfMechs';
 import { genTestTerminal } from '@/blackbox/.test/infra/genTestTerminal';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
@@ -50,8 +51,10 @@ describe('roles.mech.budget.acceptance', () => {
             'dir="$(dirname "$0")"',
             'head -c 4M /dev/zero > "$TMPDIR/wax" || exit 9',
           ].join('\n'),
-          'leave.child':
-            "setsid bash -c 'exec -a left-child-77 sleep 60' > /dev/null 2>&1 < /dev/null &\necho done",
+          'leave.child': [
+            ...asShellLinesOfDetached({ name: 'left-child-77', seconds: 60 }),
+            'echo done',
+          ].join('\n'),
           'nap.short': 'sleep 2',
         },
         mech: [
@@ -176,8 +179,10 @@ describe('roles.mech.budget.acceptance', () => {
       genTestRepoOfMechs({
         slug: 'mech-budget-none',
         skills: {
-          'leave.child':
-            "setsid bash -c 'exec -a kept-child-78 sleep 20' > /dev/null 2>&1 < /dev/null &\necho done",
+          'leave.child': [
+            ...asShellLinesOfDetached({ name: 'kept-child-78', seconds: 20 }),
+            'echo done',
+          ].join('\n'),
         },
         mech: ['skills: {}'],
       }),

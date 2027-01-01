@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechFaultsTree no fault has no branch 1`] = `""`;
+
+exports[`asMechFaultsTree one fault, by its line 1`] = `
+"   └─ 1 fault
+      └─ .agent/budget.mech.yml:3
+         ├─ skills.tide.log.budget.time.wall
+         ├─ 'soon' is no duration. write one such as PT5M
+         └─ meanwhile, the limit of its role"
+`;
+
+exports[`asMechFaultsTree two faults, and the second has no line 1`] = `
+"   └─ 2 faults
+      ├─ .agent/budget.mech.yml:3
+      │  ├─ skills.tide.log.budget.time.wall
+      │  ├─ 'soon' is no duration. write one such as PT5M
+      │  └─ meanwhile, the limit of its role
+      └─ .agent/budget.mech.yml
+         ├─ 'soon' is no duration. write one such as PT5M
+         └─ meanwhile, the limit of its role"
+`;

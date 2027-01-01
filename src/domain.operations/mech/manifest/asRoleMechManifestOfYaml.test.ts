@@ -925,7 +925,7 @@ describe('asRoleMechManifestOfYaml', () => {
   test('each fault as its author reads it', () => {
     const words = [...CASES_UNREAD, ...CASES_FAULT].flatMap((thisCase) =>
       asRead(thisCase.given).faults.flatMap((fault) => [
-        `${fault.answer} · line ${fault.line} · ${fault.place}\n  ${fault.what}\n  meanwhile: ${fault.binds}`,
+        `${[fault.answer, `line ${fault.line}`, ...(fault.place ? [fault.place] : [])].join(' · ')}\n  ${fault.what}\n  meanwhile: ${fault.binds}`,
       ]),
     );
     expect(words).toHaveLength(CASES_UNREAD.length + CASES_FAULT.length);

@@ -1,5 +1,3 @@
-import type { IsoTimeStamp } from 'iso-time';
-
 import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { isMechRecordInScope } from '@src/access/daos/daoMechLedger/isMechRecordInScope';
 import { ContextCli } from '@src/domain.objects/ContextCli';
@@ -46,11 +44,10 @@ export const getOneMechCost = async (
     span: MechReportSpan;
     pick: MechReportPick;
     scope: MechScope;
-    now: IsoTimeStamp;
   },
   context: { gitroot: string; repo: 'here' | 'none' },
 ): Promise<MechCost> => {
-  const { span, pick, scope, now } = input;
+  const { span, pick, scope } = input;
   const { gitroot } = context;
   const costs = genMechCostTally();
   const sums = genMechSumsTally({ scope });
@@ -71,7 +68,7 @@ export const getOneMechCost = async (
   );
 
   // what is up goes on after its last record, so each box is looked at once more
-  for (const one of getAllMechBoxLooks({ scope, now }))
+  for (const one of getAllMechBoxLooks({ scope }))
     if (isMechPicked({ pick, invoked: one })) costs.addLook(one);
   for (const one of getAllMechSumLooks({ scope })) sums.addSumNow(one);
 

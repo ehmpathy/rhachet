@@ -1,3 +1,5 @@
+import { asShellLinesOfDetached } from './asShellLinesOfDetached';
+
 /**
  * .what = six skills that once starved a box together, by their shapes, and the budgets of their three roles
  * .why = what each does to a box is all that a budget sees of it: how it forks, burns, detaches, or is called at
@@ -33,7 +35,7 @@ export const ROLES_OF_INCIDENT = {
 
       // it answers at once, and leaves its refresh to go on without it
       'fleet.asks': [
-        "setsid bash -c 'exec -a asks-refresh sleep 60' > /dev/null 2>&1 < /dev/null &",
+        ...asShellLinesOfDetached({ name: 'asks-refresh', seconds: 60 }),
         'disown',
         'echo "3 asks"',
       ].join('\n'),

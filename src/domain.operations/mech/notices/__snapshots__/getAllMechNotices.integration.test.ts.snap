@@ -32,6 +32,12 @@ exports[`getAllMechNotices given: [case2] an invocation of a cron, with no wall 
    └─ solve = kill 1, since free.dive is here no more, and no budget can be put on it"
 `;
 
+exports[`getAllMechNotices given: [case3] a box whose systemd does not answer when: [t1] it is asked, and is silent then: that is told beside the rest, in the time there is 1`] = `
+"└─ no one can tell if 1 trigg here can be woken, since systemd gave no answer within PT1.5S
+   ├─ it may be busy, and the next turn asks again
+   └─ solve = if it stays so, see what it is at, with \`systemctl --user status\`"
+`;
+
 exports[`getAllMechNotices given: [case5] one kind whose reader fails when: [t0] all are asked then: that is told, and no peer is lost 1`] = `
 {
   "kind": "text",
@@ -39,4 +45,21 @@ exports[`getAllMechNotices given: [case5] one kind whose reader fails when: [t0]
    ├─ why = Error: the file is not what it was
    └─ every other kind was looked for. it is a defect of rhachet, so tell whoever keeps it",
 }
+`;
+
+exports[`getAllMechNotices given: [case6] a quarantine that its disk would not take when: [t0] it waits in ram then: everyone is told, under that kind alone 1`] = `
+"└─ skill://repo=.this/role=any/skill=say.hello
+   ├─ on call · in /a/tree
+   ├─ refused by = rhx
+   ├─ since 2026-12-29T[time, minute 30] · 0s ago
+   ├─ why = 3 strikes in 1h
+   │  ├─ 2026-12-29T[time, minute 02] · 1.18s of time.cpu PT1S
+   │  ├─ 2026-12-29T[time, minute 09] · 1.18s of time.cpu PT1S
+   │  └─ 2026-12-29T[time, minute 15] · 1.18s of time.cpu PT1S
+   ├─ its marker waits in ram, since the disk would not take it
+   ├─ refused = 2 calls since
+   ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
+   │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ then lift the quarantine with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply"
 `;

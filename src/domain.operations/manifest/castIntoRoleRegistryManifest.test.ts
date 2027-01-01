@@ -1,4 +1,4 @@
-import { given, then, when } from 'test-fns';
+import { given, then, useThen, when } from 'test-fns';
 
 import { Role, RoleRegistry } from '@src/domain.objects';
 import { ActorDeclared } from '@src/domain.objects/ActorDeclared';
@@ -378,25 +378,25 @@ describe('castIntoRoleRegistryManifest', () => {
           briefs: { dirs: { uri: `${packageRoot}/dist/roles/${slug}/briefs` } },
           skills: { dirs: { uri: `${packageRoot}/dist/roles/${slug}/skills` } },
         });
-      const manifest = castIntoRoleRegistryManifest({
-        registry: new RoleRegistry({
-          slug: 'eco',
-          readme: { uri: `${packageRoot}/readme.md` },
-          roles: [
-            new Role({
-              ...genRole('ecologist'),
-              mech: {
-                skills: { 'eco.burn': { keeper: { reason: 'it is up' } } },
-              },
-            }),
-            genRole('ranger'),
-          ],
-        }),
-        packageRoot,
-        actors: [],
+      const registry = new RoleRegistry({
+        slug: 'eco',
+        readme: { uri: `${packageRoot}/readme.md` },
+        roles: [
+          new Role({
+            ...genRole('ecologist'),
+            mech: {
+              skills: { 'eco.burn': { keeper: { reason: 'it is up' } } },
+            },
+          }),
+          genRole('ranger'),
+        ],
       });
 
       when('[t0] castIntoRoleRegistryManifest is called', () => {
+        const manifest = useThen('it succeeds', async () =>
+          castIntoRoleRegistryManifest({ registry, packageRoot, actors: [] }),
+        );
+
         then('the one names its mech.yml, beside its readme', () => {
           expect(manifest.roles[0]?.mech).toEqual(
             'dist/roles/ecologist/mech.yml',

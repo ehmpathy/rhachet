@@ -413,7 +413,7 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
 ✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
    └─ surfer
       └─ mech.triggs.hook[hook://brain.onTool · rhx tide.guard]
-         └─ its pattern 'Write(' won't compile: Invalid regular expression: /Write(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+         └─ its pattern 'Write(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
 
 [args] repo,introspect
 
@@ -525,7 +525,7 @@ exports[`rhachet repo introspect given: [case15] a package with ten faults, in t
    │  ├─ mech.skills.say.hello.keeper
    │  │  └─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
    │  ├─ mech.triggs.hook[hook://brain.onTool · rhx say.hello]
-   │  │  └─ its pattern 'Write(' won't compile: Invalid regular expression: /Write(/: Unterminated group. write it as 'Write|Edit', or \`filter: null\` for every event
+   │  │  └─ its pattern 'Write(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
    │  └─ mech.skills.say.helo
    │     └─ the role has no skill 'say.helo'. did you mean 'say.hello'?
    └─ lifeguard

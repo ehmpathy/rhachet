@@ -199,8 +199,8 @@ describe('delMechTreesOfGone', () => {
   });
 
   given('[case5] a worktree made again at its path as an init goes', () => {
-    for (const at of ['found', 'aside'] as const)
-      when(`[t0] with an invocation in it, at the step '${at}'`, () => {
+    for (const [index, at] of (['found', 'aside'] as const).entries())
+      when(`[t${index}] with an invocation in it, at the step '${at}'`, () => {
         then('that one keeps its file, and its record', async () => {
           const sample = await genSample(`gone-c5-${at}`);
           setRuntimeOf(sample);

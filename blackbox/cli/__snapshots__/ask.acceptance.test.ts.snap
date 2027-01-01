@@ -61,3 +61,71 @@ exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is r
 
 "
 `;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t0] list then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📖 repos
+   └─ .this
+      └─ any · applies to any agent
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t1] list --repo .this then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📖 .this
+   └─ any · applies to any agent
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t2] list --help then: exits with status 0, and its text matches its snapshot 1`] = `
+"Usage: rhachet list [options]
+
+list available roles or skills under a role
+
+Options:
+  --repo <slug>  list roles under this repo
+  --role <slug>  list skills under this role (repo optional)
+  -h, --help     display help for command
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t3] readme --role any then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📜 any.readme
+
+    # any role
+
+    this role applies to any agent in this repo.
+
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t4] readme --help then: exits with status 0, and its text matches its snapshot 1`] = `
+"Usage: rhachet readme [options]
+
+print documentation for the registry or a role
+
+Options:
+  --repo <slug>  which repo to inspect
+  --role <slug>  which role to inspect
+  -h, --help     display help for command
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t5] list --repo notreal then: it is refused, says why, and matches its snapshot 1`] = `
+"
+✋ ConstraintError: no repo named "notreal"
+
+[args] list,--repo,notreal
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t6] readme --role any --skill echo then: it is refused, says why, and matches its snapshot 1`] = `
+"[commander error] error: unknown option '--skill'
+
+"
+`;

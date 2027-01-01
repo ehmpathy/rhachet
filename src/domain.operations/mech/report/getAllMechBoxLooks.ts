@@ -1,5 +1,3 @@
-import type { IsoTimeStamp } from 'iso-time';
-
 import { daoMechKeeperBox } from '@src/access/daos/daoMechKeeperBox';
 import type { MechBoxLook } from '@src/domain.objects/mech/MechBoxLook';
 import type { MechScope } from '@src/domain.objects/mech/MechScope';
@@ -29,15 +27,14 @@ export interface MechBoxLookOf {
  */
 export const getAllMechBoxLooks = (input: {
   scope: MechScope;
-  now: IsoTimeStamp;
 }): MechBoxLookOf[] => {
-  const { scope, now } = input;
+  const { scope } = input;
   const { root } = getOneCgroupDelegated({ pid: process.pid });
   if (root === null) return [];
   return getAllMechTreesWithBoxes({ scope }).flatMap((tree) =>
     getAllMechSlicesCompiled({ gitroot: tree }).boxes.flatMap(
       ({ skill, node }): MechBoxLookOf[] => {
-        const look = getOneMechBoxLook({ node: join(root, node), now });
+        const look = getOneMechBoxLook({ node: join(root, node) });
         const line = look && daoMechKeeperBox.get({ tree, skill });
         return look && line ? [{ skill, trigg: line.trigg, look }] : [];
       },

@@ -26,11 +26,14 @@ describe('asMechSockRefusedError', () => {
           expect(words).toContain('--for-clone @:5c1f09aa');
           expect(words).toContain('no role of the tree itself reads');
           expect(words).not.toContain('--mechs socks');
+          expect(words).toMatchSnapshot();
         });
       });
       when('[t1] no clone has one', () => {
         then('the fix is to install it', () => {
-          expect(asWords('no-sock')).toContain('rhx init --mechs socks');
+          const words = asWords('no-sock');
+          expect(words).toContain('rhx init --mechs socks');
+          expect(words).toMatchSnapshot();
         });
       });
     },
@@ -41,6 +44,7 @@ describe('asMechSockRefusedError', () => {
       then('each filter there is named', () => {
         const words = asWords('no-kind', { filters: ['review|check'] });
         expect(words).toContain('review|check');
+        expect(words).toMatchSnapshot();
       });
     });
   });
@@ -61,6 +65,7 @@ describe('asMechSockRefusedError', () => {
         expect(words).toContain(
           `quarantine del --skill ${skill} --scope grove --mode apply`,
         );
+        expect(words).toMatchSnapshot();
       });
     });
     when('[t1] someone lifted it since', () => {
@@ -68,6 +73,7 @@ describe('asMechSockRefusedError', () => {
         const words = asWords('quarantined', { reply });
         expect(words).toContain('send it again');
         expect(words).not.toContain('quarantine del');
+        expect(words).toMatchSnapshot();
       });
     });
   });

@@ -50,7 +50,8 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 PATHS=()
 for target in "${TARGETS[@]}"; do
   abs="$(realpath -m "$target")"
-  [[ "$abs" == "$REPO_ROOT"/* ]] || { echo "✋ ConstraintError: --path leaves the repo: '$target'" >&2; exit 2; }
+  [[ "$abs" == "$REPO_ROOT" || "$abs" == "$REPO_ROOT"/* ]] || { echo "✋ ConstraintError: --path leaves the repo: '$target'" >&2; exit 2; }
+  [[ -e "$abs" ]] || { echo "✋ ConstraintError: no such path: '$target'" >&2; exit 2; }
   PATHS+=("$abs")
 done
 

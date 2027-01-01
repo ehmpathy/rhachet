@@ -8,8 +8,8 @@ const WORDS = ['hooks', 'crons', 'socks'];
  * .what = which kinds one init is for, by its `--mechs`
  */
 export interface MechKindsAsked {
-  /** the kinds of unit that are to be touched; none → all of them */
-  named: MechUnitKind[];
+  /** the kinds of unit that are to be touched: null → all of them, and none of them for `hooks` alone */
+  named: MechUnitKind[] | null;
 
   /** the kinds of unit that no init installs from here on, till one names it */
   leftOut: MechUnitKind[];
@@ -28,7 +28,7 @@ export const asMechKindsOfFlag = (input: {
   leftOut: MechUnitKind[];
 }): MechKindsAsked => {
   const { flag, leftOut } = input;
-  if (flag === null) return { named: [], leftOut, hooks: 'kept' };
+  if (flag === null) return { named: null, leftOut, hooks: 'kept' };
   const words = flag.split(/[\s,]+/).filter((word) => word !== '');
   const unknown = words.filter(
     (word) => !WORDS.includes(word.replace(/^[-+]/, '')),
@@ -52,7 +52,7 @@ export const asMechKindsOfFlag = (input: {
     // one that is taken out alone still leaves each other kind to be done
     named: words.some((word) => !word.startsWith('-'))
       ? kinds.filter((kind) => isIn(kind) || isOut(kind))
-      : [],
+      : null,
     leftOut: kinds.filter(
       (kind) => isOut(kind) || (leftOut.includes(kind) && !isIn(kind)),
     ),

@@ -1,5 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
-import { getError, given, then, useBeforeAll, when } from 'test-fns';
+import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import {
   genSampleRepoWithLinkedRole,
@@ -994,12 +994,14 @@ describe('syncRoleModdedViews', () => {
     });
 
     when('[t1] that skill is written anew, and the view is fresh', () => {
-      then('it may be run again', async () => {
+      const again = useThen('the views are synced', async () => {
         rmSync(scene.skill);
         putFile({ path: scene.skill, content: 'echo waxed twice\n' });
         chmodSync(scene.skill, 0o644);
-        const { changed } = await syncRoleModdedViews({}, scene.context);
-        expect(changed).toEqual([]);
+        return syncRoleModdedViews({}, scene.context);
+      });
+      then('it may be run again', () => {
+        expect(again.changed).toEqual([]);
         expect(isRunnable(scene.skill)).toEqual(true);
       });
     });

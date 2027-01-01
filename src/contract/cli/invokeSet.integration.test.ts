@@ -318,6 +318,7 @@ describe('rhx set | get | del sock://', () => {
           ...['get', SOCK, '--output', 'json', '--exid', 'gh:none'],
         ]);
         expect(status).toEqual(0);
+        expect(stdout).toMatchSnapshot();
         expect(JSON.parse(stdout).events).toEqual([
           { exid: 'gh:none', status: 'absent' },
         ]);
@@ -325,9 +326,11 @@ describe('rhx set | get | del sock://', () => {
       then('one, or those that failed, can be asked for alone', async () => {
         const failed = await at.exec(['get', SOCK, '--status', 'failed']);
         expect(failed.stdout).not.toContain('gh:ok');
+        expect(failed.stdout).toMatchSnapshot();
         const one = await at.exec(['get', SOCK, '--exid', 'gh:none']);
         expect(one.stdout).toContain('gh:none · absent');
         expect(one.status).toEqual(0);
+        expect(one.stdout).toMatchSnapshot();
       });
       then('echo prints the lines, and changes none', async () => {
         const said = await at.exec([
@@ -379,8 +382,11 @@ describe('rhx set | get | del sock://', () => {
           process.cwd(),
         );
         expect(there.stderr).toEqual('');
-        expect(there.stdout).toContain('gh:bad1');
-        expect(there.stdout.length).toBeGreaterThan(here.stdout.length / 2);
+        expect(here.stdout).toContain('gh:bad1');
+
+        // the same report, but for the tree that its commands name
+        const saidThere = there.stdout.split(' --for-tree <tree>').join('');
+        expect(saidThere).toEqual(here.stdout);
       });
     });
 
@@ -499,6 +505,7 @@ describe('rhx set | get | del sock://', () => {
         ]);
         expect(one.status).toEqual(2);
         expect(one.stderr).toContain('rhx init --mechs socks');
+        expect(one.stderr).toMatchSnapshot();
       });
     });
 
@@ -509,6 +516,7 @@ describe('rhx set | get | del sock://', () => {
         const said = await at.exec(again);
         expect(said).toMatchObject({ status: 0, stderr: '' });
         expect(said.stdout).toContain('no event failed here');
+        expect(said.stdout).toMatchSnapshot();
       });
     });
   });

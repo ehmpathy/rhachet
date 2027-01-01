@@ -134,7 +134,7 @@ describe('daoMechBudgetStrikes', () => {
   });
 
   given(
-    '[case5] two within one second, one of them on the whole second',
+    '[case4] two within one second, one of them on the whole second',
     () => {
       const of = genOf();
       when('[t0] both are added', () => {
@@ -161,7 +161,7 @@ describe('daoMechBudgetStrikes', () => {
     },
   );
 
-  given('[case4] a file that others wrote in too', () => {
+  given('[case5] a file that others wrote in too', () => {
     const of = genOf();
     const path = join(of.tree, FILE);
     when('[t0] it is read', () => {

@@ -80,7 +80,7 @@ const useRepo = (slug: string) => {
     of: { named?: ('cron' | 'sock')[]; path?: string } = {},
   ) =>
     syncMechUnits(
-      { by, named: of.named ?? [] },
+      { by, named: of.named ?? null },
       {
         ...made.repo.context,
         path: of.path ?? made.systemd.path,

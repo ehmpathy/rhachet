@@ -33,7 +33,7 @@ exports[`asHookDiscoveryFaultLines one of each 1`] = `
    │  ├─ meanwhile, its hooks stay as they were, and those of each sound role bind
    │  └─ solve = pnpm install
    ├─ ✗ surfschool/rower [find]
-   │  └─ Error: Cannot find module 'rhachet-roles-surfschool'
+   │  └─ Error: role rower not found in registry surfschool
    ├─ hooks left as they were = surfschool/surfer
    └─ solve = rhx upgrade --roles surfschool/surfer"
 `;

@@ -65,6 +65,7 @@ describe('rhachet init', () => {
 
       then('stdout shows total errors', () => {
         expect(result.stdout).toContain('error(s) occurred');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -89,6 +90,7 @@ describe('rhachet init', () => {
 
       then('stdout shows role linked', () => {
         expect(result.stdout).toContain('1 role(s) linked');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
 
@@ -122,6 +124,7 @@ describe('rhachet init', () => {
 
       then('stdout shows no roles with hooks (error prevented load)', () => {
         expect(result.stdout).toContain('no roles with hooks found');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -207,6 +210,7 @@ describe('rhachet init', () => {
 
       then('stderr contains error about --prep requires --roles', () => {
         expect(result.stderr).toContain('--prep requires --roles');
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
       });
     });
 

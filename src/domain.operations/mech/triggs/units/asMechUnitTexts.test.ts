@@ -33,7 +33,7 @@ const asCron = (trigg8: string) =>
   });
 
 describe('asMechUnitTexts', () => {
-  given('[case1] two crons on one address, and two socks on one', () => {
+  given('[case1] two crons on one address, and two socks on another', () => {
     const triggs = [review, asCron('aaaaaaaa'), ofForeman, asCron('bbbbbbbb')];
     const units = asMechUnitsOfTriggs({ triggs });
 
@@ -54,10 +54,7 @@ describe('asMechUnitTexts', () => {
 
       then('each file is as systemd reads it', () => {
         expect(
-          files
-            .slice(0, 4)
-            .flatMap(({ name, text }) => [`# ${name}\n${text}`])
-            .join('\n'),
+          files.flatMap(({ name, text }) => [`# ${name}\n${text}`]).join('\n'),
         ).toMatchSnapshot();
       });
 
