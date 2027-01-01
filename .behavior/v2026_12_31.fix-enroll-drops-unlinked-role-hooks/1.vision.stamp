@@ -7,23 +7,23 @@
    └─ guard
       ├─ artifacts
       ├─ reviews
-      │   ├─ r1: dimensional-decomposition (l1, 1/3)
-      │   │   ├─ approved 5.0s
+      │   ├─ r1: dimensional-decomposition (l1, 3/3)
+      │   │   ├─ approved, cached
       │   │   ├─ 0 blockers ✓
-      │   │   ├─ 0 nitpicks ✓
-      │   │   ├─ given: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i001.a38f5d92e5b7bb6cd4.r001._.given.by_peer.dimensional-decomposition.md
-      │   │   └─ taken: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i001.a38f5d92e5b7bb6cd4.r001._.taken.by_self.dimensional-decomposition.md
-      │   └─ r2: experience-coverage (l1, 1/3)
-      │       ├─ approved 5.6s
+      │   │   ├─ 4 nitpicks 🟠
+      │   │   ├─ given: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i003.0cf22f513e6ca881c8.r001._.given.by_peer.dimensional-decomposition.md
+      │   │   └─ taken: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i003.0cf22f513e6ca881c8.r001._.taken.by_self.dimensional-decomposition.md
+      │   └─ r2: experience-coverage (l1, 3/3)
+      │       ├─ approved, cached
       │       ├─ 0 blockers ✓
-      │       ├─ 0 nitpicks ✓
-      │       ├─ given: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i001.a38f5d92e5b7bb6cd4.r002._.given.by_peer.experience-coverage.md
-      │       └─ taken: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i001.a38f5d92e5b7bb6cd4.r002._.taken.by_self.experience-coverage.md
+      │       ├─ 1 nitpick 🟠
+      │       ├─ given: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i003.0cf22f513e6ca881c8.r002._.given.by_peer.experience-coverage.md
+      │       └─ taken: .behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/.reviews/peer/1.vision._.review.i003.0cf22f513e6ca881c8.r002._.taken.by_self.experience-coverage.md
       └─ judges
           ├─ j1: $rhachet run --repo bhrain --skill route.stone.judge --mechanism reviewed? --stone $stone --route $route --allow-blockers 0 --allow-nitpicks 7
-          │   └─ finished 1.0s ✓
+          │   └─ finished 1.5s ✓
           └─ j2: $rhachet run --repo bhrain --skill route.stone.judge --mechanism approved? --stone $stone --route $route
-              ├─ finished 0.7s ✗
+              ├─ finished 1.4s ✗
               └─ reason: wait for human approval
 
 ────────────────────────────────────────────────────────────────
