@@ -24,7 +24,12 @@ export const spawnProbeBetween = <TReport>(input: {
   label: string;
   options?: { cwd?: string };
 }): TReport => {
-  const result = spawnSync(process.execPath, input.args, input.options ?? {});
+  // bounded, so a probe that hangs fails with what it said, never as a suite that says naught
+  const result = spawnSync(process.execPath, input.args, {
+    timeout: 120_000,
+    killSignal: 'SIGKILL',
+    ...input.options,
+  });
 
   const stdout = (result.stdout ?? Buffer.from('')).toString('utf-8');
   const stderr = (result.stderr ?? Buffer.from('')).toString('utf-8');

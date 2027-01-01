@@ -63,6 +63,9 @@ if [[ -n "$BIN_DIR" ]]; then
   fi
   export PATH="$(cd "$BIN_DIR" && pwd):$PATH"
 fi
+# the program itself, never a shell function of the box that wraps it: a grove's calls
+#   `systemd-run`, which a skill may not
+unset -f claude 2>/dev/null || :
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # a fresh temp HOME outside any repo

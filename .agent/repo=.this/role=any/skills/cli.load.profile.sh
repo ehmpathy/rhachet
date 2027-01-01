@@ -39,7 +39,7 @@ REPO_ROOT="$(git -C "$SKILL_DIR" rev-parse --show-toplevel)"
 export CLI_LOAD_PROFILE_TOP="$TOP"
 START=$(date +%s%N)
 set +e
-node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning \
+node --disable-warning=ExperimentalWarning \
   --require "$SKILL_DIR/cli.load.profile.hook.js" \
   "$REPO_ROOT/bin/run.jit" "$@" 2>&1 >/dev/null
 CODE=$?

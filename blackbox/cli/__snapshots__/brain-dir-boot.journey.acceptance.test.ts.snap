@@ -15,6 +15,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 ✨ hooks
    └─ no changes needed
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -26,7 +28,7 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=surfshop/readme.md (updated)
+   │  ├─ ✓ .agent/repo=surfshop/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=surfshop/.gitignore (unchanged)
    │  ├─ + .agent/repo=surfshop/role=lifeguard/readme.md
    │  ├─ + .agent/repo=surfshop/role=lifeguard/briefs
@@ -77,14 +79,19 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 1 rule → 1 dispatcher, one per event
-      │  └─ SessionStart = 1 rule
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 1 rule
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       ├─ 1 role hook moved from the settings into the manifest
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
    ├─ 1 created
    └─ 1 deleted
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -137,19 +144,23 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    ├─ boot.md
    │  └─ upgraded — 1 role
    └─ drift
-      └─ 2 clone drifts re-written; a live clone takes its own at its next compaction
+      └─ 2 clones had their drift file updated to this boot; each loads its file at its next compaction
 
 🔭 search for linked roles with hooks...
-   └─ surfshop/waxer
+   ├─ surfshop/waxer
+   └─ .this/any
 
 🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
 
 ✨ hooks
-   └─ no changes needed
+   └─ 1 created
 
 🧢 apply hooks to enrolled actors...
    ├─ hash=6fdfcc44
    └─ hash=fddbc072
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -170,7 +181,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
       └─ no change
 
 🔭 search for linked roles with hooks...
-   └─ surfshop/waxer
+   ├─ surfshop/waxer
+   └─ .this/any
 
 🪝 apply hooks to brains...
 
@@ -183,6 +195,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    └─ ✗ hash=fddbc072: Error: EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.hash=fddbc072/brain/.claude/.hooks.dispatch.manifest.__PID__.__HEX__.tmp'
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -210,7 +224,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
       └─ no change
 
 🔭 search for linked roles with hooks...
-   └─ surfshop/waxer
+   ├─ surfshop/waxer
+   └─ .this/any
 
 🪝 apply hooks to brains...
 
@@ -221,6 +236,12 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    ├─ hash=15cc47ca
    ├─ hash=6fdfcc44
    └─ hash=fddbc072
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
 
 "
 `;

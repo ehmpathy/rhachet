@@ -1,4 +1,14 @@
-#!/usr/bin/env -S node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning
+#!/bin/sh
+':' /*
+# sh reads down to `exec`, and node reads it all as one comment.
+# a rhachet.use.ts may need its types compiled out. node 26 dropped the flag for that, and refuses
+#   to start on a flag it lacks, so only a node that has it is given it
+case "$(node --version)" in
+  v22.* | v23.* | v24.* | v25.*)
+    exec node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning "$0" "$@" ;;
+esac
+exec node --disable-warning=ExperimentalWarning "$0" "$@"
+*/;
 // cache the compiled bytecode of every module this cli loads, so a call after the first skips
 // the parse + compile of ~400 modules (measured 2026-10-05: `clone list` 1.07s → 0.63s). the
 // cache is keyed by file content, so a rebuilt dist recompiles on its own; a node without the
