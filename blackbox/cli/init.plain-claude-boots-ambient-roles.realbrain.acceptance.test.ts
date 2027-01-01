@@ -33,11 +33,13 @@ describeBrainLiveOnDemand('rhx init, then a plain claude boots the ambient roles
 
       // the render
       const init = invokeRhachetCliBinary({ args: ['init'], cwd: dir });
+      // every inherited CLAUDE* var is dropped: a runner that is itself a claude leaks its session env
       const env = {
-        ...process.env,
+        ...Object.fromEntries(
+          Object.entries(process.env).filter(([key]) => !key.startsWith('CLAUDE')),
+        ),
         ...envIsolated(home),
         PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`,
-        CLAUDE_CONFIG_DIR: undefined,
       };
       return { dir, env, init };
     });
@@ -76,7 +78,7 @@ describeBrainLiveOnDemand('rhx init, then a plain claude boots the ambient roles
           ],
           {
             cwd: scene.dir,
-            env: scene.env as NodeJS.ProcessEnv,
+            env: scene.env,
             encoding: 'utf-8',
             timeout: 240_000,
           },
@@ -84,10 +86,8 @@ describeBrainLiveOnDemand('rhx init, then a plain claude boots the ambient roles
       );
 
       then('🔴 it answers from the brief: the symlink is followed and the agent is the prompt', () => {
-        expect({ stdout: run.stdout.slice(0, 300), stderr: run.stderr.slice(0, 300) }).toEqual({
-          stdout: expect.stringContaining(MARKER),
-          stderr: expect.any(String),
-        });
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain(MARKER);
       });
     });
   });

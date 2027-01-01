@@ -105,7 +105,7 @@ export const asBrainDirSyncReportLines = (input: {
   const agentReplacedLine =
     agentReplaced === null
       ? null
-      : `agent = ${agentReplaced} — replaced by ${BRAIN_DIR_AMBIENT_AGENT.name}; rhachet owns the agent key while roles exist; for yours, one session: claude --agent ${agentReplaced}`;
+      : `agent = ${agentReplaced} — replaced by ${BRAIN_DIR_AMBIENT_AGENT.name}; rhachet owns the agent key while roles exist; for yours, for one session, run claude --agent ${agentReplaced}`;
   const ambientAgentLines = [ambientAgentLine, agentReplacedLine].filter(
     (line): line is string => line !== null,
   );

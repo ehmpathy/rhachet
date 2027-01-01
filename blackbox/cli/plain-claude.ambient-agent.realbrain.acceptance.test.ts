@@ -20,6 +20,11 @@ const MARKER = 'AMBIENT-MARKER-7f3a';
  * .note = a live turn on a paid key, so it runs only on the named flag
  *   (`rule.require.live-brain-tests-run-on-a-named-flag`): `rhx test.acceptance.brainlive`
  */
+const envWithoutClaude = (): Record<string, string | undefined> =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('CLAUDE')),
+  );
+
 const runPlainClaude = (input: {
   cwd: string;
   env: Record<string, string | undefined>;
@@ -31,7 +36,7 @@ const runPlainClaude = (input: {
     ['-p', input.prompt, '--model', 'haiku', '--output-format', 'text', ...(input.extra ?? [])],
     {
       cwd: input.cwd,
-      env: input.env as NodeJS.ProcessEnv,
+      env: input.env,
       encoding: 'utf-8',
       timeout: 240_000,
     },
@@ -96,10 +101,9 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     const { home, binDir } = genIsolatedClaudeHome({ slug: 'plain-claude-ambient-home' });
     return {
       env: {
-        ...process.env,
+        ...envWithoutClaude(),
         ...envIsolated(home),
         PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`,
-        CLAUDE_CONFIG_DIR: undefined,
       },
     };
   });
@@ -125,10 +129,8 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
         }),
       );
       then('proof 7: the subdir finds the agent', () => {
-        expect({ stdout: run.stdout.slice(0, 300), stderr: run.stderr.slice(0, 300) }).toEqual({
-          stdout: expect.stringContaining(MARKER),
-          stderr: expect.any(String),
-        });
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain(MARKER);
       });
     });
   });
@@ -207,21 +209,21 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     const main = genRepoWithAgent({ agent: true });
     // inside the temp checkout, so its teardown reclaims the worktree with the rest
     const worktree = join(main, 'wt-ambient');
-    const git = (args: string[], cwd: string) =>
-      spawnSync('git', args, { cwd, encoding: 'utf-8' });
+    const git = (input: { args: string[]; cwd: string }) =>
+      spawnSync('git', input.args, { cwd: input.cwd, encoding: 'utf-8' });
 
     when('[t0] claude runs in a worktree that has neither file of its own', () => {
       const run = useThen('it answers', () => {
         rmSync(join(main, '.git'), { recursive: true, force: true });
-        git(['init', '-q'], main);
+        git({ args: ['init', '-q'], cwd: main });
         writeFileSync(join(main, 'README.md'), 'x\n');
         writeFileSync(join(main, '.gitignore'), '.claude/\n');
-        git(['add', 'README.md', '.gitignore'], main);
-        git(
-          ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
-          main,
-        );
-        git(['worktree', 'add', '-q', worktree], main);
+        git({ args: ['add', 'README.md', '.gitignore'], cwd: main });
+        git({
+          args: ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
+          cwd: main,
+        });
+        git({ args: ['worktree', 'add', '-q', worktree], cwd: main });
         return {
           stdout: runUntilSign({
             sign: MARKER,
@@ -244,21 +246,21 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
     const MARKER_WORKTREE = 'WORKTREE-MARKER-b4d1';
     const main = genRepoWithAgent({ agent: true });
     const worktree = join(main, 'wt-ambient-own');
-    const git = (args: string[], cwd: string) =>
-      spawnSync('git', args, { cwd, encoding: 'utf-8' });
+    const git = (input: { args: string[]; cwd: string }) =>
+      spawnSync('git', input.args, { cwd: input.cwd, encoding: 'utf-8' });
 
     when('[t0] main has marker A and the worktree has marker B, and claude runs in the worktree', () => {
       const run = useThen('it answers', () => {
         rmSync(join(main, '.git'), { recursive: true, force: true });
-        git(['init', '-q'], main);
+        git({ args: ['init', '-q'], cwd: main });
         writeFileSync(join(main, 'README.md'), 'x\n');
         writeFileSync(join(main, '.gitignore'), '.claude/\nwt-ambient-own/\n');
-        git(['add', 'README.md', '.gitignore'], main);
-        git(
-          ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
-          main,
-        );
-        git(['worktree', 'add', '-q', worktree], main);
+        git({ args: ['add', 'README.md', '.gitignore'], cwd: main });
+        git({
+          args: ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '-m', 'x'],
+          cwd: main,
+        });
+        git({ args: ['worktree', 'add', '-q', worktree], cwd: main });
 
         // the worktree's own render: its own key and its own agent file, with marker B
         mkdirSync(join(worktree, '.claude', 'agents'), { recursive: true });
@@ -290,7 +292,6 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
   });
 
   given('[case8] proof 8, the cost half: is the agent offered as a subagent', () => {
-    const dir = genRepoWithAgent({ agent: true });
     const dirPlain = genRepoWithAgent({ agent: true, noKey: true });
 
     when('[t0] a session with no key lists its delegation targets', () => {
@@ -322,10 +323,11 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
         }),
       );
       then('the deny removes it from the list', () => {
+        // a positive list: the delegation targets still show, with ambient alone removed
+        expect(run.stdout).toContain('general-purpose');
         expect(run.stdout).not.toContain('ambient');
       });
     });
-    void dir;
   });
 
   given('[case9] proof 1, the clone half: a clone of another actor with its own ambient agent', () => {
@@ -406,15 +408,8 @@ describeBrainLiveOnDemand('plain claude boots the ambient agent (acceptance, rea
       );
       then('proof 3: the outcome is recorded', () => {
         // the named expectation: claude starts and answers; a failure prints the real outcome
-        expect({
-          status: run.status,
-          stdout: run.stdout.slice(0, 300),
-          stderr: run.stderr.slice(0, 300),
-        }).toEqual({
-          status: 0,
-          stdout: expect.stringContaining('PONG'),
-          stderr: expect.any(String),
-        });
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('PONG');
       });
     });
   });

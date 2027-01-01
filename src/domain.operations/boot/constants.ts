@@ -15,11 +15,12 @@ export const BRAIN_DIR_BOOT_FILENAMES = {
  *        rename cannot leave one of the three behind
  * .note = `denyEntry` is the vendor's `Agent(<name>)` permission form (`permissions.deny`)
  */
+const BRAIN_DIR_AMBIENT_AGENT_NAME = 'ambient';
 export const BRAIN_DIR_AMBIENT_AGENT = {
   dir: 'agents',
-  file: 'ambient.md',
-  name: 'ambient',
-  denyEntry: 'Agent(ambient)',
+  file: `${BRAIN_DIR_AMBIENT_AGENT_NAME}.md`,
+  name: BRAIN_DIR_AMBIENT_AGENT_NAME,
+  denyEntry: `Agent(${BRAIN_DIR_AMBIENT_AGENT_NAME})`,
 } as const;
 
 /**
