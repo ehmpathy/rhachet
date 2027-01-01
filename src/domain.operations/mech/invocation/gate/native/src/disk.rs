@@ -749,9 +749,7 @@ mod tests {
         let mut disk = disk_in(&dir);
         disk.size_limit = Some(100);
         let scan = |disk: &Disk| {
-            let mut scan = disk.counts[0]
-                .scan(1, Some(0), Vec::new)
-                .expect("a scan");
+            let mut scan = disk.counts[0].scan(1, Some(0), Vec::new).expect("a scan");
             assert_eq!(scan.found(), Found::Bytes(0));
         };
         let bytes_of = |disk: &Disk| disk.counts.each_ref().map(Count::bytes);
