@@ -8,11 +8,11 @@ import { genTarballOfPackage } from './genTarballOfPackage';
  * .why = the lag window of #978 as a scene: the packument names a release whose file answers 404, and a
  *   real package manager meets it with no network and no wait for npm to lag
  * .note = `older` is a served release of the same package; a package manager that skips a release for its
- *   age lands on it. `latest.ageMs` is how old `latest` looks to a release age
+ *   age lands on it. `latest.publishedAt` is the moment `latest` was published, which a release age reads
  */
 export const genSceneRegistry = async (input: {
   name: string;
-  latest: { version: string; ageMs: number };
+  latest: { version: string; publishedAt: string };
   older: { version: string } | null;
 }): Promise<{ server: Server; url: string }> => {
   const older = input.older
@@ -33,9 +33,7 @@ export const genSceneRegistry = async (input: {
             ...(input.older
               ? { [input.older.version]: '2020-01-01T00:00:00.000Z' }
               : {}),
-            [input.latest.version]: new Date(
-              Date.now() - input.latest.ageMs,
-            ).toJSON(),
+            [input.latest.version]: input.latest.publishedAt,
           },
           versions: {
             ...(input.older && older

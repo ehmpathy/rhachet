@@ -16,7 +16,10 @@ const RELEASE_AGE_MINUTES = '1440';
 const genSceneOfTheLag = async () =>
   genSceneRegistry({
     name: PKG,
-    latest: { version: '1.1.0', ageMs: 60 * 1000 },
+    latest: {
+      version: '1.1.0',
+      publishedAt: new Date(Date.now() - 60 * 1000).toJSON(),
+    },
     older: { version: '1.0.0' },
   });
 
