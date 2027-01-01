@@ -58,21 +58,29 @@ export const setBrainDirAmbientAgent = async (input: {
   const from = dirname(input.brainDir);
 
   /**
-   * .what = apply a pure settings change; returns the settings as they were
-   * .why = one read-change-write path, so both branches below never write the file two ways
+   * .what = read the settings and plan a pure change; a malformed file refuses here, before any write
+   * .why = the plan runs before the agent file is written, so a refusal leaves no orphan file
    * .note = runs inside the one mutex of the op, and never takes its own
    */
-  const setSettingsVia = async (inputVia: {
+  const getSettingsPlanVia = async (inputVia: {
     asAfter: (before: Record<string, unknown>) => Record<string, unknown>;
-  }): Promise<Record<string, unknown>> => {
+  }) => {
     const before = asSettingsRecord({
       value: await readClaudeCodeSettings({ from }),
       at: 'settings.of.repo.json',
     });
-    const after = inputVia.asAfter(before);
-    if (!isDeepStrictEqual(before, after))
-      await writeClaudeCodeSettings({ settings: after, to: from });
-    return before;
+    return { before, after: inputVia.asAfter(before) };
+  };
+
+  /**
+   * .what = write a planned settings change, only if it differs
+   */
+  const setSettingsPlan = async (inputPlan: {
+    before: Record<string, unknown>;
+    after: Record<string, unknown>;
+  }): Promise<void> => {
+    if (!isDeepStrictEqual(inputPlan.before, inputPlan.after))
+      await writeClaudeCodeSettings({ settings: inputPlan.after, to: from });
   };
 
   // the file and the keys share one critical section, so a peer render never sees one without the other
@@ -81,10 +89,12 @@ export const setBrainDirAmbientAgent = async (input: {
     async () => {
       // no roles, no boot: drop the keys, then the file, so the default prompt stays
       if (!input.hasRoles) {
-        await setSettingsVia({
-          asAfter: (before) =>
-            asSettingsWithoutAmbientKeys({ settings: before }),
-        });
+        await setSettingsPlan(
+          await getSettingsPlanVia({
+            asAfter: (before) =>
+              asSettingsWithoutAmbientKeys({ settings: before }),
+          }),
+        );
         const wasPresent = existsSync(agentPath);
         rmSync(agentPath, { force: true });
         return {
@@ -94,7 +104,10 @@ export const setBrainDirAmbientAgent = async (input: {
         };
       }
 
-      // the file first, then the keys: a key never lands before its file
+      // plan the keys first, so malformed settings refuse before any write; then the file, then the keys
+      const settingsPlan = await getSettingsPlanVia({
+        asAfter: (before) => asSettingsWithAmbientKeys({ settings: before }),
+      });
       const content = asAmbientAgentFileContent({ body: input.body });
       const contentBefore = existsSync(agentPath)
         ? readFileSync(agentPath, 'utf8')
@@ -102,13 +115,13 @@ export const setBrainDirAmbientAgent = async (input: {
       mkdirSync(dirname(agentPath), { recursive: true });
       if (content !== contentBefore)
         setFileAtomic({ path: agentPath, content });
-      const settingsBefore = await setSettingsVia({
-        asAfter: (before) => asSettingsWithAmbientKeys({ settings: before }),
-      });
+      await setSettingsPlan(settingsPlan);
 
       return {
         agentPath,
-        agentReplaced: asReplacedAgentValue({ value: settingsBefore.agent }),
+        agentReplaced: asReplacedAgentValue({
+          value: settingsPlan.before.agent,
+        }),
         kind: asAmbientAgentKind({ contentBefore, content }),
       };
     },

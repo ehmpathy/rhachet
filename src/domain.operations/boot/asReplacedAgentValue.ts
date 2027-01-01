@@ -7,6 +7,8 @@ import { BRAIN_DIR_AMBIENT_AGENT } from './constants';
 export const asReplacedAgentValue = (input: {
   value: unknown;
 }): string | null =>
-  typeof input.value === 'string' && input.value !== BRAIN_DIR_AMBIENT_AGENT.name
+  typeof input.value === 'string' &&
+  input.value.trim() !== '' &&
+  input.value !== BRAIN_DIR_AMBIENT_AGENT.name
     ? input.value
     : null;

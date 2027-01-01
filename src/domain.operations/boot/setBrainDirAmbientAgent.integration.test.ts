@@ -234,6 +234,8 @@ describe('setBrainDirAmbientAgent', () => {
           at: 'settings.of.repo.json',
           hint: 'fix the value in the settings file, then run `rhx init` again',
         });
+        // the refusal came before any write, so no orphan agent file is left
+        expect(existsSync(join(brainDir, 'agents', 'ambient.md'))).toEqual(false);
       });
     });
   });
