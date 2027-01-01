@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule is about acronyms and tone in words, and the file of a constant is named as its export is
 - baseless: no. checked `git ls-tree` of main for the four files (all present), the tree for the five new ones (and three more of the same shape: `MECH_KEEPER_ENGINES.ts`, `MECH_NOTICE_KINDS.ts`, `MECH_KEY_FIGURES.ts`), and the text of the rule
 - reckless: no. a rename later is a move and an import fix, with no snapshot
-- orphaned: none
+- orphaned: no. none, since its peers on main keep the same shape
 - **the soft spot:** the rule's example of a bad name is an allcaps constant (`API_URL`), and its filepath note names no constant. main's four files are peers of the shape, and the rule is stricter than the repo's practice
 - **confidence:** 60%. the fact is sure, and the rule may still win
 - **where:** `src/domain.objects/mech/MECH_*.ts`, `src/domain.operations/mech/**/MECH_*.ts`

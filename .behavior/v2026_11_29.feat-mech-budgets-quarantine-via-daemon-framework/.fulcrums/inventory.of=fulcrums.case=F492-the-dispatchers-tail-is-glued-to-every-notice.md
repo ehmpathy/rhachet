@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the tail is not ours to format in a notice
 - baseless: no. checked `init.mechs.faults.acceptance.test.ts.snap` (the tail at lines 88, 97, 180, glued to the last branch), `hooks.dispatch.acceptance.test.ts.snap` (the lines above, all glued), and `bin/hooks.dispatch/merge.sh` (the `blocked by` line at line 60)
 - reckless: no. if it is wanted, it is one change in the dispatcher (a blank before the tail), and a resnap
-- orphaned: none. the change is one place, and is named
+- orphaned: no. none, the change is one place, and is named
 - **a like case, repaired:** blocker.13 of the enroll part (blocks of `enroll.focus` run together) was ours: the lines of `asRoleBootsSkippedLines` are printed by `invokeEnroll.ts` (line 788) with a blank line after them. a different site from this one, so not conceded. if the two are read as one concern, this fulcrum has no dispute
 - **confidence:** 70%. the dispatcher's format is uniform, and the reviewer may want the blank in our text, ahead of the tail
 - **where:** `bin/hooks.dispatch/merge.sh`, `blackbox/cli/__snapshots__/init.mechs.faults.acceptance.test.ts.snap`, `blackbox/cli/__snapshots__/hooks.dispatch.acceptance.test.ts.snap`

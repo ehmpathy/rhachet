@@ -15,7 +15,7 @@ verdict: null
 - relevant: no. the catalog lists what a person meets of a budget, a strike, or a quarantine, and a discovery outside the wish is flagged to its wisher, never fit in by force
 - baseless: no. checked `invokeList.ts` and `invokeReadme.ts` against `origin/main`, and their two tests
 - reckless: no. to add two lines to a catalog later costs naught
-- orphaned: none. both are pinned by tests, and told in the pull's text
+- orphaned: no. none, both are pinned by tests, and told in the pull's text
 - **confidence:** 75%. low, since the change of `readme` takes an option away, which its wisher may want in a pull of its own
 - **where:** `src/contract/cli/invokeList.ts`, `src/contract/cli/invokeReadme.ts`
 - **verdict:** null

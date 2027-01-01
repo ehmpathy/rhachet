@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule is for a repeated call on one condition
 - baseless: no. checked `blackbox/cli/roles.mech.lifts.acceptance.test.ts` at `expectGuarded` (line 669) and its three calls (lines 722, 733, 749), with the write of the broken `mech.yml` between the first and the second (line 723), and the enroll before the third (line 745)
 - reckless: no. to share one answer later is one `useThen`, and the proof of the later conditions would go
-- orphaned: none. each condition is still probed
+- orphaned: no. none, each condition is still probed
 - **confidence:** 70%. the three calls differ in time. low, since the calls at lines 733 and 749 are in `then` blocks one apart, and the rule may be read as a bar on any repeat of one helper
 - **where:** `blackbox/cli/roles.mech.lifts.acceptance.test.ts` [case7][t3]
 - **verdict:** null

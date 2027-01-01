@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule is for a result that a `then` could return. here the result crosses `when` blocks, which the helper cannot carry without a rename of every key
 - baseless: no. checked `walk()` (line 94 on, the `let` at 100), the two `void at.rhx` steps (lines 406, 453), `getUntilSoWithin` (lines 419, 464), `useWhen.js` of `test-fns`, and the count of `exports[` in `roles.mech.walks.acceptance.test.ts.snap` (63)
 - reckless: no. a move later is a rename of the keys and a resnap, and is local to one suite
-- orphaned: none. the `peer` edit is proven by a run of the walks suite, which the blackbox lane owes
+- orphaned: no. none, the `peer` edit is proven by a run of the walks suite, which the blackbox lane owes
 - **one claim of the drafts left out:** they said about 100 snapshot keys. the count is 63
 - **confidence:** 60%. the repair is real, and our ground for the rest is a cost in names
 - **where:** `blackbox/cli/roles.mech.walks.acceptance.test.ts`

@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule is about a flag that crosses a contract, an input or an output a caller passes on. this one crosses none
 - baseless: no. checked the rule text, and `genMechSliceWithinLock.ts`: `getOneSliceShown` is declared with `const`, has no `export`, and has one reader
 - reckless: no. to rename it to a named case later is one file
-- orphaned: none. the field is named for the systemd word it mirrors
+- orphaned: no. none, the field is named for the systemd word it mirrors
 - **the soft spot:** the bounds of the rule name a local `const` inside one operation. ours is a separate operation of the file, so the words fit it only by their aim
 - **confidence:** 60%. the aim of the rule is met, and the letter of its bound is not quite ours
 - **where:** `src/domain.operations/mech/sum/genMechSliceWithinLock.ts`

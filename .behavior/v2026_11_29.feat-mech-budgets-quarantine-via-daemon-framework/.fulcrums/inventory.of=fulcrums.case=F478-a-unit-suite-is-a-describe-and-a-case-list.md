@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule asks for it in an integration suite, and for a unit suite its text is softer (see below)
 - baseless: no. checked the rule text, `rule.prefer.data-driven` (its example is this shape, for unit tests), `getPrepareCommand.test.ts` (a `TEST_CASES` list, a `describe`, no `given`, no disk), and that each of the eight named files is a `*.test.ts` with no integration suffix
 - reckless: no. a later move of one suite to `given` / `when` / `then` is local
-- orphaned: no. each case is named, and is asserted
+- orphaned: no. none, each case is named, and is asserted
 - **the soft spot:** the short form of the rule (`.md.min`, which the boot shows) says required for integration and recommended for unit. the full text says required for integration and expected for unit. so "recommended only" is true of the short form, and the full text is a little stronger
 - **confidence:** 65%. one text says recommended, the other says expected
 - **where:** the unit suites named above, in `src/domain.operations/**` and `src/contract/cli`

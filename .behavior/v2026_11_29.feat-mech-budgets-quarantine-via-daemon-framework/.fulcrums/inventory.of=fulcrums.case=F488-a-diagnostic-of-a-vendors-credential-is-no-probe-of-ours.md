@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule governs a skill that asks how our own code behaves
 - baseless: no. checked the probe file (no call of our product code), the rule's table (our code, a promise of another that our code leans on, a design question, a figure), and its cue that a `*.probe` name is the strongest one
 - reckless: no. a later move to a test is local, and the probe can go then
-- orphaned: none. the test of ours for a brain is on the named flag (F479)
+- orphaned: no. none, the test of ours for a brain is on the named flag (F479)
 - **the soft spot:** the rule's table has a line for a promise of someone else that our code leans on, and it wants a test of our code on the real one. the probe is of the vendor's credit, and our code does not lean on it. the name `*.probe` is the strongest cue of the rule
 - **partly repaired in one concern:** in blocker.3 of external-contracts the probe is named beside the brain-cli contract, and in nitpick.27 of journey-coverage `hooks.dispatch.bash32.probe.sh` was made a test and gone. the refuted part of each is this one probe
 - **confidence:** 60%. the rule's cue is strong, and our ground is our view of its test

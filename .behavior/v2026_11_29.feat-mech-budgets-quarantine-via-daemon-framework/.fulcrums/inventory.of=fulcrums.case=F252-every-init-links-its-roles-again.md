@@ -1,5 +1,6 @@
 ---
 disputes: mech-test-intent/i001/blocker.8, mech-test-intent/i001/blocker.9
+confidence: 92%
 ---
 # F252 — every init links its roles again
 
@@ -21,3 +22,7 @@ disputes: mech-test-intent/i001/blocker.8, mech-test-intent/i001/blocker.9
 - **confidence**: 92%
 - **where**: blueprint, contract 5, codepath f, the file tree; usecase 15
 - **verdict**: best-guessed 2026-12-30, from a peer review
+- relevant: no. `unchanged` is the approved report (F252, F256), where a link re-made each time said `updated`.
+- baseless: no. read `setLinkInPlace` and its new suite, and the yield's line that a file that did not change reads `(unchanged)`.
+- reckless: no. a snapshot line is restored by one edit, and `setLinkInPlace.integration.test.ts` pins `created`, `unchanged`, and `updated`.
+- orphaned: no. none, a link that leads elsewhere still reads `updated`, asserted in that suite.

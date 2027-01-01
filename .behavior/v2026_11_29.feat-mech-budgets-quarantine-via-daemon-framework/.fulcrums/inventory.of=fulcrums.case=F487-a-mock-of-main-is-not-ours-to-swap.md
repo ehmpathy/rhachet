@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. `rule.forbid.unit.remote-boundaries` asks for injected fakes in a unit suite, and the suite is main's as a whole, with ten of eleven. for the integration suite, `rule.forbid.integration.mocks` allows a documented unavoidable mock, and the docblock is there
 - baseless: no. checked the eleven `jest.mock` calls of the current suite and the ten of main (`git show origin/main`), the five of the integration suite on both sides, the docblock at the top of it, and the cases 8 to 10 (lines 491, 604, 697)
 - reckless: no. a later swap is a change of one suite at a time
-- orphaned: none. the real calls run in `blackbox/cli/upgrade.acceptance.test.ts`, `init.hooks.acceptance.test.ts`, and `init.mechs.faults.acceptance.test.ts`
+- orphaned: no. none, the real calls run in `blackbox/cli/upgrade.acceptance.test.ts`, `init.hooks.acceptance.test.ts`, and `init.mechs.faults.acceptance.test.ts`
 - **not conceded:** the console spy of `invokeRepoIntrospect.integration.test.ts` (nitpick.1 of the manifest part) is repaired with a docblock. that is a different file and a different concern
 - **confidence:** 70%. a line of main that a change touches may be fixed forward, and the reviewer may say we touched both suites
 - **where:** `src/domain.operations/upgrade/execUpgrade.test.ts`, `src/domain.operations/init/hooks/syncHooksForLinkedRoles.integration.test.ts`

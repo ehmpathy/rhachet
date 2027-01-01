@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule's ground is that a mock of the subject proves only the mock. the subject here is the dispatcher, and it is real. the stand-in is documented inline, as the exception of the rule asks
 - baseless: no. checked the docblock (`.mock`, `.why`, `.real`, at lines 10 to 12), `execMechNotices.integration.test.ts` and `asStopWordsJoined.test.ts` (both exist in `mech/notices`), the `build:compile:bun:roles` entry of `package.json`, and `bin/hooks.dispatch/gates.sh` (it runs the file by that name)
 - reckless: no. a later swap for the real binary is a change of the stand-in's setup
-- orphaned: none. what the binary finds is proven by its own suites, and the dispatcher's act by this one
+- orphaned: no. none, what the binary finds is proven by its own suites, and the dispatcher's act by this one
 - **confidence:** 65%. the build cost is our ground, and no file of the tree says it. the docblock says only that what they find is proven beside them
 - **where:** `src/domain.operations/mech/notices/hooks.dispatch.tell.integration.test.ts`
 - **verdict:** null

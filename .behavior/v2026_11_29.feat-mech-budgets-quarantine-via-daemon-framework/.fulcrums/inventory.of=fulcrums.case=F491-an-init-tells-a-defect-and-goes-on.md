@@ -17,7 +17,7 @@ verdict: null
 - relevant: no. the reviewer's worry is a silent half-success. the fault is not silent: stderr says it, and the next stop says it
 - baseless: no. checked `execInitStep.ts` (the catch, and the comment on why it is wide), `invokeInit.ts` (the note at the boots step), `invokeInit.integration.test.ts` [case2][t5] (no exit, the words `below the floor`, no `boot.md`, one `init-failed` notice), `invokeEnroll.ts` line 616 (the floor is asserted ahead of any write), and `rule.forbid.blocks-on-enrollment`
 - reckless: no. to make init refuse again is one probe ahead of the boots step, and no other step moves
-- orphaned: none. the fault is told in two places, and an enroll still refuses
+- orphaned: no. none, the fault is told in two places, and an enroll still refuses
 - **one contrast:** the allowlists of the peer collectors guard a fault that is a value. this catch has one word, told and gone on
 - **confidence:** 75%. the rule is plain. low, since the floor is a fault of the host, and the rule's text names a role, a mod, and a `mech.yml`
 - **where:** `src/domain.operations/init/execInitStep.ts`, `src/contract/cli/invokeInit.ts`, `src/contract/cli/invokeInit.integration.test.ts`, `src/domain.operations/mech/sync/setMechInitNotice.ts`

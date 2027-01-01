@@ -2,6 +2,7 @@
 disputes: mech-test-intent/i001/blocker.2, mech-test-intent/i001/blocker.5, mech-test-intent/i001/nitpick.5
 rework: clean
 revoke: two-way
+confidence: 92%
 ---
 # F337 — the v0 stitcher goes first, in this pull
 
@@ -30,3 +31,8 @@ revoke: two-way
 - **confidence**: 92%, ruled but for the table
 - **where**: blueprint, part 0, and "what must come first, or stays open"
 - **verdict**: ruled 2026-12-30; the table best-guessed
+- reachable: no. there is no stitcher skill to run or to look up, and `genTemplate` and `genThread` are deleted.
+- relevant: no. the change is the approved removal (S173, S176), and `5.3.verification.yield.md` lists it under each test whose claim changed.
+- baseless: no. read blueprint part 0 (`invokeReadme.ts`: `--skill` goes) and the new cases that refuse `--skill` as an unknown option.
+- reckless: no. the removal is in one commit of its own, which a revert takes out whole.
+- orphaned: no. none, the new contract is asserted by message, and a variable left out is refused by name.

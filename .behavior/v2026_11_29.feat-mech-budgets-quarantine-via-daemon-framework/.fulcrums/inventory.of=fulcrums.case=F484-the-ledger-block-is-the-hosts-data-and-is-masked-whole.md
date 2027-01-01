@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule asks for the output a test controls. this block is the host's own data, and the header proves that it was told
 - baseless: no. checked `invokeRhachetCliBinary.ts` lines 157 to 163, a count of the placeholder in `blackbox/cli/__snapshots__`, and the suites that own a ledger and snap the shape: `roles.mech.reports.acceptance` (via `asMechReportFigureless`), `roles.mech.journey.acceptance`, `roles.mech.walks.acceptance`, and `genTestRepoOfMechs.asPlain`
 - reckless: no. a later mask by field is one change of `asSnapshotSafe`, and a resnap of the 29 entries
-- orphaned: none. the shape of the block is snapped live in the suites that own their ledger
+- orphaned: no. none, the shape of the block is snapped live in the suites that own their ledger
 - **not the same as** blocker.1 of the budget part (`asUpkeepless` in the reports suite), which is repaired: that one cut lines from a suite that owns its ledger. this one is the mask of a suite that does not. if the two are one concern, that concern is conceded and this fulcrum has no dispute
 - **one claim of the drafts left out:** they cited `roles.mech.day.acceptance` as a suite that snaps the block. that suite is now `roles.mech.day.integration.test.ts`
 - **confidence:** 65%. the reviewer may say a mask by field is possible, since the lines do not differ much

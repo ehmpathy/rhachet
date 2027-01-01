@@ -1,5 +1,6 @@
 ---
 disputes: mech-test-intent/i001/blocker.4, mech-test-intent/i001/blocker.9, mech-test-intent/i001/nitpick.3
+confidence: 88%
 ---
 # F225 — a bare init installs, and the older `--hooks` flag is still taken
 
@@ -19,3 +20,7 @@ disputes: mech-test-intent/i001/blocker.4, mech-test-intent/i001/blocker.9, mech
 - **confidence**: 88%. the wisher settled that a bare init installs all three (F59). that `--hooks` lives on, and that a bare one leaves a left-out kind alone, are ours
 - **where**: blueprint, contract 13, codepath f; usecase 15, 18
 - **verdict**: best-guessed 2026-12-30, from a peer review
+- relevant: no. every init installs hooks (requirement case 8), so the hook search line on an explicit init is what all inits do, and the hint prints no `--hooks`.
+- baseless: no. read `bin/rhx` (it injects no `--hooks`), the `init.hooks` case4 [t0] that still runs `--hooks claude-code`, and [t2] that pins the `--hooks is no longer needed` line.
+- reckless: no. a test title or a value is restored by one edit.
+- orphaned: no. none, the `--keys` negative on the same case still tells the alias did not expand.

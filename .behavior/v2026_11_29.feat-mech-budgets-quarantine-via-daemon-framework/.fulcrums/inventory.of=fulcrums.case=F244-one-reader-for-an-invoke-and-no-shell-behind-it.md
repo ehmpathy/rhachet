@@ -1,5 +1,6 @@
 ---
 disputes: mech-test-intent/i001/blocker.1
+confidence: 91%
 ---
 # F244 — one reader for an `invoke`, and no shell behind it
 
@@ -24,3 +25,7 @@ disputes: mech-test-intent/i001/blocker.1
 - **confidence**: 91%
 - **where**: blueprint, contracts 5 and 20, codepaths b, d, and g; `[i015]`; usecase 8
 - **verdict**: best-guessed 2026-12-30, from a peer review
+- relevant: no. the old intent stays: `--role=other` (no such file) and `--attempts 3` (a flag rhx refuses for a skill) are `foreign` still, and one reader now serves both.
+- baseless: no. read `asRunTargetFromArgs`, the one reader that `rhx` itself uses, and the `foreign` cases that stand beside the new ones in the test.
+- reckless: no. a test case is undone by one edit, if this turns out wrong.
+- orphaned: no. none, the case that protects (`foreign`) is asserted beside it.

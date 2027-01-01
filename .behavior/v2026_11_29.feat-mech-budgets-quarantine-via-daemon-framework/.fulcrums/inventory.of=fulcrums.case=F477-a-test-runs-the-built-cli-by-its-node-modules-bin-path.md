@@ -17,7 +17,7 @@ verdict: null
 - relevant: no. the rule's purpose is met by the direct path, since a hook may not use `npx`
 - baseless: no. checked the rule file, `assertRegistryHooksNoNpx.ts` (its fix line names `./node_modules/.bin/rhachet`), `REPO_THIS_BUDGET_HOOK_COMMAND` in `asRepoThisSweepCarrierRole.ts`, and the literal in each of the three sites
 - reckless: no. a later move to `npx rhx` is a text change per site, and no snapshot moves
-- orphaned: no. each site still runs a real cli
+- orphaned: no. none, each site still runs a real cli
 - **one claim of the drafts left out:** they said `npx` is npm, so `rule.forbid.npm-in-tests` bars it. that rule's text is about installs and names no `npx`. the ground above does not lean on it
 - **confidence:** 65%. the rule is plain, and our ground is a view of its purpose. the hook command the product writes is `rhachet`, with `rhx` the alias a role's own hook uses
 - **where:** `blackbox/cli/roles.mech.day.integration.test.ts`, `blackbox/cli/mech.bundle.acceptance.test.ts`, `blackbox/cli/roles.mech.budget.acceptance.test.ts`, `blackbox/cli/roles.mech.reports.acceptance.test.ts`, `blackbox/cli/roles.skills.keepers.acceptance.test.ts`

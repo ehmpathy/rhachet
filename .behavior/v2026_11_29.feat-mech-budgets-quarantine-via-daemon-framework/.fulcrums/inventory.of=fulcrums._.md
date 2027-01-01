@@ -2,6 +2,7 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F495-no-one-was-told-the-unit-of-another-key` | no one was told the unit of another key, and the line reads its own key's sample now | clean, two-way | open | 90% |
 | `case=F494-two-verbs-of-main-changed-beside-the-wish` | two verbs of main changed beside the wish, and are told in the pull, not in its catalog | clean, two-way | open | 75% |
 | `case=F493-the-mods-head-prints-once-per-step` | the mods head prints once per step of an init, as each step names its own work | clean, two-way | open | 55% |
 | `case=F492-the-dispatchers-tail-is-glued-to-every-notice` | the dispatcher's tail follows each notice with no blank, as it does for every rule | clean, two-way | open | 70% |

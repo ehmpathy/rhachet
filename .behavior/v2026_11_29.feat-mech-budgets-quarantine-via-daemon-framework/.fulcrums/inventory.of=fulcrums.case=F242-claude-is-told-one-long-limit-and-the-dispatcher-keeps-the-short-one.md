@@ -1,5 +1,6 @@
 ---
 disputes: mech-test-intent/i001/blocker.16
+confidence: 93%
 ---
 # F242 — claude is told one long limit, and the dispatcher keeps the short one
 
@@ -19,3 +20,8 @@ disputes: mech-test-intent/i001/blocker.16
 - **confidence**: 93%
 - **where**: blueprint, contracts 8, 18, and 20, codepath b
 - **verdict**: best-guessed 2026-12-30, from a peer review
+- rational: no. 605 is `hookWire` (PT10M, 600 s) plus `hookWireMargin` (PT5S), as 65 was 60 plus 5, so the figure is derived from the limit and is no slip of a multiplier.
+- relevant: no. claude is told one long figure and the dispatcher works out the short one, as F242 and the blueprint say.
+- baseless: no. read `HOOK_DISPATCH.timeoutFloorSeconds`, `asHookDispatchersOfRules.test.ts`, and `asHookDispatcherTimeoutSeconds.test.ts`, which assert the formula by the constants.
+- reckless: no. a figure in a test is restored by one edit.
+- orphaned: no. none, the formula is asserted by the constants in two suites.

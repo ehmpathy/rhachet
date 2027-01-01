@@ -2,6 +2,7 @@
 disputes: mech-test-intent/i001/blocker.10, mech-test-intent/i001/blocker.14
 rework: clean
 revoke: two-way
+confidence: 92%
 ---
 
 # F435: only a typed focus is refused at an enroll
@@ -13,3 +14,7 @@ revoke: two-way
 - **confidence**: 92%, since the rule leaves no room; what is less sure is whole or left out
 - **where**: `assertRoleFociDeclared`, `assertInitRoleFociDeclared`, `getAllRoleBootSpecsReadable`; `enroll.focus` cases 6 and 8
 - **verdict**: null
+- relevant: no. `[i020]` says no fault ever blocks an enrollment, and a recorded focus that its role dropped is the role's fault.
+- baseless: no. read `assertRoleFociDeclared`, `assertRoleFocusDeclared` [t2], and `enroll.focus` [case8], which asserts the recorded hint on stderr.
+- reckless: no. the typed refusals stay in [t1] and [t2], and a test is restored by one edit.
+- orphaned: no. none, the typed refusals and the recorded hint are still asserted.

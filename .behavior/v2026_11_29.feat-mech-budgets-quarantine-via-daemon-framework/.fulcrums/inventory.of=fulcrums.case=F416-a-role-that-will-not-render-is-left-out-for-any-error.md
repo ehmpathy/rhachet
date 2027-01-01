@@ -2,6 +2,7 @@
 disputes: mech-test-intent/i001/blocker.12
 rework: clean
 revoke: two-way
+confidence: 90%
 ---
 
 # F416: a role whose boot won't render is left out, for any error at all
@@ -13,3 +14,7 @@ revoke: two-way
 - **confidence**: 90%. enrollment is never blocked is the sponsor's own rule
 - **where**: `boot/setBrainDirBoot.ts`, `boot/asRoleBootsSkippedLines.ts`
 - **verdict**: null
+- relevant: no. `[i020]` says no fault ever blocks an enrollment, so a role left out and named is the contract.
+- baseless: no. read the new asserts: the skipped ref, its error class (`ConstraintError`), the other roles' briefs in `boot.md`, and a boot for a brain with no role rendered.
+- reckless: no. a test is restored by one edit.
+- orphaned: no. none, the skip is asserted by its ref, its class, and its fix.

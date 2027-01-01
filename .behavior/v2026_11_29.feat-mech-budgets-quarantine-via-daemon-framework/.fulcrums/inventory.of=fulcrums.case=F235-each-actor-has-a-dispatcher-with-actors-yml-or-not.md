@@ -1,5 +1,6 @@
 ---
 disputes: mech-test-intent/i001/blocker.6
+confidence: 90%
 ---
 # F235 — each actor has a dispatcher, with an `actors.yml` or not
 
@@ -22,3 +23,8 @@ disputes: mech-test-intent/i001/blocker.6
 - **confidence**: 90%
 - **where**: blueprint, codepaths b and f, the enrollment repairs, the file tree; `[i016]`, `[i020]`
 - **verdict**: best-guessed 2026-12-30, from a peer review
+- reachable: no. `hooksVia` is in no file of `src`, so there is no such option to pass.
+- relevant: no. the option went with its last caller, and the selector is always asked for claude code.
+- baseless: no. read `src` for `hooksVia` (no hit), and the dispatch wrap's own suites, `genBrainHooksAdapterViaDispatchManifest.integration.test.ts` and `setHookDispatchersViaAdapter.integration.test.ts`.
+- reckless: no. the old case asserted an option that has no sense now, and a case is restored by one edit.
+- orphaned: no. none, its slot is a fresh case of a brain that refuses one hook of two.

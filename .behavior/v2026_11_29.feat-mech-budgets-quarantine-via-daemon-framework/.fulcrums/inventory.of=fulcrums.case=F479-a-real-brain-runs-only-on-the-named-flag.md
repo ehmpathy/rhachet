@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the rule names the flag, and the run says it is gated: a todo line shows the flag, `BRAIN_LIVE_SCOPE=all`
 - baseless: no. checked the rule file, `describeBrainLiveOnDemand.ts` (the todo line names the flag), the stub in the current and the main `invokeAsk.integration.test.ts`, and the live block at `invokeAct.integration.test.ts:304`
 - reckless: no. to run the live suites is one flag, and no test is removed
-- orphaned: none. the brain-cli hook contract (exit 2 is a deny) is proven by the suites that spawn the real cli on the named flag. the brief `a005` says, in its `.on break`, what is seen (a call that a cancelled guard should deny goes through), and names no enforcement
+- orphaned: no. none, the brain-cli hook contract (exit 2 is a deny) is proven by the suites that spawn the real cli on the named flag. the brief `a005` says, in its `.on break`, what is seen (a call that a cancelled guard should deny goes through), and names no enforcement
 - **a repair that is no part of this fork:** the acceptance suite `roles.mech.day` used a stub brain, and was moved to the integration tier (blocker.3 of the invocation part, lane scope-purity), since an acceptance suite may not have a fake
 - **the part of blocker.5 of scope-purity that is repaired:** the console spy in `invokeAsk.integration.test.ts` now has the `.mock` / `.why` / `.real` docblock. only the stub brain of that concern is refuted
 - **also cited for the probe:** blocker.3 of external-contracts names `claude.auth.credit.probe.sh` too. that part is F488

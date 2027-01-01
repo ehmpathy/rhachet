@@ -16,7 +16,7 @@ verdict: null
 - relevant: no. the test the reviewer asks for is there
 - baseless: no. checked `getOneHookDispatchRuleOfBrainHook.supplier-parity.integration.test.ts`: the docblock names `[case6]`, the given is at line 154, and the asserts are at lines 178, 179, 185, 186
 - reckless: no. no file is changed
-- orphaned: none. the pin is live
+- orphaned: no. none, the pin is live
 - **confidence:** 90%. a file read settles it
 - **where:** `src/domain.operations/brains/dispatch/getOneHookDispatchRuleOfBrainHook.supplier-parity.integration.test.ts`
 - **verdict:** null

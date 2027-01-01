@@ -16,7 +16,7 @@ verdict: null
 - relevant: yes. the rule says the act belongs in a `when`. so this fulcrum is a fork that the rule may rule on
 - baseless: no. checked `[case7]` (lines 522 to 605): the `said` of the `useBeforeAll` has both results, and the `when` loop at line 577 reads `said[moment]`. the `howto.write-bdd` brief teaches `useBeforeAll` for a shared resource
 - reckless: no. a move later is local
-- orphaned: none. each `when` names its moment, and asserts on its slice of the shared result
+- orphaned: no. none, each `when` names its moment, and asserts on its slice of the shared result
 - **the soft spot:** the howto names a shared scene, data. ours is a shared act. `rule.require.useThen-useWhen-for-shared-results` names `useWhen` for a result shared across `when` blocks, and a move to it is possible
 - **confidence:** 60%. the rule is direct, and our ground is the cost of a second run
 - **where:** `src/domain.operations/brains/dispatch/hooks.dispatch.gates.integration.test.ts` [case7]
