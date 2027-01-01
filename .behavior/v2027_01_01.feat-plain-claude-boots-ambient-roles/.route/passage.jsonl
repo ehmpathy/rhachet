@@ -345,3 +345,17 @@
 {"stone":"5.3.verification","status":"passed"}
 {"stone":"5.3.verification","status":"arrived","reason":"entered guard reviews"}
 {"stone":"5.3.verification","status":"passed"}
+{"stone":"5.5.playtest","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.5.playtest","status":"blocked","blocker":"review.self","reason":"review.self required: has-clear-instructions"}
+{"stone":"5.5.playtest","status":"promised","reason":"promised review.self: has-clear-instructions"}
+{"stone":"5.5.playtest","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.5.playtest","status":"blocked","blocker":"review.self","reason":"review.self required: has-vision-coverage"}
+{"stone":"5.5.playtest","status":"promised","reason":"promised review.self: has-vision-coverage"}
+{"stone":"5.5.playtest","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.5.playtest","status":"blocked","blocker":"review.self","reason":"review.self required: has-edgecase-coverage"}
+{"stone":"5.5.playtest","status":"promised","reason":"promised review.self: has-edgecase-coverage"}
+{"stone":"5.5.playtest","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.5.playtest","status":"blocked","blocker":"review.self","reason":"review.self required: has-acceptance-test-citations"}
+{"stone":"5.5.playtest","status":"promised","reason":"promised review.self: has-acceptance-test-citations"}
+{"stone":"5.5.playtest","status":"arrived","reason":"entered guard reviews"}
+{"stone":"5.5.playtest","status":"blocked","blocker":"review.self","reason":"review.self required: has-fixed-all-gaps"}
