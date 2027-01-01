@@ -13,14 +13,10 @@ export const spawnAwsSsoLoginPoller = async (input: {
   profileName: string;
   configFile: string | null;
   logPath: string;
-  flow: 'browser' | 'device-code';
 }): Promise<
   { child: ChildProcess; pid: number } | { child: null; error: Error }
 > => {
-  const argv = asAwsSsoLoginArgv({
-    profileName: input.profileName,
-    flow: input.flow,
-  });
+  const argv = asAwsSsoLoginArgv({ profileName: input.profileName });
 
   // spawn with the log file as both output streams
   // .note = a synchronous fault (a full disk, a bad temp dir, EINVAL, a path another user holds)

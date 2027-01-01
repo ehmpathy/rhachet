@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asAwsSsoTokenWriteError the curable frame matches snapshot 1`] = `
+{
+  "class": "ConstraintError",
+  "message": "✋ ConstraintError: the sso login was approved, but its token file could not be written
+
+{
+  "profileName": "acme.dev",
+  "path": "/home/acme/.aws/sso/cache/abc.json",
+  "errno": "EACCES",
+  "hint": "make /home/acme/.aws/sso/cache/abc.json and its dir writable by this user, with room to write, then re-run; the approval is used, so a fresh code follows"
+}",
+}
+`;
+
+exports[`asAwsSsoTokenWriteError the malfunction frame, on an errno matches snapshot 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: the sso login was approved, but the token write failed
+
+{
+  "profileName": "acme.dev",
+  "path": "/home/acme/.aws/sso/cache/abc.json",
+  "errno": "EIO",
+  "hint": "re-run; the approval is used, so a fresh code follows. if it recurs, report it with this error"
+}",
+}
+`;
+
+exports[`asAwsSsoTokenWriteError the malfunction frame, with no errno matches snapshot 1`] = `
+{
+  "class": "MalfunctionError",
+  "message": "💥 MalfunctionError: the sso login was approved, but the token write failed
+
+{
+  "profileName": "acme.dev",
+  "path": "/home/acme/.aws/sso/cache/abc.json",
+  "errno": null,
+  "hint": "re-run; the approval is used, so a fresh code follows. if it recurs, report it with this error"
+}",
+}
+`;

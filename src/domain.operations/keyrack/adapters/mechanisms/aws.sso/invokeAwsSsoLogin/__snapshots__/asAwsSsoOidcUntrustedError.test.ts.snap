@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asAwsSsoOidcUntrustedError given: [case1] a tls handshake that failed on a cert the box does not trust when: [t0] the redeem failed then: output matches snapshot 1`] = `
+"✋ ConstraintError: aws sso could not be trusted to redeem the device code, over tls
+
+{
+  "profileName": "acme.dev",
+  "region": "us-east-1",
+  "hint": "point AWS_CA_BUNDLE at the ca of any proxy that inspects tls; keyrack reads no ca_bundle key of a profile, so set the env var, then re-run"
+}"
+`;

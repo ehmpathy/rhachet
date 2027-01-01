@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`genAwsSsoOidcAgents given: [case4] a node older than 22.21, which drops proxyEnv when: [t0] the box names a proxy then: it refuses as a constraint that names the node to upgrade to 1`] = `
+"✋ ConstraintError: this node cannot send the sso login through the proxy the box names
+
+{
+  "proxyVar": "HTTPS_PROXY",
+  "nodeVersion": "22.20.0",
+  "hint": "upgrade node to 22.21 or later, which honors HTTPS_PROXY; then re-run"
+}"
+`;

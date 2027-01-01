@@ -52,13 +52,14 @@ export type AwsSsoLoginInflightExpected =
 const getOnePaths = (input: {
   target: string;
   configFile: string | null;
-}): { record: string; log: string } => {
+}): { base: string; record: string; log: string } => {
   const key = createHash('sha256')
     .update(`${input.configFile ?? '~/.aws/config'}::${input.target}`)
     .digest('hex')
     .slice(0, 16);
+  // the base is the slot's one key; a peer dao derives its own suffixed names from it
   const base = join(getOneDir(), `keyrack.sso-login.${key}`);
-  return { record: `${base}.json`, log: `${base}.log` };
+  return { base, record: `${base}.json`, log: `${base}.log` };
 };
 
 /**
@@ -98,13 +99,13 @@ const findsertDir = (): { dir: string } => {
     (process.platform === 'win32' || (stat.mode & 0o077) === 0);
   if (!isOwnDir)
     throw new ConstraintError(
-      "the sso login dir is not this user's own, so keyrack will not trust what it holds",
+      "the sso login dir is not this user's own; keyrack will not read it",
       {
         dir,
         uid: uid ?? null,
         owner: stat.uid,
         mode: `0${(stat.mode & 0o777).toString(8)}`,
-        hint: `if you made it, remove it so keyrack can recreate it: rm -r ${dir}; if not, report it — another user may have planted it`,
+        hint: `if you made it, delete the dir ${dir} so keyrack can recreate it; if not, report it — another user may have planted it`,
       },
     );
   return { dir };

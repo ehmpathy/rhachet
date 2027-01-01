@@ -45,6 +45,10 @@ briefs:
     # the requirement cases: the inventory root rides at ref and links each case by path, so a
     # case is one read away from its row (rule.always.boot-an-oversized-subdomain-as-its-catalog)
     - briefs/behavior/inventory.of=requirements.case=*.md
+    # the domain constraint inventories: each entry is cited by its id from the tests that prove
+    # it (`[i001]`), so a reader reaches it by that id (`rhx grepsafe --pattern 'i001'`), never by
+    # a roster read — the same lookup as a term
+    - briefs/domain/**
 
   say:
     # core identity - always boot these

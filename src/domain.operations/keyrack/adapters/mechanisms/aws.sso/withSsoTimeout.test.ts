@@ -154,6 +154,76 @@ describe('withSsoTimeout', () => {
       });
     });
 
+    when('[t5] called for a device code that still lives', () => {
+      then(
+        'the tree names the code and its last good minute, and asks for an approval of it',
+        () => {
+          const stderrChunks: string[] = [];
+          const originalStderr = console.error;
+          console.error = (msg: string) => stderrChunks.push(msg);
+
+          try {
+            const error = createSsoTimeoutError({
+              rerun: 'rhx keyrack unlock --env test --key AWS_PROFILE',
+              userCode: 'BPPH-FGHL',
+              lastGoodAt: '2027-01-01T10:08:00.000Z',
+            });
+
+            // the minute prints in the zone of the box, so the snapshot masks it
+            const tree = stderrChunks
+              .join('\n')
+              .replace(/\d{2}:\d{2} [A-Z][A-Za-z0-9+\-:]*/g, '__HH:MM__');
+            expect(tree).toContain(
+              'no one approved device code BPPH-FGHL in time',
+            );
+            expect(tree).toContain('the code stays good until __HH:MM__');
+            expect(tree).toContain(
+              'fix: approve code BPPH-FGHL before that minute, then re-run',
+            );
+            expect(tree).not.toContain('fresh code');
+            expect(error.message).toMatch(
+              /approve code BPPH-FGHL before \d{2}:\d{2} \S+, then run: rhx keyrack unlock --env test --key AWS_PROFILE/,
+            );
+            expect(tree).toMatchSnapshot();
+          } finally {
+            console.error = originalStderr;
+          }
+        },
+      );
+    });
+
+    when('[t6] called for a device code that expired', () => {
+      then('the tree names the dead code and asks for a fresh one', () => {
+        const stderrChunks: string[] = [];
+        const originalStderr = console.error;
+        console.error = (msg: string) => stderrChunks.push(msg);
+
+        try {
+          createSsoTimeoutError({
+            rerun: 'rhx keyrack unlock --env test --key AWS_PROFILE',
+            output: [
+              'Browser will not be automatically opened.',
+              'Please visit the following URL:',
+              '',
+              'https://device.sso.us-east-1.amazonaws.com/',
+              '',
+              'Then enter the code:',
+              '',
+              'BPPH-FGHL',
+              '',
+            ].join('\n'),
+          });
+          const tree = stderrChunks.join('\n');
+          expect(tree).toContain(
+            'no one approved device code BPPH-FGHL in time; it has expired',
+          );
+          expect(tree).toMatchSnapshot();
+        } finally {
+          console.error = originalStderr;
+        }
+      });
+    });
+
     /**
      * .what = the aws cli's exit code reaches a human on the RENDERED MESSAGE, under the name
      *   `exitCode`

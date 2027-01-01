@@ -76,7 +76,7 @@
     "build:compile:bun:roles": "bun build ./src/contract/cli/invoke.bun.entry.roles.ts --compile --bytecode --sourcemap --outfile ./bin/run.bun.rhachet-roles.next.bc && mv -f ./bin/run.bun.rhachet-roles.next.bc ./bin/run.bun.rhachet-roles.bc",
     "build:complete": "echo '{ \"type\": \"commonjs\" }' > ./dist/package.json && touch ./dist/.build.stamp",
     "build": "npm run build:clean && npm run build:compile && npm run build:complete --if-present",
-    "build:ifstale": "[ -f ./dist/.build.stamp ] && [ -z \"$(find src bin/run bin/run.bun bin/run.jit package.json pnpm-lock.yaml tsconfig.json tsconfig.build.json -newer ./dist/.build.stamp -not -name '*.test.ts' -not -name '*.snap' -print -quit)\" ] && echo '👌 dist is fresh, build skipped' || npm run build:inplace",
+    "build:ifstale": "[ -f ./dist/.build.stamp ] && [ -z \"$(find src bin/run bin/run.bun bin/run.jit package.json pnpm-lock.yaml tsconfig.json tsconfig.build.json -newer ./dist/.build.stamp -not -name '*.test.ts' -not -name '*.snap' -not -path '*/.temp/*' -print -quit)\" ] && echo '👌 dist is fresh, build skipped' || npm run build:inplace",
     "build:inplace": "npm run build:compile && npm run build:complete",
     "test:commits": "LAST_TAG=$(git describe --tags --abbrev=0 @^ 2> /dev/null || git rev-list --max-parents=0 HEAD) && npx commitlint --from $LAST_TAG --to HEAD --verbose",
     "test:types": "tsc -p ./tsconfig.json --noEmit",
@@ -102,6 +102,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-sso": "3.1041.0",
+    "@aws-sdk/client-sso-oidc": "3.1041.0",
     "@aws-sdk/credential-provider-sso": "3.972.54",
     "@noble/curves": "2.0.1",
     "@noble/hashes": "2.0.1",

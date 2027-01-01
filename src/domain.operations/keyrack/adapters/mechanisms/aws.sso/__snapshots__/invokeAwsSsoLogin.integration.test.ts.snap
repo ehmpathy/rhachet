@@ -5,14 +5,11 @@ exports[`invokeAwsSsoLogin given: [case3] a cli whose prompt the scrape does not
    │  │  Go to your portal and type the words QUIET-OWL there."
 `;
 
-exports[`invokeAwsSsoLogin given: [case4] a headless box with no live reader (a robot) when: [t2] the poller ends unapproved, then the login re-runs then: the expired-then-fresh tree is snapped 1`] = `
+exports[`invokeAwsSsoLogin given: [case4] a browser login with no live reader (a robot) when: [t2] the poller ends unapproved, then the login re-runs then: the expired-then-fresh tree is snapped 1`] = `
 "   │  ├─ ✗ the prior code expired unapproved; a fresh one follows
-   │  ├─ mode: device-code, no browser on this box
-   │  ├─ authorize on any device, within 10m
-   │  │  ├─ asked by: <box> (this box), just now
-   │  │  ├─ approve only if you expected this code from <box>
-   │  │  ├─ 🔗 https://d-1.awsapps.com/start/#/device?user_code=LONG-WAIT
-   │  │  └─ 🔑 LONG-WAIT
+   │  ├─ mode: browser, opened on this box
+   │  ├─ authorize in the browser tab that opened
+   │  │  └─ 🔗 https://oidc.us-east-1.amazonaws.com/authorize?response_type=code&code_challenge=LONG-WAIT
    │  └─ ✋ not yet approved"
 `;
 
@@ -39,12 +36,12 @@ exports[`invokeAwsSsoLogin given: [case14] an aws cli whose interpreter is absen
 exports[`invokeAwsSsoLogin given: [case15] a cli that runs and prints no code, with no live reader when: [t0] the login runs past the silence window then: the silent-cli detach tree is snapped 1`] = `"   │  └─ ✋ no code from the aws cli yet; a re-run shows it"`;
 
 exports[`invokeAwsSsoLogin given: [case16] a peer that holds a fresh claim and never writes its pid when: [t0] the login runs while the claim stays fresh then: the refusal a caller reads is snapped 1`] = `
-"✋ ConstraintError: another sso login holds the slot for this sso session
+"✋ ConstraintError: another sso login owns the slot for this sso session
 
 {
   "profileName": "acme.prod",
   "target": "profile:acme.prod",
   "recordPath": "$FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json",
-  "hint": "wait for it to finish, or, if no keyrack process runs, remove its record: rm $FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json"
+  "hint": "wait for it to finish, or, if no keyrack process runs, delete its record: $FAKE_DIR/run/keyrack.sso-login.$UID/keyrack.sso-login.$KEY.json"
 }"
 `;

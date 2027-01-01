@@ -15,6 +15,8 @@ export const genSampleAwsSsoLoginResult = (input: {
   flow?: AwsSsoLoginResult['flow'];
   exitCode?: number | null;
   output?: string;
+  lastGoodAt?: AwsSsoLoginResult['lastGoodAt'];
+  userCode?: AwsSsoLoginResult['userCode'];
 }): AwsSsoLoginResult => ({
   status: input.status,
   flow: input.flow ?? 'device-code',
@@ -23,4 +25,6 @@ export const genSampleAwsSsoLoginResult = (input: {
       ? input.exitCode
       : { approved: 0, failed: 1, detached: null, timedout: null }[input.status],
   output: input.output ?? '',
+  lastGoodAt: input.lastGoodAt ?? null,
+  userCode: input.userCode ?? null,
 });

@@ -11,6 +11,8 @@
 #   - runs exactly the files named, and no other
 #   - every --file is relative to the repo root, wherever the caller stands
 #   - --name filters by test name (jest -t), e.g. to skip a case that needs keys
+#   - --timeout sets the per-test and per-hook bound (jest --testTimeout), since an
+#     integration file outlasts the unit config's 5s
 #   - exit code is jest's own (its bin, never a package runner); its report goes to stdout
 #   - jest waits on open handles, so a leak reads as a hang, never a pass;
 #     --force-exit opts out, for a suite whose daemons outlive its last test
@@ -41,10 +43,11 @@ INVOCATION="rhx test.under-unit-config${TYPED[*]:+ ${TYPED[*]}}"
 say_help() {
   cat <<'HELP'
 rhx test.under-unit-config — run test files under the unit jest config
-   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--force-exit] [--resnap]
+   ├─ usage = rhx test.under-unit-config --file <path> [--file <path> ...] [--name '<regex>'] [--timeout <ms>] [--force-exit] [--resnap]
    ├─ options
    │  ├─ --file <path>   a test file to run, relative to the repo root (repeatable)
    │  ├─ --name <regex>  run only the tests whose name matches (jest -t)
+   │  ├─ --timeout <ms>  the per-test and per-hook bound, for an integration file past the unit 5s
    │  ├─ --force-exit    exit once the tests report, even if a handle is still open
    │  ├─ --resnap        rewrite the snapshots of the files named (jest -u)
    │  └─ --help, -h      show this help
@@ -62,14 +65,21 @@ refuse() {
 
 FILES=()
 NAME=""
+TIMEOUT=""
 FORCE_EXIT="false"
 RESNAP="false"
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --file|--name)
+    --file|--name|--timeout)
       # a flag in the value slot is an absent value, never a value
       [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || refuse "$1 needs a value"
-      if [[ "$1" == "--file" ]]; then FILES+=("$2"); else NAME="$2"; fi
+      if [[ "$1" == "--file" ]]; then FILES+=("$2"); fi
+      if [[ "$1" == "--name" ]]; then NAME="$2"; fi
+      if [[ "$1" == "--timeout" ]]; then
+        # a bound of 0 would fail every test at once, so the count starts at 1
+        [[ "$2" =~ ^[1-9][0-9]*$ ]] || refuse "--timeout takes a whole count of ms above 0, not: $2"
+        TIMEOUT="$2"
+      fi
       shift 2
       ;;
     --force-exit) FORCE_EXIT="true"; shift ;;
@@ -97,6 +107,9 @@ for FILE in "${FILES[@]}"; do
 done
 if [[ -n "$NAME" ]]; then
   ARGS+=(-t "$NAME")
+fi
+if [[ -n "$TIMEOUT" ]]; then
+  ARGS+=(--testTimeout "$TIMEOUT")
 fi
 if [[ "$FORCE_EXIT" == "true" ]]; then
   ARGS+=(--forceExit)

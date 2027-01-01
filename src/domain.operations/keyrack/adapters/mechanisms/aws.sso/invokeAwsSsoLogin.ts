@@ -1,4 +1,4 @@
-import { ConstraintError } from 'helpful-errors';
+import type { IsoTimeStamp } from 'iso-time';
 
 import { daoAwsSsoLoginInflight } from '@src/access/daos/daoAwsSsoLoginInflight';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
@@ -11,7 +11,7 @@ import { emitAwsSsoLoginRawLines } from './invokeAwsSsoLogin/emitAwsSsoLoginRawL
 import { genAwsSsoLoginWatched } from './invokeAwsSsoLogin/genAwsSsoLoginWatched';
 import { getOneAwsSsoLoginLog } from './invokeAwsSsoLogin/getOneAwsSsoLoginLog';
 import { getOneAwsSsoLoginSlot } from './invokeAwsSsoLogin/getOneAwsSsoLoginSlot';
-import { isAwsCliDeviceCodeFlagUnknown } from './invokeAwsSsoLogin/isAwsCliDeviceCodeFlagUnknown';
+import { invokeAwsSsoDeviceLogin } from './invokeAwsSsoLogin/invokeAwsSsoDeviceLogin';
 import { isAwsSsoLoginApproved } from './invokeAwsSsoLogin/isAwsSsoLoginApproved';
 import { isAwsSsoLoginWatchedEnded } from './invokeAwsSsoLogin/isAwsSsoLoginWatchedEnded';
 import { isBrowserOpenable } from './invokeAwsSsoLogin/isBrowserOpenable';
@@ -45,6 +45,9 @@ export const invokeAwsSsoLogin = async (
   flow: 'browser' | 'device-code';
   exitCode: number | null;
   output: string;
+  lastGoodAt: IsoTimeStamp | null;
+  /** the device code a human approves; null on the browser flow, or once approved */
+  userCode: string | null;
 }> => {
   const indent = options?.indent ?? '   │  ';
   const timeoutMs = options?.timeoutMs ?? AWS_SSO_LOGIN_TIMEOUT_MS;
@@ -59,7 +62,29 @@ export const invokeAwsSsoLogin = async (
   const paths = daoAwsSsoLoginInflight.getOnePaths(slot);
   // pick the flow by what this box can do (F1), once: the spawn and any fault message agree
   const flow = isBrowserOpenable() ? 'browser' : 'device-code';
-  const login = await genAwsSsoLoginWatched({ ...input, slot, flow, indent });
+
+  // device code: keyrack asks aws itself, so no process waits for the approval (#979)
+  if (flow === 'device-code') {
+    const device = await invokeAwsSsoDeviceLogin({
+      profileName: input.profileName,
+      slot,
+      isLiveReader,
+      // the option counts in ms, as the poller's does; the device op takes a duration
+      timeout: { milliseconds: timeoutMs },
+      indent,
+    });
+    return {
+      status: device.status,
+      flow,
+      exitCode: device.status === 'approved' ? 0 : null,
+      output: '',
+      lastGoodAt: device.lastGoodAt,
+      userCode: device.userCode,
+    };
+  }
+
+  // browser: its callback needs a listener on this box, so the aws cli poller stays
+  const login = await genAwsSsoLoginWatched({ ...input, slot, indent });
   const loginRecord = { pid: login.pid, startedAt: login.startedAt };
   const isSpawnedHere = login.child !== null;
   // .note = deliberate mutation: the child's exit event fills this in, and the watch reads it
@@ -102,6 +127,8 @@ export const invokeAwsSsoLogin = async (
       flow,
       exitCode: null,
       output: watched.output,
+      lastGoodAt: null,
+      userCode: null,
     };
   }
 
@@ -123,6 +150,8 @@ export const invokeAwsSsoLogin = async (
       flow,
       exitCode: null,
       output: watched.output,
+      lastGoodAt: null,
+      userCode: null,
     };
   }
 
@@ -134,17 +163,8 @@ export const invokeAwsSsoLogin = async (
   if (exit.fault)
     throw asAwsSsoLoginPollerFaultError({
       profileName: input.profileName,
-      flow,
       fault: exit.fault,
       output,
-    });
-
-  // an aws cli older than the device-code flag rejects it at once
-  if (isAwsCliDeviceCodeFlagUnknown({ output }))
-    throw new ConstraintError('aws cli too old for device-code login', {
-      profileName: input.profileName,
-      output,
-      hint: 'upgrade to v2.22+: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',
     });
 
   // a prompt the watch never caught still prints
@@ -168,9 +188,30 @@ export const invokeAwsSsoLogin = async (
   // report how it ended
   if (isApproved) {
     console.log(`${indent}└─ ✓ approved`);
-    return { status: 'approved', flow, exitCode: exit.code ?? 0, output };
+    return {
+      status: 'approved',
+      flow,
+      exitCode: exit.code ?? 0,
+      output,
+      lastGoodAt: null,
+      userCode: null,
+    };
   }
   if (isSsoTimeout(output))
-    return { status: 'timedout', flow, exitCode: exit.code, output };
-  return { status: 'failed', flow, exitCode: exit.code, output };
+    return {
+      status: 'timedout',
+      flow,
+      exitCode: exit.code,
+      output,
+      lastGoodAt: null,
+      userCode: null,
+    };
+  return {
+    status: 'failed',
+    flow,
+    exitCode: exit.code,
+    output,
+    lastGoodAt: null,
+    userCode: null,
+  };
 };

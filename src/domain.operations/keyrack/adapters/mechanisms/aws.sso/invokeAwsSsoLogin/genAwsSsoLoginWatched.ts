@@ -27,7 +27,6 @@ export const genAwsSsoLoginWatched = async (input: {
   profileName: string;
   configFile: string | null;
   slot: { target: string; configFile: string | null };
-  flow: 'browser' | 'device-code';
   indent: string;
 }): Promise<{
   pid: number;
@@ -106,7 +105,6 @@ export const genAwsSsoLoginWatched = async (input: {
       profileName: input.profileName,
       configFile: input.configFile,
       logPath: paths.log,
-      flow: input.flow,
     });
     if (!spawned.child) {
       if (claimWrittenAtMs !== null)
@@ -129,12 +127,12 @@ export const genAwsSsoLoginWatched = async (input: {
 
   // the slot never came free within the slot wait
   throw new ConstraintError(
-    'another sso login holds the slot for this sso session',
+    'another sso login owns the slot for this sso session',
     {
       profileName: input.profileName,
       target: input.slot.target,
       recordPath: paths.record,
-      hint: `wait for it to finish, or, if no keyrack process runs, remove its record: rm ${paths.record}`,
+      hint: `wait for it to finish, or, if no keyrack process runs, delete its record: ${paths.record}`,
     },
   );
 };

@@ -13,3 +13,32 @@ exports[`withSsoTimeout given: createSsoTimeoutError when: [t0] called without m
       └─ rhx keyrack unlock
 "
 `;
+
+exports[`withSsoTimeout given: createSsoTimeoutError when: [t5] called for a device code that still lives then: the tree names the code and its last good minute, and asks for an approval of it 1`] = `
+"
+✋ ConstraintError: aws sso login timed out
+   ├─ status: blocked 🚫
+   │  ├─ no one approved device code BPPH-FGHL in time
+   │  └─ the code stays good until __HH:MM__
+   ├─ robot: halt and escalate
+   │  ├─ do not proceed
+   │  ├─ do not find workarounds
+   │  └─ do not skip credentials
+   └─ fix: approve code BPPH-FGHL before that minute, then re-run
+      └─ rhx keyrack unlock --env test --key AWS_PROFILE
+"
+`;
+
+exports[`withSsoTimeout given: createSsoTimeoutError when: [t6] called for a device code that expired then: the tree names the dead code and asks for a fresh one 1`] = `
+"
+✋ ConstraintError: aws sso login timed out
+   ├─ status: blocked 🚫
+   │  └─ no one approved device code BPPH-FGHL in time; it has expired
+   ├─ robot: halt and escalate
+   │  ├─ do not proceed
+   │  ├─ do not find workarounds
+   │  └─ do not skip credentials
+   └─ fix: re-run, then approve the fresh code
+      └─ rhx keyrack unlock --env test --key AWS_PROFILE
+"
+`;
