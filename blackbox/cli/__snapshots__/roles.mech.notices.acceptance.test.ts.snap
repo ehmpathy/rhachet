@@ -1,5 +1,10 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t1.1] a plain hook goes past its wall, and it is no stop then: the turn goes on, and the person sees one line of it 1`] = `
+"🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.talk.sh on hook://brain.onTalk, since it went past its budget, \`time.wall\` · the rest is told at a stop
+"
+`;
+
 exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t1] a hook on a tool call goes past its wall then: the next stop is refused with it 1`] = `
 "⚡ 1 mech went past a budget
    └─ note.tool on hook://brain.onTool · strike = 1 of 3 in 1h

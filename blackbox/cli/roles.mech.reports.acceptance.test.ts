@@ -201,6 +201,11 @@ describe('roles.mech.reports.acceptance', () => {
         expect(said.stdout).toContain('hook://brain.onStop');
         expect(said.stdout).toContain('cron://PT1H');
         expect(said.stdout).toContain('sock://tide.events');
+
+        // a hook that a hash names has its command beside it
+        expect(said.stdout).toMatch(
+          /─ shell:\/\/\S+\/call=[0-9a-f]{8}\n.*─ its call = \S/,
+        );
         expect(repo.asPlain(said.stdout)).toMatchSnapshot();
         const kinds = [
           ['hooks', 'hook://brain.onStop'],

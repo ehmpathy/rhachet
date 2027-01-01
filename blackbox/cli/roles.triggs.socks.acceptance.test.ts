@@ -63,7 +63,7 @@ const asSockOf = (get: () => Repo) => {
     );
   };
 
-  /** the line that `rhx get` has of it, from its status on: `served`, `kept · role-full`, `absent` */
+  /** the line that `rhx get` has of it, from its status on: `served`, `kept · its role is full`, `absent` */
   const statusOf = async (exid: string): Promise<string> => {
     const { stdout } = await get().rhx(['get', SOCK, '--exid', exid]);
     const [line = ''] = stdout.split('\n').filter((one) => one.includes(exid));
@@ -197,7 +197,7 @@ describe('roles.triggs.socks.acceptance', () => {
       then('it waits, and is served as the place frees, by itself', async () => {
         const peer = await sock.takePlace();
         expect(await sock.send('gh:2')).toMatchObject({ exit: 0, stderr: '' });
-        await sock.untilIt('gh:2', 'role-full');
+        await sock.untilIt('gh:2', 'its role is full');
         expect(await sock.statusOf('gh:2')).toContain('kept');
         await peer.letGo();
         await sock.untilIt('gh:2', 'served');
@@ -266,7 +266,7 @@ describe('roles.triggs.socks.acceptance', () => {
       then('that one waits on, and a new one is refused', async () => {
         const peer = await sock.takePlace();
         await sock.send('gh:4');
-        await sock.untilIt('gh:4', 'role-full');
+        await sock.untilIt('gh:4', 'its role is full');
         const set = await quarantine('set', '--reason', 'it floods the log');
         expect(set.exit).toEqual(0);
         await peer.letGo();
@@ -324,7 +324,7 @@ describe('roles.triggs.socks.acceptance', () => {
         const peer = await sock.takePlace();
         for (const exid of exids)
           expect((await sock.send(exid)).exit).toEqual(0);
-        await sock.untilIt('gh:11', 'role-full');
+        await sock.untilIt('gh:11', 'its role is full');
         const linesBefore = sock.getAllReviewed().length;
         const runsBefore = countRuns();
         await peer.letGo();
@@ -432,7 +432,7 @@ describe('roles.triggs.socks.acceptance', () => {
         rmSync(join(repo.gitroot, CREW), { recursive: true });
         expect((await repo.rhx(['init'])).exit).toEqual(0);
         const said = await getEvent();
-        expect(said).toContain('trigg-gone');
+        expect(said).toContain('its trigg is gone');
         expect(repo.asPlain(said)).toMatchSnapshot();
       });
       then('it runs by an `--again` once that role is back', async () => {
@@ -542,12 +542,12 @@ describe('roles.triggs.socks.acceptance', () => {
           flags: ['--for-clone', '@:noa'],
         });
         expect(sent.exit).toEqual(0);
-        await sock.untilIt('gh:late', 'role-full');
+        await sock.untilIt('gh:late', 'its role is full');
         const exit = await repo.rhx([
           ...['clone', 'say', '@:noa', '--what', '/exit'],
         ]);
         expect(exit.exit).toEqual(0);
-        await sock.untilIt('gh:late', 'no-recipient');
+        await sock.untilIt('gh:late', 'the clone it was for is gone');
         expect(await sock.statusOf('gh:late')).toContain('failed');
         await peer.letGo();
         expect(getAllWhom()).toHaveLength(4);
@@ -668,11 +668,11 @@ describe('roles.triggs.socks.acceptance', () => {
         const peer = await sock.takePlace();
         for (const exid of ['gh:1', 'gh:2'])
           expect((await sock.send(exid)).exit).toEqual(0);
-        await sock.untilIt('gh:1', 'role-full');
+        await sock.untilIt('gh:1', 'its role is full');
         const init = await repo.rhx(['init', '--mechs', '-socks']);
         expect(init.exit).toEqual(0);
         for (const exid of ['gh:1', 'gh:2'])
-          expect(await sock.statusOf(exid)).toMatch(/^failed .*trigg-gone/);
+          expect(await sock.statusOf(exid)).toMatch(/^failed .*its trigg is gone/);
         const words = await getStopWords('000000000011');
         expect(words).toContain('2 events failed');
         expect(words).toContain(`rhx del ${SOCK} --status failed`);
@@ -715,7 +715,7 @@ describe('roles.triggs.socks.acceptance', () => {
       then('one it owed reads failed, and a new one is refused', async () => {
         const peer = await sock.takePlace();
         await sock.send('gh:3');
-        await sock.untilIt('gh:3', 'role-full');
+        await sock.untilIt('gh:3', 'its role is full');
         repo.put(BAN, [
           'triggs:',
           '  sock:',
@@ -723,7 +723,7 @@ describe('roles.triggs.socks.acceptance', () => {
           '      forbid: { reason: the lagoon is closed }',
         ]);
         expect((await repo.rhx(['init'])).exit).toEqual(0);
-        expect(await sock.statusOf('gh:3')).toMatch(/^failed .*trigg-gone/);
+        expect(await sock.statusOf('gh:3')).toMatch(/^failed .*its trigg is gone/);
         const words = await getStopWords('000000000014');
         expect(words).toContain('1 event failed');
         expect(words).toContain('let a role here have this sock again');
@@ -847,7 +847,7 @@ describe('roles.triggs.socks.acceptance', () => {
       then('a stop tells of it only past ten minutes', async () => {
         const peer = await sock.takePlace();
         await sock.send('gh:1');
-        await sock.untilIt('gh:1', 'role-full');
+        await sock.untilIt('gh:1', 'its role is full');
         const early = await stop('000000000021');
         expect(early.exit).not.toEqual(2);
         expect(early.stderr).not.toContain('not served');

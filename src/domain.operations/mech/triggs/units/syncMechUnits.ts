@@ -11,6 +11,7 @@ import type {
 } from '@src/domain.objects/mech/MechTriggInstalled';
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { asPathWithoutMechRefuse } from '@src/domain.operations/mech/invocation/asPathWithoutMechRefuse';
+import { asMechLackText } from '@src/domain.operations/mech/text/asMechLackText';
 import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechTriggMarks } from '@src/domain.operations/mech/triggs/asMechTriggMarks';
@@ -200,7 +201,7 @@ export const syncMechUnits = async (
     const isDisk = asDiskRefusalOrNull({ error }) !== null;
     if (!(error instanceof Error)) throw error;
     if (!isDisk && !(error instanceof MalfunctionError)) throw error;
-    done.lack = asLackOfFault(error);
+    done.lack = asMechLackText({ error });
   }
   return done;
 };
@@ -251,12 +252,3 @@ const getOnePathOf = (
 
 /** a unit's files, `<name>.timer` and `<name>.service`, or `<name>.socket` and `<name>@.service`, by one name */
 const asNameOfUnit = (file: string): string => file.replace(/@?\.\w+$/, '');
-
-/** its first line, and what systemd itself said, where it did */
-const asLackOfFault = (error: Error): string => {
-  const [headline = ''] = error.message.split('\n');
-  const stderr: unknown =
-    error instanceof MalfunctionError ? error.metadata?.['stderr'] : null;
-  const said = typeof stderr === 'string' && stderr !== '' ? `, ${stderr}` : '';
-  return `${headline.replace(/^\S+ \w*Error: /, '')}${said}`;
-};

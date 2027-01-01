@@ -11,7 +11,7 @@ exports[`mech.bundle.acceptance given: [case2] an install whose gate this box ca
 exports[`mech.bundle.acceptance given: [case2] an install whose gate this box cannot use when: [t1] it fails as it starts then: the skill runs all the same, and it is told 1`] = `
 "⚠️ rhx say.hello ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
-   ├─ cause = silent
+   ├─ cause = not known, since it said no word of why
    └─ fix: run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
 "
 `;

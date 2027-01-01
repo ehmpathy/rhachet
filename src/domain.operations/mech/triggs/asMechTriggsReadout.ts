@@ -103,7 +103,7 @@ const asLastText = (input: {
   const { outcome } = last;
   const [went = 'ended', ...more] =
     'cause' in outcome
-      ? [outcome.how, asMechSockCauseText({ cause: outcome.cause })]
+      ? [outcome.how, `since ${asMechSockCauseText({ cause: outcome.cause })}`]
       : asMechOutcomeWords({ outcome });
   const age = getDuration({
     of: { range: { since: last.occurredAt, until: now } },

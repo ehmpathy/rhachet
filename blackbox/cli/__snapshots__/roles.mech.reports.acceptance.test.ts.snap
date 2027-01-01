@@ -123,6 +123,7 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
    ├─ hooks = as installed for this repo
    ├─ hook://brain.onStop
    │  ├─ shell://repo=.this/role=any/call=23af9c53
+   │  │  └─ its call = ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
    │  └─ skill://repo=.this/role=any/skill=say.hello
    ├─ cron://PT1H
    │  ├─ last tick = __TIMESTAMP__ · next tick = __TIMESTAMP__

@@ -1,5 +1,22 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: a hook that a hash names has its command beside it 1`] = `
+"🔭 get hook://brain.onStop
+   └─ triggs
+      ├─ skill://repo=surfschool/role=surfer/skill=tide.guard · none on record in the last 7 days
+      ├─ shell://repo=surfschool/role=surfer/file=inits/tide.sh · none on record in the last 7 days
+      └─ shell://repo=surfschool/role=surfer/call=0a1b2c3d · quarantined · none on record in the last 7 days
+         ├─ its call = rhx roles cost --all
+         └─ quarantined
+            ├─ on hook://brain.onStop · in <tree>
+            ├─ since <time> · <age> ago
+            ├─ why = it thrashes the disk
+            ├─ set by = a person, by hand
+            ├─ fix in = rhachet-roles-surfschool
+            └─ del with
+               └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/call=0a1b2c3d --trigg hook://brain.onStop --mode apply"
+`;
+
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: each is there by its address, with what it runs and whose it is 1`] = `
 "🔭 roles triggs get
    ├─ hooks = as installed for this repo
@@ -9,7 +26,9 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
    │     └─ no role here has a skill 'wax.bord'. did you mean 'wax.board'?
    ├─ hook://brain.onStop
    │  ├─ skill://repo=surfschool/role=surfer/skill=tide.guard
-   │  └─ shell://repo=surfschool/role=surfer/file=inits/tide.sh
+   │  ├─ shell://repo=surfschool/role=surfer/file=inits/tide.sh
+   │  └─ shell://repo=surfschool/role=surfer/call=0a1b2c3d
+   │     └─ its call = rhx roles cost --all
    ├─ cron://PT1H
    │  ├─ no timer of it is installed here · rhx init installs it
    │  ├─ skill://repo=.this/role=any/skill=say.hello

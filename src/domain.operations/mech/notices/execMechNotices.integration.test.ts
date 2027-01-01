@@ -1,6 +1,7 @@
 import { asIsoTimeStamp } from 'iso-time';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
@@ -11,6 +12,8 @@ import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechNotice } from '@src/access/daos/daoMechNotice';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { MechSockEventAtTrigg } from '@src/domain.objects/mech/MechSockEventRecord';
+import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
+import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setHookDispatchManifest';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
 import { setMechBudgetStrike } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
@@ -37,6 +40,7 @@ const TESTDB = 'skill://repo=.this/role=any/skill=use.testdb';
 const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
 const OTHER = 'skill://repo=surfschool/role=diver/skill=free.dive';
 const HOOK = 'hook://brain.onTool';
+const STOP = 'hook://brain.onStop';
 const SOCK = 'sock://github.events';
 const BY = { actor: null, clone: 'c0ffee00' };
 const TRIGGS = [
@@ -293,6 +297,38 @@ describe('execMechNotices', () => {
         expect(brain).toContain(`${SOCK} · strike = 1 of 3 in 1h\n`);
         expect(getAllMarks()).toEqual([]);
       });
+    });
+    when('[t0c] a hook that its address names by a hash struck', () => {
+      then(
+        'the stop names its command, for as long as it is installed',
+        async () => {
+          const skill = 'shell://repo=.this/role=any/call=0a1b2c3d';
+          const path = getHookDispatchManifestPathOfBrainDir({
+            brainDir: join(seat.made.repo.gitroot, '.claude'),
+          });
+          const command = 'rhx roles cost --all --when hook.onStop';
+          await setHookDispatchManifest({
+            path,
+            rules: [
+              genSampleHookDispatchRule({
+                event: 'Stop',
+                command,
+                shell: skill,
+              }),
+            ],
+          });
+          await seat.strike(skill, STOP, '14:07');
+          const { brain } = await seat.tell('14:08', 'later');
+          expect(brain).toContain(`the command 0a1b2c3d on ${STOP}`);
+          expect(brain).toContain(`its call = ${command}`);
+
+          rmSync(path);
+          await seat.strike(skill, STOP, '14:08');
+          const gone = await seat.tell('14:08', 'later');
+          expect(gone.brain).toContain(`the command 0a1b2c3d on ${STOP}`);
+          expect(gone.brain).not.toContain('its call');
+        },
+      );
     });
     when('[t1] a record was lost to a full disk', () => {
       const putMark = (): void => {

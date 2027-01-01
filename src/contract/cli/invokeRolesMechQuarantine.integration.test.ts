@@ -1,6 +1,7 @@
 import { now as getNow } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
+import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
 import { execCliVerbWithin } from '@src/.test/infra/execCliVerbWithin';
@@ -8,6 +9,8 @@ import { genTempDirPhysical } from '@src/.test/infra/genTempDirPhysical';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
+import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
+import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setHookDispatchManifest';
 import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
 import { CLONE_ENV_KEYS } from '@src/utils/cloneEnvKeys';
 
@@ -244,6 +247,52 @@ describe('rhx roles mech quarantine', () => {
           expect(stderr).toContain(says);
           expect(status).toEqual(2);
         });
+    });
+  });
+
+  given('[case4] a hook that its address names by a hash alone', () => {
+    const cwd = genRepo('inline');
+    const skill = 'shell://repo=.this/role=any/call=0a1b2c3d';
+    const path = getHookDispatchManifestPathOfBrainDir({
+      brainDir: join(cwd, '.claude'),
+    });
+    beforeAll(async () => {
+      await setHookDispatchManifest({
+        path,
+        rules: [
+          genSampleHookDispatchRule({
+            event: 'Stop',
+            command: 'rhx roles cost --all',
+            shell: skill,
+          }),
+        ],
+      });
+      const order = new MechQuarantineOrder({
+        ...{ skill, trigg: 'hook://brain.onStop', clone: null, tree: cwd },
+        set: { occurredAt: getNow(), by: { actor: null, clone: null } },
+        grounds: { reason: 'it thrashes the disk' },
+        liftedBefore: null,
+      });
+      daoMechQuarantineOrder.set({
+        place: { kind: 'tree', tree: cwd },
+        ...{ reach: order, order },
+      });
+    });
+    when('[t0] it is asked which there are', () => {
+      then('the command is beside the hash', async () => {
+        const { stdout } = await exec(cwd, ['get']);
+        expect(stdout).toContain('its call = rhx roles cost --all');
+        expect(stdout).toMatchSnapshot();
+      });
+    });
+    when('[t1] no init has it installed any more', () => {
+      then('it is told of by its address alone', async () => {
+        rmSync(path);
+        const { stdout, status } = await exec(cwd, ['get']);
+        expect(status).toEqual(0);
+        expect(stdout).toContain(skill);
+        expect(stdout).not.toContain('its call');
+      });
     });
   });
 

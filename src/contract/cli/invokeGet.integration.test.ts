@@ -28,6 +28,9 @@ import { invokeRolesTriggs } from './invokeRolesTriggs';
 const GUARD = 'skill://repo=surfschool/role=surfer/skill=tide.guard';
 const WAX = 'skill://repo=surfschool/role=surfer/skill=wax.board';
 
+/** a hook that runs no file of its role, so a hash is all its address has of it */
+const INLINE = 'shell://repo=surfschool/role=surfer/call=0a1b2c3d';
+
 /** a cron and a sock of a package's role, and a cron whose call leads to no skill: that one never binds */
 const SURFER = [
   'skills:',
@@ -109,6 +112,12 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           command: 'echo tide',
           shell: 'shell://repo=surfschool/role=surfer/file=inits/tide.sh',
         }),
+        genSampleHookDispatchRule({
+          author,
+          event: 'Stop',
+          command: 'rhx roles cost --all',
+          shell: INLINE,
+        }),
       ],
     });
   };
@@ -171,20 +180,21 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         invoked: { skill: WAX, trigg: 'call' },
         outcome: { watch: 'watched', how: 'ended', exit: 2, loss: null },
       });
-      const order = new MechQuarantineOrder({
-        skill: WAX,
-        trigg: 'cron://PT1H',
-        clone: null,
-        tree: cwd,
-        set: { occurredAt: getNow(), by: { actor: null, clone: null } },
-        grounds: { reason: 'it thrashes the disk' },
-        liftedBefore: null,
-      });
-      daoMechQuarantineOrder.set({
-        place: { kind: 'tree', tree: cwd },
-        reach: order,
-        order,
-      });
+      for (const [skill, trigg] of [
+        [WAX, 'cron://PT1H'],
+        [INLINE, 'hook://brain.onStop'],
+      ] as const) {
+        const order = new MechQuarantineOrder({
+          ...{ skill, trigg, clone: null, tree: cwd },
+          set: { occurredAt: getNow(), by: { actor: null, clone: null } },
+          grounds: { reason: 'it thrashes the disk' },
+          liftedBefore: null,
+        });
+        daoMechQuarantineOrder.set({
+          place: { kind: 'tree', tree: cwd },
+          ...{ reach: order, order },
+        });
+      }
     });
 
     when('[t0] its triggs are asked for', () => {
@@ -202,6 +212,19 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           expect(said.stdout).toMatchSnapshot();
         },
       );
+      then('a hook that a hash names has its command beside it', async () => {
+        const all = await exec(cwd, ['roles', 'triggs', 'get']);
+        const one = await exec(cwd, ['get', 'hook://brain.onStop']);
+        for (const { stdout } of [all, one]) {
+          expect(stdout).toContain(INLINE);
+          expect(stdout).toContain('its call = rhx roles cost --all');
+        }
+
+        // its quarantine is told below it, and doesn't say the command over again
+        expect(one.stdout).toContain('it thrashes the disk');
+        expect(one.stdout.split('its call = ')).toHaveLength(2);
+        expect(one.stdout).toMatchSnapshot();
+      });
       then('one kind, or one role, narrows it', async () => {
         const crons = await exec(cwd, ['roles', 'triggs', 'crons', 'get']);
         expect(crons.stdout).toContain('cron://PT1H');

@@ -111,7 +111,7 @@ describe('mech.gate join', () => {
             'began',
             'ended',
           ]);
-          expect(gate.getAllFiles()).toEqual([]);
+          await getUntilSo(() => gate.getAllFiles().length === 0);
           expect(gate.getAllPids()).toEqual([shell.pid]);
           shell.kill('SIGKILL');
         },
@@ -207,7 +207,7 @@ describe('mech.gate join', () => {
         expect(files).toHaveLength(1);
 
         await gate.invoke({ does: 'exit 0' });
-        expect(gate.getAllFiles()).toEqual([]);
+        await getUntilSo(() => gate.getAllFiles().length === 0);
         expect(gate.getAllNodes()).toEqual([]);
         expect(gate.getAsked()).toContain(`invocation\t${files[0]}`);
       });

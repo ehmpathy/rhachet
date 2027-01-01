@@ -469,19 +469,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT4S
       └─ fix: have it end sooner; see rhx roles mech cost --skill note.slow
          └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-
-🪨 run solid skill repo=.this/role=any/skill=note.slow
-   └─ 💥 failed with an error
-
-✋ ConstraintError: note.slow was cancelled at its budget
-   ├─ skill = skill://repo=.this/role=any/skill=note.slow
-   ├─ trigg = hook://brain.onStop
-   ├─ key = time.wall PT4S, from its role's budget.per.default, since it has no budget of its own · measured <span>
-   ├─ killed = <count> at once, processes and threads
-   ├─ strike = 1 of 3 in 1h
-   ├─ cpu share = <how it was paced>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill note.slow
-      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.slow.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
@@ -502,22 +490,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=note.slow --trigg hook://brain.onStop --mode apply
       └─ someone is on it? quiet this for a while
          └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=note.slow --trigg hook://brain.onStop --for PT15M --reason '<who is on it>'
-
-🪨 run solid skill repo=.this/role=any/skill=note.slow
-   └─ 💥 failed with an error
-
-✋ ConstraintError: note.slow was cancelled at its budget, and is now quarantined
-   ├─ skill = skill://repo=.this/role=any/skill=note.slow
-   ├─ trigg = hook://brain.onStop
-   ├─ key = time.wall PT4S, from its role's budget.per.default, since it has no budget of its own · measured <span>
-   ├─ killed = <count> at once, processes and threads
-   ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
-   ├─ every run of it on hook://brain.onStop from this worktree is now refused by brain.hooks.dispatch; a peer worktree is untouched
-   ├─ cpu share = <how it was paced>
-   ├─ fix: have it end sooner; see rhx roles mech cost --skill note.slow
-   │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
-      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=note.slow --trigg hook://brain.onStop --mode apply
+🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.slow.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
@@ -544,19 +517,7 @@ block
          └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 [systemMessage]
-
-🪨 run solid skill repo=.this/role=any/skill=dock.check
-   └─ 💥 failed with an error
-
-✋ ConstraintError: dock.check was cancelled at its budget
-   ├─ skill = skill://repo=.this/role=any/skill=dock.check
-   ├─ trigg = hook://brain.onStop
-   ├─ key = time.wall PT2S · measured <span>
-   ├─ killed = <count> at once, processes and threads
-   ├─ strike = 1 of 3 in 1h
-   ├─ cpu share = <how it was paced>
-   └─ fix: have it end sooner; see rhx roles mech cost --skill dock.check
-      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/dock.check.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
 
 ⚡ 1 keeper up
    └─ skill://repo=.this/role=any/skill=dock.up
@@ -570,6 +531,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
 "✋ ConstraintError: the command 3edddeea was cancelled at its budget
    ├─ skill = shell://repo=surfschool/role=surfer/call=3edddeea
    ├─ trigg = hook://brain.onTool
+   ├─ its call = ./node_modules/.bin/rhx guard.wide 2>/dev/null || true
    ├─ key = time.wall PT5S, this repo's cap on hook://brain.onTool · measured <span>
    ├─ killed = <count> at once, processes and threads
    ├─ strike = 1 of 3 in 1h

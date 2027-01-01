@@ -843,6 +843,11 @@ describe('hooks.dispatch.mech.acceptance', () => {
         const said = await call('pwd');
         setCalm('.rough.wide');
         expect(said.exit).toEqual(2);
+
+        // it runs no file of its role by itself, so a hash names it, with the command beside it
+        expect(said.stderr).toContain(
+          'its call = ./node_modules/.bin/rhx guard.wide 2>/dev/null || true',
+        );
         expect(said.stderr).toContain('guard gave no verdict');
         expect(said.stderr).toContain('time.wall');
         expect(repo.asPlain(said.stderr)).toMatchSnapshot();

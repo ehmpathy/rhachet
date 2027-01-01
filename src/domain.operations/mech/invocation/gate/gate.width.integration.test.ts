@@ -33,9 +33,12 @@ const widthOf = (count: number): string[] => [
 
 /** start one that is there till it is told to end, and come back once it is at work */
 const startOne = async (gate: Gate, ask: Partial<MechGateAsk> = {}) => {
-  const countBefore = gate.getAllFiles().length;
+  // by name: the file of an earlier one may go meanwhile, as it is settled
+  const before = gate.getAllFiles();
   const one = gate.start({ does: 'sleep 60', ...ask });
-  await getUntilSo(() => gate.getAllFiles().length > countBefore);
+  await getUntilSo(() =>
+    gate.getAllFiles().some((name) => !before.includes(name)),
+  );
   return {
     end: async () => {
       one.gate.kill('SIGTERM');

@@ -1,6 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
+import { asMechLackText } from '@src/domain.operations/mech/text/asMechLackText';
 import { asMechTreeOfUnitText } from '@src/domain.operations/mech/tree/asMechTreeOfUnitText';
 import { isMechTreeGone } from '@src/domain.operations/mech/tree/isMechTreeGone';
 import { delAllSystemdUnits } from '@src/infra/systemd/delAllSystemdUnits';
@@ -40,6 +41,6 @@ export const delMechUnitsOfGone = async (
     return { gone, lack: null };
   } catch (error) {
     if (!(error instanceof MalfunctionError)) throw error;
-    return { gone: [], lack: error.message.split('\n')[0] ?? '' };
+    return { gone: [], lack: asMechLackText({ error }) };
   }
 };

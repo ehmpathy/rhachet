@@ -37,7 +37,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
 exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t2] it is asked what is quarantined then: \`rhx get\` says the same of that skill 1`] = `
 "🔭 get skill://repo=.this/role=any/skill=nap.long
    └─ triggs
-      └─ call · quarantined · last refused, quarantined, <age> ago
+      └─ call · quarantined · last refused, since it is quarantined, <age> ago
          └─ quarantined
             ├─ on call · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago

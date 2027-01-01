@@ -135,3 +135,17 @@ exports[`rhx roles mech quarantine given: [case3] a skill quarantined across the
          └─ del with
             └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply"
 `;
+
+exports[`rhx roles mech quarantine given: [case4] a hook that its address names by a hash alone when: [t0] it is asked which there are then: the command is beside the hash 1`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   ├─ 1 quarantined
+   └─ shell://repo=.this/role=any/call=0a1b2c3d
+      ├─ on hook://brain.onStop · in <tree>
+      ├─ its call = rhx roles cost --all
+      ├─ since <time> · <age> ago
+      ├─ why = it thrashes the disk
+      ├─ set by = a person, by hand
+      └─ del with
+         └─ rhx roles mech quarantine del --skill shell://repo=.this/role=any/call=0a1b2c3d --trigg hook://brain.onStop --mode apply"
+`;

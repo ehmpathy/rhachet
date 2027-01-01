@@ -15,7 +15,7 @@ exports[`roles.triggs.crons.acceptance given: [case1] a skill on a cron, and on 
    ├─ last tick = __TIMESTAMP__
    ├─ next tick = __TIMESTAMP__
    └─ triggs
-      └─ skill://repo=.this/role=any/skill=tide.log · quarantined · last refused, quarantined, <age> ago
+      └─ skill://repo=.this/role=any/skill=tide.log · quarantined · last refused, since it is quarantined, <age> ago
          └─ quarantined
             ├─ on cron://P1W · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago

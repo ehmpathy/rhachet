@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { asIsoTimeStamp } from 'iso-time';
 
 import {
@@ -175,14 +176,18 @@ const CASES: { description: string; of: Partial<RoleMechsSynced> }[] = [
         left: [
           {
             ...{ tree: '/tree/a', tree8: '1f0c9a2e', why: 'fault' },
-            cause: new Error('systemd gave no answer in time\n\n{"a":1}'),
+            cause: new MalfunctionError('systemd gave no answer in time', {
+              asked: 'systemctl --user stop a.slice',
+            }),
           },
           {
             ...{ tree: '/tree/b', tree8: '5b7d3c10', why: 'invocation' },
             cause: null,
           },
         ],
-        unread: new Error('systemd said no'),
+        unread: new MalfunctionError('systemd said no', {
+          stderr: 'Failed to reload daemon',
+        }),
       },
     },
   },

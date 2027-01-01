@@ -2,6 +2,7 @@ import type { MechUnitKind } from '@src/domain.objects/mech/MechTriggInstalled';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechFaultNodes } from '@src/domain.operations/mech/manifest/asMechFaultNodes';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
+import { asMechLackText } from '@src/domain.operations/mech/text/asMechLackText';
 import type { MechTriggStep } from '@src/domain.operations/mech/triggs/units/asMechTriggsPlan';
 import type { MechUnitsSynced } from '@src/domain.operations/mech/triggs/units/syncMechUnits';
 import { asTreeNodeLines, type TreeNode } from '@src/utils/asTreeNodeLines';
@@ -354,7 +355,10 @@ const asGoneTreeNodes = (
       .flatMap(({ tree, cause }) => [
         {
           text: `${tree} is gone, and what it left on this box is not`,
-          below: [`found = ${asLineOf(cause)}`, again],
+          below: [
+            ...(cause ? [`found = ${asMechLackText({ error: cause })}`] : []),
+            again,
+          ],
         },
       ]),
     ...(unread === null
@@ -363,17 +367,13 @@ const asGoneTreeNodes = (
           {
             text: 'what worktrees that are gone left was taken away, and systemd did not read that yet',
             below: [
-              `found = ${asLineOf(unread)}`,
+              `found = ${asMechLackText({ error: unread })}`,
               'no harm comes of it, since each of their slices was stopped',
             ],
           },
         ]),
   ];
 };
-
-/** an error's own first line: what is below it is for whoever has the code open */
-const asLineOf = (error: Error | null): string =>
-  error?.message.split('\n')[0] ?? 'no cause was given';
 
 const asTriggOfStep = (
   step: MechTriggStep,

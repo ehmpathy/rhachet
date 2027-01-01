@@ -46,7 +46,7 @@ export const setMechKeeperBreachRecorded = async (
     breach.kind === 'strike'
       ? { strike: asBreachOfBox({ breach, box }) }
       : { cause: breach.cause };
-  const struck = 'strike' in why ? why.strike : null;
+  const struck = why.strike ?? null;
   const asRecord = (): MechKeeperStopRecord => {
     const use = getOneMechBoxUse({ node: join(context.root, box.node) });
     return {

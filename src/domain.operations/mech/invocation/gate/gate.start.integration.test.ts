@@ -284,6 +284,9 @@ describe('mech.gate start', () => {
         const next = await gate.invoke({ does: 'exit 0' });
         expect(next).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });
         expect((await said).verdicts).toEqual(['began']);
+
+        // its settler is one that no start waits on
+        await getUntilSo(() => gate.getAllFiles().length === 0);
         expectGone(gate);
       });
     });

@@ -163,21 +163,39 @@ exports[`roles.triggs.socks.acceptance given: [case3] two roles that read one so
       ├─ for the tree · 4 events, 0 kept, 1 failed · kept = <size> of MiB 10
       └─ gh:3 · review · for the tree
          ├─ git.review · served · wall <span> · <age> ago
-         └─ a trigg that is gone · failed · trigg-gone
+         └─ a trigg that is gone · failed · its trigg is gone
 "
 `;
 
 exports[`roles.triggs.socks.acceptance given: [case6] a sock that is taken out as events wait when: [t0] an init leaves socks out then: each reads failed, is told, and a new one is refused 1`] = `
 "⚡ 1 sock with events that failed
    └─ sock://github.events · a trigg that is gone · for the tree · 2 events failed
-      ├─ the last one's why = trigg-gone
+      ├─ the last one's why = its trigg is gone
       ├─ events = gh:1, gh:2
-      ├─ fix: cure that first, and only then run them once more, with
+      ├─ fix: run rhx init --mechs socks, and only then run them once more, with
       │  └─ rhx set sock://github.events --status failed --again
       └─ be told of them no more, with
          └─ rhx del sock://github.events --status failed
 🪝 brain.hooks.dispatch skipped \`./node_modules/.bin/rhachet roles cost --all --when hook.onStop\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.triggs.socks.acceptance given: [case6] a sock that is taken out as events wait when: [t0] an init leaves socks out then: what the stop prints, run too soon, is refused 1`] = `
+"
+✋ ConstraintError: 2 events can't run here now, so none is owed once more
+
+{
+  "hint": "install what would have them: rhx init --mechs socks ; then run this again",
+  "sock": "sock://github.events",
+  "not installed yet": [
+    "gh:1",
+    "gh:2"
+  ]
+}
+
+[args] set,sock://github.events,--status,failed,--again
+
 "
 `;
 
@@ -215,7 +233,7 @@ exports[`roles.triggs.socks.acceptance given: [case8] events that wait for longe
 "⚡ 1 sock with events that no one has served
    └─ sock://github.events · git.review · for the tree · 1 event not served
       ├─ the oldest came at __TIMESTAMP__
-      ├─ the last one's why = role-full
+      ├─ the last one's why = its role is full
       ├─ its role's width, \`budget.sum\` of its mech.yml, is full, by 1 invocation, the oldest since __TIMESTAMP__
       ├─ it is asked again as one of these ends
       └─ more room = raise that width, and only then run rhx init
