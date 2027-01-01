@@ -10,5 +10,6 @@
 | F6 | live brain answers are asserted by a marker, not snapped; the suites run on a named flag | clean | ruled — stands | 65% |
 | F7 | the no-render journey is proved by the zero-roles init and a live plain claude | clean | ruled — stands | 70% |
 | F8 | the no-roles init message is extant output; its snapshot pins today's text | clean | open | 70% |
+| F9 | a snapshot that needs a funded key is proved by the next funded run | clean | open | 60% |
 
 entries: `inventory.of=fulcrums.case=F$n-$slug.md`, one per entry.
