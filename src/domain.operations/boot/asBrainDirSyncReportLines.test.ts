@@ -18,6 +18,12 @@ const genRender = (
   bootMdPath: `/repo/${REPO_ACTOR_BRAIN_DIR_REL}/boot.md`,
   stats: { ...BOOT_STATS_ZERO, roles: 2, chars: 4096 },
   agentsMdReset: false,
+  brainFile: {
+    label: 'agents/ambient.md',
+    lines: [],
+    linesOnBootChange: [],
+    isNews: false,
+  },
   bootMdCreated: false,
   bootMdChanged: false,
   drift: null,
@@ -533,5 +539,97 @@ describe('asBrainDirSyncReportLines', () => {
         );
       },
     );
+  });
+
+  given('[case11] the agent a plain claude boots from', () => {
+    const asLines = (input: Partial<BrainDirBootRender>) =>
+      asBrainDirSyncReportLines({
+        render: genRender(input),
+        symlink: genSymlink({ effect: 'FOUND' }),
+        settingsReplaced: [],
+        excludesDropped: [],
+        repoActorBrainDirRel: REPO_ACTOR_BRAIN_DIR_REL,
+        isManifestRepo: false,
+      });
+
+    when('[t0] the agent file was created by this render', () => {
+      const lines = asLines({
+        brainFile: {
+          label: 'agents/ambient.md',
+          lines: ['created — a plain claude boots from this'],
+          linesOnBootChange: [],
+          isNews: true,
+        },
+      });
+      then('it is news: the tree names the file and what it does', () => {
+        expect(lines).toContain('   └─ agents/ambient.md');
+        expect(lines).toContain(
+          '      └─ created — a plain claude boots from this',
+        );
+        expect(lines).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] the last ambient role left, so the file was dropped', () => {
+      const lines = asLines({
+        brainFile: {
+          label: 'agents/ambient.md',
+          lines: ['dropped — no ambient role is left'],
+          linesOnBootChange: [],
+          isNews: true,
+        },
+      });
+      then('it is news: the drop is never silent', () => {
+        expect(lines).toContain('      └─ dropped — no ambient role is left');
+        expect(lines).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] the agent file changed, with no other news', () => {
+      const lines = asLines({
+        brainFile: {
+          label: 'agents/ambient.md',
+          lines: [],
+          linesOnBootChange: ['upgraded — the boot changed'],
+          isNews: false,
+        },
+      });
+      then('no tree prints — a brief edit alone is no news', () => {
+        expect(lines).toEqual([]);
+      });
+    });
+
+    when('[t4] the render replaced an agent of the human', () => {
+      const lines = asLines({
+        brainFile: {
+          label: 'agents/ambient.md',
+          lines: [
+            'agent reviewer replaced by ambient',
+            'rhachet owns the agent key while roles exist',
+            'to use yours for one session, run',
+            'claude --agent reviewer',
+          ],
+          linesOnBootChange: [],
+          isNews: true,
+        },
+      });
+      then(
+        'it is news: the tree names the value and the flag that brings it back',
+        () => {
+          expect(lines.join('\n')).toContain(
+            'agent reviewer replaced by ambient',
+          );
+          expect(lines.join('\n')).toContain('claude --agent reviewer');
+          expect(lines).toMatchSnapshot();
+        },
+      );
+    });
+
+    when('[t3] the agent file is unchanged', () => {
+      const lines = asLines({});
+      then('no tree prints', () => {
+        expect(lines).toEqual([]);
+      });
+    });
   });
 });

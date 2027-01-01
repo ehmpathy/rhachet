@@ -20,6 +20,7 @@ import { getActorsManifest } from '@src/domain.operations/actor/manifest/getActo
 import { getOneActorExpandedOfRepo } from '@src/domain.operations/actor/manifest/getOneActorExpandedOfRepo';
 import type { BrainDirBootFailure } from '@src/domain.operations/boot/BrainDirBootRender';
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
+import { setClaudeAgentFileOfActor } from '@src/domain.operations/brains/setClaudeAgentFileOfActor';
 import { asActorFormEnrollment } from '@src/domain.operations/enroll/asActorFormEnrollment';
 import {
   asDeltaActorOutcomes,
@@ -232,26 +233,36 @@ const getOneDeclaredActorOutcome = async (
     });
     // a re-derived actor's render returns each content defect it set aside; the caller names
     //   them on its one receipt, in actor order
+    const brainDir = getBrainOndiskDir({
+      actorDir: getActorOndiskDir({
+        repoPath: actor.repoPath,
+        exid: actor.exid,
+      }),
+    });
+    const refs = asRoleRefsForEnrolledSlugs({
+      actorExid: actor.exid,
+      slugs: rolesNext,
+      refsLinked: input.refsLinked,
+    });
     const render = input.isRepoActor
       ? null
       : await setBrainDirBoot(
           {
-            brainDir: getBrainOndiskDir({
-              actorDir: getActorOndiskDir({
-                repoPath: actor.repoPath,
-                exid: actor.exid,
-              }),
-            }),
-            roles: asRoleRefsForEnrolledSlugs({
-              actorExid: actor.exid,
-              slugs: rolesNext,
-              refsLinked: input.refsLinked,
-            }),
+            brainDir,
+            roles: refs,
             repoPath: actor.repoPath,
             scope: { kind: 'actor', actorExid: actor.exid },
           },
           context,
         );
+    // hand the brain its boot, in its own format, as every actor dir has it
+    if (render)
+      await setClaudeAgentFileOfActor({
+        repoPath: actor.repoPath,
+        brainDir,
+        actorExid: actor.exid,
+        hasRoles: refs.length > 0,
+      });
     await setActorOndiskManifestRoles({ actor, roles: rolesNext });
     return {
       outcome: {

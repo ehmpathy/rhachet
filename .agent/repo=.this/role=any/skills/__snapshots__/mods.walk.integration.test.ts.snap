@@ -85,8 +85,10 @@ $ rhx init --roles surfer lifeguard
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 2 roles
+   ├─ boot.md
+   │  └─ created — 2 roles
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

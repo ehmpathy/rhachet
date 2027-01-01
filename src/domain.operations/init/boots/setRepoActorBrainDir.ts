@@ -10,6 +10,7 @@ import { BRAIN_DIR_BOOT_FILENAMES } from '@src/domain.operations/boot/constants'
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
 import { CLAUDE_SETTINGS_FILENAMES } from '@src/domain.operations/brains/claudeCodeSettings';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { setClaudeAgentFileOfActor } from '@src/domain.operations/brains/setClaudeAgentFileOfActor';
 import { getRepoAmbientRoleFoci } from '@src/domain.operations/roles/focus/ambient/getRepoAmbientRoleFoci';
 import { asRoleRefsAtFocus } from '@src/domain.operations/roles/focus/asRoleRefsAtFocus';
 import { asTextWithLinesConverged } from '@src/infra/asTextWithLinesConverged';
@@ -107,18 +108,28 @@ export const setRepoActorBrainDir = async (
   // render the corpus, each ambient role at its recorded focus; a throw here stops the
   //   sync before the link
   const foci = getRepoAmbientRoleFoci({ repoPath: input.repoPath });
-  const render = await setBrainDirBoot(
+  const rolesAmbient = asRoleRefsAtFocus({ refs: input.refsLinked, foci });
+  const actorExid = getOneRepoActorExid({ repoPath: input.repoPath });
+  const renderOfBoot = await setBrainDirBoot(
     {
       brainDir: repoActorBrainDir,
-      roles: asRoleRefsAtFocus({ refs: input.refsLinked, foci }),
+      roles: rolesAmbient,
       repoPath: input.repoPath,
-      scope: {
-        kind: 'repo',
-        actorExid: getOneRepoActorExid({ repoPath: input.repoPath }),
-      },
+      scope: { kind: 'repo', actorExid },
     },
     context,
   );
+
+  // hand the brain its boot, in its own format: a plain claude is a session of the repo actor
+  const render = {
+    ...renderOfBoot,
+    brainFile: await setClaudeAgentFileOfActor({
+      repoPath: input.repoPath,
+      brainDir: repoActorBrainDir,
+      actorExid,
+      hasRoles: rolesAmbient.length > 0,
+    }),
+  };
 
   // link <repo>/.claude to the rendered dir, and findsert the settings layout: the grove
   //   arrows and settings.of.repo.json; a real file at an arrow name is replaced, never merged

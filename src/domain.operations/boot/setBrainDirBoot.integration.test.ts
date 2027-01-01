@@ -4,8 +4,15 @@ import { getError, given, then, when } from 'test-fns';
 import { genSampleRepoWithRoles } from '@src/.test/assets/genSampleRepoWithRoles';
 import { genSampleRepoWithSubjects } from '@src/.test/assets/genSampleRepoWithSubjects';
 import { ContextCli } from '@src/domain.objects/ContextCli';
+import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 
-import { mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { genCloneBoot } from './genCloneBoot';
 import { BOOT_CACHE_BOUNDARY_LINE } from './getOneBootCacheBoundary';
@@ -62,6 +69,31 @@ describe('setBrainDirBoot', () => {
             'AGENTS.md',
           );
           expect(bootMd).toMatchSnapshot();
+        },
+      );
+
+      then(
+        'the render knows naught of a brain: no file of a brain, no key, in any actor dir',
+        async () => {
+          const repoPath = genRepoWithRoles({ slug: 'setBrainDirBoot-c1t0c' });
+          const brainDir = join(
+            getOneRepoActorOndiskDir({ repoPath }),
+            'brain',
+            '.claude',
+          );
+
+          const render = await setBrainDirBootOfRepo({
+            brainDir,
+            roles: ROLES,
+            repoPath,
+            scope: { kind: 'repo', actorExid: 'repo=ambient' },
+          });
+
+          expect(render.brainFile).toEqual(null);
+          expect(existsSync(join(brainDir, 'agents'))).toEqual(false);
+          expect(existsSync(join(brainDir, 'settings.of.repo.json'))).toEqual(
+            false,
+          );
         },
       );
 

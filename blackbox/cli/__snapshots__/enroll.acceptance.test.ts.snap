@@ -252,6 +252,12 @@ exports[`rhx enroll --roles (acceptance) given: [case2] the POSITIVE regression 
     "commit": "",
     "pr": ""
   },
+  "agent": "2e77f741",
+  "permissions": {
+    "deny": [
+      "Agent(2e77f741)"
+    ]
+  },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
     "**/.claude/CLAUDE.md",
@@ -305,6 +311,12 @@ exports[`rhx enroll --roles (acceptance) given: [case2b] the PRIMARY journey —
           }
         ]
       }
+    ]
+  },
+  "agent": "ambient",
+  "permissions": {
+    "deny": [
+      "Agent(ambient)"
     ]
   },
   "attribution": {
@@ -545,6 +557,7 @@ exports[`rhx enroll --roles (acceptance) given: [case2f] a committed repo actor 
   "permissions": {
     "allow": "<some allow entries>",
     "deny": [
+      "Agent(ambient)",
       "Bash(bash:*)",
       "Bash(cd:*)",
       "Bash(find:*)",
@@ -689,6 +702,7 @@ exports[`rhx enroll --roles (acceptance) given: [case2f] a committed repo actor 
     "command": "node -e \\"import('rhachet-roles-bhrain/cli/route.status.line').then(m => m.routeStatusLine())\\"",
     "padding": 0
   },
+  "agent": "ambient",
   "attribution": {
     "commit": "",
     "pr": ""
@@ -744,6 +758,12 @@ exports[`rhx enroll --roles (acceptance) given: [case3] positive replace — bar
     "commit": "",
     "pr": ""
   },
+  "agent": "8967acd9",
+  "permissions": {
+    "deny": [
+      "Agent(8967acd9)"
+    ]
+  },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
     "**/.claude/CLAUDE.md",
@@ -790,6 +810,12 @@ exports[`rhx enroll --roles (acceptance) given: [case4] positive add — \`+arch
       }
     ]
   },
+  "agent": "ambient",
+  "permissions": {
+    "deny": [
+      "Agent(ambient)"
+    ]
+  },
   "attribution": {
     "commit": "",
     "pr": ""
@@ -834,6 +860,12 @@ exports[`rhx enroll --roles (acceptance) given: [case5] positive mixed — \`-dr
     "commit": "",
     "pr": ""
   },
+  "agent": "cebf7df7",
+  "permissions": {
+    "deny": [
+      "Agent(cebf7df7)"
+    ]
+  },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
     "**/.claude/CLAUDE.md",
@@ -873,6 +905,12 @@ exports[`rhx enroll --roles (acceptance) given: [case6] positive mixed — \`"-d
   "attribution": {
     "commit": "",
     "pr": ""
+  },
+  "agent": "cebf7df7",
+  "permissions": {
+    "deny": [
+      "Agent(cebf7df7)"
+    ]
   },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
@@ -914,6 +952,12 @@ exports[`rhx enroll --roles (acceptance) given: [case7] the \`-r\` short alias r
     "commit": "",
     "pr": ""
   },
+  "agent": "2e77f741",
+  "permissions": {
+    "deny": [
+      "Agent(2e77f741)"
+    ]
+  },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
     "**/.claude/CLAUDE.md",
@@ -954,6 +998,12 @@ exports[`rhx enroll --roles (acceptance) given: [case7b] a bare role delta after
     "commit": "",
     "pr": ""
   },
+  "agent": "2e77f741",
+  "permissions": {
+    "deny": [
+      "Agent(2e77f741)"
+    ]
+  },
   "claudeMdExcludes": [
     "**/.claude/AGENTS.md",
     "**/.claude/CLAUDE.md",
@@ -989,6 +1039,12 @@ exports[`rhx enroll --roles (acceptance) given: [case7c] a delta actor re-derive
   "attribution": {
     "commit": "",
     "pr": ""
+  },
+  "agent": "692c8604",
+  "permissions": {
+    "deny": [
+      "Agent(692c8604)"
+    ]
   }
 }
 "

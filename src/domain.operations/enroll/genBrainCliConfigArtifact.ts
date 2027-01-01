@@ -4,6 +4,9 @@ import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrai
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { getActorsManifest } from '@src/domain.operations/actor/manifest/getActorsManifest';
+import { asClaudeAgentName } from '@src/domain.operations/brains/asClaudeAgentName';
+import { asSettingsWithClaudeAgent } from '@src/domain.operations/brains/asSettingsWithClaudeAgent';
+import { asSettingsWithoutClaudeAgent } from '@src/domain.operations/brains/asSettingsWithoutClaudeAgent';
 import {
   CLAUDE_SETTINGS_FILENAMES,
   type ClaudeCodeSettings,
@@ -88,6 +91,7 @@ export const genBrainCliConfigArtifact = async (input: {
   const withinLocks = () =>
     setActorSettingsRepoWithinLock({
       enrollment,
+      exid: input.exid,
       repoPath,
       repoActorBrainDir,
       actorBrainDir,
@@ -120,6 +124,7 @@ export const genBrainCliConfigArtifact = async (input: {
  */
 const setActorSettingsRepoWithinLock = async (input: {
   enrollment: BrainCliEnrollmentManifest;
+  exid: string;
   repoPath: string;
   repoActorBrainDir: string;
   actorBrainDir: string;
@@ -129,6 +134,7 @@ const setActorSettingsRepoWithinLock = async (input: {
 }): Promise<{ configPath: string }> => {
   const {
     enrollment,
+    exid,
     repoPath,
     repoActorBrainDir,
     actorBrainDir,
@@ -173,9 +179,27 @@ const setActorSettingsRepoWithinLock = async (input: {
   });
 
   // empty claude's commit + pr attribution, so no clone is told to add a trailer or footer
-  const settings = asSettingsWithAttributionOff({
+  const settingsWithAttributionOff = asSettingsWithAttributionOff({
     settings: settingsWithoutCloneEnv,
   });
+
+  // the keys that name a boot file are the actor's own, never copied from the repo actor's: the
+  //   repo actor's name goes, and this actor's own name comes in while it has roles. the repo
+  //   actor is its own source, so its keys stand as its op wrote them
+  const settingsWithoutRepoActorAgent = asSettingsWithoutClaudeAgent({
+    settings: settingsWithAttributionOff,
+    name: asClaudeAgentName({
+      actorExid: getOneRepoActorExid({ repoPath }),
+    }),
+  });
+  const settings = isRepoActor
+    ? settingsWithAttributionOff
+    : enrollment.roles.length > 0
+      ? asSettingsWithClaudeAgent({
+          settings: settingsWithoutRepoActorAgent,
+          name: asClaudeAgentName({ actorExid: exid }),
+        })
+      : settingsWithoutRepoActorAgent;
 
   // exclude every brain dir door, the actor's own too: a clone boots from its system prompt
   //   and reads its drift from its clone boot dir, so a door would load the boot twice

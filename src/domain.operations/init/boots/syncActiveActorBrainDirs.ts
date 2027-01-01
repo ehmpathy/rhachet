@@ -13,6 +13,7 @@ import type {
   BrainDirBootRender,
 } from '@src/domain.operations/boot/BrainDirBootRender';
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
+import { setClaudeAgentFileOfActor } from '@src/domain.operations/brains/setClaudeAgentFileOfActor';
 import { getOneIsActorActive } from '@src/domain.operations/clone/getOneIsActorActive';
 import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 
@@ -126,20 +127,32 @@ const setActiveActorBrainDirBoot = async (
     slugs: input.actor.roles,
     refsLinked: input.refsLinked,
   });
-  return setBrainDirBoot(
+  const brainDir = getBrainOndiskDir({
+    actorDir: getActorOndiskDir({
+      repoPath: input.actor.repoPath,
+      exid: input.actor.exid,
+    }),
+  });
+  const renderOfBoot = await setBrainDirBoot(
     {
-      brainDir: getBrainOndiskDir({
-        actorDir: getActorOndiskDir({
-          repoPath: input.actor.repoPath,
-          exid: input.actor.exid,
-        }),
-      }),
+      brainDir,
       roles: refs,
       repoPath: input.actor.repoPath,
       scope: { kind: 'actor', actorExid: input.actor.exid },
     },
     context,
   );
+
+  // hand the brain its boot, in its own format, as the repo actor's dir has it
+  return {
+    ...renderOfBoot,
+    brainFile: await setClaudeAgentFileOfActor({
+      repoPath: input.actor.repoPath,
+      brainDir,
+      actorExid: input.actor.exid,
+      hasRoles: refs.length > 0,
+    }),
+  };
 };
 
 /**

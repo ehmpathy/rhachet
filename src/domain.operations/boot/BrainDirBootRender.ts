@@ -13,6 +13,22 @@ export type BrainDirBootScope =
   | { kind: 'actors' };
 
 /**
+ * .what = a brain's own boot file in a brain dir, as the words a census line prints of it
+ * .why = the census line prints these as they come, so the generic core knows no brain's ways:
+ *   the op on the brain's side says its own words
+ */
+export type BrainDirBrainFile = {
+  /** the branch label, where the file lands */
+  label: string;
+  /** the lines under the label */
+  lines: string[];
+  /** lines that ride along only where the `boot.md` group prints, since the boot changed */
+  linesOnBootChange: string[];
+  /** true where the lines are news by themselves */
+  isNews: boolean;
+};
+
+/**
  * .what = one corpus written into one brain dir
  * .why = init, upgrade, roles link and enroll each print one census line per render
  */
@@ -21,6 +37,13 @@ export type BrainDirBootRender = {
   bootMdPath: string;
   stats: BootStats;
   agentsMdReset: boolean;
+  /**
+   * .what = what a brain did with this boot in its own format, by a file beside `boot.md`
+   * .why = the census line names it beside `boot.md`, so a human sees a plain session's boot land
+   * .note = null from `setBrainDirBoot`, which knows naught of a brain's own ways; the caller
+   *   that hands the brain its boot sets it (`setClaudeAgentFileOfActor` for claude)
+   */
+  brainFile: BrainDirBrainFile | null;
   /**
    * .what = true where this render WROTE boot.md for the first time
    * .why = "created" and "upgraded" are different facts to a human: one says a brain

@@ -89,6 +89,22 @@ export const asBrainDirSyncReportLines = (input: {
       rows: [corpusRow],
     });
 
+  // the file the brain takes this boot up by, named where it lands or goes
+  //   .note = a re-render with new bytes rides along only where the boot.md group prints
+  const brainFile = render.brainFile;
+  const brainFileLines =
+    brainFile === null
+      ? []
+      : [
+          ...(render.bootMdChanged || isDriftNews
+            ? brainFile.linesOnBootChange
+            : []),
+          ...brainFile.lines,
+        ];
+  if (brainFile !== null && brainFileLines.length)
+    groups.push({ label: brainFile.label, rows: brainFileLines });
+  const isNewsOfBrainFile = brainFile !== null && brainFile.isNews;
+
   // a reset is never silent (S11): the human's hand edits were dropped, and they learn
   //   it here rather than by a later diff
   if (render.agentsMdReset)
@@ -127,7 +143,11 @@ export const asBrainDirSyncReportLines = (input: {
   const isNewsOfCorpus =
     render.bootMdCreated || (isManifestRepo && render.bootMdChanged);
   const isNews =
-    hasLayoutNews || isNewsOfCorpus || render.agentsMdReset || isDriftNews;
+    hasLayoutNews ||
+    isNewsOfCorpus ||
+    isNewsOfBrainFile ||
+    render.agentsMdReset ||
+    isDriftNews;
   if (!isNews) return [];
 
   return [

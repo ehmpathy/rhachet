@@ -235,6 +235,44 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 }
 `;
 
+exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t8.1] a git clone of the tree; claude -p; rhx init; claude -p then: the fresh clone\`s first launches are locked 1`] = `
+{
+  "after": {
+    "sentinels": [
+      "sntlglasserhead__NONCE__",
+      "sntlglassertail__NONCE__",
+      "sntlroot__NONCE__",
+      "sntlsanderhead__NONCE__",
+      "sntlsandertail__NONCE__",
+      "sntlshaperhead__NONCE__",
+      "sntlshapernew__NONCE__",
+      "sntlshapertail__NONCE__",
+    ],
+    "status": 0,
+  },
+  "before": {
+    "sentinels": [
+      "sntlroot__NONCE__",
+    ],
+    "status": 0,
+  },
+}
+`;
+
+exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t8.1] a git clone of the tree; claude -p; rhx init; claude -p then: the init stdout between the launches is locked as its own string 1`] = `
+"🧠 brain://repo=ambient
+   ├─ boot.md
+   │  └─ created — 3 roles
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+"
+`;
+
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t8] the journey is complete then: the addable tree of the brain dirs is locked 1`] = `
 [
   ".agent/.actors/.gitignore",

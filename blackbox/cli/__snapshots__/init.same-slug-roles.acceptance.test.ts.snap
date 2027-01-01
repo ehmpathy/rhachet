@@ -39,8 +39,10 @@ exports[`rhachet init — two repos that ship one role slug given: [case1] alpha
 ✨ 2 role(s) initialized
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 2 roles
+   ├─ boot.md
+   │  └─ created — 2 roles
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

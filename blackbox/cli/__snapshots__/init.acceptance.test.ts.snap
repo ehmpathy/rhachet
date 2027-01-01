@@ -26,8 +26,10 @@ exports[`rhachet init given: [case4] repo with rhachet-roles packages installed 
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

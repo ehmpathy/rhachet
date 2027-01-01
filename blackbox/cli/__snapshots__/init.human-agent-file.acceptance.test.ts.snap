@@ -1,0 +1,56 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`a file of the human own under agents/, by the name of the repo actor given: [case1] a repo with a role, and the human file in place before init when: [t0] rhx init runs then: it exits 0, and the report says the file is kept 1`] = `
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=ehmpathy/role=architect
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=ehmpathy/readme.md
+   │  ├─ + .agent/repo=ehmpathy/.gitignore
+   │  ├─ + .agent/repo=ehmpathy/role=architect/readme.md
+   │  ├─ + .agent/repo=ehmpathy/role=architect/boot.yml
+   │  └─ + .agent/repo=ehmpathy/role=architect/briefs
+   └─ stats
+      └─ 249 brief(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🧠 brain://repo=ambient
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      ├─ kept — it is a file of yours
+      ├─ no agent key points at it
+      ├─ to boot a plain claude from the actor,
+      ├─ move your file to another name, then run
+      └─ rhx init
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`a file of the human own under agents/, by the name of the repo actor given: [case1] a repo with a role, and the human file in place before init when: [t1] a bare rhx enroll runs after it then: one receipt says the file is kept 1`] = `
+"👉 agents/ambient.md is a file of yours
+   ├─ it is kept, and no agent key points at it
+   ├─ a plain claude boots no roles until it has another name
+   ├─ to give it one, move your file, then run
+   └─ rhx init
+ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
+ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
+
+😶 clone enrolled
+   ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
+   └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
+
+"
+`;

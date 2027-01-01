@@ -112,10 +112,12 @@ export const setBrainDirBoot = async (
     brainDir: input.brainDir,
   });
 
+  // the actor of this brain dir; null for a brain dir outside the actor layout
+  const actorDir = getActorOndiskDirOfBrainDir({ brainDir: input.brainDir });
+
   // carry the new boot to every live clone of the actor, as the drift beside its clone boot.
   //   the sweep and its delta load here, on demand: a `--help` or a render-free call never
   //   reaches them (`rule.require.thinnest-import-path`)
-  const actorDir = getActorOndiskDirOfBrainDir({ brainDir: input.brainDir });
   const drift =
     actorDir === null
       ? null
@@ -132,6 +134,7 @@ export const setBrainDirBoot = async (
     bootMdPath,
     stats: corpus.stats,
     agentsMdReset,
+    brainFile: null,
     bootMdCreated,
     bootMdChanged,
     drift,

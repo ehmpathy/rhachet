@@ -39,6 +39,7 @@ import { assertBrainAuthNotDead } from '@src/domain.operations/brain/auth/assert
 import { getBrainAuthPath } from '@src/domain.operations/brain/auth/getBrainAuthPath';
 import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
 import { isCloneStopSweepArmed } from '@src/domain.operations/brains/isCloneStopSweepArmed';
+import { setClaudeAgentFileOfActor } from '@src/domain.operations/brains/setClaudeAgentFileOfActor';
 import { asCloneAccrualWarnLine } from '@src/domain.operations/clone/asCloneAccrualWarnLine';
 import { asCloneAddressFromHandoff } from '@src/domain.operations/clone/asCloneAddressFromHandoff';
 import { asCloneBootEnrolledLine } from '@src/domain.operations/clone/asCloneBootEnrolledLine';
@@ -759,6 +760,17 @@ const performEnroll = async (input: {
     },
     contextRepo,
   );
+
+  // hand the brain its boot, in its own format, as every actor dir has it: a clone of this actor
+  //   boots from its flag, and the file serves a plain session of the repo actor
+  //   a file of a human's at that name is set aside, and says so in one receipt: the clone is still born
+  const brainFile = await setClaudeAgentFileOfActor({
+    repoPath,
+    brainDir,
+    actorExid: exid,
+    hasRoles: refsEnrolled.length > 0,
+  });
+  if (brainFile.receipt) console.error(brainFile.receipt);
 
   // a drift the render could not write is said aloud: that live clone keeps a stale drift. the
   //   spawn still proceeds, since this clone boots its own fresh clone boot

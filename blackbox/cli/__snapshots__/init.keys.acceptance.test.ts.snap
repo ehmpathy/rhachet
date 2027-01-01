@@ -31,8 +31,10 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -116,8 +118,10 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
    └─ created .agent/keyrack.yml
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

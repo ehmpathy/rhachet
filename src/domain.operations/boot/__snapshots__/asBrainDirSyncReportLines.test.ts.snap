@@ -126,3 +126,30 @@ exports[`asBrainDirSyncReportLines given: [case10] a replaced settings file besi
   "      └─ upgraded — 2 roles",
 ]
 `;
+
+exports[`asBrainDirSyncReportLines given: [case11] the agent a plain claude boots from when: [t0] the agent file was created by this render then: it is news: the tree names the file and what it does 1`] = `
+[
+  "🧠 brain://repo=ambient",
+  "   └─ agents/ambient.md",
+  "      └─ created — a plain claude boots from this",
+]
+`;
+
+exports[`asBrainDirSyncReportLines given: [case11] the agent a plain claude boots from when: [t1] the last ambient role left, so the file was dropped then: it is news: the drop is never silent 1`] = `
+[
+  "🧠 brain://repo=ambient",
+  "   └─ agents/ambient.md",
+  "      └─ dropped — no ambient role is left",
+]
+`;
+
+exports[`asBrainDirSyncReportLines given: [case11] the agent a plain claude boots from when: [t4] the render replaced an agent of the human then: it is news: the tree names the value and the flag that brings it back 1`] = `
+[
+  "🧠 brain://repo=ambient",
+  "   └─ agents/ambient.md",
+  "      ├─ agent reviewer replaced by ambient",
+  "      ├─ rhachet owns the agent key while roles exist",
+  "      ├─ to use yours for one session, run",
+  "      └─ claude --agent reviewer",
+]
+`;

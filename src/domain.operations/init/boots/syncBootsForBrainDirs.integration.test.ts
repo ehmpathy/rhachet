@@ -200,8 +200,11 @@ describe('syncBootsForBrainDirs', () => {
               'utf8',
             ),
           );
+          // the excludes, and the two keys of the ambient agent; the moved file's own keys are absent
           expect(settingsOfRepo).toEqual({
+            agent: 'ambient',
             claudeMdExcludes: getClaudeMdExcludesList(),
+            permissions: { deny: ['Agent(ambient)'] },
           });
           expect(
             lstatSync(

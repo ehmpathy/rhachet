@@ -486,8 +486,10 @@ exports[`hook dispatcher (one process per claude event) given: [case4] a role wh
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 🔭 search for linked roles with hooks...
    └─ test/tester
@@ -621,8 +623,10 @@ exports[`hook dispatcher (one process per claude event) given: [case6] a repo wh
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 🔭 search for linked roles with hooks...
 

@@ -575,6 +575,7 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
         const block = asStdoutBlock({ stdout: run.stdout, header: '🧠 brain://slug=crew' });
         expect(block.startsWith('🧠 brain://slug=crew')).toEqual(true);
         expect(block).toContain('changed — now 1 role');
+        expect(block).toContain('agents/crew.md');
         expect(asSnapshotSafe(block)).toMatchSnapshot();
       });
     });

@@ -9,6 +9,8 @@ exports[`init role delta → a delta actor with a live clone (acceptance) given:
 🧠 brain://hash=692c8604
    ├─ boot.md
    │  └─ upgraded — 1 role
+   ├─ agents/692c8604.md
+   │  └─ upgraded — the boot changed
    └─ drift
       └─ 1 clone had its drift file updated to this boot; it loads that file at its next compaction
 

@@ -142,8 +142,10 @@ describe('genBrainCliConfigArtifact', () => {
       then('keeps the permissions of the repo actor', async () => {
         const content = await fs.readFile(result.configPath, 'utf-8');
         const settings: ClaudeCodeSettings = JSON.parse(content);
+        // the actor's own deny joins the permissions of the repo actor, as every actor dir has it
         expect(settings.permissions).toEqual({
           allow: ['Bash(npm run build)'],
+          deny: ['Agent(abc12345)'],
         });
       });
 
@@ -631,7 +633,10 @@ describe('genBrainCliConfigArtifact', () => {
 
       then('the derived keys hold their values; attribution is off', () => {
         const settings = JSON.parse(result.bytes) as ClaudeCodeSettings;
-        expect(settings.permissions).toEqual(settingsSource.permissions);
+        expect(settings.permissions).toEqual({
+          ...(settingsSource.permissions ?? {}),
+          deny: ['Agent(abc12345)'],
+        });
         expect(settings.env).toEqual(settingsSource.env);
         expect(settings.model).toEqual('haiku');
         expect(settings.hooks).toEqual(settingsSource.hooks);
@@ -833,6 +838,64 @@ describe('genBrainCliConfigArtifact', () => {
         expect(JSON.parse(content).claudeMdExcludes).toEqual(
           getClaudeMdExcludesList(),
         );
+      });
+    });
+  });
+
+  given('[case13] a repo whose repo actor names the ambient agent', () => {
+    const scene = useBeforeAll(async () => {
+      const repoPath = await createTestRepo({
+        agent: 'ambient',
+        permissions: { deny: ['Agent(ambient)'] },
+      });
+      return { repoPath };
+    });
+
+    when('[t0] a hash actor is enrolled', () => {
+      const result = useBeforeAll(async () =>
+        genBrainCliConfigArtifact({
+          enrollment: new BrainCliEnrollmentManifest({
+            brain: 'claude',
+            roles: ['mechanic'],
+          }),
+          exid: HASH_EXID,
+          repoPath: scene.repoPath,
+        }),
+      );
+
+      then(
+        'its settings carry its own agent key and deny, never the repo actor one',
+        async () => {
+          const written = JSON.parse(
+            await fs.readFile(result.configPath, 'utf-8'),
+          );
+          expect(written.agent).toEqual('abc12345');
+          expect(written.permissions?.deny ?? []).toContain('Agent(abc12345)');
+          expect(written.permissions?.deny ?? []).not.toContain(
+            'Agent(ambient)',
+          );
+        },
+      );
+    });
+
+    when('[t1] a hash actor with no roles is enrolled', () => {
+      const result = useBeforeAll(async () =>
+        genBrainCliConfigArtifact({
+          enrollment: new BrainCliEnrollmentManifest({
+            brain: 'claude',
+            roles: [],
+          }),
+          exid: HASH_EXID,
+          repoPath: scene.repoPath,
+        }),
+      );
+
+      then('its settings carry no agent key and no deny at all', async () => {
+        const written = JSON.parse(
+          await fs.readFile(result.configPath, 'utf-8'),
+        );
+        expect(written.agent).toBeUndefined();
+        expect(written.permissions?.deny ?? []).toEqual([]);
       });
     });
   });

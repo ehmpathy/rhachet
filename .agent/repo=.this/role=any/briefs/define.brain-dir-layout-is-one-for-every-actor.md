@@ -4,13 +4,14 @@
 > it is the repo actor's brain dir, `actor.via.repo=ambient/brain/.claude`, and `<repo>/.claude` is
 > only a symlink to it.**
 
-## .the layout — identical in every `.agent/.actors/<actor>/brain/.claude/`
+## .the layout — the same in every `.agent/.actors/<actor>/brain/.claude/`, bar `agents/`
 
 ```
 CLAUDE.md            -> AGENTS.md                  # the door claude reads
 AGENTS.md                                          # @boot.md
 boot.md                                            # REAL: this actor's roles, rendered
-settings.of.repo.json                                 # REAL: one dispatcher hook per event + permissions
+agents/ambient.md                                  # REAL: repo actor
+settings.of.repo.json                                 # REAL: hooks + permissions (+ `agent`)
 hooks.dispatch.manifest                               # REAL: this actor's roles' hook rules
 settings.json        -> settings.of.grove.json        # claude's fixed name → our clear name
 settings.of.grove.json  -> .home/.claude/settings.json            # the grove (the box); relative
@@ -20,7 +21,7 @@ keybindings.json     -> .home/.claude/keybindings.json # while the home file rea
 .home/.claude/keybindings.json -> <home>/.claude/keybindings.json
 ```
 
-three real files carry content: `boot.md`, `settings.of.repo.json` and `hooks.dispatch.manifest`.
+real files: `boot.md`, `settings.of.repo.json`, `hooks.dispatch.manifest`, `agents/ambient.md` (repo actor).
 every other name is an arrow (`.home` is a real dir: no link walks into the home). one
 `bin/hooks.dispatch.sh` per event runs every manifest rule of that event.
 a clone reads `settings.of.repo.json` via `--settings`; a plain `claude` via the local arrow.
@@ -59,8 +60,7 @@ no clone reads `settings.local.json`; only a plain `claude` does (`inventory.of=
 - an everyday `claude` (a bare enroll) is a clone of the repo actor — the ambient roles live there and only
   there (`term=ambient`)
 - trust is granted at enroll, to every actor: its `.claude.json` trusts the repo path and, in a worktree,
-  the main checkout (claude keys trust there). a blanket grant, so no clone meets the trust prompt — it
-  subsumes "inherit from the repo actor"
+  the main checkout (claude keys trust there), so no clone meets the trust prompt
 - 🔴 **one answer, rhachet's** (wisher, 2026-10-07). a real file where an arrow belongs (`settings.json`,
   `settings.of.grove.json`) is replaced by the arrow. its content is never merged into `settings.of.repo.json`
   and never kept aside; a `settings.forked.*.json` an earlier layout left is removed
@@ -69,7 +69,7 @@ no clone reads `settings.local.json`; only a plain `claude` does (`inventory.of=
   touches an extant one, and refuses a symlink or a dir at that name — in every actor dir. so a role init
   that adds a key (a permission allow) writes `settings.of.repo.json` by name and never creates it
   (`inventory.of=requirements.case=8`)
-- 🔴 `/model` or `/config` in a clone is NOT box-wide, and does not last (measured 2026-09-28). claude resolves `settings.json` one link, then renames a temp over `settings.of.grove.json` — a per-actor fork of the grove; the home file is untouched. it holds for that actor until the next layout findsert (`rhx init`, `rhx enroll`), which replaces the fork with the grove arrow. the choice is dropped, by design (wisher, 2026-09-28). in the repo actor's dir, `git status` shows it until then. ⇒ for a durable default, set it in `~/.claude/settings.json` (the box) or in a role's settings (the repo)
+- 🔴 `/model` or `/config` in a clone is NOT box-wide, and does not last (measured 2026-09-28). claude resolves `settings.json` one link, then renames a temp over `settings.of.grove.json` — a per-actor fork of the grove; the home file is untouched. it holds for that actor until the next layout findsert (`rhx init`, `rhx enroll`), which replaces the fork with the grove arrow. the choice is dropped, by design (wisher, 2026-09-28). ⇒ for a durable default, set it in `~/.claude/settings.json` (the box) or in a role's settings (the repo)
 
 ## .why one layout
 
@@ -85,8 +85,8 @@ no clone reads `settings.local.json`; only a plain `claude` does (`inventory.of=
 |---|---|
 | you write "the repo's brain dir" | 🔴 you mean the repo actor's brain dir. say so, or say `<repo>/.claude` for the reach path |
 | you draw a brain dir tree | draw one, and label the repo actor as one row of "which actor" |
-| you add a file to a brain dir | it goes in every actor's, or in none (`rule.forbid.brain-dir-layout-divergence`) |
-| the repo actor seems to need a file the others lack | the difference is a reach path or a content difference, never a layout one |
+| you add a file to a brain dir | every actor's, or none, bar `agents/ambient.md` (`rule.forbid.brain-dir-layout-divergence`) |
+| the repo actor seems to need a file the others lack | a reach path or content, never layout; the one layout file is `agents/ambient.md` |
 | you change what a brain dir name holds or points at | 🔴 list every reader (plain `claude`, clone, ide, ci) before and after — `rule.require.reader-table-before-a-shape-change` |
 
 .note = a repo from before this layout holds `actor.via.slug=.default` and a real `settings.json`; the next

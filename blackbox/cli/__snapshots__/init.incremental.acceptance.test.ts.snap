@@ -63,8 +63,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case1] an empty repo,
 ✨ 2 role(s) initialized
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 2 roles
+   ├─ boot.md
+   │  └─ created — 2 roles
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -235,8 +237,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case8] qualified incr
       └─ 249 brief(s)
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -278,6 +282,12 @@ exports[`rhx init --roles incremental (acceptance) given: [case11] remove the la
    │  └─ - ehmpathy/architect
    └─ untouched (0)
 
+🧠 brain://repo=ambient
+   ├─ boot.md
+   │  └─ upgraded — 0 roles
+   └─ agents/ambient.md
+      └─ dropped — no ambient role is left
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -317,8 +327,10 @@ exports[`rhx init --roles incremental (acceptance) given: [case13] duplicate add
       └─ 249 brief(s)
 
 🧠 brain://repo=ambient
-   └─ boot.md
-      └─ created — 1 role
+   ├─ boot.md
+   │  └─ created — 1 role
+   └─ agents/ambient.md
+      └─ created — a plain claude boots from this
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
