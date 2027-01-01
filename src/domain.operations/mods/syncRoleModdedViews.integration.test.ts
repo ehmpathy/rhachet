@@ -220,7 +220,8 @@ describe('syncRoleModdedViews', () => {
           expect(error).toBeInstanceOf(ConstraintError);
           expect(error.message).toContain('is stale');
           expect(JSON.stringify(error)).toContain('briefs/howto.paddle-out.md');
-          expect(JSON.stringify(error)).toContain('rhx init');
+          expect(JSON.stringify(error)).toContain('run rhx init');
+          expect(JSON.stringify(error)).not.toContain('--hooks');
         },
       );
 
@@ -407,7 +408,8 @@ describe('syncRoleModdedViews', () => {
           );
           expect(error).toBeInstanceOf(ConstraintError);
           expect(error.message).toContain('holds a file no link made');
-          expect(JSON.stringify(error)).toContain('rhx init');
+          expect(JSON.stringify(error)).toContain('run rhx init');
+          expect(JSON.stringify(error)).not.toContain('--hooks');
         },
       );
     });
@@ -447,7 +449,8 @@ describe('syncRoleModdedViews', () => {
           expect(error.message).not.toContain('refused it');
           expect(JSON.stringify(error)).toContain('notes.md');
           expect(JSON.stringify(error)).toContain('move the file out');
-          expect(JSON.stringify(error)).toContain('rhx init');
+          expect(JSON.stringify(error)).toContain('run rhx init');
+          expect(JSON.stringify(error)).not.toContain('--hooks');
         },
       );
     });
@@ -471,7 +474,8 @@ describe('syncRoleModdedViews', () => {
             'the mod changed after the last render refused it',
           );
           expect(error.message).not.toContain('holds a file no link made');
-          expect(JSON.stringify(error)).toContain('rhx init');
+          expect(JSON.stringify(error)).toContain('run rhx init');
+          expect(JSON.stringify(error)).not.toContain('--hooks');
         },
       );
     });

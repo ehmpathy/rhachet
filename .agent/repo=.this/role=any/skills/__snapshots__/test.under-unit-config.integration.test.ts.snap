@@ -88,58 +88,65 @@ Snapshots:   0 total
 Ran all test suites."
 `;
 
-exports[`test.under-unit-config given: [case5] a caller filters by test name when: [t0] --name matches only some of the tests in the file then: only the matched tests run; the rest are skipped 1`] = `
-"Test Suites: 1 passed, 1 total
-Tests:       1 skipped, 2 passed, 3 total
-Snapshots:   0 total
-Ran all test suites with tests matching "alpha"."
-`;
-
-exports[`test.under-unit-config given: [case6] a caller opts out of the open-handle wait when: [t0] --force-exit is passed then: the flag is accepted, and the tests run 1`] = `
-"Test Suites: 1 passed, 1 total
-Tests:       3 passed, 3 total
-Snapshots:   0 total
-Ran all test suites."
-`;
-
-exports[`test.under-unit-config given: [case7] the repo has no installed deps when: [t0] the skill runs from a checkout with no node_modules then: it refuses with exit 2 and names the install, never a bare shell fault 1`] = `
+exports[`test.under-unit-config given: [case5] the repo has no installed deps when: [t0] the skill runs from a checkout with no node_modules then: it refuses with exit 2 and names the install, never a bare shell fault 1`] = `
 "✋ ConstraintError: no jest bin at node_modules/.bin/jest; install the repo deps first (pnpm install)
    ├─ ran = rhx test.under-unit-config --file x.test.ts
    └─ see = rhx test.under-unit-config --help
 "
 `;
 
-exports[`test.under-unit-config given: [case8] a caller rewrites the snapshots of the files named when: [t0] --resnap is passed then: the flag is accepted, and the tests run 1`] = `
+exports[`test.under-unit-config given: [case6] a caller filters by test name when: [t0] --name matches only some of the tests in the file then: only the matched tests run; the rest are skipped 1`] = `
+"Test Suites: 1 passed, 1 total
+Tests:       1 skipped, 2 passed, 3 total
+Snapshots:   0 total
+Ran all test suites with tests matching "alpha"."
+`;
+
+exports[`test.under-unit-config given: [case7] a caller opts out of the open-handle wait when: [t0] --force-exit is passed then: the flag is accepted, and the tests run 1`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       3 passed, 3 total
 Snapshots:   0 total
 Ran all test suites."
 `;
 
-exports[`test.under-unit-config given: [case9] a caller names a dir by --under when: [t0] some integration tests are below it then: the report envelope renders as snapshotted 1`] = `
+exports[`test.under-unit-config given: [case8] a caller names a dir by --under when: [t0] some integration tests are below it then: the report envelope renders as snapshotted 1`] = `
 "Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
 Ran all test suites."
 `;
 
-exports[`test.under-unit-config given: [case9] a caller names a dir by --under when: [t1] it is no dir then: it refuses with exit 2, the class, and a pointer to help 1`] = `
+exports[`test.under-unit-config given: [case8] a caller names a dir by --under when: [t1] it is no dir then: it refuses with exit 2, the class, and a pointer to help 1`] = `
 "✋ ConstraintError: --under takes a dir, relative to the repo root: src/absent
    ├─ ran = rhx test.under-unit-config --under src/absent
    └─ see = rhx test.under-unit-config --help
 "
 `;
 
-exports[`test.under-unit-config given: [case9] a caller names a dir by --under when: [t2] a dir with no integration test below it then: it refuses with exit 2, as if no --file was passed 1`] = `
+exports[`test.under-unit-config given: [case8] a caller names a dir by --under when: [t1b] --under is passed with no value then: it refuses with exit 2, the class, and a pointer to help 1`] = `
+"✋ ConstraintError: --under needs a value
+   ├─ ran = rhx test.under-unit-config --under
+   └─ see = rhx test.under-unit-config --help
+"
+`;
+
+exports[`test.under-unit-config given: [case8] a caller names a dir by --under when: [t2] a dir with no integration test below it then: it refuses with exit 2, as if no --file was passed 1`] = `
 "✋ ConstraintError: at least one --file is required, or an --under that has some
    ├─ ran = rhx test.under-unit-config --under src/.test/assets/frozen-roster
    └─ see = rhx test.under-unit-config --help
 "
 `;
 
-exports[`test.under-unit-config given: [case9] a caller names a dir by --under when: [t3] the dir is an absolute path then: it refuses and names the repo-root-relative form it wants 1`] = `
+exports[`test.under-unit-config given: [case8] a caller names a dir by --under when: [t3] the dir is an absolute path then: it refuses and names the repo-root-relative form it wants 1`] = `
 "✋ ConstraintError: --under takes a dir, relative to the repo root: <repo>/src/infra/host
    ├─ ran = rhx test.under-unit-config --under <repo>/src/infra/host
    └─ see = rhx test.under-unit-config --help
 "
+`;
+
+exports[`test.under-unit-config given: [case9] a caller rewrites the snapshots of the files named when: [t0] --resnap is passed then: the flag is accepted, and the tests run 1`] = `
+"Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Ran all test suites."
 `;

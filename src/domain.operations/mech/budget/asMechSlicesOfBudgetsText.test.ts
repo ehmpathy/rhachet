@@ -71,6 +71,16 @@ describe('asMechSlicesOfBudgetsText', () => {
       'iron.cpu.rate': { value: 'CORE 0.25', from: 'role.per.maximum' },
       'proc.depth': { value: 'TASK 256', from: 'repo.per.default' },
     });
+
+    // the paths are pinned by their form, since a slug is in them by a hash of eight hex
+    const repoNode = 'rhachet.slice/rhachet-0a1b2c3d.slice';
+    expect(box?.sums.repo).toEqual(repoNode);
+    expect(box?.sums.role).toMatch(
+      new RegExp(`^${repoNode}/rhachet-0a1b2c3d-[0-9a-f]{8}\\.slice$`),
+    );
+    expect(box?.slice).toMatch(
+      /^rhachet-0a1b2c3d-[0-9a-f]{8}-[0-9a-f]{8}\.slice$/,
+    );
     expect(box?.node).toEqual(`${box?.sums.role}/${box?.slice}`);
 
     // the role with no keeper is a plain dir, so no slice
@@ -78,12 +88,12 @@ describe('asMechSlicesOfBudgetsText', () => {
       {
         owner: '*',
         slice: 'rhachet-0a1b2c3d.slice',
-        node: box?.sums.repo,
+        node: repoNode,
         limits: { 'iron.ram.size': 'GiB 8' },
       },
       {
         owner: 'repo=surf-school/role=sea-guard',
-        slice: box?.sums.role.split('/').at(-1),
+        slice: expect.stringMatching(/^rhachet-0a1b2c3d-[0-9a-f]{8}\.slice$/),
         node: box?.sums.role,
         limits: { 'iron.cpu.rate': 'CORE 2' },
       },

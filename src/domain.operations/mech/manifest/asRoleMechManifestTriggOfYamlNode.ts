@@ -372,7 +372,7 @@ const asFilterRead = (input: {
   const when = isScalar(nodeWhen) ? nodeWhen.value : nodeWhen;
   if (when !== null && when !== 'before' && when !== 'after')
     return asLack(
-      `its \`when\` is ${asMechYamlNodeWords({ node: nodeWhen })}. it is \`before\`, \`after\`, or left out, which is \`before\``,
+      `its \`when\` is ${asMechYamlNodeWords({ node: nodeWhen })}. it is \`before\`, \`after\`, or left out, which is each side of its call`,
     );
   return { filter: { what, when }, lack: null };
 };

@@ -79,7 +79,7 @@ const asWhyNodes = (input: { seen: MechQuarantineNamed }): TreeNode[] => {
   if (!order) return [`marker = ${marker}`];
   if ('reason' in order.grounds)
     return [
-      `why = ${order.grounds.reason}`,
+      `reason = ${order.grounds.reason}`,
       `set by = ${asMechInvokerText(order.set)}, by hand`,
     ];
   const { strikes } = order.grounds;
@@ -88,7 +88,7 @@ const asWhyNodes = (input: { seen: MechQuarantineNamed }): TreeNode[] => {
   );
   return [
     {
-      text: `why = ${asCountText({ count: strikes.length, of: 'strike' })} in ${window}`,
+      text: `reason = ${asCountText({ count: strikes.length, of: 'strike' })} in ${window}`,
       below: strikes.flatMap((strike) => [
         `${strike.occurredAt} · ${asMechStrikeText({ strike })}`,
       ]),

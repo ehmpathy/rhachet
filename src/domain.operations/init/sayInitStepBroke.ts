@@ -36,6 +36,7 @@ export const sayInitStepBroke = (input: {
         { cause: error, hint: 'run rhx init again; if it recurs, report it' },
       ),
     );
+  console.error('');
   console.error(asCliArgsEchoLine({ args: input.args }));
   console.error('');
 };

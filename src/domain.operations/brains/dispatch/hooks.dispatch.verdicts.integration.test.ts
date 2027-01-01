@@ -296,7 +296,7 @@ describe('hooks.dispatch/verdicts.sh', () => {
             // a denial of ours says so, and why
             expect(
               verdict.stderr?.includes(
-                '✋ ConstraintError: guard gave no verdict, so this call is denied (`npx rhx guard`)\n   └─ why = ',
+                '✋ ConstraintError: guard gave no verdict, so this call is denied (`npx rhx guard`)\n   └─ reason = ',
               ),
             ).toEqual(ours[form] !== '');
           }),
@@ -436,6 +436,7 @@ describe('hooks.dispatch/verdicts.sh', () => {
         expect(verdict.stderr).toContain(
           'cancelled a skill that `npx rhx guard` calls on hook://brain.onStop',
         );
+        expect(verdict.stderr).toMatchSnapshot();
       });
     });
 
@@ -609,6 +610,7 @@ describe('hooks.dispatch/verdicts.sh', () => {
         expect(verdict.stderr).toEqual(
           'the tide is out\n🪝 brain.hooks.dispatch skipped a skill that `npx rhx guard` calls on hook://brain.onStop, since it is quarantined · `rhx roles mech quarantine get` has the command that lifts it\n',
         );
+        expect(verdict.stderr).toMatchSnapshot();
       });
     });
   });

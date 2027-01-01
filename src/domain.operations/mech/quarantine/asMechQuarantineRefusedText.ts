@@ -131,12 +131,12 @@ const asWhyNodes = (input: {
   grounds: { strikes: MechBudgetStrike[] } | { reason: string };
   trigg: string;
 }): TreeNode[] => {
-  if ('reason' in input.grounds) return [`why = ${input.grounds.reason}`];
+  if ('reason' in input.grounds) return [`reason = ${input.grounds.reason}`];
   const { strikes } = input.grounds;
   const window = asDurationInWords(asMechBudgetStrikeWindow(input));
   return [
     {
-      text: `why = ${asCountText({ count: strikes.length, of: 'strike' })} in ${window}`,
+      text: `reason = ${asCountText({ count: strikes.length, of: 'strike' })} in ${window}`,
       below: Array.from(
         strikes,
         (strike) => `${strike.occurredAt} · ${asMechStrikeText({ strike })}`,

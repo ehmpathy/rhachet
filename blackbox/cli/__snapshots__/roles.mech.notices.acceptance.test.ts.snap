@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t1.1] a plain hook goes past its wall, and it is no stop then: the turn goes on, and the person sees one line of it 1`] = `
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t2] a plain hook goes past its wall, and it is no stop then: the turn goes on, and the person sees one line of it 1`] = `
 "🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.talk.sh on hook://brain.onTalk, since it went past its budget, \`time.wall\` · the rest is told at a stop
 "
 `;
@@ -15,13 +15,13 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 "
 `;
 
-exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: a boot names it, and goes on 1`] = `
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t4] a skill strikes out then: a boot names it, and goes on 1`] = `
 "⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=tide.wait
       ├─ on call · in <tree>
       ├─ refused by = rhx
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
@@ -32,13 +32,13 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 "
 `;
 
-exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: each turn is told once, with the command that lifts it 1`] = `
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t4] a skill strikes out then: each turn is told once, with the command that lifts it 1`] = `
 "⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=tide.wait
       ├─ on call · in <tree>
       ├─ refused by = rhx
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
@@ -52,18 +52,18 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 "
 `;
 
-exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t3] a skill strikes out then: once snoozed, a boot alone names it 1`] = `
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t4] a skill strikes out then: once snoozed, a boot alone names it 1`] = `
 "⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=tide.wait
       ├─ on call · in <tree>
       ├─ refused by = rhx
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
       ├─ snoozed till __TIMESTAMP__, by a person
-      │  └─ why = kai is on it
+      │  └─ reason = kai is on it
       ├─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
       │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
       └─ then lift the quarantine with
@@ -71,7 +71,7 @@ exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all i
 "
 `;
 
-exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t6] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"⚡ 1 left alive by the shell of this clone, with no budget on it\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>\\n"}"`;
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t7] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"⚡ 1 left alive by the shell of this clone, with no budget on it\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>\\n"}"`;
 
 exports[`roles.mech.notices.acceptance given: [case3] a disk that takes no write when: [t0] a skill goes past its wall then: it is ended all the same, and names what was lost 1`] = `
 "💥 MalfunctionError: tide.wait was cancelled at its budget, but its strike could not be written

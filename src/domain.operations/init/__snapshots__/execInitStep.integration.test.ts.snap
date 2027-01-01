@@ -5,6 +5,7 @@ exports[`execInitStep given: [case2] a step that breaks with a known fix when: [
    ├─ init went on without the hooks
    ├─ role = surfschool/surfer
    └─ hint = give it one
+
 [args] init,--keys,--roles,surfer
 "
 `;
@@ -15,6 +16,7 @@ exports[`execInitStep given: [case3] a step that breaks with no known fix when: 
 {
   "hint": "run rhx init again; if it recurs, report it"
 }
+
 [args] init,--keys,--roles,surfer
 "
 `;
@@ -25,6 +27,7 @@ exports[`execInitStep given: [case4] a step that throws what is no error when: [
 {
   "hint": "run rhx init again; if it recurs, report it"
 }
+
 [args] init,--keys,--roles,surfer
 "
 `;

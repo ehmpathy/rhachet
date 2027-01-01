@@ -742,13 +742,10 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
         expect(Number(addedMatch?.[1])).toEqual(rules.length);
       });
       then('the hook sync segment holds its shape, `🔭` through `🧢`', () => {
-        // .note = the count is asserted against the file in the then above; here it is masked, so a
-        //   routine bump of a role package does not turn this snapshot red
+        // .note = the bare init before it installed the hooks, so this one adds none, and the line has no
+        //   count. the count of that first init is asserted against the file in the then above
         expect(
-          asStdoutSegment({ stdout: run.stdout, from: '🔭', through: '🧢' }).replace(
-            /(slug=crew: )\+\d+/g,
-            '$1+<N>',
-          ),
+          asStdoutSegment({ stdout: run.stdout, from: '🔭', through: '🧢' }),
         ).toMatchSnapshot();
       });
       then('the repo actor `settings.of.repo.json` carries the `@crew` roles hooks', () => {

@@ -466,7 +466,7 @@ describe('roles.triggs.socks.acceptance', () => {
         rmSync(join(repo.gitroot, CREW), { recursive: true });
         expect((await repo.rhx(['init'])).exit).toEqual(0);
         const said = await getEvent();
-        expect(said).toContain('its trigg is gone');
+        expect(said).toContain('a trigg that is gone · failed');
         expect(repo.asPlain(said)).toMatchSnapshot();
       });
       then('it runs by an `--again` once that role is back', async () => {

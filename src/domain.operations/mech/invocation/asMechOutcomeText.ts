@@ -62,9 +62,10 @@ export const asMechOutcomeText = (input: {
     ]);
   if (outcome.how === 'refused') {
     if (outcome.cause === 'quarantined')
-      return asConstraint(`${name} is quarantined`, [
-        'solve = see why with rhx roles mech quarantine get',
-      ]);
+      return asConstraint(
+        `${name} was refused by a quarantine that is lifted by now`,
+        ['solve = run it again, since no quarantine reaches it now'],
+      );
     if (outcome.cause === 'keeper-in-fence')
       return asConstraint(
         `${name} keeps a process up, so it can't be called from inside a disk budget`,

@@ -109,7 +109,7 @@ describe('setMechKeeperBreachRecorded', () => {
     });
   });
 
-  given('[case4] a look at its box, made well after the breach', () => {
+  given('[case3] a look at its box, made well after the breach', () => {
     const tree = genTree('look');
     when('[t0] it is on record', () => {
       then('it has the moment that its figures were read', async () => {
@@ -137,7 +137,7 @@ describe('setMechKeeperBreachRecorded', () => {
     });
   });
 
-  given('[case3] a disk that takes no strike and no record', () => {
+  given('[case4] a disk that takes no strike and no record', () => {
     const tree = genTree('neither');
     when('[t0] its box breaks', () => {
       then('the next stop is told of both, and naught is thrown', async () => {

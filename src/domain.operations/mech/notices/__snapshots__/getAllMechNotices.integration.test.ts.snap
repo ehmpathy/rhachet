@@ -32,27 +32,24 @@ exports[`getAllMechNotices given: [case2] an invocation of a cron, with no wall 
    └─ solve = kill 1, since free.dive is here no more, and no budget can be put on it"
 `;
 
+exports[`getAllMechNotices given: [case3] a box whose systemd does not answer when: [t0] a cron needs it then: the person is told, and no init is asked for 1`] = `
+"└─ 1 trigg here cannot be woken, since systemd of this person's own does not answer
+   ├─ it said = systemctl did not start
+   └─ solve = have one up, with \`loginctl enable-linger\`, then run rhx init"
+`;
+
 exports[`getAllMechNotices given: [case3] a box whose systemd does not answer when: [t1] it is asked, and is silent then: that is told beside the rest, in the time there is 1`] = `
 "└─ no one can tell if 1 trigg here can be woken, since systemd gave no answer within PT1.5S
    ├─ it may be busy, and the next turn asks again
    └─ solve = if it stays so, see what it is at, with \`systemctl --user status\`"
 `;
 
-exports[`getAllMechNotices given: [case5] one kind whose reader fails when: [t0] all are asked then: that is told, and no peer is lost 1`] = `
-{
-  "kind": "text",
-  "text": "💥 MalfunctionError: no one could look for notices of the kind invocation-hangs
-   ├─ why = Error: the file is not what it was
-   └─ every other kind was looked for. it is a defect of rhachet, so tell whoever keeps it",
-}
-`;
-
-exports[`getAllMechNotices given: [case6] a quarantine that its disk would not take when: [t0] it waits in ram then: everyone is told, under that kind alone 1`] = `
+exports[`getAllMechNotices given: [case5] a quarantine that its disk would not take when: [t0] it waits in ram then: everyone is told, under that kind alone 1`] = `
 "└─ skill://repo=.this/role=any/skill=say.hello
    ├─ on call · in /a/tree
    ├─ refused by = rhx
    ├─ since 2026-12-29T[time, minute 30] · 0s ago
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ 2026-12-29T[time, minute 02] · 1.18s of time.cpu PT1S
    │  ├─ 2026-12-29T[time, minute 09] · 1.18s of time.cpu PT1S
    │  └─ 2026-12-29T[time, minute 15] · 1.18s of time.cpu PT1S
@@ -62,4 +59,13 @@ exports[`getAllMechNotices given: [case6] a quarantine that its disk would not t
    │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply"
+`;
+
+exports[`getAllMechNotices given: [case6] one kind whose reader fails when: [t0] all are asked then: that is told, and no peer is lost 1`] = `
+{
+  "kind": "text",
+  "text": "💥 MalfunctionError: no one could look for notices of the kind invocation-hangs
+   ├─ reason = Error: the file is not what it was
+   └─ every other kind was looked for. it is a defect of rhachet, so tell whoever keeps it",
+}
 `;

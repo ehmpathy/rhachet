@@ -8,7 +8,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
    ├─ tree = <tree>
    ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.cpu PT1S
    │  ├─ __TIMESTAMP__ · <span> of time.cpu PT1S
    │  └─ __TIMESTAMP__ · <span> of time.cpu PT1S
@@ -23,7 +23,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
    ├─ tree = <tree>
    ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <quant> of proc.depth <quant>
    │  ├─ __TIMESTAMP__ · <quant> of proc.depth <quant>
    │  └─ __TIMESTAMP__ · <quant> of proc.depth <quant>
@@ -38,7 +38,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
    ├─ tree = <tree>
    ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · it left asks-refresh 60 alive
    │  ├─ __TIMESTAMP__ · it left asks-refresh 60 alive
    │  └─ __TIMESTAMP__ · it left asks-refresh 60 alive
@@ -137,7 +137,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
    │  ├─ on call · in <tree>
    │  ├─ refused by = rhx
    │  ├─ since __TIMESTAMP__ · <age> ago
-   │  ├─ why = 3 strikes in 1h
+   │  ├─ reason = 3 strikes in 1h
    │  │  ├─ __TIMESTAMP__ · TASK 4 of proc.width TASK 4
    │  │  ├─ __TIMESTAMP__ · TASK 4 of proc.width TASK 4
    │  │  └─ __TIMESTAMP__ · TASK 4 of proc.width TASK 4
@@ -150,7 +150,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
    │  ├─ on call · in <tree>
    │  ├─ refused by = rhx
    │  ├─ since __TIMESTAMP__ · <age> ago
-   │  ├─ why = 3 strikes in 1h
+   │  ├─ reason = 3 strikes in 1h
    │  │  ├─ __TIMESTAMP__ · <span> of time.cpu PT1S
    │  │  ├─ __TIMESTAMP__ · <span> of time.cpu PT1S
    │  │  └─ __TIMESTAMP__ · <span> of time.cpu PT1S
@@ -163,7 +163,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
    │  ├─ on call · in <tree>
    │  ├─ refused by = rhx
    │  ├─ since __TIMESTAMP__ · <age> ago
-   │  ├─ why = 3 strikes in 1h
+   │  ├─ reason = 3 strikes in 1h
    │  │  ├─ __TIMESTAMP__ · TASK 64 of proc.depth TASK 64
    │  │  ├─ __TIMESTAMP__ · TASK 64 of proc.depth TASK 64
    │  │  └─ __TIMESTAMP__ · TASK 64 of proc.depth TASK 64
@@ -176,7 +176,7 @@ exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy bo
       ├─ on call · in <tree>
       ├─ refused by = rhx
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · it left asks-refresh 60 alive
       │  ├─ __TIMESTAMP__ · it left asks-refresh 60 alive
       │  └─ __TIMESTAMP__ · it left asks-refresh 60 alive

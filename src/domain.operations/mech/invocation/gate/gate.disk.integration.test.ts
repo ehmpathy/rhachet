@@ -339,7 +339,7 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
     });
   });
 
-  given('[case8] a wall that runs out as a write waits', () => {
+  given('[case4] a wall that runs out as a write waits', () => {
     const budgetWith = (disk: string): string[] => [
       `skills: { say.hello: { budget: { time: { wall: PT0.3S }, iron: { disk: ${disk} } } } }`,
     ];
@@ -380,7 +380,7 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
     });
   });
 
-  given("[case4] a role's sum, and a repo's", () => {
+  given("[case5] a role's sum, and a repo's", () => {
     // two skills with a disk budget, and a sum over both
     const withSum = (size: string): string[] => [
       `budget: { sum: { iron: { disk: { size: '${size}' } } } }`,
@@ -440,7 +440,7 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
     });
   });
 
-  given('[case5] a skill with no disk budget, below a sum of disk', () => {
+  given('[case6] a skill with no disk budget, below a sum of disk', () => {
     const gate = useGateWith('disk-none', {
       own: ["budget: { sum: { iron: { disk: { size: 'MiB 1' } } } }"],
       package: PACKAGE_WITH_DISK,
@@ -457,7 +457,7 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
     });
   });
 
-  given('[case6] a skill that gains a disk budget', () => {
+  given('[case7] a skill that gains a disk budget', () => {
     const gate = useGateWith('disk-late', {});
 
     when('[t0] its dir has 3 MiB already', () => {
@@ -476,7 +476,7 @@ sed -i s/calm/rough/ sea && git diff --stat | tail -n 1 && cat sea`,
     });
   });
 
-  given('[case7] what a newer rhachet left, and what a box can not do', () => {
+  given('[case8] what a newer rhachet left, and what a box can not do', () => {
     const gate = useGateWith('disk-others', {
       own: withDisk("{ size: 'MiB 2' }"),
     });

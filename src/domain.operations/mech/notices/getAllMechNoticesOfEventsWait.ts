@@ -78,7 +78,7 @@ export const getAllMechNoticesOfEventsWait = (
             text: `${asMechSockPairText({ pair })} · ${asCountText({ count: late.length, of: 'event' })} not served`,
             below: [
               `the oldest came at ${first.event.observedAt}`,
-              `the last one's why = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'no wake has had it'}`,
+              `the last one's reason = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'no wake has had it'}`,
               ...asMechSockPrintedNodes({ at: last.at }),
               ...asCure({ pair, cause: last.at.cause }, look),
             ],

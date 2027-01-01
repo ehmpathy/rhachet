@@ -8,6 +8,6 @@ export const asCloneStuckInSkillLines = (input: {
   cause: unknown;
 }): string[] => [
   '👉 this clone is still part of the skill that enrolled it, so it ends when that skill does',
-  `   └─ why = ${input.cause instanceof Error ? input.cause.message : String(input.cause)}`,
+  `   └─ reason = ${input.cause instanceof Error ? input.cause.message : String(input.cause)}`,
   '',
 ];

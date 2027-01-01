@@ -131,7 +131,7 @@ describe('assertRoleModdedViewFresh', () => {
         expect(JSON.stringify(checked.error)).toContain(
           'briefs/howto.paddle-out.md',
         );
-        expect(JSON.stringify(checked.error)).toContain('rhx init');
+        expect(JSON.stringify(checked.error)).toContain('run rhx init');
       });
 
       then(
@@ -273,7 +273,7 @@ describe('assertRoleModdedViewFresh', () => {
             expect(checked.error.message).toContain(
               'or was fixed after a refused render',
             );
-            expect(JSON.stringify(checked.error)).toContain('rhx init');
+            expect(JSON.stringify(checked.error)).toContain('run rhx init');
           },
         );
       });

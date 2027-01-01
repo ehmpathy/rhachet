@@ -35,9 +35,25 @@ const TEST_CASES = [
     given: { outside: [keptOf('reef'), keptOf('tide')] },
     expect: {
       output: [
-        '⚡ tide.watch uses 2 processes outside its box, so no limit binds them',
+        '⚡ tide.watch uses 2 containers outside its box, so no limit binds them',
         '   ├─ container = reef',
         '   ├─ container = tide',
+        '   └─ to limit them, remove them and start them again',
+        '      ├─ docker rm -f reef',
+        '      ├─ docker rm -f tide',
+        '      └─ rhx tide.watch',
+        '',
+      ].join('\n'),
+    },
+  },
+  {
+    description: 'two of engines that differ are counted as processes',
+    given: { outside: [keptOf('reef'), { ...keptOf('tide'), noun: 'vat' }] },
+    expect: {
+      output: [
+        '⚡ tide.watch uses 2 processes outside its box, so no limit binds them',
+        '   ├─ container = reef',
+        '   ├─ vat = tide',
         '   └─ to limit them, remove them and start them again',
         '      ├─ docker rm -f reef',
         '      ├─ docker rm -f tide',

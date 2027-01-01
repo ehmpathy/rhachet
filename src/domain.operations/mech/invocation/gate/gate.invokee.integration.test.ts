@@ -46,8 +46,8 @@ const recordOf = (
 
 describe('mech.gate, a skill called from inside a disk fence', () => {
   given('[case1] an invoker with 1 MiB, and one that may write naught', () => {
-    for (const size of ['MiB 1', 'B 0'])
-      when(`[t0] a skill that it calls exits 7, at '${size}'`, () => {
+    ['MiB 1', 'B 0'].forEach((size, index) =>
+      when(`[t${index}] a skill that it calls exits 7, at '${size}'`, () => {
         const gate = useGateWith('invokee-exit', { own: FENCED(size) });
         then('it has that code and those words, and a record', async () => {
           const said = await gate.invoke({
@@ -67,7 +67,8 @@ describe('mech.gate, a skill called from inside a disk fence', () => {
           expect(gate.getAllNodes()).toEqual([]);
           expect(readdirSync(join(gate.runtimeOfTree, 'gates'))).toEqual([]);
         });
-      });
+      }),
+    );
   });
 
   given('[case2] an invokee with a budget of its own', () => {

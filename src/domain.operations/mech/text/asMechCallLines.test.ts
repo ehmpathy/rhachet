@@ -53,11 +53,11 @@ describe('asMechCallLines', () => {
   );
 
   test('a command past the ledger’s own length is cut', () => {
-    const [line = ''] = asMechCallLines({
+    // the ledger has 240 bytes of a call, and the `…` weighs 3 of them
+    const lines = asMechCallLines({
       skill: HASHED,
       call: 'wave '.repeat(400),
     });
-    expect(line.length).toBeGreaterThan(50);
-    expect(line.length).toBeLessThan(300);
+    expect(lines).toEqual([`its call = ${'wave '.repeat(400).slice(0, 237)}…`]);
   });
 });

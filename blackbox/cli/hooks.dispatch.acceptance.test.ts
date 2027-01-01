@@ -661,7 +661,7 @@ describe('hook dispatcher (one process per claude event)', () => {
       then('the dispatcher fails closed, and names the fix', () => {
         expect(result.code).toEqual(2);
         expect(result.stderr).toContain('✋ ConstraintError');
-        expect(result.stderr).toContain('rhx init');
+        expect(result.stderr).toContain('`npx rhx init`');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -719,12 +719,12 @@ describe('hook dispatcher (one process per claude event)', () => {
 
       then('the prompt is not held (exit 1), so no prompt is erased, and the fix is named', () => {
         expect(result.talk.code).toEqual(1);
-        expect(result.talk.stderr).toContain('rhx init');
+        expect(result.talk.stderr).toContain('`npx rhx init`');
       });
 
       then('the first stop is held (exit 2), and names the fix', () => {
         expect(result.stop.code).toEqual(2);
-        expect(result.stop.stderr).toContain('rhx init');
+        expect(result.stop.stderr).toContain('`npx rhx init`');
       });
 
       then('a stop claude already held passes (exit 1), so the seat never loops', () => {
@@ -754,7 +754,7 @@ describe('hook dispatcher (one process per claude event)', () => {
       then('the boot is not blocked (exit 1), and the fix is named', () => {
         expect(result.code).toEqual(1);
         expect(result.stderr).toContain('✋ ConstraintError');
-        expect(result.stderr).toContain('rhx init');
+        expect(result.stderr).toContain('`npx rhx init`');
       });
 
       then('the boot refusal matches the snapshot', () => {
@@ -968,7 +968,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.code).toEqual(2);
         expect(result.stdout).toEqual('');
         expect(result.stderr).toContain('✋ ConstraintError');
-        expect(result.stderr).toContain('rhx init');
+        expect(result.stderr).toContain('`npx rhx init`');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -1290,7 +1290,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.stderr).toContain(
           '✋ ConstraintError: hook dispatch manifest line is malformed',
         );
-        expect(result.stderr).toContain('rhx init');
+        expect(result.stderr).toContain('`npx rhx init`');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -1448,7 +1448,7 @@ describe('hook dispatcher (one process per claude event)', () => {
         expect(result.code).toEqual(2);
         expect(result.stdout).toEqual('');
         expect(result.stderr).toContain('✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict');
-        expect(result.stderr).toContain('npx rhx init');
+        expect(result.stderr).toContain('`npx rhx init`');
       });
 
       then('the refusal matches the snapshot', () => {
@@ -2187,13 +2187,13 @@ module.exports = { getRoleRegistry };
         then('the call fails closed, and names the fix', () => {
           expect(scene.corrupt.agent.code).toEqual(2);
           expect(scene.corrupt.agent.stderr).toContain('✋ ConstraintError');
-          expect(scene.corrupt.agent.stderr).toContain('rhx init');
+          expect(scene.corrupt.agent.stderr).toContain('`npx rhx init`');
         });
 
         then('a talk exits 1, so the prompt is not held, and names the same fix', () => {
           expect(scene.corrupt.talk.code).toEqual(1);
           expect(scene.corrupt.talk.stderr).toContain('✋ ConstraintError');
-          expect(scene.corrupt.talk.stderr).toContain('rhx init');
+          expect(scene.corrupt.talk.stderr).toContain('`npx rhx init`');
         });
       });
 
@@ -2278,6 +2278,11 @@ module.exports = { getRoleRegistry };
         );
         const registryPath = join(packageDir, 'dist/index.js');
         const home = genTempDir({ slug: 'hooks-dispatch-clone-home' });
+        /**
+         * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+         * .why = a real one costs credit on each run, and what is asked here is what rhachet writes around it
+         * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+         */
         const env = { HOME: home, PATH: setupStubBrainPath({ dir: cwd }) };
         const syncHooks = (input: { hooks: string; args: string[] }) => {
           writeFileSync(registryPath, asRoleRegistry({ hooks: input.hooks }));
@@ -2398,7 +2403,7 @@ module.exports = { getRoleRegistry };
   );
 
   given('[case4] a role whose PreToolUse row runs slower than the wire floor', () => {
-    // a 90s rule: the PreToolUse wire must rise to 95s, so claude never kills the dispatcher first
+    // a 900s rule: the PreToolUse wire must rise to 905s, so claude never kills the dispatcher first
     const REGISTRY_SLOW = `
 const getRoleRegistry = () => ({
   slug: 'test',
@@ -2814,7 +2819,7 @@ module.exports = { getRoleRegistry };
     when('[t0] the hookless seat meets a corrupt manifest, and the hooks sync (F12)', () => {
       then('a tool no row names is refused first, and the refusal names the sync', () => {
         expect(scene.corrupt.read.code).toEqual(2);
-        expect(scene.corrupt.read.stderr).toContain('rhx init');
+        expect(scene.corrupt.read.stderr).toContain('`npx rhx init`');
       });
 
       then('the sync succeeds, and names the corrupt row it dropped', () => {
@@ -2832,7 +2837,7 @@ module.exports = { getRoleRegistry };
     when('[t1] the manifest goes, and the hooks sync (F11)', () => {
       then('a tool no row names is refused first, and the refusal names the sync', () => {
         expect(scene.absent.read.code).toEqual(2);
-        expect(scene.absent.read.stderr).toContain('rhx init');
+        expect(scene.absent.read.stderr).toContain('`npx rhx init`');
       });
 
       then('the sync succeeds, and takes back the four wires', () => {

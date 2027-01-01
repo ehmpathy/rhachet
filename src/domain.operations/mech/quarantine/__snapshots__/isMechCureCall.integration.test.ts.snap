@@ -67,7 +67,7 @@ exports[`isMechCureCall given: [case3] an \`actors.yml\` in the middle of a reba
 `;
 
 exports[`isMechCureCall given: [case4] a guard that a quarantine turned away when: [t1] it was set by hand then: the verbs pass alone 1`] = `
-"└─ what still passes, as a call by itself; it was set by hand, so naught in it is broken
+"└─ what still passes, as a call by itself; no mend of it is open
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost"
 `;

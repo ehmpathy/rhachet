@@ -88,6 +88,14 @@ const asToldOf = (
         'solve = start the seat from tmux, or via systemd-run --user --scope <shell>',
       ],
     };
+  if (cause === 'flags')
+    return {
+      why: 'its gate could not start',
+      nodes: [
+        `cause = ${SAID_BY_GATE[cause]}`,
+        'solve = install rhachet anew, so that its gate and this code are of one version',
+      ],
+    };
   return {
     why: 'its gate could not start',
     nodes: [`cause = ${SAID_BY_GATE[cause]}`, REPORT],

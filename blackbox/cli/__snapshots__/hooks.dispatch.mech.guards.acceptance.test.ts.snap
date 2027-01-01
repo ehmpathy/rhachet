@@ -7,7 +7,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
 
 the reef broke
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it crashed, exit 1
+   └─ reason = it crashed, exit 1
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -39,7 +39,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -63,7 +63,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
 
 the reef broke
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it crashed, exit 1
+   └─ reason = it crashed, exit 1
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -95,7 +95,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -128,7 +128,7 @@ available skills:
 [args] run,--skill,guard.reef
 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=surfschool/role=surfer/skills/guard.reef.sh)
-   └─ why = its skill was not found
+   └─ reason = its skill was not found
 🪝 what still passes, each as a call by itself
    ├─ pnpm install, which puts back a package that isn't installed
    ├─ rhx init, once the rest is in
@@ -170,7 +170,7 @@ available skills:
 [args] run,--skill,guard.reef
 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=surfschool/role=surfer/skills/guard.reef.sh)
-   └─ why = its skill was not found
+   └─ reason = its skill was not found
 🪝 what still passes, each as a call by itself
    ├─ npm install, which puts back a package that isn't installed
    ├─ rhx init, once the rest is in
@@ -202,7 +202,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case6] stop hooks: a keep
    └─ ✋ blocked by constraints
 
 ✋ ConstraintError: a keeper refused, and its reason may have been lost (.agent/repo=.this/role=any/skills/dock.check.sh)
-   └─ why = no word of it came back from the journal
+   └─ reason = no word of it came back from the journal
 🪝 brain.hooks.dispatch Stop blocked by .agent/repo=.this/role=any/skills/dock.check.sh
 "
 `;

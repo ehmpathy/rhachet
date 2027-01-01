@@ -167,6 +167,7 @@ exports[`rhachet init --keys given: [case6] org not detectable when: [t0] init -
    ├─ init went on without the keyrack manifest
    ├─ note = org detection checks: package.json#organization, scoped name (@org/), repository field
    └─ hint = run \`npx rhachet keyrack init --for repo --org your-org\` to specify org manually
+
 [args] init,--keys,--roles,tester
 
 "

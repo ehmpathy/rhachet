@@ -361,7 +361,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
     },
   );
 
-  given('[case5] a hook that moved from `hooks.onBrain` to `triggs`', () => {
+  given('[case4] a hook that moved from `hooks.onBrain` to `triggs`', () => {
     const asRoleOf = (
       form: BrainHook['form'],
     ): HasHooksRead<HasRepo<Role>> => ({
@@ -441,7 +441,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
     );
   });
 
-  given('[case6] a hook the brain refuses, on one event of two', () => {
+  given('[case5] a hook the brain refuses, on one event of two', () => {
     const asInstalled = (event: BrainHook['event'], command: string) =>
       new BrainHook({
         author: 'repo=test-registry/role=mechanic',
@@ -508,7 +508,7 @@ describe('syncOneRoleHooksIntoOneBrainRepl', () => {
     });
   });
 
-  given('[case4] role with onTalk hooks', () => {
+  given('[case6] role with onTalk hooks', () => {
     const role: HasHooksRead<HasRepo<Role>> = {
       ...new Role({
         slug: 'achiever',

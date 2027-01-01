@@ -222,7 +222,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
     });
   });
 
-  given('[case7] a disk key, on a box known to keep none', () => {
+  given('[case6] a disk key, on a box known to keep none', () => {
     const gate = useBeforeAll(async () => {
       const made = await genSampleMechGate({
         slug: 'settle-unkept',
@@ -266,7 +266,7 @@ describe('setMechInvocationSettled, by the gate and the settler as they ship', (
     });
   });
 
-  given('[case6] a disk that takes no strike and no record', () => {
+  given('[case7] a disk that takes no strike and no record', () => {
     const gate = useGate('settle-disk');
     when('[t0] the skill breaks its wall', () => {
       then('it is ended all the same, and each loss is told', async () => {

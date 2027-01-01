@@ -16,7 +16,7 @@ export const asMechCureLines = (input: {
   return {
     text: isMendable
       ? 'what still passes, each as a call by itself'
-      : 'what still passes, as a call by itself; it was set by hand, so naught in it is broken',
+      : 'what still passes, as a call by itself; no mend of it is open',
     below: [
       ...input.cures.flatMap((cure) =>
         cure.kind === 'verb' ? [] : [asNodeOfCure({ cure })],

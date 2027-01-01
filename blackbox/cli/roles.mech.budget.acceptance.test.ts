@@ -19,6 +19,10 @@ import { join } from 'node:path';
 
 jest.setTimeout(180_000);
 
+/** the length of each long run of x in a text: a word is whole when it is one run of the whole length, and not two */
+const getAllLengthsOfXRuns = (text: string): number[] =>
+  Array.from(text.match(/x{64,}/g) ?? [], (run) => run.length);
+
 /** each process alive whose command has that word in it */
 const getAllPidsThatSay = (word: string): string[] =>
   readdirSync('/proc').filter((pid) => {
@@ -470,7 +474,9 @@ describe('roles.mech.budget.acceptance', () => {
           { cwd: scene.repo.gitroot, env: scene.repo.env },
         );
         expect(status).toEqual(0);
-        expect(scene.repo.read('out.txt')).toMatch(/x{1048576}/);
+        expect(getAllLengthsOfXRuns(scene.repo.read('out.txt'))).toEqual([
+          1048576,
+        ]);
       });
       then('they are whole by a pipe too, though its reader is slow', () => {
         // `rhx` prints a line of its own first, and leaves the pipe so that a write to a full one fails
@@ -487,7 +493,9 @@ describe('roles.mech.budget.acceptance', () => {
           },
         );
         expect(status).toEqual(0);
-        expect(stdout.toString('utf8')).toMatch(/x{1048576}/);
+        expect(getAllLengthsOfXRuns(stdout.toString('utf8'))).toEqual([
+          1048576,
+        ]);
       });
     });
 
@@ -518,7 +526,7 @@ describe('roles.mech.budget.acceptance', () => {
           source: 'startup',
         });
         expect(said.exit).toEqual(0);
-        expect(said.stdout).toMatch(/x{1048576}/);
+        expect(getAllLengthsOfXRuns(said.stdout)).toEqual([1048576]);
       });
     });
 

@@ -9,13 +9,13 @@ exports[`the notices of an enroll given: [case1] a role whose hooks could not be
 
 exports[`the notices of an enroll given: [case2] a clone that could not leave the skill that enrolled it when: [t0] the cause is an error then: it says when the clone ends, and why 1`] = `
 "👉 this clone is still part of the skill that enrolled it, so it ends when that skill does
-   └─ why = no cgroup to move to
+   └─ reason = no cgroup to move to
 "
 `;
 
 exports[`the notices of an enroll given: [case2] a clone that could not leave the skill that enrolled it when: [t1] the cause is a word then: it says the word as it is 1`] = `
 "👉 this clone is still part of the skill that enrolled it, so it ends when that skill does
-   └─ why = no cgroup to move to
+   └─ reason = no cgroup to move to
 "
 `;
 

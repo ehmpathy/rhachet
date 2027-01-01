@@ -169,5 +169,32 @@ describe('rhachet list | readme', () => {
         });
       }),
     );
+
+    when('[t7] list --role any', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({ args: ['list', '--role', 'any'], cwd: repo.path }),
+      );
+
+      then('exits with status 0, and its text matches its snapshot', () => {
+        expect(result.status).toEqual(0);
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+      });
+    });
+
+    when('[t8] list --role notreal', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['list', '--role', 'notreal'],
+          cwd: repo.path,
+          logOnError: false,
+        }),
+      );
+
+      then('it is refused, says why, and matches its snapshot', () => {
+        expect(result.status).not.toEqual(0);
+        expect(result.stderr).toContain('no role named "notreal"');
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      });
+    });
   });
 });

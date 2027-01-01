@@ -10,7 +10,7 @@ exports[`execMechKeeperRelay given: [case2] an engine whose processes can go in 
 `;
 
 exports[`execMechKeeperRelay given: [case2] an engine whose processes can go in the box when: [t1] it had two of them, and then none then: both are told of, and then the notice goes 1`] = `
-"⚡ use.testdb uses 2 processes outside its box, so no limit binds them
+"⚡ use.testdb uses 2 vats outside its box, so no limit binds them
    ├─ vat = testdb-postgres
    ├─ vat = testdb-redis
    └─ to limit them, remove them and start them again

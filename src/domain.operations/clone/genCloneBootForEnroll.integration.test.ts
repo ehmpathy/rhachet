@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
@@ -97,6 +98,11 @@ describe('genCloneBootForEnroll', () => {
       const bootDir = join(cloneDir, 'boot');
       mkdirSync(bootDir, { recursive: true });
       writeFileSync(join(bootDir, 'boot.md'), 'a boot from before');
+      // a root process writes through any mode, so this case cannot observe the refusal as root
+      if (process.getuid?.() === 0)
+        throw new ConstraintError('this case needs a non-root user', {
+          hint: 'run the suite as a non-root user, as ci does',
+        });
       chmodSync(bootDir, 0o555);
 
       const args = [BRAIN_CLI_BOOT_FLAG, bootMdPath];

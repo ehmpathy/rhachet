@@ -65,4 +65,36 @@ describe('grep.skills', () => {
       });
     });
   });
+
+  given('[case3] a sound input with a match, in one file', () => {
+    const PATH = '.agent/repo=.this/role=any/skills/grep.tally.sh';
+    const CASES = [
+      { skill: 'grep.tally', args: ['--pattern', 'pipefail', '--path', PATH] },
+      { skill: 'grep.words', args: ['--pattern', 'pipefail', '--path', PATH] },
+      { skill: 'word.swap', args: ['--words', 'pipefail=pipefell', '--path', PATH] },
+    ];
+    CASES.forEach((thisCase, index) => {
+      when(`[t${index}] ${thisCase.skill} reads it`, () => {
+        then('it exits 0, and shows what it found', () => {
+          const ran = runSkill(thisCase);
+          expect(ran.status).toEqual(0);
+          expect(ran.stderr).toEqual('');
+          expect(ran.stdout).toMatchSnapshot();
+        });
+      });
+    });
+  });
+
+  given('[case4] each is asked for its help', () => {
+    const SKILLS = ['grep.tally', 'grep.words', 'word.swap', 'code.unused'];
+    SKILLS.forEach((skill, index) => {
+      when(`[t${index}] ${skill} --help`, () => {
+        then('it exits 0, and says how it is used', () => {
+          const ran = runSkill({ skill, args: ['--help'] });
+          expect(ran.status).toEqual(0);
+          expect(ran.stdout).toMatchSnapshot();
+        });
+      });
+    });
+  });
 });

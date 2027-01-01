@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { given, then, useThen, when } from 'test-fns';
 
 import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
@@ -163,6 +164,11 @@ describe('getAllRolesOfTree', () => {
           slug: 'roles-of-tree',
           files: { actors: asActors('surfschool/surfer') },
         });
+        // a root process reads through any mode, so this case cannot observe EACCES as root
+        if (process.getuid?.() === 0)
+          throw new ConstraintError('this case needs a non-root user', {
+            hint: 'run the suite as a non-root user, as ci does',
+          });
         chmodSync(join(context.gitroot, '.agent/actors.yml'), 0o000);
         return getAllRolesOfTree({ refs: REFS }, context);
       });
@@ -172,6 +178,17 @@ describe('getAllRolesOfTree', () => {
         expect(read.fault?.file).toEqual('.agent/actors.yml');
         expect(read.fault?.what).toContain('EACCES');
         expect(read.fault?.owner).toEqual('here');
+      });
+
+      then('it says what is wrong, and what binds meanwhile', () => {
+        // the path of the temp tree is masked, as it is of each run
+        const what = (read.fault?.what ?? '').replace(
+          /\/[^\s'"]*\/\.agent\/actors\.yml/g,
+          '<tree>/.agent/actors.yml',
+        );
+        expect(
+          `${read.fault?.file}:${read.fault?.line ?? '-'} · ${what}\nmeanwhile: ${read.fault?.binds}`,
+        ).toMatchSnapshot();
       });
     });
   });

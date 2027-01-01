@@ -77,7 +77,7 @@ describe('getAllRoleModEntries', () => {
     });
   });
 
-  given('[case5] mods with a mech.yml, alone and beside a brief', () => {
+  given('[case3] mods with a mech.yml, alone and beside a brief', () => {
     const cwd = genRepoWithModsEntries({
       slug: 'mod-entries-mech',
       entries: [
@@ -106,7 +106,7 @@ describe('getAllRoleModEntries', () => {
     });
   });
 
-  given('[case3] a file where the mods dir belongs (C13, ENOTDIR)', () => {
+  given('[case4] a file where the mods dir belongs (C13, ENOTDIR)', () => {
     const cwd = realpathSync(genTempDir({ slug: 'mod-entries-enotdir' }));
     mkdirSync(join(cwd, '.agent'), { recursive: true });
     writeFileSync(join(cwd, '.agent', 'repo=.mods'), 'not a dir\n');
@@ -127,7 +127,7 @@ describe('getAllRoleModEntries', () => {
     });
   });
 
-  given('[case4] a mods dir with no read access (C13, EACCES)', () => {
+  given('[case5] a mods dir with no read access (C13, EACCES)', () => {
     const cwd = realpathSync(genTempDir({ slug: 'mod-entries-eacces' }));
     const modsDir = join(cwd, '.agent', 'repo=.mods');
     mkdirSync(join(modsDir, 'role=surfer'), { recursive: true });

@@ -23,6 +23,10 @@ while [[ $# -gt 0 ]]; do
     --repo|--role|--skill)
       shift 2
       ;;
+    --help|-h)
+      sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
     *)
       echo "✋ ConstraintError: fix.format.quiet takes no arg, and was given: $1" >&2
       exit 2

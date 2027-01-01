@@ -9,6 +9,7 @@ import { readOneBootSpecFile } from '@src/domain.operations/role/readOneBootSpec
 import { getAllRoleFociOfDeltas } from '@src/domain.operations/roles/focus/getAllRoleFociOfDeltas';
 import { isRoleLinkRefOfRole } from '@src/domain.operations/roles/isRoleLinkRefOfRole';
 import { isRoleSpecifierMatch } from '@src/domain.operations/roles/isRoleSpecifierMatch';
+import { isCodeDefectError } from '@src/utils/isCodeDefectError';
 
 import { getAllRoleFociOfPrepareRhachet } from '../prep/getAllRoleFociOfPrepareRhachet';
 import { getRolesFoundFromSlugs } from './link/getRolesFoundFromSlugs';
@@ -97,7 +98,8 @@ const getAllRoleBootSpecsOfPackage = async (
       ];
     } catch (error) {
       // the link and the boot that follow name this fault, with its fix
-      if (!(error instanceof Error)) throw error;
+      if (!(error instanceof Error) || isCodeDefectError({ error }))
+        throw error;
       return [];
     }
   });

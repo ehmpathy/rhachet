@@ -128,6 +128,8 @@ describe('execMechKeeperRelay', () => {
           { word: 'ready' },
         ]);
         expect(after).toEqual([]);
+        // a loop over none proves naught, so there are some
+        expect(getAllSums().length).toBeGreaterThan(0);
         for (const { node } of getAllSums())
           expect(existsSync(join(context.root, node))).toEqual(true);
         expect(sample.systemd.getAllDropins(context.tree.tree8)).toHaveLength(

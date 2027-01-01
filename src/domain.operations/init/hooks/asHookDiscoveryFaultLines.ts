@@ -74,7 +74,7 @@ const asNodeOfFault = (input: {
       `${packageAbsent} is not installed here`,
       ...(fault.hooks === 'spared'
         ? [
-            'meanwhile, its hooks stay as they were, and those of each sound role bind',
+            'meanwhile, its hooks are left as they were, and those of each sound role bind',
             `solve = ${installer} install`,
           ]
         : [

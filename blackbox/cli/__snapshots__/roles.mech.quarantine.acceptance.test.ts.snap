@@ -49,7 +49,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    ├─ tree = <tree>
    ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
@@ -67,7 +67,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
          └─ its quarantine
             ├─ on call · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
-            ├─ why = 3 strikes in 1h
+            ├─ reason = 3 strikes in 1h
             │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
             │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
             │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
@@ -84,7 +84,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    └─ skill://repo=.this/role=any/skill=nap.long
       ├─ on call · in <tree>
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
@@ -119,7 +119,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    └─ skill://repo=.this/role=any/skill=nap.long
       ├─ on call · in <tree>
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
@@ -136,7 +136,7 @@ exports[`roles.mech.quarantine.acceptance given: [case2] a person with two workt
    ├─ scope = grove, every worktree on this box
    ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ why = it floods the log
+   ├─ reason = it floods the log
    └─ solve = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
 "

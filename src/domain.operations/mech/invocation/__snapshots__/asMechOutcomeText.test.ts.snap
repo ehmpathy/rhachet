@@ -12,7 +12,7 @@ exports[`asMechOutcomeText given: [case2] an end that was no fault of its own wh
 exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t1] it is timedout then: it says so, and that it strikes no one 1`] = `
 "✋ ConstraintError: wax.board ran past the time this hook has
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
-   ├─ trigg = call
+   ├─ trigg = hook://brain.onTool
    ├─ strike = none, since it broke no budget
    └─ solve = have it end sooner, or give it a time.wall of its own in .agent/repo=.mods/role=surfer/mech.yml
 "
@@ -129,5 +129,13 @@ exports[`asMechOutcomeText given: [case2] an end that was no fault of its own wh
    ├─ trigg = call
    ├─ key = time.wall
    └─ solve = cut its cost; see rhx roles mech cost
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t12] it is refused quarantined then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board was refused by a quarantine that is lifted by now
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   └─ solve = run it again, since no quarantine reaches it now
 "
 `;

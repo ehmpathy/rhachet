@@ -187,6 +187,10 @@ describe('rhachet init', () => {
       then('stdout lists available roles', () => {
         expect(result.stdout).toContain('tester');
       });
+
+      then('the whole screen is as a person reads it', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+      });
     });
   });
 

@@ -53,6 +53,7 @@ exports[`invokeInit (integration) given: [case2] init against the brain dirs whe
    ├─ resolvedPath = /TMP_REPO/.stub-bin/claude
    ├─ shadowed = []
    └─ hint = upgrade it: pnpm add -g @anthropic-ai/claude-code@latest (or, without pnpm: claude update)
+
 [args] 
 "
 `;

@@ -305,7 +305,7 @@ describe('execMechNotices', () => {
         },
       );
     });
-    when('[t0b] one struck on an event of a clone that has ended', () => {
+    when('[t1] one struck on an event of a clone that has ended', () => {
       then('the next stop here tells it all the same', async () => {
         await seat.strike(WAX, SOCK, '14:07', 'dead0000');
         const { brain } = await seat.tell('14:08', 'later');
@@ -313,7 +313,7 @@ describe('execMechNotices', () => {
         expect(getAllNotes()).toEqual([]);
       });
     });
-    when('[t0c] a hook that its address names by a hash struck', () => {
+    when('[t2] a hook that its address names by a hash struck', () => {
       then(
         'the stop names its command, for as long as it is installed',
         async () => {
@@ -345,7 +345,7 @@ describe('execMechNotices', () => {
         },
       );
     });
-    when('[t1] a record was lost to a full disk', () => {
+    when('[t3] a record was lost to a full disk', () => {
       const putNote = (): void => {
         daoMechNotice.set({
           place: { tree: seat.made.tree.tree, runtime: seat.made.runtime },
@@ -373,7 +373,7 @@ describe('execMechNotices', () => {
         expect(getAllNotes()).toEqual([]);
       });
     });
-    when('[t2] an init failed in our own code', () => {
+    when('[t4] an init failed in our own code', () => {
       then('each turn is told, till an init runs clean', async () => {
         daoMechNotice.set({
           place: { tree: seat.made.tree.tree, runtime: seat.made.runtime },

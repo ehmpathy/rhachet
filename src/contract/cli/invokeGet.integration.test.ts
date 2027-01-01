@@ -248,6 +248,32 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         expect(own.stdout).not.toContain('wax.board');
         expect(own.stdout).toMatchSnapshot();
       });
+      then(
+        'the hooks alone, and the socks alone, are told as they are',
+        async () => {
+          const hooks = await exec(cwd, ['roles', 'triggs', 'hooks', 'get']);
+          expect(hooks.status).toEqual(0);
+          expect(hooks.stdout).toContain('hook://brain.onTool');
+          expect(hooks.stdout).not.toContain('cron://');
+          expect(hooks.stdout).toMatchSnapshot('hooks');
+          const sock = await exec(cwd, ['roles', 'triggs', 'socks', 'get']);
+          expect(sock.status).toEqual(0);
+          expect(sock.stdout).toContain('sock://github.events');
+          expect(sock.stdout).toMatchSnapshot('socks');
+        },
+      );
+      then('each kind gives the same by field, with its bans', async () => {
+        for (const args of [
+          ['roles', 'triggs', 'get', '--output', 'json'],
+          ['roles', 'triggs', 'hooks', 'get', '--output', 'json'],
+          ['roles', 'triggs', 'crons', 'get', '--output', 'json'],
+        ]) {
+          const said = await exec(cwd, args);
+          expect(said.status).toEqual(0);
+          expect(() => JSON.parse(said.stdout)).not.toThrow();
+          expect(said.stdout).toMatchSnapshot(args.slice(2).join(' '));
+        }
+      });
       then('a machine reads the same by field', async () => {
         expect(socks.stdout).toMatchSnapshot();
         expect(JSON.parse(socks.stdout)).toMatchObject({

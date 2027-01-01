@@ -220,14 +220,31 @@ describe('rhx roles mech cost | statistics | ledger', () => {
           const hello = await exec(cwd, ['cost', '--skill', 'say.hello']);
           expect(hello.stdout).toContain(HELLO);
           expect(hello.stdout).not.toContain(WAX);
+          expect(hello.stdout).toMatchSnapshot('cost --skill');
           const surfer = await exec(cwd, ['cost', '--role', 'surfer']);
           expect(surfer.stdout).not.toContain(HELLO);
           expect(surfer.stdout).toContain(WAX);
+          expect(surfer.stdout).toMatchSnapshot('cost --role');
           const cron = await exec(cwd, ['cost', '--trigg', 'cron://PT1H']);
           expect(cron.stdout).toContain('· cron://PT1H · 1 invocation ·');
           expect(cron.stdout).not.toContain('· call ·');
+          expect(cron.stdout).toMatchSnapshot('cost --trigg');
           const grove = await exec(cwd, ['cost', '--scope', 'grove']);
           expect(grove.stdout).toContain(`${WAX} · call · 2 invocations`);
+        },
+      );
+      then(
+        'a skill that no one has, or a trigg that is none, is refused',
+        async () => {
+          for (const args of [
+            ['cost', '--skill', 'say.hellp'],
+            ['ledger', '--skill', 'say.hellp'],
+            ['cost', '--trigg', 'bogus'],
+          ]) {
+            const said = await exec(cwd, args);
+            expect(said.status).toEqual(2);
+            expect(said.stderr).toMatchSnapshot(args.join(' '));
+          }
         },
       );
       then('a role that no one has is refused, with the nearest', async () => {
@@ -323,15 +340,23 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         },
       );
       then('it is picked by clone, by trigg, and by any cause', async () => {
+        const asSaid = async (args: string[]): Promise<string> =>
+          (await exec(cwd, ['ledger', '--since', 'P7D', ...args])).stdout;
         const asCount = async (args: string[]): Promise<string | undefined> =>
-          (await exec(cwd, ['ledger', '--since', 'P7D', ...args])).stdout
-            .split('\n')
-            .at(-1);
-        expect(await asCount(['--clone', `@:${CLONE}`])).toContain('2 records');
-        expect(await asCount(['--trigg', 'cron://PT1H'])).toContain('1 record');
-        expect(await asCount(['--cause', 'skill-full'])).toContain('1 record');
-        expect(await asCount(['--cause', 'time.cpu'])).toContain('1 record');
-        expect(await asCount(['--scope', 'grove'])).toContain('6 records');
+          (await asSaid(args)).split('\n').at(-1);
+        const picks: [string[], string][] = [
+          [['--clone', `@:${CLONE}`], '2 records'],
+          [['--trigg', 'cron://PT1H'], '1 record'],
+          [['--cause', 'skill-full'], '1 record'],
+          [['--cause', 'time.cpu'], '1 record'],
+          [['--scope', 'grove'], '6 records'],
+        ];
+        for (const [args, count] of picks) {
+          expect(await asCount(args)).toContain(count);
+          expect(await asSaid(args)).toMatchSnapshot(
+            `ledger ${args.join(' ')}`,
+          );
+        }
       });
       then('for a machine, it is a record per line', async () => {
         const { stdout } = await exec(cwd, ['ledger', '--output', 'json']);
@@ -367,6 +392,21 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         const said = await exec(cwd, ['ledger', '--invocation', 'a-refusal-1']);
         expect(said.status).toEqual(0);
         expect(said.stdout).toContain('it never began');
+        expect(said.stdout).toMatchSnapshot();
+      });
+      then('a machine reads one as a record and its words', async () => {
+        const said = await exec(cwd, [
+          'ledger',
+          '--invocation',
+          'a-tick-1',
+          '--output',
+          'json',
+        ]);
+        expect(said.status).toEqual(0);
+        expect(Object.keys(JSON.parse(said.stdout))).toEqual([
+          'record',
+          'words',
+        ]);
         expect(said.stdout).toMatchSnapshot();
       });
       then('one that is on no record is refused', async () => {

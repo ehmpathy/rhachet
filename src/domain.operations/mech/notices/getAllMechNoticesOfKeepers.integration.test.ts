@@ -65,6 +65,16 @@ describe('getAllMechNoticesOfKeepers', () => {
           'reason = tests in later turns share one postgres',
         );
         expect(asText(fact)).toContain('keepers del --skill use.testdb');
+        expect(
+          asText(fact)
+            .split(sample.get().box.slice)
+            .join('<slice>')
+            .replace(/up [\d.]+m?s/g, 'up <span>')
+            .replace(
+              /against its limits = .*/,
+              'against its limits = <figures>',
+            ),
+        ).toMatchSnapshot();
       });
     });
   });

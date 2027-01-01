@@ -164,7 +164,7 @@ export const invokeRolesMechQuarantine = (input: {
               : [
                   {
                     text: `would quarantine ${pick.skill ?? 'every skill'}`,
-                    below: [asMechReachText({ reach }), `why = ${reason}`],
+                    below: [asMechReachText({ reach }), `reason = ${reason}`],
                   },
                   'to set it, use --mode apply',
                 ],

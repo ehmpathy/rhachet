@@ -1,0 +1,7 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechTriggsReadout given: [case1] a skill of a cron that is alive now when: [t0] one is at it, and its start is known then: the line says since when, and for how long 1`] = `"└─ skill://repo=.this/role=any/skill=tide.log · alive since 2026-12-29T[time, minute 00], 3h 12m"`;
+
+exports[`asMechTriggsReadout given: [case1] a skill of a cron that is alive now when: [t1] two are at it then: the line counts them, and dates the oldest 1`] = `"└─ skill://repo=.this/role=any/skill=tide.log · 2 alive, the oldest since 2026-12-29T[time, minute 00], 3h 12m"`;
+
+exports[`asMechTriggsReadout given: [case1] a skill of a cron that is alive now when: [t2] one is at it, and its start is not known then: the line says alive now, and no more 1`] = `"└─ skill://repo=.this/role=any/skill=tide.log · alive now"`;

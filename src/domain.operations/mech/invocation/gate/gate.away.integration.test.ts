@@ -115,7 +115,9 @@ describe('mech.gate, where a tool of the box moves what a skill started', () => 
           skill: TESTDB,
           does: asMovedRun({
             scope: genScope(),
-            does: 'sleep 1.5; cat /proc/self/cgroup',
+
+            // until it is back, since the gate looks ever less often. were it never back, its wall of 60 s ends it
+            does: "until grep -q '/own$' /proc/self/cgroup; do sleep 0.05; done; cat /proc/self/cgroup",
           }),
         });
         expect(said).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });

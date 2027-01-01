@@ -36,6 +36,7 @@ describe('asRoleBootsSkippedLines', () => {
             '      ├─ brain://repo=ambient',
             '      └─ brain://slug=diver',
           ]);
+          expect(lines.join('\n')).toMatchSnapshot();
         });
       });
     },
@@ -44,24 +45,24 @@ describe('asRoleBootsSkippedLines', () => {
   given('[case2] a fault that names a list', () => {
     when('[t0] the lines are made', () => {
       then('the list is one leaf per item, never compact json', () => {
-        expect(
-          asRoleBootsSkippedLines({
-            renders: [
-              {
-                scope: { kind: 'repo', actorExid: 'repo=ambient' },
-                skipped: [
-                  {
-                    ref: SKIPPED.ref,
-                    error: new ConstraintError('no such subject', {
-                      hint: 'focus one of them',
-                      declared: ['paddle', 'wax'],
-                    }),
-                  },
-                ],
-              },
-            ],
-          }),
-        ).toEqual([
+        const lines = asRoleBootsSkippedLines({
+          renders: [
+            {
+              scope: { kind: 'repo', actorExid: 'repo=ambient' },
+              skipped: [
+                {
+                  ref: SKIPPED.ref,
+                  error: new ConstraintError('no such subject', {
+                    hint: 'focus one of them',
+                    declared: ['paddle', 'wax'],
+                  }),
+                },
+              ],
+            },
+          ],
+        });
+        expect(lines.join('\n')).toMatchSnapshot();
+        expect(lines).toEqual([
           '✗ surfschool/surfer is left out of boot.md',
           '   ├─ ✋ ConstraintError: no such subject',
           '   ├─ declared',

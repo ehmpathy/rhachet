@@ -74,6 +74,22 @@ exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a g
 "
 `;
 
+exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a guard of the older words, and no budget when: [t2] the repo writes a budget of its own then: an init says that it reaches each package too 1`] = `
+"🔭 search for linked roles with hooks...
+   └─ surfschool/surfer
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ the budget in .agent/budget.mech.yml reaches every skill here · rhx roles mech cost says what each one uses beside it
+
+"
+`;
+
 exports[`init.mechs.upgrade.acceptance given: [case1] a repo with a package, a guard of the older words, and no budget when: [t2] the repo writes a budget of its own then: the next call is under it, with no init 1`] = `
 "✋ ConstraintError: dock.up left a process alive after it ended
    ├─ skill = skill://repo=surfschool/role=surfer/skill=dock.up

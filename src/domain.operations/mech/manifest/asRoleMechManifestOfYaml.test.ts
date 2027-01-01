@@ -730,7 +730,7 @@ const CASES_OF_TRIGGS: typeof CASES_OF_BUDGETS = [
       place: PLACE_HOOK,
       binds: LAST,
       what: 'its `when` is "amid"',
-      fit: '`before`, `after`, or left out, which is `before`',
+      fit: '`before`, `after`, or left out, which is each side of its call',
       manifest: PEER_READ,
     },
   },

@@ -49,6 +49,7 @@ describe('asRolesSkippedBlockLines', () => {
             '</roles.skipped>',
             '',
           ]);
+          expect(lines.join('\n')).toMatchSnapshot();
         },
       );
     });

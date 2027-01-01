@@ -33,4 +33,50 @@ describe('asRoleBootFaultsHookReadout', () => {
       });
     });
   });
+
+  given('[case3] the same two roles, found in the other order', () => {
+    when('[t0] a stop is told', () => {
+      const asLines = (roles: string[]) =>
+        asRoleBootFaultsHookReadout({
+          invocation: 'roles cost --all --when hook.onStop',
+          faults: roles.flatMap((role) => [
+            {
+              ref: { repo: '.this', role },
+              error: new Error('no such brief'),
+            },
+          ]),
+        });
+
+      then('it reads the same, by role', () => {
+        expect(asLines(['surfer', 'shaper'])).toEqual(
+          asLines(['shaper', 'surfer']),
+        );
+        expect(asLines(['surfer', 'shaper']).join('\n')).toMatch(
+          /\.this\/shaper[\s\S]*\.this\/surfer/,
+        );
+      });
+    });
+  });
+
+  given('[case2] one role that no boot has', () => {
+    when('[t0] a stop is told', () => {
+      const lines = asRoleBootFaultsHookReadout({
+        invocation: 'roles cost --all --when hook.onStop',
+        faults: [
+          {
+            ref: { repo: '.this', role: 'surfer' },
+            error: new ConstraintError('its brief quotes the boundary', {
+              hint: 'name it another way',
+            }),
+          },
+        ],
+      });
+
+      then('the head counts one, and the cure is the same', () => {
+        const text = lines.join('\n');
+        expect(text).toContain('1 role of this repo left out of each boot');
+        expect(text).toMatchSnapshot();
+      });
+    });
+  });
 });

@@ -46,7 +46,7 @@ describe('getOneGitMainCheckoutOrNull', () => {
   );
 
   given(
-    '[case5] a worktree whose `.git` file has a path that begins at itself',
+    '[case3] a worktree whose `.git` file has a path that begins at itself',
     () => {
       const scene = useBeforeAll(async () => {
         const root = realpathSync(genTempDir({ slug: 'git-main-near' }));
@@ -68,7 +68,7 @@ describe('getOneGitMainCheckoutOrNull', () => {
     },
   );
 
-  given('[case3] a submodule, whose `.git` file points into modules', () => {
+  given('[case4] a submodule, whose `.git` file points into modules', () => {
     const scene = useBeforeAll(async () => {
       const repoRoot = realpathSync(genTempDir({ slug: 'git-main-submodule' }));
       writeFileSync(
@@ -87,7 +87,7 @@ describe('getOneGitMainCheckoutOrNull', () => {
     });
   });
 
-  given('[case4] a dir with no `.git`', () => {
+  given('[case5] a dir with no `.git`', () => {
     const scene = useBeforeAll(async () => {
       const repoRoot = realpathSync(genTempDir({ slug: 'git-main-none' }));
       return { repoRoot };

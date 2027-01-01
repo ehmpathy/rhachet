@@ -85,7 +85,7 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
    ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
    ├─ box = shut with it · all that it kept up was ended
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
    │  ├─ __TIMESTAMP__ · what it keeps up reached TASK 41 of its box's proc.depth TASK 40
    │  └─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it

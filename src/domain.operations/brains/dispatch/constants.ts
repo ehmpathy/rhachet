@@ -61,10 +61,10 @@ export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
  * .note = `bin` is reached through the repo's own node_modules, as `./node_modules/.bin/rhx` is
  * .note = `timeoutGraceSeconds` is how long a timed-out rule has after TERM before KILL, which no
  *   trap defers; it sits below `timeoutMarginSeconds`, so the dispatcher reaps a hung rule and
- *   still returns its verdicts before claude kills the dispatcher. `bin/hooks.dispatch.sh` holds
- *   the same value as `__rhx_dispatch_grace`
- * .note = `timeoutFloorSeconds` is the least rule timeout a wire covers; a wire's timeout is
- *   `max(floor, slowest rule) + margin`. claude reads a wire once, as it starts, so the floor is one
+ *   still returns its verdicts before claude kills the dispatcher. `bin/hooks.dispatch/gates.sh`
+ *   has the same value as `__rhx_dispatch_grace`
+ * .note = `timeoutWireSeconds` is the least rule timeout a wire covers; a wire's timeout is
+ *   `max(wire, slowest rule) + margin`. claude reads a wire once, as it starts, so the wire figure is one
  *   long figure, and the dispatcher works out the short one from its own manifest at each event: a
  *   wall raised in a `mech.yml` then binds in a clone that was up all along (F242)
  * .note = `envStopHeld` is the var the dispatcher exports as `1` on a Stop claude already held
@@ -79,8 +79,7 @@ export const HOOK_DISPATCH = {
   timeoutMarginSeconds:
     toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookWireMargin) / 1000,
   timeoutGraceSeconds: 2,
-  timeoutFloorSeconds:
-    toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookWire) / 1000,
+  timeoutWireSeconds: toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookWire) / 1000,
   envStopHeld: 'RHACHET_HOOKS_STOP_HELD',
 } as const;
 
@@ -88,7 +87,7 @@ export const HOOK_DISPATCH = {
  * .what = the shape of a matcher read as an exact list of tool names (`Bash|Write`, `Read,Edit`),
  *   never as a regex
  * .why = the sync's portability check and the dispatcher bash must agree
- *   on which matchers are lists; `bin/hooks.dispatch.sh` holds the same pattern, and
+ *   on which matchers are lists; `bin/hooks.dispatch/rules.sh` has the same pattern, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
 export const HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;

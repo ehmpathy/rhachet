@@ -421,7 +421,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
     });
   });
 
-  given('[case9] a budget that lets two at once, and a MiB on disk', () => {
+  given('[case7] a budget that lets two at once, and a MiB on disk', () => {
     const scene = useDispatch('dispatch-width', {
       own: [
         'skills:',
@@ -480,7 +480,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
     });
   });
 
-  given('[case10] a plain command that leaves its rhx behind', () => {
+  given('[case8] a plain command that leaves its rhx behind', () => {
     const scene = useDispatch('dispatch-behind');
 
     when('[t0] the command is over, and its private dir with it', () => {
@@ -519,7 +519,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
     });
   });
 
-  given('[case7] a gate that is alive, and stuck', () => {
+  given('[case9] a gate that is alive, and stuck', () => {
     const scene = useBeforeAll(async () => {
       const amid = await genSampleHookDispatch({
         slug: 'dispatch-stuck-amid',
@@ -604,7 +604,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
       );
   });
 
-  given('[case8] a program of ours that hangs', () => {
+  given('[case10] a program of ours that hangs', () => {
     const hangs = 'sleep 30';
     const scene = useBeforeAll(async () => ({
       aid: await genSampleHookDispatch({
@@ -673,7 +673,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
         expect(refused.stderr).toContain('it is quarantined');
       });
     });
-    when('[t2.1] its watchdog ends, and leaves the sleep it was in', () => {
+    when('[t3] its watchdog ends, and leaves the sleep it was in', () => {
       then(
         'the event is over with its verdict, and not with that sleep',
         async () => {
@@ -689,7 +689,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
         },
       );
     });
-    when('[t3] this install has half a dispatcher', () => {
+    when('[t4] this install has half a dispatcher', () => {
       then('it denies naught, and names the install', async () => {
         const { half } = scene;
         const said = await half.fire({

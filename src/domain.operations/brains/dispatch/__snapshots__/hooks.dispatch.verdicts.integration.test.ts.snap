@@ -12,7 +12,12 @@ exports[`hooks.dispatch/verdicts.sh given: [case3] a guard that is an rhx call, 
 exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t0] a budget cancelled a guard then: that goes ahead of our denial 1`] = `
 "✋ ConstraintError: strike 1 of 3
 ✋ ConstraintError: guard gave no verdict, so this call is denied (\`npx rhx guard\`)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t1] a budget cancelled a plain hook then: an rhx inside its shell line is named as such 1`] = `
+"🪝 brain.hooks.dispatch cancelled a skill that \`npx rhx guard\` calls on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
 "
 `;
 
@@ -33,5 +38,11 @@ exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned 
 
 exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t9] it is turned away for a cause it has no words for then: it is one line, with the cause as it came 1`] = `
 "🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since it was turned away, \`tide-out\` · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t10] it is an rhx inside its shell line then: the line has its own words, and then the skip 1`] = `
+"the tide is out
+🪝 brain.hooks.dispatch skipped a skill that \`npx rhx guard\` calls on hook://brain.onStop, since it is quarantined · \`rhx roles mech quarantine get\` has the command that lifts it
 "
 `;

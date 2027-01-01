@@ -126,7 +126,7 @@ describe('asHookDispatchersOfRules', () => {
         manifestPathRel: MANIFEST_PATH,
       });
       expect(dispatcher!.timeoutSeconds).toEqual(
-        HOOK_DISPATCH.timeoutFloorSeconds + HOOK_DISPATCH.timeoutMarginSeconds,
+        HOOK_DISPATCH.timeoutWireSeconds + HOOK_DISPATCH.timeoutMarginSeconds,
       );
     });
 
@@ -138,7 +138,7 @@ describe('asHookDispatchersOfRules', () => {
       expect(dispatchers.map((d) => d.timeoutSeconds)).toEqual(
         dispatchers.map(
           () =>
-            HOOK_DISPATCH.timeoutFloorSeconds +
+            HOOK_DISPATCH.timeoutWireSeconds +
             HOOK_DISPATCH.timeoutMarginSeconds,
         ),
       );
@@ -179,19 +179,19 @@ describe('asHookDispatchersOfRules', () => {
         {
           event: 'PreToolUse',
           timeoutSeconds:
-            HOOK_DISPATCH.timeoutFloorSeconds +
+            HOOK_DISPATCH.timeoutWireSeconds +
             HOOK_DISPATCH.timeoutMarginSeconds,
         },
         {
           event: 'UserPromptSubmit',
           timeoutSeconds:
-            HOOK_DISPATCH.timeoutFloorSeconds +
+            HOOK_DISPATCH.timeoutWireSeconds +
             HOOK_DISPATCH.timeoutMarginSeconds,
         },
         {
           event: 'Stop',
           timeoutSeconds:
-            HOOK_DISPATCH.timeoutFloorSeconds +
+            HOOK_DISPATCH.timeoutWireSeconds +
             HOOK_DISPATCH.timeoutMarginSeconds,
         },
       ]);

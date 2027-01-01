@@ -4,6 +4,7 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { BrainHook } from '@src/domain.objects/BrainHook';
 import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
 import { getOneHookDispatchManifest } from '@src/domain.operations/brains/dispatch/getOneHookDispatchManifest';
+import { asBrainCliConfigFaultLines } from '@src/domain.operations/enroll/asBrainCliConfigFaultLines';
 import type { HooksOfLinkedRole } from '@src/domain.operations/init/hooks/getAllHooksOfLinkedRolesForClaudeCode';
 
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -76,6 +77,7 @@ const genScene = (input: { slug: string }) => {
     return {
       settings,
       sources: faults.flatMap(({ source }) => [source]),
+      told: asBrainCliConfigFaultLines({ faults }).join('\n'),
       path,
       commands: manifest?.rules.flatMap(({ command }) => [command]) ?? null,
     };
@@ -250,6 +252,9 @@ describe('setActorHookDispatchManifestOfLinkedRoles', () => {
         expect(result.sources).toEqual([
           '.agent/.actors/actor.via.slug=peer/brain/.claude/hooks.dispatch.manifest',
         ]);
+        expect(result.told).toContain('no one could read');
+        expect(result.told).toContain('lines = 1');
+        expect(result.told).toMatchSnapshot();
       });
     });
   });

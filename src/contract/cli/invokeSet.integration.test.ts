@@ -1,4 +1,4 @@
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import {
@@ -433,6 +433,12 @@ describe('rhx set | get | del sock://', () => {
         expect(said.stderr).toMatchSnapshot();
         expect(at.statusOf('gh:owed')).toEqual('kept 0 -');
       });
+      then('one that is not on the sock is refused, and named', async () => {
+        const said = await at.exec(['del', SOCK, '--exid', 'gh:none']);
+        expect(said.status).toEqual(2);
+        expect(said.stdout).toEqual('');
+        expect(said.stderr).toMatchSnapshot();
+      });
     });
 
     when('[t3] each that failed is asked for again, with no one there', () => {
@@ -473,22 +479,31 @@ describe('rhx set | get | del sock://', () => {
     };
 
     when('[t0] both kinds are asked for again', () => {
-      then('the one that fits is owed, and the exit is 2', async () => {
+      // the second run is read once, with what the first run left behind
+      const runs = useThen('it is asked for twice', async () => {
         putFailed('gh:fits', 'review');
         putFailed('gh:not', 'check');
-        const said = await at.exec(again);
-        expect(said).toMatchObject({ status: 2, stdout: '' });
-        expect(said.stderr).toMatchSnapshot();
-        expect(at.statusOf('gh:fits')).toEqual('kept 0 -');
-        expect(at.statusOf('gh:not')).toEqual('failed 0 -');
-        expect(at.made.peer.heard).toEqual(['']);
+        const first = await at.exec(again);
+        const left = {
+          fits: at.statusOf('gh:fits'),
+          not: at.statusOf('gh:not'),
+          heard: [...at.made.peer.heard],
+        };
+        const second = await at.exec(again);
+        return { first, left, second, heard: [...at.made.peer.heard] };
       });
-      then('the same again runs naught, and says so', async () => {
-        const said = await at.exec(again);
-        expect(said).toMatchObject({ status: 2, stdout: '' });
-        expect(said.stderr).toContain(`rhx del ${SOCK} --status failed`);
-        expect(said.stderr).toMatchSnapshot();
-        expect(at.made.peer.heard).toHaveLength(1);
+      then('the one that fits is owed, and the exit is 2', () => {
+        expect(runs.first).toMatchObject({ status: 2, stdout: '' });
+        expect(runs.first.stderr).toMatchSnapshot();
+        expect(runs.left.fits).toEqual('kept 0 -');
+        expect(runs.left.not).toEqual('failed 0 -');
+        expect(runs.left.heard).toEqual(['']);
+      });
+      then('the same again runs naught, and says so', () => {
+        expect(runs.second).toMatchObject({ status: 2, stdout: '' });
+        expect(runs.second.stderr).toContain(`rhx del ${SOCK} --status failed`);
+        expect(runs.second.stderr).toMatchSnapshot();
+        expect(runs.heard).toHaveLength(1);
       });
     });
 
@@ -513,6 +528,12 @@ describe('rhx set | get | del sock://', () => {
       then('there is naught to run once more, and the exit is 0', async () => {
         const del = ['del', SOCK, '--status', 'failed'];
         expect((await at.exec(del)).status).toEqual(0);
+
+        // a second del finds none that failed, and says so on its own head
+        const none = await at.exec(del);
+        expect(none).toMatchObject({ status: 0, stderr: '' });
+        expect(none.stdout).toContain('no event failed here');
+        expect(none.stdout).toMatchSnapshot();
         const said = await at.exec(again);
         expect(said).toMatchObject({ status: 0, stderr: '' });
         expect(said.stdout).toContain('no event failed here');

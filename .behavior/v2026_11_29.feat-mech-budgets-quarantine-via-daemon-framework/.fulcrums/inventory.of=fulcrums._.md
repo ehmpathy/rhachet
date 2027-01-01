@@ -2,6 +2,25 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F515-eight-nitpicks-of-contract-snapshots-are-pinned-at-another-grain` | eight nitpicks of the contract snapshots ask for what is pinned at another grain, or is no fault | clean, two-way | open | 70% |
+| `case=F545-a-unit-has-its-proof-through-its-caller` | a unit has its proof through its caller, and no new suite is owed for each | clean, two-way | open | 70% |
+| `case=F544-a-loose-check-or-a-note-that-asks-no-change-is-left` | a loose check of a text, and a note that asks no change, are left | clean, two-way | open | 70% |
+| `case=F543-a-fixture-or-an-act-in-a-then-is-one-run-of-its-own` | a fixture or an act in a `then` or a `given` is one run of its own | clean, two-way | open | 65% |
+| `case=F542-a-unit-suite-of-plain-cases-stays-a-case-list` | a unit suite of plain cases stays a case list | clean, two-way | open | 75% |
+| `case=F541-the-walk-hands-each-step-to-the-next-by-an-array` | the walk hands each step's result to the next by an array of proxies, not a `let` | clean, two-way | open | 70% |
+| `case=F524-a-process-left-is-given-to-one-above-the-clone` | a process that a clone left is given to one above the clone | clean, two-way | open | 90% |
+| `case=F523-the-mechs-refusal-names-the-flag-and-the-word` | the `--mechs` refusal names the word, and its json has the flag | clean, two-way | open | 95% |
+| `case=F522-the-two-blanks-of-an-upgrade-are-the-seam-of-f528` | the two blanks of an upgrade are the seam that F528 names | clean, two-way | open | 75% |
+| `case=F521-a-quote-has-its-frame-and-the-frame-is-bare` | a quote has its frame, and the frame is bare | clean, two-way | open | 85% |
+| `case=F514-the-disk-fault-of-actors-yml-is-snapped-in-its-second-then` | the disk fault of `actors.yml` has a snapshot, in the second `then` of [case10] | clean, two-way | open | 95% |
+| `case=F513-the-reaper-of-an-init-is-a-sync-call` | the reaper that an init calls is a sync call, so it is neither dropped nor raced | clean, two-way | open | 95% |
+| `case=F512-the-hook-sync-report-of-init-is-snapped-on-the-real-program` | the hook sync report of `rhx init` is cut in jest, and snapped whole on the real program | clean, two-way | open | 80% |
+| `case=F511-the-notices-fallback-line-is-snapped-by-the-tell-suite` | the fallback line of a dispatcher whose notices program failed is snapped by the suite of tell.sh | clean, two-way | open | 95% |
+| `case=F520-a-small-gap-is-proved-at-another-grain-or-left-by-design` | a small gap is proved at another grain, or left by design | clean, two-way | open | 58% |
+| `case=F519-the-number-of-a-case-is-its-name-and-not-its-place` | the number of a case is its name, and not its place | clean, two-way | open | 60% |
+| `case=F518-the-new-tools-of-this-repo-are-no-contract-either` | the tools that came with this change are no contract either | clean, two-way | open | 75% |
+| `case=F517-a-real-brain-has-no-text-to-snap` | a real brain has no text to snap | clean, two-way | open | 85% |
+| `case=F516-a-text-is-snapped-once-and-an-exact-json-needs-no-copy` | a text is snapped once, and an exact json needs no copy | clean, two-way | open | 78% |
 | `case=F540-two-role-packages-that-call-gentemplate-are-told-so` | two role packages still call `genTemplate`, and an init tells it | clean, two-way | open | 90% |
 | `case=F539-a-stop-beside-a-full-role-ends-with-one` | a stop while a role is full ends with 1, so the test asks only that it is not refused | clean, two-way | open | 80% |
 | `case=F538-a-teardown-after-a-failed-setup-hides-naught` | a teardown that fails after a failed setup hides naught | clean, two-way | open | 80% |

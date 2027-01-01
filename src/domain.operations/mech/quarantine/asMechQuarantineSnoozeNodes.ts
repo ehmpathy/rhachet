@@ -12,6 +12,6 @@ export const asMechQuarantineSnoozeNodes = (input: {
 }): TreeNode[] => [
   {
     text: `snoozed till ${input.snooze.range.until}, by ${asMechInvokerText(input.snooze)}`,
-    below: [`why = ${input.snooze.reason}`],
+    below: [`reason = ${input.snooze.reason}`],
   },
 ];

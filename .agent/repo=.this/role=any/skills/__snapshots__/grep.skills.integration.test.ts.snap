@@ -43,3 +43,104 @@ exports[`grep.skills given: [case2] a sound input with no match when: [t2] word.
 "0 files, by --mode plan
 "
 `;
+
+exports[`grep.skills given: [case3] a sound input with a match, in one file when: [t0] grep.tally reads it then: it exits 0, and shows what it found 1`] = `
+"1 .agent/repo=.this/role=any/skills/grep.tally.sh
+"
+`;
+
+exports[`grep.skills given: [case3] a sound input with a match, in one file when: [t1] grep.words reads it then: it exits 0, and shows what it found 1`] = `
+"grep.tally.sh:17: set -euo ⟦pipefail⟧
+"
+`;
+
+exports[`grep.skills given: [case3] a sound input with a match, in one file when: [t2] word.swap reads it then: it exits 0, and shows what it found 1`] = `
+".agent/repo=.this/role=any/skills/grep.tally.sh
+17: set -euo pipefell
+1 files, by --mode plan
+"
+`;
+
+exports[`grep.skills given: [case4] each is asked for its help when: [t0] grep.tally --help then: it exits 0, and says how it is used 1`] = `
+"#####################################################################
+.what = count regex matches per file under a path, inside the repo
+
+.why  = a sweep (a rename, a key regroup) starts from "which files,
+        how many hits each"; grepsafe lists lines, never a tally
+
+usage:
+  rhx grep.tally --pattern 'iron|cores' --path .agent/repo=.this
+  rhx grep.tally --pattern 'iron' --path . --skip '/archive/'
+
+guarantee:
+  - reads only inside the repo; gitignored files skipped
+  - prints "count path", highest first
+  - exit 2 on bad input
+#####################################################################
+"
+`;
+
+exports[`grep.skills given: [case4] each is asked for its help when: [t1] grep.words --help then: it exits 0, and says how it is used 1`] = `
+"#####################################################################
+.what = print each match of a regex with a few characters around it,
+        as \`file:line: …before ⟦MATCH⟧ after…\`, inside the repo; the file
+        is its base name alone
+
+.why  = a word sweep over dense prose needs each use in its phrase;
+        grepsafe prints the whole line, and one line here may be 5 kB
+
+usage:
+  rhx grep.words --pattern '\\bruns?\\b' --path <file|dir>
+  rhx grep.words --pattern '\\bid\\b' --path <dir> --skip '/archive/' --before 40 --after 30
+
+guarantee:
+  - reads only inside the repo; gitignored files skipped
+  - each match on a line of its own, more than one per line too
+  - exit 2 on bad input
+"
+`;
+
+exports[`grep.skills given: [case4] each is asked for its help when: [t2] word.swap --help then: it exits 0, and says how it is used 1`] = `
+"#####################################################################
+.what = swap a word for another in every file under some paths, as a
+        whole word or as a whole part of a camelCase name
+
+.why  = sedreplace swaps literal text, so a short word would hit the
+        middle of others: \`cap\` in \`capture\`
+
+usage:
+  rhx word.swap --words 'cap=limit,caps=limits' --path src/a --path src/b
+  rhx word.swap --words 'Cap=Limit' --path src/a --mode apply
+  rhx word.swap --words 'cap=limit' --path src --skip '/keyrack/'
+
+guarantee:
+  - plan by default: prints each line as it would read
+  - writes only inside the repo; gitignored files and symlinks skipped
+  - each pair is letters only; \`cap\` never matches \`Cap\`
+  - exit 2 on bad input
+#####################################################################
+"
+`;
+
+exports[`grep.skills given: [case4] each is asked for its help when: [t3] code.unused --help then: it exits 0, and says how it is used 1`] = `
+"#####################################################################
+.what = name each export that no code but a test uses
+
+.why  = a review for what no one asked for starts at what no one calls.
+        tsc and biome say naught of an export with no caller
+
+usage:
+  rhx code.unused --under src/domain.operations/mech
+
+options:
+  --under  a dir inside src/ (required)
+
+guarantee:
+  - read only
+  - a name counts as used where any line of src/ or bin/ has it as a whole
+    word: beside its own export, or in another file. a test, test infra,
+    and a line that is all comment count for naught
+  - an sdk entry (src/contract/sdk*, src/index.ts) is a use
+  - exit 0 always on a readable dir; exit 2 on bad args
+"
+`;

@@ -90,7 +90,10 @@ const asAtText = (input: {
     ...(at.status === 'failed' && at.tries > 0
       ? [at.tries === 1 ? '1 try' : `${at.tries} tries`]
       : []),
-    ...(at.cause === null ? [] : [asMechSockCauseText({ cause: at.cause })]),
+    // a trigg with no name has said that it is gone already, and its cause would say it twice
+    ...(at.cause === null || (at.cause === 'trigg-gone' && !input.seen.skill)
+      ? []
+      : [asMechSockCauseText({ cause: at.cause })]),
     ...(wall ? [`wall ${asMechFigureText({ figure: wall })}`] : []),
     ...(age ? [`${asMechFigureText({ figure: age })} ago`] : []),
   ].join(' · ');

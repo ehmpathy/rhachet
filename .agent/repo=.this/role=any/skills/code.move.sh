@@ -41,6 +41,7 @@ while [[ $# -gt 0 ]]; do
     --names) NAMES="$2"; shift 2 ;;
     --mode) MODE="$2"; shift 2 ;;
     --skill|--repo|--role) shift 2 ;;
+    --help|-h) sed -n '2,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) fail "unknown option: $1" ;;
   esac
 done

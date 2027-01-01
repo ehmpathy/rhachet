@@ -114,5 +114,5 @@ const asPrintedNodes = (input: {
   input.trigg.startsWith('hook://') && input.strike.kind !== 'box'
     ? []
     : [
-        `what it printed = rhx roles mech ledger --invocation ${input.strike.record}`,
+        `what it wrote = rhx roles mech ledger --invocation ${input.strike.record}`,
       ];

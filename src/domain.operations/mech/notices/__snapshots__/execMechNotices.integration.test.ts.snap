@@ -6,7 +6,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
    │  ├─ on call · in <tree>
    │  ├─ refused by = rhx
    │  ├─ since 2026-12-29T[time, minute 10] · 10m ago
-   │  ├─ why = 3 strikes in 1h
+   │  ├─ reason = 3 strikes in 1h
    │  │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
    │  │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
    │  │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
@@ -15,11 +15,11 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
    │  └─ then lift the quarantine with
    │     └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
    └─ skill://repo=.this/role=any/skill=use.testdb
-      ├─ why = it burns a core
       ├─ set by = @:c0ffee00, by hand
       ├─ on every trigg · across the grove
       ├─ refused by = rhx, and brain.hooks.dispatch for a hook
       ├─ since 2026-12-29T[time, minute 11] · 9m ago
+      ├─ reason = it burns a core
       └─ lift it only once that is no longer so, with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --scope grove --mode apply
 "
@@ -31,7 +31,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
       ├─ on call · in <tree>
       ├─ refused by = rhx
       ├─ since 2026-12-29T[time, minute 10] · 11m ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
       │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
       │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
@@ -74,7 +74,7 @@ exports[`execMechNotices given: [case3] a sock that no init has installed yet, a
 exports[`execMechNotices given: [case3] a sock that no init has installed yet, and its events when: [t2] an event failed, and one waits then: each is told, with what to do first 1`] = `
 "⚡ 1 sock with events that failed
    └─ sock://github.events · a trigg that is gone · for the tree · 1 event failed
-      ├─ the last one's why = exit 1
+      ├─ the last one's reason = exit 1
       ├─ what its last one printed = rhx roles mech ledger --invocation i-1
       ├─ events = gh:1
       ├─ solve = cure that first, then run rhx init --mechs socks, and only then run them once more, with
@@ -85,7 +85,7 @@ exports[`execMechNotices given: [case3] a sock that no init has installed yet, a
 ⚡ 1 sock with events that no one has served
    └─ sock://github.events · a trigg that is gone · for the tree · 1 event not served
       ├─ the oldest came at 2026-12-29T[time, minute 00]
-      ├─ the last one's why = this repo is full
+      ├─ the last one's reason = this repo is full
       ├─ what its last one printed = rhx roles mech ledger --invocation i-1
       ├─ this repo's width, \`budget.sum\` of .agent/budget.mech.yml, was full, and no invocation is in it now
       ├─ solve = run rhx init, which has each sock try what it owes
@@ -95,7 +95,7 @@ exports[`execMechNotices given: [case3] a sock that no init has installed yet, a
 
 exports[`execMechNotices given: [case4] a look that fails when: [t1] our own code fails then: the person is told so, and the stop goes on 1`] = `
 "💥 MalfunctionError: no one could look for what the roles mech has to tell
-   ├─ why = Error: ENOTDIR: not a directory, scandir '<tree>/.agent/.cache/repo=rhachet/skill=mech/notices'
+   ├─ reason = Error: ENOTDIR: not a directory, scandir '<tree>/.agent/.cache/repo=rhachet/skill=mech/notices'
    └─ every budget and quarantine binds as before. it is a defect of rhachet, so tell whoever keeps it
 "
 `;

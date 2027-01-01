@@ -186,7 +186,7 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -220,7 +220,7 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -257,7 +257,7 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
    └─ then lift the quarantine with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -282,14 +282,14 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
    └─ ✋ blocked by constraints
 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ why = it is quarantined
+   └─ reason = it is quarantined
 ✋ ConstraintError: guard.reef is quarantined
    ├─ skill = skill://repo=.this/role=any/skill=guard.reef
    ├─ trigg = hook://brain.onTool
    ├─ tree = <tree>
    ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
    ├─ refused by = brain.hooks.dispatch · this invocation never started
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT1S
@@ -327,7 +327,7 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
       ├─ on hook://brain.onTool · in <tree>
       ├─ refused by = brain.hooks.dispatch
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT1S
@@ -736,7 +736,7 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
 ⚡ 1 mech struck
    └─ tide.log on cron://PT1M · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
-      ├─ what it printed = rhx roles mech ledger --invocation <slug>
+      ├─ what it wrote = rhx roles mech ledger --invocation <slug>
       └─ solve = have it end sooner; see rhx roles mech cost --skill tide.log
          └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
@@ -755,7 +755,7 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
 ⚡ roles mech quarantine set --mode plan
    ├─ would quarantine skill://repo=.this/role=any/skill=tide.log
    │  ├─ on cron://PT1M · in <tree>
-   │  └─ why = the buoy is down
+   │  └─ reason = the buoy is down
    └─ to set it, use --mode apply
 
 (exit 0)"
@@ -767,7 +767,7 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
    └─ skill://repo=.this/role=any/skill=tide.log
       ├─ on cron://PT1M · in <tree>
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = the buoy is down
+      ├─ reason = the buoy is down
       ├─ set by = a person, by hand
       └─ del with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://PT1M --mode apply
@@ -785,7 +785,7 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
          └─ its quarantine
             ├─ on cron://PT1M · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
-            ├─ why = the buoy is down
+            ├─ reason = the buoy is down
             ├─ set by = a person, by hand
             ├─ refused = 1 call since
             └─ del with
@@ -1110,7 +1110,7 @@ exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person
    ├─ scope = grove, every worktree on this box
    ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ why = it counts twice
+   ├─ reason = it counts twice
    └─ solve = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply
 
@@ -1171,7 +1171,7 @@ exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person
    └─ skill://repo=.this/role=any/skill=wave.count
       ├─ on call · across the grove
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = it counts twice
+      ├─ reason = it counts twice
       ├─ set by = a person, by hand
       └─ del with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply

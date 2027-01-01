@@ -129,3 +129,23 @@ exports[`rhachet list | readme given: [case1] a repo with a registry when: [t6] 
 
 "
 `;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t7] list --role any then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📖 any
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t8] list --role notreal then: it is refused, says why, and matches its snapshot 1`] = `
+"
+✋ ConstraintError: no role named "notreal" found in any registry
+
+{
+  "slug": "notreal"
+}
+
+[args] list,--role,notreal
+
+"
+`;

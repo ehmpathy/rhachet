@@ -16,7 +16,7 @@ export const asHookDispatcherTimeoutSeconds = (input: {
   event: string;
 }): number =>
   Math.max(
-    HOOK_DISPATCH.timeoutFloorSeconds,
+    HOOK_DISPATCH.timeoutWireSeconds,
     ...input.rules
       .filter((rule) => rule.event === input.event)
       .map((rule) => rule.timeoutSeconds),

@@ -192,7 +192,7 @@ const getDoneOrRefused = <T>(work: () => T): T | null => {
 const asFailedText = (input: { error: unknown }): string =>
   [
     '💥 MalfunctionError: no one could look for what the roles mech has to tell',
-    `   ├─ why = ${String(input.error).split('\n')[0]}`,
+    `   ├─ reason = ${String(input.error).split('\n')[0]}`,
     '   └─ every budget and quarantine binds as before. it is a defect of rhachet, so tell whoever keeps it',
     '',
   ].join('\n');

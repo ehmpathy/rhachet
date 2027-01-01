@@ -260,6 +260,7 @@ describe('getAllMechNotices', () => {
         const [fact] = found.of('box-cannot-wake');
         expect(fact?.to).toEqual('person');
         expect(found.text('box-cannot-wake')).toContain('cannot be woken');
+        expect(found.text('box-cannot-wake')).toMatchSnapshot();
         expect(found.of('trigg-not-installed')).toEqual([]);
       });
     });
@@ -320,7 +321,7 @@ describe('getAllMechNotices', () => {
     });
   });
 
-  given('[case6] a quarantine that its disk would not take', () => {
+  given('[case5] a quarantine that its disk would not take', () => {
     const reach = {
       skill: 'skill://repo=.this/role=any/skill=say.hello',
       trigg: 'call',
@@ -369,7 +370,7 @@ describe('getAllMechNotices', () => {
     });
   });
 
-  given('[case5] one kind whose reader fails', () => {
+  given('[case6] one kind whose reader fails', () => {
     when('[t0] all are asked', () => {
       then('that is told, and no peer is lost', async () => {
         const look: Partial<MechNoticeLook> = {

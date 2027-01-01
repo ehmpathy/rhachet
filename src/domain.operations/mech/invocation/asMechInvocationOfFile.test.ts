@@ -86,7 +86,7 @@ describe('asMechInvocationOfFile', () => {
     });
   });
 
-  given('[case7] keys that did not bind it', () => {
+  given('[case5] keys that did not bind it', () => {
     when('[t0] one is of its invoker’s fence, and one of the box', () => {
       then('each says why', () => {
         expect(
@@ -118,7 +118,7 @@ describe('asMechInvocationOfFile', () => {
     });
   });
 
-  given('[case5] a keeper', () => {
+  given('[case7] a keeper', () => {
     when('[t0] it left a process with no box around it', () => {
       then('that is told apart from one that was left by mistake', () => {
         expect(

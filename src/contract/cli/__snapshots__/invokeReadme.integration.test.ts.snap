@@ -11,6 +11,18 @@ exports[`invokeReadme (integration) given: [case1] a CLI program with invokeRead
 "
 `;
 
+exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t0b] its help is asked then: it names the flags that it takes 1`] = `
+"Usage: program readme [options]
+
+print documentation for the registry or a role
+
+Options:
+  --repo <slug>  which repo to inspect
+  --role <slug>  which role to inspect
+  -h, --help     display help for command
+"
+`;
+
 exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t1] invoked with --role only then: it should print the role readme 1`] = `
 "
 📜 echoer.readme

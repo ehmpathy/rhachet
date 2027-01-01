@@ -135,6 +135,9 @@ describe('execNpmInstallLocal', () => {
             // .the mutation that reddens this = drop the `printNpmInstallGateNote()` call
             //   while the early return stays. the row above holds; only this one moves
             expect(captured.out).toContain('not a failure');
+
+            // and the whole of it, so a reword of the notice is seen in a diff
+            expect(captured.out).toMatchSnapshot();
           },
         );
       });

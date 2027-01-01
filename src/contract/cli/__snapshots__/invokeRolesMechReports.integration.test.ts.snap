@@ -60,6 +60,90 @@ exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree wit
 "
 `;
 
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: --skill, --role, and --trigg narrow it; the box is wider: cost --role 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ skill://repo=surfschool/role=surfer/skill=wax.board · call · 1 invocation · no budget · 0 strikes
+   │  ├─ time.wall     = no budget · p95 2s · max 2s
+   │  ├─ time.cpu      = no budget · p95 0.5s · max 0.5s
+   │  ├─ iron.cpu.rate = no budget · p95 CORE 0.25 · max CORE 0.25, at least
+   │  ├─ iron.ram.size = no budget · p95 MiB 40 · max MiB 40
+   │  ├─ proc.width    = no budget · p95 TASK 1 · max TASK 1
+   │  ├─ proc.depth    = no budget · p95 TASK 3 · max TASK 3
+   │  └─ 👉 left a process alive in 1 of 1 · bash tide.watch.sh (1)
+   │     ├─ once a budget reaches it, each is ended, and the skill struck
+   │     ├─ if it isn't meant to live on, mend it in rhachet-roles-surfschool
+   │     └─ to keep it, say so in .agent/repo=.mods/role=surfer/mech.yml
+   │        └─ skills: { wax.board: { keeper: { reason: '<why it must live on>' } } }
+   ├─ skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · 1 invocation · no budget · 1 strike
+   │  ├─ time.wall     = no budget · p95 2s · max 2s
+   │  ├─ time.cpu      = no budget · p95 2.2s · max 2.2s
+   │  ├─ iron.cpu.rate = no budget · p95 CORE 1.1 · max CORE 1.1, at least
+   │  ├─ iron.ram.size = no budget · p95 MiB 40 · max MiB 40
+   │  ├─ proc.width    = no budget · p95 TASK 1 · max TASK 1
+   │  └─ proc.depth    = no budget · p95 TASK 3 · max TASK 3
+   ├─ this repo, all at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max CORE 2.1, at least
+   │  ├─ iron.ram.size  = no budget.sum · max MiB 2970 · never past MiB 3584 · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max TASK 9
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: --skill, --role, and --trigg narrow it; the box is wider: cost --skill 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ skill://repo=.this/role=any/skill=say.hello · call · 3 invocations · 1 refused · 0 strikes
+   │  ├─ time.wall     = budget PT5S · p95 4.21s · max 4.21s · 👉 near, at 84% of its budget
+   │  ├─ time.cpu      = budget PT2S · p95 0.61s · max 0.61s · 👉 far above, at 3.3x the max
+   │  ├─ iron.cpu.rate = no budget · p95 CORE 0.18 · max CORE 0.18, at least
+   │  ├─ iron.ram.size = budget MiB 512 from its role's budget.per.default · p95 MiB 40 · max MiB 40 · 👉 far above, at 12.8x the max
+   │  ├─ proc.width    = no budget · p95 TASK 1 · max TASK 1
+   │  └─ proc.depth    = no budget · p95 TASK 3 · max TASK 3
+   ├─ role .this/any, all of its skills at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max CORE 2.1, at least
+   │  ├─ iron.ram.size  = budget.sum GiB 4 · max MiB 2970 · never past MiB 3584 · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max TASK 9
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ this repo, all at once
+      ├─ iron.cpu.rate  = no budget.sum · max CORE 2.1, at least
+      ├─ iron.ram.size  = no budget.sum · max MiB 2970 · never past MiB 3584 · file cache counted in
+      ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+      ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+      ├─ proc.width     = no budget.sum · max TASK 9
+      └─ counted in = what its invocations called, and what its keepers keep up"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: --skill, --role, and --trigg narrow it; the box is wider: cost --trigg 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · 1 invocation · no budget · 1 strike
+   │  ├─ time.wall     = no budget · p95 2s · max 2s
+   │  ├─ time.cpu      = no budget · p95 2.2s · max 2.2s
+   │  ├─ iron.cpu.rate = no budget · p95 CORE 1.1 · max CORE 1.1, at least
+   │  ├─ iron.ram.size = no budget · p95 MiB 40 · max MiB 40
+   │  ├─ proc.width    = no budget · p95 TASK 1 · max TASK 1
+   │  └─ proc.depth    = no budget · p95 TASK 3 · max TASK 3
+   ├─ this repo, all at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max CORE 2.1, at least
+   │  ├─ iron.ram.size  = no budget.sum · max MiB 2970 · never past MiB 3584 · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max TASK 9
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures"
+`;
+
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: a machine reads the same figures by field 1`] = `
 "{
   "scope": {
@@ -512,6 +596,45 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 "
 `;
 
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: a skill that no one has, or a trigg that is none, is refused: cost --skill say.hellp 1`] = `
+"
+✋ ConstraintError: no role here has a skill 'say.hellp'. did you mean say.hello?
+
+{
+  "hint": "mend --skill, or leave it out for each",
+  "flag": "--skill"
+}
+
+[args] node,rhachet,roles,mech,cost,--skill,say.hellp
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: a skill that no one has, or a trigg that is none, is refused: cost --trigg bogus 1`] = `
+"
+✋ ConstraintError: 'bogus' is no trigg's address. one is 'hook://brain.onTool', 'cron://PT1H', or 'sock://github.events'
+
+{
+  "hint": "mend --trigg, or leave it out for each",
+  "flag": "--trigg"
+}
+
+[args] node,rhachet,roles,mech,cost,--trigg,bogus
+"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: a skill that no one has, or a trigg that is none, is refused: ledger --skill say.hellp 1`] = `
+"
+✋ ConstraintError: no role here has a skill 'say.hellp'. did you mean say.hello?
+
+{
+  "hint": "mend --skill, or leave it out for each",
+  "flag": "--skill"
+}
+
+[args] node,rhachet,roles,mech,ledger,--skill,say.hellp
+"
+`;
+
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: each budget is beside what was used, and what to look at is marked 1`] = `
 "⚡ roles mech cost
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
@@ -822,7 +945,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    │  └─ skill://repo=surfschool/role=surfer/skill=wax.board
    │     ├─ on cron://PT1H · in <tree>
    │     ├─ since <time> · <age> ago
-   │     ├─ why = it thrashes the disk
+   │     ├─ reason = it thrashes the disk
    │     ├─ set by = a person, by hand
    │     ├─ fix in = rhachet-roles-surfschool
    │     └─ del with
@@ -849,7 +972,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    │  └─ skill://repo=surfschool/role=surfer/skill=wax.board
    │     ├─ on cron://PT1H · in <tree>
    │     ├─ since <time> · <age> ago
-   │     ├─ why = it thrashes the disk
+   │     ├─ reason = it thrashes the disk
    │     ├─ set by = a person, by hand
    │     ├─ fix in = rhachet-roles-surfschool
    │     └─ del with
@@ -887,6 +1010,157 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t2] the ledger is asked then: for a machine, it is a record per line 1`] = `
 "{"kind":"invocation","slug":"<slug>","occurredAt":"<time>","observedAt":"<time>","tree":"<tree>","invoked":{"skill":"skill://repo=surfschool/role=surfer/skill=wax.board","trigg":"call"},"invoker":{"actor":null,"clone":"0c1d2e3f-0000-4000-8000-000000000001"},"outcome":{"watch":"watched","how":"ended","exit":0,"loss":null},"strike":null,"waited":"PT0S","report":{"used":{"time":{"wall":"PT2S","cpu":"PT0.5S"},"iron":{"ram":{"size":{"max":"MiB 40","cache":"MiB 1"}},"disk":null},"proc":{"width":"TASK 1","depth":{"max":"TASK 3"}}},"slowed":{"byBudget":{},"byBox":"PT0S"},"cleanup":{"left":["bash tide.watch.sh"],"freed":null},"unkept":[],"around":{"load1":1,"sums":null,"box":null,"disk":null}},"overhead":{"time":{"cpu":"PT0.004S"},"iron":{"ram":{"size":{"max":"MiB 2"}}}}}
 {"kind":"invocation","slug":"a-tick-1","occurredAt":"<time>","observedAt":"<time>","tree":"<tree>","invoked":{"skill":"skill://repo=surfschool/role=surfer/skill=wax.board","trigg":"cron://PT1H","invoke":"rhx wax.board","trigg8":"5c1f09aa"},"invoker":{"actor":null,"clone":null},"outcome":{"watch":"watched","how":"cancelled","cause":"time.cpu"},"strike":{"kind":"invocation","key":"time.cpu","used":"PT2.2S","limit":{"value":"PT2S","from":"skill"}},"waited":"PT0S","report":{"used":{"time":{"wall":"PT2S","cpu":"PT2.2S"},"iron":{"ram":{"size":{"max":"MiB 40","cache":"MiB 1"}},"disk":null},"proc":{"width":"TASK 1","depth":{"max":"TASK 3"}}},"slowed":{"byBudget":{},"byBox":"PT0S"},"cleanup":{"left":[],"freed":{"iron":{"ram":{"size":"MiB 40"}},"proc":{"depth":"TASK 3"}}},"unkept":[],"around":{"load1":1,"sums":null,"box":null,"disk":null}},"overhead":{"time":{"cpu":"PT0.004S"},"iron":{"ram":{"size":{"max":"MiB 2"}}}}}"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t2] the ledger is asked then: it is picked by clone, by trigg, and by any cause: ledger --cause skill-full 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ <time> · skill://repo=.this/role=any/skill=say.hello · call · refused, skill-full
+   └─ 1 record"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t2] the ledger is asked then: it is picked by clone, by trigg, and by any cause: ledger --cause time.cpu 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · invocation a-tick-1
+   └─ 1 record"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t2] the ledger is asked then: it is picked by clone, by trigg, and by any cause: ledger --clone @:0c1d2e3f-0000-4000-8000-000000000001 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ <time> · skill://repo=.this/role=any/skill=say.hello · call · @:0c1d2e3f · cpu 0.61s · wall 4.21s · ram MiB 40 · depth TASK 3
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · call · @:0c1d2e3f · cpu 0.5s · wall 2s · ram MiB 40 · depth TASK 3
+   └─ 2 records"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t2] the ledger is asked then: it is picked by clone, by trigg, and by any cause: ledger --scope grove 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = grove, every worktree on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ <time> · skill://repo=.this/role=any/skill=say.hello · call · cpu 0.34s · wall 1.9s · ram MiB 40 · depth TASK 3
+   ├─ <time> · skill://repo=.this/role=any/skill=say.hello · call · @:0c1d2e3f · cpu 0.61s · wall 4.21s · ram MiB 40 · depth TASK 3
+   ├─ <time> · skill://repo=.this/role=any/skill=say.hello · call · refused, skill-full
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · call · @:0c1d2e3f · cpu 0.5s · wall 2s · ram MiB 40 · depth TASK 3
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · invocation a-tick-1
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · call · cpu 50s · wall 2s · ram MiB 40 · depth TASK 3
+   └─ 6 records"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t2] the ledger is asked then: it is picked by clone, by trigg, and by any cause: ledger --trigg cron://PT1H 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since <time>
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · cancelled, time.cpu · struck, on time.cpu · cpu 2.2s · wall 2s · ram MiB 40 · depth TASK 3 · invocation a-tick-1
+   └─ 1 record"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: a machine reads one as a record and its words 1`] = `
+"{
+  "record": {
+    "kind": "invocation",
+    "slug": "a-tick-1",
+    "occurredAt": "<time>",
+    "observedAt": "<time>",
+    "tree": "<tree>",
+    "invoked": {
+      "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+      "trigg": "cron://PT1H",
+      "invoke": "rhx wax.board",
+      "trigg8": "5c1f09aa"
+    },
+    "invoker": {
+      "actor": null,
+      "clone": null
+    },
+    "outcome": {
+      "watch": "watched",
+      "how": "cancelled",
+      "cause": "time.cpu"
+    },
+    "strike": {
+      "kind": "invocation",
+      "key": "time.cpu",
+      "used": "PT2.2S",
+      "limit": {
+        "value": "PT2S",
+        "from": "skill"
+      }
+    },
+    "waited": "PT0S",
+    "report": {
+      "used": {
+        "time": {
+          "wall": "PT2S",
+          "cpu": "PT2.2S"
+        },
+        "iron": {
+          "ram": {
+            "size": {
+              "max": "MiB 40",
+              "cache": "MiB 1"
+            }
+          },
+          "disk": null
+        },
+        "proc": {
+          "width": "TASK 1",
+          "depth": {
+            "max": "TASK 3"
+          }
+        }
+      },
+      "slowed": {
+        "byBudget": {},
+        "byBox": "PT0S"
+      },
+      "cleanup": {
+        "left": [],
+        "freed": {
+          "iron": {
+            "ram": {
+              "size": "MiB 40"
+            }
+          },
+          "proc": {
+            "depth": "TASK 3"
+          }
+        }
+      },
+      "unkept": [],
+      "around": {
+        "load1": 1,
+        "sums": null,
+        "box": null,
+        "disk": null
+      }
+    },
+    "overhead": {
+      "time": {
+        "cpu": "PT0.004S"
+      },
+      "iron": {
+        "ram": {
+          "size": {
+            "max": "MiB 2"
+          }
+        }
+      }
+    }
+  },
+  "words": {
+    "kind": "none",
+    "why": "journal-empty"
+  }
+}"
 `;
 
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: beside a pick of many it is refused 1`] = `

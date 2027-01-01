@@ -81,7 +81,9 @@ describe('invokeList (integration)', () => {
         await program.parseAsync(['list', '--role', 'echoer'], {
           from: 'user',
         });
-        expect(asLogLines(stdout).join('\n')).toMatch(/\becho$/m);
+        const said = asLogLines(stdout).join('\n');
+        expect(said).toMatch(/\becho$/m);
+        expect(said).toMatchSnapshot();
       });
     });
     when('[t1] list --repo is asked', () => {

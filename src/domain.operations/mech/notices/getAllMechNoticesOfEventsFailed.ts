@@ -65,7 +65,7 @@ export const getAllMechNoticesOfEventsFailed = (
           node: {
             text: `${asMechSockPairText({ pair })} · ${asCountText({ count: failed.length, of: 'event' })} failed`,
             below: [
-              `the last one's why = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'not known'}`,
+              `the last one's reason = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'not known'}`,
               ...asMechSockPrintedNodes({ at: last.at }),
               `events = ${named.join(', ')}${more > 0 ? `, and ${more} more` : ''}`,
               ...(isCloneGone

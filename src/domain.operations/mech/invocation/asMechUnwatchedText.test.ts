@@ -55,6 +55,10 @@ const TEST_CASES: {
     description: 'a gate that never came up',
     given: { cause: 'silent', delegated: SOUND, seat: '/user.slice/x' },
   },
+  {
+    description: 'a gate of another version, that reads no flag it is given',
+    given: { cause: 'flags', delegated: SOUND, seat: '/user.slice/x' },
+  },
 ];
 
 describe('asMechUnwatchedText', () => {

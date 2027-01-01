@@ -15,7 +15,9 @@ const getText = (
 ): string | null =>
   asMechOutcomeText({
     skill,
-    trigg: 'call',
+
+    // the hook time is a hook's, so one that ran past it was a hook
+    trigg: outcome.how === 'timedout' ? 'hook://brain.onTool' : 'call',
     call: 'rhx wax.board --grain fine',
     outcome,
     report: genSampleMechReport(),
@@ -62,6 +64,9 @@ describe('asMechOutcomeText', () => {
       { watch: 'watched', how: 'refused', cause: 'keeper-in-fence' },
       { watch: 'watched', how: 'refused', cause: 'unknown' },
       { watch: 'watched', how: 'cancelled', cause: 'time.wall' },
+
+      // the quarantine was lifted between the gate's look and this text
+      { watch: 'watched', how: 'refused', cause: 'quarantined' },
     ];
     outcomes.forEach((outcome, index) =>
       when(

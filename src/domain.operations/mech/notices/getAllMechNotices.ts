@@ -47,7 +47,7 @@ const getAllOfKind = async (
           kind: 'text',
           text: [
             `💥 MalfunctionError: no one could look for notices of the kind ${kind}`,
-            `   ├─ why = ${String(error).split('\n')[0]}`,
+            `   ├─ reason = ${String(error).split('\n')[0]}`,
             '   └─ every other kind was looked for. it is a defect of rhachet, so tell whoever keeps it',
           ].join('\n'),
         },

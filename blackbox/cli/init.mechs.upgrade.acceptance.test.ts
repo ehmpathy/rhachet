@@ -282,6 +282,7 @@ describe('init.mechs.upgrade.acceptance', () => {
         expect(said.init.exit).toEqual(0);
         expect(said.init.stdout).toContain(BUDGET);
         expect(said.init.stdout).toContain('rhx roles mech cost');
+        expect(repo.asPlain(said.init.stdout)).toMatchSnapshot();
       });
     });
 

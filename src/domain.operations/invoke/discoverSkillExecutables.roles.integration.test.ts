@@ -1,4 +1,4 @@
-import { given, then, when } from 'test-fns';
+import { given, then, useThen, when } from 'test-fns';
 
 import {
   chmodSync,
@@ -74,22 +74,23 @@ describe('discoverSkillExecutables', () => {
     });
 
     when('discovering all skills', () => {
+      const run = useThen('it discovers them', () => ({
+        found: discoverSkillExecutables({ repoPath: null }),
+      }));
+
       then('finds both skills', () => {
-        const result = discoverSkillExecutables({ repoPath: null });
-        expect(result).toHaveLength(2);
+        expect(run.found).toHaveLength(2);
       });
 
       then('extracts slug from .sh file', () => {
-        const result = discoverSkillExecutables({ repoPath: null });
-        const initSkill = result.find((s) => s.slug === 'init');
+        const initSkill = run.found.find((s) => s.slug === 'init');
         expect(initSkill).toBeDefined();
         expect(initSkill?.repo).toBe('.this');
         expect(initSkill?.role).toBe('any');
       });
 
       then('extracts slug from extensionless file', () => {
-        const result = discoverSkillExecutables({ repoPath: null });
-        const buildSkill = result.find((s) => s.slug === 'build');
+        const buildSkill = run.found.find((s) => s.slug === 'build');
         expect(buildSkill).toBeDefined();
       });
     });
@@ -216,14 +217,16 @@ describe('discoverSkillExecutables', () => {
     });
 
     when('discovering skills', () => {
+      const run = useThen('it discovers them', () => ({
+        found: discoverSkillExecutables({ repoPath: null }),
+      }));
+
       then('finds both top-level and nested skills', () => {
-        const result = discoverSkillExecutables({ repoPath: null });
-        expect(result).toHaveLength(2);
+        expect(run.found).toHaveLength(2);
       });
 
       then('nested skill has correct slug', () => {
-        const result = discoverSkillExecutables({ repoPath: null });
-        const nestedSkill = result.find((s) => s.slug === 'pretooluse');
+        const nestedSkill = run.found.find((s) => s.slug === 'pretooluse');
         expect(nestedSkill).toBeDefined();
         expect(nestedSkill?.path).toContain('claude.hooks');
       });
@@ -388,16 +391,25 @@ describe('discoverSkillExecutables', () => {
     });
 
     when('discovering skills', () => {
+      // a throw is caught, so it is asked of its own then
+      const run = useThen('it discovers them', () => {
+        try {
+          return {
+            found: discoverSkillExecutables({ repoPath: null }),
+            error: null,
+          };
+        } catch (error) {
+          return { found: [], error };
+        }
+      });
+
       then('ignores broken symlink and finds valid skill', () => {
-        const result = discoverSkillExecutables({ repoPath: null });
-        expect(result).toHaveLength(1);
-        expect(result[0]?.slug).toBe('valid');
+        expect(run.found).toHaveLength(1);
+        expect(run.found[0]?.slug).toBe('valid');
       });
 
       then('does not throw ENOENT error', () => {
-        expect(() =>
-          discoverSkillExecutables({ repoPath: null }),
-        ).not.toThrow();
+        expect(run.error).toEqual(null);
       });
     });
   });

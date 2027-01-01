@@ -8,7 +8,7 @@ exports[`syncHooksForLinkedRoles (discovery faults, and the last hook) given: [c
    │  └─ Error: role diver not found in registry broken
    ├─ ✗ cut/rower [load]
    │  ├─ rhachet-roles-cut is not installed here
-   │  ├─ meanwhile, its hooks stay as they were, and those of each sound role bind
+   │  ├─ meanwhile, its hooks are left as they were, and those of each sound role bind
    │  └─ solve = pnpm install
    ├─ ✗ gone/sailor [load]
    │  ├─ rhachet-roles-gone is not installed here

@@ -16,6 +16,13 @@ exports[`invokeList (integration) given: [case1] a role with solid and rigid ski
 }"
 `;
 
+exports[`invokeList (integration) given: [case2] the example registry when: [t0] list --role echoer is asked then: it lists its rigid skill 1`] = `
+"
+📖 echoer
+   └─ echo
+"
+`;
+
 exports[`invokeList (integration) given: [case2] the example registry when: [t1] list --repo is asked then: a repo that is not there is refused, by name 1`] = `"✋ ConstraintError: no repo named "notreal""`;
 
 exports[`invokeList (integration) given: [case2] the example registry when: [t1] list --repo is asked then: it lists the roles of that repo, each with its purpose 1`] = `

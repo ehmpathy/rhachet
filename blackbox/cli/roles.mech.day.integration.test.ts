@@ -57,7 +57,7 @@ const HITS_TRIAGE = [
   '[ ! -e down ] || { echo "the tracker is down"; exit 1; }',
   '[ -n "$RHACHET_SOCK_FOR" ] || exit 0',
   'crews="$(printf "%s\\n" "$batch" | grep -o \'"crew":[0-9]*\' | sort -u | wc -l)"',
-  'echo "$hits hits, $crews crews" >> feed',
+  'echo "hits = $hits · crews = $crews" >> feed',
   '[ "$crews" -ge 10 ] || exit 0',
   '[ ! -e fire ] || exit 0',
   `${SAY} "$RHACHET_SOCK_FOR" --what "fire in $crews crews" >> said.log 2>&1 && echo lit > fire`,
@@ -82,6 +82,11 @@ const genSceneOfDirector = async (of: {
   mech: string[];
 }): Promise<Repo> => {
   const repo = genTestRepoOfMechs(of);
+  /**
+   * .mock = the claude on the PATH, a stub that stays up and takes a prompt
+   * .why = a real one costs credit on each run, and what is asked here is what rhachet does around it
+   * .real = clone.realbrain and hooks.dispatch.mech.realbrain, both acceptance suites beside this one
+   */
   repo.env.PATH = setupRichStubBrainPath({ dir: repo.gitroot });
   expect((await repo.rhx(['init', '--hooks'])).exit).toEqual(0);
   await enroll({ repo, slug: 'director' });
@@ -388,9 +393,9 @@ describe('roles.mech.day.integration', () => {
       then('the director is not woken again for the same fire', async () => {
         expect(await getAllWakes(repo)).toEqual(['fire in 50 crews']);
         expect(repo.read('feed').trim().split('\n')).toEqual([
-          '1 hits, 1 crews',
-          '99 hits, 50 crews',
-          '13 hits, 13 crews',
+          'hits = 1 · crews = 1',
+          'hits = 99 · crews = 50',
+          'hits = 13 · crews = 13',
         ]);
         expect({
           wakes: await getAllWakes(repo),

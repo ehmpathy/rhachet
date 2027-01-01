@@ -5,6 +5,11 @@ import { join } from 'node:path';
 import { getOneCgroupOoms } from './getOneCgroupOoms';
 import * as getOneCgroupTextAs from './getOneCgroupText';
 
+/**
+ * .mock = the read of a cgroup file, wrapped: each read is the real one, and a test may add one after
+ * .why = no one can time a real one to fall between two reads
+ * .real = `setMechKeeperStrikes.integration.test.ts` has ram run out in a real node
+ */
 jest.mock('./getOneCgroupText', () => {
   const real =
     jest.requireActual<typeof getOneCgroupTextAs>('./getOneCgroupText');

@@ -20,6 +20,7 @@ import { delAllMechQuarantineOrders } from './delAllMechQuarantineOrders';
 import { delMechQuarantineOrdersOfGone } from './delMechQuarantineOrdersOfGone';
 import { getAllMechQuarantineOrdersInReach } from './getAllMechQuarantineOrdersInReach';
 import { getAllMechQuarantineOrdersPicked } from './getAllMechQuarantineOrdersPicked';
+import { getOneMechSnoozeActive } from './getOneMechSnoozeActive';
 import { setMechQuarantineMarkerWithinLock } from './setMechQuarantineMarkerWithinLock';
 import { setMechQuarantineOrder } from './setMechQuarantineOrder';
 import { setMechQuarantineOrdersUnwritten } from './setMechQuarantineOrdersUnwritten';
@@ -357,6 +358,54 @@ describe('a quarantine by hand', () => {
           expect(error.constructor.name).toEqual('ConstraintError');
           expect(error.message).toMatchSnapshot();
         }
+      });
+    });
+  });
+
+  given('[case12] a grove quarantine that was lifted, and set again', () => {
+    const tree = genTree('stale-snooze');
+    const reach = reachOf({ skill: HELLO, trigg: HOOK });
+    const getMarker = () =>
+      getAllMechQuarantineOrdersInReach(
+        { skill: HELLO, trigg: HOOK, clone: null },
+        { tree: tree.tree, runtime: tree.dir },
+      )[0];
+
+    when('[t0] it is snoozed, then lifted and set again', () => {
+      then('the snooze of the first is not the second’s', async () => {
+        await set(tree, reach, { scope: 'grove', at: '13:00' });
+        setMechQuarantineSnoozed(
+          {
+            pick: reach,
+            span: null,
+            reason: 'kai is on it',
+            by: BY,
+            now: timeAt('14:00'),
+          },
+          { tree },
+        );
+        const first = getMarker();
+        if (!first) throw new Error('its marker is there');
+        expect(
+          getOneMechSnoozeActive({
+            marker: first,
+            tree: tree.tree,
+            now: timeAt('14:05'),
+          })?.reason,
+        ).toEqual('kai is on it');
+
+        // the snooze file of a grove quarantine stays where it is, as it is lifted
+        await del(tree, reach, 'grove');
+        await set(tree, reach, { scope: 'grove', at: '14:10' });
+        const second = getMarker();
+        if (!second) throw new Error('its marker is there again');
+        expect(
+          getOneMechSnoozeActive({
+            marker: second,
+            tree: tree.tree,
+            now: timeAt('14:12'),
+          }),
+        ).toEqual(null);
       });
     });
   });

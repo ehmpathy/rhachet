@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asBootGuardReportLines a budget above the default → why, and that it can go down 1`] = `
+"🧢 .agent/repo=.this/role=tuner
+   └─ + boot.yml  budget.tokens = 12_000, what it weighs now. lower it as you trim"
+`;
+
+exports[`asBootGuardReportLines the default budget → the figure alone 1`] = `
+"🧢 .agent/repo=.this/role=any
+   └─ + boot.yml  budget.tokens = 5_000"
+`;

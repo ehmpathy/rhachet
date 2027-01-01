@@ -135,7 +135,7 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
     });
   });
 
-  given('[case4] a .this role with content a boot sets aside', () => {
+  given('[case3] a .this role with content a boot sets aside', () => {
     const scene = useBeforeAll(async () => {
       const { repo, pathToBrief } = genRepoWithRoleAnyBoot({
         slug: 'repo-this-verdict-set-aside',
@@ -213,7 +213,7 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
     });
   });
 
-  given('[case5] roles beside it with no boot.yml', () => {
+  given('[case4] roles beside it with no boot.yml', () => {
     const scene = useBeforeAll(async () => {
       const { repo } = genRepoWithRoleAnyBoot({
         slug: 'repo-this-verdict-no-spec',
@@ -259,7 +259,7 @@ describe('genOneRepoThisBootBudgetVerdict', () => {
   });
 
   given(
-    '[case3] a brief rewritten at the same size and mtime, past the budget',
+    '[case5] a brief rewritten at the same size and mtime, past the budget',
     () => {
       const scene = useBeforeAll(async () => {
         const { repo, pathToBrief } = genRepoWithRoleAnyBoot({

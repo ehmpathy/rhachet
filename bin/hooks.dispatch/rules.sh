@@ -56,7 +56,7 @@ __rhx_dispatch_rules_read() {
       printf '%s\n' "✋ ConstraintError: hook dispatch manifest line is malformed" >&2
       printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
       printf '%s\n' "   ├─ line = ${__rhx_dispatch_ln}" >&2
-      printf '%s\n' "   ├─ why = ${__rhx_dispatch_why}" >&2
+      printf '%s\n' "   ├─ reason = ${__rhx_dispatch_why}" >&2
       printf '%s\n' "   ├─ event = ${__rhx_dispatch_f_event}" >&2
       printf '%s\n' "   ├─ kind = ${__rhx_dispatch_f_kind:-(none)}" >&2
       printf '%s\n' "   └─ solve = run \`npx rhx init\` to rewrite it" >&2

@@ -170,6 +170,19 @@ exports[`rhachet init given: [case4] repo with rhachet-roles packages installed 
 "
 `;
 
+exports[`rhachet init given: [case4] repo with rhachet-roles packages installed when: [t1] init without --roles flag, in a repo that links no role yet then: the whole screen is as a person reads it 1`] = `
+"usage: rhachet init --roles <role...>
+
+available roles:
+  tester  (from rhachet-roles-test)
+
+examples:
+  rhachet init --roles tester
+  rhachet init --roles test/tester
+
+"
+`;
+
 exports[`rhachet init given: [case5] --prep flag behavior when: [t0] --prep without --roles then: stderr contains error about --prep requires --roles 1`] = `
 "
 ✋ ConstraintError: --prep requires --roles

@@ -1,5 +1,5 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
-import { given, then, when } from 'test-fns';
+import { given, then, useThen, when } from 'test-fns';
 
 import { genSampleErrnoError } from '@src/.test/assets/genSampleErrnoError';
 import { withCapturedStreams } from '@src/.test/assets/withCapturedStreams';
@@ -492,22 +492,22 @@ describe('execUpgrade', () => {
     });
 
     when('execUpgrade is called', () => {
+      const run = useThen('it runs once', async () => runUpgradeCaptured({}));
+
       then(
         'it prints NO second header — the sync owns the one render of the set',
-        async () => {
+        () => {
           // the sync rendered each fault and the one header already; a reprint here is the
           //   three-headers-on-two-streams defect this case clamps
-          const { logs } = await runUpgradeCaptured({});
-          expect(logs.some((line) => line.includes('hook sync error'))).toBe(
-            false,
-          );
+          expect(
+            run.logs.some((line) => line.includes('hook sync error')),
+          ).toBe(false);
         },
       );
 
-      then('the faults are CARRIED on the result, never dropped', async () => {
-        const { result } = await runUpgradeCaptured({});
-        expect(result.hookErrors).toHaveLength(2);
-        expect(result.hookErrors.map((e) => e.source)).toEqual([
+      then('the faults are CARRIED on the result, never dropped', () => {
+        expect(run.result.hookErrors).toHaveLength(2);
+        expect(run.result.hookErrors.map((e) => e.source)).toEqual([
           'sync:ehmpathy/mechanic→claude-code',
           'sync:actor=abc1234:ehmpathy/mechanic→claude-code',
         ]);
@@ -515,22 +515,17 @@ describe('execUpgrade', () => {
 
       then(
         'each boot and each place left unwritten is handed on, for the next stop',
-        async () => {
-          const { result } = await runUpgradeCaptured({});
-          expect(result.broke.flatMap((one) => one.step)).toEqual([
+        () => {
+          expect(run.result.broke.flatMap((one) => one.step)).toEqual([
             'the boot of brain://slug=surfer',
             'the hooks',
           ]);
         },
       );
 
-      then(
-        'the local upgrade STILL succeeds — a warn, never a throw',
-        async () => {
-          const { result } = await runUpgradeCaptured({});
-          expect(result.upgradedSelf.local).toBe(true);
-        },
-      );
+      then('the local upgrade STILL succeeds — a warn, never a throw', () => {
+        expect(run.result.upgradedSelf.local).toBe(true);
+      });
     });
   });
 
@@ -913,33 +908,32 @@ describe('execUpgrade', () => {
     });
 
     when('execUpgrade is called with --which both', () => {
-      then(
-        'warns and continues — local not blocked by global failure',
-        async () => {
-          const result = await execUpgrade({ which: 'both' }, context);
-
-          // local upgrade should succeed
-          expect(result.upgradedSelf.local).toBe(true);
-
-          // global upgrade should report failure.
-          // .note = the class is `ConstraintError` because a permission wall is the
-          //   caller's to fix, which is also what sets the exit code to 2 rather than 1
-          // .note = the serialized metadata is absent — `execUpgrade` redacts it before
-          //   the message reaches a human
-          expect(result.upgradedSelf.global).toEqual({
-            upgraded: false,
-            error:
-              '✋ ConstraintError: pnpm global install failed with exit code 1 — permission denied. retry with elevated permissions, or point pnpm at a prefix you own.',
-          });
-        },
+      const run = useThen('it runs once', async () =>
+        runUpgradeCaptured({ which: 'both' }),
       );
+
+      then('warns and continues — local not blocked by global failure', () => {
+        const { result } = run;
+
+        // local upgrade should succeed
+        expect(result.upgradedSelf.local).toBe(true);
+
+        // global upgrade should report failure.
+        // .note = the class is `ConstraintError` because a permission wall is the
+        //   caller's to fix, which is also what sets the exit code to 2 rather than 1
+        // .note = the serialized metadata is absent — `execUpgrade` redacts it before
+        //   the message reaches a human
+        expect(result.upgradedSelf.global).toEqual({
+          upgraded: false,
+          error:
+            '✋ ConstraintError: pnpm global install failed with exit code 1 — permission denied. retry with elevated permissions, or point pnpm at a prefix you own.',
+        });
+      });
 
       then(
         'the header calls it a FAILURE, because the cause is classified',
-        async () => {
-          const { logs } = await runUpgradeCaptured({ which: 'both' });
-
-          const header = logs.find((line) =>
+        () => {
+          const header = run.logs.find((line) =>
             line.includes('rhachet upgrade globally'),
           );
           expect(header).toContain('✗');
@@ -947,12 +941,10 @@ describe('execUpgrade', () => {
         },
       );
 
-      then('the printed lines still NAME THE FIX', async () => {
+      then('the printed lines still NAME THE FIX', () => {
         // the clamp: the permission branch prints `message` in full, not a bare literal
-        const { logs } = await runUpgradeCaptured({ which: 'both' });
-
         const lines = asCalloutBlockFromLogs({
-          logs,
+          logs: run.logs,
           headerHolds: 'rhachet upgrade globally',
         });
 
@@ -962,7 +954,7 @@ describe('execUpgrade', () => {
         );
 
         // and the snapshot, so the whole human-faced render is reviewable in a diff
-        expect(lines).toMatchSnapshot();
+        expect(lines.join('\n')).toMatchSnapshot();
       });
     });
   });
@@ -1027,10 +1019,14 @@ describe('execUpgrade', () => {
     });
 
     when('execUpgrade is called with --which both', () => {
+      const run = useThen('it runs once', async () =>
+        runUpgradeCaptured({ which: 'both' }),
+      );
+
       then(
         'the header states only the exit, never an unqualified failure',
-        async () => {
-          const { logs } = await runUpgradeCaptured({ which: 'both' });
+        () => {
+          const { logs } = run;
 
           const header = logs.find((line) =>
             line.includes('rhachet upgrade globally'),
@@ -1047,17 +1043,14 @@ describe('execUpgrade', () => {
           // and it does NOT claim the failure it cannot confirm
           expect(header).not.toContain('✗');
           expect(header).not.toContain('failed');
+
+          // and the whole of it, as a person reads it
+          expect(logs.join('\n')).toMatchSnapshot();
         },
       );
 
-      then('local upgrade is still unblocked', async () => {
-        // .note = the capture is here to keep the suite quiet, never to be read — the
-        //   claim is about the RETURN. the redirect is still the right instrument: a spy
-        //   would replace the logger for every later row in the file if a restore were
-        //   ever missed, where the redirect restores in a `finally`
-        const { result } = await runUpgradeCaptured({ which: 'both' });
-
-        expect(result.upgradedSelf.local).toBe(true);
+      then('local upgrade is still unblocked', () => {
+        expect(run.result.upgradedSelf.local).toBe(true);
       });
     });
   });
@@ -1077,8 +1070,8 @@ describe('execUpgrade', () => {
       > => kind !== 'unclassified' && kind !== 'build-gate-blocked',
     );
 
-    for (const kind of kindsNameable) {
-      when(`[t0] the installer classified it as '${kind}'`, () => {
+    for (const [index, kind] of kindsNameable.entries()) {
+      when(`[t${index}] the installer classified it as '${kind}'`, () => {
         beforeEach(() => {
           mockExecNpmInstallGlobal.mockImplementation(() => {
             throw asNpmInstallFailureError({
@@ -1138,16 +1131,20 @@ describe('execUpgrade', () => {
       },
     ];
 
-    for (const caseUnrenderable of casesUnrenderable) {
-      when(`[t0] the installer throws ${caseUnrenderable.slug}`, () => {
+    for (const [index, caseUnrenderable] of casesUnrenderable.entries()) {
+      when(`[t${index}] the installer throws ${caseUnrenderable.slug}`, () => {
         beforeEach(() => {
           mockExecNpmInstallGlobal.mockImplementation(() => {
             throw caseUnrenderable.thrown;
           });
         });
 
-        then('the failure report still reaches the human', async () => {
-          const { logs, result } = await runUpgradeCaptured({ which: 'both' });
+        const run = useThen('it runs once', async () =>
+          runUpgradeCaptured({ which: 'both' }),
+        );
+
+        then('the failure report still reaches the human', () => {
+          const { logs, result } = run;
 
           // the header renders — an unreadable throw carries no kind, so it is the
           // honest `unclassified` row rather than a failure we cannot confirm
@@ -1166,11 +1163,9 @@ describe('execUpgrade', () => {
           );
         });
 
-        then('local upgrade is still unblocked', async () => {
-          const { result } = await runUpgradeCaptured({ which: 'both' });
-
+        then('local upgrade is still unblocked', () => {
           // a render fault would escape the catch, so this line would never run
-          expect(result.upgradedSelf.local).toBe(true);
+          expect(run.result.upgradedSelf.local).toBe(true);
         });
       });
     }

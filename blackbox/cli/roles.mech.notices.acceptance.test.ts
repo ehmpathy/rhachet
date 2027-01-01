@@ -129,7 +129,7 @@ describe('roles.mech.notices.acceptance', () => {
       });
     });
 
-    when('[t1.1] a plain hook goes past its wall, and it is no stop', () => {
+    when('[t2] a plain hook goes past its wall, and it is no stop', () => {
       const said = useBeforeAll(async () => {
         setHangs('note.talk');
         const talk = await repo.fire('UserPromptSubmit', {
@@ -159,7 +159,7 @@ describe('roles.mech.notices.acceptance', () => {
       });
     });
 
-    when('[t2] a stop hook goes past its own', () => {
+    when('[t3] a stop hook goes past its own', () => {
       then('that very stop is refused, and says so', async () => {
         setHangs('note.stop');
         const said = await stop(repo, 'first');
@@ -170,7 +170,7 @@ describe('roles.mech.notices.acceptance', () => {
       });
     });
 
-    when('[t3] a skill strikes out', () => {
+    when('[t4] a skill strikes out', () => {
       const said = useBeforeAll(async () => {
         setHangs('tide.wait');
         for (const _ of [1, 2, 3]) await repo.rhx(['tide.wait']);
@@ -230,7 +230,7 @@ describe('roles.mech.notices.acceptance', () => {
       });
     });
 
-    when('[t4] someone sets one by hand', () => {
+    when('[t5] someone sets one by hand', () => {
       then('it is told once, with who and why, and not each turn', async () => {
         const set = await repo.rhx([
           ...['roles', 'mech', 'quarantine', 'set', '--skill', 'wax.board'],
@@ -249,7 +249,7 @@ describe('roles.mech.notices.acceptance', () => {
       });
     });
 
-    when('[t5] a typo lands within a turn', () => {
+    when('[t6] a typo lands within a turn', () => {
       then('the next stop tells it, once, till it is fixed', async () => {
         const sound = repo.read(MECH_YML);
         await stop(repo, 'first');
@@ -263,7 +263,7 @@ describe('roles.mech.notices.acceptance', () => {
       });
     });
 
-    when('[t6] the shell of the clone leaves a process alive', () => {
+    when('[t7] the shell of the clone leaves a process alive', () => {
       then('the person is told, with its kill, and the stop goes on', async () => {
         const { serial } = await genSampleCloneOndisk({
           repoPath: repo.gitroot,

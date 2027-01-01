@@ -55,7 +55,7 @@ describe('the notices of an enroll', () => {
           const text = asCloneStuckInSkillLines({
             cause: 'no cgroup to move to',
           }).join('\n');
-          expect(text).toContain('why = no cgroup to move to');
+          expect(text).toContain('reason = no cgroup to move to');
           expect(text).toMatchSnapshot();
         });
       });

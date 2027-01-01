@@ -115,7 +115,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
    ├─ tree = <tree>
    ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ why = 3 strikes in 1h
+   ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
@@ -139,7 +139,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
       ├─ on call · in <tree>
       ├─ refused by = rhx
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ why = 3 strikes in 1h
+      ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT3S

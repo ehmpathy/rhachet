@@ -15,7 +15,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    └─ solve = have it end sooner; see rhx roles mech cost --skill say.hello
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -47,7 +47,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    └─ solve = have it end sooner; see rhx roles mech cost --skill say.hello
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
-   └─ why = it went past its budget, \`time.wall\`
+   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -77,7 +77,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
 <tree>/.agent/repo=.this/role=any/skills/say.hello.sh: line 2: syntax error near unexpected token \`then'
 <tree>/.agent/repo=.this/role=any/skills/say.hello.sh: line 2: \`if then'
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
-   └─ why = it crashed
+   └─ reason = it crashed
 🪝 what still passes, each as a call by itself
    ├─ rhx init, once the rest is in
    ├─ a read of a file in
@@ -100,24 +100,24 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
    └─ ✋ blocked by constraints
 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
-   └─ why = it is quarantined
+   └─ reason = it is quarantined
 ✋ ConstraintError: say.hello is quarantined
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ trigg = hook://brain.onTool
    ├─ tree = <tree>
    ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = brain.hooks.dispatch · this invocation never started
-   ├─ why = it eats the disk
+   ├─ reason = it eats the disk
    └─ solve = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg hook://brain.onTool --mode apply
-🪝 what still passes, as a call by itself; it was set by hand, so naught in it is broken
+🪝 what still passes, as a call by itself; no mend of it is open
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
 "
 `;
 
-exports[`hooks.dispatch, each rule under its gate given: [case8] a program of ours that hangs when: [t3] this install has half a dispatcher then: it denies naught, and names the install 1`] = `
+exports[`hooks.dispatch, each rule under its gate given: [case10] a program of ours that hangs when: [t4] this install has half a dispatcher then: it denies naught, and names the install 1`] = `
 "💥 MalfunctionError: hook dispatcher is not whole, so no hook of this event ran
    ├─ absent = <tree>/node_modules/rhachet/bin/hooks.dispatch/rules.sh
    └─ solve = install rhachet again, as this repo installs its packages: \`pnpm install\`, or \`npm install\`

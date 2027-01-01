@@ -350,7 +350,7 @@ describe('hooks.dispatch.mech.acceptance', () => {
             then('a call is denied, with why and what still passes', () => {
               expect(said.denied.exit).toEqual(2);
               expect(said.denied.stderr).toContain('guard gave no verdict');
-              expect(said.denied.stderr).toContain(`why = ${why}`);
+              expect(said.denied.stderr).toContain(`reason = ${why}`);
               expect(said.denied.stderr).toContain('what still passes');
               expect(repo.asPlain(said.denied.stderr)).toMatchSnapshot();
             });

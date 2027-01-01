@@ -43,7 +43,7 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t3] a qu
    ├─ tree = <tree>
    ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = rhx · this invocation never started
-   ├─ why = it eats the disk
+   ├─ reason = it eats the disk
    └─ solve = cure what it says, then del with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
@@ -60,7 +60,7 @@ exports[`execMechInvocation given: [case3] a box where no gate can take it when:
 "👉 rhx say.hello ran unwatched: its gate could not start, so no limit binds it
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ cause = it could not read what it was asked to do
-   └─ solve = run it again. where that says the same, report it at https://github.com/ehmpathy/rhachet/issues
+   └─ solve = install rhachet anew, so that its gate and this code are of one version
 "
 `;
 

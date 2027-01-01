@@ -188,7 +188,7 @@ describe('roles.mech.journey.acceptance', () => {
         expect(isRefused(said.first)).toEqual(true);
         for (const word of [
           'skill=wave.count',
-          'why = 3 strikes in 1h',
+          'reason = 3 strikes in 1h',
           'refused = 1 call since',
           '.agent/repo=.this/role=any/mech.yml',
           'quarantine del',

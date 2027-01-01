@@ -52,7 +52,7 @@ describe('isCloneProcessLive.integration', () => {
     });
   });
 
-  given('[case4] a clone whose brain never spawned', () => {
+  given('[case3] a clone whose brain never spawned', () => {
     when('[t0] liveness is probed', () => {
       then('it is false, though -1 can be signalled', () => {
         const clone = genSampleClone({ hostHash: getHomeHash(), hostPid: -1 });
@@ -61,7 +61,7 @@ describe('isCloneProcessLive.integration', () => {
     });
   });
 
-  given('[case5] a pid that some later process has now', () => {
+  given('[case4] a pid that some later process has now', () => {
     when('[t0] liveness is probed', () => {
       then('it is false, since that one was not there back then', () => {
         const clone = genSampleClone({
@@ -74,7 +74,7 @@ describe('isCloneProcessLive.integration', () => {
     });
   });
 
-  given('[case3] a clone spawned on ANOTHER host', () => {
+  given('[case5] a clone spawned on ANOTHER host', () => {
     when('[t0] liveness is probed', () => {
       then('it is false — a foreign pid is never trusted as ours', () => {
         // a live pid, but a different host digest → cannot probe → not alive

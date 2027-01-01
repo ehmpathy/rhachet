@@ -68,7 +68,7 @@ describe('getOneRoleModSpec', () => {
     });
   });
 
-  given('[case3] a mod dir with a boot.yml, a brief, and a mech.yml', () => {
+  given('[case2] a mod dir with a boot.yml, a brief, and a mech.yml', () => {
     const scene = useBeforeAll(async () => ({
       cwd: genRepoWithModDir({
         files: [
@@ -90,7 +90,7 @@ describe('getOneRoleModSpec', () => {
     });
   });
 
-  given('[case2] a mod dir with a boot.yml and a brief', () => {
+  given('[case3] a mod dir with a boot.yml and a brief', () => {
     const scene = useBeforeAll(async () => ({
       cwd: genRepoWithModDir({
         files: [

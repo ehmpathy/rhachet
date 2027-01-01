@@ -19,6 +19,8 @@ const KINDS: MechUnitKind[] = ['cron', 'sock'];
  *   init is the one time that someone looks
  *
  * .note = what was changed is named one by one; what is as it was is a count alone
+ * .note = a skill is named one way in each place: by its address where it is listed beside its trigg, as an id that
+ *   a person finds in a file, and by its name where a sentence is about it
  */
 export const asRoleMechsReadout = (input: {
   synced: RoleMechsSynced;

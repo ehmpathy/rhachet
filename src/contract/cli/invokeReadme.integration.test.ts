@@ -46,6 +46,16 @@ describe('invokeReadme (integration)', () => {
         });
       });
 
+      when('[t0b] its help is asked', () => {
+        then('it names the flags that it takes', () => {
+          const help = program.commands
+            .find((command) => command.name() === 'readme')
+            ?.helpInformation();
+          expect(help).not.toContain('--skill');
+          expect(help).toMatchSnapshot();
+        });
+      });
+
       when('[t1] invoked with --role only', () => {
         then('it should print the role readme', async () => {
           await program.parseAsync(['readme', '--role', 'echoer'], {

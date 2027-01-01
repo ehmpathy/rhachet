@@ -25,7 +25,7 @@ export const asMechKeeperShutText = (input: {
       `shut by = ${marker ? 'a quarantine' : 'keepers del, or an init that found it gone'}`,
       ...(grounds
         ? [
-            `why = ${'reason' in grounds ? grounds.reason : asCountText({ count: grounds.strikes.length, of: 'strike' })}`,
+            `reason = ${'reason' in grounds ? grounds.reason : asCountText({ count: grounds.strikes.length, of: 'strike' })}`,
           ]
         : []),
       'strike = none',

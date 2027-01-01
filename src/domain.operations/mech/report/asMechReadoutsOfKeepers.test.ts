@@ -1,6 +1,7 @@
 import { asIsoTimeStamp } from 'iso-time';
 
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
+import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
 import { asMechCostReadout } from './asMechCostReadout';
@@ -26,9 +27,11 @@ describe('what a report says of a keeper', () => {
       { cost: { mechs, sums: [] } },
       { gitroot: '/a/tree' },
     );
-    expect(asTreeNodeLines({ nodes, indent: '' }).join('\n')).toContain(
+    const said = asTreeNodeLines({ nodes, indent: '' }).join('\n');
+    expect(said).toContain(
       "iron.disk.size of its package isn't kept, since keepers take no disk limit yet",
     );
+    expect(said).toMatchSnapshot();
   });
 
   test('statistics: one that is up is in its sum, where no one invoked it in the span', () => {
@@ -54,5 +57,43 @@ describe('what a report says of a keeper', () => {
     const said = asTreeNodeLines({ nodes, indent: '' }).join('\n');
     expect(said).toContain(`${WAX} · keeper, up now · ram MiB 880 in its box`);
     expect(said).not.toContain('the most cpu first');
+    expect(said).toMatchSnapshot();
+  });
+
+  test('statistics: who is alive is a block of its own, with since when, or not', () => {
+    const one = {
+      slug: 'a-tick-1',
+      skill: WAX,
+      trigg: 'call',
+      invoke: null,
+      trigg8: null,
+      clone: null,
+    };
+    const nodes = asMechStatisticsReadout({
+      by: 'skill',
+      scope: 'grove',
+      now: asIsoTimeStamp('2026-12-29T14:00:00.000Z'),
+      statistics: {
+        alive: [
+          {
+            ...one,
+            tree: '/a/tree',
+            since: asIsoTimeStamp('2026-12-29T13:00:00.000Z'),
+          },
+          { ...one, trigg: 'cron://PT1H', tree: '/a/peer', since: null },
+        ],
+        ranked: [],
+        keptUp: [],
+        filled: [],
+        watch: genMechWatchTally().get({ cores: 1, span: 'PT24H' }),
+      },
+    });
+    const said = asTreeNodeLines({ nodes, indent: '' }).join('\n');
+    expect(said).toContain('alive now, and on no record yet, the oldest first');
+    expect(said).toContain(
+      `${WAX} · call · alive since 2026-12-29T13:00:00Z, 1h`,
+    );
+    expect(said).toContain(`${WAX} · cron://PT1H · alive now · in /a/peer`);
+    expect(asClockTimesMasked(said)).toMatchSnapshot();
   });
 });

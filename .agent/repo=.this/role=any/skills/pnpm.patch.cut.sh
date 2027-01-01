@@ -57,7 +57,7 @@ done
 # the patch needs a home
 if [[ -z "$INTO" ]]; then
   echo "✋ ConstraintError: --into is required" >&2
-  echo "   └─ fix: rhx pnpm.patch.cut --into patches/rhachet@<version>.patch" >&2
+  echo "   └─ solve = rhx pnpm.patch.cut --into patches/rhachet@<version>.patch" >&2
   exit 2
 fi
 
@@ -65,7 +65,7 @@ fi
 GITROOT="$(git rev-parse --show-toplevel)"
 if [[ ! -f "$GITROOT/dist/.build.stamp" ]]; then
   echo "✋ ConstraintError: no build to patch with (dist/.build.stamp absent)" >&2
-  echo "   └─ fix: npm run build, then rerun" >&2
+  echo "   └─ solve = npm run build, then rerun" >&2
   exit 2
 fi
 

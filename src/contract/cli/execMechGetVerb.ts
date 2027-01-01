@@ -268,8 +268,8 @@ const asKindOfFlag = (input: { raw: string | undefined }): string | null => {
     return raw;
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
+    // .note = the words of the engine are left out, for node and bun word it each its own way
     throw new ConstraintError(`--kind takes a regex, and '${raw}' is none`, {
-      lack: error.message,
       hint: "write it as a sock's filter is, as --kind 'review|check'",
     });
   }

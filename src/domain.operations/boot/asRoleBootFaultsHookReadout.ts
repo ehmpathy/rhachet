@@ -20,15 +20,17 @@ export const asRoleBootFaultsHookReadout = (input: {
     nodes: [
       {
         text: `${ConstraintError.emoji} ${ConstraintError.name}: ${asCountText({ count: input.faults.length, of: 'role' })} of this repo left out of each boot, held at the first stop of each turn until cured`,
-        below: input.faults.flatMap(({ ref, error }) => [
-          {
-            text: `${ref.repo}/${ref.role}`,
-            below: [
-              asErrorHeadline({ error }),
-              ...asHookFaultFieldLines({ error }),
-            ],
-          },
-        ]),
+        below: asFaultsSortedByRole({ faults: input.faults }).flatMap(
+          ({ ref, error }) => [
+            {
+              text: `${ref.repo}/${ref.role}`,
+              below: [
+                asErrorHeadline({ error }),
+                ...asHookFaultFieldLines({ error }),
+              ],
+            },
+          ],
+        ),
       },
       'solve = mend each, then run rhx init',
     ],
@@ -36,3 +38,11 @@ export const asRoleBootFaultsHookReadout = (input: {
   }),
   '',
 ];
+
+/** by role, so the stop reads the same on each host, whatever order its faults were found in */
+const asFaultsSortedByRole = (input: {
+  faults: RoleBootSkipped[];
+}): RoleBootSkipped[] =>
+  [...input.faults].sort((a, b) =>
+    `${a.ref.repo}/${a.ref.role}`.localeCompare(`${b.ref.repo}/${b.ref.role}`),
+  );

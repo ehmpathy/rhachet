@@ -202,8 +202,7 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 ✋ ConstraintError: --kind takes a regex, and 'review(' is none
 
 {
-  "hint": "write it as a sock's filter is, as --kind 'review|check'",
-  "lack": "Invalid regular expression: /review(/: Unterminated group"
+  "hint": "write it as a sock's filter is, as --kind 'review|check'"
 }
 
 [args] node,rhachet,get,sock://github.events,--kind,review(
@@ -477,6 +476,19 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 "
 `;
 
+exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t2] one that failed is dropped then: one that is not on the sock is refused, and named 1`] = `
+"
+✋ ConstraintError: no event gh:none is on this sock
+
+{
+  "hint": "see the ones there are: rhx get sock://github.events",
+  "sock": "sock://github.events"
+}
+
+[args] node,rhachet,del,sock://github.events,--exid,gh:none
+"
+`;
+
 exports[`rhx set | get | del sock:// given: [case3] a sock with events that failed, and others when: [t3] each that failed is asked for again, with no one there then: the rest are owed, and it says the sock is silent 1`] = `
 "🔌 set sock://github.events --again
    ├─ gh:bad3 · owed once more, with all its tries
@@ -551,6 +563,11 @@ exports[`rhx set | get | del sock:// given: [case4] events that failed, and a tr
 `;
 
 exports[`rhx set | get | del sock:// given: [case4] events that failed, and a trigg for some alone when: [t2] the ones left are dropped then: there is naught to run once more, and the exit is 0 1`] = `
+"🔌 del sock://github.events
+   └─ no event failed here"
+`;
+
+exports[`rhx set | get | del sock:// given: [case4] events that failed, and a trigg for some alone when: [t2] the ones left are dropped then: there is naught to run once more, and the exit is 0 2`] = `
 "🔌 set sock://github.events --again
    └─ no event failed here"
 `;

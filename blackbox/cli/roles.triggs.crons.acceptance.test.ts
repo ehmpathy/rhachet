@@ -288,6 +288,7 @@ describe('roles.triggs.crons.acceptance', () => {
         await getUntilSoWithin(() => repo.read('tides.log') !== '', 'PT150S');
         const said = await repo.rhx(['get', EACH]);
         expect(said.stdout).toContain('alive since');
+        expect(repo.asPlain(said.stdout)).toMatchSnapshot();
       });
     });
 

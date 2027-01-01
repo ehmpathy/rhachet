@@ -287,7 +287,7 @@ describe('rhx roles mech quarantine', () => {
     });
   });
 
-  given('[case4] a hook that its address names by a hash alone', () => {
+  given('[case3] a hook that its address names by a hash alone', () => {
     const cwd = genRepo('inline');
     const skill = 'shell://repo=.this/role=any/call=0a1b2c3d';
     const path = getHookDispatchManifestPathOfBrainDir({
@@ -333,7 +333,7 @@ describe('rhx roles mech quarantine', () => {
     });
   });
 
-  given('[case3] a skill quarantined across the grove', () => {
+  given('[case4] a skill quarantined across the grove', () => {
     const cwd = genRepo('grove');
     const peer = genRepo('grove-peer');
     const outside = genTempDirPhysical({ slug: 'verb-outside' });

@@ -151,7 +151,11 @@ describe('syncRoleMechs', () => {
           `[Timer]\nOnCalendar=yearly\n[X-Rhachet]\n${asMechTreeLine({ tree: '/nowhere/at/all' })}\n`,
         );
 
-        // a systemctl that refuses this one unit, and is the real one for all else
+        /**
+         * .mock = a systemctl that refuses this one unit, and is the real one for all else
+         * .why = no one can make a real systemd refuse one unit on demand
+         * .real = [case1] here runs against the real systemd
+         */
         const refuses = genTempDir({ slug: 'sync-mechs-refuses' });
         writeFileSync(
           join(refuses, 'systemctl'),

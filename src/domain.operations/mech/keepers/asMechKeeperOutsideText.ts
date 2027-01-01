@@ -15,8 +15,13 @@ export const asMechKeeperOutsideText = (input: {
   if (!first) return null;
   const name = asMechName({ address: input.skill });
   const one = outside.length === 1;
+
+  // the engines' own noun where they share it, else the plain word for each
+  const noun = outside.every((kept) => kept.noun === first.noun)
+    ? `${first.noun}s`
+    : 'processes';
   return [
-    `⚡ ${name} uses ${one ? `a ${first.noun}` : `${outside.length} processes`} outside its box, so no limit binds ${one ? 'it' : 'them'}`,
+    `⚡ ${name} uses ${one ? `a ${first.noun}` : `${outside.length} ${noun}`} outside its box, so no limit binds ${one ? 'it' : 'them'}`,
     ...asTreeNodeLines({
       nodes: [
         ...Array.from(outside, (kept) => `${kept.noun} = ${kept.name}`),

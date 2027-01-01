@@ -271,7 +271,8 @@ describe('rhachet roles — a role modded via .agent/repo=.mods', () => {
       then('the boot carries the published role, and a notice that names the stale view and its render', () => {
         expect(result.stdout).toContain('<mod.skipped of="surfer">');
         expect(result.stdout).toContain('is stale');
-        expect(result.stdout).toContain('rhx init');
+        expect(result.stdout).toContain('run rhx init');
+        expect(result.stdout).not.toContain('--hooks');
         expect(result.stdout).toContain('wax the board before each session');
         expect(result.stdout).toContain('published: paddle out past the break');
         expect(result.stdout).toContain('published: a wipeout is forbidden');

@@ -172,7 +172,7 @@ describe('asEnrolledActorsHookSyncLines', () => {
     },
   );
 
-  given('[case8] an actor with a role whose hooks could not be read', () => {
+  given('[case7] an actor with a role whose hooks could not be read', () => {
     when('[t0] the block is rendered', () => {
       const lines = asEnrolledActorsHookSyncLines({
         actors: [
@@ -205,7 +205,7 @@ describe('asEnrolledActorsHookSyncLines', () => {
   });
 
   given(
-    '[case7] a hash actor beside the repo actor, each with a dropped exclude',
+    '[case8] a hash actor beside the repo actor, each with a dropped exclude',
     () => {
       when('[t0] the block is rendered', () => {
         // every dropped entry is named, whatever it names: a home literal a prior release

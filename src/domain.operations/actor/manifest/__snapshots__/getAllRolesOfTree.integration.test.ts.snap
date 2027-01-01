@@ -16,3 +16,8 @@ meanwhile: who carries each role is not known, so no cron and no sock of this tr
 `;
 
 exports[`getAllRolesOfTree given: [case9] an actor of a package whose own manifest is unsound when: [t0] the roles are read then: it names the file of that package 1`] = `"published actors yml declares no actor. add an \`actor:\` list of \`{ slug, brain, roles }\` entries"`;
+
+exports[`getAllRolesOfTree given: [case10] an \`actors.yml\` that the disk will not give when: [t0] the roles are read then: it says what is wrong, and what binds meanwhile 1`] = `
+".agent/actors.yml:- · EACCES: permission denied, open '<tree>/.agent/actors.yml'. mend it
+meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"
+`;

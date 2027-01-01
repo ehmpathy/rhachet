@@ -1,3 +1,4 @@
+import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genSampleFileTree } from '@src/.test/assets/genSampleFileTree';
@@ -20,6 +21,11 @@ describe('getAllRepoThisBootFaults', () => {
           'role=shaper/briefs/foam.md': '# foam\n',
         },
       });
+      // a root process reads through any mode, so this case cannot observe EACCES as root
+      if (process.getuid?.() === 0)
+        throw new ConstraintError('this case needs a non-root user', {
+          hint: 'run the suite as a non-root user, as ci does',
+        });
       chmodSync(join(dir, 'role=shaper/briefs/foam.md'), 0o000);
       return { all: await getAllRepoThisBootFaults({ cwd: repo }) };
     });

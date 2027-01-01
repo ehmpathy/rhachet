@@ -12,7 +12,7 @@ exports[`asHookDiscoveryFaultLines one not installed, in a repo of npm 1`] = `
 "💥 MalfunctionError: 1 hook discovery error
    └─ ✗ surfschool/surfer [load]
       ├─ rhachet-roles-surfschool is not installed here
-      ├─ meanwhile, its hooks stay as they were, and those of each sound role bind
+      ├─ meanwhile, its hooks are left as they were, and those of each sound role bind
       └─ solve = npm install"
 `;
 
@@ -30,7 +30,7 @@ exports[`asHookDiscoveryFaultLines one of each 1`] = `
    │  └─ Error: Cannot find module 'rhachet-roles-surfschool'
    ├─ ✗ surfschool/diver [load]
    │  ├─ rhachet-roles-surfschool is not installed here
-   │  ├─ meanwhile, its hooks stay as they were, and those of each sound role bind
+   │  ├─ meanwhile, its hooks are left as they were, and those of each sound role bind
    │  └─ solve = pnpm install
    ├─ ✗ surfschool/rower [find]
    │  └─ Error: role rower not found in registry surfschool

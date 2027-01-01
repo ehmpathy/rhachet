@@ -196,7 +196,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest line is malformed
    ├─ manifest = .claude/truncated-row.manifest
    ├─ line = 2
-   ├─ why = it has no command (a truncated line)
+   ├─ reason = it has no command (a truncated line)
    ├─ event = PreToolUse
    ├─ kind = (none)
    └─ solve = run \`npx rhx init\` to rewrite it
@@ -215,7 +215,7 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest line is malformed
    ├─ manifest = .claude/long-row.manifest
    ├─ line = 2
-   ├─ why = it holds more fields than v1 declares
+   ├─ reason = it holds more fields than v1 declares
    ├─ event = PreToolUse
    ├─ kind = foreign
    └─ solve = run \`npx rhx init\` to rewrite it

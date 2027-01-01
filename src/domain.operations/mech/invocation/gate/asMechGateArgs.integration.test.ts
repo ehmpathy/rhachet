@@ -203,7 +203,7 @@ describe('asMechGateArgs', () => {
     }),
   );
 
-  given('[case9] a hook that is joined', () => {
+  given('[case8] a hook that is joined', () => {
     when('[t0] the gate reads its line', () => {
       then('it is read as well', () => {
         const args = asMechGateArgs({

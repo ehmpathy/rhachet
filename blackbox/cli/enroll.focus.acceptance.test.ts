@@ -487,7 +487,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
             '',
           ].join('\n'),
         );
-        // a pinned HOME, so the box's grove does not decide the receipt; the snap strips the login line
+        // a pinned HOME, so the box's login and grove do not decide the receipt, and its notices are in the snap
         return invokeRhachetCliBinary({
           args: ['enroll', 'claude', '--roles', 'lean::tiny'],
           cwd: dir,
@@ -507,7 +507,7 @@ describe('rhx enroll --roles <role>::<subject> (acceptance)', () => {
       });
 
       then('the receipt matches its snapshot', () => {
-        expect(asSnapshotSafeOfHostLogin(run.stderr)).toMatchSnapshot();
+        expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
     });
   });

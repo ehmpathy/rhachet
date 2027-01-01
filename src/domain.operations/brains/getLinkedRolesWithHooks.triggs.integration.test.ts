@@ -224,7 +224,7 @@ describe('getLinkedRolesWithHooks, of the hooks under `triggs`', () => {
     });
   });
 
-  given("[case6] a role whose `mech.yml` won't parse", () => {
+  given("[case5] a role whose `mech.yml` won't parse", () => {
     const roster = useBeforeAll(async () =>
       getRoster({
         slug: 'hooks-of-an-unread-mech',
@@ -244,7 +244,7 @@ describe('getLinkedRolesWithHooks, of the hooks under `triggs`', () => {
     });
   });
 
-  given('[case7] a role whose hooks in code have a shape no one knows', () => {
+  given('[case6] a role whose hooks in code have a shape no one knows', () => {
     const roster = useBeforeAll(async () =>
       getRoster({
         slug: 'hooks-of-a-malformed-role',
@@ -273,7 +273,7 @@ describe('getLinkedRolesWithHooks, of the hooks under `triggs`', () => {
     });
   });
 
-  given("[case5] the repo's own role with a hook there", () => {
+  given("[case7] the repo's own role with a hook there", () => {
     const files = {
       own: [
         'triggs:',

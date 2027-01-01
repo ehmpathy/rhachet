@@ -132,6 +132,7 @@ describe('test.acceptance.credfree', () => {
       then('it leaves dist alone, which the suites beside this one read', () => {
         // a build from in here swaps dist under a peer suite, which then finds no module
         const [, log = ''] = /(\.log\/\S+\.log)/.exec(run.stdout) ?? [];
+        expect(log).not.toEqual('');
         expect(readFileSync(join(REPO_ROOT, log), 'utf-8')).toContain(
           'dist belongs to the test run around this one, build skipped',
         );

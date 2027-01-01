@@ -110,7 +110,7 @@ __rhx_dispatch_verdict() {
       else
         __rhx_dispatch_c=1
         [[ "$__rhx_dispatch_w" == 'cancelled '* ]] && __rhx_dispatch_c=201
-        __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_told[__rhx_dispatch_i]:-"💥 MalfunctionError: hook rule was not done (${__rhx_dispatch_nm})"$'\n'"   └─ why = ${__rhx_dispatch_y}"$'\n'}"
+        __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_told[__rhx_dispatch_i]:-"💥 MalfunctionError: hook rule was not done (${__rhx_dispatch_nm})"$'\n'"   └─ reason = ${__rhx_dispatch_y}"$'\n'}"
       fi
       ;;
   esac
@@ -166,7 +166,7 @@ __rhx_dispatch_verdict_in_one_line() {
 # .note = a keeper's words come by way of the journal, which may drop some. no reason at all may be one it dropped (F249)
 __rhx_dispatch_verdict_ended() {
   if (( __rhx_dispatch_c == 2 )) && [[ -z "${__rhx_dispatch_e//[[:space:]]/}" && -f "${__rhx_dispatch_base}${__rhx_dispatch_i}.keeps" ]]; then
-    __rhx_dispatch_e="✋ ConstraintError: a keeper refused, and its reason may have been lost (${__rhx_dispatch_nm})"$'\n'"   └─ why = no word of it came back from the journal"$'\n'
+    __rhx_dispatch_e="✋ ConstraintError: a keeper refused, and its reason may have been lost (${__rhx_dispatch_nm})"$'\n'"   └─ reason = no word of it came back from the journal"$'\n'
   fi
   [[ "$__rhx_dispatch_event" == PreToolUse ]] || return 0
   (( __rhx_dispatch_c == 0 )) && return 0
@@ -194,7 +194,7 @@ __rhx_dispatch_verdict_ours() {
   # what a settler said of a cancel goes ahead. of a refusal, `mech cures` says more, so that waits for its answer
   [[ "$1" == 'refused '* ]] || __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_told[__rhx_dispatch_i]:-}"
   [[ -z "$__rhx_dispatch_e" || "$__rhx_dispatch_e" == *$'\n' ]] || __rhx_dispatch_e="${__rhx_dispatch_e}"$'\n'
-  __rhx_dispatch_e="${__rhx_dispatch_e}✋ ConstraintError: guard gave no verdict, so this call is denied (${__rhx_dispatch_nm})"$'\n'"   └─ why = $2"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}✋ ConstraintError: guard gave no verdict, so this call is denied (${__rhx_dispatch_nm})"$'\n'"   └─ reason = $2"$'\n'
 }
 
 # .what = the output of the rule at `i` as rhx printed it: its frame ahead, and its stderr only where it failed

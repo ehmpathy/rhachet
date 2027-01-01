@@ -24,6 +24,8 @@ const TEST_CASES = [
 describe('asBootGuardReportLines', () => {
   for (const thisCase of TEST_CASES)
     test(thisCase.description, () => {
-      expect(asBootGuardReportLines(thisCase.given)).toEqual(thisCase.expect);
+      const lines = asBootGuardReportLines(thisCase.given);
+      expect(lines).toEqual(thisCase.expect);
+      expect(lines.join('\n')).toMatchSnapshot();
     });
 });

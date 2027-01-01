@@ -28,7 +28,11 @@ const CASES: {
     description: 'one not installed, in a repo of npm',
     given: [{ ...fault, packageAbsent: PACKAGE }],
     installer: 'npm',
-    has: ['is not installed here', 'stay as they were', 'solve = npm install'],
+    has: [
+      'is not installed here',
+      'are left as they were',
+      'solve = npm install',
+    ],
   },
   {
     description: 'one not installed, that package.json does not ask for',
