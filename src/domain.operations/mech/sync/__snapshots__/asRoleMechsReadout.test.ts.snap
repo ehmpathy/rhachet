@@ -158,10 +158,10 @@ exports[`asRoleMechsReadout worktrees that are gone, and systemd refuses each st
    │  ├─ found = systemd said no
    │  └─ to try again, run rhx init
    ├─ /tree/a is gone, and what it left on this box is not
-   │  ├─ found = systemd gave no answer in time
+   │  ├─ found = MalfunctionError: systemd gave no answer in time
    │  └─ to try again, run rhx init
    └─ what worktrees that are gone left was taken away, and systemd did not read that yet
-      ├─ found = systemd said no, Failed to reload daemon
+      ├─ found = MalfunctionError: systemd said no, Failed to reload daemon
       └─ no harm comes of it, since each of their slices was stopped
 "
 `;

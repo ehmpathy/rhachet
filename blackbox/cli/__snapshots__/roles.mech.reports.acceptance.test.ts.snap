@@ -130,7 +130,8 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 ✋ ConstraintError: 'hourly' is no duration. write one as 'PT20M', 'PT1H', or 'P1D'
 
 {
-  "hint": "see each one here with: rhx roles triggs get"
+  "hint": "see each one here with: rhx roles triggs get",
+  "address": "cron://hourly"
 }
 
 [args] get,cron://hourly

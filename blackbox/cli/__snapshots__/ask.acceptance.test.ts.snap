@@ -119,6 +119,14 @@ exports[`rhachet list | readme given: [case1] a repo with a registry when: [t5] 
 "
 ✋ ConstraintError: no repo named "notreal"
 
+{
+  "hint": "\`rhx list\` shows each repo, with its roles",
+  "repo": "notreal",
+  "repos": [
+    ".this"
+  ]
+}
+
 [args] list,--repo,notreal
 
 "
