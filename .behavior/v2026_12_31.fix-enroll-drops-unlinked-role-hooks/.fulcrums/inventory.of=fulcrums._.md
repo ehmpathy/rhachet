@@ -10,3 +10,5 @@
 | F006 | the `isFromHome` boolean is the code of cf0b3aef, taken as is | clean | two-way | open | 85% |
 | F007 | a linked ref names a dir slug, so it carries no focus suffix | clean | two-way | open | 88% |
 | F008 | the refusals of the check are asserted by header and leaked role, not by snapshot | clean | two-way | open | 75% |
+| F009 | `repoUnderHome?` is a flag of a test scene, not an internal contract | clean | two-way | open | 80% |
+| F010 | a test constant in capitals is the convention of the mechanic briefs, not a shout | clean | two-way | open | 85% |
