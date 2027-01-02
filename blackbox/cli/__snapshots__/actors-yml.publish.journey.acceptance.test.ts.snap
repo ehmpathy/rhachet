@@ -80,7 +80,7 @@ exports[`actors.yml, published by a role package and adopted by a repo (journey)
 ✋ ConstraintError: published actor @surfschool/instructor names a role this package does not declare: 'surfschool/coahc'
 
 {
-  "hint": "check the role slug for a typo, or add the role to getRoleRegistry",
+  "hint": "did you mean 'surfschool/coach'? else add the role to getRoleRegistry",
   "path": "/TMP_TEST_DIR/pkg-typo/actors.yml",
   "roles": [
     "coach",
