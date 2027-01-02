@@ -269,6 +269,56 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
     });
   });
 
+  given('[case3] the repo stop sweep, with no `.this` role linked (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-unlinked-hooks-sweep' });
+    const home = genTempDir({ slug: 'enroll-unlinked-hooks-sweep-home' });
+    const scene = useBeforeAll(async () => {
+      setupInitedRepo({ dir, home, roles: ['mechanic', 'driver'] });
+      const path = join(dir, SETTINGS_REL);
+      const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
+      const hooks = settings.hooks ?? {};
+      hooks.Stop = [
+        ...(hooks.Stop ?? []),
+        {
+          hooks: [
+            {
+              type: 'command',
+              command: 'npx rhx roles cost --all --when hook.onStop',
+              author: 'repo=.this/role=any',
+            },
+            {
+              type: 'command',
+              command: 'echo telepath-stop',
+              author: 'repo=bhrain/role=telepath',
+            },
+          ],
+        },
+      ];
+      writeFileSync(path, JSON.stringify({ ...settings, hooks }, null, 2));
+      return { stubPath: setupStubBrainPath({ dir }) };
+    });
+
+    when('[t0] the resume runs', () => {
+      const run = useThen('it runs', () =>
+        invoke({ dir, home, args: RESUME_ARGS, stubPath: scene.stubPath }),
+      );
+
+      // the spawn check reads a sweep no mod arms as a leak until #988 (`isHookOfRepoSweep`)
+      //   lands there; this drop is the half that must never remove the sweep itself
+      then('the drop names the telepath hook alone', () => {
+        expect(run.stderr).toContain(
+          `dropped 1 hooks of roles not linked (bhrain/telepath) from ${SETTINGS_REL}`,
+        );
+      });
+
+      then('the stop sweep stays', () => {
+        const text = readFileSync(join(dir, SETTINGS_REL), 'utf8');
+        expect(text).toContain('roles cost --all --when hook.onStop');
+        expect(text).not.toContain('telepath-stop');
+      });
+    });
+  });
+
   given('[case2] a repo actor manifest that names the rules of two roles whose links are gone (#941)', () => {
     const dir = genTempDir({ slug: 'enroll-unlinked-hooks-manifest' });
     const home = genTempDir({ slug: 'enroll-unlinked-hooks-manifest-home' });
