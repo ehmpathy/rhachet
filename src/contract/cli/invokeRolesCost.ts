@@ -199,7 +199,7 @@ const invokeRolesCostForHook = async (input: {
 
   // a hold owed: the drift notice or fault rides the same stderr, so one stop names every drift
   if (driftChecked.notice) console.error(driftChecked.notice.lines.join('\n'));
-  if (driftChecked.fault) console.error(`💥 ${driftChecked.fault.message}`);
+  if (driftChecked.fault) console.error(`${driftChecked.fault.message}\n`);
   const readouts = [
     ...readoutsHeld,
     ...(isFaulted ? [asRoleModFaultsHookReadout({ invocation, faults })] : []),
@@ -227,22 +227,17 @@ const getOneDriftNoticeOrFault = (input: {
     return { notice, fault: null };
   } catch (error) {
     // every drift fault is kept and thrown after the budget check; the op recasts a constraint
-    //   to a malfunction (`asBootDriftHookFault`), so a drift fault alone never exits 2
-    if (!(error instanceof Error))
-      return {
-        notice: null,
-        fault: new MalfunctionError('the boot drift check failed', {
-          thrown: String(error),
-        }),
-      };
-    if (error instanceof ConstraintError)
-      return {
-        notice: null,
-        fault: new MalfunctionError('the boot drift check failed', {
-          cause: error,
-        }),
-      };
-    return { notice: null, fault: error };
+    //   to a malfunction (`asBootDriftHookFault`), so a drift fault alone never exits 2. each is a
+    //   malfunction here too, so its message always opens on its own glyph and class
+    if (error instanceof MalfunctionError)
+      return { notice: null, fault: error };
+    return {
+      notice: null,
+      fault: new MalfunctionError(
+        'the boot drift check failed',
+        error instanceof Error ? { cause: error } : { thrown: String(error) },
+      ),
+    };
   }
 };
 

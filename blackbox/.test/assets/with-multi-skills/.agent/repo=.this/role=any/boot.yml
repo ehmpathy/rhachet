@@ -1,0 +1,4 @@
+# an owned role declares its boot, else the stop asks for it
+skills:
+  ref:
+    - skills/*.sh
