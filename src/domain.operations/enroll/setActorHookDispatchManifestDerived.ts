@@ -9,6 +9,48 @@ import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/
 import { asHookDispatchRulesForRoles } from '@src/domain.operations/enroll/asHookDispatchRulesForRoles';
 
 import { relative } from 'node:path';
+import { asHooksDroppedLine } from './asHooksDroppedLine';
+import { asRulesWithoutRolesNotLinked } from './asRulesWithoutRolesNotLinked';
+import { getAllRoleTokensLinked } from './getAllRoleTokensLinked';
+
+/**
+ * .what = the repo actor's own manifest, less each rule of a role no link names, with one line on stderr
+ * .why = the repo actor reads its manifest whole, so a rule of a role this tree never linked would stay
+ *   in it and refuse every clone; the rule with no author, and the repo's stop sweep, stay
+ *
+ * .note = a manifest that is absent, or that has no such rule, is left as it is
+ */
+const setRepoActorManifestWithoutRolesNotLinked = async (input: {
+  repoPath: string;
+  repoActorBrainDir: string;
+}): Promise<void> => {
+  const manifestPath = getHookDispatchManifestPathOfBrainDir({
+    brainDir: input.repoActorBrainDir,
+  });
+  const source = await getOneHookDispatchManifest({ path: manifestPath });
+
+  // an absent dispatch file lists no rule, so there is none to drop
+  if (!source) return;
+
+  // cut the rules of a role no link names, by the roles a link names as pinned `repo/role`
+  const cut = asRulesWithoutRolesNotLinked({
+    rules: source.rules,
+    rolesLinked: getAllRoleTokensLinked({ repoPath: input.repoPath }),
+  });
+
+  // no rule was cut, so the file is left as it is and no line is said
+  if (cut.count === 0) return;
+
+  // write the rest whole, then say which roles, how many, which file
+  await setHookDispatchManifest({ path: manifestPath, rules: cut.rules });
+  const line = asHooksDroppedLine({
+    kind: 'rules',
+    roles: cut.roles,
+    count: cut.count,
+    fileRel: relative(input.repoPath, manifestPath),
+  });
+  if (line) console.error(line);
+};
 
 /**
  * .what = write one actor's dispatch manifest — the repo actor's, narrowed to the actor's roles
@@ -21,7 +63,8 @@ import { relative } from 'node:path';
  *   synced to the dispatcher), the settings pass through as the author narrow left them (F6)
  * .note = source settings that name a dispatcher with no manifest beside them refuse: the author
  *   narrow drops the dispatcher, so a pass-through would spawn the clone with no role hook at all
- * .note = the repo actor reads its own manifest; naught is narrowed or rewritten
+ * .note = the repo actor reads its own manifest, less each rule of a role no link names
+ *   (`setRepoActorManifestWithoutRolesNotLinked`); it is never narrowed to a roleset
  * .note = the manifest lands before the settings that name it, so a clone that spawns between
  *   the two writes never meets a dispatcher with no rules
  */
@@ -35,7 +78,14 @@ export const setActorHookDispatchManifestDerived = async (input: {
   isRepoActor: boolean;
   isArmedByMods: boolean;
 }): Promise<ClaudeCodeSettings> => {
-  if (input.isRepoActor) return input.settings;
+  // the repo actor keeps its own manifest whole, cut of the rules of roles not linked
+  if (input.isRepoActor) {
+    await setRepoActorManifestWithoutRolesNotLinked({
+      repoPath: input.repoPath,
+      repoActorBrainDir: input.repoActorBrainDir,
+    });
+    return input.settings;
+  }
 
   // read the source rules
   const sourcePath = getHookDispatchManifestPathOfBrainDir({

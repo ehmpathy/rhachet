@@ -16,8 +16,12 @@ import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { dirname, join } from 'node:path';
 import { getSupportedBrainCommand } from '../brain/getSupportedBrainCommand';
+import { asFileRelOfBrainDirFile } from './asFileRelOfBrainDirFile';
+import { asHooksDroppedLine } from './asHooksDroppedLine';
+import { asHooksWithoutRolesNotLinked } from './asHooksWithoutRolesNotLinked';
 import { asSettingsWithAttributionOff } from './asSettingsWithAttributionOff';
 import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
+import { getAllRoleTokensLinked } from './getAllRoleTokensLinked';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';
 import { getSettingsForRoles } from './getSettingsForRoles';
 import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManifestDerived';
@@ -36,9 +40,11 @@ import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManif
  *   never does
  * .note = sets `attribution` to `{ commit: '', pr: '' }`, so claude injects no co-author
  *   trailer or pr footer into any clone of the actor (asSettingsWithAttributionOff)
- * .note = with no manifest the repo actor is the source itself: its hooks are never narrowed (a
- *   narrow would drop any hook with no author), only its claudeMdExcludes are set. under a
- *   manifest every actor narrows from the linked roles' hooks (`asSettingsNarrowedForActor`)
+ * .note = with no manifest the repo actor is the source itself: its hooks are never narrowed to a
+ *   roleset (a narrow would drop any hook with no author); only the hooks of a role no link
+ *   names are dropped (`getRepoActorSettingsWithoutRolesNotLinked`), and its claudeMdExcludes are
+ *   set. under a manifest every actor narrows from the linked roles' hooks
+ *   (`asSettingsNarrowedForActor`)
  * .note = the excludes name the actor's own doors too: a clone's boot rides
  *   `--system-prompt-file` and its drift rides `--add-dir`, never a brain dir door
  *   (`getClaudeMdExcludesList`)
@@ -141,13 +147,29 @@ const setActorSettingsRepoWithinLock = async (input: {
   const settingsSource = await readClaudeCodeSettings({
     from: dirname(repoActorBrainDir),
   });
-  const settingsNarrowedByAuthor = asSettingsNarrowedForActor({
+  const settingsNarrowedByRoles = asSettingsNarrowedForActor({
     settingsSource,
     hooksOfLinkedRoles,
     roles: enrollment.roles,
     isRepoActor,
     isArmedByMods,
   });
+
+  // the repo actor's file passes through whole, so a hook of a role no link names would stay in it
+  //   and refuse every clone: drop it here, and say so. a hook with no author stays
+  const dropOfSettings =
+    isRepoActor && hooksOfLinkedRoles === null
+      ? getRepoActorSettingsWithoutRolesNotLinked({
+          settings: settingsNarrowedByRoles,
+          repoPath,
+          fileRel: asFileRelOfBrainDirFile({
+            repoPath,
+            brainDir: repoActorBrainDir,
+            filename: CLAUDE_SETTINGS_FILENAMES.repo,
+          }),
+        })
+      : { settings: settingsNarrowedByRoles, line: null };
+  const settingsNarrowedByAuthor = dropOfSettings.settings;
 
   // narrow the repo actor's dispatch manifest to this actor's roles, written before the
   //   settings that name it; the actor's dispatchers then name its own manifest
@@ -188,9 +210,37 @@ const setActorSettingsRepoWithinLock = async (input: {
     to: dirname(actorBrainDir),
   });
 
+  // say the drop of the settings once it has landed in the file
+  if (dropOfSettings.line) console.error(dropOfSettings.line);
+
   return {
     configPath: join(actorBrainDir, CLAUDE_SETTINGS_FILENAMES.repo),
   };
+};
+
+/**
+ * .what = the repo actor's settings, less each hook of a role no link names, and the receipt line
+ * .why = a tracked file may name hooks this tree never linked; the writer that enroll and init both
+ *   call rewrites the file whole, so the drop lands in it. the line is said after that write, so a
+ *   failure between the cut and the write never leaves a receipt for a drop that did not land
+ */
+const getRepoActorSettingsWithoutRolesNotLinked = (input: {
+  settings: ClaudeCodeSettings;
+  repoPath: string;
+  fileRel: string;
+}): { settings: ClaudeCodeSettings; line: string | null } => {
+  const rolesLinked = getAllRoleTokensLinked({ repoPath: input.repoPath });
+  const dropped = asHooksWithoutRolesNotLinked({
+    settings: input.settings,
+    rolesLinked,
+  });
+  const line = asHooksDroppedLine({
+    kind: 'hooks',
+    roles: dropped.roles,
+    count: dropped.count,
+    fileRel: input.fileRel,
+  });
+  return { settings: dropped.settings, line };
 };
 
 /**
@@ -198,8 +248,9 @@ const setActorSettingsRepoWithinLock = async (input: {
  *         this actor's own roles
  * .why = one place decides the hook source and the narrow, for both layouts
  *
- * .note = no manifest → the repo actor's file is the union; the repo actor keeps it whole (a
- *   narrow would drop any hook with no author), every other actor narrows from it — main's path
+ * .note = no manifest → the repo actor's file is the union; the repo actor keeps it, less the hooks
+ *   of a role no link names (a narrow would drop any hook with no author), every other actor
+ *   narrows from it — main's path
  * .note = a manifest → the linked roles' hooks are the union, and EVERY actor narrows from it,
  *   the repo actor too. the repo actor keeps its own authorless hooks — a hand edit is never lost
  */
@@ -253,7 +304,7 @@ const asHooksAuthorless = (input: {
             (entries ?? [])
               .map((entry) => ({
                 ...entry,
-                hooks: entry.hooks.filter((hook) => !hook.author),
+                hooks: (entry.hooks ?? []).filter((hook) => !hook.author),
               }))
               .filter((entry) => entry.hooks.length > 0),
           ] as const,

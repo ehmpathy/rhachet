@@ -25,9 +25,9 @@ import { getAllHooksOfUnenrolledRoles } from './getAllHooksOfUnenrolledRoles';
  *   every layer the spawn argv names and fails before the brain starts
  *   (`inventory.of=requirements.case=9`)
  *
- * .note = a leak from a file under the human's home is theirs to fix (their grove holds a
- *   role hook), so it is a ConstraintError; a leak from any file rhachet wrote is a
- *   MalfunctionError
+ * .note = a leak from a file under the human's home, outside the repo, is theirs to fix
+ *   (their grove has a role hook), so it is a ConstraintError; a leak from any file rhachet
+ *   wrote is a MalfunctionError, even when the repo itself sits under the home
  */
 export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
   args: string[];
@@ -54,14 +54,15 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
   );
   if (leaks.length === 0) return;
 
-  // a leak that lives under the human's home is theirs to fix; any other is rhachet's
-  const homeReal = existsSync(input.home)
-    ? realpathSync(input.home)
-    : input.home;
+  // a leak that lives under the human's home is theirs to fix; any other is rhachet's. a
+  //   repo is most often checked out under the home, so a path under the repo is rhachet's
+  //   even where it is also under the home
+  const homeReal = asPathReal({ path: input.home });
+  const repoReal = asPathReal({ path: input.cwd });
   const isFromHome = leaks.every((leak) =>
-    leak.path.startsWith(`${homeReal}${sep}`),
+    isLeakFromHomeOutsideRepo({ leak, homeReal, repoReal }),
   );
-  // a settings leak keeps its hint; a manifest leak also names the manifest row to drop
+  // a settings leak keeps its hint; a manifest leak also names the manifest rule to drop
   const isFromManifest = leaks.some((leak) => leak.isOfManifest);
   const message = 'a clone would load hooks from roles it is not enrolled in';
   const metadata = {
@@ -84,7 +85,7 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
     throw new ConstraintError(message, {
       ...metadata,
       hint: isFromManifest
-        ? 'your home claude settings hold role hooks, or name a hook dispatcher whose manifest holds role rules; remove every hook or manifest row whose `author` names a `role=` from each file in `leaks`, then enroll again'
+        ? 'your home claude settings hold role hooks, or name a hook dispatcher whose manifest holds role rules; remove every hook or manifest rule whose `author` names a `role=` from each file in `leaks`, then enroll again'
         : 'your home claude settings hold role hooks; remove every hook whose `author` names a `role=` from the file(s) above, then enroll again',
     });
   throw new MalfunctionError(message, {
@@ -92,6 +93,30 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
     hint: 'run `rhx init --hooks` to rewrite each actor brain dir; if it persists, the settings layout or the role filter is broken — report it with the leaks above',
   });
 };
+
+/**
+ * .what = a path with its links followed, or as given when it is absent
+ */
+const asPathReal = (input: { path: string }): string =>
+  existsSync(input.path) ? realpathSync(input.path) : input.path;
+
+/**
+ * .what = whether a path sits beneath a dir
+ */
+const isPathUnder = (input: { path: string; dir: string }): boolean =>
+  input.path.startsWith(`${input.dir}${sep}`);
+
+/**
+ * .what = whether a leak sits under the human's home and outside the repo
+ * .why = a repo is most often checked out under the home, so a path under the repo is rhachet's even where it is also under the home
+ */
+const isLeakFromHomeOutsideRepo = (input: {
+  leak: { path: string };
+  homeReal: string;
+  repoReal: string;
+}): boolean =>
+  isPathUnder({ path: input.leak.path, dir: input.homeReal }) &&
+  !isPathUnder({ path: input.leak.path, dir: input.repoReal });
 
 /**
  * .what = every hook of one layer a non-enrolled role authored: the layer's own hooks, plus each

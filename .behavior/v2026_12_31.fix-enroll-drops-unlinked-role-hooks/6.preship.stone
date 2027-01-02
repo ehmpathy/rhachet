@@ -1,0 +1,27 @@
+prepare the pull for its review.
+
+## why
+
+a reviewer should be able to open the pull, read it once, and approve it. so by the end of this stone the pull holds
+all of the work, says what it is for, and is proven by cicd.
+
+## what to do
+
+1. run the whole test suite here, and repair what is red.
+2. commit all changes. `git status` ends clean. for a file you did not expect, ask why it changed:
+   - it belongs to the work, or a tool upgraded it → commit it
+   - no repo should ever commit it → have it ignored, in the standard gitignore, not only here
+3. push, and see that the pull is whole for its reader:
+   - it has no conflict with main
+   - its title and description say what we gain, why we care, and each call you were unsure of
+   - the vision, and each doc the work touched, is true of the work as it stands
+   - each comment on it is answered, on its thread
+4. once no work is left, ask cicd to prove it; the push tells you how. red → repair the cause, and go again.
+
+a commit or a push is refused → cure the cause, then go on. a grant that is not yours to give → `--as blocked`,
+with the refusal and the command it names.
+
+## you are done when
+
+the pull holds every change, is whole for its reader, and is green at its newest commit; its url is in
+`.behavior/v2026_12_31.fix-enroll-drops-unlinked-role-hooks/6.preship.yield.md`. do not release it: it is approved first.

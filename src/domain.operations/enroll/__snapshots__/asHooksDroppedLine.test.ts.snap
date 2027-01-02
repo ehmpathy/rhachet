@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asHooksDroppedLine given: [case1] two hooks of two roles were dropped when: [t0] the receipt is rendered then: it is a tree that names the count, the roles and the file 1`] = `
+"ℹ dropped 2 hooks of roles not linked
+├─ roles = bhrain/achiever, bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json"
+`;
+
+exports[`asHooksDroppedLine given: [case2] one hook was dropped when: [t0] the receipt is rendered then: the noun is singular 1`] = `
+"ℹ dropped 1 hook of roles not linked
+├─ roles = bhrain/achiever
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json"
+`;
+
+exports[`asHooksDroppedLine given: [case3] one rule of the dispatch file was dropped when: [t0] the receipt is rendered then: the noun is singular 1`] = `
+"ℹ dropped 1 rule of roles not linked
+├─ roles = bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest"
+`;
