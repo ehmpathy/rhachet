@@ -214,8 +214,8 @@ const setActorSettingsRepoWithinLock = async (input: {
 
 /**
  * .what = the repo actor's settings, less each hook of a role no link names, with one line on stderr
- * .why = the enroll is the one place that can cure a tracked file that names hooks this tree never
- *   linked; the file is rewritten whole just after, so the drop lands in it
+ * .why = a tracked file may name hooks this tree never linked; the writer that enroll and init both
+ *   call rewrites the file whole just after, so the drop lands in it, and the first run to drop says it
  */
 const setRepoActorSettingsWithoutRolesNotLinked = (input: {
   settings: ClaudeCodeSettings;
