@@ -1,6 +1,5 @@
 import { ConstraintError } from 'helpful-errors';
 
-import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCodeSettings';
 import { asSettingsWithHookDispatchers } from '@src/domain.operations/brains/dispatch/asSettingsWithHookDispatchers';
 import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
@@ -8,10 +7,10 @@ import { getOneHookDispatchManifest } from '@src/domain.operations/brains/dispat
 import { isSettingsWithHookDispatchers } from '@src/domain.operations/brains/dispatch/isSettingsWithHookDispatchers';
 import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setHookDispatchManifest';
 import { asHookDispatchRulesForRoles } from '@src/domain.operations/enroll/asHookDispatchRulesForRoles';
-import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
 
 import { relative } from 'node:path';
 import { asHooksDroppedLine } from './asHooksDroppedLine';
+import { getAllRoleTokensLinked } from './getAllRoleTokensLinked';
 import { getOneRoleNotLinkedOfHook } from './getOneRoleNotLinkedOfHook';
 
 /**
@@ -32,10 +31,7 @@ const setRepoActorManifestWithoutRolesNotLinked = async (input: {
   if (!source) return;
 
   // the roles a link names, each as a pinned `repo/role`
-  const rolesLinked = getAllLinkedRoleRefs(
-    {},
-    new ContextCli({ cwd: input.repoPath, gitroot: input.repoPath }),
-  ).flatMap((ref) => [`${ref.repo}/${ref.role}`]);
+  const rolesLinked = getAllRoleTokensLinked({ repoPath: input.repoPath });
 
   // each rule, with the role it leaks for, or null where it stays
   const rulesJudged = source.rules.flatMap((rule) => [

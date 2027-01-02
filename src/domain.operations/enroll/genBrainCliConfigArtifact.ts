@@ -1,5 +1,4 @@
 import type { BrainCliEnrollmentManifest } from '@src/domain.objects/BrainCliEnrollmentManifest';
-import { ContextCli } from '@src/domain.objects/ContextCli';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
@@ -13,7 +12,6 @@ import {
 } from '@src/domain.operations/brains/claudeCodeSettings';
 import { getAllHooksOfLinkedRolesForClaudeCode } from '@src/domain.operations/init/hooks/getAllHooksOfLinkedRolesForClaudeCode';
 import { isRepoSweepArmedByMods } from '@src/domain.operations/mods/isRepoSweepArmedByMods';
-import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
 import { dirname, join, relative } from 'node:path';
@@ -22,6 +20,7 @@ import { asHooksDroppedLine } from './asHooksDroppedLine';
 import { asHooksWithoutRolesNotLinked } from './asHooksWithoutRolesNotLinked';
 import { asSettingsWithAttributionOff } from './asSettingsWithAttributionOff';
 import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
+import { getAllRoleTokensLinked } from './getAllRoleTokensLinked';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';
 import { getSettingsForRoles } from './getSettingsForRoles';
 import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManifestDerived';
@@ -221,10 +220,7 @@ const setRepoActorSettingsWithoutRolesNotLinked = (input: {
   repoPath: string;
   fileRel: string;
 }): ClaudeCodeSettings => {
-  const rolesLinked = getAllLinkedRoleRefs(
-    {},
-    new ContextCli({ cwd: input.repoPath, gitroot: input.repoPath }),
-  ).flatMap((ref) => [`${ref.repo}/${ref.role}`]);
+  const rolesLinked = getAllRoleTokensLinked({ repoPath: input.repoPath });
   const dropped = asHooksWithoutRolesNotLinked({
     settings: input.settings,
     rolesLinked,
