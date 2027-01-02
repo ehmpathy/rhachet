@@ -388,7 +388,7 @@ describe('hooks.dispatch/verdicts.sh', () => {
 
   given('[case4] what a settler said of it', () => {
     when('[t0] a budget cancelled a guard', () => {
-      then('that goes ahead of our denial', () => {
+      then('our denial comes first, and that is its detail', () => {
         const verdict = verdictOf({
           event: 'PreToolUse',
           form: 'triggs',
@@ -396,7 +396,24 @@ describe('hooks.dispatch/verdicts.sh', () => {
           told: '✋ ConstraintError: strike 1 of 3\n',
         });
         expect(verdict.stderr).toMatchSnapshot();
-        expect(verdict.stderr).toMatch(/^✋ ConstraintError: strike 1 of 3\n/);
+        expect(verdict.stderr).toMatch(
+          /^✋ ConstraintError: guard gave no verdict/,
+        );
+        expect(verdict.stderr).toMatch(
+          /\n✋ ConstraintError: strike 1 of 3\n$/,
+        );
+      });
+      then('what the guard itself had said by then is ahead of both', () => {
+        const verdict = verdictOf({
+          event: 'PreToolUse',
+          form: 'triggs',
+          went: 'cancelled time.wall',
+          stderr: 'the tide is out',
+          told: '✋ ConstraintError: strike 1 of 3\n',
+        });
+        expect(verdict.stderr).toMatch(
+          /^the tide is out\n✋ ConstraintError: guard gave no verdict/,
+        );
       });
     });
 

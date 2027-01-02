@@ -20,6 +20,7 @@ const buildRolePackage = (input: {
   slug: string;
   role: string[];
   skills?: string[];
+  more?: string[];
 }): { dir: string; status: number | null; said: string } => {
   const dir = genTempDir({ slug: input.slug, git: true });
   mkdirSync(join(dir, 'node_modules'));
@@ -74,6 +75,7 @@ const buildRolePackage = (input: {
       '});',
       'export const getRoleRegistry = () =>',
       "  new RoleRegistry({ slug: 'eco', readme: { uri: __dirname + '/readme.md' }, roles: [role] });",
+      ...(input.more ?? []),
       '',
     ].join('\n'),
   );
@@ -189,6 +191,62 @@ describe('a role package, built from the published entry', () => {
       then('it does not compile, and the line is named', () => {
         expect(built.status).not.toEqual(0);
         expect(built.said).toContain('index.ts(11,');
+      });
+    });
+  });
+
+  given('[case4] a consumer builds a `RoleTrigg`, a `RoleSkill`, and a `MechBudget` of its own', () => {
+    const built = useBeforeAll(async () =>
+      buildRolePackage({
+        slug: 'role-package-classes',
+        role: ["  skills: { dirs: { uri: dir + '/skills' } },"],
+        more: [
+          "import { MechBudget, RoleSkill, RoleTrigg } from 'rhachet/actors';",
+          'const budget = new MechBudget({',
+          "  time: { wall: 'PT15S', cpu: null },",
+          "  iron: { cpu: { rate: 'CORE 1' }, ram: { size: 'MiB 512' }, disk: { size: null, rate: null } },",
+          "  proc: { width: 'TASK 2', depth: null },",
+          "  reason: 'the edit waits on it',",
+          '});',
+          "const whose = { repo: 'eco', role: 'ecologist' };",
+          "const trigg = new RoleTrigg<'hook'>({",
+          '  ...whose,',
+          "  kind: 'hook',",
+          "  source: 'hook://brain.onTool',",
+          "  filter: { what: 'Write|Edit', when: 'after' },",
+          "  invoke: 'rhx reef.lint',",
+          '  budget,',
+          '});',
+          'const skill = new RoleSkill({',
+          '  ...whose,',
+          "  slug: 'reef.lint',",
+          "  path: 'skills/reef.lint.sh',",
+          '  keeper: null,',
+          '  budget,',
+          '});',
+          'const isOfClass = [',
+          '  trigg instanceof RoleTrigg,',
+          '  skill instanceof RoleSkill,',
+          '  trigg.budget instanceof MechBudget,',
+          '  skill.budget instanceof MechBudget,',
+          '];',
+          'console.log(JSON.stringify({ trigg, skill, isOfClass }));',
+        ],
+      }),
+    );
+
+    when('[t0] its author builds it, then runs it', () => {
+      then('it compiles', () => {
+        expect({ status: built.status, said: built.said }).toEqual({ status: 0, said: '' });
+      });
+      then('each is of its class, with each key as it was given', () => {
+        const run = spawnSync(process.execPath, [join(built.dir, 'index.js')]);
+        expect(run.stderr.toString('utf-8')).toEqual('');
+        const made = JSON.parse(run.stdout.toString('utf-8'));
+        expect(made.isOfClass).toEqual([true, true, true, true]);
+        expect(made.trigg.source).toEqual('hook://brain.onTool');
+        expect(made.skill.budget).toEqual(made.trigg.budget);
+        expect(made).toMatchSnapshot();
       });
     });
   });

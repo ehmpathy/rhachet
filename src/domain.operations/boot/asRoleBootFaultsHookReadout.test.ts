@@ -29,6 +29,7 @@ describe('asRoleBootFaultsHookReadout', () => {
         expect(text).toContain('hint = name it another way');
         expect(text).toContain('.this/shaper');
         expect(text).toContain('then run rhx init');
+        expect(text.split('ConstraintError')).toHaveLength(2); // its class is told once
         expect(text).toMatchSnapshot();
       });
     });

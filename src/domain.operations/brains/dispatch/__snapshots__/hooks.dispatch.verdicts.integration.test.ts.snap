@@ -9,10 +9,10 @@ exports[`hooks.dispatch/verdicts.sh given: [case3] a guard that is an rhx call, 
 "
 `;
 
-exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t0] a budget cancelled a guard then: that goes ahead of our denial 1`] = `
-"✋ ConstraintError: strike 1 of 3
-✋ ConstraintError: guard gave no verdict, so this call is denied (\`npx rhx guard\`)
+exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t0] a budget cancelled a guard then: our denial comes first, and that is its detail 1`] = `
+"✋ ConstraintError: guard gave no verdict, so this call is denied (\`npx rhx guard\`)
    └─ reason = it went past its budget, \`time.wall\`
+✋ ConstraintError: strike 1 of 3
 "
 `;
 

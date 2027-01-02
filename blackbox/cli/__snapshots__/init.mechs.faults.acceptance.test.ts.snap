@@ -25,7 +25,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
    ├─ 2 triggs are as before
    └─ 7 faults
       ├─ .agent/budget.mech.yml:2
-      │  ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+      │  ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
       │  └─ meanwhile, this repo has no budget of its own, and forbids no trigg
       ├─ .agent/repo=.this/role=any/mech.yml:2
       │  ├─ skills.tide.log.budget.time.wall
@@ -48,7 +48,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
       │  ├─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
       │  └─ meanwhile, what it last had, till it is fixed
       └─ .agent/repo=.this/role=crew/mech.yml:2
-         ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+         ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
          └─ meanwhile, what it last had, till it is fixed
 
 "
@@ -57,7 +57,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
 exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each kind, and more beside it when: [t2] a turn stops amid them then: it is refused once, with each fault that is ours to fix 1`] = `
 "⚡ 7 faults in the manifests of the roles here
    ├─ .agent/budget.mech.yml:2
-   │  ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+   │  ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
    │  └─ meanwhile, this repo has no budget of its own, and forbids no trigg
    ├─ .agent/repo=.this/role=any/mech.yml:2
    │  ├─ skills.tide.log.budget.time.wall
@@ -83,7 +83,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
    │  ├─ meanwhile, what it last had, till it is fixed
    │  └─ then run rhx init
    └─ .agent/repo=.this/role=crew/mech.yml:2
-      ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+      ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
       └─ meanwhile, what it last had, till it is fixed
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
@@ -334,7 +334,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
       │  ├─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
       │  └─ meanwhile, what it last had, till it is fixed
       └─ .agent/repo=.this/role=crew/mech.yml:2
-         ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+         ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
          └─ meanwhile, what it last had, till it is fixed
 
 "
@@ -369,7 +369,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
    │  ├─ meanwhile, what it last had, till it is fixed
    │  └─ then run rhx init
    └─ .agent/repo=.this/role=crew/mech.yml:2
-      ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+      ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
       └─ meanwhile, what it last had, till it is fixed
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "

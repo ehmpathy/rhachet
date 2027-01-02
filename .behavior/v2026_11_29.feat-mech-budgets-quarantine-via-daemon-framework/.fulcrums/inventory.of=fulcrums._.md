@@ -28,7 +28,7 @@
 | `case=F537-the-manifest-unit-suites-stay-a-case-list` | the unit suites of `manifest` and `sync` stay a case list | clean, two-way | open | 65% |
 | `case=F536-nine-casters-with-no-branch-of-their-own-have-no-list` | nine small casters have no case list of their own | clean, two-way | open | 70% |
 | `case=F510-the-words-of-a-quarantine-are-pinned-by-its-readouts` | the small casters of a quarantine's words are pinned by its readouts | clean, two-way | open | 72% |
-| `case=F509-a-built-file-names-the-version-that-wrote-it` | an unknown key of a built file names the version that wrote it | clean, two-way | open | 70% |
+| `case=F509-a-built-file-names-the-version-that-wrote-it` | an unknown key of a built file names the version that wrote it | clean, two-way | open | 90% |
 | `case=F508-a-notice-snapped-once-is-not-snapped-at-each-stop` | a notice that is snapped once is not snapped again at each stop | clean, two-way | open | 75% |
 | `case=F507-an-enroll-with-a-stub-brain-is-proven-at-integration` | an enroll with a stub brain is proven at integration grain | clean, two-way | open | 75% |
 | `case=F506-a-ban-has-a-role-of-this-repo-too` | a ban takes the hooks of a `.this` role too | clean, two-way | open | 92% |

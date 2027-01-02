@@ -192,10 +192,13 @@ __rhx_dispatch_verdict_ours() {
   __rhx_dispatch_c=2
   __rhx_dispatch_u="$1"
 
-  # what a settler said of a cancel goes ahead. of a refusal, `mech cures` says more, so that waits for its answer
-  [[ "$1" == 'refused '* ]] || __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_told[__rhx_dispatch_i]:-}"
+  # the guard's own words, and then our denial
   [[ -z "$__rhx_dispatch_e" || "$__rhx_dispatch_e" == *$'\n' ]] || __rhx_dispatch_e="${__rhx_dispatch_e}"$'\n'
   __rhx_dispatch_e="${__rhx_dispatch_e}✋ ConstraintError: guard gave no verdict, so this call is denied (${__rhx_dispatch_nm})"$'\n'"   └─ reason = $2"$'\n'
+
+  # the detail is behind it: of a cancel, what its settler said. of a refusal, `mech cures` says more, so the merge has it
+  [[ "$1" == 'refused '* ]] || __rhx_dispatch_e="${__rhx_dispatch_e}${__rhx_dispatch_told[__rhx_dispatch_i]:-}"
+  [[ "$__rhx_dispatch_e" == *$'\n' ]] || __rhx_dispatch_e="${__rhx_dispatch_e}"$'\n'
 }
 
 # .what = the output of the rule at `i` as rhx printed it: its frame ahead, and its stderr only where it failed

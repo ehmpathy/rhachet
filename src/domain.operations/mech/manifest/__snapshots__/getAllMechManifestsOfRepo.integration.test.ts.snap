@@ -2,11 +2,11 @@
 
 exports[`getAllMechManifestsOfRepo given: [case40] each case above when: [t0] each fault is told then: each is as its reader gets it, with one cure 1`] = `
 "its package's file has a slip: unread, and it is the package's
-  .agent/repo=surfschool/role=surfer/mech.yml:2 · flow map in block collection must be sufficiently indented and end with a }. mend that line
+  .agent/repo=surfschool/role=surfer/mech.yml:2 · it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
   meanwhile: as its last version decides
 
 its mod has a slip: unread, and it is ours
-  .agent/repo=.mods/role=surfer/mech.yml:2 · flow map in block collection must be sufficiently indented and end with a }. mend that line
+  .agent/repo=.mods/role=surfer/mech.yml:2 · it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
   meanwhile: as its last version decides
 
 its link leads nowhere, and its package names a file: unread

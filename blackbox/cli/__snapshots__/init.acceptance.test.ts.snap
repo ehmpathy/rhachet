@@ -42,7 +42,7 @@ exports[`rhachet init given: [case2] repo with broken roles package and valid ro
    ├─ hooks left as they were = test/tester
    └─ solve = rhx upgrade --roles test/tester
 
-🫧 no roles with hooks found
+🫧 no other role has hooks
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -81,7 +81,7 @@ exports[`rhachet init given: [case3] repo with broken import package (has manife
    ├─ hooks left as they were = broken-import/broken
    └─ solve = rhx upgrade --roles broken-import/broken
 
-🫧 no roles with hooks found
+🫧 no other role has hooks
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -113,7 +113,7 @@ exports[`rhachet init given: [case3] repo with broken import package (has manife
    ├─ hooks left as they were = broken-import/broken
    └─ solve = rhx upgrade --roles broken-import/broken
 
-🫧 no roles with hooks found
+🫧 no other role has hooks
 
 🪝 \`--hooks\` is no longer needed, since every init installs them
 
@@ -161,7 +161,7 @@ exports[`rhachet init given: [case4] repo with rhachet-roles packages installed 
    ├─ hooks left as they were = test/tester
    └─ solve = rhx upgrade --roles test/tester
 
-🫧 no roles with hooks found
+🫧 no other role has hooks
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

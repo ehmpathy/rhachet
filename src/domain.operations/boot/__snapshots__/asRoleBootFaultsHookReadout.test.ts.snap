@@ -6,7 +6,7 @@ exports[`asRoleBootFaultsHookReadout given: [case1] two roles that no boot has w
    │  ├─ .this/shaper
    │  │  └─ no such brief
    │  └─ .this/surfer
-   │     ├─ ✋ ConstraintError: its brief quotes the boundary
+   │     ├─ its brief quotes the boundary
    │     └─ hint = name it another way
    └─ solve = mend each, then run rhx init
 "
@@ -16,7 +16,7 @@ exports[`asRoleBootFaultsHookReadout given: [case2] one role that no boot has wh
 "🧢 roles cost --all --when hook.onStop
    ├─ ✋ ConstraintError: 1 role of this repo left out of each boot, held at the first stop of each turn until cured
    │  └─ .this/surfer
-   │     ├─ ✋ ConstraintError: its brief quotes the boundary
+   │     ├─ its brief quotes the boundary
    │     └─ hint = name it another way
    └─ solve = mend each, then run rhx init
 "

@@ -137,7 +137,7 @@ exports[`roles.mech.quarantine.acceptance given: [case2] a person with two workt
    ├─ trigg = call
    ├─ scope = grove, every worktree on this box
    ├─ refused by = rhx · this invocation never started
-   └─ solve = once its reason is gone, lift it with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
 "
 `;

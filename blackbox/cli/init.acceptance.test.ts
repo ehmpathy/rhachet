@@ -123,7 +123,7 @@ describe('rhachet init', () => {
       });
 
       then('stdout shows no roles with hooks (error prevented load)', () => {
-        expect(result.stdout).toContain('no roles with hooks found');
+        expect(result.stdout).toContain('no other role has hooks');
         expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });

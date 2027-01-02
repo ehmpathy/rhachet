@@ -93,7 +93,7 @@ exports[`roles.mech.lifts.acceptance given: [case7] a keeper on a hook that the 
    │  └─ rhx roles mech cost --role .this/dock says what each one uses
    └─ 1 fault
       └─ .agent/repo=.this/role=dock/mech.yml:2
-         ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
+         ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
          └─ meanwhile, what it last had, till it is fixed
 
 "

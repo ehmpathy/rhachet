@@ -696,6 +696,10 @@ describe('syncHooksForLinkedRoles (discovery faults, and the last hook)', () => 
           '   └─ hook://brain.onStop · 1 hook left out, since no stops here',
         );
       });
+
+      then('and with no fault told, no role is said to have a hook', () => {
+        expect(scene.output).toContain('\n🫧 no roles with hooks found\n');
+      });
     });
   });
 
@@ -747,6 +751,11 @@ describe('syncHooksForLinkedRoles (discovery faults, and the last hook)', () => 
           expect(scene.output).toContain(
             '💥 MalfunctionError: 1 hook sync error',
           );
+        });
+
+        then('and the line on hooks speaks of the other roles alone', () => {
+          expect(scene.output).toContain('\n🫧 no other role has hooks\n');
+          expect(scene.output).not.toContain('no roles with hooks found');
         });
       });
     },

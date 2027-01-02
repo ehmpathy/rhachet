@@ -146,6 +146,8 @@ const getAllAliasesOfDocument = (input: {
  * .what = what is wrong with a line that won't parse, and what to do
  * .why = the parser speaks of its own grammar: `implicit keys need to be on a single line` is a space
  *   that is not there, or the conflict lines of a merge. the slips people make get plain words
+ *
+ * .note = any other is told as a fault of `actors.yml` is, with the parser's own words behind, as its detail
  */
 const asWordsOfError = (input: { error: YAMLError; words: string }): string => {
   const { error, words } = input;
@@ -157,6 +159,5 @@ const asWordsOfError = (input: { error: YAMLError; words: string }): string => {
     return `\`${words.split(':')[0]}\` is there twice in one group. keep one`;
   if (/^[^\s:]+:[^\s/]/.test(words) && error.code.endsWith('IMPLICIT_KEY'))
     return 'it has no space after the colon. put one there';
-  const said = error.message.replace(/\.$/, '');
-  return `${said.slice(0, 1).toLowerCase()}${said.slice(1)}. mend that line`;
+  return `it has invalid yaml. mend the line where it breaks · the parser says "${error.message}"`;
 };

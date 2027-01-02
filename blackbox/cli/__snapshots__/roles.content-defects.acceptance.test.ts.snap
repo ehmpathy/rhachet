@@ -54,7 +54,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
 "👉 boot set aside 1 role content defect — each role still boots; each line names how to solve it
    ├─ .agent/repo=fixturepkg/role=lint/briefs/core.md
    │  ├─ holds the cache boundary literal, defanged — upgrade via rhx upgrade
-   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/core.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init --hooks
+   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/core.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init
    │  └─ or report boundary-literal in repo=fixturepkg/role=lint to the owner of the rhachet-roles-fixturepkg package
    └─ no stop sweep is armed in this repo, so no stop will hold on what it names"
 `;
@@ -72,7 +72,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
 "👉 boot set aside 1 role content defect — each role still boots; each line names how to solve it
    ├─ .agent/repo=fixturepkg/role=lint/briefs/gone.md.min
    │  ├─ an orphan .md.min, skipped — upgrade via rhx upgrade
-   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init --hooks
+   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init
    │  └─ or report orphan-min in repo=fixturepkg/role=lint to the owner of the rhachet-roles-fixturepkg package
    └─ no stop sweep is armed in this repo, so no stop will hold on what it names"
 `;
@@ -81,7 +81,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
 "👉 boot set aside 1 role content defect — each role still boots; each line names how to solve it
    ├─ .agent/repo=fixturepkg/role=lint/briefs/gone.md.min
    │  ├─ an orphan .md.min, skipped — upgrade via rhx upgrade
-   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init --hooks
+   │  ├─ or mod via a write to .agent/repo=.mods/role=lint/briefs/gone.md plus a .agent/repo=.mods/role=lint/boot.yml with of: fixturepkg/lint that says the file, then rhx init
    │  └─ or report orphan-min in repo=fixturepkg/role=lint to the owner of the rhachet-roles-fixturepkg package
    └─ no stop sweep is armed in this repo, so no stop will hold on what it names"
 `;
@@ -123,7 +123,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
    │
    ├─ ✋ ConstraintError: 1 role of this repo left out of each boot, held at the first stop of each turn until cured
    │  └─ .this/nospec
-   │     ├─ ✋ ConstraintError: it has no boot.yml, so no clone knows it
+   │     ├─ it has no boot.yml, so no clone knows it
    │     ├─ file = .agent/repo=.this/role=nospec/boot.yml
    │     └─ hint = write it, with \`briefs: { ref: ['briefs/**/*.md'] }\`, then list under \`say\` only what every clone must read in full
    └─ solve = mend each, then run rhx init

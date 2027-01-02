@@ -42,9 +42,9 @@ exports[`invokeReadme (integration) given: [case1] a CLI program with invokeRead
 {
   "slug": "notreal",
   "roles": [
-    "echo/echoer"
+    "echoer"
   ],
-  "hint": "use the slug of one of these roles, with no repo before it"
+  "hint": "use one of these roles"
 }"
 `;
 

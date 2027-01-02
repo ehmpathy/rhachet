@@ -45,7 +45,7 @@ exports[`rhachet init --keys given: [case1] repo with role keyrack and scoped pa
    ├─ hooks left as they were = test-repo/tester
    └─ solve = rhx upgrade --roles test-repo/tester
 
-🫧 no roles with hooks found
+🫧 no other role has hooks
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -102,7 +102,7 @@ exports[`rhachet init --keys given: [case3] idempotent re-run when: [t0] init --
    ├─ hooks left as they were = test-repo/tester
    └─ solve = rhx upgrade --roles test-repo/tester
 
-🫧 no roles with hooks found
+🫧 no other role has hooks
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -153,7 +153,7 @@ exports[`rhachet init --keys given: [case4] role lacks keyrack (skip, create man
    ├─ hooks left as they were = test-repo/norack
    └─ solve = rhx upgrade --roles test-repo/norack
 
-🫧 no roles with hooks found
+🫧 no other role has hooks
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

@@ -271,9 +271,9 @@ exports[`roles.triggs.socks.acceptance given: [case8] events that wait for longe
    └─ sock://github.events · git.review · for the tree · 1 event not served
       ├─ the oldest came at __TIMESTAMP__
       ├─ the last one's reason = its role is full
-      ├─ its role's width, \`budget.sum\` of its mech.yml, is full, by 1 invocation, the oldest since __TIMESTAMP__
+      ├─ in it now = 1 invocation, the oldest since __TIMESTAMP__
       ├─ it is asked again as one of these ends
-      └─ more room = raise that width, and only then run rhx init
+      └─ solve = raise its width, \`budget.sum\` of its mech.yml, and only then run rhx init
 🪝 brain.hooks.dispatch skipped \`./node_modules/.bin/rhachet roles cost --all --when hook.onStop\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "

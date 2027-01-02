@@ -5,7 +5,7 @@ exports[`rhachet act — esm-only brain load (#429) given: [case1] repo with a g
 ✋ ConstraintError: no role named "any" found in any registry
 
 {
-  "hint": "use the slug of one of these roles, with no repo before it",
+  "hint": "no role is declared yet; return one from getRoleRegistries() in the file that --config names, which is rhachet.use.ts unless you name another",
   "slug": "any",
   "roles": []
 }

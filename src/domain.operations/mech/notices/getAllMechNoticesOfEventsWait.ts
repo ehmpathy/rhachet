@@ -167,23 +167,22 @@ const asCureOfRoom = (
   const alive = look.alive
     .filter(isOfWidth)
     .sort((a, b) => toMilliseconds(a.born) - toMilliseconds(b.born));
-  const whose = {
-    'skill-full': 'its own width, `proc.width` of the skill or its trigg,',
-    'role-full': "its role's width, `budget.sum` of its mech.yml,",
-    'repo-full': "this repo's width, `budget.sum` of .agent/budget.mech.yml,",
+  const width = {
+    'skill-full': '`proc.width` of the skill or its trigg',
+    'role-full': '`budget.sum` of its mech.yml',
+    'repo-full': '`budget.sum` of .agent/budget.mech.yml',
   };
   const of =
     cause === 'role-full' || cause === 'repo-full' ? cause : 'skill-full';
+  const more = `raise its width, ${width[of]}, and only then run rhx init`;
   const [oldest] = alive;
-  return [
-    ...(oldest
-      ? [
-          `${whose[of]} is full, by ${asCountText({ count: alive.length, of: 'invocation' })}, the oldest ${asSinceText(oldest.since)}`,
-          'it is asked again as one of these ends',
-        ]
-      : [`${whose[of]} was full, and no invocation is in it now`, INIT]),
-    'more room = raise that width, and only then run rhx init',
-  ];
+  return oldest
+    ? [
+        `in it now = ${asCountText({ count: alive.length, of: 'invocation' })}, the oldest ${asSinceText(oldest.since)}`,
+        'it is asked again as one of these ends',
+        `solve = ${more}`,
+      ]
+    : ['in it now = no invocation', INIT, `if it fills up again, ${more}`];
 };
 
 /** what it waits for ends by its wall, or is told of as one that hangs */

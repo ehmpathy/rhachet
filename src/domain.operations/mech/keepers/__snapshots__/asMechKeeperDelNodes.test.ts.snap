@@ -2,12 +2,12 @@
 
 exports[`asMechKeeperDelNodes given: [case1] a keeper that is ended when: [t0] its box was up then: it says that all of it ended, and what starts it again 1`] = `
 "   ├─ ended = all that it kept up
-   └─ naught else can start it meanwhile · rhx tide.feed does"
+   └─ rhx tide.feed starts it again, and naught else does"
 `;
 
 exports[`asMechKeeperDelNodes given: [case1] a keeper that is ended when: [t1] it was ended before, so its box is shut then: it says that naught was up 1`] = `
 "   ├─ ended = none, since naught of it was up
-   └─ naught else can start it meanwhile · rhx tide.feed does"
+   └─ rhx tide.feed starts it again, and naught else does"
 `;
 
 exports[`asMechKeeperDelNodes given: [case1] a keeper that is ended when: [t2] it broke a limit before, and systemd refused a part then: the strikes are told, and that it may come back 1`] = `

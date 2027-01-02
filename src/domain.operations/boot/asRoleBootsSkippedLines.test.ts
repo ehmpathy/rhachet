@@ -29,8 +29,8 @@ describe('asRoleBootsSkippedLines', () => {
 
         then('it is told once, with why, the fix, and each boot', () => {
           expect(lines).toEqual([
-            '✗ surfschool/surfer is left out of boot.md',
-            '   ├─ ✋ ConstraintError: role not linked',
+            '✋ ConstraintError: surfschool/surfer is left out of boot.md',
+            '   ├─ role not linked',
             '   ├─ hint = run rhx init',
             '   └─ the brain boots without it, in',
             '      ├─ brain://repo=ambient',
@@ -63,8 +63,8 @@ describe('asRoleBootsSkippedLines', () => {
         });
         expect(lines.join('\n')).toMatchSnapshot();
         expect(lines).toEqual([
-          '✗ surfschool/surfer is left out of boot.md',
-          '   ├─ ✋ ConstraintError: no such subject',
+          '✋ ConstraintError: surfschool/surfer is left out of boot.md',
+          '   ├─ no such subject',
           '   ├─ declared',
           '   │  ├─ paddle',
           '   │  └─ wax',
@@ -72,6 +72,30 @@ describe('asRoleBootsSkippedLines', () => {
           '   └─ the brain boots without it, in',
           '      └─ brain://repo=ambient',
         ]);
+      });
+    });
+  });
+
+  given('[case4] a fault that no one classed', () => {
+    when('[t0] the lines are made', () => {
+      then('the header calls it ours, and its own class is kept', () => {
+        const lines = asRoleBootsSkippedLines({
+          renders: [
+            {
+              scope: { kind: 'repo', actorExid: 'repo=ambient' },
+              skipped: [
+                { ref: SKIPPED.ref, error: new TypeError('wax is undefined') },
+              ],
+            },
+          ],
+        });
+        expect(lines).toEqual([
+          '💥 MalfunctionError: surfschool/surfer is left out of boot.md',
+          '   ├─ TypeError: wax is undefined',
+          '   └─ the brain boots without it, in',
+          '      └─ brain://repo=ambient',
+        ]);
+        expect(lines.join('\n')).toMatchSnapshot();
       });
     });
   });

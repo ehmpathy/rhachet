@@ -5,7 +5,7 @@ exports[`mech.compile.acceptance given: [case1] a repo with a budget, and a slip
    ├─ .agent/.cache/repo=rhachet/skill=mech/budgets.tsv
    └─ 2 faults
       ├─ .agent/budget.mech.yml:2
-      │  ├─ flow map in block collection must be sufficiently indented and end with a }. mend that line
+      │  ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
       │  └─ meanwhile, this repo has no budget of its own, and forbids no trigg
       └─ .agent/repo=.this/role=any/mech.yml:2
          ├─ skills.use.testdbs

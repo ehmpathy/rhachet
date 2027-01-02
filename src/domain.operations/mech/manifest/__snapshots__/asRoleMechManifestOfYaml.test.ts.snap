@@ -1,5 +1,11 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`asRoleMechManifestOfYaml a key no one here knows, in a file that rhachet wrote: that version is named, for \`jitter: PT5M\` 1`] = `"\`jitter\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`. did you mean \`filter\`? rhachet 9.4.0 wrote this file, and where that is later than the one here, \`rhx upgrade\` gets one that reads it"`;
+
+exports[`asRoleMechManifestOfYaml a key no one here knows, in a file that rhachet wrote: that version is named, for \`priority: 5\` 1`] = `"\`priority\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`. rhachet 9.4.0 wrote this file, and where that is later than the one here, \`rhx upgrade\` gets one that reads it"`;
+
+exports[`asRoleMechManifestOfYaml a typo in a file that rhachet wrote: the name it is near, then that version 1`] = `"\`tmie\` is no key of a budget. it takes \`time\`, \`iron\`, \`proc\`, \`reason\`. did you mean \`time\`? rhachet 9.4.0 wrote this file, and where that is later than the one here, \`rhx upgrade\` gets one that reads it"`;
+
 exports[`asRoleMechManifestOfYaml each fault as its author reads it 1`] = `
 "unread · line 3
   \`eco.burn\` is there twice in one group. keep one
@@ -18,7 +24,7 @@ unread · line 2
   meanwhile: as its last version decides
 
 unread · line 2
-  unexpected scalar at node end. mend that line
+  it has invalid yaml. mend the line where it breaks · the parser says "Unexpected scalar at node end"
   meanwhile: as its last version decides
 
 unread · line 1

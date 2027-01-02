@@ -87,9 +87,9 @@ exports[`execMechNotices given: [case3] a sock that no init has installed yet, a
       ├─ the oldest came at 2026-12-29T[time, minute 00]
       ├─ the last one's reason = this repo is full
       ├─ what its last one printed = rhx roles mech ledger --invocation i-1
-      ├─ this repo's width, \`budget.sum\` of .agent/budget.mech.yml, was full, and no invocation is in it now
+      ├─ in it now = no invocation
       ├─ solve = run rhx init, which has each sock try what it owes
-      └─ more room = raise that width, and only then run rhx init
+      └─ if it fills up again, raise its width, \`budget.sum\` of .agent/budget.mech.yml, and only then run rhx init
 "
 `;
 

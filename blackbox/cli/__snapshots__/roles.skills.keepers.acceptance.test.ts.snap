@@ -109,7 +109,7 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
 "⚡ roles skills keepers del
    └─ skill://repo=.this/role=any/skill=use.testdb
       ├─ ended = all that it kept up
-      └─ naught else can start it meanwhile · rhx use.testdb does
+      └─ rhx use.testdb starts it again, and naught else does
 "
 `;
 

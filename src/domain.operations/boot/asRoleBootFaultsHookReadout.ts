@@ -2,6 +2,7 @@ import { ConstraintError } from 'helpful-errors';
 
 import { asHookFaultFieldLines } from '@src/domain.operations/init/hooks/asHookFaultFieldLines';
 import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
+import { asErrorTextLessClass } from '@src/infra/errors/asErrorTextLessClass';
 import { asCountText } from '@src/utils/asCountText';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
@@ -25,7 +26,10 @@ export const asRoleBootFaultsHookReadout = (input: {
             {
               text: `${ref.repo}/${ref.role}`,
               below: [
-                asErrorHeadline({ error }),
+                asErrorTextLessClass({
+                  text: asErrorHeadline({ error }),
+                  headed: ConstraintError,
+                }),
                 ...asHookFaultFieldLines({ error }),
               ],
             },

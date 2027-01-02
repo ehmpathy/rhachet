@@ -1,3 +1,6 @@
+import { ConstraintError, MalfunctionError } from 'helpful-errors';
+
+import { asErrorTextLessClass } from '@src/infra/errors/asErrorTextLessClass';
 import { asErrorClassText } from '@src/utils/asErrorClassText';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
@@ -30,20 +33,25 @@ export const asRoleBootsSkippedLines = (input: {
         ({ role, text }) => role === one.role && text === one.text,
       ) === index,
   );
-  return firsts.flatMap(({ role, text, error }) => [
-    `✗ ${role} is left out of boot.md`,
-    ...asTreeNodeLines({
-      nodes: [
-        text,
-        ...asBootFaultFieldNodes({ error }),
-        {
-          text: 'the brain boots without it, in',
-          below: all.flatMap((one) =>
-            one.role === role && one.text === text ? [one.boot] : [],
-          ),
-        },
-      ],
-      indent: '   ',
-    }),
-  ]);
+  return firsts.flatMap(({ role, text, error }) => {
+    // an error that no one classed is a defect of ours
+    const headed =
+      error instanceof ConstraintError ? ConstraintError : MalfunctionError;
+    return [
+      `${headed.emoji} ${headed.name}: ${role} is left out of boot.md`,
+      ...asTreeNodeLines({
+        nodes: [
+          asErrorTextLessClass({ text, headed }),
+          ...asBootFaultFieldNodes({ error }),
+          {
+            text: 'the brain boots without it, in',
+            below: all.flatMap((one) =>
+              one.role === role && one.text === text ? [one.boot] : [],
+            ),
+          },
+        ],
+        indent: '   ',
+      }),
+    ];
+  });
 };

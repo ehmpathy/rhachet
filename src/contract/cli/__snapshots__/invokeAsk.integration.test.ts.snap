@@ -13,9 +13,9 @@ exports[`invokeAsk (integration) given: [case1] a program with a role and a brai
 {
   "slug": "badrole",
   "roles": [
-    "echo/echoer"
+    "echoer"
   ],
-  "hint": "use the slug of one of these roles, with no repo before it"
+  "hint": "use one of these roles"
 }"
 `;
 

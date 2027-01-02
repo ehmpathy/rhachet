@@ -29,7 +29,7 @@ export const asMechKeeperDelNodes = (input: {
       ? 'ended = all that it kept up'
       : 'ended = none, since naught of it was up',
     ...(settled && settled.faults.length === 0
-      ? [`naught else can start it meanwhile · rhx ${name} does`]
+      ? [`rhx ${name} starts it again, and naught else does`]
       : []),
     ...(strikes.length > 0
       ? [

@@ -176,6 +176,8 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
 🪨 run solid skill repo=.this/role=any/skill=guard.reef
    └─ ✋ blocked by constraints
 
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ reason = it went past its budget, \`time.wall\`
 ✋ ConstraintError: guard.reef was cancelled at its budget
    ├─ skill = skill://repo=.this/role=any/skill=guard.reef
    ├─ trigg = hook://brain.onTool
@@ -185,8 +187,6 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
    ├─ cpu share = <how it was paced>
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
@@ -210,6 +210,8 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
 🪨 run solid skill repo=.this/role=any/skill=guard.reef
    └─ ✋ blocked by constraints
 
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ reason = it went past its budget, \`time.wall\`
 ✋ ConstraintError: guard.reef was cancelled at its budget
    ├─ skill = skill://repo=.this/role=any/skill=guard.reef
    ├─ trigg = hook://brain.onTool
@@ -219,8 +221,6 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
    ├─ cpu share = <how it was paced>
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
@@ -244,6 +244,8 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
 🪨 run solid skill repo=.this/role=any/skill=guard.reef
    └─ ✋ blocked by constraints
 
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ reason = it went past its budget, \`time.wall\`
 ✋ ConstraintError: guard.reef was cancelled at its budget, and is now quarantined
    ├─ skill = skill://repo=.this/role=any/skill=guard.reef
    ├─ trigg = hook://brain.onTool
@@ -256,8 +258,6 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
-✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
@@ -460,7 +460,7 @@ exports[`roles.mech.walks.acceptance given: [case3] a skill that leaves a proces
 ⚡ roles skills keepers del
    └─ skill://repo=.this/role=any/skill=tide.feed
       ├─ ended = all that it kept up
-      └─ naught else can start it meanwhile · rhx tide.feed does
+      └─ rhx tide.feed starts it again, and naught else does
 
 (exit 0)"
 `;
@@ -1034,7 +1034,7 @@ exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read,
    ├─ mechs = hooks, crons, socks
    └─ 1 fault
       └─ .agent/repo=.this/role=any/mech.yml:3
-         ├─ flow map in block collection must be sufficiently indented and end with a }. mend that line
+         ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
          └─ meanwhile, what it last had, till it is fixed
 
 
@@ -1045,7 +1045,7 @@ exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read,
 "[claude ends its turn]
 ⚡ 1 fault in the manifests of the roles here
    └─ .agent/repo=.this/role=any/mech.yml:3
-      ├─ flow map in block collection must be sufficiently indented and end with a }. mend that line
+      ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
       └─ meanwhile, what it last had, till it is fixed
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 
@@ -1112,7 +1112,7 @@ exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person
    ├─ trigg = call
    ├─ scope = grove, every worktree on this box
    ├─ refused by = rhx · this invocation never started
-   └─ solve = once its reason is gone, lift it with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply
 
 (exit 2)"

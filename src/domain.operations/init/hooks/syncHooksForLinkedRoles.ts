@@ -194,7 +194,12 @@ export const syncHooksForLinkedRoles = async (
   //   until this sync runs
   if (roles.length === 0) {
     console.log('');
-    console.log('🫧 no roles with hooks found');
+    // where a role could not be read, whether it has hooks is not known, so the line speaks of the rest
+    console.log(
+      discoverErrors.length > 0
+        ? '🫧 no other role has hooks'
+        : '🫧 no roles with hooks found',
+    );
     const settleRoot = () =>
       syncHookDispatchersIntoTarget(
         { authorsDesired, brains: brainsTarget, configTargetDir: null },

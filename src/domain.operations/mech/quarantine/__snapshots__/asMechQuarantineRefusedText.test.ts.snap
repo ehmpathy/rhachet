@@ -44,7 +44,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ tree = /a/tree
    ├─ reach = every skill on this trigg
    ├─ refused by = rhx · this invocation never started
-   └─ solve = once its reason is gone, lift it with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --trigg call --mode apply
 "
 `;
@@ -57,7 +57,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ trigg = call
    ├─ scope = grove, every worktree on this box
    ├─ refused by = rhx · this invocation never started
-   └─ solve = once its reason is gone, lift it with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
 "
 `;
@@ -71,7 +71,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ tree = /a/tree
    ├─ reach = @:1a2b3c4d alone
    ├─ refused by = rhx · this invocation never started
-   └─ solve = once its reason is gone, lift it with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --clone @:1a2b3c4d --mode apply
 "
 `;
@@ -83,7 +83,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ tree = /a/tree
    ├─ marker = /a/tree/.agent/.cache/mech/quarantine/x.json
    ├─ refused by = rhx · this invocation never started
-   └─ solve = lift it with
+   └─ lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
 `;

@@ -922,7 +922,7 @@ describe('roles.triggs.socks.acceptance', () => {
         await peer.letGo();
         expect(late.exit).toEqual(2);
         expect(late.stderr).toContain('1 event not served');
-        expect(late.stderr).toContain("its role's width");
+        expect(late.stderr).toContain("solve = raise its width");
         expect(asAgeless(late.stderr)).toMatchSnapshot();
       });
       then('once it is served, no stop does', async () => {

@@ -55,3 +55,78 @@ roles:
       dirs: roles/ecologist/skills
 "
 `;
+
+exports[`a role package, built from the published entry given: [case4] a consumer builds a \`RoleTrigg\`, a \`RoleSkill\`, and a \`MechBudget\` of its own when: [t0] its author builds it, then runs it then: each is of its class, with each key as it was given 1`] = `
+{
+  "isOfClass": [
+    true,
+    true,
+    true,
+    true,
+  ],
+  "skill": {
+    "budget": {
+      "iron": {
+        "cpu": {
+          "rate": "CORE 1",
+        },
+        "disk": {
+          "rate": null,
+          "size": null,
+        },
+        "ram": {
+          "size": "MiB 512",
+        },
+      },
+      "proc": {
+        "depth": null,
+        "width": "TASK 2",
+      },
+      "reason": "the edit waits on it",
+      "time": {
+        "cpu": null,
+        "wall": "PT15S",
+      },
+    },
+    "keeper": null,
+    "path": "skills/reef.lint.sh",
+    "repo": "eco",
+    "role": "ecologist",
+    "slug": "reef.lint",
+  },
+  "trigg": {
+    "budget": {
+      "iron": {
+        "cpu": {
+          "rate": "CORE 1",
+        },
+        "disk": {
+          "rate": null,
+          "size": null,
+        },
+        "ram": {
+          "size": "MiB 512",
+        },
+      },
+      "proc": {
+        "depth": null,
+        "width": "TASK 2",
+      },
+      "reason": "the edit waits on it",
+      "time": {
+        "cpu": null,
+        "wall": "PT15S",
+      },
+    },
+    "filter": {
+      "what": "Write|Edit",
+      "when": "after",
+    },
+    "invoke": "rhx reef.lint",
+    "kind": "hook",
+    "repo": "eco",
+    "role": "ecologist",
+    "source": "hook://brain.onTool",
+  },
+}
+`;

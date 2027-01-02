@@ -56,7 +56,6 @@ export const asMechQuarantineRefusedText = (input: {
     reach,
     reason: order ? 'known' : 'unread',
   });
-  const solve = { ...lift, text: `solve = ${lift.text}` };
 
   // the cost to cut comes first, by the last strike, as each other message of a quarantine has it (`[g003]`)
   const strike =
@@ -86,12 +85,12 @@ export const asMechQuarantineRefusedText = (input: {
                 reach,
                 about: asMechFixAboutOfStrike({ strike }),
               })
-            : [solve]),
+            : [lift]),
         ],
       }
     : {
         head: `✋ ConstraintError: ${name} has a marker that cannot be read, so it stays quarantined`,
-        nodes: [...whose, `marker = ${marker.path}`, refused, solve],
+        nodes: [...whose, `marker = ${marker.path}`, refused, lift],
       };
   return [
     lines.head,

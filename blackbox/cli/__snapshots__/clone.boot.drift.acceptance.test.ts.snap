@@ -11,7 +11,7 @@ exports[`rhx clone boot drift (acceptance) given: [case1.1] a repo whose own rol
 🧢 roles cost --all --when hook.onStop
    ├─ ✋ ConstraintError: 1 role of this repo left out of each boot, held at the first stop of each turn until cured
    │  └─ .this/any
-   │     ├─ ✋ ConstraintError: it has no boot.yml, so no clone knows it
+   │     ├─ it has no boot.yml, so no clone knows it
    │     ├─ file = .agent/repo=.this/role=any/boot.yml
    │     └─ hint = write it, with \`skills: { ref: ['skills/**/*.sh'] }\`, then list under \`say\` only what every clone must read in full
    └─ solve = mend each, then run rhx init

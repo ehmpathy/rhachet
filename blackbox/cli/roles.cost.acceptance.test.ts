@@ -1414,6 +1414,9 @@ describe('rhachet roles cost', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toContain('🧢 roles cost --repo .this --role any');
         expect(result.stdout).toContain('⚡ roles mech cost');
+
+        // the snapshot masks the skills half, so the span is read here
+        expect(result.stdout).toContain('span = 1h, since ');
       });
 
       then('the report renders as snapshotted — on STDOUT', () => {
@@ -1432,9 +1435,10 @@ describe('rhachet roles cost', () => {
         }),
       );
 
-      then('it tells the skills too, as it does with a span', () => {
+      then('it tells the skills too, over the last 7 days', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toContain('⚡ roles mech cost');
+        expect(result.stdout).toContain('span = 7d, since ');
       });
     });
   });

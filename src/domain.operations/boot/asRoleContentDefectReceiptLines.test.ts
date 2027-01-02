@@ -108,8 +108,9 @@ describe('asRoleContentDefectReceiptLines', () => {
           );
           // a lone mod file is refused at the next birth; the lever names the whole mod
           expect(text).toContain(
-            'plus a .agent/repo=.mods/role=mechanic/boot.yml with of: ehmpathy/mechanic that says the file, then rhx init --hooks',
+            'plus a .agent/repo=.mods/role=mechanic/boot.yml with of: ehmpathy/mechanic that says the file, then rhx init',
           );
+          expect(text).not.toContain('--hooks');
           expect(text).toContain(
             'or report orphan-min in repo=ehmpathy/role=mechanic to the owner of the rhachet-roles-ehmpathy package',
           );

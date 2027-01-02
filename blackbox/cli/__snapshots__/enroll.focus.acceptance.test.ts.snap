@@ -164,8 +164,8 @@ exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case7] the re
 `;
 
 exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case8] the repo record holds a focus mechanic no longer declares (U1 on enroll) when: [t0] a bare \`enroll claude\` inherits it then: what it says matches its snapshot 1`] = `
-"✗ ehmpathy/mechanic is left out of boot.md
-   ├─ ✋ ConstraintError: role 'mechanic' declares no subject 'gone'
+"✋ ConstraintError: ehmpathy/mechanic is left out of boot.md
+   ├─ role 'mechanic' declares no subject 'gone'
    ├─ role = mechanic
    ├─ focus
    │  └─ gone

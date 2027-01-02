@@ -29,6 +29,8 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
 🪨 run solid skill repo=.this/role=any/skill=guard.reef
    └─ ✋ blocked by constraints
 
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ reason = it went past its budget, \`time.wall\`
 ✋ ConstraintError: guard.reef was cancelled at its budget
    ├─ skill = skill://repo=.this/role=any/skill=guard.reef
    ├─ trigg = hook://brain.onTool
@@ -38,8 +40,6 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
    ├─ cpu share = <how it was paced>
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
@@ -85,6 +85,8 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
 🪨 run solid skill repo=.this/role=any/skill=guard.reef
    └─ ✋ blocked by constraints
 
+✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
+   └─ reason = it went past its budget, \`time.wall\`
 ✋ ConstraintError: guard.reef was cancelled at its budget
    ├─ skill = skill://repo=.this/role=any/skill=guard.reef
    ├─ trigg = hook://brain.onTool
@@ -94,8 +96,6 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case1] a guard whose file
    ├─ cpu share = <how it was paced>
    └─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
       └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
-   └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
@@ -243,7 +243,7 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case9] a guard over every
    ├─ trigg = hook://brain.onTool
    ├─ tree = <tree>
    ├─ refused by = brain.hooks.dispatch · this invocation never started
-   └─ solve = once its reason is gone, lift it with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --mode apply
 🪝 what still passes, as a call by itself; no mend of it is open
    ├─ rhx roles mech quarantine get · del · snooze

@@ -59,8 +59,8 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case4] a repo w
 `;
 
 exports[`rhx init --roles <role>::<subject> (acceptance) given: [case5] the repo record holds a focus mechanic no longer declares (U1 on init) when: [t0] an init that names another role, \`init --roles +architect\` then: what it tells matches its snapshot 1`] = `
-"✗ ehmpathy/mechanic is left out of boot.md
-   ├─ ✋ ConstraintError: role 'mechanic' declares no subject 'gone'
+"✋ ConstraintError: ehmpathy/mechanic is left out of boot.md
+   ├─ role 'mechanic' declares no subject 'gone'
    ├─ role = mechanic
    ├─ focus
    │  └─ gone
@@ -76,8 +76,8 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case5] the repo
 `;
 
 exports[`rhx init --roles <role>::<subject> (acceptance) given: [case6] the \`prepare:rhachet\` replay names a subject mechanic no longer declares (U6) when: [t0] the replay runs then: what it tells matches its snapshot 1`] = `
-"✗ ehmpathy/mechanic is left out of boot.md
-   ├─ ✋ ConstraintError: role 'mechanic' declares no subject 'gone'
+"✋ ConstraintError: ehmpathy/mechanic is left out of boot.md
+   ├─ role 'mechanic' declares no subject 'gone'
    ├─ role = mechanic
    ├─ focus
    │  └─ gone
