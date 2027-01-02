@@ -11,10 +11,13 @@ task: null
 
 two pushes that changed no clone code went red in ci on one test,
 `blackbox/cli/clone.say.slowbox.integration.test.ts` `[case2]` `[t2]`, which expects exit 0 from
-`clone get --what buffer --output json` and got 1 (job 164881680469 of run 53242753119, and job
-164887877656 of run 53244693793, both shard 3 of 3). a rerun of the first went green.
+`clone get --what buffer --output json` and got 1 (job 164881680469 of run 53242753119, job
+164887877656 of run 53244693793, and job 164889950077 of run 53245318343, each shard 3 of 3). the
+same code went green on a rerun of the first, and on the first try of 16d1d1a0: red on three of
+five tries, with no code change between them.
 
-in both logs the stderr of that call is the same:
+in each log the stderr of that call is a module-loader error; the third names
+`@src/domain.objects/ContextCli` instead, a second file in the same window:
 
 ```
 Error: Cannot find module '@src/infra/git/getGitRepoRootOrNull'
