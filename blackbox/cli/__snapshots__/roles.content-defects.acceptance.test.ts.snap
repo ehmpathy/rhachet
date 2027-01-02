@@ -125,7 +125,7 @@ exports[`rhx roles, content defects are held at the stop and never refuse (accep
    │  └─ .this/nospec
    │     ├─ ✋ ConstraintError: it has no boot.yml, so no clone knows it
    │     ├─ file = .agent/repo=.this/role=nospec/boot.yml
-   │     └─ hint = write it, as \`briefs: { say: ['briefs/**/*.md'] }\`, and rhx init gives it a token budget
+   │     └─ hint = write it, with \`briefs: { ref: ['briefs/**/*.md'] }\`, then list under \`say\` only what every clone must read in full
    └─ solve = mend each, then run rhx init
 
 "

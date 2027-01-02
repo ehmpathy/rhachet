@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllRepoThisRolesWithNoBootSpec given: [case1] roles with briefs, with skills, with both, and with neither when: [t0] the roles with no boot.yml are asked for then: the words match snapshot 1`] = `
+"reader
+✋ ConstraintError: it has no boot.yml, so no clone knows it
+
+{
+  "file": ".agent/repo=.this/role=reader/boot.yml",
+  "hint": "write it, with \`briefs: { ref: ['briefs/**/*.md'] }\`, then list under \`say\` only what every clone must read in full"
+}
+
+runner
+✋ ConstraintError: it has no boot.yml, so no clone knows it
+
+{
+  "file": ".agent/repo=.this/role=runner/boot.yml",
+  "hint": "write it, with \`skills: { ref: ['skills/**/*.sh'] }\`, then list under \`say\` only what every clone must read in full"
+}
+
+surfer
+✋ ConstraintError: it has no boot.yml, so no clone knows it
+
+{
+  "file": ".agent/repo=.this/role=surfer/boot.yml",
+  "hint": "write it, with \`briefs: { ref: ['briefs/**/*.md'] }\` and \`skills: { ref: ['skills/**/*.sh'] }\`, then list under \`say\` only what every clone must read in full"
+}"
+`;

@@ -21,15 +21,29 @@ export const getAllRepoThisRolesWithNoBootSpec = (input: {
     if (!name.startsWith('role=')) return [];
     const dir = join(dirOfRoles, name);
     if (existsSync(join(dir, 'boot.yml'))) return [];
-    const dirsOfBriefs = [join(dir, 'briefs')];
-    const dirsOfSkills = [join(dir, 'skills')];
-    if (!hasAughtToBoot({ dirsOfBriefs, dirsOfSkills })) return [];
+
+    // write only the lines of what the role has
+    const linesOfBriefs = hasAughtToBoot({
+      dirsOfBriefs: [join(dir, 'briefs')],
+      dirsOfSkills: [],
+    })
+      ? ["`briefs: { ref: ['briefs/**/*.md'] }`"]
+      : [];
+    const linesOfSkills = hasAughtToBoot({
+      dirsOfBriefs: [],
+      dirsOfSkills: [join(dir, 'skills')],
+    })
+      ? ["`skills: { ref: ['skills/**/*.sh'] }`"]
+      : [];
+    const lines = [...linesOfBriefs, ...linesOfSkills];
+    if (lines.length === 0) return [];
+
     return [
       {
         ref: { repo: '.this', role: name.slice('role='.length) },
         error: new ConstraintError('it has no boot.yml, so no clone knows it', {
           file: `.agent/repo=.this/${name}/boot.yml`,
-          hint: "write it, as `briefs: { say: ['briefs/**/*.md'] }`, and rhx init gives it a token budget",
+          hint: `write it, with ${lines.join(' and ')}, then list under \`say\` only what every clone must read in full`,
         }),
       },
     ];
