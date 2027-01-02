@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`assertCloneSettingsLayersHoldOnlyEnrolledRoles given: [case5] a repo checked out under the home, its repo layer with a driver hook when: [t0] the guard runs then: it fails as a malfunction, never as a fault in the human home file 1`] = `
+"💥 MalfunctionError: a clone would load hooks from roles it is not enrolled in
+
+{
+  "rolesEnrolled": [
+    "mechanic"
+  ],
+  "leaks": [
+    {
+      "event": "SessionStart",
+      "author": "repo=bhrain/role=driver",
+      "source": "flag",
+      "path": "<repo>/.agent/.actors/actor.via.hash=abc/brain/.claude/settings.of.repo.json"
+    }
+  ],
+  "hint": "run \`rhx init --hooks\` to rewrite each actor brain dir; if it persists, the settings layout or the role filter is broken — report it with the leaks above"
+}"
+`;

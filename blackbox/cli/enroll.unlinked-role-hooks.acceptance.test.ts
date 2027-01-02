@@ -2,6 +2,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -42,6 +43,24 @@ const RESUME_ARGS = [
 type SettingsOfHooks = {
   hooks?: Record<string, Array<Record<string, unknown>>>;
 };
+
+/**
+ * .what = the stderr a human reads, with the temp repo and home paths masked
+ */
+const asStderrMasked = (input: {
+  stderr: string;
+  dir: string;
+  home: string;
+}): string =>
+  input.stderr
+    .split(realpathSync(input.dir))
+    .join('<repo>')
+    .split(input.dir)
+    .join('<repo>')
+    .split(realpathSync(input.home))
+    .join('<home>')
+    .split(input.home)
+    .join('<home>');
 
 /**
  * .what = the cli, run in a home with no grove, so no role hook reaches the clone from the home
@@ -339,6 +358,7 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(run.stderr).toContain('not enrolled in');
         expect(run.stderr).toContain('repo=.this/role=any');
         expect(run.stderr).not.toContain('repo=bhrain/role=telepath');
+        expect(asStderrMasked({ stderr: run.stderr, dir, home })).toMatchSnapshot();
       });
 
       then('the drop names the telepath hook alone', () => {
@@ -471,6 +491,7 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(run.status).toEqual(2);
         expect(run.stderr).toContain('not enrolled in');
         expect(run.stderr).toContain('repo=bhrain/role=driver');
+        expect(asStderrMasked({ stderr: run.stderr, dir, home })).toMatchSnapshot();
       });
 
       then('no drop is said, since no role is unlinked', () => {

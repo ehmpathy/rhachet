@@ -1,7 +1,7 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { genTempDir, getError, given, then, when } from 'test-fns';
 
-import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { asBrainCliSpawnArgs } from './asBrainCliSpawnArgs';
 import { assertCloneSettingsLayersHoldOnlyEnrolledRoles } from './assertCloneSettingsLayersHoldOnlyEnrolledRoles';
@@ -30,7 +30,7 @@ const genScene = (input: {
   slug: string;
   repoAuthors: string[];
   groveAuthors: string[];
-  repoUnderHome?: boolean;
+  repoUnderHome: boolean;
 }) => {
   const root = genTempDir({ slug: input.slug });
   const home = join(root, 'home');
@@ -75,6 +75,7 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
       slug: 'assert-clone-layers-clean',
       repoAuthors: ['repo=ehmpathy/role=mechanic'],
       groveAuthors: [],
+      repoUnderHome: false,
     });
     when('[t0] the guard runs', () => {
       then('it passes', () => {
@@ -98,6 +99,7 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
         slug: 'assert-clone-layers-repo-leak',
         repoAuthors: ['repo=ehmpathy/role=mechanic', 'repo=bhrain/role=driver'],
         groveAuthors: [],
+        repoUnderHome: false,
       });
       when('[t0] the guard runs', () => {
         then('it fails as a malfunction that names the leak', async () => {
@@ -125,6 +127,7 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
         slug: 'assert-clone-layers-grove-leak',
         repoAuthors: ['repo=ehmpathy/role=mechanic'],
         groveAuthors: ['repo=bhrain/role=driver'],
+        repoUnderHome: false,
       });
       when('[t0] the guard runs', () => {
         then(
@@ -155,6 +158,7 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
         slug: 'assert-clone-layers-local-unread',
         repoAuthors: ['repo=ehmpathy/role=mechanic'],
         groveAuthors: [],
+        repoUnderHome: false,
       });
       mkdirSync(join(scene.repo, '.claude'), { recursive: true });
       writeFileSync(
@@ -228,6 +232,15 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
             expect(error.message).toContain('of.repo.json');
             expect(error.message).toContain('rhx init --hooks');
             expect(error.message).not.toContain('your home claude');
+
+            // the refusal a human reads, with the temp paths masked
+            expect(
+              error.message
+                .split(realpathSync(scene.repo))
+                .join('<repo>')
+                .split(realpathSync(scene.home))
+                .join('<home>'),
+            ).toMatchSnapshot();
           },
         );
       });

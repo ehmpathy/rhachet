@@ -12,3 +12,9 @@
 | F008 | the refusals of the check are asserted by header and leaked role, not by snapshot | clean | two-way | open | 75% |
 | F009 | `repoUnderHome?` is a flag of a test scene, not an internal contract | clean | two-way | open | 80% |
 | F010 | a test constant in capitals is the convention of the mechanic briefs, not a shout | clean | two-way | open | 85% |
+| F011 | the repo-relative path of one file is one expression | clean | two-way | open | 75% |
+| F012 | the drop says its receipt at the seat of the drop | clean | two-way | open | 70% |
+| F013 | a fixture object of the acceptance test is fresh and local | clean | two-way | open | 80% |
+| F014 | the race of the manifest writers is older than this pull | clean | two-way | open | 75% |
+| F015 | the receipt is a tree, as the director asked | clean | two-way | open | 85% |
+| F016 | the keeps and the gates of the drop are proven at the unit grain | clean | two-way | open | 70% |

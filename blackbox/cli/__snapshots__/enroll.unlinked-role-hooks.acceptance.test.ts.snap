@@ -11,3 +11,55 @@ exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [cas
 ├─ roles = bhrain/achiever, bhrain/telepath
 └─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest"
 `;
+
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case3] the repo stop sweep, with no \`.this\` role linked (#941) when: [t0] the resume runs then: the resume is refused at the spawn check, for the sweep alone 1`] = `
+"ℹ dropped 1 hook of roles not linked
+├─ roles = bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+
+💥 MalfunctionError: a clone would load hooks from roles it is not enrolled in
+
+{
+  "hint": "run \`rhx init --hooks\` to rewrite each actor brain dir; if it persists, the settings layout or the role filter is broken — report it with the leaks above",
+  "rolesEnrolled": [
+    "driver",
+    "mechanic"
+  ],
+  "leaks": [
+    {
+      "event": "Stop",
+      "author": "repo=.this/role=any",
+      "source": "flag",
+      "path": "<repo>/.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json"
+    }
+  ]
+}
+
+[args] enroll,claude,--roles,+driver,+mechanic,--resume,a1b2c3d4
+
+"
+`;
+
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case4] a role that is linked but not enrolled, its hook in the home grove (#941) when: [t0] the resume enrolls mechanic without driver then: the resume is still refused, as a real blend 1`] = `
+"
+✋ ConstraintError: a clone would load hooks from roles it is not enrolled in
+
+{
+  "hint": "your home claude settings hold role hooks; remove every hook whose \`author\` names a \`role=\` from the file(s) above, then enroll again",
+  "rolesEnrolled": [
+    "mechanic"
+  ],
+  "leaks": [
+    {
+      "event": "SessionStart",
+      "author": "repo=bhrain/role=driver",
+      "source": "user",
+      "path": "<home>/.claude/settings.json"
+    }
+  ]
+}
+
+[args] enroll,claude,--roles,-driver,--resume,a1b2c3d4
+
+"
+`;

@@ -59,10 +59,8 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
   //   even where it is also under the home
   const homeReal = asPathReal({ path: input.home });
   const repoReal = asPathReal({ path: input.cwd });
-  const isFromHome = leaks.every(
-    (leak) =>
-      isPathUnder({ path: leak.path, dir: homeReal }) &&
-      !isPathUnder({ path: leak.path, dir: repoReal }),
+  const isFromHome = leaks.every((leak) =>
+    isLeakFromHomeOutsideRepo({ leak, homeReal, repoReal }),
   );
   // a settings leak keeps its hint; a manifest leak also names the manifest rule to drop
   const isFromManifest = leaks.some((leak) => leak.isOfManifest);
@@ -107,6 +105,18 @@ const asPathReal = (input: { path: string }): string =>
  */
 const isPathUnder = (input: { path: string; dir: string }): boolean =>
   input.path.startsWith(`${input.dir}${sep}`);
+
+/**
+ * .what = whether a leak sits under the human's home and outside the repo
+ * .why = a repo is most often checked out under the home, so a path under the repo is rhachet's even where it is also under the home
+ */
+const isLeakFromHomeOutsideRepo = (input: {
+  leak: { path: string };
+  homeReal: string;
+  repoReal: string;
+}): boolean =>
+  isPathUnder({ path: input.leak.path, dir: input.homeReal }) &&
+  !isPathUnder({ path: input.leak.path, dir: input.repoReal });
 
 /**
  * .what = every hook of one layer a non-enrolled role authored: the layer's own hooks, plus each
