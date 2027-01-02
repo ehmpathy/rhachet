@@ -18,3 +18,7 @@
 | F014 | the race of the manifest writers is older than this pull | clean | two-way | open | 75% |
 | F015 | the receipt is a tree, as the director asked | clean | two-way | open | 85% |
 | F016 | the keeps and the gates of the drop are proven at the unit grain | clean | two-way | open | 70% |
+| F017 | one sweep test is the pull 988 to merge | clean | two-way | open | 85% |
+| F018 | an alterpath cell stays itemized and is not demoed | clean | two-way | open | 70% |
+| F019 | the drop is cut at the seat of the design, and the asks beyond it wait | clean | two-way | open | 75% |
+| F020 | format and lint pass on the acceptance file | clean | two-way | open | 85% |

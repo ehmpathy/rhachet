@@ -23,7 +23,8 @@ export const asHooksWithoutRolesNotLinked = (input: {
       event,
       entries: (entries ?? []).map((entry) => ({
         entry,
-        hooks: entry.hooks.map((hook) => ({
+        // a hand-edited file may carry an entry with no hooks; the spawn check reads it the same way
+        hooks: (entry.hooks ?? []).map((hook) => ({
           hook,
           role: getOneRoleNotLinkedOfHook({
             author: hook.author ?? null,

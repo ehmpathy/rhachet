@@ -80,6 +80,33 @@ describe('asHooksWithoutRolesNotLinked', () => {
     });
   });
 
+  describe('given: [case4] a hand-edited entry that has no hooks array', () => {
+    // a parse of a file, as a tracked settings file is read; the type requires `hooks`, a file may not carry it
+    const settings = JSON.parse(
+      JSON.stringify({
+        hooks: {
+          SessionStart: [
+            { matcher: '*' },
+            {
+              matcher: '*',
+              hooks: [
+                hookOf({ author: 'repo=bhrain/role=achiever', command: 'b' }),
+              ],
+            },
+          ],
+        },
+      }),
+    ) as ClaudeCodeSettings;
+    describe('when: [t0] the hooks of roles not linked are cut', () => {
+      const result = asHooksWithoutRolesNotLinked({ settings, rolesLinked });
+      it('then: it cuts the leak and does not throw on the entry with no hooks', () => {
+        expect(result.roles).toEqual(['bhrain/achiever']);
+        expect(result.count).toEqual(1);
+        expect(result.settings.hooks?.SessionStart).toBeUndefined();
+      });
+    });
+  });
+
   describe('given: [case3] settings with no hooks', () => {
     const settings: ClaudeCodeSettings = {};
     describe('when: [t0] the hooks of roles not linked are cut', () => {
