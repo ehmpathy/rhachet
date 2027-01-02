@@ -34,3 +34,5 @@
 | F030 | the spawn check mend is pull 988, and stays there | clean | two-way | open | 80% |
 | F031 | a passed run leaves no log to cite | clean | two-way | open | 70% |
 | F032 | the drop trees print as peers, and their snapshots slice the tree | clean | two-way | open | 65% |
+| F033 | a focus link reads as the linked slug | clean | two-way | open | 70% |
+| F034 | the json run is proven by absence on stdout | clean | two-way | open | 70% |

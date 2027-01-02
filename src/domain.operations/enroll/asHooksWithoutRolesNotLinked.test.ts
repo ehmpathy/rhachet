@@ -107,6 +107,37 @@ describe('asHooksWithoutRolesNotLinked', () => {
     });
   });
 
+  describe('given: [case5] a checkout with no link at all, before `rhx init`', () => {
+    const settings: ClaudeCodeSettings = {
+      hooks: {
+        SessionStart: [
+          {
+            matcher: '*',
+            hooks: [
+              hookOf({ author: 'repo=bhrain/role=driver', command: 'a' }),
+              hookOf({ author: null, command: 'c' }),
+              hookOf({ author: 'repo=bhrain/role=achiever', command: 'b' }),
+            ],
+          },
+        ],
+      },
+    };
+    describe('when: [t0] the hooks of roles not linked are cut', () => {
+      const result = asHooksWithoutRolesNotLinked({
+        settings,
+        rolesLinked: [],
+      });
+      it('then: each hook with an author is cut, and the hook with no author stays', () => {
+        expect(result.count).toEqual(2);
+        expect(result.roles).toEqual(['bhrain/achiever', 'bhrain/driver']);
+        const commands = (result.settings.hooks?.SessionStart ?? []).flatMap(
+          (entry) => entry.hooks.flatMap((hook) => [hook.command]),
+        );
+        expect(commands).toEqual(['c']);
+      });
+    });
+  });
+
   describe('given: [case3] settings with no hooks', () => {
     const settings: ClaudeCodeSettings = {};
     describe('when: [t0] the hooks of roles not linked are cut', () => {

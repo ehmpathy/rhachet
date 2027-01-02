@@ -30,7 +30,23 @@ describe('asRulesWithoutRolesNotLinked', () => {
     });
   });
 
-  describe('given: [case2] no rule names a role that is not linked', () => {
+  describe('given: [case2] a checkout with no link at all, before `rhx init`', () => {
+    const rules = [
+      ruleOf({ author: 'repo=bhrain/role=driver', command: 'a' }),
+      ruleOf({ author: null, command: 'b' }),
+      ruleOf({ author: 'repo=bhrain/role=achiever', command: 'c' }),
+    ];
+    describe('when: [t0] the rules of roles not linked are cut', () => {
+      const result = asRulesWithoutRolesNotLinked({ rules, rolesLinked: [] });
+      it('then: each rule with an author is cut, and the rule with no author stays', () => {
+        expect(result.count).toEqual(2);
+        expect(result.roles).toEqual(['bhrain/achiever', 'bhrain/driver']);
+        expect(result.rules.flatMap((rule) => [rule.command])).toEqual(['b']);
+      });
+    });
+  });
+
+  describe('given: [case3] no rule names a role that is not linked', () => {
     const rules = [ruleOf({ author: 'repo=bhrain/role=driver', command: 'a' })];
     describe('when: [t0] the rules of roles not linked are cut', () => {
       const result = asRulesWithoutRolesNotLinked({ rules, rolesLinked });

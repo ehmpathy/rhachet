@@ -42,7 +42,7 @@ import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManif
  *   trailer or pr footer into any clone of the actor (asSettingsWithAttributionOff)
  * .note = with no manifest the repo actor is the source itself: its hooks are never narrowed to a
  *   roleset (a narrow would drop any hook with no author); only the hooks of a role no link
- *   names are dropped (`setRepoActorSettingsWithoutRolesNotLinked`), and its claudeMdExcludes are
+ *   names are dropped (`getRepoActorSettingsWithoutRolesNotLinked`), and its claudeMdExcludes are
  *   set. under a manifest every actor narrows from the linked roles' hooks
  *   (`asSettingsNarrowedForActor`)
  * .note = the excludes name the actor's own doors too: a clone's boot rides
