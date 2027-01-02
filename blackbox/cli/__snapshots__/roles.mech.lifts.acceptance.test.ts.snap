@@ -2,15 +2,15 @@
 
 exports[`roles.mech.lifts.acceptance given: [case1] a skill that three strikes quarantined when: [t0] its budget is raised past what it needs, with no del then: it stays quarantined 1`] = `
 "✋ ConstraintError: nap.short is quarantined
-   ├─ skill = skill://repo=.this/role=any/skill=nap.short
-   ├─ trigg = call
-   ├─ tree = <tree>
-   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
-   ├─ refused by = rhx · this invocation never started
    ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.3S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.3S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT0.3S
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=nap.short
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
    ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.short
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ once its reason is gone, lift it with

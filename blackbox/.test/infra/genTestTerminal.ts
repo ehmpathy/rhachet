@@ -5,6 +5,13 @@ import { join } from 'node:path';
 
 import { getUntilSoWithin } from './getUntilSoWithin';
 
+/** what each key sends */
+const KEYS = {
+  'ctrl-c': '\u0003',
+  'ctrl-d': '\u0004',
+  'ctrl-z': '\u001a',
+} as const;
+
 /**
  * .what = a person's own shell at a real terminal, in a repo
  * .why = ctrl-c and ctrl-z are keys of a terminal, sent to all of its foreground at once, and `fg` is a shell's
@@ -39,8 +46,7 @@ export const genTestTerminal = async (input: {
   await untilShown('ready>');
   return {
     type: (line: string): void => pty.write(`${line}\r`),
-    press: (key: 'ctrl-c' | 'ctrl-z'): void =>
-      pty.write(key === 'ctrl-c' ? '\u0003' : '\u001a'),
+    press: (key: keyof typeof KEYS): void => pty.write(KEYS[key]),
     getShown: (): string => shown,
     untilShown,
     end: (): void => pty.kill(),

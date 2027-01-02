@@ -90,7 +90,11 @@ export const invokeRolesMechStatistics = (input: {
                     {
                       text: `${quarantined.length} quarantined`,
                       below: quarantined.flatMap((seen) => [
-                        asMechQuarantineReadout({ seen, now }),
+                        asMechQuarantineReadout({
+                          seen,
+                          tree: context.tree.tree,
+                          now,
+                        }),
                       ]),
                     },
                   ]

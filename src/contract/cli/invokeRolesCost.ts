@@ -425,7 +425,7 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
             hint: 'a boot has no span. drop --since, or ask of a role: roles cost --role <slug>',
           },
         );
-      const told = await emitBootCost({ opts });
+      const told = await emitBootCost({ command: 'roles cost', opts });
       if (!told || ofBootAlone.length > 0) return;
 
       // a boot is read below the folder it is asked in; skills run in a worktree, found from any dir of it.
@@ -462,7 +462,7 @@ export const invokeRolesBootCost = ({
     command: bootCommand,
     about: 'show what a boot costs, and where the tokens go',
   }).action(async (opts: BootCostOpts) => {
-    await emitBootCost({ opts });
+    await emitBootCost({ command: 'roles boot cost', opts });
   });
 };
 
@@ -517,8 +517,11 @@ const addBootCostCommand = (input: {
  * .what = prints what a boot costs; answers whose it was, or null where it was no role's
  */
 const emitBootCost = async ({
+  command,
   opts,
 }: {
+  /** which of the two was asked, so a head and a hint say that one back */
+  command: 'roles cost' | 'roles boot cost';
   opts: BootCostOpts;
 }): Promise<BootCostOf | null> => {
   // a caller that names itself must name a declared hook event, and only the sweep
@@ -535,7 +538,7 @@ const emitBootCost = async ({
     if (!opts.all)
       ConstraintError.throw('--when requires --all', {
         when: opts.when,
-        hint: `run \`roles cost --all --when ${opts.when}\``,
+        hint: `run \`${command} --all --when ${opts.when}\``,
       });
   }
 
@@ -549,7 +552,7 @@ const emitBootCost = async ({
         `--all cannot be used with ${asFlagList({ flags: FLAGS_PER_PAYLOAD })}`,
         {
           passed: flagsRefused,
-          hint: 'run `roles cost --all` alone, or drop --all to cost one spec',
+          hint: `run \`${command} --all\` alone, or drop --all to cost one spec`,
         },
       );
     // a hook caller gets the quiet `.this` check
@@ -595,7 +598,7 @@ const emitBootCost = async ({
     subjects: subjects ?? null,
   });
   if (!payload) {
-    console.log(`🧢 roles cost ${source.coordinates}`);
+    console.log(`🧢 ${command} ${source.coordinates}`);
     // .note = `🟡`, never `✋`. an empty universe is a LEGITIMATE state — a spec that
     //   curates no resource costs zero, which is a true answer rather than a refusal —
     //   and `✋` binds to `ConstraintError` and exit 2 by the pair law
@@ -617,6 +620,7 @@ const emitBootCost = async ({
   const rows = getAllCostRows({ batches: payload.batches }, { countTokens });
 
   for (const line of asBootCostReadout({
+    command,
     payload,
     counted,
     rows,

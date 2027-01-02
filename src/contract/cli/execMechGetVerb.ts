@@ -120,7 +120,12 @@ export const execMechGetVerb = async (input: {
             ? [
                 {
                   text: asMechOfAddress({ address }) ? 'triggs' : 'runs',
-                  below: asMechTriggsReadout({ address, seen, now }),
+                  below: asMechTriggsReadout({
+                    address,
+                    seen,
+                    tree: tree.tree,
+                    now,
+                  }),
                 },
               ]
             : ['naught here runs on it']),

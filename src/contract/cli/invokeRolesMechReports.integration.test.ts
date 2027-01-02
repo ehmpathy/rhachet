@@ -383,6 +383,18 @@ describe('rhx roles mech cost | statistics | ledger', () => {
         expect(said.stdout).toContain('no copy is kept');
         expect(said.stdout).toMatchSnapshot();
       });
+      then('for one that left processes, which those were', async () => {
+        put('PT5M', {
+          ...{ tree: '/a/peer', slug: 'a-call-2' },
+          left: ['bash tide.watch.sh', 'node tide.serve.js'],
+        });
+        const said = await exec(cwd, ['ledger', '--invocation', 'a-call-2']);
+        expect(said.status).toEqual(0);
+        expect(said.stdout).toContain(
+          'it left = bash tide.watch.sh, node tide.serve.js',
+        );
+        expect(said.stdout).toMatchSnapshot();
+      });
       then('for a refused one, that it never began', async () => {
         put('PT4M', {
           tree: '/a/peer',

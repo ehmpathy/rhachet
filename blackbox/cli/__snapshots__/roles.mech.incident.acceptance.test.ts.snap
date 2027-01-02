@@ -3,45 +3,45 @@
 exports[`roles.mech.incident.acceptance given: [case1] the six skills, a busy box, and a clone next door when: [t0] the three heavy ones are each called three times then: the next call of each is refused before it starts 1`] = `
 {
   "director.shiptree": "✋ ConstraintError: director.shiptree is quarantined
-   ├─ skill = skill://repo=.this/role=director/skill=director.shiptree
-   ├─ trigg = call
-   ├─ tree = <tree>
-   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
-   ├─ refused by = rhx · this invocation never started
    ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.cpu PT1S
    │  ├─ __TIMESTAMP__ · <span> of time.cpu PT1S
    │  └─ __TIMESTAMP__ · <span> of time.cpu PT1S
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=director/skill=director.shiptree
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
    ├─ solve = cut its cost; see rhx roles mech cost --skill director.shiptree
    │  └─ raise time.cpu in .agent/repo=.this/role=director/mech.yml last, and only with a measured figure as its reason
    └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=director/skill=director.shiptree --trigg call --mode apply
 ",
   "director.waits": "✋ ConstraintError: director.waits is quarantined
-   ├─ skill = skill://repo=.this/role=director/skill=director.waits
-   ├─ trigg = call
-   ├─ tree = <tree>
-   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
-   ├─ refused by = rhx · this invocation never started
    ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <quant> of proc.depth <quant>
    │  ├─ __TIMESTAMP__ · <quant> of proc.depth <quant>
    │  └─ __TIMESTAMP__ · <quant> of proc.depth <quant>
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=director/skill=director.waits
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
    ├─ solve = start fewer processes at once; see rhx roles mech cost --skill director.waits
    │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=director/mech.yml last, and only with a measured figure as its reason
    └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=director/skill=director.waits --trigg call --mode apply
 ",
   "fleet.asks": "✋ ConstraintError: fleet.asks is quarantined
-   ├─ skill = skill://repo=.this/role=director/skill=fleet.asks
-   ├─ trigg = call
-   ├─ tree = <tree>
-   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
-   ├─ refused by = rhx · this invocation never started
    ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · it left asks-refresh 60 alive
    │  ├─ __TIMESTAMP__ · it left asks-refresh 60 alive
    │  └─ __TIMESTAMP__ · it left asks-refresh 60 alive
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=director/skill=fleet.asks
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
    ├─ solve = end what it starts, before it ends itself
    │  ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
    │  └─ if it has to live on, say why in .agent/repo=.this/role=director/mech.yml

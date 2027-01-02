@@ -46,10 +46,7 @@ const genRegistryOf = (input: {
 };
 
 const findIn = (input: { registry: ReturnType<typeof genRegistryOf> }) =>
-  findRolesWithMechManifestFaults({
-    registry: input.registry,
-    rhachet: { version: '1.0.0' },
-  });
+  findRolesWithMechManifestFaults({ registry: input.registry });
 
 const CASES_SOUND: { description: string; mech: RoleMechManifest }[] = [
   { description: 'a default for each skill', mech: { budget: PER } },

@@ -20,11 +20,23 @@ export const assureFindRole = ({
   if (matches.length === 0)
     ConstraintError.throw(`no role named "${slug}" found in any registry`, {
       slug,
+      roles: registries.flatMap((registry) =>
+        registry.roles.flatMap((role) => [`${registry.slug}/${role.slug}`]),
+      ),
+      hint: 'use the slug of one of these roles, with no repo before it',
     });
   if (matches.length > 1)
     ConstraintError.throw(
       `multiple roles named "${slug}" found across registries`,
-      { slug },
+      {
+        slug,
+        repos: registries.flatMap((registry) =>
+          registry.roles.some((role) => role.slug === slug)
+            ? [registry.slug]
+            : [],
+        ),
+        hint: 'a role is found by its slug alone here, so only one of these repos can be in use',
+      },
     );
   return matches[0]!;
 };

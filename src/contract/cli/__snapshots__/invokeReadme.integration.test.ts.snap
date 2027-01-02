@@ -40,7 +40,11 @@ exports[`invokeReadme (integration) given: [case1] a CLI program with invokeRead
 "✋ ConstraintError: no role named "notreal" found in any registry
 
 {
-  "slug": "notreal"
+  "slug": "notreal",
+  "roles": [
+    "echo/echoer"
+  ],
+  "hint": "use the slug of one of these roles, with no repo before it"
 }"
 `;
 

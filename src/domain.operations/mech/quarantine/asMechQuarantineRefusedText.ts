@@ -65,8 +65,12 @@ export const asMechQuarantineRefusedText = (input: {
     ? {
         head: `✋ ConstraintError: ${name} is quarantined`,
         nodes: [
-          ...whose,
+          asMechQuarantineReasonNode({
+            grounds: order.grounds,
+            trigg: order.trigg ?? trigg,
+          }),
           `quarantined by = ${asMechQuarantineSetByText({ order })}`,
+          ...whose,
           refused,
 
           // a strike of a box is a keeper's, and such a quarantine shuts that box in the same act
@@ -74,10 +78,6 @@ export const asMechQuarantineRefusedText = (input: {
           order.grounds.strikes.some((strike) => strike.kind === 'box')
             ? ['box = shut with it · all that it kept up was ended']
             : []),
-          asMechQuarantineReasonNode({
-            grounds: order.grounds,
-            trigg: order.trigg ?? trigg,
-          }),
           ...(strike
             ? asMechFixLines({
                 skill,

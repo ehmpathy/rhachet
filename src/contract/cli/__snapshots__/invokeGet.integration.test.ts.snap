@@ -8,10 +8,10 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
       └─ shell://repo=surfschool/role=surfer/call=0a1b2c3d · quarantined · none on record in the last 7 days
          ├─ its call = rhx roles cost --all
          └─ its quarantine
+            ├─ reason = it thrashes the disk
+            ├─ quarantined by = a person, by hand
             ├─ on hook://brain.onStop · in <tree>
             ├─ since <time> · <age> ago
-            ├─ reason = it thrashes the disk
-            ├─ set by = a person, by hand
             ├─ fix in = rhachet-roles-surfschool
             └─ once its reason is gone, lift it with
                └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/call=0a1b2c3d --trigg hook://brain.onStop --mode apply"
@@ -390,10 +390,10 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
       ├─ cron://PT1H · quarantined · last ended, <age> ago · wall 2s
       │  ├─ what it wrote = rhx roles mech ledger --invocation a
       │  └─ its quarantine
+      │     ├─ reason = it thrashes the disk
+      │     ├─ quarantined by = a person, by hand
       │     ├─ on cron://PT1H · in <tree>
       │     ├─ since <time> · <age> ago
-      │     ├─ reason = it thrashes the disk
-      │     ├─ set by = a person, by hand
       │     ├─ fix in = rhachet-roles-surfschool
       │     └─ once its reason is gone, lift it with
       │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
@@ -427,10 +427,10 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
       └─ skill://repo=surfschool/role=surfer/skill=wax.board · quarantined · last ended, <age> ago · wall 2s
          ├─ what it wrote = rhx roles mech ledger --invocation a
          └─ its quarantine
+            ├─ reason = it thrashes the disk
+            ├─ quarantined by = a person, by hand
             ├─ on cron://PT1H · in <tree>
             ├─ since <time> · <age> ago
-            ├─ reason = it thrashes the disk
-            ├─ set by = a person, by hand
             ├─ fix in = rhachet-roles-surfschool
             └─ once its reason is gone, lift it with
                └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply"

@@ -121,12 +121,10 @@ exports[`asRoleMechsReadout one as it was, one with an edited call, one taken ou
 exports[`asRoleMechsReadout one that a ban took away, beside one its role took out 1`] = `
 "🔧 init
    ├─ mechs = hooks, crons, socks
-   ├─ cron://PT1H
-   │  ├─ skill://repo=.this/role=any/skill=git.repo.bundle · taken away, since .agent/budget.mech.yml forbids it here
-   │  └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
-   └─ cron://PT1H is forbidden here · 1 left out
-      ├─ reason = this box is on battery
-      └─ rhachet run --skill="git.repo.bundle"
+   └─ cron://PT1H
+      ├─ skill://repo=.this/role=any/skill=git.repo.bundle · taken away, since .agent/budget.mech.yml forbids it here
+      │  └─ reason = this box is on battery
+      └─ skill://repo=.this/role=any/skill=tide.log · taken away, since its role declares it no more
 "
 `;
 

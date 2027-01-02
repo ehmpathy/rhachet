@@ -19,9 +19,12 @@ import { asMechSockCauseText } from './socks/asMechSockCauseText';
 export const asMechTriggsReadout = (input: {
   address: string;
   seen: MechTriggSeen[];
+
+  /** the worktree it is read in */
+  tree: string;
   now: IsoTimeStamp;
 }): TreeNode[] => {
-  const { address, seen, now } = input;
+  const { address, seen, tree, now } = input;
   const nameOf = ({ run }: MechTriggSeen): string =>
     run.skill === address ? run.trigg : (run.skill ?? run.invoke ?? run.trigg);
   return seen.flatMap((one): TreeNode[] => {
@@ -57,7 +60,11 @@ export const asMechTriggsReadout = (input: {
               ]
             : []),
           ...quarantines.flatMap((quarantine): TreeNode[] => {
-            const node = asMechQuarantineReadout({ seen: quarantine, now });
+            const node = asMechQuarantineReadout({
+              seen: quarantine,
+              tree,
+              now,
+            });
             return typeof node === 'object' && 'below' in node
               ? [
                   {

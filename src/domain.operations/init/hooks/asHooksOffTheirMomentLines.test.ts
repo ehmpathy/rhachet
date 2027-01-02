@@ -60,11 +60,13 @@ describe('asHooksOffTheirMomentLines', () => {
         expect(lines.join('\n')).not.toContain('reef.guard');
         expect(lines.join('\n')).not.toContain('tide.look');
         expect(lines).toEqual([
-          '🪝 hooks that claude has no such moment for yet',
+          '🪝 hooks that do not run at the moment they ask for',
           '   ├─ surfschool/surfer · rhx tide.pack',
           '   │  └─ it asks for `PreCompact` alone, and never runs',
-          '   └─ surfschool/surfer · rhx wax.check',
-          '      └─ it asks for `when: after`, and runs before the tool; an exit 2 of it blocks the call',
+          '   ├─ surfschool/surfer · rhx wax.check',
+          '   │  ├─ it asks for `when: after`, and runs before the tool',
+          '   │  └─ so an exit 2 of it blocks the call',
+          '   └─ naught to do here, since rhachet itself has no such moment for claude yet',
         ]);
         expect(lines.join('\n')).toMatchSnapshot();
       });

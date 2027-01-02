@@ -287,6 +287,9 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
     let outs = Outs::of(ask, &slug, keeps).map_err(|_| undo(Unable::NoStart))?;
     let mut handed = None;
     let before = Before::of(&spot.sums.at, widths);
+
+    // its clock is set before it can run a line. were it set after, a busy box would leave part of its time uncounted
+    let began = sys::awake_ns();
     let begun = match way {
         Way::Start(command) => {
             let (hears, fence) = match &disk {
@@ -384,6 +387,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         keeps,
         kept,
         sums: &spot.sums,
+        began,
         span,
         shell: ask.shell.as_deref(),
         dispatcher,

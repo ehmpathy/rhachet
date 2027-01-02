@@ -7,6 +7,7 @@ import {
   type CliSaid,
   genTestRepoOfMechs,
 } from '@/blackbox/.test/infra/genTestRepoOfMechs';
+import { genTestTerminal } from '@/blackbox/.test/infra/genTestTerminal';
 import { getUntilSoWithin } from '@/blackbox/.test/infra/getUntilSoWithin';
 import { setMechInvocationAged } from '@/blackbox/.test/infra/setMechInvocationAged';
 import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
@@ -205,6 +206,24 @@ describe('roles.triggs.socks.acceptance', () => {
         expect(said.stdout.trim()).toEqual('{"filtered":"gh:c"}');
         expect(said.stdout).toMatchSnapshot();
         expect(await sock.statusOf('gh:c')).toEqual('absent');
+      });
+      then('a person who types one at a terminal is told how', async () => {
+        const terminal = await genTestTerminal({
+          cwd: repo.gitroot,
+          env: repo.env,
+        });
+        const call = `./node_modules/.bin/rhx set ${SOCK} --what @stdin`;
+        const typed = '{"exid":"gh:typed","kind":"check","body":null}';
+        terminal.type(call);
+        await terminal.untilShown('or pipe it in');
+        terminal.type(typed);
+        terminal.press('ctrl-d');
+        await terminal.untilShown('{"filtered":"gh:typed"}');
+        const lines = terminal.getShown().split(/[\r\n]+/);
+        terminal.end();
+        expect(
+          lines.filter((line) => line.startsWith('ℹ')).join('\n'),
+        ).toMatchSnapshot();
       });
       then('each refusal says why, and is on record', async () => {
         const whole = { exid: 'gh:x', kind: 'review', body: null };

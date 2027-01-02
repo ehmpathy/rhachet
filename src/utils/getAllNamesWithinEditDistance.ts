@@ -6,7 +6,7 @@ import { calcEditDistance } from './calcEditDistance';
  *        a clone verb — so a typo is caught the same way wherever it is typed
  *
  * .note = the threshold scales with the name, so a short name cannot match a distant peer:
- *   a 3-letter name tolerates 1 edit, a 12-letter name tolerates 4. a transposition costs 2
+ *   a 3-letter name tolerates 1 edit, a 12-letter name tolerates 4. two neighbor letters swapped cost 1
  */
 export const getAllNamesWithinEditDistance = (input: {
   names: string[];

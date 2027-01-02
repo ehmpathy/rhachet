@@ -98,8 +98,7 @@ export const invokeRepoIntrospect = ({
       await assertRegistryHasNoContentDefects({ registry, dirRepo: gitRoot });
 
       // refuse each fault that a repo could only live with, all of them at once
-      const rhachet = { version: getOwnRhachetVersion() };
-      assertRegistryRolesSound({ registry, rhachet });
+      assertRegistryRolesSound({ registry });
 
       // fail fast if any role's boot payload exceeds the budget it declares
       //
@@ -128,6 +127,7 @@ export const invokeRepoIntrospect = ({
         console.log(yaml);
       } else {
         // write each role's `mech.yml` first, so the manifest never names a file that is not there
+        const rhachet = { version: getOwnRhachetVersion() };
         const mechFiles = registry.roles.flatMap(
           (role) => setMechFileOfRole({ role, rhachet }) ?? [],
         );

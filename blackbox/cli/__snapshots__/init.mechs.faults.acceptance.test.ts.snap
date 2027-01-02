@@ -265,10 +265,8 @@ exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs 
    ├─ mechs = hooks, crons, socks
    ├─ cron://P1W
    │  └─ skill://repo=.this/role=any/skill=tide.log · taken away, since .agent/budget.mech.yml forbids it here
-   ├─ 1 trigg is as before
-   └─ cron://P1W is forbidden here · 1 left out
-      ├─ reason = the lagoon is closed
-      └─ rhx tide.log
+   │     └─ reason = the lagoon is closed
+   └─ 1 trigg is as before
 
 "
 `;

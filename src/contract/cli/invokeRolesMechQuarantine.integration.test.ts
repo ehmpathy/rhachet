@@ -399,6 +399,29 @@ describe('rhx roles mech quarantine', () => {
         expect(stdout.replace(/· in \/\S+/g, '· in <peer>')).toMatchSnapshot();
       });
     });
+    when('[t3] one worktree sees what binds a peer alone', () => {
+      then('its lift says where to run it, and works there', async () => {
+        await exec(peer, [
+          ...['set', '--skill', 'say.hello', '--trigg', 'cron://PT1H'],
+          ...['--reason', 'it thrashes the disk', '--mode', 'apply'],
+        ]);
+        const { stdout } = await exec(cwd, ['get', '--scope', 'grove']);
+        const [, ofPeer = ''] = stdout.split(`· in ${peer}`);
+        expect(ofPeer).toContain(
+          'in that worktree, once its reason is gone, lift it with',
+        );
+        expect(ofPeer).toMatchSnapshot();
+
+        // the command as it is printed, run in that worktree
+        const [, args = ''] =
+          /rhx roles mech quarantine (del .+)/.exec(ofPeer) ?? [];
+        const done = await exec(peer, args.split(' '));
+        expect(done.stderr).toEqual('');
+        expect(done.status).toEqual(0);
+        const left = await exec(cwd, ['get', '--scope', 'grove']);
+        expect(left.stdout).not.toContain(`· in ${peer}`);
+      });
+    });
   });
 
   given('[case5] a shell with no runtime dir, where a marker refuses', () => {

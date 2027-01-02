@@ -1512,7 +1512,9 @@ describe('rhachet roles cost', () => {
 
       then('it tells the boot, and no word of skills', () => {
         expect(result.status).toEqual(0);
-        expect(result.stdout).toContain('🧢 roles cost --repo .this --role any');
+        expect(result.stdout).toContain(
+          '🧢 roles boot cost --repo .this --role any',
+        );
         expect(result.stdout).not.toContain('⚡ roles mech cost');
       });
 

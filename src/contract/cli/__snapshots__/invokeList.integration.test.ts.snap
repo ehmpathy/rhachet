@@ -12,7 +12,11 @@ exports[`invokeList (integration) given: [case1] a role with solid and rigid ski
 "✋ ConstraintError: no role named "notreal" found in any registry
 
 {
-  "slug": "notreal"
+  "slug": "notreal",
+  "roles": [
+    "echo/surfer"
+  ],
+  "hint": "use the slug of one of these roles, with no repo before it"
 }"
 `;
 

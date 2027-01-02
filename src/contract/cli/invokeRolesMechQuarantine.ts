@@ -8,6 +8,7 @@ import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAdd
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
 import { asMechKeepersEndedNodes } from '@src/domain.operations/mech/keepers/asMechKeepersEndedNodes';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
+import { asMechQuarantineActFaultNodes } from '@src/domain.operations/mech/quarantine/asMechQuarantineActFaultNodes';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { asMechQuarantineReasonChecked } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonChecked';
 import { asMechQuarantineReasonNode } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonNode';
@@ -99,7 +100,9 @@ export const invokeRolesMechQuarantine = (input: {
           nodes: [
             `scope = ${asScopeText({ scope })}`,
             `${all.length} quarantined`,
-            ...all.flatMap((seen) => [asMechQuarantineReadout({ seen, now })]),
+            ...all.flatMap((seen) => [
+              asMechQuarantineReadout({ seen, tree: context.tree.tree, now }),
+            ]),
           ],
           data: { scope, quarantined: all },
         };
@@ -150,13 +153,24 @@ export const invokeRolesMechQuarantine = (input: {
             head: `⚡ roles mech quarantine set --mode ${mode}`,
             nodes: done
               ? [
-                  ...(seen ? [asMechQuarantineReadout({ seen, now })] : []),
+                  ...(seen
+                    ? [
+                        asMechQuarantineReadout({
+                          seen,
+                          tree: context.tree.tree,
+                          now,
+                        }),
+                      ]
+                    : []),
                   ...asMechKeepersEndedNodes({
                     changed: done.keepers.changed,
                     tree: context.tree.tree,
                   }),
-                  ...asFaultNodes(done.keepers),
-                  ...asLostNodes(done),
+                  ...asMechQuarantineActFaultNodes({
+                    faults: done.keepers.faults,
+                    unheard: [],
+                    lost: done.lost,
+                  }),
                 ]
               : [
                   {
@@ -227,13 +241,11 @@ export const invokeRolesMechQuarantine = (input: {
                 ]
               : []),
             ...(done
-              ? [
-                  ...asFaultNodes(done),
-                  ...unheard.flatMap(({ trigg, tree: where }) => [
-                    `no one answered at ${trigg} of ${where}, so what waits there runs with its next event · rhx init binds it anew`,
-                  ]),
-                  ...asLostNodes(done),
-                ]
+              ? asMechQuarantineActFaultNodes({
+                  faults: done.faults,
+                  unheard,
+                  lost: done.lost,
+                })
               : ['to lift it, use --mode apply']),
           ],
           data: { mode, lifted: reaches, wider: widerReaches },
@@ -313,21 +325,6 @@ const asFoundNodesWithLift = (found: MechQuarantineFound): TreeNode[] => {
     },
   ];
 };
-
-/** a record that the ledger's disk would not take: the act is done, and that is told */
-const asLostNodes = (input: { lost: string | null }): TreeNode[] =>
-  input.lost ? [`not on record, since the disk said ${input.lost}`] : [];
-
-/** a keeper's box that systemd did not shut, or open, for now */
-const asFaultNodes = (input: { faults: string[] }): TreeNode[] =>
-  input.faults.length > 0
-    ? [
-        {
-          text: "👉 a keeper's box is not as it is to be yet, and its next call sees to it",
-          below: input.faults,
-        },
-      ]
-    : [];
 
 const asScopeText = ({ scope }: { scope: MechScope }): string =>
   scope.kind === 'grove'

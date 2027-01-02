@@ -79,16 +79,16 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
 
 exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a container up when: [t4] it breaks twice more then: it is quarantined, and its call is refused 1`] = `
 "✋ ConstraintError: use.testdb is quarantined
-   ├─ skill = skill://repo=.this/role=any/skill=use.testdb
-   ├─ trigg = call
-   ├─ tree = <tree>
-   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
-   ├─ refused by = rhx · this invocation never started
-   ├─ box = shut with it · all that it kept up was ended
    ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
    │  ├─ __TIMESTAMP__ · what it keeps up reached TASK 41 of its box's proc.depth TASK 40
    │  └─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=use.testdb
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
+   ├─ box = shut with it · all that it kept up was ended
    ├─ solve = have less in memory at once: stream a file, never read it whole; see rhx roles mech cost --skill use.testdb
    │  └─ raise iron.ram.size in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ once its reason is gone, lift it with
@@ -224,11 +224,11 @@ exports[`roles.skills.keepers.acceptance given: [case2] words that name no keepe
 
 exports[`roles.skills.keepers.acceptance given: [case3] a shell with no runtime dir, where no keeper can be when: [t0] its keepers are asked for, and one is to be ended then: each is refused, and how to have a runtime dir is named 1`] = `
 "
-✋ ConstraintError: budgets, crons, and socks need ubuntu
+✋ ConstraintError: this shell has no systemd session of yours, and a keeper needs one
 
 {
-  "hint": "on ubuntu, make one that stays with: loginctl enable-linger",
-  "lack": "a runtime dir of your own, as systemd makes one at each login"
+  "hint": "systemd makes one at each login on ubuntu, so log in there; or have one that stays, with: loginctl enable-linger",
+  "runtimeDir": "/nowhere"
 }
 
 [args] roles,skills,keepers,get
@@ -238,11 +238,11 @@ exports[`roles.skills.keepers.acceptance given: [case3] a shell with no runtime 
 
 exports[`roles.skills.keepers.acceptance given: [case3] a shell with no runtime dir, where no keeper can be when: [t0] its keepers are asked for, and one is to be ended then: each is refused, and how to have a runtime dir is named 2`] = `
 "
-✋ ConstraintError: budgets, crons, and socks need ubuntu
+✋ ConstraintError: this shell has no systemd session of yours, and a keeper needs one
 
 {
-  "hint": "on ubuntu, make one that stays with: loginctl enable-linger",
-  "lack": "a runtime dir of your own, as systemd makes one at each login"
+  "hint": "systemd makes one at each login on ubuntu, so log in there; or have one that stays, with: loginctl enable-linger",
+  "runtimeDir": "/nowhere"
 }
 
 [args] roles,skills,keepers,del,--skill,tide.feed

@@ -17,7 +17,7 @@ export const asMechQuarantineReasonNodes = (input: {
   return [
     asMechQuarantineReasonNode({ grounds, trigg }),
     ...('reason' in grounds
-      ? [`set by = ${asMechInvokerText(order.set)}, by hand`]
+      ? [`quarantined by = ${asMechInvokerText(order.set)}, by hand`]
       : []),
   ];
 };

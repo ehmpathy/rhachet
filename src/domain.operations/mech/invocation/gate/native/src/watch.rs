@@ -42,6 +42,8 @@ pub struct Subject<'a> {
     /// the box it is in, where it is a keeper that got one
     pub kept: Option<Kept>,
     pub sums: &'a SumLimits,
+    /// just before it could run a line, by `sys::awake_ns`
+    pub began: u64,
     /// a hook's own time, by what it declared or by what its event has left
     pub span: Option<Duration>,
     /// the private dir of a hook that is a plain command, which an `rhx` inside it asks whether that time ran out
@@ -233,7 +235,7 @@ enum WallBy {
 impl Clocks {
     fn start(subject: &Subject) -> std::io::Result<Clocks> {
         let clocks = Clocks {
-            began: sys::awake_ns(),
+            began: subject.began,
             wall_ms: subject.limits.count(Key::Wall),
             wall_by: WallBy::Budget,
             aside: 0,

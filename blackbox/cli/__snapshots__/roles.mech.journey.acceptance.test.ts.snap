@@ -110,15 +110,15 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
 
 exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t6] it calls it again then: it is refused, before a line of it runs 1`] = `
 "✋ ConstraintError: wave.count is quarantined
-   ├─ skill = skill://repo=.this/role=any/skill=wave.count
-   ├─ trigg = call
-   ├─ tree = <tree>
-   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
-   ├─ refused by = rhx · this invocation never started
    ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
    ├─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ once its reason is gone, lift it with

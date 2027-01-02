@@ -17,7 +17,6 @@ import {
 
 import { asMechPickOfFlags } from './asMechPickOfFlags';
 import type { ContextMechVerb } from './genContextMechVerb';
-import { getOneMechTreeDirOfVerb } from './getOneMechTreeDirOfVerb';
 import { withMechVerb } from './withMechVerb';
 
 interface KeepersFlags {
@@ -116,14 +115,16 @@ const getAllPicked = async (
   const picked = all.filter((one) => skill === null || one.skill === skill);
   if (skill !== null && picked.length === 0) return throwNoKeeper({ skill });
 
-  // a box with no runtime dir is told how to have one; one with a dir may lack a part of the kernel's tree
-  getOneMechTreeDirOfVerb(context);
+  // it takes both parts of a systemd session: a runtime dir, and a part of the kernel's tree
   const keeper = genContextMechKeeper({ gitroot: context.tree.tree });
   if (keeper) return { keeper, picked };
-  throw new ConstraintError('a keeper needs a systemd of your own', {
-    lack: 'a part of the cgroup tree that is yours',
-    hint: 'log in as that person, or make one that stays with: loginctl enable-linger',
-  });
+  throw new ConstraintError(
+    'this shell has no systemd session of yours, and a keeper needs one',
+    {
+      runtimeDir: process.env.XDG_RUNTIME_DIR ?? null,
+      hint: 'systemd makes one at each login on ubuntu, so log in there; or have one that stays, with: loginctl enable-linger',
+    },
+  );
 };
 
 const throwNoKeeper = (input: { skill: string }): never => {

@@ -89,6 +89,6 @@ exports[`roles.mech.notices.acceptance given: [case3] a disk that takes no write
    ├─ skill = skill://repo=.this/role=any/skill=tide.wait
    ├─ dir = <home>/.rhachet/ledger
    ├─ cause = EACCES: permission denied, open '<home>/.rhachet/ledger/<day>.jsonl'
-   └─ solve = make that dir one you may write in; the next record lands as usual
+   └─ solve = make that dir one you may write in, and the next record lands as usual
 "
 `;

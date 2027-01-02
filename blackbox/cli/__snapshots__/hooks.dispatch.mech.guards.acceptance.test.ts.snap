@@ -220,10 +220,10 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case8] a cron whose skill
 exports[`hooks.dispatch.mech.guards.acceptance given: [case9] a guard over every tool, in a shell with no runtime dir when: [t0] it is quarantined there then: each call is denied, by the marker on disk 1`] = `
 "⚡ roles mech quarantine set --mode apply
    └─ skill://repo=.this/role=any/skill=guard.reef
+      ├─ reason = the reef moved
+      ├─ quarantined by = a person, by hand
       ├─ on every trigg · in <tree>
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ reason = the reef moved
-      ├─ set by = a person, by hand
       └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --mode apply
 "
@@ -237,12 +237,12 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case9] a guard over every
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it is quarantined
 ✋ ConstraintError: guard.reef is quarantined
+   ├─ reason = the reef moved
+   ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ skill = skill://repo=.this/role=any/skill=guard.reef
    ├─ trigg = hook://brain.onTool
    ├─ tree = <tree>
-   ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = brain.hooks.dispatch · this invocation never started
-   ├─ reason = the reef moved
    └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --mode apply
 🪝 what still passes, as a call by itself; no mend of it is open
@@ -266,10 +266,10 @@ exports[`hooks.dispatch.mech.guards.acceptance given: [case9] a guard over every
    ├─ scope = tree, <tree>
    ├─ 1 quarantined
    └─ skill://repo=.this/role=any/skill=guard.reef
+      ├─ reason = the reef moved
+      ├─ quarantined by = a person, by hand
       ├─ on every trigg · in <tree>
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ reason = the reef moved
-      ├─ set by = a person, by hand
       ├─ refused = 3 calls since
       └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --mode apply

@@ -18,8 +18,8 @@ const ACTOR_ENTRY_KEYS = ['slug', 'brain', 'roles'];
  *        actor ref and role delta refusals already do
  *
  * .note = 2 edits allowed, past the shared `getAllNamesWithinEditDistance` rule (1 edit for a
- *   5-letter name): a transposition like `brian` costs 2, and the three keys sit 4+ edits from
- *   each other, so a 2-edit match names exactly one of them
+ *   5-letter name): the three keys sit 4+ edits from each other, so a 2-edit match names exactly
+ *   one of them
  */
 const asActorEntryKeyHint = (input: { keyUnknown: string }): string => {
   const list = ACTOR_ENTRY_KEYS.map((key) => `\`${key}\``).join(', ');

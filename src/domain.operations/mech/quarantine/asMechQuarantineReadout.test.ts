@@ -12,6 +12,7 @@ describe('asMechQuarantineReadout', () => {
         nodes: [
           asMechQuarantineReadout({
             seen: { kind: 'unnamed', marker: '/a/tree/.quarantine/x' },
+            tree: '/a/tree',
             now: asIsoTimeStamp('2026-12-29T14:00:00.000Z'),
           }),
         ],

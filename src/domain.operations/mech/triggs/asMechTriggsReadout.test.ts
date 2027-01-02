@@ -33,7 +33,12 @@ const seenAlive = (sinces: (IsoTimeStamp | null)[]): MechTriggSeen => ({
 const asText = (seen: MechTriggSeen[]): string =>
   asClockTimesMasked(
     asTreeNodeLines({
-      nodes: asMechTriggsReadout({ address: ADDRESS, seen, now: NOW }),
+      nodes: asMechTriggsReadout({
+        address: ADDRESS,
+        seen,
+        tree: '/a/tree',
+        now: NOW,
+      }),
       indent: '',
     }).join('\n'),
   );

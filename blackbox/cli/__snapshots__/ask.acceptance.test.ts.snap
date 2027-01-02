@@ -45,7 +45,11 @@ exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is r
 ✋ ConstraintError: no role named "badrole" found in any registry
 
 {
-  "slug": "badrole"
+  "hint": "use the slug of one of these roles, with no repo before it",
+  "slug": "badrole",
+  "roles": [
+    ".this/any"
+  ]
 }
 
 [args] ask,--role,badrole,--ask,hi
@@ -141,6 +145,7 @@ exports[`rhachet list | readme given: [case1] a repo with a registry when: [t6] 
 exports[`rhachet list | readme given: [case1] a repo with a registry when: [t7] list --role any then: exits with status 0, and its text matches its snapshot 1`] = `
 "
 📖 any
+   └─ no skill is declared by name · those in a dir that it links are in .agent/
 
 "
 `;
@@ -150,7 +155,11 @@ exports[`rhachet list | readme given: [case1] a repo with a registry when: [t8] 
 ✋ ConstraintError: no role named "notreal" found in any registry
 
 {
-  "slug": "notreal"
+  "hint": "use the slug of one of these roles, with no repo before it",
+  "slug": "notreal",
+  "roles": [
+    ".this/any"
+  ]
 }
 
 [args] list,--role,notreal

@@ -36,6 +36,8 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 "
 `;
 
+exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: a person who types one at a terminal is told how 1`] = `"ℹ type the event, then ctrl-d · or pipe it in"`;
+
 exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t2] events come that it isn’t for, or that are not whole then: each refusal says why, and is on record: bad-time 1`] = `
 "
 ✋ ConstraintError: the occurredAt of this event is no moment

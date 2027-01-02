@@ -505,6 +505,14 @@ describe('mech.gate record', () => {
         const slugs = gate.getAllRecords().flatMap((record) => [record.slug]);
         expect(new Set(slugs).size).toEqual(41);
       });
+      then('none used more cpu than it had time for', () => {
+        // one process has one core at most. a clock that is set once it has begun says it had more, where the box is busy
+        const over = gate.getAllRecords().flatMap((record) => {
+          const { wall, cpu } = reportOf(record).used.time;
+          return msOf(cpu) > msOf(wall) + 1 ? [{ wall, cpu }] : [];
+        });
+        expect(over).toEqual([]);
+      });
       then('none is lost as its file is closed under them', async () => {
         const day = now().slice(0, 10);
         const open = join(gate.ledger, `${day}.jsonl`);

@@ -11,7 +11,6 @@ import { assertRegistryRolesSound } from './assertRegistryRolesSound';
 const BASH = '#!/usr/bin/env bash\n';
 const BOOT = 'budget:\n  tokens: 5000\nskills:\n  say: []\n';
 const EVERY_HOUR = 'rhx get cron://PT1H --output echo';
-const rhachet = { version: '1.0.0' };
 
 describe('assertRegistryRolesSound (integration)', () => {
   given('[case1] a package whose roles are sound', () => {
@@ -37,7 +36,6 @@ describe('assertRegistryRolesSound (integration)', () => {
         () => {
           assertRegistryRolesSound({
             registry: genSampleRegistryOfPackage({ dir, roles: [role] }),
-            rhachet,
           });
         },
       );
@@ -127,7 +125,7 @@ describe('assertRegistryRolesSound (integration)', () => {
 
       then('all ten are named at once, by role and by place', async () => {
         const error = await getError(async () =>
-          assertRegistryRolesSound({ registry, rhachet }),
+          assertRegistryRolesSound({ registry }),
         );
         expect(error).toBeInstanceOf(ConstraintError);
         expect(error.message).toContain('10 faults in 3 roles');

@@ -304,6 +304,10 @@ describe('asRoleMechsReadout', () => {
     expect(text).toContain(
       'skill=tide.log · taken away, since its role declares it no more',
     );
+
+    // its reason is below what it took, and it is not told a second time
+    expect(text).toContain('reason = this box is on battery');
+    expect(text).not.toContain('is forbidden here');
   });
   for (const { description, of } of CASES)
     test(description, () => {

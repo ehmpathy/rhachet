@@ -6,8 +6,8 @@ import type { MechYaml } from './asMechYamlOfText';
  * .what = what to say of a key that its group does not take
  * .why = a key that is dropped with no word is a limit someone believes in and does not have
  *
- * .note = in a file that rhachet wrote, the likely cause is a later version than the one here, so
- *   that version is named (`[i015]`)
+ * .note = in a file that rhachet wrote, a key that is near none we know is likely of a later version than the one
+ *   here, so that version is named (`[i015]`)
  */
 export const asLackOfMechYamlKey = (input: {
   key: string;
@@ -23,12 +23,14 @@ export const asLackOfMechYamlKey = (input: {
     (one) => `\`${one}\``,
   ).join(', ')}`;
 
-  // a file that a build wrote has no one to mend it by hand
-  if (generator)
-    return `${lack}. rhachet ${generator} wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it`;
   const nested = asNestedOrNull({ key, keys });
   if (nested) return `${lack}. write it as \`${nested}\``;
-  return near ? `${lack}. did you mean \`${near}\`?` : lack;
+
+  // a typo in a role's own source is in the file its build wrote too, so a name that is near is told first
+  if (near) return `${lack}. did you mean \`${near}\`?`;
+  return generator
+    ? `${lack}. rhachet ${generator} wrote this file, and where that is later than the one here, \`rhx upgrade\` gets one that reads it`
+    : lack;
 };
 
 /** a report says `iron.ram.size`, so a key with a dot in it is likely that one, as the report has it */

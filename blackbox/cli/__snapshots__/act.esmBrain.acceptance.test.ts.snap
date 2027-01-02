@@ -5,7 +5,9 @@ exports[`rhachet act — esm-only brain load (#429) given: [case1] repo with a g
 ✋ ConstraintError: no role named "any" found in any registry
 
 {
-  "slug": "any"
+  "hint": "use the slug of one of these roles, with no repo before it",
+  "slug": "any",
+  "roles": []
 }
 
 [args] act,--config,esm-config.mjs,--role,any,--skill,say-hello

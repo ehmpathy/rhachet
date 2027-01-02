@@ -38,7 +38,6 @@ import { getAllSkillsOfRegistry } from './getAllSkillsOfRegistry';
  */
 export const findRolesWithMechManifestFaults = (input: {
   registry: RoleRegistry;
-  rhachet: { version: string };
 }): RoleReleaseFault[] => {
   const { registry } = input;
   const skills = getAllSkillsOfRegistry({ registry });
@@ -49,7 +48,9 @@ export const findRolesWithMechManifestFaults = (input: {
     ...asRoleMechManifestOfYaml({
       text: asYamlOfRoleMechManifest({
         manifest: role.mech ?? {},
-        rhachet: input.rhachet,
+
+        // the rhachet that writes it is the one that reads it, so no fault is ever of a later one
+        rhachet: null,
       }),
       file: 'mech.yml',
       owner: 'here',

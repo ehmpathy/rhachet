@@ -16,14 +16,13 @@ import { findRolesWithPlainHooks } from './findRolesWithPlainHooks';
  */
 export const assertRegistryRolesSound = (input: {
   registry: RoleRegistry;
-  rhachet: { version: string };
 }): void => {
   const { registry } = input;
   const hooksPlain = findRolesWithPlainHooks({ registry });
   const faults = [
     ...findRolesWithBootFaults({ registry }),
     ...hooksPlain,
-    ...findRolesWithMechManifestFaults(input).flatMap((fault) => {
+    ...findRolesWithMechManifestFaults({ registry }).flatMap((fault) => {
       // a hook that is no single call is told once, by the check that says how to mend it
       const isToldAlready = hooksPlain.some(
         ({ role, place }) => role === fault.role && place === fault.place,

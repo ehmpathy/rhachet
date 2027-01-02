@@ -16,9 +16,11 @@ exports[`init role delta → a delta actor with a live clone (acceptance) given:
    ├─ ehmpathy/mechanic
    └─ .this/any
 
-🪝 hooks that claude has no such moment for yet
-   └─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
-      └─ it asks for \`when: after\`, and runs before the tool; an exit 2 of it blocks the call
+🪝 hooks that do not run at the moment they ask for
+   ├─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+   │  ├─ it asks for \`when: after\`, and runs before the tool
+   │  └─ so an exit 2 of it blocks the call
+   └─ naught to do here, since rhachet itself has no such moment for claude yet
 
 🪝 apply hooks to brains...
 

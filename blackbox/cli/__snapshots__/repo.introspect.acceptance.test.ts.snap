@@ -433,7 +433,7 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
 ✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
    └─ surfer
       └─ mech.triggs.cron[cron://PT1H · rhx tide.guard]
-         └─ \`retry\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`. rhachet <version> wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
+         └─ \`retry\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`
 
 {
   "registry": "surfschool",
@@ -547,7 +547,7 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
 ✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
    └─ surfer
       └─ mech.skills.tide.guard.budget.tmie
-         └─ \`tmie\` is no key of a budget. it takes \`time\`, \`iron\`, \`proc\`, \`reason\`. rhachet <version> wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
+         └─ \`tmie\` is no key of a budget. it takes \`time\`, \`iron\`, \`proc\`, \`reason\`. did you mean \`time\`?
 
 {
   "registry": "surfschool",
@@ -585,7 +585,7 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
 ✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
    └─ surfer
       └─ mech.budget.sum.time.idle
-         └─ \`idle\` is no key of \`time\`. it takes \`wall\`, \`cpu\`. rhachet <version> wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
+         └─ \`idle\` is no key of \`time\`. it takes \`wall\`, \`cpu\`
 
 {
   "registry": "surfschool",

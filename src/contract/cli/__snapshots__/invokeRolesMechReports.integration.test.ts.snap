@@ -948,10 +948,10 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    ├─ span = 24h, since <time>
    ├─ 1 quarantined
    │  └─ skill://repo=surfschool/role=surfer/skill=wax.board
+   │     ├─ reason = it thrashes the disk
+   │     ├─ quarantined by = a person, by hand
    │     ├─ on cron://PT1H · in <tree>
    │     ├─ since <time> · <age> ago
-   │     ├─ reason = it thrashes the disk
-   │     ├─ set by = a person, by hand
    │     ├─ fix in = rhachet-roles-surfschool
    │     └─ once its reason is gone, lift it with
    │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
@@ -975,10 +975,10 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    ├─ span = 24h, since <time>
    ├─ 1 quarantined
    │  └─ skill://repo=surfschool/role=surfer/skill=wax.board
+   │     ├─ reason = it thrashes the disk
+   │     ├─ quarantined by = a person, by hand
    │     ├─ on cron://PT1H · in <tree>
    │     ├─ since <time> · <age> ago
-   │     ├─ reason = it thrashes the disk
-   │     ├─ set by = a person, by hand
    │     ├─ fix in = rhachet-roles-surfschool
    │     └─ once its reason is gone, lift it with
    │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
@@ -1199,6 +1199,16 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    ├─ invoked by = a person
    └─ what it wrote = none to show
       └─ it never began, so it wrote naught"
+`;
+
+exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: for one that left processes, which those were 1`] = `
+"⚡ roles mech ledger --invocation a-call-2
+   ├─ <time> · skill://repo=surfschool/role=surfer/skill=wax.board · call · cpu 0.5s · wall 2s · ram MiB 40 · depth TASK 3
+   ├─ tree = /a/peer
+   ├─ invoked by = a person
+   ├─ it left = bash tide.watch.sh, node tide.serve.js
+   └─ what it wrote = none to show
+      └─ its words went to whoever ran it, and no copy is kept of a call's or a hook's"
 `;
 
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t3] one invocation is asked for by its name then: its record, and why its words are not there 1`] = `

@@ -11,7 +11,11 @@ exports[`invokeAsk (integration) given: [case1] a program with a role and a brai
 "✋ ConstraintError: no role named "badrole" found in any registry
 
 {
-  "slug": "badrole"
+  "slug": "badrole",
+  "roles": [
+    "echo/echoer"
+  ],
+  "hint": "use the slug of one of these roles, with no repo before it"
 }"
 `;
 

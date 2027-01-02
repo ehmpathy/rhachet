@@ -284,15 +284,15 @@ exports[`roles.mech.walks.acceptance given: [case2] a guard that hangs, and the 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it is quarantined
 ✋ ConstraintError: guard.reef is quarantined
-   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
-   ├─ trigg = hook://brain.onTool
-   ├─ tree = <tree>
-   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
-   ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ reason = 3 strikes in 1h
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
    │  ├─ __TIMESTAMP__ · <span> of time.wall PT1S
    │  └─ __TIMESTAMP__ · <span> of time.wall PT1S
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=guard.reef
+   ├─ trigg = hook://brain.onTool
+   ├─ tree = <tree>
+   ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
    └─ once its reason is gone, lift it with
@@ -765,10 +765,10 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
 "$ rhx roles mech quarantine set --skill tide.log --trigg cron://PT1M --reason 'the buoy is down' --mode apply
 ⚡ roles mech quarantine set --mode apply
    └─ skill://repo=.this/role=any/skill=tide.log
+      ├─ reason = the buoy is down
+      ├─ quarantined by = a person, by hand
       ├─ on cron://PT1M · in <tree>
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ reason = the buoy is down
-      ├─ set by = a person, by hand
       └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://PT1M --mode apply
 
@@ -783,10 +783,10 @@ exports[`roles.mech.walks.acceptance given: [case6] a skill by the clock, each m
    └─ runs
       └─ skill://repo=.this/role=any/skill=tide.log · quarantined · last refused, <age> ago
          └─ its quarantine
+            ├─ reason = the buoy is down
+            ├─ quarantined by = a person, by hand
             ├─ on cron://PT1M · in <tree>
             ├─ since __TIMESTAMP__ · <age> ago
-            ├─ reason = the buoy is down
-            ├─ set by = a person, by hand
             ├─ refused = 1 call since
             └─ once its reason is gone, lift it with
                └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.log --trigg cron://PT1M --mode apply
@@ -1096,7 +1096,7 @@ exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read,
 
 exports[`roles.mech.walks.acceptance given: [case9] a file that no one can read, and a dir that none may write in when: [t5] it may be again, and claude ends its turn then: it exits 0, and says what to do next 1`] = `
 "[claude ends its turn]
-{"systemMessage":"💥 MalfunctionError: a strike of wave.count could not be written\\n   ├─ skill = skill://repo=.this/role=any/skill=wave.count\\n   ├─ dir = <tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine\\n   ├─ cause = EACCES: permission denied, mkdir '<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine'\\n   └─ solve = make that dir one you may write in; the next strike lands as usual\\n"}
+{"systemMessage":"💥 MalfunctionError: a strike of wave.count could not be written\\n   ├─ skill = skill://repo=.this/role=any/skill=wave.count\\n   ├─ dir = <tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine\\n   ├─ cause = EACCES: permission denied, mkdir '<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine'\\n   └─ solve = make that dir one you may write in, and the next strike lands as usual\\n"}
 (exit 0)"
 `;
 
@@ -1106,12 +1106,12 @@ exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person
 🪨 run solid skill repo=.this/role=any/skill=wave.count
 
 ✋ ConstraintError: wave.count is quarantined
+   ├─ reason = it counts twice
+   ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ skill = skill://repo=.this/role=any/skill=wave.count
    ├─ trigg = call
    ├─ scope = grove, every worktree on this box
-   ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
-   ├─ reason = it counts twice
    └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply
 
@@ -1170,10 +1170,10 @@ exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person
 exports[`roles.mech.walks.acceptance given: [case10] two worktrees of one person when: [t0] in the first, they quarantine a skill across the grove then: it is set, and says how far it goes 1`] = `
 "⚡ roles mech quarantine set --mode apply
    └─ skill://repo=.this/role=any/skill=wave.count
+      ├─ reason = it counts twice
+      ├─ quarantined by = a person, by hand
       ├─ on call · across the grove
       ├─ since __TIMESTAMP__ · <age> ago
-      ├─ reason = it counts twice
-      ├─ set by = a person, by hand
       └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --scope grove --mode apply
 "

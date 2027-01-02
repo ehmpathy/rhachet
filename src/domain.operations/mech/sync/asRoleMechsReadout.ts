@@ -83,8 +83,11 @@ const asUnitNodes = (input: {
   const told = units.steps
     .filter((step) => !leftOut.includes(asTriggOfStep(step).kind))
     .flatMap((step) => {
-      const text = asStepTextOrNull({ step, git, bans });
-      return text === null ? [] : [{ of: asTriggOfStep(step), text }];
+      const ban = asBanOfStepOrNull({ step, bans });
+      const text = ban
+        ? 'taken away, since .agent/budget.mech.yml forbids it here'
+        : asStepTextOrNull({ step, git });
+      return text === null ? [] : [{ of: asTriggOfStep(step), text, ban }];
     });
   const addresses = [...new Set(told.flatMap(({ of }) => [of.trigg]))];
   const stayed = units.steps.filter(
@@ -96,7 +99,12 @@ const asUnitNodes = (input: {
         text: address,
         below: told
           .filter(({ of }) => of.trigg === address)
-          .flatMap(({ of, text }) => [`${of.skill} · ${text}`]),
+          .flatMap(({ of, text, ban }) => [
+            {
+              text: `${of.skill} · ${text}`,
+              below: ban ? [`reason = ${ban.reason}`] : [],
+            },
+          ]),
       },
     ]),
     ...(stayed > 0
@@ -116,34 +124,42 @@ const asUnitNodes = (input: {
   ];
 };
 
+/**
+ * .what = the ban that took a trigg away; null where it is not a ban that did
+ * .why = a role may still declare what the repo forbids, so the ban is the reason and the role is not
+ */
+const asBanOfStepOrNull = (input: {
+  step: MechTriggStep;
+  bans: MechChoicesOfRepo['bans'];
+}): MechChoicesOfRepo['bans'][number] | null => {
+  const { step, bans } = input;
+  if (step.word !== 'go' || step.sight.word === 'uncarried') return null;
+  const { trigg, skill } = step.installed;
+  return (
+    bans.find(
+      (ban) =>
+        ban.trigg === trigg &&
+        ban.invokes.some((invoke) => isInvokeOfSkill({ invoke, skill })),
+    ) ?? null
+  );
+};
+
+const isInvokeOfSkill = (input: { invoke: string; skill: string }): boolean =>
+  asCallOfInvoke({ invoke: input.invoke }).call?.skill ===
+  asMechName({ address: input.skill });
+
 const asStepTextOrNull = (input: {
   step: MechTriggStep;
   git: RoleMechsSynced['git'];
-  bans: MechChoicesOfRepo['bans'];
 }): string | null => {
-  const { step, git, bans } = input;
+  const { step, git } = input;
   if (step.word === 'add') return 'installed';
   if (step.word === 'rewrite')
     return `written anew, since ${step.anew.flatMap((hash) => [ANEW_TEXTS[hash]]).join(' and ')}`;
-  if (step.word === 'go') {
-    if (step.sight.word === 'uncarried')
-      return 'taken away, since no one here has its role';
-
-    // a role may still declare what the repo forbids, so the ban is the reason and the role is not
-    const { trigg, skill } = step.installed;
-    const isForbidden = bans.some(
-      (ban) =>
-        ban.trigg === trigg &&
-        ban.invokes.some(
-          (invoke) =>
-            asCallOfInvoke({ invoke }).call?.skill ===
-            asMechName({ address: skill }),
-        ),
-    );
-    return isForbidden
-      ? 'taken away, since .agent/budget.mech.yml forbids it here'
+  if (step.word === 'go')
+    return step.sight.word === 'uncarried'
+      ? 'taken away, since no one here has its role'
       : 'taken away, since its role declares it no more';
-  }
   if (step.word === 'wait')
     return git
       ? `not installed yet, since git is amid a ${git}`
@@ -244,17 +260,36 @@ const asLackNodes = (input: { units: MechUnitsSynced | null }): TreeNode[] => {
 /** how many of one role's are named one by one */
 const NAMED_MOST = 3;
 
-/** what the repo's own files do to roles that said naught of it */
-const asChoiceNodes = (input: Pick<RoleMechsSynced, 'choices'>): TreeNode[] => {
+/** what the repo's own files do to roles that said naught of it; a ban that was told above, by what it took, is not told twice */
+const asChoiceNodes = (
+  input: Pick<RoleMechsSynced, 'choices' | 'units' | 'kinds'>,
+): TreeNode[] => {
   if (!input.choices) return [];
   const { bans, packages, unbudgeted, cpuPastReach } = input.choices;
+  const { units, kinds } = input;
+  const taken = (units?.lack === null ? units.steps : []).flatMap((step) => {
+    const ban = asBanOfStepOrNull({ step, bans });
+    const { kind, skill } = asTriggOfStep(step);
+    return ban && !kinds.leftOut.includes(kind) ? [{ ban, skill }] : [];
+  });
   return [
-    ...bans.flatMap(({ trigg, reason, invokes }) => [
-      {
-        text: `${trigg} is forbidden here · ${invokes.length} left out`,
-        below: [`reason = ${reason}`, ...invokes],
-      },
-    ]),
+    ...bans.flatMap((ban): TreeNode[] => {
+      const left = ban.invokes.filter(
+        (invoke) =>
+          !taken.some(
+            (one) =>
+              one.ban === ban && isInvokeOfSkill({ invoke, skill: one.skill }),
+          ),
+      );
+      return left.length === 0
+        ? []
+        : [
+            {
+              text: `${ban.trigg} is forbidden here · ${left.length} left out`,
+              below: [`reason = ${ban.reason}`, ...left],
+            },
+          ];
+    }),
     ...(packages === 'reached'
       ? [
           'the budget in .agent/budget.mech.yml reaches every skill here · rhx roles mech cost says what each one uses beside it',

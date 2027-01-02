@@ -33,7 +33,17 @@ export const invokeList = (
           ...Object.keys(role.skills.solid ?? {}),
           ...Object.keys(role.skills.rigid ?? {}),
         ];
-        return printTree({ head: role.slug, nodes });
+
+        // most roles link a dir of skills, and those are found by a walk of .agent/ alone
+        return printTree({
+          head: role.slug,
+          nodes:
+            nodes.length > 0
+              ? nodes
+              : [
+                  'no skill is declared by name · those in a dir that it links are in .agent/',
+                ],
+        });
       }
 
       // list roles for a specific repo

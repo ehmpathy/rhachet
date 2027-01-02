@@ -664,7 +664,7 @@ exports[`rhachet roles cost given: [case18] a boot asked of where no repo is whe
 `;
 
 exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone when: [t0] roles boot cost --repo .this --role any then: the report renders as snapshotted — on STDOUT: stdout-boot-cost 1`] = `
-"🧢 roles cost --repo .this --role any
+"🧢 roles boot cost --repo .this --role any
    ├─ tokens  = 366 (full emitted payload, o200k_base)
    ├─ budget  = none declared — this boot is uncapped
    ├─ batches = 4 say · 0 ref
@@ -700,7 +700,7 @@ exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone 
 ✋ ConstraintError: --when requires --all
 
 {
-  "hint": "run \`roles cost --all --when hook.onStop\`",
+  "hint": "run \`roles boot cost --all --when hook.onStop\`",
   "when": "hook.onStop"
 }
 
@@ -710,7 +710,7 @@ exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone 
 `;
 
 exports[`rhachet roles cost given: [case19] \`roles boot cost\`, the boot alone when: [t3] the role has no resources then: the report renders as snapshotted — on STDOUT: stdout-boot-cost-empty 1`] = `
-"🧢 roles cost --repo .this --role empty
+"🧢 roles boot cost --repo .this --role empty
    └─ 🟡 no resources found — this boot emits naught
 
 "

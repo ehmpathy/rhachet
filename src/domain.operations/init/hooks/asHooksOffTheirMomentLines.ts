@@ -14,27 +14,36 @@ export const asHooksOffTheirMomentLines = (input: {
 }): string[] => {
   const hooks = input.roles.flatMap((role) =>
     asBrainHooksOfRole({ role }).flatMap((hook) => {
-      const moment = asMomentInstead(hook);
+      const below = asMomentInstead(hook);
       const text = `${role.repo}/${role.slug} · ${hook.command}`;
-      return moment ? [{ text, below: [moment] }] : [];
+      return below.length > 0 ? [{ text, below }] : [];
     }),
   );
   if (hooks.length === 0) return [];
   return [
-    '🪝 hooks that claude has no such moment for yet',
-    ...asTreeNodeLines({ nodes: hooks, indent: '   ' }),
+    '🪝 hooks that do not run at the moment they ask for',
+    ...asTreeNodeLines({
+      nodes: [
+        ...hooks,
+        'naught to do here, since rhachet itself has no such moment for claude yet',
+      ],
+      indent: '   ',
+    }),
   ];
 };
 
-/** what it asks for, and when it runs in fact; null for a hook that runs at its own moment */
+/** what it asks for, and when it runs in fact; none for a hook that runs at its own moment */
 const asMomentInstead = (
   hook: ReturnType<typeof asBrainHooksOfRole>[number],
-): string | null => {
+): string[] => {
   if (hook.event === 'onTool' && hook.filter?.when === 'after')
-    return 'it asks for `when: after`, and runs before the tool; an exit 2 of it blocks the call';
-  if (hook.event !== 'onBoot' || !hook.filter) return null;
+    return [
+      'it asks for `when: after`, and runs before the tool',
+      'so an exit 2 of it blocks the call',
+    ];
+  if (hook.event !== 'onBoot' || !hook.filter) return [];
   const words = getAllBootWordsOfHookFilter({ what: hook.filter.what });
   return words.length === 1 && words[0] === 'PreCompact'
-    ? 'it asks for `PreCompact` alone, and never runs'
-    : null;
+    ? ['it asks for `PreCompact` alone, and never runs']
+    : [];
 };

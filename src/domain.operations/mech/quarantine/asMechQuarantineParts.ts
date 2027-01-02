@@ -14,11 +14,14 @@ import type { MechQuarantineNamed } from './getAllMechQuarantinesSeen';
 
 /**
  * .what = the branches of a quarantine, by what each tells
- * .why = a readout opens with whom it reaches, and a notice with why it is there. each puts the same parts in its own
- *   order, so neither has to find one by the words it prints, or by where it was
+ * .why = a readout ends on the lift, and a notice on the cost to cut. each puts the same parts in its own words, so
+ *   neither has to find one by the words it prints, or by where it was
  */
 export const asMechQuarantineParts = (input: {
   seen: MechQuarantineNamed;
+
+  /** the worktree it is read in: the lift of one that binds another is run there */
+  tree: string;
   now: IsoTimeStamp;
 }): {
   name: string;
@@ -34,6 +37,11 @@ export const asMechQuarantineParts = (input: {
 } => {
   const { seen, now } = input;
   const { reach, call, order, refused, liftedBefore, home, snooze } = seen;
+  const lift = asMechQuarantineLiftNode({
+    reach,
+    reason: order ? 'known' : 'unread',
+  });
+  const isOfPeer = reach.tree !== null && reach.tree !== input.tree;
   return {
     name: reach.skill ?? 'every skill',
     whom: asMechReachText({ reach }),
@@ -61,10 +69,7 @@ export const asMechQuarantineParts = (input: {
       ...(snooze ? asMechQuarantineSnoozeNodes({ snooze }) : []),
       ...(home?.kind === 'package' ? [`fix in = ${home.from}`] : []),
     ],
-    lift: asMechQuarantineLiftNode({
-      reach,
-      reason: order ? 'known' : 'unread',
-    }),
+    lift: isOfPeer ? { ...lift, text: `in that worktree, ${lift.text}` } : lift,
   };
 };
 

@@ -183,14 +183,12 @@ describe('shell dispatch', () => {
 
       then('the alias and the long form emit ONE identical render', () => {
         // the alias splices the group back in, so it declares no second contract
-        // .note = the skills' half ends at the second it is asked, so the two are read past that
+        // .note = the skills' half names the second it is asked at, so that alone is masked
+        const asTimeless = (text: string): string =>
+          text.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>');
         expect(resultAlias.stdout).toContain('⚡ roles mech cost');
-        // the tokens' half is stable, so it is the same to the byte; the mech half is masked below
-        expect(resultAlias.stdout.split('⚡ roles mech cost')[0]).toEqual(
-          resultLong.stdout.split('⚡ roles mech cost')[0],
-        );
-        expect(asSnapshotSafe(resultAlias.stdout)).toEqual(
-          asSnapshotSafe(resultLong.stdout),
+        expect(asTimeless(resultAlias.stdout)).toEqual(
+          asTimeless(resultLong.stdout),
         );
       });
     });

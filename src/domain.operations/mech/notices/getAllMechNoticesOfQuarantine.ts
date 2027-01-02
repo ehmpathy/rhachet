@@ -49,7 +49,11 @@ export const getAllMechNoticesOfQuarantine = (
           whose: { kind: 'everyone' },
           said: {
             kind: 'node',
-            node: asMechQuarantineReadout({ seen, now: look.now }),
+            node: asMechQuarantineReadout({
+              seen,
+              tree: look.places.tree.tree,
+              now: look.now,
+            }),
           },
         },
       ];
@@ -128,7 +132,11 @@ const asNode = (
 ): TreeNode => {
   const { seen, sort } = input;
   const { reach, order, home } = seen;
-  const parts = asMechQuarantineParts({ seen, now: look.now });
+  const parts = asMechQuarantineParts({
+    seen,
+    tree: look.places.tree.tree,
+    now: look.now,
+  });
 
   // one that strikes set has a cost to cut, by the last of them. what someone chose has naught to mend
   const strikes =
