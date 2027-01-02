@@ -50,14 +50,14 @@ const invoke = (input: {
   dir: string;
   home: string;
   args: string[];
-  stubPath?: string;
+  stubPath: string | null;
 }) =>
   invokeRhachetCliBinary({
     args: input.args,
     cwd: input.dir,
     env: {
       HOME: input.home,
-      ...(input.stubPath ? { PATH: input.stubPath } : {}),
+      ...(input.stubPath === null ? {} : { PATH: input.stubPath }),
     },
     logOnError: false,
   });
@@ -75,8 +75,14 @@ const setupInitedRepo = (input: {
     dir: input.dir,
     home: input.home,
     args: ['init', '--hooks', '--roles', ...input.roles],
+    stubPath: null,
   });
-  expect(init.status).toEqual(0);
+
+  // a red init shows what the cli said, since the run logs no error of its own
+  expect({ status: init.status, stderr: init.status === 0 ? '' : init.stderr }).toEqual({
+    status: 0,
+    stderr: '',
+  });
 };
 
 /**
@@ -85,6 +91,7 @@ const setupInitedRepo = (input: {
  */
 const setFileWithStaleHooks = (input: { dir: string }): { text: string } => {
   const path = join(input.dir, SETTINGS_REL);
+  // the file is one this test wrote, so its shape is known; the cast names it
   const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
   const hooks = settings.hooks ?? {};
   hooks.SessionStart = [
@@ -164,6 +171,7 @@ const setFileWithStaleManifest = (input: { dir: string }): void => {
     ].join('\n'),
   );
   const path = join(input.dir, SETTINGS_REL);
+  // the file is one this test wrote, so its shape is known; the cast names it
   const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
   const hooks = settings.hooks ?? {};
   hooks.SessionStart = [
@@ -294,7 +302,8 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
     const scene = useBeforeAll(async () => {
       setupInitedRepo({ dir, home, roles: ['mechanic', 'driver'] });
       const path = join(dir, SETTINGS_REL);
-      const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
+      // the file is one this test wrote, so its shape is known; the cast names it
+  const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
       const hooks = settings.hooks ?? {};
       hooks.Stop = [
         ...(hooks.Stop ?? []),

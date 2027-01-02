@@ -64,7 +64,7 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
       isPathUnder({ path: leak.path, dir: homeReal }) &&
       !isPathUnder({ path: leak.path, dir: repoReal }),
   );
-  // a settings leak keeps its hint; a manifest leak also names the manifest row to drop
+  // a settings leak keeps its hint; a manifest leak also names the manifest rule to drop
   const isFromManifest = leaks.some((leak) => leak.isOfManifest);
   const message = 'a clone would load hooks from roles it is not enrolled in';
   const metadata = {
