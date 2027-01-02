@@ -157,9 +157,9 @@ const setActorSettingsRepoWithinLock = async (input: {
 
   // the repo actor's file passes through whole, so a hook of a role no link names would stay in it
   //   and refuse every clone: drop it here, and say so. a hook with no author stays
-  const settingsNarrowedByAuthor =
+  const dropOfSettings =
     isRepoActor && hooksOfLinkedRoles === null
-      ? setRepoActorSettingsWithoutRolesNotLinked({
+      ? getRepoActorSettingsWithoutRolesNotLinked({
           settings: settingsNarrowedByRoles,
           repoPath,
           fileRel: asFileRelOfBrainDirFile({
@@ -168,7 +168,8 @@ const setActorSettingsRepoWithinLock = async (input: {
             filename: CLAUDE_SETTINGS_FILENAMES.repo,
           }),
         })
-      : settingsNarrowedByRoles;
+      : { settings: settingsNarrowedByRoles, line: null };
+  const settingsNarrowedByAuthor = dropOfSettings.settings;
 
   // narrow the repo actor's dispatch manifest to this actor's roles, written before the
   //   settings that name it; the actor's dispatchers then name its own manifest
@@ -209,21 +210,25 @@ const setActorSettingsRepoWithinLock = async (input: {
     to: dirname(actorBrainDir),
   });
 
+  // say the drop of the settings once it has landed in the file
+  if (dropOfSettings.line) console.error(dropOfSettings.line);
+
   return {
     configPath: join(actorBrainDir, CLAUDE_SETTINGS_FILENAMES.repo),
   };
 };
 
 /**
- * .what = the repo actor's settings, less each hook of a role no link names, with one line on stderr
+ * .what = the repo actor's settings, less each hook of a role no link names, and the receipt line
  * .why = a tracked file may name hooks this tree never linked; the writer that enroll and init both
- *   call rewrites the file whole just after, so the drop lands in it, and the first run to drop says it
+ *   call rewrites the file whole, so the drop lands in it. the line is said after that write, so a
+ *   failure between the cut and the write never leaves a receipt for a drop that did not land
  */
-const setRepoActorSettingsWithoutRolesNotLinked = (input: {
+const getRepoActorSettingsWithoutRolesNotLinked = (input: {
   settings: ClaudeCodeSettings;
   repoPath: string;
   fileRel: string;
-}): ClaudeCodeSettings => {
+}): { settings: ClaudeCodeSettings; line: string | null } => {
   const rolesLinked = getAllRoleTokensLinked({ repoPath: input.repoPath });
   const dropped = asHooksWithoutRolesNotLinked({
     settings: input.settings,
@@ -235,8 +240,7 @@ const setRepoActorSettingsWithoutRolesNotLinked = (input: {
     count: dropped.count,
     fileRel: input.fileRel,
   });
-  if (line) console.error(line);
-  return dropped.settings;
+  return { settings: dropped.settings, line };
 };
 
 /**
