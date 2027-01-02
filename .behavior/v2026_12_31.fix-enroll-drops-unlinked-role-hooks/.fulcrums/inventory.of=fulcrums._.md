@@ -22,3 +22,4 @@
 | F018 | an alterpath cell stays itemized and is not demoed | clean | two-way | open | 70% |
 | F019 | the drop is cut at the seat of the design, and the asks beyond it wait | clean | two-way | open | 75% |
 | F020 | format and lint pass on the acceptance file | clean | two-way | open | 85% |
+| F021 | the vision demo counts the run on main, and the test does not | clean | two-way | open | 75% |

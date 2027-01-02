@@ -11,7 +11,9 @@ export const asHooksDroppedLine = (input: {
   count: number;
   fileRel: string;
 }): string | null => {
+  // naught was dropped, so there is no receipt to print
   if (input.count === 0) return null;
+
   const noun = input.count === 1 ? input.kind.replace(/s$/, '') : input.kind;
   return [
     `ℹ dropped ${input.count} ${noun} of roles not linked`,

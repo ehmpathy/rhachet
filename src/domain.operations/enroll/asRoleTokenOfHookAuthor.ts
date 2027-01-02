@@ -14,6 +14,8 @@ export const asRoleTokenOfHookAuthor = (input: {
     .find((part) => part.startsWith('repo='))
     ?.slice('repo='.length);
   const role = asRoleSlugOfHookAuthor({ author: input.author });
+  // an author that cannot be pinned names no linkable role, so it has no token
   if (!repo || !role) return null;
+
   return `${repo}/${role}`;
 };

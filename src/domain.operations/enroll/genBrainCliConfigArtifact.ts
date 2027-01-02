@@ -14,8 +14,9 @@ import { getAllHooksOfLinkedRolesForClaudeCode } from '@src/domain.operations/in
 import { isRepoSweepArmedByMods } from '@src/domain.operations/mods/isRepoSweepArmedByMods';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 import { getSupportedBrainCommand } from '../brain/getSupportedBrainCommand';
+import { asFileRelOfBrainDirFile } from './asFileRelOfBrainDirFile';
 import { asHooksDroppedLine } from './asHooksDroppedLine';
 import { asHooksWithoutRolesNotLinked } from './asHooksWithoutRolesNotLinked';
 import { asSettingsWithAttributionOff } from './asSettingsWithAttributionOff';
@@ -161,10 +162,11 @@ const setActorSettingsRepoWithinLock = async (input: {
       ? setRepoActorSettingsWithoutRolesNotLinked({
           settings: settingsNarrowedByRoles,
           repoPath,
-          fileRel: relative(
+          fileRel: asFileRelOfBrainDirFile({
             repoPath,
-            join(repoActorBrainDir, CLAUDE_SETTINGS_FILENAMES.repo),
-          ),
+            brainDir: repoActorBrainDir,
+            filename: CLAUDE_SETTINGS_FILENAMES.repo,
+          }),
         })
       : settingsNarrowedByRoles;
 
@@ -298,7 +300,7 @@ const asHooksAuthorless = (input: {
             (entries ?? [])
               .map((entry) => ({
                 ...entry,
-                hooks: entry.hooks.filter((hook) => !hook.author),
+                hooks: (entry.hooks ?? []).filter((hook) => !hook.author),
               }))
               .filter((entry) => entry.hooks.length > 0),
           ] as const,

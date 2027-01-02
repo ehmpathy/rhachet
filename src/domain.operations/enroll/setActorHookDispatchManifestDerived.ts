@@ -78,6 +78,7 @@ export const setActorHookDispatchManifestDerived = async (input: {
   isRepoActor: boolean;
   isArmedByMods: boolean;
 }): Promise<ClaudeCodeSettings> => {
+  // the repo actor keeps its own manifest whole, cut of the rules of roles not linked
   if (input.isRepoActor) {
     await setRepoActorManifestWithoutRolesNotLinked({
       repoPath: input.repoPath,

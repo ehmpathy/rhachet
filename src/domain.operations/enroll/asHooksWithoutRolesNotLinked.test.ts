@@ -2,7 +2,7 @@ import type { ClaudeCodeSettings } from '@src/domain.operations/brains/claudeCod
 
 import { asHooksWithoutRolesNotLinked } from './asHooksWithoutRolesNotLinked';
 
-const hookOf = (input: { author?: string; command: string }) => ({
+const hookOf = (input: { author: string | null; command: string }) => ({
   type: 'command' as const,
   command: input.command,
   ...(input.author ? { author: input.author } : {}),
@@ -20,7 +20,7 @@ describe('asHooksWithoutRolesNotLinked', () => {
             hooks: [
               hookOf({ author: 'repo=bhrain/role=driver', command: 'a' }),
               hookOf({ author: 'repo=bhrain/role=achiever', command: 'b' }),
-              hookOf({ command: 'c' }),
+              hookOf({ author: null, command: 'c' }),
             ],
           },
         ],
@@ -64,7 +64,7 @@ describe('asHooksWithoutRolesNotLinked', () => {
             matcher: '*',
             hooks: [
               hookOf({ author: 'repo=bhrain/role=driver', command: 'a' }),
-              hookOf({ command: 'c' }),
+              hookOf({ author: null, command: 'c' }),
             ],
           },
         ],

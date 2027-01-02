@@ -233,7 +233,9 @@ const getAllManifestLinesOfRoles = (input: {
 const getOneDropTreeOfStderr = (input: { stderr: string }): string | null => {
   const lines = input.stderr.split('\n');
   const at = lines.findIndex((line) => line.startsWith('ℹ dropped'));
+  // the tree was not said, so there is none to return
   if (at < 0) return null;
+
   return lines.slice(at, at + 3).join('\n');
 };
 
