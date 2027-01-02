@@ -36,3 +36,5 @@
 | F032 | the drop trees print as peers, and their snapshots slice the tree | clean | two-way | open | 65% |
 | F033 | a focus link reads as the linked slug | clean | two-way | open | 70% |
 | F034 | the json run is proven by absence on stdout | clean | two-way | open | 70% |
+| F035 | the case2e home move follows the guard flip of pull 942 | clean | two-way | open | 80% |
+| F036 | the init run asserts no tree and snaps no stderr | clean | two-way | open | 75% |
