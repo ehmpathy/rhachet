@@ -85,7 +85,7 @@ export const assertCloneSettingsLayersHoldOnlyEnrolledRoles = (input: {
     throw new ConstraintError(message, {
       ...metadata,
       hint: isFromManifest
-        ? 'your home claude settings hold role hooks, or name a hook dispatcher whose manifest holds role rules; remove every hook or manifest row whose `author` names a `role=` from each file in `leaks`, then enroll again'
+        ? 'your home claude settings hold role hooks, or name a hook dispatcher whose manifest holds role rules; remove every hook or manifest rule whose `author` names a `role=` from each file in `leaks`, then enroll again'
         : 'your home claude settings hold role hooks; remove every hook whose `author` names a `role=` from the file(s) above, then enroll again',
     });
   throw new MalfunctionError(message, {

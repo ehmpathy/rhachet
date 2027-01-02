@@ -239,6 +239,10 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
                 .split(realpathSync(scene.repo))
                 .join('<repo>')
                 .split(realpathSync(scene.home))
+                .join('<home>')
+                .split(scene.repo)
+                .join('<repo>')
+                .split(scene.home)
                 .join('<home>'),
             ).toMatchSnapshot();
           },

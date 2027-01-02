@@ -420,7 +420,7 @@ exports[`rhx enroll --roles (acceptance) given: [case2e] 🔴 core invariant —
 ✋ ConstraintError: a clone would load hooks from roles it is not enrolled in
 
 {
-  "hint": "your home claude settings hold role hooks, or name a hook dispatcher whose manifest holds role rules; remove every hook or manifest row whose \`author\` names a \`role=\` from each file in \`leaks\`, then enroll again",
+  "hint": "your home claude settings hold role hooks, or name a hook dispatcher whose manifest holds role rules; remove every hook or manifest rule whose \`author\` names a \`role=\` from each file in \`leaks\`, then enroll again",
   "rolesEnrolled": [
     "architect",
     "mechanic"
