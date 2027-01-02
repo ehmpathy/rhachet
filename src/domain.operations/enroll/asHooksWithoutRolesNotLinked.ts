@@ -17,20 +17,22 @@ export const asHooksWithoutRolesNotLinked = (input: {
   if (!hooksSource) return { settings: input.settings, roles: [], count: 0 };
 
   // each inner hook, with the role it leaks for, or null where it stays
-  const entriesByEvent = Object.entries(hooksSource).map(([event, entries]) => ({
-    event,
-    entries: (entries ?? []).map((entry) => ({
-      entry,
-      hooks: entry.hooks.map((hook) => ({
-        hook,
-        role: getOneRoleNotLinkedOfHook({
-          author: hook.author,
-          command: hook.command,
-          rolesLinked: input.rolesLinked,
-        }),
+  const entriesByEvent = Object.entries(hooksSource).map(
+    ([event, entries]) => ({
+      event,
+      entries: (entries ?? []).map((entry) => ({
+        entry,
+        hooks: entry.hooks.map((hook) => ({
+          hook,
+          role: getOneRoleNotLinkedOfHook({
+            author: hook.author,
+            command: hook.command,
+            rolesLinked: input.rolesLinked,
+          }),
+        })),
       })),
-    })),
-  }));
+    }),
+  );
   const roles = entriesByEvent
     .flatMap((one) => one.entries.flatMap((e) => e.hooks.map((h) => h.role)))
     .filter((role): role is string => role !== null);
@@ -40,15 +42,20 @@ export const asHooksWithoutRolesNotLinked = (input: {
   // keep the hooks that leak for no role; an entry or an event with none left goes with them
   const hooks = Object.fromEntries(
     entriesByEvent
-      .map((one) => [
-        one.event,
-        one.entries
-          .map((e) => ({
-            ...e.entry,
-            hooks: e.hooks.filter((h) => h.role === null).map((h) => h.hook),
-          }))
-          .filter((entry) => entry.hooks.length > 0),
-      ] as const)
+      .map(
+        (one) =>
+          [
+            one.event,
+            one.entries
+              .map((e) => ({
+                ...e.entry,
+                hooks: e.hooks
+                  .filter((h) => h.role === null)
+                  .map((h) => h.hook),
+              }))
+              .filter((entry) => entry.hooks.length > 0),
+          ] as const,
+      )
       .filter(([, entries]) => entries.length > 0),
   );
   return {

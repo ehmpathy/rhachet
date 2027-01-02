@@ -24,15 +24,19 @@ const genSettingsOfAuthors = (input: { authors: string[] }) =>
 
 /**
  * .what = a repo with one actor brain dir in the split layout, and a home with a grove
+ * .note = `repoUnderHome` checks the repo out beneath the home, as most humans keep it
  */
 const genScene = (input: {
   slug: string;
   repoAuthors: string[];
   groveAuthors: string[];
+  repoUnderHome?: boolean;
 }) => {
   const root = genTempDir({ slug: input.slug });
   const home = join(root, 'home');
-  const repo = join(root, 'repo');
+  const repo = input.repoUnderHome
+    ? join(home, 'git/repo')
+    : join(root, 'repo');
   const brainDir = join(
     repo,
     '.agent/.actors/actor.via.hash=abc/brain/.claude',
