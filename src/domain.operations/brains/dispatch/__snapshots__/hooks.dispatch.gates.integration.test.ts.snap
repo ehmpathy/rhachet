@@ -102,12 +102,12 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ reason = it is quarantined
 ✋ ConstraintError: say.hello is quarantined
+   ├─ reason = it eats the disk
+   ├─ quarantined by = a person, by hand, since <time>
    ├─ skill = skill://repo=.this/role=any/skill=say.hello
    ├─ trigg = hook://brain.onTool
    ├─ tree = <tree>
-   ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = brain.hooks.dispatch · this invocation never started
-   ├─ reason = it eats the disk
    └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg hook://brain.onTool --mode apply
 🪝 what still passes, as a call by itself; no mend of it is open
