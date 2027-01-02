@@ -6,6 +6,7 @@ import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
+import { asMechQuarantineReasonNodes } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonNodes';
 import { asMechQuarantineRefuser } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefuser';
 import type {
   MechQuarantineNamed,
@@ -135,14 +136,15 @@ const asNode = (
 
   // one that someone chose: who and why first, and no word to undo it while that is so
   const isByHand = order !== null && 'reason' in order.grounds;
+  const reasons = asMechQuarantineReasonNodes({ seen });
   if (isByHand)
     return {
       text: readout.text,
       below: [
-        ...about.filter(isOfWhy),
+        ...reasons,
         whom,
         refusedBy,
-        ...about.filter((node) => !isOfWhy(node)),
+        ...about.filter((node) => !reasons.includes(node)),
         ...(typeof delWith === 'object' && 'below' in delWith
           ? [
               {
@@ -189,9 +191,6 @@ const asNode = (
     ],
   };
 };
-
-const isOfWhy = (node: TreeNode): boolean =>
-  typeof node === 'string' && /^(why|set by) = /.test(node);
 
 const asSnoozeCall = (input: { reach: MechQuarantineReach }): string => {
   const { skill, trigg, clone } = input.reach;

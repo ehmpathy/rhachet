@@ -32,7 +32,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --help|-h)
-      sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+      sed -e '1,2d' -e '/^###/Q' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)

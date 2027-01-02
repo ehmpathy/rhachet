@@ -15,11 +15,11 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
    │  └─ then lift the quarantine with
    │     └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
    └─ skill://repo=.this/role=any/skill=use.testdb
+      ├─ reason = it burns a core
       ├─ set by = @:c0ffee00, by hand
       ├─ on every trigg · across the grove
       ├─ refused by = rhx, and brain.hooks.dispatch for a hook
       ├─ since 2026-12-29T[time, minute 11] · 9m ago
-      ├─ reason = it burns a core
       └─ lift it only once that is no longer so, with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --scope grove --mode apply
 "

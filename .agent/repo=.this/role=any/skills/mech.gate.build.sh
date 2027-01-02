@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --what) WHAT="${2:-}"; shift 2 ;;
     --skill|--repo|--role) shift 2 ;;
-    --help|-h) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --help|-h) sed -e '1,2d' -e '/^###/Q' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "✋ ConstraintError: unknown flag $1" >&2; exit 2 ;;
   esac
 done

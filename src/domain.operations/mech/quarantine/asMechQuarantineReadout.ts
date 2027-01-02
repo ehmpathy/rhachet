@@ -1,7 +1,5 @@
-import { asDurationInWords, getDuration, type IsoTimeStamp } from 'iso-time';
+import { getDuration, type IsoTimeStamp } from 'iso-time';
 
-import { asMechBudgetStrikeWindow } from '@src/domain.operations/mech/strike/asMechBudgetStrikeWindow';
-import { asMechStrikeText } from '@src/domain.operations/mech/strike/asMechStrikeText';
 import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
 import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
@@ -9,12 +7,10 @@ import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechInvokerText } from './asMechInvokerText';
+import { asMechQuarantineReasonNodes } from './asMechQuarantineReasonNodes';
 import { asMechQuarantineSnoozeNodes } from './asMechQuarantineSnoozeNodes';
 import { asMechReachText } from './asMechReachText';
-import type {
-  MechQuarantineNamed,
-  MechQuarantineSeen,
-} from './getAllMechQuarantinesSeen';
+import type { MechQuarantineSeen } from './getAllMechQuarantinesSeen';
 
 /**
  * .what = a quarantine → its branch: whom it reaches, why, since when, and how to lift it
@@ -43,7 +39,7 @@ export const asMechQuarantineReadout = (input: {
       order
         ? asSinceText({ since: order.set.occurredAt, now })
         : 'its marker cannot be read, so it stays quarantined',
-      ...asWhyNodes({ seen }),
+      ...asMechQuarantineReasonNodes({ seen }),
       ...(seen.place === 'unwritten'
         ? ['its marker waits in ram, since the disk would not take it']
         : []),
@@ -72,26 +68,4 @@ const asSinceText = (input: {
     of: { range: { since: input.since, until: input.now } },
   });
   return `since ${input.since} · ${asMechFigureText({ figure: age })} ago`;
-};
-
-const asWhyNodes = (input: { seen: MechQuarantineNamed }): TreeNode[] => {
-  const { order, reach, marker } = input.seen;
-  if (!order) return [`marker = ${marker}`];
-  if ('reason' in order.grounds)
-    return [
-      `reason = ${order.grounds.reason}`,
-      `set by = ${asMechInvokerText(order.set)}, by hand`,
-    ];
-  const { strikes } = order.grounds;
-  const window = asDurationInWords(
-    asMechBudgetStrikeWindow({ trigg: order.trigg ?? reach.trigg ?? 'call' }),
-  );
-  return [
-    {
-      text: `reason = ${asCountText({ count: strikes.length, of: 'strike' })} in ${window}`,
-      below: strikes.flatMap((strike) => [
-        `${strike.occurredAt} · ${asMechStrikeText({ strike })}`,
-      ]),
-    },
-  ];
 };

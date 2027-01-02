@@ -711,7 +711,7 @@ describe('roles.triggs.socks.acceptance', () => {
         const init = await repo.rhx(['init', '--mechs', '-socks']);
         expect(init.exit).toEqual(0);
         for (const exid of ['gh:1', 'gh:2'])
-          expect(await sock.statusOf(exid)).toMatch(/^failed .*its trigg is gone/);
+          expect(await sock.statusOf(exid)).toEqual("failed");
         const words = await getStopWords('000000000011');
         expect(words).toContain('2 events failed');
         expect(words).toContain(`rhx del ${SOCK} --status failed`);
@@ -727,7 +727,7 @@ describe('roles.triggs.socks.acceptance', () => {
         expect(said.stderr).toContain('rhx init --mechs socks');
         expect(repo.asPlain(said.stderr)).toMatchSnapshot();
         for (const exid of ['gh:1', 'gh:2'])
-          expect(await sock.statusOf(exid)).toMatch(/^failed /);
+          expect(await sock.statusOf(exid)).toEqual("failed");
       });
       then('a del settles one', async () => {
         const del = await repo.rhx(['del', SOCK, '--exid', 'gh:1']);
@@ -762,7 +762,7 @@ describe('roles.triggs.socks.acceptance', () => {
           '      forbid: { reason: the lagoon is closed }',
         ]);
         expect((await repo.rhx(['init'])).exit).toEqual(0);
-        expect(await sock.statusOf('gh:3')).toMatch(/^failed .*its trigg is gone/);
+        expect(await sock.statusOf('gh:3')).toEqual("failed");
         const words = await getStopWords('000000000014');
         expect(words).toContain('1 event failed');
         expect(words).toContain('let a role here have this sock again');
