@@ -37,4 +37,4 @@
 | F033 | a focus link reads as the linked slug | clean | two-way | open | 70% |
 | F034 | the json run is proven by absence on stdout | clean | two-way | open | 70% |
 | F035 | the case2e home move follows the guard flip of pull 942 | clean | two-way | open | 80% |
-| F036 | the init run asserts no tree and snaps no stderr | clean | two-way | open | 75% |
+| F036 | the init run asserts no tree and snaps no stderr | clean | two-way | open | 75% || F037 | the hint word follows the repo term rule | clean | two-way | open | 75% |
