@@ -334,7 +334,9 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
       setupInitedRepo({ dir, home, roles: ['mechanic', 'driver'] });
       const path = join(dir, SETTINGS_REL);
       // the file is one this test wrote, so its shape is known; the cast names it
-  const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
+      const settings = JSON.parse(
+        readFileSync(path, 'utf8'),
+      ) as SettingsOfHooks;
       const hooks = settings.hooks ?? {};
       hooks.Stop = [
         ...(hooks.Stop ?? []),

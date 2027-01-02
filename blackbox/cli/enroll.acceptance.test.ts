@@ -1427,7 +1427,11 @@ describe('rhx enroll --roles (acceptance)', () => {
       const scene = useBeforeAll(async () => {
         const dir = genTempDir({ slug: 'enroll-invariant-grove-leak' });
         setupEnrollFixture(dir);
-        const home = join(dir, '.home');
+        // the home sits outside the repo, so its leak is the human's, as on a real box
+        const home = join(
+          genTempDir({ slug: 'enroll-invariant-grove-leak-home' }),
+          '.home',
+        );
         mkdirSync(join(home, '.claude'), { recursive: true });
         writeFileSync(
           join(home, '.claude', 'settings.json'),
@@ -1596,7 +1600,11 @@ describe('rhx enroll --roles (acceptance)', () => {
       const scene = useBeforeAll(async () => {
         const dir = genTempDir({ slug: 'enroll-invariant-grove-dispatch-leak' });
         setupEnrollFixture(dir);
-        const home = join(dir, '.home');
+        // the home sits outside the repo, so its leak is the human's, as on a real box
+        const home = join(
+          genTempDir({ slug: 'enroll-invariant-grove-dispatch-leak-home' }),
+          '.home',
+        );
         mkdirSync(join(home, '.claude'), { recursive: true });
         const manifestPath = join(home, '.claude', 'hooks.dispatch.manifest');
         writeFileSync(

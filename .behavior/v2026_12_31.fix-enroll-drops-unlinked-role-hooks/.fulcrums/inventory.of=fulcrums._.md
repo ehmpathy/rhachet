@@ -31,3 +31,6 @@
 | F027 | the caselist unit tests follow the data-driven rule | clean | two-way | open | 70% |
 | F028 | the case labels follow the catalog ids | clean | two-way | open | 75% |
 | F029 | the linked token read is proven end to end | clean | two-way | open | 75% |
+| F030 | the spawn check mend is pull 988, and stays there | clean | two-way | open | 80% |
+| F031 | a passed run leaves no log to cite | clean | two-way | open | 70% |
+| F032 | the drop trees print as peers, and their snapshots slice the tree | clean | two-way | open | 65% |
