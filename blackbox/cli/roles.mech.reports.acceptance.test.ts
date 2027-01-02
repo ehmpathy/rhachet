@@ -260,5 +260,44 @@ describe('roles.mech.reports.acceptance', () => {
         expect(repo.asPlain(said.stderr)).toMatchSnapshot();
       });
     });
+
+    when('[t6] a person slips at the command itself', () => {
+      const slips = [
+        {
+          about: 'a skill with two letters swapped',
+          args: ['cost', '--skill', 'wax.baord'],
+          says: 'did you mean wax.board?',
+        },
+        {
+          about: 'a span that is none',
+          args: ['ledger', '--since', 'soon'],
+          says: '--since takes a span, and "soon" is none',
+        },
+        {
+          about: 'a quarantine with no reason',
+          args: ['quarantine', 'set', '--skill', 'wax.board', '--mode', 'apply'],
+          says: 'a quarantine by hand needs a reason',
+        },
+      ];
+      for (const slip of slips)
+        then(`${slip.about} is refused, with the way out`, async () => {
+          const said = await repo.rhx(['roles', 'mech', ...slip.args]);
+          expect(said.exit).toEqual(2);
+          expect(said.stdout).toEqual('');
+          expect(said.stderr).toContain(slip.says);
+          expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+        });
+      then('a quarantine with no --mode is a plan, so a lift finds none', async () => {
+        const about = ['--skill', 'wax.board'];
+        const verb = ['roles', 'mech', 'quarantine'];
+        const plan = await repo.rhx([...verb, 'set', ...about, '--reason', 'a hole in the board']);
+        expect(plan.exit).toEqual(0);
+        expect(plan.stdout).toContain('to set it, use --mode apply');
+        const lift = await repo.rhx([...verb, 'del', ...about, '--mode', 'apply']);
+        expect(lift.exit).toEqual(2);
+        expect(lift.stderr).toContain('no such quarantine is here to lift');
+        expect(repo.asPlain(lift.stderr)).toMatchSnapshot();
+      });
+    });
   });
 });

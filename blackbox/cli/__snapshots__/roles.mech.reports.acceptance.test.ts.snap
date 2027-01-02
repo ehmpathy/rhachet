@@ -183,3 +183,65 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
       └─ call · last ended, <age> ago · wall <span>
 "
 `;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a quarantine with no --mode is a plan, so a lift finds none 1`] = `
+"
+✋ ConstraintError: no such quarantine is here to lift
+
+{
+  "hint": "see which there are: rhx roles mech quarantine get",
+  "asked": {
+    "skill": "skill://repo=.this/role=any/skill=wax.board",
+    "trigg": null,
+    "clone": null
+  },
+  "scope": "tree"
+}
+
+[args] roles,mech,quarantine,del,--skill,wax.board,--mode,apply
+
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a quarantine with no reason is refused, with the way out 1`] = `
+"
+✋ ConstraintError: a quarantine by hand needs a reason
+
+{
+  "hint": "whoever it stops will read it: --reason '<why>'"
+}
+
+[args] roles,mech,quarantine,set,--skill,wax.board,--mode,apply
+
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a skill with two letters swapped is refused, with the way out 1`] = `
+"
+✋ ConstraintError: no role here has a skill 'wax.baord'. did you mean wax.board?
+
+{
+  "hint": "mend --skill, or leave it out for each",
+  "flag": "--skill",
+  "value": "wax.baord"
+}
+
+[args] roles,mech,cost,--skill,wax.baord
+
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a span that is none is refused, with the way out 1`] = `
+"
+✋ ConstraintError: --since takes a span, and "soon" is none
+
+{
+  "hint": "write it as --since PT1H",
+  "flag": "--since",
+  "value": "soon"
+}
+
+[args] roles,mech,ledger,--since,soon
+
+"
+`;
