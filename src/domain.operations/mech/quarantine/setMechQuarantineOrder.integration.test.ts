@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { asIsoTimeStamp } from 'iso-time';
 import { getError, given, then, useThen, when } from 'test-fns';
 
@@ -385,7 +386,8 @@ describe('a quarantine by hand', () => {
           { tree },
         );
         const first = getMarker();
-        if (!first) throw new Error('its marker is there');
+        if (!first)
+          throw new MalfunctionError('it left no marker', { tree, reach });
         expect(
           getOneMechSnoozeActive({
             marker: first,
@@ -398,7 +400,10 @@ describe('a quarantine by hand', () => {
         await del(tree, reach, 'grove');
         await set(tree, reach, { scope: 'grove', at: '14:10' });
         const second = getMarker();
-        if (!second) throw new Error('its marker is there again');
+        if (!second)
+          throw new MalfunctionError('set again, it left no marker', {
+            ...{ tree, reach },
+          });
         expect(
           getOneMechSnoozeActive({
             marker: second,

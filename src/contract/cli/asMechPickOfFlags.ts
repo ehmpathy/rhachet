@@ -19,9 +19,10 @@ export const asMechPickOfFlags = (
   context: { gitroot: string },
 ): Omit<MechQuarantineReach, 'tree'> => {
   const { gitroot } = context;
-  const asRefusal = (flag: string, lack: string): never => {
+  const asRefusal = (flag: string, value: string, lack: string): never => {
     throw new ConstraintError(lack, {
       flag,
+      value,
       hint: `mend ${flag}, or leave it out for each`,
     });
   };
@@ -32,7 +33,7 @@ export const asMechPickOfFlags = (
       address: input.skill,
       skills: discoverSkillExecutables({ repoPath: gitroot }),
     });
-    if (lack !== null) return asRefusal('--skill', lack);
+    if (lack !== null) return asRefusal('--skill', input.skill, lack);
     return mech.kind === 'skill' ? asSkillAddress(mech) : input.skill;
   })();
 
@@ -41,7 +42,7 @@ export const asMechPickOfFlags = (
     const read = asTriggOfAddress({ address: input.trigg });
     return read.lack === null
       ? read.trigg.address
-      : asRefusal('--trigg', read.lack);
+      : asRefusal('--trigg', input.trigg, read.lack);
   })();
 
   const clone = asCloneSerialOfFlag(

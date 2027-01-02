@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
@@ -98,7 +99,10 @@ describe('delMechTreesOfGone', () => {
           }
 
           const [kept, ...others] = plain;
-          if (!kept) throw new Error('there are nine');
+          if (!kept)
+            throw new MalfunctionError('no sample was made', {
+              made: plain.length,
+            });
           for (const sample of others) delTree(sample);
           for (const { gitroot } of sliced)
             rmSync(gitroot, { recursive: true });
@@ -259,7 +263,7 @@ describe('delMechTreesOfGone', () => {
   given('[case7] an init that was cut short once it had set one aside', () => {
     const cut = {
       atStep: async (step: string): Promise<void> => {
-        if (step === 'aside') throw new Error('cut short');
+        if (step === 'aside') throw new MalfunctionError('cut short', { step });
       },
     };
 

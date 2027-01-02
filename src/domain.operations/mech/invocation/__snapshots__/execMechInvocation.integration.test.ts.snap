@@ -21,7 +21,7 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t1] it l
    ├─ killed = 1 process
    ├─ strike = 2 of 3 in 1h
    └─ solve = end what it starts, before it ends itself
-      ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
+      ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
          └─ skills: { say.hello: { keeper: { reason: '<why it must live on>' } } }
 "

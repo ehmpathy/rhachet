@@ -1057,10 +1057,10 @@ describe('execUpgrade', () => {
 
   given('global upgrade fails with EVERY cause the classifier CAN name', () => {
     // .why = the header must never claim "unclassified" for a cause the classifier DID
-    //   name. this row walks every kind the union declares except `unclassified` and
+    //   name. this walks every kind the union declares except `unclassified` and
     //   `build-gate-blocked` (the latter is not a failure, so it never reaches this catch)
     // .why = a type predicate keeps the exclusion type-level, so the compiler holds
-    //   this row to the producer's own contract
+    //   this test to the producer's own contract
     const kindsNameable = NPM_INSTALL_FAILURE_KINDS.filter(
       (
         kind,
@@ -1111,12 +1111,12 @@ describe('execUpgrade', () => {
     /**
      * .why = the render happens inside the catch that keeps the local upgrade unblocked
      *   — a fault there must not escape the catch, or the local upgrade it protects
-     *   never runs. the hostile row (an object whose `toString` throws) clamps that
-     *   fault; the symbol row clamps the metadata shape
+     *   never runs. the hostile case (an object whose `toString` throws) clamps that
+     *   fault; the symbol case clamps the metadata shape
      */
     const casesUnrenderable = [
       {
-        slug: 'an object whose own `toString` throws — the row with TEETH',
+        slug: 'an object whose own `toString` throws — the case with TEETH',
         thrown: {
           toString: () => {
             throw new MalfunctionError('i refuse to render');
@@ -1147,7 +1147,7 @@ describe('execUpgrade', () => {
           const { logs, result } = run;
 
           // the header renders — an unreadable throw carries no kind, so it is the
-          // honest `unclassified` row rather than a failure we cannot confirm
+          // honest `unclassified` header rather than a failure we cannot confirm
           const header = logs.find((line) =>
             line.includes('rhachet upgrade globally'),
           );

@@ -17,6 +17,8 @@ export const asIsoDurationOfFlag = (input: {
   const read = asIsoDurationOrNull({ value: raw });
   if (read !== null && toMilliseconds(read) > 0) return read;
   throw new ConstraintError(`${flag} takes a span, and "${raw}" is none`, {
+    flag,
+    value: raw,
     hint: `write it as ${flag} ${input.sample}`,
   });
 };

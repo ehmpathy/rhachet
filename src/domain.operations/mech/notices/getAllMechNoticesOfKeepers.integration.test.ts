@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { now } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
@@ -54,7 +55,10 @@ describe('getAllMechNoticesOfKeepers', () => {
         sample.note('call');
         await sample.start('kept', 'sleep 300');
         const [fact, ...others] = await find();
-        if (!fact) throw new Error('it is up');
+        if (!fact)
+          throw new MalfunctionError('no one is told of it, and it is up', {
+            about: TESTDB,
+          });
         expect(others).toEqual([]);
         expect(fact).toMatchObject({
           about: TESTDB,
@@ -89,7 +93,10 @@ describe('getAllMechNoticesOfKeepers', () => {
           if (compile === 'done')
             await setMechBudgetsFile({}, sample.repo.context);
           const [fact, ...others] = await find();
-          if (!fact) throw new Error('its box is up');
+          if (!fact)
+            throw new MalfunctionError('no one is told of its box', {
+              ...{ slice, compile },
+            });
           expect(others).toEqual([]);
           expect(fact).toMatchObject({
             about: slice,

@@ -2,6 +2,8 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F548-two-followups-were-ruled-by-the-sponsor` | the two followups were ruled by the sponsor, not put off by the driver | clean, two-way | open | 95% |
+| `case=F547-the-lift-of-a-broken-actors-yml-is-its-own-work` | the lift of a broken `actors.yml`'s refusal is work of its own | clean, two-way | open | 95% |
 | `case=F515-eight-nitpicks-of-contract-snapshots-are-pinned-at-another-grain` | eight nitpicks of the contract snapshots ask for what is pinned at another grain, or is no fault | clean, two-way | open | 70% |
 | `case=F545-a-unit-has-its-proof-through-its-caller` | a unit has its proof through its caller, and no new suite is owed for each | clean, two-way | open | 70% |
 | `case=F544-a-loose-check-or-a-note-that-asks-no-change-is-left` | a loose check of a text, and a note that asks no change, are left | clean, two-way | open | 70% |
@@ -60,7 +62,7 @@
 | `case=F483-a-local-bool-of-a-private-helper-is-no-contract` | a local bool of a private helper is no contract | clean, two-way | open | 60% |
 | `case=F482-the-dispatcher-test-stands-in-for-the-compiled-binary` | the dispatcher test stands in for the compiled binary, and says so | clean, two-way | open | 65% |
 | `case=F481-a-guard-probe-is-asked-at-each-condition` | a guard probe is asked at each condition of the tree, not once | clean, two-way | open | 70% |
-| `case=F480-a-packages-mech-fault-is-a-notice-to-the-person` | a package's mech fault is a notice to the person, and refuses no stop | clean, two-way | open | 72% |
+| `case=F480-a-packages-mech-fault-is-a-notice-to-the-person` | ~~a package's mech fault is a notice to the person~~ — no stop and no boot tells it; its build refuses it, and `rhx init` names it | clean, two-way | reversed (round i004) | — |
 | `case=F479-a-real-brain-runs-only-on-the-named-flag` | a real brain runs only on the named flag, and a stub brain in a default run | clean, two-way | open | 80% |
 | `case=F478-a-unit-suite-is-a-describe-and-a-case-list` | a unit suite is a `describe` and a case list, and `given` / `when` / `then` stays for integration | clean, two-way | open | 65% |
 | `case=F477-a-test-runs-the-built-cli-by-its-node-modules-bin-path` | a test runs the built cli by its `node_modules/.bin` path, as a consumer's hook does | clean, two-way | open | 65% |

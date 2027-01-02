@@ -40,9 +40,14 @@ export { Role, type RoleSkillSchema } from '@src/domain.objects/Role';
 export type { RoleHooks } from '@src/domain.objects/RoleHooks';
 export { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 // a role's mechs as they stand: the work, and what sets it to work
-export { RoleSkill } from '@src/domain.objects/RoleSkill';
+export { RoleSkill, type RoleSkillFound } from '@src/domain.objects/RoleSkill';
 export type { RoleTrait } from '@src/domain.objects/RoleTrait';
-export { RoleTrigg, type RoleTriggKind } from '@src/domain.objects/RoleTrigg';
+export {
+  RoleTrigg,
+  type RoleTriggFilter,
+  type RoleTriggKind,
+  type RoleTriggSource,
+} from '@src/domain.objects/RoleTrigg';
 export { ACTOR_ASK_DEFAULT_SCHEMA } from '@src/domain.operations/actor/actorAsk';
 // actor (recipe) + clone (engageable) operations
 export { genActor } from '@src/domain.operations/actor/genActor';

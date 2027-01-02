@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
@@ -145,7 +146,8 @@ describe('daoMechBudgetStrikes', () => {
             { ...strike, record: 'whole', occurredAt: `${day}T14:00:00Z` },
             { ...strike, record: 'later', occurredAt: `${day}T14:00:00.500Z` },
           ].flatMap((one) => (isMechBudgetStrike(one) ? [one] : []));
-          if (!whole || !later) throw new Error('neither is a strike');
+          if (!whole || !later)
+            throw new MalfunctionError('a sample is no strike', { strike });
           daoMechBudgetStrikes.append({ ...of, strike: later, window: 'PT1H' });
           const kept = daoMechBudgetStrikes.append({
             ...of,

@@ -39,7 +39,12 @@ export const invokeList = (
       // list roles for a specific repo
       if (opts.repo) {
         const registry = registries.find((r) => r.slug === opts.repo);
-        if (!registry) ConstraintError.throw(`no repo named "${opts.repo}"`);
+        if (!registry)
+          ConstraintError.throw(`no repo named "${opts.repo}"`, {
+            repo: opts.repo,
+            repos: registries.flatMap(({ slug }) => [slug]),
+            hint: '`rhx list` shows each repo, with its roles',
+          });
         return printTree({
           head: registry.slug,
           nodes: asNodesOfRoles({ registry }),

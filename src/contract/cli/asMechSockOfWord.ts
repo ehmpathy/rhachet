@@ -19,6 +19,9 @@ export const asMechSockOfWord = (input: {
     trigg && lack
       ? lack
       : `'${raw}' is no sock's address, and this takes no other`,
-    { hint: 'see each one here with: rhx roles triggs socks get' },
+    {
+      address: raw,
+      hint: 'see each one here with: rhx roles triggs socks get',
+    },
   );
 };

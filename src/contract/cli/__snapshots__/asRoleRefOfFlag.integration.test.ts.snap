@@ -4,6 +4,7 @@ exports[`asRoleRefOfFlag given: [case1] a tree with two roles of one name, and o
 "✋ ConstraintError: 2 repos here have a role surfer
 
 {
+  "role": "surfer",
   "roles": [
     "reefco/surfer",
     "surfshop/surfer"
@@ -16,6 +17,7 @@ exports[`asRoleRefOfFlag given: [case1] a tree with two roles of one name, and o
 "✋ ConstraintError: no role here is waxr
 
 {
+  "role": "waxr",
   "near": [
     "waxer"
   ],
@@ -27,6 +29,7 @@ exports[`asRoleRefOfFlag given: [case1] a tree with two roles of one name, and o
 "✋ ConstraintError: no role here is surfshop/waxr
 
 {
+  "role": "surfshop/waxr",
   "near": [
     "surfshop/waxer"
   ],

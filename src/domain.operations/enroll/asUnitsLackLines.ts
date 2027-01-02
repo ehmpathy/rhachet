@@ -7,6 +7,7 @@ export const asUnitsLackLines = (input: {
   by: 'enroll' | 'exit';
   lack: string;
 }): string[] => [
-  `👉 the crons and socks of this clone's roles were not ${input.by === 'enroll' ? 'installed' : 'all taken away'}, since ${input.lack}`,
+  `👉 the crons and socks of this clone's roles were not ${input.by === 'enroll' ? 'installed' : 'all taken away'}`,
+  `   ├─ reason = ${input.lack}`,
   '   └─ solve = rhx init',
 ];

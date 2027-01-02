@@ -192,7 +192,9 @@ exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantin
 ✋ ConstraintError: --for takes a span, and "an hour" is none
 
 {
-  "hint": "write it as --for PT15M"
+  "hint": "write it as --for PT15M",
+  "flag": "--for",
+  "value": "an hour"
 }
 
 [args] node,rhachet,mech,quarantine,snooze,--for,an hour
@@ -325,7 +327,8 @@ exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thras
 
 {
   "hint": "mend --clone, or leave it out",
-  "flag": "--clone"
+  "flag": "--clone",
+  "value": "@:nobody"
 }
 
 [args] node,rhachet,mech,quarantine,get,--clone,@:nobody
@@ -363,7 +366,8 @@ exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thras
 ✋ ConstraintError: unknown --scope "global"
 
 {
-  "hint": "use --scope tree, this worktree and the default, or --scope grove, every one on this box"
+  "hint": "use --scope tree, this worktree and the default, or --scope grove, every one on this box",
+  "scope": "global"
 }
 
 [args] node,rhachet,mech,quarantine,get,--scope,global
@@ -376,7 +380,8 @@ exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thras
 
 {
   "hint": "mend --skill, or leave it out for each",
-  "flag": "--skill"
+  "flag": "--skill",
+  "value": "say.helo"
 }
 
 [args] node,rhachet,mech,quarantine,set,--skill,say.helo,--reason,x

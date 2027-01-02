@@ -32,7 +32,7 @@ describe('getOneMechGatePath', () => {
           { platform: 'linux', arch: 'arm64' },
           { platform: 'darwin', arch: 'x64' },
         ])
-          expect(getOneMechGatePath({ ...box, paths: [program] })).toEqual({
+          expect(getOneMechGatePath({ ...box, path: program })).toEqual({
             path: null,
             lack: 'arch',
           });
@@ -41,18 +41,21 @@ describe('getOneMechGatePath', () => {
 
     when('[t1] none is there, or no one may run it', () => {
       then('it is absent', () => {
-        const paths = [join(dir, 'gone'), unrunnable];
-        expect(getOneMechGatePath({ ...HERE, paths })).toEqual({
-          path: null,
-          lack: 'absent',
-        });
+        for (const path of [join(dir, 'gone'), unrunnable])
+          expect(getOneMechGatePath({ ...HERE, path })).toEqual({
+            path: null,
+            lack: 'absent',
+          });
       });
     });
+  });
 
-    when('[t2] it is in the second place alone', () => {
-      then('it is found there', () => {
-        const paths = [unrunnable, program];
-        expect(getOneMechGatePath({ ...HERE, paths })).toEqual({
+  given('[case3] a program where the gate should be', () => {
+    when('[t0] the box is of the kind we build it for', () => {
+      then('it is that one', () => {
+        const program = join(genTempDir({ slug: 'mech-gate-there' }), 'gate');
+        writeFileSync(program, '', { mode: 0o755 });
+        expect(getOneMechGatePath({ ...HERE, path: program })).toEqual({
           path: program,
           lack: null,
         });

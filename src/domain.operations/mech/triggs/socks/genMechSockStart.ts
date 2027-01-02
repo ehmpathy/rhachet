@@ -1,5 +1,5 @@
 import type { ContextMechSock } from '@src/domain.objects/mech/ContextMechSock';
-import { getAllBinPathsOf } from '@src/infra/bin/getAllBinPathsOf';
+import { getOneBinPathOf } from '@src/infra/bin/getOneBinPathOf';
 
 import { spawn } from 'node:child_process';
 import {
@@ -32,9 +32,8 @@ export const genMechSockStart = (
   here: (pair) => execMechSockPairOwed(pair, context),
   apart: ({ recipient, trigg8, word }) =>
     new Promise((done) => {
-      const [bin = ''] = getAllBinPathsOf({ name: 'run.bun' });
       const child = spawn(
-        bin,
+        getOneBinPathOf({ name: 'run.bun' }),
         [
           ...['mech', 'wake'],
           ...['--trigg', recipient.trigg],

@@ -21,6 +21,7 @@ export const asMechSockEventsPickOfFlags = (input: {
       ? 'which events are meant?'
       : '--exid and --status are two ways to say which events are meant',
     {
+      ...(exid === undefined ? {} : { exid, status }),
       hint: 'use --exid <exid> for one, or --status failed for each that failed',
     },
   );

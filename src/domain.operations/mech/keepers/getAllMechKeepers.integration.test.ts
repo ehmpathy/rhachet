@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { addDuration, now } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
@@ -60,7 +61,8 @@ describe('getAllMechKeepers', () => {
         sample.note('call');
         await sample.start('kept', 'sleep 300 & wait');
         const [seen] = look();
-        if (seen?.box.kind !== 'up') throw new Error('it is up');
+        if (seen?.box.kind !== 'up')
+          throw new MalfunctionError('its box is not up', { seen });
         expect(seen.box.filled).toMatchObject({ trigg: 'call', clone: null });
         const [cpu, ram, depth] = seen.box.uses;
 

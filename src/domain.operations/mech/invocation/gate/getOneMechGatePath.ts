@@ -1,4 +1,4 @@
-import { getAllBinPathsOf } from '@src/infra/bin/getAllBinPathsOf';
+import { getOneBinPathOf } from '@src/infra/bin/getOneBinPathOf';
 import { isProgram } from '@src/infra/host/isProgram';
 
 /**
@@ -19,16 +19,18 @@ export const getOneMechGatePath = (
     platform: string;
     arch: string;
 
-    /** where it may be, the likeliest first */
-    paths: string[];
+    /** where it is, where this rhachet has one */
+    path: string;
   } = {
     platform: process.platform,
     arch: process.arch,
-    paths: getAllBinPathsOf({ name: 'mech.gate' }),
+    path: getOneBinPathOf({ name: 'mech.gate' }),
   },
 ): { path: string; lack: null } | { path: null; lack: MechGateLack } => {
-  if (options.platform !== 'linux' || options.arch !== 'x64')
+  const { platform, arch, path } = options;
+  if (platform !== 'linux' || arch !== 'x64')
     return { path: null, lack: 'arch' };
-  const path = options.paths.find((one) => isProgram({ path: one }));
-  return path ? { path, lack: null } : { path: null, lack: 'absent' };
+  return isProgram({ path })
+    ? { path, lack: null }
+    : { path: null, lack: 'absent' };
 };

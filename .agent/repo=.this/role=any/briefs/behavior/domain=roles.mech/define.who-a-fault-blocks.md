@@ -11,7 +11,7 @@
 |---|---|---|---|
 | who can fix it | its author, before a release | anyone here, now | no one here |
 | what blocks | `rhx repo introspect`, in the build: exit 2, which names the role, the file, and what to add | an enrolled clone's stop, once per turn and fault | naught |
-| what only names it | — | `rhx init`, `rhx enroll`, the boot | the same, and the stop, as a notice |
+| what only names it | — | `rhx init`, `rhx enroll`, the boot | `rhx init` alone |
 
 - the first stop of each turn is refused with each fault and its fix, until it is fixed. a later stop of that turn is refused for what is new since, once, and never for what
   it was told already, so a fault no clone can fix never loops it. a fix clears the next stop, with no new enroll; where the fault kept a trigg out, its fix ends with `rhx init`
@@ -20,8 +20,8 @@
 - a **notice** refuses naught. at a stop, only the person at the terminal sees one, since claude passes a stop's text to no brain unless
   the stop is refused. the person sees it at a refused stop too, beside the refusal, and beside what another stop hook has to say to them. the clone reads the same words on the stderr of the
   invocation that met the fault, and at its next boot where it is still so. what befell one invocation, a record that was lost or an invocation no limit could bind, is told once more after that invocation, by the first stop or boot
-- a package's mech fault is a notice, though `../../rule.forbid.consumers-who-suffer-for-supplier-sins.md` keeps a package's content defect silent at a stop: what a mech fault leaves out may be a
-  guard, or a cron someone waits on. it goes to the person alone, and stops no one
+- a package's fault is told at no boot and no stop of a repo that uses it, since no one there can mend it (`../../rule.forbid.consumers-who-suffer-for-supplier-sins.md`). its own build refuses it,
+  and `rhx init` names it, with what binds meanwhile
 - a clone enrolled with `-p` is stopped by none of these and told none: it has one answer to give. the next clone here is told
 - a role that someone took out, its package uninstalled or a new version without it, is no fault: `rhx init` takes all of it away
 - a repo with an `.agent/actors.yml` is no exception: each line here is so for a clone of any actor it declares
@@ -34,17 +34,17 @@
 
 | the fault | a package's role, in its own repo | a role of `repo=.this` | a package's role, in a repo that uses it |
 |---|---|---|---|
-| no `boot.yml` | the build fails, save for a role with naught to boot | the stop is refused, and names the file to add; a role with no brief and no skill has naught to boot, so it owes none | a notice |
-| no token budget (`budget.tokens`) | the build fails | `rhx init` adds one and says so: `5000`, or what the boot weighs now where that is more, so an upgrade refuses no stop | a notice |
+| no `boot.yml` | the build fails, save for a role with naught to boot | the stop is refused, and names the file to add; a role with no brief and no skill has naught to boot, so it owes none | silent; `rhx roles cost --all` names it to whoever asks |
+| no token budget (`budget.tokens`) | the build fails | `rhx init` adds one and says so: `5000`, or what the boot weighs now where that is more, so an upgrade refuses no stop | silent; `rhx roles cost --all` names it to whoever asks |
 | a skill or a trigg that no budget of its role reaches | the build fails | `rhx init` and `rhx roles mech cost` name it, and the stop doesn't; the repo's `.agent/budget.mech.yml` applies where it exists, else its invocations are measured only; `rhx init` writes no budget | the same applies; `rhx roles mech cost` names it |
-| a boot over its budget | the build fails | the stop is refused | a notice |
+| a boot over its budget | the build fails | the stop is refused | silent; `rhx roles cost --all` names it to whoever asks |
 | a boot that can't be made: a `boot.yml` that will not parse, or a file of it that can't be read | the build fails | each boot is written without that role, and `rhx init`, or an enroll, names it; the stop is refused, till it is fixed and `rhx init` has run | each boot is written without it, and named by the init or the enroll alone |
-| a `mech.yml` that will not parse | the build fails on any `mech.yml` written by hand, since a package's is generated from its build | the role keeps what it last had: hooks, budgets, keepers; its crons, socks, and owed events stay, and run naught. one never read here installs no trigg, and its skills run under the repo's `.agent/budget.mech.yml`, where there is one; the stop is refused | the same, with a notice |
-| a broken trigg: a key outside the five, no `filter`, a filter that won't compile, an `invoke` that is more than one `rhx` call, or for which `rhx` finds no skill, or two, a repeat of another | the build fails; an `invoke` that names another `--repo` is not judged there | that trigg is skipped, and the rest install; each one that was installed and that the file has no more stays, since no one can tell which the broken one was; the stop is refused | the same, with a notice |
+| a `mech.yml` that will not parse | the build fails on any `mech.yml` written by hand, since a package's is generated from its build | the role keeps what it last had: hooks, budgets, keepers; its crons, socks, and owed events stay, and run naught. one never read here installs no trigg, and its skills run under the repo's `.agent/budget.mech.yml`, where there is one; the stop is refused | the same, named by `rhx init` alone, and no stop is refused |
+| a broken trigg: a key outside the five, no `filter`, a filter that won't compile, an `invoke` that is more than one `rhx` call, or for which `rhx` finds no skill, or two, a repeat of another | the build fails; an `invoke` that names another `--repo` is not judged there | that trigg is skipped, and the rest install; each one that was installed and that the file has no more stays, since no one can tell which the broken one was; the stop is refused | the same, named by `rhx init` alone, and no stop is refused |
 | a hook under `hooks.onBrain` that is no single `rhx` call of a skill: `bash <file>`, `node -e`, a wider shell line | the build fails, and prints the move; an `rhx` call there passes | it runs, under each budget that reaches it, with strikes and a quarantine as any hook; `rhx init` names it, and no stop is refused for its form | it runs, the same |
-| a broken budget value: mistyped, no unit, or where it may not sit | the build fails | that value alone is ignored, and the next layer's binds; its skill runs, its trigg installs; the stop is refused | the same, with a notice |
-| a budget value above its maximum, a mod's too | the build fails | it is lowered to the maximum; the stop is refused | the same, with a notice |
-| a keeper with no `reason` | the build fails | its `keeper` key is ignored and named, so what a new one leaves is an orphan; one that was a keeper here stays one; the stop is refused | the same, with a notice |
+| a broken budget value: mistyped, no unit, or where it may not sit | the build fails | that value alone is ignored, and the next layer's binds; its skill runs, its trigg installs; the stop is refused | the same, named by `rhx init` alone, and no stop is refused |
+| a budget value above its maximum, a mod's too | the build fails | it is lowered to the maximum; the stop is refused | the same, named by `rhx init` alone, and no stop is refused |
+| a keeper with no `reason` | the build fails | its `keeper` key is ignored and named, so what a new one leaves is an orphan; one that was a keeper here stays one; the stop is refused | the same, named by `rhx init` alone, and no stop is refused |
 | a role's link that leads nowhere, as in a package upgrade | not a fault of the role | its `mech.yml` can't be read, so it keeps what it last had, as one that will not parse; the stop names it, and a bare `rhx init` cures it: each init links its roles again | the same |
 | a cron, a sock, or a `triggs` hook that is declared and not installed: fixed or new, a hook whose call was edited, or a sock whose filter was, with no init since | not a fault of the role | each turn's stop is refused, and says to run `rhx init`, only where this box can wake it; one left out on purpose, `--mechs -crons`, is named by no stop | the same |
 | a woken invocation with no `time.wall` that hangs, and blocks its trigg | not a fault of the role | each turn's stop is refused, and names the invocation, how much waits, and the cure: a `time.wall`, then `rhx init`, which gives it that wall too, and says when it ends | the same |

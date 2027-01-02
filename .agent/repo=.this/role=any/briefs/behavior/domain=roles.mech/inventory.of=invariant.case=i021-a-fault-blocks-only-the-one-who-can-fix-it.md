@@ -9,7 +9,7 @@ decides which check that is:
 |---|---|---|---|
 | a package's role, in its own repo | its author, before a release | the build: `rhx repo introspect` exits 2, and names the role, the file, and what to add | — |
 | a role of `repo=.this` | anyone here, now | an enrolled clone's stop, the first of each turn | `rhx init`, `rhx enroll`, and the boot |
-| a package's role, in a repo that uses it | no one here | naught | a notice, on the same three |
+| a package's role, in a repo that uses it | no one here | naught | `rhx init` alone: no boot and no stop says a word of it |
 
 a mod's fault is the repo's own, whoever's role it changes: the second line. the table of each fault, cell by cell, sits in
 `define.who-a-fault-blocks.md`. what the build refuses is `g008`; what never blocks an enrollment is `[i020]`.
@@ -23,7 +23,7 @@ a trigg with no `filter`:
 
 - in a package's role, in its own repo: the build refuses it, and the role is never released
 - in a role of `repo=.this`: the trigg is skipped, all else installs, and the clone's stop names it until it is fixed
-- in a package's role, in a repo that uses it: the trigg is skipped, with a notice. no one there is stopped
+- in a package's role, in a repo that uses it: the trigg is skipped, and `rhx init` names it. no one there is stopped, or told at a stop
 
 ## .boundary cases
 
@@ -39,7 +39,7 @@ a trigg with no `filter`:
 
 ## .break paths
 
-- a fault that stops someone who cannot fix it · a check that stops a clone where the author is the one who could fix it ·
+- a fault that stops someone who cannot fix it, or is told at their stop · a check that stops a clone where the author is the one who could fix it ·
   a role released with a fault its repo would skip · a fault told to no one
 
 ## .demo

@@ -53,6 +53,9 @@ with its limits.
 the keeper's skill is written as any shell command is: it starts the process in the background, and exits. a second call
 finds what is up.
 
+its loop is no poll of github: `gh webhook forward` is a live feed that gives each delivery as it comes. the loop only
+connects that feed again after gh drops it, and the `sleep 5` is the wait before it does.
+
 ```bash
 # github.forward.sh — reconnects by itself when gh drops
 pgrep -f 'gh webhook forward' > /dev/null && exit 0   # up already

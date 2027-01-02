@@ -13,6 +13,7 @@ export const asMechSockEventStatusOfFlag = (input: {
   if (raw === undefined) return null;
   if (raw === 'failed') return raw;
   throw new ConstraintError(`--status takes failed alone, and not "${raw}"`, {
+    status: raw,
     hint: 'use --status failed, or --exid <exid> for one event',
   });
 };

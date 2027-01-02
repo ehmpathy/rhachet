@@ -142,6 +142,7 @@ exports[`roles.skills.keepers.acceptance given: [case2] words that name no keepe
 
 {
   "hint": "\`rhx list\` shows each role that is linked here",
+  "role": "nobody",
   "near": []
 }
 

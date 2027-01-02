@@ -82,7 +82,7 @@ exports[`roles.mech.budget.acceptance given: [case1] a role with a budget for ea
    ├─ killed = 1 process
    ├─ strike = 1 of 3 in 1h
    └─ solve = end what it starts, before it ends itself
-      ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
+      ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
          └─ skills: { leave.child: { keeper: { reason: '<why it must live on>' } } }
 "

@@ -165,10 +165,12 @@ describe('syncRoleMechs', () => {
         const synced = await init(null, `${refuses}:${made.systemd.path}`);
         expect(synced.broke).toEqual([]);
         expect(synced.units?.lack).toEqual(null);
-        expect(synced.unitsOfGone.lack).toEqual('systemd said no, no');
+        expect(synced.unitsOfGone.lack).toEqual(
+          'MalfunctionError: systemd said no, no',
+        );
         const said = asRoleMechsReadout({ synced }).join('\n');
         expect(said).toContain('crons and socks of worktrees that are gone');
-        expect(said).toContain('found = systemd said no');
+        expect(said).toContain('found = MalfunctionError: systemd said no');
       });
     });
   });

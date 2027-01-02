@@ -65,7 +65,7 @@ exports[`getAllMechNotices given: [case6] one kind whose reader fails when: [t0]
 {
   "kind": "text",
   "text": "💥 MalfunctionError: no one could look for notices of the kind invocation-hangs
-   ├─ reason = Error: the file is not what it was
+   ├─ reason = MalfunctionError: the file is not what it was
    └─ every other kind was looked for. it is a defect of rhachet, so tell whoever keeps it",
 }
 `;

@@ -43,7 +43,7 @@ clone's first stop is refused, and names both. the clone fixes the two: the next
 - a `prepare` that still says `rhachet init --hooks`, alone or beside `--mechs`: taken, exit 0, with one line that it is no longer needed (F225)
 - a box whose systemd doesn't answer: `rhx init` ends soon after, exit 0, and names what it could not install; the stop asks for an init till one has (F229)
 - a mod with a fault: the mod is the part skipped; the role it changes installs as written
-- a fault that only a human can fix (a package's role, in a repo that uses it): named in a notice, and exits 0
+- a fault that no one here can fix (a package's role, in a repo that uses it): named by `rhx init`, exit 0, and by no boot and no stop (`[i021]`)
 - a stop already refused once in a turn: no fault it was told is named again that turn; one that came since is, once, and so is a strike (F238, F255)
 - a role whose package was installed at a new version with no init since: a fault, and a bare `rhx init` links it again (F252)
 - the crons and socks of a new clone, on a box where systemd is slow: set in the background, so the brain's boot never waits on them (F203)

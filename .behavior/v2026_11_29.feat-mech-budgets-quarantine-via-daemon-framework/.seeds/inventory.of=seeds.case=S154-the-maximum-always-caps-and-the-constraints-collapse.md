@@ -18,7 +18,7 @@ on a skill with no budget, under a role or a repo with a maximum:
 
 - a `budget.per.maximum` caps every run it covers, a skill with no budget of its own included
 - the invariants collapse, 25 to 19, by the five merges shown to the wisher
-- the ids are renumbered now, since no code and no test cites one yet
+- each constraint's number is anew now, since no code and no test cites one yet
 
 ## .best guesses, told to the wisher
 

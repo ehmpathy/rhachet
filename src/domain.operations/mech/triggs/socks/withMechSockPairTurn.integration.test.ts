@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, when } from 'test-fns';
 
 import type { MechSockWord } from '@src/domain.objects/mech/MechSockWakeSent';
@@ -70,10 +71,10 @@ describe('withMechSockPairTurn', () => {
         const error = await withMechSockPairTurn(
           { pair, word: 'event', runtime },
           async () => {
-            throw new Error('wipeout');
+            throw new MalfunctionError('wipeout', { pair });
           },
         ).catch((cause: unknown) => cause);
-        expect(error).toBeInstanceOf(Error);
+        expect(error).toBeInstanceOf(MalfunctionError);
         const { turn } = await withMechSockPairTurn(
           { pair, word: 'event', runtime },
           async () => 'ok',

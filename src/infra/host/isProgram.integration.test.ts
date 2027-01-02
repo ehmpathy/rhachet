@@ -1,6 +1,6 @@
 import { genTempDir, given, then, when } from 'test-fns';
 
-import { chmodSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isProgram } from './isProgram';
 
@@ -29,4 +29,21 @@ describe('isProgram', () => {
       });
     },
   );
+
+  given('[case2] a dir, and a link to a file one may run', () => {
+    const dir = genTempDir({ slug: 'is-program-dir' });
+    mkdirSync(join(dir, 'boards'), { mode: 0o755 });
+    writeFileSync(join(dir, 'paddle'), '#!/bin/sh\n', { mode: 0o755 });
+    symlinkSync(join(dir, 'paddle'), join(dir, 'oar'));
+
+    when('[t0] each is asked', () => {
+      then('the dir is not, though one may enter it', () => {
+        expect(isProgram({ path: join(dir, 'boards') })).toEqual(false);
+      });
+
+      then('the link is, by the file it leads to', () => {
+        expect(isProgram({ path: join(dir, 'oar') })).toEqual(true);
+      });
+    });
+  });
 });

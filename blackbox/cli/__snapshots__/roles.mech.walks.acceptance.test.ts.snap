@@ -406,7 +406,7 @@ the feed is up
    ├─ killed = 1 process
    ├─ strike = 1 of 3 in 1h
    └─ solve = end what it starts, before it ends itself
-      ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
+      ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
          └─ skills: { tide.feed: { keeper: { reason: '<why it must live on>' } } }
 
@@ -835,7 +835,8 @@ exports[`roles.mech.walks.acceptance given: [case7] a skill by an event when: [t
 ✋ ConstraintError: an event that is sent has its own exid
 
 {
-  "hint": "put its exid in the event itself, as --help shows. --exid and --status are for --again"
+  "hint": "put its exid in the event itself, as --help shows. --exid and --status are for --again",
+  "exid": "buoy:1"
 }
 
 [args] set,sock://tide.events,--exid,buoy:1,--what,{"kind":"tide","body":{"height":"2m"}}

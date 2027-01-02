@@ -31,10 +31,12 @@ export const asRoleRefOfFlag = (
   const names = fits.flatMap((ref) => [`${ref.repo}/${ref.role}`]);
   if (first)
     throw new ConstraintError(`${fits.length} repos here have a role ${raw}`, {
+      role: raw,
       roles: names,
       hint: `say which: --role ${names[0]}`,
     });
   throw new ConstraintError(`no role here is ${raw}`, {
+    role: raw,
     near: getAllNamesWithinEditDistance({
       names: refs.flatMap((ref) => [
         whole ? `${ref.repo}/${ref.role}` : ref.role,

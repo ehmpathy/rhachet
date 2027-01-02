@@ -79,5 +79,5 @@ if command -v node > /dev/null 2>&1 && [ -x ./node_modules/.bin/yalc ]; then
     esac
   fi
 else
-  printf '🟡 yalc is not installed here, so only the staged package.json was checked for its links\n' >&2
+  printf '👉 yalc is not installed here, so only the staged package.json was checked for its links\n' >&2
 fi

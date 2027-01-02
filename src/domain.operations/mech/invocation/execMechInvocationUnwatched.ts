@@ -4,7 +4,7 @@ import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocat
 import { asMechDir } from '@src/domain.operations/mech/address/asMechDir';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
-import { getAllBinPathsOf } from '@src/infra/bin/getAllBinPathsOf';
+import { getOneBinPathOf } from '@src/infra/bin/getOneBinPathOf';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
 import { withDiskRefusalAsNull } from '@src/infra/filesystem/withDiskRefusalAsNull';
 import { MECH_ENV_KEYS } from '@src/utils/mechEnvKeys';
@@ -119,11 +119,11 @@ const genEnvOfSkill = (input: {
     : asMechOfAddress({ address: input.skill });
   const dir = mech && join(input.tree, asMechDir({ mech }));
   if (dir) withDiskRefusalAsNull(() => mkdirSync(dir, { recursive: true }));
-  const refuse = getAllBinPathsOf({ name: 'mech.refuse' }).find(existsSync);
+  const refuse = getOneBinPathOf({ name: 'mech.refuse' });
   return {
     ...env,
     ...(dir ? { [MECH_ENV_KEYS.dir]: dir } : {}),
-    ...(refuse && env.PATH
+    ...(existsSync(refuse) && env.PATH
       ? { PATH: `${refuse}:${asPathWithoutMechRefuse({ path: env.PATH })}` }
       : {}),
   };
@@ -158,10 +158,8 @@ const noteStoppedInHook = (input: {
  * .note = one that can't start, or ends before it read its job, is passed over: the next one due asks again
  */
 const askForLedger = (input: { tree: string }): void => {
-  const program = getAllBinPathsOf({ name: 'run.bun.rhachet-roles.bc' }).find(
-    existsSync,
-  );
-  if (!program) return;
+  const program = getOneBinPathOf({ name: 'run.bun.rhachet-roles.bc' });
+  if (!existsSync(program)) return;
   const settler = spawn(program, ['mech', 'settle'], {
     cwd: input.tree,
     env: process.env,

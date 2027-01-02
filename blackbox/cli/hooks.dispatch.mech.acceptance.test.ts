@@ -967,15 +967,15 @@ describe('hooks.dispatch.mech.acceptance', () => {
         expect(said.stderr).toContain('guard gave no verdict');
         expect(repo.asPlain(said.stderr)).toMatchSnapshot();
       });
-      then('its typo is told to the person alone, at each turn', async () => {
-        for (const _ of [1, 2]) {
-          const said = await stop(repo, 'first');
-          expect(said).toMatchObject({ exit: 0, stderr: '' });
-          const json: Record<string, unknown> = JSON.parse(said.stdout);
-          expect(Object.keys(json)).toEqual(['systemMessage']);
-          expect(json['systemMessage']).toContain('budgit');
-          expect(repo.asPlain(asJsonLines(said))).toMatchSnapshot();
-        }
+      then('its typo is named by the init, and by no stop, since no one here can mend it', async () => {
+        expect(repo.init.stdout).toContain('budgit');
+        expect(repo.init.stdout).toContain('its package has to mend that');
+        for (const _ of [1, 2])
+          expect(await stop(repo, 'first')).toMatchObject({
+            exit: 0,
+            stdout: '',
+            stderr: '',
+          });
       });
     });
 

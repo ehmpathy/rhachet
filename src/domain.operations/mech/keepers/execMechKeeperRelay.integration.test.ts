@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { type IsoTimeStamp, now } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
@@ -220,7 +221,10 @@ describe('execMechKeeperRelay', () => {
           ...genSampleEngine({ slug: 'boat', reach: 'boxable' }),
           getOneReach: async () => {
             asked.push('boat');
-            throw new Error('a fault of its own, that no one awaits');
+            throw new MalfunctionError(
+              'a fault of its own, that no one awaits',
+              { engine: 'boat' },
+            );
           },
         };
         const { before, after } = await run([boat], {

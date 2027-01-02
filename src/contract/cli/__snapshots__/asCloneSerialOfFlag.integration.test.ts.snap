@@ -5,6 +5,7 @@ exports[`asCloneSerialOfFlag given: [case3] a slug that no clone here has when: 
 
 {
   "flag": "--clone",
+  "value": "@:driver",
   "hint": "mend --clone, or leave it out"
 }"
 `;

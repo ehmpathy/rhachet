@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import {
@@ -21,7 +22,10 @@ const SLIP = ['budget: { per: [ {'];
 const getSurfer = (repo: Repo) => {
   const { roles, faults } = getAllMechManifestsOfRepo(repo);
   const found = roles.find(({ ref }) => ref.role === 'surfer');
-  if (!found) throw new Error('the sample role was not found');
+  if (!found)
+    throw new MalfunctionError('the sample role was not found', {
+      roles: roles.flatMap(({ ref }) => [ref]),
+    });
   const { status } = found;
   const files =
     status.word === 'read' || status.word === 'unread'

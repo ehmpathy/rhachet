@@ -118,10 +118,11 @@ describe('withFileLock', () => {
         const path = genLockPath('file-lock-c3t1');
         const error = await getError(
           withFileLock({ path, wait: 'PT1S' }, async () => {
-            throw new Error('the work');
+            throw new MalfunctionError('the work', { path });
           }),
         );
-        expect(error.message).toEqual('the work');
+        expect(error).toBeInstanceOf(MalfunctionError);
+        expect(error.message).toContain('the work');
         expect(await withFileLockIfFree({ path }, async () => 'mine')).toEqual({
           lock: 'ours',
           output: 'mine',

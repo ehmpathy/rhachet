@@ -498,8 +498,8 @@ exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, 
    └─ dock.check on hook://brain.onStop · strike = 1 of 3 in 1h
       ├─ __TIMESTAMP__ · <age> ago · it left sleep 300 alive
       └─ solve = end what it starts, before it ends itself
-         ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
-         └─ if it has to live on, call a keeper from it: a skill of its own, with \`keeper\` and a reason in its mech.yml
+         ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
+         └─ if it has to live on, call a keeper from it, a skill of its own with \`keeper\` and a reason in its mech.yml
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
@@ -617,28 +617,6 @@ the tide table is torn
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=surfschool/role=surfer/skills/guard.tide.sh
-"
-`;
-
-exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 1`] = `
-"[systemMessage]
-⚡ 1 fault in the manifests of the roles here
-   └─ .agent/repo=surfschool/role=surfer/mech.yml:1
-      ├─ budgit
-      ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
-      ├─ meanwhile, what it last had, till it is fixed
-      └─ its package has to mend that, and an upgrade of it has the fix
-"
-`;
-
-exports[`hooks.dispatch.mech.acceptance given: [case8] a package with a guard that crashes, and a typo when: [t0] it is as published then: its typo is told to the person alone, at each turn 2`] = `
-"[systemMessage]
-⚡ 1 fault in the manifests of the roles here
-   └─ .agent/repo=surfschool/role=surfer/mech.yml:1
-      ├─ budgit
-      ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
-      ├─ meanwhile, what it last had, till it is fixed
-      └─ its package has to mend that, and an upgrade of it has the fix
 "
 `;
 

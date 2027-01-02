@@ -110,13 +110,13 @@ const asFixOfOrphan = (input: {
   const { home, about } = input;
   const best =
     about.left === 'socket'
-      ? 'a trigg listens for it: declare a sock in the role build, and each event runs the skill'
-      : 'a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it';
+      ? 'where a trigg listens for it, declare a sock in the role build, and each event runs the skill'
+      : 'where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it';
   const mech = asMechOfAddress({ address: input.skill });
 
   // a guard may keep none up by itself, and to call a keeper is right for each hook
   const keeps: TreeNode = input.trigg.startsWith('hook://')
-    ? 'if it has to live on, call a keeper from it: a skill of its own, with `keeper` and a reason in its mech.yml'
+    ? 'if it has to live on, call a keeper from it, a skill of its own with `keeper` and a reason in its mech.yml'
     : {
         text: `if it has to live on, say why in ${asMechFileOfHome(input)}`,
 

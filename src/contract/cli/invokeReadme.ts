@@ -37,7 +37,12 @@ export const invokeReadme = (
         ? registries.find((r) => r.slug === opts.repo)
         : null;
       if (!opts.role) {
-        if (!registry) ConstraintError.throw(`no repo named "${opts.repo}"`);
+        if (!registry)
+          ConstraintError.throw(`no repo named "${opts.repo}"`, {
+            repo: opts.repo,
+            repos: registries.flatMap(({ slug }) => [slug]),
+            hint: '`rhx list` shows each repo, with its roles',
+          });
 
         // repo level readme
         const repoReadmeContent = readFileSync(
@@ -53,7 +58,9 @@ export const invokeReadme = (
         ConstraintError.throw(
           `no role named "${opts.role}" in configured registries`,
           {
+            role: opts.role,
             registries: registries.map((thisRegistry) => thisRegistry.slug),
+            hint: '`rhx list` shows each role of these registries',
           },
         );
 

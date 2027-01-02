@@ -41,6 +41,7 @@ export const execMechSockDelVerb = async (input: {
     if (pick.by === 'exid' && first?.word === 'absent')
       throw new ConstraintError(`no event ${pick.exid} is on this sock`, {
         sock: trigg,
+        exid: pick.exid,
         hint: `see the ones there are: rhx get ${trigg}`,
       });
     if (pick.by === 'exid' && first?.word === 'owed')
@@ -48,6 +49,7 @@ export const execMechSockDelVerb = async (input: {
         `${pick.exid} is owed to a skill yet, so it is not dropped`,
         {
           sock: trigg,
+          exid: pick.exid,
           hint: `see what it waits for: rhx get ${trigg} --exid ${pick.exid}`,
         },
       );

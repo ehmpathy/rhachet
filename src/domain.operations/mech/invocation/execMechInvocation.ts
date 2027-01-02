@@ -1,6 +1,7 @@
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechInvocationOutcome } from '@src/domain.objects/mech/MechInvocationOutcome';
 import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
+import { asCloneAddressWhole } from '@src/domain.operations/clone/asCloneAddressWhole';
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
 import { getOneGitRepoRootSync } from '@src/infra/git/getOneGitRepoRootSync';
 import { asQuantCount } from '@src/infra/quant/asQuantCount';
@@ -71,7 +72,9 @@ export const execMechInvocation = (
     input.trigg.kind === 'sock'
       ? {
           ...envOfCaller,
-          [MECH_ENV_KEYS.sockFor]: clone ? `@:${clone}` : 'tree',
+          [MECH_ENV_KEYS.sockFor]: clone
+            ? asCloneAddressWhole({ serial: clone })
+            : 'tree',
         }
       : envOfCaller;
 

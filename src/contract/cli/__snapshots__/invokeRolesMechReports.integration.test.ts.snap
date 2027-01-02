@@ -587,6 +587,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 
 {
   "hint": "\`rhx list\` shows each role that is linked here",
+  "role": "surfr",
   "near": [
     "surfer"
   ]
@@ -602,7 +603,8 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 
 {
   "hint": "mend --skill, or leave it out for each",
-  "flag": "--skill"
+  "flag": "--skill",
+  "value": "say.hellp"
 }
 
 [args] node,rhachet,roles,mech,cost,--skill,say.hellp
@@ -615,7 +617,8 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 
 {
   "hint": "mend --trigg, or leave it out for each",
-  "flag": "--trigg"
+  "flag": "--trigg",
+  "value": "bogus"
 }
 
 [args] node,rhachet,roles,mech,cost,--trigg,bogus
@@ -628,7 +631,8 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 
 {
   "hint": "mend --skill, or leave it out for each",
-  "flag": "--skill"
+  "flag": "--skill",
+  "value": "say.hellp"
 }
 
 [args] node,rhachet,roles,mech,ledger,--skill,say.hellp
@@ -930,7 +934,8 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 ✋ ConstraintError: unknown --by "colour"
 
 {
-  "hint": "use one of skill, trigg, clone, role"
+  "hint": "use one of skill, trigg, clone, role",
+  "by": "colour"
 }
 
 [args] node,rhachet,roles,mech,statistics,--by,colour
@@ -1224,7 +1229,9 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 ✋ ConstraintError: --since takes a span, and "nonsense" is none
 
 {
-  "hint": "write it as --since P7D"
+  "hint": "write it as --since P7D",
+  "flag": "--since",
+  "value": "nonsense"
 }
 
 [args] node,rhachet,roles,mech,cost,--since,nonsense
@@ -1236,7 +1243,9 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 ✋ ConstraintError: --since takes a span, and "nonsense" is none
 
 {
-  "hint": "write it as --since PT1H"
+  "hint": "write it as --since PT1H",
+  "flag": "--since",
+  "value": "nonsense"
 }
 
 [args] node,rhachet,roles,mech,ledger,--since,nonsense
@@ -1248,7 +1257,9 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 ✋ ConstraintError: --since takes a span, and "nonsense" is none
 
 {
-  "hint": "write it as --since PT24H"
+  "hint": "write it as --since PT24H",
+  "flag": "--since",
+  "value": "nonsense"
 }
 
 [args] node,rhachet,roles,mech,statistics,--since,nonsense

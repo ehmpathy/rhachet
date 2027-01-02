@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { asIsoTimeStamp, toMilliseconds } from 'iso-time';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
@@ -375,7 +376,7 @@ describe('getAllMechNotices', () => {
       then('that is told, and no peer is lost', async () => {
         const look: Partial<MechNoticeLook> = {
           get alive(): MechInvocationAliveSeen[] {
-            throw new Error('the file is not what it was');
+            throw new MalfunctionError('the file is not what it was');
           },
         };
         const whole = await genMechNoticeLook(

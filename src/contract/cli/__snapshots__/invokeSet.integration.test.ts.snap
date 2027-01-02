@@ -42,7 +42,8 @@ exports[`rhx set | get | del sock:// given: [case1] a publisher sends an event w
 ✋ ConstraintError: 'cron://PT1H' is no sock's address, and this takes no other
 
 {
-  "hint": "see each one here with: rhx roles triggs socks get"
+  "hint": "see each one here with: rhx roles triggs socks get",
+  "address": "cron://PT1H"
 }
 
 [args] node,rhachet,set,cron://PT1H,--what,{"exid":"gh:9","kind":"review","body":null}
@@ -75,7 +76,8 @@ $ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null
 ✋ ConstraintError: an event that is sent has its own exid
 
 {
-  "hint": "put its exid in the event itself, as --help shows. --exid and --status are for --again"
+  "hint": "put its exid in the event itself, as --help shows. --exid and --status are for --again",
+  "exid": "gh:9"
 }
 
 [args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null},--exid,gh:9
@@ -108,7 +110,8 @@ $ rhx del sock://github.events --status kept
 ✋ ConstraintError: --status takes failed alone, and not "kept"
 
 {
-  "hint": "use --status failed, or --exid <exid> for one event"
+  "hint": "use --status failed, or --exid <exid> for one event",
+  "status": "kept"
 }
 
 [args] node,rhachet,del,sock://github.events,--status,kept
@@ -120,7 +123,9 @@ $ rhx get cron://PT1H --exid gh:9
 
 {
   "hint": "leave --exid out",
-  "address": "cron://PT1H"
+  "address": "cron://PT1H",
+  "flag": "--exid",
+  "value": "gh:9"
 }
 
 [args] node,rhachet,get,cron://PT1H,--exid,gh:9
@@ -131,7 +136,8 @@ $ rhx get sock://github.events --limit 0
 ✋ ConstraintError: --limit takes a count, and "0" is none
 
 {
-  "hint": "write a whole number, one at least, as --limit 20"
+  "hint": "write a whole number, one at least, as --limit 20",
+  "limit": "0"
 }
 
 [args] node,rhachet,get,sock://github.events,--limit,0
@@ -143,7 +149,8 @@ $ rhx set sock://github.events --what {"exid":"gh:9","kind":"review","body":null
 
 {
   "hint": "mend --for-clone, or leave it out",
-  "flag": "--for-clone"
+  "flag": "--for-clone",
+  "value": "@:nobody"
 }
 
 [args] node,rhachet,set,sock://github.events,--what,{"exid":"gh:9","kind":"review","body":null},--for-clone,@:nobody
@@ -202,7 +209,8 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 ✋ ConstraintError: --kind takes a regex, and 'review(' is none
 
 {
-  "hint": "write it as a sock's filter is, as --kind 'review|check'"
+  "hint": "write it as a sock's filter is, as --kind 'review|check'",
+  "kind": "review("
 }
 
 [args] node,rhachet,get,sock://github.events,--kind,review(
@@ -342,7 +350,8 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 
 {
   "hint": "see the latest ones: rhx get sock://github.events",
-  "address": "sock://github.events"
+  "address": "sock://github.events",
+  "exid": "gh:none"
 }
 
 [args] node,rhachet,get,sock://github.events,--output,echo,--exid,gh:none
@@ -429,7 +438,8 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 
 {
   "hint": "see what it waits for: rhx get sock://github.events --exid gh:owed",
-  "sock": "sock://github.events"
+  "sock": "sock://github.events",
+  "exid": "gh:owed"
 }
 
 [args] node,rhachet,set,sock://github.events,--exid,gh:owed,--again
@@ -440,7 +450,8 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 
 {
   "hint": "see it: rhx get sock://github.events --exid gh:ok",
-  "sock": "sock://github.events"
+  "sock": "sock://github.events",
+  "exid": "gh:ok"
 }
 
 [args] node,rhachet,set,sock://github.events,--exid,gh:ok,--again
@@ -451,7 +462,8 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 
 {
   "hint": "see the ones there are: rhx get sock://github.events",
-  "sock": "sock://github.events"
+  "sock": "sock://github.events",
+  "exid": "gh:none"
 }
 
 [args] node,rhachet,set,sock://github.events,--exid,gh:none,--again
@@ -469,7 +481,8 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 
 {
   "hint": "see what it waits for: rhx get sock://github.events --exid gh:owed",
-  "sock": "sock://github.events"
+  "sock": "sock://github.events",
+  "exid": "gh:owed"
 }
 
 [args] node,rhachet,del,sock://github.events,--exid,gh:owed
@@ -482,7 +495,8 @@ exports[`rhx set | get | del sock:// given: [case3] a sock with events that fail
 
 {
   "hint": "see the ones there are: rhx get sock://github.events",
-  "sock": "sock://github.events"
+  "sock": "sock://github.events",
+  "exid": "gh:none"
 }
 
 [args] node,rhachet,del,sock://github.events,--exid,gh:none
@@ -555,7 +569,8 @@ exports[`rhx set | get | del sock:// given: [case4] events that failed, and a tr
 
 {
   "hint": "install it first: rhx init --mechs socks",
-  "sock": "sock://github.events"
+  "sock": "sock://github.events",
+  "exid": "gh:fits"
 }
 
 [args] node,rhachet,set,sock://github.events,--exid,gh:fits,--again

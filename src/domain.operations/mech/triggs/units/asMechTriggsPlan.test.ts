@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
 import {
@@ -349,7 +350,8 @@ describe('asMechTriggsPlan', () => {
           view,
           by: 'init',
         });
-        if (step?.word !== 'rewrite') throw new Error('it is no rewrite');
+        if (step?.word !== 'rewrite')
+          throw new MalfunctionError('it is no rewrite', { step });
         expect(step.anew).toEqual(['call', 'carrier']);
         expect(
           asMechTriggsPlan({ installed: [step.next], view, by: 'init' }),

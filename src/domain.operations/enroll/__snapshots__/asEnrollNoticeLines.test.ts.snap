@@ -20,12 +20,14 @@ exports[`the notices of an enroll given: [case2] a clone that could not leave th
 `;
 
 exports[`the notices of an enroll given: [case3] crons and socks that were not put in step when: [t0] they were not installed at the enroll then: it says so, with the fix 1`] = `
-"👉 the crons and socks of this clone's roles were not installed, since the user manager does not answer
+"👉 the crons and socks of this clone's roles were not installed
+   ├─ reason = the user manager does not answer
    └─ solve = rhx init"
 `;
 
 exports[`the notices of an enroll given: [case3] crons and socks that were not put in step when: [t1] they were not all taken away at the exit then: it says so, with the fix 1`] = `
-"👉 the crons and socks of this clone's roles were not all taken away, since one unit would not stop
+"👉 the crons and socks of this clone's roles were not all taken away
+   ├─ reason = one unit would not stop
    └─ solve = rhx init"
 `;
 

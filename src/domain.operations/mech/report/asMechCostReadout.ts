@@ -170,7 +170,7 @@ const asNodesOfLeft = (
               },
             ]
           : [
-              'to keep it, call a keeper from it: a skill of its own, with `keeper` and a reason in its mech.yml',
+              'to keep it, call a keeper from it, a skill of its own with `keeper` and a reason in its mech.yml',
             ]),
       ],
     },

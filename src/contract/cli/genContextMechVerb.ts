@@ -48,6 +48,7 @@ export const genContextMechVerb = async (input: {
   const cwd = asTreeOfFlag({ raw: treeRaw, cwd: input.cwd });
   if (scopeRaw !== undefined && scopeRaw !== 'tree' && scopeRaw !== 'grove')
     throw new ConstraintError(`unknown --scope "${scopeRaw}"`, {
+      scope: scopeRaw,
       hint: 'use --scope tree, this worktree and the default, or --scope grove, every one on this box',
     });
   const root = await getGitRepoRootOrNull({ from: cwd });
@@ -86,6 +87,7 @@ const asTreeOfFlag = (input: {
   if (getFileStatOrNull({ path })?.isDirectory()) return path;
   throw new ConstraintError(`no worktree is at ${raw}`, {
     flag: '--for-tree',
+    value: raw,
     hint: 'name the dir of a worktree on this box, or leave --for-tree out for this one',
   });
 };

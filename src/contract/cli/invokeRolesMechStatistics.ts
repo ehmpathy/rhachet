@@ -142,6 +142,7 @@ const asStatisticsBy = (input: {
   const found = MECH_STATISTICS_BY.find((one) => one === input.raw);
   if (found) return found;
   throw new ConstraintError(`unknown --by "${input.raw}"`, {
+    by: input.raw,
     hint: `use one of ${MECH_STATISTICS_BY.join(', ')}`,
   });
 };

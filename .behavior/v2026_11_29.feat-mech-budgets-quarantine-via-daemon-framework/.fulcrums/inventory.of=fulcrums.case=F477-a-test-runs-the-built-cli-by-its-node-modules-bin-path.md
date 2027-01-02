@@ -1,5 +1,5 @@
 ---
-disputes: repo-rules/i001/blocker.4, repo-rules/i001/nitpick.7, repo-rules/i001/nitpick.12
+disputes: repo-rules/i001/blocker.4, repo-rules/i001/nitpick.7, repo-rules/i001/nitpick.12, repo-rules/i004/nitpick.5, repo-rules/i004/nitpick.7
 rework: clean
 revoke: two-way
 confidence: 65%

@@ -1,3 +1,4 @@
+import { MalfunctionError } from 'helpful-errors';
 import { now, sleep, toMillisecondsSinceEpoch } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
@@ -30,7 +31,10 @@ describe('getAllJournalOomKills', () => {
         await sample.start('leak', 'tail /dev/zero');
         await getUntilSo(() => ask().length > 0);
         const [time] = ask();
-        if (!time) throw new Error('it has no line');
+        if (!time)
+          throw new MalfunctionError('the journal has no line of it', {
+            slice: sample.get().box.slice,
+          });
         expect(toMillisecondsSinceEpoch(time)).toBeGreaterThanOrEqual(before);
       });
     });

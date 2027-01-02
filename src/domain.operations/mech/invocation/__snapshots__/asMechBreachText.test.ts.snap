@@ -321,7 +321,7 @@ exports[`asMechBreachText given: [case3] what it left when: [t0] it is a process
    ├─ strike = 1 of 3 in 1h
    └─ solve = end what it starts, before it ends itself
       ├─ if it isn't meant to live on, mend it in surfschool/roles
-      ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
+      ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
       └─ if it has to live on, say why in .agent/repo=.mods/role=surfer/mech.yml
          └─ skills: { wax.board: { keeper: { reason: '<why it must live on>' } } }
 "
@@ -337,7 +337,7 @@ exports[`asMechBreachText given: [case3] what it left when: [t1] it is a listene
    ├─ killed = 2 processes
    ├─ strike = 1 of 3 in 1h
    └─ solve = end what it starts, before it ends itself
-      ├─ a trigg listens for it: declare a sock in the role build, and each event runs the skill
+      ├─ where a trigg listens for it, declare a sock in the role build, and each event runs the skill
       └─ if it has to live on, say why in .agent/repo=.this/role=any/mech.yml
          └─ skills: { say.hello: { keeper: { reason: '<why it must live on>' } } }
 "
@@ -352,8 +352,8 @@ exports[`asMechBreachText given: [case3] what it left when: [t2] it is a process
    ├─ strike = 1 of 3 in 1h
    └─ solve = end what it starts, before it ends itself
       ├─ if it isn't meant to live on, mend it in surfschool/roles
-      ├─ a trigg wakes it: declare a cron or a sock in the role build, and rhx init installs it
-      └─ if it has to live on, call a keeper from it: a skill of its own, with \`keeper\` and a reason in its mech.yml
+      ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
+      └─ if it has to live on, call a keeper from it, a skill of its own with \`keeper\` and a reason in its mech.yml
 "
 `;
 

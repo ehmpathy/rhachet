@@ -114,7 +114,6 @@ describe('setMechKeeperBreachRecorded', () => {
     when('[t0] it is on record', () => {
       then('it has the moment that its figures were read', async () => {
         const since = now();
-        const before = getAllRecords().length;
         const at = subDuration(since, 'PT1H');
         const own = readFileSync('/proc/self/cgroup', 'utf8')
           .trim()
@@ -124,7 +123,12 @@ describe('setMechKeeperBreachRecorded', () => {
           root: '/sys/fs/cgroup',
           node: own,
         });
-        const [record] = getAllRecords().slice(before);
+
+        // by its moment and not as the last one: in the first hour of a day it is in the file of the day before
+        const [record, ...others] = getAllRecords().filter(
+          (one) => one.occurredAt === at,
+        );
+        expect(others).toEqual([]);
         expect(record).toMatchObject({
           kind: 'keeper-stop',
           occurredAt: at,

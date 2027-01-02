@@ -65,6 +65,8 @@ export const execMechSockSetVerb = async (input: {
       );
     if (flags.exid !== undefined || flags.status !== undefined)
       throw new ConstraintError('an event that is sent has its own exid', {
+        ...(flags.exid === undefined ? {} : { exid: flags.exid }),
+        ...(flags.status === undefined ? {} : { status: flags.status }),
         hint: 'put its exid in the event itself, as --help shows. --exid and --status are for --again',
       });
     await setOneEventSent({ recipient, what }, context);
@@ -169,12 +171,13 @@ const setEventsAgain = async (
     pick.by === 'exid' ? `--exid ${pick.exid}` : `--status ${pick.status}`,
     ...asMechSockForCloneFlag({
       clone,
-      isLive:
-        clone !== null &&
-        getOneCloneByRef({
-          repoPath: context.cli.gitroot,
-          ref: { by: 'serial', serial: clone },
-        }) !== null,
+      found:
+        clone === null
+          ? null
+          : getOneCloneByRef({
+              repoPath: context.cli.gitroot,
+              ref: { by: 'serial', serial: clone },
+            }),
     }),
   ].join(' ');
   if (lack !== null)
@@ -210,7 +213,7 @@ const setEventsAgain = async (
         `be told of it no more with: ${delCall}`,
       ],
     }[first.word];
-    throw new ConstraintError(why ?? first.word, { hint, sock: trigg });
+    throw new ConstraintError(why ?? first.word, { hint, sock: trigg, exid });
   }
 
   // an event that is owed is run by a wake alone, so the sock is asked for one

@@ -4,7 +4,10 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
-import { genSampleRepoWithMechs } from '@src/.test/assets/genSampleRepoWithMechs';
+import {
+  genSampleRepoWithMechs,
+  SAMPLE_MECH_FILES,
+} from '@src/.test/assets/genSampleRepoWithMechs';
 import { asClockTimesMasked } from '@src/.test/infra/asClockTimesMasked';
 import { genTestMechTreeDir } from '@src/.test/infra/genTestMechTreeDir';
 import { useSampleMechTrees } from '@src/.test/infra/useSampleMechTrees';
@@ -15,6 +18,7 @@ import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import type { MechSockEventAtTrigg } from '@src/domain.objects/mech/MechSockEventRecord';
 import { getHookDispatchManifestPathOfBrainDir } from '@src/domain.operations/brains/dispatch/getHookDispatchManifestPathOfBrainDir';
 import { setHookDispatchManifest } from '@src/domain.operations/brains/dispatch/setHookDispatchManifest';
+import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
 import { setMechBudgetStrike } from '@src/domain.operations/mech/strike/setMechBudgetStrike';
@@ -26,8 +30,10 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
@@ -225,6 +231,32 @@ describe('execMechNotices', () => {
         expect(brain).toContain('1 fault');
         seat.made.repo.put('own', null);
       });
+      then(
+        'the same in a package: no one is told, for it is not theirs to mend',
+        async () => {
+          const { packageManifest, package: file, link } = SAMPLE_MECH_FILES;
+          const { repo } = seat.made;
+          const read = (path: string): string =>
+            readFileSync(join(repo.gitroot, path), 'utf8');
+          const before = read(packageManifest);
+          repo.put('packageManifest', [
+            before.trimEnd(),
+            '    mech: dist/surfer/mech.yml',
+          ]);
+          repo.put('package', ['budgit: 1']);
+          symlinkSync(join(repo.gitroot, file), join(repo.gitroot, link));
+          const mechs = await getAllMechsOfRepo({}, repo.context);
+          expect(mechs.faults).toMatchObject([{ owner: 'package' }]);
+          for (const event of ['first', 'later', 'boot'] as const) {
+            const { brain, person } = await seat.tell('14:54', event);
+            expect(`${brain}${person}`).not.toContain('budgit');
+            expect(`${brain}${person}`).not.toContain('fault');
+          }
+          rmSync(join(repo.gitroot, link));
+          repo.put('package', null);
+          repo.put('packageManifest', [before.trimEnd()]);
+        },
+      );
     });
     when(
       '[t4] it boots and stops once more, and its ledger is spied on',

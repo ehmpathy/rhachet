@@ -21,6 +21,6 @@ export const asCloneSerialOfFlag = (
   if (found) return found.serial;
   throw new ConstraintError(
     `no clone here is '${raw}'. \`rhx clone list\` shows each one`,
-    { flag, hint: `mend ${flag}, or leave it out` },
+    { flag, value: raw, hint: `mend ${flag}, or leave it out` },
   );
 };

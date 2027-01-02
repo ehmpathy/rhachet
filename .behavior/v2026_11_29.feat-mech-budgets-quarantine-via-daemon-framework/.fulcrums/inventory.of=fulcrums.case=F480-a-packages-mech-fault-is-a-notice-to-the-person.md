@@ -3,7 +3,7 @@ disputes: repo-rules/i001/nitpick.13
 rework: clean
 revoke: two-way
 confidence: 72%
-verdict: null
+verdict: reversed
 ---
 # F480: a package's mech fault is a notice to the person
 
@@ -22,4 +22,6 @@ verdict: null
 - **what the owner may rule:** if the rule is to cover mechs too, the filter is `owner === 'here'`, and `define.who-a-fault-blocks` loses its
   "as a notice" cells
 - **where:** `getAllMechNoticesOfFaults`, `define.who-a-fault-blocks`, `[i021]`
-- **verdict:** null
+- **verdict:** reversed, to (a). `repo-rules` raised it again in round i004, blockers 2 and 9, and it is conceded: the rule names a warn at a
+  consumer's stop beside a refusal, and no one there can mend the file. the reader now takes `owner === 'here'` alone, `rhx init` still names such
+  a fault with what binds meanwhile, and `define.who-a-fault-blocks`, `[i020]`, `[i021]`, and the blueprint say so

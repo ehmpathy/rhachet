@@ -81,6 +81,7 @@ export const execMechGetVerb = async (input: {
         if (events?.seen.events.length === 0 && flags.exid !== undefined)
           throw new ConstraintError(`no event here is '${flags.exid}'`, {
             address,
+            exid: flags.exid,
             hint: `see the latest ones: rhx get ${address}`,
           });
         const lines = events
@@ -158,6 +159,7 @@ const asAddressOfWord = (
     const { trigg, lack } = asTriggOfAddress({ address: raw });
     if (trigg) return trigg.address;
     throw new ConstraintError(lack, {
+      address: raw,
       hint: 'see each one here with: rhx roles triggs get',
     });
   }
@@ -184,17 +186,19 @@ const assertNoSockFlags = (input: {
   flags: MechGetFlags;
 }): void => {
   const { forTree, forClone, exid, kind, status, limit } = input.flags;
-  const [first] = Object.entries({
+  const [[first, value] = []] = Object.entries({
     '--for-tree': forTree,
     '--for-clone': forClone,
     '--exid': exid,
     '--kind': kind,
     '--status': status,
     '--limit': limit,
-  }).flatMap(([flag, value]) => (value === undefined ? [] : [flag]));
+  }).filter(([, given]) => given !== undefined);
   if (first)
     throw new ConstraintError(`${first} is for a sock:// address alone`, {
       address: input.address,
+      flag: first,
+      value,
       hint: `leave ${first} out`,
     });
 };
@@ -270,6 +274,7 @@ const asKindOfFlag = (input: { raw: string | undefined }): string | null => {
     if (!(error instanceof SyntaxError)) throw error;
     // .note = the words of the engine are left out, for node and bun word it each its own way
     throw new ConstraintError(`--kind takes a regex, and '${raw}' is none`, {
+      kind: raw,
       hint: "write it as a sock's filter is, as --kind 'review|check'",
     });
   }
@@ -280,6 +285,7 @@ const asCountOfLimit = (input: { raw: string | undefined }): number => {
   if (raw === undefined) return EVENTS_MOST;
   if (/^[1-9]\d{0,5}$/.test(raw)) return Number(raw);
   throw new ConstraintError(`--limit takes a count, and "${raw}" is none`, {
+    limit: raw,
     hint: `write a whole number, one at least, as --limit ${EVENTS_MOST}`,
   });
 };

@@ -1,4 +1,5 @@
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
+import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 import { asMechSockCauseText } from '@src/domain.operations/mech/triggs/socks/asMechSockCauseText';
 import { asMechSockForCloneFlag } from '@src/domain.operations/mech/triggs/socks/asMechSockForCloneFlag';
 import { asCountText } from '@src/utils/asCountText';
@@ -37,7 +38,16 @@ export const getAllMechNoticesOfEventsFailed = (
       !look.view.clones.some(({ serial }) => serial === clone);
     const forClone = asMechSockForCloneFlag({
       clone,
-      isLive: !isCloneGone,
+      found:
+        clone === null || isCloneGone
+          ? null
+          : {
+              slug:
+                getOneCloneByRef({
+                  repoPath: look.cli.gitroot,
+                  ref: { by: 'serial', serial: clone },
+                })?.slug ?? null,
+            },
     })
       .flatMap((flag) => [` ${flag}`])
       .join('');

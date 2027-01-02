@@ -34,6 +34,11 @@ const getAllOfKind = async (
     const facts = await MECH_NOTICE_KINDS[kind].read(look);
     return facts.flatMap((fact) => [{ ...fact, kind }]);
   } catch (error) {
+    // an error of ours has its glyph and its class in its message, so the `Error: ` and the glyph ahead say no more
+    const reason = `${String(error).split('\n')[0]}`.replace(
+      /^Error: \S+ (?=\w+Error: )/,
+      '',
+    );
     return [
       {
         kind,
@@ -47,7 +52,7 @@ const getAllOfKind = async (
           kind: 'text',
           text: [
             `💥 MalfunctionError: no one could look for notices of the kind ${kind}`,
-            `   ├─ reason = ${String(error).split('\n')[0]}`,
+            `   ├─ reason = ${reason}`,
             '   └─ every other kind was looked for. it is a defect of rhachet, so tell whoever keeps it',
           ].join('\n'),
         },
