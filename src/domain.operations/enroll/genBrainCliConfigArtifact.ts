@@ -39,9 +39,11 @@ import { setActorHookDispatchManifestDerived } from './setActorHookDispatchManif
  *   never does
  * .note = sets `attribution` to `{ commit: '', pr: '' }`, so claude injects no co-author
  *   trailer or pr footer into any clone of the actor (asSettingsWithAttributionOff)
- * .note = with no manifest the repo actor is the source itself: its hooks are never narrowed (a
- *   narrow would drop any hook with no author), only its claudeMdExcludes are set. under a
- *   manifest every actor narrows from the linked roles' hooks (`asSettingsNarrowedForActor`)
+ * .note = with no manifest the repo actor is the source itself: its hooks are never narrowed to a
+ *   roleset (a narrow would drop any hook with no author); only the hooks of a role no link
+ *   names are dropped (`setRepoActorSettingsWithoutRolesNotLinked`), and its claudeMdExcludes are
+ *   set. under a manifest every actor narrows from the linked roles' hooks
+ *   (`asSettingsNarrowedForActor`)
  * .note = the excludes name the actor's own doors too: a clone's boot rides
  *   `--system-prompt-file` and its drift rides `--add-dir`, never a brain dir door
  *   (`getClaudeMdExcludesList`)
@@ -240,8 +242,9 @@ const setRepoActorSettingsWithoutRolesNotLinked = (input: {
  *         this actor's own roles
  * .why = one place decides the hook source and the narrow, for both layouts
  *
- * .note = no manifest → the repo actor's file is the union; the repo actor keeps it whole (a
- *   narrow would drop any hook with no author), every other actor narrows from it — main's path
+ * .note = no manifest → the repo actor's file is the union; the repo actor keeps it, less the hooks
+ *   of a role no link names (a narrow would drop any hook with no author), every other actor
+ *   narrows from it — main's path
  * .note = a manifest → the linked roles' hooks are the union, and EVERY actor narrows from it,
  *   the repo actor too. the repo actor keeps its own authorless hooks — a hand edit is never lost
  */

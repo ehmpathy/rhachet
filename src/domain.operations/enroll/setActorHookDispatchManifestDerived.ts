@@ -76,7 +76,8 @@ const setRepoActorManifestWithoutRolesNotLinked = async (input: {
  *   synced to the dispatcher), the settings pass through as the author narrow left them (F6)
  * .note = source settings that name a dispatcher with no manifest beside them refuse: the author
  *   narrow drops the dispatcher, so a pass-through would spawn the clone with no role hook at all
- * .note = the repo actor reads its own manifest; naught is narrowed or rewritten
+ * .note = the repo actor reads its own manifest, less each rule of a role no link names
+ *   (`setRepoActorManifestWithoutRolesNotLinked`); it is never narrowed to a roleset
  * .note = the manifest lands before the settings that name it, so a clone that spawns between
  *   the two writes never meets a dispatcher with no rules
  */
