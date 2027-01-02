@@ -218,9 +218,9 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(run.status).toEqual(0);
       });
 
-      then('one line says which roles, how many hooks, which file', () => {
+      then('a tree says how many hooks, which roles, which file', () => {
         expect(run.stderr).toContain(
-          `dropped 2 hooks of roles not linked (bhrain/achiever, bhrain/telepath) from ${SETTINGS_REL}`,
+          `dropped 2 hooks of roles not linked\n├─ roles = bhrain/achiever, bhrain/telepath\n└─ from = ${SETTINGS_REL}`,
         );
       });
 
@@ -263,7 +263,7 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
       then('the drop happens again, and is said again', () => {
         expect(run.status).toEqual(0);
         expect(run.stderr).toContain(
-          `dropped 2 hooks of roles not linked (bhrain/achiever, bhrain/telepath) from ${SETTINGS_REL}`,
+          `dropped 2 hooks of roles not linked\n├─ roles = bhrain/achiever, bhrain/telepath\n└─ from = ${SETTINGS_REL}`,
         );
       });
     });
@@ -307,7 +307,7 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
       //   lands there; this drop is the half that must never remove the sweep itself
       then('the drop names the telepath hook alone', () => {
         expect(run.stderr).toContain(
-          `dropped 1 hooks of roles not linked (bhrain/telepath) from ${SETTINGS_REL}`,
+          `dropped 1 hook of roles not linked\n├─ roles = bhrain/telepath\n└─ from = ${SETTINGS_REL}`,
         );
       });
 
@@ -363,9 +363,9 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(run.status).toEqual(0);
       });
 
-      then('one line says which roles, how many rules, which file', () => {
+      then('a tree says how many rules, which roles, which file', () => {
         expect(run.stderr).toContain(
-          `dropped ${scene.staleLines.length} rules of roles not linked (bhrain/achiever, bhrain/telepath) from ${MANIFEST_REL}`,
+          `dropped ${scene.staleLines.length} rules of roles not linked\n├─ roles = bhrain/achiever, bhrain/telepath\n└─ from = ${MANIFEST_REL}`,
         );
       });
 
