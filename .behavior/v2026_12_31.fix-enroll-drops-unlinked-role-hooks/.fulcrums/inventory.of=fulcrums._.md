@@ -23,3 +23,4 @@
 | F019 | the drop is cut at the seat of the design, and the asks beyond it wait | clean | two-way | open | 75% |
 | F020 | format and lint pass on the acceptance file | clean | two-way | open | 85% |
 | F021 | the vision demo counts the run on main, and the test does not | clean | two-way | open | 75% |
+| F022 | the flat form of two small transformers and the shared info glyph stay | clean | two-way | open | 75% |
