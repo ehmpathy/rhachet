@@ -91,6 +91,11 @@ const setFileWithStaleHooks = (input: { dir: string }): { text: string } => {
           command: 'echo achiever-boot',
           author: 'repo=bhrain/role=achiever',
         },
+        {
+          type: 'command',
+          command: 'echo driver-boot',
+          author: 'repo=bhrain/role=driver',
+        },
       ],
     },
   ];

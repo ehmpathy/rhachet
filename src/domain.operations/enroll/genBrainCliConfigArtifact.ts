@@ -1,4 +1,5 @@
 import type { BrainCliEnrollmentManifest } from '@src/domain.objects/BrainCliEnrollmentManifest';
+import { ContextCli } from '@src/domain.objects/ContextCli';
 import { getActorOndiskDir } from '@src/domain.operations/actor/enrolled/getActorOndiskDir';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { getOneRepoActorExid } from '@src/domain.operations/actor/enrolled/getOneRepoActorExid';
@@ -12,10 +13,13 @@ import {
 } from '@src/domain.operations/brains/claudeCodeSettings';
 import { getAllHooksOfLinkedRolesForClaudeCode } from '@src/domain.operations/init/hooks/getAllHooksOfLinkedRolesForClaudeCode';
 import { isRepoSweepArmedByMods } from '@src/domain.operations/mods/isRepoSweepArmedByMods';
+import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { getSupportedBrainCommand } from '../brain/getSupportedBrainCommand';
+import { asHooksDroppedLine } from './asHooksDroppedLine';
+import { asHooksWithoutRolesNotLinked } from './asHooksWithoutRolesNotLinked';
 import { asSettingsWithAttributionOff } from './asSettingsWithAttributionOff';
 import { asSettingsWithoutCloneEnv } from './asSettingsWithoutCloneEnv';
 import { getClaudeMdExcludesList } from './getClaudeMdExcludesList';
@@ -141,13 +145,27 @@ const setActorSettingsRepoWithinLock = async (input: {
   const settingsSource = await readClaudeCodeSettings({
     from: dirname(repoActorBrainDir),
   });
-  const settingsNarrowedByAuthor = asSettingsNarrowedForActor({
+  const settingsNarrowedByRoles = asSettingsNarrowedForActor({
     settingsSource,
     hooksOfLinkedRoles,
     roles: enrollment.roles,
     isRepoActor,
     isArmedByMods,
   });
+
+  // the repo actor's file passes through whole, so a hook of a role no link names would stay in it
+  //   and refuse every clone: drop it here, and say so. a hook with no author stays
+  const settingsNarrowedByAuthor =
+    isRepoActor && hooksOfLinkedRoles === null
+      ? setRepoActorSettingsWithoutRolesNotLinked({
+          settings: settingsNarrowedByRoles,
+          repoPath,
+          fileRel: relative(
+            repoPath,
+            join(repoActorBrainDir, CLAUDE_SETTINGS_FILENAMES.repo),
+          ),
+        })
+      : settingsNarrowedByRoles;
 
   // narrow the repo actor's dispatch manifest to this actor's roles, written before the
   //   settings that name it; the actor's dispatchers then name its own manifest
@@ -191,6 +209,34 @@ const setActorSettingsRepoWithinLock = async (input: {
   return {
     configPath: join(actorBrainDir, CLAUDE_SETTINGS_FILENAMES.repo),
   };
+};
+
+/**
+ * .what = the repo actor's settings, less each hook of a role no link names, with one line on stderr
+ * .why = the enroll is the one place that can cure a tracked file that names hooks this tree never
+ *   linked; the file is rewritten whole just after, so the drop lands in it
+ */
+const setRepoActorSettingsWithoutRolesNotLinked = (input: {
+  settings: ClaudeCodeSettings;
+  repoPath: string;
+  fileRel: string;
+}): ClaudeCodeSettings => {
+  const rolesLinked = getAllLinkedRoleRefs(
+    {},
+    new ContextCli({ cwd: input.repoPath, gitroot: input.repoPath }),
+  ).flatMap((ref) => [`${ref.repo}/${ref.role}`]);
+  const dropped = asHooksWithoutRolesNotLinked({
+    settings: input.settings,
+    rolesLinked,
+  });
+  const line = asHooksDroppedLine({
+    kind: 'hooks',
+    roles: dropped.roles,
+    count: dropped.count,
+    fileRel: input.fileRel,
+  });
+  if (line) console.error(line);
+  return dropped.settings;
 };
 
 /**
